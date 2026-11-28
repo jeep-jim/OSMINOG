@@ -218,7 +218,17 @@ class MouseAccountClient{
  dispose(){this.epoch++;for(const c of this.requests)c.abort();this.tokens=null;this.recoveryKey=null;}
 }
 function clone(value){return structuredClone(value);}
-async function syncDirectory(directory){const handle=await fs.open(directory,'r');try{await handle.sync();}finally{await handle.close();}}
+async function syncDirectory(directory){
+ if(process.platform==='win32'){
+  // Windows does not permit directory fsync via fs.open. File content was
+  // already persisted before rename/unlink; reject a substituted directory.
+  const stat=await fs.lstat(directory);
+  if(!stat.isDirectory()||stat.isSymbolicLink())throw failure('ACCOUNT_STORAGE','Недоступно хранилище Mouse ID.');
+  return;
+ }
+ const handle=await fs.open(directory,'r');
+ try{await handle.sync();}finally{await handle.close();}
+}
 function abortable(promise,signal){
  if(!signal)return promise;if(signal.aborted){promise.catch(()=>{});return Promise.reject(failure('ACCOUNT_CANCELLED','Действие отменено.'));}
  return new Promise((resolve,reject)=>{const cancel=()=>reject(failure('ACCOUNT_CANCELLED','Действие отменено.'));signal.addEventListener('abort',cancel,{once:true});promise.then(resolve,reject).finally(()=>signal.removeEventListener('abort',cancel)).catch(()=>{});});

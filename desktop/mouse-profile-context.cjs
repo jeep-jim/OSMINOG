@@ -47,7 +47,7 @@ async function readPrivateJSON(filename,limit=1024*1024){
 }
 async function writePrivateJSON(filename,value){
  const dir=path.dirname(filename);directorySync(dir);const temporary=path.join(dir,'.mouse-'+randomBytes(16).toString('hex')+'.tmp');let h;
- try{h=await fsp.open(temporary,'wx',0o600);await h.writeFile(JSON.stringify(value));await h.sync();await h.close();h=null;await fsp.rename(temporary,filename);const d=await fsp.open(dir,'r');try{await d.sync();}finally{await d.close();}}
+ try{h=await fsp.open(temporary,'wx',0o600);await h.writeFile(JSON.stringify(value));await h.sync();await h.close();h=null;await fsp.rename(temporary,filename);await syncDirectory(dir);}
  finally{if(h)await h.close();await fsp.unlink(temporary).catch(e=>{if(e.code!=='ENOENT')throw e;});}
 }
 class MouseProfileContext{
