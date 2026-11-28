@@ -1,0 +1,390 @@
+{
+  "schema": 1,
+  "version": "6.0.45",
+  "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+  "published": false,
+  "physicalDevicesVerified": false,
+  "terabyteTransferVerified": false,
+  "nativeRTC": {
+    "run": 46153826427,
+    "conclusion": "success",
+    "artifact": 15267110900,
+    "artifactSHA256": "30d2658dc6db8e14f5a15d0eb87cfd53cac55d83bd0aac4fbb5c3dc79a5cbffd",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "electron": "44.5.0",
+    "realRTCDataChannel": true,
+    "sandbox": true,
+    "nodeIntegration": false,
+    "contextIsolation": true,
+    "payloadBytes": 50331884,
+    "durableBeforeResume": 8388608,
+    "payloadBytesAfterResume": 41943276,
+    "noRelay": true,
+    "stunClosedBeforeResumedPayload": true,
+    "scope": "Two sandboxed windows on one CI Mac with owned fixture data and test identity issuer",
+    "attempt": 1,
+    "job": 141005994850,
+    "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "artifactBytes": 1176150,
+    "independentReader": "PASS",
+    "boundArtifacts": 4
+  },
+  "installedUI": {
+    "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "run": 46153826427,
+    "attempt": 1,
+    "job": 141005994632,
+    "conclusion": "success",
+    "artifact": 15266617778,
+    "artifactSHA256": "34db14fea53adc43454cd0d585ad7a6381e12b69a5201bed122381e7aa10a859",
+    "scope": "Packaged Mac app; native account panel, Flash, conditional update entry and appearance restart; one CI Mac",
+    "independentReader": "PASS",
+    "boundArtifacts": 25,
+    "captures": 6,
+    "artifactBytes": 3151463,
+    "nativeInputs": 19,
+    "writePID": 24051,
+    "restartPID": 24407,
+    "visualReview": {
+      "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+      "files": [
+        "mouse-645-account-light.png",
+        "mouse-645-flash-dark.png"
+      ]
+    }
+  },
+  "services": {
+    "run": 46129279736,
+    "tests": {
+      "pass": 87,
+      "fail": 0,
+      "skip": 0
+    },
+    "conclusion": "success",
+    "artifact": 15257057668,
+    "artifactSHA256": "c55a06582410db19db7878e03a12288eb3f1b8acb58792f95d88605282a91d86",
+    "user": "osminog",
+    "node": "v24.22.3",
+    "issuerKeyId": "5be15c77c6362794730029dfa22c6b36d051c35acba839b014e30b060b209bb8",
+    "registryId": "1fp6DSI6n6Z5VExT28guAMGGcjCfOvhdKO3TRwlVrU0",
+    "serverPublicKey": "MCowBQYDK2VwAyEAO8rQW1FjIamh9U92KeX5nofRoxyyFtr8SgzUs9K4GxA=",
+    "identityHealth": true,
+    "active": [
+      "mouse-identity",
+      "mouse-flash-broker",
+      "mouse-flash-stun"
+    ],
+    "limits": {
+      "identity": {
+        "memoryMiB": 256,
+        "cpuPercentOfOneCore": 25
+      },
+      "broker": {
+        "memoryMiB": 128,
+        "cpuPercentOfOneCore": 15
+      },
+      "stun": {
+        "memoryMiB": 96,
+        "cpuPercentOfOneCore": 10
+      }
+    },
+    "publicProbe": {
+      "checkedAt": "2026-11-28T09:12:20.744649+00:00",
+      "website": {
+        "status": 200,
+        "ok": true
+      },
+      "identity": {
+        "status": 404,
+        "json": false,
+        "ok": false
+      },
+      "broker": {
+        "status": 404,
+        "json": false,
+        "ok": false
+      },
+      "stun": {
+        "host": "mouse.black",
+        "port": 3478,
+        "transport": "udp",
+        "ok": true,
+        "responseBytes": 40,
+        "attempts": 1
+      },
+      "accountsCreated": 0,
+      "transferRoomsCreated": 0,
+      "filesUploaded": 0,
+      "ready": false
+    },
+    "httpsConfigured": false,
+    "httpsInstallerSHA256": "ebd8e032a9f62adb303d6c16929b6244e1394d74c216de62097d5dc8ef90b4fc",
+    "vhostSHA256": "29a0aa79051a08d854c66c5422d7381f2213fca42f2c3fc6dc9da7ff8b69c65e",
+    "source": "f4fdf335e58d8ce7d33fa523f76d8d4c301a8c2c",
+    "latestHTTPSProbe": {
+      "checkedAt": "2026-11-28T14:45:16.193160+00:00",
+      "website": {
+        "status": 200,
+        "ok": true
+      },
+      "identity": {
+        "status": 404,
+        "json": false,
+        "ok": false,
+        "pinnedIssuerMatches": false
+      },
+      "broker": {
+        "status": 404,
+        "json": false,
+        "ok": false
+      },
+      "accountsCreated": 0,
+      "transferRoomsCreated": 0,
+      "filesUploaded": 0,
+      "stunObservation": {
+        "host": "mouse.black",
+        "port": 3478,
+        "transport": "udp",
+        "ok": false,
+        "error": "gaierror",
+        "scope": "Local executor could not resolve the UDP hostname; this does not show a deployed STUN failure. The separately timestamped CI publicProbe remains the last public UDP success."
+      }
+    }
+  },
+  "publisher": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "pr": 107,
+    "source": "8c5ff014a2c69dec52c2b4fc487b745fe7228f66",
+    "run": 46145531684,
+    "job": 140980640026,
+    "contract": "PASS",
+    "tests": 33,
+    "publicationEnabled": false,
+    "publicReleaseJob": "skipped",
+    "releaseJob": 140980866320,
+    "sourceSnapshot": "714a7a7054b3872119e71663b7a5f270c889e178"
+  },
+  "candidateFastGate": {
+    "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "run": 46153826427,
+    "attempt": 1,
+    "rtcJob": 141005994850,
+    "uiJob": 141005994632,
+    "status": "completed",
+    "conclusion": "success",
+    "independentReaders": "PASS"
+  },
+  "footerFocusedSuite": {
+    "source": "93d5e39cae4bcb4e6be10cd3055ae9f950fec94b",
+    "compactMediaAndUITests": 12,
+    "startTests": 11,
+    "pass": 23,
+    "fail": 0,
+    "skip": 0,
+    "scope": "Conditional footer version geometry and Settings entry cleanup; production unchanged"
+  },
+  "candidateAcceptance": {
+    "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "run": 46153831409,
+    "attempt": 1,
+    "job": 141006010383,
+    "status": "completed",
+    "candidateAvailable": true,
+    "conclusion": "success",
+    "archives": {
+      "candidate": {
+        "artifact": 15267537325,
+        "bytes": 265258598,
+        "sha256": "72229be777286b44460f9f378506045e03916121ff756b1fef56e3efb1e76e10",
+        "files": 4
+      },
+      "verification": {
+        "artifact": 15267566986,
+        "bytes": 120082416,
+        "sha256": "5edb7969d774bb481d6bae738207ef6754add331d7d74d2c5b64a26f19d9d223",
+        "files": 1089
+      }
+    },
+    "packages": {
+      "dmg": {
+        "file": "Mouse-Browser-6.0.45-mac-arm64.dmg",
+        "bytes": 132868896,
+        "sha256": "8d8eb3b1020b849826798753414c630a292931ddc8310f3221001141ba0434da"
+      },
+      "zip": {
+        "file": "Mouse-Browser-6.0.45-mac-arm64.zip",
+        "bytes": 132929775,
+        "sha256": "6a00e9b46467e5f67f83cb88da11eedd26ea7ca3b9fe8aeaf170c292e31dedfb"
+      }
+    },
+    "platform": "darwin",
+    "arch": "arm64",
+    "signing": "ad-hoc",
+    "notarized": false,
+    "displayName": "Mouse",
+    "independentReaders": {
+      "status": "PASS",
+      "passed": 17,
+      "total": 17,
+      "elapsedMs": 328245,
+      "receiptBytes": 220609,
+      "receiptSHA256": "4fadf5634dc207bd40e95ec64417ac59c862d6ff0621577ff243902c365179e6",
+      "rawArchivesUnchanged": true,
+      "publisherUnchanged": true,
+      "scope": "offline source-artifact evidence verification; no publication or fresh installation"
+    }
+  },
+  "installedAccount": {
+    "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "run": 46153831409,
+    "attempt": 1,
+    "job": 141006010383,
+    "accountGate": "PASS",
+    "fullWorkflow": "success",
+    "scope": "14 distinct processes on one CI Mac, two logical device profiles, real owned HTTP/SQLite and OS storage",
+    "installedProcesses": 14,
+    "logicalDevices": 2,
+    "boundArtifacts": 62,
+    "checks": [
+      "real-http-sqlite-identity-and-native-avatar",
+      "installed-profile-relaunch-and-os-protected-credentials",
+      "clean-guest-after-logout",
+      "separate-native-cookie-and-local-storage-partitions",
+      "two-device-lightweight-workspace-sync",
+      "immediate-logout-final-settings-upload",
+      "missing-credential-startup-guard-before-window"
+    ],
+    "receiptSHA256": "12a13ecec8fa8b354f53ceca6abd34da641a3850c7a4afc59767de91e7e9593a",
+    "independentReader": "PASS"
+  },
+  "remaining": [
+    "Administrator applies reviewed HTTPS routes and external public readiness passes",
+    "Owner tests two physical Macs before public channel activation"
+  ],
+  "limitations": {
+    "ownerId": 1,
+    "ownerActivationRequired": true,
+    "touchIDAvailableInAdHocPackage": false,
+    "emailRecoveryImplemented": false,
+    "paidEntitlementImplemented": false,
+    "freeTransferBytes": 100000000000,
+    "syncMaximumBytes": 2097152,
+    "relay": false,
+    "someNATCombinationsUnsupported": true,
+    "receiveRequiresHardLinks": true,
+    "logoutDoesNotEraseOldLocalProfileDirectories": true
+  },
+  "delivery": {
+    "file": "Mouse-6.0.45-mac-arm64.dmg",
+    "bytes": 132868896,
+    "sha256": "8d8eb3b1020b849826798753414c630a292931ddc8310f3221001141ba0434da",
+    "byteIdenticalToCandidateDMG": true,
+    "publicChannelActivated": false,
+    "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "saved": true
+  },
+  "baselineProvenanceRegression": {
+    "source": "bd94460929b2e992202079536c128fc309bfd204",
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "skip": 0,
+    "previousWrongSourceReproduced": true,
+    "scope": "Actual report writer with synthetic download/install/process boundaries, bound to the accepted 6.0.44 source/version/package receipt; no native package executed locally"
+  },
+  "idleWorkRegression": {
+    "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "appearanceTests": 6,
+    "layoutAndTraceTests": 116,
+    "pass": 122,
+    "fail": 0,
+    "skip": 0,
+    "scope": "Actual mouse:save handler against real Store and actual layoutNow in focused harnesses; fresh equality, concurrent deduplication, failure retry, final flush barrier, closed Flash zero extra geometry, open Flash ordering, passive ACK trace. These changes are not claimed as the established cause of the prior numerical performance failure."
+  },
+  "desktopPerformance": {
+    "source": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "ok": true,
+    "criteria": {
+      "p95MaxMs": 250,
+      "maxMaxMs": 600,
+      "medianMustImprove": false,
+      "medianAllowanceMs": 16.666666666666668
+    },
+    "checks": {
+      "sameRunner": true,
+      "workloadMatched": true,
+      "zeroSwitchCaptures": true,
+      "medianWithinBudget": true,
+      "baselineWithinBudget": true,
+      "p95WithinBudget": true,
+      "maxWithinBudget": true,
+      "restored": true
+    },
+    "stages": [
+      {
+        "pages": 20,
+        "baseline": {
+          "count": 5,
+          "min": 49.61008299999958,
+          "p50": 64.30220800000097,
+          "p95": 65.00179200000275,
+          "max": 302.5327499999985
+        },
+        "candidate": {
+          "count": 5,
+          "min": 47.613499999999476,
+          "p50": 58.2791670000006,
+          "p95": 61.711208999997325,
+          "max": 77.48849999999948
+        },
+        "withinBudget": true
+      },
+      {
+        "pages": 50,
+        "baseline": {
+          "count": 10,
+          "min": 50.80975000000035,
+          "p50": 62.34016700000211,
+          "p95": 80.12395799999649,
+          "max": 116.83762500000012
+        },
+        "candidate": {
+          "count": 10,
+          "min": 46.54879199999414,
+          "p50": 67.68579200000022,
+          "p95": 104.54416599999968,
+          "max": 106.43108299999949
+        },
+        "withinBudget": true
+      }
+    ]
+  },
+  "sourcePullRequest": {
+    "number": 228,
+    "merged": true,
+    "head": "714a7a7054b3872119e71663b7a5f270c889e178",
+    "mergeCommit": "4a19d8a0dd2004175ab75660cc6fe9e007969765",
+    "mergeTreeEqualsAcceptedSourceTree": true
+  },
+  "supersededCandidates": [
+    {
+      "source": "93d5e39cae4bcb4e6be10cd3055ae9f950fec94b",
+      "run": 46148187209,
+      "fullCI": "success",
+      "independentAudit": "16/17; baselineSource incorrectly named 6.0.43 while package/version were 6.0.44; producer fixed in later source without modifying raw evidence"
+    },
+    {
+      "source": "bd94460929b2e992202079536c128fc309bfd204",
+      "run": 46151432724,
+      "fullCI": "failure",
+      "stage": "desktop-performance",
+      "median50Ms": {
+        "baseline": 66.45416600000317,
+        "candidate": 94.48233299999993,
+        "allowedDelta": 16.666666666666668
+      },
+      "causeEstablished": false
+    }
+  ]
+}

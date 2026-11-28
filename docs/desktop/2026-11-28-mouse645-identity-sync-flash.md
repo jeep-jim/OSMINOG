@@ -1,6 +1,6 @@
 # Mouse 6.0.45 — Flash, Mouse ID и перенос настроек
 
-28.11.2026. [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228), `mouse/645-flash-identity`. Рабочий Mac-кандидат; публикация и физический тест владельца ещё не подтверждены. Предыдущий [прототип](2026-11-28-mouse-flash-architecture.md) и PR 227 сохранены как история.
+28.11.2026. [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228), `mouse/645-flash-identity`. Mac-кандидат принят по CI и независимой проверке; source merged в `4a19d8a0dd2004175ab75660cc6fe9e007969765`. Публикация и физическая приёмка владельцем ещё не подтверждены. Предыдущий [прототип](2026-11-28-mouse-flash-architecture.md) и PR 227 сохранены как история.
 
 ## Поведение продукта
 
@@ -28,11 +28,36 @@ Flash открывается молнией рядом с существующи
 - `desktop/mouse-645-account-smoke.cjs` и `tools/mouse-645-account-verify.cjs`: установленный executable, независимое наблюдение PID, реальные HTTP/SQLite и OS storage, A/B/guest, второй профиль устройства, logout без ручного sync, pre-window guard.
 - `desktop/mouse-645-smoke.cjs`, `tools/mouse-645-verify.py`: нативный ввод и проверяемые изображения UI, sidebar/overlay barrier, updater visibility, appearance/restart. Все прежние Mac gates сохраняются.
 
-Source `3168cab700e7cdfa5aa93c202b3e4a641f414f0a`: [native run 46128119054](https://github.com/jeep-jim/OSMINOG/actions/runs/46128119054) SUCCESS — native compile, RTC transfer/interruption/resume и профиль. Первый full package run 46128731805 остановился до сборки на отсутствии нового Python test file; это не успешная установленная проверка. Последующий gate добавляет реальные account/relaunch проверки.
+Текущий source — `714a7a7054b3872119e71663b7a5f270c889e178`, tree `4671c084932f0939290f6db5898dd30d2ddff350`. [Полный CI 46153831409](https://github.com/jeep-jim/OSMINOG/actions/runs/46153831409), attempt 1, job 141006010383 — SUCCESS. Один независимый проход всех 17 групп — **17/17 PASS**, 328245 ms. SHA256 полного отчёта: `4fadf5634dc207bd40e95ec64417ac59c862d6ff0621577ff243902c365179e6`. Raw archives и frozen publisher не менялись. Merge tree совпадает с exact accepted source tree.
+
+| Проверка | Результат |
+|---|---|
+| [Native RTC и установленный UI, 46153826427](https://github.com/jeep-jim/OSMINOG/actions/runs/46153826427), attempt 1 | SUCCESS; независимые readers PASS. RTC передал 50331884 байта: 8388608 сохранены до прерывания, 41943276 переданы после нового рукопожатия при отключённых broker/STUN. Итоговые хеши совпали. |
+| UI текущего source | 25 file bindings, 19 нативных действий, 6 снимков; перезапуск PID 24051 → 24407. Снимки account-light и flash-dark просмотрены. |
+| Аккаунт установленного приложения | PASS: 14 процессов, два логических устройства, 62 связанных файла. Реальные HTTP/SQLite и OS storage; раздельные cookies/local storage, перенос настроек, последняя синхронизация на logout, проверка credentials до окна. |
+| Обновление и прежние функции | Полный CI прошёл: 44 → 45 через native updater и замена пакета с сохранением профиля; отдельный legacy-сценарий 629 → 45. Проверены прежние controls, layout, private, фильтры и темы. |
+| Производительность | Медиана 20 страниц: baseline 64.302208 ms, candidate 58.279167 ms; 50 страниц: 62.340167 → 67.685792 ms. Разрешённый прирост 16.666667 ms сохранён. На 50 страницах p95 104.544166 ms и max 106.431083 ms при пределах 250/600 ms. |
+| Адресные проверки | 6 тестов actual save handler/Store и 116 тестов layout/sidebar/trace: 122/122 PASS, без пропусков. Baseline provenance regression 10/10 PASS. |
+| Серверы source `f4fdf33` | 87/87 PASS; публичные HTTPS маршруты пока не подключены. |
+
+[Preflight receipt](evidence/mouse645-preflight.json) хранит source/run/job, SHA-256 и границы проверки. Оригинальные архивы сверены с GitHub API: candidate `15267537325` — 265258598 байт, SHA256 `72229be777286b44460f9f378506045e03916121ff756b1fef56e3efb1e76e10`; verification `15267566986` — 120082416 байт, SHA256 `5edb7969d774bb481d6bae738207ef6754add331d7d74d2c5b64a26f19d9d223`. Безопасно распакованы 4 и 1089 файлов.
+
+| Пакет | Байт | SHA-256 |
+|---|---:|---|
+| `Mouse-Browser-6.0.45-mac-arm64.dmg` | 132868896 | `8d8eb3b1020b849826798753414c630a292931ddc8310f3221001141ba0434da` |
+| `Mouse-Browser-6.0.45-mac-arm64.zip` | 132929775 | `6a00e9b46467e5f67f83cb88da11eedd26ea7ca3b9fe8aeaf170c292e31dedfb` |
+
+Оба пакета совпадают с `SHA256SUMS.txt`; manifest содержит точные source/run/attempt, darwin/arm64, ad-hoc и отображаемое имя Mouse. Файл для владельца `Mouse-6.0.45-mac-arm64.dmg` сохранён и является побайтной копией принятого DMG; имя файла не меняет установленное приложение.
+
+В 714 устранены повторная запись неизменённой темы и дополнительная геометрия закрытой Flash. Очередь сохранения сравнивает свежий Store, объединяет одинаковые параллельные сохранения и сохраняет barrier последней синхронизации. Добавленные layout ACK/Flash отметки пассивны. Предыдущий `bd94460` остановился на численном performance gate; его причина не установлена и не приписывается этим изменениям. Ошибка SHA43 в отчёте правильного baseline44 из `93d5e39` исправлена в producer; старые raw отчёты не менялись.
+
+Нативный выбор стола выполняется реальными нажатиями; обычный presentation соответствует опубликованному 44, предел RAF2 1500 ms сохранён. Чтение страницы ожидает существующий PageTone и актуальный документ, затем выполняет DOM/RGB/OS pixel assertions. Производственный PageTone и его бюджеты не менялись. CI на одном Mac не доказывает работу двух физических устройств, WAN или терабайтного объёма.
+
+Подготовлен неактивный [publisher PR 107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107), source `8c5ff014a2c69dec52c2b4fc487b745fe7228f66`. [CI 46145531684](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46145531684): 33/33 PASS, `publish=false`, release job skipped. Все 33 файла snapshot побайтно совпадают с exact Git source `714a7a7`. Exact source/RTC bindings, native account/UI и fresh public HTTPS/STUN обязательны; final pin пуст, `PUBLISH_OWNER` отсутствует. Публичный канал 45 выключен до готовности HTTPS и физической приёмки владельцем.
 
 ## Собственный сервер
 
-[Deploy 46127013296](https://github.com/jeep-jim/OSMINOG/actions/runs/46127013296), source `e274e20419962ce108f59ba0b3638b0635b43fd9`: отдельный `osminog`, `/opt/osminog/mouse-services`, Node v24.22.3, подписывающий ключ и SQLite вне Git. Релизы кода переключаются атомарно, данные и issuer сохраняются между ними.
+[Deploy 46129279736](https://github.com/jeep-jim/OSMINOG/actions/runs/46129279736), source `f4fdf335e58d8ce7d33fa523f76d8d4c301a8c2c`: отдельный `osminog`, `/opt/osminog/mouse-services`, Node v24.22.3, подписывающий ключ и SQLite вне Git. Релизы кода переключаются атомарно, данные и issuer сохраняются между ними.
 
 | Сервис | Адрес | MemoryMax | CPUQuota |
 |---|---|---:|---:|
@@ -40,9 +65,11 @@ Source `3168cab700e7cdfa5aa93c202b3e4a641f414f0a`: [native run 46128119054](http
 | Rendezvous | loopback TCP 8787 | 128 MiB | 15% |
 | STUN | UDP 3478 | 96 MiB | 10% |
 
-Лимиты HTTP/body/очередей/connections и дорогих password операций ограничивают нагрузку. Отключение signaling после прямого соединения не проксирует payload. Это общая VM с ограниченными процессами, а не отдельное физическое оборудование. [Read-only public probe](../../../infra/mouse-services/public-probe.py) проверяет website, pinned issuer, broker route и UDP STUN без создания аккаунтов/комнат.
+Лимиты HTTP/body/очередей/connections и дорогих password операций ограничивают нагрузку. Отключение signaling после прямого соединения не проксирует payload. Это общая VM с ограниченными процессами, а не отдельное физическое оборудование. [Read-only public probe](../../infra/mouse-services/public-probe.py) проверяет website, pinned issuer, broker route и UDP STUN без создания аккаунтов/комнат.
 
 ### Оставшееся подключение HTTPS
+
+Повторная проверка HTTPS 28.11.2026 в 21:45 KRAT: сайт 200; account и broker routes по-прежнему 404 HTML. Локальный UDP probe остановился на DNS (`gaierror`), поэтому он не переопределяет предыдущий CI STUN PASS и не доказывает отказ сервера.
 
 Own-user deploy не может менять root-owned `/etc/nginx/conf.d/mouse.black.conf`. Старые административные исключения закрыты; чужие ключи/сервисы не использовались. Подготовленный `infra/mouse-services/configure-https.py` добавляет только `/v1/accounts/` и `/v1/rooms` в существующий Mouse vhost, с rate/body/time limits, перезаписью trusted-proxy заголовков, отключённым access log и `nginx -t` до/после. При ошибке проверки возвращает исходный файл. Автоматический deploy не запускает этот скрипт.
 
@@ -52,8 +79,50 @@ SHA256 подготовленного скрипта: `ebd8e032a9f62adb303d6c169
 
 Одна операция администратора: скопировать подготовленный скрипт в свой root-owned каталог, проверить SHA256 копии и применить с `--expected-sha256` выше. Если vhost уже изменился, скрипт остановится; нужно перечитать конфигурацию, а не обходить проверку. После применения обязателен `public-probe.py --require-ready` и реальная регистрация/передача до изменения канала обновления.
 
+Команды для существующей административной Bash-консоли на сервере Mouse; агент их не выполнял:
+
+```bash
+set -euo pipefail
+test "$(id -u)" -eq 0
+umask 077
+install -d -o root -g root -m 0700 /root/mouse645-reviewed
+install -o root -g root -m 0600 \
+  /opt/osminog/mouse-services/current/infra/mouse-services/configure-https.py \
+  /root/mouse645-reviewed/configure-https.py
+printf '%s  %s\n' \
+  'ebd8e032a9f62adb303d6c16929b6244e1394d74c216de62097d5dc8ef90b4fc' \
+  '/root/mouse645-reviewed/configure-https.py' | sha256sum --check
+python3 -I /root/mouse645-reviewed/configure-https.py \
+  --expected-sha256 29a0aa79051a08d854c66c5422d7381f2213fca42f2c3fc6dc9da7ff8b69c65e \
+  --check-only
+python3 -I /root/mouse645-reviewed/configure-https.py \
+  --expected-sha256 29a0aa79051a08d854c66c5422d7381f2213fca42f2c3fc6dc9da7ff8b69c65e
+```
+
+Ожидаемый маркер — `MOUSE_645_HTTPS_ROUTES_APPLIED`. Ошибка `systemctl reload nginx` сама по себе не откатывает файл: при ошибке проверить текущее состояние и backup, не повторять вслепую с новым hash. После применения, с внешней машины в checkout проекта:
+
+```bash
+python3 infra/mouse-services/public-probe.py \
+  --output mouse645-public-readiness.json --require-ready
+```
+
+Успех означает `ready: true`: сайт HTTPS 200, account info JSON 200 с точным pinned issuer, broker JSON 404 `NOT_FOUND` (ожидаемый read-only ответ), UDP STUN Binding Success. Этот probe не создаёт аккаунтов/комнат и не передаёт файлы. ID 1 активируется владельцем через «У меня есть код активации владельца» с кодом из закрытого серверного каталога и своим паролем; сам код в Git/чат/логи не переносить.
+
 ## Материальные пределы
 
 Без TURN некоторые NAT/firewall комбинации не соединятся. Реальная скорость ограничена каналами и дисками двух устройств. Приём сейчас требует hard links; неподдерживаемая файловая система отклоняется до payload. Для первого теста использовать внутренние диски Mac.
 
-Touch ID реализован через защищённый Keychain ACL с проверкой доступности. Текущий ad-hoc пакет без entitlement не имеет такого доступа; пароль/код восстановления остаются рабочим способом входа. Реальная биометрия, почтовое восстановление, две физические машины, WAN и терабайтный объём ещё не подтверждены. Не отключать защиту macOS и sandbox. Windows/Linux остаются опубликованными 6.0.42.
+Touch ID реализован через защищённый Keychain ACL с проверкой доступности. Текущий ad-hoc пакет без entitlement не имеет такого доступа; пароль/код восстановления остаются рабочим способом входа. Почтовое восстановление не реализовано. Реальная биометрия, две физические машины, WAN и терабайтный объём ещё не подтверждены. Не отключать защиту macOS и sandbox. Windows/Linux остаются опубликованными 6.0.42.
+
+## Проверка владельцем на двух Mac
+
+После успешного подключения публичных HTTPS routes, на двух Mac Apple Silicon:
+
+1. Открыть настройки, затем карточку профиля внизу. Для нового аккаунта выбрать «Создать Mouse ID», указать имя и свой пароль, при желании фото. ID 1 требует опции «У меня есть код активации владельца»; без неё обычная регистрация выдаёт ID от 2.
+2. Сохранить Mouse ID и показанный код восстановления отдельно от устройства, подтвердить «Я сохранил код». Секретный код активации и пароль не передавать в чат или отчёт.
+3. На первом Mac изменить сетку, закладки и оформление; нажать «Синхронизировать» и дождаться статуса «Синхронизировано». На втором войти с тем же ID и паролем, проверить перенесённые настройки после перезапуска.
+4. На втором Mac выбрать «Выйти из аккаунта»: должен открыться чистый гостевой профиль. При входе другого аккаунта первый профиль не должен появляться. Прежние локальные файлы и каталоги не удаляются и не являются облачной копией.
+5. Открыть Флэш молнией рядом с загрузками на обоих Mac. На первом выбрать небольшую папку, найти свой второй компьютер в устройствах или передать одноразовое приглашение. На втором проверить отправителя, подтвердить список файлов и выбрать папку на внутреннем диске.
+6. Сверить полученные файлы, затем проверить прерывание и возобновление с новым приглашением/повторным согласием. Для передачи без аккаунта вручную сравнить код на обоих устройствах.
+
+Это отдельная физическая приёмка: CI с двумя логическими устройствами её не заменяет. Windows/Linux, WAN и терабайтный объём проверяются позже по отдельному поручению. При проблеме нужны текст ошибки, этап, версия/macOS и тип соединения; пароли, recovery/bootstrap и токены в отчёт не включать.
