@@ -2,6 +2,16 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label){for(let n=0;n<200;n++){if(await fn())return;await sleep(60);}throw Error('Timed out '+label);}
+async function closeStartModal({button,close,click,js,browser,overlayGate,wait=until}){
+ await click(close);await wait(()=>!overlayGate.blocked&&browser.panels.length>0,'modal closes and pages resume');
+ // The permanent update entry opens inside the nonmodal Settings sidebar.
+ // Dismissing its modal leaves that sidebar open; close it through its actual
+ // control before later footer cases and the next Settings toggle.
+ if(button==='#settings-sidebar-update'){
+  await click('#settings-dialog [data-close-dialog]');
+  await wait(()=>js('!document.querySelector("#settings-dialog").open&&!MouseTest.model.settingsOpen'),'update settings closes before next footer action');
+ }
+}
 async function clickShellTarget({win,js,selector,wait=until,pause=sleep}){
  const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');win.focus();win.webContents.focus();
  // Settings can grow beyond its scrollport. Prepare and hit-test the actual
@@ -67,7 +77,7 @@ module.exports=async({app,win,browser,store,libraryService,overlayGate,startServ
   // The old one-shot hide() design fails this check. A busy guest/resize may
   // deliver an obsolete layout after the dialog is already visible.
   browser.layout(stale);browser.emit();win.emit('resize');await sleep(150);noGuestAboveModal();
-  await click(close);await until(()=>!overlayGate.blocked&&browser.panels.length>0,'modal closes and pages resume');
+  await closeStartModal({button,close,click,js,browser,overlayGate});
  }
  await click('#desktops-button');await until(()=>js('document.querySelector("#desktop-tray").dataset.motion==="open"'),'Nora ready');assert.equal(await js('!!document.querySelector("#desk-settings")'),false,'Nora has no settings gear');await click('#desks-close');await until(()=>js('!MouseTest.desktopUI.holdsNative&&!document.querySelector("#desktop-tray").open'),'Nora closes before footer settings');
  await click('#settings-button');await until(()=>js('document.querySelector("#settings-dialog").open'),'footer opens browser settings');await until(()=>!overlayGate.blocked&&browser.panels.length>0,'settings retains live native pages');assert.equal(await js('document.querySelector("#settings-dialog").matches(":modal")'),false);assert.equal(await js('document.querySelector("#desktop-tray").open'),false);await click('#settings-dialog [data-close-dialog]');await until(()=>!overlayGate.blocked&&browser.panels.length>0,'settings closes and pages resume');
@@ -116,3 +126,4 @@ module.exports=async({app,win,browser,store,libraryService,overlayGate,startServ
 };
 module.exports.selectNativeLayout=selectNativeLayout;
 module.exports.clickShellTarget=clickShellTarget;
+module.exports.closeStartModal=closeStartModal;
