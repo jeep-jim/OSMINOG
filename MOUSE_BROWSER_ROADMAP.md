@@ -1,10 +1,10 @@
 # Mouse — рабочая сводка
 
-28.11.2026, KRAT (UTC+7). **Mac 6.0.45 принят для теста владельцем: Mouse ID, Flash и перенос настроек.** [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228) merged. Публично Mac 6.0.44 / Windows и Linux 6.0.42. Публичный канал 45 ещё не изменён. Сводка ≤8000 UTF-8 байт.
+28.11.2026, KRAT (UTC+7). **Mac 6.0.45 принят для теста владельцем: Mouse ID, Flash и перенос настроек.** [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228) merged. Публично Mac 6.0.44 / Windows и Linux 6.0.42. Публичные каналы 45 ещё не изменены; готовность Windows проверяется отдельно. Сводка ≤8000 UTF-8 байт.
 
 ## Постоянные решения
 
-- Код: `jeep-jim/OSMINOG`, выпуски: `jeep-jim/OSMINOG-Releases`. Только Mac Apple Silicon до проверки владельцем двух Mac; Windows/Linux не разрабатывать, не собирать и не публиковать без команды.
+- Код: `jeep-jim/OSMINOG`, выпуски: `jeep-jim/OSMINOG-Releases`. Новая команда владельца 28.11: довести 6.0.45 до совпадения функций macOS arm64 и Windows x64; Linux оставить 6.0.42. Выпуск только после Windows NSIS, сохранности профилей, Mouse ID/Flash и рабочих HTTPS маршрутов.
 - Имя установленного приложения — **Mouse**. Сохранять App ID, исходный профиль `Trader OS`, update paths и прежние пакеты. Маскот, очки и Dock без просьбы не менять.
 - Tile Search, Agent Mouse/Local MCP/терминал/модельные подключения и Wallet/Web3 удалены. Старые ТЗ их не возвращают; сайты ИИ-панели остаются.
 - [Desktop-правила](desktop/AGENTS.md). Большие прежние журналы целиком не загружать. История — в Git; [архив корневых правил](docs/context/2026-11-28-root-instructions-history.md).
@@ -32,6 +32,9 @@ Flash — молния у боковых панелей; sandboxed native view. 
 Постоянная кнопка версии снизу убрана; появляется при доступном обновлении/его загрузке. Версия и проверка обновления остаются внизу настроек. Локализованное имя **Mouse**, внутренние bundle/executable/update identifiers совместимы с 44.
 
 ## Доказательства и блокер
+
+- [Windows parity PR 230](https://github.com/jeep-jim/OSMINOG/pull/230): код Mouse ID, sync, Flash включён на Windows; версия NSIS 6.0.45 и нативные CI gates обеих платформ. **Это кандидат, не публикация**, результаты CI/установки ещё не подтверждены. Windows сохраняет свой профиль, AppID, update feed и внутреннее имя exe.
+
 
 - Source `714a7a7054b3872119e71663b7a5f270c889e178`, merge `4a19d8a0dd2004175ab75660cc6fe9e007969765`: [полный Mac 46153831409](https://github.com/jeep-jim/OSMINOG/actions/runs/46153831409) и [RTC/UI 46153826427](https://github.com/jeep-jim/OSMINOG/actions/runs/46153826427) SUCCESS, attempt 1. Независимые readers 17/17 PASS; package/source/ZIP SHA проверены. DMG 132868896 B, SHA `8d8eb3b1020b849826798753414c630a292931ddc8310f3221001141ba0434da`. Прежние бюджеты сохранены; 122 адресных теста PASS.
 - Серверы source `f4fdf335e58d8ce7d33fa523f76d8d4c301a8c2c`: [deploy 46129279736](https://github.com/jeep-jim/OSMINOG/actions/runs/46129279736) SUCCESS. Отдельный osminog, `/opt/osminog/mouse-services`, systemd user limits: identity 256 MiB/25%, broker 128 MiB/15%, STUN 96 MiB/10%. Приватные ключи/SQLite вне Git; сайт 200, публичный UDP STUN PASS.
