@@ -166,6 +166,60 @@ class BaselineCleanupTests(unittest.TestCase):
 
 
 class BaselineProvenanceTests(unittest.TestCase):
+    def test_mac_main_records_the_exact_published644_source_version_and_package(self):
+        accepted = json.loads((Path(__file__).resolve().parents[1] /
+                               'docs/desktop/evidence/mouse644-publisher-acceptance.json').read_text())
+        self.assertIs(accepted['ok'], True)
+        name = 'Mouse-Browser-6.0.44-mac-arm64.dmg'
+        published = accepted['publication']['canonicalPackages'][name]
+        expected_package = {'name': name, 'tag': 'quadro-macos-v6.0.44-arm64',
+                            'size': published['size'], 'sha256': published['sha256']}
+        downloaded, installed = [], []
+        with tempfile.TemporaryDirectory() as directory:
+            parent = Path(directory)
+            output = parent / 'reports'
+
+            def download(baseline, root):
+                downloaded.append(copy.deepcopy(baseline))
+                package = root / baseline['name']
+                package.write_bytes(b'synthetic package; never downloaded or executed')
+                return package
+
+            def install(package, target, _root, version, stage):
+                installed.append({'name': package.name, 'version': version, 'stage': stage})
+                executable = target / 'Contents/MacOS/Mouse Browser'
+                executable.parent.mkdir(parents=True)
+                executable.write_bytes(b'synthetic installed file; never executed')
+                return executable
+
+            def measure(_executable, _profile, raw, _env):
+                _, process = fixture(raw, version=accepted['version'], target_platform='darwin')
+                for report_name in B.REPORTS:
+                    path = raw / report_name
+                    report = json.loads(path.read_text())
+                    report['arch'] = 'arm64'
+                    path.write_text(json.dumps(report))
+                return process
+
+            with patch.dict(os.environ, {'CI': 'true', 'RUNNER_TEMP': str(parent)}), \
+                 patch.object(B.sys, 'platform', 'darwin'), \
+                 patch.object(B.U, 'VERSION', B.U.CURRENT_VERSIONS['darwin']), \
+                 patch.object(B.U, 'download_baseline', side_effect=download), \
+                 patch.object(B.U, 'mac_install', side_effect=install), \
+                 patch.object(B, 'measure', side_effect=measure), redirect_stdout(io.StringIO()):
+                self.assertEqual(B.main(['--output', str(output)]), 0)
+            actual = json.loads((output / B.NAME).read_text())
+
+        self.assertIs(actual['ok'], True)
+        self.assertEqual((actual['version'], actual['platform'], actual['arch']),
+                         ('6.0.45', 'darwin', 'arm64'))
+        self.assertEqual({'version': actual['baselineVersion'], 'source': actual['baselineSource'],
+                          'package': actual['baseline']},
+                         {'version': accepted['version'], 'source': accepted['source'],
+                          'package': {**expected_package, 'url': published['url']}})
+        self.assertEqual(downloaded, [expected_package])
+        self.assertEqual(installed, [{'name': name, 'version': accepted['version'], 'stage': 'baseline'}])
+
     def test_native_process_identity_is_bound_to_raw_previous_version_reports(self):
         with tempfile.TemporaryDirectory() as directory:
             path, process = fixture(directory)
