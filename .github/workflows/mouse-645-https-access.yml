@@ -44,7 +44,26 @@ jobs:
           ssh "${ssh_args[@]}" osminog@151.248.113.177 'python3 -I -' < infra/mouse-services/https-access-probe.py | tee "$RUNNER_TEMP/mouse-https-access.json"
           python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["user"]=="osminog" and x["uid"]!=0 and x["readOnly"] is True' "$RUNNER_TEMP/mouse-https-access.json"
       - name: Check public Mouse endpoints without creating accounts or rooms
-        run: python3 -I infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse-https-public-probe.json"
+        run: python3 -I infra/mouse-services/public-probe.py --require-ready --output "$RUNNER_TEMP/mouse-https-public-probe.json"
+      - name: Verify the retained public installer channels
+        run: |
+          python3 -I - <<'PY'
+          import datetime, hashlib, json, os, pathlib, urllib.request
+          url = 'https://mouse.black/downloads.json'
+          with urllib.request.urlopen(url, timeout=15) as response:
+              assert response.status == 200 and response.geturl() == url
+              raw = response.read(65537)
+          assert len(raw) <= 65536
+          catalog = json.loads(raw)
+          assert catalog.get('schema') == 1 and len(catalog.get('files', [])) == 3
+          versions = {item['platform']: item['version'] for item in catalog['files']}
+          assert versions == {'macos': '6.0.44', 'windows': '6.0.42', 'linux': '6.0.42'}
+          result = {'schema': 1, 'checkedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    'purpose': 'published_channels_unchanged_after_https', 'httpStatus': 200,
+                    'versions': versions, 'catalogSha256': hashlib.sha256(raw).hexdigest(), 'ok': True}
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'mouse-public-catalog.json').write_text(json.dumps(result) + '\n')
+          print(json.dumps(result))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -52,5 +71,6 @@ jobs:
           path: |
             ${{ runner.temp }}/mouse-https-access.json
             ${{ runner.temp }}/mouse-https-public-probe.json
+            ${{ runner.temp }}/mouse-public-catalog.json
           if-no-files-found: ignore
           retention-days: 7
