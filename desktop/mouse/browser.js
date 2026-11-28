@@ -191,8 +191,8 @@
   progressUI?.render();globalThis.MouseDesktopSlide?.trace?.('layout.progress');snapPaneLayout();globalThis.MouseDesktopSlide?.trace?.('layout.snapped');
   const noraHeld=desktopUI?.holdsNative===true,otherModal=document.querySelector('dialog[open]:not([data-nonmodal]):not(#desktop-tray)');
   // This existing direct return is not awaited: hidden-path layout.end marks
-  // dispatch/body return. Only layout.geometry -> layout.end spans the IPC await.
-  if(m.drag||m.swapDrag||otherModal||(!noraHeld&&overlays.active())){globalThis.MouseDesktopSlide?.trace?.('layout.hidden');await flashUI?.layout({visible:false});return N.browser('layout',{panels:[]});}
+  // dispatch/body return. Ordinary layout.native.ack follows the fulfilled IPC.
+  if(m.drag||m.swapDrag||otherModal||(!noraHeld&&overlays.active())){globalThis.MouseDesktopSlide?.trace?.('layout.hidden');if(m.flashOpen){globalThis.MouseDesktopSlide?.trace?.('layout.flash.begin');await flashUI?.layout({visible:false});globalThis.MouseDesktopSlide?.trace?.('layout.flash.end');}return N.browser('layout',{panels:[]});}
   chromeControls?.round();globalThis.MouseDesktopSlide?.trace?.('layout.rounded');const panels=[],themeColors=getComputedStyle(document.documentElement),roundColor=(themeColors.getPropertyValue('--mouse-grid-seam')||themeColors.getPropertyValue('--line')).trim(),workspaceBounds=$('#workspace').getBoundingClientRect(),roundGradient=MouseAppearance.workspaceGradient?.(m.appearance,m.theme,workspaceBounds,{dim:(m.libraryOpen||m.settingsOpen||m.flashOpen)?0.14:0});
   for(const pane of m.focusAI?[]:document.querySelectorAll('.pane')){
    const id=paneTabId(pane.dataset.pane);if(!tab(id)||tab(id).internal)continue;
@@ -221,7 +221,8 @@
    p.height=Math.max(0,Math.min(p.y+p.height,zoom.top-2)-p.y);p.roundBottom=0;
    if(p.clip)p.clip.height=Math.max(0,Math.min(p.clip.y+p.clip.height,p.y+p.height)-p.clip.y);
   }}}
-  globalThis.MouseDesktopSlide?.trace?.('layout.geometry');await N.browser('layout',{panels});await flashUI?.layout({visible:!m.focusPane&&!m.focusAI,exclusions:[addressBounds,hint,feedback.bounds(),desktopUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds()]});
+  globalThis.MouseDesktopSlide?.trace?.('layout.geometry');await N.browser('layout',{panels});globalThis.MouseDesktopSlide?.trace?.('layout.native.ack');
+  if(m.flashOpen){globalThis.MouseDesktopSlide?.trace?.('layout.flash.begin');await flashUI?.layout({visible:!m.focusPane&&!m.focusAI,exclusions:[addressBounds,hint,feedback.bounds(),desktopUI?.bounds(),zoomUI?.bounds(),toneUI?.bounds(),inputLanguageUI?.bounds()]});globalThis.MouseDesktopSlide?.trace?.('layout.flash.end');}
   }finally{globalThis.MouseDesktopSlide?.trace?.('layout.end');}
  }
 

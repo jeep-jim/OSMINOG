@@ -315,6 +315,15 @@ test('switch trace requires both native test mode and a running monitor, and ign
  monitor.trace('render.end');assert.equal(reads,4);assert.deepEqual(monitor.stop().switchTrace,trace);monitor.trace('switch.begin');assert.equal(reads,4);assert.equal(monitor.scheduled,1);
 });
 
+test('native layout acknowledgement and Flash work remain separate passive switch observations',()=>{
+ const phases=['switch.begin','layout.geometry','layout.native.ack','layout.flash.begin','layout.flash.end','layout.end','switch.end'];
+ let reads=0;const monitor=monitorHarness({nativeTest:true,now:()=>++reads});monitor.start();
+ for(const phase of phases)monitor.trace(phase,999);
+ assert.equal(monitor.scheduled,1,'The new observations must not schedule another frame');assert.equal(monitor.pending.size,1);
+ const result=monitor.stop();assert.deepEqual(result.switchTrace.records,phases.map((phase,index)=>({phase,at:index+1})));assert.equal(reads,phases.length);assert.equal(result.frames,0);assert.equal(monitor.pending.size,0);
+ const disabled=monitorHarness();disabled.start();for(const phase of phases)disabled.trace(phase);assert.equal(disabled.stop().switchTrace,undefined);assert.equal(disabled.scheduled,1);
+});
+
 test('Mac timeline anchors use actual PerformanceMark timestamps at the existing switch boundaries without extra frames',()=>{
  let now=10,markTime=10.125;const monitor=monitorHarness({nativeTest:true,timeline:true,now:()=>now++,markNow:()=>markTime++});monitor.start();
  monitor.trace('render.begin');monitor.trace('switch.begin');monitor.trace('layout.geometry');monitor.trace('layout.end');monitor.trace('switch.end');
