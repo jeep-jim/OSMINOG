@@ -7,7 +7,18 @@ const GENERATION=/^[a-f0-9]{32}$/;
 function accountId(value){if(!Number.isSafeInteger(value)||value<1||value>999999999999999)throw Error('Некорректный Mouse ID');return value;}
 function directorySync(value){fs.mkdirSync(value,{recursive:true,mode:0o700});const s=fs.lstatSync(value);if(!s.isDirectory()||s.isSymbolicLink())throw Error('Unsafe Mouse profile directory');}
 function guestGeneration(value){if(value!==null&&(typeof value!=='string'||!GENERATION.test(value)))throw Error('Invalid Mouse guest generation');return value;}
-async function syncDirectory(value){const h=await fsp.open(value,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));try{if(!(await h.stat()).isDirectory())throw Error('Unsafe Mouse profile directory');await h.sync();}finally{await h.close();}}
+async function syncDirectory(value){
+ // Node cannot fsync a directory on Windows. Persist the file before rename;
+ // still reject symlink/reparse-point directory replacements.
+ if(process.platform==='win32'){
+  const stat=await fsp.lstat(value);
+  if(!stat.isDirectory()||stat.isSymbolicLink())throw Error('Unsafe Mouse profile directory');
+  return;
+ }
+ const h=await fsp.open(value,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
+ try{if(!(await h.stat()).isDirectory())throw Error('Unsafe Mouse profile directory');await h.sync();}
+ finally{await h.close();}
+}
 function readSelector(filename){
  let descriptor;
  try{
