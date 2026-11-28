@@ -1,6 +1,7 @@
 """Local transaction failures: no SSH, real nginx, Docker or production paths."""
 import copy
 import importlib.util
+import json
 import os
 import signal
 import stat
@@ -191,6 +192,107 @@ class CommandAndIncludeGuards(unittest.TestCase):
             includes, paths = T.nginx_inputs()
         self.assertEqual(paths, ['/etc/example/fullchain.pem', '/etc/example/key.pem'])
         self.assertEqual(len(includes), 2)
+
+
+class ServingContainerGuards(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.ingress = Path(self.directory.name) / 'avtocena-prepare.conf'
+        self.ingress.write_text('server {\n  proxy_pass http://127.0.0.1:3004;\n}\n')
+        self.revision = 'd' * 40
+        self.container = {'id': 'b' * 64, 'name': '/avtocena-china-next-' + self.revision[:12] + '-12345678',
+                          'image': 'sha256:' + 'e' * 64, 'running': True, 'pid': 456,
+                          'startedAt': '2026-11-28T11:19:00Z', 'restartCount': 0,
+                          'portBindings': {'3000/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '3004'}]},
+                          'labels': {'application': 'web', 'role': 'independent-china', 'revision': self.revision}}
+        # The old avtocena-production container may still exist while stopped.
+        # Its stale binding is unrelated to the port actually serving the site.
+        self.rows = [{'id': 'a' * 64, 'portBindings': {'3000/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '3001'}]}},
+                     {'id': self.container['id'], 'portBindings': self.container['portBindings']}]
+        self.calls = []
+
+        def command(args, **kwargs):
+            self.calls.append(args)
+            if args[:3] == ['docker', 'ps', '-a']:
+                return ('\n'.join(row['id'] for row in self.rows).encode(), 0)
+            self.assertEqual(args[:5], ['docker', 'inspect', '--type', 'container', '--format'])
+            self.assertNotIn('.Config.Env', args[5])
+            if '"running"' in args[5]:
+                self.assertEqual(args[6:], [self.container['id']])
+                return json.dumps(self.container).encode(), 0
+            self.assertEqual(sorted(args[6:]), sorted(row['id'] for row in self.rows))
+            return '\n'.join(json.dumps(row) for row in self.rows).encode(), 0
+
+        patches = [mock.patch.object(T, 'AVTOCENA_INGRESS', self.ingress),
+                   mock.patch.object(T, 'command', side_effect=command),
+                   mock.patch.object(T, 'avtocena_health', return_value=self.revision),
+                   mock.patch.object(T, 'upstream_health', return_value=self.revision)]
+        self.active = [patch.start() for patch in patches]
+        for patch in patches:
+            self.addCleanup(patch.stop)
+        self.https, self.upstream = self.active[2:]
+
+    def select(self):
+        return T.serving_container([str(self.ingress)])
+
+    def test_legacy_name_is_irrelevant_when_unique_current_port_owner_is_healthy(self):
+        container, ingress, revision = self.select()
+        self.assertEqual(container['id'], 'b' * 64)
+        self.assertEqual(container, self.container)
+        self.assertEqual(ingress['port'], 3004)
+        self.assertEqual(ingress['sha256'], T.sha(self.ingress.read_bytes()))
+        self.assertEqual(revision, self.revision)
+        self.assertEqual(len(self.calls), 3)
+        self.upstream.assert_called_once_with(3004)
+
+    def test_another_container_claiming_serving_port_is_ambiguous_even_if_stopped(self):
+        self.rows.append({'id': 'c' * 64, 'portBindings': copy.deepcopy(self.container['portBindings'])})
+        with self.assertRaisesRegex(T.GuardError, 'avtocena_serving_container_ambiguous'):
+            self.select()
+        self.assertEqual(len(self.calls), 2)
+        self.https.assert_not_called()
+
+    def test_non_loopback_binding_is_not_accepted(self):
+        self.container['portBindings']['3000/tcp'][0]['HostIp'] = '0.0.0.0'
+        with self.assertRaisesRegex(T.GuardError, 'avtocena_serving_binding_mismatch'):
+            self.select()
+        self.https.assert_not_called()
+
+    def test_wrong_internal_container_port_is_not_accepted(self):
+        self.container['portBindings']['8080/tcp'] = self.container['portBindings'].pop('3000/tcp')
+        with self.assertRaisesRegex(T.GuardError, 'avtocena_serving_binding_mismatch'):
+            self.select()
+
+    def test_application_role_and_revision_labels_are_required(self):
+        for key, value in [('application', 'other'), ('role', 'production'), ('revision', 'invalid')]:
+            with self.subTest(label=key):
+                old = self.container['labels'][key]
+                self.container['labels'][key] = value
+                with self.assertRaisesRegex(T.GuardError, 'avtocena_serving_labels_mismatch'):
+                    self.select()
+                self.container['labels'][key] = old
+        self.https.assert_not_called()
+
+    def test_https_revision_must_equal_selected_container_revision(self):
+        self.https.return_value = 'f' * 40
+        with self.assertRaisesRegex(T.GuardError, 'avtocena_https_revision_mismatch'):
+            self.select()
+        self.upstream.assert_not_called()
+
+    def test_direct_upstream_revision_must_equal_https_and_container(self):
+        self.upstream.return_value = 'f' * 40
+        with self.assertRaisesRegex(T.GuardError, 'avtocena_upstream_revision_mismatch'):
+            self.select()
+
+    def test_ambiguous_or_out_of_scope_nginx_ports_fail_before_docker(self):
+        for content in ('proxy_pass http://127.0.0.1:3004;\nproxy_pass http://127.0.0.1:3005;\n',
+                        'proxy_pass http://127.0.0.1:8788;\n'):
+            with self.subTest(content=content):
+                self.ingress.write_text(content)
+                with self.assertRaisesRegex(T.GuardError, 'avtocena_ingress_backend_ambiguous'):
+                    self.select()
+        self.assertEqual(self.calls, [])
 
 
 if __name__ == '__main__':
