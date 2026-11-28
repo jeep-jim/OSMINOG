@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-28.11.2026, KRAT (UTC+7). **Mac 6.0.45 принят для теста владельцем: Mouse ID, Flash и перенос настроек.** [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228) merged. Публично Mac 6.0.44 / Windows и Linux 6.0.42. Публичный канал 45 ещё не изменён. Сводка ≤8000 UTF-8 байт.
+28.11.2026, 22:56 KRAT (UTC+7). **Mac 6.0.45 принят для теста владельцем: Mouse ID, Flash и перенос настроек.** [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228) merged. Публично Mac 6.0.44 / Windows и Linux 6.0.42. Публичный канал 45 ещё не изменён. Сводка ≤8000 UTF-8 байт.
 
 ## Постоянные решения
 
@@ -31,11 +31,11 @@ Flash — молния у боковых панелей; sandboxed native view. 
 
 Постоянная кнопка версии снизу убрана; появляется при доступном обновлении/его загрузке. Версия и проверка обновления остаются внизу настроек. Локализованное имя **Mouse**, внутренние bundle/executable/update identifiers совместимы с 44.
 
-## Доказательства и блокер
+## Доказательства и следующий шаг
 
 - Source `714a7a7054b3872119e71663b7a5f270c889e178`, merge `4a19d8a0dd2004175ab75660cc6fe9e007969765`: [полный Mac 46153831409](https://github.com/jeep-jim/OSMINOG/actions/runs/46153831409) и [RTC/UI 46153826427](https://github.com/jeep-jim/OSMINOG/actions/runs/46153826427) SUCCESS, attempt 1. Независимые readers 17/17 PASS; package/source/ZIP SHA проверены. DMG 132868896 B, SHA `8d8eb3b1020b849826798753414c630a292931ddc8310f3221001141ba0434da`. Прежние бюджеты сохранены; 122 адресных теста PASS.
 - Серверы source `f4fdf335e58d8ce7d33fa523f76d8d4c301a8c2c`: [deploy 46129279736](https://github.com/jeep-jim/OSMINOG/actions/runs/46129279736) SUCCESS. Отдельный osminog, `/opt/osminog/mouse-services`, systemd user limits: identity 256 MiB/25%, broker 128 MiB/15%, STUN 96 MiB/10%. Приватные ключи/SQLite вне Git; сайт 200, публичный UDP STUN PASS.
-- HTTPS `/v1/accounts/` и `/v1/rooms` ещё не подключены: Mouse vhost root-owned, osminog не может его менять. Скрипт одной административной операции подготовлен; автоматический deploy его не запускает. АвтоЦена/её ключи/root-исключения не использовать.
+- HTTPS подключён: [применение 46162005031](https://github.com/jeep-jim/AvtoCena/actions/runs/46162005031) `APPLIED`; [окончательная проверка 46162481323](https://github.com/jeep-jim/OSMINOG/actions/runs/46162481323) в 22:56 KRAT — `ready=true`, каталог Mac 644 / Win/Linux 642. Изменён только Mouse-vhost; runtime АвтоЦены и 39 записей защищённого перечня совпали, права osminog прежние, временный admin workflow удалён. [Доказательства](docs/desktop/2026-11-28-mouse645-https-activation.md).
 - Account на `714a7a7`: 14 процессов A/B/guest/second-device PASS, 62 file bindings. Текущий performance PASS с прежними бюджетами. Физические два Mac, WAN/TB и Touch ID не подтверждены.
 
 ## Принятый Mac 44 и сайт

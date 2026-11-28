@@ -1,0 +1,8 @@
+{
+"run": 46162481323,
+"job": 141032661574,
+"source": "1bdd7fdee7cc2914ab763a0978c1f99324c9e471",
+"public": {"schema": 1, "checkedAt": "2026-11-28T15:56:40.932719+00:00", "website": {"status": 200, "ok": true}, "identity": {"status": 200, "json": true, "ok": true, "pinnedIssuerMatches": true}, "broker": {"status": 404, "json": true, "ok": true}, "stun": {"host": "mouse.black", "port": 3478, "transport": "udp", "ok": true, "responseBytes": 40, "attempts": 1}, "accountsCreated": 0, "transferRoomsCreated": 0, "filesUploaded": 0, "ready": true},
+"catalog": {"schema": 1, "checkedAt": "2026-11-28T15:56:41.715388+00:00", "purpose": "published_channels_unchanged_after_https", "httpStatus": 200, "versions": {"macos": "6.0.44", "windows": "6.0.42", "linux": "6.0.42"}, "catalogSha256": "0f051cd4c3a586a9794c4a7d376c0089fd4b4b1790c38f93567b3196b040503a", "ok": true},
+"ownAccess": {"mouseVhost": {"accountsLocationPresent": true, "gid": 0, "mode": "0o644", "readable": true, "roomsLocationPresent": true, "sha256": "dc44dda90944a804d7e5e12eefb54f884018cd6df514b6b3374df044cd9d9870", "uid": 0, "writable": false}, "readOnly": true, "sudo": {"exitCode": 1, "installed": true, "nonInteractiveListingSucceeded": false, "reason": "not_permitted"}, "uid": 1000, "user": "osminog"}
+}

@@ -38,7 +38,7 @@ Flash открывается молнией рядом с существующи
 | Обновление и прежние функции | Полный CI прошёл: 44 → 45 через native updater и замена пакета с сохранением профиля; отдельный legacy-сценарий 629 → 45. Проверены прежние controls, layout, private, фильтры и темы. |
 | Производительность | Медиана 20 страниц: baseline 64.302208 ms, candidate 58.279167 ms; 50 страниц: 62.340167 → 67.685792 ms. Разрешённый прирост 16.666667 ms сохранён. На 50 страницах p95 104.544166 ms и max 106.431083 ms при пределах 250/600 ms. |
 | Адресные проверки | 6 тестов actual save handler/Store и 116 тестов layout/sidebar/trace: 122/122 PASS, без пропусков. Baseline provenance regression 10/10 PASS. |
-| Серверы source `f4fdf33` | 87/87 PASS; публичные HTTPS маршруты пока не подключены. |
+| Серверы source `f4fdf33` | 87/87 PASS; публичные HTTPS/STUN приняты 28.11 в 22:56 KRAT, [окончательный receipt](evidence/mouse645-https-public-final.json). |
 
 [Preflight receipt](evidence/mouse645-preflight.json) хранит source/run/job, SHA-256 и границы проверки. Оригинальные архивы сверены с GitHub API: candidate `15267537325` — 265258598 байт, SHA256 `72229be777286b44460f9f378506045e03916121ff756b1fef56e3efb1e76e10`; verification `15267566986` — 120082416 байт, SHA256 `5edb7969d774bb481d6bae738207ef6754add331d7d74d2c5b64a26f19d9d223`. Безопасно распакованы 4 и 1089 файлов.
 
@@ -53,7 +53,7 @@ Flash открывается молнией рядом с существующи
 
 Нативный выбор стола выполняется реальными нажатиями; обычный presentation соответствует опубликованному 44, предел RAF2 1500 ms сохранён. Чтение страницы ожидает существующий PageTone и актуальный документ, затем выполняет DOM/RGB/OS pixel assertions. Производственный PageTone и его бюджеты не менялись. CI на одном Mac не доказывает работу двух физических устройств, WAN или терабайтного объёма.
 
-Подготовлен неактивный [publisher PR 107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107), source `8c5ff014a2c69dec52c2b4fc487b745fe7228f66`. [CI 46145531684](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46145531684): 33/33 PASS, `publish=false`, release job skipped. Все 33 файла snapshot побайтно совпадают с exact Git source `714a7a7`. Exact source/RTC bindings, native account/UI и fresh public HTTPS/STUN обязательны; final pin пуст, `PUBLISH_OWNER` отсутствует. Публичный канал 45 выключен до готовности HTTPS и физической приёмки владельцем.
+Подготовлен неактивный [publisher PR 107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107), source `8c5ff014a2c69dec52c2b4fc487b745fe7228f66`. [CI 46145531684](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46145531684): 33/33 PASS, `publish=false`, release job skipped. Все 33 файла snapshot побайтно совпадают с exact Git source `714a7a7`. Exact source/RTC bindings, native account/UI и fresh public HTTPS/STUN обязательны; final pin пуст, `PUBLISH_OWNER` отсутствует. Публичный канал 45 выключен до физической приёмки владельцем. HTTPS/STUN приняты 28.11 в 22:56 KRAT; свежая public readiness остаётся обязательной при публикации.
 
 ## Собственный сервер
 
@@ -67,46 +67,17 @@ Flash открывается молнией рядом с существующи
 
 Лимиты HTTP/body/очередей/connections и дорогих password операций ограничивают нагрузку. Отключение signaling после прямого соединения не проксирует payload. Это общая VM с ограниченными процессами, а не отдельное физическое оборудование. [Read-only public probe](../../infra/mouse-services/public-probe.py) проверяет website, pinned issuer, broker route и UDP STUN без создания аккаунтов/комнат.
 
-### Оставшееся подключение HTTPS
+### HTTPS подключён и проверен
 
-Повторная проверка HTTPS 28.11.2026 в 21:45 KRAT: сайт 200; account и broker routes по-прежнему 404 HTML. Локальный UDP probe остановился на DNS (`gaierror`), поэтому он не переопределяет предыдущий CI STUN PASS и не доказывает отказ сервера.
+28.11.2026 в 22:51 KRAT административная транзакция завершилась `APPLIED`: [run 46162005031 / job 141031162208](https://github.com/jeep-jim/AvtoCena/actions/runs/46162005031/job/141031162208). Выполнено текущее поручение владельца подключить Mouse, сохранив АвтоЦену, и найти другой способ доступа с учётом прежнего подключения. Использован существующий разовый административный канал общей VM. Старые исключения сами по себе не дают разрешения на будущие операции.
 
-Own-user deploy не может менять root-owned `/etc/nginx/conf.d/mouse.black.conf`. Старые административные исключения закрыты; чужие ключи/сервисы не использовались. Подготовленный `infra/mouse-services/configure-https.py` добавляет только `/v1/accounts/` и `/v1/rooms` в существующий Mouse vhost, с rate/body/time limits, перезаписью trusted-proxy заголовков, отключённым access log и `nginx -t` до/после. При ошибке проверки возвращает исходный файл. Автоматический deploy не запускает этот скрипт.
+Из действующих конфигурационных файлов изменён только Mouse-vhost: `/v1/accounts/` → `127.0.0.1:8788`, `/v1/rooms` → `127.0.0.1:8787`. Общий nginx прошёл проверку и reload. Совпали runtime/release и контейнер АвтоЦены, PID/start/restart, nginx master PID и контрольный перечень из 39 записей о защищённых путях. Права osminog сохранены: UID 1000, только группа osminog, sudo по-прежнему запрещён. Временный административный workflow удалён, исходное дерево AvtoCena восстановлено без остаточных изменений.
 
-Проверенный SHA256 исходного vhost: `29a0aa79051a08d854c66c5422d7381f2213fca42f2c3fc6dc9da7ff8b69c65e`.
+[Окончательная проверка 46162481323](https://github.com/jeep-jim/OSMINOG/actions/runs/46162481323/job/141032661574), source `1bdd7fdee7cc2914ab763a0978c1f99324c9e471`, в 22:56:40 KRAT подтвердила `ready=true`: сайт 200, account info 200 JSON с pinned issuer, broker 404 JSON `NOT_FOUND`, UDP STUN PASS. Probe создал 0 аккаунтов/комнат и загрузил 0 файлов. В 22:56:41 каталог HTTP200 подтвердил Mac 6.0.44 и Windows/Linux 6.0.42 — публичный канал 45 не включён.
 
-SHA256 подготовленного скрипта: `ebd8e032a9f62adb303d6c16929b6244e1394d74c216de62097d5dc8ef90b4fc`.
+[Подробности, история предпроверок, точные SHA и сохранность](2026-11-28-mouse645-https-activation.md); [receipt применения](evidence/mouse645-https-activated.json), [окончательный public/catalog receipt](evidence/mouse645-https-public-final.json). Установщик и обёртка проверены 34 локальными тестами. Серверный блокер снят; физическая регистрация/синхронизация/Flash на двух Mac остаётся отдельным обязательным шагом перед публикацией.
 
-Одна операция администратора: скопировать подготовленный скрипт в свой root-owned каталог, проверить SHA256 копии и применить с `--expected-sha256` выше. Если vhost уже изменился, скрипт остановится; нужно перечитать конфигурацию, а не обходить проверку. После применения обязателен `public-probe.py --require-ready` и реальная регистрация/передача до изменения канала обновления.
-
-Команды для существующей административной Bash-консоли на сервере Mouse; агент их не выполнял:
-
-```bash
-set -euo pipefail
-test "$(id -u)" -eq 0
-umask 077
-install -d -o root -g root -m 0700 /root/mouse645-reviewed
-install -o root -g root -m 0600 \
-  /opt/osminog/mouse-services/current/infra/mouse-services/configure-https.py \
-  /root/mouse645-reviewed/configure-https.py
-printf '%s  %s\n' \
-  'ebd8e032a9f62adb303d6c16929b6244e1394d74c216de62097d5dc8ef90b4fc' \
-  '/root/mouse645-reviewed/configure-https.py' | sha256sum --check
-python3 -I /root/mouse645-reviewed/configure-https.py \
-  --expected-sha256 29a0aa79051a08d854c66c5422d7381f2213fca42f2c3fc6dc9da7ff8b69c65e \
-  --check-only
-python3 -I /root/mouse645-reviewed/configure-https.py \
-  --expected-sha256 29a0aa79051a08d854c66c5422d7381f2213fca42f2c3fc6dc9da7ff8b69c65e
-```
-
-Ожидаемый маркер — `MOUSE_645_HTTPS_ROUTES_APPLIED`. Ошибка `systemctl reload nginx` сама по себе не откатывает файл: при ошибке проверить текущее состояние и backup, не повторять вслепую с новым hash. После применения, с внешней машины в checkout проекта:
-
-```bash
-python3 infra/mouse-services/public-probe.py \
-  --output mouse645-public-readiness.json --require-ready
-```
-
-Успех означает `ready: true`: сайт HTTPS 200, account info JSON 200 с точным pinned issuer, broker JSON 404 `NOT_FOUND` (ожидаемый read-only ответ), UDP STUN Binding Success. Этот probe не создаёт аккаунтов/комнат и не передаёт файлы. ID 1 активируется владельцем через «У меня есть код активации владельца» с кодом из закрытого серверного каталога и своим паролем; сам код в Git/чат/логи не переносить.
+ID 1 ещё не активирован. Владелец использует «У меня есть код активации владельца» с кодом из закрытого серверного каталога и своим паролем; код, пароль и токены не переносятся в Git, чат или логи.
 
 ## Материальные пределы
 
@@ -116,7 +87,7 @@ Touch ID реализован через защищённый Keychain ACL с п
 
 ## Проверка владельцем на двух Mac
 
-После успешного подключения публичных HTTPS routes, на двух Mac Apple Silicon:
+Публичные HTTPS routes проверены. Следующий шаг на двух Mac Apple Silicon:
 
 1. Открыть настройки, затем карточку профиля внизу. Для нового аккаунта выбрать «Создать Mouse ID», указать имя и свой пароль, при желании фото. ID 1 требует опции «У меня есть код активации владельца»; без неё обычная регистрация выдаёт ID от 2.
 2. Сохранить Mouse ID и показанный код восстановления отдельно от устройства, подтвердить «Я сохранил код». Секретный код активации и пароль не передавать в чат или отчёт.

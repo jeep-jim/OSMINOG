@@ -16,7 +16,7 @@
 
 Flash 45 включён на Mac через обычную боковую панель: sandboxed native view, согласие/grants, encrypted signaling, direct RTC без TURN/file relay. Лимит 100000000000 B на передачу. Resume/completion receipts не доказывают WAN/TB или две физические машины; читать exact receipts текущей задачи. Unsupported hard-link receive filesystem отклоняется до payload.
 
-Mouse ID только из pinned signed certificate, связанного с device/name/avatar hash. ID 1 зарезервирован владельцу, реальная регистрация ещё не выполнена. Сервер HTTP/SQLite и ограниченные own-user services реализованы; public HTTPS маршруты пока требуют отдельного действия администратора. Bootstrap/issuer private key вне Git/логов. Не использовать доступы АвтоЦены или старые root-исключения.
+Mouse ID только из pinned signed certificate, связанного с device/name/avatar hash. ID 1 зарезервирован владельцу, реальная регистрация ещё не выполнена. Сервер HTTP/SQLite и ограниченные own-user services реализованы; public HTTPS подключён 28.11.2026 и проверен снаружи: [результат](../docs/desktop/2026-11-28-mouse645-https-activation.md). Bootstrap/issuer private key вне Git/логов. Не использовать доступы АвтоЦены или старые root-исключения.
 
 Синхронизация строго по `mouse-sync-schema.cjs`: разрешённые сетки/столы/закладки/оформление/URL, максимум 2 MiB. Файлы, captures, history/downloads, cookies, пароли сайтов и auth callbacks не отправлять. Сохранять исходные локальные данные и раздельные account partitions; каждый logout выбирает нового чистого гостя. Проверять реальный login/logout/relaunch и второй независимый профиль.
 
