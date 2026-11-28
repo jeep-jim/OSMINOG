@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-28.11.2026, KRAT (UTC+7). **Готовится Mac 6.0.45: Mouse ID, Flash и перенос настроек.** [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228), ветка `mouse/645-flash-identity`. Публично Mac 6.0.44 / Windows и Linux 6.0.42. Публичный канал 45 ещё не изменён. Сводка ≤8000 UTF-8 байт.
+28.11.2026, KRAT (UTC+7). **Mac 6.0.45 принят для теста владельцем: Mouse ID, Flash и перенос настроек.** [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228) merged. Публично Mac 6.0.44 / Windows и Linux 6.0.42. Публичный канал 45 ещё не изменён. Сводка ≤8000 UTF-8 байт.
 
 ## Постоянные решения
 
@@ -23,23 +23,23 @@
 
 [Код, сервер, ограничения и проверка](docs/desktop/2026-11-28-mouse645-identity-sync-flash.md). Старый прототип/PR 227 — только [историческое доказательство](docs/desktop/2026-11-28-mouse-flash-architecture.md).
 
-Mouse ID необязателен для обычного браузера. Пароль + код восстановления; ID 1 зарезервирован владельцу, ещё не зарегистрирован. Сервер подписывает привязку account/device/name/avatar; клиент доверяет закреплённому issuer. Tokens защищены OS storage. Touch ID использует защищённый Keychain, но в текущей ad-hoc сборке недоступен без entitlement; не имитировать биометрию обычным диалогом.
+Mouse ID необязателен. Пароль + код восстановления; ID 1 зарезервирован владельцу, ещё не зарегистрирован. Подписанная привязка аккаунта/устройства, pinned issuer, OS storage. В ad-hoc сборке Touch ID недоступен без entitlement; не имитировать его обычным диалогом. Почтового восстановления пока нет.
 
-Переносится только лёгкая схема: столы, сетки, обычные URL вкладок, закладки, тема/оформление и разрешённые настройки. Не переносить файлы, снимки, захваченный текст, downloads/history, cookies и пароли сайтов. Отдельные Chromium/profile каталоги аккаунтов, перед открытием окна проверка credentials. Каждый logout выбирает нового чистого гостя; старые локальные данные сохраняются отдельно. Offline edits и конкурентные изменения сливаются; при обычной работе remote state применяется после явного применения/перезапуска, не закрывая живую форму. Опрос revision каждые 30 s, полный state только при изменении, максимум 2 MiB.
+Переносятся столы, сетки, обычные URL, закладки, тема и разрешённые настройки; максимум 2 MiB. Не переносить файлы, снимки, захваченный текст, downloads/history, cookies и пароли сайтов. Аккаунтам — отдельные профили и проверка credentials до окна. Logout открывает чистого гостя; прежние локальные данные остаются отдельно. Revision каждые 30 s; полный state при изменении. Offline/conflict merge; remote state применяется явно или при перезапуске, сохраняя живые формы.
 
-Flash — молния у существующих боковых панелей; sandboxed native view. Согласие на устройстве получателя, STUN/direct RTC, encrypted invitation/signaling, bounded chunks, checkpoint/resume и persisted completion receipt. Файлы через сервер не идут. Закрытый NAT может не соединиться без TURN. Приём требует hard links: exFAT отклоняется до передачи; рекомендовать внутренний диск для первого теста.
+Flash — молния у боковых панелей; sandboxed native view. Согласие получателя, STUN/direct RTC, encrypted signaling, bounded streaming и resume. Файлы через сервер не идут. Без TURN закрытый NAT может не соединиться. Приём требует hard links; exFAT отклоняется до передачи. Первый тест — на внутренних дисках.
 
 Постоянная кнопка версии снизу убрана; появляется при доступном обновлении/его загрузке. Версия и проверка обновления остаются внизу настроек. Локализованное имя **Mouse**, внутренние bundle/executable/update identifiers совместимы с 44.
 
 ## Доказательства и блокер
 
-- Source `3168cab700e7cdfa5aa93c202b3e4a641f414f0a`: [Mac native 46128119054](https://github.com/jeep-jim/OSMINOG/actions/runs/46128119054) SUCCESS — компиляция native modules, RTC interruption/resume и signed profile UI. Это ещё не установленный финальный DMG 45.
-- Серверы source `e274e20419962ce108f59ba0b3638b0635b43fd9`: [deploy 46127013296](https://github.com/jeep-jim/OSMINOG/actions/runs/46127013296) SUCCESS. Отдельный osminog, `/opt/osminog/mouse-services`, systemd user limits: identity 256 MiB/25%, broker 128 MiB/15%, STUN 96 MiB/10%. Приватные ключи/SQLite вне Git, сайт отвечает.
+- Source `714a7a7054b3872119e71663b7a5f270c889e178`, merge `4a19d8a0dd2004175ab75660cc6fe9e007969765`: [полный Mac 46153831409](https://github.com/jeep-jim/OSMINOG/actions/runs/46153831409) и [RTC/UI 46153826427](https://github.com/jeep-jim/OSMINOG/actions/runs/46153826427) SUCCESS, attempt 1. Независимые readers 17/17 PASS; package/source/ZIP SHA проверены. DMG 132868896 B, SHA `8d8eb3b1020b849826798753414c630a292931ddc8310f3221001141ba0434da`. Прежние бюджеты сохранены; 122 адресных теста PASS.
+- Серверы source `f4fdf335e58d8ce7d33fa523f76d8d4c301a8c2c`: [deploy 46129279736](https://github.com/jeep-jim/OSMINOG/actions/runs/46129279736) SUCCESS. Отдельный osminog, `/opt/osminog/mouse-services`, systemd user limits: identity 256 MiB/25%, broker 128 MiB/15%, STUN 96 MiB/10%. Приватные ключи/SQLite вне Git; сайт 200, публичный UDP STUN PASS.
 - HTTPS `/v1/accounts/` и `/v1/rooms` ещё не подключены: Mouse vhost root-owned, osminog не может его менять. Скрипт одной административной операции подготовлен; автоматический deploy его не запускает. АвтоЦена/её ключи/root-исключения не использовать.
-- Full installed-app gate и последовательные реальные перезапуски A/B/guest/second-device сейчас проходят CI. Физические два Mac, WAN/TB и реальные Touch ID не подтверждены. Публикацию не объявлять до проверки артефактов и public readiness.
+- Account на `714a7a7`: 14 процессов A/B/guest/second-device PASS, 62 file bindings. Текущий performance PASS с прежними бюджетами. Физические два Mac, WAN/TB и Touch ID не подтверждены.
 
 ## Принятый Mac 44 и сайт
 
-[Релиз 6.0.44](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.44-arm64), [публичный receipt](docs/desktop/evidence/mouse644-public-macos.json), [задача](docs/desktop/2026-11-28-mouse644-filter-updates-page-themes.md). Ad-hoc без Developer ID/notarization; защиту ОС/sandbox не отключать. Имя Mouse в 56 локалях.
+[Релиз 6.0.44](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.44-arm64), [receipt](docs/desktop/evidence/mouse644-public-macos.json). Ad-hoc без Developer ID/notarization; защиту ОС/sandbox не отключать. Имя Mouse в 56 локалях.
 
 [mouse.black](https://mouse.black/) обновляет каталоги/пакеты платформ независимо, проверяет asset/SHA256 и immutable update paths. [Инфраструктура сайта](docs/website/2026-11-22-mouse-black-launch.md). Каналы Windows/Linux 642 сохраняются.
