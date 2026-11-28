@@ -1,14 +1,22 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs/promises');
 const mediaRemoval=require('./mouse-641-media-removal-smoke.cjs').fixtures;
+const updateBadge=require('./mouse/mouse-update-badge.js');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function currentFooterControls(rows,player){
+function currentFooterControls(rows,player,update){
  mediaRemoval.assertAbsent(player);
  const compatibility=rows.filter(row=>row.id==='layout-select');assert.equal(compatibility.length,1,'Canonical compatibility layout value remains present');
  const legacy=compatibility[0];assert.equal(legacy.hidden,true,'The compatibility select remains intentionally hidden');assert.equal(legacy.w,0);assert.equal(legacy.h,0);assert.equal(legacy.hit,false);
  const media=rows.filter(row=>row.mediaAction!=null||row.mediaWidget!=null);
  assert.equal(media.length,0,'The removed tray player leaves no visible or hidden footer actions');
- const controls=rows.filter(row=>!(row.id==='layout-select'&&row.hidden===true)),layout=controls.filter(row=>row.id==='layout-menu-button');
+ assert.match(update?.version||'',/^\d+\.\d+\.\d+$/,'The actual installed version is recorded');assert.equal(update.state?.currentVersion,update.version,'Native updater belongs to the installed version');
+ assert.ok(['idle','checking','current','available','downloading','ready','opened','installing','error'].includes(update.state?.phase),'Current native update phase is recorded');
+ const versions=rows.filter(row=>row.id==='version-button');assert.equal(versions.length,1,'The conditional version control remains present exactly once');
+ const version=versions[0],actionable=updateBadge.visible(update.version,update.state);assert.equal(version.hidden,!actionable,'The version announcement follows the current native update state');
+ if(actionable){assert.ok(version.w>0&&version.h>0,'An actionable update control remains visible');assert.equal(version.hit,true,'An actionable update control receives its own click');}
+ else{for(const key of ['x','right','y','bottom','w','h'])assert.equal(version[key],0,'An inactive version announcement has zero '+key);assert.equal(version.hit,false,'The hidden version announcement receives no click');}
+ const controls=rows.filter(row=>row!==legacy&&(actionable||row!==version)),layout=controls.filter(row=>row.id==='layout-menu-button');
+ for(const control of controls)assert.equal(control.hidden,false,'No other footer control is exempted from visibility: '+control.id);
  assert.equal(layout.length,1,'The actual native layout-menu control remains present');assert.ok(layout[0].w>0&&layout[0].h>0,'The actual layout control is visible');assert.equal(layout[0].hit,true,'The actual layout control receives its own click');
  return controls;
 }
@@ -17,8 +25,8 @@ module.exports=async({win,browser})=>{
  for(const width of [1440,1100,900,800]){
   win.setSize(width,900);await sleep(150);
   const r=await js(`(()=>{const bounds=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}},rect=s=>bounds(document.querySelector(s));return{theme:document.documentElement.dataset.theme,viewport:{width:innerWidth,height:innerHeight,devicePixelRatio},spacing:{libraryGap:getComputedStyle(document.querySelector('#footer-library')).gap,libraryMarginRight:getComputedStyle(document.querySelector('#footer-library')).marginRight,rightGap:getComputedStyle(document.querySelector('#footer-right')).gap,settingsMarginLeft:getComputedStyle(document.querySelector('#settings-button')).marginLeft},header:rect('.toolbar'),tabs:rect('#tabstrip'),workspace:rect('#workspace'),footer:rect('#statusbar'),dots:[...document.querySelectorAll('.traffic-space button')].map(e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}}),slots:[...document.querySelectorAll('.pane')].map(p=>({paneY:p.getBoundingClientRect().y,pageY:p.querySelector('.page-slot').getBoundingClientRect().y,headerH:p.querySelector('.pane-head').getBoundingClientRect().height,shadow:getComputedStyle(p).boxShadow})),footerControls:[...document.querySelectorAll('#statusbar button,#statusbar select')].map(e=>{const r=e.getBoundingClientRect(),widget=e.closest('#mouse-media-widget');return{id:e.id,tag:e.tagName,hidden:e.hidden,mediaAction:e.getAttribute('data-media'),mediaWidget:widget?{id:widget.id,count:document.querySelectorAll('#statusbar #mouse-media-widget').length,parentId:widget.parentElement?.id||'',directChild:e.parentElement===widget,hidden:widget.hidden,mode:widget.dataset.mode,room:widget.dataset.room,display:getComputedStyle(widget).display,bounds:bounds(widget)}:null,x:r.x,right:r.right,y:r.y,bottom:r.bottom,w:r.width,h:r.height,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button,select')===e}})}})()`);
-  r.mediaPlayer=await js('('+mediaRemoval.shellReadback.toString()+')()');
-  const footerControls=currentFooterControls(r.footerControls,r.mediaPlayer),burrows=footerControls.filter(c=>c.id==='desktops-button'),b=burrows[0],controls=footerControls.filter(c=>c.id!=='desktops-button'),overlaps=b?controls.filter(c=>c.w>0&&c.h>0&&c.right>b.x&&c.x<b.right):[];
+  r.mediaPlayer=await js('('+mediaRemoval.shellReadback.toString()+')()');r.update=await js('(async()=>({version:MouseNative.version,state:await MouseNative.update("state")}))()');
+  const footerControls=currentFooterControls(r.footerControls,r.mediaPlayer,r.update),burrows=footerControls.filter(c=>c.id==='desktops-button'),b=burrows[0],controls=footerControls.filter(c=>c.id!=='desktops-button'),overlaps=b?controls.filter(c=>c.w>0&&c.h>0&&c.right>b.x&&c.x<b.right):[];
   const evidence={width,windowBounds:win.getBounds(),contentBounds:win.getContentBounds(),...r,burrow:b||null,overlaps};footerCases.push(evidence);
   await fs.writeFile('mouse-634-compact-footer.json',JSON.stringify({schema:1,platform:process.platform,source:'Installed renderer bounds; diagnostic capturePage only',cases:footerCases},null,2)+'\n');
   if(overlaps.length)await fs.writeFile('mouse-634-compact-footer-failure.png',(await win.capturePage()).toPNG());

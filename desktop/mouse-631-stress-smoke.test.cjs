@@ -186,7 +186,7 @@ test('actual stress finally restores the installed outer command and other wrapp
   return require(name);
  }};
  vm.runInNewContext(source,sandbox,{filename:'mouse-631-stress-smoke.cjs'});
- await assert.rejects(sandbox.module.exports({app:{getVersion:()=> '6.0.44'}}),error=>error===failure);
+ await assert.rejects(sandbox.module.exports({app:{getVersion:()=> '6.0.45'}}),error=>error===failure);
  assert.equal(cleanupCalls,1);assert.equal(serverClosed,1);assert.equal(attached,false);assert.equal(reduced,true);assert.equal(report.restored,true);assert.equal(report.wrapperCleanupError,undefined);
 });
 
@@ -212,7 +212,7 @@ function timelineHarness(options){
  return sandbox.createStressTimeline(options.debug,options);
 }
 function timelineFixture({platform='darwin',missingEnd=false,wrongPid=false,dataLossOccurred=false,startFailure=false}={}){
- const calls=[],saved=[],identity={mouse:'6.0.44',platform:'darwin',arch:'arm64',mainPid:21,shellPid:42,stage:20,switchCount:5,electron:'44.5.0',chrome:'152',node:'22',v8:'fixture'};
+ const calls=[],saved=[],identity={mouse:'6.0.45',platform:'darwin',arch:'arm64',mainPid:21,shellPid:42,stage:20,switchCount:5,electron:'44.5.0',chrome:'152',node:'22',v8:'fixture'};
  const events=Array.from({length:5},(_,index)=>['begin','end'].map(phase=>({pid:wrongPid?99:42,tid:7,cat:'blink.user_timing',name:MARKER_PREFIX+'stress20.'+(index+1)+'.switch.'+phase,ph:'R',ts:1000+index*100+(phase==='end'?80:0)}))).flat();
  if(missingEnd)events.pop();events.push({pid:42,tid:7,cat:'renderer.scheduler',name:'RunTask',ph:'X',ts:1000,dur:60,tdur:5,args:{task_type:'MainThreadTask'}},{cat:'devtools.timeline',name:'ResourceSendRequest',ph:'I',args:{url:'https://secret.invalid/'}});
  const debug=new EventEmitter();debug.sendCommand=async(method,params)=>{
@@ -315,6 +315,15 @@ test('switch trace requires both native test mode and a running monitor, and ign
  monitor.trace('render.end');assert.equal(reads,4);assert.deepEqual(monitor.stop().switchTrace,trace);monitor.trace('switch.begin');assert.equal(reads,4);assert.equal(monitor.scheduled,1);
 });
 
+test('native layout acknowledgement and Flash work remain separate passive switch observations',()=>{
+ const phases=['switch.begin','layout.geometry','layout.native.ack','layout.flash.begin','layout.flash.end','layout.end','switch.end'];
+ let reads=0;const monitor=monitorHarness({nativeTest:true,now:()=>++reads});monitor.start();
+ for(const phase of phases)monitor.trace(phase,999);
+ assert.equal(monitor.scheduled,1,'The new observations must not schedule another frame');assert.equal(monitor.pending.size,1);
+ const result=monitor.stop();assert.deepEqual(result.switchTrace.records,phases.map((phase,index)=>({phase,at:index+1})));assert.equal(reads,phases.length);assert.equal(result.frames,0);assert.equal(monitor.pending.size,0);
+ const disabled=monitorHarness();disabled.start();for(const phase of phases)disabled.trace(phase);assert.equal(disabled.stop().switchTrace,undefined);assert.equal(disabled.scheduled,1);
+});
+
 test('Mac timeline anchors use actual PerformanceMark timestamps at the existing switch boundaries without extra frames',()=>{
  let now=10,markTime=10.125;const monitor=monitorHarness({nativeTest:true,timeline:true,now:()=>now++,markNow:()=>markTime++});monitor.start();
  monitor.trace('render.begin');monitor.trace('switch.begin');monitor.trace('layout.geometry');monitor.trace('layout.end');monitor.trace('switch.end');
@@ -405,7 +414,7 @@ test('two fully populated diagnostic stages fit the unchanged 8 MiB reader with 
   await Promise.all(promises);timings.end(number);assert.equal(mainCallTimings.layoutCommands.records.length,32);assert.equal(mainCallTimings.layoutCommands.dropped,1);
   const mainLoop=mainLoopHarness(),mainEventLoopDiagnostics=mainLoop.diagnostics();for(let i=0;i<513;i++)mainLoop.record(mainEventLoopDiagnostics,number,number,number);
   assert.equal(mainEventLoopDiagnostics.samples.length,512);assert.equal(mainEventLoopDiagnostics.dropped,1);
-  const timeline=timelineHarness({platform:'darwin',identity:()=>({mouse:'6.0.44',shellPid:42,mainPid:21,stage:20,switchCount:5}),makeTrace:()=>({active:true,start:async()=>{},stop:async()=>({traceEvents:[],mouseMotionTrace:{complete:false,limits:DEFAULT_LIMITS,errors:Array.from({length:8},()=>({stage:'stop',message:character.repeat(512)}))}})})});await timeline.start();const nativeTimeline=await timeline.stop('fixture');assert.equal(nativeTimeline.errors.length,4);
+  const timeline=timelineHarness({platform:'darwin',identity:()=>({mouse:'6.0.45',shellPid:42,mainPid:21,stage:20,switchCount:5}),makeTrace:()=>({active:true,start:async()=>{},stop:async()=>({traceEvents:[],mouseMotionTrace:{complete:false,limits:DEFAULT_LIMITS,errors:Array.from({length:8},()=>({stage:'stop',message:character.repeat(512)}))}})})});await timeline.start();const nativeTimeline=await timeline.stop('fixture');assert.equal(nativeTimeline.errors.length,4);
   const report={legacyRawReserve:'x'.repeat(2*1024*1024),stages:[{rendererDiagnostics:diagnostics,mainEventLoopDiagnostics,nativeTimeline,switches:Array.from({length:5},()=>({rendererTrace:switchTrace,mainCallTimings})),failedSwitchMainCallTimings:mainCallTimings},{rendererDiagnostics:diagnostics,mainEventLoopDiagnostics,switches:Array.from({length:10},()=>({rendererTrace:switchTrace,mainCallTimings})),failedSwitchMainCallTimings:mainCallTimings}],lastSwitchRendererTrace:switchTrace};
   const bytes=Buffer.byteLength(JSON.stringify(report,null,2)+'\n','utf8');
   assert.ok(bytes<8*1024*1024,`${bytes} bytes with ${units} units of ${JSON.stringify(character)} exceeds the existing report limit`);

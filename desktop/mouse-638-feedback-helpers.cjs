@@ -33,6 +33,21 @@ function toneReadback(){
  return{identity:{...mouse638Tone},elements:['neutral-light','colored-parent','colored-link','inherit-light','inherit-blue','inherit-svg','light-panel','media','dynamic-neutral'].map(id=>document.getElementById(id)).filter(Boolean).map(e=>({id:e.id,bounds:rect(e),color:getComputedStyle(e).color,fill:getComputedStyle(e).webkitTextFillColor,background:getComputedStyle(e).backgroundColor,tag:e.getAttribute('data-mouse-reading-tone'),...(e.id==='inherit-svg'?{svgFill:getComputedStyle(e.querySelector('rect')).fill}:{})}))};
 }
 
+function toneDocumentReadback(){
+ return{url:location.href,readyState:document.readyState,timeOrigin:performance.timeOrigin,identity:globalThis.mouse638Tone?{...globalThis.mouse638Tone}:null};
+}
+function toneCompletionReadback(){
+ const api=globalThis[Symbol.for('mouse.isolated.readingTone.v1')];
+ return{url:location.href,readyState:document.readyState,timeOrigin:performance.timeOrigin,state:typeof api?.state==='function'?api.state():null};
+}
+function toneDocumentReady(value,url,previous=null){
+ return!!value&&value.url===url&&value.readyState==='complete'&&typeof value.identity?.token==='string'&&value.identity.token.length>0&&Number.isFinite(value.timeOrigin)&&value.timeOrigin>0&&value.identity.timeOrigin===value.timeOrigin&&(!previous||(value.identity.token!==previous.identity?.token&&value.timeOrigin>previous.timeOrigin));
+}
+function toneCompletionReady(value,expected,documentState){
+ const tones=expected.tones||{},enabled=expected.theme==='dark'||!!tones.whiteTemperature||tones.blackTone!==undefined||!!tones.blackTemperature;
+ return!!value&&!!value.state&&toneDocumentReady(documentState,value.url)&&value.readyState==='complete'&&value.timeOrigin===documentState.timeOrigin&&value.state.enabled===enabled&&value.state.color===expected.color&&value.state.pending===false;
+}
+
 function rgb(value){
  if(/^#[0-9a-f]{6}$/i.test(value))return[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));
  const match=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value);assert.ok(match,'An actual CSS RGB colour is required: '+value);return match.slice(1,4).map(Number);
@@ -46,4 +61,4 @@ function assertGrid(state,count){
  for(const divider of state.dividers)assert.equal(divider.bounds[divider.axis==='x'?'width':'height'],gap,'Every split owns exactly the required CSS pixel seam');
  for(const pane of state.panes){assert.equal(pane.radius,square?0:12);for(const key of ['x','y','width','height'])assert.equal(pane.bounds[key],Math.round(pane.bounds[key]),'DOM pane edges match native integer DIP bounds');}
 }
-module.exports={tonePage,gridReadback,newTabReadback,toneReadback,rgb,sample,assertGrid};
+module.exports={tonePage,gridReadback,newTabReadback,toneReadback,toneDocumentReadback,toneCompletionReadback,toneDocumentReady,toneCompletionReady,rgb,sample,assertGrid};

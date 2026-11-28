@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events'),vm=require('node:vm');
-const {selectNativeLayout,clickShellTarget}=require('./mouse-start-smoke.cjs');
+const {selectNativeLayout,clickShellTarget,closeStartModal}=require('./mouse-start-smoke.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 
 function fixture({show=true,apply=true,bounds={x:100,y:200,width:500,height:300},staleViewport=false}={}){
@@ -73,5 +73,35 @@ test('a settings selector below the new tone controls is scrolled and freshly hi
 test('scrolling does not permit activation of a covered, disabled or missing selector',async()=>{
  for(const options of [{covered:true},{disabled:true},{missing:true}]){
   const f=scrollFixture(options);await assert.rejects(f.run(),/Timed out visible start click target|Missing click target/);assert.equal(f.opened,false);assert.equal(f.events.filter(event=>typeof event==='object').length,0);
+ }
+});
+
+function modalCloseFixture({button='#settings-sidebar-update',restorePages=true,closeSettings=true}={}){
+ const events=[],settings={open:button==='#settings-sidebar-update'},model={settingsOpen:settings.open},modal={open:true};
+ const browser={panels:[]},overlayGate={blocked:true},close=button==='#screenshot-button'?'#capture-close':button==='#settings-sidebar-update'?'#update-dialog [data-close-dialog]':'#website-dialog [data-close-dialog]';
+ const js=async code=>vm.runInNewContext(code,{document:{querySelector:selector=>{assert.equal(selector,'#settings-dialog');return settings;}},MouseTest:{model}});
+ const click=async selector=>{
+  events.push(selector);assert.notEqual(selector,'#version-button','A hidden update announcement is never activated');
+  if(selector===close){modal.open=false;if(restorePages){overlayGate.blocked=false;browser.panels=[{}];}return;}
+  assert.equal(modal.open,false);assert.equal(overlayGate.blocked,false);assert.ok(browser.panels.length>0,'Sidebar input follows restored native pages');
+  if(selector==='#settings-dialog [data-close-dialog]'){assert.equal(settings.open,true);if(closeSettings)settings.open=model.settingsOpen=false;return;}
+  assert.equal(selector,'#settings-button');settings.open=model.settingsOpen=!settings.open;
+ };
+ const wait=async(check,label)=>{for(let i=0;i<3;i++)if(await check()){events.push('ready: '+label);return;}throw Error('Timed out '+label);};
+ return{events,settings,model,modal,click,run:()=>closeStartModal({button,close,click,js,browser,overlayGate,wait})};
+}
+test('closing the update modal also closes its Settings entry before the next footer Settings toggle',async()=>{
+ const f=modalCloseFixture();await f.run();
+ assert.deepEqual(f.events,['#update-dialog [data-close-dialog]','ready: modal closes and pages resume','#settings-dialog [data-close-dialog]','ready: update settings closes before next footer action']);
+ assert.equal(f.modal.open,false);assert.equal(f.settings.open,false);assert.equal(f.model.settingsOpen,false);
+ await f.click('#settings-button');assert.equal(f.settings.open,true,'The next production-style Settings toggle opens instead of closing a retained sidebar');
+});
+test('footer modal cleanup cannot continue before native restore or actual Settings dismissal',async()=>{
+ const blocked=modalCloseFixture({restorePages:false});await assert.rejects(blocked.run(),/modal closes and pages resume/);assert.deepEqual(blocked.events,['#update-dialog [data-close-dialog]']);
+ const retained=modalCloseFixture({closeSettings:false});await assert.rejects(retained.run(),/update settings closes before next footer action/);assert.equal(retained.settings.open,true);assert.equal(retained.events.at(-1),'#settings-dialog [data-close-dialog]');
+});
+test('website and screenshot footer modals retain their existing single-close route',async()=>{
+ for(const button of ['#statusbar [data-action=website]','#screenshot-button']){
+  const f=modalCloseFixture({button});await f.run();assert.equal(f.modal.open,false);assert.equal(f.settings.open,false);assert.equal(f.events.length,2);assert.equal(f.events[1],'ready: modal closes and pages resume');
  }
 });

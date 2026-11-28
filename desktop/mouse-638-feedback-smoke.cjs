@@ -7,8 +7,9 @@ const {createFixture,pageHTML,colorFor,bounded,sleep,sha256}=require('./mouse-63
 const {screenCropGeometry}=require('./mouse-628-ui-smoke.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
-const {tonePage,gridReadback,newTabReadback,toneReadback,rgb,sample,assertGrid}=require('./mouse-638-feedback-helpers.cjs');
-const L=require('./mouse/layout.js'),VERSION='6.0.44',REPORT='mouse-638-feedback.json';
+const {tonePage,gridReadback,newTabReadback,toneReadback,toneDocumentReadback,toneCompletionReadback,toneDocumentReady,toneCompletionReady,rgb,sample,assertGrid}=require('./mouse-638-feedback-helpers.cjs');
+const {WORLD:READING_TONE_WORLD}=require('./mouse-page-tone.cjs');
+const L=require('./mouse/layout.js'),VERSION='6.0.45',REPORT='mouse-638-feedback.json';
 
 module.exports=async ctx=>{
  const {app,win,browser,store,globalCapture}=ctx,read=process.argv.includes('--mouse-638-feedback-restore-read'),budgetMs=read?180000:360000,started=Date.now();
@@ -116,13 +117,25 @@ module.exports=async ctx=>{
   }finally{receipt.events=await js('__mouse638Drag.events');await js('__mouse638Drag.dispose();delete globalThis.__mouse638Drag');await save();}
  }
  async function toneCapture(record,name,channel,{dynamic=false}={}){
-  await fixture.until(()=>fixture.pageJS(record,`getComputedStyle(document.querySelector('#neutral-light')).color==='rgb(${channel}, ${channel}, ${channel})'`),'638 actual neutral website colour');
-  if(dynamic)await fixture.until(()=>fixture.pageJS(record,`getComputedStyle(document.querySelector('#dynamic-neutral')).color==='rgb(${channel}, ${channel}, ${channel})'`),'638 dynamic website colour');
-  const dom=await fixture.pageJS(record,`(${toneReadback.toString()})()`),native=fixture.nativeState(record),appearance=await js('({theme:MouseTest.model.theme,...MouseTest.model.appearance})');
+  // Native insertion completes before the isolated worker finishes its bounded
+  // scan. Read completion for this document; never drive update/flush from CI.
+  const pageTone=browser.mousePageTone.state();let completion,dom;
+  await fixture.until(async()=>{
+   const documentState=await fixture.pageJS(record,`(${toneDocumentReadback.toString()})()`);
+   if(!toneDocumentReady(documentState,base+'/tone'))return false;
+   const isolated=await bounded(record.page.view.webContents.executeJavaScriptInIsolatedWorld(READING_TONE_WORLD,[{code:`(${toneCompletionReadback.toString()})()`}],false),12000,'638 isolated tone completion');
+   if(!toneCompletionReady(isolated,pageTone,documentState))return false;
+   dom=await fixture.pageJS(record,`globalThis.mouse638Tone?(${toneReadback.toString()})():null`);
+   if(dom?.identity.token!==documentState.identity.token||dom.identity.timeOrigin!==documentState.timeOrigin)return false;
+   completion={document:documentState,isolated};return true;
+  },'638 completed website tone in the current document');
+  const native=fixture.nativeState(record),appearance=await js('({theme:MouseTest.model.theme,...MouseTest.model.appearance})');
+  const receipt={name,dom,native,appearance,pageTone,channel,completion};facts.tone.push(receipt);await save();
+  if(dynamic)assert.equal(dom.elements.find(e=>e.id==='dynamic-neutral')?.color,`rgb(${channel}, ${channel}, ${channel})`,'Dynamic website colour');
   for(const [id,expected]of [['neutral-light',[channel,channel,channel]],['colored-link',[45,145,235]],['light-panel',[190,190,190]],['inherit-light',[255,255,255]],['inherit-blue',[255,255,255]],['inherit-svg',[255,255,255]]]){const e=dom.elements.find(e=>e.id===id);assert.deepEqual(rgb(e.color),expected);assert.deepEqual(rgb(e.fill),expected,'Text fill cannot recolour nested excluded content');}
   const media=dom.elements.find(e=>e.id==='media'),probes=[{kind:'media',point:{x:native.bounds.x+media.bounds.x+media.bounds.width/2,y:native.bounds.y+media.bounds.y+media.bounds.height/2},expectedRGB:[235,40,155]}];
   const svg=dom.elements.find(e=>e.id==='inherit-svg');assert.deepEqual(rgb(svg.svgFill),[255,255,255]);probes.push({kind:'currentColor-svg',point:{x:native.bounds.x+svg.bounds.x+svg.bounds.width/2,y:native.bounds.y+svg.bounds.y+svg.bounds.height/2},expectedRGB:[255,255,255]});
-  const receipt={name,dom,native,appearance,pageTone:browser.mousePageTone.state(),channel};receipt.capture=(await capture('mouse-638-tone-'+name+'.png',{probes,meta:{kind:'tone',name}})).filename;facts.tone.push(receipt);await save();return receipt;
+  receipt.capture=(await capture('mouse-638-tone-'+name+'.png',{probes,meta:{kind:'tone',name}})).filename;await save();return receipt;
  }
  async function newTabCapture(name){
   const before=new Set(browser.state().tabs.map(t=>t.id));await click('#new-tab');let id;
@@ -144,7 +157,7 @@ module.exports=async ctx=>{
  }
  async function closeStarts(){for(const id of ownedStartTabs)if(ctx.startService.tabs.has(id))await js(`MouseNative.desktops('close-tab',{id:${JSON.stringify(id)}})`);}
  try{
-  assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),VERSION);assert.equal(app.getName(),process.platform==='darwin'&&app.getVersion()==='6.0.44'?'Mouse':'Mouse Browser');assert.ok(browser.mousePageTone);
+  assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),VERSION);assert.equal(app.getName(),process.platform==='darwin'&&app.getVersion()==='6.0.45'?'Mouse':'Mouse Browser');assert.ok(browser.mousePageTone);
   assert.ok([['darwin','arm64'],['win32','x64'],['linux','x64']].some(([p,a])=>p===process.platform&&a===process.arch));
   if(read){facts=JSON.parse(await fs.readFile(REPORT,'utf8'));assert.equal(facts.version,VERSION);assert.equal(facts.writeComplete,true);assert.equal(facts.awaitingRestart,true);assert.notEqual(facts.writePid,process.pid);assert.equal(facts.profile,path.resolve(app.getPath('userData')));facts.phase='read';facts.restart={pid:process.pid,writePid:facts.writePid,budgetMs,startedAt:Date.now()};}
   if(read)await stage('appearance-preferences-restart',async()=>{
@@ -182,8 +195,9 @@ module.exports=async ctx=>{
     await fixture.pageJS(record,'const dynamic=document.createElement("p");dynamic.id="dynamic-neutral";dynamic.textContent="DYNAMIC WHITE TEXT 638";document.body.append(dynamic);true');await toneCapture(record,'dynamic',160,{dynamic:true});
     await appearance('rounded',100,'dark');const high=await toneCapture(record,'maximum',255,{dynamic:true});assert.deepEqual(low.dom.identity,high.dom.identity);
     await appearance('rounded',0,'light');await toneCapture(record,'light-theme-unchanged',255,{dynamic:true});
-    await appearance('square',0,'dark');await browser.command('reload',{id:record.id});await fixture.until(()=>!record.page.loading&&record.page.view.webContents.getURL()===base+'/tone','638 reloaded website');await toneCapture(record,'navigation',160);
-    await browser.command('navigate',{id:record.id,url:base+'/page/32/'});await fixture.until(()=>!record.page.loading&&record.page.view.webContents.getURL()===base+'/page/32/','638 history neighbour loaded');await browser.command('back',{id:record.id});await fixture.until(()=>!record.page.loading&&record.page.view.webContents.getURL()===base+'/tone','638 actual history return');await toneCapture(record,'history-back',160);
+    await appearance('square',0,'dark');const beforeReload=await fixture.pageJS(record,`(${toneDocumentReadback.toString()})()`);assert.ok(toneDocumentReady(beforeReload,base+'/tone'));await browser.command('reload',{id:record.id});
+    let reloaded;await fixture.until(async()=>{reloaded=await fixture.pageJS(record,`(${toneDocumentReadback.toString()})()`);return!record.page.loading&&toneDocumentReady(reloaded,base+'/tone',beforeReload);},'638 reloaded website');const navigation=await toneCapture(record,'navigation',160);navigation.reload={before:beforeReload,after:reloaded};assert.deepEqual(navigation.dom.identity,reloaded.identity);await save();
+    await browser.command('navigate',{id:record.id,url:base+'/page/32/'});await fixture.until(()=>!record.page.loading&&fixture.pageJS(record,`location.href===${JSON.stringify(base+'/page/32/')}&&document.readyState==='complete'&&!!globalThis.mouse631`),'638 history neighbour loaded');await browser.command('back',{id:record.id});await fixture.until(async()=>!record.page.loading&&toneDocumentReady(await fixture.pageJS(record,`(${toneDocumentReadback.toString()})()`),base+'/tone'),'638 actual history return');await toneCapture(record,'history-back',160);
    });
   }
   await stage(read?'live-chrome-web-store-restart':'live-chrome-web-store-install',async()=>{facts.webStore??={};const value=await require('./mouse-638-webstore-smoke.cjs')({...ctx,fixture,nativeInput,click,capture,facts,read,save});facts.webStore[read?'restart':'write']=value;await save();});

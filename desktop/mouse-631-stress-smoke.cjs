@@ -83,7 +83,7 @@ function rendererMonitorInPage(start,timelinePrefix=''){
   const s=globalThis.__mouse631Frames={running:true,count:0,gaps:[],max:0,longTasks:[],diagnostics};let last;
   // Only real switch hooks can start a trace. Old installed builds without the
   // hooks leave it absent. No payloads, URLs, frame requests or geometry reads.
-  const phases=new Set(['switch.begin','switch.select','switch.selected','switch.end','state.begin','state.queue','state.reject','state.same','state.changed','state.end','render.begin','render.end','side.begin','side.end','layout.begin','layout.progress','layout.snapped','layout.hidden','layout.rounded','layout.geometry','layout.end','request.schedule','request.sliding','request.queued','request.raf','request.timer','present.raf1','present.raf2','locale.begin','locale.end']);
+  const phases=new Set(['switch.begin','switch.select','switch.selected','switch.end','state.begin','state.queue','state.reject','state.same','state.changed','state.end','render.begin','render.end','side.begin','side.end','layout.begin','layout.progress','layout.snapped','layout.hidden','layout.rounded','layout.geometry','layout.native.ack','layout.flash.begin','layout.flash.end','layout.end','request.schedule','request.sliding','request.queued','request.raf','request.timer','present.raf1','present.raf2','locale.begin','locale.end']);
   let activeTrace=null,lastTrace=null,traceSequence=0;
   s.switchTrace={
    record(phase,frameTime){
