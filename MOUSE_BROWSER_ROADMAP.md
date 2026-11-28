@@ -35,7 +35,7 @@ Flash — молния у существующих боковых панелей
 
 - Source `3168cab700e7cdfa5aa93c202b3e4a641f414f0a`: [Mac native 46128119054](https://github.com/jeep-jim/OSMINOG/actions/runs/46128119054) SUCCESS — компиляция native modules, RTC interruption/resume и signed profile UI. Это ещё не установленный финальный DMG 45.
 - Серверы source `e274e20419962ce108f59ba0b3638b0635b43fd9`: [deploy 46127013296](https://github.com/jeep-jim/OSMINOG/actions/runs/46127013296) SUCCESS. Отдельный osminog, `/opt/osminog/mouse-services`, systemd user limits: identity 256 MiB/25%, broker 128 MiB/15%, STUN 96 MiB/10%. Приватные ключи/SQLite вне Git, сайт отвечает.
-- HTTPS `/v1/accounts/` и `/v1/rooms` ещё не подключены: Mouse vhost root-owned, osminog не может его менять. Скрипт одной административной операции подготовлен; автоматический deploy его не запускает. АвтоЦена/её ключи/root-исключения не использовать.
+- HTTPS `/v1/accounts/` и `/v1/rooms` ещё не подключены. [Проверка 21:20 KRAT и исправленный откат](docs/desktop/2026-11-28-mouse645-https-activation.md): osminog не может менять Mouse-vhost; 15 локальных тестов PASS. Разрешение владельца есть, нужна администраторская сессия. На сервере не применено; АвтоЦена не использована.
 - Full installed-app gate и последовательные реальные перезапуски A/B/guest/second-device сейчас проходят CI. Физические два Mac, WAN/TB и реальные Touch ID не подтверждены. Публикацию не объявлять до проверки артефактов и public readiness.
 
 ## Принятый Mac 44 и сайт

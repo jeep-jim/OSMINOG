@@ -1,0 +1,56 @@
+name: Mouse HTTPS — inspect own administrative capability
+on:
+  push:
+    branches: ['mouse/645-https-access']
+    paths:
+      - '.github/workflows/mouse-645-https-access.yml'
+      - 'infra/mouse-services/https-access-probe.py'
+      - 'infra/mouse-services/configure-https.py'
+      - 'infra/mouse-services/test_configure_https.py'
+permissions:
+  contents: read
+concurrency:
+  group: mouse-645-https-access
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/645-https-access' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: osminog-reg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check rollback behavior with temporary files and mocked commands
+        run: python3 -I -m unittest discover -s infra/mouse-services -p test_configure_https.py
+      - name: Read Mouse identity, configuration hash and noninteractive sudo availability
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          ssh "${ssh_args[@]}" osminog@151.248.113.177 'python3 -I -' < infra/mouse-services/https-access-probe.py | tee "$RUNNER_TEMP/mouse-https-access.json"
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["user"]=="osminog" and x["uid"]!=0 and x["readOnly"] is True' "$RUNNER_TEMP/mouse-https-access.json"
+      - name: Check public Mouse endpoints without creating accounts or rooms
+        run: python3 -I infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse-https-public-probe.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-https-access-evidence
+          path: |
+            ${{ runner.temp }}/mouse-https-access.json
+            ${{ runner.temp }}/mouse-https-public-probe.json
+          if-no-files-found: ignore
+          retention-days: 7

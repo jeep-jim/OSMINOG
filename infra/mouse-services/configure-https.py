@@ -2,13 +2,14 @@
 """One reviewed administrator action, never invoked by own-user deployment.
 
 Only Mouse's existing virtual host is edited. The original is restored if
-nginx validation fails. This grants no sudo/root access to the osminog user.
+nginx validation or reload fails. This grants no sudo/root access to the
+osminog user.
 """
 import argparse
 import hashlib
 import os
 import re
-import shutil
+import stat
 import subprocess
 from pathlib import Path
 
@@ -72,6 +73,58 @@ def candidate(text):
     return text.replace('\n', '\n' + ZONE, 1).replace(anchor, anchor + LOCATIONS, 1)
 
 
+def replace_config(config, content, metadata):
+    """Replace only the Mouse file, retaining its original owner and mode."""
+    temporary = config.with_name(config.name + '.mouse645-next')
+    assert not temporary.exists() and not temporary.is_symlink()
+    created = False
+    try:
+        with temporary.open('xb') as out:
+            created = True
+            os.fchown(out.fileno(), metadata.st_uid, metadata.st_gid)
+            os.fchmod(out.fileno(), stat.S_IMODE(metadata.st_mode))
+            out.write(content)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(temporary, config)
+        created = False
+    finally:
+        if created:
+            temporary.unlink(missing_ok=True)
+
+
+def apply_config(config, original, changed):
+    """Validate and reload; recover the previous file on either failure."""
+    metadata = config.stat()
+    subprocess.run(['nginx', '-t'], check=True)
+    backup = config.with_name(config.name + '.before-mouse645')
+    if not backup.exists():
+        with backup.open('xb') as out:
+            out.write(original)
+        backup.chmod(0o600)
+    replace_config(config, changed.encode(), metadata)
+    reload_attempted = False
+    try:
+        subprocess.run(['nginx', '-t'], check=True)
+        reload_attempted = True
+        subprocess.run(['systemctl', 'reload', 'nginx'], check=True)
+    except BaseException:
+        rollback_stage = 'restoring the original Mouse virtual-host file'
+        try:
+            replace_config(config, original, metadata)
+            rollback_stage = 'validating the restored nginx configuration'
+            subprocess.run(['nginx', '-t'], check=True)
+            # A failed reload may have already delivered its signal. Reload
+            # the restored file in that case; a syntax failure sent no signal.
+            if reload_attempted:
+                rollback_stage = 'reloading the restored nginx configuration'
+                subprocess.run(['systemctl', 'reload', 'nginx'], check=True)
+        except BaseException as rollback_error:
+            raise RuntimeError('Mouse HTTPS activation failed; rollback failed while '
+                               + rollback_stage + '. Administrator intervention is required.') from rollback_error
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--expected-sha256', required=True)
@@ -87,28 +140,10 @@ def main():
         print('MOUSE_645_HTTPS_CHANGE_REVIEWED bytes=' + str(len(changed.encode())))
         return
     assert os.getuid() == 0, 'Apply this reviewed file in the administrator console.'
-    subprocess.run(['nginx', '-t'], check=True)
-    backup = config.with_name(config.name + '.before-mouse645')
-    if not backup.exists():
-        with backup.open('xb') as out:
-            out.write(original)
-        backup.chmod(0o600)
-    temporary = config.with_name(config.name + '.mouse645-next')
-    assert not temporary.exists() and not temporary.is_symlink()
-    try:
-        with temporary.open('x') as out:
-            out.write(changed); out.flush(); os.fsync(out.fileno())
-        temporary.chmod(0o644); os.replace(temporary, config)
-        try:
-            subprocess.run(['nginx', '-t'], check=True)
-        except BaseException:
-            config.write_bytes(original); config.chmod(0o644)
-            raise
-        subprocess.run(['systemctl', 'reload', 'nginx'], check=True)
-    finally:
-        temporary.unlink(missing_ok=True)
+    apply_config(config, original, changed)
     print('MOUSE_645_HTTPS_ROUTES_APPLIED')
 
 
 if __name__ == '__main__':
     main()
+
