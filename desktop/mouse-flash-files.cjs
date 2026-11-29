@@ -201,14 +201,17 @@ class FlashFiles {
     const entries = [];
     for (const name of await fsp.readdir(this.stateDirectory)) {
       if (!/^[a-f0-9]{32}\.complete\.json$/.test(name)) continue;
-      const filename = path.join(this.stateDirectory, name), stat = await fsp.lstat(filename);
+      const filename = path.join(this.stateDirectory, name); let stat;
+      try { stat = await fsp.lstat(filename); }
+      catch (error) { if (error.code === 'ENOENT') continue; throw error; }
       // Never follow a substituted receipt; leave unexpected objects for explicit inspection.
       if (stat.isFile() && !stat.isSymbolicLink()) entries.push({filename, size: stat.size, at: stat.mtimeMs});
     }
     entries.sort((a, b) => b.at - a.at); let bytes = 0, kept = 0, changed = false;
     for (const entry of entries) {
       if (Date.now() - entry.at > RECEIPT_AGE || kept >= MAX_RECEIPTS || bytes + entry.size > MAX_RECEIPT_BYTES) {
-        await fsp.unlink(entry.filename); changed = true;
+        // A concurrent history deletion or another pruning pass may have removed it.
+        await fsp.unlink(entry.filename).catch(error => { if (error.code !== 'ENOENT') throw error; }); changed = true;
       } else { kept++; bytes += entry.size; }
     }
     if (changed) await syncDirectory(this.stateDirectory);
@@ -224,6 +227,23 @@ class FlashFiles {
       } catch { /* Invalid receipts never authorize a completed receive. */ }
     }
     return result;
+  }
+  async resumeDestination({transferId, manifestHash, peerDeviceId}) {
+    need(HEX.test(transferId) && HASH.test(manifestHash) && HEX.test(peerDeviceId), 'Invalid saved receive');
+    const saved = await this.readReceipt(transferId) || await boundedJSON(this.statePath(transferId, 'receive'));
+    need(saved.manifestHash === manifestHash && saved.peerDeviceId === peerDeviceId && typeof saved.folder === 'string' && path.isAbsolute(saved.folder), 'Resume device or manifest mismatch');
+    return saved.folder;
+  }
+  async forget({transferId, role}) {
+    need(HEX.test(transferId) && ['send', 'receive', 'complete'].includes(role), 'Invalid saved session');
+    need(!this.closed && !this.preparing.has(transferId) && !this.preparingSources.has(transferId) &&
+      ![...this.sources.values(), ...this.receivers.values()].some(item => item.manifest.transferId === transferId), 'Close the active transfer before removing its record');
+    const names = role === 'send' ? [this.statePath(transferId, 'send'), this.sourceJournalPath(transferId)] :
+      role === 'complete' ? [this.receiptPath(transferId)] : [this.statePath(transferId, 'receive')];
+    // Only private history/checkpoint records are removed. Received files,
+    // originals and on-disk partial payloads are never deleted by this action.
+    for (const filename of names) await fsp.unlink(filename).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    await syncDirectory(this.stateDirectory); return {ok: true};
   }
   async cleanupCompleted(receipt) {
     const state = {...receipt, partial: path.join(receipt.folder, INTERNAL), receipt: true};
@@ -255,7 +275,7 @@ class FlashFiles {
     try {
       handle = await fsp.open(source, 'wx', 0o600); await handle.write(Buffer.from('Mouse Flash filesystem check')); await handle.sync(); await handle.close(); handle = null;
       await this.publishLink(source, target);
-      const a = await fsp.lstat(source), b = await fsp.lstat(target);
+      const a = await fsp.lstat(source, {bigint: true}), b = await fsp.lstat(target, {bigint: true});
       need(b.isFile() && a.dev === b.dev && a.ino === b.ino, 'The selected file system cannot publish files safely');
       await syncDirectory(partial);
     } catch (cause) {
@@ -572,7 +592,7 @@ class FlashFiles {
       try { await this.publishLink(partial, destination); }
       catch (error) {
         if (error.code !== 'EEXIST') throw error;
-        const a = await fsp.lstat(partial), b = await fsp.lstat(destination);
+        const a = await fsp.lstat(partial, {bigint: true}), b = await fsp.lstat(destination, {bigint: true});
         // Recover our own completed link after a crash; never accept an unrelated existing file.
         need(b.isFile() && !b.isSymbolicLink() && a.dev === b.dev && a.ino === b.ino, 'Refusing to overwrite an existing destination');
       }

@@ -50,8 +50,10 @@ async function makeService(role) {
   console.log('PHASE open ' + role + ' window');
   const directory = path.join(root, role);
   const identity = await loadIdentity({directory: path.join(directory, 'identity'), name: role === 'host' ? 'Устройство отправителя (тест)' : 'Устройство получателя (тест)', protect, unprotect});
+  const downloads = [], pickerKinds = [];
   const service = new FlashService({electron, directory, broker: origin, stunServers: [stun.url], allowLoopback: true, identity,
-    choosePaths: async kind => ({canceled: false, filePaths: kind === 'source' ? [path.join(root, 'source', 'Photos')] : [savedFolder || path.join(root, 'received')]}),
+    getDownloadDirectory: () => path.join(root, 'received'), onDownload: event => downloads.push(event),
+    choosePaths: async kind => { pickerKinds.push(kind); return {canceled: false, filePaths: kind === 'folder' ? [path.join(root, 'source', 'Photos')] : [savedFolder || path.join(root, 'received')]}; },
     beforeLoad: async win => {
       const preferences = win.webContents.getLastWebPreferences();
       assert.equal(preferences.sandbox, true); assert.equal(preferences.nodeIntegration, false); assert.equal(preferences.contextIsolation, true);
@@ -65,6 +67,7 @@ async function makeService(role) {
   await service.open();
   console.log('PHASE loaded ' + role + ' window');
   service.testCounts = {readBytes: 0, committedBytes: 0, offsets: []};
+  service.testDownloads = downloads; service.testPickerKinds = pickerKinds;
   const files = service.context.files;
   const read = files.readBlock.bind(files); files.readBlock = async args => { const value = await read(args); service.testCounts.readBytes += value.data.length; service.testCounts.offsets.push({id: args.fileId, offset: args.offset}); return value; };
   const write = files.writeBlock.bind(files); files.writeBlock = async args => { await delay(20); const value = await write(args); service.testCounts.committedBytes += args.data.length; return value; };
@@ -75,7 +78,7 @@ async function makeService(role) {
 async function connect(resume) {
   console.log('PHASE connect ' + (resume ? 'resume' : 'initial'));
   if (resume) await run(host, "document.querySelector('#resumable-list button').click()");
-  else await click(host, 'choose-source');
+  else await click(host, 'choose-folder');
   await waitFor('source selection', () => run(host, "!document.getElementById('source-summary').hidden && !document.getElementById('create-invite').disabled"));
   const source = [...host.context.files.sources.values()][0];
   if (!manifest) manifest = source.manifest; else assert.equal(source.manifest.transferId, manifest.transferId);
@@ -124,16 +127,28 @@ async function main() {
   console.log('PHASE accepted initial transfer');
   await waitFor('at least four durable MiB', () => join.testCounts.committedBytes >= 4 * 1048576);
   savedFolder = [...join.context.files.receivers.values()][0].folder;
+  assert.equal(path.dirname(savedFolder),await fs.realpath(path.join(root,'received')));assert.deepEqual(join.testPickerKinds,[]);
+  const receiving=await run(join,"({color:getComputedStyle(document.getElementById('progress')).accentColor,value:document.getElementById('progress').value})");
+  const rgb=receiving.color.match(/\d+/g).map(Number);assert.ok(rgb[1]>rgb[0]&&rgb[1]>rgb[2]);assert.ok(receiving.value>0&&receiving.value<1);
+  const hiddenAt=join.testCounts.committedBytes,hiddenWindow=join.window,hiddenContents=join.window.webContents.id;join.window.hide();
+  await waitFor('hidden transfer continues without replacing its renderer',()=>join.testCounts.committedBytes>=hiddenAt+2*1048576);
+  assert.equal(join.window,hiddenWindow);assert.equal(join.window.webContents.id,hiddenContents);join.window.show();
+  check('default Downloads, green progress and continued receive while window is hidden',{directory:'owned downloads fixture',receiving,hiddenBytes:join.testCounts.committedBytes-hiddenAt,pickerCalls:join.testPickerKinds.length});
   await revealConnection(join);
   await fs.writeFile(path.join(evidence, 'flash-receiving.png'), (await bounded(join.window.webContents.capturePage(), 'Receiving screenshot')).toPNG());
   await click(host, 'pause');
-  await waitFor('both UI sessions paused', async () => !host.context.files.sources.size && !join.context.files.receivers.size);
+  // File maps revoke access before the queued final disk write settles. The
+  // native capability sets are released only after awaited files.pause(), so
+  // the durable journal snapshot below includes every committed block.
+  await waitFor('both native file pauses have settled', () =>
+    !host.context.sourceIds.size && !join.context.receiveIds.size &&
+    !host.context.files.sources.size && !join.context.files.receivers.size);
   const saved = JSON.parse(await fs.readFile(path.join(root, 'join', 'transfers', manifest.transferId + '.receive.json'), 'utf8'));
   const rows = (await fs.readFile(path.join(saved.folder, '.mouse-flash-partials', 'blocks.jsonl'), 'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse);
   const durableBytes = rows.filter(row => row.type === 'block').reduce((sum, row) => sum + row.length, 0);
   assert.ok(durableBytes >= 4 * 1048576 && durableBytes < totalBytes);
   const firstStats = await run(host, '({sentBinaryBytes:__flashRTC.sentBinaryBytes,maxMessageBytes:__flashRTC.maxMessageBytes,maxBufferedBytes:__flashRTC.maxBufferedBytes})');
-  await host.dispose(); await join.dispose();
+  const firstDownloads=[...join.testDownloads];await host.dispose(); await join.dispose();
   check('interrupted transfer preserves durable progress', {durableBytes, totalBytes});
   host = await makeService('host'); join = await makeService('join');
   assert.equal(host.context.identity.identity.deviceId, sourceIdentity); assert.equal(join.context.identity.identity.deviceId, joinIdentity);
@@ -161,6 +176,16 @@ async function main() {
   check('one-time session closes and completed checkpoints are removed');
   await revealConnection(join);
   await fs.writeFile(path.join(evidence, 'flash-complete.png'), (await bounded(join.window.webContents.capturePage(), 'Completed screenshot')).toPNG());
+  const completedDownloads=[...firstDownloads,...join.testDownloads].filter(event=>event.state==='completed');
+  assert.deepEqual([...new Set(completedDownloads.map(event=>event.fileId))].sort(),manifest.files.map(file=>file.id).sort());
+  for(const event of completedDownloads){assert.equal(event.source,'flash');assert.equal(event.receivedBytes,event.totalBytes);assert.equal((await fs.stat(event.path)).size,event.totalBytes);}
+  const success=await run(join,"({text:document.getElementById('progress-label').textContent,complete:document.getElementById('connection-panel').classList.contains('complete'),color:getComputedStyle(document.getElementById('progress-label')).color})");
+  assert.equal(success.text,'Файлы успешно получены');assert.equal(success.complete,true);const successRGB=success.color.match(/\d+/g).map(Number);assert.ok(successRGB[1]>successRGB[0]&&successRGB[1]>successRGB[2]);
+  await click(join,'close-session');await waitFor('explicit Close session resets completed UI',()=>run(join,"document.getElementById('connection-panel').hidden&&document.getElementById('close-session').hidden&&document.getElementById('session-status').textContent==='Сессия закрыта'"));
+  await run(join,"document.querySelector('#resumable-list .remove-entry').click()");await waitFor('received history entry removed',async()=>(await join.context.files.listCompleted()).length===0);
+  await waitFor('received history row disappears after deletion',()=>run(join,"!document.querySelector('#resumable-list .remove-entry')&&document.getElementById('error').hidden"));
+  for(const file of manifest.files)assert.equal(await sha(path.join(savedFolder,...file.path.split('/'))),await sha(path.join(root,'source',...file.path.split('/'))));
+  check('native Downloads events, green success, explicit session close and history deletion preserve received files',{completedFiles:completedDownloads.length,success});
   receipt.status = 'PASS'; await fs.writeFile(path.join(evidence, 'mouse-flash-rtc.json'), JSON.stringify(receipt, null, 2) + '\n');
   console.log('MOUSE_FLASH_REAL_RTC_PASS');
 }

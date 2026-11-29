@@ -13,6 +13,18 @@ const {MouseConfigSync} = require('./mouse-config-sync.cjs');
 const {setup, device, register, PASSWORD, state} = require('../services/mouse-identity/test/helpers.cjs');
 const code = expected => error => error.code === expected;
 
+function windowsACLFailure(phase, error, elapsedMs, timeoutMs) {
+  // execFile's message includes the complete EncodedCommand. Keep the native
+  // termination facts first, so a bounded log cannot discard the actual cause.
+  const native = {
+    code: error.code ?? null, signal: error.signal ?? null, killed: error.killed === true,
+    elapsedMs: Math.round(elapsedMs), timeoutMs,
+    stdout: String(error.stdout ?? '').trim().slice(0, 4000),
+    stderr: String(error.stderr ?? '').trim().slice(0, 4000)
+  };
+  return Object.assign(new Error('Windows ACL ' + phase + ' failed: ' + JSON.stringify(native)), {native});
+}
+
 async function environment(t) {
   const f = setup(t), server = createIdentityServer({service: f.service, allowInsecureLoopback: true});
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -57,6 +69,7 @@ async function denyDirectoryWrites(directory, t) {
   const powershell = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const nativeEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
   const run = async (script, extra = {}, phase = 'capture') => {
+    const started = performance.now(), timeoutMs = 15000;
     try {
       // Write a plain error rather than PowerShell's CLIXML error stream so
       // the native phase and exact DACL difference survive the CI log.
@@ -64,11 +77,10 @@ async function denyDirectoryWrites(directory, t) {
       const result = await promisify(execFile)(powershell,
         ['-NoLogo', '-NoProfile', '-NonInteractive', '-OutputFormat', 'Text',
           '-EncodedCommand', Buffer.from(command, 'utf16le').toString('base64')],
-        {env: {...nativeEnv, MOUSE_TEST_DENIED_DIRECTORY: directory, ...extra}, windowsHide: true, timeout: 15000});
+        {env: {...nativeEnv, MOUSE_TEST_DENIED_DIRECTORY: directory, ...extra}, windowsHide: true, timeout: timeoutMs});
       return result.stdout.trim();
     } catch (error) {
-      throw new Error('Windows ACL ' + phase + ' failed: ' +
-        String(error.stderr || error.stdout || error.message).trim().slice(0, 12000));
+      throw windowsACLFailure(phase, error, performance.now() - started, timeoutMs);
     }
   };
   const prelude = "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); ";
@@ -235,6 +247,26 @@ async function withPermissionRestoration(action, restore) {
   }
   if (primary) throw primary;
 }
+
+test('Windows ACL diagnostics preserve real subprocess failure and deadline facts without the encoded command', async () => {
+  const run = promisify(execFile);
+  await assert.rejects(run(process.execPath, ['-e', 'process.stdout.write("O".repeat(5000));process.stderr.write("E".repeat(5000));process.exitCode=7']), error => {
+    const failure = windowsACLFailure('capture', error, 12.7, 15000);
+    assert.equal(failure.native.code, 7); assert.equal(failure.native.signal, error.signal ?? null);
+    assert.equal(failure.native.killed, false); assert.equal(failure.native.elapsedMs, 13);
+    assert.equal(failure.native.stdout, 'O'.repeat(4000)); assert.equal(failure.native.stderr, 'E'.repeat(4000));
+    assert.equal(failure.message.includes('process.stdout.write'), false); assert.ok(failure.message.length < 8300);
+    return true;
+  });
+  const started = performance.now(), timeoutMs = 50;
+  await assert.rejects(run(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {timeout: timeoutMs}), error => {
+    const failure = windowsACLFailure('capture', error, performance.now() - started, timeoutMs);
+    assert.equal(failure.native.code, error.code ?? null); assert.equal(failure.native.signal, error.signal ?? null);
+    assert.equal(failure.native.killed, true); assert.equal(failure.native.timeoutMs, timeoutMs);
+    assert.ok(failure.native.elapsedMs >= 0); assert.equal(failure.message.includes('setInterval'), false);
+    return true;
+  });
+});
 
 test('native client registers, stores only protected secrets, restores and syncs on another device, then logs out', async t => {
   const f = await environment(t), activated = [], exited = [], first = f.client('first', {onActivate: async id => activated.push(id), onLogout: async () => exited.push('guest')});

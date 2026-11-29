@@ -40,6 +40,9 @@ function assertRows(state,files,view,theme){
 function assertReceived(value,file,bytes){
  assert.equal(value.trusted,true);assert.ok(value.types.includes('Files'));assert.equal(value.files.length,1);const received=value.files[0];assert.equal(received.name,file.dragName);assert.equal(received.type,file.type);assert.equal(received.size,bytes.length);assert.deepEqual(Buffer.from(received.bytes),bytes);
 }
+function libraryGuestWitness(record,page){
+ return{name:'owned library drop target',tabId:record.id,webContentsId:page.webContentsId,point:{x:page.bounds.x+98,y:page.bounds.y+230},expectedRGB:[37,143,191]};
+}
 
 module.exports=async function verifyLibraryActions({app,win,browser,libraryService,localCaptures,fixture,nativeInput,click,text,capture,theme,facts,records}){
  const report={schema:1,source:'Owned local files, native context menu and OS file drops into live panes',files:[],samples:[],menus:[],transfers:[],ok:false};facts.libraryActions=report;
@@ -52,7 +55,7 @@ module.exports=async function verifyLibraryActions({app,win,browser,libraryServi
  async function focus(){app.focus({steal:true});win.show();win.focus();win.webContents.focus();await fixture.until(()=>win.isFocused(),'library native shell focus');}
  async function observe(target,eventsName){await fixture.js(`(()=>{globalThis.__mouse637LibraryInput?.dispose();const target=document.querySelector(${JSON.stringify(target)}),events=[],listener=e=>{const value={type:e.type,trusted:e.isTrusted,matches:e.target===target||target.contains(e.target),target:{tag:e.target?.tagName||'',id:String(e.target?.id||'').slice(0,160)},client:{x:e.clientX,y:e.clientY},screen:{x:e.screenX,y:e.screenY},types:[...(e.dataTransfer?.types||[])],effectAllowed:e.dataTransfer?.effectAllowed||'',dropEffect:e.dataTransfer?.dropEffect||'',at:Date.now()};if(events.length<100)events.push(value);else events[99]=value;};for(const type of ${JSON.stringify(eventsName)})document.addEventListener(type,listener,true);globalThis.__mouse637LibraryInput={events,dispose(){for(const type of ${JSON.stringify(eventsName)})document.removeEventListener(type,listener,true);delete globalThis.__mouse637LibraryInput;}};})()`);}
  async function hit(target){await fixture.js(`document.querySelector(${JSON.stringify(target)}).scrollIntoView({block:'nearest'});true`);await fixture.frame();const value=await fixture.js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(target)}),{})`);assert.equal(value.ready,true);const origin=win.getContentBounds();return{x:Math.round(origin.x+value.x),y:Math.round(origin.y+value.y)};}
- const guestWitness=()=>{const page=fixture.nativeState(records[0]);return{name:'owned library drop target',tabId:records[0].id,webContentsId:page.webContentsId,point:{x:page.bounds.x+98,y:page.bounds.y+230},expectedRGB:[32,123,164]};};
+ const guestWitness=()=>libraryGuestWitness(records[0],fixture.nativeState(records[0]));
  async function captureSample(view,color){
   await click('#library-'+view);await fixture.until(async()=>{const now=await state();return now.rows.find(row=>row.id===fileByKey('archive-image').id)?.image.loaded},'library actual owned image decoded');await fixture.frame();
   const value=await state();assertRows(value,report.files.filter(file=>file.kind==='captures'),view,color);const image=value.rows.find(row=>row.id===fileByKey('archive-image').id).image.bounds;
@@ -124,4 +127,4 @@ module.exports=async function verifyLibraryActions({app,win,browser,libraryServi
  }
  if(error||cleanupError)throw error||cleanupError;return report;
 };
-module.exports.readback=readback;module.exports.installReceiver=installReceiver;module.exports.observeTransfer=observeTransfer;module.exports.assertRows=assertRows;module.exports.assertReceived=assertReceived;module.exports.IMAGE_RGB=IMAGE_RGB;module.exports.DOWNLOAD_RGB=DOWNLOAD_RGB;module.exports.TEXT=TEXT;
+module.exports.readback=readback;module.exports.installReceiver=installReceiver;module.exports.libraryGuestWitness=libraryGuestWitness;module.exports.observeTransfer=observeTransfer;module.exports.assertRows=assertRows;module.exports.assertReceived=assertReceived;module.exports.IMAGE_RGB=IMAGE_RGB;module.exports.DOWNLOAD_RGB=DOWNLOAD_RGB;module.exports.TEXT=TEXT;

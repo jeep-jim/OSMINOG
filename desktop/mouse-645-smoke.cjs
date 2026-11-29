@@ -7,7 +7,7 @@ const {createFixture,pageHTML,bounded,sleep,sha256,closeFixtureServer}=require('
 const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');
 const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./mouse-smoke-frames.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs'),{installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
-const VERSION='6.0.45',REPORT='mouse-645-ui.json';
+const VERSION='6.0.46',REPORT='mouse-645-ui.json';
 const APPEARANCE={paneMode:'square',whiteTone:71,tones:{whiteTemperature:18,blackTone:42,blackTemperature:-12},surfaces:{light:{top:{mode:'solid',color:'#DFC49F',endColor:'#DFC49F',opacity:100,angle:0}},dark:{top:{mode:'solid',color:'#28485A',endColor:'#28485A',opacity:100,angle:0}}}};
 function uiReadback(){
  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},visible=e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;
@@ -21,7 +21,7 @@ function flashReadback(){
 }
 module.exports=async ctx=>{
  const {app,win,browser,store,privateMode,updates,flashService,globalCapture}=ctx,read=process.argv.includes('--mouse-645-read'),budget=read?90000:270000,started=Date.now();
- const exit=require('./mouse-smoke-exit.cjs')({app,win});let fixture,native,server,error,originalFetch,originalUpdate,originalCandidate,originalFile,manifestVersion=VERSION;
+ const exit=require('./mouse-smoke-exit.cjs')({app,win});let fixture,native,server,error,originalFetch,originalUpdate,originalCandidate,originalFile,originalChoosePaths,flashFixtureDirectory,manifestVersion=VERSION;
  let facts={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,packaged:app.isPackaged,profile:path.resolve(app.getPath('userData')),pid:process.pid,writePid:process.pid,phase:read?'read':'write',ok:false,writeComplete:false,awaitingRestart:false,physicalUserDeviceVerified:false,nativeInputs:[],captures:[]};
  const save=()=>bounded(fs.writeFile(REPORT,JSON.stringify(facts,null,2)+'\n'),2500,'645 receipt');
  const watchdog=setTimeout(()=>{facts.error={stage:facts.stage,message:'645 fixed native budget exceeded'};void save().finally(()=>exit(1));},budget);
@@ -31,10 +31,21 @@ module.exports=async ctx=>{
   const js=source=>bounded(contents.executeJavaScript(source),12000,'645 input surface');await js(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();let hit;
   await fixture.until(async()=>{hit=await js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);return hit.ready;},'645 hit '+selector);
   await js(`if(!globalThis.__mouse633Input)(${installInputProbe.toString()})();__mouse633Input.begin(${JSON.stringify(selector)})`);
-  const content=win.getContentBounds(),point={x:Math.round(content.x+(viewBounds?.x||0)+hit.x),y:Math.round(content.y+(viewBounds?.y||0)+hit.y)},row={selector,pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',webContentsId:contents.id,surface:viewBounds?'flash':'shell',point,at:Date.now()};facts.nativeInputs.push(row);assert.equal(await native.testClick(point.x,point.y),true);
+  const content=win.getContentBounds(),point={x:Math.round(content.x+(viewBounds?.x||0)+hit.x),y:Math.round(content.y+(viewBounds?.y||0)+hit.y)},row={selector,pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',webContentsId:contents.id,surface:contents===win.webContents?'shell':contents===flashService.window?.webContents?'flash':'page',point,at:Date.now()};facts.nativeInputs.push(row);assert.equal(await native.testClick(point.x,point.y),true);
   await fixture.until(async()=>{row.events=await js('__mouse633Input.read()');return row.events.some(e=>e.type==='click'&&e.trusted&&e.matches);},'645 trusted input '+selector);await fixture.frame();return row;
  }
  async function theme(value){if(await fixture.js('MouseTest.model.theme')!==value)await click('#theme-button');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'645 theme '+value);await fixture.frame();}
+ async function outsideFlash(record){
+  const contents=record.page.view.webContents,selector='#region-a';app.focus({steal:true});win.show();win.focus();contents.focus();await fixture.until(()=>win.isFocused()&&contents.isFocused(),'646 outside input focus');
+  const hit=await fixture.pageJS(record,`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);assert.equal(hit.ready,true);
+  await fixture.pageJS(record,`if(!globalThis.__mouse633Input)(${installInputProbe.toString()})();__mouse633Input.begin(${JSON.stringify(selector)})`);
+  const bounds=fixture.nativeState(record).bounds,content=win.getContentBounds(),point={x:Math.round(content.x+bounds.x+hit.x),y:Math.round(content.y+bounds.y+hit.y)},events=[];
+  const observer=(_event,mouse)=>{if(mouse.button==='left')events.push({type:mouse.type,button:mouse.button});};contents.on('before-mouse-event',observer);
+  try{assert.equal(await native.testClick(point.x,point.y),true);await fixture.until(async()=>!flashService.window.view.getVisible()&&!await fixture.js('MouseTest.model.flashOpen'),'646 native outside tap hides Flash');await fixture.frame();}
+  finally{contents.removeListener('before-mouse-event',observer);}
+  const guestEvents=await fixture.pageJS(record,'__mouse633Input.read()');assert.ok(events.some(event=>event.type==='mouseDown'));assert.equal(guestEvents.some(event=>event.type==='click'&&event.matches),false,'Dismissal consumes the click before the web page');
+  return{pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',webContentsId:contents.id,point,events,guestEvents,consumed:true};
+ }
  function nativeFlash(){const host=flashService.window,view=host?.view,wc=host?.webContents;assert.ok(host&&view&&wc&&!wc.isDestroyed(),'Flash must be a live WebContentsView');const prefs=wc.getLastWebPreferences();return{webContentsId:wc.id,parentWindowId:host.parentWindow?.id,mainWindowId:win.id,bounds:view.getBounds(),visible:view.getVisible(),attached:win.contentView.children.includes(view),sandbox:prefs.sandbox,nodeIntegration:prefs.nodeIntegration,contextIsolation:prefs.contextIsolation,url:wc.getURL()};}
  async function capture(name,selector,{flash=false}={}){
   const filename='mouse-645-'+name+'.png',regions=await fixture.js(`[(${region.toString()})(${JSON.stringify(selector)})]`),display=screen.getDisplayMatching(win.getBounds()),contentBounds=win.getContentBounds(),probe=await fixture.js('('+staticThemeProbe.toString()+')()'),background={...probe,...cornerBackground(probe.css)},attempts=[];let shot,reference,flashReference,png,full;
@@ -70,8 +81,27 @@ module.exports=async ctx=>{
    await stage('actual-native-flash-panel-and-modal-barrier',async()=>{
     for(const value of ['light','dark']){await theme(value);await click('#flash-button');await fixture.until(()=>flashService.window?.view?.getVisible()===true,'645 native Flash visible');await fixture.until(()=>flashService.window.webContents.executeJavaScript('document.documentElement.dataset.theme==='+JSON.stringify(value)),'645 native Flash theme');const ui=await fixture.js('('+uiReadback.toString()+')()'),host=nativeFlash(),child=await flashService.window.webContents.executeJavaScript('('+flashReadback.toString()+')()');assert.equal(host.parentWindowId,win.id);assert.equal(host.attached,true);assert.equal(host.sandbox,true);assert.equal(host.contextIsolation,true);assert.equal(host.nodeIntegration,false);for(const key of ['x','y','width','height'])assert.ok(Math.abs(host.bounds[key]-Math.round(ui.flashSlot[key]))<=1);assert.equal(child.panel,true);assert.equal(child.overflow,false);facts.write.flash.push({theme:value,ui,host,child,capture:await capture('flash-'+value,'#flash-dialog>header',{flash:true})});await click('#flash-sidebar-close');await fixture.until(()=>!flashService.window.view.getVisible(),'645 Flash closed');}
     await click('#flash-button');const before=nativeFlash();await click('#receive-mode',flashService.window.webContents,before.bounds);const received=await flashService.window.webContents.executeJavaScript('('+flashReadback.toString()+')()');assert.equal(received.receivePanel,true);facts.write.receive={host:before,child:received};
-    manifestVersion='6.0.46';await updates.run('check');await fixture.until(()=>fixture.js('!document.querySelector("#version-button").hidden'),'645 actual update notification');facts.write.update.available={...updates.state};await click('#version-button');await fixture.until(async()=>await fixture.js('document.querySelector("#update-dialog").open')&&!flashService.window.view.getVisible(),'645 modal hides native Flash');facts.write.overlay={hidden:nativeFlash(),modalOpen:await fixture.js('document.querySelector("#update-dialog").open')};await click('#update-close');await fixture.until(()=>flashService.window.view.getVisible(),'645 modal close restores native Flash');facts.write.overlay.restored=nativeFlash();assert.equal(facts.write.overlay.restored.webContentsId,before.webContentsId);await click('#flash-sidebar-close');await checkCurrent();facts.write.update.current={...updates.state};
+    manifestVersion='6.0.47';await updates.run('check');await fixture.until(()=>fixture.js('!document.querySelector("#version-button").hidden'),'645 actual update notification');facts.write.update.available={...updates.state};await click('#version-button');await fixture.until(async()=>await fixture.js('document.querySelector("#update-dialog").open')&&!flashService.window.view.getVisible(),'645 modal hides native Flash');facts.write.overlay={hidden:nativeFlash(),modalOpen:await fixture.js('document.querySelector("#update-dialog").open')};await click('#update-close');await fixture.until(()=>flashService.window.view.getVisible(),'645 modal close restores native Flash');facts.write.overlay.restored=nativeFlash();assert.equal(facts.write.overlay.restored.webContentsId,before.webContentsId);await click('#flash-sidebar-close');await checkCurrent();facts.write.update.current={...updates.state};
     const after=await fixture.identity(page);fixture.assertIdentity(identity,after);facts.write.livePage={before:identity,after};
+   });
+   await stage('flash-selection-survives-hide-and-native-outside-click',async()=>{
+    flashFixtureDirectory=await fs.mkdtemp(path.join(app.getPath('userData'),'flash-ui-'));
+    const filename=path.join(flashFixtureDirectory,'synthetic-picture.png'),bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64');await fs.writeFile(filename,bytes);
+    originalChoosePaths=flashService.choosePaths;flashService.choosePaths=async kind=>{assert.equal(kind,'source');return{canceled:false,filePaths:[filename]};};
+    await click('#flash-button');await fixture.until(()=>flashService.window?.view?.getVisible(),'646 Flash visible');
+    const wc=flashService.window.webContents,before=nativeFlash();await click('#send-mode',wc,before.bounds);await click('#choose-source',wc,before.bounds);
+    await fixture.until(()=>wc.executeJavaScript('!document.querySelector("#source-summary").hidden&&!document.querySelector("#choose-source").disabled'),'646 image selected');
+    const sourceId=[...flashService.context.sourceIds][0],selected=await wc.executeJavaScript('document.querySelector("#source-files").textContent');assert.match(selected,/synthetic-picture\.png/);
+    await browser.mouseSidebarDim.flush();const dim=browser.mouseSidebarDim.state(page.page);assert.equal(dim.requested,false);assert.equal(dim.applied,false);assert.equal(await fixture.js('document.body.classList.contains("sidebar-dimmed")'),false);
+    await click('#flash-sidebar-close');await fixture.until(()=>!flashService.window.view.getVisible(),'646 hidden source');const hidden=nativeFlash();assert.equal(flashService.context.sourceIds.has(sourceId),true);
+    await click('#flash-button');await fixture.until(()=>flashService.window.view.getVisible(),'646 source reopened');const reopened=nativeFlash();assert.equal(reopened.webContentsId,before.webContentsId);assert.equal(await wc.executeJavaScript('document.querySelector("#source-files").textContent'),selected);
+    const outsideInput=await outsideFlash(page),outside=nativeFlash();assert.equal(flashService.context.sourceIds.has(sourceId),true);
+    await click('#flash-button');await fixture.until(()=>flashService.window.view.getVisible(),'646 reopen after outside tap');assert.equal(nativeFlash().webContentsId,before.webContentsId);
+    await click('#close-session',wc,nativeFlash().bounds);await fixture.until(()=>wc.executeJavaScript('document.querySelector("#source-summary").hidden&&document.querySelector("#close-session").hidden&&document.querySelector("#session-status").textContent==="Сессия закрыта"'),'646 explicit session close');
+    assert.equal(flashService.context.sourceIds.size,0);assert.equal(flashService.context.receiveIds.size,0);assert.deepEqual(await fs.readFile(filename),bytes);
+    const after=await fixture.identity(page);fixture.assertIdentity(identity,after);
+    facts.write.flashLifetime={before,hidden,reopened,outside,outsideInput,sourceRetained:true,rendererRetained:true,nativeOutsideDismissed:true,dim,explicitClose:true,sourceFilePreserved:true};await click('#flash-sidebar-close');
+    flashService.choosePaths=originalChoosePaths;originalChoosePaths=undefined;await fs.rm(flashFixtureDirectory,{recursive:true,force:true});flashFixtureDirectory=null;
    });
    await stage('private-blocking-and-appearance-native-save',async()=>{
     await privateMode.enter();await fixture.until(()=>fixture.js('MouseTest.model.privateMode===true'),'645 private ready');facts.write.private=await fixture.js('('+uiReadback.toString()+')()');assert.equal(facts.write.private.flashButtonDisabled,true);assert.equal(facts.write.private.accountOpen,false);assert.equal(facts.write.private.passwordsEmpty,true);await privateMode.leave();await fixture.until(()=>fixture.js('MouseTest.model.privateMode===false'),'645 normal restored');
@@ -80,8 +110,10 @@ module.exports=async ctx=>{
   }
  }catch(cause){error=cause;facts.error={stage:facts.stage,message:cause.message,stack:cause.stack};}
  finally{
+  if(originalChoosePaths!==undefined)flashService.choosePaths=originalChoosePaths;
   try{if(privateMode.current)await privateMode.leave();if(fixture){await fixture.js('MouseTest.flashUI.close(false);MouseTest.settingsUI.close();true');facts.cleanup=await fixture.cleanup();}}catch(cause){facts.cleanupError={message:cause.message};error||=cause;}
   if(originalFetch){updates.fetcher=originalFetch;updates.candidate=originalCandidate;updates.file=originalFile;updates.set(originalUpdate);}if(server)await closeFixtureServer(server);
+  if(flashFixtureDirectory)await fs.rm(flashFixtureDirectory,{recursive:true,force:true}).catch(()=>{});
  }
  if(!error){if(!read){await win.webContents.executeJavaScript(`MouseTest.setAppearance(${JSON.stringify(APPEARANCE)});MouseTest.setTheme("light").then(()=>MouseFlush()).then(()=>true)`);await store.queue;facts.write.expectedAppearance=await win.webContents.executeJavaScript('structuredClone(MouseTest.model.appearance)');facts.write.persisted=(await store.get('mouseAppearance')).mouseAppearance;assert.deepEqual(facts.write.persisted,facts.write.expectedAppearance);facts.write.completedAt=Date.now();facts.writeComplete=true;facts.awaitingRestart=true;}else{facts.ok=true;facts.awaitingRestart=false;}facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.log(read?'MOUSE_645_UI_NATIVE_PASS':'MOUSE_645_UI_WRITE_PASS');return exit(0);}
  facts.elapsedMs=Date.now()-started;await save();clearTimeout(watchdog);console.error(error);return exit(1);

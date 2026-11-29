@@ -45,13 +45,13 @@ function dom(){
  document.body.innerHTML='<main id="workspace"></main><button id="settings-button"></button><dialog id="settings-dialog"><header></header><div class="dialog-content"></div></dialog>';
  return document;
 }
-function fixture({settings={},readState,settingsSet,profile,openFlash,withoutAdBlock=false,appearance=MouseAppearance.DEFAULTS}={}){
+function fixture({settings={},readState,settingsSet,profile,account,openFlash,withoutAdBlock=false,appearance=MouseAppearance.DEFAULTS}={}){
  const document=dom(),model={theme:'dark',locale:'ru',appearance:MouseAppearance.normalize(appearance),tree:MouseLayout.preset(1),aiWidth:300,privateMode:false,controlSettings:{...settings}},calls=[],toneCalls=[],errors=[],stored=new Map(),storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};let changed;
  const N={version:'6.0.38',platform:'darwin',zoom:async()=>({factor:1}),update:async()=>({phase:'idle'}),archive:async()=>({enabled:false,count:0}),import:async()=>({bookmarksCount:0,passwords:{available:true,count:0}}),onZoom(){},onUpdate(){},onSettings(){},onLibrary(){},settings:async(action,args)=>{calls.push({action,args:{...args}});if(settingsSet)return settingsSet(action,args);return{...model.controlSettings,...args};}};
- if(profile)N.profile=profile;if(openFlash)N.openFlash=openFlash;
+ if(profile)N.profile=profile;if(account){N.account=account;N.onAccount=()=>{};}if(openFlash)N.openFlash=openFlash;
  if(!withoutAdBlock){N.adBlockState=readState||(async()=>({enabled:false,phase:'off',lists:0,rules:0,updatedAt:null}));N.onAdBlockState=callback=>changed=callback;}
  document.documentElement.dataset.theme=model.theme;N.appearance=async value=>toneCalls.push(JSON.parse(JSON.stringify(value)));
- const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,m:model,N,settingsUI:null,toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);vm.runInContext(panel,context);vm.runInContext(locale,context);
+ const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,m:model,N,settingsUI:null,toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/account-ui.js'),'utf8'),context);vm.runInContext(panel,context);vm.runInContext(locale,context);
  // Exercise the shipped controller so synchronization is not reimplemented by
  // the fixture. Native pages and geometry have their own installed-app gate.
  vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8').match(/ function setAppearance\(changes\)\{[^\n]+/)[0],context);
@@ -140,6 +140,17 @@ test('the visible on/off label follows committed settings and keyboard focus ret
  f.model.privateMode=true;f.ui.sync();assert.equal(f.$('#settings-private-note').hidden,false);assert.equal(f.$('[data-setting=blockAds]').disabled,true);
  f.ui.close();assert.equal(f.document.activeElement,f.$('#settings-button'));
 });
+test('shell dialog bindings retain owner cleanup before the asynchronous native close event',async()=>{
+ const f=fixture({account:async()=>({phase:'guest',available:true}),profile:async()=>({name:'Fixture',verified:false,mouseId:null,avatar:null})});await f.ui.open();f.$('#settings-profile-open').onclick();await f.ui.account.refresh();
+ f.$('[data-account-mode="register"]').onclick();const input=f.$('#mouse-register-password');input.value='Synthetic secret';input.type='password';f.$('[data-password-toggle="mouse-register-password"]').onclick();assert.equal(input.type,'text');
+ const dialog=f.$('#settings-dialog'),button=dialog.querySelector('[data-close-dialog]'),owner=button.onclick;let closeQueued=false;
+ dialog.close=()=>{dialog.open=false;closeQueued=true;};
+ const ordinary=f.document.createElement('dialog'),ordinaryButton=f.document.createElement('button');ordinaryButton.setAttribute('data-close-dialog','');ordinary.append(ordinaryButton);f.document.body.append(ordinary);ordinary.show();
+ const code=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),start=code.indexOf(" document.querySelectorAll('[data-close-dialog]')"),end=code.indexOf("document.querySelectorAll('dialog')",start);
+ assert.ok(start>=0&&end>start);vm.runInNewContext(code.slice(start,end),{document:f.document});
+ button.onclick();assert.equal(button.onclick,owner);assert.equal(closeQueued,true);assert.equal(f.ui.isOpen(),false);assert.equal(f.ui.account.isOpen(),false);assert.equal(input.value,'');assert.equal(input.type,'password');assert.equal(f.$('[data-password-toggle="mouse-register-password"]').getAttribute('aria-pressed'),'false');
+ ordinaryButton.onclick();assert.equal(ordinary.open,false);for(const event of dialog.events.get('close')||[])event();assert.equal(f.ui.isOpen(),false);
+});
 
 test('profile card lives above version outside retained sections and gracefully hides without native profile API',async()=>{
  const f=fixture();await f.ui.open();
@@ -170,6 +181,21 @@ test('name editing waits for native persistence and submits only the name',async
  saved.resolve({...state,name:'Анна Петрова'});await pending;
  assert.equal(f.$('#settings-profile-name').textContent,'Анна Петрова');assert.equal(f.$('#settings-profile-initials').textContent,'АП');assert.equal(f.$('#settings-profile-editor').hidden,true);
  assert.equal(f.$('#settings-profile-id').textContent,'Mouse ID ещё не назначен');assert.equal(f.document.activeElement,f.$('#settings-profile-open'));
+});
+
+test('Mouse ID edits name and photo beside the triggering button while the rail stays a summary',async()=>{
+ const requests=[];let profile={name:'Анна',avatar:null,mouseId:9,verified:true,flashAvailable:true};
+ const f=fixture({account:async()=>({phase:'authenticated',available:true,accountId:9}),profile:async(action,args)=>{requests.push({action,args});if(action==='set')profile={...profile,name:args.name};if(action==='choose-avatar')profile={...profile,avatar:'data:image/png;base64,aQ=='};return profile;}});await f.ui.open();f.$('#settings-profile-open').onclick();await f.ui.account.refresh();
+ const editor=f.$('#settings-profile-editor');assert.equal(editor.closest('#mouse-account-details'),f.$('#mouse-account-details'));assert.equal(editor.closest('.settings-sidebar-footer'),null);assert.equal(editor.hidden,true);
+ f.$('#mouse-account-edit-profile').onclick();assert.equal(editor.hidden,false);assert.equal(f.document.activeElement,f.$('#settings-profile-name-input'));assert.equal(f.$('#mouse-account-edit-profile').getAttribute('aria-expanded'),'true');
+ f.$('#settings-profile-name-input').value='Анна Петрова';await f.$('#settings-profile-avatar-choose').onclick();assert.equal(f.$('#settings-profile-name-input').value,'Анна Петрова');assert.equal(f.$('#settings-profile-name').textContent,'Анна');assert.equal(f.$('#settings-profile-photo').src,profile.avatar);
+ f.ui.close();assert.equal(editor.hidden,true);await f.ui.open();await f.ui.account.refresh();assert.equal(f.ui.account.isOpen(),true);assert.equal(editor.hidden,false);assert.equal(f.$('#settings-profile-name-input').value,'Анна Петрова');
+ await f.$('#settings-profile-save').onclick();assert.equal(f.$('#settings-profile-name').textContent,'Анна Петрова');assert.equal(editor.hidden,true);assert.equal(f.document.activeElement,f.$('#mouse-account-edit-profile'));assert.deepEqual(JSON.parse(JSON.stringify(requests.at(-1))),{action:'set',args:{name:'Анна Петрова'}});
+});
+
+test('a different verified Mouse ID discards the previous profile edit draft',async()=>{
+ let state={name:'First user',avatar:null,mouseId:9,verified:true,flashAvailable:false};const f=fixture({account:async()=>({phase:'authenticated',available:true,accountId:state.mouseId}),profile:async()=>state});await f.ui.open();f.$('#settings-profile-open').onclick();await f.ui.account.refresh();f.$('#mouse-account-edit-profile').onclick();f.$('#settings-profile-name-input').value='First private draft';f.ui.close();state={...state,name:'Second user',mouseId:10};await f.ui.open();
+ assert.equal(f.$('#settings-profile-editor').hidden,true);assert.equal(f.$('#settings-profile-name-input').value,'Second user');assert.equal(f.$('#settings-profile-name').textContent,'Second user');
 });
 
 test('avatar uses only native PNG data, canceled picker preserves draft and user name is not translated',async()=>{

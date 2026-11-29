@@ -151,6 +151,27 @@ test('the theme probe rejects clipped, translucent, gradient or covered shell ch
  for(const change of [f=>{f.style.opacity='.9';},f=>{f.style.backgroundColor='rgba(248, 250, 255, 0.96)';},f=>{f.style.backgroundImage='linear-gradient(white,black)';},f=>{f.style.visibility='hidden';},f=>{f.style.display='none';},f=>{f.rect.x=-1;},f=>{f.rect.x=1000;},f=>{f.rect.width=8;},f=>{f.rect.height=NaN;}]){const f=themeProbeFixture();change(f);assert.throws(()=>staticThemeProbe(f.scope),/visible opaque chrome/);}
  const f=themeProbeFixture();f.scope.document.elementFromPoint=(x,y)=>x===1002&&y===20?f.e:null;assert.throws(()=>staticThemeProbe(f.scope),/covered or clipped/,'an unobscured centre alone does not certify the whole probe');f.scope.document.querySelector=()=>null;assert.throws(()=>staticThemeProbe(f.scope),/missing/);
 });
+function settingsThemeProbeFixture(){
+ const f=themeProbeFixture(),textRect={x:510,y:72,width:100,height:24},panel={open:true};
+ Object.assign(f.rect,{x:510,y:70,width:400,height:28});f.e.textContent='Настройки';f.style.backgroundColor='rgba(0, 0, 0, 0)';f.style.color='rgb(27, 38, 56)';
+ f.scope.document.body={classList:{contains:name=>name==='sidebar-dimmed'}};
+ f.scope.document.querySelector=selector=>selector==='#settings-dialog > header strong'?f.e:selector==='#settings-dialog'?panel:null;
+ f.scope.document.createRange=()=>({selectNodeContents:e=>assert.equal(e,f.e),getBoundingClientRect:()=>textRect});return{...f,textRect,panel};
+}
+test('settings blur measures the existing unblurred heading foreground in its actual text bounds',()=>{
+ const f=settingsThemeProbeFixture();const probe=require('node:vm').runInNewContext('('+staticThemeProbe.toString()+')(scope)',{scope:f.scope});
+ assert.deepEqual(JSON.parse(JSON.stringify(probe)),{source:'computed opaque settings heading',selector:'#settings-dialog > header strong',theme:'light',elementBounds:{x:510,y:70,width:400,height:28},inset:0,bounds:f.textRect,css:'rgb(27, 38, 56)',paint:'foreground'});assert.equal(f.hits.length,5);
+ for(const change of [g=>{g.panel.open=false;},g=>{g.e.textContent=' ';},g=>{g.style.color='rgba(27, 38, 56, .9)';},g=>{g.textRect.x=-1;},g=>{g.scope.document.elementFromPoint=()=>null;}]){const g=settingsThemeProbeFixture();change(g);assert.throws(()=>staticThemeProbe(g.scope));}
+});
+test('a settings foreground witness compares the whole heading and rejects missing or stale glyphs',()=>{
+ const f=staticUIFixture();Object.assign(f.background,{source:'computed opaque settings heading',selector:'#settings-dialog > header strong',paint:'foreground',css:'rgb(27, 38, 56)',rgb:[27,38,56]});
+ f.fill(f.reference,f.background.bounds,[239,243,249]);f.fill(f.reference,{x:2,y:19,width:2,height:4},f.background.rgb);f.fill(f.reference,{x:7,y:19,width:2,height:4},f.background.rgb);f.fill(f.reference,{x:12,y:19,width:2,height:4},[120,130,145]);
+ const result=f.check(f.clone());assert.equal(result.accepted,true);assert.equal(result.theme.minimum,16);assert.equal(result.theme.referencePixels,16);assert.equal(result.regions.at(-1).label,'current settings heading');
+ const stale=f.clone();f.fill(stale,{x:2,y:19,width:2,height:4},[239,243,249]);assert.equal(f.check(stale).accepted,false);
+ const changedGlass=f.clone();f.fill(changedGlass,{x:20,y:19,width:2,height:4},[230,230,230]);const changed=f.check(changedGlass);assert.equal(changed.accepted,false);assert.equal(changed.theme.mismatched,0);assert.ok(changed.regions.at(-1).mismatched>0);
+ f.fill(f.reference,{x:2,y:19,width:2,height:4},[239,243,249]);assert.equal(f.check(f.clone()).accepted,false,'matching stale frames cannot invent the current foreground');
+ f.background.selector='.anything';assert.throws(()=>f.check(f.clone()),/Invalid foreground theme witness/);
+});
 function customThemeProbeFixture(platform='darwin'){
  const f=themeProbeFixture(),selector='.toolbar #tabstrip .tab-item.active',rect={x:100,y:6,width:230,height:28},style={...f.style},child={},active={getBoundingClientRect:()=>rect,contains:node=>node===child},queries=[];
  Object.assign(f.scope.document.documentElement.dataset,{platform,surfaceTop:'custom'});f.style.backgroundColor='rgba(248, 250, 255, 0.96)';

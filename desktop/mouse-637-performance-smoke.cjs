@@ -6,8 +6,8 @@ const fs=require('node:fs/promises');
 const os=require('node:os');
 const {createHash}=require('node:crypto');
 const SHA=/^[a-f0-9]{64}$/;
-const VERSION='6.0.45';
-const BASELINE_VERSIONS=Object.freeze({darwin:'6.0.44',win32:'6.0.42',linux:'6.0.44'});
+const VERSION='6.0.46';
+const BASELINE_VERSIONS=Object.freeze({darwin:'6.0.45',win32:'6.0.45',linux:'6.0.44'});
 const BASELINE_VERSION=BASELINE_VERSIONS[process.platform];
 // A predeclared presentation budget, not an estimate of measured runner noise:
 // retain636 latency within one 60 Hz frame, without requiring another speedup.

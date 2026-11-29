@@ -8,6 +8,7 @@
   const model = {theme: 'light', locale: 'ru', appearance: MouseAppearance.normalize(MouseAppearance.DEFAULTS),
     tree: MouseLayout.preset(1), aiWidth: 300, settingsWidth: 760, privateMode: false, settingsOpen: false, controlSettings: {}};
   const bridge = globalThis.MouseProfileSmokeNative;
+  const accountShell = new URL(location.href).searchParams.get('account') === '1';
   if (!bridge) throw new Error('The native profile fixture bridge is missing');
   const N = {
     version: document.documentElement.dataset.fixtureVersion, platform: 'darwin',
@@ -19,6 +20,7 @@
     adBlockState: async () => ({enabled: false, phase: 'off', lists: 0, rules: 0, updatedAt: null}),
     onZoom() {}, onUpdate() {}, onSettings() {}, onLibrary() {}, onAdBlockState() {}
   };
+  if (accountShell) { N.account = bridge.account; N.onAccount = () => {}; }
   let ui;
   function side() {
     const max = Math.max(340, document.querySelector('#workspace').clientWidth - 280);
@@ -79,7 +81,10 @@
     return {theme: model.theme, locale: model.locale, privateMode: model.privateMode, open: ui.isOpen(),
       viewport: {width: innerWidth, height: innerHeight}, panel: rect(document.getElementById('settings-dialog')),
       sidebar: rect(sidebar), footer: rect(footer), navigation: rect(document.querySelector('.settings-navigation')),
-      main: rect(document.querySelector('.settings-main')), nodes,
+      main: rect(document.querySelector('.settings-main')), nodes, accountShell,
+      editorInMain: document.querySelector('.settings-main').contains(document.getElementById('settings-profile-editor')),
+      editorInAccountCard: !!document.getElementById('settings-profile-editor').closest('#mouse-account-details'),
+      editorInFooter: footer.contains(document.getElementById('settings-profile-editor')),
       avatar: {rect: rect(avatar), radius: getComputedStyle(avatar).borderRadius,
         complete: photo.complete, naturalWidth: photo.naturalWidth, naturalHeight: photo.naturalHeight,
         srcSet: photo.hasAttribute('src'), pngSource: /^data:image\/png;base64,/.test(photo.getAttribute('src') || '')},

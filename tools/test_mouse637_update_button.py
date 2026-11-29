@@ -1,5 +1,6 @@
 """Synthetic orchestration rejection tests; no native package is run here."""
 import importlib.util
+import copy
 from contextlib import redirect_stdout
 import io
 import json
@@ -10,6 +11,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from test_mouse637_upgrade import Clock, completed_native_exits, sharing_error
+from test_mouse637_keychain import FakeSecurity
 
 spec = importlib.util.spec_from_file_location('mouse637_button', Path(__file__).with_name('mouse-637-update-button.py'))
 B = importlib.util.module_from_spec(spec)
@@ -144,8 +146,8 @@ class ButtonMainCleanupTests(unittest.TestCase):
 class ActualButtonWrapperTests(unittest.TestCase):
     def test_platform_version_name_and_canonical_download_are_exact(self):
         identity = {'size': 60000000, 'sha256': 'a' * 64}
-        for platform, suffix, tag in [('darwin', 'mac-arm64.dmg', 'quadro-macos-v6.0.45-arm64'),
-                                      ('win32', 'Windows-x64.exe', 'mouse-windows-v6.0.45-x64'),
+        for platform, suffix, tag in [('darwin', 'mac-arm64.dmg', 'quadro-macos-v6.0.46-arm64'),
+                                      ('win32', 'Windows-x64.exe', 'mouse-windows-v6.0.46-x64'),
                                       ('linux', 'Linux-x64.AppImage', 'mouse-linux-v6.0.44-x64')]:
             target_version = B.U.CURRENT_VERSIONS[platform]
             name = 'Mouse-Browser-' + target_version + '-' + suffix
@@ -178,7 +180,7 @@ class ActualButtonWrapperTests(unittest.TestCase):
             profiles = []
             def probe(_node, _exe, profile, _state, _output, _env, mode, *_):
                 self.assertEqual(mode, 'write')
-                profile.mkdir(); (profile / 'workspace.json').write_bytes(b'actual write fixture')
+                profile.mkdir(exist_ok=True); (profile / 'workspace.json').write_bytes(b'actual write fixture')
                 profiles.append(profile)
                 return {'result': {'pid': 100, 'profile': {'synthetic': True}}}
             with patch.object(B.sys, 'platform', 'linux'), patch.object(B.U, 'package_identity', return_value={}), \
@@ -199,7 +201,7 @@ class ActualButtonWrapperTests(unittest.TestCase):
             root = Path(directory)
             def probe(_node, _exe, profile, _state, _output, _env, mode, *_):
                 if mode == 'write':
-                    profile.mkdir(); (profile / 'workspace.json').write_bytes(b'actual write fixture')
+                    profile.mkdir(exist_ok=True); (profile / 'workspace.json').write_bytes(b'actual write fixture')
                 return {'result': {'pid': 100 if mode == 'write' else 101, 'profile': {'value': mode}}}
             with patch.object(B.sys, 'platform', 'linux'), patch.object(B.U, 'package_identity', return_value={}), \
                  patch.object(B.U, 'download_baseline', return_value=root / 'old.AppImage'), \
@@ -209,6 +211,247 @@ class ActualButtonWrapperTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, 'retain the real636 profile'):
                     B.transition(root / 'new.AppImage', root, root, 'synthetic-node', facts)
             self.assertFalse(facts['ok'])
+
+
+def completed_mac_update(config):
+    old_pid, new_pid = 404, 505
+    return {'pid': 303, 'exitCode': 0, 'result': {
+        'ok': True, 'platform': 'darwin',
+        'oldProcess': {'pid': old_pid, 'executable': config['executable'], 'profile': config['profile']},
+        'oldExit': {'code': 0, 'signal': None}, 'oldLifecycle': {'exitSaved': True, 'quit': True},
+        'newProcess': {'ok': True, 'terminationUsed': False, 'expectedExecutable': config['executable'],
+                       'profile': config['profile'], 'process': {'pid': new_pid, 'sameUser': True,
+                       'executable': config['executable'], 'identity': {'pid': new_pid, 'uid': os.getuid(), 'started': 'synthetic birth'}},
+                       'exit': {'exitCode': None, 'observed': True, 'graceful': True, 'terminationUsed': False}},
+        'newLifecycle': {'exitSaved': True, 'quit': True}}}
+
+
+@unittest.skipUnless(os.name == 'posix', 'POSIX ownership and signal fixture; no native Mac app is run')
+class MacKeychainUpdateTests(unittest.TestCase):
+    def run_transition(self, *, native_error=None, missing_lifecycle=False, bad_writer=False,
+                       restore_error=False, read_error=False, bad_reader=False, reused_pid=False,
+                       changed_profile=False):
+        events, facts, backend, caught, selections = [], {}, FakeSecurity(), None, []
+        class Scope(B.K.OwnedTestKeychain):
+            def __enter__(scope):
+                value = super().__enter__(); events.append('keychain-entered'); return value
+            def processes_started(scope):
+                super().processes_started(); events.append('processes-started')
+            def confirm_processes_exited(scope):
+                super().confirm_processes_exited(); events.append('processes-confirmed')
+            def __exit__(scope, *args):
+                events.append('restore-start')
+                result = super().__exit__(*args); events.append('restore-finished'); return result
+        active = []
+        class Processes:
+            def snapshot(self):
+                events.append('process-scan')
+                return list(active)
+            def signal(self, row, signal_):
+                events.append('signal-' + signal_.name)
+                active.remove(row)
+                return 'sent'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve(); home = root / 'home'; home.mkdir()
+            executable = root / 'Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser'
+            executable.parent.mkdir(parents=True); executable.write_bytes(b'synthetic native target; never executed')
+            (root / 'mouse-644-branding-updated.json').write_text('{}')
+            def probe(_node, _exe, profile, _state, _output, _env, mode, *_):
+                events.append(mode)
+                self.assertEqual(backend.state, {'default': str(backend.created), 'search': [str(backend.created)]})
+                self.assertTrue(backend.created.exists())
+                selections.append(copy.deepcopy(backend.state))
+                if mode == 'read':
+                    if read_error:
+                        raise RuntimeError('fresh profile read failed')
+                failed_exit = (mode == 'write' and bad_writer) or (mode == 'read' and bad_reader)
+                pid = 101 if mode == 'write' else 404 if reused_pid else 202
+                return {'result': {'ok': True, 'pid': pid, 'profile': {'same': not (mode == 'read' and changed_profile)},
+                        'nativeExit': {'code': 1 if failed_exit else 0, 'signal': None}}}
+            def native(_node, config, _env, _output):
+                events.append('native')
+                self.assertEqual(backend.state, {'default': str(backend.created), 'search': [str(backend.created)]})
+                selections.append(copy.deepcopy(backend.state))
+                if native_error is not None:
+                    active.append({'pid': 404, 'uid': os.getuid(), 'started': 'synthetic birth', 'executable': str(executable)})
+                    raise native_error
+                result = completed_mac_update(config)
+                if missing_lifecycle:
+                    del result['result']['newLifecycle']
+                if restore_error:
+                    backend.fail = 'restore-default'
+                return result
+            env = {'CI': 'true', 'GITHUB_ACTIONS': 'true', 'RUNNER_OS': 'macOS', 'RUNNER_TEMP': str(root)}
+            with patch.dict(os.environ, env), patch.object(B.sys, 'platform', 'darwin'), \
+                 patch.object(B.Path, 'home', return_value=home), patch.object(B.U, 'package_identity', return_value={}), \
+                 patch.object(B.U, 'download_baseline', return_value=root / 'old.dmg'), \
+                 patch.object(B.U, 'mac_install', return_value=executable), patch.object(B.U, 'probe', side_effect=probe), \
+                 patch.object(B, 'candidate_identity', return_value={}), patch.object(B, 'native', side_effect=native), \
+                 patch.object(B, 'MacOwnedUpdateProcesses', return_value=Processes()), \
+                 patch.object(B.K, 'OwnedTestKeychain', side_effect=lambda receipt: Scope(receipt, backend=backend)), \
+                 patch.object(B.subprocess, 'run', return_value=SimpleNamespace(returncode=0)):
+                try:
+                    B.transition(root / 'new.dmg', root, root, 'synthetic-node', facts)
+                except BaseException as error:
+                    caught = error
+                exits_verified = B.native_update_exits_verified(facts)
+            retained = backend.created is not None and backend.created.exists()
+            return SimpleNamespace(events=events, facts=facts, error=caught, retained=retained,
+                                   backend=backend, exitsVerified=exits_verified, selections=selections)
+
+    def test_writer_native_update_and_fresh_read_share_one_keychain_until_all_four_exit(self):
+        row = self.run_transition()
+        self.assertIsNone(row.error)
+        self.assertTrue(row.facts['ok']); self.assertTrue(row.exitsVerified)
+        self.assertTrue(row.facts['keychain']['ok'])
+        self.assertTrue(row.facts['keychainNativeExit']['ownedBundleEmpty'])
+        self.assertEqual(row.facts['keychainScope'], {'enabled': True,
+            'boundary': 'oldWrite -> native45 -> native46 -> newRead',
+            'oldWriteInsideScope': True, 'newReadBeforeRestore': True})
+        self.assertTrue(row.facts['keychainNativeExit']['profileNativeExitsVerified'])
+        self.assertTrue(row.facts['keychainNativeExit']['fourDistinctNativeProcessesVerified'])
+        order = ['keychain-entered', 'processes-started', 'write', 'native', 'read',
+                 'processes-confirmed', 'restore-start', 'restore-finished']
+        self.assertEqual([value for value in row.events if value in order], order)
+        self.assertEqual(len(row.selections), 3)
+        self.assertTrue(all(selection == row.selections[0] for selection in row.selections))
+        self.assertNotEqual(row.selections[0], row.backend.original)
+        self.assertEqual(row.backend.state, row.backend.original)
+        self.assertFalse(row.retained)
+
+    def test_bad_writer_exit_never_runs_native_or_authorizes_keychain_removal(self):
+        row = self.run_transition(bad_writer=True)
+        self.assertIn('writer must exit normally', str(row.error))
+        self.assertIn('keychain-entered', row.events)
+        self.assertIn('write', row.events)
+        self.assertNotIn('native', row.events); self.assertNotIn('read', row.events)
+        self.assertNotIn('processes-confirmed', row.events)
+        self.assertTrue(row.retained); self.assertTrue(row.facts['keychain']['restored'])
+        self.assertFalse(row.facts['ok']); self.assertNotIn('newRead', row.facts)
+
+    def test_native_failure_is_preserved_and_cleanup_does_not_confirm_future_relaunch(self):
+        original = RuntimeError('native updater failed before complete relaunch evidence')
+        row = self.run_transition(native_error=original)
+        self.assertIs(row.error, original)
+        self.assertIn('signal-SIGTERM', row.events)
+        self.assertTrue(row.facts['keychainNativeCleanup']['observedEmpty'])
+        self.assertFalse(row.facts['keychainNativeCleanup']['noFutureRelaunchAssumed'])
+        self.assertFalse(row.facts['keychainNativeExit']['confirmedBeforeRestore'])
+        self.assertFalse(row.facts['keychain']['ok'])
+        self.assertTrue(row.facts['keychain']['restored']); self.assertTrue(row.retained)
+        self.assertNotIn('read', row.events); self.assertNotIn('newRead', row.facts)
+        self.assertFalse(row.facts['keychainScope']['newReadBeforeRestore'])
+
+    def test_empty_os_scan_without_complete_lifecycle_never_authorizes_keychain_delete(self):
+        row = self.run_transition(missing_lifecycle=True)
+        self.assertIn('both actual mac updater lifecycles', str(row.error).lower())
+        self.assertTrue(row.facts['keychainNativeCleanup']['observedEmpty'])
+        self.assertNotIn('processes-confirmed', row.events)
+        self.assertTrue(row.retained); self.assertNotIn('read', row.events)
+
+    def test_restore_failure_after_valid_read_still_fails_the_complete_update(self):
+        row = self.run_transition(restore_error=True)
+        self.assertIn('cleanup failed', str(row.error))
+        self.assertTrue(row.facts['keychainNativeExit']['confirmedBeforeRestore'])
+        self.assertFalse(row.facts['keychain']['ok']); self.assertTrue(row.retained)
+        self.assertIn('read', row.events)
+        self.assertTrue(row.facts['keychainScope']['newReadBeforeRestore'])
+        self.assertFalse(row.facts['ok']); self.assertFalse(row.exitsVerified)
+
+    def test_failed_new_read_never_confirms_exits_or_keychain_removal(self):
+        row = self.run_transition(read_error=True)
+        self.assertIn('fresh profile read failed', str(row.error))
+        self.assertFalse(row.facts['keychain']['ok']); self.assertTrue(row.retained)
+        self.assertFalse(row.facts['ok']); self.assertFalse(row.facts['keychainScope']['newReadBeforeRestore'])
+        self.assertNotIn('processes-confirmed', row.events)
+
+    def test_failed_reader_exit_reused_pid_or_lost_profile_cannot_pass_with_empty_process_scan(self):
+        for change, message in [({'bad_reader': True}, 'Both actual profile probes must exit normally'),
+                                ({'reused_pid': True}, 'four distinct actual native processes'),
+                                ({'changed_profile': True}, 'retain the real636 profile')]:
+            with self.subTest(change=change):
+                row = self.run_transition(**change)
+                self.assertIn(message, str(row.error))
+                self.assertTrue(row.facts['keychainNativeCleanup']['observedEmpty'])
+                self.assertFalse(row.facts['ok']); self.assertFalse(row.exitsVerified)
+                self.assertFalse(row.facts['keychain']['ok']); self.assertTrue(row.retained)
+                self.assertNotIn('processes-confirmed', row.events)
+
+    def test_mac_raw_exit_contract_rejects_forced_missing_and_fabricated_exit_zero(self):
+        config = {'executable': '/owned/Mouse Browser.app/Contents/MacOS/Mouse Browser', 'profile': '/owned/profile'}
+        complete = completed_mac_update(config)
+        self.assertTrue(B.mac_update_lifecycle_verified(complete, config))
+        cases = [(('exitCode',), False), (('result', 'oldExit', 'code'), False),
+                 (('result', 'oldExit', 'signal'), 'SIGTERM'), (('result', 'newLifecycle', 'quit'), False),
+                 (('result', 'newProcess', 'exit', 'exitCode'), 0),
+                 (('result', 'newProcess', 'exit', 'observed'), False),
+                 (('result', 'newProcess', 'exit', 'graceful'), False),
+                 (('result', 'newProcess', 'terminationUsed'), True),
+                 (('result', 'newProcess', 'exit', 'terminationUsed'), True),
+                 (('result', 'newProcess', 'process', 'identity', 'uid'), os.getuid() + 1),
+                 (('result', 'newProcess', 'process', 'identity', 'started'), ''),
+                 (('result', 'newProcess', 'expectedExecutable'), '/another/Mouse Browser'),
+                 (('result', 'newProcess', 'profile'), '/another/profile')]
+        for parts, value in cases:
+            with self.subTest(path=parts):
+                changed, target = copy.deepcopy(complete), None
+                target = changed
+                for key in parts[:-1]: target = target[key]
+                target[parts[-1]] = value
+                self.assertFalse(B.mac_update_lifecycle_verified(changed, config))
+        missing = copy.deepcopy(complete); del missing['result']['newProcess']['exit']['exitCode']
+        self.assertFalse(B.mac_update_lifecycle_verified(missing, config))
+
+    def test_canonical_owned_path_alias_is_accepted_but_another_target_is_not(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); actual = root / 'actual'; actual.mkdir()
+            alias = root / 'alias'; alias.symlink_to(actual, target_is_directory=True)
+            config = {'executable': str(actual / 'Contents/MacOS/Mouse Browser'), 'profile': str(actual / 'profile')}
+            evidence = completed_mac_update({'executable': str(alias / 'Contents/MacOS/Mouse Browser'), 'profile': str(alias / 'profile')})
+            self.assertTrue(B.mac_update_lifecycle_verified(evidence, config))
+            evidence['result']['oldProcess']['executable'] = str(root / 'other/Contents/MacOS/Mouse Browser')
+            self.assertFalse(B.mac_update_lifecycle_verified(evidence, config))
+
+    def test_process_disappearance_wait_and_failure_cleanup_have_fixed_bounds(self):
+        clock, signals, receipt = Clock(), [], {}
+        row = {'pid': 515, 'uid': os.getuid(), 'started': 'owned birth', 'executable': '/owned/Mouse Browser'}
+        processes = SimpleNamespace(snapshot=lambda: [row], signal=lambda value, sig: signals.append((value, sig)) or 'sent')
+        self.assertFalse(B.wait_mac_bundle_empty(processes, clock=clock.monotonic, pause=clock.sleep))
+        self.assertAlmostEqual(clock.now, 2)
+        B.cleanup_failed_mac_update(processes, receipt, clock=clock.monotonic, pause=clock.sleep)
+        self.assertAlmostEqual(clock.now, 5)
+        self.assertEqual([sig for _, sig in signals], [B.signal.SIGTERM, B.signal.SIGKILL])
+        self.assertFalse(receipt['observedEmpty']); self.assertFalse(receipt['acceptance'])
+
+    def test_recycled_pid_or_different_birth_is_not_signalled(self):
+        expected = {'pid': 515, 'uid': os.getuid(), 'started': 'first birth', 'executable': '/owned/Mouse Browser'}
+        processes = object.__new__(B.MacOwnedUpdateProcesses)
+        for current in [None, {**expected, 'started': 'another birth'}, {**expected, 'executable': '/foreign/Mouse Browser'}]:
+            with self.subTest(current=current), patch.object(processes, 'snapshot', return_value=[] if current is None else [current]), \
+                 patch.object(B.os, 'kill') as kill:
+                self.assertEqual(processes.signal(expected, B.signal.SIGTERM), 'identity-changed-or-exited')
+                kill.assert_not_called()
+
+    def test_process_inventory_includes_owned_helpers_and_rejects_live_uninspectable_pid(self):
+        processes = object.__new__(B.MacOwnedUpdateProcesses)
+        processes.executable = Path('/owned/Applications/Mouse Browser.app/Contents/MacOS/Mouse Browser')
+        processes.bundle = processes.executable.parents[2]
+        processes.frameworks = processes.bundle / 'Contents/Frameworks'
+        helper = str(processes.frameworks / 'Mouse Browser Helper.app/Contents/MacOS/Mouse Browser Helper')
+        uid = os.getuid()
+        table = f'511 {uid} Sun Nov 29 12:00:00 2026 S\n512 {uid} Sun Nov 29 12:00:01 2026 S\n'
+        def pidpath(pid, buffer, _size):
+            if pid == 512: return 0
+            buffer.value = helper.encode(); return len(buffer.value)
+        processes.proc = SimpleNamespace(proc_pidpath=pidpath)
+        with patch.object(processes, 'guard'), patch.object(B.subprocess, 'run', return_value=SimpleNamespace(stdout=table)), \
+             patch.object(B.os, 'kill', side_effect=ProcessLookupError):
+            rows = processes.snapshot()
+        self.assertEqual(len(rows), 1); self.assertEqual(rows[0]['executable'], helper)
+        self.assertFalse(processes.belongs('/owned/Applications/Mouse Browser.app-other/Contents/MacOS/Mouse Browser'))
+        with patch.object(processes, 'guard'), patch.object(B.subprocess, 'run', return_value=SimpleNamespace(stdout=table)), \
+             patch.object(B.os, 'kill', return_value=None), self.assertRaisesRegex(RuntimeError, 'could not be inspected'):
+            processes.snapshot()
 
 
 if __name__ == '__main__':

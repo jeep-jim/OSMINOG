@@ -15,9 +15,9 @@ function input(platform){const versions=D.versionFor(platform);return{version:ve
  executable:path.join(os.tmpdir(),'owned-app'),profile:path.join(os.tmpdir(),'owned-profile'),output:os.tmpdir(),state:path.join(os.tmpdir(),'state.json'),python:process.execPath,
  baseline:{source:versions.source,updaterBlobSHA:D.UPDATER_BLOB,size:123,sha256:'a'.repeat(64)},ownerSentinel:{name:'mouse637-update-owner.txt',sha256:'b'.repeat(64)},candidate:candidate(platform),...(platform==='linux'?{packageFormat:'appimage'}:{})};}
 
-test('Windows updater probe starts from the actual published642 source',()=>{
- const receipt=JSON.parse(sync.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse642-public-windows.json'),'utf8'));
- assert.equal(receipt.ok,true);assert.deepEqual(D.versionFor('win32'),{from:receipt.version,to:'6.0.45',source:receipt.source});
+test('Windows updater probe starts from the actual published645 source',()=>{
+ const receipt=JSON.parse(sync.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse645-public-release.json'),'utf8'));
+ assert.equal(receipt.status,'PUBLIC_VERIFIED');assert.deepEqual(D.versionFor('win32'),{from:receipt.version,to:'6.0.46',source:receipt.source.head});
 });
 
 test('the current packaged updater is byte-identical to the published636 module pinned by the probe',()=>{

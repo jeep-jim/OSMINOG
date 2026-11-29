@@ -26,9 +26,30 @@ const ACCEPTANCE = 'mouse-645-account-acceptance.json';
 const CHECKS = Object.freeze(['real-http-sqlite-identity-and-native-avatar',
   'installed-profile-relaunch-and-os-protected-credentials', 'clean-guest-after-logout',
   'separate-native-cookie-and-local-storage-partitions', 'two-device-lightweight-workspace-sync',
-  'immediate-logout-final-settings-upload', 'missing-credential-startup-guard-before-window']);
+  'immediate-logout-final-settings-upload', 'missing-credential-startup-guard-before-window',
+  'native-recovery-copy-txt-and-hidden-panel-state', 'native-password-eyes-and-inline-profile-editor']);
 
 function need(value, message) { if (!value) throw Error('Mouse645 account: ' + message); }
+function controlInputs(proof, selectors, row) {
+  need(Array.isArray(proof?.nativeInputs) && proof.nativeInputs.length >= selectors.length && proof.nativeInputs.length <= 60,
+    'new account controls require bounded real native input');
+  let cursor = 0;
+  for (const selector of selectors) {
+    const index = proof.nativeInputs.findIndex((input, index) => index >= cursor && input.selector === selector);
+    need(index >= cursor, 'a required account control was not activated in order'); cursor = index + 1;
+  }
+  for (const input of proof.nativeInputs) {
+    need(input.source === (row.platform === 'win32' ? 'User32' : 'CGEvent') && input.pid === row.pid
+      && input.action === 'click' && input.posted === true && Number.isSafeInteger(input.webContentsId) && input.webContentsId > 0
+      && input.at >= row.startedAt && input.observedAt >= input.at && input.observedAt <= row.completedAt
+      && Number.isFinite(input.zoom) && input.zoom > 0 && ['x', 'y'].every(key => Number.isFinite(input.point?.[key])
+        && Number.isFinite(input.clientPoint?.[key]) && Number.isFinite(input.contentBounds?.[key])
+        && input.point[key] === Math.round(input.contentBounds[key] + input.clientPoint[key] * input.zoom))
+      && Array.isArray(input.events) && input.events.some(event => event.type === 'click' && event.trusted === true
+        && event.matches === true && event.selector === input.selector && event.at >= input.at && event.at <= input.observedAt),
+    'a new account control lacks its actual installed-process native click');
+  }
+}
 function loopback(origin) {
   let u; try { u = new URL(origin); } catch { return false; }
   return u.protocol === 'http:' && u.hostname === '127.0.0.1' && !!u.port && u.origin === origin;
@@ -88,7 +109,7 @@ function sanitizedStartupLog(value) {
   const events = [];
   for (const line of value.split(/\r?\n/).slice(-2048)) {
     const message = line.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z /, '');
-    if (/^MOUSE_(?:READY 6\.0\.45|EXIT_SAVED|WINDOW_CLOSED|APP_QUIT)$/.test(message)) events.push(message);
+    if (message === 'MOUSE_READY ' + VERSION || /^MOUSE_(?:EXIT_SAVED|WINDOW_CLOSED|APP_QUIT)$/.test(message)) events.push(message);
     else if (message.startsWith('MOUSE_645_ACCOUNT_STARTUP ') || message.startsWith('MOUSE_645_ACCOUNT_RELAUNCH ')) {
       const marker = message.slice(0, message.indexOf(' ')); let row;
       try { row = JSON.parse(message.slice(marker.length + 1)); } catch { continue; }
@@ -300,6 +321,44 @@ function verify(read) {
       && created.account.recoveryPending === true && created.recoveryShown === true && created.recoveryLength === 43,
     'registration/recovery acknowledgement was bypassed'); protectedCredentials(created.credentials, id, platform);
   }
+  const draft = reports[0].accountControls, recovery = reports[0].recoveryControls, profileControls = reports[1].profileControls;
+  need(['eyeRevealed', 'hiddenSecretsCleared', 'registrationDraftRestored'].every(key => draft?.[key] === true),
+    'password visibility or hidden registration draft behavior was not exercised');
+  controlInputs(draft, ['[data-account-mode="register"]', '#mouse-register-name', '#mouse-register-password',
+    '[data-password-toggle="mouse-register-password"]', '#settings-dialog [data-close-dialog]', '#settings-button'], reports[0]);
+  need(['clipboardMatched', 'copyFeedback', 'downloadFeedback', 'fixtureFileRemoved', 'pendingAfterCopyAndDownload',
+    'hiddenCodeCleared', 'sameCodeAfterReopen'].every(key => recovery?.[key] === true),
+    'native recovery copy/export/reopen or explicit acknowledgement boundary is missing');
+  controlInputs(recovery, ['#mouse-recovery-copy', '#mouse-recovery-download', '#settings-dialog [data-close-dialog]', '#settings-button'], reports[0]);
+  const download = recovery.download;
+  need(download && /^Mouse-ID-2-Recovery(?: \([1-9]\d?\))?\.txt$/.test(download.filename) && Number.isSafeInteger(download.bytes)
+    && download.bytes > 43 && download.bytes < 4096 && /^[a-f0-9]{64}$/.test(download.sha256)
+    && download.permission === (windows ? 'not-posix' : '0600') && download.completionDelta === 1
+    && ['inDefaultFolder', 'contentMatches', 'shelfCompleted', 'metadataOnly', 'toolbarCompleted', 'bounceObserved'].every(key => download[key] === true),
+    'recovery TXT lacks real file, private permissions or shared-download evidence');
+  assert.deepEqual(Object.keys(download).sort(), ['filename', 'bytes', 'sha256', 'inDefaultFolder', 'permission', 'contentMatches',
+    'shelfCompleted', 'metadataOnly', 'toolbarCompleted', 'bounceObserved', 'completionDelta'].sort(), 'Recovery evidence may contain file metadata only');
+  need(['editorBesideAction', 'avatarAboveName', 'flashFits', 'draftAfterReopen', 'savedToAccount', 'fixtureNameRestored']
+    .every(key => profileControls?.[key] === true), 'native inline profile editing or restored draft is missing');
+  controlInputs(profileControls, ['#mouse-account-edit-profile', '#settings-profile-name-input', '#settings-dialog [data-close-dialog]',
+    '#settings-button', '#settings-profile-save', '#mouse-account-edit-profile', '#settings-profile-name-input', '#settings-profile-save'], reports[1]);
+  const capture = profileControls.capture, frame = read(capture?.filename);
+  need(capture?.filename === 'mouse-645-account-profile.png' && capture.source === 'globalCapture.acquire(display)' && capture.kind === 'screen'
+    && typeof capture.backend === 'string' && capture.backend.length > 0 && capture.pid === reports[1].pid
+    && capture.secretFree === true && capture.fixtureOnly === true && capture.capturedAt >= reports[1].startedAt
+    && capture.capturedAt <= reports[1].completedAt && capture.bytes === frame.length && capture.sha256 === sha(frame)
+    && frame.length > 24 && frame.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))
+    && frame.readUInt32BE(16) === capture.pixelSize?.width && frame.readUInt32BE(20) === capture.pixelSize?.height
+    && capture.pixelSize.width > 100 && capture.pixelSize.height > 100,
+    'current synthetic account profile screenshot is missing, stale or unbound');
+  need(Array.isArray(capture.attempts) && capture.attempts.length >= 1 && capture.attempts.length <= 6
+    && capture.attempts.at(-1).accepted === true && capture.attempts.at(-1).match?.accepted === true,
+    'profile OS pixels were not matched to the current renderer');
+  const frameMatch = capture.attempts.at(-1).match;
+  assert.deepEqual(frameMatch.regions.map(region => region.label), ['#settings-profile-editor', '#settings-profile', 'current settings heading']);
+  need(frameMatch.theme?.referencePixels >= frameMatch.theme?.minimum && frameMatch.theme.minimum >= 16 && frameMatch.theme.mismatched === 0
+    && frameMatch.regions.every(region => region.compared > 0 && region.mismatched === 0 && region.referenceColors >= 3 && region.nativeColors >= 3),
+    'profile screenshot contains stale, blank or different native UI');
   const avatar = reports[0].avatar, avatarBytes = read(avatar?.filename);
   need(avatar?.filename === 'mouse-645-account-avatar.png' && avatar.encoder === 'electron.nativeImage.toPNG'
     && avatar.width === 256 && avatar.height === 256 && avatar.bytes === avatarBytes.length && avatar.sha256 === sha(avatarBytes),
@@ -393,6 +452,8 @@ function verify(read) {
   'real HTTP registrations were not exercised');
   need(server.requests.filter(row => row.method === 'POST' && row.pathname === '/v1/accounts/login' && row.status === 200).length >= 3,
     'real HTTP cross-device login was not exercised');
+  need(server.requests.filter(row => row.method === 'PUT' && row.pathname === '/v1/accounts/profile' && row.status === 200).length >= 2,
+    'inline profile edits did not reach the real account service and restore the fixture name');
   return {schema: 1, version: VERSION, status: 'PASS', platform, arch, fixtureOnly: true,
     physicalUserDeviceVerified: false, logicalDevices: 2, installedProcesses: STAGES.length + 1,
     checks: [...CHECKS], report: PROCESS_REPORT, server: SERVER_REPORT};
@@ -456,7 +517,7 @@ async function run({executable, output, profile, env = process.env}) {
   need((await fsp.stat(executable)).isFile(), 'installed executable missing');
   await fsp.mkdir(output, {recursive: true, mode: 0o700});
   output = await fsp.realpath(output);
-  const evidenceName = /^mouse-645-account-(?:\d{2}(?:-[a-z-]+)?\.json|run-\d\.log|processes\.json|server\.json|acceptance\.json|startup-diagnostics\.json|avatar\.png)$/;
+  const evidenceName = /^mouse-645-account-(?:\d{2}(?:-[a-z-]+)?\.json|run-\d\.log|processes\.json|server\.json|acceptance\.json|startup-diagnostics\.json|(?:avatar|profile)\.png)$/;
   need(!(await fsp.readdir(output)).some(name => evidenceName.test(name)), 'fresh account evidence directory required');
   for (const [index, current] of profiles.entries()) {
     await fsp.mkdir(current, {recursive: true, mode: 0o700});

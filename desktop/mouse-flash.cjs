@@ -18,10 +18,12 @@ function stunOnly(values) {
   });
 }
 class FlashService {
-  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null}) {
+  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null}) {
     this.e = electron; this.directory = directory; this.canOpen = canOpen;
     this.broker = broker; this.stunServers = stunOnly(stunServers); this.allowLoopback = allowLoopback;
     this.providedIdentity = identity; this.choosePaths = choosePaths; this.beforeLoad = beforeLoad; this.account = account;
+    this.getDownloadDirectory = getDownloadDirectory; this.onDownload = onDownload;
+    this.contacts = new (require('./mouse-flash-contacts.cjs').FlashContacts)({directory});
     this.channel = CHANNEL + ':' + randomBytes(16).toString('hex');
     this.entry = pathToFileURL(path.join(__dirname, 'mouse/flash/index.html')).href;
     this.window = null; this.context = null; this.opening = null; this.stopping = null; this.disposed = false;
@@ -96,7 +98,7 @@ class FlashService {
           show: false, backgroundColor: '#10151e', autoHideMenuBar: true, webPreferences});
       this.theme = ['light', 'dark'].includes(theme) ? theme : 'dark';
       const context = {window: win, files, identity, signal, signalIds: new Set(), sourceIds: new Set(), receiveIds: new Set(),
-        active: true, pending: 0, dialog: false, blocker: null};
+        active: true, pending: 0, dialog: false, blocker: null, verifiedPeers: new Map(), provenPeers: new Map(), downloads: new Map()};
       this.window = win; this.context = context;
       context.accounts = new (require('./mouse-flash-accounts.cjs').FlashAccounts)({provider: this.account, identity, broker: this.broker,
         assertLive: () => this.assertLive(context), isListening: () => !win.parentWindow || win.visible,
@@ -122,14 +124,46 @@ class FlashService {
   releaseAwake(context) {
     if (context.blocker != null) { this.e.powerSaveBlocker.stop(context.blocker); context.blocker = null; }
   }
+  downloadEvent(context, state, fileId, status) {
+    if (!this.onDownload || !this.live(context)) return;
+    const file = state.filesById.get(fileId); if (!file) return;
+    const id = 'flash:' + state.manifest.transferId + ':' + fileId, previous = context.downloads.get(id), now = Date.now();
+    if (previous?.state === 'completed' || status === 'progressing' && previous && now - previous.updatedAt < 250) return;
+    const event = {id, source: 'flash', transferId: state.manifest.transferId, fileId, name: path.basename(file.path),
+      path: path.join(state.folder, ...file.path.split('/')), receivedBytes: state.offsets.get(fileId) || 0, totalBytes: file.size,
+      state: status, startedAt: previous?.startedAt || now, updatedAt: now};
+    context.downloads.set(id, event);
+    while (context.downloads.size > 128) {
+      const removable = [...context.downloads].find(([, item]) => item.state !== 'progressing');
+      if (!removable) break;
+      context.downloads.delete(removable[0]);
+    }
+    // The shelf is presentation only; a UI failure cannot invalidate saved bytes.
+    try { Promise.resolve(this.onDownload({...event})).catch(() => {}); } catch {}
+  }
+  interruptDownloads(context) {
+    if (!this.onDownload || !this.live(context)) return;
+    for (const [id, previous] of context.downloads) {
+      if (previous.state !== 'progressing') continue;
+      const event = {...previous, state: 'interrupted', updatedAt: Date.now()}; context.downloads.set(id, event);
+      try { Promise.resolve(this.onDownload({...event})).catch(() => {}); } catch {}
+    }
+  }
+  async rememberPeer(context, state) {
+    const peer = context.verifiedPeers.get(state.peerDeviceId);
+    if (peer && context.provenPeers.get(state.peerDeviceId) === peer.publicKey && this.live(context)) {
+      await this.contacts.remember(peer).catch(() => {});
+    }
+  }
   async select(context, kind) {
     need(!context.dialog, 'A file selection is already open'); context.dialog = true;
     try {
       this.assertLive(context);
       const result = this.choosePaths ? await this.choosePaths(kind) : await this.e.dialog.showOpenDialog(context.window.parentWindow || context.window, {
-        title: kind === 'source' ? 'Mouse Flash — что отправить' : 'Mouse Flash — папка для получения',
-        buttonLabel: kind === 'source' ? 'Выбрать' : 'Получить сюда',
-        properties: kind === 'source' ? ['openFile', 'openDirectory', 'multiSelections', 'dontAddToRecent'] : ['openDirectory', 'createDirectory', 'dontAddToRecent']
+        title: kind === 'source' ? 'Mouse Flash — выбрать файлы' : kind === 'folder' ? 'Mouse Flash — выбрать папки' : 'Mouse Flash — папка для получения',
+        buttonLabel: kind === 'destination' ? 'Получить сюда' : 'Выбрать',
+        properties: kind === 'source' ? ['openFile', 'multiSelections', 'dontAddToRecent'] :
+          kind === 'folder' ? ['openDirectory', 'multiSelections', 'dontAddToRecent'] : ['openDirectory', 'createDirectory', 'dontAddToRecent']
       });
       this.assertLive(context);
       need(result && !result.canceled && Array.isArray(result.filePaths) && result.filePaths.length > 0, 'Выбор отменён');
@@ -153,18 +187,28 @@ class FlashService {
     if (action === 'account-send') return context.accounts.send(payload);
     if (action === 'account-presence') return context.accounts.presence();
     if (action === 'account-incoming') return context.accounts.incoming();
-    if (action === 'account-verify') return context.accounts.verifyPeer(payload);
+    if (action === 'account-verify') {
+      const peer = await context.accounts.verifyPeer(payload);
+      if (peer) context.verifiedPeers.set(peer.deviceId, {...peer, publicKey: payload.identity.publicKey});
+      return peer;
+    }
+    if (action === 'list-contacts') return this.contacts.list();
+    if (action === 'remove-contact') return this.contacts.remove(payload.accountId);
     if (action === 'identity-sign') return context.identity.sign(payload.transcriptHash);
-    if (action === 'identity-verify') return require('./mouse-flash-identity.cjs').verify(payload);
+    if (action === 'identity-verify') {
+      const result = require('./mouse-flash-identity.cjs').verify(payload);
+      if (result.ok) context.provenPeers.set(result.deviceId, payload.identity.publicKey);
+      return result;
+    }
     if (action === 'copy-invite') {
       need(typeof payload.text === 'string' && payload.text.length <= 8192 && payload.text.startsWith('mouse-flash://join#'), 'Invalid invitation');
-      this.e.clipboard.writeText(payload.text); return {ok: true};
+      await this.e.clipboard.writeText(payload.text); return {ok: true};
     }
     if (action === 'signal') {
       need(context.signal, 'Flash invitation service is not configured');
       const opening = ['create', 'join'].includes(payload.operation);
       if (opening) need(context.signalIds.size === 0 && !context.signalOpening && !context.transferring, 'Pause the previous Flash connection first');
-      if (opening) context.signalOpening = true;
+      if (opening) { context.signalOpening = true; context.verifiedPeers.clear(); context.provenPeers.clear(); }
       let result;
       try { result = await context.signal.call(payload); } finally { if (opening) context.signalOpening = false; }
       if (['create', 'join'].includes(payload.operation)) {
@@ -176,24 +220,39 @@ class FlashService {
     }
     if (action === 'list-resumable') return context.files.listResumable();
     if (action === 'list-completed') return context.files.listCompleted();
-    if (action === 'choose-source' || action === 'resume-source') {
+    if (action === 'forget-transfer') return context.files.forget(payload);
+    if (action === 'choose-source' || action === 'choose-folder' || action === 'resume-source') {
       need(context.sourceIds.size === 0 && context.receiveIds.size === 0, 'Pause the previous selection first');
-      const result = action === 'choose-source' ? await context.files.prepareSource(await this.select(context, 'source')) : await context.files.resumeSource(payload.transferId);
+      const result = action === 'resume-source' ? await context.files.resumeSource(payload.transferId) :
+        await context.files.prepareSource(await this.select(context, action === 'choose-folder' ? 'folder' : 'source'));
       context.sourceIds.add(result.sourceId); return result;
     }
     if (action === 'choose-destination') {
       need(context.receiveIds.size === 0 && context.sourceIds.size === 0, 'Pause the previous receive first');
       validateManifest(payload.manifest, FREE_LIMIT);
-      const chosen = await this.select(context, 'destination');
+      let destination;
+      if (payload.resume === true) destination = await context.files.resumeDestination({transferId: payload.manifest.transferId, manifestHash: payload.manifestHash, peerDeviceId: payload.peerDeviceId});
+      else if (payload.chooseDirectory !== true) destination = this.getDownloadDirectory ? await this.getDownloadDirectory() : this.e.app?.getPath('downloads');
+      if (!destination) destination = (await this.select(context, 'destination'))[0];
+      this.assertLive(context);
       const result = await context.files.prepareReceive({manifest: payload.manifest, manifestHash: payload.manifestHash,
-        peerDeviceId: payload.peerDeviceId, resume: payload.resume === true, destination: chosen[0]});
-      context.receiveIds.add(result.receiveId); context.transferring = true; this.keepAwake(context); return result;
+        peerDeviceId: payload.peerDeviceId, resume: payload.resume === true, destination});
+      context.receiveIds.add(result.receiveId); context.transferring = true; this.keepAwake(context);
+      const state = context.files.receiver(result.receiveId), first = state.manifest.files.find(file => !state.complete.has(file.id));
+      if (first) this.downloadEvent(context, state, first.id, 'progressing');
+      return result;
     }
     const method = FILE_ACTIONS.get(action); need(method, 'Unsupported Flash action');
     if (payload.sourceId) need(context.sourceIds.has(payload.sourceId), 'Unknown source capability');
     if (payload.receiveId) need(context.receiveIds.has(payload.receiveId), 'Unknown receive capability');
     need(!!payload.sourceId !== !!payload.receiveId, 'Exactly one file capability is required');
+    const state = payload.receiveId ? context.files.receiver(payload.receiveId) : context.files.source(payload.sourceId);
+    const alreadyComplete = action === 'complete-file' && state.complete.has(payload.fileId);
     const result = await context.files[method](payload);
+    if (action === 'write-block') this.downloadEvent(context, state, payload.fileId, 'progressing');
+    if (action === 'complete-file' && !alreadyComplete) this.downloadEvent(context, state, payload.fileId, 'completed');
+    if (action === 'finish') await this.rememberPeer(context, state);
+    if (action === 'pause' && payload.receiveId) this.interruptDownloads(context);
     if (action === 'bind-peer') { context.transferring = true; this.keepAwake(context); }
     if (action === 'finish' || action === 'pause') {
       context.sourceIds.delete(payload.sourceId); context.receiveIds.delete(payload.receiveId);
@@ -204,6 +263,7 @@ class FlashService {
   pause() {
     const context = this.context;
     if (!context) return this.stopping || Promise.resolve();
+    this.interruptDownloads(context);
     context.active = false; this.context = null; this.window = null;
     if (!context.window.isDestroyed()) context.window.destroy(); this.releaseAwake(context);
     this.stopping = Promise.allSettled([context.files.close(), context.signal?.dispose()])

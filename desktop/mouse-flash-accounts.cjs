@@ -130,8 +130,16 @@ class FlashAccounts {
     if (!certificate) return null;
     need(identity && HEX.test(identity.deviceId), 'Invalid peer identity');
     const claims = await this.claims(certificate, {deviceId: identity.deviceId, publicKey: identity.publicKey});
-    const cached = this.avatars.get(claims.deviceId);
-    return {accountId: claims.accountId, deviceId: claims.deviceId, name: claims.name, avatar: cached?.hash === claims.avatarHash ? cached.avatar : null};
+    const cached = this.avatars.get(claims.deviceId); let avatar = cached?.hash === claims.avatarHash ? cached.avatar : null;
+    if (!avatar && claims.avatarHash) {
+      try {
+        const source = await this.provider.devices(claims.accountId); this.assertLive();
+        avatar = checkedAvatar(source.account?.avatar, claims.avatarHash);
+        this.cacheAvatar(claims.deviceId, claims.avatarHash, avatar);
+      } catch { /* A missing photo cannot block a certificate-verified peer. */ }
+    }
+    this.assertLive();
+    return {accountId: claims.accountId, deviceId: claims.deviceId, name: claims.name, avatar};
   }
 }
 module.exports = {FlashAccounts, inviteTranscript, TTL};
