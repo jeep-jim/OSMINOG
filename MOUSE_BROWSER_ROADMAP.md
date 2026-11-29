@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-29.11.2026, KRAT (UTC+7). **Активное поручение: исправить UX аккаунта/настроек/Flash и выпустить 6.0.46 для macOS arm64 и Windows x64.** Владелец явно разрешил обе сборки и публикацию. **Публичный выпуск пока6.0.45; Linux остаётся6.0.42.** Сводка ≤8000 UTF-8байт.
+29.11.2026, KRAT (UTC+7). **Активное поручение: исправить UX аккаунта/настроек/Flash и выпустить 6.0.46 для macOS arm64 и Windows x64.** Владелец явно разрешил обе сборки и публикацию. **Windows6.0.46 опубликован; Mac публично6.0.45, Linux6.0.42.** Сводка ≤8000 UTF-8байт.
 
 ## Постоянные решения
 
@@ -22,15 +22,17 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Выпуск46 — текущее состояние
 
-[Задание, реализация и проверка46](docs/desktop/2026-11-29-mouse646-account-flash-polish.md). Начальная main `ecf72652eb67718033dcb4d4588ad1bf1b6892cf`, рабочая ветка `mouse/646-account-flash-polish`.
+[Задание46](docs/desktop/2026-11-29-mouse646-account-flash-polish.md), [машинный прогресс](docs/desktop/evidence/mouse646-publication-progress.json).
 
-Владелец сообщил об успешной реальной передаче Windows→Mac на45. Это пользовательское подтверждение, не собственная проверка его физических устройств. Вход после выхода удалось восстановить; новый выпуск устраняет неудобства сохранения кода и панелей.
+Владелец подтвердил передачу Windows→Mac на45 и восстановленный вход. Это его сообщение, не наша проверка физических устройств;46 исправляет сохранение кода и панели.
 
 - Аккаунт: Copy/«Скопировано», TXT в Downloads, pending recovery после hide/reopen; отдельный ACK. Глазики паролей. Аватар над именем, редактор имени/фото в main MouseID, слева summary.
 - Настройки: outside click закрывает, backdrop всего окна включая tabs/tray; Flash/library не затемняются. Нативный outside press поглощается до страницы.
 - Flash: hide сохраняет файл/форму/сессию; отдельные файлы/папки, defaultDownloads, зелёный прогресс/успех, общая полка и bounce, явный close-session, удаление записей без удаления файлов, проверенные контакты после обмена.
-- [PR232](https://github.com/jeep-jim/OSMINOG/pull/232): UX готов, c036 прошёл Flash6/6 и Mac76/79 gates. Контроль7ed доказал блокировку45 в Security.framework после storage-тестов46; чистый45 отвечает. Изоляция CI Keychain проверяется. Windows c036 native PASS, unit DACL capture FAIL; исправленный порядок тестов прошёл полный и targeted наборы. Нужен полный PASS нового source.
-- Publisher646: PR108–112 merged, main `aa84601`; оба pins unready, публикация не активирована. Далее: полный PASS одного source на Mac/Windows/RTC, точные pins, install/upgrade45→46, assets/feeds и публичные файлы.
+- Source `3b6971d74985c83369549c075ff7d1d8f0c7d432`, [PR232](https://github.com/jeep-jim/OSMINOG/pull/232) merged `e8f14d2`: [Mac46265460599](https://github.com/jeep-jim/OSMINOG/actions/runs/46265460599)16/16, [Windows46265460878](https://github.com/jeep-jim/OSMINOG/actions/runs/46265460878)13/13+13/13, [Flash46265455768](https://github.com/jeep-jim/OSMINOG/actions/runs/46265455768)6/6, RTC9/9 обе платформы — PASS.
+- Windows46: [publisher46270981247](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981247) SUCCESS; EXE/feed и зеркало mouse.black проверены: HEAD/GET200, Range206, полный size/SHA256 PASS (15:14UTC).
+- Mac публично45: [publisher46270981212](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981212) FAIL. Attempts1/3: Nora stage0 timeout; attempt2: median20=141.040833ms при лимите73.057125ms, accountPASS. Причина не установлена, критерии прежние.
+- Диагностика `4d1912326294599162afe984acf5813db7dc2d08`, [run46277203658](https://github.com/jeep-jim/OSMINOG/actions/runs/46277203658): b повторил отказ — shell capturePage pending при1500ms deadline; причина задержки неизвестна. a неPASS. Пакет/ASAR прежние, не release acceptance. Далее — устранить отказ, пройти свежий Mac publisher и public gate.
 
 ## Уже выпущенный45
 
@@ -38,4 +40,4 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 Source `457566a0c8776f9f8d745d6321fc8add4004a5a5`, merge `4546fcc947d303659b853a932f53a4b091560238`. [Mac source](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264725) PASS; [Windows source](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264767) primary/modern PASS; [Flash](https://github.com/jeep-jim/OSMINOG/actions/runs/46223260523)6 jobs PASS.
 
-Publisher merge `a502bc997045a0806fef986f8cfa48a5a0b3c334`. [Mac publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227679217), [Windows publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227678109) SUCCESS. Public gate29.11 в12:49:51KRAT: DMG/EXE size/SHA256, HEAD/GET200, Range206, feeds/catalog/pages matchMac45/Win45/Linux42. Предыдущие пакеты неизменны;46 ещё не объявлен опубликованным.
+Publisher merge `a502bc997045a0806fef986f8cfa48a5a0b3c334`. [Mac publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227679217), [Windows publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227678109) SUCCESS. Public gate29.11 в12:49:51KRAT: DMG/EXE size/SHA256, HEAD/GET200, Range206, feeds/catalog/pages matchMac45/Win45/Linux42. На этом gate предыдущие пакеты были неизменны;46 ещё не был опубликован.
