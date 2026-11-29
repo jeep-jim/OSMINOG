@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "source": "GitHub REST releases and repository feed files",
+  "macos": {
+    "release": {
+      "id": 462099840,
+      "tag": "quadro-macos-v6.0.45-arm64",
+      "publishedAt": "2026-11-29T05:39:00Z",
+      "draft": false,
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.45-arm64",
+      "assets": [
+        {
+          "id": 807248367,
+          "name": "Mouse-Browser-6.0.45-mac-arm64.dmg",
+          "size": 132875239,
+          "digest": "sha256:b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.45-arm64/Mouse-Browser-6.0.45-mac-arm64.dmg"
+        },
+        {
+          "id": 807248609,
+          "name": "Mouse-Browser-6.0.45-mac-arm64.zip",
+          "size": 132933461,
+          "digest": "sha256:1084cc9f7bf726e2b89ce0706db5b5c54510feb782658959d3e606029c9f8056",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.45-arm64/Mouse-Browser-6.0.45-mac-arm64.zip"
+        },
+        {
+          "id": 807249058,
+          "name": "mouse-build.json",
+          "size": 21503,
+          "digest": "sha256:d8f356de43a23e1ce5caa7a5ae322b9e4103bdad11612a8930088808d88d9d16",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.45-arm64/mouse-build.json"
+        },
+        {
+          "id": 807248819,
+          "name": "Quadro-Browser-6.0.45-mac-arm64.dmg",
+          "size": 132875239,
+          "digest": "sha256:b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.45-arm64/Quadro-Browser-6.0.45-mac-arm64.dmg"
+        },
+        {
+          "id": 807249024,
+          "name": "SHA256SUMS.txt",
+          "size": 304,
+          "digest": "sha256:0ada4fcc2187395afd4c8ab481b2983cf3c62026afd54722d986b060f6783f80",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.45-arm64/SHA256SUMS.txt"
+        }
+      ]
+    },
+    "feed": {
+      "schema": 1,
+      "platform": "darwin",
+      "arch": "arm64",
+      "version": "6.0.45",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.45-arm64/Mouse-Browser-6.0.45-mac-arm64.dmg",
+      "size": 132875239,
+      "digest": "sha256:b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a",
+      "publishedAt": "2026-11-29T05:39:00Z"
+    }
+  },
+  "windows": {
+    "release": {
+      "id": 462102885,
+      "tag": "mouse-windows-v6.0.45-x64",
+      "publishedAt": "2026-11-29T05:45:54Z",
+      "draft": false,
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-windows-v6.0.45-x64",
+      "assets": [
+        {
+          "id": 807262868,
+          "name": "Mouse-Browser-6.0.45-Windows-x64.exe",
+          "size": 114874372,
+          "digest": "sha256:019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.45-x64/Mouse-Browser-6.0.45-Windows-x64.exe"
+        },
+        {
+          "id": 807263073,
+          "name": "mouse-windows-build.json",
+          "size": 42693,
+          "digest": "sha256:0504c2a5bb713dfedb7a1068041b3acac5c03b65dc5da4bc11335964210b5629",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.45-x64/mouse-windows-build.json"
+        },
+        {
+          "id": 807263101,
+          "name": "mouse-windows-verification.json",
+          "size": 25492,
+          "digest": "sha256:ff9a004082f77aef5f64a3f3fa9a93557b652ad6d4fc9017da242fcffb844f07",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.45-x64/mouse-windows-verification.json"
+        },
+        {
+          "id": 807263031,
+          "name": "SHA256SUMS.txt",
+          "size": 103,
+          "digest": "sha256:93eb6f48aca806d806b89584dbb86fd4b35692b2439b245ee7d99988b7053505",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.45-x64/SHA256SUMS.txt"
+        }
+      ]
+    },
+    "feed": {
+      "schema": 1,
+      "version": "6.0.45",
+      "platform": "win32",
+      "arch": "x64",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.45-x64/Mouse-Browser-6.0.45-Windows-x64.exe",
+      "size": 114874372,
+      "digest": "sha256:019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e",
+      "publishedAt": "2026-11-29T05:45:54Z"
+    }
+  }
+}

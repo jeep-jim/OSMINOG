@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-29.11.2026, KRAT (UTC+7). **Поручение владельца: закончить и опубликовать 6.0.45 для macOS arm64 и Windows x64 с одинаковыми функциями; разрешение на публикацию дано 28.11 в 22:56 KRAT.** Linux остаётся 6.0.42. Публично пока Mac 6.0.44 / Windows и Linux 6.0.42. Сводка ≤8000 UTF-8 байт.
+29.11.2026, KRAT (UTC+7). **Поручение владельца: закончить и опубликовать 6.0.45 для macOS arm64 и Windows x64 с одинаковыми функциями; разрешение на публикацию дано 28.11 в 22:56 KRAT.** Linux остаётся 6.0.42. **PUBLIC VERIFIED: Mac/Windows 6.0.45, Linux 6.0.42; проверка сайта 29.11 в 12:49:51 KRAT.** Сводка ≤8000 UTF-8 байт.
 
 ## Постоянные решения
 
@@ -34,15 +34,16 @@ Flash — молния у боковых панелей, sandboxed native view, 
 
 ## Доказательства и текущая работа
 
-- [PR230](https://github.com/jeep-jim/OSMINOG/pull/230), `31a8c513a32682460b6f5ee5936c0eb3ad65559e`: [Mac attempt2](https://github.com/jeep-jim/OSMINOG/actions/runs/46217576784) полный installed/update/profile PASS и10 readers PASS; [Windows attempt2](https://github.com/jeep-jim/OSMINOG/actions/runs/46217576929) primary NSIS/update/profile629/642 PASS и14 readers PASS. Первые FAIL сохранены.
-- Windows2025: retained install/update и UI645 PASS;643 получил чёрный GetDC reference при нормальном desktop, совпавших HWND/PID/geometry. Backend-причина не доказана. Правка: PrintWindow(flags2) только после all-zero RGB; полный framebuffer, точный client crop. Desktop/pixel/owner/time gates сохранены. Нужен новый source/publisher PASS;45 ещё не опубликован.
-- Исправлены DPAPI continuity, descriptor guard/no-replace и non-AI DACL restoration. [Ранний Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/46217574021/job/141205028696): ACL18/18 и645/643/644/account PASS. Требовать original outcomes/Require.
-- [RTC Mac/Windows и HTTPS/STUN](https://github.com/jeep-jim/OSMINOG/actions/runs/46217574021) PASS на31a; fixture50,331,884 B. Физические устройства владельца, WAN/TB и Touch ID не подтверждены.
-- [HTTPS подключён, admin-доступ закрыт](docs/desktop/2026-11-28-mouse645-https-activation.md). Fresh read-only probe обязателен при публикации. АвтоЦену не использовать.
-- Неактивный [publisher PR107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107), `7e2174f40aadbe1a11a67dd7af593e6c05892f05`:4 CI PASS. Windows predecessor42: реальный upgrade принят, pixel/geometry gates сохранены. Оба ready=false. Принять exact source/пакеты, затем парная активация; Linux не активировать.
+[Полный отчёт выпуска](docs/desktop/2026-11-29-mouse645-macos-windows-release.md), [машиночитаемые результаты](docs/desktop/evidence/mouse645-public-release.json).
 
-## Принятый Mac 44 и сайт
+- [PR230](https://github.com/jeep-jim/OSMINOG/pull/230): source `457566a0c8776f9f8d745d6321fc8add4004a5a5`, merge `4546fcc947d303659b853a932f53a4b091560238`; проверенное дерево совпало. [Mac](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264725) PASS, 10 независимых проверок; [Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264767) primary и modern PASS, по14 проверок того же EXE.
+- Windows: DPAPI continuity, no-replace, ACL restoration и независимые проверки изображения приняты; прежние обязательные gates сохранены.
+- [Flash, UI и HTTPS/STUN](https://github.com/jeep-jim/OSMINOG/actions/runs/46223260523): все6 jobs PASS; RTC Mac/Windows приняты. Fixture50331884 B. Физические устройства владельца, WAN/TB и Touch ID не подтверждены.
+- [Publisher PR107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107) объединён как `a502bc997045a0806fef986f8cfa48a5a0b3c334`; [Mac publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227679217) и [Windows publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227678109) SUCCESS: установка, профили, assets, feed и анонимная загрузка приняты.
+- [HTTPS подключён, admin-доступ закрыт](docs/desktop/2026-11-28-mouse645-https-activation.md). Каждый publisher повторяет fresh read-only probe перед выпуском и обновлением feed. АвтоЦену не использовать.
 
-[Релиз 6.0.44](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.44-arm64), [receipt](docs/desktop/evidence/mouse644-public-macos.json). Ad-hoc без Developer ID/notarization; защиту ОС/sandbox не отключать. Windows остаётся unsigned preview.
+## Опубликованный 45 и сайт
 
-[mouse.black](https://mouse.black/) обновляет каталоги/пакеты независимо, проверяет asset/SHA256 и immutable paths. [Инфраструктура сайта](docs/website/2026-11-22-mouse-black-launch.md). До успешного выпуска каналы Mac44 / Win42 / Linux42 сохраняются.
+[Mac45](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.45-arm64), [Windows45](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-windows-v6.0.45-x64). Mac ad-hoc без Developer ID/notarization; Windows unsigned preview. Защиту ОС/sandbox не отключать.
+
+[mouse.black](https://mouse.black/) выдаёт Mac45/Windows45/Linux42. [Полная публичная проверка](docs/desktop/evidence/mouse645-public-downloads.json): точные размер/SHA256 DMG/EXE, HEAD200/GET200/Range206, без redirect; feeds, каталог и страницы согласованы. Остаточных шагов выпуска45 нет; ID1/физическая приёмка остаются отдельными ограничениями выше.

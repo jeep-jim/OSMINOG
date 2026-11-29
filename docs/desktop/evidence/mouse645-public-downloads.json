@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "version": "6.0.45",
+  "status": "PASS",
+  "startedAt": "2026-11-29T05:48:32.479868+00:00",
+  "scope": "Mac/Windows public full-byte verification and unchanged Linux catalog/feed metadata",
+  "providedAcceptedPins": {
+    "schema": 1,
+    "version": "6.0.45",
+    "source": "457566a0c8776f9f8d745d6321fc8add4004a5a5",
+    "publisher": "a502bc997045a0806fef986f8cfa48a5a0b3c334",
+    "files": {
+      "macos": {
+        "size": 132875239,
+        "sha256": "b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a"
+      },
+      "windows": {
+        "size": 114874372,
+        "sha256": "019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e"
+      }
+    }
+  },
+  "verifierSHA256": "a012e359ba5e3bd54e316c7296056e0d61e7baf7ca5eeaa120507819f5df64fe",
+  "releaseMetadata": {
+    "macos": {
+      "releaseId": 462099840,
+      "assetId": 807248367,
+      "tag": "quadro-macos-v6.0.45-arm64",
+      "publishedAt": "2026-11-29T05:39:00Z",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.45-arm64/Mouse-Browser-6.0.45-mac-arm64.dmg",
+      "size": 132875239,
+      "sha256": "b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a"
+    },
+    "windows": {
+      "releaseId": 462102885,
+      "assetId": 807262868,
+      "tag": "mouse-windows-v6.0.45-x64",
+      "publishedAt": "2026-11-29T05:45:54Z",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.45-x64/Mouse-Browser-6.0.45-Windows-x64.exe",
+      "size": 114874372,
+      "sha256": "019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e"
+    }
+  },
+  "linuxBaseline": {
+    "platform": "linux",
+    "version": "6.0.42",
+    "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+    "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+    "size": 128892006,
+    "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+  },
+  "catalog": {
+    "schema": 1,
+    "version": "6.0.45",
+    "files": [
+      {
+        "platform": "macos",
+        "version": "6.0.45",
+        "filename": "Mouse-Browser-6.0.45-mac-arm64.dmg",
+        "url": "/downloads/Mouse-Browser-6.0.45-mac-arm64.dmg",
+        "size": 132875239,
+        "sha256": "b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a"
+      },
+      {
+        "platform": "windows",
+        "version": "6.0.45",
+        "filename": "Mouse-Browser-6.0.45-Windows-x64.exe",
+        "url": "/downloads/Mouse-Browser-6.0.45-Windows-x64.exe",
+        "size": 114874372,
+        "sha256": "019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e"
+      },
+      {
+        "platform": "linux",
+        "version": "6.0.42",
+        "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+        "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+        "size": 128892006,
+        "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+      }
+    ]
+  },
+  "pages": {
+    "/": {
+      "sha256": "1abc984bdc4f6fd1a8300c484cf7ad826c2bf69bf22be752c64ccce1d38a4205",
+      "bytes": 60087,
+      "links": {
+        "macos": {
+          "url": "/downloads/Mouse-Browser-6.0.45-mac-arm64.dmg",
+          "filename": "Mouse-Browser-6.0.45-mac-arm64.dmg"
+        },
+        "windows": {
+          "url": "/downloads/Mouse-Browser-6.0.45-Windows-x64.exe",
+          "filename": "Mouse-Browser-6.0.45-Windows-x64.exe"
+        },
+        "linux": {
+          "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage"
+        }
+      },
+      "versions": {
+        "macos": "v6.0.45",
+        "windows": "v6.0.45",
+        "linux": "v6.0.42"
+      }
+    },
+    "/ru/": {
+      "sha256": "1abc984bdc4f6fd1a8300c484cf7ad826c2bf69bf22be752c64ccce1d38a4205",
+      "bytes": 60087,
+      "links": {
+        "macos": {
+          "url": "/downloads/Mouse-Browser-6.0.45-mac-arm64.dmg",
+          "filename": "Mouse-Browser-6.0.45-mac-arm64.dmg"
+        },
+        "windows": {
+          "url": "/downloads/Mouse-Browser-6.0.45-Windows-x64.exe",
+          "filename": "Mouse-Browser-6.0.45-Windows-x64.exe"
+        },
+        "linux": {
+          "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage"
+        }
+      },
+      "versions": {
+        "macos": "v6.0.45",
+        "windows": "v6.0.45",
+        "linux": "v6.0.42"
+      }
+    },
+    "/en/": {
+      "sha256": "8efe7d6a8789b5d0e791e769c4b835a881060774f9e19578306448f727abea2c",
+      "bytes": 56197,
+      "links": {
+        "macos": {
+          "url": "/downloads/Mouse-Browser-6.0.45-mac-arm64.dmg",
+          "filename": "Mouse-Browser-6.0.45-mac-arm64.dmg"
+        },
+        "windows": {
+          "url": "/downloads/Mouse-Browser-6.0.45-Windows-x64.exe",
+          "filename": "Mouse-Browser-6.0.45-Windows-x64.exe"
+        },
+        "linux": {
+          "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage"
+        }
+      },
+      "versions": {
+        "macos": "v6.0.45",
+        "windows": "v6.0.45",
+        "linux": "v6.0.42"
+      }
+    }
+  },
+  "downloads": {
+    "macos": {
+      "bytes": 132875239,
+      "sha256": "b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a",
+      "elapsedSeconds": 7.232,
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.45-mac-arm64.dmg",
+      "filename": "Mouse-Browser-6.0.45-mac-arm64.dmg",
+      "headStatus": 200,
+      "getStatus": 200,
+      "rangeStatus": 206,
+      "rangeBytes": 16
+    },
+    "windows": {
+      "bytes": 114874372,
+      "sha256": "019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e",
+      "elapsedSeconds": 8.422,
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.45-Windows-x64.exe",
+      "filename": "Mouse-Browser-6.0.45-Windows-x64.exe",
+      "headStatus": 200,
+      "getStatus": 200,
+      "rangeStatus": 206,
+      "rangeBytes": 16
+    }
+  },
+  "metadataStableAcrossStreaming": true,
+  "linuxPackageDownloaded": false,
+  "packagesSavedToDisk": false,
+  "finishedAt": "2026-11-29T05:49:51.300760+00:00"
+}
