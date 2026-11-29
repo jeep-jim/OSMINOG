@@ -11,6 +11,7 @@ const {FlashService} = require('../desktop/mouse-flash.cjs');
 const {loadIdentity} = require('../desktop/mouse-flash-identity.cjs');
 const {createFlashBroker} = require('./mouse-flash-broker.cjs');
 const {startStunService} = require('./mouse-flash-stun-service.cjs');
+const {readPeerConnectionStats, waitForDirectCandidatePairs} = require('./mouse-flash-rtc-observation.cjs');
 const root = path.resolve(process.env.MOUSE_FLASH_SMOKE_ROOT || path.join(os.tmpdir(), 'mouse-flash-rtc-' + crypto.randomBytes(6).toString('hex')));
 const evidence = path.resolve(process.env.MOUSE_FLASH_EVIDENCE || path.join(root, 'evidence'));
 app.setPath('userData', path.join(root, 'electron-profile'));
@@ -87,12 +88,30 @@ async function connect(resume) {
   await click(join, 'receive-mode');
   await run(join, `document.getElementById('join-text').value=${JSON.stringify(invitation)};document.getElementById('join-text').dispatchEvent(new Event('input',{bubbles:true}))`);
   await click(join, 'join');
-  await waitFor('mutual authenticated RTC handshake', async () => (await run(host, "!document.getElementById('peer-panel').hidden")) && (await run(join, "!document.getElementById('peer-panel').hidden")));
+  const handshakeStarted = Date.now(), handshakeDeadline = handshakeStarted + 45000;
+  await waitFor('mutual authenticated RTC handshake', async () => (await run(host, "!document.getElementById('peer-panel').hidden")) && (await run(join, "!document.getElementById('peer-panel').hidden")), handshakeDeadline - Date.now());
   const a = await run(host, "document.getElementById('sas').textContent"), b = await run(join, "document.getElementById('sas').textContent");
   assert.ok(a.length >= 16); assert.equal(a, b);
   assert.equal(host.testCounts.readBytes, 0); assert.equal(join.testCounts.committedBytes, 0);
   assert.equal(await run(join, "document.getElementById('incoming-panel').hidden"), true);
-  const stats = await run(host, `(async()=>{const result=[];for(const pc of __flashRTC.pcs){const stats=await pc.getStats();for(const item of stats.values())if(item.type==='candidate-pair'&&item.state==='succeeded'&&item.nominated){result.push({local:stats.get(item.localCandidateId)?.candidateType,remote:stats.get(item.remoteCandidateId)?.candidateType,state:pc.connectionState});}}return result;})()`);
+  let stats, observations = [], polls = 0;
+  try {
+    stats = await waitForDirectCandidatePairs({deadline: handshakeDeadline,
+      read: remaining => bounded(run(host, `(${readPeerConnectionStats.toString()})(__flashRTC.pcs)`), 'RTC route stats', Math.min(15000, remaining)),
+      observe: value => { polls++; observations.push(value); if (observations.length > 4) observations.shift(); }
+    });
+  } catch (error) {
+    try {
+      await fs.writeFile(path.join(evidence, 'mouse-flash-rtc-route-failure.json'), JSON.stringify({
+        schema: 1, phase: resume ? 'resume' : 'initial', budgetMs: 45000,
+        elapsedMs: Date.now() - handshakeStarted, polls, observations
+      }, null, 2) + '\n');
+    } catch (writeError) {
+      console.error('MOUSE_FLASH_RTC_ROUTE_RECEIPT_WRITE_FAILED',
+        /^[A-Z0-9_]{1,40}$/.test(writeError?.code || '') ? writeError.code : 'UNKNOWN');
+    }
+    throw error;
+  }
   assert.ok(stats.length > 0); assert.ok(stats.every(item => item.state === 'connected' && item.local && item.remote && item.local !== 'relay' && item.remote !== 'relay'));
   check(resume ? 'fresh handshake after reopening both device stores' : 'actual RTC handshake, matching code, device proofs, direct candidate pair', {candidateTypes: stats});
   await checked(host, 'confirm-code'); await click(host, 'approve-host');
