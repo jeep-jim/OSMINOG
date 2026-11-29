@@ -1,0 +1,61 @@
+name: Mouse646 unchanged account Nora observation
+on:
+  push:
+    branches: ['mouse/646-nora-diagnostic']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  nora-observation:
+    name: Exact646 Nora diagnostic (${{ matrix.trial }})
+    runs-on: macos-15
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: ['a', 'b']
+    env:
+      CI: 'true'
+      MOUSE_NORA_TRIAL: ${{ matrix.trial }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require unchanged runtime and original account coordinator
+        run: |
+          test "$(uname -m)" = arm64
+          git diff --exit-code 3b6971d74985c83369549c075ff7d1d8f0c7d432 -- desktop services/mouse-identity tools/mouse-645-account-verify.cjs tools/mouse-637-macos-display.swift
+          node --test tools/mouse-646-nora-diagnostic.test.cjs
+          python3 tools/test_mouse646_nora_diagnostic.py
+      - name: Download immutable accepted source package archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/jeep-jim/OSMINOG/actions/artifacts/15312083679/zip > "$RUNNER_TEMP/mouse646-nora-candidate.zip"
+      - name: Prepare the exact native release display
+        run: |
+          mkdir -p "$RUNNER_TEMP/mouse646-nora-evidence"
+          xcrun swift tools/mouse-637-macos-display.swift --output "$RUNNER_TEMP/mouse646-nora-evidence/mouse-637-display.json"
+          xcrun swift tools/mouse-637-macos-display.swift --verify "$RUNNER_TEMP/mouse646-nora-evidence/mouse-637-display.json"
+      - name: Observe the unchanged installed account stage zero
+        run: python3 tools/mouse-646-nora-diagnostic.py --archive "$RUNNER_TEMP/mouse646-nora-candidate.zip" --output "$RUNNER_TEMP/mouse646-nora-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse646-nora-diagnostic-${{ matrix.trial }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/mouse646-nora-evidence/diagnostic.json
+            ${{ runner.temp }}/mouse646-nora-evidence/driver.log
+            ${{ runner.temp }}/mouse646-nora-evidence/mouse-637-display.json
+            ${{ runner.temp }}/mouse646-nora-evidence/account/nora-observation.json
+            ${{ runner.temp }}/mouse646-nora-evidence/account/mouse-645-account-*.json
+            ${{ runner.temp }}/mouse646-nora-evidence/account/mouse-645-account-*.log
+            ${{ runner.temp }}/mouse646-nora-evidence/account/mouse-645-account-00-failure*.png
+          if-no-files-found: warn
+          retention-days: 7
