@@ -45,7 +45,8 @@ async function create(client, extra = {}) {
 async function denyDirectoryWrites(directory) {
   // Exercise actual OS denial, not a mocked storage error. chmod(0500) does not
   // deny directory writes/deletion on Windows, so restrict only this test's
-  // temporary directory with its native ACL and restore the exact original ACL.
+  // temporary directory and existing files with explicit native deny entries.
+  // An inherited deny alone loses to an existing file's explicit allow entry.
   if (process.platform !== 'win32') {
     await fs.chmod(directory, 0o500);
     return () => fs.chmod(directory, 0o700);
@@ -58,19 +59,66 @@ async function denyDirectoryWrites(directory) {
       {env: {...nativeEnv, MOUSE_TEST_DENIED_DIRECTORY: directory, ...extra}, windowsHide: true, timeout: 15000});
     return result.stdout.trim();
   };
-  const prelude = "$ErrorActionPreference = 'Stop'; $acl = Get-Acl -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY; ";
-  const sddl = await run(prelude + "[Console]::Write($acl.GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Access))");
-  assert.ok(sddl.startsWith('D:'), 'Original temporary-directory DACL must be captured');
-  const restore = () => run(prelude + "$acl.SetSecurityDescriptorSddlForm($env:MOUSE_TEST_ORIGINAL_DACL, [System.Security.AccessControl.AccessControlSections]::Access); Set-Acl -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY -AclObject $acl", {MOUSE_TEST_ORIGINAL_DACL: sddl});
+  const prelude = "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); ";
+  const probe = path.join(directory, 'acl-delete-probe-' + randomBytes(8).toString('hex'));
+  const attempted = path.join(directory, 'acl-create-probe-' + randomBytes(8).toString('hex'));
+  await fs.writeFile(probe, 'owned ACL deletion probe', {flag: 'wx'});
+  let originals;
+  try {
+    originals = JSON.parse(await run(prelude + `
+$items = @((Get-Item -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY)) + @(Get-ChildItem -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY -Force -Recurse)
+$saved = @($items | ForEach-Object {
+  $acl = Get-Acl -LiteralPath $_.FullName
+  [pscustomobject]@{path = $_.FullName; directory = [bool]$_.PSIsContainer; sddl = $acl.GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Access)}
+})
+ConvertTo-Json -InputObject $saved -Depth 3 -Compress
+`));
+    assert.ok(Array.isArray(originals) && originals.length >= 2, 'Capture the directory and existing-file DACLs');
+    for (const item of originals) {
+      assert.equal(typeof item.path, 'string');
+      const relative = path.relative(directory, item.path);
+      assert.ok(!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
+      assert.ok(item.sddl.startsWith('D:'), 'Original DACL must be captured before applying any denial');
+    }
+  } catch (error) { await fs.rm(probe, {force: true}); throw error; }
+  const aclEnv = {MOUSE_TEST_ORIGINAL_DACLS: JSON.stringify(originals)};
+  const restore = async () => {
+    // Restore the parent first, then every existing child's original explicit
+    // and inherited entries. Content/delete denial does not deny WRITE_DAC.
+    await run(prelude + `
+$saved = @(ConvertFrom-Json -InputObject $env:MOUSE_TEST_ORIGINAL_DACLS)
+$failures = @()
+foreach ($item in $saved) {
+  try {
+    $acl = Get-Acl -LiteralPath $item.path
+    $acl.SetSecurityDescriptorSddlForm($item.sddl, [System.Security.AccessControl.AccessControlSections]::Access)
+    Set-Acl -LiteralPath $item.path -AclObject $acl
+    $restored = (Get-Acl -LiteralPath $item.path).GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Access)
+    if ($restored -ne $item.sddl) { throw 'Original temporary-path DACL was not restored' }
+  } catch { $failures += $_.Exception.Message }
+}
+if ($failures.Count) { throw ($failures -join '; ') }
+`, aclEnv);
+    await fs.rm(probe, {force: true});
+    await fs.rm(attempted, {force: true});
+  };
   try {
     await run(prelude + `
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
 $rights = [System.Security.AccessControl.FileSystemRights]::WriteData -bor [System.Security.AccessControl.FileSystemRights]::AppendData -bor [System.Security.AccessControl.FileSystemRights]::Delete -bor [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles
-$inherit = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
-$rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid, $rights, $inherit, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Deny)
-$acl.AddAccessRule($rule)
-Set-Acl -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY -AclObject $acl
-`);
+foreach ($item in @(ConvertFrom-Json -InputObject $env:MOUSE_TEST_ORIGINAL_DACLS)) {
+  $acl = Get-Acl -LiteralPath $item.path
+  $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid, $rights, [System.Security.AccessControl.InheritanceFlags]::None, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Deny)
+  $acl.AddAccessRule($rule)
+  Set-Acl -LiteralPath $item.path -AclObject $acl
+}
+`, aclEnv);
+    // Prove effective denial through the same Node filesystem operations used
+    // by the client; successful Set-Acl alone is not an acceptance condition.
+    const denied = error => ['EACCES', 'EPERM'].includes(error.code);
+    await assert.rejects(fs.writeFile(attempted, 'must not be created', {flag: 'wx'}), denied);
+    await assert.rejects(fs.unlink(probe), denied);
+    assert.equal(await fs.readFile(probe, 'utf8'), 'owned ACL deletion probe');
   } catch (error) { await restore(); throw error; }
   return restore;
 }

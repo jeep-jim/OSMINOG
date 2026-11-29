@@ -16,25 +16,26 @@ def serialized(value):
     return (json.dumps(value, sort_keys=True) + '\n').encode()
 
 
-def native_input(selector='#theme-button'):
-    return {'pid': 101, 'selector': selector, 'source': 'CGEvent', 'point': {'x': 20, 'y': 30}, 'at': 1000,
+def native_input(selector='#theme-button', platform='darwin'):
+    return {'pid': 101, 'selector': selector, 'source': 'User32' if platform == 'win32' else 'CGEvent', 'point': {'x': 20, 'y': 30}, 'at': 1000,
             'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
 
 
-def envelope():
+def envelope(platform='darwin'):
     captures = [{'filename': name, 'pid': 202 if name in S.CAPTURES[-2:] else 101} for name in S.CAPTURES]
-    facts = {'schema': 1, 'version': S.VERSION, 'platform': 'darwin', 'arch': 'arm64', 'packaged': True,
-             'physicalUserDeviceVerified': False, 'profile': '/owned/profile', 'pid': 101, 'writePid': 101,
+    arch = 'x64' if platform == 'win32' else 'arm64'
+    facts = {'schema': 1, 'version': S.VERSION, 'platform': platform, 'arch': arch, 'packaged': True,
+             'physicalUserDeviceVerified': False, 'profile': r'C:\owned\profile' if platform == 'win32' else '/owned/profile', 'pid': 101, 'writePid': 101,
              'phase': 'read', 'ok': True, 'writeComplete': True, 'awaitingRestart': False,
              'cleanup': {'restored': True, 'desktopStateRestored': True}, 'captures': captures,
-             'nativeInputs': [native_input()],
+             'nativeInputs': [native_input(platform=platform)],
              'write': {'pid': 101, 'startedAt': 1000, 'completedAt': 1500, 'fixtureOnly': True, 'liveGitHubVerified': False},
              'restart': {'pid': 202, 'startedAt': 2000, 'completedAt': 2500}}
     written = {**copy.deepcopy(facts), 'phase': 'write', 'ok': False, 'awaitingRestart': True, 'captures': captures[:-2]}
     written.pop('restart')
     raw = {'mouse-644-sync.json': serialized(facts), 'mouse-644-sync-write.json': serialized(written)}
-    processes = {'schema': 1, 'version': S.VERSION, 'platform': 'darwin', 'arch': 'arm64',
-                 'profile': facts['profile'], 'executable': '/owned/Mouse Browser', 'executableSha256': 'a' * 64,
+    processes = {'schema': 1, 'version': S.VERSION, 'platform': platform, 'arch': arch,
+                 'profile': facts['profile'], 'executable': r'C:\owned\Mouse Browser.exe' if platform == 'win32' else '/owned/Mouse Browser', 'executableSha256': 'a' * 64,
                  'reportSha256': S.sha(raw['mouse-644-sync.json'])}
     for phase, pid, marker, report in (('write', 101, 'MOUSE_644_SYNC_WRITE_PASS', 'mouse-644-sync-write.json'),
                                      ('read', 202, 'MOUSE_644_SYNC_NATIVE_PASS', 'mouse-644-sync.json')):
@@ -151,6 +152,37 @@ class SyncReaderTests(unittest.TestCase):
             changed['mouse-644-sync.json'] = serialized(report)
             with self.subTest(key=key), self.assertRaises(ValueError):
                 S.read_envelope(changed.__getitem__)
+
+    def test_windows_envelope_requires_matching_native_platform_paths_and_user32_delivery(self):
+        raw = envelope('win32')
+        facts, *_ = S.read_envelope(raw.__getitem__, 'win32', 'x64')
+        self.assertEqual((facts['platform'], facts['arch']), ('win32', 'x64'))
+        with self.assertRaisesRegex(ValueError, 'platform/architecture'):
+            S.read_envelope(raw.__getitem__, 'darwin', 'arm64')
+
+        def changed(mutate):
+            result = dict(raw)
+            facts, written, processes = [json.loads(raw[name]) for name in
+                                       ('mouse-644-sync.json', 'mouse-644-sync-write.json', 'mouse-644-sync-processes.json')]
+            mutate(facts, written, processes)
+            result['mouse-644-sync.json'], result['mouse-644-sync-write.json'] = serialized(facts), serialized(written)
+            processes['reportSha256'] = S.sha(result['mouse-644-sync.json'])
+            for phase in ('write', 'read'):
+                processes[phase]['reportSha256'] = S.sha(result[processes[phase]['report']])
+            result['mouse-644-sync-processes.json'] = serialized(processes)
+            return result
+
+        mutations = (
+            (lambda f, w, p: f.__setitem__('arch', 'arm64'), 'platform/architecture'),
+            (lambda f, w, p: p.__setitem__('platform', 'darwin'), 'binding differs'),
+            (lambda f, w, p: [v.__setitem__('profile', '/owned/profile') for v in (f, w, p)], 'installed644 evidence'),
+            (lambda f, w, p: p.__setitem__('executable', '/owned/Mouse Browser'), 'binding differs'),
+            (lambda f, w, p: [v['nativeInputs'][0].__setitem__('source', 'CGEvent') for v in (f, w)], 'native input delivery'),
+            (lambda f, w, p: [v['nativeInputs'][0]['events'][0].__setitem__('trusted', False) for v in (f, w)], 'trusted native click'),
+        )
+        for mutate, message in mutations:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                S.read_envelope(changed(mutate).__getitem__, 'win32', 'x64')
 
     def test_current_receipt_cannot_hide_a_changed_original_write_or_wrong_native_log(self):
         for file in ('mouse-644-sync-write.json', 'mouse-644-sync-write.log', 'mouse-644-sync-read.log'):

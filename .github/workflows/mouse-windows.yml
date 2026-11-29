@@ -17,7 +17,9 @@ jobs:
     # Added mandatory637 gates: updater720s + feature WRITE270s/READ120s.
     # AdBlock639 adds WRITE210s/READ90s plus bounded independent verification.
     #641 adds its own WRITE270s/READ120s; retained deadlines are unchanged.
-    timeout-minutes: 78
+    # Native643 and644 each add WRITE300s + READ120s: fourteen minutes.
+    # Only the whole-job allowance grows; every native phase budget is retained.
+    timeout-minutes: 92
     defaults:
       run:
         working-directory: desktop
@@ -161,7 +163,9 @@ jobs:
     # Added mandatory637 gates: updater720s + feature WRITE270s/READ120s.
     # AdBlock639 adds WRITE210s/READ90s plus bounded independent verification.
     #641 adds its own WRITE270s/READ120s; retained deadlines are unchanged.
-    timeout-minutes: 78
+    # Native643 and644 each add WRITE300s + READ120s: fourteen minutes.
+    # Only the whole-job allowance grows; every native phase budget is retained.
+    timeout-minutes: 92
     defaults:
       run:
         working-directory: desktop

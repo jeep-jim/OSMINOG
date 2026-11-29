@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(f,label){for(let n=0;n<120;n++){if(await f())return;await sleep(50);}throw Error('Tab-flow timeout: '+label);}
-function usesTabBox(identity){return identity?.platform==='darwin'&&identity?.version==='6.0.45';}
+function usesTabBox(identity){return ['darwin','win32'].includes(identity?.platform)&&identity?.version==='6.0.45';}
 function tabBoxReadback(){
  const bar=document.querySelector('.toolbar'),strip=document.querySelector('#tabstrip'),active=strip.querySelector('.tab-item.active'),nora=document.querySelector('#desktops-button');
  const rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
@@ -15,7 +15,7 @@ function tabBoxReadback(){
   hit:document.elementFromPoint(a.x+a.width/2,a.y+a.height/2)?.closest('.tab-item')===active};
 }
 function assertTabBox(g){
- assert.ok(usesTabBox(g),'Current Mac643 identity');assert.equal(g.platformAttribute,'darwin');assert.equal(g.paintOwner,'tab-box');assert.equal(g.flowAbsent,true,'The tab itself owns its paint without a second geometry layer');
+ assert.ok(usesTabBox(g),'Current Mac or Windows645 identity');assert.equal(g.platformAttribute,g.platform);assert.equal(g.paintOwner,'tab-box');assert.equal(g.flowAbsent,true,'The tab itself owns its paint without a second geometry layer');
  assert.equal(g.fill,g.expectedFill,'The selected tab matches the root theme surface, not the separator');assert.equal(g.ink,g.expectedInk,'Selected-tab text retains contrast when the toolbar is customized');
  for(const key of ['x','y','width','height','right','bottom'])assert.ok(Number.isFinite(g.bounds[key])&&Number.isFinite(g.barBounds[key]),'Finite '+key);
  assert.ok(g.bounds.width>0&&g.bounds.height>0);assert.ok(g.bounds.x>=g.barBounds.x-.05&&g.bounds.right<=g.barBounds.right+.05);assert.ok(g.bounds.y>=g.barBounds.y-.05&&g.bounds.bottom<=g.barBounds.bottom+.05);

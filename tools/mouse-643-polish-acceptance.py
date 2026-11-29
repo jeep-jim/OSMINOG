@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Independent Mac643 native input, page ownership, theme and display reader."""
+"""Independent Mac/Windows643 native input, page ownership, theme and display reader."""
 import argparse
 import hashlib
 import importlib.util
 import json
 import math
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 from urllib.parse import urlsplit, parse_qs
 
@@ -15,6 +15,7 @@ _spec.loader.exec_module(P)
 VERSION = '6.0.45'
 TOKENS = ('native643-mac-chrome-and-tab-shapes', 'native643-search-suggestions-and-address-tools',
           'native643-real-page-theme-and-restart')
+PLATFORMS = {'darwin': 'arm64', 'win32': 'x64'}
 CAPTURES = tuple('mouse-643-' + value + '.png' for value in (
     'chrome-rounded-light', 'chrome-rounded-dark', 'chrome-square-light', 'traffic-light',
     'chrome-square-dark', 'traffic-dark', 'address-pages', 'search-light', 'search-dark', 'restored'))
@@ -39,18 +40,20 @@ def same_page(before, after):
          and P.finite(after.get('ticks')) and after['ticks'] >= before.get('ticks', 0), 'actual live document ownership/timer is missing')
 
 
-def native_input(value, pid):
-    need(isinstance(value, dict) and value.get('pid') == pid and value.get('source') == 'CGEvent'
+def native_input(value, pid, platform='darwin'):
+    need(platform in PLATFORMS, 'unsupported native input platform')
+    need(isinstance(value, dict) and value.get('pid') == pid and value.get('source') == ('User32' if platform == 'win32' else 'CGEvent')
          and isinstance(value.get('selector'), str) and value['selector'] and P.finite(value.get('at'))
-         and all(P.finite(value.get('point', {}).get(axis)) for axis in ('x', 'y')), 'missing actual Mac input delivery')
+         and all(P.finite(value.get('point', {}).get(axis)) for axis in ('x', 'y')), 'missing actual platform native input delivery')
     events = value.get('events', [])
     need(isinstance(events, list) and 0 < len(events) <= 300
          and any(e.get('type') == 'click' and e.get('trusted') is True and e.get('matches') is True for e in events),
          'trusted native click did not reach its original control')
 
 
-def native_drag(value, pid):
-    need(value.get('pid') == pid and value.get('source') == 'CGEvent' and value.get('completed') is True,
+def native_drag(value, pid, platform='darwin'):
+    need(platform in PLATFORMS, 'unsupported native drag platform')
+    need(value.get('pid') == pid and value.get('source') == ('User32' if platform == 'win32' else 'CGEvent') and value.get('completed') is True,
          'native drag did not complete')
     for point in ('from', 'to'):
         need(all(P.finite(value.get(point, {}).get(axis)) for axis in ('x', 'y')), 'native drag coordinates missing')
@@ -72,10 +75,11 @@ def rgb(value):
     return tuple(map(int, match.groups()))
 
 
-def chrome(value, theme, mode):
-    need(value.get('platform') == 'darwin' and value.get('theme') == theme and value.get('mode') == mode
+def chrome(value, theme, mode, platform='darwin'):
+    need(platform in PLATFORMS, 'unsupported chrome platform')
+    need(value.get('platform') == platform and value.get('theme') == theme and value.get('mode') == mode
          and value.get('appearance', {}).get('paneMode') == mode and value.get('flowCount') == 0,
-         'Mac theme/shape or retired SVG flow differs')
+         'platform theme/shape or retired SVG flow differs')
     custom = value.get('appearance', {}).get('surfaces', {}).get(theme, {}).get('top', {})
     need(custom == {'mode': 'solid', 'color': '#EACB92' if theme == 'light' else '#1D4B5C',
                     'endColor': '#EACB92' if theme == 'light' else '#1D4B5C', 'opacity': 100, 'angle': 0},
@@ -84,7 +88,7 @@ def chrome(value, theme, mode):
     need(len(tabs) >= 2 and len({t.get('id') for t in tabs}) == len(tabs), 'actual top tabs missing')
     active = [t for t in tabs if t.get('active') is True]
     need(len(active) == 1 and rgb(active[0].get('background')) == rgb(value.get('rootPanel')),
-         'active Mac tab does not use the root page paint')
+         'active tab does not use the root page paint')
     for tab in tabs:
         need(isinstance(tab.get('text'), str) and tab['text'] and tab.get('title') == tab['text']
              and tab.get('tooltip') == tab['text'], 'full actual tab title/hover text is missing')
@@ -93,11 +97,18 @@ def chrome(value, theme, mode):
                 need(len(element.get('radii', [])) == 4 and all(re.fullmatch(r'0(?:px|%)?', str(v)) for v in element['radii']),
                      'square top tab or a child button still has rounded corners')
     traffic = value.get('traffic', [])
-    need([t.get('action') for t in traffic] == ['quit', 'minimize', 'zoom'], 'actual three Mac traffic controls missing')
+    windows = platform == 'win32'
+    need([t.get('action') for t in traffic] == (['minimize', 'zoom', 'quit'] if windows else ['quit', 'minimize', 'zoom']),
+         'actual three OS window controls missing or out of order')
     for control in traffic:
         box = P.rectangle(control.get('bounds'), 'traffic control')
-        need(box['width'] == box['height'] == 13 and len(control.get('radii', [])) == 4
-             and all(v in ('50%', '6.5px') for v in control['radii']), 'custom top color changed the Mac traffic control shape')
+        if windows:
+            need(box['width'] == 40 and box['height'] == 32 and len(control.get('radii', [])) == 4
+                 and all(re.fullmatch(r'0(?:px|%)?', str(v)) for v in control['radii']),
+                 'custom top color changed the rectangular Windows controls')
+        else:
+            need(box['width'] == box['height'] == 13 and len(control.get('radii', [])) == 4
+                 and all(v in ('50%', '6.5px') for v in control['radii']), 'custom top color changed the Mac traffic control shape')
     if mode == 'square':
         dividers = value.get('dividers', [])
         need(dividers, 'square native split divider missing')
@@ -118,7 +129,39 @@ def media(value, theme, *, initial=False):
     if initial: need(value.get('initial') is dark, 'new page received the wrong native theme at its first script')
 
 
-def search(value, theme, pid):
+def traffic_hover(value, theme, platform, content_bounds):
+    state, delivery, point = value.get('state', {}), value.get('delivery', {}), value.get('point', {})
+    chrome(state, theme, 'square', platform)
+    need(delivery.get('warpResult') == 0 and delivery.get('postAccess') is True
+         and all(P.finite(point.get(k)) and P.finite(value.get('actual', {}).get(k))
+                 and abs(value['actual'][k] - point[k]) <= 1 for k in ('x', 'y')),
+         'actual native pointer never reached window controls')
+    need(any(e.get('type') == 'pointermove' and e.get('trusted') is True and e.get('matches') is True
+             for e in value.get('events', [])), 'native window-control hover did not reach its original target')
+    action = 'quit' if platform == 'win32' else 'minimize'
+    need(value.get('action') == action, 'wrong OS window-control hover target')
+    controls = state['traffic']
+    target = next(c for c in controls if c['action'] == action)
+    bounds, window = P.rectangle(target.get('bounds'), 'hover target'), P.rectangle(content_bounds, 'hover window')
+    need(window['x'] + bounds['x'] <= point['x'] < window['x'] + bounds['x'] + bounds['width']
+         and window['y'] + bounds['y'] <= point['y'] < window['y'] + bounds['y'] + bounds['height'],
+         'native pointer is outside the measured OS window control')
+    if platform == 'win32':
+        for control in controls:
+            if control['action'] == 'quit':
+                need(rgb(control.get('background')) == (196, 43, 28) and rgb(control.get('color')) == (255, 255, 255),
+                     'custom theme obscures Windows close feedback')
+            else:
+                need(control.get('background') == 'rgba(0, 0, 0, 0)'
+                     and rgb(control.get('color')) == rgb(state.get('toolbar', {}).get('color')),
+                     'custom theme paints an inactive Windows window control')
+    else:
+        for control, expected in zip(controls, ((255, 98, 90), (255, 192, 66), (48, 206, 85))):
+            need(rgb(control.get('background')) == expected and rgb(control.get('color')) == (48, 40, 41),
+                 'custom theme obscures native traffic feedback')
+
+
+def search(value, theme, pid, platform='darwin'):
     need(value.get('theme') == theme and value.get('query') == 'mouse browser'
          and value.get('suggestion') == 'mouse browser tips' and value.get('externalProviderVerified') is False,
          'owned suggestion fixture must not claim external-provider verification')
@@ -156,7 +199,7 @@ def search(value, theme, pid):
     before, current = value.get('otherBefore', []), value.get('otherAfter', [])
     need(len(before) == len(current) == 2, 'other live pages are unbound')
     for a, b in zip(before, current): same_page(a, b)
-    native_input(value.get('input'), pid); native_input(value.get('submit'), pid)
+    native_input(value.get('input'), pid, platform); native_input(value.get('submit'), pid, platform)
 
 
 def image(read, name, claimed_digest, dimensions):
@@ -215,12 +258,14 @@ def verify(read, expected_platform=None, expected_arch=None):
     names = ('mouse-643-polish.json', 'mouse-643-polish-write.json', 'mouse-643-polish-processes.json')
     facts, written, processes = [json.loads(bound(name)) for name in names]
     pid, write, restart = facts.get('pid'), facts.get('write', {}), facts.get('restart', {})
-    need((facts.get('platform'), facts.get('arch')) == ('darwin', 'arm64')
-         and expected_platform in (None, 'darwin') and expected_arch in (None, 'arm64'), '643 is Mac arm64 only')
+    platform, arch = facts.get('platform'), facts.get('arch')
+    need(platform in PLATFORMS and arch == PLATFORMS[platform]
+         and expected_platform in (None, platform) and expected_arch in (None, arch), 'unsupported or mismatched643 platform/architecture')
+    absolute_path = PureWindowsPath if platform == 'win32' else PurePosixPath
     need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('packaged') is True
          and facts.get('physicalUserDeviceVerified') is False and facts.get('phase') == 'read' and facts.get('ok') is True
          and facts.get('writeComplete') is True and facts.get('awaitingRestart') is False and type(pid) is int and pid > 0
-         and facts.get('writePid') == pid and PurePosixPath(facts.get('profile', '')).is_absolute(), 'not completed installed643 evidence')
+         and facts.get('writePid') == pid and absolute_path(facts.get('profile', '')).is_absolute(), 'not completed installed643 evidence')
     need(written.get('ok') is False and written.get('phase') == 'write' and written.get('writeComplete') is True
          and written.get('awaitingRestart') is True and written.get('write') == write, 'original native write receipt was replaced')
     for key in ('schema', 'version', 'platform', 'arch', 'packaged', 'physicalUserDeviceVerified', 'profile', 'pid', 'writePid'):
@@ -228,9 +273,9 @@ def verify(read, expected_platform=None, expected_arch=None):
     for row in (facts, written):
         need(not any(row.get(key) for key in ('error', 'restoreError', 'cleanupError'))
              and row.get('cleanup', {}).get('restored') is True and row['cleanup'].get('desktopStateRestored') is True, 'native fixture cleanup failed')
-    need(processes.get('schema') == 1 and processes.get('version') == VERSION and processes.get('platform') == 'darwin'
-         and processes.get('arch') == 'arm64' and processes.get('profile') == facts['profile']
-         and PurePosixPath(processes.get('executable', '')).is_absolute()
+    need(processes.get('schema') == 1 and processes.get('version') == VERSION and processes.get('platform') == platform
+         and processes.get('arch') == arch and processes.get('profile') == facts['profile']
+         and absolute_path(processes.get('executable', '')).is_absolute()
          and re.fullmatch('[a-f0-9]{64}', processes.get('executableSha256', ''))
          and processes.get('reportSha256') == sha(bound(names[0])), 'installed executable/profile/report binding differs')
     for phase, part, report, limit, native_limit, marker in (
@@ -254,32 +299,26 @@ def verify(read, expected_platform=None, expected_arch=None):
          'original owned HTTP fixture identity changed')
     inputs, original_inputs = facts.get('nativeInputs', []), written.get('nativeInputs', [])
     need(inputs == original_inputs and len(inputs) >= 20, 'native input ledger changed across restart')
-    for value in inputs: native_input(value, pid)
+    for value in inputs: native_input(value, pid, platform)
     rows = write.get('chrome', [])
-    need([(r.get('mode'), r.get('theme')) for r in rows] == [('rounded', 'light'), ('rounded', 'dark'), ('square', 'light'), ('square', 'dark')], 'both real Mac shapes/themes are required')
+    need([(r.get('mode'), r.get('theme')) for r in rows] == [('rounded', 'light'), ('rounded', 'dark'), ('square', 'light'), ('square', 'dark')], 'both real shapes/themes are required')
     captures = facts.get('captures', [])
     need([c.get('filename') for c in captures] == list(CAPTURES) and written.get('captures') == captures[:-1], 'native frame ledger differs')
     by_name = {c['filename']: c for c in captures}
     for row in rows:
-        chrome(row.get('state', {}), row['theme'], row['mode']); media(row.get('media', {}), row['theme'])
+        chrome(row.get('state', {}), row['theme'], row['mode'], platform); media(row.get('media', {}), row['theme'])
         need(row.get('native') == {'source': row['theme'], 'dark': row['theme'] == 'dark'}, 'actual native theme differs')
         name = 'mouse-643-chrome-' + row['mode'] + '-' + row['theme'] + '.png'
         need(row.get('capture') == name, 'chrome is not bound to its actual frame')
         P.verify_capture(bound, by_name[name], name, row.get('pages', []), shell=True, shell_count=1)
         if row['mode'] == 'square':
-            hover = row.get('hover', {}); delivery = hover.get('delivery', {})
-            need(delivery.get('warpResult') == 0 and delivery.get('postAccess') is True
-                 and all(P.finite(hover.get('actual', {}).get(k)) and abs(hover['actual'][k] - hover.get('point', {}).get(k, -999)) <= 1 for k in ('x', 'y')),
-                 'actual native pointer never reached traffic controls')
-            controls = hover.get('state', {}).get('traffic', [])
-            need(len(controls) == 3, 'hover traffic controls missing')
-            for c, expected in zip(controls, ((255,98,90), (255,192,66), (48,206,85))):
-                need(rgb(c.get('background')) == expected and rgb(c.get('color')) == (48,40,41), 'custom theme obscures native traffic feedback')
-            name = 'mouse-643-traffic-' + row['theme'] + '.png'; need(hover.get('capture') == name, 'traffic native frame missing')
+            hover = row.get('hover', {}); name = 'mouse-643-traffic-' + row['theme'] + '.png'
+            need(hover.get('capture') == name, 'traffic native frame missing')
+            traffic_hover(hover, row['theme'], platform, by_name[name].get('contentBounds'))
             shell_capture(bound, by_name[name], name, '.traffic-space')
     drags = facts.get('drags', [])
     need(len(drags) == 3 and written.get('drags') == drags, 'native resize/title/favicon drags missing')
-    for value in drags: native_drag(value, pid)
+    for value in drags: native_drag(value, pid, platform)
     divider = write.get('divider', {})
     need(divider.get('drag') == drags[0] and drags[0].get('selector') == '.divider[data-path=""]'
          and abs(divider.get('before', {}).get('tree', {}).get('ratio', 0) - divider.get('after', {}).get('tree', {}).get('ratio', 0)) > .005, 'native square divider did not resize')
@@ -301,7 +340,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     searches = write.get('search', [])
     need(len(searches) == 2, 'both native search themes required')
     for index, theme in enumerate(('light', 'dark')):
-        row = searches[index]; search(row, theme, pid)
+        row = searches[index]; search(row, theme, pid, platform)
         need(row.get('actualURL') == origin + '/page/3/', 'search fixture committed outside its owned HTTP origin')
         need(row.get('input') in inputs and row.get('submit') in inputs and row.get('capture') == CAPTURES[7+index], 'native suggestion action/frame not in ledger')
         shell_capture(bound, by_name[CAPTURES[7+index]], CAPTURES[7+index], '.pane.active .home-search-suggestions')
@@ -329,9 +368,10 @@ def verify(read, expected_platform=None, expected_arch=None):
          and restart['media'].get('url') == restart['fixtureOrigin'] + '/page/0/', 'restart real page identity differs')
     P.verify_capture(bound, final, CAPTURES[-1], expected, shell=True, shell_count=1)
     for index, value in enumerate(captures): need(value.get('pid') == (restart['pid'] if index == len(captures)-1 else pid), 'native capture belongs to another process')
-    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': 'darwin', 'arch': 'arm64',
+    checks = (('native643-windows-chrome-and-tab-shapes',) + TOKENS[1:]) if platform == 'win32' else TOKENS
+    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': platform, 'arch': arch,
             'processes': {'writePid': pid, 'readPid': restart['pid']}, 'nativeCaptures': list(CAPTURES),
-            'checks': list(TOKENS), 'externalSearchProviderVerified': False, 'physicalUserDeviceVerified': False,
+            'checks': list(checks), 'externalSearchProviderVerified': False, 'physicalUserDeviceVerified': False,
             'artifacts': sorted(artifacts.values(), key=lambda item: item['file'])}
 
 
@@ -345,8 +385,8 @@ def run(directory, *, platform='darwin', arch='arm64'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, required=True)
-    parser.add_argument('--platform', choices=('darwin',), required=True)
-    parser.add_argument('--arch', choices=('arm64',), required=True)
+    parser.add_argument('--platform', choices=tuple(PLATFORMS), required=True)
+    parser.add_argument('--arch', choices=tuple(PLATFORMS.values()), required=True)
     args = parser.parse_args(); run(args.directory, platform=args.platform, arch=args.arch)
     print('MOUSE_643_POLISH_ACCEPTANCE_PASS')
 

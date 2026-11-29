@@ -16,27 +16,32 @@ def page(index=0):
             'scrollX': 0, 'scrollY': 130, 'cookie': 'owned=1', 'ticks': 10}
 
 
-def click(selector='.control'):
-    return {'pid': 1010, 'selector': selector, 'source': 'CGEvent', 'point': {'x': 21, 'y': 37}, 'at': 100,
+def click(selector='.control', platform='darwin'):
+    return {'pid': 1010, 'selector': selector, 'source': 'User32' if platform == 'win32' else 'CGEvent', 'point': {'x': 21, 'y': 37}, 'at': 100,
             'events': [{'type': 'pointerdown', 'trusted': True, 'matches': True},
                        {'type': 'click', 'trusted': True, 'matches': True}]}
 
 
-def chrome(theme='light', mode='square'):
+def chrome(theme='light', mode='square', platform='darwin'):
     color = '#EACB92' if theme == 'light' else '#1D4B5C'
     tabs = [{'id': str(i), 'active': i == 0, 'text': 'Complete page title ' + str(i), 'title': 'Complete page title ' + str(i),
              'tooltip': 'Complete page title ' + str(i), 'background': 'rgb(255, 255, 255)',
              'radii': ['0px'] * 4, 'buttons': [{'radii': ['0px'] * 4}]} for i in range(2)]
-    return {'platform': 'darwin', 'theme': theme, 'mode': mode, 'flowCount': 0, 'rootPanel': '#FFFFFF',
+    windows = platform == 'win32'
+    return {'platform': platform, 'theme': theme, 'mode': mode, 'flowCount': 0, 'rootPanel': '#FFFFFF',
+            'toolbar': {'color': 'rgb(27, 38, 56)'},
             'appearance': {'paneMode': mode, 'surfaces': {theme: {'top': {'mode': 'solid', 'color': color,
                 'endColor': color, 'opacity': 100, 'angle': 0}}}}, 'tabs': tabs,
-            'traffic': [{'action': action, 'bounds': {'x': i * 21, 'y': 12, 'width': 13, 'height': 13},
-                         'radii': ['50%'] * 4} for i, action in enumerate(('quit', 'minimize', 'zoom'))],
+            'traffic': [{'action': action, 'bounds': {'x': i * (40 if windows else 21), 'y': 4 if windows else 12,
+                                                     'width': 40 if windows else 13, 'height': 32 if windows else 13},
+                         'background': 'rgba(0, 0, 0, 0)', 'color': 'rgb(27, 38, 56)',
+                         'radii': ['0px' if windows else '50%'] * 4}
+                        for i, action in enumerate(('minimize', 'zoom', 'quit') if windows else ('quit', 'minimize', 'zoom'))],
             'dividers': [{'axis': 'x', 'bounds': {'x': 410, 'y': 60, 'width': 1, 'height': 500},
                           'guide': {'width': '1px', 'left': '0px', 'transform': 'none'}}]}
 
 
-def search():
+def search(platform='darwin'):
     grid = {'tree': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}},
             'slots': {'p1': 'page-0', 'p2': 'page-1'}, 'active': 'p1'}
     url = 'https://www.google.com/search?q=mouse+browser+tips'
@@ -51,7 +56,22 @@ def search():
             'tabId': 'home-1', 'home': {'id': 'home-1', 'internal': True, 'hadNativePage': False},
             'homeMark': {'src': 'mouse-head.svg', 'filter': 'none'}, 'savedGrid': grid, 'afterGrid': copy.deepcopy(grid),
             'after': {'id': 'home-1', 'webContentsId': 999, 'url': actual, 'sameHomeTab': True, 'newNativePage': True},
-            'otherBefore': pages, 'otherAfter': copy.deepcopy(pages), 'input': click('.home-query'), 'submit': click('.home-search-suggestion')}
+            'otherBefore': pages, 'otherAfter': copy.deepcopy(pages), 'input': click('.home-query', platform), 'submit': click('.home-search-suggestion', platform)}
+
+
+def hover(platform='darwin', theme='light'):
+    state = chrome(theme=theme, platform=platform)
+    action = 'quit' if platform == 'win32' else 'minimize'
+    for control, color in zip(state['traffic'], ((255, 98, 90), (255, 192, 66), (48, 206, 85))):
+        if platform == 'darwin':
+            control.update(background='rgb(' + ', '.join(map(str, color)) + ')', color='rgb(48, 40, 41)')
+        elif control['action'] == 'quit':
+            control.update(background='rgb(196, 43, 28)', color='rgb(255, 255, 255)')
+    target = next(c['bounds'] for c in state['traffic'] if c['action'] == action)
+    point = {'x': 100 + target['x'] + target['width'] / 2, 'y': 50 + target['y'] + target['height'] / 2}
+    return {'state': state, 'action': action, 'point': point, 'actual': dict(point),
+            'delivery': {'warpResult': 0, 'postAccess': True},
+            'events': [{'type': 'pointermove', 'trusted': True, 'matches': True}]}
 
 
 class PolishReaderTests(unittest.TestCase):
@@ -66,6 +86,47 @@ class PolishReaderTests(unittest.TestCase):
         for change in ({'source': 'sendInputEvent'}, {'pid': 1011}, {'events': [{'type': 'click', 'trusted': False, 'matches': True}]},
                        {'events': [{'type': 'click', 'trusted': True, 'matches': False}]}, {'point': {'x': None, 'y': 2}}):
             with self.subTest(change=change), self.assertRaises(ValueError): R.native_input({**click(), **change}, 1010)
+
+    def test_windows_input_is_actual_user32_and_cannot_be_substituted_by_mac_or_dom(self):
+        R.native_input(click(platform='win32'), 1010, 'win32')
+        R.search(search('win32'), 'light', 1010, 'win32')
+        for source in ('CGEvent', 'sendInputEvent', 'dispatchEvent'):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                R.native_input({**click(platform='win32'), 'source': source}, 1010, 'win32')
+        with self.assertRaises(ValueError): R.native_input(click(platform='win32'), 1010, 'darwin')
+        value = search('win32'); value['submit']['source'] = 'CGEvent'
+        with self.assertRaises(ValueError): R.search(value, 'light', 1010, 'win32')
+
+    def test_windows_chrome_retains_os_controls_and_shared_square_tab_and_separator_gates(self):
+        mutations = (lambda v: v['traffic'].reverse(),
+                     lambda v: v['traffic'][0]['bounds'].__setitem__('width', 13),
+                     lambda v: v['traffic'][0].__setitem__('radii', ['50%'] * 4),
+                     lambda v: v['tabs'][0].__setitem__('background', 'rgb(234, 203, 146)'),
+                     lambda v: v['tabs'][1]['buttons'][0]['radii'].__setitem__(0, '4px'),
+                     lambda v: v['dividers'][0]['guide'].__setitem__('width', '3px'),
+                     lambda v: v.__setitem__('flowCount', 1), lambda v: v.__setitem__('platform', 'darwin'))
+        for theme in ('light', 'dark'):
+            R.chrome(chrome(theme=theme, platform='win32'), theme, 'square', 'win32')
+            for mutate in mutations:
+                value = chrome(theme=theme, platform='win32'); mutate(value)
+                with self.subTest(theme=theme, value=value), self.assertRaises(ValueError):
+                    R.chrome(value, theme, 'square', 'win32')
+
+    def test_window_hover_requires_native_target_delivery_and_correct_os_feedback(self):
+        bounds = {'x': 100, 'y': 50, 'width': 1200, 'height': 900}
+        for platform in ('darwin', 'win32'):
+            for theme in ('light', 'dark'):
+                R.traffic_hover(hover(platform, theme), theme, platform, bounds)
+                for mutate in (lambda v: v['events'][0].__setitem__('trusted', False),
+                               lambda v: v['events'][0].__setitem__('matches', False),
+                               lambda v: v.__setitem__('action', 'zoom'),
+                               lambda v: v['actual'].__setitem__('x', 0),
+                               lambda v: v['state']['traffic'][2].__setitem__('background', 'rgb(234, 203, 146)')):
+                    value = hover(platform, theme); mutate(value)
+                    with self.subTest(platform=platform, theme=theme), self.assertRaises(ValueError):
+                        R.traffic_hover(value, theme, platform, bounds)
+                with self.assertRaises(ValueError):
+                    R.traffic_hover(hover(platform, theme), theme, platform, {**bounds, 'x': 900})
 
     def test_square_chrome_accepts_actual_box_and_rejects_radius_and_wide_guide(self):
         R.chrome(chrome(), 'light', 'square')
@@ -125,6 +186,18 @@ class PolishReaderTests(unittest.TestCase):
             with self.assertRaises(ValueError): R.native_drag(changed, 1010)
         value['after'][1]['identity'] = 'reloaded'
         with self.assertRaises(ValueError): R.native_drag(value, 1010)
+
+    def test_windows_drag_requires_user32_release_and_preserves_both_documents(self):
+        before = [page(0), page(1)]
+        value = {'pid': 1010, 'source': 'User32', 'completed': True, 'from': {'x': 20, 'y': 30}, 'to': {'x': 80, 'y': 90},
+                 'before': before, 'after': copy.deepcopy(before),
+                 'events': [{'type': t, 'trusted': True, 'matches': True} for t in ('pointerdown', 'pointermove', 'pointerup')]}
+        R.native_drag(value, 1010, 'win32')
+        for mutate in (lambda v: v.__setitem__('source', 'CGEvent'),
+                       lambda v: v['events'].pop(), lambda v: v['events'][2].__setitem__('trusted', False),
+                       lambda v: v['after'][1].__setitem__('identity', 'reloaded')):
+            changed = copy.deepcopy(value); mutate(changed)
+            with self.assertRaises(ValueError): R.native_drag(changed, 1010, 'win32')
 
 
 if __name__ == '__main__': unittest.main()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run real645 account/profile and native UI proof in the already verified Windows installation."""
+"""Run real643–645 feature parity proofs in the already verified Windows installation."""
 import argparse
 import hashlib
 import importlib.util
@@ -48,6 +48,14 @@ def run(directory):
               'physicalUserDeviceVerified': False}
     try:
         ui.run(executable, directory, root / 'UI profile', env=environment)
+        for key, script, profile_name in (
+                ('polish643', 'mouse-643-polish-run.py', 'Chrome and search profile'),
+                ('sync644', 'mouse-644-sync-run.py', 'Filters and page themes profile')):
+            spec = importlib.util.spec_from_file_location('mouse645_windows_' + key, Path(__file__).with_name(script))
+            runner = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(runner)
+            result[key] = runner.run(executable, directory, root / profile_name,
+                                     platform='win32', arch='x64', env=environment)
         log = directory / 'mouse-645-account-gate.log'
         with log.open('w', encoding='utf-8') as output:
             process = subprocess.Popen(['node', str(Path(__file__).with_name('mouse-645-account-verify.cjs')),

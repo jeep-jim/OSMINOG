@@ -178,7 +178,10 @@ test('account native desktop route posts exactly two real-driver inputs and obse
   await smoke.selectNativeDesktop(fixture.args);
   assert.equal(fixture.posts(), 2);
   assert.deepEqual(fixture.report.nativeInputs.map(row => row.selector), ['#desktops-button', '.desktop-card[data-desk="desk-2"] .desk-open']);
-  assert.equal(smoke.assertDesktopSelection(fixture.report, {pid: process.pid, startedAt, completedAt: Date.now(), target: fixture.target}), true);
+  const platform = process.platform === 'win32' ? 'win32' : 'darwin';
+  const expected = {pid: process.pid, startedAt, completedAt: Date.now(), target: fixture.target, platform};
+  assert.equal(smoke.assertDesktopSelection(fixture.report, expected), true);
+  assert.throws(() => smoke.assertDesktopSelection(fixture.report, {...expected, platform: platform === 'win32' ? 'darwin' : 'win32'}));
   assert.equal(fixture.scope.__mouse633Input, undefined, 'The passive input listeners are removed');
 });
 test('native account input rejects untrusted or wrong targets after one post and never retries a swallowed product presentation failure', async () => {

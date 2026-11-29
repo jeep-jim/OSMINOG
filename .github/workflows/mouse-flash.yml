@@ -56,8 +56,9 @@ jobs:
           node --test @testFiles 2>&1 | Tee-Object -FilePath mouse-flash-evidence/unit.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Native account and sidebar behavior contracts
+        working-directory: desktop
         run: |
-          node --test desktop/mouse-account-ui.test.cjs desktop/mouse-account-keychain.test.cjs desktop/mouse-flash-sidebar.test.cjs desktop/mouse-645-ui.test.cjs desktop/mouse-645-account-acceptance.test.cjs desktop/mouse-620.test.cjs desktop/mouse-appearance.test.cjs 2>&1 | Tee-Object -FilePath mouse-flash-evidence/identity-ui.log
+          node --test mouse-account-ui.test.cjs mouse-account-keychain.test.cjs mouse-flash-sidebar.test.cjs mouse-645-ui.test.cjs mouse-645-account-acceptance.test.cjs mouse-620.test.cjs mouse-appearance.test.cjs 2>&1 | Tee-Object -FilePath ../mouse-flash-evidence/identity-ui.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Real RTC transfer, consent, interruption and resume in two sandboxed Mouse windows
         env:

@@ -57,7 +57,7 @@ def run_phase(executable, directory, env, phase, flag, marker, budget):
 
 def run_native(executable, directory, profile, *, platform, arch, env=None):
     executable, directory, profile = map(lambda p: Path(p).resolve(), (executable, directory, profile))
-    if not executable.is_file() or (platform, arch) != ('darwin', 'arm64'):
+    if not executable.is_file() or (platform, arch) not in (('darwin', 'arm64'), ('win32', 'x64')):
         raise ValueError('An installed executable and supported target are required')
     directory.mkdir(parents=True, exist_ok=True)
     if profile.exists() and (not profile.is_dir() or any(profile.iterdir())):
@@ -114,8 +114,8 @@ def main():
     parser.add_argument('--executable', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--profile', type=Path, required=True)
-    parser.add_argument('--platform', choices=('darwin',), required=True)
-    parser.add_argument('--arch', choices=('arm64',), required=True)
+    parser.add_argument('--platform', choices=('darwin', 'win32'), required=True)
+    parser.add_argument('--arch', choices=('arm64', 'x64'), required=True)
     args = parser.parse_args()
     run(args.executable, args.output, args.profile, platform=args.platform, arch=args.arch)
 
