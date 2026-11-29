@@ -201,14 +201,17 @@ class FlashFiles {
     const entries = [];
     for (const name of await fsp.readdir(this.stateDirectory)) {
       if (!/^[a-f0-9]{32}\.complete\.json$/.test(name)) continue;
-      const filename = path.join(this.stateDirectory, name), stat = await fsp.lstat(filename);
+      const filename = path.join(this.stateDirectory, name); let stat;
+      try { stat = await fsp.lstat(filename); }
+      catch (error) { if (error.code === 'ENOENT') continue; throw error; }
       // Never follow a substituted receipt; leave unexpected objects for explicit inspection.
       if (stat.isFile() && !stat.isSymbolicLink()) entries.push({filename, size: stat.size, at: stat.mtimeMs});
     }
     entries.sort((a, b) => b.at - a.at); let bytes = 0, kept = 0, changed = false;
     for (const entry of entries) {
       if (Date.now() - entry.at > RECEIPT_AGE || kept >= MAX_RECEIPTS || bytes + entry.size > MAX_RECEIPT_BYTES) {
-        await fsp.unlink(entry.filename); changed = true;
+        // A concurrent history deletion or another pruning pass may have removed it.
+        await fsp.unlink(entry.filename).catch(error => { if (error.code !== 'ENOENT') throw error; }); changed = true;
       } else { kept++; bytes += entry.size; }
     }
     if (changed) await syncDirectory(this.stateDirectory);
@@ -272,7 +275,7 @@ class FlashFiles {
     try {
       handle = await fsp.open(source, 'wx', 0o600); await handle.write(Buffer.from('Mouse Flash filesystem check')); await handle.sync(); await handle.close(); handle = null;
       await this.publishLink(source, target);
-      const a = await fsp.lstat(source), b = await fsp.lstat(target);
+      const a = await fsp.lstat(source, {bigint: true}), b = await fsp.lstat(target, {bigint: true});
       need(b.isFile() && a.dev === b.dev && a.ino === b.ino, 'The selected file system cannot publish files safely');
       await syncDirectory(partial);
     } catch (cause) {
@@ -589,7 +592,7 @@ class FlashFiles {
       try { await this.publishLink(partial, destination); }
       catch (error) {
         if (error.code !== 'EEXIST') throw error;
-        const a = await fsp.lstat(partial), b = await fsp.lstat(destination);
+        const a = await fsp.lstat(partial, {bigint: true}), b = await fsp.lstat(destination, {bigint: true});
         // Recover our own completed link after a crash; never accept an unrelated existing file.
         need(b.isFile() && !b.isSymbolicLink() && a.dev === b.dev && a.ino === b.ino, 'Refusing to overwrite an existing destination');
       }

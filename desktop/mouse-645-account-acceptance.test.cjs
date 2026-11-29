@@ -8,6 +8,22 @@ const {createHash} = require('node:crypto');
 const {envelope} = require('./testfixtures/mouse-645-account-evidence.cjs');
 const S = require('../tools/mouse-645-account-verify.cjs');
 const smoke = require('./mouse-645-account-smoke.cjs');
+test('native recovery clipboard validation awaits real text and completes owned cleanup',async()=>{
+ const key='synthetic-recovery-code';let release,readCount=0,cleared=false,settled=false;
+ const read=new Promise(resolve=>release=resolve),clipboard={readText:()=>++readCount===1?read:Promise.resolve(key),clear:async()=>{await new Promise(setImmediate);cleared=true;}};
+ const checking=smoke.verifyRecoveryClipboard(clipboard,key);checking.then(()=>settled=true);await new Promise(setImmediate);
+ assert.equal(settled,false);assert.equal(readCount,1);release(key);assert.equal(await checking,true);assert.equal(cleared,true);assert.equal(readCount,2);
+});
+test('native recovery clipboard validation rejects a mismatch without exposing either text',async()=>{
+ let cleared=false;const expected='synthetic-expected-secret',actual='synthetic-actual-secret';
+ await assert.rejects(smoke.verifyRecoveryClipboard({readText:async()=>actual,clear:()=>cleared=true},expected),error=>{
+  assert.equal(error.message.includes(expected),false);assert.equal(error.message.includes(actual),false);return true;
+ });assert.equal(cleared,false);
+});
+test('native recovery clipboard cleanup preserves a later copy from another app',async()=>{
+ const key='synthetic-recovery-code';let reads=0,cleared=false;
+ assert.equal(await smoke.verifyRecoveryClipboard({readText:async()=>++reads===1?key:'new copy',clear:()=>cleared=true},key),true);assert.equal(cleared,false);
+});
 test('startup diagnostics preserve relaunch and known crypto failures without exporting arbitrary messages or secrets', () => {
   const events = S.sanitizedStartupLog([
     '2026-11-29T01:00:00.000Z MOUSE_645_ACCOUNT_STARTUP '+JSON.stringify({pid:14,ownsProfile:true,accountId:2,isolated:true,secret:'do not export'}),
@@ -291,6 +307,8 @@ test('account acceptance requires inline profile persistence and a current secre
     row => { row.profileControls.fixtureNameRestored = false; }, row => { row.profileControls.capture.secretFree = false; },
     row => { row.profileControls.capture.capturedAt = row.startedAt - 1; }, row => { row.profileControls.capture.sha256 = '0'.repeat(64); },
     row => { row.profileControls.capture.attempts[0].match.regions[0].mismatched = 1; },
+    row => { row.profileControls.capture.attempts[0].match.regions.pop(); },
+    row => { row.profileControls.capture.attempts[0].match.regions[2].mismatched = 1; },
     row => { row.profileControls.nativeInputs[0].events[0].matches = false; }
   ]) { const fixture = envelope(); fixture.edit(smoke.reportName(1), edit); assert.throws(() => S.verify(fixture.read)); }
   const offline = envelope(); offline.edit('mouse-645-account-server.json', row => { row.requests = row.requests.filter(request => request.method !== 'PUT'); });

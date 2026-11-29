@@ -202,7 +202,7 @@ class FlashService {
     }
     if (action === 'copy-invite') {
       need(typeof payload.text === 'string' && payload.text.length <= 8192 && payload.text.startsWith('mouse-flash://join#'), 'Invalid invitation');
-      this.e.clipboard.writeText(payload.text); return {ok: true};
+      await this.e.clipboard.writeText(payload.text); return {ok: true};
     }
     if (action === 'signal') {
       need(context.signal, 'Flash invitation service is not configured');

@@ -355,7 +355,7 @@ function verify(read) {
     && capture.attempts.at(-1).accepted === true && capture.attempts.at(-1).match?.accepted === true,
     'profile OS pixels were not matched to the current renderer');
   const frameMatch = capture.attempts.at(-1).match;
-  assert.deepEqual(frameMatch.regions.map(region => region.label), ['#settings-profile-editor', '#settings-profile']);
+  assert.deepEqual(frameMatch.regions.map(region => region.label), ['#settings-profile-editor', '#settings-profile', 'current settings heading']);
   need(frameMatch.theme?.referencePixels >= frameMatch.theme?.minimum && frameMatch.theme.minimum >= 16 && frameMatch.theme.mismatched === 0
     && frameMatch.regions.every(region => region.compared > 0 && region.mismatched === 0 && region.referenceColors >= 3 && region.nativeColors >= 3),
     'profile screenshot contains stale, blank or different native UI');

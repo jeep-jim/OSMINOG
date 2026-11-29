@@ -44,6 +44,13 @@ function inside(base, value) {
   return relative !== '' && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
 }
 function reportName(index, suffix = '') { return 'mouse-645-account-' + String(index).padStart(2, '0') + suffix + '.json'; }
+async function verifyRecoveryClipboard(clipboard, expectedKey) {
+  assert.ok(await clipboard.readText() === expectedKey, 'The real OS clipboard received the pending recovery code');
+  // Await Electron 44's text read; comparing its Promise would always fail.
+  // Cleanup is conditional so a later copy from another app is preserved.
+  if (await clipboard.readText() === expectedKey) await clipboard.clear();
+  return true;
+}
 function slotOccupancy(tree, slots = {}) {
   const leaves = require('./mouse/layout.js').leaves(tree);
   assert.ok(slots && typeof slots === 'object' && !Array.isArray(slots));
@@ -679,9 +686,8 @@ async function smoke(ctx) {
     assert.ok(await js('document.querySelector("#mouse-recovery-key").textContent') === expectedKey, 'UI recovery code matches its native pending account');
     await controlsClick('#mouse-recovery-copy', proof);
     await until(() => js('["Скопировано","Copied"].includes(document.querySelector("#mouse-recovery-feedback").textContent)'), 'copy feedback');
-    assert.ok(clipboard.readText() === expectedKey, 'The real OS clipboard received the pending recovery code');
+    await verifyRecoveryClipboard(clipboard, expectedKey);
     proof.clipboardMatched = true; proof.copyFeedback = true;
-    if (clipboard.readText() === expectedKey) clipboard.clear();
     const previousIds = new Set(libraryService.library.data.downloads.map(row => row.id));
     const previousSerial = libraryService.activity.snapshot().completedSerial;
     await js('(' + require('./mouse-633-smoke-helpers.cjs').installDownloadProbe.toString() + ')()');
@@ -939,6 +945,7 @@ async function smoke(ctx) {
 module.exports = smoke;
 module.exports.constants = {VERSION, FLAG, STAGE_FILE, COOKIE, PRIVATE_KEY, PRIVATE_FILE, PASSWORDS, FIXTURES, STAGES};
 module.exports.reportName = reportName;
+module.exports.verifyRecoveryClipboard = verifyRecoveryClipboard;
 module.exports.stateSummary = stateSummary;
 module.exports.pageReadback = pageReadback;
 module.exports.accountControlsReadback = accountControlsReadback;

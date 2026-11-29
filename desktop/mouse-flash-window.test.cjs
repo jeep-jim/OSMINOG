@@ -74,6 +74,16 @@ test('private-mode guard blocks opening and all calls from an existing window',a
   await f.service.pause();assert.equal(f.windows[0].isDestroyed(),true);assert.equal(f.service.context,null);
 });
 
+test('copy invitation waits for the native asynchronous clipboard and propagates write failure',async t=>{
+  const f=await setup(t),written=gate();await f.service.open();const text='mouse-flash://join#synthetic';let settled=false;
+  f.electron.clipboard.writeText=async value=>{await written.promise;f.clipboard.push(value);};
+  const pending=f.service.handle(f.event(),'copy-invite',{text}).then(value=>{settled=true;return value;});
+  await new Promise(setImmediate);assert.equal(settled,false);assert.equal(f.service.context.pending,1);assert.deepEqual(f.clipboard,[]);
+  written.resolve();assert.deepEqual(await pending,{ok:true});assert.deepEqual(f.clipboard,[text]);assert.equal(f.service.context.pending,0);
+  const denied=Error('Native clipboard denied');f.electron.clipboard.writeText=async()=>{throw denied;};
+  await assert.rejects(f.service.handle(f.event(),'copy-invite',{text}),error=>error===denied);assert.equal(f.service.context.pending,0);assert.deepEqual(f.clipboard,[text]);
+});
+
 test('mode change while native file dialog is open rejects selection before creating a capability',async t=>{
   const selected=gate();const f=await setup(t,{choosePaths:()=>selected.promise});await f.service.open();const context=f.service.context;
   const pending=f.service.handle(f.event(),'choose-source',{});await new Promise(setImmediate);assert.equal(context.dialog,true);

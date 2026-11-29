@@ -4,7 +4,8 @@ const {create}=require('./mouse-account-export.cjs');
 async function fixture(t){
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'mouse646-recovery-'));t.after(()=>fs.rm(directory,{recursive:true,force:true}));
  const client={ready:Promise.resolve(),epoch:3,phase:'authenticated',busy:false,recoveryPending:true,recoveryKey:'FixtureRecovery_646_'.repeat(3),record:{account:{id:246}},canUse:()=>true},copies=[],downloads=[];
- const options={client,clipboard:{writeText:v=>copies.push(v)},getDirectory:()=>directory,onDownload:event=>downloads.push(event)};
+ let clipboardText='';
+ const options={client,clipboard:{writeText:async v=>{copies.push(v);clipboardText=v;},readText:async()=>clipboardText,clear:()=>{clipboardText='';}},getDirectory:()=>directory,onDownload:event=>downloads.push(event)};
  return{directory,client,copies,downloads,options,service:create(options)};
 }
 test('native copy and TXT export use the pending key, preserve recovery ACK and publish metadata only',async t=>{
@@ -27,4 +28,27 @@ test('privacy/logout while a destination is awaited cancels without exporting or
 });
 test('failed shelf publication removes only the newly owned partial export',async t=>{
  const f=await fixture(t);const service=create({...f.options,onDownload:()=>{throw Error('closed');}});await assert.rejects(service.run('download-recovery'),/closed/);assert.deepEqual(await fs.readdir(f.directory),[]);assert.equal(f.client.recoveryPending,true);
+});
+test('copy waits for the OS write before reporting success and keeps a concurrent export blocked',async t=>{
+ const f=await fixture(t);let entered,release,settled=false;const started=new Promise(resolve=>entered=resolve),delayed=new Promise(resolve=>release=resolve),write=f.options.clipboard.writeText;
+ f.options.clipboard.writeText=async value=>{entered();await delayed;await write(value);};
+ const copying=f.service.run('copy-recovery');copying.then(()=>settled=true);await started;await new Promise(setImmediate);
+ assert.equal(settled,false);assert.deepEqual(f.copies,[]);await assert.rejects(f.service.run('download-recovery'),/уже выполняется/);
+ release();assert.deepEqual(await copying,{ok:true});assert.equal(await f.options.clipboard.readText(),f.client.recoveryKey);assert.equal(f.client.recoveryPending,true);
+});
+test('pending copy rejects after account or privacy changes and clears only its own late write',async t=>{
+ for(const boundary of ['epoch','private','ack','identity']){
+  const f=await fixture(t);let entered,release,available=true;const started=new Promise(resolve=>entered=resolve),delayed=new Promise(resolve=>release=resolve),write=f.options.clipboard.writeText;
+  f.options.clipboard.writeText=async value=>{entered();await delayed;await write(value);};
+  const service=create({...f.options,isAvailable:()=>available}),copying=service.run('copy-recovery'),rejected=assert.rejects(copying,/больше недоступен/);await started;
+  if(boundary==='epoch')f.client.epoch++;else if(boundary==='private')available=false;else if(boundary==='ack')f.client.recoveryPending=false;else f.client.record.account.id++;
+  release();await rejected;assert.equal(await f.options.clipboard.readText(),'');assert.deepEqual(f.downloads,[]);
+ }
+});
+test('a failed clipboard write reports no secret, preserves another copy and releases the operation lock',async t=>{
+ const f=await fixture(t),write=f.options.clipboard.writeText;
+ f.options.clipboard.writeText=async()=>{await write('another app copy');throw Error('adapter failure '+f.client.recoveryKey);};
+ await assert.rejects(f.service.run('copy-recovery'),error=>{assert.match(error.message,/Не удалось скопировать/);assert.equal(error.message.includes(f.client.recoveryKey),false);return true;});
+ assert.equal(await f.options.clipboard.readText(),'another app copy');f.options.clipboard.writeText=write;
+ assert.deepEqual(await f.service.run('copy-recovery'),{ok:true});assert.equal(await f.options.clipboard.readText(),f.client.recoveryKey);
 });

@@ -278,6 +278,20 @@ test('incomplete receives cannot finish and completion never overwrites an exist
   assert.equal(await fs.readFile(destination, 'utf8'), 'existing user bytes');
 });
 
+test('different 64-bit file IDs cannot turn an existing destination into our recovered hard link', async t => {
+  const f=await fixture(t),data=Buffer.from('incoming payload'),source=await selected(f,data);await bind(f,source);const target=await receive(f,source);
+  const destination=path.join(target.folder,source.file.path),partial=path.join(f.receiver.receivers.get(target.receiveId).partial,source.file.id+'.part');
+  await fs.writeFile(destination,'existing user bytes',{flag:'wx'});await sendRange(f.sender,source.sourceId,f.receiver,target.receiveId,source.file);
+  const partialID=2n**60n,destinationID=partialID+1n,lstat=fs.lstat.bind(fs);assert.equal(Number(partialID),Number(destinationID));
+  t.mock.method(fs,'lstat',async(filename,options)=>{
+    const stat=await lstat(filename,options);
+    if(filename===partial||filename===destination){const id=filename===partial?partialID:destinationID;stat.ino=options?.bigint?id:Number(id);}
+    return stat;
+  });
+  await assert.rejects(f.receiver.completeFile({receiveId:target.receiveId,fileId:source.file.id,sha256:sha(data)}),/Refusing to overwrite/);
+  assert.equal(await fs.readFile(destination,'utf8'),'existing user bytes');assert.deepEqual(await fs.readFile(partial),data);
+});
+
 test('replacing a prepared nested destination directory with a symlink cannot redirect completion', async t => {
   const f = await fixture(t), data = Buffer.from('private incoming'), filename = await put(f, 'chosen/nested/file.txt', data);
   const source = await f.sender.prepareSource([path.join(f.sourceDirectory, 'chosen')]); await bind(f, source); const target = await receive(f, source), file = source.manifest.files[0];
@@ -547,4 +561,29 @@ test('completion receipt cannot bless subsequently edited destination data or an
   await assert.rejects(resumeReceive(f.receiver,source,target.folder,{manifest:changed,manifestHash:hashManifest(changed)}),/mismatch/);
   await fs.writeFile(path.join(target.folder,source.file.path),'modified payload');
   await assert.rejects(resumeReceive(f.receiver,source,target.folder),/Completed file changed/);assert.equal(f.receiver.receivers.size,0);
+});
+
+for (const boundary of ['lstat', 'unlink']) test(`history deletion can race completion pruning at ${boundary} without losing received files`, async t => {
+  const f=await fixture(t),data=Buffer.from('received file survives deleting its history'),source=await selected(f,data);await bind(f,source);const target=await receive(f,source);
+  await sendRange(f.sender,source.sourceId,f.receiver,target.receiveId,source.file);await f.receiver.completeFile({receiveId:target.receiveId,fileId:source.file.id,sha256:sha(data)});await f.receiver.finish({receiveId:target.receiveId});
+  const filename=f.receiver.receiptPath(source.manifest.transferId),original=fs[boundary].bind(fs);let removed=false;
+  if(boundary==='unlink'){const expired=new Date(Date.now()-31*24*60*60*1000);await fs.utimes(filename,expired,expired);}
+  t.mock.method(fs,boundary,async(candidate,...args)=>{
+    if(candidate===filename&&!removed){removed=true;await f.receiver.forget({transferId:source.manifest.transferId,role:'complete'});}
+    return original(candidate,...args);
+  });
+  assert.deepEqual(await f.receiver.listCompleted(),[]);assert.equal(removed,true);
+  assert.deepEqual(await fs.readFile(path.join(target.folder,source.file.path)),data);
+  await assert.rejects(fs.access(filename),error=>error.code==='ENOENT');
+});
+
+test('completion pruning only tolerates missing records and preserves other filesystem failures', async t => {
+  const f=await fixture(t),filename=f.receiver.receiptPath(id(2000));await fs.writeFile(filename,'{}');
+  for(const boundary of ['lstat','unlink']){
+    if(boundary==='unlink'){const expired=new Date(Date.now()-31*24*60*60*1000);await fs.utimes(filename,expired,expired);}
+    const original=fs[boundary].bind(fs),failure=Object.assign(Error('test receipt access denied'),{code:'EACCES'});
+    const mocked=t.mock.method(fs,boundary,async(candidate,...args)=>{if(candidate===filename)throw failure;return original(candidate,...args);});
+    await assert.rejects(f.receiver.listCompleted(),error=>error===failure);mocked.mock.restore();
+  }
+  await fs.access(filename);
 });

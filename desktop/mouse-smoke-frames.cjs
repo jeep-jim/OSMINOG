@@ -99,17 +99,26 @@ function staticThemeProbe(scope=globalThis){
  // and clip its outer window corners. The existing new-tab button supplies an
  // opaque --panel surface inside the top chrome, without adding test paint.
  const backgroundAlpha=css=>{const match=/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/i.exec(String(css).trim());if(!match||!match.slice(1,4).map(Number).every(n=>Number.isInteger(n)&&n>=0&&n<=255))return NaN;const alpha=match[4]===undefined?1:Number(match[4]);return alpha>=0&&alpha<=1?alpha:NaN;};
- const inset=4,dataset=scope.document.documentElement.dataset;let selector='.toolbar>#new-tab',source='computed opaque toolbar button',e=scope.document.querySelector(selector);if(!e)throw Error('Static theme button is missing');
+ const settingsDimmed=scope.document.body?.classList?.contains('sidebar-dimmed')===true;
+ let inset=settingsDimmed?0:4;const dataset=scope.document.documentElement.dataset;let selector=settingsDimmed?'#settings-dialog > header strong':'.toolbar>#new-tab',source=settingsDimmed?'computed opaque settings heading':'computed opaque toolbar button',e=scope.document.querySelector(selector);if(!e)throw Error('Static theme button is missing');
  let style=scope.getComputedStyle(e);
  // Custom Mac and Windows headers give their ordinary controls translucent
  // paint. Its actual active tab keeps the opaque root theme surface instead.
  // This is a different existing control, never a composited colour estimate.
- if((dataset.platform==='darwin'||dataset.platform==='win32')&&dataset.surfaceTop==='custom'&&backgroundAlpha(style.backgroundColor)<1){selector='.toolbar #tabstrip .tab-item.active';source='computed opaque active toolbar tab';e=scope.document.querySelector(selector);if(!e)throw Error('Static theme active tab is missing');style=scope.getComputedStyle(e);}
- const r=e.getBoundingClientRect(),elementBounds={x:r.x,y:r.y,width:r.width,height:r.height};
- if(!Object.values(elementBounds).every(Number.isFinite)||r.width<=inset*2||r.height<=inset*2||r.x<0||r.y<0||r.x+r.width>scope.innerWidth||r.y+r.height>scope.innerHeight||style.display==='none'||style.visibility!=='visible'||Number(style.opacity)!==1||style.backgroundImage!=='none'||backgroundAlpha(style.backgroundColor)!==1)throw Error('Static theme button must be visible opaque chrome inside the viewport');
+ if(!settingsDimmed&&(dataset.platform==='darwin'||dataset.platform==='win32')&&dataset.surfaceTop==='custom'&&backgroundAlpha(style.backgroundColor)<1){selector='.toolbar #tabstrip .tab-item.active';source='computed opaque active toolbar tab';e=scope.document.querySelector(selector);if(!e)throw Error('Static theme active tab is missing');style=scope.getComputedStyle(e);}
+ let r=e.getBoundingClientRect();const elementBounds={x:r.x,y:r.y,width:r.width,height:r.height};
+ if(settingsDimmed){
+  // Settings now intentionally blurs all outer chrome. Its existing heading
+  // retains opaque, theme-dependent text; transparent glass controls do not.
+  // Measure the actual text rather than adding a painted fixture witness.
+  if(scope.document.querySelector('#settings-dialog')?.open!==true||!e.textContent.trim())throw Error('Static settings heading is not open');
+  const range=scope.document.createRange();range.selectNodeContents(e);r=range.getBoundingClientRect();
+ }
+ const css=settingsDimmed?style.color:style.backgroundColor;
+ if(!Object.values(elementBounds).every(Number.isFinite)||!['x','y','width','height'].every(key=>Number.isFinite(r[key]))||r.width<=inset*2||r.height<=inset*2||r.x<0||r.y<0||r.x+r.width>scope.innerWidth||r.y+r.height>scope.innerHeight||style.display==='none'||style.visibility!=='visible'||Number(style.opacity)!==1||style.backgroundImage!=='none'||backgroundAlpha(css)!==1)throw Error('Static theme button must be visible opaque chrome inside the viewport');
  const bounds={x:r.x+inset,y:r.y+inset,width:r.width-inset*2,height:r.height-inset*2},points=[[bounds.x+.5,bounds.y+.5],[bounds.x+bounds.width-.5,bounds.y+.5],[bounds.x+.5,bounds.y+bounds.height-.5],[bounds.x+bounds.width-.5,bounds.y+bounds.height-.5],[bounds.x+bounds.width/2,bounds.y+bounds.height/2]];
  if(!points.every(([x,y])=>{const hit=scope.document.elementFromPoint(x,y);return hit===e||e.contains(hit);}))throw Error('Static theme button is covered or clipped');
- return{source,selector,theme:dataset.theme,elementBounds,inset,bounds,css:style.backgroundColor};
+ return{source,selector,theme:dataset.theme,elementBounds,inset,bounds,css,...(settingsDimmed?{paint:'foreground'}:{})};
 }
 function nativeStaticFrameMatch({reference,candidate,viewport,mapping,regions,background}){
  const validBitmap=bitmap=>bitmap&&Number.isInteger(bitmap.width)&&bitmap.width>0&&Number.isInteger(bitmap.height)&&bitmap.height>0&&Buffer.isBuffer(bitmap.data)&&bitmap.data.length===bitmap.width*bitmap.height*4;
@@ -127,8 +136,14 @@ function nativeStaticFrameMatch({reference,candidate,viewport,mapping,regions,ba
  };
  const expected=[...background.rgb,255],theme={bounds:{...background.bounds},css:String(background.css||''),rgb:background.rgb.slice(),referencePixels:0,mismatched:0,minimum:0};let themeArea=0;
  scan(background.bounds,(a,b)=>{themeArea++;if(close(a,expected)){theme.referencePixels++;if(!close(b,expected))theme.mismatched++;}});
- theme.minimum=Math.max(16,Math.ceil(themeArea/4));
- const observations=regions.map(region=>{
+ // Text occupies less area than a filled control. Every observed opaque glyph
+ // pixel must still match the independent OS frame, and the entire heading
+ // is compared below, including antialiasing and its surrounding glass.
+ const foreground=background.paint==='foreground';
+ if(foreground&&(background.source!=='computed opaque settings heading'||background.selector!=='#settings-dialog > header strong'))throw Error('Invalid foreground theme witness');
+ theme.minimum=Math.max(16,Math.ceil(themeArea/(foreground?16:4)));
+ const measuredRegions=foreground?[...regions,{label:'current settings heading',bounds:background.bounds}]:regions;
+ const observations=measuredRegions.map(region=>{
   const aColors=new Set(),bColors=new Set(),row={label:String(region.label),bounds:{...region.bounds},compared:0,mismatched:0,referenceColors:0,nativeColors:0};
   scan(region.bounds,(a,b,point)=>{row.compared++;if(aColors.size<3)aColors.add(a.join(','));if(bColors.size<3)bColors.add(b.join(','));if(!close(a,b)){row.mismatched++;if(!row.firstMismatch)row.firstMismatch={...point,referenceRGBA:a,nativeRGBA:b};}},1);
   row.referenceColors=aColors.size;row.nativeColors=bColors.size;return row;

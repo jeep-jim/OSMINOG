@@ -12,7 +12,16 @@ function create({client,clipboard,getDirectory,onDownload=()=>{},isAvailable=()=
   const valid=()=>isAvailable()&&client.canUse()&&client.phase==='authenticated'&&!client.busy&&client.recoveryPending&&client.recoveryKey===key&&client.epoch===epoch&&client.record?.account?.id===id;
   const check=()=>{if(!valid()||!Number.isSafeInteger(id)||id<1||typeof key!=='string'||!/^[A-Za-z0-9_-]{32,512}$/.test(key))throw Error('Код восстановления больше недоступен. Откройте Mouse ID ещё раз.');};
   check();
-  if(action==='copy-recovery'){clipboard.writeText(key);return{ok:true};}
+  if(action==='copy-recovery'){
+   try{await clipboard.writeText(key);check();}
+   catch{
+    // Electron 44 completes clipboard writes asynchronously. A boundary may
+    // change while it is pending; remove only this code, never a later copy.
+    try{if(await clipboard.readText()===key)await clipboard.clear();}catch{}
+    check();throw Error('Не удалось скопировать код восстановления. Попробуйте ещё раз.');
+   }
+   return{ok:true};
+  }
   const directory=await getDirectory();check();
   if(typeof directory!=='string'||!path.isAbsolute(directory))throw Error('Папка загрузок недоступна.');
   await fs.mkdir(directory,{recursive:true});check();

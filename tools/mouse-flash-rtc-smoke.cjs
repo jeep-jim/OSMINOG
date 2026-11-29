@@ -178,6 +178,7 @@ async function main() {
   assert.equal(success.text,'Файлы успешно получены');assert.equal(success.complete,true);const successRGB=success.color.match(/\d+/g).map(Number);assert.ok(successRGB[1]>successRGB[0]&&successRGB[1]>successRGB[2]);
   await click(join,'close-session');await waitFor('explicit Close session resets completed UI',()=>run(join,"document.getElementById('connection-panel').hidden&&document.getElementById('close-session').hidden&&document.getElementById('session-status').textContent==='Сессия закрыта'"));
   await run(join,"document.querySelector('#resumable-list .remove-entry').click()");await waitFor('received history entry removed',async()=>(await join.context.files.listCompleted()).length===0);
+  await waitFor('received history row disappears after deletion',()=>run(join,"!document.querySelector('#resumable-list .remove-entry')&&document.getElementById('error').hidden"));
   for(const file of manifest.files)assert.equal(await sha(path.join(savedFolder,...file.path.split('/'))),await sha(path.join(root,'source',...file.path.split('/'))));
   check('native Downloads events, green success, explicit session close and history deletion preserve received files',{completedFiles:completedDownloads.length,success});
   receipt.status = 'PASS'; await fs.writeFile(path.join(evidence, 'mouse-flash-rtc.json'), JSON.stringify(receipt, null, 2) + '\n');

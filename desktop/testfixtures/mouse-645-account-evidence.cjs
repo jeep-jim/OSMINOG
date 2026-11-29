@@ -148,7 +148,7 @@ function envelope({platform = 'darwin', arch = platform === 'win32' ? 'x64' : 'a
       source: 'globalCapture.acquire(display)', kind: 'screen', backend: 'synthetic-unit-only', pid: rows[1].pid,
       capturedAt: rows[1].completedAt - 1, secretFree: true, fixtureOnly: true, pixelSize: {width: 1024, height: 768},
       attempts: [{attempt: 1, accepted: true, match: {accepted: true, theme: {referencePixels: 100, minimum: 16, mismatched: 0},
-        regions: ['#settings-profile-editor', '#settings-profile'].map(label => ({label, compared: 100, mismatched: 0, referenceColors: 3, nativeColors: 3}))}}]}};
+        regions: ['#settings-profile-editor', '#settings-profile', 'current settings heading'].map(label => ({label, compared: 100, mismatched: 0, referenceColors: 3, nativeColors: 3}))}}]}};
   rows[0].avatar = {filename: 'mouse-645-account-avatar.png', bytes: avatar.length, sha256: avatarHash,
     width: 256, height: 256, encoder: 'electron.nativeImage.toPNG'};
   rows[0].cookieStoreFile = paths.join(rows[0].sessionStoragePath, 'Cookies');

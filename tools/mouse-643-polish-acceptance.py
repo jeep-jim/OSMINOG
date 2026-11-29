@@ -332,6 +332,74 @@ def window_reference(capture, pid, read=None):
              'PrintWindow client PNG differs from its unscaled original window crop')
 
 
+def settings_heading(read, capture, actual, *, required=False):
+    """Re-decode the real current heading when settings intentionally blurs chrome."""
+    shell = capture.get('shell', {})
+    background = shell.get('background', {})
+    if not required and background.get('paint') is None:
+        return
+    need(background.get('paint') == 'foreground'
+         and background.get('source') == 'computed opaque settings heading'
+         and background.get('selector') == '#settings-dialog > header strong'
+         and P.finite(background.get('inset')) and background['inset'] == 0
+         and background.get('theme') in ('light', 'dark'),
+         'settings theme must use its actual visible heading')
+    expected = rgb(background.get('css'))
+    need(all(type(channel) is int and 0 <= channel <= 255 for channel in expected)
+         and background.get('rgb') == list(expected), 'settings heading computed color differs')
+    box = P.rectangle(background.get('bounds'), 'settings text range')
+    element = P.rectangle(background.get('elementBounds'), 'settings heading element')
+    viewport = P.rectangle(capture.get('contentBounds'), 'settings heading viewport')
+    need(element['x'] >= 0 and element['y'] >= 0
+         and element['x'] + element['width'] <= viewport['width'] + .01
+         and element['y'] + element['height'] <= viewport['height'] + .01
+         and box['x'] >= element['x'] - .01 and box['y'] >= element['y'] - .01
+         and box['x'] + box['width'] <= element['x'] + element['width'] + .01
+         and box['y'] + box['height'] <= element['y'] + element['height'] + .01,
+         'actual settings text range is outside its measured heading')
+    reference = image(read, shell.get('filename'), shell.get('sha256'), shell.get('pixelSize'))
+    sx, sy = reference['width'] / viewport['width'], reference['height'] / viewport['height']
+    mapping = capture.get('mapping', {})
+    need(all(P.finite(mapping.get(key)) for key in ('originX', 'originY', 'scaleX', 'scaleY'))
+         and mapping['scaleX'] > 0 and mapping['scaleY'] > 0, 'settings heading native mapping is missing')
+    left, top = math.ceil(box['x'] * sx), math.ceil(box['y'] * sy)
+    right, bottom = math.floor((box['x'] + box['width']) * sx), math.floor((box['y'] + box['height']) * sy)
+    need(right > left and bottom > top, 'settings text has no original physical pixels')
+    solid = 0
+    for y in range(top, bottom):
+        for x in range(left, right):
+            ax = math.floor(mapping['originX'] + (x + .5) / sx * mapping['scaleX'])
+            ay = math.floor(mapping['originY'] + (y + .5) / sy * mapping['scaleY'])
+            a, b = P.pixel(reference, x, y), P.pixel(actual, ax, ay)
+            if P.close_rgba(a, (*expected, 255), 2):
+                solid += 1
+                need(P.close_rgba(b, (*expected, 255), 2), 'actual OS heading has a stale current-color glyph')
+            need(P.close_rgba(a, b, 2), 'actual OS heading differs from the current full rendered text')
+    minimum = max(16, math.ceil((right - left) * (bottom - top) / 16))
+    need(solid >= minimum, 'current settings text has not painted enough opaque glyph pixels')
+    match = shell.get('match', {})
+    need(match.get('accepted') is True and match.get('tolerance') == 2 and match.get('reasons') == [],
+         'settings heading has no accepted strict native comparison')
+    theme = match.get('theme', {})
+    need(theme == {'bounds': box, 'css': background['css'], 'rgb': list(expected),
+                   'referencePixels': solid, 'mismatched': 0, 'minimum': minimum},
+         'settings heading theme receipt differs from its actual PNG pixels')
+    heading = [row for row in match.get('regions', []) if row.get('label') == 'current settings heading']
+    need(len(heading) == 1 and heading[0].get('bounds') == box, 'full current heading comparison is missing')
+    # Keep the inherited exact per-pixel/three-color text check as well. Its
+    # physical-pixel inset is identical to nativeStaticFrameMatch; the scan
+    # above additionally compares every edge of the actual text range.
+    P.verify_shell(read, {**capture, 'shell': {**shell, 'regions': [heading[0]]}}, actual, expected_count=1)
+    trim = min(1, box['width'] / 4, box['height'] / 4)
+    compared = ((math.floor((box['x'] + box['width'] - trim) * sx) - math.ceil((box['x'] + trim) * sx))
+                * (math.floor((box['y'] + box['height'] - trim) * sy) - math.ceil((box['y'] + trim) * sy)))
+    need(heading[0].get('compared') == compared and heading[0].get('mismatched') == 0
+         and heading[0].get('referenceColors') == heading[0].get('nativeColors') == 3,
+         'full current heading receipt differs from its actual PNG pixels')
+    need(capture.get('attempts') and capture['attempts'][-1].get('shellMatch') == match,
+         'current heading comparison is not bound to the accepted final OS frame')
+
+
 def shell_capture(read, value, expected_name, label):
     need(value.get('filename') == expected_name and value.get('shellOnly') is True
          and value.get('source') == 'globalCapture.acquire(display)' and value.get('kind') == 'screen'
@@ -358,6 +426,7 @@ def shell_capture(read, value, expected_name, label):
     need(box['width'] >= 65 and box['height'] >= 25 and box['x'] >= 0 and box['y'] >= 0
          and box['x'] + box['width'] <= bounds['width'] and box['y'] + box['height'] <= bounds['height'], 'feature surface is a trivial/outside patch')
     P.verify_shell(read, value, actual, expected_count=1)
+    settings_heading(read, value, actual, required=label in ('#settings-dialog', '#mouse-account-intro'))
     need(value.get('attempts') and 1 <= len(value['attempts']) <= 6 and value['attempts'][-1].get('accepted') is True,
          'bounded OS surface capture never passed')
     need(all(value.get(key) == [] for key in ('native', 'content', 'probes')), 'shell overlay wrongly claims native page pixel proof')
