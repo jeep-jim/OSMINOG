@@ -51,6 +51,9 @@ async function denyDirectoryWrites(directory) {
     await fs.chmod(directory, 0o500);
     return () => fs.chmod(directory, 0o700);
   }
+  // The native promise API resolves Windows path aliases before comparison;
+  // Node's input path and PowerShell's FullName can use different spellings.
+  const canonicalDirectory = await fs.realpath(directory);
   const powershell = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const nativeEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
   const run = async (script, extra = {}) => {
@@ -76,9 +79,13 @@ ConvertTo-Json -InputObject $saved -Depth 3 -Compress
     assert.ok(Array.isArray(originals) && originals.length >= 2, 'Capture the directory and existing-file DACLs');
     for (const item of originals) {
       assert.equal(typeof item.path, 'string');
-      const relative = path.relative(directory, item.path);
-      assert.ok(!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
+      const canonicalPath = await fs.realpath(item.path);
+      const relative = path.relative(canonicalDirectory, canonicalPath);
+      assert.ok(!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep),
+        'ACL fixture path is outside its canonical temporary directory: ' +
+        JSON.stringify({directory, reportedPath: item.path, canonicalDirectory, canonicalPath, relative}));
       assert.ok(item.sddl.startsWith('D:'), 'Original DACL must be captured before applying any denial');
+      item.path = canonicalPath;
     }
   } catch (error) { await fs.rm(probe, {force: true}); throw error; }
   const aclEnv = {MOUSE_TEST_ORIGINAL_DACLS: JSON.stringify(originals)};

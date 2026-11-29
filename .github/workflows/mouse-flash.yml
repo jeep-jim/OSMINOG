@@ -136,6 +136,135 @@ jobs:
           name: mouse-flash-direct-transfer-evidence
           path: mouse-flash-evidence/
           if-no-files-found: warn
+  packaged-features-windows:
+    # Early independent diagnostics; the NSIS/upgrade/modern release gates
+    # remain mandatory in mouse-windows.yml and do not consume this artifact.
+    runs-on: windows-2022
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: desktop
+        shell: pwsh
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PYTHONUTF8: '1'
+      MOUSE_FEATURE_EVIDENCE: ${{ github.workspace }}/mouse-packaged-windows-evidence
+      MOUSE_FEATURE_PROFILE_ROOT: ${{ runner.temp }}/mouse-645-packaged-feature-profiles
+      MOUSE_WINDOWS_TEST_DRIVER: ${{ github.workspace }}/tools/mouse-windows-verify.py
+    steps:
+      - name: Preserve exact source bytes on Windows
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Prepare isolated diagnostic paths and Windows input driver
+        run: |
+          node -e "const a=require('node:assert/strict');a.equal(process.platform,'win32');a.equal(process.arch,'x64')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path $env:MOUSE_FEATURE_EVIDENCE | Out-Null
+          if (Test-Path $env:MOUSE_FEATURE_PROFILE_ROOT) { throw 'Packaged feature profiles must be fresh' }
+          if (-not (Test-Path -LiteralPath $env:MOUSE_WINDOWS_TEST_DRIVER -PathType Leaf)) { throw 'Native Windows input driver missing' }
+          "MOUSE_WINDOWS_TEST_PYTHON=$((Get-Command python).Source)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Install existing pinned desktop dependencies
+        run: |
+          npm ci 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify real Windows account filesystem and ACL contracts
+        id: acl
+        continue-on-error: true
+        run: |
+          node --test mouse-account-client.test.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'account-acl.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the production Windows runtime, native modules and icons
+        run: |
+          $env:npm_config_python = $env:MOUSE_WINDOWS_TEST_PYTHON
+          npm run prepare:runtime 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'native-build.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node mouse-native-build.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'native-build.log') -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node mouse-windows-icon.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'native-build.log') -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package the production Windows app without installer compression
+        run: |
+          npx electron-builder --config mouse-windows-build.cjs --win --x64 --dir --publish never 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'package.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = Join-Path $PWD 'dist-mouse-windows/win-unpacked'
+          $install = Join-Path $env:RUNNER_TEMP 'Mouse 645 packaged features'
+          if (Test-Path -LiteralPath $install) { throw 'Packaged feature app destination must be fresh' }
+          Copy-Item -LiteralPath $package -Destination $install -Recurse
+          $executable = Join-Path $install 'Mouse Browser.exe'
+          if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Packaged Windows executable missing' }
+          if ((Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath (Join-Path $package 'Mouse Browser.exe') -Algorithm SHA256).Hash) { throw 'Packaged executable copy differs' }
+          "MOUSE_PACKAGED_TEST_EXECUTABLE=$executable" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare and independently verify the actual Windows display
+        run: |
+          $display = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'mouse-637-display.json'
+          pwsh -NoProfile -File ../tools/mouse-637-windows-display.ps1 -OutputPath $display 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'display-prepare.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -File ../tools/mouse-637-windows-display.ps1 -OutputPath $display -Verify 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'display-verify.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify packaged Windows645 account UI, Flash sidebar and appearance restart
+        id: ui645
+        continue-on-error: true
+        run: |
+          $output = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'ui645'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          python ../tools/mouse-645-verify.py --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $output --profile (Join-Path $env:MOUSE_FEATURE_PROFILE_ROOT 'ui645') 2>&1 | Tee-Object -FilePath (Join-Path $output 'mouse-645-ui-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $output 'mouse-645-ui-gate.log')) -contains 'MOUSE_645_UI_ACCEPTANCE_PASS')) { throw 'Windows645 UI acceptance marker missing' }
+      - name: Verify packaged Windows643 chrome, tabs and search
+        id: polish643
+        continue-on-error: true
+        run: |
+          $output = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'polish643'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          python ../tools/mouse-643-polish-run.py --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $output --profile (Join-Path $env:MOUSE_FEATURE_PROFILE_ROOT 'polish643') --platform win32 --arch x64 2>&1 | Tee-Object -FilePath (Join-Path $output 'mouse-643-polish-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $output 'mouse-643-polish-gate.log')) -contains 'MOUSE_643_POLISH_ACCEPTANCE_PASS')) { throw 'Windows643 polish acceptance marker missing' }
+      - name: Verify packaged Windows644 filters, page themes and restart
+        id: sync644
+        continue-on-error: true
+        run: |
+          $output = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'sync644'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          python ../tools/mouse-644-sync-run.py --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $output --profile (Join-Path $env:MOUSE_FEATURE_PROFILE_ROOT 'sync644') --platform win32 --arch x64 2>&1 | Tee-Object -FilePath (Join-Path $output 'mouse-644-sync-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $output 'mouse-644-sync-gate.log')) -contains 'MOUSE_644_SYNC_ACCEPTANCE_PASS')) { throw 'Windows644 sync acceptance marker missing' }
+      - name: Verify packaged Windows645 protected accounts and isolated profile transitions
+        id: account645
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          $output = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'account645'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          node ../tools/mouse-645-account-verify.cjs --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $output --profile (Join-Path $env:MOUSE_FEATURE_PROFILE_ROOT 'account645') 2>&1 | Tee-Object -FilePath (Join-Path $output 'mouse-645-account-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $output 'mouse-645-account-gate.log')) -contains 'MOUSE_645_ACCOUNT_ACCEPTANCE_PASS')) { throw 'Windows645 account acceptance marker missing' }
+      - name: Require every independent Windows packaged feature diagnostic
+        if: always()
+        env:
+          ACL_OUTCOME: ${{ steps.acl.outcome }}
+          UI645_OUTCOME: ${{ steps.ui645.outcome }}
+          POLISH643_OUTCOME: ${{ steps.polish643.outcome }}
+          SYNC644_OUTCOME: ${{ steps.sync644.outcome }}
+          ACCOUNT645_OUTCOME: ${{ steps.account645.outcome }}
+        run: |
+          if (@($env:ACL_OUTCOME, $env:UI645_OUTCOME, $env:POLISH643_OUTCOME, $env:SYNC644_OUTCOME, $env:ACCOUNT645_OUTCOME).Where({ $_ -ne 'success' }).Count -ne 0) {
+            throw "Windows packaged diagnostics failed: ACL=$env:ACL_OUTCOME UI645=$env:UI645_OUTCOME polish643=$env:POLISH643_OUTCOME sync644=$env:SYNC644_OUTCOME account645=$env:ACCOUNT645_OUTCOME"
+          }
+      - name: Preserve Windows packaged feature receipts, screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-645-packaged-windows-feature-evidence
+          path: mouse-packaged-windows-evidence/
+          retention-days: 14
+          if-no-files-found: warn
   installed-ui:
     runs-on: macos-15
     timeout-minutes: 20
