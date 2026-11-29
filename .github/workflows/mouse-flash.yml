@@ -1,12 +1,83 @@
 name: Mouse Flash and identity for Mac 6.0.45
 on:
   push:
-    branches: ['mouse/flash-direct-transfer', 'mouse/645-flash-identity']
+    branches: ['mouse/flash-direct-transfer', 'mouse/645-flash-identity', 'mouse/645-windows-parity']
     paths: ['desktop/browser.cjs', 'desktop/mouse-*', 'desktop/mouse/**', 'desktop/mouse-native/**', 'tools/mouse-*', 'tools/test_mouse*', 'tools/test-mouse*', '.github/workflows/mouse-macos.yml', 'desktop/testfixtures/mouse-645-*', 'desktop/mouse-flash*', 'desktop/mouse/flash/**', 'desktop/mouse-profile*', 'desktop/mouse-account*', 'desktop/mouse-sync*', 'desktop/mouse-645*', 'desktop/mouse/account-ui.js', 'desktop/mouse/flash-sidebar.js', 'desktop/mouse/mouse-645.css', 'desktop/mouse/browser.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/index.html', 'desktop/mouse/settings-panel.js', 'desktop/mouse/settings-glass.css', 'desktop/mouse-settings-ui.test.cjs', 'desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-build.cjs', 'desktop/mouse-native-build.cjs', 'tools/mouse-flash*', 'tools/test-mouse-flash*', 'tools/mouse-account*', 'tools/test-mouse-account*', 'tools/mouse-profile*', 'tools/mouse-645*', 'services/mouse-identity/**', '.github/workflows/mouse-flash.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: mouse-flash-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
+  public-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify public HTTPS issuer, broker and UDP STUN without mutations
+        run: python3 infra/mouse-services/public-probe.py --output mouse645-public-readiness.json --require-ready
+      - name: Preserve public readiness receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-645-public-readiness
+          path: mouse645-public-readiness.json
+          if-no-files-found: error
+          retention-days: 14
+  direct-transfer-windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve exact source bytes on Windows
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Check Windows x64 runner
+        run: node -e "const a=require('node:assert/strict');a.equal(process.platform,'win32');a.equal(process.arch,'x64')"
+      - name: Install existing pinned desktop dependencies
+        working-directory: desktop
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Transfer, account, profile and retained settings contracts
+        run: |
+          New-Item -ItemType Directory -Force mouse-flash-evidence | Out-Null
+          $testFiles = @(Get-ChildItem desktop/mouse-flash*.test.cjs, tools/test-mouse-flash*.cjs | ForEach-Object { $_.FullName })
+          $testFiles += @('tools/test-mouse-account-registry.cjs', 'desktop/mouse-profile.test.cjs', 'desktop/mouse-settings-ui.test.cjs', 'desktop/mouse-641-retained-settings.test.cjs', 'desktop/mouse-private.test.cjs', 'desktop/mouse-644-release.test.cjs')
+          node --test @testFiles 2>&1 | Tee-Object -FilePath mouse-flash-evidence/unit.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native account and sidebar behavior contracts
+        working-directory: desktop
+        run: |
+          node --test mouse-account-ui.test.cjs mouse-account-keychain.test.cjs mouse-flash-sidebar.test.cjs mouse-645-ui.test.cjs mouse-645-account-acceptance.test.cjs mouse-620.test.cjs mouse-appearance.test.cjs 2>&1 | Tee-Object -FilePath ../mouse-flash-evidence/identity-ui.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real RTC transfer, consent, interruption and resume in two sandboxed Mouse windows
+        env:
+          MOUSE_FLASH_SMOKE_ROOT: ${{ runner.temp }}/mouse-flash-owned-fixtures
+          MOUSE_FLASH_EVIDENCE: ${{ github.workspace }}/mouse-flash-evidence
+        run: |
+          node desktop/node_modules/electron/cli.js tools/mouse-flash-rtc-smoke.cjs 2>&1 | Tee-Object -FilePath mouse-flash-evidence/rtc.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content mouse-flash-evidence/rtc.log) -contains 'MOUSE_FLASH_REAL_RTC_PASS')) { throw 'Real Windows RTC acceptance marker missing' }
+          node -e "const r=require('./mouse-flash-evidence/mouse-flash-rtc.json');require('node:assert/strict').ok(r.status==='PASS' && r.realRTCDataChannel===true && r.platform==='win32' && r.payloadBytes>48*1048576 && r.payloadBytesAfterResume===r.payloadBytes-r.durableBeforeResume)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve test receipts and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-flash-direct-transfer-windows-evidence
+          path: mouse-flash-evidence/
+          if-no-files-found: warn
+          retention-days: 14
   direct-transfer:
     runs-on: macos-15
     timeout-minutes: 15
@@ -64,6 +135,353 @@ jobs:
         with:
           name: mouse-flash-direct-transfer-evidence
           path: mouse-flash-evidence/
+          if-no-files-found: warn
+  packaged-features-windows:
+    # Early independent diagnostics; the NSIS/upgrade/modern release gates
+    # remain mandatory in mouse-windows.yml and do not consume this artifact.
+    runs-on: windows-2022
+    timeout-minutes: 75
+    outputs:
+      app_artifact_id: ${{ steps.upload_app.outputs.artifact-id }}
+      app_artifact_sha256: ${{ steps.upload_app.outputs.artifact-digest }}
+      app_manifest_sha256: ${{ steps.app_manifest.outputs.manifest_sha256 }}
+      app_source_attempt: ${{ steps.app_manifest.outputs.source_attempt }}
+    defaults:
+      run:
+        working-directory: desktop
+        shell: pwsh
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PYTHONUTF8: '1'
+      MOUSE_FEATURE_EVIDENCE: ${{ github.workspace }}/mouse-packaged-windows-evidence
+      MOUSE_WINDOWS_TEST_DRIVER: ${{ github.workspace }}/tools/mouse-windows-verify.py
+    steps:
+      - name: Preserve exact source bytes on Windows
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Prepare isolated diagnostic paths and Windows input driver
+        run: |
+          node -e "const a=require('node:assert/strict');a.equal(process.platform,'win32');a.equal(process.arch,'x64')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path $env:MOUSE_FEATURE_EVIDENCE | Out-Null
+          $profileRoot = Join-Path $env:RUNNER_TEMP 'mouse-645-packaged-feature-profiles'
+          if (Test-Path -LiteralPath $profileRoot) { throw 'Packaged feature profiles must be fresh' }
+          "MOUSE_FEATURE_PROFILE_ROOT=$profileRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          if (-not (Test-Path -LiteralPath $env:MOUSE_WINDOWS_TEST_DRIVER -PathType Leaf)) { throw 'Native Windows input driver missing' }
+          "MOUSE_WINDOWS_TEST_PYTHON=$((Get-Command python).Source)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Install existing pinned desktop dependencies
+        run: |
+          npm ci 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify real Windows account filesystem and ACL contracts
+        id: acl
+        continue-on-error: true
+        run: |
+          node --test mouse-account-client.test.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'account-acl.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the production Windows runtime, native modules and icons
+        run: |
+          $env:npm_config_python = $env:MOUSE_WINDOWS_TEST_PYTHON
+          npm run prepare:runtime 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'native-build.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node mouse-native-build.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'native-build.log') -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node mouse-windows-icon.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'native-build.log') -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package the production Windows app without installer compression
+        run: |
+          npx electron-builder --config mouse-windows-build.cjs --win --x64 --dir --publish never 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'package.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = Join-Path $PWD 'dist-mouse-windows/win-unpacked'
+          $install = Join-Path $env:RUNNER_TEMP 'Mouse 645 packaged features'
+          if (Test-Path -LiteralPath $install) { throw 'Packaged feature app destination must be fresh' }
+          Copy-Item -LiteralPath $package -Destination $install -Recurse
+          $executable = Join-Path $install 'Mouse Browser.exe'
+          if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Packaged Windows executable missing' }
+          if ((Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath (Join-Path $package 'Mouse Browser.exe') -Algorithm SHA256).Hash) { throw 'Packaged executable copy differs' }
+          "MOUSE_PACKAGED_TEST_EXECUTABLE=$executable" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Bind an immutable unpacked app for the early modern Windows643 diagnostic
+        id: app_manifest
+        shell: python
+        env:
+          MOUSE_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          import hashlib, json, os, shutil, stat, subprocess
+          from pathlib import Path
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          def inventory(root):
+              rows = []
+              require(root.is_dir(), 'Packaged app directory is missing')
+              require(not root.is_symlink() and not (getattr(root.lstat(), 'st_file_attributes', 0) & 0x400),
+                      'Packaged diagnostic root is a reparse point')
+              for directory, directories, names in os.walk(root, followlinks=False):
+                  for name in [*directories, *names]:
+                      item = Path(directory) / name
+                      facts = item.lstat()
+                      require(not item.is_symlink() and not (getattr(facts, 'st_file_attributes', 0) & 0x400),
+                              'Packaged diagnostic input contains a reparse point')
+                      require(stat.S_ISDIR(facts.st_mode) or stat.S_ISREG(facts.st_mode), 'Non-regular packaged input')
+                      if stat.S_ISREG(facts.st_mode):
+                          with item.open('rb') as stream:
+                              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+                          rows.append({'file': item.relative_to(root).as_posix(), 'bytes': facts.st_size, 'sha256': digest})
+              require(0 < len(rows) <= 8192 and sum(row['bytes'] for row in rows) <= 2 * 1024**3,
+                      'Packaged diagnostic input exceeds its bounds')
+              return sorted(rows, key=lambda row: row['file'])
+
+          source = os.environ['MOUSE_SOURCE_SHA']
+          require(subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == source,
+                  'Diagnostic app source differs from the checked out commit')
+          package = Path('dist-mouse-windows/win-unpacked').resolve()
+          rows = inventory(package)
+          require(any(row['file'] == 'Mouse Browser.exe' for row in rows), 'Packaged executable is missing')
+          bundle = Path(os.environ['RUNNER_TEMP']) / 'mouse-645-modern643-input'
+          require(not bundle.exists(), 'Immutable diagnostic input destination must be fresh')
+          shutil.copytree(package, bundle / 'app')
+          require(inventory(bundle / 'app') == rows, 'Copied diagnostic app bytes differ')
+          manifest = {'schema': 1, 'scope': 'unpacked-diagnostic-only', 'installerAcceptance': False,
+                      'version': '6.0.45', 'platform': 'win32', 'arch': 'x64', 'source': source,
+                      'runId': int(os.environ['GITHUB_RUN_ID']), 'runAttempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
+                      'producerJob': os.environ['GITHUB_JOB'], 'files': rows}
+          raw = (json.dumps(manifest, indent=2) + '\n').encode('utf-8')
+          (bundle / 'mouse-645-packaged-input.json').write_bytes(raw)
+          digest = hashlib.sha256(raw).hexdigest()
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write('manifest_sha256=' + digest + '\nsource_attempt=' + os.environ['GITHUB_RUN_ATTEMPT'] + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write('MOUSE_PACKAGED_INPUT_DIR=' + str(bundle) + '\n')
+          print('MOUSE_PACKAGED_MODERN_INPUT_BOUND ' + digest)
+      - name: Preserve immutable unpacked app before native feature probes
+        id: upload_app
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-645-packaged-windows-app-${{ github.run_attempt }}
+          path: ${{ env.MOUSE_PACKAGED_INPUT_DIR }}/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+      - name: Prepare and independently verify the actual Windows display
+        run: |
+          $display = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'mouse-637-display.json'
+          pwsh -NoProfile -File ../tools/mouse-637-windows-display.ps1 -OutputPath $display 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'display-prepare.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -File ../tools/mouse-637-windows-display.ps1 -OutputPath $display -Verify 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_FEATURE_EVIDENCE 'display-verify.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify packaged Windows645 account UI, Flash sidebar and appearance restart
+        id: ui645
+        continue-on-error: true
+        run: |
+          $output = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'ui645'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          python ../tools/mouse-645-verify.py --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $output --profile (Join-Path $env:MOUSE_FEATURE_PROFILE_ROOT 'ui645') 2>&1 | Tee-Object -FilePath (Join-Path $output 'mouse-645-ui-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $output 'mouse-645-ui-gate.log')) -contains 'MOUSE_645_UI_ACCEPTANCE_PASS')) { throw 'Windows645 UI acceptance marker missing' }
+      - name: Verify packaged Windows643 chrome, tabs and search
+        id: polish643
+        continue-on-error: true
+        run: |
+          $output = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'polish643'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          python ../tools/mouse-643-polish-run.py --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $output --profile (Join-Path $env:MOUSE_FEATURE_PROFILE_ROOT 'polish643') --platform win32 --arch x64 2>&1 | Tee-Object -FilePath (Join-Path $output 'mouse-643-polish-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $output 'mouse-643-polish-gate.log')) -contains 'MOUSE_643_POLISH_ACCEPTANCE_PASS')) { throw 'Windows643 polish acceptance marker missing' }
+      - name: Verify packaged Windows644 filters, page themes and restart
+        id: sync644
+        continue-on-error: true
+        run: |
+          $output = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'sync644'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          python ../tools/mouse-644-sync-run.py --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $output --profile (Join-Path $env:MOUSE_FEATURE_PROFILE_ROOT 'sync644') --platform win32 --arch x64 2>&1 | Tee-Object -FilePath (Join-Path $output 'mouse-644-sync-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $output 'mouse-644-sync-gate.log')) -contains 'MOUSE_644_SYNC_ACCEPTANCE_PASS')) { throw 'Windows644 sync acceptance marker missing' }
+      - name: Verify packaged Windows645 protected accounts and isolated profile transitions
+        id: account645
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          $output = Join-Path $env:MOUSE_FEATURE_EVIDENCE 'account645'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          node ../tools/mouse-645-account-verify.cjs --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $output --profile (Join-Path $env:MOUSE_FEATURE_PROFILE_ROOT 'account645') 2>&1 | Tee-Object -FilePath (Join-Path $output 'mouse-645-account-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $output 'mouse-645-account-gate.log')) -contains 'MOUSE_645_ACCOUNT_ACCEPTANCE_PASS')) { throw 'Windows645 account acceptance marker missing' }
+      - name: Require every independent Windows packaged feature diagnostic
+        if: always()
+        env:
+          ACL_OUTCOME: ${{ steps.acl.outcome }}
+          UI645_OUTCOME: ${{ steps.ui645.outcome }}
+          POLISH643_OUTCOME: ${{ steps.polish643.outcome }}
+          SYNC644_OUTCOME: ${{ steps.sync644.outcome }}
+          ACCOUNT645_OUTCOME: ${{ steps.account645.outcome }}
+        run: |
+          if (@($env:ACL_OUTCOME, $env:UI645_OUTCOME, $env:POLISH643_OUTCOME, $env:SYNC644_OUTCOME, $env:ACCOUNT645_OUTCOME).Where({ $_ -ne 'success' }).Count -ne 0) {
+            throw "Windows packaged diagnostics failed: ACL=$env:ACL_OUTCOME UI645=$env:UI645_OUTCOME polish643=$env:POLISH643_OUTCOME sync644=$env:SYNC644_OUTCOME account645=$env:ACCOUNT645_OUTCOME"
+          }
+      - name: Preserve Windows packaged feature receipts, screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-645-packaged-windows-feature-evidence
+          path: mouse-packaged-windows-evidence/
+          retention-days: 14
+          if-no-files-found: warn
+  packaged-polish-windows-modern:
+    # Composition diagnostic only: reuse the exact VS2022 app bytes. The full
+    # NSIS, upgrade and modern installed acceptance remain separate gates.
+    needs: packaged-features-windows
+    if: ${{ always() && !cancelled() && needs.packaged-features-windows.outputs.app_artifact_id != '' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      MOUSE_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      MOUSE_MODERN643_INPUT: ${{ github.workspace }}/mouse-modern643-input
+      MOUSE_MODERN643_EVIDENCE: ${{ github.workspace }}/mouse-packaged-windows-modern643-evidence
+      MOUSE_WINDOWS_TEST_DRIVER: ${{ github.workspace }}/tools/mouse-windows-verify.py
+      MOUSE_INPUT_ARTIFACT_ID: ${{ needs.packaged-features-windows.outputs.app_artifact_id }}
+      MOUSE_INPUT_ARTIFACT_SHA256: ${{ needs.packaged-features-windows.outputs.app_artifact_sha256 }}
+      MOUSE_INPUT_MANIFEST_SHA256: ${{ needs.packaged-features-windows.outputs.app_manifest_sha256 }}
+      MOUSE_INPUT_SOURCE_ATTEMPT: ${{ needs.packaged-features-windows.outputs.app_source_attempt }}
+    steps:
+      - name: Preserve exact source bytes on modern Windows
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Download the exact immutable VS2022 diagnostic app
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.packaged-features-windows.outputs.app_artifact_id }}
+          merge-multiple: true
+          path: ${{ env.MOUSE_MODERN643_INPUT }}
+      - name: Verify every app byte and exact source before the modern Windows643 diagnostic
+        shell: python
+        run: |
+          import hashlib, json, os, platform, re, stat, subprocess, sys
+          from pathlib import Path, PurePosixPath
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          root = Path(os.environ['MOUSE_MODERN643_INPUT']).resolve()
+          evidence = Path(os.environ['MOUSE_MODERN643_EVIDENCE'])
+          evidence.mkdir(parents=True, exist_ok=False)
+          require(sys.platform == 'win32' and platform.machine().lower() in ('amd64', 'x86_64'), 'Expected native Windows x64')
+          require({item.name for item in root.iterdir()} == {'app', 'mouse-645-packaged-input.json'}, 'Unexpected diagnostic input files')
+          for item in (root, root / 'app', root / 'mouse-645-packaged-input.json'):
+              require(not item.is_symlink() and not (getattr(item.lstat(), 'st_file_attributes', 0) & 0x400), 'Diagnostic input root is a reparse point')
+          require((root / 'app').is_dir() and (root / 'mouse-645-packaged-input.json').is_file()
+                  and (root / 'mouse-645-packaged-input.json').stat().st_size <= 16 * 1024**2, 'Invalid diagnostic app or manifest')
+          raw = (root / 'mouse-645-packaged-input.json').read_bytes()
+          digest = hashlib.sha256(raw).hexdigest()
+          require(digest == os.environ['MOUSE_INPUT_MANIFEST_SHA256'], 'Diagnostic manifest bytes differ from the producer')
+          manifest = json.loads(raw)
+          require((manifest['schema'], manifest['scope'], manifest['installerAcceptance'], manifest['version'], manifest['platform'], manifest['arch']) ==
+                  (1, 'unpacked-diagnostic-only', False, '6.0.45', 'win32', 'x64'), 'Unexpected diagnostic app scope or target')
+          require(manifest['source'] == os.environ['MOUSE_SOURCE_SHA'] == subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+                  'Diagnostic app and native driver have different source commits')
+          require(manifest['runId'] == int(os.environ['GITHUB_RUN_ID']) and manifest['runAttempt'] == int(os.environ['MOUSE_INPUT_SOURCE_ATTEMPT'])
+                  and 0 < manifest['runAttempt'] <= int(os.environ['GITHUB_RUN_ATTEMPT']) and manifest['producerJob'] == 'packaged-features-windows',
+                  'Diagnostic app belongs to another source run or producer attempt')
+          require(re.fullmatch(r'[1-9][0-9]*', os.environ['MOUSE_INPUT_ARTIFACT_ID']) is not None
+                  and re.fullmatch(r'[0-9a-f]{64}', os.environ['MOUSE_INPUT_ARTIFACT_SHA256']) is not None, 'Immutable artifact identity is missing')
+          rows = manifest['files']
+          require(isinstance(rows, list) and 0 < len(rows) <= 8192, 'Invalid diagnostic file inventory')
+          expected = {}
+          for row in rows:
+              name = row['file']
+              require(isinstance(name, str) and name and '\\' not in name and ':' not in name and not PurePosixPath(name).is_absolute()
+                      and all(part not in ('', '.', '..') for part in name.split('/')) and name not in expected
+                      and type(row['bytes']) is int and row['bytes'] >= 0 and re.fullmatch(r'[0-9a-f]{64}', row['sha256']) is not None,
+                      'Unsafe or repeated diagnostic file identity')
+              expected[name] = {'bytes': row['bytes'], 'sha256': row['sha256']}
+          require(len({name.casefold() for name in expected}) == len(expected)
+                  and sum(row['bytes'] for row in expected.values()) <= 2 * 1024**3, 'Diagnostic file inventory is ambiguous or oversized')
+          app = root / 'app'
+          actual = {}
+          for directory, directories, names in os.walk(app, followlinks=False):
+              for name in [*directories, *names]:
+                  item = Path(directory) / name
+                  facts = item.lstat()
+                  require(not item.is_symlink() and not (getattr(facts, 'st_file_attributes', 0) & 0x400)
+                          and (stat.S_ISDIR(facts.st_mode) or stat.S_ISREG(facts.st_mode)), 'Unsafe diagnostic app file')
+                  if stat.S_ISREG(facts.st_mode):
+                      with item.open('rb') as stream:
+                          value = hashlib.file_digest(stream, 'sha256').hexdigest()
+                      actual[item.relative_to(app).as_posix()] = {'bytes': facts.st_size, 'sha256': value}
+          require(actual == expected and 'Mouse Browser.exe' in actual, 'Downloaded app bytes differ from the complete producer inventory')
+          profile = Path(os.environ['RUNNER_TEMP']) / 'mouse-645-modern643-profile'
+          require(not profile.exists(), 'Modern643 diagnostic profile must be fresh')
+          driver = Path(os.environ['MOUSE_WINDOWS_TEST_DRIVER']).resolve()
+          require(driver.is_file(), 'Exact-source Windows input driver is missing')
+          (evidence / 'mouse-645-packaged-input.json').write_bytes(raw)
+          (evidence / 'mouse-643-modern-input.json').write_text(json.dumps({
+              'ok': True, 'scope': manifest['scope'], 'installerAcceptance': False, 'source': manifest['source'],
+              'runId': manifest['runId'], 'sourceRunAttempt': manifest['runAttempt'], 'runAttempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
+              'artifactId': int(os.environ['MOUSE_INPUT_ARTIFACT_ID']), 'artifactArchiveSHA256': os.environ['MOUSE_INPUT_ARTIFACT_SHA256'],
+              'manifestSHA256': digest, 'fileCount': len(actual), 'executable': str(app / 'Mouse Browser.exe'),
+              'executableSHA256': actual['Mouse Browser.exe']['sha256'], 'driverSHA256': hashlib.sha256(driver.read_bytes()).hexdigest(),
+              'runner': {'system': platform.system(), 'release': platform.release(), 'version': platform.version(),
+                         'imageOS': os.environ.get('ImageOS'), 'imageVersion': os.environ.get('ImageVersion')}
+          }, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:
+              output.write('MOUSE_PACKAGED_TEST_EXECUTABLE=' + str(app / 'Mouse Browser.exe') + '\nMOUSE_MODERN643_PROFILE=' + str(profile)
+                           + '\nMOUSE_WINDOWS_TEST_PYTHON=' + sys.executable + '\n')
+          print('MOUSE_PACKAGED_MODERN643_IMMUTABLE_INPUT_PASS')
+      - name: Prepare and independently verify the actual modern Windows display
+        run: |
+          $display = Join-Path $env:MOUSE_MODERN643_EVIDENCE 'mouse-637-display.json'
+          pwsh -NoProfile -File tools/mouse-637-windows-display.ps1 -OutputPath $display 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_MODERN643_EVIDENCE 'display-prepare.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -File tools/mouse-637-windows-display.ps1 -OutputPath $display -Verify 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_MODERN643_EVIDENCE 'display-verify.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the same packaged Windows643 chrome in two actual modern processes
+        run: |
+          python tools/mouse-643-polish-run.py --executable $env:MOUSE_PACKAGED_TEST_EXECUTABLE --output $env:MOUSE_MODERN643_EVIDENCE --profile $env:MOUSE_MODERN643_PROFILE --platform win32 --arch x64 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_MODERN643_EVIDENCE 'mouse-643-polish-gate.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content (Join-Path $env:MOUSE_MODERN643_EVIDENCE 'mouse-643-polish-gate.log')) -contains 'MOUSE_643_POLISH_ACCEPTANCE_PASS')) { throw 'Modern packaged Windows643 acceptance marker missing' }
+      - name: Bind modern Windows643 acceptance to the immutable app bytes
+        shell: python
+        run: |
+          import hashlib, json, os
+          from pathlib import Path
+          output = Path(os.environ['MOUSE_MODERN643_EVIDENCE'])
+          incoming = json.loads((output / 'mouse-643-modern-input.json').read_text(encoding='utf-8'))
+          raw = (output / 'mouse-643-polish-processes.json').read_bytes()
+          processes = json.loads(raw)
+          executable = Path(incoming['executable'])
+          with executable.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if processes['executable'] != str(executable) or processes['executableSha256'] != incoming['executableSHA256'] or digest != incoming['executableSHA256']:
+              raise RuntimeError('Modern643 processes did not exercise the immutable executable')
+          acceptance = (output / 'mouse-643-polish-acceptance.json').read_bytes()
+          (output / 'mouse-643-modern-result.json').write_text(json.dumps({**incoming, 'status': 'PASS',
+              'processesSHA256': hashlib.sha256(raw).hexdigest(), 'acceptanceSHA256': hashlib.sha256(acceptance).hexdigest()
+          }, indent=2) + '\n', encoding='utf-8')
+          print('MOUSE_PACKAGED_MODERN643_ACCEPTANCE_PASS')
+      - name: Preserve early modern Windows643 receipts and OS screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-645-packaged-windows-modern643-evidence
+          path: mouse-packaged-windows-modern643-evidence/
+          retention-days: 14
           if-no-files-found: warn
   installed-ui:
     runs-on: macos-15

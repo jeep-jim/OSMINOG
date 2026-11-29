@@ -6,6 +6,7 @@
 #include <windows.h>
 #include <winternl.h>
 #include <cstdint>
+#include <cstring>
 #include <cwchar>
 #include <cwctype>
 #include <string>
@@ -20,7 +21,8 @@ napi_value mouseReleaseUpdateHelper(napi_env env,napi_callback_info info);
 void installMouseInputLanguage(napi_env env,napi_value exports);
 
 namespace {
-constexpr ULONG kOpen=1,kSynchronous=0x20,kNonDirectory=0x40,kReparse=0x200000;
+constexpr ULONG kOpen=1,kCreate=2,kSynchronous=0x20,kNonDirectory=0x40,kDeleteOnClose=0x1000,kReparse=0x200000;
+constexpr ULONG kCaseInsensitive=0x40,kDontReparse=0x1000;
 constexpr DWORD kDirectoryShare=FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE;
 constexpr ACCESS_MASK kDirectoryAccess=FILE_LIST_DIRECTORY|FILE_TRAVERSE|FILE_READ_ATTRIBUTES|SYNCHRONIZE;
 using NtCreate=NTSTATUS(NTAPI*)(PHANDLE,ACCESS_MASK,POBJECT_ATTRIBUTES,PIO_STATUS_BLOCK,PLARGE_INTEGER,ULONG,ULONG,ULONG,ULONG,PVOID,ULONG);
@@ -77,30 +79,55 @@ bool statHandle(HANDLE handle,FileStat& stat){
 bool reparse(const FileStat& stat){return(stat.basic.FileAttributes&FILE_ATTRIBUTE_REPARSE_POINT)!=0;}
 bool directory(const FileStat& stat){return stat.standard.Directory&&!reparse(stat);}
 bool regular(const FileStat& stat){return!stat.standard.Directory&&!reparse(stat)&&stat.standard.NumberOfLinks==1&&!stat.standard.DeletePending;}
-HANDLE openChild(HANDLE parent,const std::wstring& child,ACCESS_MASK access,ULONG disposition,ULONG options,DWORD share=FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE){
- // Other editors must remain able to rename/create inside the directory.
+HANDLE openChild(HANDLE parent,const std::wstring& child,ACCESS_MASK access,ULONG disposition,ULONG options,DWORD share=FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,ULONG attributesFlags=kCaseInsensitive){
+ // By default other editors can still rename/create inside the directory.
  // Confinement comes from the held directory object and one-component relative
  // opens, not Windows sharing locks. Never reuse a mutated reparse capability.
  FileStat parentStat;if(!statHandle(parent,parentStat)||!directory(parentStat)){SetLastError(ERROR_ACCESS_DENIED);return INVALID_HANDLE_VALUE;}
  UNICODE_STRING string{};string.Buffer=const_cast<wchar_t*>(child.data());string.Length=static_cast<USHORT>(child.size()*sizeof(wchar_t));string.MaximumLength=string.Length;
- OBJECT_ATTRIBUTES attributes{};attributes.Length=sizeof(attributes);attributes.RootDirectory=parent;attributes.ObjectName=&string;attributes.Attributes=0x40; // OBJ_CASE_INSENSITIVE
+ OBJECT_ATTRIBUTES attributes{};attributes.Length=sizeof(attributes);attributes.RootDirectory=parent;attributes.ObjectName=&string;attributes.Attributes=attributesFlags;
  IO_STATUS_BLOCK io{};HANDLE handle=INVALID_HANDLE_VALUE;
  const NTSTATUS status=ntCreate(&handle,access|SYNCHRONIZE,&attributes,&io,nullptr,FILE_ATTRIBUTE_NORMAL,share,disposition,options|kSynchronous,nullptr,0);
  if(status<0){SetLastError(ntError(status));return INVALID_HANDLE_VALUE;}return handle;
 }
 napi_value openRoot(napi_env env,napi_callback_info info){
- size_t count=1;napi_value args[1];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);std::wstring root;
- if(count!=1||!string(env,args[0],root))return fail(env,"Absolute Windows project root required");
+ size_t count=2;napi_value args[2];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);std::wstring root;bool lockMutations=false;
+ if(count<1||count>2||!string(env,args[0],root))return fail(env,"Absolute Windows project root required");
+ if(count==2&&napi_get_value_bool(env,args[1],&lockMutations)!=napi_ok)return fail(env,"Windows root mutation lock must be boolean");
  if(root.rfind(L"\\\\?\\UNC\\",0)==0)root=L"\\\\"+root.substr(8);
  else if(root.rfind(L"\\\\?\\",0)==0)root=root.substr(4);
  const bool drive=root.size()>=3&&iswalpha(root[0])&&root[1]==L':'&&(root[2]==L'\\'||root[2]==L'/');
  const bool unc=root.size()>4&&root.rfind(L"\\\\",0)==0&&root[2]!=L'.'&&root[2]!=L'?';
  if(!drive&&!unc)return fail(env,"Absolute Windows project root required");
  if(drive)root=L"\\\\?\\"+root;else root=L"\\\\?\\UNC\\"+root.substr(2);
- Handle handle(CreateFileW(root.c_str(),kDirectoryAccess,kDirectoryShare,nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
+ // A short-lived profile publication lease prevents rename/delete of this
+ // directory. holdDirectory also keeps it nonempty against attribute-only
+ // reparse changes. Ordinary archive readers keep full sharing.
+ Handle handle(CreateFileW(root.c_str(),kDirectoryAccess,lockMutations?(FILE_SHARE_READ|FILE_SHARE_WRITE):kDirectoryShare,nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
  if(handle.value==INVALID_HANDLE_VALUE)return fail(env,"Project root cannot be opened",GetLastError());
  FileStat stat;if(!statHandle(handle.value,stat)||!directory(stat))return fail(env,"Project root symlink or non-directory denied",GetLastError());
  return fdValue(env,handle);
+}
+napi_value holdDirectory(napi_env env,napi_callback_info info){
+ size_t count=2;napi_value args[2];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);HANDLE parent;std::wstring child;
+ constexpr wchar_t prefix[]=L".mouse-key-guard-";constexpr size_t prefixLength=sizeof(prefix)/sizeof(wchar_t)-1;
+ if(count!=2||!descriptor(env,args[0],parent)||!name(env,args[1],child)||child.size()!=prefixLength+32||child.compare(0,prefixLength,prefix)!=0)return fail(env,"Invalid Windows protection guard");
+ for(size_t i=prefixLength;i<child.size();++i)if(!((child[i]>=L'0'&&child[i]<=L'9')||(child[i]>=L'a'&&child[i]<=L'f')))return fail(env,"Invalid Windows protection guard");
+ // Create only relative to the held object, never through an absolute path.
+ // The exclusive empty leaf cannot be renamed/deleted while held. Keeping a
+ // directory nonempty also forbids FILE_WRITE_ATTRIBUTES reparse conversion.
+ Handle guard(openChild(parent,child,FILE_READ_DATA|FILE_READ_ATTRIBUTES|DELETE,kCreate,kNonDirectory|kReparse|kDeleteOnClose,FILE_SHARE_READ|FILE_SHARE_WRITE,kCaseInsensitive|kDontReparse));
+ if(guard.value==INVALID_HANDLE_VALUE)return fail(env,"Windows protection guard cannot be created",GetLastError());
+ FileStat created,parentStat;
+ if(!statHandle(guard.value,created)||created.standard.Directory||reparse(created)||created.standard.NumberOfLinks!=1||created.standard.EndOfFile.QuadPart!=0||!statHandle(parent,parentStat)||!directory(parentStat))return fail(env,"Windows protection guard changed");
+ // Reopen the leaf through the same parent and bind its actual file ID. Full
+ // sharing here is required because the original guard has DELETE access.
+ Handle verified(openChild(parent,child,FILE_READ_ATTRIBUTES,kOpen,kNonDirectory|kReparse,kDirectoryShare,kCaseInsensitive|kDontReparse));
+ FileStat current;
+ if(verified.value==INVALID_HANDLE_VALUE||!statHandle(verified.value,current)||current.standard.Directory||reparse(current)||current.standard.NumberOfLinks!=1||current.standard.EndOfFile.QuadPart!=0||current.id.VolumeSerialNumber!=created.id.VolumeSerialNumber||std::memcmp(current.id.FileId.Identifier,created.id.FileId.Identifier,sizeof(created.id.FileId.Identifier))!=0||!statHandle(parent,parentStat)||!directory(parentStat))return fail(env,"Windows protection guard is not in its held directory");
+ // Do not reject DeletePending: DELETE_ON_CLOSE is intentional. Both failure
+ // cleanup and the returned Node fd remove only this created object on close.
+ return fdValue(env,guard);
 }
 napi_value openRead(napi_env env,napi_callback_info info){
  size_t count=2;napi_value args[2];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);HANDLE parent;std::wstring child;
@@ -118,6 +145,7 @@ napi_value init(napi_env env,napi_value exports){
  if(!ntCreate||!ntError)return fail(env,"Required Windows filesystem APIs unavailable");
  napi_property_descriptor properties[]={
   {"openRoot",nullptr,openRoot,nullptr,nullptr,nullptr,napi_default,nullptr},
+  {"holdDirectory",nullptr,holdDirectory,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"openRead",nullptr,openRead,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"primaryDown",nullptr,primaryDown,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"paneCorners",nullptr,mousePaneCorners,nullptr,nullptr,nullptr,napi_default,nullptr},

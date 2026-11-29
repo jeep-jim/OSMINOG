@@ -6,11 +6,12 @@
   return{radius:r,width:total,height,path:`M${2*r} 0H${right-r}Q${right} 0 ${right} ${r}V${height-r}Q${right} ${height} ${total} ${height}H0Q${r} ${height} ${r} ${height-r}V${r}Q${r} 0 ${2*r} 0Z`};
  }
  if(typeof module==='object'&&module.exports){module.exports={shape};return;}
- // Mac paints the selected tab on its own box. A second, asynchronously
+ // Mac and Windows paint the selected tab on its own box. An asynchronously
  // measured SVG can lag a title/drag layout and keeps rounded feet in square
- // mode. The old decoration is retained for the other platform releases.
- if(root.MouseNative?.platform==='darwin'){
-  document.documentElement.dataset.platform='darwin';
+ // mode. The published Linux presentation retains its existing decoration.
+ const platform=root.MouseNative?.platform;
+ if(['darwin','win32'].includes(platform)){
+  document.documentElement.dataset.platform=platform;
   return;
  }
  const bar=document.querySelector('.toolbar'),strip=document.querySelector('#tabstrip');if(!bar||!strip)return;

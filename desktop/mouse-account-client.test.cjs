@@ -4,6 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const {execFile} = require('node:child_process');
+const {promisify} = require('node:util');
 const {randomBytes, createCipheriv, createDecipheriv, generateKeyPairSync} = require('node:crypto');
 const {MouseAccountClient, nativeJSON} = require('./mouse-account-client.cjs');
 const {createIdentityServer} = require('../services/mouse-identity/http.cjs');
@@ -38,6 +40,200 @@ async function environment(t) {
 }
 async function create(client, extra = {}) {
   return client.operation('register', {name: 'Антон', password: PASSWORD, ...extra}, {avatar: null});
+}
+
+async function denyDirectoryWrites(directory, t) {
+  // Exercise actual OS denial, not a mocked storage error. chmod(0500) does not
+  // deny directory writes/deletion on Windows, so restrict only this test's
+  // temporary directory and existing files with explicit native deny entries.
+  // An inherited deny alone loses to an existing file's explicit allow entry.
+  if (process.platform !== 'win32') {
+    await fs.chmod(directory, 0o500);
+    return () => fs.chmod(directory, 0o700);
+  }
+  // The native promise API resolves Windows path aliases before comparison;
+  // Node's input path and PowerShell's FullName can use different spellings.
+  const canonicalDirectory = await fs.realpath(directory);
+  const powershell = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const nativeEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
+  const run = async (script, extra = {}, phase = 'capture') => {
+    try {
+      // Write a plain error rather than PowerShell's CLIXML error stream so
+      // the native phase and exact DACL difference survive the CI log.
+      const command = 'try {\n' + script + '\n} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }';
+      const result = await promisify(execFile)(powershell,
+        ['-NoLogo', '-NoProfile', '-NonInteractive', '-OutputFormat', 'Text',
+          '-EncodedCommand', Buffer.from(command, 'utf16le').toString('base64')],
+        {env: {...nativeEnv, MOUSE_TEST_DENIED_DIRECTORY: directory, ...extra}, windowsHide: true, timeout: 15000});
+      return result.stdout.trim();
+    } catch (error) {
+      throw new Error('Windows ACL ' + phase + ' failed: ' +
+        String(error.stderr || error.stdout || error.message).trim().slice(0, 12000));
+    }
+  };
+  const prelude = "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); ";
+  // Capture and restore the actual native DACL only. Set-Acl copies an entire
+  // managed security descriptor through its provider; this fixture must not
+  // rewrite owner/group/audit sections or lose raw ACEs during that conversion.
+  const nativeDacl = `
+Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+public static class MouseFixtureDacl {
+ [DllImport("advapi32.dll", CharSet=CharSet.Unicode, ExactSpelling=true)]
+ static extern uint GetNamedSecurityInfoW(string name, uint type, uint info, out IntPtr owner, out IntPtr group, out IntPtr dacl, out IntPtr sacl, out IntPtr descriptor);
+ [DllImport("advapi32.dll", CharSet=CharSet.Unicode, ExactSpelling=true)]
+ static extern uint SetNamedSecurityInfoW(string name, uint type, uint info, IntPtr owner, IntPtr group, IntPtr dacl, IntPtr sacl);
+ [DllImport("advapi32.dll", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
+ [return: MarshalAs(UnmanagedType.Bool)]
+ static extern bool SetFileSecurityW(string name, uint info, IntPtr descriptor);
+ [DllImport("advapi32.dll", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
+ [return: MarshalAs(UnmanagedType.Bool)]
+ static extern bool ConvertSecurityDescriptorToStringSecurityDescriptorW(IntPtr descriptor, uint revision, uint info, out IntPtr text, out uint length);
+ [DllImport("advapi32.dll", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
+ [return: MarshalAs(UnmanagedType.Bool)]
+ static extern bool ConvertStringSecurityDescriptorToSecurityDescriptorW(string text, uint revision, out IntPtr descriptor, out uint length);
+ [DllImport("advapi32.dll", ExactSpelling=true, SetLastError=true)]
+ [return: MarshalAs(UnmanagedType.Bool)]
+ static extern bool GetSecurityDescriptorDacl(IntPtr descriptor, [MarshalAs(UnmanagedType.Bool)] out bool present, out IntPtr dacl, [MarshalAs(UnmanagedType.Bool)] out bool defaulted);
+ [DllImport("advapi32.dll", ExactSpelling=true, SetLastError=true)]
+ [return: MarshalAs(UnmanagedType.Bool)]
+ static extern bool GetSecurityDescriptorControl(IntPtr descriptor, out ushort control, out uint revision);
+ [DllImport("kernel32.dll", ExactSpelling=true)]
+ static extern IntPtr LocalFree(IntPtr memory);
+ static void Check(bool result) { if(!result) throw new Win32Exception(Marshal.GetLastWin32Error()); }
+ static void CheckCode(uint error) { if(error!=0) throw new Win32Exception((int)error); }
+ public static string Read(string name) {
+  IntPtr owner,group,dacl,sacl,descriptor=IntPtr.Zero,text=IntPtr.Zero;uint length;
+  try {
+   CheckCode(GetNamedSecurityInfoW(name,1,4,out owner,out group,out dacl,out sacl,out descriptor));
+   Check(ConvertSecurityDescriptorToStringSecurityDescriptorW(descriptor,1,4,out text,out length));
+   return Marshal.PtrToStringUni(text);
+  } finally { if(text!=IntPtr.Zero) LocalFree(text);if(descriptor!=IntPtr.Zero) LocalFree(descriptor); }
+ }
+ public static void Write(string name,string sddl,bool restore) {
+  IntPtr descriptor=IntPtr.Zero,dacl;uint length,revision;ushort control;bool present,defaulted;
+  try {
+   Check(ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl,1,out descriptor,out length));
+   Check(GetSecurityDescriptorDacl(descriptor,out present,out dacl,out defaulted));
+   if(!present) throw new InvalidOperationException("Captured DACL is absent");
+   Check(GetSecurityDescriptorControl(descriptor,out control,out revision));
+   // SetNamedSecurityInfo converts legacy DACLs to the auto-inheritance model,
+   // adding SE_DACL_AUTO_INHERITED (AI) even when every ACE is unchanged. The
+   // native d556 receipt demonstrated precisely D: -> D:AI on all seven paths.
+   // Roll back a captured non-AI DACL with the descriptor-level operation that
+   // does not propagate inheritance. Never ignore AI in the exact readback.
+   if(restore&&(control&0x0400)==0) Check(SetFileSecurityW(name,4,descriptor));
+   else {
+    uint info=4u|((control&0x1000)!=0?0x80000000u:0x20000000u);
+    CheckCode(SetNamedSecurityInfoW(name,1,info,IntPtr.Zero,IntPtr.Zero,dacl,IntPtr.Zero));
+   }
+  } finally { if(descriptor!=IntPtr.Zero) LocalFree(descriptor); }
+ }
+}
+'@
+`;
+  const probe = path.join(directory, 'acl-delete-probe-' + randomBytes(8).toString('hex'));
+  const attempted = path.join(directory, 'acl-create-probe-' + randomBytes(8).toString('hex'));
+  await fs.writeFile(probe, 'owned ACL deletion probe', {flag: 'wx'});
+  let originals;
+  try {
+    originals = JSON.parse(await run(prelude + nativeDacl + `
+$items = @((Get-Item -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY)) + @(Get-ChildItem -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY -Force -Recurse)
+$saved = @($items | ForEach-Object {
+  [pscustomobject]@{path = $_.FullName; directory = [bool]$_.PSIsContainer; sddl = [MouseFixtureDacl]::Read($_.FullName)}
+})
+ConvertTo-Json -InputObject $saved -Depth 3 -Compress
+`));
+    assert.ok(Array.isArray(originals) && originals.length >= 2, 'Capture the directory and existing-file DACLs');
+    for (const item of originals) {
+      assert.equal(typeof item.path, 'string');
+      const canonicalPath = await fs.realpath(item.path);
+      const relative = path.relative(canonicalDirectory, canonicalPath);
+      assert.ok(!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep),
+        'ACL fixture path is outside its canonical temporary directory: ' +
+        JSON.stringify({directory, reportedPath: item.path, canonicalDirectory, canonicalPath, relative}));
+      assert.ok(item.sddl.startsWith('D:'), 'Original DACL must be captured before applying any denial');
+      item.path = canonicalPath;
+    }
+  } catch (error) { await fs.rm(probe, {force: true}); throw error; }
+  t.diagnostic('Windows ACL capture passed for ' + originals.length + ' temporary paths');
+  const aclEnv = {MOUSE_TEST_ORIGINAL_DACLS: JSON.stringify(originals)};
+  // Windows PowerShell 5.1 sends the JSON array as one pipeline object.
+  // @(ConvertFrom-Json ...) would nest it, making item.path/item.sddl arrays.
+  // Assign directly and validate every scalar descriptor before any Set-Acl.
+  const aclPrelude = prelude + nativeDacl + `
+$saved = ConvertFrom-Json -InputObject $env:MOUSE_TEST_ORIGINAL_DACLS
+if ($saved -isnot [array] -or $saved.Count -ne ${originals.length}) { throw 'Original DACL array shape changed' }
+foreach ($item in $saved) {
+  if ($item -is [array] -or $item.path -isnot [string] -or $item.sddl -isnot [string] -or $item.directory -isnot [bool]) { throw 'Original DACL entry is not a scalar path/descriptor pair' }
+  [void][System.Security.AccessControl.RawSecurityDescriptor]::new($item.sddl)
+}
+`;
+  const restore = async () => {
+    // Restore the parent first, then every existing child's original explicit
+    // and inherited entries. Content/delete denial does not deny WRITE_DAC.
+    await run(aclPrelude + `
+$failures = @()
+foreach ($item in $saved) {
+  try {
+    [MouseFixtureDacl]::Write($item.path, $item.sddl, $true)
+    $restored = [MouseFixtureDacl]::Read($item.path)
+    if (-not [string]::Equals($restored, $item.sddl, [System.StringComparison]::Ordinal)) {
+      throw ('Original temporary-path DACL was not restored; expected=' + $item.sddl + '; actual=' + $restored)
+    }
+  } catch { $failures += ($item.path + ': ' + $_.Exception.Message) }
+}
+if ($failures.Count) { throw ($failures -join '; ') }
+`, aclEnv, 'restore');
+    await fs.rm(probe, {force: true});
+    await fs.rm(attempted, {force: true});
+    await fs.writeFile(attempted, 'owned post-restoration creation probe', {flag: 'wx'});
+    await fs.unlink(attempted);
+    t.diagnostic('Windows ACL exact restoration and native write/unlink recovery passed');
+  };
+  try {
+    await run(aclPrelude + `
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$rights = [System.Security.AccessControl.FileSystemRights]::WriteData -bor [System.Security.AccessControl.FileSystemRights]::AppendData -bor [System.Security.AccessControl.FileSystemRights]::Delete -bor [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles
+foreach ($item in $saved) {
+  $acl = if ($item.directory) { [System.Security.AccessControl.DirectorySecurity]::new() } else { [System.Security.AccessControl.FileSecurity]::new() }
+  $acl.SetSecurityDescriptorSddlForm($item.sddl, [System.Security.AccessControl.AccessControlSections]::Access)
+  $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid, $rights, [System.Security.AccessControl.InheritanceFlags]::None, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Deny)
+  $acl.AddAccessRule($rule)
+  [MouseFixtureDacl]::Write($item.path, $acl.GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Access), $false)
+}
+`, aclEnv, 'apply');
+    t.diagnostic('Windows ACL native deny entries applied');
+    // Prove effective denial through the same Node filesystem operations used
+    // by the client; successful Set-Acl alone is not an acceptance condition.
+    const denied = error => ['EACCES', 'EPERM'].includes(error.code);
+    await assert.rejects(fs.writeFile(attempted, 'must not be created', {flag: 'wx'}), denied, 'ACL create-file denial probe');
+    await assert.rejects(fs.unlink(probe), denied, 'ACL unlink denial probe');
+    assert.equal(await fs.readFile(probe, 'utf8'), 'owned ACL deletion probe');
+    t.diagnostic('Windows ACL real create-file and unlink denial probes passed');
+  } catch (error) {
+    try { await restore(); }
+    catch (restoration) {
+      throw new AggregateError([error, restoration],
+        'Windows ACL fixture setup failed: ' + error.message + '\nRestoration also failed: ' + restoration.message);
+    }
+    throw error;
+  }
+  return restore;
+}
+
+async function withPermissionRestoration(action, restore) {
+  let primary;
+  try { await action(); } catch (error) { primary = error; }
+  try { await restore(); }
+  catch (cleanup) {
+    if (primary) throw new AggregateError([primary, cleanup],
+      'Filesystem-denial assertions failed: ' + primary.message + '\nPermission restoration also failed: ' + cleanup.message);
+    throw cleanup;
+  }
+  if (primary) throw primary;
 }
 
 test('native client registers, stores only protected secrets, restores and syncs on another device, then logs out', async t => {
@@ -218,17 +414,18 @@ test('durable sign-out intent prevents restoration when real filesystem permissi
   const f = await environment(t); let left = 0;
   const client = f.client('retained-session', {onLogout: async () => { left++; }});
   await create(client); await client.operation('ack-recovery');
-  const saved = await fs.readFile(client.filename, 'utf8'), serialize = client.serializeStorage.bind(client); let fence = true;
+  const saved = await fs.readFile(client.filename, 'utf8'), serialize = client.serializeStorage.bind(client); let fence = true, restore;
   // The intent reaches disk, then the directory becomes read-only before the
-  // actual unlink. This produces EACCES from the filesystem, not a mocked error.
-  client.serializeStorage = callback => serialize(async () => { const value = await callback(); if (fence) { fence = false; await fs.chmod(client.directory, 0o500); } return value; });
+  // actual unlink. This produces a native permission error, not a mocked one.
+  client.serializeStorage = callback => serialize(async () => { const value = await callback(); if (fence) { fence = false; restore = await denyDirectoryWrites(client.directory, t); } return value; });
   client.transport = async () => { throw Object.assign(Error('offline'), {code: 'ACCOUNT_NETWORK'}); };
-  try {
+  await withPermissionRestoration(async () => {
     await assert.rejects(client.logout(), code('ACCOUNT_STORAGE'));
     assert.equal(left, 1); assert.equal(client.state().phase, 'guest');
     assert.equal(await fs.readFile(client.filename, 'utf8'), saved); assert.ok(await fs.stat(client.signoutFile));
     assert.equal(f.service.get('SELECT count(*) AS count FROM sessions WHERE revoked_at IS NULL').count, 1);
-  } finally { await fs.chmod(client.directory, 0o700); }
+    t.diagnostic('Retained-session logout assertions passed under real filesystem denial');
+  }, () => restore?.());
   client.dispose(); const reopened = f.client('retained-session'); await reopened.ready;
   assert.equal(reopened.state().phase, 'guest'); assert.equal(reopened.state().accountId, null); assert.equal(reopened.tokens, null);
   await assert.rejects(reopened.restore().then(() => reopened.request('GET', '/me')), code('AUTH_REQUIRED'));
@@ -245,12 +442,13 @@ test('logout is explicitly blocked without relaunch when both intent and session
   const client = f.client('blocked-signout', {onLogout: async () => { left++; }});
   await create(client); await client.operation('ack-recovery');
   const saved = await fs.readFile(client.filename, 'utf8'), token = client.tokens.accessToken;
-  await fs.chmod(client.directory, 0o500);
-  try {
+  const restore = await denyDirectoryWrites(client.directory, t);
+  await withPermissionRestoration(async () => {
     await assert.rejects(client.logout(), code('ACCOUNT_SIGNOUT_BLOCKED'));
     assert.equal(left, 0); assert.equal(client.state().phase, 'authenticated'); assert.equal(client.snapshot().accountId, 2);
     assert.equal(client.tokens.accessToken, token); assert.equal(await fs.readFile(client.filename, 'utf8'), saved);
-  } finally { await fs.chmod(client.directory, 0o700); }
+    t.diagnostic('Blocked-logout assertions passed under real filesystem denial');
+  }, restore);
   assert.equal((await client.request('GET', '/me')).account.id, 2);
 });
 

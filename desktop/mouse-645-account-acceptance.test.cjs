@@ -8,6 +8,40 @@ const {createHash} = require('node:crypto');
 const {envelope} = require('./testfixtures/mouse-645-account-evidence.cjs');
 const S = require('../tools/mouse-645-account-verify.cjs');
 const smoke = require('./mouse-645-account-smoke.cjs');
+test('startup diagnostics preserve relaunch and known crypto failures without exporting arbitrary messages or secrets', () => {
+  const events = S.sanitizedStartupLog([
+    '2026-11-29T01:00:00.000Z MOUSE_645_ACCOUNT_STARTUP '+JSON.stringify({pid:14,ownsProfile:true,accountId:2,isolated:true,secret:'do not export'}),
+    'MOUSE_645_ACCOUNT_RELAUNCH '+JSON.stringify({pid:14,result:'false'}),
+    'STARTUP_FAILED FlashIdentityError: OS protection could not unlock the device identity.',
+    '    at decodeRecord (D:\\private\\mouse-flash-identity.cjs:91:17)',
+    'STARTUP_FAILED Error: bearer do-not-export-this-session',
+    'cookies=do-not-export-this-cookie', 'MOUSE_EXIT_SAVED'
+  ].join('\n'));
+  assert.equal(events.length,6);assert.ok(events.some(line=>line.includes('OS protection could not unlock')));
+  assert.ok(events.includes('at mouse-flash-identity.cjs:91:17'));assert.ok(events.includes('STARTUP_FAILED [message omitted]'));
+  assert.ok(!JSON.stringify(events).includes('do not export'));assert.ok(!JSON.stringify(events).includes('do-not-export'));assert.ok(!JSON.stringify(events).includes('private'));
+});
+test('startup log collection stays inside owned profile logs and refuses linked log files', async t => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(),'mouse-645-startup-'));t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
+  const profile=path.join(base,'profile'),output=path.join(base,'output'),account=path.join(profile,'mouse-accounts','2');
+  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY 6.0.45\nsecret=not-exported');
+  fs.writeFileSync(path.join(profile,'Local State'),'secret-state-never-read');
+  const outside=path.join(base,'outside.log');fs.writeFileSync(outside,'MOUSE_APP_QUIT\n');fs.symlinkSync(outside,path.join(account,'mouse-startup.log'));
+  const report=await S.collectStartupLogs([profile],output,'fixture-run');
+  assert.equal(report.diagnosticOnly,true);assert.equal(report.logs.length,2);
+  assert.deepEqual(report.logs[0].events,['MOUSE_READY 6.0.45']);assert.equal(report.logs[1].unavailable,true);
+  const saved=fs.readFileSync(path.join(output,'mouse-645-account-startup-diagnostics.json'),'utf8');
+  assert.ok(!saved.includes('secret'));assert.ok(!saved.includes('MOUSE_APP_QUIT'));assert.ok(!saved.includes('Local State'));
+});
+test('startup diagnostics retain filesystem error code and syscall without source or target paths', () => {
+  const events=S.sanitizedStartupLog([
+    "STARTUP_FAILED Error: EPERM: operation not permitted, link 'D:\\private-secret\\temp' -> 'D:\\private-secret\\Local State'",
+    "STARTUP_FAILED Error: EACCES: permission denied, open '/private-secret/session.json'",
+    'STARTUP_FAILED Error: account-token-do-not-export'
+  ].join('\n'));
+  assert.deepEqual(events,['STARTUP_FAILED EPERM link','STARTUP_FAILED EACCES open','STARTUP_FAILED [message omitted]']);
+  assert.ok(!JSON.stringify(events).includes('private-secret'));assert.ok(!JSON.stringify(events).includes('account-token'));
+});
 
 function presentationFixture({presentsWorkspace = true, ignoreBounds = false, neverReady = false, neverViewport = false, zoomFactor = 1} = {}) {
   const {fixtureWindowBounds} = require('./mouse-631-smoke-helpers.cjs');
@@ -178,7 +212,10 @@ test('account native desktop route posts exactly two real-driver inputs and obse
   await smoke.selectNativeDesktop(fixture.args);
   assert.equal(fixture.posts(), 2);
   assert.deepEqual(fixture.report.nativeInputs.map(row => row.selector), ['#desktops-button', '.desktop-card[data-desk="desk-2"] .desk-open']);
-  assert.equal(smoke.assertDesktopSelection(fixture.report, {pid: process.pid, startedAt, completedAt: Date.now(), target: fixture.target}), true);
+  const platform = process.platform === 'win32' ? 'win32' : 'darwin';
+  const expected = {pid: process.pid, startedAt, completedAt: Date.now(), target: fixture.target, platform};
+  assert.equal(smoke.assertDesktopSelection(fixture.report, expected), true);
+  assert.throws(() => smoke.assertDesktopSelection(fixture.report, {...expected, platform: platform === 'win32' ? 'darwin' : 'win32'}));
   assert.equal(fixture.scope.__mouse633Input, undefined, 'The passive input listeners are removed');
 });
 test('native account input rejects untrusted or wrong targets after one post and never retries a swallowed product presentation failure', async () => {
@@ -232,6 +269,30 @@ test('account acceptance checks a complete synthetic envelope only as a verifier
   const fixture = envelope(), value = S.verify(fixture.read);
   assert.equal(value.status, 'PASS'); assert.equal(value.physicalUserDeviceVerified, false);
   assert.equal(value.logicalDevices, 2); assert.equal(value.installedProcesses, 14);
+});
+test('Windows account evidence requires real Windows process records, native input and OS-encrypted credentials', () => {
+  const fixture = envelope({platform: 'win32'}), value = S.verify(fixture.read);
+  assert.equal(value.platform, 'win32'); assert.equal(value.arch, 'x64'); assert.equal(value.installedProcesses, 14);
+  for (const [name, edit] of [
+    [smoke.reportName(0, '-observed'), row => { row.source = 'ps'; }],
+    [smoke.reportName(0, '-observed'), row => { const raw = JSON.parse(row.raw); raw.ProcessId++; row.raw = JSON.stringify(raw); }],
+    [smoke.reportName(0, '-observed'), row => { const raw = JSON.parse(row.raw); raw.ExecutablePath = 'C:\\another\\Mouse Browser.exe'; row.raw = JSON.stringify(raw); }],
+    [smoke.reportName(0), row => { row.desktopSelection.nativeInputs[0].source = 'CGEvent'; }],
+    [smoke.reportName(1), row => { row.credentials.permission = '0600'; }],
+    [smoke.reportName(1), row => { row.credentials.realSafeStorage = false; }],
+    ['mouse-645-account-processes.json', row => { row.arch = 'arm64'; }]
+  ]) {
+    const changed = envelope({platform: 'win32'}); changed.edit(name, edit);
+    assert.throws(() => S.verify(changed.read), undefined, name);
+  }
+});
+test('Windows PID observation refuses null, relative paths, arrays and unrelated executables', () => {
+  const executable = 'C:\\Program Files\\Mouse\\Mouse Browser.exe';
+  const raw = JSON.stringify({ProcessId: 712, ParentProcessId: 610, ExecutablePath: executable.toLowerCase()});
+  assert.deepEqual(S.parseWindowsProcess(raw, 712, executable), {pid: 712, ppid: 610, executable});
+  for (const value of ['null', '[]', '{}', '{',
+    JSON.stringify({ProcessId: 712, ParentProcessId: 610, ExecutablePath: 'Mouse Browser.exe'})])
+    assert.throws(() => S.parseWindowsProcess(value, 712, executable));
 });
 test('independent account reader rejects invented native clicks, stale selected IDs, missing real RAF2 and presentation after the unchanged deadline', () => {
   const edits = [

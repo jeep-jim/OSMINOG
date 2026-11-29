@@ -1,5 +1,5 @@
 'use strict';
-// macOS Electron acceptance: two real sandboxed production Flash windows, no mocked RTC channel.
+// Native Electron acceptance: two real sandboxed production Flash windows, no mocked RTC channel.
 const electron = require('electron');
 const {app} = electron;
 const fs = require('node:fs/promises');
@@ -49,7 +49,7 @@ const observeRTC = `(()=>{
 async function makeService(role) {
   console.log('PHASE open ' + role + ' window');
   const directory = path.join(root, role);
-  const identity = await loadIdentity({directory: path.join(directory, 'identity'), name: role === 'host' ? 'Mac отправителя (тест)' : 'Mac получателя (тест)', protect, unprotect});
+  const identity = await loadIdentity({directory: path.join(directory, 'identity'), name: role === 'host' ? 'Устройство отправителя (тест)' : 'Устройство получателя (тест)', protect, unprotect});
   const service = new FlashService({electron, directory, broker: origin, stunServers: [stun.url], allowLoopback: true, identity,
     choosePaths: async kind => ({canceled: false, filePaths: kind === 'source' ? [path.join(root, 'source', 'Photos')] : [savedFolder || path.join(root, 'received')]}),
     beforeLoad: async win => {
@@ -112,7 +112,8 @@ async function makeFixture() {
 }
 async function sha(filename) { const handle = await fs.open(filename); const hash = crypto.createHash('sha256'); try { for await (const chunk of handle.createReadStream()) hash.update(chunk); return hash.digest('hex'); } finally { await handle.close(); } }
 async function main() {
-  assert.equal(process.platform, 'darwin', 'This acceptance must run on a real macOS runner.');
+  assert.ok((process.platform === 'darwin' && process.arch === 'arm64') || (process.platform === 'win32' && process.arch === 'x64'),
+    'This acceptance must run on a real macOS arm64 or Windows x64 runner.');
   await makeFixture(); broker = createFlashBroker(); origin = await broker.listen({port: 0, host: '127.0.0.1'});
   const discovery = await startStunService({hosts: ['127.0.0.1'], port: 0});
   stun = {url: discovery.urls[0], close: discovery.close}; receipt.discoveryImplementation = 'production bounded STUN Binding, loopback binding for this test';

@@ -17,8 +17,9 @@ async function fixture(t){
   const issuer=crypto.generateKeyPairSync('ed25519'),serverPublicKey=issuer.publicKey.export({type:'spki',format:'der'}).toString('base64'),registryId=crypto.randomBytes(32).toString('base64url');
   const identities=await Promise.all(['sender','receiver'].map(name=>loadIdentity({directory:path.join(root,name),name,...protector()})));
   const states=identities.map((identity,i)=>{
+    const issuedAt=Date.now();
     const claims={v:2,issuerKeyId:crypto.createHash('sha256').update(Buffer.from(serverPublicKey,'base64')).digest('hex'),registryId,accountId:i+1,
-      deviceId:identity.identity.deviceId,publicKey:identity.identity.publicKey,encryptionKey:identity.encryptionKey,name:'Synthetic '+(i+1),avatarHash:avatarHash(avatar),issuedAt:Date.now(),expiresAt:Date.now()+86400000};
+      deviceId:identity.identity.deviceId,publicKey:identity.identity.publicKey,encryptionKey:identity.encryptionKey,name:'Synthetic '+(i+1),avatarHash:avatarHash(avatar),issuedAt,expiresAt:issuedAt+86400000};
     return{accountId:i+1,name:claims.name,avatar,certificate:{claims,signature:crypto.sign(null,certificateSigningBytes(claims),issuer.privateKey).toString('base64')}};
   });
   const boxes=[[],[]],sent=[],calls=[[],[]];let listening=true,live=true;

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Run and independently verify the installed Mac645 account/Flash UI gate."""
+"""Run and independently verify the installed Mac/Windows645 account/Flash UI gate."""
 import argparse
 import hashlib
 import importlib.util
 import json
 import math
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import signal
 import subprocess
+import sys
 import time
 
 VERSION = '6.0.45'
@@ -34,6 +35,17 @@ def need(value, message):
 
 def sha(value):
     return hashlib.sha256(value).hexdigest()
+
+
+def native_input(value, pid, platform):
+    source = {'darwin': 'CGEvent', 'win32': 'User32'}.get(platform)
+    need(source is not None and isinstance(value, dict) and value.get('pid') == pid and value.get('source') == source
+         and isinstance(value.get('selector'), str) and value['selector'] and P.finite(value.get('at'))
+         and all(P.finite(value.get('point', {}).get(axis)) for axis in ('x', 'y')), 'missing actual OS input delivery')
+    events = value.get('events', [])
+    need(isinstance(events, list) and 0 < len(events) <= 300
+         and any(e.get('type') == 'click' and e.get('trusted') is True and e.get('matches') is True for e in events),
+         'trusted native click did not reach its original control')
 
 
 def image(read, name, digest, dimensions):
@@ -88,24 +100,27 @@ def flash_pixels(read, capture):
         need(len(colors_a) >= 3 and len(colors_b) >= 3, 'Flash is a blank rectangle')
 
 
-def verify(read):
+def verify(read, expected_platform=None, expected_arch=None):
     facts = json.loads(read('mouse-645-ui.json'))
     written = json.loads(read('mouse-645-ui-write.json'))
     processes = json.loads(read('mouse-645-processes.json'))
+    platform, arch = facts.get('platform'), facts.get('arch')
+    paths = PureWindowsPath if platform == 'win32' else PurePosixPath
+    need(expected_platform in (None, platform) and expected_arch in (None, arch), 'evidence belongs to another target')
     need(facts.get('schema') == 1 and facts.get('version') == VERSION
-         and facts.get('platform') == 'darwin' and facts.get('arch') == 'arm64'
+         and (platform, arch) in (('darwin', 'arm64'), ('win32', 'x64'))
          and facts.get('packaged') is True and facts.get('physicalUserDeviceVerified') is False
          and facts.get('phase') == 'read' and facts.get('ok') is True
-         and facts.get('writeComplete') is True and facts.get('awaitingRestart') is False, 'incomplete installed Mac proof')
+         and facts.get('writeComplete') is True and facts.get('awaitingRestart') is False, 'incomplete installed native proof')
     need(written.get('phase') == 'write' and written.get('writeComplete') is True
          and written.get('awaitingRestart') is True and written.get('ok') is False
          and written.get('write') == facts.get('write'), 'write phase was replaced')
     for key in ('schema', 'version', 'platform', 'arch', 'packaged', 'profile', 'pid', 'writePid'):
         need(written.get(key) == facts.get(key), 'native process identity changed')
-    need(processes.get('version') == VERSION and processes.get('platform') == 'darwin'
-         and processes.get('arch') == 'arm64' and processes.get('profile') == facts.get('profile')
-         and Path(facts.get('profile', '')).is_absolute()
-         and Path(processes.get('executable', '')).is_absolute()
+    need(processes.get('version') == VERSION and processes.get('platform') == platform
+         and processes.get('arch') == arch and processes.get('profile') == facts.get('profile')
+         and paths(facts.get('profile', '')).is_absolute()
+         and paths(processes.get('executable', '')).is_absolute()
          and re.fullmatch('[0-9a-f]{64}', processes.get('executableSha256', ''))
          and processes.get('reportSha256') == sha(read('mouse-645-ui.json')), 'executable/profile/report binding differs')
     for phase, _, marker, budget in PHASES:
@@ -171,14 +186,14 @@ def verify(read):
     need(inputs and any(row.get('surface') == 'flash' and row.get('selector') == '#receive-mode' for row in inputs), 'native Flash button input was not delivered')
     for row in inputs:
         need(row.get('pid') in (write['pid'], restart['pid']), 'input is from an unrelated process')
-        R.native_input(row, row['pid'])
+        native_input(row, row['pid'], platform)
     captures = facts.get('captures', [])
     need(len(captures) == len(CAPTURES) and {row.get('filename') for row in captures} == set(CAPTURES), 'required native screenshots are missing')
     for capture in captures:
         R.shell_capture(read, capture, capture['filename'], CAPTURES[capture['filename']])
         if '-flash-' in capture['filename']:
             flash_pixels(read, capture)
-    return {'schema': 1, 'version': VERSION, 'status': 'PASS', 'platform': 'darwin', 'arch': 'arm64',
+    return {'schema': 1, 'version': VERSION, 'status': 'PASS', 'platform': platform, 'arch': arch,
             'checks': ['native-account-sidebar-and-lightweight-sync-disclosure', 'native-flash-sidebar-and-overlay-barrier',
                        'conditional-update-entry', 'native-appearance-distinct-process-roundtrip'],
             'captures': list(CAPTURES), 'physicalUserDeviceVerified': False}
@@ -194,7 +209,11 @@ def run_phase(executable, directory, env, phase, flag, marker, budget):
             process.wait(timeout=budget)
         finally:
             if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
+                if sys.platform == 'win32':
+                    subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], check=False,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+                else:
+                    os.killpg(process.pid, signal.SIGKILL)
                 process.wait(timeout=20)
         elapsed = round((time.monotonic() - started) * 1000)
     output = logfile.read_text(encoding='utf-8')
@@ -205,13 +224,17 @@ def run_phase(executable, directory, env, phase, flag, marker, budget):
 
 
 def run(executable, directory, profile, env=None):
+    need(sys.platform in ('darwin', 'win32'), 'installed UI requires a native Mac or Windows runner')
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='backslashreplace')
     executable, directory, profile = map(lambda value: Path(value).resolve(), (executable, directory, profile))
     need(executable.is_file(), 'installed executable is missing')
     directory.mkdir(parents=True, exist_ok=True)
     need(not profile.exists() or profile.is_dir() and not any(profile.iterdir()), 'a fresh isolated CI profile is required')
     profile.mkdir(parents=True, exist_ok=True, mode=0o700)
     environment = {**(os.environ if env is None else env), 'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile)}
-    receipts = {'schema': 1, 'version': VERSION, 'platform': 'darwin', 'arch': 'arm64',
+    receipts = {'schema': 1, 'version': VERSION, 'platform': sys.platform, 'arch': 'x64' if sys.platform == 'win32' else 'arm64',
                 'executable': str(executable), 'executableSha256': sha(executable.read_bytes()), 'profile': str(profile)}
     for phase, flag, marker, budget in PHASES:
         result = run_phase(executable, directory, environment, phase, flag, marker, budget)

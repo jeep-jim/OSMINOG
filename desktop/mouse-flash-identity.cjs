@@ -74,7 +74,15 @@ async function prepareDirectory(directory) {
 async function readRecord(filename) {
   let handle;
   try {
+    // O_NOFOLLOW is not available on Windows. Reject the directory entry before
+    // opening, then bind the opened handle to that same non-symlink entry before
+    // reading or changing permissions (including a dangling-link replacement).
+    const before = await fs.lstat(filename, {bigint: true});
+    if (before.isSymbolicLink()) fail('IDENTITY_STORAGE', 'The protected identity record must not be a symbolic link.');
     handle = await fs.open(filename, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+    const opened = await handle.stat({bigint: true}), after = await fs.lstat(filename, {bigint: true});
+    if (after.isSymbolicLink() || before.dev !== opened.dev || before.ino !== opened.ino
+      || after.dev !== opened.dev || after.ino !== opened.ino) fail('IDENTITY_STORAGE', 'The protected identity record changed while opening.');
     const stat = await handle.stat();
     if (!stat.isFile() || stat.size < 1 || stat.size > MAX_RECORD_BYTES) fail('IDENTITY_FORMAT', 'Invalid identity record.');
     await handle.chmod(0o600);
@@ -118,6 +126,14 @@ async function decodeRecord(record, unprotect, type = 'ed25519') {
   } finally { privateDer.fill(0); }
 }
 async function syncDirectory(directory) {
+  if (process.platform === 'win32') {
+    // Node cannot open/fsync a Windows directory. The complete encrypted file
+    // is fsynced before its non-replacing hard-link publication; never replace
+    // that operation with a partial write or silently rotate an existing key.
+    const stat = await fs.lstat(directory);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) fail('IDENTITY_STORAGE', 'The private identity directory changed.');
+    return;
+  }
   const handle = await fs.open(directory, constants.O_RDONLY);
   try { await handle.sync(); } finally { await handle.close(); }
 }

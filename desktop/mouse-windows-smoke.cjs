@@ -235,6 +235,29 @@ module.exports=async ctx=>{
   assert.ok(!(await fs.readFile(path.join(app.getPath('userData'),'workspace.json'),'utf8')).includes(PRIVATE_MARKER));
   facts.privacy={persistent:false,cookiesIsolated:true,localStorageIsolated:true,indexedDBInMemory:true,normalViewPreserved:true,privateStoreDestroyed:true,freshPartition:true};console.log('MOUSE_WINDOWS_PRIVATE_MEMORY_ISOLATION_PASS');
  }
+ async function verifyMouse645(){
+  const {accountClient,profileService,flashService,profileContext}=ctx;
+  assert.ok(accountClient&&profileService&&flashService&&profileContext,'Windows must contain Mouse ID and Flash');
+  assert.equal(accountClient.configured(),true,'Mouse ID must have a pinned issuer');
+  assert.equal(path.resolve(profileContext.base),path.resolve(process.env.MOUSE_TEST_PROFILE),'Windows profile root must remain unchanged');
+  const account=accountClient.state(),profile=await profileService.state();
+  assert.equal(account.phase,'guest','Mouse ID must be optional');
+  assert.equal(profile.flashAvailable,true,'Flash must be available in Windows sidebar');
+  assert.equal(profile.verified,false,'A guest must not claim a verified Mouse ID');
+  assert.ok(flashService.stunServers.some(row=>String(row.urls).includes('mouse.black')),'Direct STUN configuration must be packaged');
+  const [width]=win.getContentSize();
+  await flashService.open({parentWindow:win,bounds:{x:Math.max(0,width-450),y:110,width:450,height:420},theme:'dark'});
+  const pane=flashService.window,contents=pane?.webContents;
+  assert.ok(pane&&!pane.isDestroyed()&&pane.parentWindow===win,'Flash must be an attached native child');
+  assert.ok(contents&&!contents.isDestroyed()&&contents.getURL().endsWith('/mouse/flash/index.html'),'Flash local UI must load');
+  assert.equal(contents.getLastWebPreferences().sandbox,true,'Flash renderer sandbox must be enabled');
+  assert.equal(pane.visible,true,'Flash native sidebar must be visible');
+  await fs.writeFile('mouse-windows-645-flash.png',(await win.capturePage()).toPNG());
+  await flashService.pause();
+  assert.equal(flashService.window,null,'Flash child must be released');
+  facts.mouse645={installed:true,version:app.getVersion(),pinnedIssuer:true,guestWithoutRegistration:true,profileIsolated:true,flashNativePanel:true,sandbox:true,directStun:true};
+  console.log('MOUSE_WINDOWS_645_IDENTITY_FLASH_NATIVE_PASS');
+ }
  async function writeProfile(){
   await js('MouseTest.desktopUI.close({immediate:true});MouseTest.setTheme("dark");MouseFlush()');
   const token=crypto.randomUUID(),page=await open(origin+'/persisted');await page.view.webContents.executeJavaScript(`localStorage.setItem('mouseWindowsPersisted',${JSON.stringify(token)})`);
@@ -295,13 +318,13 @@ module.exports=async ctx=>{
   facts.updateHelper=evidence;await fs.writeFile('mouse-windows-update-helper.json',JSON.stringify(evidence,null,2)+'\n');
  }
  try{
-  assert.equal(process.platform,'win32');assert.equal(process.arch,'x64');assert.equal(app.isPackaged,true);assert.equal(app.getName(),'Mouse Browser');assert.equal(app.getVersion(),'6.0.42');assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
+  assert.equal(process.platform,'win32');assert.equal(process.arch,'x64');assert.equal(app.isPackaged,true);assert.equal(app.getName(),'Mouse');assert.equal(app.getVersion(),'6.0.45');assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));
   assert.equal(await js('document.title'),'Mouse Browser');assert.equal(win.isVisible(),true);assert.ok(win.getNativeWindowHandle().readBigUInt64LE()>0n);
   nativeInput=require('./mouse-windows-input.cjs').createWindowsInput();const shared={...ctx,nativeInput,readMode,expectedSavedVersion:expectedProfileVersion};
   if(updateMode){currentStep='actualUpdateButton';await updateButton();return;}
   if(readMode){await step('profileRestart',readProfile);await step('wheelTutorialRestart',()=>require('./mouse-628-ui-smoke.cjs')(shared));}
   else{
-   await serve();await step('nativePages',nativePages);await step('fiveDesktops',desktops);await step('windowControls',windowsControls);await step('shortcuts',shortcuts);
+   await serve();await step('identityFlash645',verifyMouse645);await step('nativePages',nativePages);await step('fiveDesktops',desktops);await step('windowControls',windowsControls);await step('shortcuts',shortcuts);
    await step('footer632',()=>require('./mouse-615-smoke.cjs')(shared));
    await step('documents',()=>require('./mouse-632-documents-smoke.cjs')(shared));await step('search',()=>require('./mouse-625-search-smoke.cjs')(shared));
    await step('metadataWorkload',()=>require('./mouse-627-performance-smoke.cjs')(shared));await step('perPaneProgress',()=>require('./mouse-628-progress-smoke.cjs')(shared));

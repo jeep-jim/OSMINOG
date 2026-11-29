@@ -6,7 +6,9 @@ const fs=require('node:fs/promises');
 const os=require('node:os');
 const {createHash}=require('node:crypto');
 const SHA=/^[a-f0-9]{64}$/;
-const VERSION='6.0.45',BASELINE_VERSION='6.0.44';
+const VERSION='6.0.45';
+const BASELINE_VERSIONS=Object.freeze({darwin:'6.0.44',win32:'6.0.42',linux:'6.0.44'});
+const BASELINE_VERSION=BASELINE_VERSIONS[process.platform];
 // A predeclared presentation budget, not an estimate of measured runner noise:
 // retain636 latency within one 60 Hz frame, without requiring another speedup.
 const CRITERIA=Object.freeze({p95MaxMs:250,maxMaxMs:600,medianMustImprove:false,medianAllowanceMs:1000/60});
@@ -63,7 +65,8 @@ function workload(report,{version,platform,arch,candidate}){
 }
 
 function compareReports({baseline,candidate,platform,arch}){
- const old=workload(baseline,{version:BASELINE_VERSION,platform,arch,candidate:false});
+ assert.ok(Object.hasOwn(BASELINE_VERSIONS,platform),'Unknown native comparison platform');
+ const old=workload(baseline,{version:BASELINE_VERSIONS[platform],platform,arch,candidate:false});
  const next=workload(candidate,{version:VERSION,platform,arch,candidate:true});
  const stages=next.map((row,i)=>{
   assert.ok(row.switchLatencyMs.p50<=old[i].switchLatencyMs.p50+CRITERIA.medianAllowanceMs,'The median desktop switch exceeds the fixed predecessor plus one-frame budget');

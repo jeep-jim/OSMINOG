@@ -253,6 +253,15 @@ class CleanupTests(unittest.TestCase):
 
 
 class UpgradeTests(unittest.TestCase):
+    def test_windows_predecessor_matches_the_published642_receipt(self):
+        receipt = json.loads((Path(__file__).resolve().parents[1] / 'docs/desktop/evidence/mouse642-public-windows.json').read_text())
+        self.assertTrue(receipt['ok'])
+        self.assertEqual(upgrade.OLD_VERSIONS['win32'], receipt['version'])
+        self.assertEqual(upgrade.CURRENT_VERSIONS['win32'], '6.0.45')
+        baseline = upgrade.BASELINES['win32']
+        self.assertEqual(upgrade.baseline_url(baseline), receipt['feed']['url'])
+        self.assertEqual((baseline['size'], baseline['sha256']), (receipt['size'], receipt['sha256']))
+
     def test_mac_predecessor_is_the_exact_accepted_published644_package(self):
         receipt = json.loads((Path(__file__).resolve().parents[1] / 'docs/desktop/evidence/mouse644-publisher-acceptance.json').read_text())
         self.assertTrue(receipt['ok'])
@@ -266,11 +275,15 @@ class UpgradeTests(unittest.TestCase):
         helper = Path(__file__).with_name('mouse-637-profile-upgrade.cjs').resolve()
         script = """const assert=require('node:assert/strict');
 const {validateProfileVersion}=require(process.argv[1]);
-const pair=JSON.parse(process.argv[2]);
-assert.equal(validateProfileVersion(pair.old),pair.old);
-assert.equal(validateProfileVersion(pair.new),pair.new);
-for(const version of ['6.0.33','6.0.46','6.0.45-extra','prefix6.0.45'])assert.throws(()=>validateProfileVersion(version));"""
-        subprocess.run(['node', '-e', script, str(helper), json.dumps({'old': upgrade.OLD_VERSION, 'new': upgrade.VERSION})], check=True, timeout=10)
+const pairs=JSON.parse(process.argv[2]);
+for(const [platform,pair] of Object.entries(pairs)){
+ assert.equal(validateProfileVersion(pair.old,platform),pair.old);
+ assert.equal(validateProfileVersion(pair.new,platform),pair.new);
+ for(const version of ['6.0.33','6.0.46','6.0.45-extra','prefix6.0.45'])assert.throws(()=>validateProfileVersion(version,platform));
+}"""
+        pairs = {platform: {'old': old, 'new': upgrade.CURRENT_VERSIONS[platform]}
+                 for platform, old in upgrade.OLD_VERSIONS.items()}
+        subprocess.run(['node', '-e', script, str(helper), json.dumps(pairs)], check=True, timeout=10)
 
     def test_baseline_download_checks_actual_length_and_digest_before_installation(self):
         good = b'synthetic baseline bytes'

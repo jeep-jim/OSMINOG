@@ -24,8 +24,9 @@ import tempfile
 import time
 import uuid
 import urllib.request
+import zlib
 
-VERSION = "6.0.42"
+VERSION = "6.0.45"
 PRIVATE_MARKER = "MOUSE_WINDOWS_PRIVATE_SENTINEL_629"
 BASELINE_629_WRITE_MARKERS = [
     "MOUSE_WINDOWS_NATIVE_PAGES_NAVIGATION_PASS",
@@ -59,6 +60,7 @@ WRITE_MARKERS = [marker for marker in BASELINE_629_WRITE_MARKERS if marker not i
     "MOUSE_630_DOWNLOAD_ACTIVITY_PASS", "MOUSE_630_CAPTURE_FEEDBACK_PASS",
     "MOUSE_630_NORA_NATIVE_FOREGROUND_PASS", "MOUSE_630_NATIVE_WHEEL_DESKTOPS_PASS",
     "MOUSE_630_PAGE_SCROLL_PRESERVED_PASS", "MOUSE_630_PRIVATE_DOWNLOAD_SCOPE_PASS",
+    "MOUSE_WINDOWS_645_IDENTITY_FLASH_NATIVE_PASS",
 ]
 READ_MARKERS = [
     "MOUSE_WINDOWS_PROFILE_COOKIE_RESTART_PASS",
@@ -212,10 +214,211 @@ def user32():
     return api
 
 
+def window_client_png(width: int, height: int, bgrx: bytes) -> bytes:
+    """Lossless opaque RGB encoding of the DC's BGRX bytes; never resample."""
+    if len(bgrx) != width * height * 4 or width <= 0 or height <= 0:
+        raise ValueError("Invalid physical client bitmap bytes")
+    rgb = bytearray(width * height * 3)
+    rgb[0::3], rgb[1::3], rgb[2::3] = bgrx[2::4], bgrx[1::4], bgrx[0::4]
+    stride = width * 3
+    scanlines = b"".join(b"\0" + rgb[row:row + stride] for row in range(0, len(rgb), stride))
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(scanlines, 1)) + chunk(b"IEND", b""))
+
+
+def native_window_capture(api, request, gdi=None):
+    """Windows643 owned-window reference; retain an exact blank-DC fallback.
+
+    PrintWindow explicitly requests rendering when the client DC is all RGB
+    zero. The separate desktop capture and exact pixel checks stay mandatory.
+    """
+    if not isinstance(request, dict) or request.get("schema") != 1:
+        raise ValueError("Invalid Windows client capture request")
+    pid, text, expected, regions = (request.get(key) for key in ("pid", "hwnd", "clientBounds", "regions"))
+    if type(pid) is not int or pid <= 0 or not isinstance(text, str) or not text.isdigit() or not 0 < int(text) < 2**64:
+        raise ValueError("Windows client capture needs an actual PID and HWND")
+    if (not isinstance(expected, dict) or set(expected) != {"x", "y", "width", "height"}
+            or not all(type(value) is int for value in expected.values()) or expected["width"] <= 0 or expected["height"] <= 0
+            or expected["width"] * expected["height"] > 16777216 or not isinstance(regions, list) or not 0 < len(regions) <= 16):
+        raise ValueError("Invalid Windows physical client capture bounds")
+    for region in regions:
+        bounds = region.get("bounds") if isinstance(region, dict) else None
+        if (not isinstance(region.get("label") if isinstance(region, dict) else None, str) or not region["label"]
+                or not isinstance(bounds, dict) or set(bounds) != {"x", "y", "width", "height"}
+                or not all(type(value) is int for value in bounds.values()) or min(bounds["x"], bounds["y"]) < 0
+                or min(bounds["width"], bounds["height"]) <= 0 or bounds["x"] + bounds["width"] > expected["width"]
+                or bounds["y"] + bounds["height"] > expected["height"]):
+            raise ValueError("Invalid Windows compared client region")
+    started = time.monotonic()
+    hwnd = int(text)
+    api.GetClientRect.argtypes, api.GetClientRect.restype = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)], wintypes.BOOL
+    api.ClientToScreen.argtypes, api.ClientToScreen.restype = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)], wintypes.BOOL
+    api.GetForegroundWindow.argtypes, api.GetForegroundWindow.restype = [], wintypes.HWND
+    api.GetAncestor.argtypes, api.GetAncestor.restype = [wintypes.HWND, wintypes.UINT], wintypes.HWND
+    api.WindowFromPoint.argtypes, api.WindowFromPoint.restype = [wintypes.POINT], wintypes.HWND
+    api.GetDC.argtypes, api.GetDC.restype = [wintypes.HWND], wintypes.HDC
+    api.ReleaseDC.argtypes, api.ReleaseDC.restype = [wintypes.HWND, wintypes.HDC], ctypes.c_int
+
+    def state():
+        owner, rect, origin = wintypes.DWORD(), wintypes.RECT(), wintypes.POINT(0, 0)
+        if (not api.GetWindowThreadProcessId(hwnd, ctypes.byref(owner)) or not api.GetClientRect(hwnd, ctypes.byref(rect))
+                or not api.ClientToScreen(hwnd, ctypes.byref(origin)) or (rect.left, rect.top) != (0, 0)):
+            raise RuntimeError("Cannot read the actual native client owner or physical geometry")
+        observed = {"hwnd": text, "pid": owner.value, "foreground": str(api.GetForegroundWindow() or 0),
+                    "visible": bool(api.IsWindowVisible(hwnd)), "minimized": bool(api.IsIconic(hwnd)),
+                    "clientBounds": {"x": origin.x, "y": origin.y, "width": rect.right, "height": rect.bottom}}
+        wanted = {"hwnd": text, "pid": pid, "foreground": text, "visible": True, "minimized": False, "clientBounds": expected}
+        if observed != wanted or api.GetAncestor(hwnd, 2) != hwnd:
+            raise RuntimeError("Native client owner, focus or physical geometry differs: " + json.dumps(observed))
+        return observed
+
+    def ownership():
+        checked, roots = [], {}
+        for region in regions:
+            bounds = region["bounds"]
+            for y in range(bounds["y"], bounds["y"] + bounds["height"]):
+                if time.monotonic() - started >= 3.5:
+                    raise RuntimeError("Native client capture exceeded its fixed deadline")
+                for x in range(bounds["x"], bounds["x"] + bounds["width"]):
+                    hit = api.WindowFromPoint(wintypes.POINT(expected["x"] + x, expected["y"] + y))
+                    if hit not in roots:
+                        roots[hit] = api.GetAncestor(hit, 2) if hit else 0
+                    if roots[hit] != hwnd:
+                        raise RuntimeError("Compared native shell is occluded at " + str((x, y)))
+            checked.append({**region, "checkedPixels": bounds["width"] * bounds["height"], "foreignPixels": 0})
+        return checked
+
+    before = state()
+    owned = ownership()
+    gdi = gdi if gdi is not None else ctypes.WinDLL("gdi32", use_last_error=True)
+    class BitmapInfoHeader(ctypes.Structure):
+        _fields_ = [("size", ctypes.c_uint32), ("width", ctypes.c_int32), ("height", ctypes.c_int32),
+                    ("planes", ctypes.c_uint16), ("bits", ctypes.c_uint16), ("compression", ctypes.c_uint32),
+                    ("imageBytes", ctypes.c_uint32), ("xppm", ctypes.c_int32), ("yppm", ctypes.c_int32),
+                    ("colors", ctypes.c_uint32), ("important", ctypes.c_uint32)]
+    gdi.CreateCompatibleDC.argtypes, gdi.CreateCompatibleDC.restype = [wintypes.HDC], wintypes.HDC
+    gdi.CreateDIBSection.argtypes, gdi.CreateDIBSection.restype = [wintypes.HDC, ctypes.c_void_p, wintypes.UINT, ctypes.POINTER(ctypes.c_void_p), wintypes.HANDLE, wintypes.DWORD], wintypes.HBITMAP
+    gdi.SelectObject.argtypes, gdi.SelectObject.restype = [wintypes.HDC, wintypes.HANDLE], wintypes.HANDLE
+    gdi.BitBlt.argtypes, gdi.BitBlt.restype = [wintypes.HDC, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.HDC, ctypes.c_int, ctypes.c_int, wintypes.DWORD], wintypes.BOOL
+    gdi.GetMapMode.argtypes, gdi.GetMapMode.restype = [wintypes.HDC], ctypes.c_int
+    gdi.GdiFlush.argtypes, gdi.GdiFlush.restype = [], wintypes.BOOL
+    gdi.DeleteObject.argtypes, gdi.DeleteObject.restype = [wintypes.HANDLE], wintypes.BOOL
+    gdi.DeleteDC.argtypes, gdi.DeleteDC.restype = [wintypes.HDC], wintypes.BOOL
+    source = destination = bitmap = previous = None
+    capture_source = "User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)"
+    capture_format = "opaque RGB from BGRX8 client DC"
+    fallback = None
+
+    def window_bounds():
+        api.GetWindowRect.argtypes, api.GetWindowRect.restype = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)], wintypes.BOOL
+        rect = wintypes.RECT()
+        if not api.GetWindowRect(hwnd, ctypes.byref(rect)):
+            raise RuntimeError("Cannot read the physical PrintWindow bounds")
+        bounds = {"x": rect.left, "y": rect.top, "width": rect.right - rect.left, "height": rect.bottom - rect.top}
+        if min(bounds["width"], bounds["height"]) <= 0 or bounds["width"] * bounds["height"] > 16777216:
+            raise RuntimeError("Invalid bounded physical PrintWindow bitmap")
+        return bounds
+
+    def all_zero_rgb(data):
+        return not any(data[0::4]) and not any(data[1::4]) and not any(data[2::4])
+
+    try:
+        source = api.GetDC(hwnd)
+        if not source:
+            raise RuntimeError("Cannot acquire the owned window client DC")
+        destination = gdi.CreateCompatibleDC(source)
+        if not destination or gdi.GetMapMode(source) != 1 or gdi.GetMapMode(destination) != 1:
+            raise RuntimeError("Client capture requires physical MM_TEXT device contexts")
+        width, height = expected["width"], expected["height"]
+        info = BitmapInfoHeader(ctypes.sizeof(BitmapInfoHeader), width, -height, 1, 32, 0, width * height * 4, 0, 0, 0, 0)
+        pixels = ctypes.c_void_p()
+        bitmap = gdi.CreateDIBSection(source, ctypes.byref(info), 0, ctypes.byref(pixels), None, 0)
+        if not bitmap or not pixels.value:
+            raise RuntimeError("Cannot allocate the native client bitmap")
+        previous = gdi.SelectObject(destination, bitmap)
+        if not previous or previous == ctypes.c_void_p(-1).value:
+            previous = None
+            raise RuntimeError("Cannot select the native client bitmap")
+        if not gdi.BitBlt(destination, 0, 0, width, height, source, 0, 0, 0x00CC0020) or not gdi.GdiFlush():
+            raise RuntimeError("Native client SRCCOPY readback failed")
+        raw = ctypes.string_at(pixels, width * height * 4)
+        if all_zero_rgb(raw):
+            bounds = window_bounds()
+            crop = {"x": expected["x"] - bounds["x"], "y": expected["y"] - bounds["y"], "width": width, "height": height}
+            if min(crop["x"], crop["y"]) < 0 or crop["x"] + width > bounds["width"] or crop["y"] + height > bounds["height"]:
+                raise RuntimeError("Physical client crop is outside the PrintWindow bitmap")
+            fallback = {"reason": "all-zero client DC", "source": capture_source,
+                        "png": base64.b64encode(window_client_png(width, height, raw)).decode("ascii"),
+                        "windowBounds": bounds, "cropPixels": crop, "flags": 2, "requestedRender": True}
+            restored = gdi.SelectObject(destination, previous)
+            if not restored or restored == ctypes.c_void_p(-1).value:
+                raise RuntimeError("Cannot restore the client capture bitmap selection")
+            previous = None
+            if not gdi.DeleteObject(bitmap):
+                raise RuntimeError("Cannot release the blank client capture bitmap")
+            bitmap = None
+            full_width, full_height = bounds["width"], bounds["height"]
+            info = BitmapInfoHeader(ctypes.sizeof(BitmapInfoHeader), full_width, -full_height, 1, 32, 0,
+                                    full_width * full_height * 4, 0, 0, 0, 0)
+            pixels = ctypes.c_void_p()
+            bitmap = gdi.CreateDIBSection(source, ctypes.byref(info), 0, ctypes.byref(pixels), None, 0)
+            if not bitmap or not pixels.value:
+                raise RuntimeError("Cannot allocate the full PrintWindow bitmap")
+            previous = gdi.SelectObject(destination, bitmap)
+            if not previous or previous == ctypes.c_void_p(-1).value:
+                previous = None
+                raise RuntimeError("Cannot select the full PrintWindow bitmap")
+            api.PrintWindow.argtypes, api.PrintWindow.restype = [wintypes.HWND, wintypes.HDC, wintypes.UINT], wintypes.BOOL
+            # WebRTC uses PW_RENDERFULLCONTENT alone, then crops the full
+            # physical window; PW_CLIENTONLY changes the rendering request.
+            if not api.PrintWindow(hwnd, destination, 2) or not gdi.GdiFlush():
+                raise RuntimeError("Native PrintWindow(PW_RENDERFULLCONTENT) readback failed")
+            full = ctypes.string_at(pixels, full_width * full_height * 4)
+            raw = b"".join(full[((crop["y"] + row) * full_width + crop["x"]) * 4:
+                               ((crop["y"] + row) * full_width + crop["x"] + width) * 4] for row in range(height))
+            if all_zero_rgb(raw):
+                raise RuntimeError("PrintWindow returned an all-zero client bitmap")
+            fallback["windowPNG"] = base64.b64encode(window_client_png(full_width, full_height, full)).decode("ascii")
+            capture_source = "User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop"
+            capture_format = "opaque RGB from BGRX8 PrintWindow client crop"
+            if window_bounds() != bounds:
+                raise RuntimeError("Physical PrintWindow bounds changed during readback")
+        after = state()
+        if ownership() != owned or state() != after:
+            raise RuntimeError("Native client ownership changed during readback")
+        if fallback is not None and window_bounds() != fallback["windowBounds"]:
+            raise RuntimeError("Physical PrintWindow bounds changed during ownership verification")
+    finally:
+        if previous:
+            gdi.SelectObject(destination, previous)
+        if bitmap:
+            gdi.DeleteObject(bitmap)
+        if destination:
+            gdi.DeleteDC(destination)
+        if source:
+            api.ReleaseDC(hwnd, source)
+    png = window_client_png(width, height, raw)
+    elapsed = (time.monotonic() - started) * 1000
+    if elapsed >= 3500:
+        raise RuntimeError("Native client capture exceeded its fixed deadline")
+    return {"schema": 1, "source": capture_source, "pid": pid, "hwnd": text,
+            "format": capture_format, "dpiAwareness": "PER_MONITOR_AWARE_V2",
+            "before": before, "after": after, "regions": owned, "ownershipChecks": 2, "elapsedMs": elapsed,
+            "png": base64.b64encode(png).decode("ascii"), **({"fallback": fallback} if fallback is not None else {})}
+
+
 def native_input(action: str, values: list[str]) -> None:
     if os.environ.get("CI") != "true" or not Path(os.environ.get("MOUSE_TEST_PROFILE", "")).is_absolute():
         raise RuntimeError("Native input requires an isolated CI profile")
     api = user32()
+    if action == "window-capture":
+        if len(values) != 1:
+            raise ValueError("Native client capture needs one bound request")
+        print("MOUSE_WINDOWS_WINDOW_CAPTURE " + json.dumps(native_window_capture(api, json.loads(values[0])), separators=(",", ":")), flush=True)
+        print("MOUSE_WINDOWS_INPUT_OK", flush=True)
+        return
     if action == "dialog-buttons":
         if len(values) != 1 or not values[0].isdigit() or int(values[0]) <= 0:
             raise ValueError("Native dialog requires one actual application PID")
@@ -625,7 +828,7 @@ def version_upgrade(installer: Path, root: Path, env: dict, output: Path) -> dic
         raise RuntimeError("Updated application did not preserve the real629 profile")
     if old_write["pid"] == read["pid"] or old_report["pid"] == new_report["pid"]:
         raise RuntimeError("Version replacement did not use distinct native processes")
-    print("MOUSE_642_WINDOWS_REAL_629_TO_642_PROFILE_PASS", flush=True)
+    print("MOUSE_645_WINDOWS_REAL_629_TO_645_PROFILE_PASS", flush=True)
     return {"ok": True, "fromVersion": "6.0.29", "toVersion": VERSION,
             "method": "NSIS replacement followed by native profile READ; actual updater tested separately",
             "baseline": {"url": baseline_url, "size": received, "sha256": digest.hexdigest()},
@@ -731,15 +934,15 @@ def main(argv=None) -> int:
         save()
         button = run_logged([sys.executable, str(Path(__file__).with_name("mouse-637-update-button.py")), str(installer)], env,
                             output / "mouse-637-update-button.log", 720)
-        verify_markers(button.pop("output"), ["MOUSE_642_REAL_641_TO_642_UPDATE_BUTTON_PASS"])
-        button.update(requiredMarkers=["MOUSE_642_REAL_641_TO_642_UPDATE_BUTTON_PASS"],
+        verify_markers(button.pop("output"), ["MOUSE_645_REAL_642_TO_645_UPDATE_BUTTON_PASS"])
+        button.update(requiredMarkers=["MOUSE_645_REAL_642_TO_645_UPDATE_BUTTON_PASS"],
                       logSha256=sha256(output / "mouse-637-update-button.log"), reportSha256=sha256(output / "mouse-637-update-button.json"))
         evidence["checks"]["updateFrom638"] = button
         save()
         fresh = run_logged([sys.executable, str(Path(__file__).with_name("mouse-637-upgrade.py")), str(installer)], env,
                            output / "mouse-637-upgrade.log", 480)
-        verify_markers(fresh.pop("output"), ["MOUSE_642_REAL_641_TO_642_PROFILE_PASS"])
-        fresh["requiredMarkers"] = ["MOUSE_642_REAL_641_TO_642_PROFILE_PASS"]
+        verify_markers(fresh.pop("output"), ["MOUSE_645_REAL_642_TO_645_PROFILE_PASS"])
+        fresh["requiredMarkers"] = ["MOUSE_645_REAL_642_TO_645_PROFILE_PASS"]
         fresh["reportSha256"] = sha256(output / "mouse-637-upgrade.json")
         evidence["checks"]["freshUpgrade"] = fresh
         save()

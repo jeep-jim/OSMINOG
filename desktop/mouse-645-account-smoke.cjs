@@ -183,7 +183,8 @@ function desktopSelectionSelector(target) {
   assert.match(target, /^[a-zA-Z0-9_-]{1,100}$/);
   return '.desktop-card[data-desk="' + target + '"] .desk-open';
 }
-function assertDesktopSelection(value, {pid, startedAt, completedAt, target}) {
+function assertDesktopSelection(value, {pid, startedAt, completedAt, target, platform = 'darwin'}) {
+  assert.ok(['darwin', 'win32'].includes(platform));
   assert.equal(value?.target, target);
   assert.equal(value.before.desktopId, value.before.nativeDesktopId);
   assert.notEqual(value.before.desktopId, target);
@@ -195,7 +196,7 @@ function assertDesktopSelection(value, {pid, startedAt, completedAt, target}) {
   for (let i = 0; i < selectors.length; i++) {
     const input = value.nativeInputs[i];
     assert.equal(input.selector, selectors[i]); assert.equal(input.action, 'click');
-    assert.equal(input.source, 'CGEvent'); assert.equal(input.pid, pid); assert.equal(input.posted, true);
+    assert.equal(input.source, platform === 'win32' ? 'User32' : 'CGEvent'); assert.equal(input.pid, pid); assert.equal(input.posted, true);
     assert.ok(Number.isSafeInteger(input.webContentsId) && input.webContentsId > 0);
     assert.equal(input.webContentsId, value.nativeInputs[0].webContentsId);
     assert.ok(Number.isFinite(input.at) && input.at >= previousAt && input.observedAt >= input.at && input.observedAt <= completedAt);
@@ -240,7 +241,7 @@ function assertDesktopSelection(value, {pid, startedAt, completedAt, target}) {
 }
 async function postNativeClick({selector, win, nativeInput, js, until, ledger, now = Date.now}) {
   // Reuse the retained hit-test and passive observer. Never dispatch DOM input
-  // or repeat a failed click; the CGEvent must reach this exact exposed target.
+  // or repeat a failed click; the OS input must reach this exact exposed target.
   const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');
   let hit;
   await until(async () => { hit = await js('(' + nativeHitTarget.toString() + ')(document.querySelector(' + JSON.stringify(selector) + '))');
@@ -250,7 +251,7 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, n
   assert.ok(Number.isFinite(zoom) && zoom > 0);
   const clientPoint = {x: hit.x, y: hit.y};
   const point = {x: Math.round(contentBounds.x + hit.x * zoom), y: Math.round(contentBounds.y + hit.y * zoom)};
-  const row = {selector, source: 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
+  const row = {selector, source: process.platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
     point, clientPoint, contentBounds, zoom, at: now(), events: [], posted: false};
   ledger.push(row);
   row.posted = await nativeInput.testClick(point.x, point.y);
@@ -364,8 +365,7 @@ async function smoke(ctx) {
   const {leaves} = require('./mouse/layout.js');
   assert.equal(process.env.CI, 'true');
   assert.ok(process.argv.includes(FLAG));
-  assert.equal(process.platform, 'darwin');
-  assert.equal(process.arch, 'arm64');
+  assert.ok((process.platform === 'darwin' && process.arch === 'arm64') || (process.platform === 'win32' && process.arch === 'x64'));
   assert.equal(app.isPackaged, true);
   assert.equal(app.getVersion(), VERSION);
   const base = path.resolve(process.env.MOUSE_TEST_PROFILE || '');
@@ -407,7 +407,11 @@ async function smoke(ctx) {
     try { fs.writeFileSync(path.join(output, reportName(spec.index, '-exit')), JSON.stringify(receipt) + '\n', {mode: 0o600}); } catch {}
   });
   let failing = false;
-  function nativePresentation() { return {...require('./mouse-native-menu.node').testWindowPresentation(), backgroundThrottling: win.webContents.getBackgroundThrottling()}; }
+  const nativeInput = process.platform === 'win32' ? require('./mouse-windows-input.cjs').createWindowsInput()
+    : require('./mouse-native-menu.node');
+  function nativePresentation() { return {...(process.platform === 'darwin' ? nativeInput.testWindowPresentation()
+    : {source: 'BrowserWindow', visible: win.isVisible(), focused: win.isFocused(), bounds: win.getBounds()}),
+    backgroundThrottling: win.webContents.getBackgroundThrottling()}; }
   async function fail(error) {
     if (failing) return; failing = true;
     // Native account errors are sanitized; assertions here never compare or
@@ -451,9 +455,10 @@ async function smoke(ctx) {
       assert.equal(fs.existsSync(registrationFile), false, 'Logout must remove unfinished registration');
       return {present: false, registrationPresent: false};
     }
-    assert.equal(safeStorage.isEncryptionAvailable(), true, 'Real macOS safeStorage is required for this gate');
+    assert.equal(safeStorage.isEncryptionAvailable(), true, 'Real operating-system safeStorage is required for this gate');
     const raw = await fsp.readFile(file, 'utf8'), record = JSON.parse(raw), stat = await fsp.stat(file);
-    assert.equal(record.storage, 'os'); assert.equal(stat.mode & 0o777, 0o600);
+    assert.equal(record.storage, 'os');
+    if (process.platform !== 'win32') assert.equal(stat.mode & 0o777, 0o600);
     assert.equal(record.account.id, expected);
     assert.ok(typeof record.ciphertext === 'string' && record.ciphertext.length > 40);
     const secrets = [PASSWORDS.A, PASSWORDS.B, accountService.tokens?.accessToken,
@@ -463,7 +468,7 @@ async function smoke(ctx) {
     assert.ok(protectedValue.accessToken === accountService.tokens?.accessToken
       && protectedValue.refreshToken === accountService.tokens?.refreshToken,
     'The real OS-protected record must restore the authenticated session');
-    return {present: true, storage: 'os', permission: '0600', realSafeStorage: true,
+    return {present: true, storage: 'os', permission: process.platform === 'win32' ? 'not-posix' : '0600', realSafeStorage: true,
       plaintextSecretsAbsent: true, protectedSessionMatches: true, accountId: expected,
       registrationPresent: fs.existsSync(registrationFile)};
   }
@@ -512,9 +517,9 @@ async function smoke(ctx) {
     const target = bank.items[choice.index].id, url = staged.browserOrigin + '/page/' + label + '/';
     facts.desktopSelection = {target, before: {...await js('(' + presentationReadback.toString() + ')()'), nativeDesktopId: bank.active}};
     await save();
-    await selectNativeDesktop({target, win, nativeInput: require('./mouse-native-menu.node'), js, until,
+    await selectNativeDesktop({target, win, nativeInput, js, until,
       nativeDesktopId: () => bank.active, probe: nativePresentation, report: facts.desktopSelection});
-    assertDesktopSelection(facts.desktopSelection, {pid: process.pid, startedAt: began, completedAt: Date.now(), target});
+    assertDesktopSelection(facts.desktopSelection, {pid: process.pid, startedAt: began, completedAt: Date.now(), target, platform: process.platform});
     await js('MouseNative.desktops("rename",{id:' + JSON.stringify(target) + ',name:' + JSON.stringify(choice.name + ' desktop') + '})');
     await js('MouseTest.openPage(' + JSON.stringify(url) + ',"p1")');
     const loaded = await page(url);

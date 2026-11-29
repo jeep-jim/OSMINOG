@@ -102,6 +102,13 @@ async function atomicJSON(filename, value) {
   await syncDirectory(path.dirname(filename));
 }
 async function syncDirectory(directory) {
+  // Windows Node does not support directory fsync through a regular handle.
+  // Keep the non-symlink directory check and rely on synced content files.
+  if (process.platform === 'win32') {
+    const stat = await fsp.lstat(directory);
+    need(stat.isDirectory() && !stat.isSymbolicLink(), 'Expected a real directory');
+    return;
+  }
   const handle = await fsp.open(directory, fs.constants.O_RDONLY | NOFOLLOW);
   try { need((await handle.stat()).isDirectory(), 'Expected a directory'); await handle.sync(); }
   finally { await handle.close(); }
@@ -252,7 +259,7 @@ class FlashFiles {
       need(b.isFile() && a.dev === b.dev && a.ino === b.ino, 'The selected file system cannot publish files safely');
       await syncDirectory(partial);
     } catch (cause) {
-      throw new Error('This file system does not support safe file publication with hard links. Choose a folder on the internal Mac disk.', {cause});
+      throw new Error('This file system does not support safe file publication with hard links. Choose a folder on a local disk that supports hard links.', {cause});
     } finally {
       await handle?.close(); await fsp.unlink(target).catch(error => { if (error.code !== 'ENOENT') throw error; });
       await fsp.unlink(source).catch(error => { if (error.code !== 'ENOENT') throw error; });

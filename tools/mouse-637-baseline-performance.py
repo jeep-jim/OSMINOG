@@ -32,7 +32,7 @@ MARKERS = ['MOUSE_631_TASK_ONLY_NATIVE_PASS', 'MOUSE_631_FIFTY_TABS_FIVE_DESKTOP
            'MOUSE_631_INSTALLED_TASK_STRESS_PASS', 'MOUSE_632_STATIONARY_MEDIA_PASS']
 REPORTS = ['mouse-631-native.json', 'mouse-631-task.json', 'mouse-631-stress.json', 'mouse-632-media.json']
 PUBLISHED_SOURCES = {'darwin': 'ad9b8c217da8917f95a2d672e62790f474daef4b',
-                     'win32': '3a32e02a8893b4c2f1397cd0a08e94af737f42fc',
+                     'win32': 'ac51d80d4190bce54d8cc5f7017359dcb8fa838c',
                      'linux': '3a32e02a8893b4c2f1397cd0a08e94af737f42fc'}
 
 

@@ -1,7 +1,8 @@
 name: Mouse Browser Windows x64
-# Owner decision 2026-11-27: Mac-only643. Automatic non-Mac work is paused.
-# Keep this historical workflow; remove the explicit false guards only after a new owner instruction.
+# Owner instruction 2026-11-28: release macOS and Windows with matching features.
 on:
+  pull_request:
+    paths: ['desktop/mouse*','desktop/mouse/**','services/mouse-identity/**','tools/mouse-645*','tools/test_mouse645*','tools/mouse-windows*','.github/workflows/mouse-windows.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,14 +11,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   mouse-windows-x64:
-    if: ${{ false }} # Paused until the owner explicitly resumes this platform.
     # Node 22's bundled node-gyp supports the VS2022 toolchain on this image.
     # windows-latest has advanced to VS18, which that node-gyp cannot discover.
     runs-on: windows-2022
     # Added mandatory637 gates: updater720s + feature WRITE270s/READ120s.
     # AdBlock639 adds WRITE210s/READ90s plus bounded independent verification.
     #641 adds its own WRITE270s/READ120s; retained deadlines are unchanged.
-    timeout-minutes: 78
+    # Native643 and644 each add WRITE300s + READ120s: fourteen minutes.
+    # Only the whole-job allowance grows; every native phase budget is retained.
+    timeout-minutes: 92
     defaults:
       run:
         working-directory: desktop
@@ -74,9 +76,20 @@ jobs:
           python -m unittest discover -s ../tools -p 'test_mouse638*.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse639*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse640*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse641*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse642*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s ../tools -p 'test_mouse643*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s ../tools -p 'test_mouse644*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s ../tools -p 'test_mouse645*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test mouse-account-client.test.cjs mouse-account-keychain.test.cjs mouse-account-ui.test.cjs mouse-profile-context.test.cjs mouse-config-sync.test.cjs mouse-flash-accounts.test.cjs mouse-flash-crypto.test.cjs mouse-flash-files.test.cjs mouse-flash-identity.test.cjs mouse-flash-sidebar.test.cjs mouse-flash-signaling.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python ../tools/test_mouse637_upgrade.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -95,26 +108,32 @@ jobs:
       - name: Verify installed app, native UI, restart and profile preservation
         id: installed
         run: |
-          python ../tools/mouse-windows-verify.py dist-mouse-windows/Mouse-Browser-6.0.42-Windows-x64.exe
+          python ../tools/mouse-windows-verify.py dist-mouse-windows/Mouse-Browser-6.0.45-Windows-x64.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify installed Windows645 account, profile and Flash UI
+        id: identity645
+        run: |
+          python ../tools/mouse-645-windows-verify.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Bind verified installer bytes to source and test evidence
-        if: steps.units.outcome == 'success' && steps.installed.outcome == 'success'
+        if: steps.units.outcome == 'success' && steps.installed.outcome == 'success' && steps.identity645.outcome == 'success'
         run: node ../tools/mouse-windows-manifest.cjs
       - name: Require both unit and installed acceptance
         if: always()
         env:
           UNIT_OUTCOME: ${{ steps.units.outcome }}
           INSTALLED_OUTCOME: ${{ steps.installed.outcome }}
+          IDENTITY_OUTCOME: ${{ steps.identity645.outcome }}
         run: |
-          if ($env:UNIT_OUTCOME -ne 'success' -or $env:INSTALLED_OUTCOME -ne 'success') {
-            throw "Mouse release blocked: units=$env:UNIT_OUTCOME installed=$env:INSTALLED_OUTCOME"
+          if ($env:UNIT_OUTCOME -ne 'success' -or $env:INSTALLED_OUTCOME -ne 'success' -or $env:IDENTITY_OUTCOME -ne 'success') {
+            throw "Mouse release blocked: units=$env:UNIT_OUTCOME installed=$env:INSTALLED_OUTCOME identity=$env:IDENTITY_OUTCOME"
           }
       - uses: actions/upload-artifact@v4
-        if: steps.units.outcome == 'success' && steps.installed.outcome == 'success'
+        if: steps.units.outcome == 'success' && steps.installed.outcome == 'success' && steps.identity645.outcome == 'success'
         with:
           name: mouse-windows-x64-candidate
           path: |
-            desktop/dist-mouse-windows/Mouse-Browser-6.0.42-Windows-x64.exe
+            desktop/dist-mouse-windows/Mouse-Browser-6.0.45-Windows-x64.exe
             desktop/dist-mouse-windows/SHA256SUMS.txt
             desktop/dist-mouse-windows/mouse-windows-build.json
           if-no-files-found: error
@@ -136,7 +155,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   mouse-windows-x64-modern:
-    if: ${{ false }} # Paused until the owner explicitly resumes this platform.
     # Match the fresh publisher host (currently Windows Server 2025). Reuse the
     # exact VS2022-built installer: this checks composition/runtime differences,
     # independently of the newer image's native compiler availability.
@@ -145,7 +163,9 @@ jobs:
     # Added mandatory637 gates: updater720s + feature WRITE270s/READ120s.
     # AdBlock639 adds WRITE210s/READ90s plus bounded independent verification.
     #641 adds its own WRITE270s/READ120s; retained deadlines are unchanged.
-    timeout-minutes: 78
+    # Native643 and644 each add WRITE300s + READ120s: fourteen minutes.
+    # Only the whole-job allowance grows; every native phase budget is retained.
+    timeout-minutes: 92
     defaults:
       run:
         working-directory: desktop
@@ -157,6 +177,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -181,11 +204,11 @@ jobs:
                   raise RuntimeError(message)
 
           candidate = Path('dist-mouse-windows')
-          name = 'Mouse-Browser-6.0.42-Windows-x64.exe'
+          name = 'Mouse-Browser-6.0.45-Windows-x64.exe'
           require({p.name for p in candidate.iterdir()} == {name, 'SHA256SUMS.txt', 'mouse-windows-build.json'},
                   'Expected the unchanged three-file source candidate')
           build = json.loads((candidate / 'mouse-windows-build.json').read_text(encoding='utf-8'))
-          require((build['version'], build['platform'], build['arch']) == ('6.0.42', 'win32', 'x64'),
+          require((build['version'], build['platform'], build['arch']) == ('6.0.45', 'win32', 'x64'),
                   'Unexpected source candidate target')
           require(build['source'] == os.environ['MOUSE_SOURCE_SHA'] and str(build['runId']) == os.environ['GITHUB_RUN_ID'],
                   'Candidate does not belong to this exact source run')
@@ -214,7 +237,11 @@ jobs:
           print('MOUSE_WINDOWS_MODERN_IMMUTABLE_INPUT_PASS')
       - name: Verify same installed app on modern Windows
         run: |
-          python ../tools/mouse-windows-verify.py dist-mouse-windows/Mouse-Browser-6.0.42-Windows-x64.exe
+          python ../tools/mouse-windows-verify.py dist-mouse-windows/Mouse-Browser-6.0.45-Windows-x64.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify installed Windows645 account, profile and Flash UI
+        run: |
+          python ../tools/mouse-645-windows-verify.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload modern Windows verification evidence
         uses: actions/upload-artifact@v4

@@ -3,14 +3,16 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const source=fs.readFileSync(path.join(__dirname,'mouse/tab-flow.js'),'utf8');
 const {usesTabBox,tabBoxReadback,assertTabBox}=require('./mouse-tab-flow-smoke.cjs').fixtures;
 
-test('Mac tab paint owns no asynchronous overlay geometry after title or drag changes',()=>{
- const document={documentElement:{dataset:{}},querySelector(){assert.fail('Mac must not mount a second painted geometry layer');}};
- vm.runInNewContext(source,{MouseNative:{platform:'darwin'},document,ResizeObserver:class{constructor(){assert.fail('No overlay resize observer');}},MutationObserver:class{constructor(){assert.fail('No overlay metadata observer');}},requestAnimationFrame(){assert.fail('No deferred overlay movement');}});
- assert.equal(document.documentElement.dataset.platform,'darwin');
+test('Mac and Windows tab paint own no asynchronous overlay geometry after title or drag changes',()=>{
+ for(const platform of ['darwin','win32']){
+  const document={documentElement:{dataset:{}},querySelector(){assert.fail('Current platform must not mount a second painted geometry layer');}};
+  vm.runInNewContext(source,{MouseNative:{platform},document,ResizeObserver:class{constructor(){assert.fail('No overlay resize observer');}},MutationObserver:class{constructor(){assert.fail('No overlay metadata observer');}},requestAnimationFrame(){assert.fail('No deferred overlay movement');}});
+  assert.equal(document.documentElement.dataset.platform,platform);
+ }
 });
 
-test('the retained SVG initialization stays available to the other existing platform releases',()=>{
- for(const platform of ['win32','linux']){
+test('the retained SVG initialization stays available to the existing Linux release',()=>{
+ for(const platform of ['linux']){
   const mounted=[],resized=[],mutated=[],frames=[];
   const node=()=>({classList:{add(){}},setAttribute(){},append(){}}),bar={prepend(value){mounted.push(value);}},strip={addEventListener(){}};
   const document={documentElement:{dataset:{platform}},querySelector:selector=>selector==='.toolbar'?bar:strip,createElementNS:node};
@@ -19,9 +21,9 @@ test('the retained SVG initialization stays available to the other existing plat
  }
 });
 
-test('the new retained native oracle is limited to the actual Mac643 identity',()=>{
- assert.equal(usesTabBox({platform:'darwin',version:'6.0.45'}),true);
- for(const identity of [{platform:'darwin',version:'6.0.42'},{platform:'win32',version:'6.0.45'},{platform:'linux',version:'6.0.45'},{platform:'darwin',version:'6.0.450'},null,{}])assert.equal(usesTabBox(identity),false);
+test('the retained tab-box oracle requires the actual current Mac or Windows identity',()=>{
+ for(const platform of ['darwin','win32'])assert.equal(usesTabBox({platform,version:'6.0.45'}),true);
+ for(const identity of [{platform:'darwin',version:'6.0.42'},{platform:'win32',version:'6.0.42'},{platform:'linux',version:'6.0.45'},{platform:'darwin',version:'6.0.450'},null,{}])assert.equal(usesTabBox(identity),false);
 });
 
 function proof(){return{
@@ -43,6 +45,13 @@ test('square-mode proof checks all visible tab corners, not only the selected ta
  g.allTabCorners[1][3]=3;assert.throws(()=>assertTabBox(g),/Every square-mode top tab/);
 });
 
+test('Windows tab-box proof retains paint and geometry checks and binds the actual OS attribute',()=>{
+ const g={...proof(),platform:'win32',platformAttribute:'win32'};assert.doesNotThrow(()=>assertTabBox(g));
+ for(const mutation of [value=>{value.platformAttribute='darwin';},value=>{value.fill='rgb(199, 207, 223)';},value=>{value.flowAbsent=false;}]){
+  const invalid=structuredClone(g);mutation(invalid);assert.throws(()=>assertTabBox(invalid),{code:'ERR_ASSERTION'});
+ }
+});
+
 test('serialized measurement compares the actual tab to the root surface outside custom toolbar inheritance',()=>{
  const g=proof(),node=(bounds,style={})=>({getBoundingClientRect:()=>bounds,style,...style});
  const rootStyle={backgroundColor:g.expectedFill,color:g.expectedInk};
@@ -57,7 +66,7 @@ test('serialized measurement compares the actual tab to the root surface outside
  assert.equal(value.expectedFill,g.expectedFill);assert.equal(value.expectedInk,g.expectedInk);assert.doesNotThrow(()=>assertTabBox(JSON.parse(JSON.stringify(value))));
 });
 
-test('Mac polish loads after the component sheets it refines',()=>{
+test('shared Mac and Windows polish loads after the component sheets it refines',()=>{
  const html=fs.readFileSync(path.join(__dirname,'mouse/index.html'),'utf8'),sheets=[...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map(m=>m[1]);
  const current=sheets.indexOf('mac-workspace-polish.css');assert.ok(current>sheets.indexOf('appearance.css'));assert.ok(current>sheets.indexOf('settings-glass.css'));assert.ok(current>sheets.indexOf('tone-input.css'));assert.ok(current>sheets.indexOf('address-tools.css'));
 });

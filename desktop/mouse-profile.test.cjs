@@ -42,12 +42,19 @@ test('new installs are local drafts; local numeric ID fields and forged certific
   const reopened = new MouseProfile(f.options), state = await reopened.state();
   assert.equal(state.name, 'Подмена'); assert.equal(state.mouseId, null); assert.equal(state.verified, false);
 });
+test('saved presentation profile refuses a symbolic link before reading another file', async t => {
+  const f = await fixture(t), outside = path.join(f.root, 'outside-profile.json');
+  const contents = JSON.stringify({v: 1, name: 'Private outside profile', avatar: null, certificate: null});
+  await fs.writeFile(outside, contents); await fs.symlink(outside, path.join(f.directory, 'profile.json'));
+  const reopened = new MouseProfile(f.options); await assert.rejects(reopened.ready, /Unsafe saved profile/);
+  assert.equal(await fs.readFile(outside, 'utf8'), contents);
+});
 test('name and native-selected PNG persist without renderer-controlled file paths', async t => {
   const f = await fixture(t);
   await f.profile.call('set', {name: '  Анто\u0301н  '});
   const state = await f.profile.call('choose-avatar'); assert.equal(state.avatar, avatar); assert.equal(f.thumbnails(), 1); assert.equal(state.name, 'Анто\u0301н'.normalize('NFC'));
   const reopened = new MouseProfile(f.options); assert.deepEqual(await reopened.state(), state);
-  assert.equal((await fs.stat(path.join(f.directory, 'profile.json'))).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') assert.equal((await fs.stat(path.join(f.directory, 'profile.json'))).mode & 0o777, 0o600);
   const stored = await fs.readFile(path.join(f.directory, 'profile.json'), 'utf8'); assert.equal(stored.includes(f.filename), false);
   await assert.rejects(f.profile.call('set', {name: 'A\u202eB'}));
   const removed = await f.profile.call('remove-avatar'); assert.equal(removed.avatar, null);

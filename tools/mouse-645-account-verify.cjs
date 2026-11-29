@@ -33,10 +33,10 @@ function loopback(origin) {
   let u; try { u = new URL(origin); } catch { return false; }
   return u.protocol === 'http:' && u.hostname === '127.0.0.1' && !!u.port && u.origin === origin;
 }
-function inside(base, value) {
+function inside(base, value, paths = path) {
   if (typeof value !== 'string') return false;
-  const relative = path.relative(base, value);
-  return relative !== '' && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+  const relative = paths.relative(base, value);
+  return relative !== '' && relative !== '..' && !relative.startsWith('..' + paths.sep) && !paths.isAbsolute(relative);
 }
 function parseProcess(raw, expectedPid, executable) {
   const match = /^\s*(\d+)\s+(\d+)\s+(.+?)\s*$/.exec(raw);
@@ -44,8 +44,28 @@ function parseProcess(raw, expectedPid, executable) {
     'the observed PID is not the installed executable');
   return {pid: Number(match[1]), ppid: Number(match[2]), executable: match[3]};
 }
+function parseWindowsProcess(raw, expectedPid, executable) {
+  let row; try { row = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch { throw Error('Mouse645 account: invalid Win32_Process observation'); }
+  need(row && !Array.isArray(row) && row.ProcessId === expectedPid && Number.isSafeInteger(row.ParentProcessId)
+    && row.ParentProcessId > 0 && typeof row.ExecutablePath === 'string'
+    && path.win32.isAbsolute(row.ExecutablePath) && path.win32.isAbsolute(executable)
+    && path.win32.normalize(row.ExecutablePath).toLowerCase() === path.win32.normalize(executable).toLowerCase(),
+  'the observed Windows PID is not the installed executable');
+  return {pid: row.ProcessId, ppid: row.ParentProcessId, executable};
+}
 async function observeProcess(pid, executable) {
   need(Number.isSafeInteger(pid) && pid > 0, 'invalid process id');
+  if (process.platform === 'win32') {
+    const script = '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); '
+      + 'Get-CimInstance Win32_Process -Filter "ProcessId = ' + pid + '" | '
+      + 'Select-Object ProcessId,ParentProcessId,ExecutablePath | ConvertTo-Json -Compress';
+    // The workflow shell is PowerShell7, while powershell.exe is Windows
+    // PowerShell5.1; let it construct its compatible built-in module path.
+    const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
+    const {stdout} = await execute('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script],
+      {timeout: 8000, maxBuffer: 8192, windowsHide: true, encoding: 'utf8', env: environment});
+    return {...parseWindowsProcess(stdout, pid, executable), source: 'Win32_Process', raw: stdout, observedAt: Date.now()};
+  }
   const {stdout} = await execute('/bin/ps', ['-p', String(pid), '-o', 'pid=', '-o', 'ppid=', '-o', 'comm=', '-ww'],
     {timeout: 5000, maxBuffer: 8192});
   return {...parseProcess(stdout, pid, executable), source: 'ps', raw: stdout, observedAt: Date.now()};
@@ -53,6 +73,88 @@ async function observeProcess(pid, executable) {
 async function maybeJSON(filename) {
   try { return JSON.parse(await fsp.readFile(filename, 'utf8')); }
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+}
+function sanitizedStartupLog(value) {
+  const knownFailures = ['OS protection could not unlock the device identity.',
+    'Error while decrypting the ciphertext provided to safeStorage.decryptString.',
+    'Unexpected account startup guard in the installed fixture',
+    'Shared Windows protection key is unavailable', 'Shared Windows protection key audit is unavailable',
+    'Existing Windows profile uses a different protection key', 'Existing Windows protection key audit differs',
+    'Existing Windows Local State has no shared protection key',
+    'Unsafe Windows Local State', 'Invalid Windows Local State', 'Unsafe Windows protection directory',
+    'Windows protection directory changed', 'Windows Local State changed while opening',
+    'Windows Local State changed while reading', 'Windows protection state changed before commit',
+    'Windows protection temporary file changed'];
+  const events = [];
+  for (const line of value.split(/\r?\n/).slice(-2048)) {
+    const message = line.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z /, '');
+    if (/^MOUSE_(?:READY 6\.0\.45|EXIT_SAVED|WINDOW_CLOSED|APP_QUIT)$/.test(message)) events.push(message);
+    else if (message.startsWith('MOUSE_645_ACCOUNT_STARTUP ') || message.startsWith('MOUSE_645_ACCOUNT_RELAUNCH ')) {
+      const marker = message.slice(0, message.indexOf(' ')); let row;
+      try { row = JSON.parse(message.slice(marker.length + 1)); } catch { continue; }
+      if (!Number.isSafeInteger(row?.pid) || row.pid <= 0) continue;
+      if (marker.endsWith('STARTUP') && typeof row.ownsProfile === 'boolean' && typeof row.isolated === 'boolean'
+        && (row.accountId === null || Number.isSafeInteger(row.accountId))) {
+        events.push(marker + ' ' + JSON.stringify({pid: row.pid, ownsProfile: row.ownsProfile,
+          accountId: row.accountId, isolated: row.isolated}));
+      } else if (marker.endsWith('RELAUNCH') && ['true', 'false', 'unspecified'].includes(row.result)) {
+        events.push(marker + ' ' + JSON.stringify({pid: row.pid, result: row.result}));
+      }
+    } else if (message.startsWith('STARTUP_FAILED ')) {
+      const known = knownFailures.find(text => message.includes(text));
+      // Node filesystem errors include private absolute paths in their text.
+      // Retain only the bounded error code and known syscall, never the paths.
+      const filesystem = /^STARTUP_FAILED Error: (E[A-Z0-9_]{1,24}): [^\r\n]{1,200}?, (open|read|write|fsync|link|unlink|lstat|stat|close)\b/.exec(message);
+      events.push('STARTUP_FAILED ' + (known || (filesystem ? filesystem[1] + ' ' + filesystem[2] : '[message omitted]')));
+    } else if (/^\s+at /.test(line)) {
+      const frame = /\b(mouse-[a-z0-9-]+\.cjs):(\d+):(\d+)/.exec(line);
+      if (frame) events.push('at ' + frame[1] + ':' + frame[2] + ':' + frame[3]);
+    }
+  }
+  return events;
+}
+async function collectStartupLogs(profiles, output, runId) {
+  // Diagnostic only: relaunch on Windows does not inherit run-0.log handles.
+  // Read only this run's owned startup logs, never Local State, cookies, tokens
+  // or arbitrary descendants. Unknown messages are omitted, not uploaded raw.
+  const report = {schema: 1, version: VERSION, runId, diagnosticOnly: true, logs: []};
+  for (const [device, base] of profiles.entries()) {
+    const roots = [base], containers = [['mouse-accounts', /^[1-9]\d{0,14}$/], ['mouse-guests', /^[a-f0-9]{32}$/]];
+    const baseStat = await fsp.lstat(base, {bigint: true});
+    if (!baseStat.isDirectory() || baseStat.isSymbolicLink()) throw Error('Unsafe diagnostic profile root');
+    for (const [name, pattern] of containers) {
+      const container = path.join(base, name); let stat;
+      try { stat = await fsp.lstat(container, {bigint: true}); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+      if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
+      for (const name of (await fsp.readdir(container)).filter(name => pattern.test(name)).slice(0, 64)) roots.push(path.join(container, name));
+    }
+    roots.push(path.join(base, 'mouse-guest'));
+    for (const directory of roots) {
+      let handle;
+      try {
+        const chain = [base]; if (directory !== base) { const pieces = path.relative(base, directory).split(path.sep); for (let i = 1; i <= pieces.length; i++) chain.push(path.join(base, ...pieces.slice(0, i))); }
+        const dirs = await Promise.all(chain.map(value => fsp.lstat(value, {bigint: true})));
+        if (dirs.some(stat => !stat.isDirectory() || stat.isSymbolicLink()) || dirs[0].ino !== baseStat.ino || dirs[0].dev !== baseStat.dev) throw Error('Unsafe startup log directory');
+        const filename = path.join(directory, 'mouse-startup.log'), before = await fsp.lstat(filename, {bigint: true});
+        if (!before.isFile() || before.isSymbolicLink() || before.nlink !== 1n || before.size > 262144n) throw Error('Unsafe startup log');
+        handle = await fsp.open(filename, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+        const opened = await handle.stat({bigint: true}), after = await fsp.lstat(filename, {bigint: true});
+        if (!opened.isFile() || opened.nlink !== 1n || after.isSymbolicLink() || before.ino !== opened.ino || before.dev !== opened.dev || after.ino !== opened.ino || after.dev !== opened.dev) throw Error('Startup log changed');
+        const buffer = Buffer.alloc(262145); let length = 0;
+        while (length < buffer.length) { const {bytesRead} = await handle.read(buffer, length, buffer.length - length, length); if (!bytesRead) break; length += bytesRead; }
+        if (length > 262144) throw Error('Startup log exceeded diagnostic budget');
+        const current = await Promise.all(chain.map(value => fsp.lstat(value, {bigint: true})));
+        if (current.some((stat, i) => stat.isSymbolicLink() || stat.ino !== dirs[i].ino || stat.dev !== dirs[i].dev)) throw Error('Startup log directory changed');
+        const raw = buffer.subarray(0, length);
+        report.logs.push({device: device + 1, file: path.relative(base, filename), bytes: length,
+          sha256: sha(raw), events: sanitizedStartupLog(raw.toString('utf8'))});
+      } catch (error) {
+        if (error.code !== 'ENOENT') report.logs.push({device: device + 1, file: path.relative(base, path.join(directory, 'mouse-startup.log')), unavailable: true});
+      } finally { if (handle) await handle.close(); }
+    }
+  }
+  await writePrivateJSON(path.join(output, 'mouse-645-account-startup-diagnostics.json'), report);
+  return report;
 }
 function workspace(value, runId) {
   need(value && value.rendererMatchesNative === true, 'native/renderer workspace agreement is missing');
@@ -76,8 +178,8 @@ function marker(row, expected) {
 function absent(record) {
   need(record?.present === false && record.registrationPresent === false, 'logout retained a local account credential');
 }
-function protectedCredentials(record, id) {
-  need(record?.present === true && record.storage === 'os' && record.permission === '0600'
+function protectedCredentials(record, id, platform) {
+  need(record?.present === true && record.storage === 'os' && record.permission === (platform === 'win32' ? 'not-posix' : '0600')
     && record.realSafeStorage === true && record.plaintextSecretsAbsent === true
     && record.protectedSessionMatches === true && record.accountId === id,
   'real OS-protected native credentials are missing');
@@ -86,11 +188,13 @@ function protectedCredentials(record, id) {
 function verify(read) {
   const processes = JSON.parse(read(PROCESS_REPORT));
   const server = JSON.parse(read(SERVER_REPORT));
-  need(processes.schema === 1 && processes.version === VERSION && processes.platform === 'darwin'
-    && processes.arch === 'arm64' && processes.fixtureOnly === true && processes.physicalUserDeviceVerified === false
+  const {platform, arch} = processes, windows = platform === 'win32', paths = windows ? path.win32 : path.posix;
+  const processSource = windows ? 'Win32_Process' : 'ps', parseObserved = windows ? parseWindowsProcess : parseProcess;
+  need(processes.schema === 1 && processes.version === VERSION && ((platform === 'darwin' && arch === 'arm64') || (windows && arch === 'x64'))
+    && processes.fixtureOnly === true && processes.physicalUserDeviceVerified === false
     && processes.completed === true && /^[a-f0-9]{32}$/.test(processes.runId), 'incomplete installed-process coordinator');
   const runId = processes.runId, executable = processes.executable;
-  need(path.isAbsolute(executable) && /^[a-f0-9]{64}$/.test(processes.executableSha256), 'installed executable binding missing');
+  need(paths.isAbsolute(executable) && /^[a-f0-9]{64}$/.test(processes.executableSha256), 'installed executable binding missing');
   need(loopback(processes.identityOrigin) && loopback(processes.browserOrigin)
     && processes.identityOrigin !== processes.browserOrigin, 'an account fixture used a non-loopback origin');
   need(server.schema === 1 && server.version === VERSION && server.runId === runId && server.fixtureOnly === true
@@ -98,7 +202,7 @@ function verify(read) {
     && server.browserOrigin === processes.browserOrigin && sha(server.serverPublicKey) === processes.issuerSha256,
   'real fixture service / issuer binding differs');
   need(Array.isArray(processes.profiles) && processes.profiles.length === 2
-    && processes.profiles.every(value => path.isAbsolute(value)) && processes.profiles[0] !== processes.profiles[1],
+    && processes.profiles.every(value => paths.isAbsolute(value)) && processes.profiles[0] !== processes.profiles[1],
   'two distinct owned device directories are required');
   const reports = [], pids = new Set(), partitions = new Map();
   for (const spec of STAGES) {
@@ -108,17 +212,17 @@ function verify(read) {
     const guestIsolated = spec.profile !== null || ![0, 7].includes(spec.index);
     need(guestIsolated ? /^[a-f0-9]{32}$/.test(row.guestGeneration) : row.guestGeneration === null,
       'fresh guest generation is missing');
-    const guestDirectory = guestIsolated ? path.join(profileBase, 'mouse-guests', row.guestGeneration) : profileBase;
-    const userData = spec.profile !== null ? path.join(profileBase, 'mouse-accounts', String(spec.profile))
+    const guestDirectory = guestIsolated ? paths.join(profileBase, 'mouse-guests', row.guestGeneration) : profileBase;
+    const userData = spec.profile !== null ? paths.join(profileBase, 'mouse-accounts', String(spec.profile))
       : guestDirectory;
     need(row.schema === 1 && row.version === VERSION && row.runId === runId && row.index === spec.index
-      && row.label === spec.label && row.device === spec.device && row.platform === 'darwin' && row.arch === 'arm64'
+      && row.label === spec.label && row.device === spec.device && row.platform === platform && row.arch === arch
       && row.packaged === true && row.fixtureOnly === true && row.physicalUserDeviceVerified === false
       && row.profileBase === profileBase && row.userData === userData && row.guestIsolated === guestIsolated
       && row.guestDirectory === guestDirectory
       && row.executable === executable && row.executableSha256 === processes.executableSha256
       && row.identityOrigin === processes.identityOrigin && row.browserOrigin === processes.browserOrigin
-      && row.issuerSha256 === processes.issuerSha256 && inside(userData, row.sessionStoragePath),
+      && row.issuerSha256 === processes.issuerSha256 && inside(userData, row.sessionStoragePath, paths),
     'native stage does not belong to the selected installed profile');
     need(row.completed === true && !row.error && row.operation === spec.operation
       && row.transitionRequested === (spec.operation !== 'finish')
@@ -127,10 +231,10 @@ function verify(read) {
       'sessionStoragePath', 'guestGeneration', 'guestDirectory', 'startedAt']) need(entered[key] === row[key], 'native stage identity changed after OS observation');
     need(entered.completed === false && entered.phase === 'coordinator', 'OS acknowledgement skipped the native startup barrier');
     need(Number.isSafeInteger(row.pid) && row.pid > 0 && !pids.has(row.pid), 'a claimed restart reused a native process'); pids.add(row.pid);
-    need(observed.runId === runId && observed.index === spec.index && observed.source === 'ps'
+    need(observed.runId === runId && observed.index === spec.index && observed.source === processSource
       && observed.pid === row.pid && observed.executable === executable
       && observed.entrySha256 === sha(read(reportName(spec.index, '-entry'))), 'actual installed PID observation is missing');
-    parseProcess(observed.raw, row.pid, executable);
+    parseObserved(observed.raw, row.pid, executable);
     need(ended.schema === 1 && ended.runId === runId && ended.index === spec.index && ended.pid === row.pid
       && ended.code === 0 && ended.failed === false && ended.completed === true
       && ended.transitionRequested === row.transitionRequested && ended.executableSha256 === row.executableSha256
@@ -143,7 +247,7 @@ function verify(read) {
     'account state differs from the selected profile');
     if (spec.profile === null) absent(row.credentials);
     else {
-      protectedCredentials(row.credentials, spec.profile);
+      protectedCredentials(row.credentials, spec.profile, platform);
       const verified = verifyAccountCertificate({certificate: row.certificate, serverPublicKey: server.serverPublicKey,
         deviceId: row.certificate?.claims?.deviceId, now: row.startedAt});
       need(verified.ok === true && verified.accountId === spec.profile && row.profile?.verified === true
@@ -165,7 +269,7 @@ function verify(read) {
   for (const [label, index] of [['G', 0], ['A', 1], ['B', 3]]) {
     const written = reports[index].written, spec = FIXTURES[label], value = workspace(written?.workspace, runId);
     smoke.assertDesktopSelection(reports[index].desktopSelection, {pid: reports[index].pid,
-      startedAt: reports[index].startedAt, completedAt: reports[index].completedAt, target: value.desktops.active});
+      startedAt: reports[index].startedAt, completedAt: reports[index].completedAt, target: value.desktops.active, platform});
     need(written.workspace.theme === (label === 'A' ? 'light' : spec.theme) && written.workspace.paneCount === spec.panes
       && value.appearance.whiteTone === spec.tone && written.workspace.desktopName === spec.name + ' desktop', 'fixture layout/theme disappeared');
     const desk = value.desktops.items.find(row => row.id === value.desktops.active);
@@ -194,7 +298,7 @@ function verify(read) {
     const created = reports[index].registration;
     need(created?.account?.phase === 'authenticated' && created.account.accountId === id
       && created.account.recoveryPending === true && created.recoveryShown === true && created.recoveryLength === 43,
-    'registration/recovery acknowledgement was bypassed'); protectedCredentials(created.credentials, id);
+    'registration/recovery acknowledgement was bypassed'); protectedCredentials(created.credentials, id, platform);
   }
   const avatar = reports[0].avatar, avatarBytes = read(avatar?.filename);
   need(avatar?.filename === 'mouse-645-account-avatar.png' && avatar.encoder === 'electron.nativeImage.toPNG'
@@ -217,7 +321,7 @@ function verify(read) {
   local(reports[3].seeded.local, null, processes.browserOrigin, 'C'); marker(reports[3].seeded.privateMarker, null);
   local(reports[2].dirtyGuest?.local, 'fixture-C', processes.browserOrigin, 'C');
   marker(reports[2].dirtyGuest.privateMarker, 'private-fixture:' + runId + ':C');
-  need(inside(reports[2].sessionStoragePath, reports[2].dirtyGuest.cookieStoreFile), 'guest cookie fixture was not stored in Chromium');
+  need(inside(reports[2].sessionStoragePath, reports[2].dirtyGuest.cookieStoreFile, paths), 'guest cookie fixture was not stored in Chromium');
   need(new Set([2, 4, 6, 9, 12].map(index => reports[index].userData)).size === 5, 'logout reused a previous guest directory');
   need(reports[10].userData === reports[6].userData, 'ordinary guest restart unnecessarily replaced its own profile');
   assert.deepEqual(reports[10].restored.workspace, reports[6].cleanGuest.workspace);
@@ -252,16 +356,16 @@ function verify(read) {
     guardEntry = JSON.parse(read(reportName(12, '-guard-entry'))), guardExit = JSON.parse(read(reportName(12, '-guard-exit')));
   assert.deepEqual(guard, guardEntry);
   need(guard.schema === 1 && guard.version === VERSION && guard.runId === runId && guard.index === 12
-    && guard.platform === 'darwin' && guard.arch === 'arm64' && guard.packaged === true
+    && guard.platform === platform && guard.arch === arch && guard.packaged === true
     && guard.profileBase === processes.profiles[0] && guard.executable === executable
     && guard.executableSha256 === processes.executableSha256 && !pids.has(guard.pid)
     && guard.blockedAccountId === 2 && guard.selectedAccountId === null && guard.guestIsolated === true
     && guard.guestGeneration === reports[12].guestGeneration && guard.guestDirectory === reports[12].userData
     && guard.phase === 'guest' && guard.accountId === null && guard.credentialsPresent === false && guard.windowCount === 0,
   'missing credentials exposed an account window before guest fallback');
-  need(guardObserved.runId === runId && guardObserved.pid === guard.pid && guardObserved.source === 'ps'
+  need(guardObserved.runId === runId && guardObserved.pid === guard.pid && guardObserved.source === processSource
     && guardObserved.entrySha256 === sha(read(reportName(12, '-guard-entry'))), 'startup guard was not externally observed');
-  parseProcess(guardObserved.raw, guard.pid, executable);
+  parseObserved(guardObserved.raw, guard.pid, executable);
   need(guardExit.code === 0 && guardExit.pid === guard.pid && guardExit.runId === runId
     && guardExit.executableSha256 === processes.executableSha256 && guard.startedAt <= guardObserved.observedAt
     && guardObserved.observedAt <= guardExit.endedAt && guardExit.endedAt - guard.startedAt <= 25000,
@@ -289,7 +393,7 @@ function verify(read) {
   'real HTTP registrations were not exercised');
   need(server.requests.filter(row => row.method === 'POST' && row.pathname === '/v1/accounts/login' && row.status === 200).length >= 3,
     'real HTTP cross-device login was not exercised');
-  return {schema: 1, version: VERSION, status: 'PASS', platform: 'darwin', arch: 'arm64', fixtureOnly: true,
+  return {schema: 1, version: VERSION, status: 'PASS', platform, arch, fixtureOnly: true,
     physicalUserDeviceVerified: false, logicalDevices: 2, installedProcesses: STAGES.length + 1,
     checks: [...CHECKS], report: PROCESS_REPORT, server: SERVER_REPORT};
 }
@@ -345,13 +449,14 @@ async function serviceFixture() {
 }
 
 async function run({executable, output, profile, env = process.env}) {
-  need(process.platform === 'darwin', 'the installed-app runner requires macOS');
+  need((process.platform === 'darwin' && process.arch === 'arm64') || (process.platform === 'win32' && process.arch === 'x64'),
+    'the installed-app runner requires macOS arm64 or Windows x64');
   executable = await fsp.realpath(path.resolve(executable)); output = path.resolve(output); profile = path.resolve(profile);
   const profiles = [profile, profile + '-second-device'];
   need((await fsp.stat(executable)).isFile(), 'installed executable missing');
   await fsp.mkdir(output, {recursive: true, mode: 0o700});
   output = await fsp.realpath(output);
-  const evidenceName = /^mouse-645-account-(?:\d{2}(?:-[a-z-]+)?\.json|run-\d\.log|processes\.json|server\.json|acceptance\.json|avatar\.png)$/;
+  const evidenceName = /^mouse-645-account-(?:\d{2}(?:-[a-z-]+)?\.json|run-\d\.log|processes\.json|server\.json|acceptance\.json|startup-diagnostics\.json|avatar\.png)$/;
   need(!(await fsp.readdir(output)).some(name => evidenceName.test(name)), 'fresh account evidence directory required');
   for (const [index, current] of profiles.entries()) {
     await fsp.mkdir(current, {recursive: true, mode: 0o700});
@@ -359,7 +464,7 @@ async function run({executable, output, profile, env = process.env}) {
     profiles[index] = await fsp.realpath(current);
   }
   const fixture = await serviceFixture(), runId = randomBytes(16).toString('hex'), tracked = new Set();
-  const processes = {schema: 1, version: VERSION, platform: 'darwin', arch: 'arm64', fixtureOnly: true,
+  const processes = {schema: 1, version: VERSION, platform: process.platform, arch: process.arch, fixtureOnly: true,
     physicalUserDeviceVerified: false, completed: false, executable, executableSha256: sha(await fsp.readFile(executable)),
     runId, profiles, identityOrigin: fixture.identityOrigin, browserOrigin: fixture.browserOrigin,
     issuerSha256: sha(fixture.service.serverPublicKey), launches: []};
@@ -457,12 +562,13 @@ async function run({executable, output, profile, env = process.env}) {
     for (const pid of tracked) {
       try { await observeProcess(pid, executable); process.kill(pid, 'SIGTERM'); } catch {}
     }
+    await collectStartupLogs(profiles, output, runId).catch(() => console.error('MOUSE_645_ACCOUNT_STARTUP_DIAGNOSTICS_UNAVAILABLE'));
     await fixture.close();
   }
   return finalize(output);
 }
 
-module.exports = {run, finalize, verify, parseProcess, loopback, serviceFixture, CHECKS};
+module.exports = {run, finalize, verify, parseProcess, parseWindowsProcess, loopback, serviceFixture, CHECKS, sanitizedStartupLog, collectStartupLogs};
 if (require.main === module) {
   (async () => {
     const args = process.argv.slice(2), options = {};

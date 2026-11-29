@@ -1,5 +1,5 @@
 'use strict';
-// Installed Mac proof. The GitHub-origin document and subscription responses
+// Installed Mac and Windows proof. The GitHub-origin document and subscription responses
 // are owned fixtures. They never use a personal account or claim a live service.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
 const {screen,nativeImage,nativeTheme}=require('electron');
@@ -24,7 +24,7 @@ function settingsReadback(){
  const panel=document.querySelector('#settings-dialog'),rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
  return{open:panel.open,privateMode:MouseTest.model.privateMode,theme:MouseTest.model.theme,bounds:rect(panel),refresh:{disabled:document.querySelector('#settings-filter-refresh').disabled,bounds:rect(document.querySelector('#settings-filter-refresh'))},rows:Array.from(document.querySelectorAll('#settings-filter-lists li'),li=>({id:li.dataset.filterId,name:li.querySelector('strong').textContent,enabled:li.querySelector('input').checked,disabled:li.querySelector('input').disabled,text:li.textContent,bounds:rect(li)})),urlValue:document.querySelector('#settings-filter-url').value,urlDisabled:document.querySelector('#settings-filter-url').disabled,addDisabled:document.querySelector('#settings-filter-add').disabled};
 }
-function captureRegion(selector){const e=document.querySelector(selector),r=e.getBoundingClientRect(),inset=selector==='.toolbar'?8:6;return{label:selector,bounds:{x:r.x+inset,y:r.y+4,width:r.width-inset*2,height:r.height-8}};}
+function captureRegion(selector){const e=document.querySelector(selector),r=e.getBoundingClientRect(),windowsToolbar=selector==='.toolbar'&&MouseNative.platform==='win32',inset=windowsToolbar?2:selector==='.toolbar'?8:6,insetY=windowsToolbar?2:4;return{label:selector,bounds:{x:r.x+inset,y:r.y+insetY,width:r.width-inset*2,height:r.height-insetY*2}};}
 function filterText(id){return'[Adblock Plus 2.0]\n! Owned Mouse644 HTTP fixture, never a public subscription snapshot\n'+Array.from({length:60},(_,i)=>'||fixture-'+id+'-'+i+'.invalid^').join('\n')+'\n*/mouse-644-'+(id==='custom'?'custom':'ad')+'/*$xmlhttprequest\n';}
 
 module.exports=async ctx=>{
@@ -40,7 +40,7 @@ module.exports=async ctx=>{
   await fixture.js(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();let hit;
   await fixture.until(async()=>{hit=await fixture.js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);return hit.ready;},'644 clickable '+selector);
   await fixture.js(`if(!globalThis.__mouse633Input)(${installInputProbe.toString()})();__mouse633Input.begin(${JSON.stringify(selector)})`);
-  const b=win.getContentBounds(),point={x:Math.round(b.x+hit.x),y:Math.round(b.y+hit.y)},row={selector,pid:process.pid,source:'CGEvent',point,at:Date.now()};facts.nativeInputs.push(row);
+  const b=win.getContentBounds(),point={x:Math.round(b.x+hit.x),y:Math.round(b.y+hit.y)},row={selector,pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',point,at:Date.now()};facts.nativeInputs.push(row);
   assert.equal(await native.testClick(point.x,point.y),true);await fixture.until(async()=>{row.events=await fixture.js('__mouse633Input.read()');return row.events.some(e=>e.type==='click'&&e.trusted&&e.matches);},'644 trusted '+selector);await fixture.frame();return row;
  }
  async function theme(value){if(await fixture.js('MouseTest.model.theme')!==value)await click('#theme-button');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'644 selected theme');assert.equal(nativeTheme.themeSource,value);await fixture.frame();}
@@ -77,9 +77,9 @@ module.exports=async ctx=>{
  async function refresh(){await click('#settings-filter-refresh');await fixture.until(()=>fixture.js('!document.querySelector("#settings-filter-refresh").disabled'),'644 filter refresh completed',30000);await adBlock.inFlight;return snapshot();}
  const hashes=state=>state.subscriptions.filter(row=>row.enabled).map(row=>[row.id,row.sha256]);
  try{
-  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),VERSION);assert.equal(process.env.CI,'true');assert.equal(facts.profile,path.resolve(process.env.MOUSE_TEST_PROFILE||''));
+  assert.ok((process.platform==='darwin'&&process.arch==='arm64')||(process.platform==='win32'&&process.arch==='x64'),'Supported installed platform/architecture');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),VERSION);assert.equal(process.env.CI,'true');assert.equal(facts.profile,path.resolve(process.env.MOUSE_TEST_PROFILE||''));
   if(read){const previous=JSON.parse(await fs.readFile(REPORT,'utf8'));assert.equal(previous.writeComplete,true);assert.equal(previous.awaitingRestart,true);assert.notEqual(previous.pid,process.pid);assert.equal(previous.profile,facts.profile);facts={...previous,phase:'read',ok:false,restart:{pid:process.pid,startedAt:Date.now(),initialNative:{source:nativeTheme.themeSource,dark:nativeTheme.shouldUseDarkColors},settings:settingsService.state(),subscriptions:snapshot()}};}
-  native=require('./mouse-native-menu.node');fixture=await createFixture({...ctx,nativeInput:native},'sync644-'+(read?'read':'write'),budget);
+  native=process.platform==='win32'?require('./mouse-windows-input.cjs').createWindowsInput():require('./mouse-native-menu.node');fixture=await createFixture({...ctx,nativeInput:native},'sync644-'+(read?'read':'write'),budget);
   server=http.createServer((req,res)=>{
    const url=new URL(req.url,'http://fixture'),page=/^\/page\/(\d+)\/$/.exec(url.pathname);res.setHeader('Cache-Control','no-store');
    if(page){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(themePage(Number(page[1])));return;}

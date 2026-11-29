@@ -16,7 +16,7 @@
     if(/not configured|storage is unavailable/i.test(text))return'Flash сейчас недоступен. Откройте его позже.';
     if(/size limit|Transfer exceeds/i.test(text))return'В этой версии можно передать до 100 ГБ за один раз.';
     if(/free disk space/i.test(text))return'В выбранной папке недостаточно свободного места.';
-    if(/safe file publication|hard links/i.test(text))return'Эта файловая система пока не поддерживает безопасное сохранение Flash. Выберите папку на внутреннем диске Mac; передача файлов ещё не началась.';
+    if(/safe file publication|hard links/i.test(text))return'Эта файловая система пока не поддерживает безопасное сохранение Flash. Выберите папку на локальном диске с поддержкой жёстких ссылок; передача файлов ещё не началась.';
     if(/another device|device or manifest mismatch/i.test(text))return'Продолжить эту передачу можно только с прежним устройством и тем же списком файлов.';
     if(/changed|checksum mismatch|missing/i.test(text))return'Выбранные или сохранённые данные изменились. Выберите файлы заново и создайте новую передачу.';
     if(/overwrite|already exists/i.test(text))return'В папке уже есть файл с таким именем. Выберите другую папку.';

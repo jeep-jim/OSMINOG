@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Independently verify installed Mac644 subscriptions and page-theme evidence."""
+"""Independently verify installed Mac/Windows644 subscriptions and page-theme evidence."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
 import importlib.util
 import json
 import math
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 from urllib.parse import urlsplit
 
@@ -58,12 +58,14 @@ def read_envelope(bound, expected_platform=None, expected_arch=None):
     names = ('mouse-644-sync.json', 'mouse-644-sync-write.json', 'mouse-644-sync-processes.json')
     facts, written, processes = [json.loads(bound(name)) for name in names]
     pid, write, restart = facts.get('pid'), facts.get('write', {}), facts.get('restart', {})
-    need((facts.get('platform'), facts.get('arch')) == ('darwin', 'arm64')
-         and expected_platform in (None, 'darwin') and expected_arch in (None, 'arm64'), '644 is Mac arm64 only')
+    platform, arch = facts.get('platform'), facts.get('arch')
+    need(platform in R.PLATFORMS and arch == R.PLATFORMS[platform]
+         and expected_platform in (None, platform) and expected_arch in (None, arch), 'unsupported or mismatched644 platform/architecture')
+    absolute_path = PureWindowsPath if platform == 'win32' else PurePosixPath
     need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('packaged') is True
          and facts.get('physicalUserDeviceVerified') is False and facts.get('phase') == 'read' and facts.get('ok') is True
          and facts.get('writeComplete') is True and facts.get('awaitingRestart') is False and type(pid) is int and pid > 0
-         and facts.get('writePid') == pid and PurePosixPath(facts.get('profile', '')).is_absolute(), 'not completed installed644 evidence')
+         and facts.get('writePid') == pid and absolute_path(facts.get('profile', '')).is_absolute(), 'not completed installed644 evidence')
     need(written.get('ok') is False and written.get('phase') == 'write' and written.get('writeComplete') is True
          and written.get('awaitingRestart') is True and written.get('write') == write, 'original native write receipt was replaced')
     for key in ('schema', 'version', 'platform', 'arch', 'packaged', 'physicalUserDeviceVerified', 'profile', 'pid', 'writePid'):
@@ -72,9 +74,9 @@ def read_envelope(bound, expected_platform=None, expected_arch=None):
         need(not any(row.get(key) for key in ('error', 'restoreError', 'cleanupError'))
              and row.get('cleanup', {}).get('restored') is True and row['cleanup'].get('desktopStateRestored') is True,
              'native fixture cleanup failed')
-    need(processes.get('schema') == 1 and processes.get('version') == VERSION and processes.get('platform') == 'darwin'
-         and processes.get('arch') == 'arm64' and processes.get('profile') == facts['profile']
-         and PurePosixPath(processes.get('executable', '')).is_absolute()
+    need(processes.get('schema') == 1 and processes.get('version') == VERSION and processes.get('platform') == platform
+         and processes.get('arch') == arch and processes.get('profile') == facts['profile']
+         and absolute_path(processes.get('executable', '')).is_absolute()
          and re.fullmatch('[a-f0-9]{64}', processes.get('executableSha256', ''))
          and processes.get('reportSha256') == sha(bound(names[0])), 'installed executable/profile/report binding differs')
     for phase, part, report, limit, native_limit, marker in (
@@ -97,7 +99,7 @@ def read_envelope(bound, expected_platform=None, expected_arch=None):
     inputs = facts.get('nativeInputs', [])
     need(inputs == written.get('nativeInputs') and isinstance(inputs, list) and inputs, 'native input ledger changed across restart')
     for value in inputs:
-        R.native_input(value, pid)
+        R.native_input(value, pid, platform)
     captures = facts.get('captures', [])
     need([c.get('filename') for c in captures] == list(CAPTURES) and written.get('captures') == captures[:-2],
          'native frame ledger differs')
@@ -475,7 +477,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         name = 'mouse-644-filters-' + theme + '.png'
         filter_ui(captures[name].get('ui', {}), theme, persisted)
         R.shell_capture(bound, captures[name], name, '#settings-dialog')
-    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': 'darwin', 'arch': 'arm64',
+    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': facts['platform'], 'arch': facts['arch'],
             'processes': {'writePid': facts['pid'], 'readPid': restart['pid']}, 'nativeCaptures': list(CAPTURES),
             'checks': list(TOKENS), 'liveGitHubVerified': False, 'physicalUserDeviceVerified': False,
             'artifacts': sorted(artifacts.values(), key=lambda item: item['file'])}
@@ -497,8 +499,8 @@ def run(directory, *, platform='darwin', arch='arm64'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--directory', type=Path, required=True)
-    parser.add_argument('--platform', choices=('darwin',), required=True)
-    parser.add_argument('--arch', choices=('arm64',), required=True)
+    parser.add_argument('--platform', choices=tuple(R.PLATFORMS), required=True)
+    parser.add_argument('--arch', choices=tuple(R.PLATFORMS.values()), required=True)
     args = parser.parse_args()
     run(args.directory, platform=args.platform, arch=args.arch)
     print('MOUSE_644_SYNC_ACCEPTANCE_PASS')

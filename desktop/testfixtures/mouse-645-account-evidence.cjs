@@ -20,10 +20,15 @@ function png() {
   return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-function envelope() {
+function envelope({platform = 'darwin', arch = platform === 'win32' ? 'x64' : 'arm64'} = {}) {
   const files = new Map(), runId = randomBytes(16).toString('hex'), origin = 'http://127.0.0.1:39002';
-  const executable = '/Applications/Mouse.app/Contents/MacOS/Mouse', executableSha256 = sha('unit binary only');
-  const profiles = ['/owned/device-one', '/owned/device-two'], started = Date.now(), issuer = generateKeyPairSync('ed25519');
+  const paths = platform === 'win32' ? path.win32 : path.posix;
+  const executable = platform === 'win32' ? 'C:\\Program Files\\Mouse\\Mouse Browser.exe' : '/Applications/Mouse.app/Contents/MacOS/Mouse', executableSha256 = sha('unit binary only');
+  const profiles = platform === 'win32' ? ['C:\\owned\\device-one', 'C:\\owned\\device-two'] : ['/owned/device-one', '/owned/device-two'];
+  const started = Date.now(), issuer = generateKeyPairSync('ed25519');
+  const observation = pid => platform === 'win32'
+    ? {source: 'Win32_Process', raw: JSON.stringify({ProcessId: pid, ParentProcessId: 999, ExecutablePath: executable})}
+    : {source: 'ps', raw: ' ' + pid + ' 999 ' + executable + '\n'};
   const serverPublicKey = issuer.publicKey.export({type: 'spki', format: 'der'}).toString('base64'), registryId = randomBytes(32).toString('base64url');
   const avatar = png(), avatarHash = sha(avatar); files.set('mouse-645-account-avatar.png', avatar);
   const devices = [1, 2].map(index => {
@@ -66,7 +71,7 @@ function envelope() {
   const marker = label => ({store: label ? 'private-fixture:' + runId + ':' + label : null,
     file: label ? 'private-fixture:' + runId + ':' + label : null});
   const absent = () => ({present: false, registrationPresent: false});
-  const credentials = id => ({present: true, storage: 'os', permission: '0600', realSafeStorage: true,
+  const credentials = id => ({present: true, storage: 'os', permission: platform === 'win32' ? 'not-posix' : '0600', realSafeStorage: true,
     plaintextSecretsAbsent: true, protectedSessionMatches: true, accountId: id, registrationPresent: false});
   const summary = id => ({available: true, phase: id ? 'authenticated' : 'guest', accountId: id,
     recoveryPending: false, touchIdAvailable: false, touchIdReason: 'MOUSE_TOUCH_ID_UNAVAILABLE', touchIdEnabled: false});
@@ -79,13 +84,13 @@ function envelope() {
     const guestIsolated = spec.profile !== null || ![0, 7].includes(spec.index), profileBase = profiles[spec.device - 1];
     const group = [null, 1, 2, 2, 4, 4, 6, null, 8, 9, 6, 6, 12][spec.index];
     const guestGeneration = group === null ? null : group.toString(16).repeat(32);
-    const guestDirectory = guestGeneration ? path.join(profileBase, 'mouse-guests', guestGeneration) : profileBase;
-    const userData = spec.profile !== null ? path.join(profileBase, 'mouse-accounts', String(spec.profile))
+    const guestDirectory = guestGeneration ? paths.join(profileBase, 'mouse-guests', guestGeneration) : profileBase;
+    const userData = spec.profile !== null ? paths.join(profileBase, 'mouse-accounts', String(spec.profile))
       : guestDirectory;
     const row = {schema: 1, version: VERSION, fixtureOnly: true, physicalUserDeviceVerified: false, runId,
       index: spec.index, label: spec.label, device: spec.device, pid: 1000 + spec.index, ppid: 999,
-      platform: 'darwin', arch: 'arm64', packaged: true, executable, executableSha256,
-      profileBase, userData, sessionStoragePath: path.join(userData, 'Partitions', 'osminog-browser'), guestIsolated,
+      platform, arch, packaged: true, executable, executableSha256,
+      profileBase, userData, sessionStoragePath: paths.join(userData, 'Partitions', 'osminog-browser'), guestIsolated,
       guestGeneration, guestDirectory,
       identityOrigin: 'http://127.0.0.1:39001', browserOrigin: origin, issuerSha256: sha(serverPublicKey),
       startedAt: started + spec.index * 1000, completedAt: started + spec.index * 1000 + 100,
@@ -102,7 +107,7 @@ function envelope() {
     row.written = written(label);
     const inputs = ['#desktops-button', '.desktop-card[data-desk="' + target + '"] .desk-open'].map((selector, i) => {
       const at = row.startedAt + 5 + i * 10, clientPoint = {x: 100 + i * 100, y: 700 - i * 100};
-      return {selector, action: 'click', source: 'CGEvent', pid: row.pid, webContentsId: 400 + index, posted: true,
+      return {selector, action: 'click', source: platform === 'win32' ? 'User32' : 'CGEvent', pid: row.pid, webContentsId: 400 + index, posted: true,
         at, observedAt: at + 2, contentBounds: {x: 4, y: 29, width: 1200, height: 794}, zoom: 1,
         clientPoint, point: {x: clientPoint.x + 4, y: clientPoint.y + 29},
         events: [{type: 'click', trusted: true, matches: true, selector, at: at + 1, x: clientPoint.x, y: clientPoint.y}]};
@@ -120,11 +125,11 @@ function envelope() {
     recoveryShown: true, recoveryLength: 43, credentials: credentials(id)};
   rows[0].avatar = {filename: 'mouse-645-account-avatar.png', bytes: avatar.length, sha256: avatarHash,
     width: 256, height: 256, encoder: 'electron.nativeImage.toPNG'};
-  rows[0].cookieStoreFile = path.join(rows[0].sessionStoragePath, 'Cookies');
+  rows[0].cookieStoreFile = paths.join(rows[0].sessionStoragePath, 'Cookies');
   rows[1].seeded = restored('G', true); rows[3].seeded = restoreClean();
   for (const index of [2, 4, 6, 9, 12]) rows[index].cleanGuest = clean();
   rows[2].dirtyGuest = {local: local('C', 'fixture-C'), privateMarker: marker('C'),
-    cookieStoreFile: path.join(rows[2].sessionStoragePath, 'Cookies')};
+    cookieStoreFile: paths.join(rows[2].sessionStoragePath, 'Cookies')};
   for (const index of [2, 4, 6, 10, 12]) rows[index].legacy = legacy();
   rows[10].restored = restoreClean();
   for (const index of [4, 6, 10, 12]) rows[index].retiredGuest = {previousDirectory: rows[2].userData,
@@ -141,24 +146,24 @@ function envelope() {
     const entered = {...row, completed: false, phase: 'coordinator'}, entry = bytes(entered);
     files.set(reportName(row.index), bytes(row)); files.set(reportName(row.index, '-entry'), entry);
     files.set(reportName(row.index, '-observed'), bytes({runId, index: row.index, pid: row.pid, ppid: 999,
-      executable, source: 'ps', raw: ' ' + row.pid + ' 999 ' + executable + '\n', observedAt: row.startedAt + 50, entrySha256: sha(entry)}));
+      executable, ...observation(row.pid), observedAt: row.startedAt + 50, entrySha256: sha(entry)}));
     files.set(reportName(row.index, '-exit'), bytes({schema: 1, runId, index: row.index, pid: row.pid, code: 0,
       failed: false, completed: true, transitionRequested: row.transitionRequested, endedAt: row.completedAt + 50, executableSha256}));
   }
-  const guard = {schema: 1, version: VERSION, runId, index: 12, pid: 2000, platform: 'darwin', arch: 'arm64', packaged: true,
+  const guard = {schema: 1, version: VERSION, runId, index: 12, pid: 2000, platform, arch, packaged: true,
     profileBase: profiles[0], executable, executableSha256, blockedAccountId: 2, selectedAccountId: null, guestIsolated: true,
     guestGeneration: rows[12].guestGeneration, guestDirectory: rows[12].userData,
     phase: 'guest', accountId: null, credentialsPresent: false, windowCount: 0, startedAt: started + 11500};
   const guardBytes = bytes(guard); files.set(reportName(12, '-guard'), guardBytes); files.set(reportName(12, '-guard-entry'), guardBytes);
-  files.set(reportName(12, '-guard-observed'), bytes({runId, index: 12, pid: guard.pid, source: 'ps', executable,
-    raw: ' ' + guard.pid + ' 999 ' + executable + '\n', entrySha256: sha(guardBytes), observedAt: guard.startedAt + 50}));
+  files.set(reportName(12, '-guard-observed'), bytes({runId, index: 12, pid: guard.pid, executable,
+    ...observation(guard.pid), entrySha256: sha(guardBytes), observedAt: guard.startedAt + 50}));
   files.set(reportName(12, '-guard-exit'), bytes({schema: 1, runId, index: 12, pid: guard.pid, code: 0,
     executableSha256, endedAt: guard.startedAt + 100}));
   const launches = [[0, 6], [7, 9], [10, 12]].map(([first, last], index) => {
     const log = 'mouse-645-account-run-' + index + '.log', raw = Buffer.from('Synthetic unit receipt only\n'); files.set(log, raw);
     return {first, last, pid: rows[first].pid, exitCode: 0, executable, flag: FLAG, elapsedMs: 1000, log, logSha256: sha(raw)};
   });
-  files.set('mouse-645-account-processes.json', bytes({schema: 1, version: VERSION, platform: 'darwin', arch: 'arm64',
+  files.set('mouse-645-account-processes.json', bytes({schema: 1, version: VERSION, platform, arch,
     fixtureOnly: true, physicalUserDeviceVerified: false, completed: true, runId, executable, executableSha256, profiles,
     identityOrigin: rows[0].identityOrigin, browserOrigin: origin, issuerSha256: sha(serverPublicKey), launches}));
   files.set('mouse-645-account-server.json', bytes({schema: 1, version: VERSION, runId, fixtureOnly: true, productionAccountsUsed: false,
