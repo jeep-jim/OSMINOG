@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {currentFooterControls}=require('./mouse-compact-smoke.cjs');
 const absent=()=>({widgetCount:0,scripts:[],styles:[],mediaPlayerAPI:'undefined',onMediaPlayerAPI:'undefined'});
-const currentUpdate=(patch={})=>({version:'6.0.46',state:{currentVersion:'6.0.46',phase:'current',availableVersion:'',...patch}});
+const currentUpdate=(patch={})=>({version:'6.0.47',state:{currentVersion:'6.0.47',phase:'current',availableVersion:'',...patch}});
 const inspect=(input,player=absent(),update=currentUpdate())=>currentFooterControls(input,player,update);
 const zeroBounds=()=>({x:0,right:0,y:0,bottom:0,w:0,h:0});
 const rows=()=>[
@@ -19,7 +19,7 @@ test('compact footer accepts player removal and only the verified inactive versi
  assert.throws(()=>inspect(input),/No other footer control is exempted/,'Unrelated hidden controls must still fail acceptance');
 });
 test('compact footer retains a visible actionable update for the unchanged geometry checks',()=>{
- for(const state of [{phase:'available',availableVersion:'6.0.47'},{phase:'downloading'},{phase:'ready'},{phase:'opened'},{phase:'installing'},{phase:'error',availableVersion:'6.0.47'}]){
+ for(const state of [{phase:'available',availableVersion:'6.0.48'},{phase:'downloading'},{phase:'ready'},{phase:'opened'},{phase:'installing'},{phase:'error',availableVersion:'6.0.48'}]){
   const input=rows(),version=input.at(-1);Object.assign(version,{hidden:false,x:100,right:170,y:875,bottom:897,w:70,h:22,hit:true});const before=structuredClone(input);
   assert.ok(inspect(input,absent(),currentUpdate(state)).includes(version));assert.deepEqual(input,before);
   for(const patch of [{hidden:true},{w:0},{h:0},{hit:false}]){const changed=structuredClone(input);Object.assign(changed.at(-1),patch);assert.throws(()=>inspect(changed,absent(),currentUpdate(state)),JSON.stringify({state,patch}));}
@@ -31,7 +31,7 @@ test('compact footer cannot exempt a missing, duplicated, falsely visible or non
   assert.ok(!inspect(rows(),absent(),currentUpdate({phase})).some(row=>row.id==='version-button'));
   for(const patch of [{hidden:false},{x:1},{right:1},{y:1},{bottom:1},{w:70},{h:22},{hit:true}]){const input=rows();Object.assign(input.at(-1),patch);assert.throws(()=>inspect(input,absent(),currentUpdate({phase})),JSON.stringify({phase,patch}));}
  }
- assert.ok(!inspect(rows(),absent(),currentUpdate({phase:'available',availableVersion:'6.0.46'})).some(row=>row.id==='version-button'),'An equal-version visual fixture is not an available release');
+ assert.ok(!inspect(rows(),absent(),currentUpdate({phase:'available',availableVersion:'6.0.47'})).some(row=>row.id==='version-button'),'An equal-version visual fixture is not an available release');
  for(const update of [undefined,{},currentUpdate({currentVersion:'6.0.44'}),currentUpdate({phase:'unknown'})])assert.throws(()=>currentFooterControls(rows(),absent(),update),'Unknown native state cannot justify a hidden announcement');
 });
 test('641 compact footer rejects the entire historical hidden player instead of exempting its zero-size buttons',()=>{

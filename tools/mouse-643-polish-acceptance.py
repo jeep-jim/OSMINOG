@@ -13,7 +13,7 @@ from urllib.parse import urlsplit, parse_qs
 _spec = importlib.util.spec_from_file_location('mouse643_native_pixels', Path(__file__).with_name('mouse-631-acceptance.py'))
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
-VERSION = '6.0.46'
+VERSION = '6.0.47'
 TOKENS = ('native643-mac-chrome-and-tab-shapes', 'native643-search-suggestions-and-address-tools',
           'native643-real-page-theme-and-restart')
 PLATFORMS = {'darwin': 'arm64', 'win32': 'x64'}

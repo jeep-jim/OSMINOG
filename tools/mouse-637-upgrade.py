@@ -22,9 +22,9 @@ import tempfile
 import time
 import urllib.request
 
-OLD_VERSIONS = {'darwin': '6.0.45', 'win32': '6.0.45', 'linux': '6.0.41'}
+OLD_VERSIONS = {'darwin': '6.0.45', 'win32': '6.0.46', 'linux': '6.0.41'}
 OLD_VERSION = OLD_VERSIONS.get(sys.platform, '6.0.41')
-CURRENT_VERSIONS = {'darwin': '6.0.46', 'win32': '6.0.46', 'linux': '6.0.44'}
+CURRENT_VERSIONS = {'darwin': '6.0.47', 'win32': '6.0.47', 'linux': '6.0.44'}
 VERSION = CURRENT_VERSIONS[sys.platform]
 CLEANUP_RETRY_SECONDS = 10.0
 METHOD = 'verified package replacement and actual old/new profile processes; retained629 gate tests updater'
@@ -33,10 +33,10 @@ BASELINES = {'darwin': {'name': 'Mouse-Browser-6.0.45-mac-arm64.dmg',
             'tag': 'quadro-macos-v6.0.45-arm64',
             'size': 132875239,
             'sha256': 'b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a'},
- 'win32': {'name': 'Mouse-Browser-6.0.45-Windows-x64.exe',
-           'tag': 'mouse-windows-v6.0.45-x64',
-           'size': 114874372,
-           'sha256': '019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e'},
+ 'win32': {'name': 'Mouse-Browser-6.0.46-Windows-x64.exe',
+           'tag': 'mouse-windows-v6.0.46-x64',
+           'size': 114883735,
+           'sha256': '28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808'},
  'linux': {'appimage': {'name': 'Mouse-Browser-6.0.41-Linux-x64.AppImage',
                         'tag': 'mouse-linux-v6.0.41-x64',
                         'size': 128822176,
@@ -45,6 +45,10 @@ BASELINES = {'darwin': {'name': 'Mouse-Browser-6.0.45-mac-arm64.dmg',
                    'tag': 'mouse-linux-v6.0.41-x64',
                    'size': 101395748,
                    'sha256': '42b1f88a013fffe8b786b1d2db910f3662b9f1f85f334a7042525e2a19571532'}}}
+RETAINED_WINDOWS_645 = {'name': 'Mouse-Browser-6.0.45-Windows-x64.exe',
+                        'tag': 'mouse-windows-v6.0.45-x64',
+                        'size': 114874372,
+                        'sha256': '019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e'}
 
 
 def require(condition, message):

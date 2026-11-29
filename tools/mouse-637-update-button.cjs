@@ -7,26 +7,33 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=r
 const path=require('node:path'),http=require('node:http'),net=require('node:net');
 const cp=require('node:child_process'),crypto=require('node:crypto');
 const {nativeHitTarget}=require(sync.existsSync(path.join(__dirname,'mouse-smoke-hit-target.cjs'))?'./mouse-smoke-hit-target.cjs':'../desktop/mouse-smoke-hit-target.cjs');
-function versionFor(platform){
+function versionFor(platform,baselineKind='current'){
  assert.ok(['darwin','win32','linux'].includes(platform));
- return platform==='darwin'?{from:'6.0.45',to:'6.0.46',source:'457566a0c8776f9f8d745d6321fc8add4004a5a5'}:
-  platform==='win32'?{from:'6.0.45',to:'6.0.46',source:'457566a0c8776f9f8d745d6321fc8add4004a5a5'}:
+ assert.ok(['current','retained45'].includes(baselineKind),'Unexpected native update baseline');
+ if(baselineKind==='retained45'){
+  assert.equal(platform,'win32','The retained45 route is Windows-only');
+  return{from:'6.0.45',to:'6.0.47',source:'457566a0c8776f9f8d745d6321fc8add4004a5a5'};
+ }
+ return platform==='darwin'?{from:'6.0.45',to:'6.0.47',source:'457566a0c8776f9f8d745d6321fc8add4004a5a5'}:
+  platform==='win32'?{from:'6.0.46',to:'6.0.47',source:'3b6971d74985c83369549c075ff7d1d8f0c7d432'}:
   {from:'6.0.43',to:'6.0.44',source:'926ad99ffa36e15068b713d110c127e1fa22565e'};
 }
 const {from:FROM,to:TO,source:SOURCE}=versionFor(process.platform);
 const UPDATER_BLOB='91ab363f926774825caf8055b2d3d81bf0d51264';
 const PREFIX='mouse-637-update-button-native',BUDGET=300000;
+const RETAINED_PREFIX='mouse-647-retained-645-update-button-native';
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const names={darwin:'mac-arm64.dmg',win32:'Windows-x64.exe',linux:'Linux-x64.AppImage'};
-const tags={darwin:'quadro-macos-v6.0.46-arm64',win32:'mouse-windows-v6.0.46-x64',linux:'mouse-linux-v6.0.44-x64'};
+const tags={darwin:'quadro-macos-v6.0.47-arm64',win32:'mouse-windows-v6.0.47-x64',linux:'mouse-linux-v6.0.44-x64'};
 const channels={darwin:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json',
  win32:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json',
  linux:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json'};
 function validateInput(input,platform=process.platform){
- const {from:FROM,to:TO,source:SOURCE}=versionFor(platform);
+ const baselineKind=input.baselineKind??'current';
+ const {from:FROM,to:TO,source:SOURCE}=versionFor(platform,baselineKind);
  assert.ok(Object.hasOwn(names,platform));assert.equal(input.fromVersion,FROM);assert.equal(input.version,TO);
- assert.equal(input.reportPrefix,PREFIX);
+ assert.equal(input.reportPrefix,baselineKind==='retained45'?RETAINED_PREFIX:PREFIX);
  for(const field of ['executable','profile','output','state','python'])assert.ok(path.isAbsolute(input[field]||''),field+' must be absolute');
  const c=input.candidate;assert.ok(c);assert.equal(c.version,TO);assert.equal(c.name,'Mouse-Browser-'+TO+'-'+names[platform]);
  assert.equal(c.url,'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/'+tags[platform]+'/'+c.name);
@@ -38,6 +45,13 @@ function validateInput(input,platform=process.platform){
 }
 function channelFor(candidate,platform=process.platform){
  return{schema:1,version:versionFor(platform).to,platform,arch:platform==='darwin'?'arm64':'x64',url:candidate.url,size:candidate.size,digest:'sha256:'+candidate.sha256,publishedAt:new Date().toISOString()};
+}
+async function openUpdateFromPredecessor(from,click,waitSettings){
+ if(['6.0.45','6.0.46'].includes(from)){
+  await click('#settings-button');await waitSettings();await click('#settings-sidebar-update');
+ }else{
+  assert.equal(from,'6.0.43','Unexpected predecessor update entry');await click('#version-button');
+ }
 }
 // Closed over arguments only: serialized into the old application's main process.
 function fixtureTransport(fetcher,route,requests){
@@ -176,8 +190,10 @@ async function evaluate(client,expression){const result=await client.send('Runti
 async function digest(file){const value=crypto.createHash('sha256');for await(const chunk of sync.createReadStream(file))value.update(chunk);return value.digest('hex');}
 async function main(input){
  validateInput(input);assert.equal(process.env.CI,'true');
+ const baselineKind=input.baselineKind??'current';
+ const {from:FROM,to:TO}=versionFor(process.platform,baselineKind),PREFIX=input.reportPrefix;
  const started=Date.now(),deadline=started+BUDGET;
- const facts={schema:1,ok:false,fromVersion:FROM,toVersion:TO,platform:process.platform,arch:process.arch,budgetMs:BUDGET,
+ const facts={schema:1,ok:false,fromVersion:FROM,toVersion:TO,baselineKind,platform:process.platform,arch:process.arch,budgetMs:BUDGET,
   physicalUserDeviceVerified:false,publicChannelDownloadVerified:false,method:'unchanged installed predecessor with CI-only fetch transport; native UI and stock installer',
   stage:'candidate-identity',baseline:input.baseline,package:input.candidate,nativeInputs:[],captures:[],fixtureRequests:[]};
  await fs.mkdir(input.output,{recursive:true});
@@ -245,13 +261,12 @@ async function main(input){
    await save();return row;
   }
   async function snapshot(label){
-   const filename='mouse-637-update-button-'+label+'.png',file=path.join(input.output,filename);
+   const filename=PREFIX.replace(/-native$/,'')+'-'+label+'.png',file=path.join(input.output,filename);
    const result=await evaluate(client,`(async()=>{const require=${rq},w=__mouse637Button.win;await w.webContents.executeJavaScript('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');const png=(await w.webContents.capturePage()).toPNG();require('node:fs').writeFileSync(${JSON.stringify(file)},png);return{filename:${JSON.stringify(filename)},bytes:png.length,sha256:require('node:crypto').createHash('sha256').update(png).digest('hex'),source:'installed shell compositor',width:png.readUInt32BE(16),height:png.readUInt32BE(20)};})()`);
    assert.ok(result.bytes>1000&&result.width>0&&result.height>0);facts.captures.push(result);await save();
   }
   const state=()=>evaluate(client,'__mouse637Button.updates&&({...__mouse637Button.updates.state})');
-  if(FROM==='6.0.45'){await click('#settings-button');await until(()=>shell('document.querySelector("#settings-dialog").open'),'published645 Settings opens');await click('#settings-sidebar-update');}
-  else await click('#version-button');
+  await openUpdateFromPredecessor(FROM,click,()=>until(()=>shell('document.querySelector("#settings-dialog").open'),'published predecessor Settings opens'));
   facts.available=await until(async()=>{const value=await state();if(value?.phase==='error')throw Error(value.error);return value?.phase==='available'&&value;},'actual636 discovers candidate');
   assert.equal(facts.available.currentVersion,FROM);assert.equal(facts.available.availableVersion,TO);assert.equal(facts.available.channel,'static');await snapshot('available');
   facts.stage='native-download';await click('#update-download');facts.downloaded=await until(async()=>{const value=await state();if(value?.phase==='error')throw Error(value.error);return value?.phase==='ready'&&value;},'actual636 validates downloaded candidate',60000);
@@ -296,5 +311,5 @@ async function main(input){
   for(const server of [fixture,profileFixture])if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
  }
 }
-module.exports={validateInput,channelFor,fixtureTransport,attachTransport,injection,ownedMacWindow,fitMacWindowBounds,prepareMacPredecessorWindow,macTargetPoint,versionFor,FROM,TO,SOURCE,UPDATER_BLOB,PREFIX};
+module.exports={validateInput,channelFor,openUpdateFromPredecessor,fixtureTransport,attachTransport,injection,ownedMacWindow,fitMacWindowBounds,prepareMacPredecessorWindow,macTargetPoint,versionFor,FROM,TO,SOURCE,UPDATER_BLOB,PREFIX,RETAINED_PREFIX};
 if(require.main===module)main(JSON.parse(process.argv[2]||'{}')).catch(error=>{console.error(error);process.exitCode=1;});

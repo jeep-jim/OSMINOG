@@ -24,15 +24,32 @@ import time
 spec = importlib.util.spec_from_file_location('mouse637_button_upgrade', Path(__file__).with_name('mouse-637-upgrade.py'))
 U = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(U)
-SOURCE = {'darwin': '457566a0c8776f9f8d745d6321fc8add4004a5a5',
-          'win32': '457566a0c8776f9f8d745d6321fc8add4004a5a5',
-          'linux': '926ad99ffa36e15068b713d110c127e1fa22565e'}[sys.platform]
+SOURCES = {'darwin': '457566a0c8776f9f8d745d6321fc8add4004a5a5',
+           'win32': '3b6971d74985c83369549c075ff7d1d8f0c7d432',
+           'linux': '926ad99ffa36e15068b713d110c127e1fa22565e'}
+SOURCE = SOURCES[sys.platform]
 UPDATER_BLOB = '91ab363f926774825caf8055b2d3d81bf0d51264'
-MARKER = {'darwin': 'MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS',
-          'win32': 'MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS',
-          'linux': 'MOUSE_644_REAL_643_TO_644_UPDATE_BUTTON_PASS'}[sys.platform]
+MARKERS = {'darwin': 'MOUSE_647_REAL_645_TO_647_UPDATE_BUTTON_PASS',
+           'win32': 'MOUSE_647_REAL_646_TO_647_UPDATE_BUTTON_PASS',
+           'linux': 'MOUSE_644_REAL_643_TO_644_UPDATE_BUTTON_PASS'}
+MARKER = MARKERS[sys.platform]
 NATIVE_MARKER = 'MOUSE_637_UPDATE_BUTTON_NATIVE_PASS'
 K = U.sibling('mouse-637-test-keychain.py')
+
+
+def baseline_selection(target_platform, kind='current'):
+    U.require(target_platform in SOURCES, 'Unexpected native update platform')
+    U.require(kind in ('current', 'retained45'), 'Unexpected native update baseline')
+    if kind == 'retained45':
+        U.require(target_platform == 'win32', 'The retained45 route is Windows-only')
+        return {'kind': kind, 'version': '6.0.45', 'source': SOURCES['darwin'],
+                'package': U.RETAINED_WINDOWS_645,
+                'prefix': 'mouse-647-retained-645-update-button',
+                'marker': 'MOUSE_647_RETAINED_645_TO_647_UPDATE_BUTTON_PASS'}
+    selected = U.BASELINES[target_platform]
+    return {'kind': kind, 'version': U.OLD_VERSIONS[target_platform], 'source': SOURCES[target_platform],
+            'package': selected['appimage'] if target_platform == 'linux' else selected,
+            'prefix': 'mouse-637-update-button', 'marker': MARKERS[target_platform]}
 
 
 def candidate_identity(candidate, target_platform):
@@ -41,7 +58,7 @@ def candidate_identity(candidate, target_platform):
     expected = 'Mouse-Browser-' + target_version + '-' + suffix
     U.require(candidate.name == expected, 'Native update candidate has another platform/version name')
     identity = U.package_identity(candidate)
-    tag = {'darwin': 'quadro-macos-v6.0.46-arm64', 'win32': 'mouse-windows-v6.0.46-x64', 'linux': 'mouse-linux-v6.0.44-x64'}[target_platform]
+    tag = {'darwin': 'quadro-macos-v6.0.47-arm64', 'win32': 'mouse-windows-v6.0.47-x64', 'linux': 'mouse-linux-v6.0.44-x64'}[target_platform]
     return {**identity, 'version': target_version, 'path': str(candidate),
             'url': 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/' + tag + '/' + expected}
 
@@ -64,7 +81,8 @@ def native(node, config, env, output):
     U.require(process.returncode == 0 and NATIVE_MARKER in text.splitlines(), 'Actual636 update-button process failed')
     report = output / (prefix + '.json')
     result = json.loads(report.read_text(encoding='utf-8'))
-    U.require(result.get('ok') is True and result.get('fromVersion') == U.OLD_VERSION
+    U.require(result.get('ok') is True and result.get('fromVersion') == config['fromVersion']
+              and result.get('baselineKind') == config['baselineKind']
               and result.get('toVersion') == U.VERSION and result.get('platform') == sys.platform,
               'Actual native update evidence has another identity')
     return {'pid': process.pid, 'exitCode': process.returncode, 'elapsedMs': round((time.monotonic() - started) * 1000),
@@ -246,7 +264,7 @@ def isolated_mac_native(config, env, output, root, facts, run_profile_update):
     processes = MacOwnedUpdateProcesses(config, root, env)
     U.require(not processes.snapshot(), 'Owned updater app must not be running before the keychain scope')
     report = output / 'mouse-637-keychain.json'
-    facts['keychainScope'] = {'enabled': True, 'boundary': 'oldWrite -> native45 -> native46 -> newRead',
+    facts['keychainScope'] = {'enabled': True, 'boundary': 'oldWrite -> native45 -> native47 -> newRead',
                              'oldWriteInsideScope': False, 'newReadBeforeRestore': False}
     proof = facts['keychainNativeExit'] = {'rawLifecycleVerified': False, 'profileNativeExitsVerified': False,
                                          'fourDistinctNativeProcessesVerified': False, 'ownedBundleEmpty': False,
@@ -318,14 +336,15 @@ def native_update_exits_verified(facts):
                and result[key].get('quit') is True for key in ('oldLifecycle', 'newLifecycle'))
 
 
-def transition(candidate, root, output, node, facts):
-    selected = U.BASELINES[sys.platform]
-    baseline = selected['appimage'] if sys.platform == 'linux' else selected
-    facts.update(schema=1, version=U.VERSION, fromVersion=U.OLD_VERSION, toVersion=U.VERSION,
+def transition(candidate, root, output, node, facts, *, baseline_kind='current'):
+    selected = baseline_selection(sys.platform, baseline_kind)
+    baseline, old_version, report_prefix = selected['package'], selected['version'], selected['prefix']
+    facts.update(schema=1, version=U.VERSION, fromVersion=old_version, toVersion=U.VERSION,
+                 baselineKind=selected['kind'],
                  platform=sys.platform, arch='arm64' if sys.platform == 'darwin' else 'x64', ok=False,
                  method='actual published636 native update buttons and actual637 profile restart',
                  physicalUserDeviceVerified=False, publicChannelDownloadVerified=False,
-                 baseline={**baseline, 'url': U.baseline_url(baseline), 'source': SOURCE, 'updaterBlobSHA': UPDATER_BLOB},
+                 baseline={**baseline, 'url': U.baseline_url(baseline), 'source': selected['source'], 'updaterBlobSHA': UPDATER_BLOB},
                  package=U.package_identity(candidate))
     old = U.download_baseline(baseline, root)
     profile = Path.home() / 'Library/Application Support/Trader OS' if sys.platform == 'darwin' else root / 'Existing636 profile'
@@ -339,13 +358,14 @@ def transition(candidate, root, output, node, facts):
     for key in ('ELECTRON_RUN_AS_NODE', 'APPIMAGE', 'APPDIR', 'GH_TOKEN', 'GITHUB_TOKEN'):
         env.pop(key, None)
     format_ = 'appimage' if sys.platform == 'linux' else None
-    prefix = 'mouse-637-update-button-profile' + ('-appimage' if format_ else '')
+    prefix = report_prefix + '-profile' + ('-appimage' if format_ else '')
+    facts['profilePrefix'] = prefix
     if sys.platform == 'darwin':
-        executable = U.mac_install(old, target, root, U.OLD_VERSION, 'button-old')
-        facts['oldInstallation'] = {'version': U.OLD_VERSION, 'target': str(target), 'codesignVerified': True}
+        executable = U.mac_install(old, target, root, old_version, 'button-old')
+        facts['oldInstallation'] = {'version': old_version, 'target': str(target), 'codesignVerified': True}
     elif sys.platform == 'win32':
         installer = U.sibling('mouse-windows-verify.py')
-        facts['oldInstallation'] = installer.install(old, target, env, output / 'mouse-637-update-button-old-install.log')
+        facts['oldInstallation'] = installer.install(old, target, env, output / (report_prefix + '-old-install.log'))
         executable = target / 'Mouse Browser.exe'
     else:
         target = root / 'Mouse Browser.AppImage'
@@ -363,13 +383,13 @@ def transition(candidate, root, output, node, facts):
     sentinel.chmod(0o600)
     facts['ownerSentinel'] = {'name': sentinel.name, 'sha256': U.sha256(sentinel)}
     config = {'executable': str(executable), 'profile': str(profile), 'output': str(output), 'state': str(state),
-              'version': U.VERSION, 'fromVersion': U.OLD_VERSION, 'candidate': candidate_identity(candidate, sys.platform),
+              'version': U.VERSION, 'fromVersion': old_version, 'baselineKind': selected['kind'], 'candidate': candidate_identity(candidate, sys.platform),
               'baseline': facts['baseline'], 'ownerSentinel': facts['ownerSentinel'], 'python': sys.executable,
-              'reportPrefix': 'mouse-637-update-button-native'}
+              'reportPrefix': report_prefix + '-native'}
     if format_:
         config['packageFormat'] = format_
     def run_profile_update():
-        facts['oldWrite'] = U.probe(node, executable, profile, state, output, env, 'write', U.OLD_VERSION, prefix, format_)
+        facts['oldWrite'] = U.probe(node, executable, profile, state, output, env, 'write', old_version, prefix, format_)
         if sys.platform == 'darwin':
             facts['keychainScope']['oldWriteInsideScope'] = True
             writer = facts['oldWrite']['result']
@@ -412,7 +432,9 @@ def transition(candidate, root, output, node, facts):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('package', type=Path)
+    parser.add_argument('--baseline', choices=('current', 'retained45'), default='current')
     args = parser.parse_args(argv)
+    selected = baseline_selection(sys.platform, args.baseline)
     U.require(sys.platform in U.BASELINES and os.environ.get('CI') == 'true', 'Owned native CI runner required')
     U.require(platform.machine().lower() in ('arm64', 'aarch64') if sys.platform == 'darwin'
               else platform.machine().lower() in ('x86_64', 'amd64'), 'Native update architecture differs')
@@ -428,14 +450,14 @@ def main(argv=None):
     output, facts = Path.cwd(), {'ok': False}
     try:
         with U.owned_upgrade_directory(facts, prefix='mouse637-button-', native_exit_check=native_update_exits_verified) as root:
-            transition(candidate, root, output, node, facts)
+            transition(candidate, root, output, node, facts, baseline_kind=args.baseline)
     except Exception as error:
         facts['ok'] = False
         facts['error'] = {'type': type(error).__name__, 'message': str(error)}
         raise
     finally:
-        (output / 'mouse-637-update-button.json').write_text(json.dumps(facts, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(MARKER, flush=True)
+        (output / (selected['prefix'] + '.json')).write_text(json.dumps(facts, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(selected['marker'], flush=True)
     return 0
 
 

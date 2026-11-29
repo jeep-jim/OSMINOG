@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 test('Owner-approved Mouse645 advances on Mac and Windows; Linux stays642',()=>{
- assert.equal(require('./mouse-build.cjs').extraMetadata.version,'6.0.46');
- assert.equal(require('./mouse-windows-build.cjs').extraMetadata.version,'6.0.46');
+ assert.equal(require('./mouse-build.cjs').extraMetadata.version,'6.0.47');
+ assert.equal(require('./mouse-windows-build.cjs').extraMetadata.version,'6.0.47');
  assert.equal(require('./mouse-linux-build.cjs').extraMetadata.version,'6.0.42');
  for(const name of ['mouse-windows.yml','mouse-windows-update-helper.yml']){
   const source=fs.readFileSync(path.join(__dirname,'../.github/workflows',name),'utf8');
@@ -22,5 +22,5 @@ test('Mac645 retains643 native proof and both real feature backends',()=>{
  const files=require('./mouse-build.cjs').files;
  for(const file of ['mouse-643-*.cjs','!mouse-643-*.test.cjs','mouse-search-suggestions.cjs','mouse-address-tools.cjs'])assert.ok(files.includes(file),file);
  const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/mouse-macos.yml'),'utf8');
- for(const token of ['polish643','MOUSE_643_POLISH_WRITE_PASS','MOUSE_643_POLISH_NATIVE_PASS','MOUSE_646_REAL_645_TO_646_PROFILE_PASS','MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS','MOUSE_646_REAL_629_TO_646_REPLACE_RELAUNCH_PROFILE_PASS'])assert.ok(workflow.includes(token),token);
+ for(const token of ['polish643','MOUSE_643_POLISH_WRITE_PASS','MOUSE_643_POLISH_NATIVE_PASS','MOUSE_647_REAL_645_TO_647_PROFILE_PASS','MOUSE_647_REAL_645_TO_647_UPDATE_BUTTON_PASS','MOUSE_647_REAL_629_TO_647_REPLACE_RELAUNCH_PROFILE_PASS'])assert.ok(workflow.includes(token),token);
 });

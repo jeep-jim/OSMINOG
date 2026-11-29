@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "version": "6.0.46",
+  "status": "PASS",
+  "platform": "win32",
+  "arch": "x64",
+  "source": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+  "sourceMerge": "e8f14d233b665b8449fc4e1ad7843f2340a9e550",
+  "sourcePR": 232,
+  "package": {
+    "name": "Mouse-Browser-6.0.46-Windows-x64.exe",
+    "tag": "mouse-windows-v6.0.46-x64",
+    "size": 114883735,
+    "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/Mouse-Browser-6.0.46-Windows-x64.exe"
+  },
+  "releaseId": 462433838,
+  "assetId": 808776039,
+  "publishedAt": "2026-11-29T15:04:04Z",
+  "publisher": {
+    "commit": "cf3af76e9a28964c4bcb31108c9b2dcd5ba405e1",
+    "run": 46270981247,
+    "attempt": 1,
+    "job": 141372193802,
+    "conclusion": "success",
+    "artifact": 15316675365,
+    "artifactBytes": 142339669,
+    "artifactSHA256": "87517af04a0178c8ccbfc829a106f8f78fbfe07cdac4b3e0cbd8571f72792847"
+  },
+  "verification": {
+    "github": {
+      "finishedAt": "2026-11-29T15:07:17.197823+00:00",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/Mouse-Browser-6.0.46-Windows-x64.exe",
+      "head": {
+        "status": 200,
+        "length": 114883735,
+        "finalHost": "release-assets.githubusercontent.com",
+        "contentType": "application/octet-stream"
+      },
+      "range": {
+        "status": 206,
+        "bytes": 32,
+        "contentRange": "bytes 0-31/114883735",
+        "finalHost": "release-assets.githubusercontent.com",
+        "mzPrefix": true
+      },
+      "bytes": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+      "authenticationUsed": false
+    },
+    "website": {
+      "finishedAt": "2026-11-29T15:14:51.187126+00:00",
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+      "head": {
+        "status": 200,
+        "length": 114883735,
+        "contentType": "application/octet-stream"
+      },
+      "range": {
+        "status": 206,
+        "contentRange": "bytes 0-31/114883735",
+        "bytes": 32,
+        "mzPrefix": true
+      },
+      "bytes": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+      "redirects": 0,
+      "metadataStableAcrossStreaming": true
+    },
+    "freshRawArtifactsVerified": 307,
+    "freshVerificationSHA256": "5195125d8428acd78e2ac3c2401f781e5132f2c6fc0b3b7604293edf61950630"
+  },
+  "scope": "Published immutable Windows6.0.46 predecessor for new release acceptance; does not declare Mac6.0.46 published",
+  "physicalUserDeviceVerified": false
+}

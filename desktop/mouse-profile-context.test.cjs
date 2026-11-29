@@ -5,7 +5,7 @@ const {exportWorkspace}=require('./mouse-config-sync.cjs');
 async function fixture(t){const base=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-profile-context-'));t.after(()=>fs.rm(base,{recursive:true,force:true}));return base;}
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
 test('private JSON atomically replaces the exact record after transient Windows rename denials',async t=>{
- const base=await fixture(t),file=path.join(base,'receipt.json'),old={completed:false},next={completed:true,version:'6.0.46'};await fs.writeFile(file,JSON.stringify(old));const rename=fs.rename;let attempts=0;
+ const base=await fixture(t),file=path.join(base,'receipt.json'),old={completed:false},next={completed:true,version:'6.0.47'};await fs.writeFile(file,JSON.stringify(old));const rename=fs.rename;let attempts=0;
  t.mock.method(fs,'rename',async(source,target)=>{if(target===file){attempts++;assert.deepEqual(await read(file),old);if(attempts<3)throw Object.assign(Error('injected Windows sharing denial'),{code:attempts===1?'EPERM':'EBUSY'});}return rename(source,target);});
  await writePrivateJSON(file,next,{platform:'win32'});assert.equal(attempts,3);assert.deepEqual(await read(file),next);assert.deepEqual(await fs.readdir(base),['receipt.json']);
 });

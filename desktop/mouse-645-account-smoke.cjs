@@ -9,7 +9,7 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 
-const VERSION = '6.0.46';
+const VERSION = '6.0.47';
 const FLAG = '--mouse-645-account-smoke';
 const STAGE_FILE = 'mouse-645-account-stage.json';
 const COOKIE = 'mouse645_profile';
@@ -89,6 +89,67 @@ function accountControlsReadback(scope = globalThis) {
     editorInRail: !!editor?.closest('.settings-sidebar-footer'),
     avatarAboveName: !!avatar && !!name && avatar.getBoundingClientRect().bottom <= name.getBoundingClientRect().top,
     flashFits: !!flash && flash.scrollWidth <= flash.clientWidth + 1 && flash.scrollHeight <= flash.clientHeight + 1};
+}
+// Serialized into the installed renderer. Observe the real clear-key delivery;
+// never assign the field value or retain input data/password characters.
+function installAccountInputClearProbe(selector, scope = globalThis) {
+  scope.__mouse646AccountInput?.dispose();
+  const document = scope.document, input = document.querySelector(selector);
+  if (!input || document.activeElement !== input || typeof input.value !== 'string') throw Error('Account fixture input is not focused');
+  const initiallyEmpty = input.value.length === 0, events = [];
+  let keyDown = false, keyUp = false, clearInput = false;
+  const listener = event => {
+    if (event.target !== input || event.isTrusted !== true) return;
+    if ((event.type === 'keydown' || event.type === 'keyup') && event.key === 'Backspace') {
+      if (event.type === 'keydown') keyDown = true;
+      else if (keyDown) keyUp = true;
+      if (events.length < 8) events.push({type: event.type, key: 'Backspace', trusted: true, matches: true});
+    } else if (event.type === 'input' && event.inputType === 'deleteContentBackward' && keyDown) {
+      if (input.value.length === 0) clearInput = true;
+      if (events.length < 8) events.push({type: 'input', inputType: 'deleteContentBackward', trusted: true, matches: true});
+    }
+  };
+  const probe = {read() {
+    const sameNode = document.querySelector(selector) === input, focused = document.activeElement === input,
+      empty = input.value.length === 0, collapsed = input.selectionStart === 0 && input.selectionEnd === 0;
+    return {sameNode, focused, empty, collapsed, initiallyEmpty, keyDown, keyUp, clearInput,
+      ready: sameNode && focused && empty && collapsed && keyDown && keyUp && (initiallyEmpty || clearInput), events: events.slice()};
+  }, dispose() {
+    for (const type of ['keydown', 'keyup', 'input']) document.removeEventListener(type, listener, true);
+    if (scope.__mouse646AccountInput === probe) delete scope.__mouse646AccountInput;
+  }};
+  for (const type of ['keydown', 'keyup', 'input']) document.addEventListener(type, listener, true);
+  scope.__mouse646AccountInput = probe;
+  return true;
+}
+async function replaceAccountFixtureInput({selector, value, webContents, js, until, proof, platform = process.platform, now = Date.now}) {
+  const started = now(), remaining = () => {
+    const left = 12000 - (now() - started);
+    if (left <= 0) throw Error('Account fixture timeout: account fixture input delivery');
+    return left;
+  };
+  const row = {selector, cleared: false, inserted: false, exactValueVerified: false};
+  (proof.fieldInputs ||= []).push(row);
+  const read = () => js('globalThis.__mouse646AccountInput?.read()');
+  try {
+    await until(() => js('document.activeElement===document.querySelector(' + JSON.stringify(selector) + ')'),
+      'account fixture input focus', remaining());
+    await js('(' + installAccountInputClearProbe.toString() + ')(' + JSON.stringify(selector) + ')');
+    for (const type of ['keyDown', 'keyUp']) webContents.sendInputEvent({type, keyCode: 'A', modifiers: [platform === 'darwin' ? 'meta' : 'control']});
+    for (const type of ['keyDown', 'keyUp']) webContents.sendInputEvent({type, keyCode: 'Backspace'});
+    // Electron44 sendInputEvent is void; insertText uses a separate renderer
+    // IPC. Its Promise cannot acknowledge the earlier keyboard queue.
+    await until(async () => { row.clearAck = await read(); return row.clearAck?.ready === true; },
+      'account fixture clear key delivery', remaining());
+    row.cleared = true;
+    remaining();
+    await webContents.insertText(value); row.inserted = true;
+    await until(() => js('document.querySelector(' + JSON.stringify(selector) + ').value===' + JSON.stringify(value)),
+      'account fixture field input', remaining());
+    row.exactValueVerified = true;
+  } finally {
+    await js('globalThis.__mouse646AccountInput?.dispose();true');
+  }
 }
 function presentationReadback(scope = globalThis) {
   const model = scope.MouseTest?.model, transition = scope.MouseDesktopSlide?.last;
@@ -647,10 +708,7 @@ async function smoke(ctx) {
   }
   async function controlsInput(selector, value, proof) {
     await controlsClick(selector, proof);
-    for (const type of ['keyDown', 'keyUp']) win.webContents.sendInputEvent({type, keyCode: 'A', modifiers: [process.platform === 'darwin' ? 'meta' : 'control']});
-    for (const type of ['keyDown', 'keyUp']) win.webContents.sendInputEvent({type, keyCode: 'Backspace'});
-    await win.webContents.insertText(value);
-    await until(() => js('document.querySelector(' + JSON.stringify(selector) + ').value===' + JSON.stringify(value)), 'account fixture field input');
+    await replaceAccountFixtureInput({selector, value, webContents: win.webContents, js, until, proof});
   }
   async function controlsOpen(proof) {
     if (!(await controlsRead()).settingsOpen) await controlsClick('#settings-button', proof);
@@ -950,6 +1008,8 @@ module.exports.verifyRecoveryClipboard = verifyRecoveryClipboard;
 module.exports.stateSummary = stateSummary;
 module.exports.pageReadback = pageReadback;
 module.exports.accountControlsReadback = accountControlsReadback;
+module.exports.installAccountInputClearProbe = installAccountInputClearProbe;
+module.exports.replaceAccountFixtureInput = replaceAccountFixtureInput;
 module.exports.recordStartupGuard = recordStartupGuard;
 module.exports.slotOccupancy = slotOccupancy;
 module.exports.prepareAccountWindow = prepareAccountWindow;

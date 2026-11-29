@@ -26,7 +26,7 @@ import uuid
 import urllib.request
 import zlib
 
-VERSION = "6.0.46"
+VERSION = "6.0.47"
 PRIVATE_MARKER = "MOUSE_WINDOWS_PRIVATE_SENTINEL_629"
 BASELINE_629_WRITE_MARKERS = [
     "MOUSE_WINDOWS_NATIVE_PAGES_NAVIGATION_PASS",
@@ -828,7 +828,7 @@ def version_upgrade(installer: Path, root: Path, env: dict, output: Path) -> dic
         raise RuntimeError("Updated application did not preserve the real629 profile")
     if old_write["pid"] == read["pid"] or old_report["pid"] == new_report["pid"]:
         raise RuntimeError("Version replacement did not use distinct native processes")
-    print("MOUSE_646_WINDOWS_REAL_629_TO_646_PROFILE_PASS", flush=True)
+    print("MOUSE_647_WINDOWS_REAL_629_TO_647_PROFILE_PASS", flush=True)
     return {"ok": True, "fromVersion": "6.0.29", "toVersion": VERSION,
             "method": "NSIS replacement followed by native profile READ; actual updater tested separately",
             "baseline": {"url": baseline_url, "size": received, "sha256": digest.hexdigest()},
@@ -934,15 +934,25 @@ def main(argv=None) -> int:
         save()
         button = run_logged([sys.executable, str(Path(__file__).with_name("mouse-637-update-button.py")), str(installer)], env,
                             output / "mouse-637-update-button.log", 720)
-        verify_markers(button.pop("output"), ["MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS"])
-        button.update(requiredMarkers=["MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS"],
+        verify_markers(button.pop("output"), ["MOUSE_647_REAL_646_TO_647_UPDATE_BUTTON_PASS"])
+        button.update(requiredMarkers=["MOUSE_647_REAL_646_TO_647_UPDATE_BUTTON_PASS"],
                       logSha256=sha256(output / "mouse-637-update-button.log"), reportSha256=sha256(output / "mouse-637-update-button.json"))
         evidence["checks"]["updateFrom638"] = button
         save()
+        retained_prefix = "mouse-647-retained-645-update-button"
+        retained_button = run_logged([sys.executable, str(Path(__file__).with_name("mouse-637-update-button.py")),
+                                      str(installer), "--baseline", "retained45"], env,
+                                     output / (retained_prefix + ".log"), 720)
+        verify_markers(retained_button.pop("output"), ["MOUSE_647_RETAINED_645_TO_647_UPDATE_BUTTON_PASS"])
+        retained_button.update(requiredMarkers=["MOUSE_647_RETAINED_645_TO_647_UPDATE_BUTTON_PASS"],
+                               logSha256=sha256(output / (retained_prefix + ".log")),
+                               reportSha256=sha256(output / (retained_prefix + ".json")))
+        evidence["checks"]["retained45Update"] = retained_button
+        save()
         fresh = run_logged([sys.executable, str(Path(__file__).with_name("mouse-637-upgrade.py")), str(installer)], env,
                            output / "mouse-637-upgrade.log", 480)
-        verify_markers(fresh.pop("output"), ["MOUSE_646_REAL_645_TO_646_PROFILE_PASS"])
-        fresh["requiredMarkers"] = ["MOUSE_646_REAL_645_TO_646_PROFILE_PASS"]
+        verify_markers(fresh.pop("output"), ["MOUSE_647_REAL_646_TO_647_PROFILE_PASS"])
+        fresh["requiredMarkers"] = ["MOUSE_647_REAL_646_TO_647_PROFILE_PASS"]
         fresh["reportSha256"] = sha256(output / "mouse-637-upgrade.json")
         evidence["checks"]["freshUpgrade"] = fresh
         save()

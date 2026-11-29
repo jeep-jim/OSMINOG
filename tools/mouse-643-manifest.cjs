@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const sha=raw=>crypto.createHash('sha256').update(raw).digest('hex');
 function bind(directory,platform,arch,wrapper){
  const file='mouse-643-polish-acceptance.json',raw=fs.readFileSync(path.join(directory,file)),accepted=JSON.parse(raw);
- assert.equal(accepted.schema,1);assert.equal(accepted.version,'6.0.46');assert.equal(accepted.platform,platform);assert.equal(accepted.arch,arch);assert.equal(accepted.ok,true);
+ assert.equal(accepted.schema,1);assert.equal(accepted.version,'6.0.47');assert.equal(accepted.platform,platform);assert.equal(accepted.arch,arch);assert.equal(accepted.ok,true);
  assert.ok((platform==='darwin'&&arch==='arm64')||(platform==='win32'&&arch==='x64'),'Supported643 platform/architecture');
  assert.equal(accepted.physicalUserDeviceVerified,false);assert.equal(accepted.externalSearchProviderVerified,false);
  assert.deepEqual(accepted.checks,['native643-'+(platform==='win32'?'windows':'mac')+'-chrome-and-tab-shapes','native643-search-suggestions-and-address-tools','native643-real-page-theme-and-restart']);

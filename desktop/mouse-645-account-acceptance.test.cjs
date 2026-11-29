@@ -40,12 +40,12 @@ test('startup diagnostics preserve relaunch and known crypto failures without ex
 test('startup log collection stays inside owned profile logs and refuses linked log files', async t => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(),'mouse-645-startup-'));t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
   const profile=path.join(base,'profile'),output=path.join(base,'output'),account=path.join(profile,'mouse-accounts','2');
-  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY 6.0.46\nsecret=not-exported');
+  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY 6.0.47\nsecret=not-exported');
   fs.writeFileSync(path.join(profile,'Local State'),'secret-state-never-read');
   const outside=path.join(base,'outside.log');fs.writeFileSync(outside,'MOUSE_APP_QUIT\n');fs.symlinkSync(outside,path.join(account,'mouse-startup.log'));
   const report=await S.collectStartupLogs([profile],output,'fixture-run');
   assert.equal(report.diagnosticOnly,true);assert.equal(report.logs.length,2);
-  assert.deepEqual(report.logs[0].events,['MOUSE_READY 6.0.46']);assert.equal(report.logs[1].unavailable,true);
+  assert.deepEqual(report.logs[0].events,['MOUSE_READY 6.0.47']);assert.equal(report.logs[1].unavailable,true);
   const saved=fs.readFileSync(path.join(output,'mouse-645-account-startup-diagnostics.json'),'utf8');
   assert.ok(!saved.includes('secret'));assert.ok(!saved.includes('MOUSE_APP_QUIT'));assert.ok(!saved.includes('Local State'));
 });

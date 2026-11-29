@@ -1,5 +1,5 @@
 'use strict';
-// Installed, two-process acceptance for the combined 6.0.46 interface features.
+// Installed, two-process acceptance for the combined 6.0.47 interface features.
 // Only the CI-owned profile, loopback PCM audio and a locally generated extension
 // are used. Product commands still originate in the actual native shell/guest UI.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
@@ -9,7 +9,8 @@ const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');
 const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./mouse-smoke-frames.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
-const VERSION='6.0.46',REPORT='mouse-637-features.json',BUDGET=240000;
+const {installAccountInputClearProbe}=require('./mouse-645-account-smoke.cjs');
+const VERSION='6.0.47',REPORT='mouse-637-features.json',BUDGET=240000;
 
 function ownedWave(frequency=440){
  const rate=8000,seconds=45,samples=rate*seconds,data=Buffer.alloc(44+samples*2);
@@ -111,7 +112,21 @@ module.exports=async ctx=>{
   await fixture.frame();return entry;
  }
  async function key(keyCode,modifiers=[]){win.webContents.sendInputEvent({type:'keyDown',keyCode,modifiers});win.webContents.sendInputEvent({type:'keyUp',keyCode,modifiers});await fixture.frame()}
- async function text(selector,value){await click(selector);await key('A',[process.platform==='darwin'?'meta':'control']);await key('Backspace');if(value)await win.webContents.insertText(value);await fixture.until(()=>fixture.js(`document.querySelector(${JSON.stringify(selector)}).value===${JSON.stringify(value)}`),'637 text input');return{value,events:await fixture.js('__mouse633Input.read()')}}
+ async function text(selector,value){
+  await click(selector);
+  const started=Date.now(),remaining=()=>{const left=10000-(Date.now()-started);if(left<=0)throw Error('637 text input delivery exceeded its existing deadline');return left;};
+  const row={selector,cleared:false,inserted:false,exactValueVerified:false};(facts.fieldInputs??=[]).push(row);
+  try{
+   await fixture.until(()=>fixture.js(`document.activeElement===document.querySelector(${JSON.stringify(selector)})`),'637 text input focus',remaining());
+   await fixture.js(`(${installAccountInputClearProbe.toString()})(${JSON.stringify(selector)})`);
+   await key('A',[process.platform==='darwin'?'meta':'control']);await key('Backspace');
+   await fixture.until(async()=>{row.clearAck=await fixture.js('globalThis.__mouse646AccountInput?.read()');return row.clearAck?.ready===true;},'637 text clear key delivery',remaining());
+   row.cleared=true;remaining();
+   if(value){await win.webContents.insertText(value);row.inserted=true;}
+   await fixture.until(()=>fixture.js(`document.querySelector(${JSON.stringify(selector)}).value===${JSON.stringify(value)}`),'637 text input',remaining());
+   row.exactValueVerified=true;return{value,events:await fixture.js('__mouse633Input.read()')};
+  }finally{await fixture.js('globalThis.__mouse646AccountInput?.dispose();true');}
+ }
  async function openLanguageChooser(){
   const previous=await fixture.js('({open:document.querySelector("#settings-dialog").open,page:document.querySelector(".settings-nav-item[aria-current=page]")?.dataset.settingsPage})');
   if(!previous.open){await click('#settings-button');await fixture.until(()=>fixture.js('document.querySelector("#settings-dialog").open'),'locale settings open');}
@@ -127,11 +142,22 @@ module.exports=async ctx=>{
   const selector='.divider[data-path=""]'+(square?' > .divider-hit':'');await focus();const hit=await fixture.js(`(()=>{const target=document.querySelector(${JSON.stringify(selector)});return (${nativeHitTarget.toString()})(target,{yFraction:${square?'10/Math.max(1,target.getBoundingClientRect().height)':'.5'}})})()`);assert.equal(hit.ready,true);
   await fixture.js(`(()=>{const target=document.querySelector(${JSON.stringify(selector)}),events=[];const listener=e=>events.push({type:e.type,trusted:e.isTrusted,matches:e.target===target||target.contains(e.target),at:Date.now()});for(const type of ['pointerdown','pointerup'])document.addEventListener(type,listener,true);globalThis.__mouse637Resize={events,dispose(){for(const type of ['pointerdown','pointerup'])document.removeEventListener(type,listener,true)}};})()`);
   const origin=win.getContentBounds(),from={x:Math.round(origin.x+hit.x),y:Math.round(origin.y+hit.y)},to={x:Math.round(from.x+dx),y:Math.round(from.y+dy)};
-  try{assert.equal(await nativeInput.testMouse(from.x,from.y,0),true);for(let i=1;i<=8;i++){await nativeInput.testMouse(Math.round(from.x+dx*i/8),Math.round(from.y+dy*i/8),1);await sleep(15)}}
-  finally{assert.equal(await nativeInput.testMouse(to.x,to.y,2),true)}
-  await fixture.frame();const events=await fixture.js('__mouse637Resize.events');await fixture.js('__mouse637Resize.dispose();delete globalThis.__mouse637Resize');
-  assert.ok(events.some(e=>e.type==='pointerdown'&&e.trusted&&e.matches));assert.ok(events.some(e=>e.type==='pointerup'&&e.trusted));
-  const entry={selector,action:'drag',from,to,pid:process.pid,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',events};facts.nativeInputs.push(entry);return entry;
+  const entry={selector,action:'drag',from,to,pid:process.pid,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',events:[]};facts.nativeInputs.push(entry);let failure;
+  try{
+   try{assert.equal(await nativeInput.testMouse(from.x,from.y,0),true);for(let i=1;i<=8;i++){await nativeInput.testMouse(Math.round(from.x+dx*i/8),Math.round(from.y+dy*i/8),1);await sleep(15)}}
+   finally{assert.equal(await nativeInput.testMouse(to.x,to.y,2),true)}
+   await fixture.frame();
+   // Frames do not acknowledge OS input delivery. Observe the original trusted
+   // predicates within fixture.until's existing shared deadline before disposal.
+   await fixture.until(async()=>{entry.events=await fixture.js('__mouse637Resize.events');return entry.events.some(e=>e.type==='pointerdown'&&e.trusted&&e.matches)&&entry.events.some(e=>e.type==='pointerup'&&e.trusted);},'637 divider trusted pointer down and up');
+   const events=entry.events;assert.ok(events.some(e=>e.type==='pointerdown'&&e.trusted&&e.matches));assert.ok(events.some(e=>e.type==='pointerup'&&e.trusted));
+  }catch(cause){failure=cause;entry.error={message:cause.message};}
+  finally{
+   try{entry.events=await fixture.js('__mouse637Resize.events');}catch(cause){entry.readbackError=cause.message;failure||=cause;}
+   try{await fixture.js('__mouse637Resize.dispose();delete globalThis.__mouse637Resize');}catch(cause){entry.cleanupError=cause.message;failure||=cause;}
+   if(failure)entry.error||={message:failure.message};
+  }
+  if(failure)throw failure;return entry;
  }
  async function witness(record){
   const local=await fixture.pageJS(record,`(()=>{const e=document.querySelector('#native-witness'),r=e.getBoundingClientRect();return{point:{x:r.x+r.width/2,y:r.y+r.height/2},color:getComputedStyle(e).backgroundColor}})()`),native=fixture.nativeState(record);

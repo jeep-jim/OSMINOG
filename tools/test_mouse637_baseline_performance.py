@@ -212,7 +212,7 @@ class BaselineProvenanceTests(unittest.TestCase):
 
         self.assertIs(actual['ok'], True)
         self.assertEqual((actual['version'], actual['platform'], actual['arch']),
-                         ('6.0.46', 'darwin', 'arm64'))
+                         ('6.0.47', 'darwin', 'arm64'))
         self.assertEqual({'version': actual['baselineVersion'], 'source': actual['baselineSource'],
                           'package': actual['baseline']},
                          {'version': accepted['version'], 'source': accepted['source']['head'],

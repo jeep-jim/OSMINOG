@@ -16,7 +16,7 @@ class Windows645Binding(unittest.TestCase):
             root = Path(temporary)
             executable = root / 'installed fixture.exe'
             executable.write_bytes(b'synthetic binding contract only')
-            record = {'ok': True, 'version': '6.0.46', 'platform': 'win32', 'arch': 'x64',
+            record = {'ok': True, 'version': '6.0.47', 'platform': 'win32', 'arch': 'x64',
                       'checks': {'installation': {'executable': str(executable), 'executableSha256': S.sha(executable)}}}
             report = root / 'mouse-windows-verification.json'
             report.write_text(json.dumps(record), encoding='utf-8')

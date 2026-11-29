@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-VERSION = '6.0.46'
+VERSION = '6.0.47'
 PHASES = (('write', '--mouse-645-smoke', 'MOUSE_645_UI_WRITE_PASS', 300),
           ('read', '--mouse-645-read', 'MOUSE_645_UI_NATIVE_PASS', 120))
 CAPTURES = {'mouse-645-account-light.png': '#mouse-account-intro',
@@ -185,7 +185,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     update = write.get('update', {})
     need(update.get('fixtureOnly') is True and update.get('externalReleaseVerified') is False
          and update.get('available', {}).get('phase') == 'available'
-         and update['available'].get('availableVersion') == '6.0.47'
+         and update['available'].get('availableVersion') == '6.0.48'
          and update.get('current', {}).get('phase') == 'current'
          and update['current'].get('availableVersion') == '', 'update entry did not follow actual checked manifest state')
     private = write.get('private', {})

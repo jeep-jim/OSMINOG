@@ -33,7 +33,7 @@ class ButtonMainCleanupTests(unittest.TestCase):
         clock, error, owned_paths, attempts, marker_deleted = Clock(), sharing_error(code), [], [], []
         class Capture(io.StringIO):
             def write(self, value):
-                if B.MARKER in value:
+                if B.MARKERS['win32'] in value:
                     marker_deleted.append(bool(owned_paths) and not owned_paths[0].exists())
                 return super().write(value)
         log = Capture()
@@ -42,7 +42,8 @@ class ButtonMainCleanupTests(unittest.TestCase):
             if failures is None or len(attempts) <= failures:
                 raise error
             return original(name, **kwargs)
-        def transition(_candidate, owned, _output, _node, facts):
+        def transition(_candidate, owned, _output, _node, facts, *, baseline_kind):
+            self.assertEqual(baseline_kind, 'current')
             owned_paths.append(owned)
             (owned / 'Mouse Browser.exe').write_bytes(b'owned fixture; never executed')
             facts.update(completed_update_exits())
@@ -88,7 +89,7 @@ class ButtonMainCleanupTests(unittest.TestCase):
         self.assertFalse(result.report['ok'])
         self.assertFalse(result.report['cleanup']['ok'])
         self.assertEqual(result.markerDeleted, [])
-        self.assertNotIn(B.MARKER, result.log)
+        self.assertNotIn(B.MARKERS['win32'], result.log)
 
     def test_other_cleanup_error_fails_immediately(self):
         result = self.execute(failures=None, code=5)
@@ -96,7 +97,7 @@ class ButtonMainCleanupTests(unittest.TestCase):
         self.assertEqual(result.waits, [])
         self.assertFalse(result.report['ok'])
         self.assertIs(result.error, result.expectedError)
-        self.assertNotIn(B.MARKER, result.log)
+        self.assertNotIn(B.MARKERS['win32'], result.log)
 
     def test_native_body_failure_is_not_hidden_by_cleanup_success_or_failure(self):
         def incomplete(facts):
@@ -113,7 +114,7 @@ class ButtonMainCleanupTests(unittest.TestCase):
                 self.assertEqual(result.attempts, 1)
                 self.assertEqual(result.waits, [])
                 self.assertEqual(result.removed, failures == 0)
-                self.assertNotIn(B.MARKER, result.log)
+                self.assertNotIn(B.MARKERS['win32'], result.log)
 
     def test_missing_malformed_or_forced_native_update_exit_never_allows_retry(self):
         cases = [(('native',), None), (('native', 'pid'), 0), (('native', 'exitCode'), False),
@@ -140,14 +141,69 @@ class ButtonMainCleanupTests(unittest.TestCase):
                 self.assertEqual(result.waits, [])
                 self.assertFalse(result.report['ok'])
                 self.assertFalse(result.report['cleanup']['nativeExitsVerified'])
-                self.assertNotIn(B.MARKER, result.log)
+                self.assertNotIn(B.MARKERS['win32'], result.log)
 
 
 class ActualButtonWrapperTests(unittest.TestCase):
+    def test_current_and_retained_windows_baselines_are_exact_and_disjoint(self):
+        root = Path(__file__).resolve().parents[1] / 'docs/desktop/evidence'
+        current = json.loads((root / 'mouse646-windows-public-release.json').read_text(encoding='utf-8'))
+        retained = json.loads((root / 'mouse645-public-release.json').read_text(encoding='utf-8'))
+        assets = json.loads((root / 'mouse645-published-assets.json').read_text(encoding='utf-8'))
+        self.assertEqual((current['status'], retained['status']), ('PASS', 'PUBLIC_VERIFIED'))
+        now, before = B.baseline_selection('win32'), B.baseline_selection('win32', 'retained45')
+        self.assertEqual((now['version'], now['source']), (current['version'], current['source']))
+        self.assertEqual(now['package'], {key: current['package'][key] for key in ('name', 'tag', 'size', 'sha256')})
+        self.assertEqual((before['version'], before['source']), (retained['version'], retained['source']['head']))
+        self.assertEqual(B.U.baseline_url(before['package']), assets['windows']['feed']['url'])
+        self.assertEqual((before['package']['size'], 'sha256:' + before['package']['sha256']),
+                         (assets['windows']['feed']['size'], assets['windows']['feed']['digest']))
+        self.assertEqual(before['prefix'], 'mouse-647-retained-645-update-button')
+        self.assertEqual(before['marker'], 'MOUSE_647_RETAINED_645_TO_647_UPDATE_BUTTON_PASS')
+        self.assertNotEqual(now['prefix'], before['prefix'])
+        for platform, kind in [('darwin', 'retained45'), ('linux', 'retained45'), ('win32', 'retained46'), ('win32', '6.0.45')]:
+            with self.assertRaises(RuntimeError):
+                B.baseline_selection(platform, kind)
+
+    def test_each_windows_route_uses_its_own_writer_native_config_and_fresh_reader(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            for kind, previous in [('current', '6.0.46'), ('retained45', '6.0.45')]:
+                with self.subTest(kind=kind):
+                    root = output / kind; root.mkdir()
+                    facts, probes, configs = {}, [], []
+                    selected = B.baseline_selection('win32', kind)
+                    def probe(_node, _exe, _profile, _state, _output, _env, mode, version, prefix, _format):
+                        probes.append((mode, version, prefix))
+                        return {'result': {'pid': 101 if mode == 'write' else 202, 'profile': {'retained': kind}}}
+                    def native(_node, config, _env, _output):
+                        configs.append(config)
+                        return {'result': {'ok': True}}
+                    installer = SimpleNamespace(install=lambda *_: {'fixtureOnly': True})
+                    with patch.object(B.sys, 'platform', 'win32'), patch.object(B.U, 'VERSION', '6.0.47'), \
+                         patch.object(B.U, 'package_identity', return_value={'name': 'synthetic candidate'}), \
+                         patch.object(B.U, 'download_baseline', return_value=root / 'old.exe') as download, \
+                         patch.object(B.U, 'sibling', return_value=installer), patch.object(B.U, 'probe', side_effect=probe), \
+                         patch.object(B, 'candidate_identity', return_value={'version': '6.0.47'}), \
+                         patch.object(B, 'native', side_effect=native):
+                        B.transition(root / 'new.exe', root, output, 'synthetic-node', facts, baseline_kind=kind)
+                    download.assert_called_once_with(selected['package'], root)
+                    prefix = selected['prefix'] + '-profile'
+                    self.assertEqual(probes, [('write', previous, prefix), ('read', '6.0.47', prefix)])
+                    self.assertEqual(len(configs), 1)
+                    config = configs[0]
+                    self.assertEqual((config['fromVersion'], config['version'], config['baselineKind']), (previous, '6.0.47', kind))
+                    self.assertEqual(config['reportPrefix'], selected['prefix'] + '-native')
+                    self.assertEqual(config['baseline']['source'], selected['source'])
+                    self.assertEqual(config['baseline']['sha256'], selected['package']['sha256'])
+                    self.assertEqual((facts['fromVersion'], facts['profilePrefix']), (previous, prefix))
+                    self.assertTrue(facts['ok']); self.assertTrue(facts['differentProcesses'])
+                    self.assertTrue(facts['ownerSentinel']['preserved'])
+
     def test_platform_version_name_and_canonical_download_are_exact(self):
         identity = {'size': 60000000, 'sha256': 'a' * 64}
-        for platform, suffix, tag in [('darwin', 'mac-arm64.dmg', 'quadro-macos-v6.0.46-arm64'),
-                                      ('win32', 'Windows-x64.exe', 'mouse-windows-v6.0.46-x64'),
+        for platform, suffix, tag in [('darwin', 'mac-arm64.dmg', 'quadro-macos-v6.0.47-arm64'),
+                                      ('win32', 'Windows-x64.exe', 'mouse-windows-v6.0.47-x64'),
                                       ('linux', 'Linux-x64.AppImage', 'mouse-linux-v6.0.44-x64')]:
             target_version = B.U.CURRENT_VERSIONS[platform]
             name = 'Mouse-Browser-' + target_version + '-' + suffix
@@ -306,7 +362,7 @@ class MacKeychainUpdateTests(unittest.TestCase):
         self.assertTrue(row.facts['keychain']['ok'])
         self.assertTrue(row.facts['keychainNativeExit']['ownedBundleEmpty'])
         self.assertEqual(row.facts['keychainScope'], {'enabled': True,
-            'boundary': 'oldWrite -> native45 -> native46 -> newRead',
+            'boundary': 'oldWrite -> native45 -> native47 -> newRead',
             'oldWriteInsideScope': True, 'newReadBeforeRestore': True})
         self.assertTrue(row.facts['keychainNativeExit']['profileNativeExitsVerified'])
         self.assertTrue(row.facts['keychainNativeExit']['fourDistinctNativeProcessesVerified'])

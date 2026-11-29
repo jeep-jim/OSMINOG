@@ -11,13 +11,37 @@ function candidate(platform,bytes=Buffer.from('owned new package')){
  const target=releaseTarget({platform,arch:platform==='darwin'?'arm64':'x64'}),version=D.versionFor(platform).to,name='Mouse-Browser-'+version+'-'+names[platform];
  return{name,version,size:bytes.length,sha256:sha(bytes),path:path.join(os.tmpdir(),name),url:'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/'+target.tagFor(version)+'/'+name};
 }
-function input(platform){const versions=D.versionFor(platform);return{version:versions.to,fromVersion:versions.from,reportPrefix:D.PREFIX,
+function input(platform,baselineKind='current'){const versions=D.versionFor(platform,baselineKind);return{version:versions.to,fromVersion:versions.from,baselineKind,reportPrefix:baselineKind==='retained45'?D.RETAINED_PREFIX:D.PREFIX,
  executable:path.join(os.tmpdir(),'owned-app'),profile:path.join(os.tmpdir(),'owned-profile'),output:os.tmpdir(),state:path.join(os.tmpdir(),'state.json'),python:process.execPath,
  baseline:{source:versions.source,updaterBlobSHA:D.UPDATER_BLOB,size:123,sha256:'a'.repeat(64)},ownerSentinel:{name:'mouse637-update-owner.txt',sha256:'b'.repeat(64)},candidate:candidate(platform),...(platform==='linux'?{packageFormat:'appimage'}:{})};}
 
-test('Windows updater probe starts from the actual published645 source',()=>{
+test('Windows updater probe starts from the actual published646 source',()=>{
+ const receipt=JSON.parse(sync.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse646-windows-public-release.json'),'utf8'));
+ assert.equal(receipt.status,'PASS');assert.deepEqual(D.versionFor('win32'),{from:receipt.version,to:'6.0.47',source:receipt.source});
+});
+
+test('retained Windows645 has a separate exact source and evidence namespace',()=>{
  const receipt=JSON.parse(sync.readFileSync(path.join(__dirname,'../docs/desktop/evidence/mouse645-public-release.json'),'utf8'));
- assert.equal(receipt.status,'PUBLIC_VERIFIED');assert.deepEqual(D.versionFor('win32'),{from:receipt.version,to:'6.0.46',source:receipt.source.head});
+ assert.equal(receipt.status,'PUBLIC_VERIFIED');assert.deepEqual(D.versionFor('win32','retained45'),{from:receipt.version,to:'6.0.47',source:receipt.source.head});
+ assert.equal(D.validateInput(input('win32','retained45'),'win32'),true);
+ for(const change of [x=>x.baselineKind='current',x=>x.reportPrefix=D.PREFIX,x=>x.fromVersion='6.0.46',x=>x.baseline.source=D.versionFor('win32').source]){
+  const value=input('win32','retained45');change(value);assert.throws(()=>D.validateInput(value,'win32'));
+ }
+ for(const platform of ['darwin','linux'])assert.throws(()=>D.versionFor(platform,'retained45'));
+ for(const kind of ['45','retained46','arbitrary'])assert.throws(()=>D.versionFor('win32',kind));
+});
+
+test('both published645 and646 open updates through settings only after settings readback',async()=>{
+ for(const from of ['6.0.45','6.0.46']){
+  const events=[];
+  await D.openUpdateFromPredecessor(from,async selector=>events.push(selector),async()=>events.push('settings-observed-open'));
+  assert.deepEqual(events,['#settings-button','settings-observed-open','#settings-sidebar-update']);
+  const failed=[];
+  await assert.rejects(()=>D.openUpdateFromPredecessor(from,async selector=>failed.push(selector),async()=>{throw Error('settings did not open');}),/settings did not open/);
+  assert.deepEqual(failed,['#settings-button']);
+ }
+ const linux=[];await D.openUpdateFromPredecessor('6.0.43',async selector=>linux.push(selector),async()=>{throw Error('unexpected settings route');});
+ assert.deepEqual(linux,['#version-button']);
 });
 
 test('the current packaged updater is byte-identical to the published636 module pinned by the probe',()=>{

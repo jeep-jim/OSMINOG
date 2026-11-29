@@ -185,7 +185,7 @@ class WindowsVerificationContracts(unittest.TestCase):
                 marker = 'MOUSE_637_WINDOWS_DISPLAY_' + ('PERSISTENCE_PASS' if phase == 'verify' else 'PREPARED')
                 pid = 102 if phase == 'verify' else 101
                 log.write_text(marker + '\n', encoding='utf-8')
-                receipt = {'ok': True, 'version': '6.0.46', 'platform': 'win32', 'pid': 101}
+                receipt = {'ok': True, 'version': '6.0.47', 'platform': 'win32', 'pid': 101}
                 if phase == 'verify':
                     receipt.update(processExitVerified=True, persistence={'pid': pid})
                 (output / 'mouse-637-display.json').write_text(json.dumps(receipt), encoding='utf-8')
@@ -255,7 +255,7 @@ class WindowsVerificationContracts(unittest.TestCase):
             installer.write_bytes(b'unit fixture only')
             output = root / 'output'
             output.mkdir()
-            for name in ('mouse-637-baseline-performance', 'mouse-637-update-button', 'mouse-637-upgrade',
+            for name in ('mouse-637-baseline-performance', 'mouse-637-update-button', 'mouse-647-retained-645-update-button', 'mouse-637-upgrade',
                          'mouse-636-retained-owner-feedback', 'mouse-633-owner-feedback', 'mouse-631-native',
                          'mouse-631-task', 'mouse-631-stress', 'mouse-632-media', 'mouse-636-owner-feedback'):
                 (output / (name + '.json')).write_bytes(b'{"unitFixtureOnly":true}\n')
@@ -266,8 +266,9 @@ class WindowsVerificationContracts(unittest.TestCase):
             raw_read = (json.dumps(completed, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
             markers = {
                 'mouse-637-baseline-performance.log': ['MOUSE_637_BASELINE_PERFORMANCE_PASS'],
-                'mouse-637-update-button.log': ['MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS'],
-                'mouse-637-upgrade.log': ['MOUSE_646_REAL_645_TO_646_PROFILE_PASS'],
+                'mouse-637-update-button.log': ['MOUSE_647_REAL_646_TO_647_UPDATE_BUTTON_PASS'],
+                'mouse-647-retained-645-update-button.log': ['MOUSE_647_RETAINED_645_TO_647_UPDATE_BUTTON_PASS'],
+                'mouse-637-upgrade.log': ['MOUSE_647_REAL_646_TO_647_PROFILE_PASS'],
                 'mouse-636-retained-owner-feedback.log': ['MOUSE_636_RETAINED_OWNER_FEEDBACK_PASS'],
                 'mouse-633-owner-feedback.log': ['MOUSE_633_OWNER_FEEDBACK_PASS'],
                 'mouse-631-native.log': ['MOUSE_631_TASK_ONLY_NATIVE_PASS', 'MOUSE_631_FIFTY_TABS_FIVE_DESKTOPS_NATIVE_PASS',

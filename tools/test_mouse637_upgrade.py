@@ -215,7 +215,7 @@ class CleanupTests(unittest.TestCase):
                 self.assertFalse(report['cleanup']['ok'])
                 self.assertEqual(report['cleanup']['error']['winerror'], 32)
                 self.assertEqual(report['error']['message'], str(body_error or error))
-                self.assertNotIn('MOUSE_646_REAL_645_TO_646_PROFILE_PASS', log.getvalue())
+                self.assertNotIn('MOUSE_647_REAL_646_TO_647_PROFILE_PASS', log.getvalue())
                 if body_error is not None:
                     self.assertTrue(any('cleanup also failed' in note for note in body_error.__notes__))
 
@@ -253,14 +253,14 @@ class CleanupTests(unittest.TestCase):
 
 
 class UpgradeTests(unittest.TestCase):
-    def test_current_predecessors_match_the_exact_published645_assets(self):
+    def test_current_predecessors_match_the_exact_published_assets(self):
         root = Path(__file__).resolve().parents[1] / 'docs/desktop/evidence'
         receipt = json.loads((root / 'mouse645-public-release.json').read_text(encoding='utf-8'))
         assets = json.loads((root / 'mouse645-published-assets.json').read_text(encoding='utf-8'))
         self.assertEqual(receipt['status'], 'PUBLIC_VERIFIED')
-        for platform, key in [('darwin', 'macos'), ('win32', 'windows')]:
+        for platform, key in [('darwin', 'macos')]:
             self.assertEqual(upgrade.OLD_VERSIONS[platform], receipt['version'])
-            self.assertEqual(upgrade.CURRENT_VERSIONS[platform], '6.0.46')
+            self.assertEqual(upgrade.CURRENT_VERSIONS[platform], '6.0.47')
             baseline = upgrade.BASELINES[platform]
             feed = assets[key]['feed']
             self.assertEqual(upgrade.baseline_url(baseline), feed['url'])
@@ -268,6 +268,15 @@ class UpgradeTests(unittest.TestCase):
                              (feed['size'], feed['digest']))
             self.assertEqual(baseline['tag'], assets[key]['release']['tag'])
             self.assertFalse(assets[key]['release']['draft'])
+        windows = json.loads((root / 'mouse646-windows-public-release.json').read_text(encoding='utf-8'))
+        self.assertEqual(windows['status'], 'PASS')
+        self.assertEqual(upgrade.OLD_VERSIONS['win32'], windows['version'])
+        self.assertEqual(upgrade.CURRENT_VERSIONS['win32'], '6.0.47')
+        self.assertEqual(upgrade.BASELINES['win32'], {key: windows['package'][key] for key in ('name', 'tag', 'size', 'sha256')})
+        self.assertEqual(upgrade.baseline_url(upgrade.BASELINES['win32']), windows['package']['url'])
+        self.assertEqual(upgrade.RETAINED_WINDOWS_645['size'], assets['windows']['feed']['size'])
+        self.assertEqual('sha256:' + upgrade.RETAINED_WINDOWS_645['sha256'], assets['windows']['feed']['digest'])
+        self.assertEqual(upgrade.baseline_url(upgrade.RETAINED_WINDOWS_645), assets['windows']['feed']['url'])
 
     def test_native_probe_accepts_the_same_old_and_new_versions_as_the_upgrade_driver(self):
         helper = Path(__file__).with_name('mouse-637-profile-upgrade.cjs').resolve()
@@ -277,8 +286,11 @@ const pairs=JSON.parse(process.argv[2]);
 for(const [platform,pair] of Object.entries(pairs)){
  assert.equal(validateProfileVersion(pair.old,platform),pair.old);
  assert.equal(validateProfileVersion(pair.new,platform),pair.new);
- for(const version of ['6.0.33','6.0.47','6.0.46-extra','prefix6.0.46'])assert.throws(()=>validateProfileVersion(version,platform));
-}"""
+ for(const version of ['6.0.33','6.0.48','6.0.47-extra','prefix6.0.47'])assert.throws(()=>validateProfileVersion(version,platform));
+}
+assert.equal(validateProfileVersion('6.0.45','win32'),'6.0.45');
+assert.throws(()=>validateProfileVersion('6.0.46','darwin'));
+assert.throws(()=>validateProfileVersion('6.0.45','linux'));"""
         pairs = {platform: {'old': old, 'new': upgrade.CURRENT_VERSIONS[platform]}
                  for platform, old in upgrade.OLD_VERSIONS.items()}
         subprocess.run(['node', '-e', script, str(helper), json.dumps(pairs)], check=True, timeout=10)

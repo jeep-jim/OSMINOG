@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-29.11.2026. **Выпуск46: Windows опубликован, mirror PASS; Mac публично45, Linux42. Mac arm64/Windows x64 и публикация разрешены.** Сводка ≤8000 UTF-8байт.
+30.11.2026, KRAT. **Активное поручение: закончить правки Mouse ID/настроек/Флэша на Mac и Windows. Продолжение — общий6.0.47. Публично: Windows46, Mac45, Linux42.** Сводка ≤8000 UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,26 +20,22 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Выпуск46 — текущее состояние
+## Общий выпуск47 — подготовка
 
-[Задание46](docs/desktop/2026-11-29-mouse646-account-flash-polish.md), [машинный прогресс](docs/desktop/evidence/mouse646-publication-progress.json).
+[Задача47](docs/desktop/2026-11-29-mouse647-native-input-completion.md). Владелец ожидал46 на обеих платформах. Windows46 опубликован; исправление встроенных fixtures требует нового пакета и общего source. Для завершения поручения выбран47, о решении сообщено владельцу. Старый Windows46 не переписывать.
 
-Владелец сообщил о передаче Windows→Mac на45 и восстановленном входе; физические устройства нами не проверены.
+- Все UX-правки46 сохраняются: Copy/TXT и pending recovery после скрытия, глазики паролей, профиль; outside click и полный settings-only blur. Flash: сохранение скрытой сессии, файлы/папки, Downloads, зелёный результат/bounce, close-session, история и контакты.
+- Fixtures: ACK Select All/Backspace перед insertText; bounded trusted down/up до disposal. Сроки/предикаты прежние, failure ledger сохраняется. Focused24/24 PASS — не native acceptance и не доказательство причин старых отказов.
+- Кандидат47 в работе; полная приёмка/публикация ещё не выполнены. Same-source pair rule сохраняется; скрытые ASAR/memory overrides запрещены.
+- Нужны свежие same-head Mac/Windows/Flash, modern Windows того же EXE, RTC, full-scope Mac Keychain и оба publisher. Mac45→47; Windows46→47 плюс45→47; retained29→47. Реальные четыре кнопки updater, distinct processes и сохранность профиля обязательны.
+- Mac CI — macos-26 с actual OS/build/image receipt, прежними native/performance gates. Успех26 не доказывает исправление задержек15. Финал: assets/feeds, штатные updater downloads и public DMG/EXE size/SHA проверка.
 
-- Аккаунт: Copy/TXT в Downloads, recovery после hide/reopen, отдельный ACK, глазики паролей; аватар над именем, редактор имени/фото в main MouseID, слева summary.
-- Настройки: outside click, backdrop всего окна с tabs/tray/native pages; native press поглощается. Flash/library не затемняются.
-- Flash: hide сохраняет файл/форму/сессию; файлы/папки отдельно, defaultDownloads, зелёный прогресс/успех, полка/bounce, close-session; удаление истории без файлов, проверенные контакты после обмена.
-- Source `3b6971d74985c83369549c075ff7d1d8f0c7d432`, [PR232](https://github.com/jeep-jim/OSMINOG/pull/232), merge `e8f14d2`: [Mac15](https://github.com/jeep-jim/OSMINOG/actions/runs/46265460599)16/16, [Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/46265460878)13/13+13/13, [Flash](https://github.com/jeep-jim/OSMINOG/actions/runs/46265455768)6/6 и RTC9/9 обе платформы — PASS.
-- Windows46 [publisher46270981247](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981247) SUCCESS; EXE/feed и [сайт](docs/website/2026-11-22-mouse-black-launch.md): HEAD/GET200, Range206, 0 redirects, полный size/SHA256 PASS15:14UTC.
-- [Mac15 run46270981212](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981212): четыре FAIL. a1/3 Nora stage0; a2 median20=141.040833>73.057125ms; a4=105.110834>90.271292ms, инициатор неизвестен. a2/4 accountPASS.
-- Mac26.7.2/25G332: [run46279321764](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764) a1/job141398306725 FAIL — native-unpacked-extension, trusted pointerup не наблюдён. Account/performance независимо PASS. Observer снимается после2rAF; риск гонки есть, поздняя доставка не доказана.
-- Mac26 a2/job141406571533 FAIL: timeout ввода имени, stage0 PASS. Причина не доказана. Повторов нет; CI fixes ожидают ACK ввода и сохраняют raw. Budgets/predicates прежние; новый Mac source требует полной приёмки.
-- [Nora diagnostic46277203658](https://github.com/jeep-jim/OSMINOG/actions/runs/46277203658): b pending capturePage при1500ms deadline, причина неизвестна; a неPASS. Все шесть FAIL сохранены; продуктового fix нет. Далее — полный Mac native PASS и public gate.
+## Выпуск46 и сохранённые отказы
 
-## Уже выпущенный45
+[Итог46](docs/desktop/2026-11-29-mouse646-macos-windows-release.md), [machine46](docs/desktop/evidence/mouse646-public-release.json), [требования](docs/desktop/2026-11-29-mouse646-account-flash-polish.md).
 
-[Полный отчёт45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md), [машинные результаты](docs/desktop/evidence/mouse645-public-release.json), [публичные файлы](docs/desktop/evidence/mouse645-public-downloads.json).
+Source46 `3b6971d74985c83369549c075ff7d1d8f0c7d432`, [PR232](https://github.com/jeep-jim/OSMINOG/pull/232), merge `e8f14d2`. Source Mac/Windows/Flash прошли; Windows [publisher46270981247](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981247) SUCCESS. EXE/feed и полный GitHub/website download PASS: [Windows46 predecessor](docs/desktop/evidence/mouse646-windows-public-release.json).
 
-Source `457566a0c8776f9f8d745d6321fc8add4004a5a5`, merge `4546fcc947d303659b853a932f53a4b091560238`. [Mac source](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264725) PASS; [Windows source](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264767) primary/modern PASS; [Flash](https://github.com/jeep-jim/OSMINOG/actions/runs/46223260523)6 jobs PASS.
+Mac46 не опубликован. [Mac15 run46270981212](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981212): a1/3 Nora timeout, a2/4 median20 выше допуска. [Mac26 run46279321764](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764): a1 pointerup не наблюдён, a2 account stage1 field timeout. Все шесть FAIL сохранены; [прежний checkpoint](docs/desktop/evidence/mouse646-publication-progress.json) оставлен без изменений. Причины задержек/порядок потерянных событий не установлены; fixture fixes их не доказывают. Слепые повторы46 прекращены.
 
-Publisher merge `a502bc997045a0806fef986f8cfa48a5a0b3c334`. [Mac publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227679217), [Windows publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227678109) SUCCESS. Public gate29.11 в12:49:51KRAT: DMG/EXE size/SHA256, HEAD/GET200, Range206, feeds/catalog/pages matchMac45/Win45/Linux42. На этом gate предыдущие пакеты были неизменны;46 ещё не был опубликован.
+Предыдущая пара45: [полный отчёт](docs/desktop/2026-11-29-mouse645-macos-windows-release.md). Владелец сообщил о передаче Windows→Mac на45; физические устройства нами не проверены.

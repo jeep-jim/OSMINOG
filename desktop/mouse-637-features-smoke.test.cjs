@@ -84,3 +84,164 @@ test('settings capture keeps the six-acquisition failure when the native guest n
  assert.equal(f.acquisitions(),6);const evidence=f.facts.captures[0];assert.equal(evidence.attempts.length,6);assert.ok(evidence.attempts.every(row=>!row.accepted&&f.writes.has(row.capture.filename)&&f.writes.has(row.capture.displayFilename)));
  assert.equal(evidence.shell.match.accepted,false);assert.equal(f.writes.get(evidence.filename)[0],1);assert.equal(f.saves(),1);
 });
+
+// Exercise the actual nested fixture and shared deadline with copied renderer
+// snapshots. This models delivery scheduling, not OS input or native acceptance.
+function actualFunction(filename,start,end,context){
+ const code=fs.readFileSync(path.join(__dirname,filename),'utf8'),first=code.indexOf(start),last=code.indexOf(end,first);
+ assert.ok(first>=0&&last>first,'Actual fixture function boundary exists');
+ return vm.runInNewContext('('+code.slice(first,last).trim()+')',context,{filename});
+}
+const plain=value=>JSON.parse(JSON.stringify(value));
+function dividerDragFixture({releaseDelay=0,release='trusted',down='matching',square=false,throwPhase=null,rejectPhase=null,readFailure=false,disposeFailure=false}={}){
+ let now=100,pending=null,installed=false,reads=0;const deadline=1000,nativeCalls=[],waits=[],receiptsAtPost=[],listeners=new Map(),facts={nativeInputs:[]};
+ const selector='.divider[data-path=""]'+(square?' > .divider-hit':''),target={tagName:'DIV',matches:()=>false,contains:node=>node===target,
+  getBoundingClientRect:()=>({left:98,top:100,right:104,bottom:700,width:6,height:600}),getClientRects:()=>[target.getBoundingClientRect()]},foreign={tagName:'DIV'};
+ const document={defaultView:{innerWidth:1200,innerHeight:820,getComputedStyle:()=>({pointerEvents:'auto',visibility:'visible',display:'block',opacity:'1'})},
+  querySelector:value=>value===selector?target:null,elementFromPoint:()=>target,
+  addEventListener(type,listener){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(listener);installed=true;},
+  removeEventListener(type,listener){listeners.get(type)?.delete(listener);}};
+ target.ownerDocument=document;
+ const renderer=vm.createContext({document,Date:{now:()=>1795968050000+now}});
+ const emit=(type,{trusted=true,matches=true}={})=>{for(const listener of listeners.get(type)||[])listener({type,isTrusted:trusted,target:matches?target:foreign});};
+ const flush=()=>{if(pending&&now>=pending.at){const next=pending;pending=null;emit('pointerup',{trusted:next.trusted});}};
+ const sleep=async ms=>{waits.push(ms);now+=ms;};
+ const until=actualFunction('mouse-631-smoke-helpers.cjs',' async function until(check,label,ms=10000){',' const frame=',{
+  deadline,performance:{now:()=>now},sleep,name:'synthetic-divider',
+ });
+ const fixture={until,frame:async()=>{now+=32;},async js(script){
+  flush();
+  if(script==='__mouse637Resize.events'){
+   reads++;if(readFailure===true||(readFailure==='final'&&reads>1))throw Error('synthetic readback failure');
+  }
+  if(script.includes('__mouse637Resize.dispose()')&&disposeFailure)throw Error('synthetic disposal failure');
+  const result=await vm.runInContext(script,renderer);
+  // A live array would let the old single snapshot observe future events.
+  return result===undefined?undefined:plain(result);
+ }};
+ const nativeInput={testMouse(x,y,phase){
+  assert.equal(installed,true,'The observer exists before the original native gesture');
+  nativeCalls.push({x,y,phase});receiptsAtPost.push(facts.nativeInputs.length);
+  if(phase===throwPhase)throw Error('synthetic native phase '+phase+' failure');
+  if(phase===rejectPhase)return false;
+  if(phase===0&&down!=='missing')emit('pointerdown',{trusted:down!=='untrusted',matches:down!=='wrong-target'});
+  if(phase===2&&release!=='missing')pending={at:now+releaseDelay,trusted:release==='trusted'};
+  return true;
+ }};
+ const drag=actualFunction('mouse-637-features-smoke.cjs',' async function dragDivider(',' async function witness(',{
+  assert,focus:async()=>{},fixture,win:{getContentBounds:()=>({x:4,y:4})},nativeInput,
+  nativeHitTarget:require('./mouse-smoke-hit-target.cjs').nativeHitTarget,sleep,facts,process:{pid:28438,platform:'darwin'},
+ });
+ return{run:()=>drag(60,0,{square}),facts,nativeCalls,waits,receiptsAtPost,deadline,square,
+  get now(){return now;},get reads(){return reads;},get activeListeners(){return[...listeners.values()].reduce((n,s)=>n+s.size,0);}};
+}
+function assertOriginalDividerGesture(f){
+ assert.deepEqual(f.nativeCalls.map(row=>row.phase),[0,...Array(8).fill(1),2],'Exactly one original down, eight moves and one up');
+ assert.equal(f.waits.filter(ms=>ms===15).length,8,'The original eight15ms move intervals remain');
+ const y=f.square?114:404;
+ assert.deepEqual(f.nativeCalls[0],{x:105,y,phase:0});assert.deepEqual(f.nativeCalls.at(-1),{x:165,y,phase:2});
+ assert.ok(f.receiptsAtPost.every(count=>count===1),'The attempted gesture is retained before every native dispatch');
+}
+test('actual divider drag waits for a trusted release delivered after two animation frames and preserves its original gesture',async()=>{
+ for(const square of [false,true])for(const releaseDelay of [75,0]){
+  const f=dividerDragFixture({releaseDelay,square}),entry=await f.run();
+  assertOriginalDividerGesture(f);assert.equal(entry,f.facts.nativeInputs[0]);assert.equal(f.facts.nativeInputs.length,1);
+  assert.deepEqual(plain(entry.events).map(e=>[e.type,e.trusted,e.matches]),[['pointerdown',true,true],['pointerup',true,true]]);
+  assert.equal(entry.error,undefined);assert.equal(f.activeListeners,0);assert.ok(f.now<f.deadline);
+  if(releaseDelay)assert.ok(f.reads>=2,'The trusted up was absent from the first copied renderer snapshot');
+ }
+});
+test('actual divider drag rejects missing or untrusted up and missing, untrusted or wrong-target down under the existing shared deadline',async()=>{
+ for(const options of [{release:'missing'},{release:'untrusted'},{down:'missing'},{down:'untrusted'},{down:'wrong-target'}]){
+  const f=dividerDragFixture(options);await assert.rejects(f.run(),/Mouse631 synthetic-divider timeout/);
+  assertOriginalDividerGesture(f);assert.equal(f.activeListeners,0);
+  assert.ok(f.now>=f.deadline&&f.now<f.deadline+25,'The existing deadline and25ms polling interval are unchanged');
+  const entry=f.facts.nativeInputs[0];assert.match(entry.error.message,/timeout/);assert.ok(Array.isArray(entry.events));
+  if(options.release==='missing')assert.equal(entry.events.some(e=>e.type==='pointerup'),false);
+  if(options.release==='untrusted')assert.equal(entry.events.find(e=>e.type==='pointerup').trusted,false);
+  if(options.down==='wrong-target')assert.equal(entry.events.find(e=>e.type==='pointerdown').matches,false);
+ }
+});
+test('actual divider drag records an up first observed after the deadline without converting the original timeout to success',async()=>{
+ const f=dividerDragFixture({releaseDelay:780});await assert.rejects(f.run(),/Mouse631 synthetic-divider timeout/);
+ assertOriginalDividerGesture(f);assert.equal(f.activeListeners,0);
+ const entry=f.facts.nativeInputs[0];assert.ok(entry.events.some(e=>e.type==='pointerup'&&e.trusted),'The final raw snapshot retains the late release');
+ assert.match(entry.error.message,/timeout/);assert.ok(f.now>=f.deadline&&f.now<f.deadline+25);
+});
+test('actual divider drag retains native errors and attempts exactly one release and observer cleanup',async()=>{
+ for(const options of [{throwPhase:0},{throwPhase:1},{rejectPhase:0},{rejectPhase:2}]){
+  const f=dividerDragFixture(options);await assert.rejects(f.run(),options.throwPhase!==undefined?/synthetic native phase/:/Expected values to be strictly equal/);
+  assert.equal(f.nativeCalls.filter(row=>row.phase===2).length,1,'An input failure never replays the gesture or release');
+  assert.equal(f.facts.nativeInputs.length,1);assert.ok(f.receiptsAtPost.every(count=>count===1));assert.ok(f.facts.nativeInputs[0].error?.message);assert.equal(f.activeListeners,0);
+ }
+});
+test('actual divider drag preserves failed readback and disposal without replacing its original failure',async()=>{
+ for(const options of [{readFailure:'final'},{disposeFailure:true},{throwPhase:0,readFailure:true,disposeFailure:true}]){
+  const f=dividerDragFixture(options);await assert.rejects(f.run(),options.throwPhase!==undefined?/synthetic native phase 0 failure/:options.readFailure?/synthetic readback failure/:/synthetic disposal failure/);
+  const entry=f.facts.nativeInputs[0];assert.ok(entry.error?.message);assert.equal(f.nativeCalls.filter(row=>row.phase===2).length,1);
+  if(options.readFailure)assert.equal(entry.readbackError,'synthetic readback failure');
+  if(options.disposeFailure)assert.equal(entry.cleanupError,'synthetic disposal failure');else assert.equal(f.activeListeners,0);
+  if(options.throwPhase===0)assert.equal(entry.error.message,'synthetic native phase 0 failure');
+ }
+});
+
+// Model the keyboard queue independently from insertText while running the
+// actual feature text()/key() closures. This is not native acceptance evidence.
+function featureTextFixture({clearAt=150,wrongInsert=false,initial='previous language search'}={}){
+ let now=0;const listeners=new Map(),sent=[],inserted=[],waits=[],clicks=[],pending=[],facts={};
+ const field={value:initial,selectionStart:initial.length,selectionEnd:initial.length};
+ const document={activeElement:field,querySelector:()=>field,
+  addEventListener(type,listener){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(listener);},
+  removeEventListener(type,listener){listeners.get(type)?.delete(listener);}};
+ const renderer=vm.createContext({document,__mouse633Input:{read:()=>[{type:'click',trusted:true,matches:true}]}});
+ const emit=type=>{for(const listener of listeners.get(type)||[])listener({type,target:field,isTrusted:true,key:'Backspace',inputType:'deleteContentBackward'});};
+ const win={webContents:{sendInputEvent(event){
+  sent.push({...event});
+  if(event.keyCode==='A'&&event.type==='keyDown'){field.selectionStart=0;field.selectionEnd=field.value.length;}
+  if(event.keyCode==='Backspace')pending.push(()=>{
+   emit(event.type==='keyDown'?'keydown':'keyup');
+   if(event.type==='keyDown'){
+    const previous=field.value,from=field.selectionStart===field.selectionEnd?Math.max(0,field.selectionStart-1):field.selectionStart;
+    field.value=field.value.slice(0,from)+field.value.slice(field.selectionEnd);field.selectionStart=field.selectionEnd=from;
+    if(field.value!==previous)emit('input');
+   }
+  });
+ },async insertText(value){
+  inserted.push({value,at:now,pending:pending.length});assert.equal(pending.length,0,'insertText must not overtake the clear keyboard queue');
+  const actual=wrongInsert?value.slice(0,-1):value;
+  field.value=field.value.slice(0,field.selectionStart)+actual+field.value.slice(field.selectionEnd);
+  field.selectionStart=field.selectionEnd=field.selectionStart+actual.length;
+ }}};
+ const fixture={js:async script=>vm.runInContext(script,renderer),frame:async()=>{now+=20;},
+  async until(check,label,maximum=10000){
+   waits.push({label,maximum,at:now});const limit=now+maximum;
+   while(now<limit){if(await check())return;now=Math.min(limit,now+25);if(now>=clearAt)pending.shift()?.();}
+   throw Error('controlled feature text deadline: '+label);
+  }};
+ const context={win,fixture,facts,JSON,Date:{now:()=>now},process:{platform:'darwin'},
+  installAccountInputClearProbe:require('./mouse-645-account-smoke.cjs').installAccountInputClearProbe,
+  click:async selector=>clicks.push(selector)};
+ context.key=actualFunction('mouse-637-features-smoke.cjs','async function key(','async function text(',context);
+ const run=actualFunction('mouse-637-features-smoke.cjs','async function text(','async function openLanguageChooser(',context);
+ return{run:()=>run('.language-chooser-search','КИТАЙСКИЙ'),field,sent,inserted,waits,clicks,facts,pending,
+  now:()=>now,listeners:()=>[...listeners.values()].reduce((n,rows)=>n+rows.size,0)};
+}
+test('feature search waits for delayed trusted clear before exactly one insert, preserving native gestures',async()=>{
+ const f=featureTextFixture(),result=await f.run();
+ assert.equal(f.field.value,'КИТАЙСКИЙ');assert.equal(result.value,'КИТАЙСКИЙ');assert.equal(f.inserted.length,1);
+ assert.ok(f.inserted[0].at>=150);assert.deepEqual(f.clicks,['.language-chooser-search']);
+ assert.deepEqual(f.sent.map(e=>[e.type,e.keyCode]),[['keyDown','A'],['keyUp','A'],['keyDown','Backspace'],['keyUp','Backspace']]);
+ assert.ok(f.sent.slice(0,2).every(e=>e.modifiers[0]==='meta'));assert.equal(f.listeners(),0);
+ assert.equal(f.facts.fieldInputs[0].clearAck.ready,true);assert.equal(f.facts.fieldInputs[0].exactValueVerified,true);
+ assert.ok(f.waits.every(row=>row.at+row.maximum<=10000),'focus/clear/value share the existing ten-second deadline');
+});
+test('feature search keeps the ten-second failure when clear acknowledgement is late',async()=>{
+ const f=featureTextFixture({clearAt:10001});await assert.rejects(f.run(),/controlled feature text deadline/);
+ assert.equal(f.now(),10000);assert.equal(f.inserted.length,0);assert.equal(f.sent.length,4);assert.equal(f.listeners(),0);
+ assert.equal(f.facts.fieldInputs[0].exactValueVerified,false);
+});
+test('feature search still requires the exact inserted value and never retries a bad insert',async()=>{
+ const f=featureTextFixture({wrongInsert:true});await assert.rejects(f.run(),/controlled feature text deadline: 637 text input/);
+ assert.equal(f.now(),10000);assert.equal(f.inserted.length,1);assert.equal(f.sent.length,4);assert.equal(f.listeners(),0);
+ assert.equal(f.facts.fieldInputs[0].clearAck.ready,true);assert.equal(f.facts.fieldInputs[0].exactValueVerified,false);
+});
