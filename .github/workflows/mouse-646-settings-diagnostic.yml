@@ -1,0 +1,174 @@
+name: Mouse646 isolated Settings and unit diagnostics
+on:
+  push:
+    branches: ['mouse/646-mac-settings-diagnostic']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac-settings:
+    name: Published45 Settings (${{ matrix.mode }})
+    runs-on: macos-15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ['fresh45', '46then45']
+    env:
+      CI: 'true'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify unchanged production source and diagnostic contracts
+        run: |
+          test "$(uname -m)" = arm64
+          git diff --exit-code c0367aeabaff45c22878ebd92d616ac22512378c -- desktop services/mouse-identity ':!desktop/mouse-account-client.test.cjs' ':!desktop/mouse-unit-runner.test.cjs'
+          node --test tools/mouse-646-settings-diagnostic.test.cjs
+          python3 tools/test_mouse646_settings_stall_observe.py
+      - name: Install current runtime dependencies only for ordered control
+        if: matrix.mode == '46then45'
+        working-directory: desktop
+        run: npm ci
+      - name: Build current packaged app without DMG or ZIP
+        if: matrix.mode == '46then45'
+        working-directory: desktop
+        run: |
+          npm run prepare:runtime
+          node mouse-native-build.cjs
+          node mouse-icon.cjs
+          npx electron-builder --config mouse-build.cjs --mac dir --arm64 --publish never
+      - name: Observe fresh published45 Settings
+        if: matrix.mode == 'fresh45'
+        run: python3 tools/mouse-646-settings-diagnostic.py --mode fresh45 --output "$RUNNER_TEMP/mouse646-settings-diagnostic"
+      - name: Warm real46 account storage then observe published45 Settings
+        if: matrix.mode == '46then45'
+        run: python3 tools/mouse-646-settings-diagnostic.py --mode 46then45 --warmup-app "$GITHUB_WORKSPACE/desktop/dist-mouse/mac-arm64/Mouse Browser.app" --output "$RUNNER_TEMP/mouse646-settings-diagnostic"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse646-settings-diagnostic-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/mouse646-settings-diagnostic/diagnostic.json
+            ${{ runner.temp }}/mouse646-settings-diagnostic/settings-observation.json
+            ${{ runner.temp }}/mouse646-settings-diagnostic/driver.log
+            ${{ runner.temp }}/mouse646-settings-diagnostic/published45-app.log
+            ${{ runner.temp }}/mouse646-settings-diagnostic/warmup46.log
+            ${{ runner.temp }}/mouse646-settings-diagnostic/mouse-637-update-button-profile*.json
+            ${{ runner.temp }}/mouse646-settings-diagnostic/mouse-637-update-button-profile*.log
+            ${{ runner.temp }}/mouse646-settings-diagnostic/*-main.sample.txt
+            ${{ runner.temp }}/mouse646-settings-diagnostic/*-renderer.sample.txt
+            ${{ runner.temp }}/mouse646-settings-diagnostic/*-window-*.png
+            ${{ runner.temp }}/mouse646-settings-diagnostic/warmup46/mouse-645-account-*.json
+            ${{ runner.temp }}/mouse646-settings-diagnostic/warmup46/mouse-645-account-*.log
+            ${{ runner.temp }}/mouse646-settings-diagnostic/warmup46/mouse-645-account-*.png
+          if-no-files-found: warn
+          retention-days: 7
+
+  windows-unit-isolation:
+    name: Windows full unit isolation diagnostic
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: desktop
+        shell: pwsh
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      MOUSE_DIAGNOSTIC_SOURCE: ${{ github.sha }}
+      MOUSE_UNIT_EVIDENCE: ${{ runner.temp }}/mouse-646-windows-unit-diagnostic
+    steps:
+      - name: Preserve exact source bytes on Windows
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Record exact diagnostic source and unchanged limits
+        run: |
+          New-Item -ItemType Directory -Force -Path (Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw') | Out-Null
+          node -e "const a=require('node:assert/strict'),fs=require('node:fs'),p=require('node:path'),cp=require('node:child_process');a.equal(process.platform,'win32');a.equal(process.arch,'x64');const source=cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();a.equal(source,process.env.MOUSE_DIAGNOSTIC_SOURCE);fs.writeFileSync(p.join(process.env.MOUSE_UNIT_EVIDENCE,'raw','context.json'),JSON.stringify({scope:'diagnostic-only',installerAcceptance:false,source,run:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,node:process.version,platform:process.platform,arch:process.arch,budgets:{unitRunnerMs:300000,testMs:90000,aclSubprocessMs:15000}},null,2)+'\n')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install locked dependencies
+        run: |
+          npm ci 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw/dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $auditPath = Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw/audit.json'
+          npm audit --omit=dev --audit-level=high --json > $auditPath
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare native Windows runtime and owner artwork
+        run: |
+          $env:npm_config_python = Join-Path $env:pythonLocation 'python.exe'
+          npm run prepare:runtime 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw/runtime.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node mouse-native-build.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw/runtime.log') -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node mouse-windows-icon.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw/runtime.log') -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retained desktop unit contracts
+        run: |
+          npm test 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw/retained-unit.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Complete Mouse unit suite with isolated Windows account fixtures
+        run: |
+          node ../tools/mouse-unit-tests.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw/mouse-full-unit.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Existing account and Flash targeted contracts with the same isolation
+        run: |
+          node ../tools/mouse-unit-tests.cjs mouse-account-client.test.cjs mouse-account-keychain.test.cjs mouse-account-ui.test.cjs mouse-profile-context.test.cjs mouse-config-sync.test.cjs mouse-flash-accounts.test.cjs mouse-flash-crypto.test.cjs mouse-flash-files.test.cjs mouse-flash-identity.test.cjs mouse-flash-sidebar.test.cjs mouse-flash-signaling.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs 2>&1 | Tee-Object -FilePath (Join-Path $env:MOUSE_UNIT_EVIDENCE 'raw/mouse-targeted-unit.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve bounded raw diagnostic logs
+        if: always()
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib, shutil
+          root = pathlib.Path(os.environ['MOUSE_UNIT_EVIDENCE'])
+          raw, out = root / 'raw', root / 'upload'
+          out.mkdir(parents=True, exist_ok=True)
+          names = ['context.json', 'audit.json', 'dependencies.log', 'runtime.log', 'retained-unit.log', 'mouse-full-unit.log', 'mouse-targeted-unit.log']
+          cap, rows, oversized = 8 * 1024**2, [], False
+          for name in names:
+              file = raw / name
+              if not file.exists():
+                  rows.append({'file': name, 'present': False})
+                  continue
+              if not file.is_file() or file.is_symlink():
+                  raise RuntimeError('Unexpected diagnostic evidence file: ' + name)
+              size = file.stat().st_size
+              with file.open('rb') as stream:
+                  digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+              row = {'file': name, 'present': True, 'bytes': size, 'sha256': digest, 'complete': size <= cap}
+              if size <= cap:
+                  shutil.copyfile(file, out / name)
+              else:
+                  oversized = True
+                  with file.open('rb') as stream:
+                      (out / (name + '.head')).write_bytes(stream.read(cap // 2))
+                      stream.seek(-cap // 2, 2)
+                      (out / (name + '.tail')).write_bytes(stream.read(cap // 2))
+                  row['retainedRanges'] = [[0, cap // 2], [size - cap // 2, size]]
+              rows.append(row)
+          (out / 'log-manifest.json').write_text(json.dumps({'scope': 'diagnostic-only', 'installerAcceptance': False, 'perFileLimitBytes': cap, 'files': rows}, indent=2) + '\n', encoding='utf-8')
+          if oversized:
+              raise RuntimeError('A diagnostic log exceeded its cap; retained raw ranges are labelled in log-manifest.json')
+      - name: Upload Windows unit diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-646-windows-unit-diagnostic
+          path: ${{ env.MOUSE_UNIT_EVIDENCE }}/upload/
+          if-no-files-found: warn
+          retention-days: 14
