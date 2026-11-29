@@ -33,6 +33,15 @@ test('startup log collection stays inside owned profile logs and refuses linked 
   const saved=fs.readFileSync(path.join(output,'mouse-645-account-startup-diagnostics.json'),'utf8');
   assert.ok(!saved.includes('secret'));assert.ok(!saved.includes('MOUSE_APP_QUIT'));assert.ok(!saved.includes('Local State'));
 });
+test('startup diagnostics retain filesystem error code and syscall without source or target paths', () => {
+  const events=S.sanitizedStartupLog([
+    "STARTUP_FAILED Error: EPERM: operation not permitted, link 'D:\\private-secret\\temp' -> 'D:\\private-secret\\Local State'",
+    "STARTUP_FAILED Error: EACCES: permission denied, open '/private-secret/session.json'",
+    'STARTUP_FAILED Error: account-token-do-not-export'
+  ].join('\n'));
+  assert.deepEqual(events,['STARTUP_FAILED EPERM link','STARTUP_FAILED EACCES open','STARTUP_FAILED [message omitted]']);
+  assert.ok(!JSON.stringify(events).includes('private-secret'));assert.ok(!JSON.stringify(events).includes('account-token'));
+});
 
 function presentationFixture({presentsWorkspace = true, ignoreBounds = false, neverReady = false, neverViewport = false, zoomFactor = 1} = {}) {
   const {fixtureWindowBounds} = require('./mouse-631-smoke-helpers.cjs');

@@ -167,19 +167,27 @@ test('Windows protection retains every directory lease through commit and releas
  const platform=process.platform==='win32'?require('./mouse-platform.node'):null;
  const native={
   openRoot(filename,locked){const fd=platform?(locked===undefined?platform.openRoot(filename):platform.openRoot(filename,locked)):syncFS.openSync(filename,syncFS.constants.O_RDONLY);opened.set(fd,{filename,locked});events.push(['open',filename,locked,fd]);return fd;},
-  openRead(parent,name){return platform?platform.openRead(parent,name):syncFS.openSync(path.join(opened.get(parent).filename,name),'r');}
+  openRead(parent,name){return platform?platform.openRead(parent,name):syncFS.openSync(path.join(opened.get(parent).filename,name),'r');},
+  holdDirectory(parent,name){assert.match(name,/^\.mouse-key-guard-[a-f0-9]{32}$/);const filename=path.join(opened.get(parent).filename,name),fd=platform?platform.holdDirectory(parent,name):syncFS.openSync(filename,'wx',0o600);opened.set(fd,{filename,guard:true});events.push(['guard',filename,false,fd]);return fd;}
  };
- t.mock.method(syncFS,'closeSync',fd=>{const record=opened.get(fd);if(record){events.push(['close',record.filename,record.locked,fd]);opened.delete(fd);}return close(fd);});
+ t.mock.method(syncFS,'closeSync',fd=>{const record=opened.get(fd);if(record){events.push(['close',record.filename,record.locked,fd]);opened.delete(fd);}const result=close(fd);if(record?.guard&&!platform)syncFS.unlinkSync(record.filename);return result;});
  const linking=t.mock.method(syncFS,'linkSync',(temporary,target)=>{
   const held=[...opened.values()].filter(row=>row.locked).map(row=>row.filename);
-  assert.deepEqual(held,[f.base,path.dirname(f.directory),f.directory]);return link(temporary,target);
+  assert.deepEqual(held,[f.base,path.dirname(f.directory),f.directory]);
+  const guards=[...opened.values()].filter(row=>row.guard);assert.deepEqual(guards.map(row=>path.dirname(row.filename)),held);
+  assert.ok(guards.every(row=>syncFS.readdirSync(path.dirname(row.filename)).includes(path.basename(row.filename))));
+  return link(temporary,target);
  });
+ const closedChain=()=>{const last=events.slice(-6);for(let i=0;i<6;i+=2){assert.match(path.basename(last[i][1]),/^\.mouse-key-guard-/);assert.equal(path.dirname(last[i][1]),last[i+1][1]);}assert.deepEqual(last.filter((row,index)=>index%2===1).map(row=>row[1]),[f.directory,path.dirname(f.directory),f.base]);};
  prepareWindowsEncryption(f.base,f.directory,native);linking.mock.restore();assert.equal(opened.size,0);
- assert.deepEqual(events.slice(-3).map(row=>row[1]),[f.directory,path.dirname(f.directory),f.base]);
+ closedChain();
  await fs.unlink(f.target);
  const writing=t.mock.method(syncFS,'writeFileSync',()=>{throw Object.assign(Error('injected write failure'),{code:'ENOSPC'});});
  assert.throws(()=>prepareWindowsEncryption(f.base,f.directory,native),{code:'ENOSPC'});writing.mock.restore();assert.equal(opened.size,0);
- assert.deepEqual(events.slice(-3).map(row=>row[1]),[f.directory,path.dirname(f.directory),f.base]);
+ closedChain();
  const blocked={...native,openRoot(filename,locked){if(filename===f.directory)throw Error('injected acquisition failure');return native.openRoot(filename,locked);}};
  assert.throws(()=>prepareWindowsEncryption(f.base,f.directory,blocked),/acquisition failure/);assert.equal(opened.size,0);
+ const blockedGuard={...native,holdDirectory(parent,name){if(opened.get(parent).filename===f.directory)throw Error('injected guard failure');return native.holdDirectory(parent,name);}};
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory,blockedGuard),/guard failure/);assert.equal(opened.size,0);
+ assert.deepEqual(await fs.readdir(f.directory),[]);assert.ok(!(await fs.readdir(f.base)).some(name=>name.startsWith('.mouse-key-guard-')));
 });

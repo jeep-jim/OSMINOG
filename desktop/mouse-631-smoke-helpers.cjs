@@ -173,7 +173,7 @@ async function createFixture(ctx,name,budgetMs){
   await frame();const actual=screen.getCursorScreenPoint();assert.ok(Math.abs(actual.x-point.x)<=1&&Math.abs(actual.y-point.y)<=1,'Actual native pointer reached the owned fixture page');
   return{tabId:record.id,webContentsId:state.webContentsId,point,local,zoom,tag:target.tag,before,actual,native:result};
  }
- async function captureContent(filename,records,{shellRegions=[],shellPresentation=false}={}){
+ async function captureContent(filename,records,{shellRegions=[],shellWindowCapture=false}={}){
   assert.equal(globalCapture.permission(),process.platform==='darwin'?'granted':'not-required');
   const contentBounds=win.getContentBounds(),display=screen.getDisplayMatching(win.getBounds()),states=records.map(nativeState);
   geometry.native=states;const fixtureGeometry=await recordGeometry('capture '+filename);
@@ -187,7 +187,7 @@ async function createFixture(ctx,name,budgetMs){
   const attempts=[],begin=performance.now();let last;
   for await(const sequence of captureAttempts(begin)){
    assert.deepEqual(win.getContentBounds(),contentBounds);assert.deepEqual(records.map(nativeState),states,'The native owners and bounds stay fixed during OS readback');
-   const reference=shellRegions.length?await bounded(staticShellReadback(win.webContents,{presentation:shellPresentation}),3500,'static task pill readback'):null;
+   const reference=shellRegions.length?await bounded(staticShellReadback(win.webContents,{windowCapture:shellWindowCapture?{win,regions:[...shellRegions,{label:'current opaque theme',bounds:background.bounds}]}:null}),3500,'static task pill readback'):null;
    const frame=await bounded(globalCapture.acquire(display),4500,'OS display acquisition');assert.equal(frame.kind,'screen');assert.ok(frame.backend);
    const full=Buffer.from(frame.base.slice(frame.base.indexOf(',')+1),'base64'),screenPixelSize={width:full.readUInt32BE(16),height:full.readUInt32BE(20)},image=nativeImage.createFromBuffer(full),geometry=screenCropGeometry(display.bounds,contentBounds,screenPixelSize),cropped=image.crop(geometry.cropPixels),png=cropped.toPNG({scaleFactor:1}),pixelSize={width:png.readUInt32BE(16),height:png.readUInt32BE(20)},bitmap=cropped.toBitmap({scaleFactor:1});
    assert.equal(bitmap.length,pixelSize.width*pixelSize.height*4);
@@ -208,7 +208,7 @@ async function createFixture(ctx,name,budgetMs){
   }
   assert.ok(last,'OS capture produced a frame');const displayFilename=filename.replace(/\.png$/,'-display.png');await fs.writeFile(filename,last.png);await fs.writeFile(displayFilename,last.full);
   const result={filename,sha256:sha256(last.png),displayFilename,displaySha256:sha256(last.full),source:'globalCapture.acquire(display)',kind:last.kind,backend:last.backend,display:{id:display.id,bounds:display.bounds,workArea:display.workArea,scaleFactor:display.scaleFactor},contentBounds,fixtureGeometry,screenPixelSize:last.screenPixelSize,cropPixels:last.cropPixels,mapping:last.mapping,pixelSize:last.pixelSize,native:states,content,probes:last.probes,attempts,...(pointerParking?{pointerParking}:{})};
-  if(last.reference){const referenceFilename=filename.replace(/\.png$/,'-shell-reference.png');await fs.writeFile(referenceFilename,last.reference.png);result.shell={filename:referenceFilename,sha256:sha256(last.reference.png),pixelSize:{width:last.reference.width,height:last.reference.height},readback:{source:last.reference.source,...(last.reference.presentation?{presentation:last.reference.presentation}:{})},regions:shellRegions,background,match:last.shellMatch};}
+  if(last.reference){const referenceFilename=filename.replace(/\.png$/,'-shell-reference.png');await fs.writeFile(referenceFilename,last.reference.png);result.shell={filename:referenceFilename,sha256:sha256(last.reference.png),pixelSize:{width:last.reference.width,height:last.reference.height},readback:{source:last.reference.source,...(last.reference.window?{window:last.reference.window}:{})},regions:shellRegions,background,match:last.shellMatch};}
   if(!attempts.at(-1).accepted){const rejected=attempts.at(-1),reasons=[];if(rejected.mismatches.length)reasons.push('live page probes differ ('+rejected.mismatches.length+'/'+last.probes.length+')');if(rejected.shellMatch&&!rejected.shellMatch.accepted)reasons.push('static shell: '+rejected.shellMatch.reasons.join('; '));throw Object.assign(Error('Mouse631 actual OS capture failed: '+reasons.join(' | ')),{capture:result});}
   return result;
  }

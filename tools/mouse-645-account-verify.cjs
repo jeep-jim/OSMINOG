@@ -101,7 +101,11 @@ function sanitizedStartupLog(value) {
         events.push(marker + ' ' + JSON.stringify({pid: row.pid, result: row.result}));
       }
     } else if (message.startsWith('STARTUP_FAILED ')) {
-      events.push('STARTUP_FAILED ' + (knownFailures.find(text => message.includes(text)) || '[message omitted]'));
+      const known = knownFailures.find(text => message.includes(text));
+      // Node filesystem errors include private absolute paths in their text.
+      // Retain only the bounded error code and known syscall, never the paths.
+      const filesystem = /^STARTUP_FAILED Error: (E[A-Z0-9_]{1,24}): [^\r\n]{1,200}?, (open|read|write|fsync|link|unlink|lstat|stat|close)\b/.exec(message);
+      events.push('STARTUP_FAILED ' + (known || (filesystem ? filesystem[1] + ' ' + filesystem[2] : '[message omitted]')));
     } else if (/^\s+at /.test(line)) {
       const frame = /\b(mouse-[a-z0-9-]+\.cjs):(\d+):(\d+)/.exec(line);
       if (frame) events.push('at ' + frame[1] + ':' + frame[2] + ':' + frame[3]);

@@ -1,8 +1,11 @@
 """Causal synthetic reader rejection tests; these are not native acceptance."""
 import copy
 import importlib.util
+import math
 from pathlib import Path
+import struct
 import unittest
+import zlib
 
 spec = importlib.util.spec_from_file_location('mouse643_polish', Path(__file__).with_name('mouse-643-polish-acceptance.py'))
 R = importlib.util.module_from_spec(spec)
@@ -74,7 +77,90 @@ def hover(platform='darwin', theme='light'):
             'events': [{'type': 'pointermove', 'trusted': True, 'matches': True}]}
 
 
+def window_capture():
+    # Synthetic provenance at 150% scale; this is not a Windows runtime receipt.
+    bounds = {'x': -1000, 'y': 40, 'width': 120, 'height': 80}
+    physical = {'x': -1600, 'y': 60, 'width': 180, 'height': 120}
+    feature = {'label': '.toolbar', 'bounds': {'x': 4.25, 'y': 5.25, 'width': 80, 'height': 25}}
+    background = {'bounds': {'x': 3, 'y': 50, 'width': 10, 'height': 10}}
+    native = {'hwnd': '12345678', 'pid': 1010, 'foreground': '12345678', 'visible': True,
+              'minimized': False, 'clientBounds': physical}
+    regions = []
+    for region in (feature, {'label': 'current opaque theme', 'bounds': background['bounds']}):
+        b = region['bounds']; x, y = math.ceil(b['x'] * 1.5), math.ceil(b['y'] * 1.5)
+        width, height = math.floor((b['x'] + b['width']) * 1.5) - x, math.floor((b['y'] + b['height']) * 1.5) - y
+        regions.append({'label': region['label'], 'bounds': {'x': x, 'y': y, 'width': width, 'height': height},
+                        'checkedPixels': width * height, 'foreignPixels': 0})
+    source = 'User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)'
+    value = {'schema': 1, 'source': source, 'pid': 1010, 'hwnd': '12345678',
+             'format': 'opaque RGB from BGRX8 client DC', 'dpiAwareness': 'PER_MONITOR_AWARE_V2',
+             'before': copy.deepcopy(native), 'after': copy.deepcopy(native), 'regions': regions,
+             'ownershipChecks': 2, 'elapsedMs': 120, 'contentBounds': bounds,
+             'expectedPhysicalBounds': physical, 'scaleX': 1.5, 'scaleY': 1.5}
+    return {'pid': 1010, 'filename': 'mouse-643-chrome-square-light.png', 'contentBounds': bounds,
+            'mapping': {'scaleX': 1.5, 'scaleY': 1.5, 'originX': 0, 'originY': 0},
+            'shell': {'filename': 'mouse-643-chrome-square-light-shell-reference.png',
+                      'pixelSize': {'width': 180, 'height': 120}, 'regions': [feature], 'background': background,
+                      'readback': {'source': source, 'window': value}}}
+
+
 class PolishReaderTests(unittest.TestCase):
+    def test_windows_client_reference_binds_native_owner_and_physical_geometry(self):
+        R.window_reference(window_capture(), 1010)
+        mutations = (lambda c, w: c['shell'].__setitem__('readback', {}),
+                     lambda c, w: c.__setitem__('pid', 999),
+                     lambda c, w: w.__setitem__('source', 'PrintWindow'),
+                     lambda c, w: w.__setitem__('pid', 999),
+                     lambda c, w: w.__setitem__('hwnd', '0'),
+                     lambda c, w: w.__setitem__('hwnd', str(2**64)),
+                     lambda c, w: w['before'].__setitem__('foreground', '999'),
+                     lambda c, w: w['after'].__setitem__('pid', 999),
+                     lambda c, w: w['after'].__setitem__('visible', False),
+                     lambda c, w: w['before'].__setitem__('minimized', True),
+                     lambda c, w: w['after']['clientBounds'].__setitem__('x', -1599),
+                     lambda c, w: w.__setitem__('contentBounds', {**w['contentBounds'], 'x': 1}),
+                     lambda c, w: c['shell']['pixelSize'].__setitem__('width', 179),
+                     lambda c, w: w.__setitem__('scaleY', 1),
+                     lambda c, w: w.__setitem__('dpiAwareness', 'unaware'),
+                     lambda c, w: w.__setitem__('format', 'RGB normalized to match screenshot'),
+                     lambda c, w: w.__setitem__('elapsedMs', 3500))
+        for index, mutate in enumerate(mutations):
+            value = window_capture(); mutate(value, value['shell']['readback']['window'])
+            with self.subTest(mutation=index), self.assertRaises(ValueError): R.window_reference(value, 1010)
+
+    def test_windows_client_reference_requires_all_compared_pixels_before_and_after(self):
+        mutations = (lambda c, w: w.__setitem__('ownershipChecks', 1),
+                     lambda c, w: w['regions'].pop(),
+                     lambda c, w: w['regions'][0].__setitem__('checkedPixels', 5),
+                     lambda c, w: w['regions'][0].__setitem__('foreignPixels', 1),
+                     lambda c, w: w['regions'][0]['bounds'].__setitem__('width', 1),
+                     lambda c, w: w['regions'][1].__setitem__('label', 'unrelated patch'),
+                     lambda c, w: c['shell']['background']['bounds'].__setitem__('x', 20),
+                     lambda c, w: c['shell']['regions'][0]['bounds'].__setitem__('x', -1))
+        for index, mutate in enumerate(mutations):
+            value = window_capture(); mutate(value, value['shell']['readback']['window'])
+            with self.subTest(mutation=index), self.assertRaises(ValueError): R.window_reference(value, 1010)
+
+    def test_native_window_provenance_does_not_replace_retained_pixel_comparison(self):
+        value = window_capture(); width, height = 180, 120
+        rows = b''.join(b'\0' + bytes(channel for x in range(width)
+                                     for channel in (30 + (x % 3) * 40, 60, 90)) for _ in range(height))
+        def chunk(kind, data):
+            return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+        png = (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
+               + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+        value['shell']['sha256'] = R.sha(png)
+        files = {value['shell']['filename']: png}
+        actual = R.P.decode_png(png)
+        R.window_reference(value, 1010)
+        R.P.verify_shell(files.__getitem__, value, actual, expected_count=1)
+        # The original tolerance is2; one differing RGB channel by3 must fail
+        # despite an otherwise valid independent native owner receipt.
+        actual['pixels'][(10 * width + 10) * 3] += 3
+        with self.assertRaises(ValueError): R.P.verify_shell(files.__getitem__, value, actual, expected_count=1)
+        with self.assertRaises(ValueError):
+            R.P.verify_shell(lambda name: png[:-1] + b'X', value, R.P.decode_png(png), expected_count=1)
+
     def test_same_document_survives_ticks_but_rejects_reload_or_migration(self):
         before = page(); after = {**before, 'ticks': 15}; R.same_page(before, after)
         for key in R.IDENTITY:

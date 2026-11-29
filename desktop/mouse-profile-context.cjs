@@ -70,7 +70,17 @@ function protectionDirectory(filename,native,leases){
  const before=fs.lstatSync(filename,{bigint:true});if(!before.isDirectory()||before.isSymbolicLink())throw Error('Unsafe Windows protection directory');
  // The packaged Windows addon rejects every FILE_ATTRIBUTE_REPARSE_POINT tag,
  // including tags that Node does not classify as symbolic links.
- if(native){const descriptor=native.openRoot(filename,true);let retained=false;try{const opened=fs.fstatSync(descriptor,{bigint:true});if(!sameEntry(before,opened))throw Error('Windows protection directory changed');if(leases){leases.push(descriptor);retained=true;}}finally{if(!retained)fs.closeSync(descriptor);}}
+ if(native){const descriptor=native.openRoot(filename,true);let retained=false;try{
+  const opened=fs.fstatSync(descriptor,{bigint:true});if(!sameEntry(before,opened))throw Error('Windows protection directory changed');
+  if(leases){
+   leases.push(descriptor);retained=true;
+   // A sharing lock denies rename but not FILE_WRITE_ATTRIBUTES. A native
+   // descriptor-relative, no-delete-share leaf keeps this directory nonempty,
+   // which also rejects an attribute-only in-place reparse mutation. Its own
+   // delete-on-close handle is released before the parent; never unlink by path.
+   leases.push(native.holdDirectory(descriptor,'.mouse-key-guard-'+randomBytes(16).toString('hex')));
+  }
+ }finally{if(!retained)fs.closeSync(descriptor);}}
  return before;
 }
 function encryptionDirectories(base,directory,native){

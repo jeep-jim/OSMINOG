@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 
 // Exercise an in-place junction mutation, not symlink creation at an already
 // occupied name (which would fail with EEXIST even without a directory lease).
-function setWindowsJunction(directory,target){
+function setWindowsJunction(directory,target,access=0x40000000){
  const script=`$ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System;
@@ -16,8 +16,8 @@ public static class MouseDirectoryReparseProbe {
  [DllImport("kernel32.dll", SetLastError=true)]
  [return: MarshalAs(UnmanagedType.Bool)]
  static extern bool DeviceIoControl(SafeFileHandle handle, uint code, byte[] input, uint inputSize, IntPtr output, uint outputSize, out uint returned, IntPtr overlapped);
- public static string Set(string directory, string target) {
-  using (SafeFileHandle handle=CreateFileW(directory,0x40000000,7,IntPtr.Zero,3,0x02200000,IntPtr.Zero)) {
+ public static string Set(string directory, string target, uint access) {
+  using (SafeFileHandle handle=CreateFileW(directory,access,7,IntPtr.Zero,3,0x02200000,IntPtr.Zero)) {
    if(handle.IsInvalid) return "{\\"opened\\":false,\\"changed\\":false,\\"error\\":"+Marshal.GetLastWin32Error()+"}";
    byte[] substitute=Encoding.Unicode.GetBytes(@"\\??\\"+target), printed=Encoding.Unicode.GetBytes(target);
    byte[] data=new byte[16+substitute.Length+2+printed.Length+2];
@@ -34,12 +34,12 @@ public static class MouseDirectoryReparseProbe {
  }
 }
 '@
-[MouseDirectoryReparseProbe]::Set($env:MOUSE_LEASE_DIRECTORY,$env:MOUSE_LEASE_TARGET)
+[MouseDirectoryReparseProbe]::Set($env:MOUSE_LEASE_DIRECTORY,$env:MOUSE_LEASE_TARGET,[uint32]::Parse($env:MOUSE_LEASE_ACCESS))
 `;
  const environment=Object.fromEntries(Object.entries(process.env).filter(([key])=>key.toLowerCase()!=='psmodulepath'));
  const executable=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
  const raw=require('node:child_process').execFileSync(executable,['-NoProfile','-NonInteractive','-Command',script],{
-  env:{...environment,MOUSE_LEASE_DIRECTORY:directory,MOUSE_LEASE_TARGET:target},encoding:'utf8',timeout:30000,windowsHide:true});
+  env:{...environment,MOUSE_LEASE_DIRECTORY:directory,MOUSE_LEASE_TARGET:target,MOUSE_LEASE_ACCESS:String(access)},encoding:'utf8',timeout:15000,windowsHide:true});
  return JSON.parse(raw.trim());
 }
 
@@ -64,10 +64,11 @@ test('the Windows browser archive reads held native handles and rejects hardlink
  }
 });
 
-test('Windows root mutation leases preserve child publication and reject directory replacement until closed',{skip:process.platform!=='win32'},()=>{
+test('Windows held guard rejects attribute-only reparse changes and preserves child publication until closed',{skip:process.platform!=='win32'},()=>{
  const native=require('./mouse-platform.node'),root=fs.mkdtempSync(path.join(os.tmpdir(),'Mouse directory lease '));
  const folder=path.join(root,'locked'),moved=path.join(root,'moved'),outside=path.join(root,'outside');
- let lease,reader,ordinary,writer;
+ const guardName='.mouse-key-guard-'+'a'.repeat(32),guardPath=path.join(folder,guardName);
+ let lease,guard,reader,ordinary,writer;
  try{
   fs.mkdirSync(folder);fs.mkdirSync(outside);fs.writeFileSync(path.join(outside,'untouched.txt'),'outside stays owned and unchanged');
   for(const option of [undefined,null,1,'true',{}])assert.throws(()=>native.openRoot(folder,option),/must be boolean/);
@@ -76,11 +77,27 @@ test('Windows root mutation leases preserve child publication and reject directo
    ordinary=explicit?native.openRoot(folder,false):native.openRoot(folder);
    fs.renameSync(folder,moved);fs.renameSync(moved,folder);fs.closeSync(ordinary);ordinary=undefined;
   }
+  // Both real mutation APIs must work on an empty owned control. Otherwise a
+  // malformed FSCTL or missing privilege could falsely look like protection.
+  for(const access of [0x40000000,0x100]){
+   const control=path.join(root,'control-'+access);fs.mkdirSync(control);
+   assert.deepEqual(setWindowsJunction(control,outside,access),{opened:true,changed:true,error:0});
+   assert.equal(fs.lstatSync(control).isSymbolicLink(),true);fs.rmdirSync(control);
+  }
   lease=native.openRoot(folder,true);
   const sharingDenied=error=>['EPERM','EACCES','EBUSY'].includes(error.code);
   assert.throws(()=>fs.renameSync(folder,moved),sharingDenied);
   assert.throws(()=>fs.rmdirSync(folder),sharingDenied);
-  assert.deepEqual(setWindowsJunction(folder,outside),{opened:false,changed:false,error:32});
+  for(const leaf of ['../escape','.mouse-key-guard-'+ 'g'.repeat(32),'.mouse-key-guard-'+ 'a'.repeat(31),'ordinary.txt'])assert.throws(()=>native.holdDirectory(lease,leaf),/Invalid Windows protection guard/);
+  fs.writeFileSync(guardPath,'existing guard-name target must survive');
+  assert.throws(()=>native.holdDirectory(lease,guardName),/guard cannot be created/);
+  assert.equal(fs.readFileSync(guardPath,'utf8'),'existing guard-name target must survive');fs.unlinkSync(guardPath);
+  guard=native.holdDirectory(lease,guardName);
+  assert.deepEqual(fs.readdirSync(folder),[guardName]);assert.equal(fs.fstatSync(guard).size,0);
+  assert.throws(()=>fs.unlinkSync(guardPath),sharingDenied);
+  assert.throws(()=>fs.renameSync(guardPath,path.join(folder,'moved-guard')),sharingDenied);
+  assert.deepEqual(setWindowsJunction(folder,outside),{opened:true,changed:false,error:145});
+  assert.deepEqual(setWindowsJunction(folder,outside,0x100),{opened:true,changed:false,error:145});
   assert.equal(fs.lstatSync(folder).isSymbolicLink(),false);
   const temporary=path.join(folder,'Local State.tmp'),published=path.join(folder,'Local State'),foreign=path.join(folder,'foreign');
   writer=fs.openSync(temporary,'wx',0o600);fs.writeFileSync(writer,'owned key publication fixture');fs.fsyncSync(writer);fs.closeSync(writer);writer=undefined;
@@ -91,15 +108,17 @@ test('Windows root mutation leases preserve child publication and reject directo
   assert.throws(()=>fs.linkSync(temporary,foreign),{code:'EEXIST'});
   assert.equal(fs.readFileSync(foreign,'utf8'),'never replace an existing target');
   for(const file of [temporary,published,foreign])fs.unlinkSync(file);
+  fs.closeSync(guard);guard=undefined;
+  assert.equal(fs.existsSync(guardPath),false);assert.deepEqual(fs.readdirSync(folder),[]);
   fs.closeSync(lease);lease=undefined;
   fs.renameSync(folder,moved);
-  assert.deepEqual(setWindowsJunction(moved,outside),{opened:true,changed:true,error:0});
+  assert.deepEqual(setWindowsJunction(moved,outside,0x100),{opened:true,changed:true,error:0});
   assert.equal(fs.lstatSync(moved).isSymbolicLink(),true);
   assert.throws(()=>native.openRoot(moved,true),/symlink|non-directory/);
   fs.rmdirSync(moved);
   assert.equal(fs.readFileSync(path.join(outside,'untouched.txt'),'utf8'),'outside stays owned and unchanged');
  }finally{
-  for(const fd of [writer,reader,ordinary,lease])if(fd!==undefined)fs.closeSync(fd);
+  for(const fd of [writer,reader,ordinary,guard,lease])if(fd!==undefined)fs.closeSync(fd);
   fs.rmSync(root,{recursive:true,force:true});
  }
 });

@@ -9,12 +9,111 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import ctypes
+import base64
+import zlib
+from types import SimpleNamespace
 from unittest import mock
 
 
 spec = importlib.util.spec_from_file_location("mouse_windows_verify", Path(__file__).with_name("mouse-windows-verify.py"))
 verify = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verify)
+
+
+class WindowClientCaptureContracts(unittest.TestCase):
+    def fixture(self, failure=None):
+        events = []
+        state = SimpleNamespace(copied=False)
+        request = {'schema': 1, 'pid': 410, 'hwnd': '200', 'clientBounds': {'x': -100, 'y': 50, 'width': 3, 'height': 2},
+                   'regions': [{'label': '.toolbar', 'bounds': {'x': 1, 'y': 0, 'width': 2, 'height': 2}}]}
+        raw = bytes([3, 2, 1, 0, 6, 5, 4, 29, 9, 8, 7, 255, 12, 11, 10, 0, 15, 14, 13, 0, 18, 17, 16, 0])
+        pixels = ctypes.create_string_buffer(raw)
+        class Fn:
+            def __init__(self, fn): self.fn = fn
+            def __call__(self, *args): return self.fn(*args)
+        def owner(hwnd, pointer):
+            pointer._obj.value = 999 if failure == 'owner' else 410
+            return 1
+        def rect(hwnd, pointer):
+            pointer._obj.left, pointer._obj.top, pointer._obj.right, pointer._obj.bottom = 0, 0, 3, 2
+            return 1
+        def origin(hwnd, pointer):
+            pointer._obj.x, pointer._obj.y = -99 if failure == 'moved' and state.copied else -100, 50
+            return 1
+        def hit(point):
+            events.append(('hit', point.x, point.y))
+            return 999 if failure == 'occluded' or failure == 'covered-after' and state.copied else 300
+        def dib(source, info, usage, pointer, section, offset):
+            events.append(('dib', source, info._obj.width, info._obj.height, info._obj.bits))
+            pointer._obj.value = ctypes.addressof(pixels)
+            return 0 if failure == 'allocation' else 30
+        def blt(*args):
+            events.append(('blt', *args))
+            state.copied = True
+            return failure != 'copy'
+        api = SimpleNamespace(GetWindowThreadProcessId=Fn(owner), GetClientRect=Fn(rect), ClientToScreen=Fn(origin),
+            GetForegroundWindow=Fn(lambda: 200), GetAncestor=Fn(lambda hwnd, mode: 200 if hwnd in (200, 300) else hwnd),
+            WindowFromPoint=Fn(hit), IsWindowVisible=Fn(lambda hwnd: True), IsIconic=Fn(lambda hwnd: False),
+            GetDC=Fn(lambda hwnd: events.append(('get', hwnd)) or 10), ReleaseDC=Fn(lambda hwnd, dc: events.append(('release', hwnd, dc)) or 1))
+        gdi = SimpleNamespace(CreateCompatibleDC=Fn(lambda dc: events.append(('create', dc)) or 20), CreateDIBSection=Fn(dib),
+            SelectObject=Fn(lambda dc, obj: events.append(('select', dc, obj)) or (0 if failure == 'select' else 40)),
+            BitBlt=Fn(blt), GetMapMode=Fn(lambda dc: 1), GdiFlush=Fn(lambda: events.append(('flush',)) or failure != 'flush'),
+            DeleteObject=Fn(lambda obj: events.append(('delete-bitmap', obj)) or 1), DeleteDC=Fn(lambda dc: events.append(('delete-dc', dc)) or 1))
+        return request, api, gdi, events, raw
+
+    def png_rgb(self, png):
+        self.assertEqual(png[:8], b'\x89PNG\r\n\x1a\n')
+        pos, compressed, size = 8, b'', None
+        while pos < len(png):
+            length = struct.unpack('>I', png[pos:pos + 4])[0]
+            kind, data = png[pos + 4:pos + 8], png[pos + 8:pos + 8 + length]
+            self.assertEqual(struct.unpack('>I', png[pos + 8 + length:pos + 12 + length])[0], zlib.crc32(kind + data))
+            if kind == b'IHDR':
+                width, height, depth, color, *rest = struct.unpack('>IIBBBBB', data)
+                self.assertEqual((depth, color, rest), (8, 2, [0, 0, 0]))
+                size = (width, height)
+            if kind == b'IDAT': compressed += data
+            pos += length + 12
+        return size, zlib.decompress(compressed)
+
+    def test_passive_client_capture_keeps_original_rgb_and_checks_every_region_pixel_twice(self):
+        request, api, gdi, events, raw = self.fixture()
+        result = verify.native_window_capture(api, request, gdi)
+        self.assertEqual(result['before'], result['after'])
+        self.assertEqual(result['before']['clientBounds'], request['clientBounds'])
+        self.assertEqual(result['source'], 'User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)')
+        self.assertEqual(result['ownershipChecks'], 2)
+        self.assertEqual(result['regions'], [{**request['regions'][0], 'checkedPixels': 4, 'foreignPixels': 0}])
+        self.assertEqual([row[1:] for row in events if row[0] == 'hit'], [(-99, 50), (-98, 50), (-99, 51), (-98, 51)] * 2)
+        self.assertIn(('blt', 20, 0, 0, 3, 2, 10, 0, 0, 0x00CC0020), events)
+        self.assertIn(('dib', 10, 3, -2, 32), events)
+        self.assertLess(events.index(('flush',)), events.index(('select', 20, 40)))
+        self.assertEqual(events[-4:], [('select', 20, 40), ('delete-bitmap', 30), ('delete-dc', 20), ('release', 200, 10)])
+        self.assertEqual(self.png_rgb(base64.b64decode(result['png'])), ((3, 2), b'\0' + bytes(range(1, 10)) + b'\0' + bytes(range(10, 19))))
+
+    def test_foreign_owner_and_occlusion_fail_before_any_dc_is_acquired(self):
+        for failure in ('owner', 'occluded'):
+            request, api, gdi, events, _ = self.fixture(failure)
+            with self.assertRaisesRegex(RuntimeError, 'owner|occluded'):
+                verify.native_window_capture(api, request, gdi)
+            self.assertFalse(any(row[0] == 'get' for row in events))
+
+    def test_gdi_and_post_capture_failures_release_all_acquired_resources(self):
+        for failure in ('allocation', 'select', 'copy', 'flush', 'moved', 'covered-after'):
+            request, api, gdi, events, _ = self.fixture(failure)
+            with self.subTest(failure=failure), self.assertRaises(RuntimeError):
+                verify.native_window_capture(api, request, gdi)
+            self.assertEqual(events[-2:], [('delete-dc', 20), ('release', 200, 10)])
+            self.assertEqual(('delete-bitmap', 30) in events, failure != 'allocation')
+            self.assertEqual(('select', 20, 40) in events, failure not in ('allocation', 'select'))
+
+    def test_screen_handle_and_outside_regions_are_rejected_before_window_access(self):
+        for change in (lambda r: r.update(hwnd='0'), lambda r: r['regions'][0]['bounds'].update(width=99)):
+            request, api, gdi, events, _ = self.fixture()
+            change(request)
+            with self.assertRaises(ValueError): verify.native_window_capture(api, request, gdi)
+            self.assertEqual(events, [])
 
 
 class WindowsVerificationContracts(unittest.TestCase):

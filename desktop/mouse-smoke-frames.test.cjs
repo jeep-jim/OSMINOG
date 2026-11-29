@@ -221,33 +221,10 @@ test('static pixel comparison preserves fractional source-plane mapping without 
 });
 for(const platform of ['darwin','win32'])test(platform+' default static bitmap readback keeps capturePage and its physical BGRA scale',async()=>{
  const f=staticUIFixture(),calls=[],png=Buffer.alloc(24);png.writeUInt32BE(40,16);png.writeUInt32BE(24,20);const image={getScaleFactors:()=>[1,2],toPNG:options=>{calls.push(['png',options]);return png;},toBitmap:options=>{calls.push(['bitmap',options]);return f.reference.data;}};
- const bitmap=await staticShellReadback({capturePage:async()=>image},{platform,presentation:platform==='darwin'});assert.deepEqual(calls,[['png',{scaleFactor:2}],['bitmap',{scaleFactor:2}]]);assert.equal(bitmap.width,40);assert.equal(bitmap.height,24);assert.strictEqual(bitmap.data,f.reference.data);assert.equal(bitmap.source,'capturePage');assert.throws(()=>nativeBitmap(image,{width:39,height:24}),/bitmap bytes/);assert.throws(()=>nativeBitmap(image,{width:0,height:24}),/bitmap size/);
+ const bitmap=await staticShellReadback({capturePage:async()=>image},{platform,windowCapture:platform==='darwin'?{win:{webContents:null}}:undefined});assert.deepEqual(calls,[['png',{scaleFactor:2}],['bitmap',{scaleFactor:2}]]);assert.equal(bitmap.width,40);assert.equal(bitmap.height,24);assert.strictEqual(bitmap.data,f.reference.data);assert.equal(bitmap.source,'capturePage');assert.throws(()=>nativeBitmap(image,{width:39,height:24}),/bitmap bytes/);assert.throws(()=>nativeBitmap(image,{width:0,height:24}),/bitmap size/);
 });
-function staticPresentationFixture(scale=1){
- const f=fixture(),width=32*scale,height=24*scale,data=Buffer.alloc(width*height*4,71),png=Buffer.alloc(24),image=f.image('static');png.writeUInt32BE(width,16);png.writeUInt32BE(height,20);
- image.getScaleFactors=()=>[scale];image.getSize=s=>{assert.equal(s,scale);return{width,height};};image.toBitmap=options=>{assert.deepEqual(options,{scaleFactor:scale});return data;};image.toPNG=options=>{assert.deepEqual(options,{scaleFactor:scale});f.events.push('encoded');return png;};
- f.contents.capturePage=()=>{throw Error('Windows reference must use an actual presentation');};f.contents.invalidate=()=>{throw Error('Reference readback must not force a repaint');};return{...f,image,width,height,data,png};
-}
-test('Windows static readback waits for one actual presentation and preserves physical bytes at native scales',async()=>{
- for(const scale of [1,1.25,2]){
-  const f=staticPresentationFixture(scale);let completed=false;const pending=staticShellReadback(f.contents,{platform:'win32',presentation:true}).then(value=>{completed=true;return value;});await Promise.resolve();assert.equal(completed,false);assert.deepEqual(f.events,['armed']);
-  const dirty={x:3,y:4,width:11,height:12};f.contents.frame(f.image,dirty);const bitmap=await pending;assert.equal(bitmap.source,'beginFrameSubscription');assert.equal(bitmap.width,f.width);assert.equal(bitmap.height,f.height);assert.strictEqual(bitmap.data,f.data);assert.strictEqual(bitmap.png,f.png);assert.equal(bitmap.presentation.sequence,1);assert.equal(bitmap.presentation.scaleFactor,scale);assert.deepEqual(bitmap.presentation.dirtyRect,dirty);
-  f.contents.frame(f.image,{});assert.deepEqual(f.events,['armed','ended','encoded']);assert.equal(f.contents.listenerCount('destroyed'),0);
- }
-});
-test('Windows static readback rejects missing, destroyed or malformed presentations and always releases capture',async()=>{
- for(const reason of ['timeout','destroy','bitmap','png','late']){
-  const f=staticPresentationFixture(),timeoutMs=reason==='timeout'?1:reason==='late'?3:3500,pending=staticShellReadback(f.contents,{platform:'win32',presentation:true,timeoutMs});
-  if(reason==='destroy')f.contents.emit('destroyed');
-  else if(reason!=='timeout'){
-   if(reason==='bitmap')f.image.toBitmap=()=>Buffer.alloc(3);
-   if(reason==='png')f.png.writeUInt32BE(f.width+1,16);
-   if(reason==='late'){const until=performance.now()+6;while(performance.now()<until){}}
-   f.contents.frame(f.image,{});
-  }
-  await assert.rejects(pending,/timed out|Window closed|bitmap bytes|physical bitmap/);assert.equal(f.events.filter(e=>e==='ended').length,1);assert.equal(f.contents.listenerCount('destroyed'),0);
- }
- for(const timeoutMs of [0,NaN,3501]){const f=staticPresentationFixture();await assert.rejects(staticShellReadback(f.contents,{platform:'win32',presentation:true,timeoutMs}),/Invalid static presentation deadline/);assert.deepEqual(f.events,[]);}
+test('Windows native shell readback rejects a different WebContents before native capture',async()=>{
+ const actual={};await assert.rejects(staticShellReadback(actual,{platform:'win32',windowCapture:{win:{webContents:{}},regions:[]}}),/own its actual native window/);
 });
 test('fresh native selection accepts a matching first acquisition without a forced discard',async()=>{
  const f=staticUIFixture(),candidate={bitmap:f.clone(),originalPNG:Buffer.from('untouched original')};let captures=0,readbacks=0;

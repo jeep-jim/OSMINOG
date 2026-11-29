@@ -216,6 +216,68 @@ def image(read, name, claimed_digest, dimensions):
 P.read_png = image
 
 
+def window_reference(capture, pid):
+    """Bind the Windows643 passive client-DC reference to its actual window.
+
+    The retained PNG/display comparisons below still decode and compare every
+    required shell pixel. This adds the native owner and geometry provenance;
+    it does not treat a window-DC success flag as pixel acceptance.
+    """
+    source = 'User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)'
+    shell = capture.get('shell', {})
+    readback = shell.get('readback', {})
+    value = readback.get('window', {})
+    hwnd = value.get('hwnd')
+    need(type(pid) is int and pid > 0 and capture.get('pid') == pid
+         and readback.get('source') == value.get('source') == source
+         and value.get('schema') == 1 and value.get('pid') == pid
+         and isinstance(hwnd, str) and re.fullmatch(r'[1-9][0-9]{0,19}', hwnd)
+         and int(hwnd) < 2**64, 'Windows shell reference is not the owned native client DC')
+    need(value.get('format') == 'opaque RGB from BGRX8 client DC'
+         and value.get('dpiAwareness') == 'PER_MONITOR_AWARE_V2'
+         and type(value.get('ownershipChecks')) is int and value['ownershipChecks'] == 2
+         and P.finite(value.get('elapsedMs')) and 0 <= value['elapsedMs'] < 3500,
+         'Windows client capture format, physical coordinates or bounded ownership checks differ')
+    bounds = P.rectangle(capture.get('contentBounds'), 'Windows shell content')
+    physical = value.get('expectedPhysicalBounds')
+    need(value.get('contentBounds') == bounds and isinstance(physical, dict)
+         and set(physical) == {'x', 'y', 'width', 'height'}
+         and all(type(v) is int for v in physical.values())
+         and physical['width'] > 0 and physical['height'] > 0
+         and physical['width'] * physical['height'] <= 16777216,
+         'Windows client capture no longer belongs to the measured content bounds')
+    need(shell.get('pixelSize') == {key: physical[key] for key in ('width', 'height')},
+         'Windows client reference was resized from its actual physical bitmap')
+    expected = {'hwnd': hwnd, 'pid': pid, 'foreground': hwnd, 'visible': True,
+                'minimized': False, 'clientBounds': physical}
+    need(value.get('before') == value.get('after') == expected,
+         'Windows native owner, foreground or client geometry changed during capture')
+    sx, sy = physical['width'] / bounds['width'], physical['height'] / bounds['height']
+    need(all(P.finite(value.get(key)) and abs(value[key] - wanted) < 1e-8
+             for key, wanted in (('scaleX', sx), ('scaleY', sy))),
+         'Windows client reference scale differs from its original physical pixels')
+    regions, background = shell.get('regions'), shell.get('background', {})
+    need(isinstance(regions, list) and len(regions) == 1 and isinstance(background, dict),
+         'Windows native reference is missing its compared feature or opaque theme')
+    expected_regions = []
+    for region in [*regions, {'label': 'current opaque theme', 'bounds': background.get('bounds')}]:
+        need(isinstance(region, dict) and isinstance(region.get('label'), str) and region['label'],
+             'Windows native ownership region has no actual feature label')
+        box = P.rectangle(region.get('bounds'), 'Windows client ownership')
+        need(box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= bounds['width'] + .01
+             and box['y'] + box['height'] <= bounds['height'] + .01,
+             'Windows compared ownership region is outside its client')
+        left, top = math.ceil(box['x'] * sx), math.ceil(box['y'] * sy)
+        right, bottom = math.floor((box['x'] + box['width']) * sx), math.floor((box['y'] + box['height']) * sy)
+        need(right > left and bottom > top and right <= physical['width'] and bottom <= physical['height'],
+             'Windows compared ownership region has no original physical pixels')
+        expected_regions.append({'label': region['label'],
+            'bounds': {'x': left, 'y': top, 'width': right - left, 'height': bottom - top},
+            'checkedPixels': (right - left) * (bottom - top), 'foreignPixels': 0})
+    need(value.get('regions') == expected_regions,
+         'Windows native ownership does not cover every compared feature and theme pixel')
+
+
 def shell_capture(read, value, expected_name, label):
     need(value.get('filename') == expected_name and value.get('shellOnly') is True
          and value.get('source') == 'globalCapture.acquire(display)' and value.get('kind') == 'screen'
@@ -367,7 +429,10 @@ def verify(read, expected_platform=None, expected_arch=None):
          and re.fullmatch(r'http://127\.0\.0\.1:\d+', restart.get('fixtureOrigin', ''))
          and restart['media'].get('url') == restart['fixtureOrigin'] + '/page/0/', 'restart real page identity differs')
     P.verify_capture(bound, final, CAPTURES[-1], expected, shell=True, shell_count=1)
-    for index, value in enumerate(captures): need(value.get('pid') == (restart['pid'] if index == len(captures)-1 else pid), 'native capture belongs to another process')
+    for index, value in enumerate(captures):
+        phase_pid = restart['pid'] if index == len(captures)-1 else pid
+        need(value.get('pid') == phase_pid, 'native capture belongs to another process')
+        if platform == 'win32': window_reference(value, phase_pid)
     checks = (('native643-windows-chrome-and-tab-shapes',) + TOKENS[1:]) if platform == 'win32' else TOKENS
     return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': platform, 'arch': arch,
             'processes': {'writePid': pid, 'readPid': restart['pid']}, 'nativeCaptures': list(CAPTURES),

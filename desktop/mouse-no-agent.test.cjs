@@ -59,7 +59,9 @@ test('all Mouse packages omit retired Agent code, dependencies and vendor assets
 test('the shared native boundary retains browser functions without Agent file-write or PTY exports',()=>{
  const windows=fs.readFileSync(path.join(root,'mouse-native/platform-windows.cc'),'utf8'),linux=fs.readFileSync(path.join(root,'mouse-native/platform-linux.cc'),'utf8');
  const names=[...windows.matchAll(/\{"([^"]+)",nullptr,/g)].map(match=>match[1]);
- assert.deepEqual(names,['openRoot','openRead','primaryDown','paneCorners','paneCornersState','launchUpdateHelper','updateHelperStatus','stopUpdateHelper','releaseUpdateHelper']);
+ // holdDirectory creates only a nonce-named, empty, delete-on-close profile
+ // guard. It adds no general file-write, command or Agent runtime endpoint.
+ assert.deepEqual(names,['openRoot','holdDirectory','openRead','primaryDown','paneCorners','paneCornersState','launchUpdateHelper','updateHelperStatus','stopUpdateHelper','releaseUpdateHelper']);
  for(const source of [windows,linux])assert.doesNotMatch(source,/ownProcess|stopProcessTree|openTemp|write_file|mouse-local-|MCP|node-pty/);
  assert.match(windows,/FILE_FLAG_OPEN_REPARSE_POINT/);assert.match(windows,/regular\(stat\)/);
  assert.match(linux,/XQueryPointer/);assert.match(linux,/installMouseLinuxPaneCorners/);
