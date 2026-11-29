@@ -168,7 +168,7 @@ class BaselineCleanupTests(unittest.TestCase):
 class BaselineProvenanceTests(unittest.TestCase):
     def test_mac_main_records_the_exact_published645_source_version_and_package(self):
         accepted = json.loads((Path(__file__).resolve().parents[1] /
-                               'docs/desktop/evidence/mouse645-public-release.json').read_text())
+                               'docs/desktop/evidence/mouse645-public-release.json').read_text(encoding='utf-8'))
         self.assertEqual(accepted['status'], 'PUBLIC_VERIFIED')
         name = 'Mouse-Browser-6.0.45-mac-arm64.dmg'
         published = accepted['packages']['macos'][name]

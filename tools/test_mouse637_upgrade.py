@@ -255,8 +255,8 @@ class CleanupTests(unittest.TestCase):
 class UpgradeTests(unittest.TestCase):
     def test_current_predecessors_match_the_exact_published645_assets(self):
         root = Path(__file__).resolve().parents[1] / 'docs/desktop/evidence'
-        receipt = json.loads((root / 'mouse645-public-release.json').read_text())
-        assets = json.loads((root / 'mouse645-published-assets.json').read_text())
+        receipt = json.loads((root / 'mouse645-public-release.json').read_text(encoding='utf-8'))
+        assets = json.loads((root / 'mouse645-published-assets.json').read_text(encoding='utf-8'))
         self.assertEqual(receipt['status'], 'PUBLIC_VERIFIED')
         for platform, key in [('darwin', 'macos'), ('win32', 'windows')]:
             self.assertEqual(upgrade.OLD_VERSIONS[platform], receipt['version'])
