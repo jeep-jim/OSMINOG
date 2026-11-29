@@ -34,13 +34,13 @@ Flash — молния у боковых панелей, sandboxed native view, 
 
 ## Доказательства и текущая работа
 
-- [PR 230](https://github.com/jeep-jim/OSMINOG/pull/230), `13b6b5be529d21f86cd557e4d83051e1bcb3df7b`: [Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/46214869420) installed/629/642/UI645 PASS; [Mac](https://github.com/jeep-jim/OSMINOG/actions/runs/46214869430) —1 TTL fixture FAIL. Пара не принята, выпуск не опубликован.
-- [Ранний Windows13b](https://github.com/jeep-jim/OSMINOG/actions/runs/46214865478/job/141196538625): UI645/sync644 PASS;643 glyph readback, ACL restore и account fs.link EBUSY FAIL. Следующий кандидат: WindowDC reference, raw DACL restore, общий DPAPI key с guard/no-replace и разрешённым share-write, единый timestamp fixture. Нужны новые native runs; installer/modern gates сохранены.
+- [PR 230](https://github.com/jeep-jim/OSMINOG/pull/230), `d556eb6b9bfaa3248ae81ec4294bb7189ed07ebc`: [ранний Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/46216802436/job/141202650875) UI645/643/644/account645 PASS; независимые publisher readers приняли все четыре.643:364584 pixels,0 mismatches; аккаунты:14 процессов. Пара ещё не принята, выпуск не опубликован.
+- Остались2 ACL fixture FAIL: права восстановлены, добавлен только AI marker. Следующая правка: SetFileSecurityW для исходного non-AI DACL; точное сравнение, реальные deny/logout/recovery probes сохранены. Нужны native runs нового SHA, full installer/modern gates. WindowDC reference и DPAPI guard/no-replace проходят реальные сценарии.
 - Локально:2105 tests,2092 pass,0 fail,13 skips. Требовать original outcomes и Require.
 - Физические устройства владельца, WAN/TB и Touch ID не подтверждены.
 - [Собственный deploy](https://github.com/jeep-jim/OSMINOG/actions/runs/46129279736): osminog, identity 256 MiB/25% CPU, broker 128 MiB/15%, STUN 96 MiB/10%; ключи/SQLite вне Git.
-- **HTTPS подключён.** [Проверка 46214865478](https://github.com/jeep-jim/OSMINOG/actions/runs/46214865478/job/141196538913) 29.11 в 09:14:42 KRAT: `ready=true`, pinned issuer и UDP STUN. Аккаунты/комнаты/файлы не создавались. [Применение HTTPS и закрытие admin-доступа](docs/desktop/2026-11-28-mouse645-https-activation.md). Повторное административное подключение не нужно; fresh probe обязателен при выпуске.
-- Неактивный [publisher PR 107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107): готовится актуальный exact-source snapshot и Windows-проверка с сохранением независимых старых gates; Linux не активировать.
+- **HTTPS подключён.** [Проверка](https://github.com/jeep-jim/OSMINOG/actions/runs/46216802436/job/141202650858) 29.11 в 09:39:23 KRAT: `ready=true`, pinned issuer и UDP STUN. Аккаунты/комнаты/файлы не создавались. [HTTPS и закрытие admin-доступа](docs/desktop/2026-11-28-mouse645-https-activation.md). Fresh probe обязателен при выпуске; admin-доступ не нужен.
+- Неактивный [publisher PR 107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107), `db2570f`: все4 CI PASS,34-file snapshot d556, оба ready=false. Принять новый exact source и пакеты, затем парная активация; Linux не активировать.
 
 ## Принятый Mac 44 и сайт
 

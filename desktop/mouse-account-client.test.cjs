@@ -87,6 +87,9 @@ public static class MouseFixtureDacl {
  static extern uint SetNamedSecurityInfoW(string name, uint type, uint info, IntPtr owner, IntPtr group, IntPtr dacl, IntPtr sacl);
  [DllImport("advapi32.dll", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
  [return: MarshalAs(UnmanagedType.Bool)]
+ static extern bool SetFileSecurityW(string name, uint info, IntPtr descriptor);
+ [DllImport("advapi32.dll", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
+ [return: MarshalAs(UnmanagedType.Bool)]
  static extern bool ConvertSecurityDescriptorToStringSecurityDescriptorW(IntPtr descriptor, uint revision, uint info, out IntPtr text, out uint length);
  [DllImport("advapi32.dll", CharSet=CharSet.Unicode, ExactSpelling=true, SetLastError=true)]
  [return: MarshalAs(UnmanagedType.Bool)]
@@ -109,17 +112,23 @@ public static class MouseFixtureDacl {
    return Marshal.PtrToStringUni(text);
   } finally { if(text!=IntPtr.Zero) LocalFree(text);if(descriptor!=IntPtr.Zero) LocalFree(descriptor); }
  }
- public static void Write(string name,string sddl) {
+ public static void Write(string name,string sddl,bool restore) {
   IntPtr descriptor=IntPtr.Zero,dacl;uint length,revision;ushort control;bool present,defaulted;
   try {
    Check(ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl,1,out descriptor,out length));
    Check(GetSecurityDescriptorDacl(descriptor,out present,out dacl,out defaulted));
    if(!present) throw new InvalidOperationException("Captured DACL is absent");
    Check(GetSecurityDescriptorControl(descriptor,out control,out revision));
-   // Preserve the original protected/unprotected inheritance state and leave
-   // all other security descriptor sections untouched.
-   uint info=4u|((control&0x1000)!=0?0x80000000u:0x20000000u);
-   CheckCode(SetNamedSecurityInfoW(name,1,info,IntPtr.Zero,IntPtr.Zero,dacl,IntPtr.Zero));
+   // SetNamedSecurityInfo converts legacy DACLs to the auto-inheritance model,
+   // adding SE_DACL_AUTO_INHERITED (AI) even when every ACE is unchanged. The
+   // native d556 receipt demonstrated precisely D: -> D:AI on all seven paths.
+   // Roll back a captured non-AI DACL with the descriptor-level operation that
+   // does not propagate inheritance. Never ignore AI in the exact readback.
+   if(restore&&(control&0x0400)==0) Check(SetFileSecurityW(name,4,descriptor));
+   else {
+    uint info=4u|((control&0x1000)!=0?0x80000000u:0x20000000u);
+    CheckCode(SetNamedSecurityInfoW(name,1,info,IntPtr.Zero,IntPtr.Zero,dacl,IntPtr.Zero));
+   }
   } finally { if(descriptor!=IntPtr.Zero) LocalFree(descriptor); }
  }
 }
@@ -169,7 +178,7 @@ foreach ($item in $saved) {
 $failures = @()
 foreach ($item in $saved) {
   try {
-    [MouseFixtureDacl]::Write($item.path, $item.sddl)
+    [MouseFixtureDacl]::Write($item.path, $item.sddl, $true)
     $restored = [MouseFixtureDacl]::Read($item.path)
     if (-not [string]::Equals($restored, $item.sddl, [System.StringComparison]::Ordinal)) {
       throw ('Original temporary-path DACL was not restored; expected=' + $item.sddl + '; actual=' + $restored)
@@ -193,7 +202,7 @@ foreach ($item in $saved) {
   $acl.SetSecurityDescriptorSddlForm($item.sddl, [System.Security.AccessControl.AccessControlSections]::Access)
   $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid, $rights, [System.Security.AccessControl.InheritanceFlags]::None, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Deny)
   $acl.AddAccessRule($rule)
-  [MouseFixtureDacl]::Write($item.path, $acl.GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Access))
+  [MouseFixtureDacl]::Write($item.path, $acl.GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Access), $false)
 }
 `, aclEnv, 'apply');
     t.diagnostic('Windows ACL native deny entries applied');
