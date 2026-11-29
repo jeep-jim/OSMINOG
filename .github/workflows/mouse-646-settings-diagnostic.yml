@@ -31,6 +31,11 @@ jobs:
           git diff --exit-code c0367aeabaff45c22878ebd92d616ac22512378c -- desktop services/mouse-identity ':!desktop/mouse-account-client.test.cjs' ':!desktop/mouse-unit-runner.test.cjs'
           node --test tools/mouse-646-settings-diagnostic.test.cjs
           python3 tools/test_mouse646_settings_stall_observe.py
+      - name: Prepare the same native display as release acceptance
+        run: |
+          mkdir -p "$RUNNER_TEMP/mouse646-settings-diagnostic"
+          xcrun swift tools/mouse-637-macos-display.swift --output "$RUNNER_TEMP/mouse646-settings-diagnostic/mouse-637-display.json"
+          xcrun swift tools/mouse-637-macos-display.swift --verify "$RUNNER_TEMP/mouse646-settings-diagnostic/mouse-637-display.json"
       - name: Install current runtime dependencies only for ordered control
         if: matrix.mode == '46then45'
         working-directory: desktop
@@ -55,6 +60,7 @@ jobs:
           name: mouse646-settings-diagnostic-${{ matrix.mode }}
           path: |
             ${{ runner.temp }}/mouse646-settings-diagnostic/diagnostic.json
+            ${{ runner.temp }}/mouse646-settings-diagnostic/mouse-637-display.json
             ${{ runner.temp }}/mouse646-settings-diagnostic/settings-observation.json
             ${{ runner.temp }}/mouse646-settings-diagnostic/driver.log
             ${{ runner.temp }}/mouse646-settings-diagnostic/published45-app.log
@@ -72,6 +78,9 @@ jobs:
 
   windows-unit-isolation:
     name: Windows full unit isolation diagnostic
+    # The unchanged Windows fix was already run on push at5d214712. Further
+    # display-only diagnostic pushes need Mac; manual runs retain this job.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-2022
     timeout-minutes: 15
     defaults:
