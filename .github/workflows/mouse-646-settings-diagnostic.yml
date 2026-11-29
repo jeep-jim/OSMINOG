@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ['fresh45', '46then45']
+        mode: ['46then-isolated45']
     env:
       CI: 'true'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -31,29 +31,27 @@ jobs:
           git diff --exit-code c0367aeabaff45c22878ebd92d616ac22512378c -- desktop services/mouse-identity ':!desktop/mouse-account-client.test.cjs' ':!desktop/mouse-unit-runner.test.cjs'
           node --test tools/mouse-646-settings-diagnostic.test.cjs
           python3 tools/test_mouse646_settings_stall_observe.py
+          python3 tools/test_mouse637_keychain.py
+          python3 tools/test_mouse646_settings_diagnostic.py
       - name: Prepare the same native display as release acceptance
         run: |
           mkdir -p "$RUNNER_TEMP/mouse646-settings-diagnostic"
           xcrun swift tools/mouse-637-macos-display.swift --output "$RUNNER_TEMP/mouse646-settings-diagnostic/mouse-637-display.json"
           xcrun swift tools/mouse-637-macos-display.swift --verify "$RUNNER_TEMP/mouse646-settings-diagnostic/mouse-637-display.json"
       - name: Install current runtime dependencies only for ordered control
-        if: matrix.mode == '46then45'
+        if: matrix.mode == '46then-isolated45'
         working-directory: desktop
         run: npm ci
       - name: Build current packaged app without DMG or ZIP
-        if: matrix.mode == '46then45'
+        if: matrix.mode == '46then-isolated45'
         working-directory: desktop
         run: |
           npm run prepare:runtime
           node mouse-native-build.cjs
           node mouse-icon.cjs
           npx electron-builder --config mouse-build.cjs --mac dir --arm64 --publish never
-      - name: Observe fresh published45 Settings
-        if: matrix.mode == 'fresh45'
-        run: python3 tools/mouse-646-settings-diagnostic.py --mode fresh45 --output "$RUNNER_TEMP/mouse646-settings-diagnostic"
-      - name: Warm real46 account storage then observe published45 Settings
-        if: matrix.mode == '46then45'
-        run: python3 tools/mouse-646-settings-diagnostic.py --mode 46then45 --warmup-app "$GITHUB_WORKSPACE/desktop/dist-mouse/mac-arm64/Mouse Browser.app" --output "$RUNNER_TEMP/mouse646-settings-diagnostic"
+      - name: Warm real46 storage then observe published45 in an owned test keychain
+        run: python3 tools/mouse-646-settings-diagnostic.py --mode 46then-isolated45 --warmup-app "$GITHUB_WORKSPACE/desktop/dist-mouse/mac-arm64/Mouse Browser.app" --output "$RUNNER_TEMP/mouse646-settings-diagnostic"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -61,6 +59,7 @@ jobs:
           path: |
             ${{ runner.temp }}/mouse646-settings-diagnostic/diagnostic.json
             ${{ runner.temp }}/mouse646-settings-diagnostic/mouse-637-display.json
+            ${{ runner.temp }}/mouse646-settings-diagnostic/mouse-637-keychain.json
             ${{ runner.temp }}/mouse646-settings-diagnostic/settings-observation.json
             ${{ runner.temp }}/mouse646-settings-diagnostic/driver.log
             ${{ runner.temp }}/mouse646-settings-diagnostic/published45-app.log

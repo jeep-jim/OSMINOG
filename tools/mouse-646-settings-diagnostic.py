@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """CI-only observation of the unchanged published645 Mac Settings entry.
 
-This is not release acceptance. The two matrix modes require separate runners.
-No keychain settings, app code, security preferences or published bytes change.
+This is not release acceptance. Each control runs on a separate CI runner.
+The isolated mode temporarily selects an owned test keychain, then restores the
+exact original selection after its app processes exit. Published app bytes and
+the original keychains' contents and ACL are not changed by that isolation.
 """
 from __future__ import annotations
 import argparse
+import contextlib
 import importlib.util
 import json
 import os
 from pathlib import Path
 import plistlib
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -24,6 +28,9 @@ spec.loader.exec_module(U)
 RUNTIME_SOURCE = 'c0367aeabaff45c22878ebd92d616ac22512378c'
 PUBLISHED_SOURCE = '457566a0c8776f9f8d745d6321fc8add4004a5a5'
 UPDATER_BLOB = '91ab363f926774825caf8055b2d3d81bf0d51264'
+keychain_spec = importlib.util.spec_from_file_location('mouse637_test_keychain', TOOLS / 'mouse-637-test-keychain.py')
+K = importlib.util.module_from_spec(keychain_spec)
+keychain_spec.loader.exec_module(K)
 
 
 def write(path, value):
@@ -54,9 +61,77 @@ def run_logged(argv, env, filename, timeout):
             'log': filename.name, 'logSHA256': U.sha256(filename)}
 
 
+def live_group(group):
+    U.require(type(group) is int and group > 1 and group != os.getpgrp(), 'Expected the owned child process group')
+    result = subprocess.run(['/bin/ps', '-axo', 'pid=,pgid=,uid=,stat='], capture_output=True,
+                            text=True, check=True, timeout=5)
+    rows = []
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if len(fields) != 4 or not all(value.isdigit() for value in fields[:3]):
+            continue
+        pid, pgid, uid = map(int, fields[:3])
+        if pgid != group or 'Z' in fields[3]:
+            continue
+        U.require(uid == os.getuid() and pid != os.getpid(), 'Owned process group identity differs')
+        rows.append(pid)
+    return rows
+
+
+def run_owned_driver(argv, env, filename, timeout, scope, facts):
+    """The one scoped diagnostic driver owns a new session and all its children.
+
+    Its bounded group cleanup completes before the keychain context restores any
+    selection. This does not model a LaunchServices updater relaunch.
+    """
+    start, process, group = time.monotonic(), None, None
+    facts.update({'log': filename.name, 'scope': 'diagnostic driver and direct native descendants only',
+                  'profileWriterFinishedBeforeKeychainScope': True, 'processGroupExited': False})
+    scope.processes_started()
+    try:
+        with filename.open('w', encoding='utf-8') as output:
+            process = subprocess.Popen(argv, env=env, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
+            group = process.pid
+            U.require(os.getpgid(process.pid) == group, 'Diagnostic child must own its new process group')
+            facts['processGroup'] = group
+            try:
+                facts['exitCode'] = process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                facts['timeout'] = True
+                raise RuntimeError('Owned diagnostic driver exceeded its unchanged deadline') from None
+    finally:
+        cleanup = []
+        if group is not None:
+            for sig, seconds in [(signal.SIGTERM, 2), (signal.SIGKILL, 1)]:
+                if not live_group(group):
+                    break
+                cleanup.append(sig.name)
+                try:
+                    os.killpg(group, sig)
+                except ProcessLookupError:
+                    pass
+                stop = time.monotonic() + seconds
+                while live_group(group) and time.monotonic() < stop:
+                    time.sleep(.05)
+            facts['processGroupExited'] = not live_group(group)
+        else:
+            facts['processGroupExited'] = True
+        if process:
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                facts['processGroupExited'] = False
+        facts['cleanupSignals'] = cleanup
+        facts['elapsedMs'] = round((time.monotonic() - start) * 1000)
+        facts['logSHA256'] = U.sha256(filename)
+        if facts['processGroupExited']:
+            scope.confirm_processes_exited()
+        U.require(facts['processGroupExited'], 'Owned diagnostic app children did not exit before keychain restoration')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', required=True, choices=['fresh45', '46then45'])
+    parser.add_argument('--mode', required=True, choices=['fresh45', '46then45', '46then-isolated45'])
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--warmup-app', type=Path)
     args = parser.parse_args(argv)
@@ -77,7 +152,7 @@ def main(argv=None):
     root = Path(tempfile.mkdtemp(prefix='mouse646-settings-diagnostic-'))
     facts['ownedRoot'] = str(root)
     try:
-        if args.mode == '46then45':
+        if args.mode in ('46then45', '46then-isolated45'):
             U.require(args.warmup_app is not None, 'The ordered mode requires the exact current packaged application')
             current = bundle_identity(args.warmup_app.resolve(), '6.0.46')
             warmup = output / 'warmup46'
@@ -104,6 +179,8 @@ def main(argv=None):
         env['MOUSE_TEST_PROFILE'] = str(profile)
         state = root / 'profile-state.json'
         facts['oldWrite'] = U.probe(node, executable, profile, state, output, env, 'write', '6.0.45', 'mouse-637-update-button-profile')
+        U.require(facts['oldWrite']['result'].get('nativeExit') == {'code': 0, 'signal': None},
+                  'Published45 profile writer must exit normally before the keychain scope')
         sentinel = profile / 'mouse637-update-owner.txt'
         with sentinel.open('xb') as stream:
             stream.write(os.urandom(32).hex().encode('ascii'))
@@ -113,13 +190,30 @@ def main(argv=None):
                   'output': str(output), 'python': sys.executable, 'baseline': facts['baseline'],
                   'ownerSentinel': facts['ownerSentinel']}
         write(output / 'diagnostic.json', facts)
-        facts['driver'] = run_logged([node, str(TOOLS / 'mouse-646-settings-diagnostic.cjs'), json.dumps(config)], env,
-                                    output / 'driver.log', 150)
-        receipt = output / 'settings-observation.json'
-        if receipt.exists():
-            facts['observation'] = json.loads(receipt.read_text(encoding='utf-8'))
-        U.require(facts['driver']['exitCode'] == 0 and facts.get('observation', {}).get('diagnosticCompleted') is True,
-                  'Diagnostic setup or independent observation failed; see retained driver report')
+        isolated = args.mode == '46then-isolated45'
+        context = K.OwnedTestKeychain(output / 'mouse-637-keychain.json') if isolated else contextlib.nullcontext()
+        facts['keychainScope'] = {'enabled': isolated, 'boundary': 'after published45 profile writer exited; only Settings diagnostic driver',
+                                 'warmupUsesOriginalKeychain': True, 'profileWriterUsesOriginalKeychain': True}
+        with context as scope:
+            argv = [node, str(TOOLS / 'mouse-646-settings-diagnostic.cjs'), json.dumps(config)]
+            if isolated:
+                facts['driver'] = {}
+                run_owned_driver(argv, env, output / 'driver.log', 150, scope, facts['driver'])
+            else:
+                facts['driver'] = run_logged(argv, env, output / 'driver.log', 150)
+            receipt = output / 'settings-observation.json'
+            if receipt.exists():
+                facts['observation'] = json.loads(receipt.read_text(encoding='utf-8'))
+            observed = facts.get('observation', {})
+            U.require(facts['driver']['exitCode'] == 0 and observed.get('diagnosticCompleted') is True
+                      and observed.get('childExited') is True,
+                      'Diagnostic setup, independent observation or owned app exit failed; see retained driver report')
+            if isolated:
+                U.require(observed.get('nativeStorageRoundtrip', {}).get('matches') is True,
+                          'The isolated keychain must support real native encryption and decryption')
+        if isolated:
+            facts['keychain'] = json.loads((output / 'mouse-637-keychain.json').read_text(encoding='utf-8'))
+            U.require(facts['keychain'].get('ok') is True, 'Scoped keychain restoration did not complete')
         facts['ok'] = True
     except Exception as error:
         facts['error'] = {'type': type(error).__name__, 'message': str(error)}
