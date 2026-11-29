@@ -114,7 +114,7 @@ function dividerDragFixture({releaseDelay=0,release='trusted',down='matching',sq
   if(script==='__mouse637Resize.events'){
    reads++;if(readFailure===true||(readFailure==='final'&&reads>1))throw Error('synthetic readback failure');
   }
-  if(script.includes('__mouse637Resize.dispose()')&&disposeFailure)throw Error('synthetic disposal failure');
+  if(/__mouse637Resize\??\.dispose\(\)/.test(script)&&disposeFailure)throw Error('synthetic disposal failure');
   const result=await vm.runInContext(script,renderer);
   // A live array would let the old single snapshot observe future events.
   return result===undefined?undefined:plain(result);

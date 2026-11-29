@@ -41,6 +41,14 @@ Windows 6.0.46 уже прошёл весь publisher и опубликован 
 
 Промежуточный source `044e410aa6840f57078897ffa96b62dfda6e8e3f` уже показал успешные Mac/Windows RTC jobs в [Flash run46289103469](https://github.com/jeep-jim/OSMINOG/actions/runs/46289103469). Его прежний Windows profile helper требует описанной поправки; этот source не принимается как итоговая пара.
 
+### Совмещение с принятой параллельной веткой
+
+Основная ветка получила [PR233](https://github.com/jeep-jim/OSMINOG/pull/233) как `42dabec6a2e70e394d478179a09b90f49f261751`. Её исправления тех же account/divider fixtures пересеклись с этой веткой. Из-за merge conflict GitHub не запустил Mac/Windows pull-request jobs для0b8; отдельный push Flash run46289668768 завершил все шесть jobs успешно. Эти результаты сохранены отдельно.
+
+Конфликты разрешены с сохранением обеих доработок. Account использует принятый staged input с безопасным журналом и общим12000-мс пределом; прежний647 clear observer сохранён для features. В divider сохранён внешний ранний ledger и cleanup при ошибке setup, а также совместные trusted down/up и исходный deadline647. В Flash workflow оставлены обе ветки запуска. Продуктовый код не меняется, версия остаётся47.
+
+После совмещения account tests прошли31/31, features tests26/26; синтаксис и проверка diff успешны. Это локальная проверка конфликта. Общая нативная приёмка нужна на объединённом source.
+
 ## Обязательная новая приёмка
 
 Нужны полные same-head source runs Mac/Windows/Flash, принятие исходного кода, точные package/artifact/modern/RTC pins и затем свежий publisher для обеих платформ. Старые PASS receipts не заменяют новые прогоны.
