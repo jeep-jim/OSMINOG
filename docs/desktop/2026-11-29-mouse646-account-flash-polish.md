@@ -1,6 +1,6 @@
 # Mouse6.0.46 — account, settings and Flash polish
 
-Status: implementation and local regression checks; native source builds and publication pending. Owner explicitly requested46 on macOSarm64 and Windowsx64 on29November2026. Linux remains6.0.42. The previous45 release is recorded in [its completion report](2026-11-29-mouse645-macos-windows-release.md).
+Status: implementation complete; exact native candidate acceptance and publication pending. Owner explicitly requested46 on macOSarm64 and Windowsx64 on29November2026. Linux remains6.0.42. The previous45 release is recorded in [its completion report](2026-11-29-mouse645-macos-windows-release.md).
 
 ## Observed problem and owner feedback
 
@@ -36,6 +36,19 @@ Local full desktop Node suite:2135 tests,2122PASS,13platform skips,0FAIL (29Nove
 Installed Mac/Windows fixtures extend the retained acceptance rather than replacing it. Account checks use synthetic identities, real native clicks, actual clipboard/TXT comparisons inside the process, and a secret-free profile screenshot. Reports/logs/screenshots never contain pending keys or passwords. Flash fixtures verify any-file choice, the same retained WebContents/grant after hide, explicit session close, green receive progress/success, default-folder publication, continued hidden receiving and metadata deletion with file hashes intact.
 
 Full-window acceptance includes native-page, browser-owned start-page, top and tray OS pixel witnesses in light/dark. The settings native press is recorded before dispatch and must be prevented; page click counters and live document identities must remain unchanged. Library clicks remain functional without dimming. The zoom fixture keeps its open-settings OS capture, then uses actual close/reopen controls to measure the unblurred native ruler at the same zoom factor; the pixel density, geometry and ownership predicates remain strict.
+
+### Native findings and corrections before publication
+
+- Electron44 clipboard writes and reads are asynchronous. Native Copy now awaits the write, rechecks the account/epoch, and reports success only after completion. Cancelled cleanup clears only the exact key written by that request. Native Mac account acceptance verified the actual clipboard, exclusive TXT, pending recovery and Downloads feedback.
+- Hidden settings clear secrets synchronously through the owning close handler; the generic dialog binding no longer replaces that handler. Explicit toolbar actions preserve Flash while a temporary modal is shown.
+- Flash history cleanup tolerates only a receipt concurrently removed with ENOENT. Receive publication compares exact BigInt file identities; neighboring64-bit identities cannot be treated as the same file. Existing destination bytes remain intact.
+- Full-window blur required an unblurred theme witness inside settings. The current opaque heading, its actual text bounds, glyph pixels and complete independent OS crop are all checked. A bounded one-CSS-pixel vertical font overhang is accepted only when actual Range/element geometry proves it; viewport/horizontal and raw-pixel assertions stay strict.
+- Windows atomic JSON writes retry only transient EPERM/EBUSY rename failures for at most1000ms. They preserve the fsynced temporary file and old target; no delete-and-replace fallback is used. Python readers explicitly decode the existing Cyrillic evidence as UTF-8.
+- At source `73166b0e8b9a88b1ad99d59c6cb2936ceb27efd0`, [Flash/native diagnostics](https://github.com/jeep-jim/OSMINOG/actions/runs/46254826160) passed Mac installed UI, Windows packaged UI/account/chrome/sync, modern Windows chrome, Windows RTC and public readiness. The whole run was **not accepted**: Mac RTC sampled the durable journal before the last1MiB write settled. A deterministic real-file regression reproduces the empty-map/unsettled-write interval. The smoke now waits for native capability release after awaited disk pause before sampling; exact missing-byte equality and final hashes are unchanged.
+- The full installed Mac candidate on source `123fca89d490218bf215f1f5a037766f9bc3de69` passed account/UI gates but stopped on the retained `#download-a` native-click scenario. The existing receipt does not establish its cause. The same product code on731 passed the complete retained636 native scenario without changing click handling, retries or deadlines.
+- [Mac source731](https://github.com/jeep-jim/OSMINOG/actions/runs/46254830097) then stopped because the performance fixture still expected predecessor44 while the verified baseline runner correctly installed published45. Mac and Windows fixture expectations now match the exact published45 baseline; Linux and all workload/latency/document predicates are unchanged. The regression first reproduced the mismatch;16/16 Node and10/10 Python provenance checks pass after correction. Local replay of saved raw measurements is diagnostic only; a new complete native candidate remains mandatory.
+
+The prepared646 publisher and independent source snapshots are merged in [publisher PR108](https://github.com/jeep-jim/OSMINOG-Releases/pull/108) and [PR109](https://github.com/jeep-jim/OSMINOG-Releases/pull/109). Both pins remain unready with no publication owner until the same source has complete native acceptance on both platforms.
 
 ## Release procedure and boundaries
 

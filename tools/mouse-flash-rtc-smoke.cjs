@@ -137,7 +137,12 @@ async function main() {
   await revealConnection(join);
   await fs.writeFile(path.join(evidence, 'flash-receiving.png'), (await bounded(join.window.webContents.capturePage(), 'Receiving screenshot')).toPNG());
   await click(host, 'pause');
-  await waitFor('both UI sessions paused', async () => !host.context.files.sources.size && !join.context.files.receivers.size);
+  // File maps revoke access before the queued final disk write settles. The
+  // native capability sets are released only after awaited files.pause(), so
+  // the durable journal snapshot below includes every committed block.
+  await waitFor('both native file pauses have settled', () =>
+    !host.context.sourceIds.size && !join.context.receiveIds.size &&
+    !host.context.files.sources.size && !join.context.files.receivers.size);
   const saved = JSON.parse(await fs.readFile(path.join(root, 'join', 'transfers', manifest.transferId + '.receive.json'), 'utf8'));
   const rows = (await fs.readFile(path.join(saved.folder, '.mouse-flash-partials', 'blocks.jsonl'), 'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse);
   const durableBytes = rows.filter(row => row.type === 'block').reduce((sum, row) => sum + row.length, 0);

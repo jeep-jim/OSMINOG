@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {distribution,compareReports,CRITERIA}=require('./mouse-637-performance-smoke.cjs');
+const published=require('../docs/desktop/evidence/mouse645-public-release.json');
 // Synthetic validator inputs only. Actual timings and pixels come from the
 // two installed native processes, never from this unit fixture.
 function report(candidate){
@@ -9,15 +10,30 @@ function report(candidate){
   const switches=Array.from({length:total===20?5:10},(_,i)=>({sequence:i+1,from:'desk-'+i%5,to:'desk-'+(i+1)%5,elapsedMs:(candidate?40:43)+i,slide:{phase:'complete',animated:false,decoded:false,strategy:'live',presented:true,snapshotCaptures:0,borrowedHold:false},counts:{capturePage:0},surfaceCalls:[],visiblePageIds:beforePages.slice(0,4).map(page=>page.id),capture:{filename:'owned.png',sha256:'a'.repeat(64)}}));
   return{ownedPageCount:total,deskCount:5,pagesPerDesk:Array(5).fill(total/5),switchCount:switches.length,switches,beforePages,afterPages:structuredClone(beforePages),requests:beforePages.map(({index})=>({index})),metadata:beforePages.map(({index})=>({index,updates:2})),streams:Array.from({length:5},()=>({before:{chunks:['a']},after:{requests:1,done:true,error:null,chunks:['a','b']},server:{requestCount:1,values:['a','b']}})),nora:{held:true,diagnostics:{lastCapture:{paintProof:true},lastPaint:{ready:true}}},renderer:{frames:4,longTasks:[],gaps:[16,17,16],gapDistribution:distribution([16,17,16])},mainEventLoopSamplesMs:[25,26,25],mainEventLoop:distribution([25,26,25]),switchLatencyMs:distribution(switches.map(row=>row.elapsedMs))};
  });
- return{version:candidate?'6.0.46':'6.0.44',platform:'darwin',arch:'arm64',ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
+ return{version:candidate?'6.0.46':published.version,platform:'darwin',arch:'arm64',ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
 }
 const inputs=()=>({baseline:report(false),candidate:report(true),platform:'darwin',arch:'arm64'});
-test('Windows comparison requires its published642 baseline and current645 without relaxing timing budgets',()=>{
+test('Mac and Windows comparison require the independently recorded published645 predecessor',()=>{
+ assert.equal(published.status,'PUBLIC_VERIFIED');assert.equal(published.version,'6.0.45');
+ for(const platform of ['darwin','win32']){
+  const data=inputs();data.platform=platform;data.arch=platform==='darwin'?'arm64':'x64';
+  for(const row of [data.baseline,data.candidate]){row.platform=data.platform;row.arch=data.arch;}
+  assert.equal(compareReports(data).length,2);
+  for(const wrong of ['6.0.41','6.0.42','6.0.44','6.0.46']){data.baseline.version=wrong;assert.throws(()=>compareReports(data));}
+ }
+});
+test('Linux comparison keeps its unchanged baseline version',()=>{
+ const data=inputs();data.platform='linux';data.arch='x64';
+ for(const row of [data.baseline,data.candidate]){row.platform=data.platform;row.arch=data.arch;}
+ data.baseline.version='6.0.44';assert.equal(compareReports(data).length,2);
+ data.baseline.version='6.0.45';assert.throws(()=>compareReports(data));
+});
+test('Windows comparison requires its published645 baseline and current646 without relaxing timing budgets',()=>{
  const data=inputs();data.platform='win32';data.arch='x64';
  for(const row of [data.baseline,data.candidate]){row.platform=data.platform;row.arch=data.arch;}
- data.baseline.version='6.0.42';assert.equal(compareReports(data).length,2);
- for(const wrong of ['6.0.41','6.0.44','6.0.46']){data.baseline.version=wrong;assert.throws(()=>compareReports(data));}
- data.baseline.version='6.0.42';
+ data.baseline.version=published.version;assert.equal(compareReports(data).length,2);
+ for(const wrong of ['6.0.41','6.0.42','6.0.44','6.0.46']){data.baseline.version=wrong;assert.throws(()=>compareReports(data));}
+ data.baseline.version=published.version;
  for(const row of data.baseline.stages){for(const entry of row.switches)entry.elapsedMs=20;row.switchLatencyMs=distribution(row.switches.map(entry=>entry.elapsedMs));}
  assert.throws(()=>compareReports(data),/median/);
 });

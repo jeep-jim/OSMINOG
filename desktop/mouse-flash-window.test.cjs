@@ -101,6 +101,33 @@ test('closing window revokes capabilities, retains selected transfer for explici
   await f.service.dispose();assert.equal(f.handlers.has(f.service.channel),false);await assert.rejects(f.service.open(),/unavailable/);
 });
 
+test('native pause releases the receive capability only after the final durable disk block settles',async t=>{
+  const {BLOCK_BYTES,hashManifest}=require('./mouse-flash-files.cjs'),crypto=require('node:crypto');
+  const f=await setup(t),destination=path.join(f.directory,'received');await fs.mkdir(destination);
+  f.service.getDownloadDirectory=()=>destination;await f.service.open();
+  const context=f.service.context,event=f.event(),files=context.files;
+  const manifest={v:1,transferId:'1'.repeat(32),files:[{id:'2'.repeat(32),path:'payload.bin',size:2*BLOCK_BYTES}],directories:[],totalBytes:2*BLOCK_BYTES};
+  const receive=await f.service.handle(event,'choose-destination',{manifest,manifestHash:hashManifest(manifest),peerDeviceId:'3'.repeat(32),resume:false});
+  const state=files.receiver(receive.receiveId),entered=gate(),release=gate(),journal=files.journal.bind(files);
+  let reached=false,paused=false,pausing;
+  files.journal=async(value,record)=>{if(record.type==='block'){reached=true;entered.resolve();await release.promise;}return journal(value,record);};
+  const timer=setTimeout(()=>{entered.resolve();release.resolve();},5000);timer.unref();
+  const bytes=Buffer.alloc(BLOCK_BYTES,37),sha256=crypto.createHash('sha256').update(bytes).digest('hex');
+  const writing=f.service.handle(event,'write-block',{receiveId:receive.receiveId,fileId:manifest.files[0].id,offset:0,data:bytes,sha256});
+  writing.catch(()=>entered.resolve());
+  const durable=async()=>((await fs.readFile(path.join(state.partial,'blocks.jsonl'),'utf8')).trim().split('\n').filter(Boolean).map(JSON.parse))
+    .filter(record=>record.type==='block').reduce((sum,record)=>sum+record.length,0);
+  try{
+    await entered.promise;assert.equal(reached,true,'The actual disk block must reach its journal latch');
+    pausing=f.service.handle(event,'pause',{receiveId:receive.receiveId}).then(value=>{paused=true;return value;});
+    assert.equal(files.receivers.size,0,'A revoked file map alone is not a completed pause');
+    assert.equal(context.receiveIds.has(receive.receiveId),true);assert.equal(paused,false);assert.equal(await durable(),0);
+    release.resolve();await Promise.all([writing,pausing]);
+    assert.equal(context.receiveIds.size,0);assert.equal(paused,true);assert.equal(await durable(),BLOCK_BYTES);
+    assert.deepEqual(await fs.readFile(path.join(state.partial,manifest.files[0].id+'.part')),bytes);
+  }finally{clearTimeout(timer);release.resolve();await Promise.allSettled([writing,pausing]);}
+});
+
 test('late async results from a closed window are rejected and cannot escape to its renderer',async t=>{
   const f=await setup(t);await f.service.open();const event=f.event(),context=f.service.context,reply=gate();
   context.files.listResumable=()=>reply.promise;

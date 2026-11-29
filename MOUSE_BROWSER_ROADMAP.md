@@ -29,8 +29,8 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 - Аккаунт: Copy/«Скопировано», TXT в Downloads, pending recovery после hide/reopen; отдельный ACK. Глазики паролей. Аватар над именем, редактор имени/фото в main MouseID, слева summary.
 - Настройки: outside click закрывает, backdrop всего окна включая tabs/tray; Flash/library не затемняются. Нативный outside press поглощается до страницы.
 - Flash: hide сохраняет файл/форму/сессию; отдельные файлы/папки, defaultDownloads, зелёный прогресс/успех, общая полка и bounce, явный close-session, удаление записей без удаления файлов, проверенные контакты после обмена.
-- 17:18KRAT: полный Node-прогон2135 tests,2122PASS,13platform skips,0FAIL. Дополнительно независимый publisher reader проверяет full-window witnesses и consumed outside click; установленные Mac/Windows проверки ещё впереди.
-- Следующий шаг: зафиксировать исходники, запустить обе исходные native сборки и Flash workflow; после PASS закрепить точные SHA/run/artifacts в отдельном646publisher, затем проверить install/upgrade45→46, assets/feeds и сайт. Linux не собирать/не публиковать.
+- [PR232](https://github.com/jeep-jim/OSMINOG/pull/232): реализация готова; полная нативная приёмка ещё не завершена. На73166b0 Mac UI и Windows UI/account/sync/modern/RTC прошли. Mac RTC выявил раннее чтение журнала; ожидание native pause исправлено без изменения bytes/SHA. Retained native click731 прошёл; performance fixture исправлен на опубликованный45 вместо44/42.
+- Publisher646 подготовлен в PR108/109, main89dd7e2; оба pins unready, публикация не активирована. Следующий шаг: полный PASS одного нового source на Mac/Windows/RTC, затем точные pins, install/upgrade45→46, assets/feeds и публичные файлы.
 
 ## Уже выпущенный45
 
