@@ -84,8 +84,9 @@ function nativeBitmap(image,pixelSize,scaleFactor=1){
 async function staticShellReadback(contents,{platform=process.platform,windowCapture,timeoutMs=3500}={}){
  if(platform==='win32'&&windowCapture){
   // Renderer CopyOutput and frame subscriptions both preserve pre-window LCD
-  // text on Windows. Only643 opts into a separately bound client DC readback;
-  // its full-display pixels still have to match exactly. Keep this require
+  // text on Windows. Only643 opts into a separately bound HWND readback;
+  // an empty client DC uses an explicitly recorded PrintWindow render/crop.
+  // Its full-display pixels still have to match exactly. Keep this require
   // lazy: Mac and all retained proofs keep their original capturePage source.
   if(windowCapture.win?.webContents!==contents)throw Error('Static shell capture must own its actual native window');
   return require('./mouse-windows-shell-capture.cjs').captureWindowClient(windowCapture.win,windowCapture.regions,{timeoutMs});

@@ -22,13 +22,15 @@ spec.loader.exec_module(verify)
 
 
 class WindowClientCaptureContracts(unittest.TestCase):
-    def fixture(self, failure=None):
+    def fixture(self, failure=None, blank=False):
         events = []
-        state = SimpleNamespace(copied=False)
+        state = SimpleNamespace(copied=False, printed=False, buffers=[], allocations=0)
         request = {'schema': 1, 'pid': 410, 'hwnd': '200', 'clientBounds': {'x': -100, 'y': 50, 'width': 3, 'height': 2},
                    'regions': [{'label': '.toolbar', 'bounds': {'x': 1, 'y': 0, 'width': 2, 'height': 2}}]}
         raw = bytes([3, 2, 1, 0, 6, 5, 4, 29, 9, 8, 7, 255, 12, 11, 10, 0, 15, 14, 13, 0, 18, 17, 16, 0])
-        pixels = ctypes.create_string_buffer(raw)
+        if blank:
+            raw = bytes([0, 0, 0, 237]) * 6
+            if failure == 'near-blank': raw = bytes([0, 0, 1, 237]) + raw[4:]
         class Fn:
             def __init__(self, fn): self.fn = fn
             def __call__(self, *args): return self.fn(*args)
@@ -41,23 +43,41 @@ class WindowClientCaptureContracts(unittest.TestCase):
         def origin(hwnd, pointer):
             pointer._obj.x, pointer._obj.y = -99 if failure == 'moved' and state.copied else -100, 50
             return 1
+        def window_rect(hwnd, pointer):
+            x = -100 if failure == 'window-moved' and state.printed else -101
+            width, height = (4097, 4097) if failure == 'window-large' else (2, 4) if failure == 'window-crop' else (5, 4)
+            pointer._obj.left, pointer._obj.top, pointer._obj.right, pointer._obj.bottom = x, 49, x + width, 49 + height
+            return 1
         def hit(point):
             events.append(('hit', point.x, point.y))
             return 999 if failure == 'occluded' or failure == 'covered-after' and state.copied else 300
         def dib(source, info, usage, pointer, section, offset):
             events.append(('dib', source, info._obj.width, info._obj.height, info._obj.bits))
+            state.allocations += 1
+            pixels = ctypes.create_string_buffer(raw if state.allocations == 1 else bytes(info._obj.width * -info._obj.height * 4))
+            state.buffers.append(pixels); state.pixels = pixels
             pointer._obj.value = ctypes.addressof(pixels)
-            return 0 if failure == 'allocation' else 30
+            return 0 if failure == 'allocation' or failure == 'print-allocation' and state.allocations == 2 else 30
         def blt(*args):
             events.append(('blt', *args))
             state.copied = True
             return failure != 'copy'
+        def print_window(hwnd, destination, flags):
+            events.append(('print', hwnd, destination, flags)); state.printed = True
+            rendered = (bytes([0, 0, 0, 255]) * 20 if failure == 'print-blank' else
+                        bytes(value for y in range(4) for x in range(5) for value in (x + 11, y + 21, x + y + 31, 29)))
+            ctypes.memmove(state.pixels, rendered, len(rendered))
+            return failure != 'print'
+        def select(dc, obj):
+            events.append(('select', dc, obj))
+            return 0 if failure == 'select' or failure == 'print-select' and state.allocations == 2 and obj == 30 else 40
         api = SimpleNamespace(GetWindowThreadProcessId=Fn(owner), GetClientRect=Fn(rect), ClientToScreen=Fn(origin),
+            GetWindowRect=Fn(window_rect), PrintWindow=Fn(print_window),
             GetForegroundWindow=Fn(lambda: 200), GetAncestor=Fn(lambda hwnd, mode: 200 if hwnd in (200, 300) else hwnd),
             WindowFromPoint=Fn(hit), IsWindowVisible=Fn(lambda hwnd: True), IsIconic=Fn(lambda hwnd: False),
             GetDC=Fn(lambda hwnd: events.append(('get', hwnd)) or 10), ReleaseDC=Fn(lambda hwnd, dc: events.append(('release', hwnd, dc)) or 1))
         gdi = SimpleNamespace(CreateCompatibleDC=Fn(lambda dc: events.append(('create', dc)) or 20), CreateDIBSection=Fn(dib),
-            SelectObject=Fn(lambda dc, obj: events.append(('select', dc, obj)) or (0 if failure == 'select' else 40)),
+            SelectObject=Fn(select),
             BitBlt=Fn(blt), GetMapMode=Fn(lambda dc: 1), GdiFlush=Fn(lambda: events.append(('flush',)) or failure != 'flush'),
             DeleteObject=Fn(lambda obj: events.append(('delete-bitmap', obj)) or 1), DeleteDC=Fn(lambda dc: events.append(('delete-dc', dc)) or 1))
         return request, api, gdi, events, raw
@@ -91,6 +111,43 @@ class WindowClientCaptureContracts(unittest.TestCase):
         self.assertLess(events.index(('flush',)), events.index(('select', 20, 40)))
         self.assertEqual(events[-4:], [('select', 20, 40), ('delete-bitmap', 30), ('delete-dc', 20), ('release', 200, 10)])
         self.assertEqual(self.png_rgb(base64.b64decode(result['png'])), ((3, 2), b'\0' + bytes(range(1, 10)) + b'\0' + bytes(range(10, 19))))
+
+    def test_exact_zero_rgb_fallback_retains_original_full_window_and_integer_client_crop(self):
+        request, api, gdi, events, _ = self.fixture(blank=True)
+        result = verify.native_window_capture(api, request, gdi)
+        self.assertEqual(result['source'], 'User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop')
+        self.assertEqual(result['format'], 'opaque RGB from BGRX8 PrintWindow client crop')
+        self.assertEqual(result['before'], result['after'])
+        fallback = result['fallback']
+        self.assertEqual(set(fallback), {'reason', 'source', 'png', 'windowPNG', 'windowBounds', 'cropPixels', 'flags', 'requestedRender'})
+        self.assertEqual((fallback['reason'], fallback['flags'], fallback['requestedRender']), ('all-zero client DC', 2, True))
+        self.assertEqual(fallback['source'], 'User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)')
+        self.assertEqual(fallback['windowBounds'], {'x': -101, 'y': 49, 'width': 5, 'height': 4})
+        self.assertEqual(fallback['cropPixels'], {'x': 1, 'y': 1, 'width': 3, 'height': 2})
+        self.assertEqual(self.png_rgb(base64.b64decode(fallback['png'])), ((3, 2), bytes(20)))
+        full = b''.join(b'\0' + bytes(value for x in range(5) for value in (x + y + 31, y + 21, x + 11)) for y in range(4))
+        cropped = b''.join(b'\0' + bytes(value for x in range(1, 4) for value in (x + y + 31, y + 21, x + 11)) for y in range(1, 3))
+        self.assertEqual(self.png_rgb(base64.b64decode(fallback['windowPNG'])), ((5, 4), full))
+        self.assertEqual(self.png_rgb(base64.b64decode(result['png'])), ((3, 2), cropped))
+        self.assertEqual([event for event in events if event[0] == 'print'], [('print', 200, 20, 2)])
+        self.assertEqual(sum(event[0] == 'hit' for event in events), 8)
+        self.assertEqual(sum(event[0] == 'delete-bitmap' for event in events), 2)
+        self.assertEqual(events[-4:], [('select', 20, 40), ('delete-bitmap', 30), ('delete-dc', 20), ('release', 200, 10)])
+
+    def test_one_nonzero_rgb_byte_never_triggers_printwindow(self):
+        request, api, gdi, events, _ = self.fixture('near-blank', blank=True)
+        result = verify.native_window_capture(api, request, gdi)
+        self.assertNotIn('fallback', result)
+        self.assertEqual(result['source'], 'User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)')
+        self.assertFalse(any(event[0] == 'print' for event in events))
+
+    def test_printwindow_failure_blank_geometry_change_and_resource_errors_fail_closed(self):
+        for failure in ('print', 'print-blank', 'window-moved', 'window-large', 'window-crop', 'print-allocation', 'print-select'):
+            request, api, gdi, events, _ = self.fixture(failure, blank=True)
+            with self.subTest(failure=failure), self.assertRaises(RuntimeError):
+                verify.native_window_capture(api, request, gdi)
+            self.assertEqual(events[-2:], [('delete-dc', 20), ('release', 200, 10)])
+            self.assertEqual(sum(event[0] == 'delete-bitmap' for event in events), 1 if failure in ('window-large', 'window-crop', 'print-allocation') else 2)
 
     def test_foreign_owner_and_occlusion_fail_before_any_dc_is_acquired(self):
         for failure in ('owner', 'occluded'):

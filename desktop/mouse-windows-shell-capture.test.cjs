@@ -2,13 +2,13 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {captureWindowClient,SOURCE}=require('./mouse-windows-shell-capture.cjs');
 function fixture(){
- const f={calls:[],kills:0,bounds:{x:-1200,y:100,width:32,height:24},physical:{x:-1760,y:150,width:40,height:30},hwnd:1234n,focus:true};
+ const f={calls:[],kills:0,bitmaps:new Map(),bounds:{x:-1200,y:100,width:32,height:24},physical:{x:-1760,y:150,width:40,height:30},hwnd:1234n,focus:true};
  const win=new EventEmitter(),contents=new EventEmitter();win.webContents=contents;
  Object.assign(contents,{isDestroyed:()=>false,capturePage(){throw Error('Must not read the renderer');},beginFrameSubscription(){throw Error('Must not read a renderer frame');}});
  Object.assign(win,{isDestroyed:()=>false,isVisible:()=>true,isMinimized:()=>false,isFocused:()=>f.focus,getContentBounds:()=>({...f.bounds}),getNativeWindowHandle:()=>{const b=Buffer.alloc(8);b.writeBigUInt64LE(f.hwnd);return b;}});
  const regions=[{label:'.toolbar',bounds:{x:2,y:2,width:20,height:16}}],runtime={platform:'win32',pid:410,env:{CI:'true',MOUSE_TEST_PROFILE:'C:\\Temp\\Профиль Mouse',MOUSE_WINDOWS_TEST_PYTHON:'C:\\Python\\python.exe',MOUSE_WINDOWS_TEST_DRIVER:'C:\\Source files\\mouse-windows-verify.py'}};
  const screen={dipToScreenRect(window,bounds){assert.strictEqual(window,win);assert.deepEqual(bounds,f.bounds);return{...f.physical};}};
- const nativeImage={createFromBuffer(png){f.decoded=png;return{isEmpty:()=>false,getScaleFactors:()=>[1],getSize:()=>({width:f.physical.width,height:f.physical.height}),toBitmap(options){assert.deepEqual(options,{scaleFactor:1});return f.badBitmap?Buffer.alloc(3):Buffer.alloc(f.physical.width*f.physical.height*4,255);},resize(){throw Error('Native pixels must not be resized');}};}};
+ const nativeImage={createFromBuffer(png){f.decoded=png;return{isEmpty:()=>false,getScaleFactors:()=>[1],getSize:()=>({width:png.readUInt32BE(16),height:png.readUInt32BE(20)}),toBitmap(options){assert.deepEqual(options,{scaleFactor:1});return f.badBitmap?Buffer.alloc(3):f.bitmaps.get(png.toString('base64'))||Buffer.alloc(png.readUInt32BE(16)*png.readUInt32BE(20)*4,255);},resize(){throw Error('Native pixels must not be resized');}};}};
  const execFile=(file,args,options,callback)=>{
   f.calls.push({file,args,options});f.callback=callback;
   const request=JSON.parse(args.at(-1)),state={hwnd:request.hwnd,pid:request.pid,foreground:request.hwnd,visible:true,minimized:false,clientBounds:request.clientBounds},png=Buffer.alloc(24);
@@ -18,6 +18,16 @@ function fixture(){
   if(!f.hold)queueMicrotask(()=>{f.change?.(packet);callback(f.error||null,'MOUSE_WINDOWS_WINDOW_CAPTURE '+JSON.stringify(packet)+'\nMOUSE_WINDOWS_INPUT_OK\n',f.stderr||'');});
   return{kill(){f.kills++;}};
  };
+ f.printPacket=packet=>{
+  const width=f.physical.width,height=f.physical.height,fullWidth=width+4,fullHeight=height+6;
+  const blank=Buffer.concat([Buffer.from(packet.png,'base64'),Buffer.from([1])]),fullPNG=Buffer.from(packet.png,'base64');fullPNG.writeUInt32BE(fullWidth,16);fullPNG.writeUInt32BE(fullHeight,20);
+  const client=Buffer.alloc(width*height*4),original=Buffer.alloc(client.length),full=Buffer.alloc(fullWidth*fullHeight*4,19);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const at=(y*width+x)*4;client[at]=x;client[at+1]=y;client[at+2]=128;client[at+3]=255;original[at+3]=255;}
+  for(let y=0;y<height;y++)client.copy(full,((y+3)*fullWidth+2)*4,y*width*4,(y+1)*width*4);
+  f.bitmaps.set(packet.png,client);f.bitmaps.set(blank.toString('base64'),original);f.bitmaps.set(fullPNG.toString('base64'),full);
+  packet.source='User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop';packet.format='opaque RGB from BGRX8 PrintWindow client crop';
+  packet.fallback={reason:'all-zero client DC',source:SOURCE,png:blank.toString('base64'),windowPNG:fullPNG.toString('base64'),windowBounds:{x:f.physical.x-2,y:f.physical.y-3,width:fullWidth,height:fullHeight},cropPixels:{x:2,y:3,width,height},flags:2,requestedRender:true};
+ };
  f.win=win;f.regions=regions;f.options={runtime,screen,nativeImage,execFile};f.run=(extra={})=>captureWindowClient(win,regions,{...f.options,...extra});return f;
 }
 test('native window reference preserves physical client pixels and binds the actual mixed-DPI HWND',async()=>{
@@ -25,6 +35,29 @@ test('native window reference preserves physical client pixels and binds the act
  assert.equal(call.file,f.options.runtime.env.MOUSE_WINDOWS_TEST_PYTHON);assert.deepEqual(call.args.slice(0,3),[f.options.runtime.env.MOUSE_WINDOWS_TEST_DRIVER,'--input','window-capture']);assert.equal(call.options.windowsHide,true);assert.equal(call.options.shell,undefined);assert.ok(call.options.timeout<=3500);
  assert.deepEqual(request.clientBounds,f.physical);assert.equal(request.hwnd,'1234');assert.equal(request.pid,410);assert.deepEqual(request.regions,[{label:'.toolbar',bounds:{x:3,y:3,width:24,height:19}}]);
  assert.equal(result.source,SOURCE);assert.equal(result.width,40);assert.equal(result.height,30);assert.deepEqual(result.png,f.png);assert.deepEqual(f.decoded,f.png);assert.deepEqual(result.window.contentBounds,f.bounds);assert.deepEqual(result.window.expectedPhysicalBounds,f.physical);assert.equal(result.window.scaleX,1.25);assert.equal(result.window.scaleY,1.25);assert.equal(f.kills,0);assert.equal(f.win.listenerCount('closed'),0);assert.equal(f.win.webContents.listenerCount('destroyed'),0);
+});
+test('PrintWindow fallback preserves actual zero RGB evidence and the exact full-window client crop',async()=>{
+ const f=fixture();f.change=p=>f.printPacket(p);const result=await f.run();
+ assert.equal(result.source,'User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop');assert.equal(result.window.source,result.source);
+ assert.deepEqual(result.window.fallback,f.packet.fallback);assert.deepEqual(result.data,f.bitmaps.get(f.packet.png));assert.deepEqual(result.png,f.png);
+ assert.equal(f.calls[0].options.maxBuffer,(40*30+16777216)*6+1048576);assert.ok(f.calls[0].options.timeout<=3500);assert.equal(f.kills,0);
+});
+test('PrintWindow fallback rejects invented causes, nonzero original pixels, altered crop pixels and geometry',async()=>{
+ const changes=[
+  (p,f)=>delete p.fallback,
+  (p,f)=>p.fallback.flags=3,
+  (p,f)=>p.fallback.requestedRender=false,
+  (p,f)=>p.fallback.reason='retry a mismatching frame',
+  (p,f)=>p.fallback.source='screen DC',
+  (p,f)=>p.fallback.extra=true,
+  (p,f)=>f.bitmaps.get(p.fallback.png)[0]=1,
+  (p,f)=>f.bitmaps.get(p.fallback.windowPNG)[((3*44)+2)*4]++,
+  (p,f)=>p.fallback.cropPixels.x++,
+  (p,f)=>p.fallback.windowBounds.width=16777217,
+  (p,f)=>f.bitmaps.get(p.png).fill(0),
+ ];
+ for(const change of changes){const f=fixture();f.change=p=>{f.printPacket(p);change(p,f);};await assert.rejects(f.run(),/PrintWindow|all-zero/);}
+ const unexpected=fixture();unexpected.change=p=>p.fallback={};await assert.rejects(unexpected.run(),/Unexpected PrintWindow/);
 });
 test('client capture rejects a foreign owner, changed geometry, occluded pixel or unverified ownership phase',async()=>{
  for(const change of [p=>p.pid++,p=>p.before.pid++,p=>p.after.foreground='999',p=>p.after.clientBounds.x++,p=>p.regions[0].checkedPixels--,p=>p.regions[0].foreignPixels=1,p=>p.ownershipChecks=1]){

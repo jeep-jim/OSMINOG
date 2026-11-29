@@ -1,5 +1,6 @@
 """Causal synthetic reader rejection tests; these are not native acceptance."""
 import copy
+import base64
 import importlib.util
 import math
 from pathlib import Path
@@ -104,7 +105,80 @@ def window_capture():
                       'readback': {'source': source, 'window': value}}}
 
 
+def rgb_png(width, height, pixels):
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    rows = b''.join(b'\0' + pixels[y * width * 3:(y + 1) * width * 3] for y in range(height))
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+
+
+def print_window_capture():
+    value = window_capture()
+    native = value['shell']['readback']['window']
+    bounds = native['expectedPhysicalBounds']
+    width, height, x, y = 184, 126, 2, 3
+    pixels = bytes(channel for row in range(height) for column in range(width)
+                   for channel in (30 + (column % 3) * 40, 60 + row % 17, 90))
+    cropped = b''.join(pixels[((row + y) * width + x) * 3:((row + y) * width + x + bounds['width']) * 3]
+                       for row in range(bounds['height']))
+    png = rgb_png(bounds['width'], bounds['height'], cropped)
+    native.update(source='User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop',
+                  format='opaque RGB from BGRX8 PrintWindow client crop',
+                  fallback={'reason': 'all-zero client DC',
+                            'source': 'User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)',
+                            'png': base64.b64encode(rgb_png(bounds['width'], bounds['height'], bytes(len(cropped)))).decode(),
+                            'windowPNG': base64.b64encode(rgb_png(width, height, pixels)).decode(),
+                            'windowBounds': {'x': bounds['x'] - x, 'y': bounds['y'] - y, 'width': width, 'height': height},
+                            'cropPixels': {'x': x, 'y': y, 'width': bounds['width'], 'height': bounds['height']},
+                            'flags': 2, 'requestedRender': True})
+    value['shell']['readback']['source'] = native['source']
+    value['shell']['sha256'] = R.sha(png)
+    return value, {value['shell']['filename']: png}
+
+
 class PolishReaderTests(unittest.TestCase):
+    def test_printwindow_fallback_binds_empty_dc_requested_render_and_unscaled_client_crop(self):
+        value, files = print_window_capture()
+        R.window_reference(value, 1010, files.__getitem__)
+        actual = R.P.decode_png(files[value['shell']['filename']])
+        R.P.verify_shell(files.__getitem__, value, actual, expected_count=1)
+        actual['pixels'][(10 * actual['width'] + 10) * 3] += 3
+        with self.assertRaises(ValueError):
+            R.P.verify_shell(files.__getitem__, value, actual, expected_count=1)
+
+    def test_printwindow_rejects_substituted_dc_flags_geometry_and_framebuffer(self):
+        mutations = (lambda f: f.__setitem__('png', f['windowPNG']),
+                     lambda f: f.__setitem__('flags', 3),
+                     lambda f: f.__setitem__('requestedRender', False),
+                     lambda f: f.__setitem__('reason', 'accept any mismatch'),
+                     lambda f: f['windowBounds'].__setitem__('x', f['windowBounds']['x'] + 1),
+                     lambda f: f['cropPixels'].__setitem__('x', 0),
+                     lambda f: f.__setitem__('windowPNG', 'not base64'))
+        for mutate in mutations:
+            value, files = print_window_capture()
+            mutate(value['shell']['readback']['window']['fallback'])
+            with self.subTest(mutation=mutate), self.assertRaises(ValueError):
+                R.window_reference(value, 1010, files.__getitem__)
+        value, files = print_window_capture()
+        fallback = value['shell']['readback']['window']['fallback']
+        empty = R.P.decode_png(base64.b64decode(fallback['png']))
+        empty['pixels'][0] = 1
+        fallback['png'] = base64.b64encode(rgb_png(empty['width'], empty['height'], empty['pixels'])).decode()
+        with self.assertRaisesRegex(ValueError, 'all-zero'):
+            R.window_reference(value, 1010, files.__getitem__)
+        value, files = print_window_capture()
+        name = value['shell']['filename']
+        altered = R.P.decode_png(files[name])
+        altered['pixels'][0] ^= 1
+        files[name] = rgb_png(altered['width'], altered['height'], altered['pixels'])
+        value['shell']['sha256'] = R.sha(files[name])
+        with self.assertRaisesRegex(ValueError, 'unscaled original window crop'):
+            R.window_reference(value, 1010, files.__getitem__)
+        with self.assertRaises(ValueError):
+            value, _ = print_window_capture()
+            R.window_reference(value, 1010)
+
     def test_windows_client_reference_binds_native_owner_and_physical_geometry(self):
         R.window_reference(window_capture(), 1010)
         mutations = (lambda c, w: c['shell'].__setitem__('readback', {}),

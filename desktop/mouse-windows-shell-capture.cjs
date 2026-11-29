@@ -1,9 +1,10 @@
 'use strict';
-// Windows643 test reference only. A client DC reads the visible OS raster;
-// it is not a renderer snapshot or an isolated DWM surface. The independent
-// full-display acquisition and exact shell/page assertions remain mandatory.
+// Windows643 test reference only. The explicit PrintWindow fallback requests
+// rendering only after an all-zero client DC. Independent full-display
+// acquisition and exact shell/page assertions remain mandatory.
 const assert=require('node:assert/strict'),path=require('node:path');
 const SOURCE='User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)';
+const PRINT_SOURCE='User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop';
 async function captureWindowClient(win,regions,{runtime=process,screen,nativeImage,execFile=require('node:child_process').execFile,timeoutMs=3500}={}){
  if(runtime.platform!=='win32'||runtime.env.CI!=='true'||!path.win32.isAbsolute(runtime.env.MOUSE_TEST_PROFILE||''))throw Error('Windows client capture requires an isolated CI profile');
  const python=runtime.env.MOUSE_WINDOWS_TEST_PYTHON,driver=runtime.env.MOUSE_WINDOWS_TEST_DRIVER;
@@ -38,7 +39,7 @@ async function captureWindowClient(win,regions,{runtime=process,screen,nativeIma
   const remaining=deadline-performance.now();if(remaining<=0){finish(Error('Windows client capture timed out'));return;}
   timer=setTimeout(()=>finish(Error('Windows client capture timed out')),remaining);
   try{
-   child=execFile(python,[driver,'--input','window-capture',JSON.stringify(request)],{env:runtime.env,encoding:'utf8',windowsHide:true,timeout:Math.ceil(remaining),maxBuffer:physicalBounds.width*physicalBounds.height*6+1048576},(error,stdout,stderr)=>{
+   child=execFile(python,[driver,'--input','window-capture',JSON.stringify(request)],{env:runtime.env,encoding:'utf8',windowsHide:true,timeout:Math.ceil(remaining),maxBuffer:(physicalBounds.width*physicalBounds.height+16777216)*6+1048576},(error,stdout,stderr)=>{
     if(done)return;
     try{
      if(error)throw Error('Windows client capture failed: '+(stderr||error.message));
@@ -50,16 +51,39 @@ async function captureWindowClient(win,regions,{runtime=process,screen,nativeIma
   }catch(error){finish(error);}
  });
  assert.deepEqual(state(),initial,'Windows HWND and physical client geometry changed during capture');
- if(packet?.schema!==1||packet.source!==SOURCE||packet.pid!==runtime.pid||packet.hwnd!==hwnd||packet.format!=='opaque RGB from BGRX8 client DC'||packet.dpiAwareness!=='PER_MONITOR_AWARE_V2'||packet.ownershipChecks!==2)throw Error('Windows client capture provenance differs from the owned HWND');
+ const printed=packet?.source===PRINT_SOURCE;
+ if(packet?.schema!==1||![SOURCE,PRINT_SOURCE].includes(packet.source)||packet.pid!==runtime.pid||packet.hwnd!==hwnd||packet.format!==(printed?'opaque RGB from BGRX8 PrintWindow client crop':'opaque RGB from BGRX8 client DC')||packet.dpiAwareness!=='PER_MONITOR_AWARE_V2'||packet.ownershipChecks!==2)throw Error('Windows client capture provenance differs from the owned HWND');
  for(const phase of ['before','after'])assert.deepEqual(packet[phase],{hwnd,pid:runtime.pid,foreground:hwnd,visible:true,minimized:false,clientBounds:physicalBounds},'Native client owner, focus or physical bounds changed');
  assert.deepEqual(packet.regions,physicalRegions.map(region=>({...region,checkedPixels:region.bounds.width*region.bounds.height,foreignPixels:0})),'Native shell ownership must cover every compared physical pixel');
- if(!Number.isFinite(packet.elapsedMs)||packet.elapsedMs<0||packet.elapsedMs>timeoutMs||typeof packet.png!=='string'||!packet.png.length||!/^[A-Za-z0-9+/]+={0,2}$/.test(packet.png))throw Error('Invalid Windows client capture bytes or timing');
- const png=Buffer.from(packet.png,'base64');if(png.length<24||!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||png.readUInt32BE(16)!==physicalBounds.width||png.readUInt32BE(20)!==physicalBounds.height)throw Error('Windows client PNG must retain its physical dimensions');
- const image=nativeImage.createFromBuffer(png);if(image.isEmpty()||JSON.stringify(image.getScaleFactors())!=='[1]')throw Error('Windows client PNG has invalid native scale');
- assert.deepEqual(image.getSize(1),{width:physicalBounds.width,height:physicalBounds.height});
- const data=image.toBitmap({scaleFactor:1});if(!Buffer.isBuffer(data)||data.length!==physicalBounds.width*physicalBounds.height*4)throw Error('Windows client bitmap byte count differs');
+ if(!Number.isFinite(packet.elapsedMs)||packet.elapsedMs<0||packet.elapsedMs>timeoutMs)throw Error('Invalid Windows client capture bytes or timing');
+ function decode(encoded,width,height){
+  if(typeof encoded!=='string'||!encoded.length||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error('Invalid Windows client capture bytes or timing');
+  const png=Buffer.from(encoded,'base64');if(png.length<24||!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||png.readUInt32BE(16)!==width||png.readUInt32BE(20)!==height)throw Error('Windows client PNG must retain its physical dimensions');
+  const image=nativeImage.createFromBuffer(png);if(image.isEmpty()||JSON.stringify(image.getScaleFactors())!=='[1]')throw Error('Windows client PNG has invalid native scale');
+  assert.deepEqual(image.getSize(1),{width,height});
+  const data=image.toBitmap({scaleFactor:1});if(!Buffer.isBuffer(data)||data.length!==width*height*4)throw Error('Windows client bitmap byte count differs');
+  return{png,data};
+ }
+ const {png,data}=decode(packet.png,physicalBounds.width,physicalBounds.height);
+ function hasRGB(bytes){for(let index=0;index<bytes.length;index+=4)if(bytes[index]||bytes[index+1]||bytes[index+2])return true;return false;}
+ if(!hasRGB(data))throw Error('Windows client capture returned an all-zero bitmap');
+ if(printed){
+  const fallback=packet.fallback;
+  assert.deepEqual(Object.keys(fallback||{}).sort(),['reason','source','png','windowPNG','windowBounds','cropPixels','flags','requestedRender'].sort(),'PrintWindow fallback provenance is incomplete');
+  if(fallback.reason!=='all-zero client DC'||fallback.source!==SOURCE||fallback.flags!==2||fallback.requestedRender!==true)throw Error('PrintWindow fallback cause or rendering flags differ');
+  const full=fallback.windowBounds,crop=fallback.cropPixels;
+  for(const bounds of [full,crop])if(!bounds||Object.keys(bounds).sort().join(',')!=='height,width,x,y'||!Object.values(bounds).every(Number.isSafeInteger)||bounds.width<=0||bounds.height<=0)throw Error('Invalid physical PrintWindow fallback geometry');
+  if(full.width*full.height>16777216||crop.x<0||crop.y<0||crop.width!==physicalBounds.width||crop.height!==physicalBounds.height||crop.x+crop.width>full.width||crop.y+crop.height>full.height||full.x+crop.x!==physicalBounds.x||full.y+crop.y!==physicalBounds.y)throw Error('PrintWindow fallback client crop differs from the owned physical window');
+  const original=decode(fallback.png,crop.width,crop.height);
+  if(hasRGB(original.data))throw Error('PrintWindow fallback requires actual all-zero client DC pixels');
+  const rendered=decode(fallback.windowPNG,full.width,full.height);
+  for(let row=0;row<crop.height;row++){
+   const start=((crop.y+row)*full.width+crop.x)*4;
+   if(!rendered.data.subarray(start,start+crop.width*4).equals(data.subarray(row*crop.width*4,(row+1)*crop.width*4)))throw Error('PrintWindow client pixels differ from the original full-window crop');
+  }
+ }else if(packet.fallback!==undefined)throw Error('Unexpected PrintWindow fallback on a client DC capture');
  if(performance.now()>=deadline)throw Error('Windows client capture timed out');
  const {png:encoded,...observed}=packet;
- return{width:physicalBounds.width,height:physicalBounds.height,data,png,source:SOURCE,window:{...observed,contentBounds,expectedPhysicalBounds:physicalBounds,scaleX,scaleY}};
+ return{width:physicalBounds.width,height:physicalBounds.height,data,png,source:packet.source,window:{...observed,contentBounds,expectedPhysicalBounds:physicalBounds,scaleX,scaleY}};
 }
 module.exports={captureWindowClient,SOURCE};

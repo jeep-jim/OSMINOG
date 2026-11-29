@@ -229,10 +229,10 @@ def window_client_png(width: int, height: int, bgrx: bytes) -> bytes:
 
 
 def native_window_capture(api, request, gdi=None):
-    """Windows643-only passive client DC reference, bound to an owned HWND.
+    """Windows643 owned-window reference; retain an exact blank-DC fallback.
 
-    This is the visible window display raster, not an isolated DWM surface.
-    It never asks the renderer to repaint and never reads the screen DC.
+    PrintWindow explicitly requests rendering when the client DC is all RGB
+    zero. The separate desktop capture and exact pixel checks stay mandatory.
     """
     if not isinstance(request, dict) or request.get("schema") != 1:
         raise ValueError("Invalid Windows client capture request")
@@ -307,6 +307,23 @@ def native_window_capture(api, request, gdi=None):
     gdi.DeleteObject.argtypes, gdi.DeleteObject.restype = [wintypes.HANDLE], wintypes.BOOL
     gdi.DeleteDC.argtypes, gdi.DeleteDC.restype = [wintypes.HDC], wintypes.BOOL
     source = destination = bitmap = previous = None
+    capture_source = "User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)"
+    capture_format = "opaque RGB from BGRX8 client DC"
+    fallback = None
+
+    def window_bounds():
+        api.GetWindowRect.argtypes, api.GetWindowRect.restype = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)], wintypes.BOOL
+        rect = wintypes.RECT()
+        if not api.GetWindowRect(hwnd, ctypes.byref(rect)):
+            raise RuntimeError("Cannot read the physical PrintWindow bounds")
+        bounds = {"x": rect.left, "y": rect.top, "width": rect.right - rect.left, "height": rect.bottom - rect.top}
+        if min(bounds["width"], bounds["height"]) <= 0 or bounds["width"] * bounds["height"] > 16777216:
+            raise RuntimeError("Invalid bounded physical PrintWindow bitmap")
+        return bounds
+
+    def all_zero_rgb(data):
+        return not any(data[0::4]) and not any(data[1::4]) and not any(data[2::4])
+
     try:
         source = api.GetDC(hwnd)
         if not source:
@@ -327,9 +344,52 @@ def native_window_capture(api, request, gdi=None):
         if not gdi.BitBlt(destination, 0, 0, width, height, source, 0, 0, 0x00CC0020) or not gdi.GdiFlush():
             raise RuntimeError("Native client SRCCOPY readback failed")
         raw = ctypes.string_at(pixels, width * height * 4)
+        if all_zero_rgb(raw):
+            bounds = window_bounds()
+            crop = {"x": expected["x"] - bounds["x"], "y": expected["y"] - bounds["y"], "width": width, "height": height}
+            if min(crop["x"], crop["y"]) < 0 or crop["x"] + width > bounds["width"] or crop["y"] + height > bounds["height"]:
+                raise RuntimeError("Physical client crop is outside the PrintWindow bitmap")
+            fallback = {"reason": "all-zero client DC", "source": capture_source,
+                        "png": base64.b64encode(window_client_png(width, height, raw)).decode("ascii"),
+                        "windowBounds": bounds, "cropPixels": crop, "flags": 2, "requestedRender": True}
+            restored = gdi.SelectObject(destination, previous)
+            if not restored or restored == ctypes.c_void_p(-1).value:
+                raise RuntimeError("Cannot restore the client capture bitmap selection")
+            previous = None
+            if not gdi.DeleteObject(bitmap):
+                raise RuntimeError("Cannot release the blank client capture bitmap")
+            bitmap = None
+            full_width, full_height = bounds["width"], bounds["height"]
+            info = BitmapInfoHeader(ctypes.sizeof(BitmapInfoHeader), full_width, -full_height, 1, 32, 0,
+                                    full_width * full_height * 4, 0, 0, 0, 0)
+            pixels = ctypes.c_void_p()
+            bitmap = gdi.CreateDIBSection(source, ctypes.byref(info), 0, ctypes.byref(pixels), None, 0)
+            if not bitmap or not pixels.value:
+                raise RuntimeError("Cannot allocate the full PrintWindow bitmap")
+            previous = gdi.SelectObject(destination, bitmap)
+            if not previous or previous == ctypes.c_void_p(-1).value:
+                previous = None
+                raise RuntimeError("Cannot select the full PrintWindow bitmap")
+            api.PrintWindow.argtypes, api.PrintWindow.restype = [wintypes.HWND, wintypes.HDC, wintypes.UINT], wintypes.BOOL
+            # WebRTC uses PW_RENDERFULLCONTENT alone, then crops the full
+            # physical window; PW_CLIENTONLY changes the rendering request.
+            if not api.PrintWindow(hwnd, destination, 2) or not gdi.GdiFlush():
+                raise RuntimeError("Native PrintWindow(PW_RENDERFULLCONTENT) readback failed")
+            full = ctypes.string_at(pixels, full_width * full_height * 4)
+            raw = b"".join(full[((crop["y"] + row) * full_width + crop["x"]) * 4:
+                               ((crop["y"] + row) * full_width + crop["x"] + width) * 4] for row in range(height))
+            if all_zero_rgb(raw):
+                raise RuntimeError("PrintWindow returned an all-zero client bitmap")
+            fallback["windowPNG"] = base64.b64encode(window_client_png(full_width, full_height, full)).decode("ascii")
+            capture_source = "User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop"
+            capture_format = "opaque RGB from BGRX8 PrintWindow client crop"
+            if window_bounds() != bounds:
+                raise RuntimeError("Physical PrintWindow bounds changed during readback")
         after = state()
         if ownership() != owned or state() != after:
             raise RuntimeError("Native client ownership changed during readback")
+        if fallback is not None and window_bounds() != fallback["windowBounds"]:
+            raise RuntimeError("Physical PrintWindow bounds changed during ownership verification")
     finally:
         if previous:
             gdi.SelectObject(destination, previous)
@@ -343,10 +403,10 @@ def native_window_capture(api, request, gdi=None):
     elapsed = (time.monotonic() - started) * 1000
     if elapsed >= 3500:
         raise RuntimeError("Native client capture exceeded its fixed deadline")
-    return {"schema": 1, "source": "User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)", "pid": pid, "hwnd": text,
-            "format": "opaque RGB from BGRX8 client DC", "dpiAwareness": "PER_MONITOR_AWARE_V2",
+    return {"schema": 1, "source": capture_source, "pid": pid, "hwnd": text,
+            "format": capture_format, "dpiAwareness": "PER_MONITOR_AWARE_V2",
             "before": before, "after": after, "regions": owned, "ownershipChecks": 2, "elapsedMs": elapsed,
-            "png": base64.b64encode(png).decode("ascii")}
+            "png": base64.b64encode(png).decode("ascii"), **({"fallback": fallback} if fallback is not None else {})}
 
 
 def native_input(action: str, values: list[str]) -> None:

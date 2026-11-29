@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Independent Mac/Windows643 native input, page ownership, theme and display reader."""
 import argparse
+import base64
 import hashlib
 import importlib.util
 import json
@@ -216,24 +217,28 @@ def image(read, name, claimed_digest, dimensions):
 P.read_png = image
 
 
-def window_reference(capture, pid):
-    """Bind the Windows643 passive client-DC reference to its actual window.
+def window_reference(capture, pid, read=None):
+    """Bind a Windows643 client reference to its actual window and capture API.
 
     The retained PNG/display comparisons below still decode and compare every
     required shell pixel. This adds the native owner and geometry provenance;
     it does not treat a window-DC success flag as pixel acceptance.
     """
-    source = 'User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)'
+    client_source = 'User32.GetDC(hwnd)/GDI.BitBlt(SRCCOPY)'
+    print_source = 'User32.PrintWindow(hwnd,PW_RENDERFULLCONTENT)/client crop'
     shell = capture.get('shell', {})
     readback = shell.get('readback', {})
     value = readback.get('window', {})
+    source = value.get('source')
     hwnd = value.get('hwnd')
     need(type(pid) is int and pid > 0 and capture.get('pid') == pid
-         and readback.get('source') == value.get('source') == source
+         and readback.get('source') == source and source in (client_source, print_source)
          and value.get('schema') == 1 and value.get('pid') == pid
          and isinstance(hwnd, str) and re.fullmatch(r'[1-9][0-9]{0,19}', hwnd)
-         and int(hwnd) < 2**64, 'Windows shell reference is not the owned native client DC')
-    need(value.get('format') == 'opaque RGB from BGRX8 client DC'
+         and int(hwnd) < 2**64, 'Windows shell reference is not the owned native window')
+    expected_format = ('opaque RGB from BGRX8 client DC' if source == client_source
+                       else 'opaque RGB from BGRX8 PrintWindow client crop')
+    need(value.get('format') == expected_format
          and value.get('dpiAwareness') == 'PER_MONITOR_AWARE_V2'
          and type(value.get('ownershipChecks')) is int and value['ownershipChecks'] == 2
          and P.finite(value.get('elapsedMs')) and 0 <= value['elapsedMs'] < 3500,
@@ -276,6 +281,55 @@ def window_reference(capture, pid):
             'checkedPixels': (right - left) * (bottom - top), 'foreignPixels': 0})
     need(value.get('regions') == expected_regions,
          'Windows native ownership does not cover every compared feature and theme pixel')
+    if source == client_source:
+        need('fallback' not in value, 'a client DC reference cannot conceal a different capture API')
+        return
+    fallback = value.get('fallback')
+    need(isinstance(fallback, dict) and set(fallback) == {
+            'reason', 'source', 'png', 'windowPNG', 'windowBounds', 'cropPixels', 'flags', 'requestedRender'}
+         and fallback.get('reason') == 'all-zero client DC' and fallback.get('source') == client_source
+         and type(fallback.get('flags')) is int and fallback['flags'] == 2
+         and fallback.get('requestedRender') is True,
+         'PrintWindow fallback must declare its original empty DC and requested-render API')
+    def embedded_png(key, label):
+        encoded = fallback.get(key)
+        need(isinstance(encoded, str) and 0 < len(encoded) <= 24 * 1024**2,
+             label + ' bytes are missing or oversized')
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except (ValueError, TypeError) as error:
+            raise ValueError('Mouse643 polish: invalid ' + label + ' base64') from error
+        result = P.decode_png(raw, label)
+        need(result['channels'] == 3, label + ' must retain the actual opaque RGB bitmap')
+        return result
+    empty = embedded_png('png', 'original empty client DC')
+    need((empty['width'], empty['height']) == (physical['width'], physical['height'])
+         and not any(empty['pixels']), 'PrintWindow fallback did not follow an actual all-zero client DC')
+    window = fallback.get('windowBounds')
+    need(isinstance(window, dict) and set(window) == {'x', 'y', 'width', 'height'}
+         and all(type(n) is int for n in window.values())
+         and 0 < window['width'] and 0 < window['height']
+         and window['width'] * window['height'] <= 16777216,
+         'PrintWindow full physical bounds are invalid')
+    crop = {'x': physical['x'] - window['x'], 'y': physical['y'] - window['y'],
+            'width': physical['width'], 'height': physical['height']}
+    need(fallback.get('cropPixels') == crop and min(crop['x'], crop['y']) >= 0
+         and crop['x'] + crop['width'] <= window['width']
+         and crop['y'] + crop['height'] <= window['height'],
+         'PrintWindow crop is not the measured physical client rectangle')
+    rendered = embedded_png('windowPNG', 'original PrintWindow framebuffer')
+    need((rendered['width'], rendered['height']) == (window['width'], window['height'])
+         and any(rendered['pixels']) and callable(read),
+         'PrintWindow requires its nonempty original framebuffer and final client PNG')
+    client = image(read, shell.get('filename'), shell.get('sha256'), shell.get('pixelSize'))
+    need(client['channels'] == 3, 'PrintWindow client PNG changed its original RGB format')
+    # Compare complete original scanlines, not an inferred border or a resized
+    # thumbnail. The separate full-display/theme/page comparisons still apply.
+    stride = crop['width'] * 3
+    for y in range(crop['height']):
+        start = ((y + crop['y']) * rendered['width'] + crop['x']) * 3
+        need(client['pixels'][y * stride:(y + 1) * stride] == rendered['pixels'][start:start + stride],
+             'PrintWindow client PNG differs from its unscaled original window crop')
 
 
 def shell_capture(read, value, expected_name, label):
@@ -432,7 +486,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     for index, value in enumerate(captures):
         phase_pid = restart['pid'] if index == len(captures)-1 else pid
         need(value.get('pid') == phase_pid, 'native capture belongs to another process')
-        if platform == 'win32': window_reference(value, phase_pid)
+        if platform == 'win32': window_reference(value, phase_pid, bound)
     checks = (('native643-windows-chrome-and-tab-shapes',) + TOKENS[1:]) if platform == 'win32' else TOKENS
     return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': platform, 'arch': arch,
             'processes': {'writePid': pid, 'readPid': restart['pid']}, 'nativeCaptures': list(CAPTURES),

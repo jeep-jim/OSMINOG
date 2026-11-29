@@ -34,13 +34,12 @@ Flash — молния у боковых панелей, sandboxed native view, 
 
 ## Доказательства и текущая работа
 
-- [PR 230](https://github.com/jeep-jim/OSMINOG/pull/230), `d556eb6b9bfaa3248ae81ec4294bb7189ed07ebc`: [ранний Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/46216802436/job/141202650875) UI645/643/644/account645 PASS; независимые publisher readers приняли все четыре.643:364584 pixels,0 mismatches; аккаунты:14 процессов. Пара ещё не принята, выпуск не опубликован.
-- Остались2 ACL fixture FAIL: права восстановлены, добавлен только AI marker. Следующая правка: SetFileSecurityW для исходного non-AI DACL; точное сравнение, реальные deny/logout/recovery probes сохранены. Нужны native runs нового SHA, full installer/modern gates. WindowDC reference и DPAPI guard/no-replace проходят реальные сценарии.
-- Локально:2105 tests,2092 pass,0 fail,13 skips. Требовать original outcomes и Require.
-- Физические устройства владельца, WAN/TB и Touch ID не подтверждены.
-- [Собственный deploy](https://github.com/jeep-jim/OSMINOG/actions/runs/46129279736): osminog, identity 256 MiB/25% CPU, broker 128 MiB/15%, STUN 96 MiB/10%; ключи/SQLite вне Git.
-- **HTTPS подключён.** [Проверка](https://github.com/jeep-jim/OSMINOG/actions/runs/46216802436/job/141202650858) 29.11 в 09:39:23 KRAT: `ready=true`, pinned issuer и UDP STUN. Аккаунты/комнаты/файлы не создавались. [HTTPS и закрытие admin-доступа](docs/desktop/2026-11-28-mouse645-https-activation.md). Fresh probe обязателен при выпуске; admin-доступ не нужен.
-- Неактивный [publisher PR 107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107), `db2570f`: все4 CI PASS,34-file snapshot d556, оба ready=false. Принять новый exact source и пакеты, затем парная активация; Linux не активировать.
+- [PR230](https://github.com/jeep-jim/OSMINOG/pull/230), `31a8c513a32682460b6f5ee5936c0eb3ad65559e`: [Mac attempt2](https://github.com/jeep-jim/OSMINOG/actions/runs/46217576784) полный installed/update/profile PASS и10 readers PASS; [Windows attempt2](https://github.com/jeep-jim/OSMINOG/actions/runs/46217576929) primary NSIS/update/profile629/642 PASS и14 readers PASS. Первые FAIL сохранены.
+- Windows2025: retained install/update и UI645 PASS;643 получил чёрный GetDC reference при нормальном desktop, совпавших HWND/PID/geometry. Backend-причина не доказана. Правка: PrintWindow(flags2) только после all-zero RGB; полный framebuffer, точный client crop. Desktop/pixel/owner/time gates сохранены. Нужен новый source/publisher PASS;45 ещё не опубликован.
+- Исправлены DPAPI continuity, descriptor guard/no-replace и non-AI DACL restoration. [Ранний Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/46217574021/job/141205028696): ACL18/18 и645/643/644/account PASS. Требовать original outcomes/Require.
+- [RTC Mac/Windows и HTTPS/STUN](https://github.com/jeep-jim/OSMINOG/actions/runs/46217574021) PASS на31a; fixture50,331,884 B. Физические устройства владельца, WAN/TB и Touch ID не подтверждены.
+- [HTTPS подключён, admin-доступ закрыт](docs/desktop/2026-11-28-mouse645-https-activation.md). Fresh read-only probe обязателен при публикации. АвтоЦену не использовать.
+- Неактивный [publisher PR107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107), `7e2174f40aadbe1a11a67dd7af593e6c05892f05`:4 CI PASS. Windows predecessor42: реальный upgrade принят, pixel/geometry gates сохранены. Оба ready=false. Принять exact source/пакеты, затем парная активация; Linux не активировать.
 
 ## Принятый Mac 44 и сайт
 
