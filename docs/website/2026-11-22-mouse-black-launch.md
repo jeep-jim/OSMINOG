@@ -456,3 +456,18 @@ Automation_297111ea5f588191bc5107b21fda7650 возобновлена и пере
 Сверен [публичный receipt 644](../desktop/evidence/mouse644-public-macos.json), blob `043f262be18adcb828201e96625dd4a4183fd5bc`, PASS 05:17:27 UTC (12:17:27 KRAT): все три catalog entries совпадают с текущими feeds по версии, имени, размеру, SHA256; ссылки относительные `/downloads/<имя>`. Для нового DMG `https://mouse.black/downloads/Mouse-Browser-6.0.44-mac-arm64.dmg` зафиксированы HEAD/GET 200, Range 206, полный размер 132744234 и SHA256 выше; страницы /, /en/, /ru/ HTTP 200 с правильной ссылкой. [Publisher receipt](../desktop/evidence/mouse644-publisher-acceptance.json) также подтверждает соответствие пакета. Это уже завершённая фактическая публичная проверка, а не новая загрузка в данной среде. Отдельный флаг redirects=false в public receipt отсутствует, цепочка перенаправлений самостоятельно не перепроверена.
 
 Прямой GET downloads.json в данном запуске: curl 6 (Could not resolve host), HTTP 000; web-fetch недоступен. Это не доказательство ошибки сайта, текущее состояние после 12:17:27 напрямую не подтверждено. Повторная загрузка неизменившихся файлов не выполнялась. Только документация [skip ci]; сайт, таймер, CI, исходники, feeds/pins, DNS, доступы и другие проекты не изменялись. Постоянный контроль сохраняется.
+
+
+### 29 ноября 2026, 13:48 KRAT — контроль независимого обновления Mac/Windows 6.0.45
+
+Прочитаны свежие AGENTS.md, desktop/AGENTS.md, Roadmap и журнал. Сверены текущие официальные feeds: Mac blob `681cf36d3e216ae8024033df1b660fe3ba87d25c`, Windows `4c027e8473073462c870f5f60a8d1210b221733c`, Linux `a2785eb072ab4e564d063e5618c2f5fb8c516da6` (неизменный 6.0.42). Свежие ответы Release API для [Mac](https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.45-arm64) и [Windows](https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/mouse-windows-v6.0.45-x64) подтвердили draft=false, prerelease=true, assets uploaded (807248367 / 807262868); URL, имя, архитектура, размер и digest согласованы с feeds.
+
+Сверен уже завершённый [публичный full-byte receipt](../desktop/evidence/mouse645-public-downloads.json), blob `80c3d6436de480d61655eac44445b0ba2e5d39b0`, PASS в 12:49:51 KRAT. Все три записи каталога совпали с текущими feeds; ссылки на /, /ru/, /en/ — относительные /downloads/<имя>. Для новых DMG/EXE фактическая публичная проверка дала HEAD200/GET200/Range206, полный размер и SHA256; отсутствие redirect зафиксировано в [отчёте выпуска](../desktop/2026-11-29-mouse645-macos-windows-release.md#сайт-и-каналы). Метаданные совпали до и после streaming.
+
+| Платформа | Путь на mouse.black | Размер, байт | SHA256 |
+| --- | --- | ---: | --- |
+| macOS arm64 6.0.45 | `/downloads/Mouse-Browser-6.0.45-mac-arm64.dmg` | 132875239 | `b7bedf3b63fffdfab29f4c39733cc60d8bbe472bc7064c13518f898e9017518a` |
+| Windows x64 6.0.45 | `/downloads/Mouse-Browser-6.0.45-Windows-x64.exe` | 114874372 | `019f8c0a6cee295de847f1046b5695e4cbb00cec2e317168963359cb87d7506e` |
+| Linux x64 6.0.42 (неизменный) | `/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage` | 128892006 | `47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde` |
+
+Прямой GET downloads.json из среды наблюдения вернул curl 6, HTTP 000; web-fetch недоступен. Это не доказывает сбой сайта: состояние на 13:48 напрямую не подтверждено, использовано фактическое ранее завершённое публичное доказательство 12:49:51, новых полных скачиваний не было. Linux — прежняя полная приёмка и неизменный feed. Только документация [skip ci]; сайт, сервер, таймер, CI, browser sources/pins/feeds, DNS, доступы и АвтоЦена не изменялись. Постоянный контроль сохраняется.

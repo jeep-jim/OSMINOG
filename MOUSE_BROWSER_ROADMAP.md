@@ -46,4 +46,4 @@ Flash — молния у боковых панелей, sandboxed native view, 
 
 [Mac45](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.45-arm64), [Windows45](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-windows-v6.0.45-x64). Mac ad-hoc без Developer ID/notarization; Windows unsigned preview. Защиту ОС/sandbox не отключать.
 
-[mouse.black](https://mouse.black/) выдаёт Mac45/Windows45/Linux42. [Полная публичная проверка](docs/desktop/evidence/mouse645-public-downloads.json): точные размер/SHA256 DMG/EXE, HEAD200/GET200/Range206, без redirect; feeds, каталог и страницы согласованы. Остаточных шагов выпуска45 нет; ID1/физическая приёмка остаются отдельными ограничениями выше.
+[mouse.black](https://mouse.black/): Mac45/Windows45/Linux42. [Public gate](docs/desktop/evidence/mouse645-public-downloads.json) 12:49:51: DMG/EXE size/SHA256, HEAD/GET200, Range206, no redirect; feeds/catalog/pages match. [Контроль 13:48](docs/website/2026-11-22-mouse-black-launch.md): feeds/assets совпали, прямой GET curl 6. Выпуск45 завершён; ID1/физическая приёмка отдельно. Контроль постоянный.
