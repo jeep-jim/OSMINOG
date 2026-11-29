@@ -34,7 +34,7 @@ async function connect(url,timeline){
 }
 async function evaluate(client,expression,label='main-evaluate',timeoutMs=12000,awaitPromise=true){const result=await client.send('Runtime.evaluate',{expression,awaitPromise,returnByValue:true},label,timeoutMs);if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);return result.result.value;}
 async function main(input){
- assert.equal(process.platform,'darwin');assert.equal(process.env.CI,'true');assert.ok(['fresh45','46then45','46then-isolated45'].includes(input.mode));
+ assert.equal(process.platform,'darwin');assert.equal(process.env.CI,'true');assert.ok(['fresh45','46then45','46then-isolated45','storage46then45','storage46then-isolated45'].includes(input.mode));
  for(const key of ['executable','profile','state','output','python'])assert.ok(path.isAbsolute(input[key]||''),key);
  assert.equal(path.resolve(process.env.MOUSE_TEST_PROFILE),path.resolve(input.profile));assert.equal(input.ownerSentinel?.name,'mouse637-update-owner.txt');assert.match(input.ownerSentinel.sha256,/^[a-f0-9]{64}$/);
  const start=Date.now(),deadline=start+120000,facts={schema:1,diagnosticOnly:true,releaseAcceptance:false,mode:input.mode,diagnosticCompleted:false,stage:'startup',inspector:[],nativeInputs:[],observers:[],mainPings:[],fixtureRequests:[],budgetMs:120000};
@@ -85,7 +85,7 @@ async function main(input){
   const successfulPhases=facts.observers.filter(row=>['after-click','after-readback-stall'].includes(row.phase)&&row.ok===true).map(row=>row.phase);
   facts.independentObservation={ok:successfulPhases.length>0,successfulPhases};
   assert.equal(facts.independentObservation.ok,true,'No successful post-click independent OS observation');
-  if(input.mode==='46then-isolated45'){
+  if(['46then-isolated45','storage46then-isolated45'].includes(input.mode)){
    assert.equal(facts.outcome,'readback-responsive');assert.equal(facts.settings?.open,true);
    facts.nativeStorageRoundtrip=await evaluate(client,`(()=>{const r=${rq},s=r('electron').safeStorage,c=r('node:crypto');if(!s.isEncryptionAvailable())throw Error('Native encryption unavailable');const value=c.randomBytes(32).toString('hex'),encrypted=s.encryptString(value),matches=s.decryptString(encrypted)===value;return{matches,encryptedBytes:encrypted.length,nativeSafeStorage:true};})()`,'real-native-storage-roundtrip');
    assert.equal(facts.nativeStorageRoundtrip.matches,true);assert.ok(facts.nativeStorageRoundtrip.encryptedBytes>0);
@@ -104,5 +104,5 @@ async function main(input){
  if(!facts.diagnosticCompleted||!facts.childExited)throw Error(facts.error?.message||'Diagnostic did not finish and close its owned process');
  console.log('MOUSE_646_SETTINGS_DIAGNOSTIC_OBSERVED '+facts.outcome);
 }
-module.exports={traceStorage};
+module.exports={traceStorage,connect,evaluate};
 if(require.main===module)main(JSON.parse(process.argv[2]||'{}')).catch(error=>{console.error(error);process.exitCode=1;});

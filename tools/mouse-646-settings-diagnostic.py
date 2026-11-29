@@ -31,6 +31,9 @@ UPDATER_BLOB = '91ab363f926774825caf8055b2d3d81bf0d51264'
 keychain_spec = importlib.util.spec_from_file_location('mouse637_test_keychain', TOOLS / 'mouse-637-test-keychain.py')
 K = importlib.util.module_from_spec(keychain_spec)
 keychain_spec.loader.exec_module(K)
+process_spec = importlib.util.spec_from_file_location('mouse637_diagnostic_processes', TOOLS / 'mouse-637-update-button.py')
+P = importlib.util.module_from_spec(process_spec)
+process_spec.loader.exec_module(P)
 
 
 def write(path, value):
@@ -86,8 +89,9 @@ def run_owned_driver(argv, env, filename, timeout, scope, facts):
     """
     start, process, group = time.monotonic(), None, None
     facts.update({'log': filename.name, 'scope': 'diagnostic driver and direct native descendants only',
-                  'profileWriterFinishedBeforeKeychainScope': True, 'processGroupExited': False})
-    scope.processes_started()
+                  'keychainScoped': scope is not None, 'processGroupExited': False})
+    if scope is not None:
+        scope.processes_started()
     try:
         with filename.open('w', encoding='utf-8') as output:
             process = subprocess.Popen(argv, env=env, stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
@@ -124,14 +128,29 @@ def run_owned_driver(argv, env, filename, timeout, scope, facts):
         facts['cleanupSignals'] = cleanup
         facts['elapsedMs'] = round((time.monotonic() - start) * 1000)
         facts['logSHA256'] = U.sha256(filename)
-        if facts['processGroupExited']:
+        if facts['processGroupExited'] and scope is not None:
             scope.confirm_processes_exited()
         U.require(facts['processGroupExited'], 'Owned diagnostic app children did not exit before keychain restoration')
 
 
+def confirm_native_exit(processes, scope, facts):
+    # A process-group exit alone does not establish that a detached native
+    # helper exited. Leave deletion unconfirmed if the independent inventory
+    # fails or finds a remaining process.
+    if scope is not None:
+        scope.processes_started()
+    facts['nativeProcessInventory']['afterDriver'] = processes.snapshot()
+    U.require(facts['nativeProcessInventory']['afterDriver'] == []
+              and facts['driver'].get('processGroupExited') is True,
+              'Published45 driver left a live owned process before keychain restoration')
+    if scope is not None:
+        scope.confirm_processes_exited()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--mode', required=True, choices=['fresh45', '46then45', '46then-isolated45'])
+    parser.add_argument('--mode', required=True, choices=['fresh45', '46then45', '46then-isolated45',
+                                                         'storage46then45', 'storage46then-isolated45'])
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--warmup-app', type=Path)
     args = parser.parse_args(argv)
@@ -149,24 +168,40 @@ def main(argv=None):
     U.require(node is not None, 'Node22 is required')
     profile = Path.home() / 'Library/Application Support/Trader OS'
     U.require(not profile.exists() and not profile.is_symlink(), 'Refusing any existing predecessor profile')
-    root = Path(tempfile.mkdtemp(prefix='mouse646-settings-diagnostic-'))
+    root = Path(tempfile.mkdtemp(prefix='mouse646-settings-diagnostic-')).resolve()
     facts['ownedRoot'] = str(root)
     try:
-        if args.mode in ('46then45', '46then-isolated45'):
+        if args.mode != 'fresh45':
             U.require(args.warmup_app is not None, 'The ordered mode requires the exact current packaged application')
             current = bundle_identity(args.warmup_app.resolve(), '6.0.46')
             warmup = output / 'warmup46'
             warmup.mkdir()
             facts['warmup'] = {'app': current, 'profileRoot': str(root / 'warmup46-profiles')}
             write(output / 'diagnostic.json', facts)
-            result = run_logged([node, str(TOOLS / 'mouse-645-account-verify.cjs'), '--executable', current['executable'],
-                                 '--output', str(warmup), '--profile', str(root / 'warmup46-profiles')], env,
-                                output / 'warmup46.log', 900)
-            facts['warmup']['process'] = result
-            lines = (output / 'warmup46.log').read_text(encoding='utf-8', errors='strict').splitlines()
-            U.require(result['exitCode'] == 0 and 'MOUSE_645_ACCOUNT_ACCEPTANCE_PASS' in lines,
-                      'The existing current native account/storage warmup must finish successfully')
-            facts['warmup']['nativeAccountAcceptancePassed'] = True
+            if args.mode.startswith('storage'):
+                warmup_profile = root / 'warmup46-profiles'
+                warmup_profile.mkdir(mode=0o700)
+                warmup_config = {key: current[key] for key in ('executable', 'executableSHA256', 'asarSHA256')}
+                warmup_config.update({'profile': str(warmup_profile), 'output': str(output)})
+                facts['warmup'].update({'kind': 'minimal-original-native-safeStorage', 'nativeAccountAcceptance': False,
+                                        'scope': 'diagnostic only; full source account gate remains unchanged', 'process': {}})
+                run_owned_driver([node, str(TOOLS / 'mouse-646-storage-warmup.cjs'), json.dumps(warmup_config)], env,
+                                 output / 'warmup46.log', 90, None, facts['warmup']['process'])
+                receipt = json.loads((output / 'storage-warmup46.json').read_text(encoding='utf-8'))
+                facts['warmup']['observation'] = receipt
+                U.require(facts['warmup']['process']['exitCode'] == 0 and receipt.get('completed') is True
+                          and receipt.get('roundtrip', {}).get('matches') is True and receipt.get('childExited') is True
+                          and receipt.get('exit', {}).get('code') == 0 and receipt.get('exit', {}).get('signal') is None,
+                          'Minimal original native46 storage roundtrip and normal exit must finish')
+            else:
+                result = run_logged([node, str(TOOLS / 'mouse-645-account-verify.cjs'), '--executable', current['executable'],
+                                     '--output', str(warmup), '--profile', str(root / 'warmup46-profiles')], env,
+                                    output / 'warmup46.log', 900)
+                facts['warmup']['process'] = result
+                lines = (output / 'warmup46.log').read_text(encoding='utf-8', errors='strict').splitlines()
+                U.require(result['exitCode'] == 0 and 'MOUSE_645_ACCOUNT_ACCEPTANCE_PASS' in lines,
+                          'The existing current native account/storage warmup must finish successfully')
+                facts['warmup']['nativeAccountAcceptancePassed'] = True
         else:
             U.require(args.warmup_app is None, 'Fresh45 control must never launch46 first')
         U.require(not profile.exists() and not profile.is_symlink(), 'Warmup must not create the predecessor default profile')
@@ -190,17 +225,20 @@ def main(argv=None):
                   'output': str(output), 'python': sys.executable, 'baseline': facts['baseline'],
                   'ownerSentinel': facts['ownerSentinel']}
         write(output / 'diagnostic.json', facts)
-        isolated = args.mode == '46then-isolated45'
+        isolated = args.mode in ('46then-isolated45', 'storage46then-isolated45')
         context = K.OwnedTestKeychain(output / 'mouse-637-keychain.json') if isolated else contextlib.nullcontext()
         facts['keychainScope'] = {'enabled': isolated, 'boundary': 'after published45 profile writer exited; only Settings diagnostic driver',
                                  'warmupUsesOriginalKeychain': True, 'profileWriterUsesOriginalKeychain': True}
+        processes = P.MacOwnedUpdateProcesses(config, root, env)
+        facts['nativeProcessInventory'] = {'beforeDriver': processes.snapshot()}
+        U.require(facts['nativeProcessInventory']['beforeDriver'] == [], 'Published45 writer left a live owned bundle process')
         with context as scope:
             argv = [node, str(TOOLS / 'mouse-646-settings-diagnostic.cjs'), json.dumps(config)]
-            if isolated:
-                facts['driver'] = {}
+            facts['driver'] = {}
+            try:
                 run_owned_driver(argv, env, output / 'driver.log', 150, scope, facts['driver'])
-            else:
-                facts['driver'] = run_logged(argv, env, output / 'driver.log', 150)
+            finally:
+                confirm_native_exit(processes, scope, facts)
             receipt = output / 'settings-observation.json'
             if receipt.exists():
                 facts['observation'] = json.loads(receipt.read_text(encoding='utf-8'))
