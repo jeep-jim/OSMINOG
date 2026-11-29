@@ -14,6 +14,14 @@ const adblock639=require('./mouse-639-manifest.cjs').bind(desktop,'win32','x64',
 const settings640=require('./mouse-640-manifest.cjs').bind(desktop,'win32','x64');
 const workspace641=require('./mouse-641-manifest.cjs').bind(desktop,'win32','x64',evidence.checks?.workspace641);
 const controls642=require('./mouse-642-manifest.cjs').bind(desktop,'win32','x64',evidence.checks?.controls642);
+const identity645=require('./mouse-645-manifest.cjs').bind(desktop,'win32','x64');
+const account645=require('./mouse-645-account-manifest.cjs').bind(desktop,'win32','x64');
+const native645=JSON.parse(fs.readFileSync(path.join(desktop,'mouse-645-windows.json'),'utf8'));
+if(native645.status!=='PASS'||native645.version!==version||native645.platform!=='win32'||native645.arch!=='x64'
+ ||native645.installedVerificationSha256!==sha(evidencePath)
+ ||native645.executableSha256!==evidence.checks?.installation?.executableSha256
+ ||native645.identity645?.sha256!==identity645.sha256||native645.account645?.sha256!==account645.sha256)
+ throw Error('Windows645 account and UI proof is not bound to this installed candidate');
 if(!evidence.checks?.feedback638)throw Error('Installed Windows638 feedback wrapper missing');
 for(const name of ['mouse-windows-audit.json']){
  const audit=JSON.parse(fs.readFileSync(path.join(desktop,name),'utf8'));
@@ -27,8 +35,8 @@ const source=cp.execFileSync('git',['rev-parse','HEAD'],{cwd:desktop,encoding:'u
 if(!/^[a-f0-9]{40}$/.test(source))throw Error('Source commit missing');
 const metadata={version,productName:'Mouse Browser',platform:'win32',arch:'x64',source,
  runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,
- tests:['native642-theme-temperature-and-restart','native642-real-os-input-language','native642-consent-layout-correction','native641-classic-grid-and-workspace-flows','native641-site-exclusions-restart','native641-theme-surfaces-and-library','native641-headers-always-visible','native641-media-player-removed-site-audio-retained','settings-glass-navigation-search','native-adblock-network-ui-restart','real-641-to-642-profile-preserving-replacement','combined637-native-features','real-641-to-642-native-update-button','real-629-to-642-profile-preserving-install','new-tab-compositor-pixels','square-grid-one-pixel-separators','native-rounded-drag-seams','live-website-white-tone','chrome-web-store-direct-install','tile-search-removed','live-desktop-switch-performance','stable-download-and-capture-dom','current-desktop-native-layout-menu','pinned-pane-layout-preservation','owner-upper-privacy-right-screenshot-controls','agent-removed-no-runtime-ui-or-ipc'],
- feedback638,adblock639,settings640,workspace641,controls642,
+ tests:['native645-real-account-profile-isolation-and-logout','native645-cross-device-config-only-sync','native645-immediate-logout-final-sync','native645-missing-credential-prewindow-guard','native645-account-sidebar-and-lightweight-sync-disclosure','native645-flash-sidebar-and-overlay-barrier','native645-conditional-update-entry','native645-appearance-distinct-process-roundtrip','native642-theme-temperature-and-restart','native642-real-os-input-language','native642-consent-layout-correction','native641-classic-grid-and-workspace-flows','native641-site-exclusions-restart','native641-theme-surfaces-and-library','native641-headers-always-visible','native641-media-player-removed-site-audio-retained','settings-glass-navigation-search','native-adblock-network-ui-restart','real-642-to-645-profile-preserving-replacement','combined637-native-features','real-642-to-645-native-update-button','real-629-to-645-profile-preserving-install','new-tab-compositor-pixels','square-grid-one-pixel-separators','native-rounded-drag-seams','live-website-white-tone','chrome-web-store-direct-install','tile-search-removed','live-desktop-switch-performance','stable-download-and-capture-dom','current-desktop-native-layout-menu','pinned-pane-layout-preservation','owner-upper-privacy-right-screenshot-controls','agent-removed-no-runtime-ui-or-ipc'],
+ feedback638,adblock639,settings640,workspace641,controls642,identity645,account645,
  signing,authenticode:signature,ownerDeviceVerified:false,
  package:{name,size,sha256:installerHash},
  verification:{file:path.basename(evidencePath),sha256:sha(evidencePath),result:evidence},

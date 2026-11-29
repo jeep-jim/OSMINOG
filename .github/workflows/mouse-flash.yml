@@ -1,12 +1,82 @@
 name: Mouse Flash and identity for Mac 6.0.45
 on:
   push:
-    branches: ['mouse/flash-direct-transfer', 'mouse/645-flash-identity']
+    branches: ['mouse/flash-direct-transfer', 'mouse/645-flash-identity', 'mouse/645-windows-parity']
     paths: ['desktop/browser.cjs', 'desktop/mouse-*', 'desktop/mouse/**', 'desktop/mouse-native/**', 'tools/mouse-*', 'tools/test_mouse*', 'tools/test-mouse*', '.github/workflows/mouse-macos.yml', 'desktop/testfixtures/mouse-645-*', 'desktop/mouse-flash*', 'desktop/mouse/flash/**', 'desktop/mouse-profile*', 'desktop/mouse-account*', 'desktop/mouse-sync*', 'desktop/mouse-645*', 'desktop/mouse/account-ui.js', 'desktop/mouse/flash-sidebar.js', 'desktop/mouse/mouse-645.css', 'desktop/mouse/browser.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/index.html', 'desktop/mouse/settings-panel.js', 'desktop/mouse/settings-glass.css', 'desktop/mouse-settings-ui.test.cjs', 'desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-build.cjs', 'desktop/mouse-native-build.cjs', 'tools/mouse-flash*', 'tools/test-mouse-flash*', 'tools/mouse-account*', 'tools/test-mouse-account*', 'tools/mouse-profile*', 'tools/mouse-645*', 'services/mouse-identity/**', '.github/workflows/mouse-flash.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: mouse-flash-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
+  public-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify public HTTPS issuer, broker and UDP STUN without mutations
+        run: python3 infra/mouse-services/public-probe.py --output mouse645-public-readiness.json --require-ready
+      - name: Preserve public readiness receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-645-public-readiness
+          path: mouse645-public-readiness.json
+          if-no-files-found: error
+          retention-days: 14
+  direct-transfer-windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve exact source bytes on Windows
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Check Windows x64 runner
+        run: node -e "const a=require('node:assert/strict');a.equal(process.platform,'win32');a.equal(process.arch,'x64')"
+      - name: Install existing pinned desktop dependencies
+        working-directory: desktop
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Transfer, account, profile and retained settings contracts
+        run: |
+          New-Item -ItemType Directory -Force mouse-flash-evidence | Out-Null
+          $testFiles = @(Get-ChildItem desktop/mouse-flash*.test.cjs, tools/test-mouse-flash*.cjs | ForEach-Object { $_.FullName })
+          $testFiles += @('tools/test-mouse-account-registry.cjs', 'desktop/mouse-profile.test.cjs', 'desktop/mouse-settings-ui.test.cjs', 'desktop/mouse-641-retained-settings.test.cjs', 'desktop/mouse-private.test.cjs', 'desktop/mouse-644-release.test.cjs')
+          node --test @testFiles 2>&1 | Tee-Object -FilePath mouse-flash-evidence/unit.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native account and sidebar behavior contracts
+        run: |
+          node --test desktop/mouse-account-ui.test.cjs desktop/mouse-account-keychain.test.cjs desktop/mouse-flash-sidebar.test.cjs desktop/mouse-645-ui.test.cjs desktop/mouse-645-account-acceptance.test.cjs desktop/mouse-620.test.cjs desktop/mouse-appearance.test.cjs 2>&1 | Tee-Object -FilePath mouse-flash-evidence/identity-ui.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real RTC transfer, consent, interruption and resume in two sandboxed Mouse windows
+        env:
+          MOUSE_FLASH_SMOKE_ROOT: ${{ runner.temp }}/mouse-flash-owned-fixtures
+          MOUSE_FLASH_EVIDENCE: ${{ github.workspace }}/mouse-flash-evidence
+        run: |
+          node desktop/node_modules/electron/cli.js tools/mouse-flash-rtc-smoke.cjs 2>&1 | Tee-Object -FilePath mouse-flash-evidence/rtc.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ((Get-Content mouse-flash-evidence/rtc.log) -contains 'MOUSE_FLASH_REAL_RTC_PASS')) { throw 'Real Windows RTC acceptance marker missing' }
+          node -e "const r=require('./mouse-flash-evidence/mouse-flash-rtc.json');require('node:assert/strict').ok(r.status==='PASS' && r.realRTCDataChannel===true && r.platform==='win32' && r.payloadBytes>48*1048576 && r.payloadBytesAfterResume===r.payloadBytes-r.durableBeforeResume)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve test receipts and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse-flash-direct-transfer-windows-evidence
+          path: mouse-flash-evidence/
+          if-no-files-found: warn
+          retention-days: 14
   direct-transfer:
     runs-on: macos-15
     timeout-minutes: 15

@@ -10,6 +10,7 @@ const {nativeHitTarget}=require(sync.existsSync(path.join(__dirname,'mouse-smoke
 function versionFor(platform){
  assert.ok(['darwin','win32','linux'].includes(platform));
  return platform==='darwin'?{from:'6.0.44',to:'6.0.45',source:'ad9b8c217da8917f95a2d672e62790f474daef4b'}:
+  platform==='win32'?{from:'6.0.42',to:'6.0.45',source:'ac51d80d4190bce54d8cc5f7017359dcb8fa838c'}:
   {from:'6.0.43',to:'6.0.44',source:'926ad99ffa36e15068b713d110c127e1fa22565e'};
 }
 const {from:FROM,to:TO,source:SOURCE}=versionFor(process.platform);
@@ -18,7 +19,7 @@ const PREFIX='mouse-637-update-button-native',BUDGET=300000;
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const names={darwin:'mac-arm64.dmg',win32:'Windows-x64.exe',linux:'Linux-x64.AppImage'};
-const tags={darwin:'quadro-macos-v6.0.45-arm64',win32:'mouse-windows-v6.0.44-x64',linux:'mouse-linux-v6.0.44-x64'};
+const tags={darwin:'quadro-macos-v6.0.45-arm64',win32:'mouse-windows-v6.0.45-x64',linux:'mouse-linux-v6.0.44-x64'};
 const channels={darwin:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json',
  win32:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json',
  linux:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json'};

@@ -233,6 +233,30 @@ test('account acceptance checks a complete synthetic envelope only as a verifier
   assert.equal(value.status, 'PASS'); assert.equal(value.physicalUserDeviceVerified, false);
   assert.equal(value.logicalDevices, 2); assert.equal(value.installedProcesses, 14);
 });
+test('Windows account evidence requires real Windows process records, native input and OS-encrypted credentials', () => {
+  const fixture = envelope({platform: 'win32'}), value = S.verify(fixture.read);
+  assert.equal(value.platform, 'win32'); assert.equal(value.arch, 'x64'); assert.equal(value.installedProcesses, 14);
+  for (const [name, edit] of [
+    [smoke.reportName(0, '-observed'), row => { row.source = 'ps'; }],
+    [smoke.reportName(0, '-observed'), row => { const raw = JSON.parse(row.raw); raw.ProcessId++; row.raw = JSON.stringify(raw); }],
+    [smoke.reportName(0, '-observed'), row => { const raw = JSON.parse(row.raw); raw.ExecutablePath = 'C:\\another\\Mouse Browser.exe'; row.raw = JSON.stringify(raw); }],
+    [smoke.reportName(0), row => { row.desktopSelection.nativeInputs[0].source = 'CGEvent'; }],
+    [smoke.reportName(1), row => { row.credentials.permission = '0600'; }],
+    [smoke.reportName(1), row => { row.credentials.realSafeStorage = false; }],
+    ['mouse-645-account-processes.json', row => { row.arch = 'arm64'; }]
+  ]) {
+    const changed = envelope({platform: 'win32'}); changed.edit(name, edit);
+    assert.throws(() => S.verify(changed.read), undefined, name);
+  }
+});
+test('Windows PID observation refuses null, relative paths, arrays and unrelated executables', () => {
+  const executable = 'C:\\Program Files\\Mouse\\Mouse Browser.exe';
+  const raw = JSON.stringify({ProcessId: 712, ParentProcessId: 610, ExecutablePath: executable.toLowerCase()});
+  assert.deepEqual(S.parseWindowsProcess(raw, 712, executable), {pid: 712, ppid: 610, executable});
+  for (const value of ['null', '[]', '{}', '{',
+    JSON.stringify({ProcessId: 712, ParentProcessId: 610, ExecutablePath: 'Mouse Browser.exe'})])
+    assert.throws(() => S.parseWindowsProcess(value, 712, executable));
+});
 test('independent account reader rejects invented native clicks, stale selected IDs, missing real RAF2 and presentation after the unchanged deadline', () => {
   const edits = [
     value => { delete value.desktopSelection; },

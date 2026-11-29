@@ -52,8 +52,10 @@ test('durable initialization reserves ID1, stores no bootstrap plaintext/private
   assert.equal(stored.includes(f.secret), false);
   assert.equal(stored.includes(f.signingKey.export({type: 'pkcs8', format: 'der'}).toString('base64')), false);
   assert.equal(JSON.parse(stored).payload.owner.status, 'reserved');
-  assert.equal((await fs.stat(f.directory)).mode & 0o777, 0o700);
-  assert.equal((await fs.stat(filename)).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') {
+    assert.equal((await fs.stat(f.directory)).mode & 0o777, 0o700);
+    assert.equal((await fs.stat(filename)).mode & 0o777, 0o600);
+  }
 });
 
 test('device registration is idempotent across concurrent proofs and reopen; profile update keeps the same ID', async t => {
@@ -274,9 +276,10 @@ test('unsafe storage and missing operator credentials cannot create or overwrite
   assert.deepEqual(await fs.readdir(f.directory), []);
   await assert.rejects(f.open({signingKey: undefined}), code('ACCOUNT_SIGNER_REQUIRED'));
   const outside = path.join(f.directory, 'outside'); await fs.writeFile(outside, 'unrelated', {mode: 0o644});
+  const originalMode = (await fs.stat(outside)).mode;
   await fs.symlink(outside, path.join(f.directory, REGISTRY_FILENAME));
   await assert.rejects(f.open(), code('ACCOUNT_STORAGE'));
-  assert.equal(await fs.readFile(outside, 'utf8'), 'unrelated'); assert.equal((await fs.stat(outside)).mode & 0o777, 0o644);
+  assert.equal(await fs.readFile(outside, 'utf8'), 'unrelated'); assert.equal((await fs.stat(outside)).mode, originalMode);
   await fs.unlink(path.join(f.directory, REGISTRY_FILENAME));
   const linked = path.join(f.directory, 'linked'); await fs.symlink(f.directory, linked);
   await assert.rejects(f.open({directory: linked}), code('ACCOUNT_STORAGE'));

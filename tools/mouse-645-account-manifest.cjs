@@ -5,7 +5,7 @@ const {createHash} = require('node:crypto');
 const {verify, CHECKS} = require('./mouse-645-account-verify.cjs');
 const sha = value => createHash('sha256').update(value).digest('hex');
 function bind(directory, platform, arch) {
-  assert.equal(platform, 'darwin'); assert.equal(arch, 'arm64');
+  assert.ok((platform === 'darwin' && arch === 'arm64') || (platform === 'win32' && arch === 'x64'));
   const file = 'mouse-645-account-acceptance.json', raw = fs.readFileSync(path.join(directory, file)), accepted = JSON.parse(raw);
   assert.equal(accepted.schema, 1); assert.equal(accepted.version, '6.0.45'); assert.equal(accepted.status, 'PASS');
   assert.equal(accepted.platform, platform); assert.equal(accepted.arch, arch); assert.equal(accepted.fixtureOnly, true);

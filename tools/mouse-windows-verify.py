@@ -47,7 +47,6 @@ BASELINE_629_WRITE_MARKERS = [
     "MOUSE_WINDOWS_PRIVATE_MEMORY_ISOLATION_PASS",
     "MOUSE_WINDOWS_AGENT_PTY_LOCAL_MCP_PASS",
     "MOUSE_WINDOWS_PROFILE_WRITE_PASS",
-    "MOUSE_WINDOWS_645_IDENTITY_FLASH_NATIVE_PASS",
     "MOUSE_WINDOWS_X64_SMOKE_PASS",
     "MOUSE_WINDOWS_NATIVE_CLOSE_REQUESTED",
 ]
@@ -60,6 +59,7 @@ WRITE_MARKERS = [marker for marker in BASELINE_629_WRITE_MARKERS if marker not i
     "MOUSE_630_DOWNLOAD_ACTIVITY_PASS", "MOUSE_630_CAPTURE_FEEDBACK_PASS",
     "MOUSE_630_NORA_NATIVE_FOREGROUND_PASS", "MOUSE_630_NATIVE_WHEEL_DESKTOPS_PASS",
     "MOUSE_630_PAGE_SCROLL_PRESERVED_PASS", "MOUSE_630_PRIVATE_DOWNLOAD_SCOPE_PASS",
+    "MOUSE_WINDOWS_645_IDENTITY_FLASH_NATIVE_PASS",
 ]
 READ_MARKERS = [
     "MOUSE_WINDOWS_PROFILE_COOKIE_RESTART_PASS",
@@ -626,7 +626,7 @@ def version_upgrade(installer: Path, root: Path, env: dict, output: Path) -> dic
         raise RuntimeError("Updated application did not preserve the real629 profile")
     if old_write["pid"] == read["pid"] or old_report["pid"] == new_report["pid"]:
         raise RuntimeError("Version replacement did not use distinct native processes")
-    print("MOUSE_642_WINDOWS_REAL_629_TO_642_PROFILE_PASS", flush=True)
+    print("MOUSE_645_WINDOWS_REAL_629_TO_645_PROFILE_PASS", flush=True)
     return {"ok": True, "fromVersion": "6.0.29", "toVersion": VERSION,
             "method": "NSIS replacement followed by native profile READ; actual updater tested separately",
             "baseline": {"url": baseline_url, "size": received, "sha256": digest.hexdigest()},
@@ -732,15 +732,15 @@ def main(argv=None) -> int:
         save()
         button = run_logged([sys.executable, str(Path(__file__).with_name("mouse-637-update-button.py")), str(installer)], env,
                             output / "mouse-637-update-button.log", 720)
-        verify_markers(button.pop("output"), ["MOUSE_642_REAL_641_TO_642_UPDATE_BUTTON_PASS"])
-        button.update(requiredMarkers=["MOUSE_642_REAL_641_TO_642_UPDATE_BUTTON_PASS"],
+        verify_markers(button.pop("output"), ["MOUSE_645_REAL_642_TO_645_UPDATE_BUTTON_PASS"])
+        button.update(requiredMarkers=["MOUSE_645_REAL_642_TO_645_UPDATE_BUTTON_PASS"],
                       logSha256=sha256(output / "mouse-637-update-button.log"), reportSha256=sha256(output / "mouse-637-update-button.json"))
         evidence["checks"]["updateFrom638"] = button
         save()
         fresh = run_logged([sys.executable, str(Path(__file__).with_name("mouse-637-upgrade.py")), str(installer)], env,
                            output / "mouse-637-upgrade.log", 480)
-        verify_markers(fresh.pop("output"), ["MOUSE_642_REAL_641_TO_642_PROFILE_PASS"])
-        fresh["requiredMarkers"] = ["MOUSE_642_REAL_641_TO_642_PROFILE_PASS"]
+        verify_markers(fresh.pop("output"), ["MOUSE_645_REAL_642_TO_645_PROFILE_PASS"])
+        fresh["requiredMarkers"] = ["MOUSE_645_REAL_642_TO_645_PROFILE_PASS"]
         fresh["reportSha256"] = sha256(output / "mouse-637-upgrade.json")
         evidence["checks"]["freshUpgrade"] = fresh
         save()

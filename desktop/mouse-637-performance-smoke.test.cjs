@@ -12,6 +12,15 @@ function report(candidate){
  return{version:candidate?'6.0.45':'6.0.44',platform:'darwin',arch:'arm64',ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
 }
 const inputs=()=>({baseline:report(false),candidate:report(true),platform:'darwin',arch:'arm64'});
+test('Windows comparison requires its published642 baseline and current645 without relaxing timing budgets',()=>{
+ const data=inputs();data.platform='win32';data.arch='x64';
+ for(const row of [data.baseline,data.candidate]){row.platform=data.platform;row.arch=data.arch;}
+ data.baseline.version='6.0.42';assert.equal(compareReports(data).length,2);
+ for(const wrong of ['6.0.41','6.0.44','6.0.45']){data.baseline.version=wrong;assert.throws(()=>compareReports(data));}
+ data.baseline.version='6.0.42';
+ for(const row of data.baseline.stages){for(const entry of row.switches)entry.elapsedMs=20;row.switchLatencyMs=distribution(row.switches.map(entry=>entry.elapsedMs));}
+ assert.throws(()=>compareReports(data),/median/);
+});
 test('comparison uses both actual workload shapes and recalculates all switch percentiles',()=>{
  const rows=compareReports(inputs());assert.equal(rows.length,2);assert.equal(rows[1].candidate.switchLatencyMs.p95,48);assert.equal(rows[1].candidate.switchCaptures,0);assert.ok(rows.every(row=>row.medianRatio>1));
 });

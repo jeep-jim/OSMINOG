@@ -4,6 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const {execFile} = require('node:child_process');
+const {promisify} = require('node:util');
 const {randomBytes, createCipheriv, createDecipheriv, generateKeyPairSync} = require('node:crypto');
 const {MouseAccountClient, nativeJSON} = require('./mouse-account-client.cjs');
 const {createIdentityServer} = require('../services/mouse-identity/http.cjs');
@@ -38,6 +40,39 @@ async function environment(t) {
 }
 async function create(client, extra = {}) {
   return client.operation('register', {name: 'Антон', password: PASSWORD, ...extra}, {avatar: null});
+}
+
+async function denyDirectoryWrites(directory) {
+  // Exercise actual OS denial, not a mocked storage error. chmod(0500) does not
+  // deny directory writes/deletion on Windows, so restrict only this test's
+  // temporary directory with its native ACL and restore the exact original ACL.
+  if (process.platform !== 'win32') {
+    await fs.chmod(directory, 0o500);
+    return () => fs.chmod(directory, 0o700);
+  }
+  const powershell = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const nativeEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
+  const run = async (script, extra = {}) => {
+    const result = await promisify(execFile)(powershell,
+      ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
+      {env: {...nativeEnv, MOUSE_TEST_DENIED_DIRECTORY: directory, ...extra}, windowsHide: true, timeout: 15000});
+    return result.stdout.trim();
+  };
+  const prelude = "$ErrorActionPreference = 'Stop'; $acl = Get-Acl -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY; ";
+  const sddl = await run(prelude + "[Console]::Write($acl.GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Access))");
+  assert.ok(sddl.startsWith('D:'), 'Original temporary-directory DACL must be captured');
+  const restore = () => run(prelude + "$acl.SetSecurityDescriptorSddlForm($env:MOUSE_TEST_ORIGINAL_DACL, [System.Security.AccessControl.AccessControlSections]::Access); Set-Acl -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY -AclObject $acl", {MOUSE_TEST_ORIGINAL_DACL: sddl});
+  try {
+    await run(prelude + `
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$rights = [System.Security.AccessControl.FileSystemRights]::WriteData -bor [System.Security.AccessControl.FileSystemRights]::AppendData -bor [System.Security.AccessControl.FileSystemRights]::Delete -bor [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles
+$inherit = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+$rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid, $rights, $inherit, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Deny)
+$acl.AddAccessRule($rule)
+Set-Acl -LiteralPath $env:MOUSE_TEST_DENIED_DIRECTORY -AclObject $acl
+`);
+  } catch (error) { await restore(); throw error; }
+  return restore;
 }
 
 test('native client registers, stores only protected secrets, restores and syncs on another device, then logs out', async t => {
@@ -218,17 +253,17 @@ test('durable sign-out intent prevents restoration when real filesystem permissi
   const f = await environment(t); let left = 0;
   const client = f.client('retained-session', {onLogout: async () => { left++; }});
   await create(client); await client.operation('ack-recovery');
-  const saved = await fs.readFile(client.filename, 'utf8'), serialize = client.serializeStorage.bind(client); let fence = true;
+  const saved = await fs.readFile(client.filename, 'utf8'), serialize = client.serializeStorage.bind(client); let fence = true, restore;
   // The intent reaches disk, then the directory becomes read-only before the
-  // actual unlink. This produces EACCES from the filesystem, not a mocked error.
-  client.serializeStorage = callback => serialize(async () => { const value = await callback(); if (fence) { fence = false; await fs.chmod(client.directory, 0o500); } return value; });
+  // actual unlink. This produces a native permission error, not a mocked one.
+  client.serializeStorage = callback => serialize(async () => { const value = await callback(); if (fence) { fence = false; restore = await denyDirectoryWrites(client.directory); } return value; });
   client.transport = async () => { throw Object.assign(Error('offline'), {code: 'ACCOUNT_NETWORK'}); };
   try {
     await assert.rejects(client.logout(), code('ACCOUNT_STORAGE'));
     assert.equal(left, 1); assert.equal(client.state().phase, 'guest');
     assert.equal(await fs.readFile(client.filename, 'utf8'), saved); assert.ok(await fs.stat(client.signoutFile));
     assert.equal(f.service.get('SELECT count(*) AS count FROM sessions WHERE revoked_at IS NULL').count, 1);
-  } finally { await fs.chmod(client.directory, 0o700); }
+  } finally { await restore?.(); }
   client.dispose(); const reopened = f.client('retained-session'); await reopened.ready;
   assert.equal(reopened.state().phase, 'guest'); assert.equal(reopened.state().accountId, null); assert.equal(reopened.tokens, null);
   await assert.rejects(reopened.restore().then(() => reopened.request('GET', '/me')), code('AUTH_REQUIRED'));
@@ -245,12 +280,12 @@ test('logout is explicitly blocked without relaunch when both intent and session
   const client = f.client('blocked-signout', {onLogout: async () => { left++; }});
   await create(client); await client.operation('ack-recovery');
   const saved = await fs.readFile(client.filename, 'utf8'), token = client.tokens.accessToken;
-  await fs.chmod(client.directory, 0o500);
+  const restore = await denyDirectoryWrites(client.directory);
   try {
     await assert.rejects(client.logout(), code('ACCOUNT_SIGNOUT_BLOCKED'));
     assert.equal(left, 0); assert.equal(client.state().phase, 'authenticated'); assert.equal(client.snapshot().accountId, 2);
     assert.equal(client.tokens.accessToken, token); assert.equal(await fs.readFile(client.filename, 'utf8'), saved);
-  } finally { await fs.chmod(client.directory, 0o700); }
+  } finally { await restore(); }
   assert.equal((await client.request('GET', '/me')).account.id, 2);
 });
 

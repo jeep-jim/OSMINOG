@@ -1,13 +1,14 @@
 # Mouse — рабочая сводка
 
-28.11.2026, KRAT (UTC+7). **Mac 6.0.45 принят для теста владельцем: Mouse ID, Flash и перенос настроек.** [PR 228](https://github.com/jeep-jim/OSMINOG/pull/228) merged. Публично Mac 6.0.44 / Windows и Linux 6.0.42. Публичные каналы 45 ещё не изменены; готовность Windows проверяется отдельно. Сводка ≤8000 UTF-8 байт.
+29.11.2026, KRAT (UTC+7). **Поручение владельца: закончить и опубликовать 6.0.45 для macOS arm64 и Windows x64 с одинаковыми функциями; разрешение на публикацию дано 28.11 в 22:56 KRAT.** Linux остаётся 6.0.42. Публично пока Mac 6.0.44 / Windows и Linux 6.0.42. Сводка ≤8000 UTF-8 байт.
 
 ## Постоянные решения
 
-- Код: `jeep-jim/OSMINOG`, выпуски: `jeep-jim/OSMINOG-Releases`. Новая команда владельца 28.11: довести 6.0.45 до совпадения функций macOS arm64 и Windows x64; Linux оставить 6.0.42. Выпуск только после Windows NSIS, сохранности профилей, Mouse ID/Flash и рабочих HTTPS маршрутов.
-- Имя установленного приложения — **Mouse**. Сохранять App ID, исходный профиль `Trader OS`, update paths и прежние пакеты. Маскот, очки и Dock без просьбы не менять.
-- Tile Search, Agent Mouse/Local MCP/терминал/модельные подключения и Wallet/Web3 удалены. Старые ТЗ их не возвращают; сайты ИИ-панели остаются.
-- [Desktop-правила](desktop/AGENTS.md). Большие прежние журналы целиком не загружать. История — в Git; [архив корневых правил](docs/context/2026-11-28-root-instructions-history.md).
+- Код: `jeep-jim/OSMINOG`, выпуски: `jeep-jim/OSMINOG-Releases`. Выпуск только после нативных проверок, сохранности профилей, Mouse ID/Flash и рабочих HTTPS-маршрутов.
+- Установленное приложение — **Mouse**, домен `mouse.black`. Сохранять App ID, Chromium partitions, cookies, вкладки, столы, update paths и прежние пакеты. Mac сохраняет `Trader OS`; Windows — `Mouse Browser`, AppID `black.mouse.browser.windows`, внутренний `Mouse Browser.exe` и прежний feed. Маскот, очки и Dock без просьбы не менять.
+- Tile Search, Agent Mouse/Local MCP/терминал/модельные подключения и Wallet/Web3 удалены; старые тесты их не возвращают. Сайты ИИ-панели остаются.
+- АвтоЦену, её доступы, runtime и файлы не трогать. Инфраструктура — `osminog` и `/opt/osminog` с лимитами; admin-исключение закрыто.
+- [Desktop-правила](desktop/AGENTS.md); большие прежние журналы целиком не загружать, история — в Git.
 
 ## Пять опор владельца
 
@@ -17,32 +18,31 @@
 4. Пользовательское управление сетевыми фильтрами — бесплатно.
 5. Flash: приватная разовая прямая передача; бесплатно до 100 GB, платно без продуктового предела.
 
-В 45 лимит **100000000000 B на одну передачу**. Повторные чанки/resume не удваивают размер manifest. Оплата/entitlements и 18 столов пока не реализованы; клиент сам себе платный тариф не назначает. Capture opt-in/default off, пауза private/lock. Сайт/цены сейчас не переписывать.
+В 45 лимит **100000000000 B на передачу**; resume не удваивает manifest. Оплата/entitlements и 18 столов пока не реализованы; клиент сам себе платный тариф не назначает. Capture opt-in/default off, пауза private/lock. Сайт/цены сейчас не переписывать.
 
-## Текущий релиз 45
+## Поведение 45
 
-[Код, сервер, ограничения и проверка](docs/desktop/2026-11-28-mouse645-identity-sync-flash.md). Старый прототип/PR 227 — только [историческое доказательство](docs/desktop/2026-11-28-mouse-flash-architecture.md).
+[Код, сервер, ограничения и проверка](docs/desktop/2026-11-28-mouse645-identity-sync-flash.md). Старый прототип/PR 227 — [история](docs/desktop/2026-11-28-mouse-flash-architecture.md).
 
-Mouse ID необязателен. Пароль + код восстановления; ID 1 зарезервирован владельцу, ещё не зарегистрирован. Подписанная привязка аккаунта/устройства, pinned issuer, OS storage. В ad-hoc сборке Touch ID недоступен без entitlement; не имитировать его обычным диалогом. Почтового восстановления пока нет.
+Mouse ID необязателен: пароль, код восстановления, подписанная привязка аккаунта/устройства, pinned issuer и защищённое OS storage. ID 1 зарезервирован владельцу, регистрация ещё не выполнена. Пароли native storage не сохраняет. В ad-hoc Mac Touch ID недоступен без entitlement; fake prompt/fallback запрещены. Почтового восстановления пока нет.
 
-Переносятся столы, сетки, обычные URL, закладки, тема и разрешённые настройки; максимум 2 MiB. Не переносить файлы, снимки, захваченный текст, downloads/history, cookies и пароли сайтов. Аккаунтам — отдельные профили и проверка credentials до окна. Logout открывает чистого гостя; прежние локальные данные остаются отдельно. Revision каждые 30 s; полный state при изменении. Offline/conflict merge; remote state применяется явно или при перезапуске, сохраняя живые формы.
+Переносятся столы, сетки, обычные URL, закладки, тема и разрешённые настройки; максимум 2 MiB. Файлы, captures, history/downloads, cookies, пароли сайтов и auth callbacks не переносятся. Проверка credentials выполняется до окна; аккаунтам — отдельные профили, каждый logout открывает чистого гостя. Прежние локальные данные сохраняются отдельно. Revision каждые 30 s, полный state при изменении; offline/conflict merge. Remote state применяется явно или при перезапуске, сохраняя живые формы.
 
-Flash — молния у боковых панелей; sandboxed native view. Согласие получателя, STUN/direct RTC, encrypted signaling, bounded streaming и resume. Файлы через сервер не идут. Без TURN закрытый NAT может не соединиться. Приём требует hard links; exFAT отклоняется до передачи. Первый тест — на внутренних дисках.
+Flash — молния у боковых панелей, sandboxed native view, согласие/grants, encrypted signaling, STUN/direct RTC, bounded streaming и resume. Payload через сервер не идёт. Без TURN закрытый NAT может не соединиться. Приём требует hard links; неподдерживаемый диск отклоняется до payload. Первый тест — на внутренних дисках.
 
-Постоянная кнопка версии снизу убрана; появляется при доступном обновлении/его загрузке. Версия и проверка обновления остаются внизу настроек. Локализованное имя **Mouse**, внутренние bundle/executable/update identifiers совместимы с 44.
+Кнопка версии снизу появляется при обновлении/загрузке. Версия и проверка — внизу настроек; внутренние identifiers сохраняются.
 
-## Доказательства и блокер
+## Доказательства и текущая работа
 
-- [Windows parity PR 230](https://github.com/jeep-jim/OSMINOG/pull/230): код Mouse ID, sync, Flash включён на Windows; версия NSIS 6.0.45 и нативные CI gates обеих платформ. **Это кандидат, не публикация**, результаты CI/установки ещё не подтверждены. Windows сохраняет свой профиль, AppID, update feed и внутреннее имя exe.
-
-
-- Source `714a7a7054b3872119e71663b7a5f270c889e178`, merge `4a19d8a0dd2004175ab75660cc6fe9e007969765`: [полный Mac 46153831409](https://github.com/jeep-jim/OSMINOG/actions/runs/46153831409) и [RTC/UI 46153826427](https://github.com/jeep-jim/OSMINOG/actions/runs/46153826427) SUCCESS, attempt 1. Независимые readers 17/17 PASS; package/source/ZIP SHA проверены. DMG 132868896 B, SHA `8d8eb3b1020b849826798753414c630a292931ddc8310f3221001141ba0434da`. Прежние бюджеты сохранены; 122 адресных теста PASS.
-- Серверы source `f4fdf335e58d8ce7d33fa523f76d8d4c301a8c2c`: [deploy 46129279736](https://github.com/jeep-jim/OSMINOG/actions/runs/46129279736) SUCCESS. Отдельный osminog, `/opt/osminog/mouse-services`, systemd user limits: identity 256 MiB/25%, broker 128 MiB/15%, STUN 96 MiB/10%. Приватные ключи/SQLite вне Git; сайт 200, публичный UDP STUN PASS.
-- HTTPS `/v1/accounts/` и `/v1/rooms` ещё не подключены: Mouse vhost root-owned, osminog не может его менять. Скрипт одной административной операции подготовлен; автоматический deploy его не запускает. АвтоЦена/её ключи/root-исключения не использовать.
-- Account на `714a7a7`: 14 процессов A/B/guest/second-device PASS, 62 file bindings. Текущий performance PASS с прежними бюджетами. Физические два Mac, WAN/TB и Touch ID не подтверждены.
+- [PR 230](https://github.com/jeep-jim/OSMINOG/pull/230), head `54df4f66ed6b24a53eb7ae1ab703b5b519c7407a`: [полный Mac 46163348226](https://github.com/jeep-jim/OSMINOG/actions/runs/46163348226) SUCCESS. [Windows 46163348244](https://github.com/jeep-jim/OSMINOG/actions/runs/46163348244) FAILED: собран NSIS, но legacy629 ошибочно требовал новый645 marker; новые тесты выявили неподдерживаемый directory fsync и POSIX permission assertions на Windows. Кандидат не опубликован.
+- Исправляются storage/симлинки, нативные ACL tests, опубликованный642 →645 и legacy629 →645. Account/UI/RTC нужны на обеих платформах с exact source bindings. Старый успех не переносить на изменённый source.
+- Предыдущая проверка Mac, пакеты и exact SHA — в задаче. Физические устройства владельца, WAN/TB и Touch ID не подтверждены.
+- [Собственный deploy](https://github.com/jeep-jim/OSMINOG/actions/runs/46129279736): osminog, identity 256 MiB/25% CPU, broker 128 MiB/15%, STUN 96 MiB/10%; ключи/SQLite вне Git.
+- **HTTPS уже подключён.** [Проверка 46162481323](https://github.com/jeep-jim/OSMINOG/actions/runs/46162481323) 28.11 в 22:56 KRAT: `ready=true`, включая UDP STUN. [Доказательства применения и закрытия временного admin-доступа](docs/desktop/2026-11-28-mouse645-https-activation.md). Повторное административное подключение не нужно. Свежий public probe обязателен при выпуске.
+- Неактивный [publisher PR 107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107): готовится актуальный exact-source snapshot и Windows-проверка с сохранением независимых старых gates; Linux не активировать.
 
 ## Принятый Mac 44 и сайт
 
-[Релиз 6.0.44](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.44-arm64), [receipt](docs/desktop/evidence/mouse644-public-macos.json). Ad-hoc без Developer ID/notarization; защиту ОС/sandbox не отключать. Имя Mouse в 56 локалях.
+[Релиз 6.0.44](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.44-arm64), [receipt](docs/desktop/evidence/mouse644-public-macos.json). Ad-hoc без Developer ID/notarization; защиту ОС/sandbox не отключать. Windows остаётся unsigned preview.
 
-[mouse.black](https://mouse.black/) обновляет каталоги/пакеты платформ независимо, проверяет asset/SHA256 и immutable update paths. [Инфраструктура сайта](docs/website/2026-11-22-mouse-black-launch.md). Каналы Windows/Linux 642 сохраняются.
+[mouse.black](https://mouse.black/) обновляет каталоги/пакеты независимо, проверяет asset/SHA256 и immutable paths. [Инфраструктура сайта](docs/website/2026-11-22-mouse-black-launch.md). До успешного выпуска каналы Mac44 / Win42 / Linux42 сохраняются.

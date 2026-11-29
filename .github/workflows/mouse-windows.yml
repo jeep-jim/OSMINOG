@@ -2,7 +2,7 @@ name: Mouse Browser Windows x64
 # Owner instruction 2026-11-28: release macOS and Windows with matching features.
 on:
   pull_request:
-    paths: ['desktop/mouse-main.cjs','desktop/mouse-windows-build.cjs','desktop/mouse-windows-smoke.cjs','desktop/mouse-profile-context.cjs','desktop/mouse-account*.cjs','desktop/mouse-flash*.cjs','tools/mouse-windows-verify.py','.github/workflows/mouse-windows.yml']
+    paths: ['desktop/mouse*','desktop/mouse/**','services/mouse-identity/**','tools/mouse-645*','tools/test_mouse645*','tools/mouse-windows*','.github/workflows/mouse-windows.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -74,8 +74,11 @@ jobs:
           python -m unittest discover -s ../tools -p 'test_mouse638*.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse639*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse640*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse641*.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse642*.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s ../tools -p 'test_mouse643*.py' -v
@@ -105,20 +108,26 @@ jobs:
         run: |
           python ../tools/mouse-windows-verify.py dist-mouse-windows/Mouse-Browser-6.0.45-Windows-x64.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify installed Windows645 account, profile and Flash UI
+        id: identity645
+        run: |
+          python ../tools/mouse-645-windows-verify.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Bind verified installer bytes to source and test evidence
-        if: steps.units.outcome == 'success' && steps.installed.outcome == 'success'
+        if: steps.units.outcome == 'success' && steps.installed.outcome == 'success' && steps.identity645.outcome == 'success'
         run: node ../tools/mouse-windows-manifest.cjs
       - name: Require both unit and installed acceptance
         if: always()
         env:
           UNIT_OUTCOME: ${{ steps.units.outcome }}
           INSTALLED_OUTCOME: ${{ steps.installed.outcome }}
+          IDENTITY_OUTCOME: ${{ steps.identity645.outcome }}
         run: |
-          if ($env:UNIT_OUTCOME -ne 'success' -or $env:INSTALLED_OUTCOME -ne 'success') {
-            throw "Mouse release blocked: units=$env:UNIT_OUTCOME installed=$env:INSTALLED_OUTCOME"
+          if ($env:UNIT_OUTCOME -ne 'success' -or $env:INSTALLED_OUTCOME -ne 'success' -or $env:IDENTITY_OUTCOME -ne 'success') {
+            throw "Mouse release blocked: units=$env:UNIT_OUTCOME installed=$env:INSTALLED_OUTCOME identity=$env:IDENTITY_OUTCOME"
           }
       - uses: actions/upload-artifact@v4
-        if: steps.units.outcome == 'success' && steps.installed.outcome == 'success'
+        if: steps.units.outcome == 'success' && steps.installed.outcome == 'success' && steps.identity645.outcome == 'success'
         with:
           name: mouse-windows-x64-candidate
           path: |
@@ -164,6 +173,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -222,6 +234,10 @@ jobs:
       - name: Verify same installed app on modern Windows
         run: |
           python ../tools/mouse-windows-verify.py dist-mouse-windows/Mouse-Browser-6.0.45-Windows-x64.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify installed Windows645 account, profile and Flash UI
+        run: |
+          python ../tools/mouse-645-windows-verify.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload modern Windows verification evidence
         uses: actions/upload-artifact@v4

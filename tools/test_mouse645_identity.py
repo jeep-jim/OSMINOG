@@ -42,6 +42,24 @@ def flash_fixture(blank=False, changed=False):
 
 
 class Mouse645UIContracts(unittest.TestCase):
+    def test_windows_input_requires_the_platform_driver_and_trusted_target(self):
+        row = {'pid': 17, 'source': 'User32', 'selector': '#receive-mode', 'at': 1,
+               'point': {'x': 100, 'y': 200}, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}
+        S.native_input(row, 17, 'win32')
+        with self.assertRaises(ValueError):
+            S.native_input(row, 17, 'darwin')
+        with self.assertRaises(ValueError):
+            S.native_input(row, 18, 'win32')
+        row['events'][0]['trusted'] = False
+        with self.assertRaises(ValueError):
+            S.native_input(row, 17, 'win32')
+
+    def test_explicit_publisher_target_rejects_foreign_platform_before_reading_pixels(self):
+        files = {'mouse-645-ui.json': b'{"platform":"darwin","arch":"arm64"}',
+                 'mouse-645-ui-write.json': b'{}', 'mouse-645-processes.json': b'{}'}
+        with self.assertRaisesRegex(ValueError, 'another target'):
+            S.verify(files.__getitem__, expected_platform='win32', expected_arch='x64')
+
     def test_flash_regions_compare_real_decoded_bytes_and_reject_stale_or_blank_pixels(self):
         files, capture = flash_fixture()
         S.flash_pixels(files.__getitem__, capture)

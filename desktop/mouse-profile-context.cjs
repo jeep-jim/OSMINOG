@@ -22,7 +22,10 @@ async function syncDirectory(value){
 function readSelector(filename){
  let descriptor;
  try{
+  const before=fs.lstatSync(filename,{bigint:true});if(before.isSymbolicLink())throw Error('Unsafe Mouse profile selector');
   descriptor=fs.openSync(filename,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));const stat=fs.fstatSync(descriptor);
+  const opened=fs.fstatSync(descriptor,{bigint:true}),after=fs.lstatSync(filename,{bigint:true});
+  if(after.isSymbolicLink()||before.dev!==opened.dev||before.ino!==opened.ino||after.dev!==opened.dev||after.ino!==opened.ino)throw Error('Mouse profile selector changed while opening');
   if(!stat.isFile()||stat.size>1024)throw Error('Invalid active Mouse profile');
   const value=JSON.parse(fs.readFileSync(descriptor,'utf8'));
   if(!value||typeof value!=='object'||Array.isArray(value)||![1,2,3].includes(value.v))throw Error('Invalid Mouse profile selector');
@@ -43,7 +46,13 @@ function queueSelection(marker,action){
  const release=()=>{if(selections.get(marker)===work)selections.delete(marker);};void work.then(release,release);return work;
 }
 async function readPrivateJSON(filename,limit=1024*1024){
- let h;try{h=await fsp.open(filename,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));const s=await h.stat();if(!s.isFile()||s.size>limit)throw Error('Invalid private Mouse record');return JSON.parse(await h.readFile('utf8'));}catch(e){if(e.code==='ENOENT')return null;throw e;}finally{if(h)await h.close();}
+ let h;try{
+  const before=await fsp.lstat(filename,{bigint:true});if(before.isSymbolicLink())throw Error('Unsafe private Mouse record');
+  h=await fsp.open(filename,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));
+  const opened=await h.stat({bigint:true}),after=await fsp.lstat(filename,{bigint:true});
+  if(after.isSymbolicLink()||before.dev!==opened.dev||before.ino!==opened.ino||after.dev!==opened.dev||after.ino!==opened.ino)throw Error('Private Mouse record changed while opening');
+  const s=await h.stat();if(!s.isFile()||s.size>limit)throw Error('Invalid private Mouse record');return JSON.parse(await h.readFile('utf8'));
+ }catch(e){if(e.code==='ENOENT')return null;throw e;}finally{if(h)await h.close();}
 }
 async function writePrivateJSON(filename,value){
  const dir=path.dirname(filename);directorySync(dir);const temporary=path.join(dir,'.mouse-'+randomBytes(16).toString('hex')+'.tmp');let h;

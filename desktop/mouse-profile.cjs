@@ -40,9 +40,16 @@ class MouseProfile {
     const stat = await fs.lstat(this.directory); need(stat.isDirectory() && !stat.isSymbolicLink(), 'Unsafe profile directory');
     this.directory = await fs.realpath(this.directory); this.filename = path.join(this.directory, 'profile.json');
     let handle;
-    try { handle = await fs.open(this.filename, constants.O_RDONLY | (constants.O_NOFOLLOW || 0)); }
+    let before;
+    try {
+      before = await fs.lstat(this.filename, {bigint: true}); need(!before.isSymbolicLink(), 'Unsafe saved profile');
+      handle = await fs.open(this.filename, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+    }
     catch (error) { if (error.code === 'ENOENT') return; throw error; }
     try {
+      const opened = await handle.stat({bigint: true}), after = await fs.lstat(this.filename, {bigint: true});
+      need(!after.isSymbolicLink() && before.dev === opened.dev && before.ino === opened.ino
+        && after.dev === opened.dev && after.ino === opened.ino, 'Saved profile changed while opening');
       const stat = await handle.stat(); need(stat.isFile() && stat.size <= MAX_PROFILE_BYTES, 'Invalid saved profile');
       const saved = JSON.parse(await handle.readFile('utf8')); need(saved?.v === 1, 'Unsupported profile data');
       this.value = {v: 1, name: profileName(saved.name, true), avatar: saved.avatar ?? null, certificate: saved.certificate ?? null};

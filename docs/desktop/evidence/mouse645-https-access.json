@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "sourceSha": "e9b0b51438bceb06d8db739db92ea332b2e2af19",
+  "workflowRunId": 46154769771,
+  "workflowJobId": 141008884272,
+  "workflowUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/46154769771/job/141008884272",
+  "inventoryObservedAt": "2026-11-28T14:27:53.6959254Z",
+  "inventory": {
+    "mouseVhost": {
+      "accountsLocationPresent": false,
+      "gid": 0,
+      "mode": "0o644",
+      "readable": true,
+      "roomsLocationPresent": false,
+      "sha256": "29a0aa79051a08d854c66c5422d7381f2213fca42f2c3fc6dc9da7ff8b69c65e",
+      "uid": 0,
+      "writable": false
+    },
+    "readOnly": true,
+    "sudo": {
+      "exitCode": 1,
+      "installed": true,
+      "nonInteractiveListingSucceeded": false,
+      "reason": "not_permitted"
+    },
+    "uid": 1000,
+    "user": "osminog"
+  },
+  "publicReadiness": {
+    "schema": 1,
+    "checkedAt": "2026-11-28T14:27:56.666693+00:00",
+    "website": {
+      "status": 200,
+      "ok": true
+    },
+    "identity": {
+      "status": 404,
+      "json": false,
+      "ok": false,
+      "pinnedIssuerMatches": false
+    },
+    "broker": {
+      "status": 404,
+      "json": false,
+      "ok": false
+    },
+    "stun": {
+      "host": "mouse.black",
+      "port": 3478,
+      "transport": "udp",
+      "ok": true,
+      "responseBytes": 40,
+      "attempts": 1
+    },
+    "accountsCreated": 0,
+    "transferRoomsCreated": 0,
+    "filesUploaded": 0,
+    "ready": false
+  },
+  "rollbackUnitTests": {
+    "passed": 15,
+    "elapsedSeconds": 0.025,
+    "usesTemporaryFilesAndMockedCommands": true
+  },
+  "assessment": {
+    "adminAccessRequired": true,
+    "serverConfigurationApplied": false
+  }
+}

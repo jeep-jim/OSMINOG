@@ -72,13 +72,25 @@ function validateState(value, expectedPublicKey) {
   return {...value, owner: {...value.owner}, accounts};
 }
 async function syncDirectory(directory) {
+  if (process.platform === 'win32') {
+    const stat = await fs.lstat(directory);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) fail('ACCOUNT_STORAGE', 'The account registry directory changed.');
+    // Windows persists the complete file before atomic replacement. Directory
+    // fsync is only supported by the POSIX implementation below.
+    return;
+  }
   const handle = await fs.open(directory, constants.O_RDONLY);
   try { await handle.sync(); } finally { await handle.close(); }
 }
 async function readState(filename, serverPublicKey) {
   let handle;
   try {
+    const before = await fs.lstat(filename, {bigint: true});
+    if (before.isSymbolicLink()) fail('ACCOUNT_STORAGE', 'The private account registry must not be a symbolic link.');
     handle = await fs.open(filename, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+    const opened = await handle.stat({bigint: true}), after = await fs.lstat(filename, {bigint: true});
+    if (after.isSymbolicLink() || before.dev !== opened.dev || before.ino !== opened.ino
+      || after.dev !== opened.dev || after.ino !== opened.ino) fail('ACCOUNT_STORAGE', 'The account registry changed while opening.');
     const stat = await handle.stat();
     if (!stat.isFile() || stat.size < 1 || stat.size > MAX_STATE_BYTES) fail('ACCOUNT_STATE_INVALID', 'Invalid durable account file.');
     await handle.chmod(0o600);

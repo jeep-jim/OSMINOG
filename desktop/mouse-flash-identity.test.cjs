@@ -71,7 +71,7 @@ test('identity worker failures and malformed output reject with exit and stderr 
   }
 });
 
-test('persistent Ed25519 identity is encrypted, mode0600 in0700, and reloads the same key', async t => {
+test('persistent Ed25519 identity is encrypted, has private POSIX modes, and reloads the same key', async t => {
   const dir = await directory(t), protector = protection(); let clear;
   const options = { directory: dir, ...protector, protect: value => { clear = value; return protector.protect(value); } };
   const first = await loadIdentity(options), second = await loadIdentity({ ...options, name: 'Другой Mac' });
@@ -79,10 +79,14 @@ test('persistent Ed25519 identity is encrypted, mode0600 in0700, and reloads the
   assert.equal(first.identity.deviceId, second.identity.deviceId); assert.equal(first.identity.publicKey, second.identity.publicKey);
   const recordPath = path.join(dir, IDENTITY_FILENAME), text = await fs.readFile(recordPath, 'utf8');
   assert.ok(!text.includes(clear), 'PKCS8 plaintext must not be persisted');
-  assert.equal((await fs.stat(dir)).mode & 0o777, 0o700); assert.equal((await fs.stat(recordPath)).mode & 0o777, 0o600);
+  // Windows uses the account directory ACL and OS-protected ciphertext; chmod
+  // exposes only the DOS read-only bit there, not POSIX owner/group modes.
+  if (process.platform !== 'win32') {
+    assert.equal((await fs.stat(dir)).mode & 0o777, 0o700); assert.equal((await fs.stat(recordPath)).mode & 0o777, 0o600);
+  }
   assert.deepEqual((await fs.readdir(dir)).sort(), [ENCRYPTION_FILENAME, IDENTITY_FILENAME].sort());
   assert.equal(first.encryptionKey, second.encryptionKey);assert.equal(createPublicKey({key:Buffer.from(first.encryptionKey,'base64'),format:'der',type:'spki'}).asymmetricKeyType,'x25519');
-  assert.equal((await fs.stat(path.join(dir,ENCRYPTION_FILENAME))).mode & 0o777,0o600);
+  if (process.platform !== 'win32') assert.equal((await fs.stat(path.join(dir,ENCRYPTION_FILENAME))).mode & 0o777,0o600);
   assert.ok(!(await fs.readFile(path.join(dir,ENCRYPTION_FILENAME),'utf8')).includes(clear));
   const der = Buffer.from(first.identity.publicKey, 'base64');
   assert.equal(der.length, 44); assert.equal(first.identity.deviceId, createHash('sha256').update(der).digest('hex').slice(0, 32));
@@ -180,11 +184,31 @@ test('corrupt or oversized key records cannot trigger an unbounded read or key r
 test('symlinked record and directory are refused without touching their targets', async t => {
   const dir = await directory(t), protector = protection(), outside = path.join(path.dirname(dir), 'outside');
   await fs.writeFile(outside, 'unrelated', { mode: 0o644 }); await fs.mkdir(dir, { mode: 0o700 });
+  const originalMode = (await fs.stat(outside)).mode;
   await fs.symlink(outside, path.join(dir, IDENTITY_FILENAME));
   await assert.rejects(loadIdentity({ directory: dir, ...protector }), code('IDENTITY_STORAGE'));
-  assert.equal(await fs.readFile(outside, 'utf8'), 'unrelated'); assert.equal((await fs.stat(outside)).mode & 0o777, 0o644);
+  assert.equal(await fs.readFile(outside, 'utf8'), 'unrelated'); assert.equal((await fs.stat(outside)).mode, originalMode);
   const linked = path.join(path.dirname(dir), 'linked'); await fs.symlink(dir, linked);
   await assert.rejects(loadIdentity({ directory: linked, ...protector }), code('IDENTITY_STORAGE'));
+});
+
+test('identity entry substitution after opening is rejected before reading, unlocking or chmod', async t => {
+  const dir = await directory(t), protector = protection();
+  await loadIdentity({directory: dir, ...protector});
+  const filename = path.join(dir, IDENTITY_FILENAME), outside = path.join(path.dirname(dir), 'untouched');
+  await fs.writeFile(outside, 'unrelated', {mode: 0o644});
+  const originalMode = (await fs.stat(outside)).mode, open = fs.open;
+  let replaced = false, unlocked = false;
+  t.mock.method(fs, 'open', async (...args) => {
+    const handle = await open(...args);
+    if (args[0] === filename && !replaced) {
+      replaced = true; await fs.rename(filename, filename + '.original'); await fs.symlink(outside, filename);
+    }
+    return handle;
+  });
+  await assert.rejects(loadIdentity({directory: dir, ...protector, unprotect: value => {unlocked = true; return protector.unprotect(value);}}), code('IDENTITY_STORAGE'));
+  assert.equal(replaced, true); assert.equal(unlocked, false);
+  assert.equal(await fs.readFile(outside, 'utf8'), 'unrelated'); assert.equal((await fs.stat(outside)).mode, originalMode);
 });
 
 test('legacy Ed25519 record upgrades by adding protected encryption key without changing device ID or signing bytes',async t=>{

@@ -1,9 +1,17 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
-const {MouseProfileContext}=require('./mouse-profile-context.cjs');
+const {MouseProfileContext,readPrivateJSON}=require('./mouse-profile-context.cjs');
 const {exportWorkspace}=require('./mouse-config-sync.cjs');
 async function fixture(t){const base=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-profile-context-'));t.after(()=>fs.rm(base,{recursive:true,force:true}));return base;}
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
+test('private account records reject existing and dangling symbolic links',async t=>{
+ const base=await fixture(t),outside=path.join(base,'outside.json'),record=path.join(base,'session.json');
+ await fs.writeFile(outside,JSON.stringify({sensitive:'must not be read'}));await fs.symlink(outside,record);
+ await assert.rejects(readPrivateJSON(record),/Unsafe private Mouse record/);
+ await fs.unlink(record);await fs.symlink(path.join(base,'missing'),record);
+ await assert.rejects(readPrivateJSON(record),/Unsafe private Mouse record/);
+ assert.equal(await readPrivateJSON(path.join(base,'absent')),null);
+});
 test('first login preserves legacy bytes, while logout opens a clean guest separate from both accounts',async t=>{
  const base=await fixture(t),legacy=Buffer.from(JSON.stringify({legacy:true,quadroPreferences:{theme:'dark'},cookies:'legacy local only'}));
  await fs.writeFile(path.join(base,'workspace.json'),legacy);await fs.writeFile(path.join(base,'Cookies'),'legacy site session');
