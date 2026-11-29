@@ -35,7 +35,8 @@ async function waitForProfileDocument(client,target,url,origin,facts){
 }
 function reportPrefix(input,platform=process.platform){
  const prefix=input.reportPrefix||'mouse-637-upgrade';
- const base=prefix.startsWith('mouse-637-update-button-profile')?'mouse-637-update-button-profile':'mouse-637-upgrade';
+ const retained='mouse-647-retained-645-update-button-profile';
+ const base=platform==='win32'&&prefix===retained?retained:prefix.startsWith('mouse-637-update-button-profile')?'mouse-637-update-button-profile':'mouse-637-upgrade';
  assert.ok(platform==='linux'?[base+'-deb',base+'-appimage'].includes(prefix):prefix===base,'Unexpected native profile report prefix');
  if(platform==='linux')assert.equal(prefix,base+'-'+input.packageFormat);
  return prefix;

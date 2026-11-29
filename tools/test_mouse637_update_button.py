@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -166,6 +167,11 @@ class ActualButtonWrapperTests(unittest.TestCase):
                 B.baseline_selection(platform, kind)
 
     def test_each_windows_route_uses_its_own_writer_native_config_and_fresh_reader(self):
+        helper = Path(__file__).with_name('mouse-637-profile-upgrade.cjs').resolve()
+        validate_probe = """const assert=require('node:assert/strict');
+const helper=require(process.argv[1]),input=JSON.parse(process.argv[2]);
+assert.equal(helper.reportPrefix(input,'win32'),input.reportPrefix);
+assert.equal(helper.validateProfileVersion(input.version,'win32'),input.version);"""
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             for kind, previous in [('current', '6.0.46'), ('retained45', '6.0.45')]:
@@ -174,6 +180,11 @@ class ActualButtonWrapperTests(unittest.TestCase):
                     facts, probes, configs = {}, [], []
                     selected = B.baseline_selection('win32', kind)
                     def probe(_node, _exe, _profile, _state, _output, _env, mode, version, prefix, _format):
+                        # Run the real consumer guards on the producer's actual
+                        # arguments; a stub-only probe missed this boundary.
+                        subprocess.run(['node', '-e', validate_probe, str(helper),
+                                        json.dumps({'reportPrefix': prefix, 'version': version})],
+                                       check=True, timeout=10)
                         probes.append((mode, version, prefix))
                         return {'result': {'pid': 101 if mode == 'write' else 202, 'profile': {'retained': kind}}}
                     def native(_node, config, _env, _output):
@@ -199,6 +210,34 @@ class ActualButtonWrapperTests(unittest.TestCase):
                     self.assertEqual((facts['fromVersion'], facts['profilePrefix']), (previous, prefix))
                     self.assertTrue(facts['ok']); self.assertTrue(facts['differentProcesses'])
                     self.assertTrue(facts['ownerSentinel']['preserved'])
+
+    def test_native_profile_prefix_remains_exact_and_retained_windows_only(self):
+        helper = Path(__file__).with_name('mouse-637-profile-upgrade.cjs').resolve()
+        retained = B.baseline_selection('win32', 'retained45')['prefix'] + '-profile'
+        script = """const assert=require('node:assert/strict');
+const {reportPrefix}=require(process.argv[1]),retained=process.argv[2];
+assert.equal(reportPrefix({reportPrefix:retained},'win32'),retained);
+for(const platform of ['darwin','linux','freebsd'])
+ assert.throws(()=>reportPrefix({reportPrefix:retained},platform),/Unexpected native profile report prefix/);
+for(const prefix of [retained+'-write',retained+'-read',retained+'-native',retained+'-deb',retained+'-appimage',
+ '../'+retained,retained+'/../mouse-637-upgrade',retained+'\\\\escape',retained+'\\u0000',
+ retained.replace('retained-645','retained-646'),retained.replace('647','648')])
+ for(const platform of ['win32','darwin','linux'])
+  assert.throws(()=>reportPrefix({reportPrefix:prefix},platform));
+for(const platform of ['win32','darwin']){
+ assert.equal(reportPrefix({},platform),'mouse-637-upgrade');
+ for(const prefix of ['mouse-637-upgrade','mouse-637-update-button-profile']){
+  assert.equal(reportPrefix({reportPrefix:prefix},platform),prefix);
+  assert.throws(()=>reportPrefix({reportPrefix:prefix+'-appimage'},platform));
+ }
+}
+for(const base of ['mouse-637-upgrade','mouse-637-update-button-profile'])
+ for(const format of ['deb','appimage']){
+  const prefix=base+'-'+format;
+  assert.equal(reportPrefix({reportPrefix:prefix,packageFormat:format},'linux'),prefix);
+  assert.throws(()=>reportPrefix({reportPrefix:prefix,packageFormat:format==='deb'?'appimage':'deb'},'linux'));
+ }"""
+        subprocess.run(['node', '-e', script, str(helper), retained], check=True, timeout=10)
 
     def test_platform_version_name_and_canonical_download_are_exact(self):
         identity = {'size': 60000000, 'sha256': 'a' * 64}
