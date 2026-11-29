@@ -346,8 +346,11 @@
   const target=event.target;if(!target?.closest||target.closest('#library-divider'))return;
   const kind=m.settingsOpen?'settings':m.flashOpen?'flash':'';
   if(!kind||target.closest(kind==='settings'?'#settings-dialog,#settings-button':'#flash-dialog,#flash-button'))return;
-  dismissSidebar(kind);
   const chromeAction=target.closest('.toolbar,#statusbar')&&target.closest('button,a,input,select,textarea,[role=button]');
+  // A chrome control owns its own action. In particular a modal update must
+  // temporarily cover Flash and restore it afterwards, not act as blank space.
+  if(kind==='flash'&&chromeAction)return;
+  dismissSidebar(kind);
   if(kind==='settings'&&!chromeAction){dismissClick=true;event.preventDefault();event.stopImmediatePropagation();}
  },true);
  new ResizeObserver(()=>{applySide();requestLayout()}).observe($('#workspace'));window.addEventListener('resize',requestLayout);
