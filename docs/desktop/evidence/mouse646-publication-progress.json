@@ -1011,6 +1011,831 @@
         "repository": "jeep-jim/OSMINOG-Releases",
         "run": 46279321764,
         "runURL": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764",
+        "attempt": 2,
+        "job": 141406571533,
+        "publisherSHA": "3f368ee37226f0a4ed408957957df89601fdc8ea",
+        "conclusion": "failure",
+        "startedAt": "2026-11-29T16:06:59Z",
+        "completedAt": "2026-11-29T16:19:06Z",
+        "artifact": {
+          "id": 15319026839,
+          "name": "mouse646-release-verification-attempt-2",
+          "size": 747980,
+          "archiveSHA256": "a3cbbc10fe04584cac6bbf76a4a079b294bddeb6cb88a062dbbdfaeee36cd01e",
+          "fullArchiveVerified": true,
+          "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/verification.zip",
+          "createdAt": "2026-11-29T16:18:59Z",
+          "fileCount": 44
+        },
+        "source": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+        "sourceRun": 46265460599,
+        "sourceJob": 141354312162,
+        "packages": {
+          "Mouse-Browser-6.0.46-mac-arm64.dmg": {
+            "size": 132898331,
+            "sha256": "fd94cab33bf4ce8bb7515242c5c85bbf1274ae0bee984739578186686eaa4970"
+          },
+          "Mouse-Browser-6.0.46-mac-arm64.zip": {
+            "size": 132948571,
+            "sha256": "5d6603ddb5be1978c9da1e14798cd4f3e4d69825e22b55f47c3140e0a4513711"
+          }
+        },
+        "packageVerificationScope": "Exact source candidate package bytes were hashed in the separate source proof; this publisher imported those immutable pinned packages successfully. The final verification ZIP does not contain installer bytes.",
+        "sourceProof": "/workspace/scratch/a80103ee8ac5/mac646-source3b/reader-output/summary.json",
+        "sourceBuildBytesEqualAcceptedCandidate": true,
+        "environment": {
+          "schema": 1,
+          "scope": "fresh-installed-publisher",
+          "runnerLabel": "macos-26",
+          "platform": "Darwin",
+          "architecture": "arm64",
+          "macOS": "26.7.2",
+          "macOSBuild": "25G332",
+          "imageOS": "macos26",
+          "imageVersion": "20261123.0526.1",
+          "source": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+          "publisherCommit": "3f368ee37226f0a4ed408957957df89601fdc8ea",
+          "run": "46279321764",
+          "attempt": "2",
+          "job": "mouse-release",
+          "priorMacOS15FailuresRetained": true,
+          "macOS15FailureFixedClaimed": false
+        },
+        "environmentBoundToCompleteJobLog": true,
+        "freshPublisherInstallVerified": false,
+        "freshNative": {
+          "status": "FAIL",
+          "stage": "account-a-write",
+          "reason": "Account fixture timeout: account fixture field input",
+          "nativePid": 15366,
+          "nativeExitCode": 1,
+          "facts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/account-failure-facts.json",
+          "rawFiles": {
+            "mouse646-native-environment.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse646-native-environment.json",
+              "bytes": 514,
+              "sha256": "01a820cfd511d84b3556f1020f83cb22a9fe881c8832225d4b6d81b0e66fb93d"
+            },
+            "mouse-build.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-build.json",
+              "bytes": 21503,
+              "sha256": "015e967442bd4dc8c96f914dbe71ea888f9c305f7e5c7f6f55318f16929fc7a3"
+            },
+            "SHA256SUMS.txt": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/SHA256SUMS.txt",
+              "bytes": 304,
+              "sha256": "78249cf50dd5e129c53c7da7800cc0bc8301bd518e70af24478f8dee84dc89bd"
+            },
+            "mouse-645-account-00.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-00.json",
+              "bytes": 44902,
+              "sha256": "ed8d4854987adfae02a4eb331c62a782f1e210e4835c485008a7160f99c23db0"
+            },
+            "mouse-645-account-00-entry.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-00-entry.json",
+              "bytes": 1060,
+              "sha256": "b2918958235bfc9698bf63aea32e058480efaa8aeeec8c10f80ed9c8bfc62190"
+            },
+            "mouse-645-account-00-observed.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-00-observed.json",
+              "bytes": 432,
+              "sha256": "5049c76398248bcd800b4f323d75773c0752ebf31ed79e15b90a419a681d1a72"
+            },
+            "mouse-645-account-00-exit.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-00-exit.json",
+              "bytes": 256,
+              "sha256": "170ca44753c591a0dd1d969d0c02a28cb4969f1df6800704246f27fdd6691cfa"
+            },
+            "mouse-645-account-01.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01.json",
+              "bytes": 20245,
+              "sha256": "3d99872eba3bd358dceddfc94b4cf3f6453a3a9f2ce93447af442dbf05a514d0"
+            },
+            "mouse-645-account-01-entry.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-entry.json",
+              "bytes": 1164,
+              "sha256": "d4634babcfb710279b0f180c9ba2ee7f68f0dcf0bfea52f8738aa2592492f671"
+            },
+            "mouse-645-account-01-observed.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-observed.json",
+              "bytes": 428,
+              "sha256": "065a15fcea069cd3a283c42106300a0cbfca40f5d449cfc0f2502833e16d4476"
+            },
+            "mouse-645-account-01-exit.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-exit.json",
+              "bytes": 257,
+              "sha256": "88ceaf9d04d428758db90b0882735dae72e4b77824aed4623d777a27f26073ff"
+            },
+            "mouse-645-account-processes.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-processes.json",
+              "bytes": 1035,
+              "sha256": "a3df8564b6ef0ed6c7ce6a9ce5e6dc52f6cfeb96925b9bef261374a8ba58578e"
+            },
+            "mouse-645-account.log": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account.log",
+              "bytes": 359,
+              "sha256": "8187471752456b22b29b50464ede2a30f890dbad58d73f394ec1c323cefcf8e3"
+            },
+            "mouse-645-account-run-0.log": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-run-0.log",
+              "bytes": 960,
+              "sha256": "ddccff1ac83af48f421bbca9eeb88055e87c4efd81d8fd1bb0c0dc068ac7f0d4"
+            },
+            "mouse-645-account-01-failure.png": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-failure.png",
+              "bytes": 274390,
+              "sha256": "09707b09996dd1976f35a5cda34490cfede8233e8541f37d4aee7620aead1729"
+            },
+            "mouse-645-account-01-failure-display.png": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-failure-display.png",
+              "bytes": 354898,
+              "sha256": "cb9761528cd6d70871f340fde7a2b293ed7e1cec51f09bd8f25f99f222778d02"
+            }
+          },
+          "stage0": {
+            "completed": true,
+            "phase": "guest-register-a",
+            "nativePid": 15054,
+            "exitCode": 0,
+            "durationMs": 10696,
+            "nora": {
+              "open": true,
+              "hidden": false,
+              "phase": "open",
+              "inert": false,
+              "isOpen": true,
+              "preparing": false,
+              "holdsNative": true,
+              "settled": true,
+              "ready": true
+            },
+            "selectedDesktop": "desk-2",
+            "fullAccountAcceptance": false
+          },
+          "stage1": {
+            "completed": false,
+            "phase": "account-a-write",
+            "nativePid": 15366,
+            "exitCode": 1,
+            "reason": "Account fixture timeout: account fixture field input",
+            "startedAt": 1795969120193,
+            "endedAt": 1795969135801,
+            "initialProfile": {
+              "name": "Mouse645 Alice",
+              "mouseId": 2,
+              "verified": true,
+              "avatarSha256": "078d75fb23d4c40e80647f8bbdd31554c971b7af978d930d506b516a54b66732"
+            },
+            "initialCredentialReceipt": {
+              "present": true,
+              "storage": "os",
+              "permission": "0600",
+              "realSafeStorage": true,
+              "plaintextSecretsAbsent": true,
+              "protectedSessionMatches": true,
+              "accountId": 2,
+              "registrationPresent": false
+            },
+            "profileControlsSaved": false,
+            "nativeInputLedgerSaved": false,
+            "sourceSelectors": [
+              "#settings-profile-name-input"
+            ],
+            "sourcePossibleOperations": [
+              "write draft: Mouse645 Alice edited",
+              "restore original: Mouse645 Alice"
+            ],
+            "failedOperationInference": "The screenshot shows the saved edited sidebar profile, saved-profile status, and an empty focused editor. Combined with the exact fixture order this points to the restoration input; the failing input value and active element were not persisted as DOM facts.",
+            "presentation": {
+              "visible": "visible",
+              "focused": true,
+              "ready": true,
+              "markerReady": true,
+              "switching": false,
+              "desktopSliding": false,
+              "desktopId": "desk-2",
+              "stateDesktopId": "desk-2",
+              "trayOpen": false,
+              "holdsNative": false,
+              "viewport": {
+                "innerWidth": 1200,
+                "innerHeight": 783,
+                "visualViewport": {
+                  "width": 1200,
+                  "height": 783,
+                  "offsetLeft": 0,
+                  "offsetTop": 0,
+                  "pageLeft": 0,
+                  "pageTop": 0,
+                  "scale": 1
+                }
+              },
+              "longTasks": {
+                "supported": true,
+                "entries": []
+              },
+              "native": {
+                "visible": true,
+                "focused": true,
+                "window": {
+                  "x": 4,
+                  "y": 35,
+                  "width": 1200,
+                  "height": 783
+                },
+                "content": {
+                  "x": 4,
+                  "y": 35,
+                  "width": 1200,
+                  "height": 783
+                },
+                "zoomFactor": 1,
+                "desktopId": "desk-2"
+              }
+            },
+            "nativePresentation": {
+              "appActive": true,
+              "visible": true,
+              "keyWindow": true,
+              "mainWindow": true,
+              "miniaturized": false,
+              "onActiveSpace": true,
+              "occlusionState": 8194,
+              "occlusionVisible": true,
+              "backgroundThrottling": true
+            },
+            "causalConclusion": "Not established. The retained evidence does not distinguish failed insertion, delayed clearing, focus or rendering/event ordering."
+          },
+          "screenshot": {
+            "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-failure-display.png",
+            "hashVerified": true,
+            "visuallyInspected": true,
+            "sha256": "cb9761528cd6d70871f340fde7a2b293ed7e1cec51f09bd8f25f99f222778d02",
+            "observation": "Mouse ID settings shows profile-saved status, sidebar Mouse645 Alice edit… and the profile name field displaying the placeholder Твоё имя, a blue focus border and caret; no OS dialog or obscuring window visible."
+          },
+          "fullNativeSuitePassed": false,
+          "fullAccountAcceptance": false,
+          "featuresReached": false,
+          "performanceReached": false,
+          "updaterKeychainReached": false
+        },
+        "fullReaderReplay": {
+          "performed": false,
+          "reason": "Native stage 1 failed; the complete raw gate set was not produced. No full acceptance or fresh-publisher success is claimed."
+        },
+        "phases": [
+          {
+            "name": "Import exact merged native-tested packages",
+            "conclusion": "success",
+            "started_at": "2026-11-29T16:07:22Z",
+            "completed_at": "2026-11-29T16:17:31Z"
+          },
+          {
+            "name": "Record the fresh native verification environment",
+            "conclusion": "success",
+            "started_at": "2026-11-29T16:17:31Z",
+            "completed_at": "2026-11-29T16:17:32Z"
+          },
+          {
+            "name": "Verify installed DMG and actual previous-version replacement",
+            "conclusion": "failure",
+            "started_at": "2026-11-29T16:17:32Z",
+            "completed_at": "2026-11-29T16:18:56Z"
+          },
+          {
+            "name": "Recompute fresh installed evidence, require public services, publish exact packages",
+            "conclusion": "skipped",
+            "started_at": "2026-11-29T16:18:56Z",
+            "completed_at": "2026-11-29T16:18:56Z"
+          },
+          {
+            "name": "Require fresh public services and advance the verified static update channel",
+            "conclusion": "skipped",
+            "started_at": "2026-11-29T16:18:56Z",
+            "completed_at": "2026-11-29T16:18:56Z"
+          },
+          {
+            "name": "Verify shipped 6.0.29 updater discovers and downloads 6.0.46 anonymously",
+            "conclusion": "skipped",
+            "started_at": "2026-11-29T16:18:56Z",
+            "completed_at": "2026-11-29T16:18:56Z"
+          }
+        ],
+        "publicationStepReached": false,
+        "publicationVerified": false,
+        "anonymousPublicChecksVerified": false,
+        "feedCommit": null,
+        "priorAttempts": [
+          {
+            "run": 46270981212,
+            "attempt": 1,
+            "job": 141372234567,
+            "conclusion": "failure",
+            "artifact": {
+              "id": 15314228731,
+              "size": 1161302,
+              "archiveSHA256": "f3cd365b835d4c089de0fdc9a107a40050765974229bba7b017dcb72163a969d",
+              "fullArchiveVerified": true,
+              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt1.zip"
+            },
+            "failure": "Account fixture timeout: account Nora fully open",
+            "freshPublisherInstallVerified": false,
+            "publicationStepReached": false,
+            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt1.log",
+            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt1-facts.json",
+            "knownDetails": {
+              "stage": "guest-register-a",
+              "nativePid": 14463,
+              "trustedCGEventClickObserved": true,
+              "mainAndRendererFailureSnapshotsReturned": true,
+              "finalNoraOpen": false,
+              "updaterKeychainStageReached": false,
+              "causalConclusion": "Not established by retained evidence"
+            }
+          },
+          {
+            "run": 46270981212,
+            "attempt": 2,
+            "job": 141376374159,
+            "conclusion": "failure",
+            "artifact": {
+              "id": 15314877798,
+              "size": 58610316,
+              "archiveSHA256": "fc9c87eecb36605a0911bc47363ce42ff8d351c3776195cb749e7920837ae4cf",
+              "fullArchiveVerified": true,
+              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2.zip"
+            },
+            "failure": "The median desktop switch exceeds the fixed predecessor plus one-frame budget",
+            "freshPublisherInstallVerified": false,
+            "publicationStepReached": false,
+            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt2.log",
+            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-performance-facts.json",
+            "performance": {
+              "criteria": {
+                "p95MaxMs": 250,
+                "maxMaxMs": 600,
+                "medianMustImprove": false,
+                "medianAllowanceMs": 16.666666666666668
+              },
+              "stages": [
+                {
+                  "pages": 20,
+                  "baselineP50Ms": 56.39045800000167,
+                  "candidateP50Ms": 141.0408329999991,
+                  "limitMs": 73.05712466666834,
+                  "arithmeticPass": false
+                },
+                {
+                  "pages": 50,
+                  "baselineP50Ms": 42.28254100000049,
+                  "candidateP50Ms": 47.54912499999773,
+                  "limitMs": 58.949207666667164,
+                  "arithmeticPass": true
+                }
+              ],
+              "causalConclusion": "Not established; measured native layout and renderer wall/CPU duration increases are retained"
+            },
+            "accountIndependentReport": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-account-independent.json",
+            "identityIndependentReport": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-identity-independent.json",
+            "knownDetails": {
+              "accountAndIdentityReadersRecomputedSuccessfully": true,
+              "completeNativeSuiteAccepted": false
+            }
+          },
+          {
+            "run": 46270981212,
+            "attempt": 3,
+            "job": 141382298122,
+            "conclusion": "failure",
+            "artifact": {
+              "id": 15315683490,
+              "name": "mouse646-release-verification-attempt-3",
+              "size": 1161343,
+              "archiveSHA256": "3119fd5a1191dce77ce72416bb5617c58ef3a9dea657109981195f3155524dc0",
+              "fullArchiveVerified": true,
+              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt3.zip",
+              "createdAt": "2026-11-29T14:53:52Z",
+              "fileCount": 38
+            },
+            "failure": "Account fixture timeout: account Nora fully open",
+            "freshPublisherInstallVerified": false,
+            "publicationStepReached": false,
+            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt3.log",
+            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt3-facts.json"
+          },
+          {
+            "run": 46270981212,
+            "attempt": 4,
+            "job": 141394823567,
+            "conclusion": "failure",
+            "artifact": {
+              "id": 15318000897,
+              "name": "mouse646-release-verification-attempt-4",
+              "size": 59130212,
+              "archiveSHA256": "134442811257af32bdf9a356de16cc5c2e25b5129d2eb7b97a751bbb72907352",
+              "fullArchiveVerified": true,
+              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4.zip",
+              "createdAt": "2026-11-29T15:42:43Z",
+              "fileCount": 564
+            },
+            "failure": "The median desktop switch exceeds the fixed predecessor plus one-frame budget",
+            "freshPublisherInstallVerified": false,
+            "publicationStepReached": false,
+            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt4.log",
+            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-performance-facts.json",
+            "independentCompletedSubsets": {
+              "account": {
+                "path": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-account-independent.json",
+                "sha256": "05938239403298069bced0cfed1faf8461f3e0c071a1c3a116a4ea5b917f8c17",
+                "status": "PASS",
+                "boundFiles": 63
+              },
+              "identity": {
+                "path": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-identity-independent.json",
+                "sha256": "389452b42a60febc86352d9b9d3049511d514354411257d441032ff24cc9247d",
+                "status": "PASS",
+                "boundFiles": 25
+              }
+            }
+          },
+          {
+            "run": 46279321764,
+            "attempt": 1,
+            "job": 141398306725,
+            "conclusion": "failure",
+            "artifact": {
+              "id": 15318407407,
+              "name": "mouse646-release-verification-attempt-1",
+              "size": 58817068,
+              "archiveSHA256": "989673d3d21edc08917e7fd7548d80c56cc04620ab443d3ee72314324743269e",
+              "fullArchiveVerified": true,
+              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/verification.zip",
+              "fileCount": 578
+            },
+            "failure": "The expression evaluated to a falsy value:\n\n  assert.ok(events.some(e=>e.type==='pointerup'&&e.trusted))\n",
+            "stage": "native-unpacked-extension",
+            "freshPublisherInstallVerified": false,
+            "publicationStepReached": false,
+            "summary": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/publication-summary.json",
+            "independentCompletedSubsets": {
+              "account": {
+                "path": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/completed-subsets/account.json",
+                "sha256": "9b9c688dace06f86ef4eedbecbb4c52b10fc1827ff1c93fda15701d3d799d8df",
+                "status": "PASS"
+              },
+              "performance": {
+                "path": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/completed-subsets/performance.json",
+                "sha256": "86601c35fc1a21f0455144e260e79b21dc8196006ac56efcdf591bf93a67d66a",
+                "status": "PASS"
+              }
+            },
+            "causalConclusion": "Failed snapshot does not contain trusted pointerup; failed event array is not persisted. Late delivery, routing loss, or another lower-level input cause is not distinguished."
+          }
+        ],
+        "rawMetadata": {
+          "run": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/run.json",
+          "job": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/job.json",
+          "artifact": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/artifact.json",
+          "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/job.log"
+        },
+        "noRerunRequestedByThisAgent": true,
+        "macOS15FailureFixedClaimed": false
+      },
+      "priorMacOS15Attempts": {
+        "schema": 1,
+        "scope": "actual-mac646-publisher-outcome",
+        "repository": "jeep-jim/OSMINOG-Releases",
+        "run": 46270981212,
+        "runURL": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981212",
+        "publisherSHA": "cf3af76e9a28964c4bcb31108c9b2dcd5ba405e1",
+        "source": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+        "sourceRun": 46265460599,
+        "sourceJob": 141354312162,
+        "packages": {
+          "Mouse-Browser-6.0.46-mac-arm64.dmg": {
+            "size": 132898331,
+            "sha256": "fd94cab33bf4ce8bb7515242c5c85bbf1274ae0bee984739578186686eaa4970"
+          },
+          "Mouse-Browser-6.0.46-mac-arm64.zip": {
+            "size": 132948571,
+            "sha256": "5d6603ddb5be1978c9da1e14798cd4f3e4d69825e22b55f47c3140e0a4513711"
+          }
+        },
+        "packageVerificationScope": "Exact source candidate package bytes were hashed in the separate source proof; this publisher imported those immutable pinned packages successfully. The final verification ZIP does not contain installer bytes.",
+        "sourceProof": "/workspace/scratch/a80103ee8ac5/mac646-source3b/reader-output/summary.json",
+        "attempt": 4,
+        "job": 141394823567,
+        "conclusion": "failure",
+        "startedAt": "2026-11-29T15:26:21Z",
+        "completedAt": "2026-11-29T15:42:49Z",
+        "artifact": {
+          "id": 15318000897,
+          "name": "mouse646-release-verification-attempt-4",
+          "size": 59130212,
+          "archiveSHA256": "134442811257af32bdf9a356de16cc5c2e25b5129d2eb7b97a751bbb72907352",
+          "fullArchiveVerified": true,
+          "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4.zip",
+          "createdAt": "2026-11-29T15:42:43Z",
+          "fileCount": 564
+        },
+        "freshPublisherInstallVerified": false,
+        "freshNative": {
+          "status": "FAIL",
+          "stage": "desktop-performance,20pages",
+          "reason": "The median desktop switch exceeds the fixed predecessor plus one-frame budget",
+          "rawFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-performance-facts.json",
+          "rawFiles": {
+            "mouse-637-performance.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-637-performance.json",
+              "bytes": 4360,
+              "sha256": "32154a73b4bf5b0507e9760a1c32f1388b206c4a3d1dbe6cca5f61c53ab051e4"
+            },
+            "mouse-637-baseline-performance.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-637-baseline-performance.json",
+              "bytes": 13920,
+              "sha256": "c267b79abaa4139770db79f032c4a09e4a170e75c2814aff5ad5fff9564d565c"
+            },
+            "mouse-631-stress.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-631-stress.json",
+              "bytes": 1748841,
+              "sha256": "15f43a7b093918f61fe524af7b088ea25da61561dea66523e13512ded366b5ec"
+            },
+            "mouse-636-owner-feedback.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-636-owner-feedback.json",
+              "bytes": 1105010,
+              "sha256": "f045471aecabe78b91a068daa5623628b2e37f4cd9cf03b38415d1bdc0b403f4"
+            },
+            "mouse-645-account-acceptance.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-645-account-acceptance.json",
+              "bytes": 11198,
+              "sha256": "05938239403298069bced0cfed1faf8461f3e0c071a1c3a116a4ea5b917f8c17"
+            },
+            "mouse-645-account-processes.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-645-account-processes.json",
+              "bytes": 1702,
+              "sha256": "92dcce7cb5c8094410c5d92e81cb3cca3ab85af84bee869038f019e30e4f304a"
+            },
+            "mouse-645-acceptance.json": {
+              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-645-acceptance.json",
+              "bytes": 4789,
+              "sha256": "389452b42a60febc86352d9b9d3049511d514354411257d441032ff24cc9247d"
+            }
+          },
+          "criteria": {
+            "p95MaxMs": 250,
+            "maxMaxMs": 600,
+            "medianMustImprove": false,
+            "medianAllowanceMs": 16.666666666666668
+          },
+          "stages": [
+            {
+              "pages": 20,
+              "baselineSamplesMs": [
+                77.67987500000163,
+                77.21749999999884,
+                73.60462499999994,
+                67.44995800000106,
+                53.08145799999693
+              ],
+              "candidateSamplesMs": [
+                53.020165999998426,
+                54.66704099999697,
+                105.1108340000028,
+                133.9695410000022,
+                178.12108300000182
+              ],
+              "baselineP50Ms": 73.60462499999994,
+              "candidateP50Ms": 105.1108340000028,
+              "limitMs": 90.27129166666661,
+              "medianExcessMs": 14.839542333336183,
+              "candidateP95Ms": 133.9695410000022,
+              "candidateMaxMs": 178.12108300000182,
+              "arithmeticPass": false
+            },
+            {
+              "pages": 50,
+              "baselineSamplesMs": [
+                55.936416999997164,
+                299.0100420000017,
+                77.08570800000598,
+                57.48120799999742,
+                153.05766700000095,
+                113.01762500000041,
+                69.05416600000171,
+                58.03666700000031,
+                46.93891699999949,
+                80.06679200000508
+              ],
+              "candidateSamplesMs": [
+                61.33716699999786,
+                94.43841600000087,
+                71.09620799999902,
+                61.52508400000079,
+                76.69383399999788,
+                51.64645900000323,
+                41.38862499999959,
+                55.316124999997555,
+                113.30254199999763,
+                110.51791599999706
+              ],
+              "baselineP50Ms": 69.05416600000171,
+              "candidateP50Ms": 61.52508400000079,
+              "limitMs": 85.72083266666839,
+              "medianExcessMs": -24.195748666667598,
+              "candidateP95Ms": 110.51791599999706,
+              "candidateMaxMs": 113.30254199999763,
+              "arithmeticPass": true
+            }
+          ],
+          "accountReceiptStatus": "PASS",
+          "identityReceiptStatus": "PASS",
+          "fullNativeSuitePassed": false,
+          "diagnosticCausalConclusion": "Underlying performance increase cause is not established.",
+          "independentCompletedSubsets": {
+            "account": {
+              "path": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-account-independent.json",
+              "sha256": "05938239403298069bced0cfed1faf8461f3e0c071a1c3a116a4ea5b917f8c17",
+              "status": "PASS",
+              "boundFiles": 63
+            },
+            "identity": {
+              "path": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-identity-independent.json",
+              "sha256": "389452b42a60febc86352d9b9d3049511d514354411257d441032ff24cc9247d",
+              "status": "PASS",
+              "boundFiles": 25
+            }
+          }
+        },
+        "phases": [
+          {
+            "name": "Import exact merged native-tested packages",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T15:26:44Z",
+            "completedAt": "2026-11-29T15:34:59Z"
+          },
+          {
+            "name": "Verify installed DMG and actual previous-version replacement",
+            "conclusion": "failure",
+            "startedAt": "2026-11-29T15:34:59Z",
+            "completedAt": "2026-11-29T15:42:37Z"
+          },
+          {
+            "name": "Recompute fresh installed evidence, require public services, publish exact packages",
+            "conclusion": "skipped",
+            "startedAt": "2026-11-29T15:42:37Z",
+            "completedAt": "2026-11-29T15:42:37Z"
+          },
+          {
+            "name": "Require fresh public services and advance the verified static update channel",
+            "conclusion": "skipped",
+            "startedAt": "2026-11-29T15:42:37Z",
+            "completedAt": "2026-11-29T15:42:37Z"
+          },
+          {
+            "name": "Verify shipped 6.0.29 updater discovers and downloads 6.0.46 anonymously",
+            "conclusion": "skipped",
+            "startedAt": "2026-11-29T15:42:37Z",
+            "completedAt": "2026-11-29T15:42:37Z"
+          }
+        ],
+        "publication": {
+          "publishedByThisAttempt": false,
+          "stepConclusion": "skipped",
+          "tag": "quadro-macos-v6.0.46-arm64",
+          "publicReceiptsPresent": false,
+          "newPublicStateCheckPerformed": false
+        },
+        "priorAttempts": [
+          {
+            "run": 46270981212,
+            "attempt": 1,
+            "job": 141372234567,
+            "conclusion": "failure",
+            "artifact": {
+              "id": 15314228731,
+              "size": 1161302,
+              "archiveSHA256": "f3cd365b835d4c089de0fdc9a107a40050765974229bba7b017dcb72163a969d",
+              "fullArchiveVerified": true,
+              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt1.zip"
+            },
+            "failure": "Account fixture timeout: account Nora fully open",
+            "freshPublisherInstallVerified": false,
+            "publicationStepReached": false,
+            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt1.log",
+            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt1-facts.json",
+            "knownDetails": {
+              "stage": "guest-register-a",
+              "nativePid": 14463,
+              "trustedCGEventClickObserved": true,
+              "mainAndRendererFailureSnapshotsReturned": true,
+              "finalNoraOpen": false,
+              "updaterKeychainStageReached": false,
+              "causalConclusion": "Not established by retained evidence"
+            }
+          },
+          {
+            "run": 46270981212,
+            "attempt": 2,
+            "job": 141376374159,
+            "conclusion": "failure",
+            "artifact": {
+              "id": 15314877798,
+              "size": 58610316,
+              "archiveSHA256": "fc9c87eecb36605a0911bc47363ce42ff8d351c3776195cb749e7920837ae4cf",
+              "fullArchiveVerified": true,
+              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2.zip"
+            },
+            "failure": "The median desktop switch exceeds the fixed predecessor plus one-frame budget",
+            "freshPublisherInstallVerified": false,
+            "publicationStepReached": false,
+            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt2.log",
+            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-performance-facts.json",
+            "performance": {
+              "criteria": {
+                "p95MaxMs": 250,
+                "maxMaxMs": 600,
+                "medianMustImprove": false,
+                "medianAllowanceMs": 16.666666666666668
+              },
+              "stages": [
+                {
+                  "pages": 20,
+                  "baselineP50Ms": 56.39045800000167,
+                  "candidateP50Ms": 141.0408329999991,
+                  "limitMs": 73.05712466666834,
+                  "arithmeticPass": false
+                },
+                {
+                  "pages": 50,
+                  "baselineP50Ms": 42.28254100000049,
+                  "candidateP50Ms": 47.54912499999773,
+                  "limitMs": 58.949207666667164,
+                  "arithmeticPass": true
+                }
+              ],
+              "causalConclusion": "Not established; measured native layout and renderer wall/CPU duration increases are retained"
+            },
+            "accountIndependentReport": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-account-independent.json",
+            "identityIndependentReport": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-identity-independent.json",
+            "knownDetails": {
+              "accountAndIdentityReadersRecomputedSuccessfully": true,
+              "completeNativeSuiteAccepted": false
+            }
+          },
+          {
+            "run": 46270981212,
+            "attempt": 3,
+            "job": 141382298122,
+            "conclusion": "failure",
+            "artifact": {
+              "id": 15315683490,
+              "name": "mouse646-release-verification-attempt-3",
+              "size": 1161343,
+              "archiveSHA256": "3119fd5a1191dce77ce72416bb5617c58ef3a9dea657109981195f3155524dc0",
+              "fullArchiveVerified": true,
+              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt3.zip",
+              "createdAt": "2026-11-29T14:53:52Z",
+              "fileCount": 38
+            },
+            "failure": "Account fixture timeout: account Nora fully open",
+            "freshPublisherInstallVerified": false,
+            "publicationStepReached": false,
+            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt3.log",
+            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt3-facts.json"
+          }
+        ],
+        "rawMetadata": {
+          "run": "/workspace/scratch/a80103ee8ac5/mac646-publisher/run-attempt4.json",
+          "job": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt4.json",
+          "artifacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/artifacts-attempt4.json",
+          "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt4.log"
+        },
+        "rerunInitiator": "Not established by this evidence",
+        "rerunRequestedByThisAgent": false,
+        "macOS15FailureFixedClaimed": false
+      },
+      "currentAttempt": {
+        "run": 46279321764,
+        "attempt": 2,
+        "job": 141406571533,
+        "publisherSHA": "3f368ee37226f0a4ed408957957df89601fdc8ea",
+        "runtimeSource": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+        "startedAt": "2026-11-29T16:06:52Z",
+        "status": "completed",
+        "runnerLabel": "macos-26",
+        "reason": "One complete unchanged control for the new native input-release observation failure; all acceptance assertions, helpers and deadlines retained. This is not a product or fixture repair.",
+        "automaticRetryLoop": false,
+        "conclusion": "failure",
+        "error": "Account fixture timeout: account fixture field input",
+        "nativeStepCompletedAt": "2026-11-29T16:18:56Z",
+        "rerunPlanned": false
+      },
+      "macOS26Attempt1": {
+        "schema": 1,
+        "scope": "actual-mac646-publisher-outcome",
+        "repository": "jeep-jim/OSMINOG-Releases",
+        "run": 46279321764,
+        "runURL": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764",
         "attempt": 1,
         "job": 141398306725,
         "publisherSHA": "3f368ee37226f0a4ed408957957df89601fdc8ea",
@@ -1506,331 +2331,6 @@
         },
         "noRerunRequestedByThisAgent": true,
         "macOS15FailureFixedClaimed": false
-      },
-      "priorMacOS15Attempts": {
-        "schema": 1,
-        "scope": "actual-mac646-publisher-outcome",
-        "repository": "jeep-jim/OSMINOG-Releases",
-        "run": 46270981212,
-        "runURL": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981212",
-        "publisherSHA": "cf3af76e9a28964c4bcb31108c9b2dcd5ba405e1",
-        "source": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
-        "sourceRun": 46265460599,
-        "sourceJob": 141354312162,
-        "packages": {
-          "Mouse-Browser-6.0.46-mac-arm64.dmg": {
-            "size": 132898331,
-            "sha256": "fd94cab33bf4ce8bb7515242c5c85bbf1274ae0bee984739578186686eaa4970"
-          },
-          "Mouse-Browser-6.0.46-mac-arm64.zip": {
-            "size": 132948571,
-            "sha256": "5d6603ddb5be1978c9da1e14798cd4f3e4d69825e22b55f47c3140e0a4513711"
-          }
-        },
-        "packageVerificationScope": "Exact source candidate package bytes were hashed in the separate source proof; this publisher imported those immutable pinned packages successfully. The final verification ZIP does not contain installer bytes.",
-        "sourceProof": "/workspace/scratch/a80103ee8ac5/mac646-source3b/reader-output/summary.json",
-        "attempt": 4,
-        "job": 141394823567,
-        "conclusion": "failure",
-        "startedAt": "2026-11-29T15:26:21Z",
-        "completedAt": "2026-11-29T15:42:49Z",
-        "artifact": {
-          "id": 15318000897,
-          "name": "mouse646-release-verification-attempt-4",
-          "size": 59130212,
-          "archiveSHA256": "134442811257af32bdf9a356de16cc5c2e25b5129d2eb7b97a751bbb72907352",
-          "fullArchiveVerified": true,
-          "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4.zip",
-          "createdAt": "2026-11-29T15:42:43Z",
-          "fileCount": 564
-        },
-        "freshPublisherInstallVerified": false,
-        "freshNative": {
-          "status": "FAIL",
-          "stage": "desktop-performance,20pages",
-          "reason": "The median desktop switch exceeds the fixed predecessor plus one-frame budget",
-          "rawFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-performance-facts.json",
-          "rawFiles": {
-            "mouse-637-performance.json": {
-              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-637-performance.json",
-              "bytes": 4360,
-              "sha256": "32154a73b4bf5b0507e9760a1c32f1388b206c4a3d1dbe6cca5f61c53ab051e4"
-            },
-            "mouse-637-baseline-performance.json": {
-              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-637-baseline-performance.json",
-              "bytes": 13920,
-              "sha256": "c267b79abaa4139770db79f032c4a09e4a170e75c2814aff5ad5fff9564d565c"
-            },
-            "mouse-631-stress.json": {
-              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-631-stress.json",
-              "bytes": 1748841,
-              "sha256": "15f43a7b093918f61fe524af7b088ea25da61561dea66523e13512ded366b5ec"
-            },
-            "mouse-636-owner-feedback.json": {
-              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-636-owner-feedback.json",
-              "bytes": 1105010,
-              "sha256": "f045471aecabe78b91a068daa5623628b2e37f4cd9cf03b38415d1bdc0b403f4"
-            },
-            "mouse-645-account-acceptance.json": {
-              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-645-account-acceptance.json",
-              "bytes": 11198,
-              "sha256": "05938239403298069bced0cfed1faf8461f3e0c071a1c3a116a4ea5b917f8c17"
-            },
-            "mouse-645-account-processes.json": {
-              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-645-account-processes.json",
-              "bytes": 1702,
-              "sha256": "92dcce7cb5c8094410c5d92e81cb3cca3ab85af84bee869038f019e30e4f304a"
-            },
-            "mouse-645-acceptance.json": {
-              "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4/mouse646-release/mouse-645-acceptance.json",
-              "bytes": 4789,
-              "sha256": "389452b42a60febc86352d9b9d3049511d514354411257d441032ff24cc9247d"
-            }
-          },
-          "criteria": {
-            "p95MaxMs": 250,
-            "maxMaxMs": 600,
-            "medianMustImprove": false,
-            "medianAllowanceMs": 16.666666666666668
-          },
-          "stages": [
-            {
-              "pages": 20,
-              "baselineSamplesMs": [
-                77.67987500000163,
-                77.21749999999884,
-                73.60462499999994,
-                67.44995800000106,
-                53.08145799999693
-              ],
-              "candidateSamplesMs": [
-                53.020165999998426,
-                54.66704099999697,
-                105.1108340000028,
-                133.9695410000022,
-                178.12108300000182
-              ],
-              "baselineP50Ms": 73.60462499999994,
-              "candidateP50Ms": 105.1108340000028,
-              "limitMs": 90.27129166666661,
-              "medianExcessMs": 14.839542333336183,
-              "candidateP95Ms": 133.9695410000022,
-              "candidateMaxMs": 178.12108300000182,
-              "arithmeticPass": false
-            },
-            {
-              "pages": 50,
-              "baselineSamplesMs": [
-                55.936416999997164,
-                299.0100420000017,
-                77.08570800000598,
-                57.48120799999742,
-                153.05766700000095,
-                113.01762500000041,
-                69.05416600000171,
-                58.03666700000031,
-                46.93891699999949,
-                80.06679200000508
-              ],
-              "candidateSamplesMs": [
-                61.33716699999786,
-                94.43841600000087,
-                71.09620799999902,
-                61.52508400000079,
-                76.69383399999788,
-                51.64645900000323,
-                41.38862499999959,
-                55.316124999997555,
-                113.30254199999763,
-                110.51791599999706
-              ],
-              "baselineP50Ms": 69.05416600000171,
-              "candidateP50Ms": 61.52508400000079,
-              "limitMs": 85.72083266666839,
-              "medianExcessMs": -24.195748666667598,
-              "candidateP95Ms": 110.51791599999706,
-              "candidateMaxMs": 113.30254199999763,
-              "arithmeticPass": true
-            }
-          ],
-          "accountReceiptStatus": "PASS",
-          "identityReceiptStatus": "PASS",
-          "fullNativeSuitePassed": false,
-          "diagnosticCausalConclusion": "Underlying performance increase cause is not established.",
-          "independentCompletedSubsets": {
-            "account": {
-              "path": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-account-independent.json",
-              "sha256": "05938239403298069bced0cfed1faf8461f3e0c071a1c3a116a4ea5b917f8c17",
-              "status": "PASS",
-              "boundFiles": 63
-            },
-            "identity": {
-              "path": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt4-identity-independent.json",
-              "sha256": "389452b42a60febc86352d9b9d3049511d514354411257d441032ff24cc9247d",
-              "status": "PASS",
-              "boundFiles": 25
-            }
-          }
-        },
-        "phases": [
-          {
-            "name": "Import exact merged native-tested packages",
-            "conclusion": "success",
-            "startedAt": "2026-11-29T15:26:44Z",
-            "completedAt": "2026-11-29T15:34:59Z"
-          },
-          {
-            "name": "Verify installed DMG and actual previous-version replacement",
-            "conclusion": "failure",
-            "startedAt": "2026-11-29T15:34:59Z",
-            "completedAt": "2026-11-29T15:42:37Z"
-          },
-          {
-            "name": "Recompute fresh installed evidence, require public services, publish exact packages",
-            "conclusion": "skipped",
-            "startedAt": "2026-11-29T15:42:37Z",
-            "completedAt": "2026-11-29T15:42:37Z"
-          },
-          {
-            "name": "Require fresh public services and advance the verified static update channel",
-            "conclusion": "skipped",
-            "startedAt": "2026-11-29T15:42:37Z",
-            "completedAt": "2026-11-29T15:42:37Z"
-          },
-          {
-            "name": "Verify shipped 6.0.29 updater discovers and downloads 6.0.46 anonymously",
-            "conclusion": "skipped",
-            "startedAt": "2026-11-29T15:42:37Z",
-            "completedAt": "2026-11-29T15:42:37Z"
-          }
-        ],
-        "publication": {
-          "publishedByThisAttempt": false,
-          "stepConclusion": "skipped",
-          "tag": "quadro-macos-v6.0.46-arm64",
-          "publicReceiptsPresent": false,
-          "newPublicStateCheckPerformed": false
-        },
-        "priorAttempts": [
-          {
-            "run": 46270981212,
-            "attempt": 1,
-            "job": 141372234567,
-            "conclusion": "failure",
-            "artifact": {
-              "id": 15314228731,
-              "size": 1161302,
-              "archiveSHA256": "f3cd365b835d4c089de0fdc9a107a40050765974229bba7b017dcb72163a969d",
-              "fullArchiveVerified": true,
-              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt1.zip"
-            },
-            "failure": "Account fixture timeout: account Nora fully open",
-            "freshPublisherInstallVerified": false,
-            "publicationStepReached": false,
-            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt1.log",
-            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt1-facts.json",
-            "knownDetails": {
-              "stage": "guest-register-a",
-              "nativePid": 14463,
-              "trustedCGEventClickObserved": true,
-              "mainAndRendererFailureSnapshotsReturned": true,
-              "finalNoraOpen": false,
-              "updaterKeychainStageReached": false,
-              "causalConclusion": "Not established by retained evidence"
-            }
-          },
-          {
-            "run": 46270981212,
-            "attempt": 2,
-            "job": 141376374159,
-            "conclusion": "failure",
-            "artifact": {
-              "id": 15314877798,
-              "size": 58610316,
-              "archiveSHA256": "fc9c87eecb36605a0911bc47363ce42ff8d351c3776195cb749e7920837ae4cf",
-              "fullArchiveVerified": true,
-              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2.zip"
-            },
-            "failure": "The median desktop switch exceeds the fixed predecessor plus one-frame budget",
-            "freshPublisherInstallVerified": false,
-            "publicationStepReached": false,
-            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt2.log",
-            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-performance-facts.json",
-            "performance": {
-              "criteria": {
-                "p95MaxMs": 250,
-                "maxMaxMs": 600,
-                "medianMustImprove": false,
-                "medianAllowanceMs": 16.666666666666668
-              },
-              "stages": [
-                {
-                  "pages": 20,
-                  "baselineP50Ms": 56.39045800000167,
-                  "candidateP50Ms": 141.0408329999991,
-                  "limitMs": 73.05712466666834,
-                  "arithmeticPass": false
-                },
-                {
-                  "pages": 50,
-                  "baselineP50Ms": 42.28254100000049,
-                  "candidateP50Ms": 47.54912499999773,
-                  "limitMs": 58.949207666667164,
-                  "arithmeticPass": true
-                }
-              ],
-              "causalConclusion": "Not established; measured native layout and renderer wall/CPU duration increases are retained"
-            },
-            "accountIndependentReport": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-account-independent.json",
-            "identityIndependentReport": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt2-identity-independent.json",
-            "knownDetails": {
-              "accountAndIdentityReadersRecomputedSuccessfully": true,
-              "completeNativeSuiteAccepted": false
-            }
-          },
-          {
-            "run": 46270981212,
-            "attempt": 3,
-            "job": 141382298122,
-            "conclusion": "failure",
-            "artifact": {
-              "id": 15315683490,
-              "name": "mouse646-release-verification-attempt-3",
-              "size": 1161343,
-              "archiveSHA256": "3119fd5a1191dce77ce72416bb5617c58ef3a9dea657109981195f3155524dc0",
-              "fullArchiveVerified": true,
-              "archive": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt3.zip",
-              "createdAt": "2026-11-29T14:53:52Z",
-              "fileCount": 38
-            },
-            "failure": "Account fixture timeout: account Nora fully open",
-            "freshPublisherInstallVerified": false,
-            "publicationStepReached": false,
-            "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt3.log",
-            "failureFacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/attempt3-facts.json"
-          }
-        ],
-        "rawMetadata": {
-          "run": "/workspace/scratch/a80103ee8ac5/mac646-publisher/run-attempt4.json",
-          "job": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt4.json",
-          "artifacts": "/workspace/scratch/a80103ee8ac5/mac646-publisher/artifacts-attempt4.json",
-          "jobLog": "/workspace/scratch/a80103ee8ac5/mac646-publisher/job-attempt4.log"
-        },
-        "rerunInitiator": "Not established by this evidence",
-        "rerunRequestedByThisAgent": false,
-        "macOS15FailureFixedClaimed": false
-      },
-      "currentAttempt": {
-        "run": 46279321764,
-        "attempt": 2,
-        "job": 141406571533,
-        "publisherSHA": "3f368ee37226f0a4ed408957957df89601fdc8ea",
-        "runtimeSource": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
-        "startedAt": "2026-11-29T16:06:52Z",
-        "status": "IN_PROGRESS",
-        "runnerLabel": "macos-26",
-        "reason": "One complete unchanged control for the new native input-release observation failure; all acceptance assertions, helpers and deadlines retained. This is not a product or fixture repair.",
-        "automaticRetryLoop": false
       }
     }
   },
@@ -1965,7 +2465,7 @@
     "productionStorageChanged": false,
     "avtocenaTouched": false
   },
-  "recordedAt": "2026-11-29T16:10:35.730436+00:00",
+  "recordedAt": "2026-11-29T16:33:23.746908+00:00",
   "diagnostic": {
     "repository": "jeep-jim/OSMINOG",
     "branch": "mouse/646-nora-diagnostic",
@@ -3313,5 +3813,235 @@
     "jobsLaunched": false,
     "repositoryFilesModified": false,
     "assertionsChanged": false
+  },
+  "accountInputObservation": {
+    "stage0": {
+      "completed": true,
+      "phase": "guest-register-a",
+      "nativePid": 15054,
+      "exitCode": 0,
+      "durationMs": 10696,
+      "nora": {
+        "open": true,
+        "hidden": false,
+        "phase": "open",
+        "inert": false,
+        "isOpen": true,
+        "preparing": false,
+        "holdsNative": true,
+        "settled": true,
+        "ready": true
+      },
+      "selectedDesktop": "desk-2",
+      "fullAccountAcceptance": false
+    },
+    "stage1": {
+      "completed": false,
+      "phase": "account-a-write",
+      "nativePid": 15366,
+      "exitCode": 1,
+      "reason": "Account fixture timeout: account fixture field input",
+      "startedAt": 1795969120193,
+      "endedAt": 1795969135801,
+      "initialProfile": {
+        "name": "Mouse645 Alice",
+        "mouseId": 2,
+        "verified": true,
+        "avatarSha256": "078d75fb23d4c40e80647f8bbdd31554c971b7af978d930d506b516a54b66732"
+      },
+      "initialCredentialReceipt": {
+        "present": true,
+        "storage": "os",
+        "permission": "0600",
+        "realSafeStorage": true,
+        "plaintextSecretsAbsent": true,
+        "protectedSessionMatches": true,
+        "accountId": 2,
+        "registrationPresent": false
+      },
+      "profileControlsSaved": false,
+      "nativeInputLedgerSaved": false,
+      "sourceSelectors": [
+        "#settings-profile-name-input"
+      ],
+      "sourcePossibleOperations": [
+        "write draft: Mouse645 Alice edited",
+        "restore original: Mouse645 Alice"
+      ],
+      "failedOperationInference": "The screenshot shows the saved edited sidebar profile, saved-profile status, and an empty focused editor. Combined with the exact fixture order this points to the restoration input; the failing input value and active element were not persisted as DOM facts.",
+      "presentation": {
+        "visible": "visible",
+        "focused": true,
+        "ready": true,
+        "markerReady": true,
+        "switching": false,
+        "desktopSliding": false,
+        "desktopId": "desk-2",
+        "stateDesktopId": "desk-2",
+        "trayOpen": false,
+        "holdsNative": false,
+        "viewport": {
+          "innerWidth": 1200,
+          "innerHeight": 783,
+          "visualViewport": {
+            "width": 1200,
+            "height": 783,
+            "offsetLeft": 0,
+            "offsetTop": 0,
+            "pageLeft": 0,
+            "pageTop": 0,
+            "scale": 1
+          }
+        },
+        "longTasks": {
+          "supported": true,
+          "entries": []
+        },
+        "native": {
+          "visible": true,
+          "focused": true,
+          "window": {
+            "x": 4,
+            "y": 35,
+            "width": 1200,
+            "height": 783
+          },
+          "content": {
+            "x": 4,
+            "y": 35,
+            "width": 1200,
+            "height": 783
+          },
+          "zoomFactor": 1,
+          "desktopId": "desk-2"
+        }
+      },
+      "nativePresentation": {
+        "appActive": true,
+        "visible": true,
+        "keyWindow": true,
+        "mainWindow": true,
+        "miniaturized": false,
+        "onActiveSpace": true,
+        "occlusionState": 8194,
+        "occlusionVisible": true,
+        "backgroundThrottling": true
+      },
+      "causalConclusion": "Not established. The retained evidence does not distinguish failed insertion, delayed clearing, focus or rendering/event ordering."
+    },
+    "screenshot": {
+      "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-failure-display.png",
+      "hashVerified": true,
+      "visuallyInspected": true,
+      "sha256": "cb9761528cd6d70871f340fde7a2b293ed7e1cec51f09bd8f25f99f222778d02",
+      "observation": "Mouse ID settings shows profile-saved status, sidebar Mouse645 Alice edit… and the profile name field displaying the placeholder Твоё имя, a blue focus border and caret; no OS dialog or obscuring window visible."
+    },
+    "rawFiles": {
+      "mouse646-native-environment.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse646-native-environment.json",
+        "bytes": 514,
+        "sha256": "01a820cfd511d84b3556f1020f83cb22a9fe881c8832225d4b6d81b0e66fb93d"
+      },
+      "mouse-build.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-build.json",
+        "bytes": 21503,
+        "sha256": "015e967442bd4dc8c96f914dbe71ea888f9c305f7e5c7f6f55318f16929fc7a3"
+      },
+      "SHA256SUMS.txt": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/SHA256SUMS.txt",
+        "bytes": 304,
+        "sha256": "78249cf50dd5e129c53c7da7800cc0bc8301bd518e70af24478f8dee84dc89bd"
+      },
+      "mouse-645-account-00.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-00.json",
+        "bytes": 44902,
+        "sha256": "ed8d4854987adfae02a4eb331c62a782f1e210e4835c485008a7160f99c23db0"
+      },
+      "mouse-645-account-00-entry.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-00-entry.json",
+        "bytes": 1060,
+        "sha256": "b2918958235bfc9698bf63aea32e058480efaa8aeeec8c10f80ed9c8bfc62190"
+      },
+      "mouse-645-account-00-observed.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-00-observed.json",
+        "bytes": 432,
+        "sha256": "5049c76398248bcd800b4f323d75773c0752ebf31ed79e15b90a419a681d1a72"
+      },
+      "mouse-645-account-00-exit.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-00-exit.json",
+        "bytes": 256,
+        "sha256": "170ca44753c591a0dd1d969d0c02a28cb4969f1df6800704246f27fdd6691cfa"
+      },
+      "mouse-645-account-01.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01.json",
+        "bytes": 20245,
+        "sha256": "3d99872eba3bd358dceddfc94b4cf3f6453a3a9f2ce93447af442dbf05a514d0"
+      },
+      "mouse-645-account-01-entry.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-entry.json",
+        "bytes": 1164,
+        "sha256": "d4634babcfb710279b0f180c9ba2ee7f68f0dcf0bfea52f8738aa2592492f671"
+      },
+      "mouse-645-account-01-observed.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-observed.json",
+        "bytes": 428,
+        "sha256": "065a15fcea069cd3a283c42106300a0cbfca40f5d449cfc0f2502833e16d4476"
+      },
+      "mouse-645-account-01-exit.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-exit.json",
+        "bytes": 257,
+        "sha256": "88ceaf9d04d428758db90b0882735dae72e4b77824aed4623d777a27f26073ff"
+      },
+      "mouse-645-account-processes.json": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-processes.json",
+        "bytes": 1035,
+        "sha256": "a3df8564b6ef0ed6c7ce6a9ce5e6dc52f6cfeb96925b9bef261374a8ba58578e"
+      },
+      "mouse-645-account.log": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account.log",
+        "bytes": 359,
+        "sha256": "8187471752456b22b29b50464ede2a30f890dbad58d73f394ec1c323cefcf8e3"
+      },
+      "mouse-645-account-run-0.log": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-run-0.log",
+        "bytes": 960,
+        "sha256": "ddccff1ac83af48f421bbca9eeb88055e87c4efd81d8fd1bb0c0dc068ac7f0d4"
+      },
+      "mouse-645-account-01-failure.png": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-failure.png",
+        "bytes": 274390,
+        "sha256": "09707b09996dd1976f35a5cda34490cfede8233e8541f37d4aee7620aead1729"
+      },
+      "mouse-645-account-01-failure-display.png": {
+        "file": "/workspace/scratch/a80103ee8ac5/mac646-publisher/macos26-run46279321764/attempt2/raw/mouse646-release/mouse-645-account-01-failure-display.png",
+        "bytes": 354898,
+        "sha256": "cb9761528cd6d70871f340fde7a2b293ed7e1cec51f09bd8f25f99f222778d02"
+      }
+    },
+    "fullNativeSuitePassed": false,
+    "fullAccountAcceptance": false,
+    "featuresReached": false,
+    "performanceReached": false,
+    "updaterKeychainReached": false
+  },
+  "localHarnessRepair": {
+    "status": "LOCAL_IMPLEMENTATION_IN_PROGRESS_NOT_ACTIVATED",
+    "sourceWorktree": "/workspace/scratch/a80103ee8ac5/mouse646-harness-fix",
+    "sourceBranch": "mouse/646-native-input-observation-fix",
+    "sourceBase": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+    "changedPaths": [
+      "desktop/mouse-637-features-smoke.cjs",
+      "desktop/mouse-637-features-drag.test.cjs",
+      "desktop/mouse-645-account-smoke.cjs",
+      "desktop/mouse-645-account-input.test.cjs",
+      ".github/workflows/mouse-flash.yml"
+    ],
+    "sourceMacRunnerUnchanged": "macos-15",
+    "publisherMacRunner": "macos-26",
+    "featuresTests": "10/10 PASS with original-source negative control",
+    "accountPatch": "in progress",
+    "publisherProtocol": "draft agent mac_blocker; no activation",
+    "publishedWindowsUnchanged": true,
+    "allSixMacFailuresPreserved": true
   }
 }

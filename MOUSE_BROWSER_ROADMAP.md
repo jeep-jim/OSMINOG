@@ -33,8 +33,8 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 - Windows46 [publisher46270981247](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981247) SUCCESS; EXE/feed и [сайт](docs/website/2026-11-22-mouse-black-launch.md): HEAD/GET200, Range206, 0 redirects, полный size/SHA256 PASS15:14UTC.
 - [Mac15 run46270981212](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981212): четыре FAIL. a1/3 Nora stage0; a2 median20=141.040833>73.057125ms; a4=105.110834>90.271292ms, инициатор неизвестен. a2/4 accountPASS.
 - Mac26.7.2/25G332: [run46279321764](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764) a1/job141398306725 FAIL — native-unpacked-extension, trusted pointerup не наблюдён. Account/performance независимо PASS. Observer снимается после2rAF; риск гонки есть, поздняя доставка не доказана.
-- Mac26 a2/job141406571533 — PENDING: контроль запрошен16:06:52UTC, import с16:07:22; publisher `3f368ee`, source3b, пакет/helpers/gates прежние. Это не fix и не доказательство причины.
-- [Nora diagnostic46277203658](https://github.com/jeep-jim/OSMINOG/actions/runs/46277203658): b pending capturePage при1500ms deadline, причина неизвестна; a неPASS. Все пять FAIL сохранены; продуктового fix нет. Далее — полный Mac native PASS и public gate.
+- Mac26 a2/job141406571533 FAIL: timeout ввода имени, stage0 PASS. Причина не доказана. Повторов нет; CI fixes ожидают ACK ввода и сохраняют raw. Budgets/predicates прежние; новый Mac source требует полной приёмки.
+- [Nora diagnostic46277203658](https://github.com/jeep-jim/OSMINOG/actions/runs/46277203658): b pending capturePage при1500ms deadline, причина неизвестна; a неPASS. Все шесть FAIL сохранены; продуктового fix нет. Далее — полный Mac native PASS и public gate.
 
 ## Уже выпущенный45
 

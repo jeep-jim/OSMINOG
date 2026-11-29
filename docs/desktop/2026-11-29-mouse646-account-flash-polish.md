@@ -48,7 +48,7 @@ The complete archives for all four failed attempts were verified against their a
 
 Attempts1 and3 retained a delivered trusted CGEvent on `#desktops-button`, a closed Nora snapshot, and responses from both main process and renderer. Their receipts do not contain the backdrop events needed to distinguish cancelled opening from a rejected native readback. The cause is not established by these publisher receipts; unchanged reruns are not fixes and do not turn earlier failures into successes.
 
-### Additional macOS 26 verification: first attempt failed, one control pending
+### Additional macOS 26 verification: two failed attempts preserved
 
 [Publisher PR117](https://github.com/jeep-jim/OSMINOG-Releases/pull/117) merged as `3f368ee37226f0a4ed408957957df89601fdc8ea`. It changes the standard runner to `macos-26` and adds a read-only environment receipt. The accepted source3b, exact package bytes, imported helpers, assertions, timeouts and full native gates remain unchanged. This is additional OS coverage; it neither replaces the preserved Mac15 failures nor establishes a product correction.
 
@@ -65,7 +65,18 @@ The later `native-unpacked-extension` stage failed in `dragDivider(60,0)` becaus
 
 Code review found an observation race risk: [the packaged drag helper](../../desktop/mouse-637-features-smoke.cjs) posts mouse-up, awaits only two animation frames, reads events, then removes its observer before asserting. [The native implementation](../../desktop/mouse-native-menu.mm) queues `CGEventPost` and returns without a DOM delivery acknowledgement. This identifies a possible premature observation boundary; the retained artifact cannot distinguish late delivery from routing loss or another lower-level input cause. No product, helper, predicate or deadline was changed, and no cause is claimed as established.
 
-A single complete control, **attempt2/job141406571533** of [the same run](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764/job/141406571533), was explicitly requested at **16:06:52 UTC**. Its immutable import began at **16:07:22 UTC**; native acceptance and publication are **PENDING** at this checkpoint. It uses publisher `3f368ee37226f0a4ed408957957df89601fdc8ea` and the same accepted source3b/package/helpers/criteria. This is one requested control, not an automatic retry loop or a fix. All five completed Mac publisher failures remain retained independently of its eventual result.
+A single complete control, **attempt2/job141406571533** of [the same run](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764/job/141406571533), was requested at **16:06:52 UTC**. Its immutable import passed. The native step ran **16:17:32–16:18:56 UTC** and failed at account stage1, `account-a-write`: `Account fixture timeout: account fixture field input`. Publisher/source/package remained unchanged. Artifact **15319026839**, **747980 bytes**, SHA256 `a3cbbc10fe04584cac6bbf76a4a079b294bddeb6cb88a062dbbdfaeee36cd01e`, was fully checked against GitHub metadata; all44 archive files were retained.
+
+Stage0 completed in10696ms with Nora ready and normal exit. In stage1, the two input calls edit `#settings-profile-name-input` and then restore the original. The verified failure PNG shows the saved edited profile, the saved-profile notice, and an empty focused editor. Combined with source order, this points to the restore call; an exact call marker and failed input sequence were not retained. The app/window and renderer were active and focused. Available evidence cannot distinguish failed insertion from late deletion or event ordering. Full native acceptance, publication and channel update remain failed/skipped. **All six Mac publisher failures are retained; no further unchanged retry is planned.**
+
+### Bounded CI input corrections in progress — not release acceptance
+
+The isolated branch `mouse/646-native-input-observation-fix` starts at exact accepted3b. Its planned delta is two CI smoke modules, two focused regression files, and one branch trigger in the Flash workflow. Product code, build recipe, native sources, dependencies, identifiers and profile rules remain byte-identical in source. The source Mac build stays on its original macOS15 runner; fresh publisher stays on macOS26.
+
+The divider fixture retains its observer until the same real trusted pointerup arrives within the existing deadline, preserves raw failed receipts, and removes the listener in `finally`. Its10 focused tests pass, including late-up, absent/untrusted-up and error/cleanup cases; the late-up regression fails against original3b. Account input work adds acknowledgement of focus, selection and deletion before insertion, sharing one12s deadline without repeated input or DOM value assignment. Failed proof must be saved without text or secrets. These local changes are not native acceptance and do not establish the cause of previous failures.
+
+A reviewed Mac harness-derivative publication contract is being prepared with the real new source/package hashes, exact allowed changes and independent production-payload comparison. Published Windows46 bytes/provenance remain fixed; complete new Mac source/RTC/fresh evidence remains mandatory. No derivative pin is activated at this checkpoint.
+
 
 ### Separate macOS 15 Nora diagnostic
 
