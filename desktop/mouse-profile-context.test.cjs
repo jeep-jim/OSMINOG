@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
-const {MouseProfileContext,readPrivateJSON}=require('./mouse-profile-context.cjs');
+const {MouseProfileContext,readPrivateJSON,prepareWindowsEncryption}=require('./mouse-profile-context.cjs');
 const {exportWorkspace}=require('./mouse-config-sync.cjs');
 async function fixture(t){const base=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-profile-context-'));t.after(()=>fs.rm(base,{recursive:true,force:true}));return base;}
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
@@ -87,4 +87,99 @@ test('v3 generation paths reject traversal, aliases, malformed types and symlink
  for(const generation of ['../mouse-accounts/2','a'.repeat(31),'A'.repeat(32),'0'.repeat(32)+'/..',false,{},[],undefined]){await fs.writeFile(c.marker,JSON.stringify({v:3,accountId:null,guestIsolated:true,guestGeneration:generation}));assert.throws(()=>new MouseProfileContext(base));}
  await fs.writeFile(c.marker,JSON.stringify({v:3,accountId:null,guestIsolated:false,guestGeneration:'1'.repeat(32)}));assert.throws(()=>new MouseProfileContext(base));
  const guests=path.join(base,'mouse-guests'),generation='2'.repeat(32);await fs.mkdir(guests);await fs.symlink(base,path.join(guests,generation));await fs.writeFile(c.marker,JSON.stringify({v:3,accountId:null,guestIsolated:true,guestGeneration:generation}));assert.throws(()=>new MouseProfileContext(base));
+});
+const syncFS=require('node:fs');
+const wrappedKey=Buffer.concat([Buffer.from('DPAPI'),Buffer.alloc(48,7)]).toString('base64');
+async function encryptionFixture(t){
+ const base=await fixture(t),context=new MouseProfileContext(base),directory=context.directoryFor(2),source=path.join(base,'Local State'),target=path.join(directory,'Local State');
+ const value={os_crypt:{encrypted_key:wrappedKey,audit_enabled:true,sourceOnly:'never copied'},sourcePreferences:{not:'account'}};
+ await fs.writeFile(source,JSON.stringify(value));return{base,directory,source,target,value};
+}
+test('Windows isolated profile receives only the wrapped key and its true audit provenance',async t=>{
+ const f=await encryptionFixture(t),sourceBytes=await fs.readFile(f.source);
+ await fs.writeFile(path.join(f.base,'Cookies'),'legacy cookies');await fs.writeFile(path.join(f.directory,'Cookies'),'account cookies');
+ assert.deepEqual(prepareWindowsEncryption(f.base,f.directory),{prepared:true,reason:'seeded-key'});
+ assert.deepEqual(await read(f.target),{os_crypt:{encrypted_key:wrappedKey,audit_enabled:true}});
+ assert.deepEqual(await fs.readFile(f.source),sourceBytes);assert.equal(await fs.readFile(path.join(f.directory,'Cookies'),'utf8'),'account cookies');
+ assert.equal(await fs.readFile(path.join(f.base,'Cookies'),'utf8'),'legacy cookies');
+ const retained={accountPreferences:{theme:'dark'},os_crypt:{encrypted_key:wrappedKey,audit_enabled:true,other:'preserved'}};
+ await fs.writeFile(f.target,JSON.stringify(retained));const targetBytes=await fs.readFile(f.target);
+ assert.deepEqual(prepareWindowsEncryption(f.base,f.directory),{prepared:false,reason:'same-key'});assert.deepEqual(await fs.readFile(f.target),targetBytes);
+ assert.deepEqual(prepareWindowsEncryption(f.base,f.base),{prepared:false,reason:'base'});
+});
+test('Windows key seeding supports a fresh guest and never replaces a different existing key or audit',async t=>{
+ const f=await encryptionFixture(t),c=new MouseProfileContext(f.base);await c.select(null,{freshGuest:true});const guest=new MouseProfileContext(f.base);
+ prepareWindowsEncryption(f.base,guest.directory);assert.deepEqual(await read(path.join(guest.directory,'Local State')),{os_crypt:{encrypted_key:wrappedKey,audit_enabled:true}});
+ for(const crypt of [{encrypted_key:Buffer.concat([Buffer.from('DPAPI'),Buffer.alloc(48,8)]).toString('base64'),audit_enabled:true},{encrypted_key:wrappedKey,audit_enabled:false},{audit_enabled:false},{audit_enabled:'true'}]){
+  const raw=Buffer.from(JSON.stringify({retained:true,os_crypt:crypt}));await fs.writeFile(f.target,raw);
+  assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/different protection key|audit differs|no shared protection key/);assert.deepEqual(await fs.readFile(f.target),raw);
+ }
+ const withoutKey=Buffer.from('{ "keepEveryByte": true, "os_crypt": { "unrelated": 3 } }\n');await fs.writeFile(f.target,withoutKey);
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/no shared protection key/);assert.deepEqual(await fs.readFile(f.target),withoutKey);
+});
+test('Windows source keys must be canonical wrapped DPAPI with real audit provenance',async t=>{
+ const f=await encryptionFixture(t);
+ for(const crypt of [undefined,{}, {encrypted_key:'plaintext',audit_enabled:true},{encrypted_key:Buffer.from('DPAPI').toString('base64'),audit_enabled:true},{encrypted_key:wrappedKey+'\n',audit_enabled:true},{encrypted_key:wrappedKey,audit_enabled:false}]){
+  const raw=JSON.stringify({retained:true,...(crypt?{os_crypt:crypt}:{})});await fs.writeFile(f.source,raw);
+  assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/protection key/);assert.equal(await fs.readFile(f.source,'utf8'),raw);await assert.rejects(fs.stat(f.target),{code:'ENOENT'});
+ }
+});
+test('Windows key preparation refuses foreign paths, links, hardlinks and oversized records',async t=>{
+ const f=await encryptionFixture(t),outside=await fixture(t);
+ assert.throws(()=>prepareWindowsEncryption(f.base,outside),/owned Mouse profile/);assert.throws(()=>prepareWindowsEncryption('relative',f.directory),/Native absolute/);
+ await fs.symlink(f.source,f.target);assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/Unsafe Windows Local State/);await fs.unlink(f.target);
+ await fs.link(f.source,f.target);assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/Unsafe Windows Local State/);await fs.unlink(f.target);
+ await fs.writeFile(f.target,' '.repeat(8*1024*1024+1));assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/Local State changed/);await fs.unlink(f.target);
+ await fs.rmdir(f.directory);await fs.symlink(outside,f.directory,process.platform==='win32'?'junction':'dir');assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/Unsafe Windows protection directory/);
+});
+test('Windows key preparation fails closed when a state file changes before commit',async t=>{
+ const f=await encryptionFixture(t),raced=JSON.stringify({keep:'new owner'});
+ const fsync=syncFS.fsyncSync;let changed=false;
+ t.mock.method(syncFS,'fsyncSync',descriptor=>{fsync(descriptor);if(!changed){changed=true;syncFS.writeFileSync(f.target,raced);}});
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/changed before commit/);assert.equal(await fs.readFile(f.target,'utf8'),raced);
+ assert.deepEqual((await fs.readdir(f.directory)).sort(),['Local State']);
+});
+test('Windows key preparation binds the opened descriptor and preserves records on read or write failure',async t=>{
+ const f=await encryptionFixture(t),original=await fs.readFile(f.source);
+ const open=syncFS.openSync;let raced=false;
+ const replacement=path.join(f.base,'replacement');await fs.writeFile(replacement,JSON.stringify(f.value));
+ const opening=t.mock.method(syncFS,'openSync',(filename,...args)=>{if(filename===f.source&&!raced){raced=true;syncFS.renameSync(replacement,f.source);}return open(filename,...args);});
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),/changed while opening/);opening.mock.restore();await assert.rejects(fs.stat(f.target),{code:'ENOENT'});
+ const writing=t.mock.method(syncFS,'writeFileSync',()=>{throw Object.assign(Error('injected disk failure'),{code:'ENOSPC'});});
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),{code:'ENOSPC'});writing.mock.restore();await assert.rejects(fs.stat(f.target),{code:'ENOENT'});
+ const linking=t.mock.method(syncFS,'linkSync',()=>{throw Object.assign(Error('injected commit failure'),{code:'EACCES'});});
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),{code:'EACCES'});linking.mock.restore();await assert.rejects(fs.stat(f.target),{code:'ENOENT'});
+ assert.deepEqual(await fs.readFile(f.source),original);assert.deepEqual(await fs.readdir(f.directory),[]);
+});
+test('Windows no-replace publication cannot overwrite a foreign target created at the commit boundary',async t=>{
+ const f=await encryptionFixture(t),foreign=Buffer.from('{ "os_crypt": { "encrypted_key": "foreign" }, "retain": true }\n'),link=syncFS.linkSync;
+ t.mock.method(syncFS,'linkSync',(temporary,target)=>{syncFS.writeFileSync(target,foreign,{flag:'wx'});return link(temporary,target);});
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory),{code:'EEXIST'});assert.deepEqual(await fs.readFile(f.target),foreign);
+ assert.deepEqual(await fs.readdir(f.directory),['Local State']);
+});
+test('Windows production directory guard uses the native all-reparse-tag check',async t=>{
+ const f=await encryptionFixture(t);let checked=false;
+ const native={openRoot(){checked=true;throw Error('Project root symlink or non-directory denied');},openRead(){throw Error('not reached');}};
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory,native),/symlink or non-directory denied/);assert.equal(checked,true);await assert.rejects(fs.stat(f.target),{code:'ENOENT'});
+});
+test('Windows protection retains every directory lease through commit and releases them on failure',async t=>{
+ const f=await encryptionFixture(t),opened=new Map(),events=[],close=syncFS.closeSync,link=syncFS.linkSync;
+ const platform=process.platform==='win32'?require('./mouse-platform.node'):null;
+ const native={
+  openRoot(filename,locked){const fd=platform?(locked===undefined?platform.openRoot(filename):platform.openRoot(filename,locked)):syncFS.openSync(filename,syncFS.constants.O_RDONLY);opened.set(fd,{filename,locked});events.push(['open',filename,locked,fd]);return fd;},
+  openRead(parent,name){return platform?platform.openRead(parent,name):syncFS.openSync(path.join(opened.get(parent).filename,name),'r');}
+ };
+ t.mock.method(syncFS,'closeSync',fd=>{const record=opened.get(fd);if(record){events.push(['close',record.filename,record.locked,fd]);opened.delete(fd);}return close(fd);});
+ const linking=t.mock.method(syncFS,'linkSync',(temporary,target)=>{
+  const held=[...opened.values()].filter(row=>row.locked).map(row=>row.filename);
+  assert.deepEqual(held,[f.base,path.dirname(f.directory),f.directory]);return link(temporary,target);
+ });
+ prepareWindowsEncryption(f.base,f.directory,native);linking.mock.restore();assert.equal(opened.size,0);
+ assert.deepEqual(events.slice(-3).map(row=>row[1]),[f.directory,path.dirname(f.directory),f.base]);
+ await fs.unlink(f.target);
+ const writing=t.mock.method(syncFS,'writeFileSync',()=>{throw Object.assign(Error('injected write failure'),{code:'ENOSPC'});});
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory,native),{code:'ENOSPC'});writing.mock.restore();assert.equal(opened.size,0);
+ assert.deepEqual(events.slice(-3).map(row=>row[1]),[f.directory,path.dirname(f.directory),f.base]);
+ const blocked={...native,openRoot(filename,locked){if(filename===f.directory)throw Error('injected acquisition failure');return native.openRoot(filename,locked);}};
+ assert.throws(()=>prepareWindowsEncryption(f.base,f.directory,blocked),/acquisition failure/);assert.equal(opened.size,0);
 });

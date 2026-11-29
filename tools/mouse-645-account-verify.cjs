@@ -74,6 +74,84 @@ async function maybeJSON(filename) {
   try { return JSON.parse(await fsp.readFile(filename, 'utf8')); }
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
+function sanitizedStartupLog(value) {
+  const knownFailures = ['OS protection could not unlock the device identity.',
+    'Error while decrypting the ciphertext provided to safeStorage.decryptString.',
+    'Unexpected account startup guard in the installed fixture',
+    'Shared Windows protection key is unavailable', 'Shared Windows protection key audit is unavailable',
+    'Existing Windows profile uses a different protection key', 'Existing Windows protection key audit differs',
+    'Existing Windows Local State has no shared protection key',
+    'Unsafe Windows Local State', 'Invalid Windows Local State', 'Unsafe Windows protection directory',
+    'Windows protection directory changed', 'Windows Local State changed while opening',
+    'Windows Local State changed while reading', 'Windows protection state changed before commit',
+    'Windows protection temporary file changed'];
+  const events = [];
+  for (const line of value.split(/\r?\n/).slice(-2048)) {
+    const message = line.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z /, '');
+    if (/^MOUSE_(?:READY 6\.0\.45|EXIT_SAVED|WINDOW_CLOSED|APP_QUIT)$/.test(message)) events.push(message);
+    else if (message.startsWith('MOUSE_645_ACCOUNT_STARTUP ') || message.startsWith('MOUSE_645_ACCOUNT_RELAUNCH ')) {
+      const marker = message.slice(0, message.indexOf(' ')); let row;
+      try { row = JSON.parse(message.slice(marker.length + 1)); } catch { continue; }
+      if (!Number.isSafeInteger(row?.pid) || row.pid <= 0) continue;
+      if (marker.endsWith('STARTUP') && typeof row.ownsProfile === 'boolean' && typeof row.isolated === 'boolean'
+        && (row.accountId === null || Number.isSafeInteger(row.accountId))) {
+        events.push(marker + ' ' + JSON.stringify({pid: row.pid, ownsProfile: row.ownsProfile,
+          accountId: row.accountId, isolated: row.isolated}));
+      } else if (marker.endsWith('RELAUNCH') && ['true', 'false', 'unspecified'].includes(row.result)) {
+        events.push(marker + ' ' + JSON.stringify({pid: row.pid, result: row.result}));
+      }
+    } else if (message.startsWith('STARTUP_FAILED ')) {
+      events.push('STARTUP_FAILED ' + (knownFailures.find(text => message.includes(text)) || '[message omitted]'));
+    } else if (/^\s+at /.test(line)) {
+      const frame = /\b(mouse-[a-z0-9-]+\.cjs):(\d+):(\d+)/.exec(line);
+      if (frame) events.push('at ' + frame[1] + ':' + frame[2] + ':' + frame[3]);
+    }
+  }
+  return events;
+}
+async function collectStartupLogs(profiles, output, runId) {
+  // Diagnostic only: relaunch on Windows does not inherit run-0.log handles.
+  // Read only this run's owned startup logs, never Local State, cookies, tokens
+  // or arbitrary descendants. Unknown messages are omitted, not uploaded raw.
+  const report = {schema: 1, version: VERSION, runId, diagnosticOnly: true, logs: []};
+  for (const [device, base] of profiles.entries()) {
+    const roots = [base], containers = [['mouse-accounts', /^[1-9]\d{0,14}$/], ['mouse-guests', /^[a-f0-9]{32}$/]];
+    const baseStat = await fsp.lstat(base, {bigint: true});
+    if (!baseStat.isDirectory() || baseStat.isSymbolicLink()) throw Error('Unsafe diagnostic profile root');
+    for (const [name, pattern] of containers) {
+      const container = path.join(base, name); let stat;
+      try { stat = await fsp.lstat(container, {bigint: true}); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+      if (!stat.isDirectory() || stat.isSymbolicLink()) continue;
+      for (const name of (await fsp.readdir(container)).filter(name => pattern.test(name)).slice(0, 64)) roots.push(path.join(container, name));
+    }
+    roots.push(path.join(base, 'mouse-guest'));
+    for (const directory of roots) {
+      let handle;
+      try {
+        const chain = [base]; if (directory !== base) { const pieces = path.relative(base, directory).split(path.sep); for (let i = 1; i <= pieces.length; i++) chain.push(path.join(base, ...pieces.slice(0, i))); }
+        const dirs = await Promise.all(chain.map(value => fsp.lstat(value, {bigint: true})));
+        if (dirs.some(stat => !stat.isDirectory() || stat.isSymbolicLink()) || dirs[0].ino !== baseStat.ino || dirs[0].dev !== baseStat.dev) throw Error('Unsafe startup log directory');
+        const filename = path.join(directory, 'mouse-startup.log'), before = await fsp.lstat(filename, {bigint: true});
+        if (!before.isFile() || before.isSymbolicLink() || before.nlink !== 1n || before.size > 262144n) throw Error('Unsafe startup log');
+        handle = await fsp.open(filename, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+        const opened = await handle.stat({bigint: true}), after = await fsp.lstat(filename, {bigint: true});
+        if (!opened.isFile() || opened.nlink !== 1n || after.isSymbolicLink() || before.ino !== opened.ino || before.dev !== opened.dev || after.ino !== opened.ino || after.dev !== opened.dev) throw Error('Startup log changed');
+        const buffer = Buffer.alloc(262145); let length = 0;
+        while (length < buffer.length) { const {bytesRead} = await handle.read(buffer, length, buffer.length - length, length); if (!bytesRead) break; length += bytesRead; }
+        if (length > 262144) throw Error('Startup log exceeded diagnostic budget');
+        const current = await Promise.all(chain.map(value => fsp.lstat(value, {bigint: true})));
+        if (current.some((stat, i) => stat.isSymbolicLink() || stat.ino !== dirs[i].ino || stat.dev !== dirs[i].dev)) throw Error('Startup log directory changed');
+        const raw = buffer.subarray(0, length);
+        report.logs.push({device: device + 1, file: path.relative(base, filename), bytes: length,
+          sha256: sha(raw), events: sanitizedStartupLog(raw.toString('utf8'))});
+      } catch (error) {
+        if (error.code !== 'ENOENT') report.logs.push({device: device + 1, file: path.relative(base, path.join(directory, 'mouse-startup.log')), unavailable: true});
+      } finally { if (handle) await handle.close(); }
+    }
+  }
+  await writePrivateJSON(path.join(output, 'mouse-645-account-startup-diagnostics.json'), report);
+  return report;
+}
 function workspace(value, runId) {
   need(value && value.rendererMatchesNative === true, 'native/renderer workspace agreement is missing');
   const valid = validateSyncState(value.state); assert.deepEqual(valid, value.state);
@@ -374,7 +452,7 @@ async function run({executable, output, profile, env = process.env}) {
   need((await fsp.stat(executable)).isFile(), 'installed executable missing');
   await fsp.mkdir(output, {recursive: true, mode: 0o700});
   output = await fsp.realpath(output);
-  const evidenceName = /^mouse-645-account-(?:\d{2}(?:-[a-z-]+)?\.json|run-\d\.log|processes\.json|server\.json|acceptance\.json|avatar\.png)$/;
+  const evidenceName = /^mouse-645-account-(?:\d{2}(?:-[a-z-]+)?\.json|run-\d\.log|processes\.json|server\.json|acceptance\.json|startup-diagnostics\.json|avatar\.png)$/;
   need(!(await fsp.readdir(output)).some(name => evidenceName.test(name)), 'fresh account evidence directory required');
   for (const [index, current] of profiles.entries()) {
     await fsp.mkdir(current, {recursive: true, mode: 0o700});
@@ -480,12 +558,13 @@ async function run({executable, output, profile, env = process.env}) {
     for (const pid of tracked) {
       try { await observeProcess(pid, executable); process.kill(pid, 'SIGTERM'); } catch {}
     }
+    await collectStartupLogs(profiles, output, runId).catch(() => console.error('MOUSE_645_ACCOUNT_STARTUP_DIAGNOSTICS_UNAVAILABLE'));
     await fixture.close();
   }
   return finalize(output);
 }
 
-module.exports = {run, finalize, verify, parseProcess, parseWindowsProcess, loopback, serviceFixture, CHECKS};
+module.exports = {run, finalize, verify, parseProcess, parseWindowsProcess, loopback, serviceFixture, CHECKS, sanitizedStartupLog, collectStartupLogs};
 if (require.main === module) {
   (async () => {
     const args = process.argv.slice(2), options = {};

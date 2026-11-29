@@ -89,15 +89,18 @@ HANDLE openChild(HANDLE parent,const std::wstring& child,ACCESS_MASK access,ULON
  if(status<0){SetLastError(ntError(status));return INVALID_HANDLE_VALUE;}return handle;
 }
 napi_value openRoot(napi_env env,napi_callback_info info){
- size_t count=1;napi_value args[1];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);std::wstring root;
- if(count!=1||!string(env,args[0],root))return fail(env,"Absolute Windows project root required");
+ size_t count=2;napi_value args[2];napi_get_cb_info(env,info,&count,args,nullptr,nullptr);std::wstring root;bool lockMutations=false;
+ if(count<1||count>2||!string(env,args[0],root))return fail(env,"Absolute Windows project root required");
+ if(count==2&&napi_get_value_bool(env,args[1],&lockMutations)!=napi_ok)return fail(env,"Windows root mutation lock must be boolean");
  if(root.rfind(L"\\\\?\\UNC\\",0)==0)root=L"\\\\"+root.substr(8);
  else if(root.rfind(L"\\\\?\\",0)==0)root=root.substr(4);
  const bool drive=root.size()>=3&&iswalpha(root[0])&&root[1]==L':'&&(root[2]==L'\\'||root[2]==L'/');
  const bool unc=root.size()>4&&root.rfind(L"\\\\",0)==0&&root[2]!=L'.'&&root[2]!=L'?';
  if(!drive&&!unc)return fail(env,"Absolute Windows project root required");
  if(drive)root=L"\\\\?\\"+root;else root=L"\\\\?\\UNC\\"+root.substr(2);
- Handle handle(CreateFileW(root.c_str(),kDirectoryAccess,kDirectoryShare,nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
+ // A short-lived profile publication lease prevents renaming or changing this
+ // directory into a reparse point. Ordinary archive readers keep full sharing.
+ Handle handle(CreateFileW(root.c_str(),kDirectoryAccess,lockMutations?FILE_SHARE_READ:kDirectoryShare,nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
  if(handle.value==INVALID_HANDLE_VALUE)return fail(env,"Project root cannot be opened",GetLastError());
  FileStat stat;if(!statHandle(handle.value,stat)||!directory(stat))return fail(env,"Project root symlink or non-directory denied",GetLastError());
  return fdValue(env,handle);

@@ -23,6 +23,9 @@ const profileContext=(isMac||isWindows)?new (require('./mouse-profile-context.cj
 if(profileContext&&profileContext.directory!==profileContext.base){app.setPath('userData',profileContext.directory);app.setPath('sessionData',profileContext.directory);}
 const logFile=path.join(app.getPath('userData'),'mouse-startup.log');
 function log(s){fs.appendFileSync(logFile,new Date().toISOString()+' '+s+'\n');console.log(s)}
+if(test&&process.argv.includes('--mouse-645-account-smoke'))log('MOUSE_645_ACCOUNT_STARTUP '+JSON.stringify({pid:process.pid,ownsProfile,accountId:profileContext.active,isolated:profileContext.directory!==profileContext.base}));
+if(isWindows&&ownsProfile)try{require('./mouse-profile-context.cjs').prepareWindowsEncryption(profileContext.base,profileContext.directory,require('./mouse-platform.node'));}catch(error){log('STARTUP_FAILED '+error.stack);if(!test)dialog.showErrorBox('Mouse ID — защищённый профиль','Не удалось открыть защищённый профиль.\n'+error.message+'\nЖурнал: '+logFile);app.exit(1);}
+function relaunchAccount(){const result=app.relaunch();if(test&&process.argv.includes('--mouse-645-account-smoke'))log('MOUSE_645_ACCOUNT_RELAUNCH '+JSON.stringify({pid:process.pid,result:result===true?'true':result===false?'false':'unspecified'}));return result;}
 let paneFocus;
 let win,browser,store,exitController,libraryService,overlayGate,startService,globalCapture,privateMode,localCaptures,desktopService,pageZoom,imageDrag,progress,progressBridge,documentService,documentPreparation,documentClosing,settingsService,importService,adBlock,adBlockExceptions,workspaceGestures,inputLanguage,flashService,profileService,accountClient,accountSync,accountKeychain;
 let flashPanelWanted=false,deviceIdentityPromise=null,accountTransitionId=null,accountProfileLocked=false,accountLogoutSync=false;
@@ -102,7 +105,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
      win.hide();const targetSync=new sync.MouseConfigSync({store:target,account:accountClient});const result=await targetSync.tick({apply:true});await targetSync.stop();if(['error','retry'].includes(result.phase))throw Error('Не удалось получить настройки Mouse ID. Повторите вход или синхронизацию.');
      const current=accountClient.snapshot();if(!current||current.accountId!==id)throw Error('Вход в Mouse ID прерван.');
      const presentation={v:1,name:current.name,avatar:current.avatar,certificate:current.certificate};await require('./mouse-profile-context.cjs').writePrivateJSON(path.join(profileContext.directoryFor(id),'mouse-profile','profile.json'),presentation);
-     const previous=profileContext.active;await profileContext.select(id);try{app.relaunch();}catch(error){await profileContext.select(previous);throw error;}
+     const previous=profileContext.active;await profileContext.select(id);try{relaunchAccount();}catch(error){await profileContext.select(previous);throw error;}
     }});if(!exitController.isClosing()){accountSync?.start();throw Error('Переключение профиля отменено.');}
     }finally{if(!exitController?.isClosing())accountTransitionId=null;}
    },
@@ -110,8 +113,8 @@ if(ownsProfile)app.whenReady().then(async()=>{
     // Credentials have already gone. Persist the clean guest selector before
     // another exit gate can fail; never reveal the signed-out profile again.
     try{await profileContext.select(null,{isolateGuest:true,freshGuest:true});}catch{log('MOUSE_ACCOUNT_SIGNOUT_SELECTOR_FAILED');if(!test)dialog.showErrorBox('Mouse ID','Вы вышли из аккаунта. Профиль закрыт, но не удалось сохранить переключение. Проверьте свободное место и запустите Mouse снова.');app.exit(1);return;}
-    await exitController.request({beforeQuit:async()=>{app.relaunch();}});
-    if(!exitController.isClosing()){app.relaunch();app.exit(0);}
+    await exitController.request({beforeQuit:async()=>{relaunchAccount();}});
+    if(!exitController.isClosing()){relaunchAccount();app.exit(0);}
    }
   });await accountClient.ready;
   if(profileContext.active){
@@ -121,7 +124,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
    if(!unlocked){
     await profileContext.select(null,{isolateGuest:true,freshGuest:true});
     if(test&&process.argv.includes('--mouse-645-account-smoke'))await require('./mouse-645-account-smoke.cjs').recordStartupGuard({app,profileContext,accountState:accountClient.state()});
-    accountClient.dispose();app.relaunch();app.exit(0);return;
+    accountClient.dispose();relaunchAccount();app.exit(0);return;
    }
   }
   // Apply already-received metadata before creating pages. Network polling

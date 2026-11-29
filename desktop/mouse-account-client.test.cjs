@@ -56,13 +56,19 @@ async function denyDirectoryWrites(directory) {
   const canonicalDirectory = await fs.realpath(directory);
   const powershell = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const nativeEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
-  const run = async (script, extra = {}) => {
-    const result = await promisify(execFile)(powershell,
-      ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
-      {env: {...nativeEnv, MOUSE_TEST_DENIED_DIRECTORY: directory, ...extra}, windowsHide: true, timeout: 15000});
-    return result.stdout.trim();
+  const run = async (script, extra = {}, phase = 'capture') => {
+    try {
+      const result = await promisify(execFile)(powershell,
+        ['-NoLogo', '-NoProfile', '-NonInteractive', '-OutputFormat', 'Text',
+          '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
+        {env: {...nativeEnv, MOUSE_TEST_DENIED_DIRECTORY: directory, ...extra}, windowsHide: true, timeout: 15000});
+      return result.stdout.trim();
+    } catch (error) {
+      throw new Error('Windows ACL ' + phase + ' failed: ' +
+        String(error.stderr || error.stdout || error.message).trim().slice(0, 12000));
+    }
   };
-  const prelude = "$ErrorActionPreference = 'Stop'; [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); ";
+  const prelude = "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); ";
   const probe = path.join(directory, 'acl-delete-probe-' + randomBytes(8).toString('hex'));
   const attempted = path.join(directory, 'acl-create-probe-' + randomBytes(8).toString('hex'));
   await fs.writeFile(probe, 'owned ACL deletion probe', {flag: 'wx'});
@@ -89,11 +95,21 @@ ConvertTo-Json -InputObject $saved -Depth 3 -Compress
     }
   } catch (error) { await fs.rm(probe, {force: true}); throw error; }
   const aclEnv = {MOUSE_TEST_ORIGINAL_DACLS: JSON.stringify(originals)};
+  // Windows PowerShell 5.1 sends the JSON array as one pipeline object.
+  // @(ConvertFrom-Json ...) would nest it, making item.path/item.sddl arrays.
+  // Assign directly and validate every scalar descriptor before any Set-Acl.
+  const aclPrelude = prelude + `
+$saved = ConvertFrom-Json -InputObject $env:MOUSE_TEST_ORIGINAL_DACLS
+if ($saved -isnot [array] -or $saved.Count -ne ${originals.length}) { throw 'Original DACL array shape changed' }
+foreach ($item in $saved) {
+  if ($item -is [array] -or $item.path -isnot [string] -or $item.sddl -isnot [string] -or $item.directory -isnot [bool]) { throw 'Original DACL entry is not a scalar path/descriptor pair' }
+  [void][System.Security.AccessControl.RawSecurityDescriptor]::new($item.sddl)
+}
+`;
   const restore = async () => {
     // Restore the parent first, then every existing child's original explicit
     // and inherited entries. Content/delete denial does not deny WRITE_DAC.
-    await run(prelude + `
-$saved = @(ConvertFrom-Json -InputObject $env:MOUSE_TEST_ORIGINAL_DACLS)
+    await run(aclPrelude + `
 $failures = @()
 foreach ($item in $saved) {
   try {
@@ -102,31 +118,38 @@ foreach ($item in $saved) {
     Set-Acl -LiteralPath $item.path -AclObject $acl
     $restored = (Get-Acl -LiteralPath $item.path).GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Access)
     if ($restored -ne $item.sddl) { throw 'Original temporary-path DACL was not restored' }
-  } catch { $failures += $_.Exception.Message }
+  } catch { $failures += ($item.path + ': ' + $_.Exception.Message) }
 }
 if ($failures.Count) { throw ($failures -join '; ') }
-`, aclEnv);
+`, aclEnv, 'restore');
     await fs.rm(probe, {force: true});
     await fs.rm(attempted, {force: true});
   };
   try {
-    await run(prelude + `
+    await run(aclPrelude + `
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
 $rights = [System.Security.AccessControl.FileSystemRights]::WriteData -bor [System.Security.AccessControl.FileSystemRights]::AppendData -bor [System.Security.AccessControl.FileSystemRights]::Delete -bor [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles
-foreach ($item in @(ConvertFrom-Json -InputObject $env:MOUSE_TEST_ORIGINAL_DACLS)) {
+foreach ($item in $saved) {
   $acl = Get-Acl -LiteralPath $item.path
   $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid, $rights, [System.Security.AccessControl.InheritanceFlags]::None, [System.Security.AccessControl.PropagationFlags]::None, [System.Security.AccessControl.AccessControlType]::Deny)
   $acl.AddAccessRule($rule)
   Set-Acl -LiteralPath $item.path -AclObject $acl
 }
-`, aclEnv);
+`, aclEnv, 'apply');
     // Prove effective denial through the same Node filesystem operations used
     // by the client; successful Set-Acl alone is not an acceptance condition.
     const denied = error => ['EACCES', 'EPERM'].includes(error.code);
-    await assert.rejects(fs.writeFile(attempted, 'must not be created', {flag: 'wx'}), denied);
-    await assert.rejects(fs.unlink(probe), denied);
+    await assert.rejects(fs.writeFile(attempted, 'must not be created', {flag: 'wx'}), denied, 'ACL create-file denial probe');
+    await assert.rejects(fs.unlink(probe), denied, 'ACL unlink denial probe');
     assert.equal(await fs.readFile(probe, 'utf8'), 'owned ACL deletion probe');
-  } catch (error) { await restore(); throw error; }
+  } catch (error) {
+    try { await restore(); }
+    catch (restoration) {
+      throw new AggregateError([error, restoration],
+        'Windows ACL fixture setup failed: ' + error.message + '\nRestoration also failed: ' + restoration.message);
+    }
+    throw error;
+  }
   return restore;
 }
 

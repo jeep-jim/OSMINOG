@@ -8,6 +8,31 @@ const {createHash} = require('node:crypto');
 const {envelope} = require('./testfixtures/mouse-645-account-evidence.cjs');
 const S = require('../tools/mouse-645-account-verify.cjs');
 const smoke = require('./mouse-645-account-smoke.cjs');
+test('startup diagnostics preserve relaunch and known crypto failures without exporting arbitrary messages or secrets', () => {
+  const events = S.sanitizedStartupLog([
+    '2026-11-29T01:00:00.000Z MOUSE_645_ACCOUNT_STARTUP '+JSON.stringify({pid:14,ownsProfile:true,accountId:2,isolated:true,secret:'do not export'}),
+    'MOUSE_645_ACCOUNT_RELAUNCH '+JSON.stringify({pid:14,result:'false'}),
+    'STARTUP_FAILED FlashIdentityError: OS protection could not unlock the device identity.',
+    '    at decodeRecord (D:\\private\\mouse-flash-identity.cjs:91:17)',
+    'STARTUP_FAILED Error: bearer do-not-export-this-session',
+    'cookies=do-not-export-this-cookie', 'MOUSE_EXIT_SAVED'
+  ].join('\n'));
+  assert.equal(events.length,6);assert.ok(events.some(line=>line.includes('OS protection could not unlock')));
+  assert.ok(events.includes('at mouse-flash-identity.cjs:91:17'));assert.ok(events.includes('STARTUP_FAILED [message omitted]'));
+  assert.ok(!JSON.stringify(events).includes('do not export'));assert.ok(!JSON.stringify(events).includes('do-not-export'));assert.ok(!JSON.stringify(events).includes('private'));
+});
+test('startup log collection stays inside owned profile logs and refuses linked log files', async t => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(),'mouse-645-startup-'));t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
+  const profile=path.join(base,'profile'),output=path.join(base,'output'),account=path.join(profile,'mouse-accounts','2');
+  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY 6.0.45\nsecret=not-exported');
+  fs.writeFileSync(path.join(profile,'Local State'),'secret-state-never-read');
+  const outside=path.join(base,'outside.log');fs.writeFileSync(outside,'MOUSE_APP_QUIT\n');fs.symlinkSync(outside,path.join(account,'mouse-startup.log'));
+  const report=await S.collectStartupLogs([profile],output,'fixture-run');
+  assert.equal(report.diagnosticOnly,true);assert.equal(report.logs.length,2);
+  assert.deepEqual(report.logs[0].events,['MOUSE_READY 6.0.45']);assert.equal(report.logs[1].unavailable,true);
+  const saved=fs.readFileSync(path.join(output,'mouse-645-account-startup-diagnostics.json'),'utf8');
+  assert.ok(!saved.includes('secret'));assert.ok(!saved.includes('MOUSE_APP_QUIT'));assert.ok(!saved.includes('Local State'));
+});
 
 function presentationFixture({presentsWorkspace = true, ignoreBounds = false, neverReady = false, neverViewport = false, zoomFactor = 1} = {}) {
   const {fixtureWindowBounds} = require('./mouse-631-smoke-helpers.cjs');

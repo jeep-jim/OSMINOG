@@ -81,9 +81,24 @@ function nativeBitmap(image,pixelSize,scaleFactor=1){
  const data=image.toBitmap({scaleFactor});if(!Buffer.isBuffer(data)||data.length!==pixelSize.width*pixelSize.height*4)throw Error('Invalid native UI bitmap bytes');
  return{...pixelSize,data};
 }
-async function staticShellReadback(contents){
+async function staticShellReadback(contents,{platform=process.platform,presentation=false,timeoutMs=3500}={}){
+ if(platform==='win32'&&presentation){
+  // Windows capturePage/CopyFromSurface can rasterize LCD glyphs differently
+  // from the presented compositor frame. Read that actual ARGB presentation;
+  // the separate OS screenshot must still match every unmodified shell pixel.
+  // Only the Windows643 caller opts in; retained capturePage proofs keep their
+  // original reference source, and Mac always keeps its existing readback.
+  if(!Number.isFinite(timeoutMs)||timeoutMs<=0||timeoutMs>3500)throw Error('Invalid static presentation deadline');
+  const deadline=performance.now()+timeoutMs,capture=armFrameCapture(contents,{timeoutMs,maxFrames:1,select:(image,frame)=>nativeBitmap(image,frame.pixelSize,frame.scaleFactor)});
+  try{
+   const frame=await capture.result,{png,metadata:bitmap}=frame;
+   if(performance.now()>=deadline)throw Error('Static presentation readback timed out');
+   if(!Buffer.isBuffer(png)||png.length<24||png.readUInt32BE(16)!==bitmap.width||png.readUInt32BE(20)!==bitmap.height)throw Error('Static presentation PNG differs from its physical bitmap');
+   return{...bitmap,png,source:frame.source,presentation:{sequence:frame.sequence,elapsedMs:frame.elapsedMs,scaleFactor:frame.scaleFactor,dirtyRect:frame.dirtyRect}};
+  }finally{capture.cancel();}
+ }
  const image=await contents.capturePage(),scales=image.getScaleFactors?.()||[1];if(!scales.length||scales.some(n=>!Number.isFinite(n)||n<=0))throw Error('Invalid static shell readback scale');
- const scaleFactor=Math.max(...scales),png=image.toPNG({scaleFactor}),pixelSize={width:png.readUInt32BE(16),height:png.readUInt32BE(20)};return{...nativeBitmap(image,pixelSize,scaleFactor),png};
+ const scaleFactor=Math.max(...scales),png=image.toPNG({scaleFactor}),pixelSize={width:png.readUInt32BE(16),height:png.readUInt32BE(20)};return{...nativeBitmap(image,pixelSize,scaleFactor),png,source:'capturePage'};
 }
 function staticThemeProbe(scope=globalThis){
  // The display compositor can shade the bottom footer with the Dock's shadow
