@@ -1,6 +1,74 @@
 # Mouse6.0.46 — account, settings and Flash polish
 
-Status: implementation and exact source acceptance complete; Windows46 publisher and full Windows website mirror verification passed, while fresh Mac publication acceptance remains blocked. Mac is still publicly45; Linux remains6.0.42. **This is an interim checkpoint, not completion of both releases.** Owner explicitly requested46 on macOSarm64 and Windowsx64 on29November2026. The previous45 release is recorded in [its completion report](2026-11-29-mouse645-macos-windows-release.md). Current machine evidence is linked from [publication progress](evidence/mouse646-publication-progress.json).
+**PUBLISHED_AND_VERIFIED — 30 November2026, UTC+7.** Mac H and Windows3b are published. Complete source/native acceptance, independent fresh publisher replay, exact package/feed preservation, public full downloads and service checks passed. The public checkpoint completed29November18:30:19.920878UTC confirms Mac46/Windows46/Linux42. Final aggregate recorded at18:40:52.894893UTC.
+
+[30 November release report](2026-11-30-mouse646-macos-windows-release.md). Evidence: [source/native](evidence/mouse646-public-release.json), [assets/feeds](evidence/mouse646-published-assets.json), [public downloads](evidence/mouse646-public-downloads.json), [previous45 preservation](evidence/mouse645-predecessor-preservation-after-mouse46.json). The [progress receipt](evidence/mouse646-publication-progress.json) preserves the earlier checkpoints and records the final outcome separately. The [concurrent website history](../website/2026-11-22-mouse-black-launch.md) is preserved. Times below are UTC unless explicitly labelled.
+
+## Final release checkpoint — 30 November2026
+
+### Accepted Mac H, immutable published Windows3b
+
+The product base and published Windows source remain `3b6971d74985c83369549c075ff7d1d8f0c7d432`. Mac uses the explicitly reviewed CI-harness derivative **`ac28a51ccf8504d7788fe69679924fdd7ecd6869`**, tree **`1abb6cce7dcf5a054b276d204135f04437506bb9`**. [PR233](https://github.com/jeep-jim/OSMINOG/pull/233) merged as **`42dabec6a2e70e394d478179a09b90f49f261751`**; exact head and complete ancestry were verified. Different source identities are recorded explicitly; the published Windows EXE/feed/asset identities are unchanged.
+
+The complete source delta is exactly `desktop/mouse-637-features-smoke.cjs`, `desktop/mouse-637-features-drag.test.cjs`, `desktop/mouse-645-account-smoke.cjs`, `desktop/mouse-645-account-input.test.cjs`, and one exact additional branch in `.github/workflows/mouse-flash.yml`. The package excludes both regression files. Build configuration, native source, dependencies, production modules and the macOS15 source workflow are unchanged. The actual fresh publisher retains the macOS26 runner and all native criteria.
+
+| Actual H source evidence | Result |
+| --- | --- |
+| [Mac run46285912007](https://github.com/jeep-jim/OSMINOG/actions/runs/46285912007), attempt1/job141418379407 | Full source job SUCCESS; independent16/16 groups PASS, including native update/whole-scope CI Keychain. |
+| Candidate15320324557 |265319766B, SHA256 `15ba1d1dcdaa19f45049442bf55c15765c223f3a0eede7436eed4da406cf1087`. |
+| Verification15320852452 |123768691B, SHA256 `8a7ee4cbcf8ae21313f2bf4f6dd686555768fa2ce933dd361f26098d60fe64d2`. |
+| Source16-reader summary |SHA256 `8d2236542cdd067617321d0827a16cd183aa8766e6d78cd1d0350878a5fb529b`; explicitly `freshPublisherInstallVerified=false`. |
+| [Flash run46285902606](https://github.com/jeep-jim/OSMINOG/actions/runs/46285902606), attempt1 |All6 jobs SUCCESS; independent9/9 RTC phases per platform. |
+| Mac RTC job141418348036/artifact15319873739 |1262432B, SHA256 `09c996e60c1f15863dd4c0fe46668e7b4704b30c14a93f9bdbc006f67c7ea7e0`. |
+| Windows H RTC job141418348118/artifact15319873776 |91013B, SHA256 `48dbd05a4d21e18aefa7dcd87b441968cfaf52835392120bf816f21b91cfcb70`; additional H coverage, not replacement of published Windows3b. |
+| [Additional Windows H run46285912019](https://github.com/jeep-jim/OSMINOG/actions/runs/46285912019), attempt1 |Primary141418379530 and modern141427192014 both SUCCESS. Complete logs and GitHub artifact metadata were checked; no additional independent archive replay is claimed. Published Windows3b is unchanged. |
+
+The divider observation preserves the same trusted down/up predicates and native gesture, waits within the original fixture deadline, retains failed raw events and removes listeners in `finally`. Account input preserves one12s operation budget and one native click: it waits for real focus/selection/deletion effects before the one insertion, skips redundant select/delete for empty inputs, never resends and never assigns `DOM.value`. The Mac H raw stage1 receipt observes trusted `deleteContentBackward`→empty/focused→`insertText`/exact expected value for both profile edits, in74ms and110ms with cleanup acknowledged. Its witness SHA256 is `ab0029bcc373fce776950dc8cbeecc8c33fc7611e866fcc448e05d9c00a7da0a`. The additional Windows H packaged account witness independently records the same sequence in249ms/247ms. These source-native witnesses are distinct from the successful fresh publisher proof recorded below. Earlier failure artifacts did not establish whether the lost observation was late delivery, routing or another cause.
+
+### Exact package and product-content comparison
+
+| Package | Bytes | SHA256 |
+| --- | ---: | --- |
+| Mac H DMG |132906840|`3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb`|
+| Mac H app ZIP |132951504|`199395bc69b7c826fdb548e6cb3a0ca0f9d46e888135dbf21886bc87a4dea0de`|
+| Published Windows3b EXE |114883735|`28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808`|
+
+Independent full ZIP3b↔H comparison passed: all659 entries were inventoried;320 regular files,321 directories and14 symlinks remain exact. Only ASAR, root Info.plist, root CodeResources and root executable differ. Among797 ASAR entries, only the two reviewed CI smoke modules changed; all three signed native `.node` files remain byte-identical. The executable retains all code/load-command/entitlement bytes; exactly64 bytes change at `[33856,33888)` and `[33920,33952)`, the independently recomputed SHA256 slots for CodeResources and Info.plist. No native rebuild, signature-wide normalization or production-code exception was allowed. Complete comparison receipt:523015B, SHA256 `b9177cc7fa6707789cae6bf1fe89e0d55a03e272167a158f8bf32dcc677e49ce`. This Linux comparison did not mount either DMG.
+
+[Publisher protocol PR118](https://github.com/jeep-jim/OSMINOG-Releases/pull/118) merged as `1212e36e9a4089048bff4a4c9d25c8afdc490e99`. [Activation PR119](https://github.com/jeep-jim/OSMINOG-Releases/pull/119) is merged as `5cf50384718efd3bf78131c84c02dd51a1fd097f`, tree `6b8bee9daee9f6d050482362b8453142ffa86dfb`; all four PR workflows succeeded. The exact ready Mac pin SHA256 is `0af65044e0a8147bb83764b0c45db7619befca5003c4b27d2771fefe82e210aa`. The activated plan permits Mac publication and disables Windows publication; a ready pin is not fresh acceptance. The actual fresh run is [46291156730](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46291156730); attempt1/job141435655086 completed the installed native/upgrade step and entered publish on29November at18:16:34UTC. Publish completed successfully at18:24:40UTC; channel completed18:25:44UTC and the native job completed18:26:02UTC. The overall run and job both succeeded on exact5cf. The13 saved GitHub GET observations at18:27:50–18:27:52UTC confirm release462565158 (published18:24:39UTC) and feed commit `1fbc5e1d63e8f51f54e1f4355e9126c452713136`. Public full-download verification passed29November18:30:19.920878UTC. Independent fresh replay passed all16 readers and47 native markers. Complete source trees, production payload, readonly baseline-DMG↔ZIP and copied current-DMG↔ZIP inventories passed; all retained native predicates were preserved. The exact feed/seal collector passed at18:40:35.119383UTC. Windows source/pin/owner/schema/feed and public full-stream byte identities are sealed; this mode cannot schedule its publisher.
+
+### Completed final evidence
+
+| Verified result | Actual value |
+| --- | --- |
+| Final both-platform release status | `PUBLISHED_AND_VERIFIED` |
+| Exact Mac activation commit / pin SHA256 | `5cf50384718efd3bf78131c84c02dd51a1fd097f` / `0af65044e0a8147bb83764b0c45db7619befca5003c4b27d2771fefe82e210aa`; exact ready pin bound to the successful fresh run. |
+| Actual fresh publisher run / attempt / job / commit | Run46291156730/attempt1/job141435655086 at `5cf50384718efd3bf78131c84c02dd51a1fd097f`. |
+| Installed native/upgrade step | SUCCESS,29November17:56:42–18:16:34UTC; publish began18:16:34UTC. Independent replay of the completed raw archive also passed. |
+| Mac publish step | SUCCESS,29November18:16:34–18:24:40UTC; channel began18:24:40UTC. The later independent official asset/feed collector passed. |
+| Complete fresh publisher result | Run46291156730/attempt1 and job141435655086 SUCCESS; job completed29November18:26:02UTC. Channel completed18:25:44UTC; old629 anonymous updater step completed18:25:45UTC. |
+| Actual native OS, build, image and environment receipt | macOS26.7.2, build25G332, arm64, image `macos-26-arm64/20261123.0526.1`; raw environment bound to completed GitHub job metadata and full log, SHA256 `f72fb80905524b0f17cfd76a7e535fa32032731946f8bd140e05ac16e76c33d5`. |
+| Fresh archive ID / size / full SHA256 | Artifact15323284356,121622371B, SHA256 `24ed7aa81ae64b9fa9836993ad8d92247dd97ddcf8c9d10ea6f15945477b8693`; full archive and CRC1149 entries verified. |
+| All16 independent fresh readers /47 native markers | PASS16/16 and47 markers. Strict summary21143B, SHA256 `58bcc1ae185e4651e04bc0525e17bf667375bb700b344a665a9b6fa28a0af07f`; `freshPublisherInstallVerified=true`. |
+| Baseline and current full DMG inventories; three immutable Windows public receipts | PASS: complete source tree/payload recomputation, baseline DMG matched base ZIP, installed H DMG matched H ZIP; all3 Windows stream/seal receipts verified before import/publish/channel. Native modules remain byte-identical. |
+| Mac released assets and static feed commit | Release462565158, published29November18:24:39UTC; feed `1fbc5e1d63e8f51f54e1f4355e9126c452713136`. Mac DMG asset809398256 and ZIP809398528 metadata match accepted H sizes/SHA256. Final byte-level feed/seal collector PASS; all5 Mac assets and all4 sealed Windows assets checked. |
+| Public catalog/pages and complete DMG/EXE | PASS,29November18:30:19.920878UTC; full sizes/SHA256, HEAD/GET200, Range206 and32-byte prefix,0 redirects; all3 pages/catalog/JS correct and metadata stable. Receipt4422B, SHA256 `d84fd9287149dd842572825d44725d49bc64ed7dc29a13a03b7a883e45968ae1`. |
+| Both exact feed bytes/seals and retained prior packages | PASS: Mac feed370B/SHA256 `2987c9293259b562c8bf38cd50665985f717ecdf723b67e0c995307c185647c3`; Windows feed368B/SHA256 `41d342f51dbb1d3394580ca8fe3133b858bd5db4277da6b5635956b4e4e50aef`, unchanged. Exact returned UTF-8 text reproduces each committed Git blob; all9 prior45 asset metadata remain exact. This preservation audit did not repeat complete old45 package downloads. |
+
+All six previous publisher failures below remain FAIL. H does not change the product readback/layout code or establish the underlying macOS15 capture/performance cause. The successful Mac26 fresh run does not establish that those earlier causes were repaired. Its native acceptance was independently recomputed, not inherited from the base source or previous Windows publication.
+
+### Final receipts and public-service audit
+
+| Receipt | Bytes | SHA256 |
+| --- | ---: | --- |
+| `mouse646-public-release.json` |162616|`91f298a2c11ca6f50cb7314b52573f9999878ba4a578af8d61e11ef1f8510eb0`|
+| `mouse646-published-assets.json` |17438|`2df4a0ecee4651267a1b31c94026d41f1fc5935b7bec3f9decd5673e24bd14c1`|
+| `mouse646-public-downloads.json` |4422|`d84fd9287149dd842572825d44725d49bc64ed7dc29a13a03b7a883e45968ae1`|
+| `mouse645-predecessor-preservation-after-mouse46.json` |9269|`8852a5660ce1ae352e1543cae16501d2ea7abdb6befc3df70059b75a41541371`|
+
+The final assembler independently checked all six raw public receipts against the later actual release/feed metadata. Real shipped629 and645 updaters performed anonymous discovery/download; the current646 updater reported current. Both readonly service receipts were bound to the actual publish/channel step timestamps: website HTTPS200, exact pinned Mouse ID issuer200/JSON, broker404/JSON and public UDP STUN passed; accountsCreated/transferRoomsCreated/filesUploaded were zero. Windows3b's four asset identities and feed bytes/commit remain unchanged. GitHub asset digests remain labelled metadata; the separate public verifier streamed the complete current Mac DMG and Windows EXE.
+
+The following29November checkpoint is retained as dated history. Its planned/in-progress statements describe that earlier checkpoint; the accepted H facts above supersede those plans without rewriting failures.
 
 ## Interim publication checkpoint — 29 November 2026
 

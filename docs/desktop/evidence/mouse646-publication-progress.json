@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "6.0.46",
-  "status": "WINDOWS_PUBLISHED_MAC_BLOCKED",
+  "status": "PUBLISHED_AND_VERIFIED",
   "source": {
     "repository": "jeep-jim/OSMINOG",
     "sha": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
@@ -2465,7 +2465,7 @@
     "productionStorageChanged": false,
     "avtocenaTouched": false
   },
-  "recordedAt": "2026-11-29T16:33:23.746908+00:00",
+  "recordedAt": "2026-11-29T18:40:52.894893+00:00",
   "diagnostic": {
     "repository": "jeep-jim/OSMINOG",
     "branch": "mouse/646-nora-diagnostic",
@@ -4043,5 +4043,46 @@
     "publisherProtocol": "draft agent mac_blocker; no activation",
     "publishedWindowsUnchanged": true,
     "allSixMacFailuresPreserved": true
+  },
+  "historicalCheckpointStatus": "WINDOWS_PUBLISHED_MAC_BLOCKED",
+  "historicalCheckpointRecordedAt": "2026-11-29T16:33:23.746908+00:00",
+  "historicalFieldsNotice": "The original source/publication fields above retain the prior checkpoint and six failed Mac attempts. The finalRelease field records the later exact per-platform successful outcome.",
+  "finalRelease": {
+    "receipt": "mouse646-public-release.json",
+    "status": "PUBLISHED_AND_VERIFIED",
+    "sourceProvenance": {
+      "mode": "mac646-ci-harness-derivative-v1",
+      "repository": "jeep-jim/OSMINOG",
+      "productBaseAndPublishedWindows": {
+        "repository": "jeep-jim/OSMINOG",
+        "sha": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+        "pr": 232,
+        "merge": "e8f14d233b665b8449fc4e1ad7843f2340a9e550",
+        "tree": "745be972245a396bda6fa6377638ea59c077c827"
+      },
+      "publishedMac": {
+        "source": "ac28a51ccf8504d7788fe69679924fdd7ecd6869",
+        "tree": "1abb6cce7dcf5a054b276d204135f04437506bb9",
+        "sourcePR": 233,
+        "sourceMerge": "42dabec6a2e70e394d478179a09b90f49f261751",
+        "sourceMergedAt": "2026-11-29T17:22:21Z"
+      },
+      "sharedSourceCommitClaimed": false,
+      "productionPayloadByteIdentityScope": "Complete baseline/H ZIP inventories and ASAR trees, exact production bytes and native modules; only two declared CI modules and their derived signature/integrity fields differ."
+    },
+    "publisherMacCommit": "5cf50384718efd3bf78131c84c02dd51a1fd097f",
+    "macPublisherRun": 46291156730,
+    "macPublisherAttempt": 1,
+    "macPublisherJob": 141435655086,
+    "macArtifact": 15323284356,
+    "macArtifactSHA256": "24ed7aa81ae64b9fa9836993ad8d92247dd97ddcf8c9d10ea6f15945477b8693",
+    "freshMacReadersPassed": 16,
+    "freshMacNativeMarkersPassed": 47,
+    "windowsPublisherRun": 46270981247,
+    "windowsUnchanged": true,
+    "publicDownloadsStatus": "PASS",
+    "publicDownloadsFinishedAt": "2026-11-29T18:30:19.920878+00:00",
+    "publishedAssetsStatus": "PASS",
+    "fullReceiptSHA256": "91f298a2c11ca6f50cb7314b52573f9999878ba4a578af8d61e11ef1f8510eb0"
   }
 }

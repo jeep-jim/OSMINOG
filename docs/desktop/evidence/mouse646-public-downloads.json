@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "version": "6.0.46",
+  "status": "PASS",
+  "startedAt": "2026-11-29T18:28:58.485893+00:00",
+  "sourceProvenance": {
+    "mode": "mac646-ci-harness-derivative-v1",
+    "productBase": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+    "macos": {
+      "source": "ac28a51ccf8504d7788fe69679924fdd7ecd6869",
+      "sourceMerge": "42dabec6a2e70e394d478179a09b90f49f261751",
+      "sourcePR": 233
+    },
+    "windows": {
+      "source": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+      "sourceMerge": "e8f14d233b665b8449fc4e1ad7843f2340a9e550",
+      "sourcePR": 232
+    },
+    "derivationManifestSHA256": "092976dd3273e6643a5f2be3040e290ce7cc5539908717d10ede55931c61f452",
+    "windowsPublicationEnabled": false
+  },
+  "scope": "Mac/Windows direct full-byte verification; unchanged Linux metadata only",
+  "packagesSavedToDisk": false,
+  "linuxPackageDownloaded": false,
+  "downloads": [
+    {
+      "platform": "macos",
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.46-mac-arm64.dmg",
+      "expectedSize": 132906840,
+      "expectedSHA256": "3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb",
+      "startedAt": "2026-11-29T18:29:19.614620+00:00",
+      "head": {
+        "status": 200,
+        "length": 132906840,
+        "contentType": "application/octet-stream"
+      },
+      "range": {
+        "status": 206,
+        "contentRange": "bytes 0-31/132906840",
+        "bytes": 32
+      },
+      "status": 200,
+      "bytes": 132906840,
+      "sha256": "3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb",
+      "seconds": 16.136,
+      "finishedAt": "2026-11-29T18:29:43.184205+00:00",
+      "redirects": 0
+    },
+    {
+      "platform": "windows",
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+      "expectedSize": 114883735,
+      "expectedSHA256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+      "startedAt": "2026-11-29T18:29:43.186623+00:00",
+      "head": {
+        "status": 200,
+        "length": 114883735,
+        "contentType": "application/octet-stream"
+      },
+      "range": {
+        "status": 206,
+        "contentRange": "bytes 0-31/114883735",
+        "bytes": 32
+      },
+      "status": 200,
+      "bytes": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+      "seconds": 22.254,
+      "finishedAt": "2026-11-29T18:30:12.939959+00:00",
+      "redirects": 0
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://mouse.black/",
+      "status": 200,
+      "bytes": 60087,
+      "sha256": "3f988922be8c0bea7b58f35a71b8c166463141d22861f85e3b7ec88a0ca5e4d3",
+      "currentDownloadLinks": true
+    },
+    {
+      "url": "https://mouse.black/ru/",
+      "status": 200,
+      "bytes": 60087,
+      "sha256": "3f988922be8c0bea7b58f35a71b8c166463141d22861f85e3b7ec88a0ca5e4d3",
+      "currentDownloadLinks": true
+    },
+    {
+      "url": "https://mouse.black/en/",
+      "status": 200,
+      "bytes": 56197,
+      "sha256": "9585f82557e9eae8c88605d2387c645e2ca4d4789683c4ec94050ce344e6ebb6",
+      "currentDownloadLinks": true
+    }
+  ],
+  "catalog": {
+    "schema": 1,
+    "version": "6.0.46",
+    "files": [
+      {
+        "platform": "macos",
+        "version": "6.0.46",
+        "filename": "Mouse-Browser-6.0.46-mac-arm64.dmg",
+        "url": "/downloads/Mouse-Browser-6.0.46-mac-arm64.dmg",
+        "size": 132906840,
+        "sha256": "3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb"
+      },
+      {
+        "platform": "windows",
+        "version": "6.0.46",
+        "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+        "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+        "size": 114883735,
+        "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+      },
+      {
+        "platform": "linux",
+        "version": "6.0.42",
+        "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+        "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+        "size": 128892006,
+        "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+      }
+    ]
+  },
+  "catalogSHA256": "aa57102c6e7b768cf9b67721eb96ee181700934c6949c84a522267aede37d5bd",
+  "catalogScriptSHA256": "97750f4565aacf22d659938e1e1fa180cbb39d8880456994fe4d2ed14faadd29",
+  "metadataStableAcrossStreaming": true,
+  "finishedAt": "2026-11-29T18:30:19.920878+00:00"
+}
