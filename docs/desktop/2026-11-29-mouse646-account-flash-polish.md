@@ -1,5 +1,15 @@
 # Mouse6.0.46 — account, settings and Flash polish
 
+## Completion — 30 November 2026, KRAT
+
+**Both requested 6.0.46 releases are published and verified.** Windows x64 remains on accepted product source `3b6971d74985c83369549c075ff7d1d8f0c7d432`; Mac arm64 uses the explicitly verified CI-harness derivative `ac28a51ccf8504d7788fe69679924fdd7ecd6869` from [PR233](https://github.com/jeep-jim/OSMINOG/pull/233). This is not a same-source claim. The final Mac [publisher run46291156730](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46291156730), attempt1, job `141435655086`, publisher `5cf50384718efd3bf78131c84c02dd51a1fd097f`, completed successfully with fresh installed acceptance and anonymous published updater downloads from45 and29. Independent Mac/Windows website full-byte checks passed at18:32:32UTC on29November; Linux remains6.0.42.
+
+The [completion report](2026-11-30-mouse646-release-completion.md), [compact machine proof](evidence/mouse646-release-completion.json), [public download receipt](evidence/mouse646-public-downloads.json), and [current progress with preserved history](evidence/mouse646-publication-progress.json) are authoritative for the final state. The six earlier Mac failures below remain failures; their unproven causes are not declared fixed. The fallback6.0.47 work was not published. No claim is made that the owner's physical notebooks were remotely upgraded or inspected.
+
+## Historical checkpoints — preserved below
+
+The following text records the earlier state at its stated time. Its blocked/pending statuses do not describe the completed release above.
+
 Status: implementation and exact source acceptance complete; Windows46 publisher and full Windows website mirror verification passed, while fresh Mac publication acceptance remains blocked. Mac is still publicly45; Linux remains6.0.42. **This is an interim checkpoint, not completion of both releases.** Owner explicitly requested46 on macOSarm64 and Windowsx64 on29November2026. The previous45 release is recorded in [its completion report](2026-11-29-mouse645-macos-windows-release.md). Current machine evidence is linked from [publication progress](evidence/mouse646-publication-progress.json).
 
 ## Interim publication checkpoint — 29 November 2026

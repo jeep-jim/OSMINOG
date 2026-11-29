@@ -1,0 +1,594 @@
+{
+  "schema": 1,
+  "version": "6.0.46",
+  "status": "PASS",
+  "bothPlatformReleaseComplete": true,
+  "recordedAt": "2026-11-29T18:32:32.764498+00:00",
+  "scope": "Published macOS arm64 and Windows x64 6.0.46; immutable source, fresh installed receipts and public download verification",
+  "productBase": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+  "actualSources": {
+    "macos": "ac28a51ccf8504d7788fe69679924fdd7ecd6869",
+    "windows": "3b6971d74985c83369549c075ff7d1d8f0c7d432"
+  },
+  "sameSourceAcrossPlatforms": false,
+  "publicVersions": {
+    "macos": "6.0.46",
+    "windows": "6.0.46",
+    "linux": "6.0.42"
+  },
+  "macSourceAcceptance": {
+    "source": "ac28a51ccf8504d7788fe69679924fdd7ecd6869",
+    "run": 46285912007,
+    "sourceAttempt": 1,
+    "sourceJob": 141418379407,
+    "artifact": 15320324557,
+    "archiveSHA256": "15ba1d1dcdaa19f45049442bf55c15765c223f3a0eede7436eed4da406cf1087",
+    "verificationArtifact": 15320852452,
+    "verificationSHA256": "8a7ee4cbcf8ae21313f2bf4f6dd686555768fa2ce933dd361f26098d60fe64d2",
+    "packages": {
+      "Mouse-Browser-6.0.46-mac-arm64.zip": {
+        "size": 132951504,
+        "sha256": "199395bc69b7c826fdb548e6cb3a0ca0f9d46e888135dbf21886bc87a4dea0de"
+      },
+      "Mouse-Browser-6.0.46-mac-arm64.dmg": {
+        "size": 132906840,
+        "sha256": "3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb"
+      }
+    },
+    "sourcePR": 233,
+    "sourceMerge": "42dabec6a2e70e394d478179a09b90f49f261751",
+    "repository": "jeep-jim/OSMINOG",
+    "tree": "1abb6cce7dcf5a054b276d204135f04437506bb9",
+    "runURL": "https://github.com/jeep-jim/OSMINOG/actions/runs/46285912007",
+    "conclusion": "success",
+    "artifactBytes": 265319766,
+    "verificationArtifactBytes": 123768691
+  },
+  "macHarnessDerivative": {
+    "mode": "mac646-ci-harness-derivative-v1",
+    "contractPR": 118,
+    "activationPR": 119,
+    "definitionPublisher": "5cf50384718efd3bf78131c84c02dd51a1fd097f",
+    "completeAppEntries": 659,
+    "completeASAREntries": 797,
+    "changedASARFiles": [
+      "mouse-637-features-smoke.cjs",
+      "mouse-645-account-smoke.cjs"
+    ],
+    "nativeModulesAndFrameworksByteIdentical": true,
+    "productionPayloadByteIdentical": true,
+    "derivedIntegrityAndSignatureDataVerifiedSeparately": true,
+    "audit": {
+      "file": "offline-production-payload.json",
+      "bytes": 485263,
+      "sha256": "0e08c5c5abe85a53b925f5992cbcfee1ba5502340efa9aa39de4b82ead093baf"
+    },
+    "wholeInstallerByteIdentityClaimed": false
+  },
+  "macos": {
+    "status": "PASS",
+    "source": "ac28a51ccf8504d7788fe69679924fdd7ecd6869",
+    "sourcePR": 233,
+    "sourceMerge": "42dabec6a2e70e394d478179a09b90f49f261751",
+    "productBase": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+    "publisher": {
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "5cf50384718efd3bf78131c84c02dd51a1fd097f",
+      "activationPR": 119,
+      "run": 46291156730,
+      "attempt": 1,
+      "job": 141435655086,
+      "conclusion": "success",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46291156730",
+      "completedAt": "2026-11-29T18:26:03Z"
+    },
+    "artifact": {
+      "id": 15323284356,
+      "bytes": 121622371,
+      "sha256": "24ed7aa81ae64b9fa9836993ad8d92247dd97ddcf8c9d10ea6f15945477b8693",
+      "files": 1149,
+      "uncompressedBytes": 214066282,
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46291156730/artifacts/15323284356"
+    },
+    "packages": {
+      "Mouse-Browser-6.0.46-mac-arm64.zip": {
+        "size": 132951504,
+        "sha256": "199395bc69b7c826fdb548e6cb3a0ca0f9d46e888135dbf21886bc87a4dea0de"
+      },
+      "Mouse-Browser-6.0.46-mac-arm64.dmg": {
+        "size": 132906840,
+        "sha256": "3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb"
+      }
+    },
+    "release": {
+      "id": 462565158,
+      "tag": "quadro-macos-v6.0.46-arm64",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.46-arm64",
+      "draft": false,
+      "publishedAt": "2026-11-29T18:24:39Z",
+      "assets": [
+        {
+          "id": 809398256,
+          "name": "Mouse-Browser-6.0.46-mac-arm64.dmg",
+          "size": 132906840,
+          "digest": "sha256:3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.46-arm64/Mouse-Browser-6.0.46-mac-arm64.dmg"
+        },
+        {
+          "id": 809398528,
+          "name": "Mouse-Browser-6.0.46-mac-arm64.zip",
+          "size": 132951504,
+          "digest": "sha256:199395bc69b7c826fdb548e6cb3a0ca0f9d46e888135dbf21886bc87a4dea0de",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.46-arm64/Mouse-Browser-6.0.46-mac-arm64.zip"
+        },
+        {
+          "id": 809399046,
+          "name": "mouse-build.json",
+          "size": 21503,
+          "digest": "sha256:6570140bedb7da453342b46a71ae0a5cfc4ba819dbabad20d53623282d8602ba",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.46-arm64/mouse-build.json"
+        },
+        {
+          "id": 809398760,
+          "name": "Quadro-Browser-6.0.46-mac-arm64.dmg",
+          "size": 132906840,
+          "digest": "sha256:3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.46-arm64/Quadro-Browser-6.0.46-mac-arm64.dmg"
+        },
+        {
+          "id": 809399009,
+          "name": "SHA256SUMS.txt",
+          "size": 304,
+          "digest": "sha256:e7eae58cfa635bfe6233c36fe7944baff4d9c8fa7a4fc2741cd14810794b4019",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.46-arm64/SHA256SUMS.txt"
+        }
+      ]
+    },
+    "channel": {
+      "commit": "1fbc5e1d63e8f51f54e1f4355e9126c452713136",
+      "changedFiles": [
+        "channels/mouse/macos-arm64.json"
+      ],
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+      "value": {
+        "schema": 1,
+        "platform": "darwin",
+        "arch": "arm64",
+        "version": "6.0.46",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.46-arm64/Mouse-Browser-6.0.46-mac-arm64.dmg",
+        "size": 132906840,
+        "digest": "sha256:3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb",
+        "publishedAt": "2026-11-29T18:24:39Z"
+      }
+    },
+    "nativeEnvironment": {
+      "schema": 1,
+      "scope": "fresh-installed-publisher",
+      "runnerLabel": "macos-26",
+      "platform": "Darwin",
+      "architecture": "arm64",
+      "macOS": "26.7.2",
+      "macOSBuild": "25G332",
+      "imageOS": "macos26",
+      "imageVersion": "20261123.0526.1",
+      "source": "ac28a51ccf8504d7788fe69679924fdd7ecd6869",
+      "publisherCommit": "5cf50384718efd3bf78131c84c02dd51a1fd097f",
+      "run": "46291156730",
+      "attempt": "1",
+      "job": "mouse-release",
+      "priorMacOS15FailuresRetained": true,
+      "macOS15FailureFixedClaimed": false
+    },
+    "freshInstalledAcceptance": true,
+    "anonymousPublishedUpdater45Download": true,
+    "anonymousPublishedUpdater29Download": true,
+    "websiteFullDownload": {
+      "platform": "macos",
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.46-mac-arm64.dmg",
+      "expectedSize": 132906840,
+      "expectedSHA256": "3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb",
+      "startedAt": "2026-11-29T18:30:54.176937+00:00",
+      "head": {
+        "status": 200,
+        "length": 132906840,
+        "contentType": "application/octet-stream"
+      },
+      "range": {
+        "status": 206,
+        "contentRange": "bytes 0-31/132906840",
+        "bytes": 32
+      },
+      "status": 200,
+      "bytes": 132906840,
+      "sha256": "3891072a05cebe2e571f669150dfb0911b039942ec80e8465372e562a56c89cb",
+      "seconds": 44.118,
+      "finishedAt": "2026-11-29T18:31:45.199874+00:00",
+      "redirects": 0
+    },
+    "rawReceiptBindings": {
+      "mouse-build.json": {
+        "file": "mouse-build.json",
+        "bytes": 21503,
+        "sha256": "6570140bedb7da453342b46a71ae0a5cfc4ba819dbabad20d53623282d8602ba"
+      },
+      "RELEASE_RESULT.json": {
+        "file": "RELEASE_RESULT.json",
+        "bytes": 1784,
+        "sha256": "cdd3e82a7d3b48d37e78b2cc72774bf553fbc165db8e5faec7a0d1a569a18c37"
+      },
+      "CHANNEL_RESULT.json": {
+        "file": "CHANNEL_RESULT.json",
+        "bytes": 370,
+        "sha256": "2987c9293259b562c8bf38cd50665985f717ecdf723b67e0c995307c185647c3"
+      },
+      "channel-verification.json": {
+        "file": "channel-verification.json",
+        "bytes": 364,
+        "sha256": "974947f49e1c08b2f981fa7e0434a4a02361c72a085994e3b083a439c1253c3d"
+      },
+      "mouse-637-public-channel-verification.json": {
+        "file": "mouse-637-public-channel-verification.json",
+        "bytes": 655,
+        "sha256": "9d143f36e51ee0820327802c6d45b6fa36b54f60ee5247541f1ba959e18d56da"
+      },
+      "mouse-645-public-readiness-publish.json": {
+        "file": "mouse-645-public-readiness-publish.json",
+        "bytes": 537,
+        "sha256": "efb3b08672d1aabca03dbe9e738c079ed12010d08112f3cb140a3f53ec7282f5"
+      },
+      "mouse-645-public-readiness-channel.json": {
+        "file": "mouse-645-public-readiness-channel.json",
+        "bytes": 537,
+        "sha256": "a0a21a8071a67b3bf7dde8cb905ac55b8f119e81566623ab1d136a3cbd18ca17"
+      },
+      "mouse-637-keychain.json": {
+        "file": "mouse-637-keychain.json",
+        "bytes": 544,
+        "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+      },
+      "mouse646-harness-installed-bundle.json": {
+        "file": "mouse646-harness-installed-bundle.json",
+        "bytes": 179061,
+        "sha256": "26a1973d047f5926965745605140da91a26bbd574314711100fb6aad057a0791"
+      }
+    }
+  },
+  "windows": {
+    "status": "PASS",
+    "source": "3b6971d74985c83369549c075ff7d1d8f0c7d432",
+    "sourcePR": 232,
+    "sourceMerge": "e8f14d233b665b8449fc4e1ad7843f2340a9e550",
+    "publisher": {
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "cf3af76e9a28964c4bcb31108c9b2dcd5ba405e1",
+      "run": 46270981247,
+      "attempt": 1,
+      "job": 141372193802,
+      "conclusion": "success",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981247"
+    },
+    "artifact": {
+      "id": 15316675365,
+      "name": "mouse646-windows-release-verification-1",
+      "size": 142339669,
+      "archiveSHA256": "87517af04a0178c8ccbfc829a106f8f78fbfe07cdac4b3e0cbd8571f72792847",
+      "fullArchiveVerified": true
+    },
+    "package": {
+      "name": "Mouse-Browser-6.0.46-Windows-x64.exe",
+      "size": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+    },
+    "release": {
+      "id": 462433838,
+      "tag": "mouse-windows-v6.0.46-x64",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-windows-v6.0.46-x64",
+      "draft": false,
+      "publishedAt": "2026-11-29T15:04:04Z",
+      "assets": [
+        {
+          "id": 808776039,
+          "name": "Mouse-Browser-6.0.46-Windows-x64.exe",
+          "size": 114883735,
+          "digest": "sha256:28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/Mouse-Browser-6.0.46-Windows-x64.exe"
+        },
+        {
+          "id": 808776276,
+          "name": "mouse-windows-build.json",
+          "size": 42711,
+          "digest": "sha256:da333079f08bc82a3197bc556c1ca2713e591c29e76c9fa1c1c7f1ec7692faeb",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/mouse-windows-build.json"
+        },
+        {
+          "id": 808776308,
+          "name": "mouse-windows-verification.json",
+          "size": 25491,
+          "digest": "sha256:5195125d8428acd78e2ac3c2401f781e5132f2c6fc0b3b7604293edf61950630",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/mouse-windows-verification.json"
+        },
+        {
+          "id": 808776248,
+          "name": "SHA256SUMS.txt",
+          "size": 103,
+          "digest": "sha256:a4f7ed2b496d64d5489729170b4bbfdce90a717a01955c6d7f6098c08afe7aea",
+          "state": "uploaded",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/SHA256SUMS.txt"
+        }
+      ]
+    },
+    "channel": {
+      "commit": "d45037bdf03b1ea4b8f279ac5582dbacd3464e5d",
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+      "value": {
+        "schema": 1,
+        "version": "6.0.46",
+        "platform": "win32",
+        "arch": "x64",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/Mouse-Browser-6.0.46-Windows-x64.exe",
+        "size": 114883735,
+        "digest": "sha256:28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+        "publishedAt": "2026-11-29T15:04:04Z"
+      }
+    },
+    "freshInstalledAcceptance": true,
+    "publishedBytesUnchanged": true,
+    "websiteFullDownload": {
+      "platform": "windows",
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+      "expectedSize": 114883735,
+      "expectedSHA256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+      "startedAt": "2026-11-29T18:31:45.203223+00:00",
+      "head": {
+        "status": 200,
+        "length": 114883735,
+        "contentType": "application/octet-stream"
+      },
+      "range": {
+        "status": 206,
+        "contentRange": "bytes 0-31/114883735",
+        "bytes": 32
+      },
+      "status": 200,
+      "bytes": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+      "seconds": 31.863,
+      "finishedAt": "2026-11-29T18:32:24.551574+00:00",
+      "redirects": 0
+    },
+    "historicalCheckpoint": "mouse646-publication-progress.json#/history/interimCheckpoint/publication/windows"
+  },
+  "independentVerification": {
+    "source": {
+      "status": "PASS",
+      "proofGroups": 18,
+      "workflowMarkers": 79,
+      "rawFiles": 1092,
+      "audit": {
+        "file": "offline-source-audit.json",
+        "bytes": 197376,
+        "sha256": "5761462b20ba97cf1c9e7c727cdf29bef49641d0d5ad7cf3ddf352bac311887a"
+      },
+      "originalAuditMarkerFormatErrorPreserved": true,
+      "readerPredicatesChanged": false
+    },
+    "freshNativeMarkers": {
+      "status": "PASS",
+      "count": 47,
+      "workflowSHA256": "ddde80fbc3d494ac48e211cca0bdfb8ac668148eb89b5d5f74dcd2149e70319c",
+      "audit": {
+        "file": "native-markers-audit.json",
+        "bytes": 12792,
+        "sha256": "0feece8861f8f058efbf9cf9fb62d665f478df711c2b28b5e841382304d62826"
+      }
+    },
+    "freshAccountUI": {
+      "status": "PASS",
+      "rawFiles": 91,
+      "accountChecks": 9,
+      "installedProcesses": 14,
+      "logicalDevices": 2,
+      "uiChecks": 4,
+      "uiCaptures": 6,
+      "audit": {
+        "file": "account-ui-audit.json",
+        "bytes": 18237,
+        "sha256": "aeaa8b3df49c00a658cf7102a5739a9292b5cf97b46d66b800c2d65970c3706d"
+      },
+      "accountResult": {
+        "file": "account-independent.json",
+        "bytes": 11196,
+        "sha256": "895b7ad445f748121fbb55c4c11d53b75f86c88068c48742aa4e0e1a19cfe1b1"
+      },
+      "uiResult": {
+        "file": "ui-independent.json",
+        "bytes": 4789,
+        "sha256": "0ae57938a1f333280fe2ec28919330016317d8bc003b8be102be9c63b1248467"
+      }
+    },
+    "freshUpdaterProfileKeychainPerformance": {
+      "status": "PASS",
+      "rawFiles": 182,
+      "checks": [
+        "environment",
+        "profile45to46",
+        "nativeButtonsAndFullKeychain",
+        "ownerAndPerformance",
+        "retained29Marker",
+        "installedBundle",
+        "installedPublicationProvenance",
+        "archivedPublicReceipts"
+      ],
+      "audit": {
+        "file": "core-independent.json",
+        "bytes": 181607,
+        "sha256": "08963eb3ee627cd486c805d7f94156e1789a4dae3469c1bde61e7aeafeeb3763"
+      },
+      "readers": {
+        "mouse646-upgrade-evidence.py": "8334386615969dcfda87916e6c7a84c1aa789798bc448493e1669f2d138bc918",
+        "mouse646-update-button-evidence.py": "8efd0a1dbe74053b10907134e65816278b40e352ad9d0151c086bc15f961c5c7",
+        "mouse646-owner-feedback-evidence.py": "b24067e8ef5061219964eee1ea24d91854b03d08a9b7882e84be110342ce530f",
+        "mouse646-harness-payload.py": "cd8e0401dc9aadfd7989cd939da51752d0a78b9deb9d10f14f9c3ab0102c729d"
+      },
+      "keychainScope": {
+        "enabled": true,
+        "boundary": "oldWrite -> native45 -> native46 -> newRead",
+        "oldWriteInsideScope": true,
+        "newReadBeforeRestore": true
+      },
+      "keychain": {
+        "testOnly": true,
+        "loginKeychainModified": false,
+        "ok": true,
+        "restored": true,
+        "ownedKeychainRemoved": true,
+        "scenarioSucceeded": true,
+        "ownedProcessesExitedBeforeRestore": true,
+        "restoredAfterRemoval": true,
+        "cleanupSucceeded": true,
+        "cleanupErrors": []
+      },
+      "nativeExitsVerified": true
+    },
+    "freshVisual": {
+      "status": "PASS",
+      "captures": 2,
+      "audit": {
+        "file": "root-visual-audit.json",
+        "bytes": 1291,
+        "sha256": "da6d9fc2a7fb0ff34eabe7e65bdcf04303192328db1d72172e9262d41aed64e4"
+      }
+    },
+    "sourceRTC": {
+      "status": "PASS",
+      "sourceOnly": true,
+      "freshPhysicalRTCClaimed": false,
+      "run": 46285902606,
+      "attempt": 1,
+      "job": 141418348036,
+      "artifact": 15319873739,
+      "artifactBytes": 1262432,
+      "archiveSHA256": "09c996e60c1f15863dd4c0fe46668e7b4704b30c14a93f9bdbc006f67c7ea7e0",
+      "jobsPassed": 6,
+      "phases": 9,
+      "audit": {
+        "file": "rtc-facts.json",
+        "bytes": 6556,
+        "sha256": "fd06e7f85c84d11d737b33a75ef633b7ac6faff61d875eb9f74d66642c41eeb2"
+      }
+    },
+    "nativeApplicationsRerunDuringOfflineReplay": false
+  },
+  "publicServices": {
+    "beforePublish": {
+      "schema": 1,
+      "checkedAt": "2026-11-29T18:19:53.897885+00:00",
+      "website": {
+        "status": 200,
+        "ok": true
+      },
+      "identity": {
+        "status": 200,
+        "json": true,
+        "ok": true,
+        "pinnedIssuerMatches": true
+      },
+      "broker": {
+        "status": 404,
+        "json": true,
+        "ok": true
+      },
+      "stun": {
+        "host": "mouse.black",
+        "port": 3478,
+        "transport": "udp",
+        "ok": true,
+        "responseBytes": 40,
+        "attempts": 1
+      },
+      "accountsCreated": 0,
+      "transferRoomsCreated": 0,
+      "filesUploaded": 0,
+      "ready": true
+    },
+    "beforeChannel": {
+      "schema": 1,
+      "checkedAt": "2026-11-29T18:25:37.463530+00:00",
+      "website": {
+        "status": 200,
+        "ok": true
+      },
+      "identity": {
+        "status": 200,
+        "json": true,
+        "ok": true,
+        "pinnedIssuerMatches": true
+      },
+      "broker": {
+        "status": 404,
+        "json": true,
+        "ok": true
+      },
+      "stun": {
+        "host": "mouse.black",
+        "port": 3478,
+        "transport": "udp",
+        "ok": true,
+        "responseBytes": 40,
+        "attempts": 1
+      },
+      "accountsCreated": 0,
+      "transferRoomsCreated": 0,
+      "filesUploaded": 0,
+      "ready": true
+    }
+  },
+  "publicDownloadReceipt": {
+    "file": "mouse646-public-downloads.json",
+    "sha256": "46b70cbf4379d5ebbba97d4008f4b66c25ff3078e57c403f27fe7bef10280698",
+    "status": "PASS",
+    "finishedAt": "2026-11-29T18:32:32.764498+00:00",
+    "metadataStableAcrossStreaming": true,
+    "macAndWindowsFullBytesVerified": true,
+    "linuxPackageDownloaded": false
+  },
+  "publicMetadata": {
+    "receiptSHA256": "81690f73d530fa86a3a8bab5a0f796864edbbfcba13102fe8c6144ad5885f9c7",
+    "observedAt": "2026-11-29 18:28:41 UTC",
+    "channelCommit": {
+      "sha": "1fbc5e1d63e8f51f54e1f4355e9126c452713136",
+      "parents": [
+        "5cf50384718efd3bf78131c84c02dd51a1fd097f"
+      ],
+      "changedFiles": [
+        "channels/mouse/macos-arm64.json"
+      ]
+    },
+    "oldPinsOwnersRuntimeUnchanged": true
+  },
+  "history": {
+    "file": "mouse646-publication-progress.json",
+    "previousMacFailuresRetained": 6,
+    "previousFailuresReclassifiedAsPass": false,
+    "macOS15FailureRootCauseFixedClaimed": false,
+    "fallback647Published": false
+  },
+  "limitations": {
+    "physicalOwnerDevicesVerified": false,
+    "wan100GBTransferVerified": false,
+    "macDeveloperIDNotarized": false,
+    "macTouchIDEntitlement": false,
+    "windowsSigned": false,
+    "linuxRebuiltOrDownloaded": false,
+    "productionStorageChangedForCIKeychain": false,
+    "avtocenaTouched": false
+  }
+}
