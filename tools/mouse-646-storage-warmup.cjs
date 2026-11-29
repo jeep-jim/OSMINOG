@@ -4,15 +4,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=r
 const {connect,evaluate}=require('./mouse-646-settings-diagnostic.cjs');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
-function packagedIdentity(){
- const r=globalThis.require||(process.mainModule&&process.mainModule.require.bind(process.mainModule));
- // Electron's patched fs treats app.asar as a virtual directory. Read the
- // actual archive through original-fs; do not disable ASAR support globally.
- const e=r('electron'),f=r('original-fs'),p=r('node:path'),c=r('node:crypto');
+function nativeIdentity(){
+ const r=globalThis.require||(process.mainModule&&process.mainModule.require.bind(process.mainModule)),e=r('electron'),f=r('original-fs'),p=r('node:path'),c=r('node:crypto');
  const hash=file=>c.createHash('sha256').update(f.readFileSync(file)).digest('hex');
- return{pid:process.pid,executable:f.realpathSync(process.execPath),packaged:e.app.isPackaged,
-  version:e.app.getVersion(),profile:e.app.getPath('userData'),sessionData:e.app.getPath('sessionData'),
-  executableSHA256:hash(process.execPath),asarSHA256:hash(p.join(process.resourcesPath,'app.asar'))};
+ return{pid:process.pid,executable:f.realpathSync(process.execPath),packaged:e.app.isPackaged,version:e.app.getVersion(),
+  profile:e.app.getPath('userData'),sessionData:e.app.getPath('sessionData'),executableSHA256:hash(process.execPath),
+  asarSHA256:hash(p.join(process.resourcesPath,'app.asar'))};
 }
 
 function nativeRoundtrip(){
@@ -49,7 +46,7 @@ async function main(input){
   client=await connect(target.webSocketDebuggerUrl,facts.inspector);
   const rq='(globalThis.require||(process.mainModule&&process.mainModule.require.bind(process.mainModule)))';
   await until(()=>evaluate(client,`(async()=>{const e=${rq}('electron');if(!e.app.isReady())return false;const w=e.BrowserWindow.getAllWindows().find(w=>!w.isDestroyed()&&/\\/mouse\\/index\\.html$/.test(w.webContents.getURL()));if(!w)return false;return w.webContents.executeJavaScript('document.documentElement.dataset.mouseReady==="true"');})()`,'warmup-shell-ready'),'Unchanged46 ready shell',30000);
-  facts.identity=await evaluate(client,'('+packagedIdentity.toString()+')()','exact-packaged46-identity');
+  facts.identity=await evaluate(client,'('+nativeIdentity.toString()+')()','exact-packaged46-identity');
   assert.equal(facts.identity.pid,child.pid);assert.equal(facts.identity.executable,input.executable);assert.equal(facts.identity.packaged,true);assert.equal(facts.identity.version,'6.0.46');assert.equal(facts.identity.profile,input.profile);
   assert.equal(facts.identity.executableSHA256,input.executableSHA256);assert.equal(facts.identity.asarSHA256,input.asarSHA256);
   facts.stage='native-storage-roundtrip';await save();
@@ -71,5 +68,5 @@ async function main(input){
  console.log('MOUSE_646_NATIVE_STORAGE_WARMUP_OBSERVED');
 }
 
-module.exports={nativeRoundtrip,packagedIdentity};
+module.exports={nativeIdentity,nativeRoundtrip};
 if(require.main===module)main(JSON.parse(process.argv[2]||'{}')).catch(error=>{console.error(error);process.exitCode=1;});

@@ -81,7 +81,7 @@ def live_group(group):
     return rows
 
 
-def run_owned_driver(argv, env, filename, timeout, scope, facts):
+def run_owned_driver(argv, env, filename, timeout, scope, facts, before_confirm=None):
     """The one scoped diagnostic driver owns a new session and all its children.
 
     Its bounded group cleanup completes before the keychain context restores any
@@ -128,23 +128,11 @@ def run_owned_driver(argv, env, filename, timeout, scope, facts):
         facts['cleanupSignals'] = cleanup
         facts['elapsedMs'] = round((time.monotonic() - start) * 1000)
         facts['logSHA256'] = U.sha256(filename)
+        U.require(facts['processGroupExited'], 'Owned diagnostic app children did not exit before keychain restoration')
+        if before_confirm is not None:
+            before_confirm()
         if facts['processGroupExited'] and scope is not None:
             scope.confirm_processes_exited()
-        U.require(facts['processGroupExited'], 'Owned diagnostic app children did not exit before keychain restoration')
-
-
-def confirm_native_exit(processes, scope, facts):
-    # A process-group exit alone does not establish that a detached native
-    # helper exited. Leave deletion unconfirmed if the independent inventory
-    # fails or finds a remaining process.
-    if scope is not None:
-        scope.processes_started()
-    facts['nativeProcessInventory']['afterDriver'] = processes.snapshot()
-    U.require(facts['nativeProcessInventory']['afterDriver'] == []
-              and facts['driver'].get('processGroupExited') is True,
-              'Published45 driver left a live owned process before keychain restoration')
-    if scope is not None:
-        scope.confirm_processes_exited()
 
 
 def main(argv=None):
@@ -191,6 +179,8 @@ def main(argv=None):
                 facts['warmup']['observation'] = receipt
                 U.require(facts['warmup']['process']['exitCode'] == 0 and receipt.get('completed') is True
                           and receipt.get('roundtrip', {}).get('matches') is True and receipt.get('childExited') is True
+                          and receipt.get('roundtrip', {}).get('nativeSafeStorage') is True
+                          and receipt.get('releaseAcceptance') is False and receipt.get('nativeAccountAcceptance') is False
                           and receipt.get('exit', {}).get('code') == 0 and receipt.get('exit', {}).get('signal') is None,
                           'Minimal original native46 storage roundtrip and normal exit must finish')
             else:
@@ -232,13 +222,14 @@ def main(argv=None):
         processes = P.MacOwnedUpdateProcesses(config, root, env)
         facts['nativeProcessInventory'] = {'beforeDriver': processes.snapshot()}
         U.require(facts['nativeProcessInventory']['beforeDriver'] == [], 'Published45 writer left a live owned bundle process')
+        def confirm_inventory():
+            facts['nativeProcessInventory']['afterDriver'] = processes.snapshot()
+            U.require(facts['nativeProcessInventory']['afterDriver'] == [],
+                      'Published45 driver left a live owned bundle process before keychain restoration')
         with context as scope:
             argv = [node, str(TOOLS / 'mouse-646-settings-diagnostic.cjs'), json.dumps(config)]
             facts['driver'] = {}
-            try:
-                run_owned_driver(argv, env, output / 'driver.log', 150, scope, facts['driver'])
-            finally:
-                confirm_native_exit(processes, scope, facts)
+            run_owned_driver(argv, env, output / 'driver.log', 150, scope, facts['driver'], confirm_inventory)
             receipt = output / 'settings-observation.json'
             if receipt.exists():
                 facts['observation'] = json.loads(receipt.read_text(encoding='utf-8'))

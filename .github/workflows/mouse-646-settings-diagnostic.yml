@@ -1,7 +1,7 @@
 name: Mouse646 isolated Settings and unit diagnostics
 on:
   push:
-    branches: ['mouse/646-mac-settings-diagnostic']
+    branches: ['mouse/646-keychain-final-diagnostic']
   workflow_dispatch:
 permissions:
   contents: read

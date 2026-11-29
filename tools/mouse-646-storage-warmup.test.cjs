@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),crypto=require('node:crypto');
-const {nativeRoundtrip,packagedIdentity}=require('./mouse-646-storage-warmup.cjs');
+const {nativeIdentity,nativeRoundtrip}=require('./mouse-646-storage-warmup.cjs');
 function invoke(storage){return vm.runInNewContext('('+nativeRoundtrip.toString()+')()',{require:name=>name==='electron'?{safeStorage:storage}:require(name),Buffer});}
 test('roundtrip emits only boolean and size metadata, with no synthetic nonce or ciphertext',()=>{
  let text,cipher;const calls=[];
@@ -17,23 +17,17 @@ test('mismatched decryption cannot complete and wipes the synthetic ciphertext',
 test('native failure is not transformed into successful diagnostic metadata',()=>{
  const failure=Error('synthetic native rejection');assert.throws(()=>invoke({isEncryptionAvailable:()=>true,encryptString(){throw failure;}}),error=>error===failure);
 });
-test('packaged identity hashes exact archive bytes without Electron virtual ASAR filesystem',()=>{
- const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'mouse646-asar-'));
+test('packaged identity hashes raw archive bytes without Electron virtual-ASAR fs',()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),root=fs.mkdtempSync(path.join(os.tmpdir(),'mouse646-archive-'));
  try{
-  const executable=path.join(root,'Mouse'),archive=Buffer.from('synthetic raw ASAR archive bytes');
-  fs.writeFileSync(executable,'synthetic executable');fs.writeFileSync(path.join(root,'app.asar'),archive);
-  const modules=[];
-  const result=vm.runInNewContext('('+packagedIdentity.toString()+')()',{
-   process:{pid:43210,execPath:executable,resourcesPath:root},
-   require:name=>{modules.push(name);if(name==='node:fs')throw Error('Electron ASAR virtual filesystem cannot read the archive itself');
-    if(name==='original-fs')return fs;
-    if(name==='electron')return{app:{isPackaged:true,getVersion:()=> '6.0.46',getPath:()=>root}};
-    return require(name);}
-  });
-  assert.ok(modules.includes('original-fs'));assert.ok(!modules.includes('node:fs'));
-  assert.equal(result.asarSHA256,crypto.createHash('sha256').update(archive).digest('hex'));
-  assert.equal(result.executableSHA256,crypto.createHash('sha256').update('synthetic executable').digest('hex'));
-  assert.equal(result.executable,fs.realpathSync(executable));
+  const executable=path.join(root,'Mouse'),archive=path.join(root,'app.asar');fs.writeFileSync(executable,'fixture-executable');fs.writeFileSync(archive,'fixture-archive-raw-bytes');
+  const calls=[],app={isPackaged:true,getVersion:()=> '6.0.46',getPath:key=>path.join(root,key)};
+  const result=vm.runInNewContext('('+nativeIdentity.toString()+')()',{process:{pid:123,execPath:executable,resourcesPath:root},require:name=>{
+   calls.push(name);if(name==='electron')return{app};if(name==='original-fs')return fs;
+   if(name==='node:fs'||name==='fs')return{...fs,readFileSync(){throw Error('Electron virtual ASAR root is not a file');}};return require(name);
+  }});
+  assert.equal(result.asarSHA256,crypto.createHash('sha256').update(fs.readFileSync(archive)).digest('hex'));
+  assert.equal(result.executableSHA256,crypto.createHash('sha256').update(fs.readFileSync(executable)).digest('hex'));
+  assert.equal(result.pid,123);assert.equal(result.packaged,true);assert.ok(calls.includes('original-fs'));assert.ok(!calls.includes('node:fs'));
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
