@@ -22,21 +22,53 @@ Publisher Keychain receipt validation was completed in [PR114](https://github.co
 
 The [website catalog](https://mouse.black/downloads.json) identifies Windows46, Mac45 and Linux42; its observed Last-Modified is **29 November2026,15:12:57UTC**. The [Windows mirror EXE](https://mouse.black/downloads/Mouse-Browser-6.0.46-Windows-x64.exe) was independently verified at15:14UTC: HEAD200, full GET200 with exactly114883735 bytes and the SHA256 above, and Range206 for bytes0–1023. The1024-byte prefix matches the full download; no redirects occurred. The receipt is retained in the linked publication progress evidence. This public mirror PASS applies to Windows only; Mac and Linux installer bytes were not downloaded in that check. The reason for the earlier catalog lag is not established.
 
-### Mac remains publicly45
+### macOS 15: four preserved publisher failures; Mac remains publicly45
 
-[Mac publisher46270981212](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981212) has three preserved failed attempts on the same accepted package and criteria:
+[Mac publisher46270981212](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981212) has four preserved failed attempts on the same accepted package and criteria:
 
 | Attempt | Job | Fresh acceptance result |
 | --- | --- | --- |
 | 1 | `141372234567` | Account stage0 `guest-register-a`: `Account fixture timeout: account Nora fully open`. Artifact `15314228731`. |
 | 2 | `141376374159` | Account PASS:14 installed processes and2 logical devices. Later20-page performance comparison failed. Artifact `15314877798`. |
 | 3 | `141382298122` | Same account stage0 Nora-open timeout; performance comparison was not reached. Artifact `15315683490`. |
+| 4 | `141394823567` | Account14-process and identity PASS; later20-page performance comparison failed. Artifact `15318000897`. |
 
 In attempt2 the20-page median was **141.040833ms** against the unchanged predecessor45 median **56.390458ms** plus one frame (`1000/60ms`), giving a limit of **73.057125ms** and an excess of **67.983708ms**. The50-page median **47.549125ms** was within its **58.949208ms** limit. Both stress sequences completed and restored their state; the comparison rejected the recorded timings. No timing budget, assertion or native-click requirement was weakened.
 
+A later externally observed attempt 4 started at 15:26:16 UTC (job 15:26:21 UTC); its initiator is not established, and this working team did not request it. The native step failed at 15:42:37 UTC; the job completed at 15:42:49 UTC. The 20-page median was **105.110834 ms** against predecessor 45 **73.604625 ms** plus `1000/60 ms`: limit **90.271292 ms**, excess **14.839542 ms**. The 50-page median **61.525084 ms** was within **85.720833 ms** (baseline **69.054166 ms**). Account acceptance independently passed all 14 installed processes; stage 0 completed in 8115 ms with Nora ready. Identity acceptance also passed. Publication and channel steps were skipped; the performance cause is not established.
+
+The complete archives for all four failed attempts were verified against their artifact metadata:
+
+| Attempt/artifact | Bytes | SHA256 |
+| --- | ---: | --- |
+|1/15314228731|1161302|`f3cd365b835d4c089de0fdc9a107a40050765974229bba7b017dcb72163a969d`|
+|2/15314877798|58610316|`fc9c87eecb36605a0911bc47363ce42ff8d351c3776195cb749e7920837ae4cf`|
+|3/15315683490|1161343|`3119fd5a1191dce77ce72416bb5617c58ef3a9dea657109981195f3155524dc0`|
+|4/15318000897|59130212|`134442811257af32bdf9a356de16cc5c2e25b5129d2eb7b97a751bbb72907352`|
+
 Attempts1 and3 retained a delivered trusted CGEvent on `#desktops-button`, a closed Nora snapshot, and responses from both main process and renderer. Their receipts do not contain the backdrop events needed to distinguish cancelled opening from a rejected native readback. The cause is not established by these publisher receipts; unchanged reruns are not fixes and do not turn earlier failures into successes.
 
-### Current diagnostic and next step
+### Additional macOS 26 verification: first attempt failed, one control pending
+
+[Publisher PR117](https://github.com/jeep-jim/OSMINOG-Releases/pull/117) merged as `3f368ee37226f0a4ed408957957df89601fdc8ea`. It changes the standard runner to `macos-26` and adds a read-only environment receipt. The accepted source3b, exact package bytes, imported helpers, assertions, timeouts and full native gates remain unchanged. This is additional OS coverage; it neither replaces the preserved Mac15 failures nor establishes a product correction.
+
+[Run46279321764, attempt1/job141398306725](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764/job/141398306725) ran on **macOS 26.7.2, build 25G332**, arm64; image `20261123.0526.1`. The native environment receipt was independently matched to the complete job log. The fresh native step failed at 16:00:54 UTC; the job completed at 16:01:06 UTC. Artifact `15318407407`, **58817068 bytes**, SHA256 `989673d3d21edc08917e7fd7548d80c56cc04620ab443d3ee72314324743269e`, was fully verified.
+
+Account acceptance and the performance comparison independently passed in this attempt. The unchanged median limit is the fresh predecessor45 median plus `1000/60 ms`:
+
+| Pages | Predecessor45 median ms | Candidate46 median ms | Limit ms | Comparison |
+| --- | ---: | ---: | ---: | --- |
+|20|80.362875|94.904333|97.029542|PASS|
+|50|78.049708|79.591125|94.716375|PASS|
+
+The later `native-unpacked-extension` stage failed in `dragDivider(60,0)` because its snapshot did not satisfy `events.some(e=>e.type==='pointerup'&&e.trusted)`. The preceding trusted matching `pointerdown` assertion passed. The extension was installed, pinned and opened; its real button recorded a trusted click. Two earlier divider drags in the same native PID28438 retained trusted down/up receipts. The failed drag event array was not saved: the helper records the successful input only after its assertions. Full features restoration, updater/Keychain and publication were not reached; **the complete publisher result remains FAIL**.
+
+Code review found an observation race risk: [the packaged drag helper](../../desktop/mouse-637-features-smoke.cjs) posts mouse-up, awaits only two animation frames, reads events, then removes its observer before asserting. [The native implementation](../../desktop/mouse-native-menu.mm) queues `CGEventPost` and returns without a DOM delivery acknowledgement. This identifies a possible premature observation boundary; the retained artifact cannot distinguish late delivery from routing loss or another lower-level input cause. No product, helper, predicate or deadline was changed, and no cause is claimed as established.
+
+A single complete control, **attempt2/job141406571533** of [the same run](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46279321764/job/141406571533), was explicitly requested at **16:06:52 UTC**. Its immutable import began at **16:07:22 UTC**; native acceptance and publication are **PENDING** at this checkpoint. It uses publisher `3f368ee37226f0a4ed408957957df89601fdc8ea` and the same accepted source3b/package/helpers/criteria. This is one requested control, not an automatic retry loop or a fix. All five completed Mac publisher failures remain retained independently of its eventual result.
+
+### Separate macOS 15 Nora diagnostic
+
 
 The separate branch `mouse/646-nora-diagnostic`, commit `4d1912326294599162afe984acf5813db7dc2d08`, started [diagnostic run46277203658](https://github.com/jeep-jim/OSMINOG/actions/runs/46277203658) on two fresh Mac runners. It downloads the accepted package unchanged, checks package/executable/ASAR identity, and reads the existing Nora/backdrop diagnostics around the original installed account stage0. It does not pre-open Nora, replace its native click, pause the debugger, or change the application ASAR, source assertions or deadlines. Inspector startup and readback add diagnostic overhead; these receipts explicitly set `diagnosticOnly=true` and `releaseAcceptance=false`.
 
@@ -44,7 +76,7 @@ Diagnostic trial b reproduced the original account stage0 timeout. Its backdrop 
 
 In `DesktopSurfaces.present`, the1500ms deadline can return failure while `shellContents.capturePage()` is still pending; returns from the native work itself release the reservation and clear `painting` before reaching the renderer. Together, these raw observations localize trial b to a pending shell readback at the deadline. The returned `reason` was not directly recorded because detailed main tracing was disabled; this mapping is an inference from the unchanged code and recorded states. The underlying cause of the native readback delay remains unknown. Trial a recorded a hold and an opening animation completion, then ended as a bounded observation without completed original account acceptance; **it is not a PASS**.
 
-The next step is to assess a correction at this boundary, complete fresh Mac publisher acceptance, then verify its released packages, feed and full public downloads. Windows46 is already published with fixed artifact identities; a product rebuild or replacement requires coordinated release handling and cannot silently replace those bytes. Windows publication does not complete the remaining Mac work.
+The next step is to read the complete controlled Mac26 attempt and independently verify its native evidence; only a full accepted publisher can proceed to released-package, feed and complete public-download verification. The macOS15 readback and performance failures remain unresolved observations. Windows46 is already published with fixed artifact identities; a product rebuild or replacement requires coordinated release handling and cannot silently replace those bytes. Windows publication does not complete the remaining Mac work.
 
 ## Observed problem and owner feedback
 
