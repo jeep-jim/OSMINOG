@@ -81,11 +81,13 @@ jobs:
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       MOUSE_DIAGNOSTIC_SOURCE: ${{ github.sha }}
-      MOUSE_UNIT_EVIDENCE: ${{ runner.temp }}/mouse-646-windows-unit-diagnostic
     steps:
       - name: Preserve exact source bytes on Windows
         working-directory: ${{ github.workspace }}
-        run: git config --global core.autocrlf false
+        run: |
+          git config --global core.autocrlf false
+          $evidence = Join-Path $env:RUNNER_TEMP 'mouse-646-windows-unit-diagnostic'
+          "MOUSE_UNIT_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
