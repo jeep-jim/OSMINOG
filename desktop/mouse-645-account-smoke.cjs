@@ -264,7 +264,119 @@ function assertDesktopSelection(value, {pid, startedAt, completedAt, target, pla
   'The completed ordinary transition contains both actual animation callbacks');
   return true;
 }
-async function postNativeClick({selector, win, nativeInput, js, until, ledger, now = Date.now}) {
+function installAccountInputObserver({selector, expected}, scope = globalThis) {
+  const document = scope.document, input = document.querySelector(selector);
+  if (!input) throw Error('Account fixture field is missing');
+  scope.__mouse646AccountInput?.dispose();
+  const events = [], types = ['focus', 'blur', 'keydown', 'keyup', 'beforeinput', 'input', 'select', 'selectionchange'];
+  let sequence = 0;
+  const state = () => {
+    const value = input.value, focused = document.activeElement === input;
+    return {present: document.querySelector(selector) === input && input.isConnected,
+      focused, documentFocused: document.hasFocus(), disabled: input.disabled, readOnly: input.readOnly,
+      valueLength: value.length, empty: value.length === 0, matchesExpected: value === expected,
+      selectionStart: input.selectionStart, selectionEnd: input.selectionEnd,
+      fullySelected: focused && input.selectionStart === 0 && input.selectionEnd === value.length,
+      eventSequence: sequence};
+  };
+  const observe = event => {
+    if (event.target !== input && !(event.type === 'selectionchange' && document.activeElement === input)) return;
+    const key = event.key === 'a' || event.key === 'A' || event.code === 'KeyA' ? 'A'
+      : event.key === 'Backspace' || event.code === 'Backspace' ? 'Backspace' : null;
+    // Never retain text, event.data, a password, or a recovery value in a receipt.
+    events.push({sequence: ++sequence, type: event.type, trusted: event.isTrusted === true, key,
+      inputType: ['insertText', 'deleteContentBackward'].includes(event.inputType) ? event.inputType : null,
+      metaKey: event.metaKey === true, ctrlKey: event.ctrlKey === true, ...state()});
+    if (events.length > 64) events.shift();
+  };
+  for (const type of types) document.addEventListener(type, observe, true);
+  scope.__mouse646AccountInput = {read: () => ({...state(), events: events.slice()}),
+    dispose() { for (const type of types) document.removeEventListener(type, observe, true); }};
+}
+async function replaceAccountControlText({selector, value, win, js, until, click, proof,
+  platform = process.platform, now = Date.now}) {
+  const began = now(), deadline = began + 12000;
+  const row = {selector, method: 'native click, Electron key pairs and insertText', startedAt: began,
+    deadlineAt: deadline, budgetMs: 12000, phase: 'observe', completed: false, events: [], snapshots: []};
+  (proof.fieldInputs ||= []).push(row);
+  const timeout = label => Error('Account fixture timeout: ' + label);
+  const checkDeadline = label => { if (now() >= deadline) throw timeout(label); };
+  async function bounded(work, label) {
+    checkDeadline(label); let timer;
+    try {
+      const result = await Promise.race([Promise.resolve().then(() => { checkDeadline(label); return work(); }),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(timeout(label)), deadline - now()); })]);
+      checkDeadline(label); return result;
+    } finally { clearTimeout(timer); }
+  }
+  const wait = (check, label) => bounded(() => until(async () => {
+    checkDeadline(label); const result = await bounded(check, label); checkDeadline(label); return result;
+  }, label, deadline - now()), label);
+  async function read() {
+    const observed = await bounded(() => js('globalThis.__mouse646AccountInput.read()'), 'account fixture field observation');
+    if (!observed || !Array.isArray(observed.events)) throw Error('Account fixture field observation is invalid');
+    const {events, ...state} = observed; row.events = events; row.observed = state; return observed;
+  }
+  const ready = state => state.present && state.focused && state.documentFocused && !state.disabled && !state.readOnly;
+  async function observed(label, predicate) {
+    await wait(async () => predicate(await read()), label);
+    row.snapshots.push({phase: row.phase, ...row.observed});
+  }
+  function keys(keyCode, modifiers = []) {
+    checkDeadline('account fixture field input');
+    for (const type of ['keyDown', 'keyUp']) win.webContents.sendInputEvent({type, keyCode, ...(modifiers.length ? {modifiers} : {})});
+  }
+  let failure, complete = false;
+  try {
+    await bounded(() => js('(' + installAccountInputObserver.toString() + ')(' + JSON.stringify({selector, expected: value}) + ')'), 'account fixture field observer');
+    row.phase = 'focus';
+    await bounded(() => click({until: wait, beforePost: () => checkDeadline('account fixture field click')}), 'account fixture field click');
+    await observed('account fixture field focus', ready);
+    row.initiallyEmpty = row.observed.empty;
+    if (!row.initiallyEmpty) {
+      row.initiallySelected = row.observed.fullySelected;
+      if (!row.initiallySelected) {
+        row.phase = 'select-all'; keys('A', [platform === 'darwin' ? 'meta' : 'control']);
+        await observed('account fixture field selection', state => ready(state) && state.fullySelected);
+      }
+      const beforeClear = row.observed.eventSequence;
+      row.phase = 'clear'; keys('Backspace');
+      // A real edit, not an already-empty state or an assumed DOM key-up, is
+      // the acknowledgement. macOS may consume Cmd+A as an edit accelerator.
+      await observed('account fixture field clear', state => ready(state) && state.empty
+        && state.events.some(event => event.sequence > beforeClear && event.type === 'input'
+          && event.trusted && event.empty && event.focused));
+    }
+    // Do not enqueue select/delete commands for an already-empty field: they
+    // have no observable edit effect and could arrive after the insertion.
+    row.phase = 'insert';
+    await bounded(() => win.webContents.insertText(value), 'account fixture field insertion');
+    await observed('account fixture field input', state => ready(state) && state.matchesExpected);
+    row.phase = 'verified'; complete = true; return row;
+  } catch (cause) {
+    failure = cause; row.error = {phase: row.phase, type: cause.name || 'Error'}; throw cause;
+  } finally {
+    let cleanupError;
+    if (now() < deadline) {
+      try { await read(); } catch (cause) { row.readbackError = {type: cause.name || 'Error'}; cleanupError = cause; }
+    }
+    row.cleanupAttempted = true;
+    try {
+      const dispose = () => js('globalThis.__mouse646AccountInput?.dispose();delete globalThis.__mouse646AccountInput;true');
+      if (now() < deadline) {
+        await bounded(dispose, 'account fixture field observer cleanup'); row.cleanupAcknowledged = true;
+      } else {
+        // Queue only observer cleanup after expiry; never send another input or
+        // wait beyond the same field deadline. The failed stage exits the app.
+        Promise.resolve(dispose()).catch(() => {}); row.cleanupAcknowledged = false;
+        cleanupError ||= timeout('account fixture field observer cleanup');
+      }
+    } catch (cause) { row.cleanupError = {type: cause.name || 'Error'}; cleanupError ||= cause; }
+    row.completed = complete && !cleanupError; row.elapsedMs = now() - began;
+    if (!failure && cleanupError) throw cleanupError;
+  }
+}
+async function postNativeClick({selector, win, nativeInput, js, until, ledger, now = Date.now, beforePost = () => {}}) {
   // Reuse the retained hit-test and passive observer. Never dispatch DOM input
   // or repeat a failed click; the OS input must reach this exact exposed target.
   const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');
@@ -279,6 +391,7 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, n
   const row = {selector, source: process.platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
     point, clientPoint, contentBounds, zoom, at: now(), events: [], posted: false};
   ledger.push(row);
+  beforePost();
   row.posted = await nativeInput.testClick(point.x, point.y);
   assert.equal(row.posted, true, 'A single native account-fixture click was posted');
   await until(async () => { row.events = await js('__mouse633Input.read()');
@@ -639,18 +752,16 @@ async function smoke(ctx) {
     result.recoveryKey = ''; if (result.state.recoveryKey) result.state.recoveryKey = '';
   }
   const controlsRead = () => js('(' + accountControlsReadback.toString() + ')()');
-  async function controlsClick(selector, proof) {
+  async function controlsClick(selector, proof, options = {}) {
     if (!await js('!!globalThis.__mouse633Input')) await js('(' + require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString() + ')()');
     await js('document.querySelector(' + JSON.stringify(selector) + ')?.scrollIntoView({block:"nearest",inline:"nearest"});true');
     await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-    return postNativeClick({selector, win, nativeInput, js, until, ledger: proof.nativeInputs});
+    return postNativeClick({selector, win, nativeInput, js, until: options.until || until, beforePost: options.beforePost,
+      ledger: proof.nativeInputs});
   }
   async function controlsInput(selector, value, proof) {
-    await controlsClick(selector, proof);
-    for (const type of ['keyDown', 'keyUp']) win.webContents.sendInputEvent({type, keyCode: 'A', modifiers: [process.platform === 'darwin' ? 'meta' : 'control']});
-    for (const type of ['keyDown', 'keyUp']) win.webContents.sendInputEvent({type, keyCode: 'Backspace'});
-    await win.webContents.insertText(value);
-    await until(() => js('document.querySelector(' + JSON.stringify(selector) + ').value===' + JSON.stringify(value)), 'account fixture field input');
+    return replaceAccountControlText({selector, value, win, js, until, proof,
+      click: options => controlsClick(selector, proof, options)});
   }
   async function controlsOpen(proof) {
     if (!(await controlsRead()).settingsOpen) await controlsClick('#settings-button', proof);
@@ -762,6 +873,7 @@ async function smoke(ctx) {
   }
   async function profileControls() {
     const proof = {nativeInputs: []}, original = (await profileService.state()).name, draft = original + ' edited';
+    facts.profileControls = proof;
     await controlsOpen(proof); await controlsClick('#mouse-account-edit-profile', proof);
     let current = await controlsRead();
     assert.ok(current.editorVisible && current.editorInAccount && !current.editorInRail && current.avatarAboveName && current.flashFits);
@@ -961,3 +1073,5 @@ module.exports.desktopSelectionSelector = desktopSelectionSelector;
 module.exports.assertDesktopSelection = assertDesktopSelection;
 module.exports.postNativeClick = postNativeClick;
 module.exports.selectNativeDesktop = selectNativeDesktop;
+module.exports.installAccountInputObserver = installAccountInputObserver;
+module.exports.replaceAccountControlText = replaceAccountControlText;

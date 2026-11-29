@@ -125,13 +125,24 @@ module.exports=async ctx=>{
  async function theme(value){if(await fixture.js('MouseTest.model.theme')!==value)await click('#theme-button');await fixture.until(()=>fixture.js(`MouseTest.model.theme===${JSON.stringify(value)}`),'theme '+value)}
  async function dragDivider(dx,dy,{square=false}={}){
   const selector='.divider[data-path=""]'+(square?' > .divider-hit':'');await focus();const hit=await fixture.js(`(()=>{const target=document.querySelector(${JSON.stringify(selector)});return (${nativeHitTarget.toString()})(target,{yFraction:${square?'10/Math.max(1,target.getBoundingClientRect().height)':'.5'}})})()`);assert.equal(hit.ready,true);
-  await fixture.js(`(()=>{const target=document.querySelector(${JSON.stringify(selector)}),events=[];const listener=e=>events.push({type:e.type,trusted:e.isTrusted,matches:e.target===target||target.contains(e.target),at:Date.now()});for(const type of ['pointerdown','pointerup'])document.addEventListener(type,listener,true);globalThis.__mouse637Resize={events,dispose(){for(const type of ['pointerdown','pointerup'])document.removeEventListener(type,listener,true)}};})()`);
-  const origin=win.getContentBounds(),from={x:Math.round(origin.x+hit.x),y:Math.round(origin.y+hit.y)},to={x:Math.round(from.x+dx),y:Math.round(from.y+dy)};
-  try{assert.equal(await nativeInput.testMouse(from.x,from.y,0),true);for(let i=1;i<=8;i++){await nativeInput.testMouse(Math.round(from.x+dx*i/8),Math.round(from.y+dy*i/8),1);await sleep(15)}}
-  finally{assert.equal(await nativeInput.testMouse(to.x,to.y,2),true)}
-  await fixture.frame();const events=await fixture.js('__mouse637Resize.events');await fixture.js('__mouse637Resize.dispose();delete globalThis.__mouse637Resize');
-  assert.ok(events.some(e=>e.type==='pointerdown'&&e.trusted&&e.matches));assert.ok(events.some(e=>e.type==='pointerup'&&e.trusted));
-  const entry={selector,action:'drag',from,to,pid:process.pid,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',events};facts.nativeInputs.push(entry);return entry;
+  const entry={selector,action:'drag',pid:process.pid,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',events:[]};facts.nativeInputs.push(entry);let failure;
+  try{
+   await fixture.js(`(()=>{const target=document.querySelector(${JSON.stringify(selector)}),events=[];const listener=e=>events.push({type:e.type,trusted:e.isTrusted,matches:e.target===target||target.contains(e.target),at:Date.now()});for(const type of ['pointerdown','pointerup'])document.addEventListener(type,listener,true);globalThis.__mouse637Resize={events,dispose(){for(const type of ['pointerdown','pointerup'])document.removeEventListener(type,listener,true)}};})()`);
+   const origin=win.getContentBounds(),from={x:Math.round(origin.x+hit.x),y:Math.round(origin.y+hit.y)},to={x:Math.round(from.x+dx),y:Math.round(from.y+dy)};Object.assign(entry,{from,to});
+   try{assert.equal(await nativeInput.testMouse(from.x,from.y,0),true);for(let i=1;i<=8;i++){await nativeInput.testMouse(Math.round(from.x+dx*i/8),Math.round(from.y+dy*i/8),1);await sleep(15)}}
+   finally{assert.equal(await nativeInput.testMouse(to.x,to.y,2),true)}
+   await fixture.frame();
+   // CGEventPost queues mouse-up; two renderer frames are not its delivery ACK.
+   // Retain raw receipts before assertions; use the fixture's existing deadline.
+   await fixture.until(async()=>{entry.events=await fixture.js('__mouse637Resize.events');return entry.events.some(e=>e.type==='pointerup'&&e.trusted);},'637 trusted native divider release');
+   assert.ok(entry.events.some(e=>e.type==='pointerdown'&&e.trusted&&e.matches));assert.ok(entry.events.some(e=>e.type==='pointerup'&&e.trusted));return entry;
+  }catch(cause){failure=cause;throw cause;}
+  finally{
+   let cleanupError;
+   try{entry.events=await fixture.js('__mouse637Resize.events');}catch(cause){entry.readbackError=cause.message;cleanupError=cause;}
+   try{await fixture.js('globalThis.__mouse637Resize?.dispose();delete globalThis.__mouse637Resize');}catch(cause){entry.cleanupError=cause.message;cleanupError||=cause;}
+   if(!failure&&cleanupError)throw cleanupError;
+  }
  }
  async function witness(record){
   const local=await fixture.pageJS(record,`(()=>{const e=document.querySelector('#native-witness'),r=e.getBoundingClientRect();return{point:{x:r.x+r.width/2,y:r.y+r.height/2},color:getComputedStyle(e).backgroundColor}})()`),native=fixture.nativeState(record);
