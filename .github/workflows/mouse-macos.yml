@@ -51,6 +51,7 @@ jobs:
           python3 ../tools/test_mouse637_upgrade.py
           python3 ../tools/test_mouse637_baseline_performance.py
           python3 ../tools/test_mouse637_update_button.py
+          python3 ../tools/test_mouse637_keychain.py
           python3 ../tools/test_mouse637_update_window.py
           python3 ../tools/test_mouse636_upgrade.py -v
           python3 ../tools/test_mouse636_baseline_performance.py -v
