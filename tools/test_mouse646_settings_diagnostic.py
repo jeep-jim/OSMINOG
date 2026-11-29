@@ -14,6 +14,13 @@ SPEC.loader.exec_module(D)
 class OwnedDriverTests(unittest.TestCase):
     setUp = fixtures.ScopeTests.setUp
 
+    def test_imported_native_process_inventory_is_available(self):
+        # This dependency must be present in the committed diagnostic tree,
+        # rather than only in another checkout's unfinished source changes.
+        inventory = D.P.MacOwnedUpdateProcesses
+        self.assertTrue(callable(inventory))
+        self.assertTrue(callable(inventory.snapshot))
+
     def test_actual_child_exit_is_confirmed_before_restoration(self):
         backend, facts, K = fixtures.FakeSecurity(), {}, fixtures.K
         with K.OwnedTestKeychain(self.receipt, backend=backend) as scope:
