@@ -1,9 +1,23 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
-const {MouseProfileContext,readPrivateJSON,prepareWindowsEncryption}=require('./mouse-profile-context.cjs');
+const {MouseProfileContext,readPrivateJSON,writePrivateJSON,prepareWindowsEncryption}=require('./mouse-profile-context.cjs');
 const {exportWorkspace}=require('./mouse-config-sync.cjs');
 async function fixture(t){const base=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-profile-context-'));t.after(()=>fs.rm(base,{recursive:true,force:true}));return base;}
 const read=async file=>JSON.parse(await fs.readFile(file,'utf8'));
+test('private JSON atomically replaces the exact record after transient Windows rename denials',async t=>{
+ const base=await fixture(t),file=path.join(base,'receipt.json'),old={completed:false},next={completed:true,version:'6.0.46'};await fs.writeFile(file,JSON.stringify(old));const rename=fs.rename;let attempts=0;
+ t.mock.method(fs,'rename',async(source,target)=>{if(target===file){attempts++;assert.deepEqual(await read(file),old);if(attempts<3)throw Object.assign(Error('injected Windows sharing denial'),{code:attempts===1?'EPERM':'EBUSY'});}return rename(source,target);});
+ await writePrivateJSON(file,next,{platform:'win32'});assert.equal(attempts,3);assert.deepEqual(await read(file),next);assert.deepEqual(await fs.readdir(base),['receipt.json']);
+});
+test('permanent Windows rename denial preserves the old record and cleans the owned temporary',async t=>{
+ const base=await fixture(t),file=path.join(base,'receipt.json'),old=Buffer.from('{"completed":false}'),denied=Object.assign(Error('permanent injected denial'),{code:'EPERM'});await fs.writeFile(file,old);let attempts=0;
+ t.mock.method(fs,'rename',async()=>{attempts++;throw denied;});await assert.rejects(writePrivateJSON(file,{completed:true},{platform:'win32'}),error=>error===denied);
+ assert.ok(attempts>1&&attempts<=26);assert.deepEqual(await fs.readFile(file),old);assert.deepEqual(await fs.readdir(base),['receipt.json']);
+});
+test('private JSON does not retry other rename errors or non-Windows failures',async t=>{
+ const base=await fixture(t),file=path.join(base,'receipt.json');let error,attempts=0;t.mock.method(fs,'rename',async()=>{attempts++;throw error;});
+ for(const [platform,code]of [['darwin','EPERM'],['win32','EIO']]){attempts=0;error=Object.assign(Error('injected fatal rename'),{code});await assert.rejects(writePrivateJSON(file,{completed:false},{platform}),caught=>caught===error);assert.equal(attempts,1);assert.deepEqual(await fs.readdir(base),[]);}
+});
 test('private account records reject existing and dangling symbolic links',async t=>{
  const base=await fixture(t),outside=path.join(base,'outside.json'),record=path.join(base,'session.json');
  await fs.writeFile(outside,JSON.stringify({sensitive:'must not be read'}));await fs.symlink(outside,record);

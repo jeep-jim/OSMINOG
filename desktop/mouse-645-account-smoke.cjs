@@ -659,7 +659,7 @@ async function smoke(ctx) {
     await until(() => js('MouseTest.settingsUI.account?.isOpen() && document.querySelector("#mouse-account-notice").hidden'), 'account controls ready');
   }
   async function accountDraftControls() {
-    const proof = {nativeInputs: []}; await controlsOpen(proof);
+    const proof = {nativeInputs: []}; facts.accountControls = proof; await controlsOpen(proof);
     await controlsClick('[data-account-mode="register"]', proof);
     await controlsInput('#mouse-register-name', 'Mouse646 unsaved fixture name', proof);
     await controlsInput('#mouse-register-password', PASSWORDS.A, proof);
@@ -669,6 +669,7 @@ async function smoke(ctx) {
     proof.eyeRevealed = true;
     await controlsClick('#settings-dialog [data-close-dialog]', proof);
     const hidden = await controlsRead();
+    proof.closed = {settingsOpen: hidden.settingsOpen, secrets: hidden.secrets};
     assert.ok(!hidden.settingsOpen && hidden.secrets.every(input => input.empty && input.type === 'password' && !input.shown));
     proof.hiddenSecretsCleared = true;
     await controlsOpen(proof);

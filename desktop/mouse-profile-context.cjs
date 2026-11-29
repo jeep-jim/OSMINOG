@@ -54,9 +54,20 @@ async function readPrivateJSON(filename,limit=1024*1024){
   const s=await h.stat();if(!s.isFile()||s.size>limit)throw Error('Invalid private Mouse record');return JSON.parse(await h.readFile('utf8'));
  }catch(e){if(e.code==='ENOENT')return null;throw e;}finally{if(h)await h.close();}
 }
-async function writePrivateJSON(filename,value){
+async function writePrivateJSON(filename,value,{platform=process.platform}={}){
  const dir=path.dirname(filename);directorySync(dir);const temporary=path.join(dir,'.mouse-'+randomBytes(16).toString('hex')+'.tmp');let h;
- try{h=await fsp.open(temporary,'wx',0o600);await h.writeFile(JSON.stringify(value));await h.sync();await h.close();h=null;await fsp.rename(temporary,filename);await syncDirectory(dir);}
+ try{
+  h=await fsp.open(temporary,'wx',0o600);await h.writeFile(JSON.stringify(value));await h.sync();await h.close();h=null;
+  // Windows can temporarily refuse replacement of an observed record. Retry
+  // only the atomic rename; keep both the old record and the fsynced temporary.
+  // The existing caller deadline still applies, with at most one second here.
+  const deadline=performance.now()+1000;
+  for(let attempt=0;;attempt++){
+   try{await fsp.rename(temporary,filename);break;}
+   catch(error){const remaining=deadline-performance.now();if(platform!=='win32'||!['EPERM','EBUSY'].includes(error.code)||attempt>=25||remaining<=0)throw error;await new Promise(resolve=>setTimeout(resolve,Math.min(40,remaining)));}
+  }
+  await syncDirectory(dir);
+ }
  finally{if(h)await h.close();await fsp.unlink(temporary).catch(e=>{if(e.code!=='ENOENT')throw e;});}
 }
 // Electron 44's Windows safeStorage uses the key in sessionData/Local State.

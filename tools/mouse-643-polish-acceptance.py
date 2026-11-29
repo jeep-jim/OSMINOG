@@ -332,6 +332,29 @@ def window_reference(capture, pid, read=None):
              'PrintWindow client PNG differs from its unscaled original window crop')
 
 
+def settings_heading_geometry(background, content_bounds):
+    box = P.rectangle(background.get('bounds'), 'settings text range')
+    element = P.rectangle(background.get('elementBounds'), 'settings heading element')
+    viewport = P.rectangle(content_bounds, 'settings heading viewport')
+    for measured in (box, element):
+        need(measured['x'] >= 0 and measured['y'] >= 0
+             and measured['x'] + measured['width'] <= viewport['width'] + .01
+             and measured['y'] + measured['height'] <= viewport['height'] + .01,
+             'actual settings heading or text range is outside its viewport')
+    # Windows reports a26px font Range over a25.640625px inline line box;
+    # the Range begins1px above it. A line box is not a glyph paint boundary.
+    # Bind the possible outward rounding to the measured height difference,
+    # capped at one CSS pixel, while retaining the full viewport/pixel proof.
+    overhang = min(1, math.ceil(max(0, box['height'] - element['height'])))
+    need(box['x'] >= element['x'] - .01
+         and box['x'] + box['width'] <= element['x'] + element['width'] + .01
+         and box['y'] >= element['y'] - overhang - .01
+         and box['y'] + box['height'] <= element['y'] + element['height'] + overhang + .01
+         and max(box['y'], element['y']) < min(box['y'] + box['height'], element['y'] + element['height']),
+         'actual settings text range is outside its measured heading')
+    return box, viewport
+
+
 def settings_heading(read, capture, actual, *, required=False):
     """Re-decode the real current heading when settings intentionally blurs chrome."""
     shell = capture.get('shell', {})
@@ -347,16 +370,7 @@ def settings_heading(read, capture, actual, *, required=False):
     expected = rgb(background.get('css'))
     need(all(type(channel) is int and 0 <= channel <= 255 for channel in expected)
          and background.get('rgb') == list(expected), 'settings heading computed color differs')
-    box = P.rectangle(background.get('bounds'), 'settings text range')
-    element = P.rectangle(background.get('elementBounds'), 'settings heading element')
-    viewport = P.rectangle(capture.get('contentBounds'), 'settings heading viewport')
-    need(element['x'] >= 0 and element['y'] >= 0
-         and element['x'] + element['width'] <= viewport['width'] + .01
-         and element['y'] + element['height'] <= viewport['height'] + .01
-         and box['x'] >= element['x'] - .01 and box['y'] >= element['y'] - .01
-         and box['x'] + box['width'] <= element['x'] + element['width'] + .01
-         and box['y'] + box['height'] <= element['y'] + element['height'] + .01,
-         'actual settings text range is outside its measured heading')
+    box, viewport = settings_heading_geometry(background, capture.get('contentBounds'))
     reference = image(read, shell.get('filename'), shell.get('sha256'), shell.get('pixelSize'))
     sx, sy = reference['width'] / viewport['width'], reference['height'] / viewport['height']
     mapping = capture.get('mapping', {})

@@ -1,5 +1,6 @@
 """Raw synthetic CI pixels and causal rejections; never native acceptance."""
 import base64
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -45,6 +46,33 @@ def fixture(sample):
 
 
 class SettingsHeadingTests(unittest.TestCase):
+    def test_native_windows_font_range_can_overhang_the_inline_line_box_by_one(self):
+        # Exact actual values from source ec6a4d0c, artifact15306938647:
+        # mouse-645-ui.json account-light capture background (also dark/narrow).
+        background = {'elementBounds': {'x': 516, 'y': 75.671875, 'width': 616, 'height': 25.640625},
+                      'bounds': {'x': 516, 'y': 74.671875, 'width': 96.125, 'height': 26}}
+        viewport = {'x': 4, 'y': 4, 'width': 1200, 'height': 820}
+        self.assertEqual(R.settings_heading_geometry(background, viewport), (background['bounds'], viewport))
+        mutations = (
+            lambda b: b['bounds'].__setitem__('y', 74.65),
+            lambda b: b['bounds'].__setitem__('x', 515),
+            lambda b: b['bounds'].__setitem__('height', 30),
+            lambda b: b['elementBounds'].__setitem__('height', 26),
+            lambda b: b['bounds'].__setitem__('y', -1),
+            lambda b: b['elementBounds'].__setitem__('width', 1200),
+        )
+        for mutate in mutations:
+            value = copy.deepcopy(background)
+            mutate(value)
+            with self.subTest(mutation=mutate), self.assertRaises(ValueError):
+                R.settings_heading_geometry(value, viewport)
+        for key in ('elementBounds', 'bounds'):
+            for height in (0, float('nan'), float('inf')):
+                value = copy.deepcopy(background)
+                value[key]['height'] = height
+                with self.subTest(box=key, height=height), self.assertRaises(ValueError):
+                    R.settings_heading_geometry(value, viewport)
+
     def test_original_macos_and_windows_font_pixels_support_current_theme(self):
         for sample, count in zip(SAMPLES, (439, 349)):
             with self.subTest(platform=sample['platform']):

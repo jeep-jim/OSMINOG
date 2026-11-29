@@ -140,6 +140,17 @@ test('the visible on/off label follows committed settings and keyboard focus ret
  f.model.privateMode=true;f.ui.sync();assert.equal(f.$('#settings-private-note').hidden,false);assert.equal(f.$('[data-setting=blockAds]').disabled,true);
  f.ui.close();assert.equal(f.document.activeElement,f.$('#settings-button'));
 });
+test('shell dialog bindings retain owner cleanup before the asynchronous native close event',async()=>{
+ const f=fixture({account:async()=>({phase:'guest',available:true}),profile:async()=>({name:'Fixture',verified:false,mouseId:null,avatar:null})});await f.ui.open();f.$('#settings-profile-open').onclick();await f.ui.account.refresh();
+ f.$('[data-account-mode="register"]').onclick();const input=f.$('#mouse-register-password');input.value='Synthetic secret';input.type='password';f.$('[data-password-toggle="mouse-register-password"]').onclick();assert.equal(input.type,'text');
+ const dialog=f.$('#settings-dialog'),button=dialog.querySelector('[data-close-dialog]'),owner=button.onclick;let closeQueued=false;
+ dialog.close=()=>{dialog.open=false;closeQueued=true;};
+ const ordinary=f.document.createElement('dialog'),ordinaryButton=f.document.createElement('button');ordinaryButton.setAttribute('data-close-dialog','');ordinary.append(ordinaryButton);f.document.body.append(ordinary);ordinary.show();
+ const code=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),start=code.indexOf(" document.querySelectorAll('[data-close-dialog]')"),end=code.indexOf("document.querySelectorAll('dialog')",start);
+ assert.ok(start>=0&&end>start);vm.runInNewContext(code.slice(start,end),{document:f.document});
+ button.onclick();assert.equal(button.onclick,owner);assert.equal(closeQueued,true);assert.equal(f.ui.isOpen(),false);assert.equal(f.ui.account.isOpen(),false);assert.equal(input.value,'');assert.equal(input.type,'password');assert.equal(f.$('[data-password-toggle="mouse-register-password"]').getAttribute('aria-pressed'),'false');
+ ordinaryButton.onclick();assert.equal(ordinary.open,false);for(const event of dialog.events.get('close')||[])event();assert.equal(f.ui.isOpen(),false);
+});
 
 test('profile card lives above version outside retained sections and gracefully hides without native profile API',async()=>{
  const f=fixture();await f.ui.open();
