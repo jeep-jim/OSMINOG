@@ -33,6 +33,8 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 - Сохранены6FAIL: Mac15 run46270981212 a1/3 Nora; a2 median20=141.040833>73.057125ms; a4=105.110834>90.271292ms (инициатор неизвестен). Mac26 run46279321764 a1 missing trusted pointerup; a2 stage1 field timeout. Diagnostic46277203658 b: pending capturePage/deadline1500ms; a неPASS. Причины capture/perf неизвестны, product fix не заявлен.
 - Activation PR119/`5cf50384718efd3bf78131c84c02dd51a1fd097f` merged. Fresh46291156730 a1/job141435655086: SUCCESS18:26:02UTC; независимые16/16+47markers, оба DMG/3Win seals PASS. Release462565158/feed1fbc5e1. Public29.11 18:30:19UTC: DMG/EXE fullsize/SHA, HEAD/GET200/Range206,0redirects,3pages/catalog PASS; обаfeed/9old45metadata сохранены.
 
+- Контроль30.11 02:36KRAT: 3/3 feeds=public receipt01:30:19; fresh GET DNS blocked. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
+
 ## Уже выпущенный45
 
 [Полный отчёт45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md), [машинные результаты](docs/desktop/evidence/mouse645-public-release.json), [публичные файлы](docs/desktop/evidence/mouse645-public-downloads.json).
