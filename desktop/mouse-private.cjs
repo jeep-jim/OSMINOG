@@ -40,6 +40,7 @@ class PrivateMode {
   else if(process.platform==='linux')require('./mouse-linux-corners.cjs').install(win,browser);
   require('./mouse-stability.cjs').installWorkspace(browser);
   require('./mouse-637-sidebar-dim.cjs').install(browser);
+  require('./mouse-646-sidebar.cjs').install(browser,{onDismiss:kind=>{if(!this.win.isDestroyed())this.win.webContents.send('mouse:sidebar-dismiss',kind);},isBlocked:()=>!!this.current?.gate?.blocked});
   // Explicitly bind only this private workspace's pages. Embedded views can
   // report no owning BrowserWindow while native fullscreen reparents them.
   const makePrivate=browser.make.bind(browser);

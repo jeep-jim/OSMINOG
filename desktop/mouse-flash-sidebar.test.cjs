@@ -35,7 +35,7 @@ test('open Flash retains its geometry and waits after the real native layout ack
  const native=deferred(),flash=deferred(),f=layoutFixture({open:true,native:()=>native.promise,flash:()=>flash.promise});let settled=false;
  const pending=f.layout().then(()=>{settled=true;});await tick();assert.equal(f.flashCalls.length,0);assert.equal(f.events.includes('layout.native.ack'),false);assert.equal(settled,false);
  native.resolve();await tick();assert.equal(settled,false);assert.deepEqual(f.flashCalls,[{visible:true,exclusions:[f.regions.address,null,null,null,null,null,null]}]);
- assert.deepEqual(f.reads,{address:1,hint:1,feedback:2,desktop:2,zoom:2,tone:2,language:2});assert.equal(f.nativeCalls[0].panels[0].sidebarDim,true);
+ assert.deepEqual(f.reads,{address:1,hint:1,feedback:2,desktop:2,zoom:2,tone:2,language:2});assert.equal(f.nativeCalls[0].panels[0].sidebarDim,undefined);assert.equal(f.nativeCalls[0].panels[0].sidebarDismiss,'flash');
  assert.deepEqual(f.events.slice(-3),['layout.native.ack','layout.flash.begin','flash-call']);flash.resolve();await pending;
  assert.deepEqual(f.events.slice(-2),['layout.flash.end','layout.end']);assert.equal(settled,true);
 });

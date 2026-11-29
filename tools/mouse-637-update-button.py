@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Use the unchanged published644 Mac application's actual update buttons.
+"""Use the unchanged published645 Mac application's actual update buttons.
 
 Only channel/package transport is an owned CI fixture. The old updater still
 selects the newer version, verifies every downloaded byte and delegates to its
@@ -22,12 +22,12 @@ import time
 spec = importlib.util.spec_from_file_location('mouse637_button_upgrade', Path(__file__).with_name('mouse-637-upgrade.py'))
 U = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(U)
-SOURCE = {'darwin': 'ad9b8c217da8917f95a2d672e62790f474daef4b',
-          'win32': 'ac51d80d4190bce54d8cc5f7017359dcb8fa838c',
+SOURCE = {'darwin': '457566a0c8776f9f8d745d6321fc8add4004a5a5',
+          'win32': '457566a0c8776f9f8d745d6321fc8add4004a5a5',
           'linux': '926ad99ffa36e15068b713d110c127e1fa22565e'}[sys.platform]
 UPDATER_BLOB = '91ab363f926774825caf8055b2d3d81bf0d51264'
-MARKER = {'darwin': 'MOUSE_645_REAL_644_TO_645_UPDATE_BUTTON_PASS',
-          'win32': 'MOUSE_645_REAL_642_TO_645_UPDATE_BUTTON_PASS',
+MARKER = {'darwin': 'MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS',
+          'win32': 'MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS',
           'linux': 'MOUSE_644_REAL_643_TO_644_UPDATE_BUTTON_PASS'}[sys.platform]
 NATIVE_MARKER = 'MOUSE_637_UPDATE_BUTTON_NATIVE_PASS'
 
@@ -38,7 +38,7 @@ def candidate_identity(candidate, target_platform):
     expected = 'Mouse-Browser-' + target_version + '-' + suffix
     U.require(candidate.name == expected, 'Native update candidate has another platform/version name')
     identity = U.package_identity(candidate)
-    tag = {'darwin': 'quadro-macos-v6.0.45-arm64', 'win32': 'mouse-windows-v6.0.45-x64', 'linux': 'mouse-linux-v6.0.44-x64'}[target_platform]
+    tag = {'darwin': 'quadro-macos-v6.0.46-arm64', 'win32': 'mouse-windows-v6.0.46-x64', 'linux': 'mouse-linux-v6.0.44-x64'}[target_platform]
     return {**identity, 'version': target_version, 'path': str(candidate),
             'url': 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/' + tag + '/' + expected}
 

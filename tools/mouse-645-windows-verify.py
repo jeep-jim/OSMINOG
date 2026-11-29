@@ -17,7 +17,7 @@ def sha(path):
 
 def installed_executable(directory):
     wrapper = json.loads((directory / 'mouse-windows-verification.json').read_text(encoding='utf-8'))
-    if (wrapper.get('ok') is not True or wrapper.get('version') != '6.0.45'
+    if (wrapper.get('ok') is not True or wrapper.get('version') != '6.0.46'
             or wrapper.get('platform') != 'win32' or wrapper.get('arch') != 'x64'):
         raise ValueError('Windows645 requires successful installed acceptance for this exact version')
     installed = wrapper.get('checks', {}).get('installation', {})
@@ -42,7 +42,7 @@ def run(directory):
     spec = importlib.util.spec_from_file_location('mouse645_windows_ui', Path(__file__).with_name('mouse-645-verify.py'))
     ui = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ui)
-    result = {'schema': 1, 'version': '6.0.45', 'platform': 'win32', 'arch': 'x64', 'status': 'FAIL',
+    result = {'schema': 1, 'version': '6.0.46', 'platform': 'win32', 'arch': 'x64', 'status': 'FAIL',
               'executable': str(executable), 'executableSha256': sha(executable),
               'installedVerificationSha256': sha(directory / 'mouse-windows-verification.json'),
               'physicalUserDeviceVerified': False}

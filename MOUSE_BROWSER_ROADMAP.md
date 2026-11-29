@@ -1,49 +1,41 @@
 # Mouse — рабочая сводка
 
-29.11.2026, KRAT (UTC+7). **Поручение владельца: закончить и опубликовать 6.0.45 для macOS arm64 и Windows x64 с одинаковыми функциями; разрешение на публикацию дано 28.11 в 22:56 KRAT.** Linux остаётся 6.0.42. **PUBLIC VERIFIED: Mac/Windows 6.0.45, Linux 6.0.42; проверка сайта 29.11 в 12:49:51 KRAT.** Сводка ≤8000 UTF-8 байт.
+29.11.2026, KRAT (UTC+7). **Активное поручение: исправить UX аккаунта/настроек/Flash и выпустить 6.0.46 для macOS arm64 и Windows x64.** Владелец явно разрешил обе сборки и публикацию. **Публичный выпуск пока6.0.45; Linux остаётся6.0.42.** Сводка ≤8000 UTF-8байт.
 
 ## Постоянные решения
 
-- Код: `jeep-jim/OSMINOG`, выпуски: `jeep-jim/OSMINOG-Releases`. Выпуск только после нативных проверок, сохранности профилей, Mouse ID/Flash и рабочих HTTPS-маршрутов.
-- Установленное приложение — **Mouse**, домен `mouse.black`. Сохранять App ID, Chromium partitions, cookies, вкладки, столы, update paths и прежние пакеты. Mac сохраняет `Trader OS`; Windows — `Mouse Browser`, AppID `black.mouse.browser.windows`, внутренний `Mouse Browser.exe` и прежний feed. Маскот, очки и Dock без просьбы не менять.
-- Tile Search, Agent Mouse/Local MCP/терминал/модельные подключения и Wallet/Web3 удалены; старые тесты их не возвращают. Сайты ИИ-панели остаются.
-- АвтоЦену, её доступы, runtime и файлы не трогать. Инфраструктура — `osminog` и `/opt/osminog` с лимитами; admin-исключение закрыто.
-- [Desktop-правила](desktop/AGENTS.md); большие прежние журналы целиком не загружать, история — в Git.
+- Код: `jeep-jim/OSMINOG`, выпуски: `jeep-jim/OSMINOG-Releases`. Публиковать после нативных проверок, сохранности профилей, Mouse ID/Flash и проверки публичных HTTPS-файлов.
+- Установленное приложение — **Mouse**, домен `mouse.black`. Сохранять AppID, partitions, cookies, вкладки, столы, update paths и прежние пакеты. Mac сохраняет `Trader OS`; Windows — `Mouse Browser`, AppID `black.mouse.browser.windows`, внутренний `Mouse Browser.exe` и прежний feed. Маскот/очки/Dock без просьбы не менять.
+- Tile Search, Agent Mouse/Local MCP/терминал/модельные подключения и Wallet/Web3 удалены. Сайты ИИ-панели остаются.
+- АвтоЦену, её доступы, runtime и файлы не трогать. Инфраструктура только `osminog` и `/opt/osminog`; admin-исключение закрыто.
+- [Desktop-правила](desktop/AGENTS.md). История — в Git, большие прежние журналы целиком не загружать.
 
-## Пять опор владельца
+## Опоры продукта и ограничения
 
-1. Сетка до 12 окон плюс отдельное AI-окно — бесплатно.
-2. Пять рабочих столов бесплатно, 18 в платном тарифе.
-3. Автосохранение скриншотов и текста — бесплатно.
-4. Пользовательское управление сетевыми фильтрами — бесплатно.
-5. Flash: приватная разовая прямая передача; бесплатно до 100 GB, платно без продуктового предела.
+Сетка до12 окон плюс AI-окно; пять рабочих столов; локальное автосохранение текста/скриншотов; управление фильтрами; Flash с прямой передачей бесплатно до100GB. Capture opt-in/default off, пауза private/lock. Оплата/entitlements и18 столов не реализованы. Клиент не назначает себе платный тариф. Сайт/цены этим поручением не менять.
 
-В 45 лимит **100000000000 B на передачу**; resume не удваивает manifest. Оплата/entitlements и 18 столов пока не реализованы; клиент сам себе платный тариф не назначает. Capture opt-in/default off, пауза private/lock. Сайт/цены сейчас не переписывать.
+Mouse ID необязателен: пароль, отдельный код восстановления, подписанный аккаунт/устройство, pinned issuer, OS-encrypted storage. ID1 зарезервирован; не регистрировать автоматически. Пароль не сохранять. Mac ad-hoc без DeveloperID/notarization и TouchID entitlement; Windows unsigned preview. Защиту ОС/sandbox не отключать.
 
-## Поведение 45
+Sync до2MiB: столы, сетки, обычные URL, закладки, тема и разрешённые настройки. Исключены файлы/captures/history/downloads/cookies/пароли/auth callbacks. Проверка credentials до окна; аккаунтам отдельные профили, logout открывает чистого гостя. Локальные данные сохраняются отдельно. Remote state применяется явно/при перезапуске с сохранением живых форм.
 
-[Код, сервер, ограничения и проверка](docs/desktop/2026-11-28-mouse645-identity-sync-flash.md). Старый прототип/PR 227 — [история](docs/desktop/2026-11-28-mouse-flash-architecture.md).
+Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-Mouse ID необязателен: пароль, код восстановления, подписанная привязка аккаунта/устройства, pinned issuer и защищённое OS storage. ID 1 зарезервирован владельцу, регистрация ещё не выполнена. Пароли native storage не сохраняет. В ad-hoc Mac Touch ID недоступен без entitlement; fake prompt/fallback запрещены. Почтового восстановления пока нет.
+## Выпуск46 — текущее состояние
 
-Переносятся столы, сетки, обычные URL, закладки, тема и разрешённые настройки; максимум 2 MiB. Файлы, captures, history/downloads, cookies, пароли сайтов и auth callbacks не переносятся. Проверка credentials выполняется до окна; аккаунтам — отдельные профили, каждый logout открывает чистого гостя. Прежние локальные данные сохраняются отдельно. Revision каждые 30 s, полный state при изменении; offline/conflict merge. Remote state применяется явно или при перезапуске, сохраняя живые формы.
+[Задание, реализация и проверка46](docs/desktop/2026-11-29-mouse646-account-flash-polish.md). Начальная main `ecf72652eb67718033dcb4d4588ad1bf1b6892cf`, рабочая ветка `mouse/646-account-flash-polish`.
 
-Flash — молния у боковых панелей, sandboxed native view, согласие/grants, encrypted signaling, STUN/direct RTC, bounded streaming и resume. Payload через сервер не идёт. Без TURN закрытый NAT может не соединиться. Приём требует hard links; неподдерживаемый диск отклоняется до payload. Первый тест — на внутренних дисках.
+Владелец сообщил об успешной реальной передаче Windows→Mac на45. Это пользовательское подтверждение, не собственная проверка его физических устройств. Вход после выхода удалось восстановить; новый выпуск устраняет неудобства сохранения кода и панелей.
 
-Кнопка версии снизу появляется при обновлении/загрузке. Версия и проверка — внизу настроек; внутренние identifiers сохраняются.
+- Аккаунт: Copy/«Скопировано», TXT в Downloads, pending recovery после hide/reopen; отдельный ACK. Глазики паролей. Аватар над именем, редактор имени/фото в main MouseID, слева summary.
+- Настройки: outside click закрывает, backdrop всего окна включая tabs/tray; Flash/library не затемняются. Нативный outside press поглощается до страницы.
+- Flash: hide сохраняет файл/форму/сессию; отдельные файлы/папки, defaultDownloads, зелёный прогресс/успех, общая полка и bounce, явный close-session, удаление записей без удаления файлов, проверенные контакты после обмена.
+- 17:18KRAT: полный Node-прогон2135 tests,2122PASS,13platform skips,0FAIL. Дополнительно независимый publisher reader проверяет full-window witnesses и consumed outside click; установленные Mac/Windows проверки ещё впереди.
+- Следующий шаг: зафиксировать исходники, запустить обе исходные native сборки и Flash workflow; после PASS закрепить точные SHA/run/artifacts в отдельном646publisher, затем проверить install/upgrade45→46, assets/feeds и сайт. Linux не собирать/не публиковать.
 
-## Доказательства и текущая работа
+## Уже выпущенный45
 
-[Полный отчёт выпуска](docs/desktop/2026-11-29-mouse645-macos-windows-release.md), [машиночитаемые результаты](docs/desktop/evidence/mouse645-public-release.json).
+[Полный отчёт45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md), [машинные результаты](docs/desktop/evidence/mouse645-public-release.json), [публичные файлы](docs/desktop/evidence/mouse645-public-downloads.json).
 
-- [PR230](https://github.com/jeep-jim/OSMINOG/pull/230): source `457566a0c8776f9f8d745d6321fc8add4004a5a5`, merge `4546fcc947d303659b853a932f53a4b091560238`; проверенное дерево совпало. [Mac](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264725) PASS, 10 независимых проверок; [Windows](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264767) primary и modern PASS, по14 проверок того же EXE.
-- Windows: DPAPI continuity, no-replace, ACL restoration и независимые проверки изображения приняты; прежние обязательные gates сохранены.
-- [Flash, UI и HTTPS/STUN](https://github.com/jeep-jim/OSMINOG/actions/runs/46223260523): все6 jobs PASS; RTC Mac/Windows приняты. Fixture50331884 B. Физические устройства владельца, WAN/TB и Touch ID не подтверждены.
-- [Publisher PR107](https://github.com/jeep-jim/OSMINOG-Releases/pull/107) объединён как `a502bc997045a0806fef986f8cfa48a5a0b3c334`; [Mac publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227679217) и [Windows publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227678109) SUCCESS: установка, профили, assets, feed и анонимная загрузка приняты.
-- [HTTPS подключён, admin-доступ закрыт](docs/desktop/2026-11-28-mouse645-https-activation.md). Каждый publisher повторяет fresh read-only probe перед выпуском и обновлением feed. АвтоЦену не использовать.
+Source `457566a0c8776f9f8d745d6321fc8add4004a5a5`, merge `4546fcc947d303659b853a932f53a4b091560238`. [Mac source](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264725) PASS; [Windows source](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264767) primary/modern PASS; [Flash](https://github.com/jeep-jim/OSMINOG/actions/runs/46223260523)6 jobs PASS.
 
-## Опубликованный 45 и сайт
-
-[Mac45](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.45-arm64), [Windows45](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-windows-v6.0.45-x64). Mac ad-hoc без Developer ID/notarization; Windows unsigned preview. Защиту ОС/sandbox не отключать.
-
-[mouse.black](https://mouse.black/): Mac45/Windows45/Linux42. [Public gate](docs/desktop/evidence/mouse645-public-downloads.json) 12:49:51: DMG/EXE size/SHA256, HEAD/GET200, Range206, no redirect; feeds/catalog/pages match. [Контроль 13:48](docs/website/2026-11-22-mouse-black-launch.md): feeds/assets совпали, прямой GET curl 6. Выпуск45 завершён; ID1/физическая приёмка отдельно. Контроль постоянный.
+Publisher merge `a502bc997045a0806fef986f8cfa48a5a0b3c334`. [Mac publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227679217), [Windows publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227678109) SUCCESS. Public gate29.11 в12:49:51KRAT: DMG/EXE size/SHA256, HEAD/GET200, Range206, feeds/catalog/pages matchMac45/Win45/Linux42. Предыдущие пакеты неизменны;46 ещё не объявлен опубликованным.

@@ -144,8 +144,8 @@ class ButtonMainCleanupTests(unittest.TestCase):
 class ActualButtonWrapperTests(unittest.TestCase):
     def test_platform_version_name_and_canonical_download_are_exact(self):
         identity = {'size': 60000000, 'sha256': 'a' * 64}
-        for platform, suffix, tag in [('darwin', 'mac-arm64.dmg', 'quadro-macos-v6.0.45-arm64'),
-                                      ('win32', 'Windows-x64.exe', 'mouse-windows-v6.0.45-x64'),
+        for platform, suffix, tag in [('darwin', 'mac-arm64.dmg', 'quadro-macos-v6.0.46-arm64'),
+                                      ('win32', 'Windows-x64.exe', 'mouse-windows-v6.0.46-x64'),
                                       ('linux', 'Linux-x64.AppImage', 'mouse-linux-v6.0.44-x64')]:
             target_version = B.U.CURRENT_VERSIONS[platform]
             name = 'Mouse-Browser-' + target_version + '-' + suffix

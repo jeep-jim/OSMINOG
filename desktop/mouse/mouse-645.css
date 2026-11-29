@@ -35,6 +35,11 @@ body.pane-focused #flash-dialog,body.ai-focused #flash-dialog{display:none!impor
 #settings-dialog .mouse-account form{display:flex;flex-direction:column;gap:14px}
 #settings-dialog .mouse-account label{display:flex;flex-direction:column;align-items:stretch;gap:6px;color:var(--settings-ink);font-size:12px;font-weight:550}
 #settings-dialog .mouse-account input:not([type=checkbox]){width:100%;min-width:0;height:40px;padding:8px 11px;border:1px solid var(--settings-control-line);border-radius:10px;background:var(--settings-control);color:var(--settings-ink);font-size:13px}
+#settings-dialog .mouse-account-field{display:flex;flex-direction:column;gap:6px}
+#settings-dialog .mouse-account-password{position:relative;display:flex;align-items:center}
+#settings-dialog .mouse-account .mouse-account-password input:not([type=checkbox]){padding-right:48px}
+#settings-dialog .mouse-account-password button{position:absolute;right:4px;display:grid;place-items:center;width:34px;min-height:32px;padding:6px;border:0;background:transparent;color:var(--settings-secondary)}
+#settings-dialog .mouse-account-password button svg{width:20px;height:20px;pointer-events:none}
 #settings-dialog .mouse-account small{display:block;color:var(--settings-tertiary);font-size:11px;line-height:1.5;font-weight:400}
 #settings-dialog .mouse-account .mouse-account-check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;line-height:1.6}
 #settings-dialog .mouse-account input[type=checkbox]{appearance:auto;flex:0 0 auto;width:16px;height:16px;margin:2px 0 0;accent-color:var(--settings-selected-ink)}
@@ -45,6 +50,9 @@ body.pane-focused #flash-dialog,body.ai-focused #flash-dialog{display:none!impor
 #settings-dialog .mouse-account-alert[data-error=true]{color:#bd3c4d;background:color-mix(in srgb,#bd3c4d 9%,var(--settings-card))}
 html[data-theme=dark] #settings-dialog .mouse-account-alert[data-error=true]{color:#ffa1ae}
 #settings-dialog .mouse-account-recovery-key{display:block;user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding:13px;border:1px solid var(--settings-control-line);border-radius:10px;background:var(--settings-control);color:var(--settings-ink);font:13px/1.65 ui-monospace,SFMono-Regular,monospace}
+#settings-dialog .mouse-account p.mouse-account-feedback{margin-top:10px;color:#24794b;font-weight:600}
+html[data-theme=dark] #settings-dialog .mouse-account p.mouse-account-feedback{color:#80dca6}
+#settings-dialog #mouse-recovery-ack{margin-bottom:8px}
 #settings-dialog .mouse-account-device{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--settings-rule)}
 #settings-dialog .mouse-account-device:last-child{border-bottom:0;padding-bottom:0}
 #settings-dialog .mouse-account-device>div{flex:1;min-width:0}

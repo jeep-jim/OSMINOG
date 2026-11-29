@@ -51,7 +51,7 @@ async function click(context, id) {
   context.window.webContents.sendInputEvent({type: 'mouseUp', ...point, button: 'left', clickCount: 1});
 }
 async function editName(context, name) {
-  if (!(await snapshot(context)).nodes['settings-profile-editor'].visible) await click(context, 'settings-profile-open');
+  await openProfileEditor(context);
   await waitFor('profile editor', async () => (await snapshot(context)).nodes['settings-profile-editor'].visible);
   await run(context, "document.getElementById('settings-profile-name-input').focus();document.getElementById('settings-profile-name-input').select()");
   await bounded(context.window.webContents.insertText(name), 'Native text insertion');
@@ -59,6 +59,15 @@ async function editName(context, name) {
   await click(context, 'settings-profile-save');
   await waitFor('persisted profile name', async () => (await snapshot(context)).nodes['settings-profile-name'].text === name);
   assert.equal((await context.profile.state()).name, name);
+}
+async function openProfileEditor(context) {
+  if ((await snapshot(context)).nodes['settings-profile-editor'].visible) return;
+  await click(context, 'settings-profile-open');
+  if (context.accountShell) {
+    await waitFor('Mouse ID account card', () => run(context, '!document.getElementById("mouse-account-details").hidden && !document.getElementById("settings-account-panel").hidden'));
+    await click(context, 'mouse-account-edit-profile');
+  }
+  await waitFor('profile editor inside the settings page', async () => (await snapshot(context)).nodes['settings-profile-editor'].visible);
 }
 function geometry(value, {wide, id, name, photo = true, editor = false, privateMode = false} = {}) {
   assert.equal(value.open, true); assert.equal(value.nodeInRenderer, false); assert.deepEqual(value.errors, []);
@@ -82,6 +91,13 @@ function geometry(value, {wide, id, name, photo = true, editor = false, privateM
   assert.equal(value.nodes['settings-profile-name'].text, name);
   assert.equal(value.nodes['settings-profile-id'].text, privateMode ? 'Профиль скрыт' : id == null ? 'Mouse ID ещё не назначен' : 'Твой Mouse ID: ' + id);
   assert.equal(value.nodes['settings-profile-editor'].visible, editor);
+  assert.equal(value.editorInMain, true); assert.equal(value.editorInFooter, false);
+  if (value.accountShell) assert.equal(value.editorInAccountCard, true, 'Name/photo editor belongs to the Mouse ID card that opens it');
+  assert.ok(value.avatar.rect.bottom <= value.nodes['settings-profile-name'].rect.top + 1, 'The avatar sits above the profile name');
+  if (editor) {
+    const bounds = value.nodes['settings-profile-editor'].rect;
+    assert.ok(bounds.left >= value.main.left && bounds.right <= value.main.right + 1, 'The editor fits inside the main settings page');
+  }
   assert.equal(value.nodes['settings-profile-photo'].visible, photo);
   assert.ok(value.avatar.rect.width >= 34 && Math.abs(value.avatar.rect.width - value.avatar.rect.height) <= 1);
   assert.equal(value.avatar.radius, '50%');
@@ -104,7 +120,7 @@ async function createFixture() {
   const production = path.resolve(__dirname, '../desktop/mouse'), html = await fs.readFile(path.join(production, 'index.html'), 'utf8');
   const styles = [...html.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map(match => match[1]);
   assert.ok(styles.includes('settings-glass.css') && styles.includes('mac-workspace-polish.css'));
-  const scripts = ['layout.js', 'appearance.js', 'temperature.js', 'chrome-surface-settings.js', 'settings-panel.js', 'i18n.js'];
+  const scripts = ['layout.js', 'appearance.js', 'temperature.js', 'chrome-surface-settings.js', 'account-ui.js', 'settings-panel.js', 'i18n.js'];
   const build = await fs.readFile(path.join(production, '../mouse-build.cjs'), 'utf8');
   const version = /extraMetadata:\{[^}]*version:'([^']+)'/.exec(build)?.[1]; assert.match(version || '', /^\d+\.\d+\.\d+$/);
   receipt.assets = [];
@@ -138,7 +154,7 @@ function resizeNativeWindow(window, narrow = false) {
   window.setContentSize(width, height);
   return {width, height};
 }
-async function makeContext(role) {
+async function makeContext(role, {accountShell = false} = {}) {
   console.log('PHASE profile window ' + role);
   const directory = path.join(root, role), identity = await loadIdentity({directory: path.join(directory, 'identity'), name: role + ' test Mac', protect, unprotect});
   const channel = 'mouse:profile-smoke:' + crypto.randomBytes(16).toString('hex');
@@ -150,7 +166,7 @@ async function makeContext(role) {
   const window = new BrowserWindow({title: 'Mouse — проверка профиля', width: 1100, height: 840, useContentSize: true,
     show: false, backgroundColor: '#f3f5f9', webPreferences: {partition, preload: path.join(__dirname, 'mouse-profile-ui-smoke-preload.cjs'),
       additionalArguments: ['--mouse-profile-smoke-channel=' + channel], sandbox: true, contextIsolation: true, nodeIntegration: false, webSecurity: true, webviewTag: false, backgroundThrottling: false}});
-  const context = {role, window, channel, identity, privateMode: false, profileCalls: 0, pickerCalls: 0, cancelPicker: false, flashOpens: 0, errors: [], entry: pathToFileURL(fixture).href};
+  const context = {role, window, channel, identity, accountShell, privateMode: false, profileCalls: 0, pickerCalls: 0, cancelPicker: false, flashOpens: 0, errors: [], entry: pathToFileURL(fixture).href + (accountShell ? '?account=1' : '')};
   contexts.push(context);
   const profileElectron = {nativeImage, dialog: {showOpenDialog: async (parent, options) => {
     assert.equal(parent, window); assert.equal(options.properties.includes('openFile'), true); context.pickerCalls++;
@@ -163,6 +179,13 @@ async function makeContext(role) {
   ipcMain.handle(channel, async (event, action, payload) => {
     assert.equal(trustedFrame(event, window, context.entry), true, 'Profile fixture rejects untrusted IPC');
     if (action === 'profile') { context.profileCalls++; return context.profile.call(payload.action, payload.payload); }
+    if (action === 'account') {
+      assert.equal(context.accountShell, true); assert.equal(context.privateMode, false);
+      assert.ok(['state', 'cancel'].includes(payload.action), 'The profile fixture exposes only read-only Mouse ID state');
+      const state = await context.profile.state();
+      return {phase: state.verified ? 'authenticated' : 'guest', available: true, accountId: state.mouseId,
+        deviceName: identity.identity.name, touchIdAvailable: false, devices: []};
+    }
     if (action === 'open-flash') { assert.equal(context.privateMode, false, 'Flash is unavailable in private mode'); const result = await context.flash.open(); context.flashOpens++; return result; }
     throw new Error('Unknown profile fixture action');
   });
@@ -213,7 +236,7 @@ async function main() {
   await capture(owner, 'draft-light-wide', {wide: true, id: null, name: 'Твой профиль', photo: false});
   assert.equal((await owner.profile.state()).mouseId, null); check('fresh native profile has no assigned Mouse ID');
   await editName(owner, 'Владелец Mouse');
-  await click(owner, 'settings-profile-open'); await waitFor('avatar editor', async () => (await snapshot(owner)).nodes['settings-profile-editor'].visible);
+  await openProfileEditor(owner);
   await click(owner, 'settings-profile-avatar-choose');
   await waitFor('native thumbnail displayed', async () => { const view = await snapshot(owner); return view.nodes['settings-profile-photo'].visible && view.avatar.complete && view.avatar.naturalWidth > 0 && !view.nodes['settings-profile-open'].disabled; });
   const avatarState = await owner.profile.state(), avatar = Buffer.from(avatarState.avatar.split(',')[1], 'base64');
@@ -245,10 +268,15 @@ async function main() {
   }
   assert.notEqual(colors.light, colors.dark); check('visible circular avatar, name and certified ID above version in both themes and widths', {themes: ['light', 'dark'], panelWidths: [...panelWidths], nameColors: colors});
   const savedDeviceId = owner.identity.identity.deviceId, savedProfile = await owner.profile.state();
-  await closeContext(owner); owner = await makeContext('owner');
+  await closeContext(owner); owner = await makeContext('owner', {accountShell: true});
   assert.equal(owner.identity.identity.deviceId, savedDeviceId); assert.equal((await owner.profile.state()).avatar, savedProfile.avatar);
   geometry(await snapshot(owner), {wide: true, id: 1, name: 'Владелец Mouse'});
   check('profile name, avatar, device binding and signed ID survive native store/window reopening');
+  await openProfileEditor(owner);
+  await capture(owner, 'owner-account-editor-light-wide', {wide: true, id: 1, name: 'Владелец Mouse', editor: true});
+  await click(owner, 'settings-profile-cancel');
+  await waitFor('Mouse ID profile editor closes in its card', async () => !(await snapshot(owner)).nodes['settings-profile-editor'].visible);
+  check('profile summary opens Mouse ID, Name and photo opens its main-card editor and avatar stays above name');
   await click(owner, 'settings-profile-flash');
   await waitFor('profile Flash action opens shipped isolated window', async () => owner.flashOpens === 1 && owner.flash.window && !(await snapshot(owner)).open);
   const flashPreferences = owner.flash.window.webContents.getLastWebPreferences();

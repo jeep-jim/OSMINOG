@@ -24,12 +24,12 @@ test('startup diagnostics preserve relaunch and known crypto failures without ex
 test('startup log collection stays inside owned profile logs and refuses linked log files', async t => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(),'mouse-645-startup-'));t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
   const profile=path.join(base,'profile'),output=path.join(base,'output'),account=path.join(profile,'mouse-accounts','2');
-  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY 6.0.45\nsecret=not-exported');
+  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY 6.0.46\nsecret=not-exported');
   fs.writeFileSync(path.join(profile,'Local State'),'secret-state-never-read');
   const outside=path.join(base,'outside.log');fs.writeFileSync(outside,'MOUSE_APP_QUIT\n');fs.symlinkSync(outside,path.join(account,'mouse-startup.log'));
   const report=await S.collectStartupLogs([profile],output,'fixture-run');
   assert.equal(report.diagnosticOnly,true);assert.equal(report.logs.length,2);
-  assert.deepEqual(report.logs[0].events,['MOUSE_READY 6.0.45']);assert.equal(report.logs[1].unavailable,true);
+  assert.deepEqual(report.logs[0].events,['MOUSE_READY 6.0.46']);assert.equal(report.logs[1].unavailable,true);
   const saved=fs.readFileSync(path.join(output,'mouse-645-account-startup-diagnostics.json'),'utf8');
   assert.ok(!saved.includes('secret'));assert.ok(!saved.includes('MOUSE_APP_QUIT'));assert.ok(!saved.includes('Local State'));
 });
@@ -269,6 +269,32 @@ test('account acceptance checks a complete synthetic envelope only as a verifier
   const fixture = envelope(), value = S.verify(fixture.read);
   assert.equal(value.status, 'PASS'); assert.equal(value.physicalUserDeviceVerified, false);
   assert.equal(value.logicalDevices, 2); assert.equal(value.installedProcesses, 14);
+  assert.ok(value.checks.includes('native-recovery-copy-txt-and-hidden-panel-state'));
+  assert.ok(value.checks.includes('native-password-eyes-and-inline-profile-editor'));
+});
+test('account acceptance rejects missing recovery UX, false download success and synthetic control clicks', () => {
+  for (const edit of [
+    row => { delete row.accountControls; }, row => { row.accountControls.eyeRevealed = false; },
+    row => { row.accountControls.hiddenSecretsCleared = false; }, row => { row.accountControls.registrationDraftRestored = false; },
+    row => { row.recoveryControls.clipboardMatched = false; }, row => { row.recoveryControls.copyFeedback = false; },
+    row => { row.recoveryControls.pendingAfterCopyAndDownload = false; }, row => { row.recoveryControls.sameCodeAfterReopen = false; },
+    row => { row.recoveryControls.download.inDefaultFolder = false; }, row => { row.recoveryControls.download.permission = '0644'; },
+    row => { row.recoveryControls.download.filename = 'Mouse-ID-3-Recovery.txt'; }, row => { row.recoveryControls.download.bounceObserved = false; },
+    row => { row.recoveryControls.download.completionDelta = 0; }, row => { row.recoveryControls.download.content = 'must not escape'; },
+    row => { row.recoveryControls.nativeInputs[0].posted = false; }, row => { row.recoveryControls.nativeInputs[0].events[0].trusted = false; }
+  ]) { const fixture = envelope(); fixture.edit(smoke.reportName(0), edit); assert.throws(() => S.verify(fixture.read)); }
+});
+test('account acceptance requires inline profile persistence and a current secret-free OS screenshot', () => {
+  for (const edit of [
+    row => { row.profileControls.editorBesideAction = false; }, row => { row.profileControls.avatarAboveName = false; },
+    row => { row.profileControls.draftAfterReopen = false; }, row => { row.profileControls.savedToAccount = false; },
+    row => { row.profileControls.fixtureNameRestored = false; }, row => { row.profileControls.capture.secretFree = false; },
+    row => { row.profileControls.capture.capturedAt = row.startedAt - 1; }, row => { row.profileControls.capture.sha256 = '0'.repeat(64); },
+    row => { row.profileControls.capture.attempts[0].match.regions[0].mismatched = 1; },
+    row => { row.profileControls.nativeInputs[0].events[0].matches = false; }
+  ]) { const fixture = envelope(); fixture.edit(smoke.reportName(1), edit); assert.throws(() => S.verify(fixture.read)); }
+  const offline = envelope(); offline.edit('mouse-645-account-server.json', row => { row.requests = row.requests.filter(request => request.method !== 'PUT'); });
+  assert.throws(() => S.verify(offline.read), /real account service/);
 });
 test('Windows account evidence requires real Windows process records, native input and OS-encrypted credentials', () => {
   const fixture = envelope({platform: 'win32'}), value = S.verify(fixture.read);
@@ -355,6 +381,16 @@ test('account receipt summaries never expose response tokens, passwords or recov
   const summary = smoke.stateSummary({phase: 'authenticated', accountId: 2, name: 'A', available: true,
     recoveryPending: true, recoveryKey: 'recovery-secret', accessToken: 'access-secret', refreshToken: 'refresh-secret', password: 'password-secret'});
   for (const text of ['recovery-secret', 'access-secret', 'refresh-secret', 'password-secret']) assert.equal(JSON.stringify(summary).includes(text), false);
+});
+test('account UI readback exports visibility and empty flags without DOM passwords, key or drafts', () => {
+  const document = require('./testfixtures/mouse-account-dom.cjs')();
+  document.body.innerHTML = '<dialog id="settings-dialog" open><section id="settings-account-panel"><code id="mouse-recovery-key"></code><input id="fixture-password" data-account-secret type="text"><button data-password-toggle="fixture-password" aria-pressed="true"></button><input id="mouse-register-name"><div id="settings-profile-editor"></div></section></dialog>';
+  document.querySelector('#mouse-recovery-key').textContent = 'fixture-recovery-material-never-exported';
+  document.querySelector('#fixture-password').value = 'fixture-password-never-exported';
+  document.querySelector('#mouse-register-name').value = 'fixture-private-name-never-exported';
+  const readback = smoke.accountControlsReadback({document, getComputedStyle: () => ({display: 'block'})}), output = JSON.stringify(readback);
+  assert.equal(readback.secrets[0].empty, false); assert.equal(readback.secrets[0].shown, true); assert.ok(readback.recoveryLength > 0);
+  for (const marker of ['fixture-recovery-material-never-exported', 'fixture-password-never-exported', 'fixture-private-name-never-exported']) assert.equal(output.includes(marker), false);
 });
 test('installed grid comparison accepts native omitted empties but rejects changed real pane assignments', () => {
   const {DesktopBank} = require('./mouse-desktops.cjs'), L = require('./mouse/layout.js');

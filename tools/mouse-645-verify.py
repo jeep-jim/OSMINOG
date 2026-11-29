@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-VERSION = '6.0.45'
+VERSION = '6.0.46'
 PHASES = (('write', '--mouse-645-smoke', 'MOUSE_645_UI_WRITE_PASS', 300),
           ('read', '--mouse-645-read', 'MOUSE_645_UI_NATIVE_PASS', 120))
 CAPTURES = {'mouse-645-account-light.png': '#mouse-account-intro',
@@ -172,10 +172,20 @@ def verify(read, expected_platform=None, expected_arch=None):
          and overlay.get('restored', {}).get('visible') is True
          and overlay['hidden']['webContentsId'] == overlay['restored']['webContentsId']
          and write.get('receive', {}).get('child', {}).get('receivePanel') is True, 'native Flash modal barrier/receiver control failed')
+    lifetime = write.get('flashLifetime', {})
+    need(all(lifetime.get(key) is True for key in ('sourceRetained', 'rendererRetained',
+         'nativeOutsideDismissed', 'explicitClose', 'sourceFilePreserved'))
+         and lifetime.get('before', {}).get('webContentsId') == lifetime.get('reopened', {}).get('webContentsId')
+         and type(lifetime.get('before', {}).get('webContentsId')) is int
+         and lifetime.get('hidden', {}).get('visible') is False
+         and lifetime.get('reopened', {}).get('visible') is True
+         and lifetime.get('dim', {}).get('requested') is False
+         and lifetime['dim'].get('applied') is False,
+         'Flash646 selection, native outside dismissal or explicit session close failed')
     update = write.get('update', {})
     need(update.get('fixtureOnly') is True and update.get('externalReleaseVerified') is False
          and update.get('available', {}).get('phase') == 'available'
-         and update['available'].get('availableVersion') == '6.0.46'
+         and update['available'].get('availableVersion') == '6.0.47'
          and update.get('current', {}).get('phase') == 'current'
          and update['current'].get('availableVersion') == '', 'update entry did not follow actual checked manifest state')
     private = write.get('private', {})

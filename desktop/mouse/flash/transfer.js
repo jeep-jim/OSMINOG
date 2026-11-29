@@ -173,11 +173,11 @@
         this._setPhase('waiting-receiver');await this._sendControl({type:'manifest-end'});
       }catch(e){this._fail(e);throw e;}
     }
-    async approveReceiver({resume=false}={}){
+    async approveReceiver({resume=false,chooseDirectory=false}={}){
       this._ensure();requireThat(this.role==='join'&&this.phase==='receiver-approval'&&this.manifest,'BAD_STATE','Сначала дождитесь списка файлов.');
       this._setPhase('choosing-destination');
       try{
-        const received=await this.callNative('choose-destination',{manifest:this.manifest,manifestHash:this.expectedHash,peerDeviceId:this.peerDeviceId,resume:!!resume});
+        const received=await this.callNative('choose-destination',{manifest:this.manifest,manifestHash:this.expectedHash,peerDeviceId:this.peerDeviceId,resume:!!resume,chooseDirectory:!!chooseDirectory});
         requireThat(object(received)&&typeof received.receiveId==='string','NO_DESTINATION','Папка для получения не выбрана.');
         this.receive=received;this._ensure();this.offsets=validateOffsets(received.offsets,this.manifest);
         this._setPhase('receiving',{folderName:received.folderName});this._progress();

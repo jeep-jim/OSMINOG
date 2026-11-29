@@ -15,7 +15,7 @@ function presentSidebarDim(enabled,opacity){
   const shadow=host.attachShadow({mode:'closed'}),sheet=new CSSStyleSheet(),shade=document.createElement('div');
   // These pseudo-elements belong only to our otherwise empty shadow host.
   sheet.replaceSync(':host::before,:host::after{display:none!important;content:none!important}:host::backdrop{background:transparent!important;pointer-events:none!important}');shadow.adoptedStyleSheets=[sheet];
-  for(const [name,value]of Object.entries({position:'fixed',inset:'0','pointer-events':'none','user-select':'none',background:'rgba(0,0,0,'+opacity+')'}))shade.style.setProperty(name,value,'important');
+  for(const [name,value]of Object.entries({position:'fixed',inset:'0','pointer-events':'none','user-select':'none',background:'rgba(0,0,0,'+opacity+')','backdrop-filter':'blur(6px)','-webkit-backdrop-filter':'blur(6px)'}))shade.style.setProperty(name,value,'important');
   shadow.append(shade);document.documentElement.append(host);
   // The non-modal top layer escapes an author's transformed root. It has no
   // focus target or interactive backdrop and leaves the page's own dialogs alone.

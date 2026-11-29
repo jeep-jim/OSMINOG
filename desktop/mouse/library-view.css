@@ -154,3 +154,6 @@ html[data-theme=dark] #local-preview-dialog[data-library-glass=true] {
 #library-dialog[data-glass=true] input[type=checkbox]:not([role=switch]){border:1px solid var(--library-secondary)!important}
 #library-dialog[data-glass=true] input[type=checkbox]:not([role=switch]):is(:checked,:indeterminate){border-color:var(--library-focus)!important}
 @media(forced-colors:active){#library-dialog[data-glass=true] input[type=checkbox]:not([role=switch]){border-color:ButtonText!important;background:Canvas}#library-dialog[data-glass=true] input[type=checkbox]:not([role=switch])::after{border-color:ButtonText}}
+
+#library-dialog[data-kind=downloads] progress{accent-color:#239652}
+#library-dialog[data-kind=downloads] progress::-webkit-progress-value{background:#239652}

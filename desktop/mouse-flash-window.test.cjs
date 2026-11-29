@@ -160,3 +160,61 @@ test('closing a sidebar while its document loads cannot make a late view cover t
   assert.equal(f.views[0].visible,false);assert.equal(parent.contentView.children.length,0);
   f.service.setPanelVisible(true);assert.equal(f.views[0].visible,true);assert.equal(parent.contentView.children.length,1);
 });
+
+test('file and folder selection use separate unrestricted native dialogs on both desktop platforms',async t=>{
+  const f=await setup(t),calls=[],filename=path.join(f.directory,'picture.png'),folder=path.join(f.directory,'folder');
+  await fs.writeFile(filename,Buffer.from([137,80,78,71]));await fs.mkdir(folder);
+  f.electron.dialog.showOpenDialog=async(_parent,options)=>{calls.push(options);return{canceled:false,filePaths:[options.properties.includes('openFile')?filename:folder]};};
+  await f.service.open();const file=await f.service.handle(f.event(),'choose-source',{});
+  assert.equal(file.manifest.files[0].path,'picture.png');assert.deepEqual(calls[0].properties,['openFile','multiSelections','dontAddToRecent']);assert.equal(calls[0].filters,undefined);
+  await f.service.handle(f.event(),'pause',{sourceId:file.sourceId});
+  const selectedFolder=await f.service.handle(f.event(),'choose-folder',{});
+  assert.deepEqual(selectedFolder.manifest.directories,['folder']);assert.deepEqual(calls[1].properties,['openDirectory','multiSelections','dontAddToRecent']);
+});
+
+test('default downloads, hidden receive, native progress, safe resume and record deletion preserve actual received files',async t=>{
+  const {hashManifest}=require('./mouse-flash-files.cjs'),crypto=require('node:crypto'),events=[];let destination,defaultReads=0;
+  const f=await setup(t,{getDownloadDirectory:()=>{defaultReads++;return destination;},onDownload:event=>events.push(event)}),parent=parentWindow(f);
+  destination=path.join(f.directory,'downloads');await fs.mkdir(destination);let dialogs=0;
+  f.electron.dialog.showOpenDialog=async()=>{dialogs++;throw Error('Unexpected destination dialog');};
+  await f.service.open({parentWindow:parent,bounds:{x:700,y:20,width:400,height:700}});
+  const bytes=Buffer.from('synthetic image payload'),manifest={v:1,transferId:'b'.repeat(32),files:[{id:'c'.repeat(32),path:'image.png',size:bytes.length}],directories:[],totalBytes:bytes.length};
+  const request={manifest,manifestHash:hashManifest(manifest),peerDeviceId:'d'.repeat(32)},sha256=crypto.createHash('sha256').update(bytes).digest('hex');
+  let receive=await f.service.handle(f.event(),'choose-destination',request);
+  assert.equal(defaultReads,1);assert.equal(dialogs,0);assert.equal(events[0].state,'progressing');assert.ok(events[0].id.length<100);
+  const host=f.service.window;f.service.setPanelVisible(false);
+  await f.service.handle(f.event(),'write-block',{receiveId:receive.receiveId,fileId:manifest.files[0].id,offset:0,data:bytes,sha256});
+  assert.equal(f.service.window,host);assert.equal(f.service.context.receiveIds.has(receive.receiveId),true);
+  await f.service.handle(f.event(),'pause',{receiveId:receive.receiveId});assert.equal(events.at(-1).state,'interrupted');
+  destination=path.join(f.directory,'not-used-after-resume');
+  receive=await f.service.handle(f.event(),'choose-destination',{...request,resume:true});
+  assert.equal(defaultReads,1);assert.equal(dialogs,0);assert.equal(receive.offsets[0].offset,bytes.length);
+  await f.service.handle(f.event(),'complete-file',{receiveId:receive.receiveId,fileId:manifest.files[0].id,sha256});
+  assert.equal(events.at(-1).state,'completed');assert.equal(events.at(-1).receivedBytes,bytes.length);assert.equal(events.at(-1).source,'flash');
+  const saved=events.at(-1).path;assert.deepEqual(await fs.readFile(saved),bytes);
+  await f.service.handle(f.event(),'finish',{receiveId:receive.receiveId});
+  await f.service.handle(f.event(),'forget-transfer',{transferId:manifest.transferId,role:'complete'});
+  assert.equal((await f.service.handle(f.event(),'list-completed',{})).length,0);assert.deepEqual(await fs.readFile(saved),bytes);
+  assert.deepEqual(await f.service.handle(f.event(),'list-contacts',{}),[],'Anonymous exchanges never create verified contacts');
+});
+
+test('contacts require native certificate binding, device-key possession and a successfully completed receive',async t=>{
+  const crypto=require('node:crypto'),{hashManifest}=require('./mouse-flash-files.cjs'),{FlashContacts}=require('./mouse-flash-contacts.cjs');
+  const keys=crypto.generateKeyPairSync('ed25519'),der=keys.publicKey.export({format:'der',type:'spki'}),identity={deviceId:crypto.createHash('sha256').update(der).digest('hex').slice(0,32),publicKey:der.toString('base64'),name:'Synthetic peer'};
+  const claims={v:2,accountId:42,deviceId:identity.deviceId,publicKey:identity.publicKey,name:'Synthetic contact',avatarHash:null},certificate={testCertificate:true};
+  const account={verifyCertificate:async(value,expected)=>{assert.equal(value,certificate);assert.equal(expected.publicKey,identity.publicKey);return{claims};}};
+  let destination;const f=await setup(t,{account,getDownloadDirectory:()=>destination});destination=path.join(f.directory,'downloads');await fs.mkdir(destination);await f.service.open();
+  const finish=async number=>{
+    const manifest={v:1,transferId:number.toString(16).padStart(32,'0'),files:[],directories:['empty'],totalBytes:0};
+    const receive=await f.service.handle(f.event(),'choose-destination',{manifest,manifestHash:hashManifest(manifest),peerDeviceId:identity.deviceId});
+    assert.deepEqual(await f.service.handle(f.event(),'list-contacts',{}),[],'An in-progress exchange is not a saved contact');
+    await f.service.handle(f.event(),'finish',{receiveId:receive.receiveId});
+  };
+  await f.service.handle(f.event(),'account-verify',{certificate,identity});await finish(91);
+  assert.deepEqual(await f.service.handle(f.event(),'list-contacts',{}),[],'A certificate without possession proof is not enough');
+  const transcriptHash='e'.repeat(64),signature=crypto.sign(null,Buffer.from('MouseFlashIdentity:v1:'+transcriptHash),keys.privateKey).toString('base64');
+  await f.service.handle(f.event(),'identity-verify',{identity,transcriptHash,signature});await finish(92);
+  const saved=await new FlashContacts({directory:f.directory}).list();assert.equal(saved.length,1);assert.equal(saved[0].accountId,42);assert.equal(saved[0].name,'Synthetic contact');
+  await f.service.handle(f.event(),'remove-contact',{accountId:42});assert.deepEqual(await new FlashContacts({directory:f.directory}).list(),[]);
+  await assert.rejects(f.service.handle(f.event(),'remember-contact',{accountId:99,name:'Unverified'}),/Unsupported/);
+});

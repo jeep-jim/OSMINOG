@@ -49,12 +49,6 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
       <span class="settings-profile-avatar" aria-hidden="true"><img id="settings-profile-photo" alt="" hidden><span id="settings-profile-initials">М</span></span>
       <span class="settings-profile-copy"><strong><code id="settings-profile-name">Твой профиль</code></strong><small id="settings-profile-id"></small></span>
      </button>
-     <div id="settings-profile-editor" class="settings-profile-editor" hidden>
-      <label id="settings-profile-name-label" for="settings-profile-name-input">Имя</label><input id="settings-profile-name-input" type="text" maxlength="80" autocomplete="nickname" placeholder="Твоё имя">
-      <div class="settings-profile-avatar-actions"><button id="settings-profile-avatar-choose" type="button">Выбрать фото</button><button id="settings-profile-avatar-remove" type="button" hidden>Убрать фото</button></div>
-      <p id="settings-profile-local-note">Имя и фото сохраняются на этом устройстве.</p>
-      <div class="settings-profile-editor-actions"><button id="settings-profile-save" type="button">Сохранить</button><button id="settings-profile-cancel" type="button">Закрыть</button></div>
-     </div>
      <button id="settings-profile-flash" type="button" class="settings-profile-flash" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 2-9 12h7l-2 8 9-12h-7z"></path></svg><span id="settings-profile-flash-label">Флэш — передать файлы</span></button>
     </div>
     <div id="settings-sidebar-release" class="settings-sidebar-release"><span id="settings-sidebar-version"></span><button id="settings-sidebar-update" type="button" data-settings-action="updates">Проверить</button></div>
@@ -66,6 +60,12 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
    <p id="settings-message" role="status" aria-live="polite" hidden></p>
    <div id="settings-empty" hidden>${icon('search','slate')}<h3>Ничего не найдено</h3><p>Попробуйте «реклама», «тема» или «снимки».</p><button type="button" id="settings-search-reset">Сбросить поиск</button></div>
    <section id="settings-account-panel" hidden></section>
+   <div id="settings-profile-editor" class="settings-profile-editor" data-account-profile-editor hidden>
+    <label id="settings-profile-name-label" for="settings-profile-name-input">Имя</label><input id="settings-profile-name-input" type="text" maxlength="80" autocomplete="nickname" placeholder="Твоё имя">
+    <div class="settings-profile-avatar-actions"><button id="settings-profile-avatar-choose" type="button">Выбрать фото</button><button id="settings-profile-avatar-remove" type="button" hidden>Убрать фото</button></div>
+    <p id="settings-profile-local-note">Имя и фото сохраняются на этом устройстве.</p>
+    <div class="settings-profile-editor-actions"><button id="settings-profile-save" type="button">Сохранить</button><button id="settings-profile-cancel" type="button">Отмена</button></div>
+   </div>
    <div class="settings-sections">
     <section class="settings-card settings-adblock-card" data-settings-section="privacy" data-pages="overview privacy" data-keywords="adblock ad block ads реклама реклам вк vk фильтр защита privacy">
      ${heading('privacy','green','Реклама и фильтры')}
@@ -151,6 +151,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  const message=(value,error=false)=>{const node=$('#settings-message');node.hidden=!value;node.textContent=value;node.dataset.error=String(error);};
  const run=fn=>Promise.resolve().then(fn).catch(e=>{message(e.message,true);status(e.message);});
  const accountUI=typeof N.account==='function'?globalThis.createMouseAccountUI?.({N,model:m,container:$('#settings-account-panel'),status,onProfile:options=>{if(options?.edit){profileEditing=true;renderProfile();$('#settings-profile-name-input').focus({preventScroll:true});}else void refreshProfile();}}):null;
+ if(accountUI)$('#mouse-account-profile-slot').append($('#settings-profile-editor'));
  const profileText=(ru,en)=>m.locale==='en'?en:ru;
  function profileValue(value){
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
@@ -172,16 +173,17 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   $('#settings-profile-open').setAttribute('aria-label',accountUI?profileText('Открыть Mouse ID','Open Mouse ID'):profileText('Редактировать профиль','Edit profile'));
   $('#settings-profile-open').setAttribute('aria-controls',accountUI?'settings-account-panel':'settings-profile-editor');
   $('#settings-profile-open').setAttribute('aria-expanded',String((profileEditing||accountUI?.isOpen())&&!privateMode));
-  $('#settings-profile-editor').hidden=!profileEditing||privateMode||!state;
+  $('#settings-profile-editor').hidden=!opened||!profileEditing||privateMode||!state;
+  $('#mouse-account-edit-profile')?.setAttribute('aria-expanded',String(profileEditing&&!privateMode));
   if(!profileEditing)$('#settings-profile-name-input').value=state?.name||'';
   for(const id of ['settings-profile-name-input','settings-profile-avatar-choose','settings-profile-avatar-remove','settings-profile-save','settings-profile-cancel'])$('#'+id).disabled=profileBusy||privateMode||!state;
   $('#settings-profile-avatar-remove').hidden=!avatar;
   $('#settings-profile-name-label').textContent=profileText('Имя','Name');$('#settings-profile-name-input').setAttribute('placeholder',profileText('Твоё имя','Your name'));
   $('#settings-profile-avatar-choose').textContent=profileText('Выбрать фото','Choose photo');$('#settings-profile-avatar-remove').textContent=profileText('Убрать фото','Remove photo');
-  $('#settings-profile-save').textContent=profileText('Сохранить','Save');$('#settings-profile-cancel').textContent=profileText('Закрыть','Close');
+  $('#settings-profile-save').textContent=profileText('Сохранить','Save');$('#settings-profile-cancel').textContent=profileText('Отмена','Cancel');
   $('#settings-profile-local-note').textContent=accountUI&&state?.mouseId?profileText('Имя и фото сохраняются в твоём Mouse ID.','Your name and photo are saved in your Mouse ID.'):profileText('Имя и фото сохраняются на этом устройстве.','Your name and photo are saved on this device.');
   const flash=$('#settings-profile-flash');flash.hidden=privateMode||!state?.flashAvailable||typeof N.openFlash!=='function'&&typeof N.flashPanel!=='function';flash.disabled=profileBusy||privateMode;
-  $('#settings-profile-flash-label').textContent=profileText('Флэш — передать файлы','Flash — send files');
+  $('#settings-profile-flash-label').textContent=profileText('Флэш','Flash');flash.setAttribute('aria-label',profileText('Флэш — передать файлы','Flash — send files'));
  }
  function syncProfile(){
   if(profilePrivate!==!!m.privateMode){profilePrivate=!!m.privateMode;profileSerial++;profileBusy=false;profileEditing=false;profileState=null;if(opened&&!profilePrivate)queueMicrotask(()=>void refreshProfile());}
@@ -190,10 +192,11 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  async function refreshProfile(){
   if(!opened||m.privateMode||typeof N.profile!=='function'){renderProfile();return;}
   const ticket=++profileSerial;
-  try{const value=await N.profile('state');if(ticket!==profileSerial||!opened||m.privateMode)return;profileState=profileValue(value);renderProfile();}
+  try{const value=await N.profile('state');if(ticket!==profileSerial||!opened||m.privateMode)return;const next=profileValue(value);if(profileState&&profileState.mouseId!==next?.mouseId)profileEditing=false;profileState=next;renderProfile();}
   catch{if(ticket===profileSerial&&opened&&!m.privateMode){profileState=null;renderProfile();}}
  }
- function closeProfileEditor(focus=false){profileEditing=false;renderProfile();if(focus&&!$('#settings-profile-open').disabled)$('#settings-profile-open').focus({preventScroll:true});}
+ function focusProfile(){const button=accountUI?$('#mouse-account-edit-profile'):$('#settings-profile-open');if(button&&!button.disabled)button.focus({preventScroll:true});}
+ function closeProfileEditor(focus=false){profileEditing=false;renderProfile();if(focus)focusProfile();}
  async function editProfile(action,payload={}){
   if(!opened||m.privateMode||profileBusy||!profileState||typeof N.profile!=='function')return;
   const ticket=++profileSerial;profileBusy=true;renderProfile();
@@ -201,7 +204,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
    const value=await N.profile(action,payload);if(ticket!==profileSerial||!opened||m.privateMode)return;
    profileState=profileValue(value);if(action==='set'){profileEditing=false;message(profileText('Профиль сохранён.','Profile saved.'));}
   }catch{if(ticket===profileSerial&&opened&&!m.privateMode){const text=profileText('Не удалось сохранить профиль. Попробуй ещё раз.','Could not save your profile. Please try again.');message(text,true);status(text);}}
-  finally{if(ticket===profileSerial){profileBusy=false;renderProfile();if(action==='set'&&!profileEditing)$('#settings-profile-open').focus({preventScroll:true});}}
+  finally{if(ticket===profileSerial){profileBusy=false;renderProfile();if(action==='set'&&!profileEditing)focusProfile();}}
  }
  function sync(){
   if(m.privateMode&&selectedPage==='account')selectPage('overview');
@@ -265,8 +268,8 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   credentialOffset+=result.items.length;$('#settings-password-more').hidden=credentialOffset>=result.total;
   if(!result.total){const p=document.createElement('p');p.className='hint';p.textContent='Сохранённых паролей пока нет.';list.append(p);}
  }
- async function open(){if(opened)return close();opened=true;message('');selectPage('overview');sync();if(!d.open)d.show();onSidebar(true);document.querySelector('#settings-button')?.setAttribute('aria-expanded','true');$('#settings-search').focus({preventScroll:true});await Promise.allSettled([N.zoom('state').then(zoomState),N.update('state').then(updateState),archiveState(),importState(),refreshAdBlockState(),adBlockExceptionsUI?.refresh(),adBlockSubscriptionsUI?.refresh(),refreshProfile()]);}
- function close(){opened=false;serial++;profileSerial++;profileBusy=false;profileEditing=false;accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
+ async function open(){if(opened)return close();opened=true;message('');if(selectedPage==='account'&&!m.privateMode)filter();else selectPage('overview');sync();if(!d.open)d.show();onSidebar(true);document.querySelector('#settings-button')?.setAttribute('aria-expanded','true');$('#settings-search').focus({preventScroll:true});await Promise.allSettled([N.zoom('state').then(zoomState),N.update('state').then(updateState),archiveState(),importState(),refreshAdBlockState(),adBlockExceptionsUI?.refresh(),adBlockSubscriptionsUI?.refresh(),refreshProfile()]);}
+ function close(){opened=false;serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
  d.querySelector('[data-close-dialog]').onclick=close;d.addEventListener('close',()=>{if(opened)close();});
  d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','screenshot','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
  $('#settings-dark').onchange=e=>{setTheme(e.target.checked?'dark':'light');sync();};$('#settings-language').onchange=e=>{setLocale(e.target.value);sync();};
@@ -278,7 +281,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  for(const kind of ['bookmarks','passwords'])$('#settings-import-'+kind).onclick=()=>run(async()=>{const result=await N.import(kind);if(!result.canceled){message(`Импортировано: ${result.imported}. Уже есть: ${result.duplicates}. Пропущено: ${result.skipped}${result.conflicts?' · Различающихся записей без замены: '+result.conflicts:''}.`);await importState();if($('#settings-passwords').open)await passwords();}});
  $('#settings-archive').onchange=e=>run(async()=>{await N.archive('toggle',{enabled:e.target.checked});await archiveState();});$('#settings-archive-folder').onclick=()=>run(async()=>{await N.archive('folder');await archiveState();});
  for(const b of d.querySelectorAll('[data-settings-update]'))b.onclick=()=>run(async()=>updateState(await N.update(b.dataset.settingsUpdate)));
- $('#settings-profile-open').onclick=()=>{if(m.privateMode||profileBusy||!profileState&&!accountUI)return;if(accountUI){profileEditing=false;selectedPage='account';$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;renderProfile();return;}profileEditing=!profileEditing;renderProfile();if(profileEditing)$('#settings-profile-name-input').focus({preventScroll:true});};
+ $('#settings-profile-open').onclick=()=>{if(m.privateMode||profileBusy||!profileState&&!accountUI)return;if(accountUI){selectedPage='account';$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;renderProfile();return;}profileEditing=!profileEditing;renderProfile();if(profileEditing)$('#settings-profile-name-input').focus({preventScroll:true});};
  $('#settings-profile-save').onclick=()=>editProfile('set',{name:$('#settings-profile-name-input').value});$('#settings-profile-cancel').onclick=()=>closeProfileEditor(true);
  $('#settings-profile-avatar-choose').onclick=()=>editProfile('choose-avatar');$('#settings-profile-avatar-remove').onclick=()=>editProfile('remove-avatar');
  $('#settings-profile-photo').onerror=()=>{$('#settings-profile-photo').hidden=true;$('#settings-profile-initials').hidden=false;};

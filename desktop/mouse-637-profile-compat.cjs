@@ -5,8 +5,8 @@
 const assert=require('node:assert/strict');
 function expectedProfilePreferences(record,currentVersion){
  const saved=structuredClone(record.preferences);
- const legacy=['6.0.44','6.0.45'].includes(currentVersion)&&['6.0.29','6.0.36','6.0.37','6.0.38','6.0.39'].includes(record.version);
- const schema645=currentVersion==='6.0.45'&&['6.0.29','6.0.36','6.0.37','6.0.38','6.0.39','6.0.42','6.0.44'].includes(record.version);
+ const legacy=['6.0.44','6.0.45','6.0.46'].includes(currentVersion)&&['6.0.29','6.0.36','6.0.37','6.0.38','6.0.39'].includes(record.version);
+ const schema645=['6.0.45','6.0.46'].includes(currentVersion)&&['6.0.29','6.0.36','6.0.37','6.0.38','6.0.39','6.0.42','6.0.44'].includes(record.version);
  if(!legacy&&!schema645)return saved;
  // These published native fixtures predate the appearance/Flash workspace
  // fields. Any existing value wins; all unrelated data remains exact.

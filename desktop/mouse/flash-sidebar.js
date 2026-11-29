@@ -1,7 +1,7 @@
 'use strict';
 globalThis.createMouseFlashSidebar=({N,model:m,onSidebar,restore,status})=>{
  const d=document.createElement('dialog');d.id='flash-dialog';d.dataset.nonmodal='true';
- d.innerHTML='<header><span class="flash-sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 2-9 12h7l-2 8 9-12h-7z"/></svg></span><div><strong id="flash-sidebar-title">Флэш</strong><small id="flash-sidebar-caption">Между двумя устройствами</small></div><button type="button" id="flash-sidebar-close" aria-label="Закрыть Флэш">×</button></header><div id="flash-native-slot"><div id="flash-sidebar-state" role="status" aria-live="polite"><p id="flash-sidebar-message"></p><button type="button" id="flash-sidebar-retry" hidden>Повторить</button></div></div>';
+ d.innerHTML='<header><span class="flash-sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 2-9 12h7l-2 8 9-12h-7z"/></svg></span><div><strong id="flash-sidebar-title">Флэш</strong><small id="flash-sidebar-caption">Между двумя устройствами</small></div><button type="button" id="flash-sidebar-close" aria-label="Скрыть Флэш">×</button></header><div id="flash-native-slot"><div id="flash-sidebar-state" role="status" aria-live="polite"><p id="flash-sidebar-message"></p><button type="button" id="flash-sidebar-retry" hidden>Повторить</button></div></div>';
  document.querySelector('#workspace').append(d);
  const $=selector=>d.querySelector(selector),button=document.querySelector('#flash-button');
  let opened=false,serial=0,lastBounds='',nativeReady=false,pending=Promise.resolve();
@@ -12,7 +12,7 @@ globalThis.createMouseFlashSidebar=({N,model:m,onSidebar,restore,status})=>{
  function sync(){
   const label=tr('Флэш','Flash');d.setAttribute('aria-label',label);$('#flash-sidebar-title').textContent=label;
   $('#flash-sidebar-caption').textContent=tr('Между двумя устройствами','Between two devices');
-  $('#flash-sidebar-close').setAttribute('aria-label',tr('Закрыть Флэш','Close Flash'));$('#flash-sidebar-retry').textContent=tr('Повторить','Retry');
+  $('#flash-sidebar-close').setAttribute('aria-label',tr('Скрыть Флэш','Hide Flash'));$('#flash-sidebar-retry').textContent=tr('Повторить','Retry');
   if(button){button.title=tr('Флэш — передать файлы','Flash — send files');button.setAttribute('aria-label',button.title);button.setAttribute('aria-expanded',String(opened));button.disabled=!!m.privateMode;}
   if(m.privateMode&&opened)close(false);
  }

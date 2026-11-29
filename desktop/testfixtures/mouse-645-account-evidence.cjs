@@ -11,14 +11,15 @@ const proof = require('../mouse-account-proof.cjs');
 const {constants: {VERSION, FLAG, STAGES, FIXTURES}, reportName} = require('../mouse-645-account-smoke.cjs');
 const sha = value => createHash('sha256').update(value).digest('hex');
 const bytes = value => Buffer.from(JSON.stringify(value));
-function png() {
+function png(width = 256, height = 256) {
   function crc(raw) { let n = 0xffffffff; for (const byte of raw) { n ^= byte; for (let i = 0; i < 8; i++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0); } return (n ^ 0xffffffff) >>> 0; }
   function chunk(kind, payload) { const kindBytes = Buffer.from(kind), size = Buffer.alloc(4), check = Buffer.alloc(4); size.writeUInt32BE(payload.length); check.writeUInt32BE(crc(Buffer.concat([kindBytes, payload]))); return Buffer.concat([size, kindBytes, payload, check]); }
-  const header = Buffer.alloc(13); header.writeUInt32BE(256, 0); header.writeUInt32BE(256, 4); header[8] = 8; header[9] = 6;
-  const rows = Buffer.alloc((256 * 4 + 1) * 256);
-  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const i = y * 1025 + 1 + x * 4; rows[i] = x; rows[i + 1] = y; rows[i + 2] = 80; rows[i + 3] = 255; }
+  const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header[8] = 8; header[9] = 6;
+  const rows = Buffer.alloc((width * 4 + 1) * height);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const i = y * (width * 4 + 1) + 1 + x * 4; rows[i] = x; rows[i + 1] = y; rows[i + 2] = 80; rows[i + 3] = 255; }
   return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 }
+const syntheticProfileFrame = png(1024, 768);
 
 function envelope({platform = 'darwin', arch = platform === 'win32' ? 'x64' : 'arm64'} = {}) {
   const files = new Map(), runId = randomBytes(16).toString('hex'), origin = 'http://127.0.0.1:39002';
@@ -123,6 +124,31 @@ function envelope({platform = 'darwin', arch = platform === 'win32' ? 'x64' : 'a
   }
   for (const [index, id] of [[0, 2], [2, 3]]) rows[index].registration = {account: {...summary(id), recoveryPending: true},
     recoveryShown: true, recoveryLength: 43, credentials: credentials(id)};
+  function controlInputs(selectors, row) {
+    return selectors.map((selector, index) => ({selector, source: platform === 'win32' ? 'User32' : 'CGEvent', action: 'click',
+      pid: row.pid, webContentsId: 400 + row.index, at: row.startedAt + 2 + index * 2, observedAt: row.startedAt + 3 + index * 2,
+      posted: true, zoom: 1, clientPoint: {x: 100, y: 100}, contentBounds: {x: 4, y: 29, width: 1024, height: 768}, point: {x: 104, y: 129},
+      events: [{type: 'click', trusted: true, matches: true, selector, at: row.startedAt + 3 + index * 2}]}));
+  }
+  rows[0].accountControls = {eyeRevealed: true, hiddenSecretsCleared: true, registrationDraftRestored: true,
+    nativeInputs: controlInputs(['[data-account-mode="register"]', '#mouse-register-name', '#mouse-register-password',
+      '[data-password-toggle="mouse-register-password"]', '#settings-dialog [data-close-dialog]', '#settings-button'], rows[0])};
+  rows[0].recoveryControls = {clipboardMatched: true, copyFeedback: true, downloadFeedback: true, fixtureFileRemoved: true,
+    pendingAfterCopyAndDownload: true, hiddenCodeCleared: true, sameCodeAfterReopen: true,
+    nativeInputs: controlInputs(['#mouse-recovery-copy', '#mouse-recovery-download', '#settings-dialog [data-close-dialog]', '#settings-button'], rows[0]),
+    download: {filename: 'Mouse-ID-2-Recovery.txt', bytes: 400, sha256: sha('synthetic metadata only'), inDefaultFolder: true,
+      permission: platform === 'win32' ? 'not-posix' : '0600', contentMatches: true, shelfCompleted: true, metadataOnly: true,
+      toolbarCompleted: true, bounceObserved: true, completionDelta: 1}};
+  files.set('mouse-645-account-profile.png', syntheticProfileFrame);
+  rows[1].profileControls = {editorBesideAction: true, avatarAboveName: true, flashFits: true, draftAfterReopen: true,
+    savedToAccount: true, fixtureNameRestored: true,
+    nativeInputs: controlInputs(['#mouse-account-edit-profile', '#settings-profile-name-input', '#settings-dialog [data-close-dialog]',
+      '#settings-button', '#settings-profile-save', '#mouse-account-edit-profile', '#settings-profile-name-input', '#settings-profile-save'], rows[1]),
+    capture: {filename: 'mouse-645-account-profile.png', bytes: syntheticProfileFrame.length, sha256: sha(syntheticProfileFrame),
+      source: 'globalCapture.acquire(display)', kind: 'screen', backend: 'synthetic-unit-only', pid: rows[1].pid,
+      capturedAt: rows[1].completedAt - 1, secretFree: true, fixtureOnly: true, pixelSize: {width: 1024, height: 768},
+      attempts: [{attempt: 1, accepted: true, match: {accepted: true, theme: {referencePixels: 100, minimum: 16, mismatched: 0},
+        regions: ['#settings-profile-editor', '#settings-profile'].map(label => ({label, compared: 100, mismatched: 0, referenceColors: 3, nativeColors: 3}))}}]}};
   rows[0].avatar = {filename: 'mouse-645-account-avatar.png', bytes: avatar.length, sha256: avatarHash,
     width: 256, height: 256, encoder: 'electron.nativeImage.toPNG'};
   rows[0].cookieStoreFile = paths.join(rows[0].sessionStoragePath, 'Cookies');
@@ -174,6 +200,7 @@ function envelope({platform = 'darwin', arch = platform === 'win32' ? 'x64' : 'a
     afterCredentialLoss: {activeSessions: 1, activeAccounts: [2]}, disposedFixtureOnly: true,
     cloud: [['A', 2], ['B', 3]].map(([label, accountId]) => ({accountId, revision: 2, bytes: Buffer.byteLength(JSON.stringify(work[label].state)), state: work[label].state})),
     requests: [...Array.from({length: 2}, () => ({method: 'POST', pathname: '/v1/accounts/register', status: 200})),
+      ...Array.from({length: 2}, () => ({method: 'PUT', pathname: '/v1/accounts/profile', status: 200})),
       ...Array.from({length: 3}, () => ({method: 'POST', pathname: '/v1/accounts/login', status: 200}))]}));
   return {files, rows, runId, read: name => { if (!files.has(name)) throw Error('Missing synthetic receipt: ' + name); return files.get(name); },
     edit(name, callback) { const value = JSON.parse(files.get(name)); callback(value); files.set(name, bytes(value)); }};

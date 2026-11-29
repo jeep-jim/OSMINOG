@@ -9,7 +9,7 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 
-const VERSION = '6.0.45';
+const VERSION = '6.0.46';
 const FLAG = '--mouse-645-account-smoke';
 const STAGE_FILE = 'mouse-645-account-stage.json';
 const COOKIE = 'mouse645_profile';
@@ -64,6 +64,24 @@ function stateSummary(value) {
 function pageReadback() {
   return {fixture: globalThis.mouse645AccountFixture === true, url: location.href,
     local: localStorage.getItem('mouse645_profile')};
+}
+function accountControlsReadback(scope = globalThis) {
+  const find = selector => scope.document.querySelector(selector);
+  const visible = element => !!element && !element.hidden && element.getBoundingClientRect().width > 0
+    && scope.getComputedStyle(element).display !== 'none';
+  const editor = find('#settings-profile-editor'), avatar = find('.settings-profile-avatar'), name = find('.settings-profile-copy');
+  const flash = find('#settings-profile-flash'), key = find('#mouse-recovery-key');
+  return {settingsOpen: find('#settings-dialog')?.open === true, accountOpen: visible(find('#settings-account-panel')),
+    registerVisible: visible(find('#mouse-account-register')), recoveryVisible: visible(find('#mouse-account-recovery')),
+    recoveryLength: key?.textContent.length || 0, recoveryCopyEnabled: !find('#mouse-recovery-copy')?.disabled,
+    recoveryDownloadEnabled: !find('#mouse-recovery-download')?.disabled,
+    feedbackVisible: visible(find('#mouse-recovery-feedback')),
+    secrets: [...scope.document.querySelectorAll('[data-account-secret]')].map(input => ({id: input.id,
+      type: input.type, empty: !input.value, shown: find('[data-password-toggle="' + input.id + '"]')?.getAttribute('aria-pressed') === 'true'})),
+    editorVisible: visible(editor), editorInAccount: !!editor?.closest('#mouse-account-details'),
+    editorInRail: !!editor?.closest('.settings-sidebar-footer'),
+    avatarAboveName: !!avatar && !!name && avatar.getBoundingClientRect().bottom <= name.getBoundingClientRect().top,
+    flashFits: !!flash && flash.scrollWidth <= flash.clientWidth + 1 && flash.scrollHeight <= flash.clientHeight + 1};
 }
 function presentationReadback(scope = globalThis) {
   const model = scope.MouseTest?.model, transition = scope.MouseDesktopSlide?.last;
@@ -359,7 +377,7 @@ async function recordStartupGuard({app, profileContext, accountState}) {
 
 async function smoke(ctx) {
   const {app, win, browser, store, libraryService, desktopService, profileService, accountService, accountSync, profileContext, globalCapture} = ctx;
-  const {safeStorage, nativeImage, screen} = require('electron');
+  const {safeStorage, nativeImage, screen, clipboard} = require('electron');
   const {readPrivateJSON, writePrivateJSON} = require('./mouse-profile-context.cjs');
   const {exportWorkspace} = require('./mouse-config-sync.cjs');
   const {leaves} = require('./mouse/layout.js');
@@ -423,8 +441,11 @@ async function smoke(ctx) {
     } catch {}
     try { facts.nativePresentationFailure = nativePresentation(); }
     catch (cause) { facts.nativePresentationError = String(cause.message || cause).slice(0, 300); }
-    try { const capture = await captureWriterFailure({failed: true, index: spec.index, globalCapture, win, screen, nativeImage, output});
-      if (capture) facts.failureCapture = capture;
+    try {
+      const sensitive = accountService.recoveryPending || await js('!!document.querySelector("#mouse-recovery-key")?.textContent || [...document.querySelectorAll("[data-account-secret]")].some(input=>!!input.value)');
+      if (sensitive) facts.failureCaptureSuppressed = 'sensitive-account-ui';
+      else { const capture = await captureWriterFailure({failed: true, index: spec.index, globalCapture, win, screen, nativeImage, output});
+        if (capture) facts.failureCapture = capture; }
     } catch (cause) { facts.failureCaptureError = String(cause.message || cause).slice(0, 300); }
     facts.completed = false;
     try { await save(); } finally { console.error('MOUSE_645_ACCOUNT_NATIVE_FAIL ' + spec.label); app.exit(1); }
@@ -610,6 +631,152 @@ async function smoke(ctx) {
     // Do not store the generated recovery code in receipts or renderer storage.
     result.recoveryKey = ''; if (result.state.recoveryKey) result.state.recoveryKey = '';
   }
+  const controlsRead = () => js('(' + accountControlsReadback.toString() + ')()');
+  async function controlsClick(selector, proof) {
+    if (!await js('!!globalThis.__mouse633Input')) await js('(' + require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString() + ')()');
+    await js('document.querySelector(' + JSON.stringify(selector) + ')?.scrollIntoView({block:"nearest",inline:"nearest"});true');
+    await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+    return postNativeClick({selector, win, nativeInput, js, until, ledger: proof.nativeInputs});
+  }
+  async function controlsInput(selector, value, proof) {
+    await controlsClick(selector, proof);
+    for (const type of ['keyDown', 'keyUp']) win.webContents.sendInputEvent({type, keyCode: 'A', modifiers: [process.platform === 'darwin' ? 'meta' : 'control']});
+    for (const type of ['keyDown', 'keyUp']) win.webContents.sendInputEvent({type, keyCode: 'Backspace'});
+    await win.webContents.insertText(value);
+    await until(() => js('document.querySelector(' + JSON.stringify(selector) + ').value===' + JSON.stringify(value)), 'account fixture field input');
+  }
+  async function controlsOpen(proof) {
+    if (!(await controlsRead()).settingsOpen) await controlsClick('#settings-button', proof);
+    await until(() => js('!document.querySelector("#settings-profile-open").disabled'), 'profile control available');
+    if (!(await controlsRead()).accountOpen) await controlsClick('#settings-profile-open', proof);
+    await until(() => js('MouseTest.settingsUI.account?.isOpen() && document.querySelector("#mouse-account-notice").hidden'), 'account controls ready');
+  }
+  async function accountDraftControls() {
+    const proof = {nativeInputs: []}; await controlsOpen(proof);
+    await controlsClick('[data-account-mode="register"]', proof);
+    await controlsInput('#mouse-register-name', 'Mouse646 unsaved fixture name', proof);
+    await controlsInput('#mouse-register-password', PASSWORDS.A, proof);
+    await controlsClick('[data-password-toggle="mouse-register-password"]', proof);
+    const visible = (await controlsRead()).secrets.find(input => input.id === 'mouse-register-password');
+    assert.ok(visible.type === 'text' && visible.shown && !visible.empty, 'Password eye must reveal only the focused fixture input');
+    proof.eyeRevealed = true;
+    await controlsClick('#settings-dialog [data-close-dialog]', proof);
+    const hidden = await controlsRead();
+    assert.ok(!hidden.settingsOpen && hidden.secrets.every(input => input.empty && input.type === 'password' && !input.shown));
+    proof.hiddenSecretsCleared = true;
+    await controlsOpen(proof);
+    assert.equal((await controlsRead()).registerVisible, true);
+    assert.equal(await js('document.querySelector("#mouse-register-name").value==="Mouse646 unsaved fixture name"'), true);
+    proof.registrationDraftRestored = true;
+    await controlsClick('#settings-dialog [data-close-dialog]', proof);
+    await js('globalThis.__mouse633Input?.dispose();true');
+    return proof;
+  }
+  async function recoveryControls() {
+    const proof = {nativeInputs: []}, expectedKey = accountService.recoveryKey;
+    assert.ok(typeof expectedKey === 'string' && expectedKey.length === 43);
+    await controlsOpen(proof); assert.equal((await controlsRead()).recoveryVisible, true);
+    assert.ok(await js('document.querySelector("#mouse-recovery-key").textContent') === expectedKey, 'UI recovery code matches its native pending account');
+    await controlsClick('#mouse-recovery-copy', proof);
+    await until(() => js('["Скопировано","Copied"].includes(document.querySelector("#mouse-recovery-feedback").textContent)'), 'copy feedback');
+    assert.ok(clipboard.readText() === expectedKey, 'The real OS clipboard received the pending recovery code');
+    proof.clipboardMatched = true; proof.copyFeedback = true;
+    if (clipboard.readText() === expectedKey) clipboard.clear();
+    const previousIds = new Set(libraryService.library.data.downloads.map(row => row.id));
+    const previousSerial = libraryService.activity.snapshot().completedSerial;
+    await js('(' + require('./mouse-633-smoke-helpers.cjs').installDownloadProbe.toString() + ')()');
+    let download;
+    try {
+      await controlsClick('#mouse-recovery-download', proof);
+      await until(() => { download = libraryService.library.data.downloads.find(row => row.source === 'recovery' && !previousIds.has(row.id)); return download?.state === 'completed'; }, 'recovery file in common Downloads');
+      await until(() => js('["Файл сохранён в загрузки","File saved to Downloads"].includes(document.querySelector("#mouse-recovery-feedback").textContent)'), 'download feedback');
+      assert.equal(path.dirname(download.path), app.getPath('downloads'));
+      const stat = await fsp.lstat(download.path); assert.ok(stat.isFile() && !stat.isSymbolicLink() && stat.size > 43 && stat.size < 4096);
+      if (process.platform !== 'win32') assert.equal(stat.mode & 0o777, 0o600);
+      const raw = await fsp.readFile(download.path), text = raw.toString('utf8');
+      assert.ok(text.includes('Mouse ID: ' + accountService.record.account.id + '\n') && text.includes('Код восстановления') && text.includes(expectedKey)
+        && !text.includes(PASSWORDS.A) && !text.includes(PASSWORDS.B), 'TXT contains the matching ID and recovery code, never the sign-in password');
+      assert.ok(!JSON.stringify(download).includes(expectedKey), 'Downloads receives metadata only');
+      await until(() => js('MouseTest.downloadUI.snapshot().completedSerial>' + previousSerial), 'download completion reaches the toolbar');
+      await until(() => js('__mouse633Downloads.transitions.some(row=>row.bounce&&row.serial===' + (previousSerial + 1) + ')'), 'download arrow completion bounce');
+      const activity = libraryService.activity.snapshot();
+      assert.equal(activity.completedSerial, previousSerial + 1); assert.ok(activity.unreadCount > 0);
+      proof.download = {filename: download.filename, bytes: raw.length, sha256: sha(raw), inDefaultFolder: true,
+        permission: process.platform === 'win32' ? 'not-posix' : '0600', contentMatches: true,
+        shelfCompleted: true, metadataOnly: true, toolbarCompleted: true, bounceObserved: true, completionDelta: 1};
+      proof.downloadFeedback = true;
+    } finally {
+      await js('globalThis.__mouse633Downloads?.observer.disconnect();delete globalThis.__mouse633Downloads;true');
+      if (download) { await fsp.unlink(download.path); libraryService.library.remove('downloads', download.id); await libraryService.flush(); }
+    }
+    proof.fixtureFileRemoved = true;
+    assert.equal(accountService.recoveryPending, true); assert.ok(accountService.recoveryKey === expectedKey);
+    proof.pendingAfterCopyAndDownload = true;
+    await controlsClick('#settings-dialog [data-close-dialog]', proof);
+    const hidden = await controlsRead(); assert.equal(hidden.recoveryLength, 0); assert.equal(hidden.settingsOpen, false);
+    proof.hiddenCodeCleared = true;
+    await controlsOpen(proof);
+    assert.ok(await js('document.querySelector("#mouse-recovery-key").textContent') === expectedKey, 'The same pending code returns on reopen');
+    assert.equal((await controlsRead()).recoveryVisible, true); proof.sameCodeAfterReopen = true;
+    await controlsClick('#settings-dialog [data-close-dialog]', proof);
+    await js('globalThis.__mouse633Input?.dispose();true');
+    return proof;
+  }
+  async function captureAccountProfile() {
+    const readback = await controlsRead();
+    assert.ok(!accountService.recoveryPending && readback.recoveryLength === 0 && readback.secrets.every(input => input.empty), 'Only a secret-free synthetic profile may be captured');
+    await js('document.querySelector("#settings-profile-editor").scrollIntoView({block:"nearest",inline:"nearest"});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+    const {bounded} = require('./mouse-631-smoke-helpers.cjs');
+    const {screenCropGeometry, cornerBackground} = require('./mouse-628-ui-smoke.cjs');
+    const {staticShellReadback, staticThemeProbe, nativeStaticFrameMatch} = require('./mouse-smoke-frames.cjs');
+    const regions = await js('["#settings-profile-editor","#settings-profile"].map(selector=>{const e=document.querySelector(selector),r=e.getBoundingClientRect(),clip=e.closest(".settings-main")?.getBoundingClientRect()||{x:0,y:0,right:innerWidth,bottom:innerHeight},x=Math.max(r.x,clip.x,0)+3,y=Math.max(r.y,clip.y,0)+3,right=Math.min(r.right,clip.right,innerWidth)-3,bottom=Math.min(r.bottom,clip.bottom,innerHeight)-3;return {label:selector,bounds:{x,y,width:right-x,height:bottom-y}}})');
+    const display = screen.getDisplayMatching(win.getBounds()), contentBounds = win.getContentBounds();
+    const probe = await js('(' + staticThemeProbe.toString() + ')()'), background = {...probe, ...cornerBackground(probe.css)};
+    const attempts = []; let image, png, geometry, frame, screenPixelSize;
+    await nativeInput.testPointer(contentBounds.x + contentBounds.width - 3, contentBounds.y + contentBounds.height - 3);
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      const reference = await bounded(staticShellReadback(win.webContents), 3500, 'account profile shell reference');
+      frame = await bounded(globalCapture.acquire(display), 4500, 'account profile OS screen');
+      assert.equal(frame.kind, 'screen'); assert.ok(frame.backend);
+      const full = Buffer.from(frame.base.slice(frame.base.indexOf(',') + 1), 'base64');
+      screenPixelSize = {width: full.readUInt32BE(16), height: full.readUInt32BE(20)};
+      geometry = screenCropGeometry(display.bounds, contentBounds, screenPixelSize);
+      image = nativeImage.createFromBuffer(full).crop(geometry.cropPixels); png = image.toPNG({scaleFactor: 1});
+      const candidate = {width: png.readUInt32BE(16), height: png.readUInt32BE(20), data: image.toBitmap({scaleFactor: 1})};
+      const match = nativeStaticFrameMatch({reference, candidate, viewport: {width: contentBounds.width, height: contentBounds.height}, mapping: geometry.mapping, regions, background});
+      attempts.push({attempt, accepted: match.accepted, match}); if (match.accepted) break;
+      await sleep(70);
+    }
+    assert.equal(attempts.at(-1).accepted, true, 'The OS screenshot contains the current synthetic profile controls');
+    const filename = 'mouse-645-account-profile.png'; await fsp.writeFile(path.join(output, filename), png, {mode: 0o600, flag: 'wx'});
+    return {filename, bytes: png.length, sha256: sha(png), source: 'globalCapture.acquire(display)', kind: 'screen', backend: frame.backend,
+      pid: process.pid, capturedAt: Date.now(), secretFree: true, fixtureOnly: true, pixelSize: {width: png.readUInt32BE(16), height: png.readUInt32BE(20)},
+      contentBounds, screenPixelSize, ...geometry, regions, attempts};
+  }
+  async function profileControls() {
+    const proof = {nativeInputs: []}, original = (await profileService.state()).name, draft = original + ' edited';
+    await controlsOpen(proof); await controlsClick('#mouse-account-edit-profile', proof);
+    let current = await controlsRead();
+    assert.ok(current.editorVisible && current.editorInAccount && !current.editorInRail && current.avatarAboveName && current.flashFits);
+    proof.editorBesideAction = true; proof.avatarAboveName = true; proof.flashFits = true;
+    await controlsInput('#settings-profile-name-input', draft, proof);
+    await controlsClick('#settings-dialog [data-close-dialog]', proof); await controlsOpen(proof);
+    assert.ok((await controlsRead()).editorVisible && await js('document.querySelector("#settings-profile-name-input").value===' + JSON.stringify(draft)));
+    proof.draftAfterReopen = true;
+    await controlsClick('#settings-profile-save', proof);
+    await until(async () => (await profileService.state()).name === draft && accountService.snapshot()?.name === draft
+      && await js('document.querySelector("#settings-profile-name").textContent===' + JSON.stringify(draft)), 'edited profile saved locally and to account');
+    proof.savedToAccount = true;
+    await controlsClick('#mouse-account-edit-profile', proof); await controlsInput('#settings-profile-name-input', original, proof); await controlsClick('#settings-profile-save', proof);
+    await until(async () => (await profileService.state()).name === original && accountService.snapshot()?.name === original
+      && await js('document.querySelector("#settings-profile-name").textContent===' + JSON.stringify(original)), 'fixture profile restored');
+    proof.fixtureNameRestored = true;
+    await controlsClick('#mouse-account-edit-profile', proof);
+    await controlsClick('#settings-page-title', proof);
+    proof.capture = await captureAccountProfile();
+    await controlsClick('#settings-dialog [data-close-dialog]', proof); await js('globalThis.__mouse633Input?.dispose();true');
+    return proof;
+  }
   async function sync() {
     await flush();
     const result = await call('sync-now');
@@ -711,11 +878,14 @@ async function smoke(ctx) {
       await fsp.writeFile(path.join(output, avatarFile), png, {mode: 0o600});
       facts.avatar = {filename: avatarFile, bytes: png.length, sha256: sha(png), width: 256, height: 256,
         encoder: 'electron.nativeImage.toPNG'};
+      facts.accountControls = await accountDraftControls();
       await register('A');
+      facts.recoveryControls = await recoveryControls();
     } else if (spec.index === 1 || spec.index === 3) {
       // Registration imports only lightweight guest settings. Its Chromium
       // cookies, localStorage and files stay exclusively in the guest profile.
       facts.seeded = spec.index === 1 ? await verifyWorkspace(0, 'G', true) : await cleanGuest();
+      if (spec.index === 1) facts.profileControls = await profileControls();
       facts.written = await writeWorkspace(spec.index === 1 ? 'A' : 'B');
       facts.sync = await sync();
       if (spec.index === 1) {
@@ -771,6 +941,7 @@ module.exports.constants = {VERSION, FLAG, STAGE_FILE, COOKIE, PRIVATE_KEY, PRIV
 module.exports.reportName = reportName;
 module.exports.stateSummary = stateSummary;
 module.exports.pageReadback = pageReadback;
+module.exports.accountControlsReadback = accountControlsReadback;
 module.exports.recordStartupGuard = recordStartupGuard;
 module.exports.slotOccupancy = slotOccupancy;
 module.exports.prepareAccountWindow = prepareAccountWindow;

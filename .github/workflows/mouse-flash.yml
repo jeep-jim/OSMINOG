@@ -1,7 +1,7 @@
-name: Mouse Flash and identity for Mac 6.0.45
+name: Mouse Flash and identity for Mac 6.0.46
 on:
   push:
-    branches: ['mouse/flash-direct-transfer', 'mouse/645-flash-identity', 'mouse/645-windows-parity']
+    branches: ['mouse/flash-direct-transfer', 'mouse/645-flash-identity', 'mouse/645-windows-parity', 'mouse/646-account-flash-polish']
     paths: ['desktop/browser.cjs', 'desktop/mouse-*', 'desktop/mouse/**', 'desktop/mouse-native/**', 'tools/mouse-*', 'tools/test_mouse*', 'tools/test-mouse*', '.github/workflows/mouse-macos.yml', 'desktop/testfixtures/mouse-645-*', 'desktop/mouse-flash*', 'desktop/mouse/flash/**', 'desktop/mouse-profile*', 'desktop/mouse-account*', 'desktop/mouse-sync*', 'desktop/mouse-645*', 'desktop/mouse/account-ui.js', 'desktop/mouse/flash-sidebar.js', 'desktop/mouse/mouse-645.css', 'desktop/mouse/browser.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/index.html', 'desktop/mouse/settings-panel.js', 'desktop/mouse/settings-glass.css', 'desktop/mouse-settings-ui.test.cjs', 'desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-build.cjs', 'desktop/mouse-native-build.cjs', 'tools/mouse-flash*', 'tools/test-mouse-flash*', 'tools/mouse-account*', 'tools/test-mouse-account*', 'tools/mouse-profile*', 'tools/mouse-645*', 'services/mouse-identity/**', '.github/workflows/mouse-flash.yml']
   workflow_dispatch:
 permissions:
@@ -251,7 +251,7 @@ jobs:
           shutil.copytree(package, bundle / 'app')
           require(inventory(bundle / 'app') == rows, 'Copied diagnostic app bytes differ')
           manifest = {'schema': 1, 'scope': 'unpacked-diagnostic-only', 'installerAcceptance': False,
-                      'version': '6.0.45', 'platform': 'win32', 'arch': 'x64', 'source': source,
+                      'version': '6.0.46', 'platform': 'win32', 'arch': 'x64', 'source': source,
                       'runId': int(os.environ['GITHUB_RUN_ID']), 'runAttempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
                       'producerJob': os.environ['GITHUB_JOB'], 'files': rows}
           raw = (json.dumps(manifest, indent=2) + '\n').encode('utf-8')
@@ -393,7 +393,7 @@ jobs:
           require(digest == os.environ['MOUSE_INPUT_MANIFEST_SHA256'], 'Diagnostic manifest bytes differ from the producer')
           manifest = json.loads(raw)
           require((manifest['schema'], manifest['scope'], manifest['installerAcceptance'], manifest['version'], manifest['platform'], manifest['arch']) ==
-                  (1, 'unpacked-diagnostic-only', False, '6.0.45', 'win32', 'x64'), 'Unexpected diagnostic app scope or target')
+                  (1, 'unpacked-diagnostic-only', False, '6.0.46', 'win32', 'x64'), 'Unexpected diagnostic app scope or target')
           require(manifest['source'] == os.environ['MOUSE_SOURCE_SHA'] == subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
                   'Diagnostic app and native driver have different source commits')
           require(manifest['runId'] == int(os.environ['GITHUB_RUN_ID']) and manifest['runAttempt'] == int(os.environ['MOUSE_INPUT_SOURCE_ATTEMPT'])

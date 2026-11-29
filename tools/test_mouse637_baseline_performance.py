@@ -166,13 +166,13 @@ class BaselineCleanupTests(unittest.TestCase):
 
 
 class BaselineProvenanceTests(unittest.TestCase):
-    def test_mac_main_records_the_exact_published644_source_version_and_package(self):
+    def test_mac_main_records_the_exact_published645_source_version_and_package(self):
         accepted = json.loads((Path(__file__).resolve().parents[1] /
-                               'docs/desktop/evidence/mouse644-publisher-acceptance.json').read_text())
-        self.assertIs(accepted['ok'], True)
-        name = 'Mouse-Browser-6.0.44-mac-arm64.dmg'
-        published = accepted['publication']['canonicalPackages'][name]
-        expected_package = {'name': name, 'tag': 'quadro-macos-v6.0.44-arm64',
+                               'docs/desktop/evidence/mouse645-public-release.json').read_text())
+        self.assertEqual(accepted['status'], 'PUBLIC_VERIFIED')
+        name = 'Mouse-Browser-6.0.45-mac-arm64.dmg'
+        published = accepted['packages']['macos'][name]
+        expected_package = {'name': name, 'tag': 'quadro-macos-v6.0.45-arm64',
                             'size': published['size'], 'sha256': published['sha256']}
         downloaded, installed = [], []
         with tempfile.TemporaryDirectory() as directory:
@@ -212,11 +212,11 @@ class BaselineProvenanceTests(unittest.TestCase):
 
         self.assertIs(actual['ok'], True)
         self.assertEqual((actual['version'], actual['platform'], actual['arch']),
-                         ('6.0.45', 'darwin', 'arm64'))
+                         ('6.0.46', 'darwin', 'arm64'))
         self.assertEqual({'version': actual['baselineVersion'], 'source': actual['baselineSource'],
                           'package': actual['baseline']},
-                         {'version': accepted['version'], 'source': accepted['source'],
-                          'package': {**expected_package, 'url': published['url']}})
+                         {'version': accepted['version'], 'source': accepted['source']['head'],
+                          'package': {**expected_package, 'url': B.U.baseline_url(expected_package)}})
         self.assertEqual(downloaded, [expected_package])
         self.assertEqual(installed, [{'name': name, 'version': accepted['version'], 'stage': 'baseline'}])
 

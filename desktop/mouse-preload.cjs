@@ -36,7 +36,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  update:action=>ipcRenderer.invoke('mouse:update',action),
  onActivateTab:cb=>on('mouse:activate-tab',cb),onPageArrange:cb=>on('mouse:page-arrange',cb),pageArrange:(action,args)=>ipcRenderer.invoke('mouse:page-arrange-control',action,args),
  onState:cb=>on('browser:state',cb),onFocus:cb=>on('browser:focus',cb),onError:cb=>on('browser:error',cb),
- onMenu:cb=>on('mouse:menu',cb),onUpdate:cb=>on('mouse:update-state',cb)
+ onSidebarDismiss:cb=>on('mouse:sidebar-dismiss',cb),onMenu:cb=>on('mouse:menu',cb),onUpdate:cb=>on('mouse:update-state',cb)
 }));
 // This receipt contains no field value. It lets an explicit language selection
 // return to the actual shell editor instead of an older guest page.

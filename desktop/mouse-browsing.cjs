@@ -12,6 +12,7 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
  // Coalesce bursts without postponing every progress update until a transfer
  // becomes quiet. Continuous downloads must still reach the visible indicator.
  let timer;const notify=()=>{if(timer)return;timer=setTimeout(()=>{timer=null;if(!win.isDestroyed())win.webContents.send('mouse:library-changed')},120);timer.unref?.()};
+ const recordNativeDownload=require('./mouse-646-downloads.cjs').create({library,activity,notify,isAvailable:()=>!browser.disposed&&isAvailable()});
  const contextMenu=await require('./mouse-context-menu.cjs').install({win,browser,store,library,ipcMain,trusted,notify});
  const attach=t=>{const wc=t.view.webContents;if(t.lane==='side'||t.provider)return;
   require('./mouse-history.cjs').attachHistory(wc,library,()=>{library.favicon(wc.getURL(),t.favicon);notify()});
@@ -46,8 +47,9 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
    if(action==='pause')item.pause();else if(action==='cancel')item.cancel();else{if(!item.canResume())throw Error('Сервер не поддерживает продолжение. Повторите загрузку.');item.resume()}
    if(action!=='cancel'){row.state=item.isPaused()?'paused':'progressing';activity.update(row.id,row);library.changed();notify()}return true;
   }
+  if(action==='show-flash'&&row.source==='flash'){win.webContents.send('mouse:menu','flash');return true;}
   if(action==='retry'){if(item)throw Error('Загрузка ещё выполняется');const url=webURL(row.url);if(!url)throw Error('Адрес загрузки недоступен');const owner=browser.tabs.get(activity.origin(row.id).tabId)?.view.webContents;if(owner&&!owner.isDestroyed())owner.downloadURL(url);else{retryURLs.set(url,(retryURLs.get(url)||0)+1);browser.session.downloadURL(url);}return true;}
-  if(action==='remove'){if(item)throw Error('Сначала отмените активную загрузку');library.remove('downloads',id);notify();return true;}
+  if(action==='remove'){if(item||['progressing','paused'].includes(row.state))throw Error('Сначала отмените активную загрузку');library.remove('downloads',id);notify();return true;}
   if(!['open','show'].includes(action)||row.state!=='completed'||!row.path)throw Error('Файл ещё не скачан');
   const stat=await fs.stat(row.path).catch(()=>null);if(!stat?.isFile())throw Error('Файл перемещён или удалён');
   if(action==='show'){shell.showItemInFolder(row.path);return true}
@@ -66,7 +68,8 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
    const valid=()=>!browser.disposed&&library.data.downloads.includes(row);
    if(action==='drag'){if(row.state!=='completed'||!row.path)throw Error('Файл ещё не скачан');return fileActions.drag({file:row.path,valid:()=>valid()&&row.state==='completed'});}
    const locale=(await store.get('quadroPreferences')).quadroPreferences?.locale||'ru',en=locale==='en',actions=[];
-   if(['progressing','paused'].includes(row.state)){actions.push({id:row.state==='paused'?'resume':'pause',label:en?(row.state==='paused'?'Resume':'Pause'):(row.state==='paused'?'Продолжить':'Пауза')},{id:'cancel',label:en?'Cancel':'Отменить'});}
+   if(['progressing','paused'].includes(row.state)&&row.source==='flash'){actions.push({id:'show-flash',label:en?'Flash':'Флэш'});}
+   else if(['progressing','paused'].includes(row.state)){actions.push({id:row.state==='paused'?'resume':'pause',label:en?(row.state==='paused'?'Resume':'Pause'):(row.state==='paused'?'Продолжить':'Пауза')},{id:'cancel',label:en?'Cancel':'Отменить'});}
    else{if(row.state==='completed')actions.push({id:'open',label:en?'Open':'Открыть'},{id:'show',label:en?'Show in folder':'В папке'});else if(row.url)actions.push({id:'retry',label:en?'Retry':'Повторить'});actions.push({id:'remove',label:en?'Remove entry':'Удалить запись'});}
    return fileActions.menu({row,kind:'downloads',locale,x:args.x,y:args.y,valid,actions});
   }
@@ -88,6 +91,6 @@ async function install({app,win,browser,store,ipcMain,trusted,shell,dialog,test=
   if(action==='download')return download(args.action,args.id);
   throw Error('Unsupported library action');
  });
- return{library,search,flush:()=>Promise.all([library.flush(),search.flush()]),live,activity,contextMenu,fileActions,icon:icons.site};
+ return{library,search,flush:()=>Promise.all([library.flush(),search.flush()]),live,activity,contextMenu,fileActions,recordNativeDownload,icon:icons.site};
 }
 module.exports={install};

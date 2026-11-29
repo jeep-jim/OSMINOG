@@ -27,18 +27,22 @@
   function clearError(){$('error').hidden=true;$('error').textContent='';}
   function controls(){
     const running=!!active(),available=!!config?.broker;
-    $('choose-source').disabled=busy||running||!available;$('create-invite').disabled=busy||running||!source||!available;
+    $('choose-source').disabled=busy||running||!available;$('choose-folder').disabled=busy||running||!available;$('create-invite').disabled=busy||running||!source||!available;
     $('join').disabled=busy||running||!available||!$('join-text').value.trim();
     $('send-mode').disabled=busy||running;$('receive-mode').disabled=busy||running;
     $('approve-host').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='host-approval';
     $('approve-receiver').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='receiver-approval';
+    $('receive-elsewhere').disabled=$('approve-receiver').disabled||$('resume-receive').checked;
+    $('approve-receiver').textContent=$('resume-receive').checked?'Продолжить':'Получить';
     $('confirm-code').disabled=!session?.authenticated||!['host-approval','receiver-approval','waiting-manifest','receiving-manifest'].includes(session?.engine?.phase);
     $('pause').hidden=!running;$('new-transfer').hidden=running;
-    for(const button of $('resumable-list').querySelectorAll('button'))button.disabled=busy||running||!available;
+    $('close-session').hidden=!source&&!session&&!$('join-text').value.trim();$('close-session').disabled=busy;
+    for(const button of $('resumable-list').querySelectorAll('button'))button.disabled=busy||running||(button.dataset.action!=='delete'&&!available);
     for(const id of ['find-devices','own-devices'])$(id).disabled=busy||running||!config?.account;
     for(const button of document.querySelectorAll('#device-choices button,#incoming-invitations button'))button.disabled=busy||running||!available;
+    for(const button of $('contacts-list').querySelectorAll('button'))button.disabled=busy||running||(button.dataset.action!=='delete'&&(!source||!config?.account));
   }
-  async function run(fn){if(busy)return;busy=true;clearError();controls();try{await fn();}catch(e){showError(e);}finally{busy=false;controls();}}
+  async function run(fn){if(busy)return;busy=true;clearError();$('session-status').textContent='';controls();try{await fn();}catch(e){if(!/Выбор отменён/.test(String(e?.message)))showError(e);}finally{busy=false;controls();}}
   function setMode(value){mode=value;$('send-panel').hidden=value!=='send';$('receive-panel').hidden=value!=='receive';$('send-mode').setAttribute('aria-pressed',String(value==='send'));$('receive-mode').setAttribute('aria-pressed',String(value==='receive'));}
   function filesView(list,manifest){
     list.replaceChildren();
@@ -53,10 +57,23 @@
     $('source-total').textContent=summary(source.manifest);filesView($('source-files'),source.manifest);
   }
   function avatarImage(avatar){const img=document.createElement('img');img.className='account-avatar';img.alt='';img.src=avatar;return img;}
+  function removeButton(label,action){const button=document.createElement('button');button.type='button';button.className='remove-entry';button.dataset.action='delete';button.textContent='Удалить';button.setAttribute('aria-label',label);button.addEventListener('click',()=>run(action));return button;}
+  async function refreshContacts(){
+    let contacts=[];try{contacts=await call('list-contacts');}catch{}
+    $('contacts-list').replaceChildren();$('contacts-panel').hidden=!config?.account||!contacts.length;
+    for(const item of contacts){
+      const li=document.createElement('li'),button=document.createElement('button'),text=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('small');
+      button.type='button';button.className='contact-choice';name.textContent=item.name;detail.textContent=`Mouse ID ${item.accountId}`;text.append(name,detail);
+      let avatar;if(item.avatar)avatar=avatarImage(item.avatar);else{avatar=document.createElement('span');avatar.className='account-avatar avatar-letter';avatar.textContent=item.name.trim().slice(0,1).toLocaleUpperCase('ru-RU');avatar.setAttribute('aria-hidden','true');}
+      button.append(avatar,text);button.addEventListener('click',()=>run(async()=>{$('recipient-id').value=String(item.accountId);await findDevices(item.accountId);}));
+      li.append(button,removeButton(`Удалить контакт ${item.name}`,async()=>{await call('remove-contact',{accountId:item.accountId});await refreshContacts();}));$('contacts-list').append(li);
+    }
+    controls();
+  }
   async function findDevices(id){
     if(!/^[1-9][0-9]{0,15}$/.test(String(id))||!Number.isSafeInteger(Number(id)))throw Error('Введите числовой Mouse ID получателя.');
     $('device-choices').replaceChildren();$('device-search-status').textContent='Ищем доступные устройства…';
-    const result=await call('account-devices',{accountId:Number(id)});$('device-search-status').textContent=result.devices.length?'Выберите устройство. Получатель подтвердит передачу.':'Устройств онлайн нет. Откройте Flash на другом компьютере и повторите поиск.';
+    const result=await call('account-devices',{accountId:Number(id)});$('device-search-status').textContent=result.devices.length?'Выберите устройство':'Нет устройств онлайн. Откройте Флэш у получателя.';
     for(const peer of result.devices){const li=document.createElement('li'),button=document.createElement('button'),text=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('span');button.type='button';name.textContent=peer.name;detail.textContent=`${peer.deviceName} · Mouse ID ${peer.accountId} · ${peer.deviceId.slice(0,8)}`;text.append(name,detail);if(peer.avatar)button.append(avatarImage(peer.avatar));button.append(text);button.addEventListener('click',()=>run(()=>createOutgoing(peer)));li.append(button);$('device-choices').append(li);}
     controls();
   }
@@ -70,22 +87,27 @@
     try{
       const [,result]=await Promise.all([call('account-presence'),call('account-incoming')]);if(accountStopped)return;
       for(const item of result.invitations||[]){if(incomingInvites.size>=10)incomingInvites.delete(incomingInvites.keys().next().value);incomingInvites.set(item.invitationId,item);}
-      $('account-service-status').textContent=`Ваш Mouse ID: ${config.account.accountId}. Входящие приглашения видны, пока открыта панель Flash.`;renderIncoming();
-    }catch{if(!accountStopped)$('account-service-status').textContent='Сервис Mouse ID временно недоступен. Уже установленное прямое соединение продолжает работать.';}
+      $('account-service-status').textContent='';renderIncoming();
+    }catch{if(!accountStopped)$('account-service-status').textContent='Mouse ID временно недоступен. Активная передача продолжается.';}
     if(!accountStopped)accountTimer=setTimeout(pollAccount,4000);
   }
   function connectionReset(){
     for(const id of ['connection-panel','peer-panel','host-approval','incoming-panel','progress-panel','invite-panel'])$(id).hidden=true;
     $('confirm-code').checked=false;$('resume-receive').checked=false;$('copy-status').textContent='';$('sas').textContent='';$('invite-text').value='';$('progress').value=0;
+    $('connection-panel').classList.remove('complete');
   }
   async function refreshResumable(){
-    try{const [value,completed]=await Promise.all([call('list-resumable'),call('list-completed')]);resumable={send:Array.isArray(value?.send)?value.send:[],receive:[...(Array.isArray(value?.receive)?value.receive:[]),...(Array.isArray(completed)?completed:[])]};}
+    try{const [value,completed]=await Promise.all([call('list-resumable'),call('list-completed')]);resumable={send:Array.isArray(value?.send)?value.send:[],receive:[...(Array.isArray(value?.receive)?value.receive:[]),...(Array.isArray(completed)?completed.map(item=>({...item,completed:true})):[])]};}
     catch{resumable={send:[],receive:[]};}
-    $('resumable-list').replaceChildren();$('resumable-panel').hidden=!resumable.send.length;
-    for(const item of resumable.send.slice(0,20)){
-      const li=document.createElement('li'),button=document.createElement('button'),label=document.createElement('span'),amount=document.createElement('span');button.type='button';
-      label.textContent=`Продолжить: ${Number(item.fileCount||0).toLocaleString('ru-RU')} файлов`;amount.textContent=size(Number(item.totalBytes||0));button.append(label,amount);
-      button.addEventListener('click',()=>run(async()=>{await resetSession();await releaseSource();source=await call('resume-source',{transferId:item.transferId});sourceNeedsResume=false;setMode('send');renderSource();}));li.append(button);$('resumable-list').append(li);
+    $('resumable-list').replaceChildren();
+    const items=[...resumable.send.map(item=>({...item,role:'send'})),...resumable.receive.map(item=>({...item,role:item.completed?'complete':'receive'}))].filter(item=>item.transferId!==source?.manifest.transferId).slice(0,40);
+    $('resumable-panel').hidden=!items.length;
+    for(const item of items){
+      const li=document.createElement('li'),entry=document.createElement(item.role==='send'?'button':'div'),label=document.createElement('span'),amount=document.createElement('small');entry.className='resume-entry';
+      label.textContent=`${item.role==='send'?'Отправка':item.completed?'Получено':'Получение'} · ${Number(item.fileCount||0).toLocaleString('ru-RU')} файлов`;
+      amount.textContent=`${item.role==='send'?'Продолжить · ':item.completed?'':'Приостановлено · '}${size(Number(item.totalBytes||0))}${item.folderName?' · '+item.folderName:''}`;entry.append(label,amount);
+      if(item.role==='send'){entry.type='button';entry.addEventListener('click',()=>run(async()=>{await resetSession();await releaseSource();source=await call('resume-source',{transferId:item.transferId});sourceNeedsResume=false;setMode('send');renderSource();await refreshResumable();}));}
+      li.append(entry,removeButton('Удалить запись о передаче',async()=>{await call('forget-transfer',{transferId:item.transferId,role:item.role});await refreshResumable();}));$('resumable-list').append(li);
     }
     controls();
   }
@@ -240,16 +262,16 @@
       this.engine=new T.Transfer({role:this.role,channel:this.channel,callNative:call,source:this.role==='host'?source:null,peerDeviceId:this.peer.deviceId,manifestHash:this.manifestHash,onEvent:event=>this.onTransfer(event)});
       $('peer-panel').hidden=false;$('peer-name').textContent=this.peerAccount?.name||this.peer.name;$('sas').textContent=this.transcript.code;
       $('peer-account').textContent=this.peerAccount?`Mouse ID ${this.peerAccount.accountId} · устройство ${this.peer.deviceId.slice(0,8)}`:`Устройство ${this.peer.deviceId.slice(0,8)}`;
-      $('peer-trust').textContent=this.peerAccount?'Mouse ID подтверждён серверной подписью и ключом этого устройства.':'Имя задано владельцем устройства. Это не подтверждённый аккаунт.';
+      $('peer-trust').textContent=this.peerAccount?'Mouse ID подтверждён':'Устройство без подтверждённого Mouse ID';
       $('peer-avatar').hidden=!this.peerAccount?.avatar;if(this.peerAccount?.avatar)$('peer-avatar').src=this.peerAccount.avatar;else $('peer-avatar').removeAttribute('src');
-      $('confirm-code-label').hidden=this.accountBound;$('device-proof').textContent=this.accountBound?'Подключено выбранное устройство Mouse ID. Код соединения можно сверить дополнительно.':'Защищённое соединение подтверждено. Сверьте код с собеседником.';
+      $('confirm-code-label').hidden=this.accountBound;$('device-proof').textContent=this.accountBound?'Выбранное устройство подтверждено.':'Сверьте код на обоих устройствах.';
       $('invite-panel').hidden=true;$('invite-text').value='';
       $('host-approval').hidden=this.role!=='host';$('confirm-code').checked=false;
       this.status(this.role==='host'?(this.accountBound?'Подтвердите отправку выбранному устройству':'Сверьте код и подтвердите отправку'):'Ожидаем подтверждение отправителя');controls();
     }
     onTransfer(event){
       if(session!==this)return;
-      const statuses={'preparing-manifest':'Готовим список файлов…','waiting-receiver':'Получатель выбирает папку','receiving-manifest':'Получаем список файлов…','receiver-approval':'Сверьте код и выберите папку','choosing-destination':'Выберите папку для получения','sending':'Передаём файлы напрямую','receiving':'Сохраняем файлы','finishing':'Проверяем завершение','complete':'Передача завершена'};
+      const statuses={'preparing-manifest':'Готовим список файлов…','waiting-receiver':'Ждём согласия получателя','receiving-manifest':'Получаем список файлов…','receiver-approval':this.accountBound?'Подтвердите получение':'Сверьте код и подтвердите получение','choosing-destination':'Готовим сохранение…','sending':'Отправляем файлы','receiving':'Сохраняем файлы','finishing':'Проверяем завершение','complete':'Передача завершена'};
       if(event.type==='phase'){if(statuses[event.phase])this.status(statuses[event.phase]);$('host-approval').hidden=event.phase!=='host-approval';controls();}
       if(event.type==='manifest'){
         $('incoming-panel').hidden=false;$('incoming-total').textContent=summary(event.manifest);filesView($('incoming-files'),event.manifest);
@@ -258,14 +280,14 @@
       }
       if(event.type==='progress'){
         $('progress-panel').hidden=false;$('progress').value=event.totalBytes?event.transferred/event.totalBytes:(event.completedFiles===event.fileCount?1:0);
-        $('progress-label').textContent=`Сохранено ${size(event.transferred)} из ${size(event.totalBytes)}`;
+        $('progress-label').textContent=`${this.role==='host'?'Отправлено':'Получено'} ${size(event.transferred)} из ${size(event.totalBytes)}`;
         $('progress-detail').textContent=`Проверено файлов: ${event.completedFiles.toLocaleString('ru-RU')} из ${event.fileCount.toLocaleString('ru-RU')}`;
       }
       if(event.type==='complete'){
-        this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('progress-label').textContent='Все файлы получены и проверены';
-        if(event.folderName)$('progress-detail').textContent=`Папка: ${event.folderName}`;
+        this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('connection-panel').classList.add('complete');$('progress-label').textContent=this.role==='host'?'Файлы успешно отправлены':'Файлы успешно получены';
+        $('progress-detail').textContent=this.role==='host'?'Получатель сохранил и проверил файлы.':'Открыть файлы можно в «Загрузках».';
         this.status('Передача завершена');this.closeSignal();
-        if(this.role==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}}refreshResumable();controls();
+        if(this.role==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}}refreshResumable();refreshContacts();controls();
       }
       if(event.type==='paused'||event.type==='error')this.fail(Error(event.message));
     }
@@ -284,7 +306,11 @@
     async fail(e){if(this.stopped||this.completed)return;showError(e);await this.stop(errorText(e));}
   }
   async function resetSession(){if(session)await session.stop();session=null;connectionReset();clearError();controls();}
-  async function releaseSource(){const previous=source;source=null;sourceNeedsResume=false;if(previous){try{await call('pause',{sourceId:previous.sourceId});}catch{}}renderSource();}
+  async function releaseSource({discard=false}={}){const previous=source;source=null;sourceNeedsResume=false;if(previous){try{await call('pause',{sourceId:previous.sourceId});}catch{}if(discard)await call('forget-transfer',{transferId:previous.manifest.transferId,role:'send'});}renderSource();}
+  async function closeSession(){
+    await resetSession();await releaseSource({discard:true});$('join-text').value='';$('recipient-id').value='';$('device-choices').replaceChildren();$('device-search-status').textContent='';
+    incomingInvites.clear();renderIncoming();await refreshResumable();$('session-status').textContent='Сессия закрыта';controls();
+  }
   async function createOutgoing(peer=null){
     await resetSession();if(sourceNeedsResume){source=await call('resume-source',{transferId:source.manifest.transferId});sourceNeedsResume=false;renderSource();}
     session=new FlashSession('host');session.expectedPeer=peer;
@@ -293,8 +319,8 @@
   }
   $('send-mode').addEventListener('click',()=>setMode('send'));
   $('receive-mode').addEventListener('click',()=>setMode('receive'));
-  $('join-text').addEventListener('input',controls);$('confirm-code').addEventListener('change',controls);
-  $('choose-source').addEventListener('click',()=>run(async()=>{await resetSession();await releaseSource();try{source=await call('choose-source');sourceNeedsResume=false;renderSource();}finally{await refreshResumable();}}));
+  $('join-text').addEventListener('input',controls);$('confirm-code').addEventListener('change',controls);$('resume-receive').addEventListener('change',controls);
+  for(const action of ['choose-source','choose-folder'])$(action).addEventListener('click',()=>run(async()=>{await resetSession();await releaseSource({discard:true});try{source=await call(action);sourceNeedsResume=false;renderSource();}finally{await refreshResumable();}}));
   $('create-invite').addEventListener('click',()=>run(()=>createOutgoing()));
   $('find-devices').addEventListener('click',()=>run(()=>findDevices($('recipient-id').value.trim())));
   $('own-devices').addEventListener('click',()=>run(async()=>{$('recipient-id').value=String(config.account.accountId);await findDevices(config.account.accountId);}));
@@ -302,9 +328,10 @@
   $('join').addEventListener('click',()=>run(async()=>{const text=$('join-text').value.trim();await resetSession();await releaseSource();session=new FlashSession('join');try{await session.startJoin(text);$('join-text').value='';}catch(e){await session.stop();throw e;}}));
   $('copy-invite').addEventListener('click',()=>run(async()=>{const text=$('invite-text').value;if(!text)throw Error('Приглашение уже закрыто.');await call('copy-invite',{text});$('copy-status').textContent='Скопировано';}));
   $('approve-host').addEventListener('click',()=>run(async()=>{if(!session?.authenticated||!approvedIdentity())throw Error('Сначала сверьте код с собеседником.');await session.engine.approveHost();}));
-  $('approve-receiver').addEventListener('click',()=>run(async()=>{if(!session?.authenticated||!approvedIdentity())throw Error('Сначала сверьте код с собеседником.');await session.engine.approveReceiver({resume:$('resume-receive').checked});}));
+  for(const id of ['approve-receiver','receive-elsewhere'])$(id).addEventListener('click',()=>run(async()=>{if(!session?.authenticated||!approvedIdentity())throw Error('Сначала сверьте код с собеседником.');await session.engine.approveReceiver({resume:$('resume-receive').checked,chooseDirectory:id==='receive-elsewhere'});}));
   $('pause').addEventListener('click',()=>{if(session)session.stop().catch(showError);});
   $('new-transfer').addEventListener('click',()=>run(async()=>{await resetSession();await releaseSource();await refreshResumable();}));
+  $('close-session').addEventListener('click',()=>run(closeSession));
   window.addEventListener('pagehide',()=>{accountStopped=true;clearTimeout(accountTimer);if(session&&!session.completed)session.stop().catch(()=>{});});
   controls();
   (async()=>{
@@ -316,6 +343,6 @@
     $('local-device').textContent=`Это устройство: ${config.device.name}${config.account?' · Mouse ID '+config.account.accountId:''}`;
     $('account-route').hidden=!config.account;$('account-guest-note').hidden=!!config.account;
     $('limit').textContent=`До ${size(config.freeLimitBytes)} за передачу`;$('unavailable').hidden=!!config.broker;
-    controls();await refreshResumable();if(config.account)pollAccount();
+    controls();await Promise.all([refreshResumable(),refreshContacts()]);if(config.account)pollAccount();
   })().catch(e=>{showError(e);controls();});
 })();

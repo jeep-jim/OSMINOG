@@ -225,6 +225,23 @@ class FlashFiles {
     }
     return result;
   }
+  async resumeDestination({transferId, manifestHash, peerDeviceId}) {
+    need(HEX.test(transferId) && HASH.test(manifestHash) && HEX.test(peerDeviceId), 'Invalid saved receive');
+    const saved = await this.readReceipt(transferId) || await boundedJSON(this.statePath(transferId, 'receive'));
+    need(saved.manifestHash === manifestHash && saved.peerDeviceId === peerDeviceId && typeof saved.folder === 'string' && path.isAbsolute(saved.folder), 'Resume device or manifest mismatch');
+    return saved.folder;
+  }
+  async forget({transferId, role}) {
+    need(HEX.test(transferId) && ['send', 'receive', 'complete'].includes(role), 'Invalid saved session');
+    need(!this.closed && !this.preparing.has(transferId) && !this.preparingSources.has(transferId) &&
+      ![...this.sources.values(), ...this.receivers.values()].some(item => item.manifest.transferId === transferId), 'Close the active transfer before removing its record');
+    const names = role === 'send' ? [this.statePath(transferId, 'send'), this.sourceJournalPath(transferId)] :
+      role === 'complete' ? [this.receiptPath(transferId)] : [this.statePath(transferId, 'receive')];
+    // Only private history/checkpoint records are removed. Received files,
+    // originals and on-disk partial payloads are never deleted by this action.
+    for (const filename of names) await fsp.unlink(filename).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    await syncDirectory(this.stateDirectory); return {ok: true};
+  }
   async cleanupCompleted(receipt) {
     const state = {...receipt, partial: path.join(receipt.folder, INTERNAL), receipt: true};
     await this.checkReceivePaths(state);
