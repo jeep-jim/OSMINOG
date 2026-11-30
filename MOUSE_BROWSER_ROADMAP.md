@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание49](docs/desktop/2026-11-30-mouse649-port-control.md). Владелец требует доделать встроенный телефон с полным вводом и погашенным физическим дисплеем Android. Главный путь: scrcpy5.0.1, первый USB→Wi-Fi, сохранённые телефоны, локальный WebRTC без перекодирования H.264. Baseb2cb6abb, ветка mouse/port49-scrcpy-control; прежний checkpoint49 сохранён.
 
-Добавлены scrcpy display-power, live pointer/scroll/Unicode, сверка личности Wi-Fi, чистая плитка, RU/EN. QR-компаньон — альтернатива с включённым экраном. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): Mirroring управляет заблокированным iPhone, включая MacT2; публичного API встраивания/глобального ввода ReplayKit нет. Run46495743217/source29d5164: Android input15/protocol22, scrcpy16, MacRTC4, UI и Mac48→49/profile PASS. Companion остановился на переходе к Accessibility до ввода. Исправлены hint/caret и переход Settings; native повтор требуется. Выпуска49/physical49/fullAcceptance нет. Звук/звонки/уведомления не готовы.
+Добавлены scrcpy display-power, live pointer/scroll/Unicode, сверка личности Wi-Fi, чистая плитка, RU/EN. QR-компаньон — с включённым экраном. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): Mirroring управляет заблокированным iPhone, включая MacT2; публичного API встраивания/глобального ввода ReplayKit нет. Run46499338396/source2a80c48b: scrcpy16, companion tap/drag/Unicode/Backspace/secure отказ PASS;7/10. Исправлен resumed Settings selector, повтор требуется. Mac этого run queued; MacRTC/UI/48→49 PASS ранее29d5164. Выпуска49/physical49/fullAcceptance нет. Звук/звонки/уведомления не готовы.
 
 ## Опубликованный48
 

@@ -205,6 +205,35 @@ def accessibility_service_row(nodes, labels):
     return next(iter(matches.values()), None)
 
 
+def accessibility_service_heading(node, labels):
+    return (node.get('package') == 'com.android.settings'
+            and node.get('resource-id') == 'com.android.settings:id/collapsing_toolbar'
+            and node.get('content-desc') in labels
+            and node.get('enabled') == 'true' and node.get('visible-to-user') == 'true')
+
+
+def accessibility_service_page_switch(nodes, labels):
+    # Returning to public Accessibility Settings can resume the existing
+    # service page. Its title is a toolbar content-description, not TextView
+    # text. The separate Shortcut switch must never stand in for the grant.
+    headings = [node for node in nodes if accessibility_service_heading(node, labels)]
+    need(len(headings) <= 1, 'Ambiguous owned Accessibility service heading')
+    if not headings:
+        return None
+    bars = [node for node in nodes if node.get('package') == 'com.android.settings'
+            and node.get('resource-id') == 'com.android.settings:id/main_switch_bar'
+            and node.get('enabled') == 'true' and node.get('visible-to-user') == 'true']
+    need(len(bars) <= 1, 'Ambiguous Accessibility service main switch bar')
+    if not bars:
+        return None
+    switches = [node for node in bars[0].iter('node') if node.get('package') == 'com.android.settings'
+                and node.get('resource-id') == 'android:id/switch_widget'
+                and node.get('class') == 'android.widget.Switch'
+                and node.get('enabled') == 'true' and node.get('visible-to-user') == 'true']
+    need(len(switches) <= 1, 'Ambiguous Accessibility service main switch')
+    return switches[0] if switches else None
+
+
 def input_context_states(ime_dump, activity_dump):
     # Settings/task dumps may contain an earlier pairing Intent or editor text.
     # Persist only the states needed to distinguish IME dismissal from Back.
@@ -330,15 +359,11 @@ class Device:
             row = accessibility_service_row(nodes, labels)
             if row is None:
                 previous = None
-                service_visible = any(n.get('package') == 'com.android.settings'
-                                      and (n.get('text') in labels or n.get('content-desc') in labels) for n in nodes)
-                if service_visible:
-                    switch = next((n for n in nodes if n.get('package') == 'com.android.settings'
-                                   and n.get('class', '').endswith('Switch') and n.get('enabled') == 'true'), None)
-                    if switch is not None:
-                        self.accessibility_navigation.append({'state': 'service-page', 'navigationTaps': taps,
-                                                              'switchResource': switch.get('resource-id'), 'switchBounds': self.bounds(switch)})
-                        return switch
+                switch = accessibility_service_page_switch(nodes, labels)
+                if switch is not None:
+                    self.accessibility_navigation.append({'state': 'service-page', 'navigationTaps': taps,
+                                                          'switchResource': switch.get('resource-id'), 'switchBounds': self.bounds(switch)})
+                    return switch
             else:
                 current = tuple(self.bounds(row))
                 now = time.monotonic()
@@ -362,7 +387,9 @@ class Device:
     def accessibility(self, allowed):
         self.shell('am', 'start', '-W', '-a', 'android.settings.ACCESSIBILITY_SETTINGS')
         labels = companion_labels('port_accessibility_name')
-        self.find(lambda n: n.get('package') == 'com.android.settings' and n.get('text') in labels and n.get('enabled') == 'true', 30, scroll=True)
+        self.find(lambda n: accessibility_service_heading(n, labels)
+                  or (n.get('package') == 'com.android.settings' and n.get('text') in labels and n.get('enabled') == 'true'),
+                  30, scroll=True)
         switch = self.accessibility_service_switch(labels)
         if (switch.get('checked') == 'true') != allowed:
             self.tap(switch)
@@ -646,6 +673,18 @@ def main():
         device.input_context('before-password-back')
         result_ok(peer, {'kind': 'key', 'key': 'back'}, 'native-dismiss-password-keyboard')
         device.input_context('after-password-back')
+        # The local password setup leaves that field focused after IME Back.
+        # Restore the owned ordinary field locally before the later positive
+        # input scenario; the production sensitive-focus refusal stays intact.
+        def ordinary_fixture_text(node):
+            return (node.get('package') == FIXTURE and node.get('content-desc') == 'native-text-target'
+                    and node.get('editable') == 'true' and node.get('password') == 'false'
+                    and node.get('enabled') == 'true' and node.get('visible-to-user') == 'true')
+        device.tap(device.find(ordinary_fixture_text))
+        device.find(lambda node: ordinary_fixture_text(node) and node.get('focused') == 'true')
+        need(any(ordinary_fixture_text(node) and node.get('focused') == 'true'
+                 for node in device.dump('native-ordinary-focus-after-password')),
+             'Owned fixture ordinary focus was not restored after the protected-field test')
         device.accessibility(False)
         peer.state(lambda v: v.get('control', {}).get('available') is False and v.get('control', {}).get('enabled') is False)
         device.launch(FIXTURE)

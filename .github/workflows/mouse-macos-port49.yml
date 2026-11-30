@@ -9,7 +9,9 @@ permissions:
   actions: read
 concurrency:
   group: mouse-port49-${{ github.ref }}
-  cancel-in-progress: false
+  # A newer commit replaces an already failed run waiting for a Mac runner.
+  # Every required gate still runs for the current source on this branch.
+  cancel-in-progress: true
 jobs:
   port-android:
     name: Actual Android Port49 companion

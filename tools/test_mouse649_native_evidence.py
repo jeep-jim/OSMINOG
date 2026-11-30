@@ -65,8 +65,11 @@ class NativeAccessibilityNavigationTests(unittest.TestCase):
         root = ET.fromstring(f'<hierarchy><node package="{package}" resource-id="com.android.settings:id/recycler_view">{row + row if duplicate else row}</node></hierarchy>')
         return list(root.iter('node'))
 
-    def details(self, label=None):
-        root = ET.fromstring(f'<hierarchy><node package="com.android.settings" text="{label or self.label}"/><node package="com.android.settings" resource-id="com.android.settings:id/switch_widget" class="android.widget.Switch" enabled="true" bounds="[600,300][680,380]"/></hierarchy>')
+    def details(self, label=None, main=True, checked=True):
+        heading = f'<node package="com.android.settings" resource-id="com.android.settings:id/collapsing_toolbar" content-desc="{label or self.label}" enabled="true" visible-to-user="true"/>'
+        shortcut = '<node package="com.android.settings" resource-id="com.android.settings:id/switchWidget" class="android.widget.Switch" enabled="true" visible-to-user="true" checked="false" bounds="[618,681][696,753]"/>'
+        switch = f'<node package="com.android.settings" resource-id="com.android.settings:id/main_switch_bar" enabled="true" visible-to-user="true"><node package="com.android.settings" resource-id="android:id/switch_widget" class="android.widget.Switch" enabled="true" visible-to-user="true" checked="{str(checked).lower()}" bounds="[588,430][666,502]"/></node>'
+        root = ET.fromstring(f'<hierarchy>{heading}{shortcut}{switch if main else ""}</hierarchy>')
         return list(root.iter('node'))
 
     def run_navigation(self, observations, finish_after_taps=None, dump_seconds=0):
@@ -122,6 +125,49 @@ class NativeAccessibilityNavigationTests(unittest.TestCase):
         self.assertIsInstance(error, ValueError)
         self.assertEqual(taps, [])
         self.assertEqual(elapsed, 20)
+
+    def test_shortcut_only_or_foreign_heading_cannot_supply_grant_switch(self):
+        self.assertIsNone(NATIVE.accessibility_service_page_switch(self.details(main=False), {self.label}))
+        self.assertIsNone(NATIVE.accessibility_service_page_switch(self.details(label='Another service'), {self.label}))
+        nodes = self.details()
+        switch = NATIVE.accessibility_service_page_switch(nodes, {self.label})
+        self.assertEqual(switch.get('resource-id'), 'android:id/switch_widget')
+        self.assertEqual(switch.get('checked'), 'true')
+        bar = next(node for node in nodes if node.get('resource-id') == 'com.android.settings:id/main_switch_bar')
+        with self.assertRaisesRegex(ValueError, 'Ambiguous'):
+            NATIVE.accessibility_service_page_switch(nodes + [bar], {self.label})
+
+    def test_resumed_service_page_revokes_main_switch_with_confirmation_and_readback(self):
+        device = NATIVE.Device('emulator-5554', Path('/owned-unused'))
+        state, taps, snapshots, commands = ['details'], [], [], []
+        def shell(*args, **kwargs):
+            commands.append(args)
+            if args == ('settings', 'get', 'secure', 'enabled_accessibility_services'):
+                return 'null' if state[0] == 'revoked' else NATIVE.COMPONENT
+            return ''
+        def dump(label=None):
+            if label:
+                snapshots.append(label)
+            if state[0] == 'confirmation':
+                return [ET.fromstring('<node package="com.android.settings" resource-id="android:id/button1" enabled="true" text="Stop" bounds="[500,700][680,780]"/>')]
+            return self.details(checked=state[0] != 'revoked')
+        def tap(node):
+            resource = node.get('resource-id')
+            taps.append(resource)
+            if state[0] == 'details' and resource == 'android:id/switch_widget':
+                state[0] = 'confirmation'
+            elif state[0] == 'confirmation' and resource == 'android:id/button1':
+                state[0] = 'revoked'
+            else:
+                self.fail('Unexpected native setup tap: ' + str(resource))
+        device.shell, device.dump, device.tap = shell, dump, tap
+        with mock.patch.object(NATIVE, 'companion_labels', return_value={self.label}):
+            device.accessibility(False)
+        self.assertEqual(taps, ['android:id/switch_widget', 'android:id/button1'])
+        self.assertEqual(snapshots, ['accessibility-stop-disclosure', 'accessibility-revoked'])
+        self.assertEqual(device.accessibility_navigation[0]['navigationTaps'], 0)
+        self.assertIn(('am', 'start', '-W', '-a', 'android.settings.ACCESSIBILITY_SETTINGS'), commands)
+        self.assertIn(('settings', 'get', 'secure', 'enabled_accessibility_services'), commands)
 
     def test_slow_readback_cannot_tap_or_accept_after_deadline(self):
         _, taps, switch, error, _ = self.run_navigation([self.listing()], dump_seconds=11)
