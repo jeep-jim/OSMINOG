@@ -4,6 +4,24 @@ const {pathToFileURL}=require('node:url');
 const {randomUUID}=require('node:crypto');
 const ACTIONS=new Set(['state','login','unlock','recover','cancel','ack-recovery','copy-recovery','download-recovery']);
 
+// The welcome window is the only window before the profile is unlocked. Its
+// destruction must not trigger Electron's default quit while main is still
+// preparing the ordinary window. The caller releases this ownership only after
+// installing that window's existing close/save lifecycle. Explicit Quit is not
+// intercepted, and an aborted quit does not release the startup ownership.
+function holdStartupWindows(app){
+ const keepStarting=()=>{};
+ let released=false;
+ const release=()=>{
+  if(released)return;released=true;
+  app.removeListener('window-all-closed',keepStarting);
+  app.removeListener('quit',release);
+ };
+ app.on('window-all-closed',keepStarting);
+ app.once('quit',release);
+ return release;
+}
+
 // The normal BrowserWorkspace and its persistent pages do not exist while this
 // window is shown. Only the local welcome document has these narrow handlers.
 async function showStartupGate({electron,account,onboarding,onWindow=()=>{},onReady=async()=>{},directory=__dirname}){
@@ -34,4 +52,4 @@ async function showStartupGate({electron,account,onboarding,onWindow=()=>{},onRe
   finished=true;onboarding.onContinue=previousContinue;ipcMain.removeHandler('mouse:onboarding');ipcMain.removeHandler('mouse:account');app.removeListener('before-quit',onQuit);gate.removeListener('close',onClose);if(!gate.isDestroyed())gate.destroy();onWindow(null);
  }
 }
-module.exports={showStartupGate,ACTIONS};
+module.exports={showStartupGate,holdStartupWindows,ACTIONS};

@@ -27,7 +27,7 @@ if(test&&process.argv.includes('--mouse-645-account-smoke'))log('MOUSE_645_ACCOU
 if(isWindows&&ownsProfile)try{require('./mouse-profile-context.cjs').prepareWindowsEncryption(profileContext.base,profileContext.directory,require('./mouse-platform.node'));}catch(error){log('STARTUP_FAILED '+error.stack);if(!test)dialog.showErrorBox('Mouse ID — защищённый профиль','Не удалось открыть защищённый профиль.\n'+error.message+'\nЖурнал: '+logFile);app.exit(1);}
 function relaunchAccount(){const result=app.relaunch();if(test&&process.argv.includes('--mouse-645-account-smoke'))log('MOUSE_645_ACCOUNT_RELAUNCH '+JSON.stringify({pid:process.pid,result:result===true?'true':result===false?'false':'unspecified'}));return result;}
 let paneFocus;
-let welcomeWindow,onboardingService,passwordVault,passwordManager,localAuth,portBridge;
+let welcomeWindow,onboardingService,passwordVault,passwordManager,localAuth,portBridge,releaseStartupWindows=null;
 let win,browser,store,exitController,libraryService,overlayGate,startService,globalCapture,privateMode,localCaptures,desktopService,pageZoom,imageDrag,progress,progressBridge,documentService,documentPreparation,documentClosing,settingsService,importService,adBlock,adBlockExceptions,workspaceGestures,inputLanguage,flashService,portService,profileService,accountClient,accountSync,accountKeychain;
 let flashPanelWanted=false,deviceIdentityPromise=null,accountTransitionId=null,accountProfileLocked=false,accountLogoutSync=false;
 const serviceConfig=(isMac||isWindows)?require('./mouse-service-config.cjs'):{};
@@ -137,10 +137,14 @@ if(ownsProfile)app.whenReady().then(async()=>{
     onState:state=>{if(privateMode?.current||privateMode?.busy)return;const target=welcomeWindow||win;if(target&&!target.isDestroyed()&&!target.webContents.isDestroyed())target.webContents.send('mouse:onboarding-state',state);},
     onGuest:async()=>{await accountClient.logout();}});
    const initial=await onboardingService.prepare();
-   if(initial.required)await require('./mouse-startup-gate.cjs').showStartupGate({electron:require('electron'),account:accountClient,onboarding:onboardingService,onWindow:value=>{welcomeWindow=value;},onReady:async gate=>{
-    if(test&&process.argv.includes('--mouse-645-account-smoke')&&initial.blocked)await require('./mouse-645-account-smoke.cjs').recordStartupGuard({app,profileContext,accountState:accountClient.state(),gate,onboarding:onboardingService});
-    if(test&&process.argv.includes('--mouse-647-welcome-smoke'))await require('./mouse-647-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
-   }});
+   if(initial.required){
+    const startupGate=require('./mouse-startup-gate.cjs');
+    releaseStartupWindows=startupGate.holdStartupWindows(app);
+    await startupGate.showStartupGate({electron:require('electron'),account:accountClient,onboarding:onboardingService,onWindow:value=>{welcomeWindow=value;},onReady:async gate=>{
+     if(test&&process.argv.includes('--mouse-645-account-smoke')&&initial.blocked)await require('./mouse-645-account-smoke.cjs').recordStartupGuard({app,profileContext,accountState:accountClient.state(),gate,onboarding:onboardingService});
+     if(test&&process.argv.includes('--mouse-647-welcome-smoke'))await require('./mouse-647-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
+    }});
+   }
   }else{
   if(profileContext.active){
    if(accountClient.touchIdEnabled&&!accountClient.tokens){try{await accountClient.unlockStoredSession();}catch{}}
@@ -172,6 +176,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
  let settingsOverlay=null;if(isMac)settingsOverlay=require('./mouse-settings-overlay.cjs').install({win,ipcMain,trusted,theme:()=>nativeTheme.shouldUseDarkColors?'dark':'light',paintCorners:rects=>require('./mouse-native-menu.node').paneCorners(rects),activeBrowser:()=>privateMode?.current?.browser||browser});
  if(test)win.mouseDockThemeForTest=()=>updateDock.appliedTheme;
  exitController=require('./mouse-lifecycle.cjs').install({app,win,log,prepare:prepareDocuments,onError:error=>{if(accountProfileLocked)return;if(!privateMode?.busy)void releaseDocumentsUI();if(!test&&error.code!=='MOUSE_DOCUMENT_CANCEL')dialog.showErrorBox('Mouse Browser — данные не сохранены','Браузер оставлен открытым. Повторите выход после устранения ошибки: '+error.message)},canShowOnError:()=>!accountProfileLocked,flush:flushCurrentProfile});
+ releaseStartupWindows?.();releaseStartupWindows=null;
  win.on('closed',()=>log('MOUSE_WINDOW_CLOSED'));
  app.on('will-quit',()=>log('MOUSE_APP_QUIT'));
  win.on('leave-full-screen',()=>log('MOUSE_LEFT_FULLSCREEN'));
@@ -365,4 +370,4 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  if(test&&process.argv.some(x=>/^--mouse-smoke-(write|read)$/.test(x)))await require('./mouse-smoke.cjs')({app,win,browser,store,libraryService,overlayGate,startService,globalCapture,paneFocus,localCaptures,updates,documentService,privateMode});
  if(test&&(process.argv.includes('--mouse-private-smoke')||process.argv.includes('--mouse-private-close')))await require('./mouse-private-smoke.cjs')({app,win,browser,store,privateMode,ipcRouter,localCaptures});
  if(test&&process.argv.some(x=>x.startsWith('--mouse-close-test=')))await require('./mouse-close-smoke.cjs')({app,win,store,log});
-}).catch(error=>{log('STARTUP_FAILED '+error.stack);if(!test)dialog.showErrorBox('Mouse Browser — ошибка запуска','Локальные данные не удалены.\n'+error.message+'\nЖурнал: '+logFile);app.exit(1)});
+}).catch(error=>{releaseStartupWindows?.();releaseStartupWindows=null;log('STARTUP_FAILED '+error.stack);if(!test)dialog.showErrorBox('Mouse Browser — ошибка запуска','Локальные данные не удалены.\n'+error.message+'\nЖурнал: '+logFile);app.exit(1)});
