@@ -287,7 +287,7 @@ class Workspace641ReaderTests(unittest.TestCase):
                     'mouse-641-adblock-cache-ruadlist.json', 'mouse-641-http-write.json', 'mouse-641-http-read.json',
                     'mouse-641-workspace-write.log', 'mouse-641-workspace-read.log',
                     'mouse-641-write-classic-link.png', 'mouse-641-write-classic-link-display.png']
-        for workflow, artifact in [('mouse-macos.yml', 'mouse-arm64-verification'), ('mouse-linux.yml', 'mouse-linux-x64-verification'),
+        for workflow, artifact in [('mouse-macos.yml', 'mouse-arm64-verification-${{ github.run_attempt }}'), ('mouse-linux.yml', 'mouse-linux-x64-verification'),
                                    ('mouse-windows.yml', 'mouse-windows-x64-verification'), ('mouse-windows.yml', 'mouse-windows-x64-modern-verification')]:
             text = (root / '.github/workflows' / workflow).read_text()
             block = text.split('name: ' + artifact + '\n', 1)[1].split('retention-days:', 1)[0]
