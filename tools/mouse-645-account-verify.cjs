@@ -74,8 +74,11 @@ function parseWindowsProcess(raw, expectedPid, executable) {
   'the observed Windows PID is not the installed executable');
   return {pid: row.ProcessId, ppid: row.ParentProcessId, executable};
 }
-async function observeProcess(pid, executable) {
+async function observeProcess(pid, executable, {timeout} = {}) {
   need(Number.isSafeInteger(pid) && pid > 0, 'invalid process id');
+  const limit = process.platform === 'win32' ? 8000 : 5000;
+  const budget = timeout === undefined ? limit : Math.min(limit, timeout);
+  need(Number.isFinite(budget) && budget > 0, 'process observation budget expired');
   if (process.platform === 'win32') {
     const script = '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); '
       + 'Get-CimInstance Win32_Process -Filter "ProcessId = ' + pid + '" | '
@@ -84,12 +87,70 @@ async function observeProcess(pid, executable) {
     // PowerShell5.1; let it construct its compatible built-in module path.
     const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
     const {stdout} = await execute('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script],
-      {timeout: 8000, maxBuffer: 8192, windowsHide: true, encoding: 'utf8', env: environment});
+      {timeout: Math.max(1, Math.floor(budget)), maxBuffer: 8192, windowsHide: true, encoding: 'utf8', env: environment});
     return {...parseWindowsProcess(stdout, pid, executable), source: 'Win32_Process', raw: stdout, observedAt: Date.now()};
   }
   const {stdout} = await execute('/bin/ps', ['-p', String(pid), '-o', 'pid=', '-o', 'ppid=', '-o', 'comm=', '-ww'],
-    {timeout: 5000, maxBuffer: 8192});
+    {timeout: Math.max(1, Math.floor(budget)), maxBuffer: 8192});
   return {...parseProcess(stdout, pid, executable), source: 'ps', raw: stdout, observedAt: Date.now()};
+}
+async function terminateOwnedProcesses(pids, executable, {observe = observeProcess, signal = (pid, value) => process.kill(pid, value),
+  now = Date.now, pause = sleep, timeoutMs = 10000, graceMs = 1000} = {}) {
+  const ids = [...new Set(pids)];
+  need(ids.every(pid => Number.isSafeInteger(pid) && pid > 0), 'invalid cleanup process id');
+  need(Number.isFinite(timeoutMs) && timeoutMs > 0 && Number.isFinite(graceMs) && graceMs >= 0 && graceMs < timeoutMs,
+    'invalid cleanup budget');
+  const startedAt = now(), deadline = startedAt + timeoutMs;
+  const report = {startedAt, budgetMs: timeoutMs, completed: false,
+    processes: ids.map(pid => ({pid, signals: [], gone: false}))};
+  const alive = row => {
+    try { signal(row.pid, 0); return true; }
+    catch (error) { if (error.code !== 'ESRCH') throw error; row.gone = true; return false; }
+  };
+  const errorText = error => String(error.message || error).slice(0, 500);
+  async function send(row, value) {
+    if (row.gone || row.error) return;
+    try {
+      if (!alive(row)) return;
+      const remaining = deadline - now(); need(remaining > 0, 'owned process cleanup deadline expired');
+      let timer;
+      try {
+        const observed = await Promise.race([observe(row.pid, executable, {timeout: remaining}),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Owned process identity observation timed out')), remaining); })]);
+        need(observed?.pid === row.pid && observed.executable === executable, 'cleanup process identity changed');
+      } finally { clearTimeout(timer); }
+      need(now() < deadline, 'owned process cleanup deadline expired');
+      // Check identity again before escalation. Never signal a negative PID,
+      // an unrelated process, or treat an in-process exit receipt as OS exit.
+      if (!alive(row)) return;
+      signal(row.pid, value); row.signals.push(value);
+    } catch (error) {
+      try { if (!alive(row)) return; } catch {}
+      row.error = errorText(error);
+    }
+  }
+  async function waitForExit(until) {
+    while (true) {
+      const waiting = [];
+      for (const row of report.processes) {
+        if (row.gone || row.error) continue;
+        try { if (alive(row)) waiting.push(row); } catch (error) { row.error = errorText(error); }
+      }
+      if (!waiting.length || now() >= until) return;
+      await pause(Math.min(40, until - now()));
+    }
+  }
+  for (const row of report.processes) await send(row, 'SIGTERM');
+  await waitForExit(Math.min(deadline, now() + graceMs));
+  for (const row of report.processes) await send(row, 'SIGKILL');
+  await waitForExit(deadline);
+  report.completedAt = now(); report.elapsedMs = report.completedAt - startedAt;
+  report.completed = report.processes.every(row => row.gone && !row.error);
+  if (!report.completed) {
+    const error = Error('Mouse645 account: owned native processes did not exit within cleanup budget');
+    error.cleanup = report; throw error;
+  }
+  return report;
 }
 async function maybeJSON(filename) {
   try { return JSON.parse(await fsp.readFile(filename, 'utf8')); }
@@ -563,7 +624,7 @@ async function run({executable, output, profile, env = process.env}) {
   if (process.platform === 'darwin') for (const profile of profiles) {
     await writePrivateJSON(path.join(profile, 'mouse-account', 'onboarding.json'), {v: 1, locale: 'ru', completed: true});
   }
-  const fixture = await serviceFixture(), runId = randomBytes(16).toString('hex'), tracked = new Set();
+  const fixture = await serviceFixture(), runId = randomBytes(16).toString('hex'), tracked = new Set(), children = new Set();
   const processes = {schema: 1, version: VERSION, platform: process.platform, arch: process.arch, fixtureOnly: true,
     physicalUserDeviceVerified: false, completed: false, executable, executableSha256: sha(await fsp.readFile(executable)),
     runId, profiles, identityOrigin: fixture.identityOrigin, browserOrigin: fixture.browserOrigin,
@@ -574,6 +635,9 @@ async function run({executable, output, profile, env = process.env}) {
     if (!row) return false;
     need(row.runId === runId && row.index === index && row.executable === executable
       && row.executableSha256 === processes.executableSha256, 'native stage belongs to another run');
+    // A relaunched failure can precede its normal process acknowledgement.
+    // Retain its bound PID only for identity-checked cleanup, never for PASS.
+    if (row.error && Number.isSafeInteger(row.pid) && row.pid > 0) tracked.add(row.pid);
     need(!row.error, 'native stage ' + index + ' failed: ' + String(row.error?.message || row.label).slice(0, 2000));
     const acknowledged = reportName(index, suffix + '-observed');
     if (!fs.existsSync(path.join(output, acknowledged))) {
@@ -584,7 +648,7 @@ async function run({executable, output, profile, env = process.env}) {
     }
     return row;
   }
-  let normalLogout, immediateLogoutSync;
+  let normalLogout, immediateLogoutSync, failure;
   try {
     for (const [launchIndex, [device, first, last]] of [[1, 0, 6], [2, 7, 9], [1, 10, 12]].entries()) {
       const selected = profiles[device - 1];
@@ -596,6 +660,7 @@ async function run({executable, output, profile, env = process.env}) {
         MOUSE_ACCOUNT_ORIGIN: fixture.identityOrigin, MOUSE_ACCOUNT_PUBLIC_KEY: fixture.service.serverPublicKey};
       const began = Date.now(), child = spawn(executable, [FLAG], {cwd: output, env: environment,
         stdio: ['ignore', descriptor, descriptor], detached: true});
+      children.add(child);
       fs.closeSync(descriptor); tracked.add(child.pid);
       let exitCode = null, spawnError = null;
       child.once('exit', code => { exitCode = code; }); child.once('error', error => { spawnError = error; });
@@ -657,18 +722,36 @@ async function run({executable, output, profile, env = process.env}) {
     need(sha(await fsp.readFile(executable)) === processes.executableSha256, 'installed binary changed during the account gate');
     processes.completed = true; await saveProcesses();
   } catch (error) {
+    failure = error;
     processes.error = {message: String(error.message).slice(0, 2000)}; await saveProcesses(); throw error;
   } finally {
-    for (const pid of tracked) {
-      try { await observeProcess(pid, executable); process.kill(pid, 'SIGTERM'); } catch {}
+    let cleanupError;
+    try { processes.cleanup = await terminateOwnedProcesses(tracked, executable); }
+    catch (error) { cleanupError = error; processes.cleanup = error.cleanup;
+      processes.completed = false; processes.cleanupError = {message: String(error.message).slice(0, 2000)}; }
+    try {
+      await collectStartupLogs(profiles, output, runId).catch(() => console.error('MOUSE_645_ACCOUNT_STARTUP_DIAGNOSTICS_UNAVAILABLE'));
+      await fixture.close();
+    } catch (error) { cleanupError ||= error; processes.completed = false;
+      processes.cleanupError ||= {message: String(error.message).slice(0, 2000)}; }
+    finally {
+      try { await saveProcesses(); } catch (error) { cleanupError ||= error; }
+      finally {
+        // Teardown has already verified OS exit or recorded a failing cleanup.
+        // A surviving ChildProcess handle must not conceal that failure for the
+        // outer 900-second timeout. No success path skips the OS exit proof.
+        for (const child of children) child.unref();
+      }
     }
-    await collectStartupLogs(profiles, output, runId).catch(() => console.error('MOUSE_645_ACCOUNT_STARTUP_DIAGNOSTICS_UNAVAILABLE'));
-    await fixture.close();
+    if (cleanupError) {
+      console.error('MOUSE_645_ACCOUNT_CLEANUP_FAIL: ' + cleanupError.message);
+      if (!failure) throw cleanupError;
+    }
   }
   return finalize(output);
 }
 
-module.exports = {run, finalize, verify, parseProcess, parseWindowsProcess, loopback, serviceFixture, CHECKS, sanitizedStartupLog, collectStartupLogs};
+module.exports = {run, finalize, verify, parseProcess, parseWindowsProcess, loopback, serviceFixture, CHECKS, sanitizedStartupLog, collectStartupLogs, terminateOwnedProcesses};
 if (require.main === module) {
   (async () => {
     const args = process.argv.slice(2), options = {};

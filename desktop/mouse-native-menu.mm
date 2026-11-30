@@ -164,6 +164,8 @@ static void presentationViews(napi_env e,NSView* view,napi_value list,uint32_t& 
  boolean(e,item,"hidden",view.hidden);boolean(e,item,"hiddenAncestor",view.hiddenOrHasHiddenAncestor);boolean(e,item,"opaque",view.opaque);boolean(e,item,"inMouseWindow",view.window==mouseWindow);
  number(e,item,"alpha",view.alphaValue);number(e,item,"x",NSMinX(view.frame));number(e,item,"y",NSMinY(view.frame));number(e,item,"width",NSWidth(view.frame));number(e,item,"height",NSHeight(view.frame));
  boolean(e,item,"wantsLayer",view.wantsLayer);boolean(e,item,"hasLayer",view.layer!=nil);boolean(e,item,"layerHidden",view.layer.hidden);number(e,item,"layerOpacity",view.layer?view.layer.opacity:0);
+ CALayer* layer=view.layer;NSUInteger layerIndex=layer.superlayer?[layer.superlayer.sublayers indexOfObjectIdenticalTo:layer]:NSNotFound;
+ number(e,item,"layerZPosition",layer?layer.zPosition:0);number(e,item,"layerSiblingIndex",layerIndex==NSNotFound?-1:(double)layerIndex);
  napi_set_element(e,list,index,item);for(NSView* child in view.subviews)presentationViews(e,child,list,count,depth+1,(int)index);
 }
 // CI account-fixture observation only. Unlike state(), this never alters title
