@@ -58,6 +58,31 @@ def require(value, message):
         raise ValueError(message)
 
 
+def require_native_resume(native, states):
+    locked, resumed = native.get('lockObservation'), native.get('resumeObservation')
+    require(isinstance(locked, dict) and isinstance(resumed, dict), 'Observed native pause and resume required')
+    for value in (locked, resumed):
+        require(isinstance(value.get('control'), dict) and isinstance(value.get('screen'), dict), 'Native lifecycle state incomplete')
+    require(locked['control'].get('locked') is True and locked['control'].get('enabled') is False
+            and locked['control'].get('screenReady') is False and locked['screen'].get('state') == 'locked',
+            'Processed native media pause required before wake')
+    require(resumed['control'].get('locked') is False and resumed['control'].get('enabled') is True
+            and resumed['control'].get('screenReady') is True and resumed['control'].get('needsScreenPermission') is False
+            and resumed['screen'].get('state') == 'streaming' and resumed['screen'].get('needsPermission') is False,
+            'Native video and control did not resume')
+    require(type(locked.get('frames')) is int and type(resumed.get('frames')) is int
+            and 0 <= locked['frames'] < resumed['frames'] <= 2**53 - 1,
+            'New encoded frames after native pause required')
+    require(isinstance(states, dict) and states.get('finalPeerStateRead') is True
+            and all(states.get(key) == native.get(key) for key in ('finalPeerState', 'finalPeerStateRead', 'peerStateHistory')),
+            'Native lifecycle history differs from raw peer observation')
+    history = states.get('peerStateHistory')
+    require(isinstance(history, list) and len(history) <= 128, 'Bounded native lifecycle history missing')
+    pauses = [i for i, item in enumerate(history) if isinstance(item, dict) and item.get('state') == locked]
+    resumes = [i for i, item in enumerate(history) if isinstance(item, dict) and item.get('state') == resumed]
+    require(any(before < after for before in pauses for after in resumes), 'Ordered pause and fresh-frame resume absent from raw history')
+
+
 def digest(file):
     with file.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -220,6 +245,7 @@ def main():
     require(native.get('source') == source and native.get('runId') == os.environ['GITHUB_RUN_ID'] and native.get('runAttempt') == os.environ['GITHUB_RUN_ATTEMPT'] and native.get('candidate') == companion, 'Native Android source/run/APK binding mismatch')
     native_checks = ('independentReadbackOracleInstalled', 'apk48To49SameSignerAndPackageIdentity', 'controlInitiallyOff', 'actualDispatchGestureChangedNativeView', 'actualHeldDownAndDragBeforeUp', 'actualNativeUnicodeAndBackspace', 'secureFieldRefused', 'revokedNativeGrantRejectsWithoutEffect', 'lockedNativeDeviceRejectsInput', 'unlockResumeThenNativeTap')
     require(all(native.get('checks', {}).get(name) is True for name in native_checks), 'Native Android behavioral gate missing')
+    require_native_resume(native, read(native_dir / 'native-peer-states.json'))
     oracle = native.get('readbackOracle', {})
     oracle_hash = oracle.get('apkSha256')
     require(oracle.get('package') == oracle.get('targetPackage') == 'black.mouse.port.readback'
@@ -239,7 +265,8 @@ def main():
                 'Readback oracle source differs from the native-tested observer')
     native_evidence_names = {item.get('file') for item in native.get('evidence', [])}
     require({'readback-oracle.apk', 'readback-oracle-package.txt', 'readback-oracle-instrumentation.txt',
-             'emulator-running.log', 'baseline-installed-package.txt', 'baseline-package.txt', 'upgraded-package.txt'}
+             'emulator-running.log', 'baseline-installed-package.txt', 'baseline-package.txt', 'upgraded-package.txt',
+             'native-peer-states.json'}
             <= native_evidence_names and 'emulator.log' not in native_evidence_names,
             'Independent readback, upgrade identity or immutable emulator evidence missing')
     for name, expected in native.get('sourceFiles', {}).items():

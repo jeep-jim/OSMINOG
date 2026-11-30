@@ -50,6 +50,56 @@ public final class InputTest {
             check(!TextEdits.accessibilityValue("",false,-1,0).matches(removed));
         });
         test("negative-result-is-correlated-and-reason-bounded",()->{for(String reason:InputProtocol.REASONS){Map<String,Object> result=InputProtocol.result(ID,reason);check(result.size()==4&&result.get("id").equals(ID)&&result.get("ok").equals(reason.equals("ok")));}rejects(()->InputProtocol.result(ID,"any-error-message"));rejects(()->InputProtocol.result("bad", "ok"));});
+        test("observed-lock-invalidates-queued-frame-through-fast-wake",()->{
+            for(int sentBeforeLock:new int[]{0,1}){
+                ScreenEpoch epoch=new ScreenEpoch();long first=epoch.prepare(epoch.current(),()->{});
+                List<Runnable> queued=new ArrayList<>();List<Map<String,Object>> written=new ArrayList<>();
+                byte[] frame=new byte[ScreenFrames.CHUNK_BYTES+1];
+                ScreenFrames.emit(frame,7,100,true,false,packet->queued.add(()->{if(epoch.valid(first))written.add(packet);}));
+                for(int i=0;i<sentBeforeLock;i++)queued.get(i).run();
+                long locked=epoch.observeLock(true);check(locked!=ScreenEpoch.NONE&&!epoch.active());
+                check(epoch.observeLock(false)==ScreenEpoch.NONE&&!epoch.valid(first));
+                for(int i=sentBeforeLock;i<queued.size();i++)queued.get(i).run();
+                check(written.size()==sentBeforeLock);
+                check(epoch.prepare(locked,()->{throw new AssertionError("Reset before main pause");})==ScreenEpoch.NONE);
+                List<String> order=new ArrayList<>();long[] resume={ScreenEpoch.NONE};
+                check(epoch.acknowledgePause(locked,()->{order.add("pause");resume[0]=epoch.current();}));
+                long next=epoch.prepare(resume[0],()->order.add("reset"));
+                check(next>first&&epoch.valid(next)&&!epoch.valid(first)&&order.equals(List.of("pause","reset")));
+                for(Runnable old:queued)old.run();check(written.size()==sentBeforeLock);
+                ScreenFrames.emit(frame,1,200,true,false,packet->{if(epoch.valid(next))written.add(packet);});
+                check(written.size()==sentBeforeLock+2&&Wire.integer(written.get(sentBeforeLock).get("sequence"))==1);
+            }
+        });
+        test("stale-lock-callback-and-explicit-pause-do-not-revive-a-stream",()->{
+            ScreenEpoch epoch=new ScreenEpoch();long first=epoch.prepare(epoch.current(),()->{});
+            long locked=epoch.observeLock(true);epoch.pause(()->{});
+            long next=epoch.prepare(epoch.current(),()->{});check(epoch.valid(next));
+            check(!epoch.acknowledgePause(locked,()->{throw new AssertionError("Stale main callback");}));
+            check(epoch.prepare(first,()->{throw new AssertionError("Stale encoder callback");})==ScreenEpoch.NONE);
+            epoch.pause(()->{});long manual=epoch.current();
+            check(!epoch.active()&&epoch.observeLock(false)==ScreenEpoch.NONE);
+            check(!epoch.acknowledgePause(manual,()->{throw new AssertionError("Manual pause treated as lock");}));
+            epoch.pause(()->{});
+            check(epoch.prepare(manual,()->{throw new AssertionError("Explicit pause did not cancel queued resume");})==ScreenEpoch.NONE);
+            long resumed=epoch.prepare(epoch.current(),()->{});check(epoch.valid(resumed));
+            epoch.close();check(!epoch.valid(resumed)&&epoch.observeLock(true)==ScreenEpoch.NONE);
+            check(epoch.prepare(epoch.current(),()->{throw new AssertionError("Closed stream reset");})==ScreenEpoch.NONE);
+        });
+        test("encoder-reset-waits-for-main-pause-acknowledgement",()->{
+            ScreenEpoch epoch=new ScreenEpoch();epoch.prepare(epoch.current(),()->{});long locked=epoch.observeLock(true);
+            List<String> order=new ArrayList<>();java.util.concurrent.CountDownLatch started=new java.util.concurrent.CountDownLatch(1),finished=new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.atomic.AtomicLong next=new java.util.concurrent.atomic.AtomicLong(ScreenEpoch.NONE);
+            check(epoch.acknowledgePause(locked,()->{
+                order.add("pause");long expected=epoch.current();
+                Thread encoder=new Thread(()->{started.countDown();try{next.set(epoch.prepare(expected,()->order.add("reset")));}finally{finished.countDown();}});encoder.setDaemon(true);encoder.start();
+                try{check(started.await(5,java.util.concurrent.TimeUnit.SECONDS));check(!finished.await(30,java.util.concurrent.TimeUnit.MILLISECONDS));}
+                catch(InterruptedException error){Thread.currentThread().interrupt();throw new AssertionError(error);}
+                order.add("pause-complete");
+            }));
+            check(finished.await(5,java.util.concurrent.TimeUnit.SECONDS));check(epoch.valid(next.get()));
+            check(order.equals(List.of("pause","pause-complete","reset")));
+        });
         System.out.println("PORT_INPUT_TESTS_PASS "+count);
     }
 }

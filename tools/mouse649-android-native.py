@@ -837,7 +837,14 @@ def main():
         else:
             peer.call('resume')
             receipt['resumeRequiredNewSystemPermission'] = False
-        peer.state(lambda v: v.get('control', {}).get('enabled') is True and v.get('frame') and v.get('frames', 0) > 1, 40)
+        resumed_video = peer.state(lambda v: v.get('control', {}).get('enabled') is True
+                                   and v.get('control', {}).get('locked') is False
+                                   and v.get('control', {}).get('screenReady') is True
+                                   and v.get('control', {}).get('needsScreenPermission') is False
+                                   and v.get('screen', {}).get('state') == 'streaming'
+                                   and v.get('screen', {}).get('needsPermission') is False and v.get('frame')
+                                   and v.get('frames', 0) > locked_state['frames'], 40)
+        receipt['resumeObservation'] = peer_diagnostic_state(resumed_video)
         device.launch(FIXTURE)
         device.text('TAPS=1')
         result_ok(peer, gesture('native-tap-target'), 'native-tap-after-unlock')
@@ -871,7 +878,7 @@ def main():
                 receipt['finalPeerState'] = peer.last_diagnostic_state
                 receipt['finalPeerStateRead'] = False
                 receipt['peerDiagnosticErrorClass'] = type(error).__name__
-            receipt['peerStateHistory'] = peer.state_history
+            receipt['peerStateHistory'] = list(peer.state_history)
             (output / 'native-peer-states.json').write_text(json.dumps({
                 key: receipt[key] for key in ('finalPeerState', 'finalPeerStateRead', 'peerStateHistory')}, indent=2) + '\n')
             try:

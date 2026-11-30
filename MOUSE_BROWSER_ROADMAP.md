@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание49](docs/desktop/2026-11-30-mouse649-port-control.md). Владелец требует доделать встроенный телефон с полным вводом и погашенным физическим дисплеем Android. Главный путь: scrcpy5.0.1, первый USB→Wi-Fi, сохранённые телефоны, локальный WebRTC без перекодирования H.264. Baseb2cb6abb, ветка mouse/port49-scrcpy-control; прежний checkpoint49 сохранён.
 
-Добавлены scrcpy display-power, live pointer/scroll/Unicode, сверка личности Wi-Fi, чистая плитка, RU/EN. QR-компаньон — с включённым экраном. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): Mirroring управляет заблокированным iPhone, включая MacT2; публичного API встраивания/глобального ввода ReplayKit нет. Run46505340549/source26d5f827: scrcpy16 и companion10 PASS, но screen-state паузы не наблюдался. Следующий gate требует locked screen до wake. Разрыв2c не воспроизведён, причина не установлена. Mac26 queued; Mac2c RTC/UI/48→49 PASS. Выпуска49/physical49/fullAcceptance нет. Звук/звонки/уведомления не готовы.
+Добавлены scrcpy display-power, live pointer/scroll/Unicode, сверка личности Wi-Fi, чистая плитка, RU/EN. QR-компаньон — с включённым экраном. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): Mirroring управляет заблокированным iPhone, включая MacT2; публичного API встраивания/глобального ввода ReplayKit нет. Run46507345786/a8bed68a полностью PASS: scrcpy16, companion10 с паузой, MacRTC/UI/48→49/binder. Затем исправлены fast-lock epoch и снимок истории; добавлен gate новых кадров после wake. Java18/Python15/publisher21 PASS, новый полный CI нужен. Выпуска49/physical49/fullAcceptance нет. Звук/звонки/уведомления не готовы.
 
 ## Опубликованный48
 

@@ -153,6 +153,16 @@ public final class PortService extends Service {
     });}
     private void projectionForeground(boolean projected){if(!destroyed&&Build.VERSION.SDK_INT>=29)startForeground(647,foregroundNote,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE|(projected?ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION:0));}
     void screenState(String state){if(ready()&&active.lan)active.send(Wire.obj("type","screen-state","state",state,"needsPermission",needsScreenPermission));}
+    void captureLockObserved(ScreenCapture source,long token){main.post(()->{
+        if(destroyed||capture!=source)return;
+        source.acknowledgeLock(token,()->{
+            lastLocked=true;releaseWake();if(ready()&&active.lan)screenState("locked");
+            status=getString(R.string.phone_locked);refreshControl();changed();
+            // Record the observed lock even if wake beat the display broadcast.
+            // The normal transition then resumes immediately or on later wake.
+            displayChanged();
+        });
+    });}
     void captureReady(ScreenCapture source){if(capture!=source||locked())return;status=getString(R.string.screen_streaming);resumeRequested=false;screenState("streaming");refreshControl();changed();}
     private void displayChanged(){boolean now=locked();if(now==lastLocked)return;lastLocked=now;
         if(now){cancelInput("locked");releaseWake();if(capture!=null)capture.pause();if(ready()&&active.lan)screenState("locked");status=getString(R.string.phone_locked);}

@@ -11,6 +11,7 @@ tasks.register('compileProtocolTest', JavaCompile) {
             'app/src/main/java/black/mouse/port/SecurePeer.java',
             'app/src/main/java/black/mouse/port/LanEndpoint.java',
             'app/src/main/java/black/mouse/port/ScreenFrames.java',
+            'app/src/main/java/black/mouse/port/ScreenEpoch.java',
             'app/src/main/java/black/mouse/port/InputProtocol.java',
             'app/src/main/java/black/mouse/port/TextEdits.java',
             'protocol-test/black/mouse/port/InputTest.java',
