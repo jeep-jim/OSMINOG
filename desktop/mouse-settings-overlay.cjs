@@ -1,10 +1,26 @@
 'use strict';
 // The shell and guest pages share Electron's documented View compositor and
 // input hierarchy. Reorder the existing shell; never resize or reload a guest.
-function install({win,ipcMain,trusted,theme=()=> 'light'}){
+function install({win,ipcMain,trusted,theme=()=> 'light',paintCorners=()=>{},activeBrowser=()=>null}){
  const root=win.contentView,shell=win.mouseShellView;
  if(!root||!shell||!root.children.includes(shell))throw Error('Settings shell is not attached');
- let opened=false,disposed=false,navigatingMain=false,originalIndex=0;
+ let opened=false,disposed=false,navigatingMain=false,originalIndex=0,cornerOwner=null,cornerRects=[];
+ const copyCorners=rects=>rects.map(rect=>({...rect,...(rect?.gradient?{gradient:{...rect.gradient}}:{})}));
+ function paintCurrentCorners(){
+  const owner=activeBrowser();
+  if(!owner||owner.disposed||owner!==cornerOwner){cornerOwner=null;cornerRects=[];}
+  return paintCorners(copyCorners(cornerRects));
+ }
+ // Both normal and private workspaces keep resize/navigation listeners. Only
+ // the active owner can replace this window's current corner geometry.
+ function cornerMask(rects,owner){
+  if(disposed||win.isDestroyed()||!owner||owner!==activeBrowser()||!Array.isArray(rects)||rects.length>100)return false;
+  if((navigatingMain||owner.disposed)&&rects.length)return false;
+  cornerOwner=owner;cornerRects=copyCorners(rects);
+  // The raised DOM underlay owns these same cut-outs while Settings is open;
+  // a native redraw here would place them above the Settings controls again.
+  return opened?cornerRects.length:paintCurrentCorners();
+ }
  const background=()=>theme()==='dark'?'#10151e':'#f3f5f9';
  // The host still paints the workspace beneath all child Views. Only the
  // raised shell is transparent where it must reveal the live guest pages.
@@ -24,22 +40,38 @@ function install({win,ipcMain,trusted,theme=()=> 'light'}){
    const {x,y}=value.anchor||{},[width,height]=win.getContentSize();
    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=width||y>=height)throw Error('Invalid settings anchor');
    if(!root.children.includes(shell))throw Error('Settings shell is not attached');
-   if(!opened){originalIndex=root.children.indexOf(shell);applyBackground(true);}
-   try{elevate();}catch(error){applyBackground(false);throw error;}
+   const firstOpen=!opened;
+   if(firstOpen)originalIndex=root.children.indexOf(shell);
+   try{if(firstOpen){paintCorners([]);applyBackground(true);}elevate();}
+   catch(error){
+    if(firstOpen){
+     // A failed first elevation must not leave native corners suspended.
+     try{if(root.children.includes(shell)&&root.children.indexOf(shell)!==originalIndex)add(shell,Math.min(originalIndex,root.children.length-1));}catch{}
+     applyBackground(false);paintCurrentCorners();
+    }
+    throw error;
+   }
    opened=true;
   }else{
    add(shell,Math.min(originalIndex,root.children.length-1));
-   opened=false;applyBackground(false);
+   opened=false;applyBackground(false);paintCurrentCorners();
   }
   return true;
  }
  ipcMain.handle('mouse:settings-overlay',(event,value)=>{trusted(event);return set(value);});
- const restore=()=>{if(opened&&!disposed&&!win.isDestroyed())try{set({open:false});}catch{applyBackground(false);}};
- const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace){navigatingMain=true;restore();}};
+ const reset=()=>{
+  // A new shell/private context must receive fresh geometry from its actual
+  // next layout, never a restored cache from the previous document.
+  cornerOwner=null;cornerRects=[];
+  if(disposed||win.isDestroyed()){opened=false;return;}
+  try{if(opened)set({open:false});else paintCorners([]);}
+  catch{opened=false;applyBackground(false);paintCorners([]);}
+ };
+ const navigating=(_event,_url,inPlace,mainFrame)=>{if(mainFrame&&!inPlace){navigatingMain=true;reset();}};
  const ready=()=>{navigatingMain=false;};
- const gone=()=>{navigatingMain=true;restore();};
+ const gone=()=>{navigatingMain=true;reset();};
  win.webContents.on('did-start-navigation',navigating);win.webContents.on('did-finish-load',ready);win.webContents.on('render-process-gone',gone);
- win.once('closed',()=>{disposed=true;if(root.addChildView===addWithOverlay)root.addChildView=originalAdd;ipcMain.removeHandler('mouse:settings-overlay');win.webContents.removeListener('did-start-navigation',navigating);win.webContents.removeListener('did-finish-load',ready);win.webContents.removeListener('render-process-gone',gone);});
- return{set,get opened(){return opened;},backgroundChanged(){if(!disposed&&!win.isDestroyed())applyBackground(opened);}};
+ win.once('closed',()=>{reset();disposed=true;if(root.addChildView===addWithOverlay)root.addChildView=originalAdd;ipcMain.removeHandler('mouse:settings-overlay');win.webContents.removeListener('did-start-navigation',navigating);win.webContents.removeListener('did-finish-load',ready);win.webContents.removeListener('render-process-gone',gone);});
+ return{set,cornerMask,get opened(){return opened;},backgroundChanged(){if(!disposed&&!win.isDestroyed())applyBackground(opened);}};
 }
 module.exports={install};

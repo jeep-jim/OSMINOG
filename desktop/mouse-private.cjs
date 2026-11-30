@@ -35,7 +35,7 @@ class PrivateMode {
   const browser=new (require('./browser.cjs').BrowserWorkspace)(win,store,{session:ses,privateMode:true});browser.mouseRoundedPanes=true;browser.mouseTrackPage=wc=>this.trackAdBlockPage?.(wc);browser.mouseAdBlockExceptions=this.adBlockExceptions;browser.mouseAdBlockEnabled=this.adBlockEnabled;
   require('./mouse-page-tone.cjs').install(browser);
   require('./mouse-page-theme.cjs').install(browser,{ipcMain:this.e.ipcMain,enabled:normalBrowser.mousePageTheme?.enabled!==false});
-  if(process.platform==='darwin'){browser.mouseCornerMask=rects=>require('./mouse-native-menu.node').paneCorners(rects);}
+  if(process.platform==='darwin'){browser.mouseCornerMask=this.cornerMask?rects=>this.cornerMask(rects,browser):rects=>require('./mouse-native-menu.node').paneCorners(rects);}
   else if(process.platform==='win32'){browser.mouseCornerMask=rects=>{if(!win.isDestroyed())require('./mouse-platform.node').paneCorners(win.getNativeWindowHandle(),rects);};}
   else if(process.platform==='linux')require('./mouse-linux-corners.cjs').install(win,browser);
   require('./mouse-stability.cjs').installWorkspace(browser);

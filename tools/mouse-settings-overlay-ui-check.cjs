@@ -4,6 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm'),assert=require('node:assert/strict');
 const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');const {chromium}=require(modulePath);
 const root=path.resolve(__dirname,'../desktop/mouse'),output=path.resolve(process.env.MOUSE_SETTINGS_UI_OUTPUT||'mouse-settings-overlay-ui-evidence');
+const {nativePanelGeometry}=require(path.join(root,'settings-overlay.js'));
 const old=fs.readFileSync(path.join(__dirname,'mouse-port-ui-check.cjs'),'utf8'),begin=old.indexOf('const integrationScript = String.raw`'),end=old.indexOf('\n`;',begin)+3;assert.ok(begin>=0&&end>begin);const base=vm.runInNewContext(old.slice(begin,end)+'\nintegrationScript');
 const fixture=base+String.raw`
 (() => {const native=MouseNative,read=native.browser,init=native.init;const tabs=[{id:'owned-a',url:'https://owned-a.invalid/',title:'Owned A',lane:'main'},{id:'owned-b',url:'https://owned-b.invalid/',title:'Owned B',lane:'main'},{id:'owned-ai',url:'https://chat.deepseek.com/',title:'Owned AI fixture',lane:'side'}].map(x=>({...x,internal:false,loading:false,back:false,forward:false}));
@@ -98,6 +99,46 @@ async function settledComposition(page,theme){
  assert.ok(shaded.outside.slice(0,3).some((value,index)=>Math.abs(value-unshaded.outside[index])>8),theme+' the backdrop visibly affects the workspace');
  return{theme,...observed,shaded,unshaded,transparent,nativeSlots,panelComposition:{firstPageColor:[31,71,111],secondPageColor:[211,51,11],firstPanel,secondPanel,transparentPanel,secondPage}};
 }
+async function cornerComposition(page,theme){
+ const before=await page.evaluate(rectangles),saved=await page.evaluate(()=>MouseTest.model.appearance.surfaces||{}),reports=[];
+ const geometry=panels=>panels.map(({id,x,y,width,height,clip,roundBottom})=>({id,x,y,width,height,clip,roundBottom}));
+ const beforeNative=geometry(await page.evaluate(()=>integration.layouts.at(-1).panels));
+ const hex=value=>{assert.match(value,/^#[0-9a-f]{6}$/i);return value.slice(1).match(/../g).map(channel=>parseInt(channel,16));};
+ const shaded=rgb=>rgb.map(channel=>Math.round(channel/2+(theme==='light'?255:0)/2));
+ const sameColor=(actual,expected,label)=>{assert.equal(actual[3],255,label+' remains opaque');for(let channel=0;channel<3;channel++)assert.ok(Math.abs(actual[channel]-expected[channel])<=1,label+': '+JSON.stringify({actual,expected}));};
+ const update=async surface=>{
+  const boundary=await page.evaluate(surface=>{const boundary={layouts:integration.layouts.length,calls:integration.calls.length};MouseTest.setAppearance(surface.restore?{surfaces:surface.restore}:MouseAppearance.changeSurface(MouseTest.model.appearance,MouseTest.model.theme,'workspace',surface));return boundary;},surface);
+  await page.waitForFunction(boundary=>integration.layouts.length>boundary.layouts&&integration.calls.slice(boundary.calls).some(call=>call.method==='settingsOverlay'&&call.value.open),boundary);
+ };
+ try{
+  for(const [name,surface]of [['default',null],['solid',{mode:'solid',color:'#D02C80',endColor:'#1659E1',angle:105,opacity:37}],['gradient',{mode:'gradient',color:'#E42A18',endColor:'#1659E1',angle:105,opacity:37}]]){
+   if(surface)await update(surface);
+   const value=await page.evaluate(()=>{const underlay=document.querySelector('#settings-grid-underlay'),style=getComputedStyle(underlay),paint=getComputedStyle(underlay,'::before');return{panels:integration.layouts.at(-1).panels,viewport:{width:innerWidth,height:innerHeight},settings:document.querySelector('#settings-dialog').getBoundingClientRect().toJSON(),underlay:{base:style.backgroundColor,paint:paint.background,clip:style.clipPath}};});
+   assert.deepEqual(await page.evaluate(rectangles),before,theme+' '+name+' corner paint cannot move grid/AI');
+   assert.deepEqual(geometry(value.panels),beforeNative,theme+' '+name+' corner paint cannot change native page geometry');
+   const descriptor=value.panels.find(panel=>panel.id==='owned-a'),bounds=nativePanelGeometry(descriptor,value.viewport);assert.equal(bounds.roundBottom,12);
+   const right=bounds.x+bounds.width,bottom=bounds.y+bounds.height;
+   assert.ok(right<value.settings.x-12,'Owned corner samples stay outside Settings and its shadow');
+   const points={outerLeft:{x:bounds.x+1,y:bottom-2},outerRight:{x:right-2,y:bottom-2},innerLeft:{x:bounds.x+9,y:bottom-2},innerRight:{x:right-10,y:bottom-2},squareTop:{x:bounds.x+1,y:bounds.y+1}};
+   const workspaceAt=point=>{
+    const gradient=descriptor.roundGradient;if(!gradient)return hex(descriptor.roundColor);
+    const dx=gradient.x1-gradient.x0,dy=gradient.y1-gradient.y0,fraction=Math.max(0,Math.min(1,((point.x+.5-gradient.x0)*dx+(point.y+.5-gradient.y0)*dy)/(dx*dx+dy*dy))),a=hex(gradient.start),b=hex(gradient.end);
+    return a.map((channel,index)=>channel+(b[index]-channel)*fraction);
+   };
+   const actual=await pixels(page,await page.screenshot({path:path.join(output,'settings-overlay-'+theme+'-corners-'+name+'.png'),scale:'css'}),points),expected={};
+   for(const key of ['outerLeft','outerRight']){expected[key]=shaded(workspaceAt(points[key]));sameColor(actual[key],expected[key],theme+' '+name+' '+key+' follows full workspace paint below the 50% scrim');}
+   for(const key of ['innerLeft','innerRight','squareTop']){expected[key]=shaded([31,71,111]);sameColor(actual[key],expected[key],theme+' '+name+' '+key+' exposes the unchanged page viewport');}
+   if(name==='gradient'){assert.ok(descriptor.roundGradient);assert.ok(actual.outerLeft.slice(0,3).some((channel,index)=>Math.abs(channel-actual.outerRight[index])>=8),'Separate corners retain the spatial gradient rather than a midpoint colour');}
+   await page.locator('#owned-native-plane').evaluate(element=>{element.hidden=true;});let transparent;
+   try{transparent=await pixels(page,await page.screenshot({scale:'css',omitBackground:true}),points);}finally{await page.locator('#owned-native-plane').evaluate(element=>{element.hidden=false;});}
+   for(const key of ['outerLeft','outerRight'])assert.deepEqual(transparent[key],actual[key],theme+' '+name+' corner remains opaque with the page removed');
+   for(const key of ['innerLeft','innerRight','squareTop'])assert.ok(transparent[key][3]>=127&&transparent[key][3]<=128,theme+' '+name+' hole has only the half-opacity scrim: '+JSON.stringify({key,actual:transparent[key]}));
+   reports.push({name,surface,bounds,points,expected,actual,transparent,underlay:value.underlay,roundColor:descriptor.roundColor,roundGradient:descriptor.roundGradient});
+  }
+ }finally{await update({restore:saved});}
+ assert.deepEqual(await page.evaluate(rectangles),before,theme+' restoring workspace paint keeps the grid');
+ return{theme,cases:reports};
+}
 async function backingBoundaries(page){
  const before=await page.evaluate(rectangles),nativeBefore=await page.evaluate(()=>integration.layouts.at(-1).panels);
  const boundaries=await page.evaluate(async()=>{
@@ -128,7 +169,7 @@ async function backingBoundaries(page){
  await page.evaluate(()=>MouseTest.returnToGrid());await page.waitForFunction(()=>document.querySelector('[data-pane="p1"] .page-slot')?.hasAttribute('data-settings-native-page'));
  return{boundaries,emptyAI,classic};
 }
-async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],errors=[],composition=[];let browser,page;const server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/owned-overlay-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});
+async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],errors=[],composition=[],corners=[];let browser,page;const server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/owned-overlay-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});
  try{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});page=await browser.newPage({viewport:{width:1440,height:960}});page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');
   // This explicit color fixture represents a page beneath the shell for DOM
   // composition checks. It is removed for the independent alpha assertion.
@@ -138,7 +179,7 @@ async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],err
    await page.locator('#settings-button').click();await page.waitForFunction(()=>integration.calls.some(c=>c.method==='settingsOverlay'&&c.value.open));await page.waitForFunction(()=>document.body.classList.contains('settings-overlay-open'));
    assert.deepEqual(await page.evaluate(rectangles),before,theme+' opening retains DOM grid/AI geometry');const after=await page.evaluate(()=>integration.layouts.at(-1).panels);for(const expected of nativeBefore){const actual=after.find(p=>p.id===expected.id);for(const key of ['x','y','width','height'])assert.equal(actual[key],expected[key],theme+' native descriptor '+key);}
    const shade=await page.evaluate(()=>{const s=getComputedStyle(document.body,'::after');return{background:s.backgroundColor,blur:s.backdropFilter,underlay:getComputedStyle(document.querySelector('#settings-grid-underlay')).clipPath,settings:getComputedStyle(document.querySelector('#settings-dialog')).position};});assert.equal(shade.background,theme==='dark'?'rgba(0, 0, 0, 0.5)':'rgba(255, 255, 255, 0.5)');assert.equal(shade.blur,'none');assert.equal(shade.settings,'absolute');assert.match(shade.underlay,/evenodd/);
-   composition.push(await settledComposition(page,theme));reports.push(theme+': no layout/viewport reservation, theme-correct 50% layer, no blur');reports.push(theme+': settled panel opacity 1; actual pixels prove backdrop below controls');
+   composition.push(await settledComposition(page,theme));corners.push(await cornerComposition(page,theme));reports.push(theme+': no layout/viewport reservation, theme-correct 50% layer, no blur');reports.push(theme+': settled panel opacity 1; actual pixels prove backdrop below controls');
    const divider=page.locator('#settings-divider');await divider.focus();await page.keyboard.press('ArrowLeft');assert.deepEqual(await page.evaluate(rectangles),before,theme+' resizing settings retains the grid');
    const closeStart=await page.evaluate(()=>({calls:integration.calls.length,open:integration.calls.filter(call=>call.method==='settingsOverlay').at(-1)?.value.open}));assert.equal(closeStart.open,true,theme+' close starts from a confirmed open overlay');
    await page.locator('#settings-dialog [data-close-dialog]').click();await page.waitForFunction(()=>!document.body.classList.contains('settings-overlay-open'));
@@ -152,6 +193,6 @@ async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],err
   await page.evaluate(()=>MouseTest.changeLayout(3));await page.waitForFunction(()=>document.querySelectorAll('.pane').length===3);assert.equal(await page.locator('#settings-dialog').evaluate(e=>e.open),true);assert.equal(await page.locator('.pane').count(),3);
   const emptyPane=await page.locator('[data-pane="p3"] .page-slot').evaluate(slot=>({marked:slot.hasAttribute('data-settings-native-page'),home:!!slot.querySelector('.home-page'),homeDisplay:slot.querySelector('.home-page')?getComputedStyle(slot.querySelector('.home-page')).display:null}));assert.equal(emptyPane.marked,false);assert.equal(emptyPane.home,true);assert.notEqual(emptyPane.homeDisplay,'none');backing.emptyPane=emptyPane;reports.push('A real grid preset change stays visible while Settings remains open');
   await page.setViewportSize({width:800,height:650});await page.waitForFunction(()=>document.querySelector('#settings-dialog').getBoundingClientRect().right<=innerWidth+1);const box=await page.locator('#settings-dialog').boundingBox();assert.ok(box.x>=0&&box.width<=800);reports.push('800 px minimum window keeps the panel within bounds');
-  assert.deepEqual(errors,[]);const summary={schema:1,version:'6.0.47',passed:reports.length,reports,composition,backing,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
+  assert.deepEqual(errors,[]);const summary={schema:1,version:'6.0.47',passed:reports.length,reports,composition,corners,backing,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
  }catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,errors,reports},null,2));throw error;}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}}
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание47](docs/desktop/2026-11-30-mouse647-macos.md): устойчивый вход/профили после обновлений, первый экран языка/Mouse ID/гостя, локальный password vault с восстановлением и реальной OS-auth capability; продолжение обоих этапов Порта. Настройки поверх сетки без сдвига окон; фон без blur: чёрный/белый alpha0.50 по теме. Реализация и нативная приёмка в работе; 47 ещё не опубликован. Windows/Linux не собирать. [Port1a и прежние проверки](docs/desktop/2026-11-30-port-macos-core.md) — история, не приёмка47.
 
-Source `0d331e6`: [Mac46367753249](https://github.com/jeep-jim/OSMINOG/actions/runs/46367753249) подтвердил прозрачность shell в сравнении профиля. CI-only отказ Local Network prompt уже прошёл; регистрация и сохранение профиля работают. Исправляется собственная непрозрачная основа панели; снаружи остаётся alpha0.50, геометрия прежняя. Native pixel gate строгий. Raw/RGBA/hash — в задании47. [PR236](https://github.com/jeep-jim/OSMINOG/pull/236), publisher PR121 ready:false; 47 не опубликован.
+Source `bf7a4ab`: [Mac46368896095](https://github.com/jeep-jim/OSMINOG/actions/runs/46368896095) и PR46368902933 прошли полный установленный account gate. Следующий sync644 остановлен native pixel gate: нижние скругления страниц выступают над Settings. Исправляется передача отрисовки углов под панель; сетка, alpha0.50 и строгий допуск сохраняются. Raw/RGBA/hash — в задании47. [PR236](https://github.com/jeep-jim/OSMINOG/pull/236), publisher PR121 ready:false; 47 не опубликован.
 
 ## Выпуск46 — завершён
 
