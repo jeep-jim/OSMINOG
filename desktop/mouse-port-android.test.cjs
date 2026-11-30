@@ -13,7 +13,20 @@ async function fixture(t, options = {}) {
       control = socket;
       const name = Buffer.alloc(64); name.write('Fixture phone'); const meta = Buffer.from('68323634800000000000016800000280', 'hex');
       video.write(Buffer.concat([name, meta]));
-      socket.on('data', data => { received.push(Buffer.from(data)); options.control?.(socket, data); });
+      let pending = Buffer.alloc(0);
+      socket.on('data', data => {
+        pending = Buffer.concat([pending, data]);
+        while (pending.length) {
+          const fixed = {0: 14, 2: 32, 3: 21, 8: 2, 10: 2, 17: 1}[pending[0]];
+          let length = fixed;
+          if (pending[0] === 9) { if (pending.length < 14) return; length = 14 + pending.readUInt32BE(10); }
+          if (pending[0] === 1) { if (pending.length < 5) return; length = 5 + pending.readUInt32BE(1); }
+          if (!length) throw Error('Unexpected fixture control type ' + pending[0]);
+          if (pending.length < length) return;
+          const message = Buffer.from(pending.subarray(0, length)); pending = pending.subarray(length);
+          received.push(message); options.control?.(socket, message);
+        }
+      });
     }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -77,4 +90,35 @@ test('device/URL validation has no implicit shell interpolation or unauthorized 
   assert.throws(() => parseDevices('List of devices attached\nx device\nx unauthorized'));
   for (const url of ['javascript:alert(1)', 'file:///etc/passwd', 'https://user:secret@example.com']) assert.throws(() => safeURL(url));
   assert.equal(shellQuote("a'$(id)"), "'a'\\''$(id)'"); assert.equal(safeURL('https://example.com/?a=1&b=2'), 'https://example.com/?a=1&b=2');
+});
+test('physical display off stays an independent control and stop flushes restoration', async t => {
+  const f = await fixture(t);
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'dark'}); await later();
+  f.android.displayPower({captureId: 'dark', off: false});
+  f.android.input({captureId: 'dark', sequence: 1, kind: 'key', key: 'sleep'});
+  assert.throws(() => f.android.displayPower({captureId: 'stale', off: false}));
+  const stop = f.android.stop('user'), waitingStop = f.android.stop('lock');
+  await Promise.all([stop, waitingStop]); await later();
+  assert.deepEqual(f.received.filter(v => v[0] === 10).map(v => [...v]), [[10, 0], [10, 1], [10, 0], [10, 1]]);
+  assert.equal(f.received.some(v => v[0] === 0 && [223, 224, 26].includes(v.readUInt32BE(2))), false);
+  const start = f.commands.find(v => v.args.includes('app_process'));
+  assert.ok(start.args.includes('keep_active=true')); assert.ok(start.args.includes('cleanup=true'));
+  assert.equal(start.args.some(v => v.startsWith('turn_screen_off=')), false);
+});
+test('Unicode uses acknowledged paste, shares input replay protection, and rejects stale scroll', async t => {
+  const f = await fixture(t, {control(socket, data) { if (data[0] === 9) socket.write(Buffer.concat([Buffer.from([1]), data.subarray(1, 9)])); }});
+  const firstVideo = once(f.android, 'video', {signal: AbortSignal.timeout(2000)});
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'type'}); await firstVideo;
+  assert.deepEqual(await f.android.input({captureId: 'type', sequence: 1, kind: 'unicode', text: 'Привет, Mouse 📱'}), {acknowledged: true});
+  assert.throws(() => f.android.input({captureId: 'type', sequence: 1, kind: 'key', key: 'enter'}));
+  assert.throws(() => f.android.input({captureId: 'type', sequence: 2, kind: 'text', text: 'Привет'}));
+  assert.throws(() => f.android.input({captureId: 'type', sequence: 2, kind: 'unicode', text: 'я'.repeat(2049)}));
+  assert.throws(() => f.android.input({captureId: 'type', sequence: 2, kind: 'scroll', x: 0.5, y: 0.5, width: 640, height: 360, vScroll: 1}));
+  f.android.input({captureId: 'type', sequence: 2, kind: 'scroll', x: 0.5, y: 0.5, width: 360, height: 640, vScroll: -0.5});
+  f.android.input({captureId: 'type', sequence: 3, kind: 'key', key: 'left', down: true, metastate: 1});
+  const ended = once(f.control, 'end', {signal: AbortSignal.timeout(2000)});
+  await f.android.stop(); await ended;
+  const paste = f.received.find(v => v[0] === 9); assert.equal(paste[9], 1); assert.equal(paste.subarray(14).toString(), 'Привет, Mouse 📱');
+  assert.equal(f.received.some(v => v[0] === 1), false);
+  const keys = f.received.filter(v => v[0] === 0); assert.equal(keys.length, 2); assert.equal(keys[0][1], 0); assert.equal(keys[1][1], 1);
 });

@@ -57,3 +57,16 @@ test('control messages use exact upstream widths and stable finger identity, not
   for (const value of ['x'.repeat(301), '\0', '\ud800']) assert.throws(() => P.text(value));
   assert.throws(() => P.clipboard('\ud800', 1n)); assert.throws(() => P.touch({action: 'down', x: 2, y: 0, width: 100, height: 100}));
 });
+test('display power uses upstream type10 booleans and scroll uses v5 fixed point', () => {
+  assert.deepEqual(P.displayPower(false), Buffer.from([10, 0]));
+  assert.deepEqual(P.displayPower(true), Buffer.from([10, 1]));
+  assert.throws(() => P.displayPower(0)); assert.throws(() => P.key('sleep', true));
+  const message = P.scroll({x: 0.25, y: 0.5, width: 1081, height: 1921, hScroll: 1, vScroll: -1});
+  assert.equal(message.toString('hex'), '030000010e000003c0043907810800f80000000000');
+  assert.throws(() => P.scroll({x: 0, y: 0, width: 100, height: 100, vScroll: 16}));
+  const select = P.key('select-all', true, {metastate: 1, repeat: 2});
+  assert.equal(select.readUInt32BE(2), 29); assert.equal(select.readUInt32BE(6), 2); assert.equal(select.readUInt32BE(10), 4097);
+  assert.equal(P.key('copy', true).readUInt32BE(2), 278);
+  assert.equal(P.key('delete', true).readUInt32BE(2), 112);
+  assert.throws(() => P.key('left', true, {metastate: -1}));
+});

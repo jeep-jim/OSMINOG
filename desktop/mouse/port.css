@@ -178,7 +178,7 @@
 #port-dialog{width:min(660px,calc(100vw - 32px));max-width:660px;border-radius:18px;font-size:13px}
 #port-dialog::backdrop{backdrop-filter:none;background:#0006}
 .port-intro{padding-bottom:19px}.port-intro h1{font-size:25px;line-height:1.2}.port-intro p{margin-top:8px;font-size:13px}
-.port-dialog-body{display:block}.port-preview{display:none!important}.port-connect{padding:0 26px 22px}
+.port-connect{padding:0 26px 22px}
 .port-methods{margin-bottom:18px}.port-methods button{min-height:38px;font-size:13px}
 .port-advanced,.port-window-method{border-top:1px solid var(--port-edge);padding:13px 0 0;margin-top:15px}
 .port-advanced>summary,.port-window-method>summary{cursor:pointer;font-size:12px;font-weight:600;min-height:29px;color:var(--text);list-style-position:inside}
@@ -231,3 +231,85 @@
 #port-dialog[data-method=iphone] .port-advanced{border-top:0;margin-top:0;padding-top:0}
 #port-dialog[data-method=iphone] .port-advanced>summary{display:none}
 @container(max-width:340px){.port-phone-navigation .port-control-label{font-size:9px}.port-phone-navigation button{min-height:46px}}
+
+/* The phone owns the entire pane. Actions float above it on hover or focus. */
+.port-pane{display:block;background:var(--bg)}
+.port-pane .port-media{position:absolute;inset:0;display:flex;background:var(--bg);outline:none}
+.port-pane .port-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.port-pane[data-controlled=true] .port-media{cursor:default}
+.port-keyboard-input{position:absolute!important;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden;resize:none;pointer-events:none;font-size:16px;caret-color:transparent}
+.port-hover-controls{position:absolute;z-index:4;left:50%;bottom:10px;display:flex;align-items:center;gap:2px;padding:3px;max-width:calc(100% - 20px);border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 3px 20px #0002;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .14s ease}
+.port-pane:hover .port-hover-controls,.port-pane:focus-within .port-hover-controls,.port-pane[data-menu=true] .port-hover-controls{opacity:1;pointer-events:auto}
+.port-pane .port-phone-navigation{flex:0 0 auto;gap:2px;display:flex}
+.port-pane .port-phone-navigation .port-control-wrap{flex:0 0 auto}
+.port-pane .port-hover-controls button{display:grid;place-items:center;width:38px;min-width:38px;height:38px;min-height:38px;border:0;border-radius:10px;padding:0;background:transparent;color:var(--text);cursor:pointer}
+.port-pane .port-hover-controls button:hover{background:var(--hover)}
+.port-pane .port-hover-controls button:focus-visible,.port-pane-menu button:focus-visible{outline:2px solid var(--port-green);outline-offset:-2px}
+.port-pane .port-hover-controls svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.port-pane .port-phone-navigation .port-control-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.port-pane-menu{position:absolute;z-index:5;right:10px;bottom:62px;display:flex;flex-direction:column;gap:3px;width:min(255px,calc(100% - 20px));max-height:calc(100% - 82px);overflow:auto;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);box-shadow:0 8px 30px #0003;scrollbar-width:thin;box-sizing:border-box}
+.port-menu-caption{display:grid;grid-template-columns:7px minmax(0,1fr);gap:4px 8px;align-items:center;padding:2px 3px 9px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.port-menu-caption .port-view-only{display:block;grid-column:2;font-size:10px;white-space:normal}
+.port-pane[data-live=true] .port-menu-caption>.port-live-dot{background:var(--port-green);opacity:1}
+.port-pane-menu .port-pane-name{font-size:12px;min-width:0}
+.port-pane .port-pane-menu>button{display:block;flex:none;width:100%;min-height:34px;padding:7px 9px!important;border:0;border-radius:7px;background:transparent;color:var(--text);text-align:left;font:500 12px/1.4 system-ui}
+.port-pane .port-pane-menu>button:hover{background:var(--hover)}
+.port-pane .port-pane-menu>button:disabled{opacity:.45;cursor:default}
+.port-pane .port-pane-menu>.port-disconnect{color:var(--muted);border-top:1px solid var(--line);border-radius:0;margin-top:4px}
+.port-input-consent{display:flex;align-items:center;gap:8px;min-height:34px;font:500 12px/1.4 system-ui;padding:3px}
+.port-input-consent input{width:16px;height:16px;flex:none;accent-color:var(--port-green)}
+.port-control-help{margin:0 3px 6px;color:var(--muted);font:11px/1.5 system-ui}
+.port-control-help:empty{display:none}
+.port-menu-measurements{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding:8px 3px 3px;margin-top:4px;color:var(--muted)}
+.port-menu-measurements .port-pane-metrics,.port-menu-measurements .port-latency{display:block;font:10px/1.45 system-ui;overflow:visible;white-space:normal}
+.port-input-notice{position:absolute;z-index:6;left:10px;right:10px;top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);box-shadow:0 2px 16px #0002;font:12px/1.5 system-ui;overflow-wrap:anywhere}
+.port-media-placeholder{z-index:2;box-sizing:border-box}.port-wait-mark svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}.port-media-placeholder .port-wait-text{font-weight:500}
+#port-dialog{width:min(890px,calc(100vw - 40px));max-width:890px;border-radius:21px}
+.port-dialog-body{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+.port-connect{padding-right:22px}.port-preview{display:flex;flex-direction:column;padding:2px 22px 24px}
+.port-example-window{max-width:315px;margin:0 auto 17px}.port-example-label{margin-bottom:12px}
+.port-preview h2{font-size:16px;margin-bottom:7px}.port-preview-description{font-size:11px}
+.port-wireless{padding:15px}.port-wireless-main{gap:14px}.port-wireless .port-lan-qr{width:138px;height:138px;padding:5px}
+.port-wireless-copy h2{font-size:14px}.port-wireless-copy p{font-size:11px;line-height:1.55}
+#port-dialog .port-lan-action{font-size:12px;min-height:40px;padding:8px 10px}
+.port-lan-steps{font-size:11px;margin-top:14px;line-height:1.65}
+.port-connect-progress{display:flex;flex-direction:column;gap:12px;margin:20px 0 0;padding:0;list-style:none}
+.port-connect-progress li{display:flex;gap:10px;align-items:flex-start;color:var(--muted)}
+.port-connect-progress li>span{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--port-edge);border-radius:50%;font-size:10px;font-weight:600;background:var(--panel)}
+.port-connect-progress li strong{display:block;font-size:11px;font-weight:600;color:var(--text);line-height:1.4}.port-connect-progress li small{display:block;font-size:10px;line-height:1.45;margin-top:2px}
+.port-connect-progress li[data-phase=active]>span{border-color:var(--port-green);color:var(--port-green);background:var(--port-soft);box-shadow:0 0 0 3px var(--port-soft)}
+.port-connect-progress li[data-phase=done]>span{border-color:var(--port-green);background:var(--port-green);color:var(--panel)}
+.port-progress-note{margin:14px 0 0;padding:10px 11px;border-radius:9px;background:var(--port-soft);color:var(--port-green);font:11px/1.5 system-ui;overflow-wrap:anywhere}
+@media(max-width:720px){#port-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.port-dialog-body{grid-template-columns:minmax(0,1fr)}.port-connect{padding:0 19px 20px}.port-preview{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:8px 20px;padding:18px 19px;border-left:0;border-top:1px solid var(--port-edge)}.port-example-label{grid-column:1;grid-row:1;margin:0}.port-example-window{grid-column:1;grid-row:2 / span 4;margin:0}.port-preview h2{grid-column:2;grid-row:1;margin:0;font-size:14px}.port-preview-description{grid-column:2;grid-row:2}.port-connect-progress{grid-column:2;grid-row:3;margin:5px 0 0;gap:8px}.port-progress-note{grid-column:1 / -1;grid-row:6;margin:7px 0 0}.port-wireless .port-lan-qr{width:142px;height:142px}}
+@media(max-width:440px){.port-preview{display:flex}.port-example-label{align-self:center}.port-example-window{width:80%;max-width:230px;margin:0 auto 8px}.port-preview h2,.port-preview-description{display:none}.port-connect-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.port-connect-progress li{flex-direction:column;gap:6px}.port-connect-progress li small{font-size:9px}.port-wireless .port-lan-qr{width:120px;height:120px}.port-wireless-main{gap:12px}.port-wireless-copy h2{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.port-hover-controls{transition:none}}
+
+/* A saved phone and a live USB phone share one direct connection flow. */
+.port-brand-mark{background:transparent}.port-brand-mark img{width:25px;height:23px;object-fit:contain;image-rendering:pixelated}
+:root[data-theme=dark] .port-brand-mark img{filter:invert(1)}
+.port-direct-intro{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid var(--port-edge);border-radius:12px;background:var(--port-soft)}
+.port-direct-symbol{display:flex;align-items:center;justify-content:center;flex:none;width:54px;height:44px;color:var(--port-green)}
+.port-direct-symbol svg{width:54px;height:40px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.port-direct-intro h2{margin:0 0 5px;font:600 14px/1.4 system-ui}.port-direct-intro p{margin:0;font:11px/1.55 system-ui;color:var(--muted)}
+.port-direct .port-method-note{font-size:11px;margin:13px 0 16px;line-height:1.65}
+.port-devices,.port-saved-devices{display:grid;gap:9px;max-height:245px;overflow:auto;scrollbar-width:thin}
+.port-device-row{border:1px solid var(--port-edge);border-radius:11px;overflow:hidden;background:var(--panel)}
+#port-dialog .port-device-row .port-device-choice{width:100%;border:0;border-radius:0;min-height:57px;padding:10px 12px;text-align:left;display:flex;align-items:center;gap:10px;background:transparent}
+.port-device-choice>span:nth-child(2),.port-saved-connect>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.port-device-choice strong,.port-saved-connect strong{font-size:12px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.port-device-choice small,.port-saved-connect small{font-size:10px;line-height:1.45;color:var(--muted)}
+#port-dialog .port-device-wireless{display:block;width:100%;min-height:38px;margin:0;border:0;border-top:1px solid var(--port-edge);border-radius:0;padding:8px 12px;background:var(--port-soft);color:var(--port-green);font:600 12px/1.5 system-ui;text-align:left}
+#port-dialog .port-device-choice:hover,#port-dialog .port-saved-connect:hover{background:var(--hover)}
+.port-direct-options{display:grid;grid-template-columns:1fr;gap:10px;padding:14px 0 0;margin-top:13px;border-top:1px solid var(--port-edge)}
+.port-direct-options>label:first-child{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin:0}
+.port-direct-options select{min-height:34px;max-width:70%;padding:5px 8px;font-size:11px}
+.port-direct-options .port-check{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;font-size:12px;gap:8px;min-height:23px;margin:0}
+.port-display-hint,.port-typing-hint{font:10px/1.55 system-ui;color:var(--muted);margin:8px 0 0}
+.port-saved{margin:17px 0 3px}.port-saved h3{font:600 12px/1.4 system-ui;margin:0 0 8px}
+.port-saved>p{font:10px/1.55 system-ui;color:var(--muted);margin:8px 0 0}
+.port-saved-row{display:flex;align-items:stretch;border:1px solid var(--port-edge);border-radius:10px;overflow:hidden}
+#port-dialog .port-saved-connect{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:10px 11px;min-height:57px;border:0;border-radius:0;background:transparent;text-align:left}
+#port-dialog .port-forget{flex:none;min-width:58px;max-width:90px;min-height:38px;border:0;border-left:1px solid var(--port-edge);border-radius:0;background:transparent;color:var(--muted);font-size:10px;padding:6px 8px;white-space:normal}
+.port-direct .port-source-head button{min-height:32px;padding:5px 9px;font-size:11px;border-radius:7px}
+.port-advanced .port-wireless{margin-top:17px;background:var(--bg)}
+@media(max-width:440px){.port-direct-intro{padding:12px;gap:10px}.port-direct-intro h2{font-size:13px}.port-direct-options select{max-width:72%}.port-devices,.port-saved-devices{max-height:220px}}

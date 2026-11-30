@@ -1,0 +1,7 @@
+<resources>
+    <color name="mouseport_logo">#000000</color>
+    <color name="mouseport_icon_background">#FFFFFF</color>
+    <color name="mouseport_accent">#16855E</color>
+    <color name="mouseport_connection_surface">#EEF5F1</color>
+    <color name="mouseport_connection_edge">#91ACA0</color>
+</resources>

@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-30.11.2026. **Mac48 опубликован предварительно, fullAcceptance=false.** Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Mac48 опубликован предварительно; исправление49 в работе.** Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,19 +20,21 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Выпуск48, только Mac
+## Исправление49 — в работе, только Mac
 
-[Задание48](docs/desktop/2026-11-30-mouse648-port-repair.md). Исправлена постоянная подсказка раскладки: обновляется при наборе без скрытия, «ОК» применяет, «Оставить»/Esc закрывают; границы документа/профиля сохраняются. Port: крупные подписи, hover/focus-подсказки, обе темы; Android не зависит от захвата окон Mac.
+[Задание49](docs/desktop/2026-11-30-mouse649-port-control.md). Владелец требует доделать встроенный телефон с полным вводом и погашенным физическим дисплеем Android. Главный путь: scrcpy5.0.1, первый USB→Wi-Fi, сохранённые телефоны, локальный WebRTC без перекодирования H.264. Baseb2cb6abb, ветка mouse/port49-scrcpy-control; прежний checkpoint49 сохранён.
 
-Android: QR обычной камерой→приложение Port→сравнение кода→системное разрешение экрана. Новый путь без ADB/USB, только изображение без звука/управления. Старый ADB остаётся дополнительным. iPhone открывает отдельный системный «Видеоповтор iPhone»; встроенные iPhone QR/видео/управление не реализованы. Физические телефоны владельца ещё не проверены.
+Добавлены scrcpy display-power, live pointer/scroll/Unicode, сверка личности Wi-Fi, чистая плитка, RU/EN. QR-компаньон остаётся альтернативой с включённым экраном. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): системный Mirroring управляет заблокированным iPhone, включая MacT2; публичного API встраивания/глобального ввода ReplayKit нет. Локальные UI7direct/7control/8repair и NodeRTC прошли; ChromiumRTC блокируется EPERM интерфейсов этой среды. Обязательные actual API35 scrcpy+companion, MacRTC и48→49 ещё требуются. Выпуска49/physical49/fullAcceptance пока нет. Звук/звонки/уведомления не объявлены готовыми.
 
-Source `3cd1efb98`, Mac26 run46448358437 SUCCESS: реальный APK, UI/decoder/sticky, native47→48 и чтение сохранённого тестового профиля. Прежние отказы — в задании. Publisher2063ae63/run46452691347 SUCCESS; выпуск48 опубликован15:39:25UTC, feed30a99c7. Public updater47 полный DMG/SHA PASS; сайт48/HEAD/Range/полныйDMG/3страницы PASS15:48:42UTC. [Доказательство](docs/desktop/evidence/mouse648-public-downloads.json). Win46/Linux42: feed/site 3/3 PASS. Срок30мин сорван. Далее: проверка телефонов, управление Android и встроенный iPhone.
+## Опубликованный48
+
+[Задание48](docs/desktop/2026-11-30-mouse648-port-repair.md). Постоянная подсказка раскладки, обычный AndroidQR безADB (изображение безinput/audio), отдельный Apple iPhoneMirroring. Source3cd1efb98, Mac26run46448358437 и publisher46452691347 SUCCESS; release15:39:25UTC/feed30a99c7. Native47→48 сохранил тестовый профиль; полный publicupdaterDMG и [сайт](docs/desktop/evidence/mouse648-public-downloads.json) PASS. FullAcceptance=false. Пакет48 не менять.
 
 ## Опубликованный47
 
-[Задание47](docs/desktop/2026-11-30-mouse647-macos.md), [публикация](docs/desktop/evidence/mouse647-online-publication.json), [независимая проверка](docs/desktop/evidence/mouse647-independent-public-verification.json). SourceF0 `f0e0e019`, PR237/mergeae327. Mac push46424345273 иPR46424354807 SUCCESS. Native46→47 owned profile сохранил cookies/localStorage/bookmark/tab/preferences.
+[Задание47](docs/desktop/2026-11-30-mouse647-macos.md), [публикация](docs/desktop/evidence/mouse647-online-publication.json), [независимая проверка](docs/desktop/evidence/mouse647-independent-public-verification.json). SourceF0 `f0e0e019`, PR237/mergeae327; native46→47 сохранил тестовый профиль.
 
-Канонический47 опубликован13:39:48UTC, publisher46430446461/feeddd7770d; публичные GitHub/site DMG полныйSHA+каналы PASS. По прямому поручению владельца выпущен как есть через встроенный updater; fullAcceptance=false, свежий полный Mac26 не прошёл, физический телефон прежде не проверялся. Пользователь подтвердил обновление, затем сообщил реальные проблемы Port. Windows46/Linux42 неизменны. [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
+47 опубликован13:39:48UTC, publisher46430446461/feeddd7770d; publicSHA/каналы PASS. По поручению владельца выпущен через updater; fullAcceptance=false, свежий полный Mac26 не прошёл, physical phone не проверялся. Пользователь подтвердил обновление и сообщил ошибки Port. [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Выпуск46 — завершён
 
@@ -41,6 +43,6 @@ Source `3cd1efb98`, Mac26 run46448358437 SUCCESS: реальный APK, UI/decod
 Mac46 H `ac28a51c`, source46285912007, publisher46291156730: native/source/fresh/public PASS; Windows46 `3b6971d7`, publisher46270981247 PASS. Полные SHA, проверки и шесть исторических отказов — в отчёте46.
 
 
-## Уже выпущенный45
+## Выпущенный45
 
-[Полный отчёт45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md), [машинные результаты](docs/desktop/evidence/mouse645-public-release.json), [публичные файлы](docs/desktop/evidence/mouse645-public-downloads.json). Source457566a/merge4546fcc, publishera502bc9: Mac/Windows native и publication SUCCESS; public29.11 12:49:51KRAT PASS. Полные SHA, runs и ограничения — в отчёте.
+[Отчёт45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md): source457566a/merge4546fcc, publishera502bc9; Mac/Windows native/publication SUCCESS. Полные SHA, evidence и ограничения — в отчёте.

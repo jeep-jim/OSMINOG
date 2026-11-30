@@ -99,11 +99,18 @@ class DeviceReader extends EventEmitter {
   end() { this.ended = true; const incomplete = this.buffer.length > 0; this.buffer = Buffer.alloc(0); return {incomplete}; }
 }
 
-const KEYS = Object.freeze({back: 4, home: 3, recents: 187, sleep: 223, wake: 224, enter: 66, backspace: 67});
-function key(name, down) {
+const KEYS = Object.freeze({back: 4, home: 3, recents: 187, enter: 66, backspace: 67, delete: 112,
+  left: 21, right: 22, up: 19, down: 20, tab: 61, escape: 111, 'page-up': 92, 'page-down': 93,
+  'move-home': 122, 'move-end': 123, insert: 124, copy: 278, cut: 277, paste: 279, 'select-all': 29,
+  ...Object.fromEntries(Array.from({length: 26}, (_, n) => [String.fromCharCode(97 + n), 29 + n])),
+  ...Object.fromEntries(Array.from({length: 10}, (_, n) => [String(n), 7 + n]))});
+function key(name, down, {repeat = 0, metastate = 0} = {}) {
   requireThat(Object.hasOwn(KEYS, name) && typeof down === 'boolean', 'Unsupported phone key');
-  const b = Buffer.alloc(14); b[0] = 0; b[1] = down ? 0 : 1; b.writeUInt32BE(KEYS[name], 2); return b;
+  requireThat(integer(repeat, 0, 1000) && integer(metastate, 0, 0x7fffff), 'Invalid phone key modifiers');
+  const b = Buffer.alloc(14); b[0] = 0; b[1] = down ? 0 : 1; b.writeUInt32BE(KEYS[name], 2);
+  b.writeUInt32BE(down ? repeat : 0, 6); b.writeUInt32BE(metastate | (name === 'select-all' ? 0x1000 : 0), 10); return b;
 }
+function displayPower(on) { requireThat(typeof on === 'boolean', 'Invalid display power'); return Buffer.from([10, on ? 1 : 0]); }
 function touch({action, x, y, width, height}) {
   requireThat(['down', 'move', 'up', 'cancel'].includes(action), 'Unsupported touch action');
   requireThat(integer(width, 1, 32768) && integer(height, 1, 32768), 'Invalid touch viewport');
@@ -119,6 +126,14 @@ function text(value) {
   const content = Buffer.from(value, 'utf8'); requireThat(content.length > 0 && content.length <= 300 && !value.includes('\0') && utf8.decode(content) === value, 'Phone key text limit');
   const b = Buffer.alloc(5 + content.length); b[0] = 1; b.writeUInt32BE(content.length, 1); content.copy(b, 5); return b;
 }
+function scroll({x, y, width, height, hScroll = 0, vScroll = 0}) {
+  // Reuse the exact viewport validation/mapping used by touch. The API accepts
+  // one bounded scroll unit; v5 wire fixed point represents [-16,16].
+  const position = touch({action: 'move', x, y, width, height});
+  requireThat(Number.isFinite(hScroll) && Math.abs(hScroll) <= 1 && Number.isFinite(vScroll) && Math.abs(vScroll) <= 1, 'Invalid phone scroll');
+  const b = Buffer.alloc(21); b[0] = 3; position.copy(b, 1, 10, 22);
+  b.writeInt16BE(Math.round(hScroll * 2048), 13); b.writeInt16BE(Math.round(vScroll * 2048), 15); return b;
+}
 function clipboard(value, sequence, paste = false) {
   requireThat(typeof value === 'string' && !value.includes('\0'), 'Invalid clipboard text');
   requireThat(typeof sequence === 'bigint' && sequence > 0n && sequence <= 0xffffffffffffffffn && typeof paste === 'boolean', 'Invalid clipboard receipt');
@@ -128,4 +143,4 @@ function clipboard(value, sequence, paste = false) {
 function getClipboard(copySelection = false) { requireThat(typeof copySelection === 'boolean', 'Invalid clipboard request'); return Buffer.from([8, copySelection ? 1 : 0]); }
 function resetVideo() { return Buffer.from([17]); }
 
-module.exports = {VERSION, MAX_PACKET, MAX_TEXT, VideoReader, DeviceReader, key, touch, text, clipboard, getClipboard, resetVideo, KEYS};
+module.exports = {VERSION, MAX_PACKET, MAX_TEXT, VideoReader, DeviceReader, key, touch, scroll, displayPower, text, clipboard, getClipboard, resetVideo, KEYS};

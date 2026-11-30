@@ -11,6 +11,9 @@ tasks.register('compileProtocolTest', JavaCompile) {
             'app/src/main/java/black/mouse/port/SecurePeer.java',
             'app/src/main/java/black/mouse/port/LanEndpoint.java',
             'app/src/main/java/black/mouse/port/ScreenFrames.java',
+            'app/src/main/java/black/mouse/port/InputProtocol.java',
+            'app/src/main/java/black/mouse/port/TextEdits.java',
+            'protocol-test/black/mouse/port/InputTest.java',
             'protocol-test/black/mouse/port/LanIntegrationPeer.java',
             'protocol-test/black/mouse/port/ProtocolTest.java')
     classpath = files()
@@ -22,3 +25,9 @@ tasks.register('protocolTest', JavaExec) {
     classpath = files(layout.buildDirectory.dir('protocol-test'))
     mainClass = 'black.mouse.port.ProtocolTest'
 }
+tasks.register('inputTest', JavaExec) {
+    dependsOn 'compileProtocolTest'
+    classpath = files(layout.buildDirectory.dir('protocol-test'))
+    mainClass = 'black.mouse.port.InputTest'
+}
+tasks.named('protocolTest').configure { finalizedBy 'inputTest' }

@@ -36,12 +36,12 @@
       try { if (record.decoder?.state !== 'closed') record.decoder?.close(); } catch {}
       record.decoder = null;
     }
-    async function stopRecord(record, reason = 'user') {
+    async function stopRecord(record, reason = 'user', notifyEnd = true) {
       if (!record || records.get(record.id) !== record) return false;
       records.delete(record.id); record.status = 'stopped'; record.reason = reason;
       closeDecoder(record); record.video.width = 1; record.video.height = 1; record.video.remove?.();
       record.sps = record.pps = record.header = null; changed(record);
-      try { await notify('capture-ended', {id: record.id, captureId: record.captureId, reason}); } catch {}
+      if (notifyEnd) try { await notify('capture-ended', {id: record.id, captureId: record.captureId, reason}); } catch {}
       return true;
     }
     function stop(id, reason) { return stopRecord(records.get(id), reason); }
@@ -149,6 +149,7 @@
       const reason = state?.private ? 'private' : state?.locked ? 'locked' : state?.available === false ? 'unavailable' : '';
       for (const record of [...records.values()]) {
         const info = wanted.get(record.id);
+        if (!reason && info?.adapter === 'android-lan' && (info.status === 'paused' || info.phoneControl?.locked || ['locked','paused','permission-required','stopped'].includes(info.screenState))) { void stopRecord(record, 'paused', false); continue; }
         if (reason || !info || info.captureId !== record.captureId || !['android-direct', 'android-lan'].includes(info.adapter) || ['stopped', 'error'].includes(info.status)) void stopRecord(record, reason || 'replaced');
         else record.info = {...info};
       }

@@ -67,3 +67,20 @@ test('rotation closes old codec and the next generation needs its own config and
 test('H.264 parser rejects malformed configurations instead of guessing a codec', () => {
   assert.throws(() => nalUnits(Uint8Array.from([1, 2, 3]))); assert.throws(() => configuration(Uint8Array.from([7]), Uint8Array.from([8])));
 });
+test('LAN phone pause blanks pixels without ending the paired session; resume uses fresh generation', async () => {
+  const f=fixture(), lan={...info,adapter:'android-lan',status:'connecting',screenState:'streaming'};
+  const original=await f.sessions.start(lan);await packets(f,lan);const old=f.decoders[0];old.output();f.paint();await tick();
+  assert.equal(original.status,'live');
+  f.sessions.reconcile({available:true,sessions:[{...lan,status:'paused',screenState:'locked',phoneControl:{locked:true}}]});await tick();
+  assert.equal(f.sessions.records.size,0);assert.equal(original.video.width,1);assert.equal(original.video.height,1);assert.equal(old.state,'closed');
+  assert.equal(f.calls.some(call=>call.action==='capture-ended'),false);
+  const fresh={...lan,captureId:'resume-2'}, resumed=await f.sessions.start(fresh);await packets(f,fresh);
+  const late=old.output();assert.equal(late.closed,1);assert.equal(resumed.status,'connecting');
+  f.decoders[1].output();f.paint();await tick();assert.equal(resumed.status,'live');assert.notEqual(resumed.video,original.video);
+  await f.sessions.destroy();
+});
+test('private boundary ends LAN even when the phone was also paused', async () => {
+  const f=fixture(), lan={...info,adapter:'android-lan'};await f.sessions.start(lan);await packets(f,lan);
+  f.sessions.reconcile({available:true,private:true,sessions:[{...lan,status:'paused',screenState:'locked'}]});await tick();
+  assert.equal(f.sessions.records.size,0);assert.equal(f.calls.find(call=>call.action==='capture-ended').args.reason,'private');await f.sessions.destroy();
+});

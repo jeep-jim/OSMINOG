@@ -11,7 +11,7 @@ function wait(client, predicate) {
     client.on('change', listener);
   });
 }
-async function fixture(t) {
+async function fixture(t, {lan = false} = {}) {
   const cleanup = [], raw = [], messages = [], sockets = [];
   const phone = {keys: null, incoming: 0, outgoing: 0, socket: null, sas: null};
   const iv = (tag, seq) => { const b = Buffer.alloc(12); b.write(tag); b.writeBigUInt64BE(BigInt(seq), 4); return b; };
@@ -47,7 +47,13 @@ async function fixture(t) {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve)); const port = server.address().port;
   const client = new PortCompanion(); const bridge = {launch: async () => {}, forward: async () => port, removeForward: async value => cleanup.push(value)};
   t.after(async () => { client.dispose(); for (const socket of sockets) socket.destroy(); await new Promise(resolve => server.close(resolve)); });
-  async function verified() { await client.start(bridge); await wait(client, value => value.status === 'verify'); assert.equal(client.state().sas, phone.sas); return client.state(); }
+  async function verified() {
+    if (lan) {
+      const socket = await new Promise((resolve,reject) => { const s = net.connect({host:'127.0.0.1',port},()=>{s.pause();resolve(s);});s.once('error',reject); });
+      client.accept(socket);
+    } else await client.start(bridge);
+    await wait(client, value => value.status === 'verify'); assert.equal(client.state().sas, phone.sas); return client.state();
+  }
   async function ready() {
     await verified(); phone.send({type: 'approve'}); client.approve(phone.sas);
     phone.send({type: 'ready', version: 1, capabilities: {notifications: true, calls: true, dataChannel: true}, consents: {notifications: false, calls: false}});
@@ -92,4 +98,37 @@ test('event and SDP schemas reject excess fields, impossible grants and path-bea
   assert.throws(() => rtcMessage({type: 'rtc', kind: 'answer', session: 'a'.repeat(32), sdp: 'x'.repeat(65537)}));
   assert.throws(() => eventMessage({type: 'call', state: 'ringing', subscription: 'default', at: 1, number: '+1000'}));
   assert.throws(() => eventMessage({type: 'notification', event: 'removed', key: '../x', at: 1}));
+});
+
+const control = (extra={}) => ({type:'control-state',available:true,consent:true,enabled:true,locked:false,screenReady:true,needsScreenPermission:false,keepAwake:false,...extra});
+async function inputPacket(f) {
+  const end = Date.now()+1500;
+  while(Date.now()<end) { const packet=f.messages.find(v=>v.type==='input');if(packet)return packet;await new Promise(resolve=>setTimeout(resolve,5)); }
+  throw Error('Owned peer did not receive input');
+}
+test('LAN input requires a phone grant and resolves only the correlated encrypted phone result',async t=>{
+  const f=await fixture(t,{lan:true});await f.ready();
+  assert.throws(()=>f.client.input({kind:'text',text:'Привет 🐭'}));
+  f.phone.send(control());await wait(f.client,v=>v.control?.enabled);
+  let resolved=false;const pending=f.client.input({kind:'text',text:'Привет 🐭'}).then(v=>{resolved=true;return v;});
+  const packet=await inputPacket(f);assert.equal(packet.text,'Привет 🐭');assert.equal(resolved,false);
+  f.phone.send({type:'input-result',id:'f'.repeat(32),ok:true,reason:'ok'});
+  await new Promise(resolve=>setTimeout(resolve,10));assert.equal(resolved,false);
+  f.phone.send({type:'input-result',id:packet.id,ok:true,reason:'ok'});assert.equal((await pending).ok,true);
+  assert.equal(f.raw.join('').includes('Привет'),false);
+});
+test('phone lock cancels pending input, preserves the pair, and permits a fresh resume request',async t=>{
+  const f=await fixture(t,{lan:true});await f.ready();f.phone.send(control());await wait(f.client,v=>v.control?.enabled);
+  const pending=f.client.input({kind:'key',key:'home'});const rejected=assert.rejects(pending,/приостановлено/);const packet=await inputPacket(f);
+  f.phone.send(control({enabled:false,locked:true,screenReady:false}));await rejected;
+  assert.equal(f.client.state().status,'ready');assert.throws(()=>f.client.input({kind:'key',key:'home'}));
+  f.phone.send({type:'input-result',id:packet.id,ok:false,reason:'cancelled'});
+  f.phone.send({type:'screen-state',state:'permission-required',needsPermission:true});await wait(f.client,v=>v.screen?.needsPermission);
+  assert.deepEqual(f.client.screenResume(),{requested:true});assert.equal(f.client.state().status,'ready');
+});
+test('a phone denial is returned as denial, never fabricated as a successful action',async t=>{
+  const f=await fixture(t,{lan:true});await f.ready();f.phone.send(control());await wait(f.client,v=>v.control?.enabled);
+  const pending=f.client.input({kind:'text',text:'owned input'}),packet=await inputPacket(f);
+  f.phone.send({type:'input-result',id:packet.id,ok:false,reason:'secure-field'});
+  assert.deepEqual(await pending,{type:'input-result',id:packet.id,ok:false,reason:'secure-field'});
 });

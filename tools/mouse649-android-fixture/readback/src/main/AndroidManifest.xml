@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Test-only independent OS observer. No activity, product binding, or input API. -->
+    <application android:label="Owned Mouse native readback" android:allowBackup="false" android:testOnly="true" />
+    <instrumentation android:name=".Readback" android:targetPackage="black.mouse.port.readback" />
+</manifest>

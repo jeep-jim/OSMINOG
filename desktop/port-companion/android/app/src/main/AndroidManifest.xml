@@ -10,8 +10,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Used only by the visible, per-connection keep-screen-awake choice. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
-    <application android:label="Port · Mouse" android:theme="@style/PortTheme"
+    <application android:label="@string/app_name" android:icon="@mipmap/mouseport_launcher" android:roundIcon="@mipmap/mouseport_launcher" android:localeConfig="@xml/locales_config" android:theme="@style/PortTheme"
         android:allowBackup="false" android:fullBackupContent="false"
         android:usesCleartextTraffic="false" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
@@ -29,8 +31,14 @@
         </activity>
         <service android:name=".PortService" android:exported="false"
             android:foregroundServiceType="connectedDevice|mediaProjection" />
+        <service android:name=".PortAccessibility" android:exported="true"
+            android:label="@string/port_accessibility_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/port_accessibility" />
+        </service>
         <service android:name=".PortNotifications" android:exported="true"
-            android:label="Port — уведомления на Mac"
+            android:label="@string/port_notifications_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>

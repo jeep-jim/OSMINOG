@@ -5,6 +5,7 @@
 const {EventEmitter} = require('node:events');
 const {createConnection} = require('node:net');
 const {createECDH, createHash, createHmac, hkdfSync, createCipheriv, createDecipheriv, randomBytes} = require('node:crypto');
+const {controlState,screenState,displayState,inputResult,inputCommand} = require('./mouse-port-input.cjs');
 const PROTOCOL = 'mouse-port-companion-v1', TTL = 120000, MAX_LINE = 262144;
 const utf8 = new TextDecoder('utf-8', {fatal: true});
 const HEX32 = /^[a-f0-9]{32}$/, HEX64 = /^[a-f0-9]{64}$/;
@@ -74,7 +75,7 @@ function eventMessage(value) {
 
 class PortCompanion extends EventEmitter {
   constructor({connect = createConnection, random = randomBytes, now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout} = {}) {
-    super(); Object.assign(this, {dial: connect, random, now, setTimer, clearTimer}); this.active = null; this.generation = 0; this.disposed = false;
+    super(); Object.assign(this, {dial: connect, random, now, setTimer, clearTimer}); this.active = null; this.generation = 0; this.disposed = false; this.inputRequests = new Map();
     this.value = {status: 'idle', sas: null, expiresAt: 0, capabilities: {notifications: false, calls: false, dataChannel: false}, consents: {notifications: false, calls: false}, peerDeviceId: null, message: ''};
   }
   state() { return structuredClone(this.value); }
@@ -96,6 +97,26 @@ class PortCompanion extends EventEmitter {
     socket.resume(); return this.state();
   }
   screenReady() { const s = this.active; this.require(s); need(s.lan && this.value.status === 'ready'); this.send(s, {type: 'screen-ready'}); }
+  screenResume() { const s = this.active; this.require(s); need(s.lan && this.value.status === 'ready'); this.send(s,{type:'screen-resume'}); return {requested:true}; }
+  screenPause() { const s = this.active; this.require(s); need(s.lan && this.value.status === 'ready'); this.cancelInputs(); this.send(s,{type:'screen-stop'}); }
+  input(command) {
+    const s = this.active; this.require(s);
+    need(s.lan && this.value.status === 'ready' && this.value.control?.enabled === true, 'Разрешите управление Port на разблокированном телефоне.');
+    const clean = inputCommand(command);
+    need(this.inputRequests.size < 16, 'Телефон завершает предыдущие действия.');
+    const id = this.random(16).toString('hex'); need(!this.inputRequests.has(id));
+    return new Promise((resolve,reject) => {
+      const timer = this.setTimer(() => { this.inputRequests.delete(id); reject(Error('Телефон не подтвердил выполнение действия.')); },6500); timer?.unref?.();
+      this.inputRequests.set(id,{resolve,reject,timer,session:s});
+      try { this.send(s,{type:'input',id,...clean}); }
+      catch (error) { this.clearTimer(timer); this.inputRequests.delete(id); reject(error); }
+    });
+  }
+  cancelInputs(message = 'Управление телефоном приостановлено.', notifyPhone = false) {
+    if (notifyPhone && this.active?.lan && this.value.status === 'ready') { try { this.send(this.active,{type:'input-cancel'}); } catch {} }
+    for (const request of this.inputRequests.values()) { this.clearTimer(request.timer); request.reject(Error(message)); }
+    this.inputRequests.clear();
+  }
   async start(bridge) {
     need(!this.disposed && bridge && ['launch', 'forward', 'removeForward'].every(key => typeof bridge[key] === 'function'));
     this.stop('replaced');
@@ -183,7 +204,32 @@ class PortCompanion extends EventEmitter {
       this.value.capabilities = caps; this.value.consents = consent; this.value.status = 'ready'; this.value.sas = null; this.value.expiresAt = 0; this.clearTimer(s.timer); this.publish(); return;
     }
     need(this.value.status === 'ready');
-    if (s.lan && ['screen-config', 'screen-frame', 'screen-stop'].includes(value.type)) { this.emit('screen', value); return; }
+    if (s.lan && value.type === 'control-state') {
+      const state = controlState(value); this.value.control = state;
+      if (!state.enabled) this.cancelInputs();
+      this.emit('control',state); this.publish(); return;
+    }
+    if (s.lan && value.type === 'screen-state') {
+      const state = screenState(value); this.value.screen = state;
+      if (state.state !== 'streaming') { this.cancelInputs(); if (this.value.control) this.value.control.enabled = false; }
+      this.emit('screen-state',state); this.publish(); return;
+    }
+    if (s.lan && value.type === 'display-state') {
+      const state = displayState(value); this.value.display = state;
+      this.emit('display-state',state); this.publish(); return;
+    }
+    if (s.lan && value.type === 'input-result') {
+      const result = inputResult(value), pending = this.inputRequests.get(result.id);
+      // A callback for an explicitly revoked or timed-out request is harmless.
+      // It cannot grant input or satisfy a newer request with another nonce.
+      if (pending?.session === s) { this.clearTimer(pending.timer); this.inputRequests.delete(result.id); pending.resolve(result); }
+      return;
+    }
+    if (s.lan && ['screen-config', 'screen-frame', 'screen-stop'].includes(value.type)) {
+      if (value.type !== 'screen-frame') this.cancelInputs();
+      if (value.type === 'screen-stop' && this.value.control) this.value.control = {...this.value.control,enabled:false,screenReady:false};
+      this.emit('screen', value); return;
+    }
     if (value.type === 'notification' || value.type === 'call') {
       const kind = value.type === 'notification' ? 'notifications' : 'calls', event = eventMessage(value);
       if (s.requested[kind] && this.value.capabilities[kind] && this.value.consents[kind]) this.emit('event', event);
@@ -205,6 +251,7 @@ class PortCompanion extends EventEmitter {
   signal(value) { const s = this.active; this.require(s); need(this.value.status === 'ready' && this.value.capabilities.dataChannel); this.send(s, rtcMessage(value)); return {sent: true}; }
   failure(s, error) { if (!this.current(s)) return; this.stop('error'); this.value.status = 'error'; this.value.message = String(error.message || 'Компаньон отключён.').slice(0, 500); this.publish(); }
   stop(reason = 'user') {
+    this.cancelInputs('Подключение телефона закрыто.');
     const s = this.active; this.active = null; this.generation++;
     if (s) {
       s.stopped = true; this.clearTimer(s.timer); s.connectCancel?.(); s.socket?.destroy(); s.buffer.fill(0); s.buffer = Buffer.alloc(0); s.keys?.fill(0); s.keys = null; s.nonce.fill(0); s.own = null;

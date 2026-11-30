@@ -10,6 +10,9 @@ const {PortCompanion} = require('./mouse-port-companion.cjs');
 const {PortFiles} = require('./mouse-port-files.cjs');
 const {installCompanion} = require('./mouse-port-install.cjs');
 const {PortLan} = require('./mouse-port-lan.cjs');
+const {inputCommand, inputError} = require('./mouse-port-input.cjs');
+const {IPhoneMirroring} = require('./mouse-port-ios.cjs');
+const {ScrcpyWebRTC} = require('./mouse-port-webrtc.cjs');
 
 const CAPABILITIES = Object.freeze({
   video: true, input: false, notifications: false,
@@ -35,7 +38,7 @@ function dimension(value) {
 class PortService extends EventEmitter {
   constructor({electron, win, entry, trusted, platform = process.platform,
     isPrivate = () => false, isClosing = () => false,
-    pairing, android, companion, resourcesPath = process.resourcesPath, companionDirectory, signCompanion,
+    pairing, android, companion, iphone, resourcesPath = process.resourcesPath, companionDirectory, signCompanion,
     openLink, sendToAI, now = Date.now, uuid = randomUUID,
     setTimer = setTimeout, clearTimer = clearTimeout}) {
     super();
@@ -58,10 +61,13 @@ class PortService extends EventEmitter {
     this.devices = new Map();
     this.devicesAt = 0;
     this.androidGrant = null;
+    this.androidSetupBusy = false;
+    this.iphone = iphone || null;
+    this.videoRtc = null;
     this.companion = companion || null; this.companionBound = false; this.companionCaptureId = null;
     this.installAbort = null; this.installBusy = false;
     this.notifications = new Map(); this.unread = new Set(); this.rtcSession = null; this.portFiles = null;
-    this.lan = null; this.lanGrant = null;
+    this.lan = null; this.lanGrant = null; this.lanInputAllowed = true; this.lanResumeAt = 0;
   }
 
   available() {
@@ -122,7 +128,8 @@ class PortService extends EventEmitter {
     for (const complete of [...this.pendingDisplays]) complete(null);
     this.grant = null;
     this.androidGrant = null;
-    this.lanGrant = null; this.lan?.stop();
+    if (this.videoRtc) { const rtc = this.videoRtc; this.videoRtc = null; void rtc.close(); }
+    this.lanGrant = null; this.lanInputAllowed = true; this.lanResumeAt = 0; this.lan?.stop();
     this.companionCaptureId = null; this.rtcSession = null; this.installAbort?.abort();
     this.companion?.stop(reason); this.notifications.clear(); this.unread.clear();
     if (this.portFiles) { const files = this.portFiles; this.portFiles = null; void files.close().catch(() => {}); }
@@ -139,6 +146,8 @@ class PortService extends EventEmitter {
       this.session.events = [];
       this.session.call = null;
       this.session.data = {connected: false, rttMs: null};
+      this.session.phoneControl = null; this.session.phoneDisplay = null; this.session.screenState = 'stopped';
+      this.session.screenOff = false;
       this.session.companion = {status: 'stopped', sas: null, message: ''};
       this.session.requestedConsents = {notifications: false, calls: false};
       this.session.capabilities.notifications = false; this.session.capabilities.files = false;
@@ -203,6 +212,7 @@ class PortService extends EventEmitter {
     // pane, hiding it or switching desks never calls this method.
     this.epoch++;
     this.androidGrant = null;
+    if (this.videoRtc) { const rtc = this.videoRtc; this.videoRtc = null; void rtc.close(); }
     this.lanGrant = null; this.lan?.stop();
     this.companionCaptureId = null; this.companion?.stop('replaced'); this.rtcSession = null; this.notifications.clear(); this.unread.clear();
     if (this.portFiles) { const files = this.portFiles; this.portFiles = null; void files.close().catch(() => {}); }
@@ -302,12 +312,20 @@ class PortService extends EventEmitter {
     this.session.status = 'live';
     this.session.stats.width = args.width;
     this.session.stats.height = args.height;
+    if (this.session.adapter === 'android-lan') this.syncLanControl();
     this.publish();
     return {ok: true};
   }
 
   captureEnded(args) {
     if (!this.currentCapture(args)) return {ok: false, stale: true};
+    if (this.session.adapter === 'android-lan') {
+      if (this.session.status === 'paused') return {ok:true};
+      const message = args.reason === 'decoder-failed' ? 'Видео телефона не удалось показать. Откройте Port на телефоне и возобновите показ.' : 'Показ экрана приостановлен. Соединение с телефоном сохранено.';
+      this.pauseLan('paused',message);
+      try { this.lan.companion.screenPause(); } catch {}
+      return {ok:true};
+    }
     this.invalidate('ended');
     if (args.reason === 'decoder-failed') { this.session.status = 'error'; this.session.message = 'Не удалось декодировать видео телефона. Подключите телефон снова.'; this.publish(); }
     return {ok: true};
@@ -317,29 +335,91 @@ class PortService extends EventEmitter {
     if (this.lan) return this.lan;
     this.lan = new PortLan({resourcesPath:this.resourcesPath,directory:this.companionDirectory,sign:this.signCompanion,isAllowed:()=>this.allowed()});
     this.lan.on('change',()=>this.publish());
+    this.lan.on('control',control=>{
+      if (this.session?.adapter !== 'android-lan') return;
+      this.session.phoneControl = {...control};
+      if (control.locked) this.pauseLan('locked','Телефон заблокирован. Разблокируйте его, чтобы продолжить. Подключение сохранено.');
+      else { this.syncLanControl(); this.publish(); }
+    });
+    this.lan.on('display-state',state=>{
+      if (this.session?.adapter !== 'android-lan') return;
+      this.session.phoneDisplay = {...state}; this.publish();
+    });
+    this.lan.on('screen-state',state=>{
+      if (this.session?.adapter !== 'android-lan') return;
+      this.session.screenState = state.state;
+      if (state.state !== 'streaming') {
+        const message = state.state === 'locked' ? 'Телефон заблокирован. Разблокируйте его, чтобы продолжить. Подключение сохранено.'
+          : state.needsPermission ? 'Соединение сохранено. Откройте Port на телефоне и снова разрешите показ экрана.'
+          : 'Показ экрана приостановлен. Соединение с телефоном сохранено.';
+        this.pauseLan(state.state,message);
+      } else this.publish();
+    });
     this.lan.on('ended',message=>{
       if (this.session?.adapter !== 'android-lan') return;
-      this.lanGrant = null; this.clearDeadline(); this.session.status = 'error'; this.session.message = message; this.session.captureId = ''; this.publish();
+      this.lanGrant = null; this.clearDeadline(); this.session.status = 'error'; this.session.message = message; this.session.captureId = ''; this.session.phoneControl = null; this.session.phoneDisplay = null; this.session.screenState = 'stopped'; this.session.capabilities.input = false; this.session.consents.input = false; this.publish();
     });
     this.lan.on('screen', packet=>{
       if (!this.allowed()) return void this.lan.stop();
-      if (packet.type === 'screen-stop') { if (this.session?.adapter === 'android-lan') this.invalidate('ended'); return; }
+      if (packet.type === 'screen-stop') { if (this.session?.adapter === 'android-lan') this.pauseLan('paused','Показ экрана приостановлен. Соединение с телефоном сохранено.'); return; }
       if (packet.type === 'screen-config') {
-        if (this.lanGrant) return void this.lan.fail('Телефон изменил трансляцию. Подключите его снова.');
+        this.lan.companion.cancelInputs('Изображение телефона изменилось.');
         const record = this.ensureSession(), captureId = this.uuid();
         Object.assign(record,{captureId,adapter:'android-lan',deviceId:null,sourceName:'Android · Wi-Fi',title:'Android · Wi-Fi',status:'connecting',message:'Подключаем экран телефона…',
           capabilities:{...CAPABILITIES},consents:{input:false,clipboard:false,notifications:false,calls:false,autoLinks:false},events:[],notificationCount:0,
+          phoneControl:this.lan.state().control || null,phoneDisplay:this.lan.state().display || null,screenState:'streaming',
           stats:{width:packet.width,height:packet.height,fps:null,rttMs:null}});
-        this.lanGrant = {epoch:this.epoch,captureId,width:packet.width,height:packet.height,sequence:0,frameSeen:false,ready:false,pending:new Map(),bytes:0};
-        this.clearDeadline(); this.deadline = this.setTimer(()=>{ if (this.session?.captureId === captureId && this.session.status === 'connecting') this.lan.fail('Телефон не передал экран. Откройте Port и разрешите показ экрана снова.'); },30000); this.deadline?.unref?.(); this.publish(); return;
+        this.lanGrant = {epoch:this.epoch,captureId,width:packet.width,height:packet.height,sequence:0,inputSequence:0,frameSeen:false,ready:false,pending:new Map(),bytes:0};
+        this.clearDeadline(); this.deadline = this.setTimer(()=>{ if (this.session?.captureId === captureId && this.session.status === 'connecting') this.pauseLan('paused','Телефон не передал изображение. Откройте Port и возобновите показ экрана.'); },30000); this.deadline?.unref?.(); this.publish(); return;
       }
       const grant = this.lanGrant, record = this.session;
+      if (record?.adapter === 'android-lan' && record.status === 'paused') return;
       if (!grant || !grant.ready || grant.epoch !== this.epoch || record?.captureId !== grant.captureId || record.adapter !== 'android-lan') return void this.lan.fail('Получено видео до готовности окна. Подключите телефон снова.');
       if (grant.pending.size >= 32 || grant.bytes + packet.data.length > 8388608) return void this.lan.fail('Mac не успевает показывать экран. Подключите телефон снова.');
       if (packet.type === 'frame') grant.frameSeen = true;
       this.sendLanVideo(packet);
     });
     return this.lan;
+  }
+  syncLanControl() {
+    const record = this.session;
+    if (record?.adapter !== 'android-lan') return;
+    const control = record.phoneControl || this.lan?.state().control;
+    const ready = !!control?.enabled && !control.locked && control.screenReady && record.status === 'live' && !!this.lanGrant;
+    record.capabilities.input = ready;
+    record.consents.input = ready && this.lanInputAllowed;
+  }
+  pauseLan(state, message) {
+    const record = this.session;
+    if (record?.adapter !== 'android-lan') return this.snapshot();
+    this.clearDeadline(); this.lanGrant = null;
+    this.lan?.companion.cancelInputs();
+    record.status = 'paused'; record.screenState = state; record.message = message;
+    record.capabilities.input = false; record.consents.input = false;
+    record.stats.fps = null;
+    return this.publish();
+  }
+  async lanInput(args) {
+    this.assertAllowed();
+    const record = this.session, grant = this.lanGrant;
+    if (!this.currentCapture(args) || record.adapter !== 'android-lan' || record.status !== 'live' || !grant || grant.epoch !== this.epoch || !this.lanInputAllowed || !record.capabilities.input || !record.consents.input || record.phoneControl?.locked) throw Error('Управление доступно после разрешения в Port на разблокированном телефоне.');
+    if (!Number.isSafeInteger(args.sequence) || args.sequence <= grant.inputSequence) throw Error('Команда относится к предыдущему состоянию экрана.');
+    const {id,captureId,sequence,...raw} = args;
+    const command = inputCommand(raw,{normalized:true});
+    if (['gesture','touch'].includes(command.kind) && (command.width !== grant.width || command.height !== grant.height)) throw Error('Размер экрана телефона изменился. Повторите действие.');
+    grant.inputSequence = sequence;
+    const result = await this.lan.input(command);
+    if (this.lanGrant !== grant || !this.currentCapture(args) || !this.allowed() || !record.consents.input) throw Error('Управление телефоном уже приостановлено.');
+    if (!result.ok) throw Error(inputError(result.reason));
+    return {ok:true};
+  }
+  lanResume(args) {
+    this.assertAllowed();
+    if (!this.currentCapture(args) || this.session.adapter !== 'android-lan' || this.session.status !== 'paused') throw Error('Сеанс телефона уже изменился.');
+    if (this.lanResumeAt && this.now() - this.lanResumeAt < 2000) return {requested:true};
+    const result = this.lan.resume(); this.lanResumeAt = this.now();
+    this.session.message = this.session.phoneControl?.locked ? 'Разблокируйте телефон и откройте Port. Подключение сохранено.' : 'Откройте Port на телефоне и подтвердите продолжение показа экрана.';
+    this.publish(); return result;
   }
   sendLanVideo(packet) {
     const grant = this.lanGrant, record = this.session;
@@ -369,7 +449,8 @@ class PortService extends EventEmitter {
   }
 
   androidAdapter() {
-    if (!this.android) this.android = new AndroidPort({resourcesPath: this.resourcesPath});
+    if (!this.android) this.android = new AndroidPort({resourcesPath: this.resourcesPath,
+      deviceStorePath: this.companionDirectory && path.join(this.companionDirectory, 'android-devices.json')});
     if (!this.androidBound) {
       this.androidBound = true;
       this.android.on('video', value => {
@@ -377,19 +458,30 @@ class PortService extends EventEmitter {
         if (!this.allowed() || record?.adapter !== 'android-direct' || record.captureId !== value.captureId || this.androidGrant?.epoch !== this.epoch) return;
         if (value.type === 'frame') this.androidGrant.frameSeen = true;
         if (this.contents.isDestroyed() || this.contents.getURL() !== this.entry) return void this.invalidate('renderer-gone');
-        this.contents.send('mouse:port-video', {id: record.id, ...value});
+        if (this.videoRtc) {
+          try { this.videoRtc.sendVideo({id: record.id, ...value}); }
+          catch (error) { this.invalidate('video-channel-error'); this.session.status = 'error'; this.session.message = error.message; this.publish(); }
+        } else this.contents.send('mouse:port-video', {id: record.id, ...value});
       });
       this.android.on('device', value => {
         if (this.session?.captureId !== value.captureId) return;
         this.session.sourceName = value.name || this.session.sourceName; this.session.title = this.session.sourceName; this.publish();
+      });
+      this.android.on('display', value => {
+        if (!this.allowed() || this.session?.adapter !== 'android-direct' || this.session.captureId !== value.captureId) return;
+        // scrcpy confirms transmission, not the physical panel state. Do not
+        // advertise this requested setting as a hardware measurement.
+        this.session.screenOff = value.screenOff === true;
+        this.session.phoneDisplay = {requestedOff: value.screenOff === true, verified: false};
+        this.publish();
       });
       this.android.on('ended', value => {
         if (this.session?.captureId !== value.captureId) return;
         this.invalidate(value.reason);
       });
       this.android.on('fault', value => {
-        // stop() emits ended before fault; retain the generation that failed.
-        if (!this.session || this.session.captureId && this.session.captureId !== value.captureId) return;
+        if (!this.session || this.session.captureId !== value.captureId) return;
+        this.invalidate('android-error');
         this.session.status = 'error'; this.session.message = String(value.message).slice(0, 500); this.publish();
       });
     }
@@ -404,14 +496,84 @@ class PortService extends EventEmitter {
     return result;
   }
 
+  async wirelessAndroid(action, args) {
+    this.assertAllowed();
+    if (this.androidSetupBusy) throw Error('Дождитесь завершения подключения телефона.');
+    if (typeof args.deviceId !== 'string' || !args.deviceId || args.deviceId.length > 200) throw Error('Выберите сохранённый или подключённый телефон.');
+    if (action === 'setup') {
+      const device = this.devices.get(args.deviceId);
+      if (!device?.authorized || this.now() - this.devicesAt > SOURCE_TTL) throw Error('Обновите список и разрешите отладку на выбранном телефоне.');
+    }
+    // Changing an ADB transport while its scrcpy sockets are live would lose
+    // display cleanup. Stop that owned session before changing the transport.
+    this.invalidate('replaced');
+    const ticket = this.epoch, adapter = this.androidAdapter();
+    this.androidSetupBusy = true;
+    try {
+      const result = action === 'setup' ? await adapter.prepareWireless(args.deviceId)
+        : action === 'reconnect' ? await adapter.reconnect(args.deviceId)
+        : await adapter.forget(args.deviceId);
+      if (ticket !== this.epoch || !this.allowed()) throw Error('Подключение телефона отменено.');
+      if (Array.isArray(result.devices)) {
+        this.devices = new Map(result.devices.map(device => [device.id, device])); this.devicesAt = this.now();
+      }
+      return result;
+    } finally { this.androidSetupBusy = false; }
+  }
+
+  async androidDisplay(args) {
+    const record = this.androidCapture(args, {input: true});
+    if (typeof args.off !== 'boolean') throw Error('Выберите состояние дисплея телефона.');
+    const result = await this.androidAdapter().displayPower({captureId: args.captureId, off: args.off});
+    if (!this.currentCapture(args) || !this.allowed() || record.consents.input !== true) throw Error('Управление дисплеем отменено.');
+    record.screenOff = args.off;
+    record.phoneDisplay = {requestedOff: args.off, verified: false};
+    this.publish(); return result;
+  }
+
+  iphoneAdapter() {
+    if (!this.iphone) this.iphone = new IPhoneMirroring({platform: this.platform,
+      openPath: target => this.e.shell.openPath(target), isAllowed: () => this.allowed()});
+    return this.iphone;
+  }
+
+  async androidRtcOffer(args) {
+    const record = this.androidCapture(args, {live: false}), grant = this.androidGrant;
+    if (!grant || grant.epoch !== this.epoch || grant.started || this.videoRtc) throw Error('Видеоканал этого подключения уже подготовлен.');
+    const rtc = new ScrcpyWebRTC({id: record.id, captureId: record.captureId,
+      command: (action, input) => this.command(action, input),
+      isAllowed: () => this.allowed() && this.currentCapture(args) && this.videoRtc === rtc});
+    this.videoRtc = rtc;
+    rtc.on('fault', value => {
+      if (this.videoRtc !== rtc || !this.currentCapture(args)) return;
+      this.invalidate('video-channel-error'); this.session.status = 'error'; this.session.message = value.message; this.publish();
+    });
+    try {
+      const offer = await rtc.offer();
+      if (this.videoRtc !== rtc || !this.currentCapture(args) || !this.allowed()) throw Error('Подключение Android отменено.');
+      record.videoTransport = 'webrtc-datachannel'; this.publish(); return offer;
+    } catch (error) {
+      if (this.videoRtc === rtc) this.invalidate('video-channel-error');
+      void rtc.close(); throw error;
+    }
+  }
+
+  androidRtcAnswer(args) {
+    this.androidCapture(args, {live: false});
+    if (!this.videoRtc || this.videoRtc.captureId !== args.captureId) throw Error('Видеоканал Android уже изменился.');
+    return this.videoRtc.answer(args.description);
+  }
+
   selectAndroid(args) {
     this.assertAllowed();
     const device = this.devices.get(args.deviceId), quality = args.quality || 'balanced';
-    if (!device?.authorized || this.now() - this.devicesAt > SOURCE_TTL || !Object.hasOwn(QUALITY, quality) || typeof args.allowInput !== 'boolean') throw Error('Обновите список и подтвердите подключение выбранного Android.');
+    if (!device?.authorized || this.now() - this.devicesAt > SOURCE_TTL || !Object.hasOwn(QUALITY, quality) || typeof args.allowInput !== 'boolean' || args.screenOff !== undefined && typeof args.screenOff !== 'boolean') throw Error('Обновите список и подтвердите подключение выбранного Android.');
     this.invalidate('replaced');
     const record = this.ensureSession(), captureId = this.uuid(), ticket = this.epoch;
     Object.assign(record, {captureId, adapter: 'android-direct', deviceId: device.id, sourceName: device.name, title: device.name,
       status: 'connecting', message: '', quality, capabilities: {...ANDROID_CAPABILITIES, ai: typeof this.sendToAI === 'function'},
+      videoTransport: 'local-ipc',
+      screenOff: args.allowInput && args.screenOff !== false, phoneDisplay: {requestedOff: args.allowInput && args.screenOff !== false, verified: false},
       consents: {input: args.allowInput, clipboard: false, notifications: false, calls: false, autoLinks: false}, events: [], notificationCount: 0,
       stats: {fps: null, width: null, height: null, rttMs: null}});
     this.androidGrant = {captureId, epoch: ticket, started: false, frameSeen: false};
@@ -434,7 +596,9 @@ class PortService extends EventEmitter {
     if (!grant || grant.epoch !== this.epoch || grant.started) throw Error('Подключение Android уже изменилось.');
     grant.started = true;
     try {
-      await this.androidAdapter().connectDevice({deviceId: record.deviceId, captureId: record.captureId, quality: record.quality});
+      if (this.videoRtc) await this.videoRtc.waitReady();
+      if (!this.currentCapture(args) || this.androidGrant !== grant || !this.allowed()) throw Error('Подключение Android отменено.');
+      await this.androidAdapter().connectDevice({deviceId: record.deviceId, captureId: record.captureId, quality: record.quality, screenOff: record.screenOff});
       if (!this.currentCapture(args) || this.androidGrant !== grant || !this.allowed()) throw Error('Подключение Android отменено.');
       return {connected: true};
     } catch (error) {
@@ -444,10 +608,21 @@ class PortService extends EventEmitter {
   }
 
   consent(args) {
+    if (this.session?.adapter === 'android-lan') {
+      if (!this.currentCapture(args) || args.name !== 'input' || typeof args.enabled !== 'boolean') throw Error('Недопустимое разрешение Порта.');
+      const control = this.session.phoneControl;
+      if (args.enabled && (!control?.available || !control.consent || control.locked)) throw Error('Сначала разрешите управление в Port на разблокированном телефоне.');
+      this.lanInputAllowed = args.enabled;
+      if (!args.enabled) this.lan?.companion.cancelInputs('Управление выключено в Mouse.',true);
+      this.syncLanControl(); return this.publish();
+    }
     const record = this.androidCapture(args);
     if (!['input', 'clipboard', 'autoLinks'].includes(args.name) || typeof args.enabled !== 'boolean') throw Error('Недопустимое разрешение Порта.');
     record.consents[args.name] = args.enabled;
-    if (args.name === 'input' && !args.enabled && this.android?.session) this.android._cancelTouch(this.android.session);
+    if (args.name === 'input' && !args.enabled && this.android?.session) {
+      this.android._cancelTouch(this.android.session);
+      this.android._cancelKeys?.(this.android.session);
+    }
     return this.publish();
   }
 
@@ -616,23 +791,34 @@ class PortService extends EventEmitter {
       case 'lan-stop': if (this.session?.adapter === 'android-lan' && this.session.captureId) return this.invalidate('disconnected'); this.lanGrant = null; this.lan?.stop(); return this.publish();
       case 'lan-approve': this.lanAdapter().approve(args.sas); return this.publish();
       case 'lan-video-ready': return this.lanVideoReady(args);
-      case 'iphone-mirroring': {
-        const target = '/System/Applications/iPhone Mirroring.app';
-        try { await require('node:fs/promises').access(target); } catch { throw Error('Повтор iPhone доступен на macOS 15 и новее. На iPhone требуется iOS 18 или новее.'); }
-        const message = await this.e.shell.openPath(target); if (message) throw Error('Не удалось открыть «Повтор iPhone». Откройте его в папке «Программы».'); return {opened:true};
-      }
+      case 'lan-input': return this.lanInput(args);
+      case 'lan-resume': return this.lanResume(args);
+      case 'lan-cancel-input':
+        if (!this.currentCapture(args) || this.session.adapter !== 'android-lan') return {ok:false,stale:true};
+        this.lan?.companion.cancelInputs('Действие на телефоне отменено.',true); return {ok:true};
+      case 'iphone-status': return this.iphoneAdapter().preflight();
+      case 'iphone-mirroring': return this.iphoneAdapter().open();
       case 'sources': return this.listSources();
       case 'select-source': return this.selectSource(args.sourceId);
       case 'capture-started': return this.captureStarted(args);
       case 'capture-stats': return this.captureStats(args);
       case 'android-devices': return this.listDevices();
+      case 'android-wireless-setup': return this.wirelessAndroid('setup', args);
+      case 'android-reconnect': return this.wirelessAndroid('reconnect', args);
+      case 'android-forget': return this.wirelessAndroid('forget', args);
       case 'android-select': return this.selectAndroid(args);
+      case 'android-rtc-offer': return this.androidRtcOffer(args);
+      case 'android-rtc-answer': return this.androidRtcAnswer(args);
       case 'android-connect': return this.connectAndroid(args);
+      case 'android-display': return this.androidDisplay(args);
       case 'android-frame-ack':
         if (this.session?.adapter === 'android-lan') return this.lanAck(args);
         if (!this.currentCapture(args) || this.session.adapter !== 'android-direct') return {ok: false, stale: true};
         return {ok: this.androidAdapter().ack(args)};
       case 'android-input': this.androidCapture(args, {input: true}); return this.androidAdapter().input(args);
+      case 'android-type':
+        this.androidCapture(args, {input: true});
+        return this.androidAdapter().input({captureId: args.captureId, sequence: args.sequence, kind: 'unicode', text: args.text});
       case 'android-paste':
         this.androidCapture(args, {input: true});
         if (!this.session.consents.clipboard) throw Error('Разрешите обмен буфером для вставки текста.');

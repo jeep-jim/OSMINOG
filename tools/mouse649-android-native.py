@@ -1,0 +1,490 @@
+#!/usr/bin/env python3
+"""Fail-closed native Android49 input proof on an owned API35 emulator.
+
+adb performs emulator setup, native permission taps and independent UI reads.
+The tested tap, Unicode editing and navigation go through shipped encrypted
+Port input and the real Android AccessibilityService, never adb input text.
+"""
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import queue
+import re
+import subprocess
+import sys
+import threading
+import time
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = 'black.mouse.port'
+FIXTURE = 'black.mouse.port.testfixture'
+ORACLE = 'black.mouse.port.readback'
+ORACLE_COMPONENT = ORACLE + '/.Readback'
+COMPONENT = PACKAGE + '/.PortAccessibility'
+COMPANION_RESOURCES = tuple(ROOT / 'desktop/port-companion/android/app/src/main/res' / locale / 'strings.xml'
+                            for locale in ('values', 'values-ru'))
+ORACLE_SOURCES = tuple(ROOT / relative for relative in (
+    'tools/mouse649-android-fixture/settings.gradle',
+    'tools/mouse649-android-fixture/build.gradle',
+    'tools/mouse649-android-fixture/readback/build.gradle',
+    'tools/mouse649-android-fixture/readback/src/main/AndroidManifest.xml',
+    'tools/mouse649-android-fixture/readback/src/main/java/black/mouse/port/readback/Readback.java',
+))
+BASE_APK_SHA = '14a2f269af242f69d66357211148adc7c7a6b3af27dc2316f6aa76d7857b5668'
+
+
+def need(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def sha(file):
+    with Path(file).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def companion_labels(name):
+    # Candidate49 follows the device locale. Published48 was Russian-only.
+    # Match exact reviewed EN/RU resource values, never an arbitrary enabled
+    # button or a guessed translation when the requested target is absent.
+    labels = set()
+    for resource in COMPANION_RESOURCES:
+        entries = [node for node in ET.parse(resource).getroot() if node.tag == 'string' and node.get('name') == name]
+        need(len(entries) == 1, 'Missing or ambiguous companion label: ' + name)
+        value = ''.join(entries[0].itertext())
+        need(value and not value.startswith('@'), 'Invalid companion label: ' + name)
+        labels.add(value)
+    return labels
+
+
+def readback_xml(output, request):
+    def field(name):
+        prefix = 'INSTRUMENTATION_RESULT: ' + name + '='
+        values = [line[len(prefix):] for line in output.splitlines() if line.startswith(prefix)]
+        need(len(values) == 1, 'Missing or ambiguous native readback result: ' + name)
+        return values[0]
+    codes = [line.strip() for line in output.splitlines() if line.startswith('INSTRUMENTATION_CODE:')]
+    need(codes == ['INSTRUMENTATION_CODE: -1'], 'Independent native readback did not finish successfully')
+    need(field('mouseReadbackRequest') == request, 'Independent native readback belongs to another request')
+    encoded = field('mouseReadbackXml')
+    need(0 < len(encoded) <= 6 * 1024 * 1024, 'Native readback exceeds bounds')
+    data = base64.b64decode(encoded, validate=True)
+    need(0 < len(data) <= 4 * 1024 * 1024 and b'<!DOCTYPE' not in data and b'<!ENTITY' not in data, 'Invalid native readback XML')
+    tree = ET.fromstring(data)
+    need(tree.tag == 'hierarchy' and len(list(tree.iter('node'))) > 0, 'Native readback has no hierarchy')
+    return data, tree
+
+
+class Device:
+    def __init__(self, serial, output):
+        need(re.fullmatch(r'emulator-\d+', serial), 'Only owned emulator serials are permitted')
+        self.serial, self.output, self.index = serial, output, 0
+
+    def adb(self, *arguments, binary=False, timeout=30):
+        result = subprocess.run(['adb', '-s', self.serial, *arguments], capture_output=True, timeout=timeout)
+        need(result.returncode == 0, 'adb failed: ' + ' '.join(arguments[:3]) + ' ' + result.stderr.decode(errors='replace')[:300])
+        return result.stdout if binary else result.stdout.decode(errors='replace')
+
+    def shell(self, *args, **kwargs):
+        return self.adb('shell', *args, **kwargs)
+
+    def dump(self, label=None):
+        # The standard uiautomator shell dump suppresses other Accessibility
+        # services on API35. A separate self-targeting instrumentation observer
+        # uses FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES for independent OS
+        # reads while the actual Port service and native target keep running.
+        request = os.urandom(16).hex()
+        result = self.shell('am', 'instrument', '-w', '-r', '-e', 'request', request, ORACLE_COMPONENT)
+        data, tree = readback_xml(result, request)
+        if label:
+            self.index += 1
+            prefix = f'{self.index:02d}-{label}'
+            (self.output / (prefix + '.xml')).write_bytes(data)
+            (self.output / (prefix + '.png')).write_bytes(self.adb('exec-out', 'screencap', '-p', binary=True))
+        return list(tree.iter('node'))
+
+    def find(self, predicate, seconds=15, scroll=False):
+        if scroll:
+            # Each independent UI lookup starts at the top; later targets may
+            # be above the previous consent switch in the real ScrollView.
+            for _ in range(3):
+                self.shell('input', 'swipe', '360', '400', '360', '1100', '200')
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            for node in self.dump():
+                if predicate(node):
+                    return node
+            if scroll:
+                self.shell('input', 'swipe', '360', '1100', '360', '400', '350')
+            time.sleep(.25)
+        raise ValueError('Native UI target did not appear')
+
+    @staticmethod
+    def bounds(node):
+        values = list(map(int, re.findall(r'\d+', node.get('bounds', ''))))
+        need(len(values) == 4 and values[2] > values[0] and values[3] > values[1], 'Native target has no visible bounds')
+        return values
+
+    def tap(self, node):
+        left, top, right, bottom = self.bounds(node)
+        self.shell('input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
+
+    def text(self, text, exact=True, seconds=15, scroll=False):
+        return self.find(lambda n: (n.get('text') == text if exact else text in n.get('text', '')) and n.get('enabled') == 'true', seconds, scroll)
+
+    def click_text(self, text, **kwargs):
+        self.tap(self.text(text, **kwargs))
+
+    def app_text(self, name, seconds=15, scroll=False):
+        labels = companion_labels(name)
+        return self.find(lambda n: n.get('package') == PACKAGE and n.get('text') in labels and n.get('enabled') == 'true', seconds, scroll)
+
+    def click_app(self, name, **kwargs):
+        self.tap(self.app_text(name, **kwargs))
+
+    def launch(self, package):
+        self.shell('am', 'start', '-W', '-n', package + '/.MainActivity')
+
+    def accessibility(self, allowed):
+        self.shell('am', 'start', '-W', '-a', 'android.settings.ACCESSIBILITY_SETTINGS')
+        labels = companion_labels('port_accessibility_name')
+        self.tap(self.find(lambda n: n.get('package') == 'com.android.settings' and n.get('text') in labels and n.get('enabled') == 'true', 30, scroll=True))
+        switch = self.find(lambda n: n.get('class', '').endswith('Switch') and n.get('enabled') == 'true', 20)
+        if (switch.get('checked') == 'true') != allowed:
+            self.tap(switch)
+            # API35's enable disclosure has a dedicated Allow button. The
+            # framework AccessibilityServiceWarning now supplies that view;
+            # the older Settings layout used its own exact Allow resource.
+            # Disable has a separate AlertDialog requiring a real Stop tap.
+            resources = {'android:id/accessibility_permission_enable_allow_button',
+                         'com.android.settings:id/permission_enable_allow_button'} if allowed else {'android:id/button1'}
+            accept = self.find(lambda n: n.get('package') == 'com.android.settings' and n.get('resource-id') in resources and n.get('enabled') == 'true', 15)
+            self.dump('accessibility-' + ('allow' if allowed else 'stop') + '-disclosure')
+            self.tap(accept)
+        end = time.monotonic() + 12
+        while time.monotonic() < end:
+            value = self.shell('settings', 'get', 'secure', 'enabled_accessibility_services').strip()
+            enabled = any(item in value for item in (COMPONENT, PACKAGE + '/' + PACKAGE + '.PortAccessibility'))
+            if enabled == allowed:
+                self.dump('accessibility-' + ('granted' if allowed else 'revoked'))
+                return
+            time.sleep(.2)
+        raise ValueError('Native Android accessibility grant did not change')
+
+    def projection(self):
+        # API35 defaults to one app; explicitly choose the entire owned emulator.
+        for _ in range(5):
+            nodes = self.dump()
+            entire = next((n for n in nodes if n.get('text') in ('Entire screen', 'Весь экран')), None)
+            if entire:
+                self.tap(entire)
+                break
+            single = next((n for n in nodes if n.get('text') in ('A single app', 'Single app', 'Одно приложение') or 'spinner' in n.get('resource-id', '')), None)
+            if single:
+                self.tap(single)
+                time.sleep(.3)
+                continue
+            time.sleep(.4)
+        accept = self.find(lambda n: n.get('package') == 'com.android.systemui' and n.get('enabled') == 'true' and (n.get('resource-id') == 'android:id/button1' or n.get('text') in ('Start now', 'Start', 'Начать')), 20)
+        self.dump('real-mediaprojection-prompt')
+        self.tap(accept)
+
+
+class Peer:
+    def __init__(self, config, output):
+        self.events, self.latest, self.next_id = queue.Queue(), {}, 0
+        self.log = (output / 'peer-stderr.log').open('w')
+        self.proc = subprocess.Popen(['node', str(ROOT / 'tools/mouse649-android-peer.cjs'), json.dumps(config)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, text=True)
+        threading.Thread(target=self.pump, daemon=True).start()
+        prepared = self.wait_event(lambda v: v.get('event') == 'prepared', 40)
+        self.signing = prepared['value']
+
+    def pump(self):
+        for line in self.proc.stdout:
+            try:
+                self.events.put(json.loads(line))
+            except json.JSONDecodeError:
+                self.events.put({'event': 'error', 'error': 'Peer output was not structured'})
+        self.events.put({'event': 'error', 'error': 'Native peer process ended'})
+
+    def wait_event(self, predicate, timeout):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            try:
+                value = self.events.get(timeout=min(.5, end - time.monotonic()))
+            except queue.Empty:
+                continue
+            if value.get('event') == 'state':
+                self.latest = value['value']
+            need(value.get('event') != 'error', value.get('error', 'Peer failed'))
+            if predicate(value):
+                return value
+        raise ValueError('Native peer did not reach required state')
+
+    def call(self, method, **args):
+        self.next_id += 1
+        request = {'id': self.next_id, 'method': method, **args}
+        self.proc.stdin.write(json.dumps(request) + '\n')
+        self.proc.stdin.flush()
+        value = self.wait_event(lambda v: v.get('id') == request['id'], 20)
+        need(value.get('ok') is True, value.get('error', 'Native peer operation failed'))
+        return value['result']
+
+    def state(self, predicate, timeout=20):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            value = self.call('state')
+            if predicate(value):
+                return value
+            time.sleep(.2)
+        raise ValueError('Required native protocol state missing')
+
+    def close(self):
+        try:
+            self.call('quit')
+            self.proc.wait(timeout=5)
+        finally:
+            if self.proc.poll() is None:
+                self.proc.terminate()
+                self.proc.wait(timeout=5)
+            self.log.close()
+
+
+def pair(device, peer, candidate=False):
+    state = peer.call('start')
+    # Open the exact deep link generated by the production ordinary-QR endpoint.
+    # This tests its native link target; no claim is made about optical camera scan.
+    url = state['qrPayload']
+    match = re.fullmatch(r'http://10\.0\.2\.2:(\d+)/s/([a-f0-9]{64})', url)
+    need(match, 'Owned emulator QR URL malformed')
+    # Get the page through its real token- and Host-bound HTTP listener.
+    import urllib.request
+    request = urllib.request.Request(url.replace('10.0.2.2', '127.0.0.1'), headers={'Host': '10.0.2.2:' + match[1]})
+    page = urllib.request.urlopen(request, timeout=10).read().decode()
+    link = re.search(r'href="(mouse-port://connect\?host=10\.0\.2\.2&port=\d+&token=[a-f0-9]{64})"', page)
+    need(link, 'Production page has no real native link')
+    # adb shell arguments need shell quoting for the ampersands inside the URI.
+    import shlex
+    device.shell('am start -W -a android.intent.action.VIEW -d ' + shlex.quote(link[1]) + ' ' + PACKAGE)
+    if candidate:
+        device.click_app('connect')
+    else:
+        device.click_text('Подключить')
+    state = peer.state(lambda v: v.get('companion', {}).get('status') == 'verify')
+    sas = state['companion']['sas']
+    need(len(sas) == 6, 'Real SAS missing')
+    device.text(sas)
+    device.dump('native-sas-match')
+    peer.call('approve', sas=sas)
+    if candidate:
+        device.click_app('codes_match')
+    else:
+        device.click_text('Коды совпадают')
+    state = peer.state(lambda v: v.get('companion', {}).get('status') == 'ready')
+    identity = state['companion']['peerDeviceId']
+    need(re.fullmatch('[a-f0-9]{32}', identity), 'Native session identity missing')
+    return identity
+
+
+def result_ok(peer, command):
+    result = peer.call('input', command=command)
+    need(result.get('ok') is True and result.get('reason') == 'ok', 'Native input was not acknowledged: ' + str(result.get('reason')))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for name in ('candidate-apk', 'candidate-manifest', 'baseline-apk', 'fixture-apk', 'oracle-apk', 'output'):
+        parser.add_argument('--' + name, required=True, type=Path)
+    parser.add_argument('--serial', default='emulator-5554')
+    args = parser.parse_args()
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    receipt = {'schema': 1, 'version': '6.0.49', 'pass': False, 'source': os.environ.get('GITHUB_SHA'), 'runId': os.environ.get('GITHUB_RUN_ID'), 'runAttempt': os.environ.get('GITHUB_RUN_ATTEMPT'), 'actualAndroidEmulator': False, 'physicalPhoneVerified': False, 'protocolEchoOnly': False, 'checks': {}, 'limitations': ['Owned API35 emulator; no physical phone or optical QR scan', 'adb installs signed APKs for CI setup; browser sideload and Android restricted-settings flow are not verified', 'OS encrypted-storage adapter is an explicit fixture; real APK signatures and native package upgrade are verified']}
+    peer = None
+    device = Device(args.serial, output)
+    try:
+        need(os.environ.get('CI') == 'true' and sys.platform == 'linux', 'Owned Linux CI required')
+        need(device.shell('getprop', 'ro.kernel.qemu').strip() == '1' and device.shell('getprop', 'ro.build.version.sdk').strip() == '35', 'Actual API35 emulator required')
+        receipt['actualAndroidEmulator'] = True
+        receipt['androidBuildFingerprint'] = device.shell('getprop', 'ro.build.fingerprint').strip()
+        receipt['androidRelease'] = device.shell('getprop', 'ro.build.version.release').strip()
+        need(sha(args.baseline_apk) == BASE_APK_SHA, 'Exact unsigned APK from published48 required')
+        manifest = json.loads(args.candidate_manifest.read_text())
+        need(manifest.get('versionCode') == 649 and manifest.get('versionName') == '6.0.49' and manifest.get('source', {}).get('commit') == receipt['source'] and str(manifest.get('source', {}).get('workflowRun')) == receipt['runId'], 'Candidate source/version/run mismatch')
+        need(manifest['apk']['sha256'] == sha(args.candidate_apk) and manifest['apk']['bytes'] == args.candidate_apk.stat().st_size, 'Exact candidate APK required')
+        receipt['candidate'] = manifest
+        need(PACKAGE not in device.shell('pm', 'list', 'packages'), 'Fresh owned emulator required; refuse existing profile')
+        oracle_sha = sha(args.oracle_apk)
+        oracle_install = device.adb('install', '-t', str(args.oracle_apk.resolve()), timeout=60)
+        need(re.search(r'^Success\s*$', oracle_install, re.M), 'Independent native readback APK installation failed')
+        oracle_path = re.fullmatch(r'package:(/data/app/[A-Za-z0-9_./=+~-]+/base\.apk)', device.shell('pm', 'path', ORACLE).strip())
+        need(oracle_path, 'Installed readback must have one base APK')
+        installed_oracle_sha = device.shell('sha256sum', oracle_path[1]).strip().split()[0]
+        need(installed_oracle_sha == oracle_sha, 'Installed readback differs from --oracle-apk')
+        instrumentation = device.shell('pm', 'list', 'instrumentation', ORACLE)
+        need(re.search(r'^instrumentation:black\.mouse\.port\.readback/(?:\.Readback|black\.mouse\.port\.readback\.Readback) \(target=black\.mouse\.port\.readback\)\s*$', instrumentation, re.M), 'Readback must instrument only its own package')
+        (output / 'readback-oracle.apk').write_bytes(args.oracle_apk.read_bytes())
+        receipt['readbackOracle'] = {'package': ORACLE, 'targetPackage': ORACLE, 'file': 'readback-oracle.apk', 'apkSha256': oracle_sha,
+                                     'apkBytes': args.oracle_apk.stat().st_size, 'installedApkSha256': installed_oracle_sha,
+                                     'dontSuppressAccessibilityServices': True,
+                                     'sourceFiles': {str(file.relative_to(ROOT)): sha(file) for file in ORACLE_SOURCES}}
+        (output / 'readback-oracle-package.txt').write_text(device.shell('dumpsys', 'package', ORACLE))
+        (output / 'readback-oracle-instrumentation.txt').write_text(instrumentation)
+        receipt['checks']['independentReadbackOracleInstalled'] = True
+        peer = Peer({'output': str(output / 'private-peer'), 'candidateApk': str(args.candidate_apk.resolve()), 'candidateManifest': str(args.candidate_manifest.resolve()), 'baselineApk': str(args.baseline_apk.resolve())}, output)
+        receipt['signing'] = peer.signing
+        apksigner = str(Path(os.environ['ANDROID_HOME']) / 'build-tools/35.0.0/apksigner')
+        for name, signed in peer.signing.items():
+            oracle = subprocess.run([apksigner, 'verify', '--verbose', '--print-certs', signed['path']], text=True, capture_output=True, timeout=30)
+            (output / (name + '-apksigner.log')).write_text(oracle.stdout + oracle.stderr)
+            need(oracle.returncode == 0 and 'Verified using v2 scheme (APK Signature Scheme v2): true' in oracle.stdout, 'Real Android apksigner rejected installed APK')
+        device.adb('install', peer.signing['baseline']['path'], timeout=60)
+        need('versionCode=648' in device.shell('dumpsys', 'package', PACKAGE), 'Installed baseline must be actual648')
+        pair(device, peer)
+        baseline_package = device.shell('dumpsys', 'package', PACKAGE)
+        before_uid = re.search(r'\buserId=(\d+)', baseline_package)
+        before_install = re.search(r'\bfirstInstallTime=([^\r\n]+)', baseline_package)
+        need(before_uid and before_install, 'Native baseline package identity missing')
+        receipt['baselinePackage'] = {'uid': before_uid[1], 'firstInstallTime': before_install[1].strip()}
+        peer.call('stop')
+        device.shell('am', 'force-stop', PACKAGE)
+        upgrade = device.adb('install', '-r', peer.signing['candidate']['path'], timeout=60)
+        need('Success' in upgrade, 'Native Android in-place upgrade failed')
+        after_package = device.shell('dumpsys', 'package', PACKAGE)
+        need('versionCode=649' in after_package, 'Native installed version is not649')
+        after_uid = re.search(r'\buserId=(\d+)', after_package)
+        after_install = re.search(r'\bfirstInstallTime=([^\r\n]+)', after_package)
+        need(after_uid and after_install and after_uid[1] == before_uid[1] and after_install[1].strip() == before_install[1].strip(), 'In-place upgrade replaced the native package identity')
+        pair(device, peer, candidate=True)
+        receipt['checks']['apk48To49SameSignerAndPackageIdentity'] = True
+        state = peer.state(lambda v: isinstance(v.get('control'), dict))
+        need(state['control']['consent'] is False and state['control']['enabled'] is False, 'Control must start without consent')
+        receipt['checks']['controlInitiallyOff'] = True
+        device.accessibility(True)
+        device.launch(PACKAGE)
+        device.click_app('allow_control', scroll=True)
+        device.click_app('allow_this_connection')
+        device.click_app('show_screen', scroll=True)
+        device.projection()
+        peer.state(lambda v: v.get('control', {}).get('enabled') is True and v.get('frames', 0) > 0, 40)
+        device.adb('install', str(args.fixture_apk.resolve()), timeout=60)
+        device.launch(FIXTURE)
+        need('TAPS=0' in [n.get('text') for n in device.dump('native-before-input')], 'Independent native tap fixture did not start at zero')
+        wm = list(map(int, re.findall(r'(\d+)x(\d+)', device.shell('wm', 'size'))[-1]))
+
+        def gesture(description):
+            node = device.find(lambda n: n.get('content-desc') == description)
+            left, top, right, bottom = device.bounds(node)
+            frame = peer.state(lambda v: bool(v.get('frame')))['frame']
+            return {'kind': 'gesture', 'points': [{'x': round((left + right) * 5000 / wm[0]), 'y': round((top + bottom) * 5000 / wm[1])}], 'durationMs': 100, **frame}
+
+        tap = gesture('native-tap-target')
+        result_ok(peer, tap)
+        device.text('TAPS=1')
+        receipt['checks']['actualDispatchGestureChangedNativeView'] = True
+        touch_point = gesture('native-touch-target')
+        down = {'kind': 'touch', 'action': 'down', **touch_point['points'][0], 'width': touch_point['width'], 'height': touch_point['height']}
+        result_ok(peer, down)
+        held = device.find(lambda n: n.get('content-desc') == 'native-touch-state' and n.get('text', '').startswith('PRESSED=1'))
+        before = {k: int(v) for k, v in re.findall(r'(PRESSED|MOVES|X|Y)=(\d+)', held.get('text'))}
+        move = {**down, 'action': 'move', 'x': down['x'] + 900}
+        result_ok(peer, move)
+        moved = device.find(lambda n: n.get('content-desc') == 'native-touch-state' and n.get('text', '').startswith('PRESSED=1') and int(re.search(r'X=(\d+)', n.get('text', 'X=0'))[1]) > before['X'] + 20)
+        after = {k: int(v) for k, v in re.findall(r'(PRESSED|MOVES|X|Y)=(\d+)', moved.get('text'))}
+        need(after['MOVES'] > before['MOVES'], 'Native drag did not move while held')
+        result_ok(peer, {**move, 'action': 'up'})
+        device.find(lambda n: n.get('content-desc') == 'native-touch-state' and n.get('text', '').startswith('PRESSED=0'))
+        receipt['checks']['actualHeldDownAndDragBeforeUp'] = True
+        receipt['touchReadback'] = {'down': before, 'movedBeforeUp': after, 'released': True}
+        result_ok(peer, gesture('native-text-target'))
+        text = 'Mouse49 Привет ✓'
+        result_ok(peer, {'kind': 'text', 'text': text})
+        device.find(lambda n: n.get('content-desc') == 'native-text-target' and n.get('text') == text)
+        result_ok(peer, {'kind': 'key', 'key': 'backspace'})
+        device.find(lambda n: n.get('content-desc') == 'native-text-target' and n.get('text') == text[:-1])
+        receipt['checks']['actualNativeUnicodeAndBackspace'] = True
+        device.dump('native-after-real-input')
+        result_ok(peer, {'kind': 'key', 'key': 'back'})
+        protected_gesture = peer.call('input', command=gesture('native-password-target'))
+        need(protected_gesture.get('ok') is False and protected_gesture.get('reason') == 'secure-field', 'Native protected gesture was not refused')
+        # Select the owned password target locally to test text denial too.
+        device.tap(device.find(lambda n: n.get('content-desc') == 'native-password-target'))
+        secure = peer.call('input', command={'kind': 'text', 'text': 'owned-secret-must-not-enter'})
+        need(secure.get('ok') is False and secure.get('reason') == 'secure-field', 'Native secure field was not refused')
+        receipt['checks']['secureFieldRefused'] = True
+        result_ok(peer, {'kind': 'key', 'key': 'back'})
+        device.accessibility(False)
+        peer.state(lambda v: v.get('control', {}).get('available') is False and v.get('control', {}).get('enabled') is False)
+        device.launch(FIXTURE)
+        tap = gesture('native-tap-target')
+        negative = peer.call('negative-input', command=tap)
+        need(negative.get('ok') is False and negative.get('reason') in ('accessibility-unavailable', 'consent-required'), 'Native revoked Accessibility did not refuse input')
+        device.text('TAPS=1')
+        receipt['checks']['revokedNativeGrantRejectsWithoutEffect'] = True
+        device.accessibility(True)
+        device.launch(PACKAGE)
+        # Grant revocation must not silently restore per-session consent.
+        state = peer.call('state')
+        if not state.get('control', {}).get('consent'):
+            device.click_app('allow_control', scroll=True)
+            device.click_app('allow_this_connection')
+        peer.state(lambda v: v.get('control', {}).get('enabled') is True)
+        device.launch(FIXTURE)
+        device.shell('input', 'keyevent', 'KEYCODE_SLEEP')
+        peer.state(lambda v: v.get('control', {}).get('locked') is True and v.get('control', {}).get('enabled') is False, 20)
+        locked = peer.call('negative-input', command=tap)
+        need(locked.get('ok') is False and locked.get('reason') == 'locked', 'Locked native device did not refuse input')
+        receipt['checks']['lockedNativeDeviceRejectsInput'] = True
+        device.shell('input', 'keyevent', 'KEYCODE_WAKEUP')
+        device.shell('wm', 'dismiss-keyguard')
+        device.launch(PACKAGE)
+        resumed = peer.state(lambda v: v.get('control', {}).get('locked') is False, 20)
+        if resumed.get('screen', {}).get('needsPermission') or resumed.get('control', {}).get('needsScreenPermission'):
+            device.click_app('resume_screen', scroll=True)
+            device.projection()
+            receipt['resumeRequiredNewSystemPermission'] = True
+        else:
+            peer.call('resume')
+            receipt['resumeRequiredNewSystemPermission'] = False
+        peer.state(lambda v: v.get('control', {}).get('enabled') is True and v.get('frame') and v.get('frames', 0) > 1, 40)
+        device.launch(FIXTURE)
+        device.text('TAPS=1')
+        result_ok(peer, gesture('native-tap-target'))
+        device.text('TAPS=2')
+        receipt['checks']['unlockResumeThenNativeTap'] = True
+        device.dump('native-after-lock-resume')
+        receipt['actualEncodedFrameDimensions'] = peer.call('state')['frame']
+        receipt['realEncryptedVideoFrames'] = peer.call('state')['frames']
+        receipt['pass'] = True
+    except Exception as error:
+        receipt['error'] = type(error).__name__ + ': ' + str(error)[:700]
+        try:
+            device.dump('failure')
+        except Exception:
+            pass
+        raise
+    finally:
+        if peer:
+            try:
+                peer.close()
+            except Exception as error:
+                receipt['pass'] = False
+                receipt['cleanupError'] = str(error)[:300]
+        # Never publish generated signing keys or transient pairing URLs.
+        import shutil
+        shutil.rmtree(output / 'private-peer', ignore_errors=True)
+        tools = [ROOT / 'tools/mouse649-android-native.py', ROOT / 'tools/mouse649-android-peer.cjs', ROOT / 'desktop/mouse-port-companion.cjs', ROOT / 'desktop/mouse-port-input.cjs', ROOT / 'desktop/mouse-port-lan.cjs', *COMPANION_RESOURCES, *ORACLE_SOURCES]
+        receipt['sourceFiles'] = {str(file.relative_to(ROOT)): sha(file) for file in tools}
+        receipt['evidence'] = [{'file': file.name, 'bytes': file.stat().st_size, 'sha256': sha(file)} for file in sorted(output.iterdir()) if file.is_file() and file.name != 'summary.json']
+        (output / 'summary.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
+        print('MOUSE649_NATIVE_ANDROID_' + ('PASS' if receipt['pass'] else 'FAIL'), receipt.get('error', ''))
+        if not receipt['pass']:
+            sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

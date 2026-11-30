@@ -6,6 +6,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.app.KeyguardManager;
 import android.content.ComponentName;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -18,6 +19,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.telephony.PhoneStateListener;
 import android.telephony.TelephonyCallback;
@@ -30,12 +32,14 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.InetSocketAddress;
 import java.util.Map;
+import java.util.LinkedHashSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 /** One explicit memory-only session; ADB loopback or a user-selected LAN QR. */
 public final class PortService extends Service {
@@ -51,33 +55,41 @@ public final class PortService extends Service {
     volatile ServerSocket server;
     Observer observer;
     PeerWebView web;
-    ScreenCapture capture;
+    volatile ScreenCapture capture;
     Notification foregroundNote;
     volatile Socket pendingLan;
     volatile boolean connectingLan;
-    private final BroadcastReceiver screenLock=new BroadcastReceiver(){@Override public void onReceive(Context context,Intent intent){if(Intent.ACTION_SCREEN_OFF.equals(intent.getAction())&&capture!=null)stopScreen("Трансляция остановлена при выключении экрана телефона.");}};
-    String phase="waiting",status="Откройте Порт в Mouse и выберите этот Android.",sas="";
+    private final BroadcastReceiver screenLock=new BroadcastReceiver(){@Override public void onReceive(Context context,Intent intent){displayChanged();}};
+    String phase="waiting",status="",sas="";
     boolean notificationConsent=false,callConsent=false,clipboardConsent=false,automaticLinks=false;
     boolean requestedNotifications=false,requestedCalls=false;
+    boolean controlConsent=false,keepAwakeChoice=false,needsScreenPermission=false,resumeRequested=false;
+    private boolean lastLocked=false;
+    private volatile long inputEpoch=0;
+    private long wakeRenewAt=0;
+    private Map<String,Object> lastControl;
+    private PowerManager.WakeLock screenWakeLock;
     TelephonyManager telephony;
     PhoneStateListener oldCalls;
     Object modernCalls;
     final Runnable permissionMonitor=new Runnable(){public void run(){if(destroyed)return;refreshCapabilities();main.postDelayed(this,2000);}};
 
-    @Override public void onCreate(){super.onCreate();current=this;PortFiles.cleanAbandoned(this);
+    @Override public void onCreate(){super.onCreate();status=getString(R.string.service_initial);current=this;PortFiles.cleanAbandoned(this);
         NotificationManager manager=getSystemService(NotificationManager.class);
-        manager.createNotificationChannel(new NotificationChannel("port-connection","Соединение Port",NotificationManager.IMPORTANCE_LOW));
+        manager.createNotificationChannel(new NotificationChannel("port-connection",getString(R.string.connection_channel),NotificationManager.IMPORTANCE_LOW));
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,PortService.class).setAction("stop"),PendingIntent.FLAG_IMMUTABLE);
-        foregroundNote=new Notification.Builder(this,"port-connection").setSmallIcon(android.R.drawable.stat_sys_upload_done)
-                .setContentTitle("Port · Mouse").setContentText("Локальное соединение с выбранным Mac").setOngoing(true)
-                .setContentIntent(open).addAction(new Notification.Action.Builder(null,"Отключить",stop).build()).build();
+        foregroundNote=new Notification.Builder(this,"port-connection").setSmallIcon(R.drawable.mouseport_notification)
+                .setContentTitle(getString(R.string.app_name)).setContentText(getString(R.string.local_connection)).setOngoing(true)
+                .setContentIntent(open).addAction(new Notification.Action.Builder(null,getString(R.string.disconnect),stop).build()).build();
         if(Build.VERSION.SDK_INT>=29)startForeground(647,foregroundNote,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);else startForeground(647,foregroundNote);
-        if(Build.VERSION.SDK_INT>=33)registerReceiver(screenLock,new IntentFilter(Intent.ACTION_SCREEN_OFF),Context.RECEIVER_NOT_EXPORTED);else registerReceiver(screenLock,new IntentFilter(Intent.ACTION_SCREEN_OFF));
-        try{web=new PeerWebView(this);}catch(Exception e){status="Системный Android WebView недоступен. Обновите его и откройте Port снова.";phase="error";}
+        IntentFilter displayEvents=new IntentFilter(Intent.ACTION_SCREEN_OFF);displayEvents.addAction(Intent.ACTION_SCREEN_ON);displayEvents.addAction(Intent.ACTION_USER_PRESENT);
+        if(Build.VERSION.SDK_INT>=33)registerReceiver(screenLock,displayEvents,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(screenLock,displayEvents);
+        lastLocked=locked();
+        try{web=new PeerWebView(this);}catch(Exception e){status=getString(R.string.webview_unavailable);phase="error";}
         network.execute(this::listen);main.post(permissionMonitor);
     }
-    @Override public int onStartCommand(Intent intent,int flags,int id){if(intent!=null&&"stop".equals(intent.getAction())){disconnect("Отключено на телефоне");stopSelf();}return START_NOT_STICKY;}
+    @Override public int onStartCommand(Intent intent,int flags,int id){if(intent!=null&&"stop".equals(intent.getAction())){disconnect(getString(R.string.disconnected_on_phone));stopSelf();}return START_NOT_STICKY;}
     @Override public IBinder onBind(Intent intent){return binder;}
     public void observe(Observer value){observer=value;if(value!=null)value.changed();}
     void changed(){main.post(()->{if(!destroyed&&observer!=null)observer.changed();});}
@@ -89,38 +101,75 @@ public final class PortService extends Service {
             // serviced and cannot replace an approved peer.
             session.run();
         }
-    }catch(Exception e){if(!destroyed)main.post(()->{phase="error";status="Не удалось открыть локальный Port. Закройте другое соединение и повторите.";changed();});}finally{server=null;}}
+    }catch(Exception e){if(!destroyed)main.post(()->{phase="error";status=getString(R.string.local_port_failed);changed();});}finally{server=null;}}
     private synchronized Session claimSession(Socket socket,boolean lan)throws Exception{if(destroyed||active!=null||web==null)return null;Session session=new Session(socket,lan);active=session;return session;}
     public void connectLan(LanEndpoint endpoint){
-        if(destroyed||active!=null||connectingLan){status="Сначала отключите текущее соединение Port.";changed();return;}
-        connectingLan=true;phase="connecting";status="Подключаемся к Mouse по Wi-Fi…";changed();
+        if(destroyed||active!=null||connectingLan){status=getString(R.string.disconnect_first);changed();return;}
+        connectingLan=true;phase="connecting";status=getString(R.string.connecting_wifi);changed();
         lanNetwork.execute(()->{Socket socket=new Socket();pendingLan=socket;Session session=null;
             try{socket.connect(new InetSocketAddress(endpoint.host,endpoint.port),10000);socket.setTcpNoDelay(true);socket.setSoTimeout(120000);
                 if(destroyed||!connectingLan)throw new IOException("Cancelled");
                 session=claimSession(socket,true);if(session==null)throw new IOException("Another session is active");
                 pendingLan=null;connectingLan=false;
                 session.raw(Wire.obj("v",1,"type","join","token",endpoint.token));session.begin();session.run();
-            }catch(Exception error){if(session!=null)session.close("Соединение с Mouse прервано.");else{try{socket.close();}catch(IOException ignored){}if(!destroyed)main.post(()->{if(active==null){phase="error";status="Не удалось подключиться. Проверьте одну сеть Wi-Fi и откройте новый QR в Mouse.";changed();}});}}
+            }catch(Exception error){if(session!=null)session.close(getString(R.string.connection_interrupted));else{try{socket.close();}catch(IOException ignored){}if(!destroyed)main.post(()->{if(active==null){phase="error";status=getString(R.string.connection_failed);changed();}});}}
             finally{if(pendingLan==socket)pendingLan=null;connectingLan=false;}
         });
     }
-    public boolean screenSharing(){return capture!=null;}
+    public boolean screenSharing(){return capture!=null&&capture.screenReady();}
+    boolean locked(){PowerManager power=getSystemService(PowerManager.class);KeyguardManager guard=getSystemService(KeyguardManager.class);return power==null||!power.isInteractive()||guard!=null&&guard.isKeyguardLocked();}
+    public boolean resumeScreen(){if(capture==null||locked())return false;capture.resume();resumeRequested=false;return true;}
     public void startScreen(int result,Intent permission){Session owner=active;if(owner==null||!owner.ready||!owner.lan||capture!=null)return;
         try{
+            cancelInput("screen-changed");needsScreenPermission=false;resumeRequested=false;
             if(Build.VERSION.SDK_INT>=29)startForeground(647,foregroundNote,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE|ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
-            capture=new ScreenCapture(this,owner);capture.start(result,permission);status="Разрешение получено. Подготавливаем экран в Mouse…";changed();
-        }catch(Exception error){stopScreen("Android не разрешил трансляцию. Нажмите «Показать экран на Mac» и подтвердите системный запрос.");}
+            capture=new ScreenCapture(this,owner);capture.start(result,permission);status=getString(R.string.screen_preparing);changed();
+        }catch(Exception error){captureEnded(capture,true,getString(R.string.screen_denied));}
     }
     void sendScreen(Session owner,Map<String,Object> value){Wire.need(active==owner&&owner.ready&&!owner.closed.get(),"Screen session ended");owner.send(value);}
+    void sendScreen(ScreenCapture source,long generation,Map<String,Object> value){Session owner=source.owner;owner.send(value,()->active==owner&&capture==source&&source.generationIs(generation)&&owner.ready);}
     public void stopScreen(String why){main.post(()->{
-        ScreenCapture old=capture;capture=null;if(old!=null){old.close();Session owner=active;if(owner!=null&&owner.ready&&!owner.closed.get())owner.send(Wire.obj("type","screen-stop"));
-            if(!destroyed&&Build.VERSION.SDK_INT>=29)startForeground(647,foregroundNote,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);}
-        if(!destroyed){status=why;changed();}
+        cancelInput("cancelled");needsScreenPermission=false;resumeRequested=false;ScreenCapture old=capture;capture=null;if(old!=null)old.close();projectionForeground(false);releaseWake();
+        if(ready()&&active.lan){active.send(Wire.obj("type","screen-stop"));screenState("stopped");}
+        if(!destroyed){status=why;refreshControl();changed();}
     });}
+    void captureEnded(ScreenCapture source,boolean permissionRequired,String why){main.post(()->{
+        if(source!=null&&capture!=source)return;cancelInput("screen-changed");ScreenCapture old=capture;capture=null;if(old!=null)old.close();needsScreenPermission=permissionRequired;resumeRequested=permissionRequired;projectionForeground(false);releaseWake();
+        if(ready()&&active.lan){active.send(Wire.obj("type","screen-stop"));screenState(locked()?"locked":permissionRequired?"permission-required":"stopped");}
+        if(!destroyed){status=why;refreshControl();changed();}
+    });}
+    private void projectionForeground(boolean projected){if(!destroyed&&Build.VERSION.SDK_INT>=29)startForeground(647,foregroundNote,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE|(projected?ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION:0));}
+    void screenState(String state){if(ready()&&active.lan)active.send(Wire.obj("type","screen-state","state",state,"needsPermission",needsScreenPermission));}
+    void captureReady(ScreenCapture source){if(capture!=source||locked())return;status=getString(R.string.screen_streaming);resumeRequested=false;screenState("streaming");refreshControl();changed();}
+    private void displayChanged(){boolean now=locked();if(now==lastLocked)return;lastLocked=now;
+        if(now){cancelInput("locked");releaseWake();if(capture!=null)capture.pause();if(ready()&&active.lan)screenState("locked");status=getString(R.string.phone_locked);}
+        else if(capture!=null){capture.resume();status=getString(R.string.phone_unlocked);}
+        else if(needsScreenPermission){resumeRequested=true;screenState("permission-required");status=getString(R.string.projection_stopped);}
+        refreshControl();changed();
+    }
+    void requestScreenResume(){if(!ready()||!active.lan)return;resumeRequested=true;status=locked()?getString(R.string.resume_request_locked):getString(R.string.resume_request);getSystemService(NotificationManager.class).notify(647,new Notification.Builder(this,"port-connection").setSmallIcon(R.drawable.mouseport_notification).setContentTitle(getString(R.string.resume_notification_title)).setContentText(getString(R.string.resume_notification_body)).setOngoing(true).setContentIntent(PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());changed();}
+    public void controlConsent(boolean enabled){if(!ready()||!active.lan)enabled=false;controlConsent=enabled;if(!enabled)cancelInput("consent-required");refreshControl();changed();}
+    public void keepAwake(boolean enabled){keepAwakeChoice=enabled&&ready()&&active.lan;refreshControl();changed();}
+    void accessibilityChanged(boolean available){main.post(()->{if(!available){controlConsent=false;cancelInput("accessibility-unavailable");}refreshControl();changed();});}
+    void cancelInput(String reason){inputEpoch++;PortAccessibility accessibility=PortAccessibility.current();if(accessibility!=null)accessibility.cancelInput(reason);}
+    @SuppressWarnings("deprecation") private void updateWake(){boolean wanted=keepAwakeChoice&&ready()&&active.lan&&screenSharing()&&!locked();
+        if(!wanted){releaseWake();return;}if(screenWakeLock==null){screenWakeLock=getSystemService(PowerManager.class).newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK,"Mouse:PortVisibleScreen");screenWakeLock.setReferenceCounted(false);}
+        if(!screenWakeLock.isHeld()||SystemClock.elapsedRealtime()>=wakeRenewAt){screenWakeLock.acquire(120000);wakeRenewAt=SystemClock.elapsedRealtime()+60000;}
+    }
+    private void releaseWake(){if(screenWakeLock!=null&&screenWakeLock.isHeld())screenWakeLock.release();wakeRenewAt=0;}
+    void refreshControl(){if(Looper.myLooper()!=Looper.getMainLooper()){main.post(this::refreshControl);return;}if(destroyed)return;updateWake();boolean isLocked=locked(),available=PortAccessibility.current()!=null,screenReady=screenSharing()&&!isLocked;
+        Map<String,Object> state=Wire.obj("type","control-state","available",available,"consent",controlConsent,"enabled",ready()&&active.lan&&controlConsent&&available&&screenReady,"locked",isLocked,"screenReady",screenReady,"needsScreenPermission",needsScreenPermission,"keepAwake",screenWakeLock!=null&&screenWakeLock.isHeld());
+        if(!state.equals(lastControl)){lastControl=state;if(ready()&&active.lan)active.send(state);changed();}
+    }
+    final class InputTicket {
+        final PortService service=PortService.this;final Session owner;final ScreenCapture capture;final long epoch;
+        InputTicket(Session owner,ScreenCapture capture,long epoch){this.owner=owner;this.capture=capture;this.epoch=epoch;}
+        String reason(){String reason=InputProtocol.gate(active==owner&&!owner.closed.get(),owner.ready&&owner.lan,controlConsent,PortAccessibility.current()!=null,locked(),capture!=null&&capture==PortService.this.capture&&capture.screenReady());if(!reason.equals("ok"))return reason;if(!capture.sameDisplay())return"screen-changed";return epoch==inputEpoch?"ok":"cancelled";}
+    }
     public void approve(){Session session=active;if(session!=null)session.approve();}
-    public void reject(){disconnect("Коды не совпали. Соединение отклонено.");}
+    public void reject(){disconnect(getString(R.string.codes_rejected));}
     public void disconnect(String why){connectingLan=false;try{if(pendingLan!=null)pendingLan.close();}catch(IOException ignored){}Session s=active;if(s!=null)s.close(why);else reset(why);}
-    private void reset(String why){main.post(()->{if(active!=null)return;notificationConsent=callConsent=clipboardConsent=automaticLinks=false;
+    private void reset(String why){main.post(()->{if(active!=null)return;cancelInput("stale-session");controlConsent=keepAwakeChoice=needsScreenPermission=resumeRequested=false;lastControl=null;releaseWake();notificationConsent=callConsent=clipboardConsent=automaticLinks=false;
         requestedNotifications=requestedCalls=false;unregisterCalls();if(capture!=null){ScreenCapture old=capture;capture=null;old.close();}if(web!=null)web.reset();sas="";phase="waiting";status=why;changed();});}
     boolean ready(){Session s=active;return s!=null&&s.ready&&!s.closed.get();}
     String peerId(){Session s=active;return s!=null?s.crypto.peerDeviceId():"";}
@@ -132,6 +181,8 @@ public final class PortService extends Service {
     public void automaticLinks(boolean enable){automaticLinks=enable;if(web!=null)web.settings();changed();}
     private boolean lastNotifications=false,lastCalls=false;
     public void refreshCapabilities(){
+        displayChanged();refreshControl();
+        if(capture!=null&&capture.screenReady()&&!capture.sameDisplay())captureEnded(capture,true,getString(R.string.screen_size_changed));
         boolean n=ready()&&requestedNotifications&&notificationConsent&&notificationsGranted(),c=ready()&&requestedCalls&&callConsent&&callsGranted();
         if(c&&oldCalls==null&&modernCalls==null)registerCalls();if(!c)unregisterCalls();
         c=c&&(oldCalls!=null||modernCalls!=null);
@@ -150,34 +201,44 @@ public final class PortService extends Service {
     private final class CallListener extends TelephonyCallback implements TelephonyCallback.CallStateListener {public void onCallStateChanged(int state){callState(state);}}
     void webReady(){Session s=active;if(s!=null)s.maybeReady();}
     void webSignal(Map<String,Object> value){Session s=active;if(s!=null&&s.ready)s.send(value);}
-    @Override public void onDestroy(){destroyed=true;current=null;connectingLan=false;main.removeCallbacks(permissionMonitor);try{unregisterReceiver(screenLock);}catch(IllegalArgumentException ignored){}Session s=active;if(s!=null)s.close("Port закрыт");if(capture!=null){capture.close();capture=null;}try{if(server!=null)server.close();if(pendingLan!=null)pendingLan.close();}catch(IOException ignored){}network.shutdownNow();lanNetwork.shutdownNow();unregisterCalls();if(web!=null)web.destroy();observer=null;super.onDestroy();}
+    @Override public void onDestroy(){cancelInput("stale-session");controlConsent=false;releaseWake();destroyed=true;current=null;connectingLan=false;main.removeCallbacks(permissionMonitor);try{unregisterReceiver(screenLock);}catch(IllegalArgumentException ignored){}Session s=active;if(s!=null)s.close(getString(R.string.app_closed));if(capture!=null){capture.close();capture=null;}try{if(server!=null)server.close();if(pendingLan!=null)pendingLan.close();}catch(IOException ignored){}network.shutdownNow();lanNetwork.shutdownNow();unregisterCalls();if(web!=null)web.destroy();observer=null;super.onDestroy();}
 
     final class Session {
         final Socket socket;final boolean lan;final SecurePeer crypto;final BufferedOutputStream output;final AtomicBoolean closed=new AtomicBoolean();
         final ThreadPoolExecutor outbound=new ThreadPoolExecutor(1,1,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(64));
         final long deadline=SystemClock.elapsedRealtime()+120000;
         volatile boolean localApproved=false,remoteApproved=false,ready=false;
-        final Runnable expiry=()->{if(!ready)close("Время подтверждения истекло. Подключитесь снова.");};
+        final LinkedHashSet<String> inputIds=new LinkedHashSet<>();
+        final java.util.concurrent.atomic.AtomicInteger queuedInputs=new java.util.concurrent.atomic.AtomicInteger();
+        final Runnable expiry=()->{if(!ready)close(getString(R.string.approval_expired_retry));};
         Session(Socket socket,boolean lan)throws Exception{this.socket=socket;this.lan=lan;crypto=new SecurePeer(true);output=new BufferedOutputStream(socket.getOutputStream());main.postDelayed(expiry,120000);}
-        void begin(){main.post(()->{if(active!=this||closed.get())return;notificationConsent=callConsent=clipboardConsent=automaticLinks=false;requestedNotifications=requestedCalls=false;lastNotifications=lastCalls=false;unregisterCalls();if(web!=null)web.reset();});}
+        void begin(){main.post(()->{if(active!=this||closed.get())return;cancelInput("stale-session");controlConsent=keepAwakeChoice=needsScreenPermission=resumeRequested=false;lastControl=null;releaseWake();notificationConsent=callConsent=clipboardConsent=automaticLinks=false;requestedNotifications=requestedCalls=false;lastNotifications=lastCalls=false;unregisterCalls();if(web!=null)web.reset();});}
         void run(){try{BufferedInputStream input=new BufferedInputStream(socket.getInputStream());String first=Wire.line(input,Wire.MAX_HELLO);Wire.need(first!=null,"Missing hello");crypto.acceptHello(Wire.parse(first,Wire.MAX_HELLO));raw(crypto.hello());
-            main.post(()->{if(active!=this||closed.get())return;sas=crypto.sas();phase="approval";status="Сравните шесть цифр с Mouse на вашем Mac.";changed();});
+            main.post(()->{if(active!=this||closed.get())return;sas=crypto.sas();phase="approval";status=getString(R.string.compare_six_digits);changed();});
             String line;while(!closed.get()&&(line=Wire.line(input,Wire.MAX_LINE))!=null){Map<String,Object> payload=crypto.open(Wire.parse(line,Wire.MAX_LINE));receive(payload);}
-        }catch(Exception e){/* Protocol details and payloads are deliberately not logged. */}finally{close("Соединение с Mouse закрыто.");}}
+        }catch(Exception e){/* Protocol details and payloads are deliberately not logged. */}finally{close(getString(R.string.mouse_connection_closed));}}
         synchronized void raw(Map<String,Object> value)throws Exception{Wire.need(!closed.get(),"Closed socket");byte[] bytes=Wire.bytes(Wire.json(value));Wire.need(bytes.length<=Wire.MAX_LINE,"Oversized outbound message");output.write(bytes);output.write(10);output.flush();}
-        void send(Map<String,Object> value){if(closed.get())return;try{outbound.execute(()->{if(closed.get())return;try{raw(crypto.seal(value));}catch(Exception e){close("Защищённое соединение прервано.");}});}catch(java.util.concurrent.RejectedExecutionException e){close("Очередь защищённого соединения превышена.");}}
+        void send(Map<String,Object> value){send(value,()->true);}
+        void send(Map<String,Object> value,BooleanSupplier valid){if(closed.get())return;try{outbound.execute(()->{if(closed.get()||!valid.getAsBoolean())return;try{raw(crypto.seal(value));}catch(Exception e){close(getString(R.string.secure_connection_interrupted));}});}catch(java.util.concurrent.RejectedExecutionException e){close(getString(R.string.secure_queue_full));}}
         void approve(){if(closed.get()||active!=this||SystemClock.elapsedRealtime()>deadline||localApproved)return;localApproved=true;send(Wire.obj("type","approve"));maybeReady();changed();}
         synchronized void maybeReady(){if(closed.get()||ready||!localApproved||!remoteApproved||web==null||!web.loaded)return;
-            if(SystemClock.elapsedRealtime()>deadline){close("Время подтверждения истекло.");return;}ready=true;main.removeCallbacks(expiry);try{socket.setSoTimeout(0);}catch(IOException e){close("Соединение закрыто.");return;}
-            main.post(()->{if(active!=this||closed.get())return;phase="connected";status=lan?"Коды подтверждены. Нажмите «Показать экран на Mac».":"Коды подтверждены. Разрешения ниже выключены, пока вы их не включите.";web.start(crypto.peerDeviceId());send(capabilities("ready",false,false));refreshCapabilities();changed();});}
+            if(SystemClock.elapsedRealtime()>deadline){close(getString(R.string.approval_expired));return;}ready=true;main.removeCallbacks(expiry);try{socket.setSoTimeout(0);}catch(IOException e){close(getString(R.string.connection_closed));return;}
+            main.post(()->{if(active!=this||closed.get())return;phase="connected";status=lan?getString(R.string.approved_share_screen):getString(R.string.approved_permissions_off);web.start(crypto.peerDeviceId());send(capabilities("ready",false,false));lastControl=null;refreshCapabilities();changed();});}
         void receive(Map<String,Object> value){String type=Wire.string(value.get("type"),32);
-            if(!remoteApproved){Wire.keys(value,"type");Wire.need(type.equals("approve")||type.equals("reject"),"Approval must be first");Wire.need(SystemClock.elapsedRealtime()<=deadline,"Handshake expired");if(type.equals("reject")){close("Mouse отклонил соединение.");return;}remoteApproved=true;maybeReady();return;}
+            if(!remoteApproved){Wire.keys(value,"type");Wire.need(type.equals("approve")||type.equals("reject"),"Approval must be first");Wire.need(SystemClock.elapsedRealtime()<=deadline,"Handshake expired");if(type.equals("reject")){close(getString(R.string.mouse_rejected));return;}remoteApproved=true;maybeReady();return;}
             Wire.need(ready,"Both visible approvals are required");
+            if(type.equals("input")){Wire.need(lan,"Input requires LAN");String id=Wire.id(value.get("id"));if(inputIds.contains(id)){send(InputProtocol.result(id,"invalid-input"));return;}inputIds.add(id);if(inputIds.size()>2048)inputIds.remove(inputIds.iterator().next());
+                final InputProtocol.Request request;try{request=InputProtocol.parse(value);}catch(IllegalArgumentException error){send(InputProtocol.result(id,"invalid-input"));return;}
+                if(queuedInputs.incrementAndGet()>16){queuedInputs.decrementAndGet();send(InputProtocol.result(id,"busy"));return;}
+                final ScreenCapture requestedCapture=capture;final long requestedEpoch=inputEpoch;
+                main.post(()->{queuedInputs.decrementAndGet();InputTicket ticket=new InputTicket(this,requestedCapture,requestedEpoch);String reason=ticket.reason();if(!reason.equals("ok")){send(InputProtocol.result(id,reason));return;}PortAccessibility accessibility=PortAccessibility.current();accessibility.execute(ticket,request,result->{if(active==this&&ready&&!closed.get())send(InputProtocol.result(id,result));});});return;}
+            if(type.equals("input-cancel")){Wire.keys(value,"type");Wire.need(lan,"Input requires LAN");main.post(()->{if(active==this&&!closed.get())cancelInput("cancelled");});return;}
+            if(type.equals("screen-resume")){Wire.keys(value,"type");Wire.need(lan,"Screen requires LAN");main.post(()->{if(active==this&&!closed.get())requestScreenResume();});return;}
             if(type.equals("screen-ready")){Wire.keys(value,"type");main.post(()->{if(active==this&&!closed.get()&&capture!=null)capture.ready();});return;}
-            if(type.equals("screen-stop")){Wire.keys(value,"type");main.post(()->{if(active==this&&!closed.get())stopScreen("Трансляция остановлена в Mouse.");});return;}
-            if(type.equals("consent")){Wire.keys(value,"type","notifications","calls");boolean n=Wire.bool(value.get("notifications")),c=Wire.bool(value.get("calls"));main.post(()->{if(active!=this||closed.get())return;boolean initial=n&&!requestedNotifications;requestedNotifications=n;requestedCalls=c;refreshCapabilities();if(initial&&notificationConsent&&notificationsGranted())PortNotifications.initial();status="Выберите нужные разрешения на телефоне. Выключенные на Mac возможности не передаются.";changed();});return;}
+            if(type.equals("screen-stop")){Wire.keys(value,"type");main.post(()->{if(active==this&&!closed.get())stopScreen(getString(R.string.screen_stopped_by_mac));});return;}
+            if(type.equals("consent")){Wire.keys(value,"type","notifications","calls");boolean n=Wire.bool(value.get("notifications")),c=Wire.bool(value.get("calls"));main.post(()->{if(active!=this||closed.get())return;boolean initial=n&&!requestedNotifications;requestedNotifications=n;requestedCalls=c;refreshCapabilities();if(initial&&notificationConsent&&notificationsGranted())PortNotifications.initial();status=getString(R.string.choose_permissions);changed();});return;}
             if(type.equals("rtc")){validateRtc(value);main.post(()->{if(active==this&&ready&&!closed.get()&&web!=null)web.signal(value);});return;}
-            if(type.equals("reject")){Wire.keys(value,"type");close("Mouse отключился.");return;}
+            if(type.equals("reject")){Wire.keys(value,"type");close(getString(R.string.mouse_disconnected));return;}
             throw new IllegalArgumentException("Unknown encrypted message");
         }
         void close(String why){if(!closed.compareAndSet(false,true))return;main.removeCallbacks(expiry);ready=false;outbound.shutdownNow();try{socket.close();}catch(IOException ignored){}crypto.close();main.post(()->{if(capture!=null&&capture.owner==this){ScreenCapture old=capture;capture=null;old.close();if(!destroyed&&Build.VERSION.SDK_INT>=29)startForeground(647,foregroundNote,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);}});if(active==this){active=null;reset(why);}}

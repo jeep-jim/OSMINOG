@@ -9,11 +9,12 @@ const {homedir} = require('node:os');
 const path = require('node:path');
 const {createHash, randomBytes} = require('node:crypto');
 const P = require('./mouse-port-scrcpy.cjs');
+const {WirelessDevices, localEndpoint} = require('./mouse-port-wireless.cjs');
 
 const SERVER_SHA = '764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536';
 const SERVER_BYTES = 733930;
 const MAX_PENDING_FRAMES = 12, MAX_PENDING_BYTES = 16 * 1024 * 1024;
-const SERIAL = /^[A-Za-z0-9_.:=+-]{1,200}$/;
+const SERIAL = /^[A-Za-z0-9_.:=+\[\]%-]{1,200}$/;
 const QUALITY = Object.freeze({economy: {maxSize: 1024, bitRate: 2_000_000, maxFps: 30}, balanced: {maxSize: 1600, bitRate: 6_000_000, maxFps: 60}, detail: {maxSize: 2560, bitRate: 12_000_000, maxFps: 60}});
 function fail(message) { return Error(message); }
 function shellQuote(value) { return "'" + String(value).replace(/'/g, "'\\''") + "'"; }
@@ -26,7 +27,8 @@ function parseDevices(output) {
     if (!SERIAL.test(serial || '') || !['device', 'offline', 'unauthorized', 'no'].includes(state)) continue;
     if (ids.has(serial)) throw fail('ADB вернул неоднозначное устройство.'); ids.add(serial);
     const model = fields.find(value => value.startsWith('model:'))?.slice(6).replace(/_/g, ' ').slice(0, 80) || 'Android';
-    rows.push({id: serial, name: model, state: state === 'no' ? 'permission-denied' : state, authorized: state === 'device'});
+    const transport = /^emulator-\d+$/.test(serial) ? 'emulator' : /^(?:[0-9.]+|\[[^\]]+\]):[0-9]+$/.test(serial) || /\._adb(?:-tls-connect)?\._tcp\.?$/.test(serial) ? 'wifi' : 'usb';
+    rows.push({id: serial, name: model, state: state === 'no' ? 'permission-denied' : state, authorized: state === 'device', transport});
     if (rows.length > 100) throw fail('Слишком много устройств ADB.');
   }
   return rows;
@@ -105,18 +107,29 @@ async function findTools({resourcesPath = process.resourcesPath, runner = new Ad
 
 class AndroidPort extends EventEmitter {
   constructor({runner = new AdbRunner(), resolveTools, connect = createConnection, random = randomBytes,
-    now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout, resourcesPath = process.resourcesPath} = {}) {
+    now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout, resourcesPath = process.resourcesPath, deviceStorePath} = {}) {
     super(); Object.assign(this, {runner, dial: connect, random, now, setTimer, clearTimer});
     this.resolveTools = resolveTools || (() => findTools({resourcesPath, runner}));
-    this.session = null; this.disposed = false; this.generation = 0; this.tools = null;
+    this.session = null; this.disposed = false; this.generation = 0; this.tools = null; this.stopPromise = Promise.resolve();
+    this.wireless = new WirelessDevices({runner, resolveTools: this.resolveTools, parseDevices, deviceStorePath, now, setTimer, clearTimer});
   }
   async devices() {
     if (this.disposed) throw fail('Порт закрыт.');
     const tools = await this.resolveTools();
     const value = await this.runner.run(tools.adb, ['devices', '-l'], {timeout: 10000});
     if (this.disposed) throw fail('Порт закрыт.');
-    this.tools = tools; return {devices: parseDevices(value.stdout), version: tools.version};
+    const savedDevices = await this.wireless.savedDevices();
+    if (this.disposed) throw fail('Порт закрыт.');
+    this.tools = tools; return {devices: parseDevices(value.stdout), savedDevices, version: tools.version};
   }
+  async _wirelessAction(method, id) {
+    const generation = this.generation + 1; await this.stop('wireless-' + method);
+    if (this.disposed || generation !== this.generation) throw fail('Подключение Android отменено.');
+    return this.wireless[method](id);
+  }
+  prepareWireless(deviceId) { return this._wirelessAction('prepareWireless', deviceId); }
+  reconnect(savedId) { return this._wirelessAction('reconnect', savedId); }
+  forget(savedId) { return this._wirelessAction('forget', savedId); }
   _current(s) { return !this.disposed && this.session === s && !s.abort.signal.aborted; }
   _assert(s) { if (!this._current(s)) throw fail('Сеанс Android уже изменился.'); }
   async _run(s, args, options) { this._assert(s); const out = await this.runner.run(s.tools.adb, ['-s', s.serial, ...args], {...options, signal: s.abort.signal}); this._assert(s); return out; }
@@ -143,8 +156,9 @@ class AndroidPort extends EventEmitter {
     if (s.pending.size >= MAX_PENDING_FRAMES || s.pendingBytes >= MAX_PENDING_BYTES / 2) s.video?.pause();
     this.emit('video', {captureId: s.captureId, sequence, ...value});
   }
-  async connectDevice({deviceId, captureId, quality = 'balanced'}) {
-    if (this.disposed || !SERIAL.test(deviceId || '') || typeof captureId !== 'string' || !captureId || !Object.hasOwn(QUALITY, quality)) throw fail('Недопустимое подключение Android.');
+  async connectDevice({deviceId, captureId, quality = 'balanced', screenOff = true}) {
+    if (this.disposed || !SERIAL.test(deviceId || '') || typeof captureId !== 'string' || !captureId || !Object.hasOwn(QUALITY, quality) || typeof screenOff !== 'boolean') throw fail('Недопустимое подключение Android.');
+    if (/^(?:[0-9.]+|\[[^\]]+\]):[0-9]+$/.test(deviceId) && !localEndpoint(deviceId)) throw fail('Подключение разрешено только к Android в локальной сети.');
     const generation = this.generation + 1;
     await this.stop('replaced');
     if (this.disposed || generation !== this.generation) throw fail('Подключение Android отменено.');
@@ -153,12 +167,14 @@ class AndroidPort extends EventEmitter {
     const s = {serial: deviceId, captureId, quality, tools, abort: new AbortController(), generation,
       scid: (this.random(4).readUInt32BE(0) & 0x7fffffff).toString(16).padStart(8, '0'),
       port: null, forwards: new Set(), child: null, childClosed: false, video: null, control: null, sequence: 0, pending: new Map(), pendingBytes: 0,
-      width: 0, height: 0, touch: null, inputSequence: 0, clipboardSequence: 0n, clipboardWaits: new Map(), clipboardRead: null, started: this.now(), stopped: false};
+      width: 0, height: 0, touch: null, keys: new Map(), screenOffRequested: false, inputSequence: 0, clipboardSequence: 0n, clipboardWaits: new Map(), clipboardRead: null, started: this.now(), stopped: false};
     this.session = s;
     s.remote = '/data/local/tmp/mouse-port-' + s.scid + '.jar';
     try {
       const list = await this._run(s, ['devices', '-l']);
-      if (!parseDevices(list.stdout).some(d => d.id === s.serial && d.authorized)) throw fail('Разрешите этому Mac отладку на выбранном Android.');
+      const selected = parseDevices(list.stdout).find(d => d.id === s.serial && d.authorized);
+      if (!selected) throw fail('Разрешите этому Mac отладку на выбранном Android.');
+      if (selected.transport === 'wifi') { await this.wireless.rememberConnected(s.serial); this._assert(s); }
       await this._run(s, ['push', tools.server, s.remote], {timeout: 20000});
       s.port = await this._forward(s, 'localabstract:scrcpy_' + s.scid); this._assert(s);
       this._startServer(s);
@@ -187,9 +203,10 @@ class AndroidPort extends EventEmitter {
       s.control.on('data', value => { try { controlReader.push(value); } catch (e) { void this._fail(s, e); } });
       this._watchSocket(s, s.control);
       s.control.resume();
+      if (screenOff) this.displayPower({captureId, off: true});
       video.socket.resume();
-      this.emit('connected', {captureId, deviceId, quality, version: P.VERSION});
-      return {deviceId, captureId, quality, version: P.VERSION};
+      this.emit('connected', {captureId, deviceId, quality, screenOff, version: P.VERSION});
+      return {deviceId, captureId, quality, screenOff, version: P.VERSION};
     } catch (error) { if (this.session === s) await this.stop('connect-failed'); throw error; }
   }
   _startServer(s) {
@@ -197,7 +214,7 @@ class AndroidPort extends EventEmitter {
     const args = ['-s', s.serial, 'shell', 'CLASSPATH=' + s.remote, 'app_process', '/', 'com.genymobile.scrcpy.Server', P.VERSION,
       'scid=' + s.scid, 'log_level=warn', 'video=true', 'video_codec=h264', 'audio=false', 'control=true', 'tunnel_forward=true',
       'max_size=' + q.maxSize, 'video_bit_rate=' + q.bitRate, 'max_fps=' + q.maxFps,
-      'clipboard_autosync=false', 'cleanup=true', 'power_on=true', 'send_device_meta=true', 'send_dummy_byte=true', 'send_stream_meta=true', 'send_frame_meta=true'];
+      'clipboard_autosync=false', 'cleanup=true', 'power_on=true', 'keep_active=true', 'send_device_meta=true', 'send_dummy_byte=true', 'send_stream_meta=true', 'send_frame_meta=true'];
     const child = this.runner.spawn(s.tools.adb, args, {shell: false, stdio: ['ignore', 'pipe', 'pipe'], env: {...this.runner.env}, windowsHide: true});
     s.child = child;
     // Keep neither typed text nor server diagnostics in product logs. Drain a
@@ -262,19 +279,48 @@ class AndroidPort extends EventEmitter {
     const position = s.touch; s.touch = null;
     try { if (!s.control?.destroyed) s.control.write(P.touch({...position, action: 'cancel'})); } catch {}
   }
+  _cancelKeys(s) {
+    for (const [key, modifiers] of s.keys) { try { if (!s.control?.destroyed) s.control.write(P.key(key, false, modifiers)); } catch {} }
+    s.keys.clear();
+  }
+  displayPower({captureId, off}) {
+    const s = this.session;
+    if (!s || s.captureId !== captureId || typeof off !== 'boolean') throw fail('Экран относится к другому сеансу Android.');
+    const result = this._write(s, P.displayPower(!off)); s.screenOffRequested = off;
+    // This is the requested mode, not a fabricated hardware acknowledgement.
+    this.emit('display', {captureId, screenOff: off}); return {...result, screenOff: off};
+  }
   input(args) {
     const s = this.session;
     if (!s || args.captureId !== s.captureId || !Number.isSafeInteger(args.sequence) || args.sequence <= s.inputSequence) throw fail('Управление относится к другому сеансу.');
     this._assert(s);
     let result;
     if (args.kind === 'key') {
-      if (!['back', 'home', 'recents', 'sleep', 'wake', 'enter', 'backspace'].includes(args.key)) throw fail('Недопустимая клавиша Android.');
-      this._write(s, P.key(args.key, true)); result = this._write(s, P.key(args.key, false));
+      if (args.key === 'sleep' || args.key === 'wake') result = this.displayPower({captureId: args.captureId, off: args.key === 'sleep'});
+      else {
+        if (args.down != null && typeof args.down !== 'boolean') throw fail('Недопустимая клавиша Android.');
+        const modifiers = {repeat: args.repeat ?? 0, metastate: args.metastate ?? 0};
+        const press = P.key(args.key, true, modifiers), release = P.key(args.key, false, modifiers);
+        if (args.down == null) { this._write(s, press); result = this._write(s, release); }
+        else { result = this._write(s, args.down ? press : release); if (args.down) s.keys.set(args.key, modifiers); else s.keys.delete(args.key); }
+      }
     } else if (args.kind === 'touch') {
       if (args.width !== s.width || args.height !== s.height || args.action === 'down' && s.touch || args.action !== 'down' && !s.touch) throw fail('Размер или жест Android уже изменился.');
       const value = P.touch(args); result = this._write(s, value);
       s.touch = args.action === 'up' || args.action === 'cancel' ? null : {x: args.x, y: args.y, width: args.width, height: args.height};
-    } else if (args.kind === 'text') result = this._write(s, P.text(args.text));
+    } else if (args.kind === 'scroll') {
+      if (args.width !== s.width || args.height !== s.height) throw fail('Размер Android уже изменился.');
+      result = this._write(s, P.scroll(args));
+    } else if (args.kind === 'unicode') {
+      if (typeof args.text !== 'string' || !args.text || Buffer.byteLength(args.text, 'utf8') > 4096) throw fail('Недопустимый текст Android.');
+      // Validate before reserving the common sequence. A failed/timed-out ACK
+      // must not make the same paste replayable on the next input request.
+      P.clipboard(args.text, 1n, true); s.inputSequence = args.sequence;
+      return this.clipboard({captureId: args.captureId, direction: 'write', text: args.text, paste: true});
+    } else if (args.kind === 'text') {
+      if (typeof args.text !== 'string' || /[^\x20-\x7e\r\n\t]/.test(args.text)) throw fail('Для Unicode используйте ввод текста Android.');
+      result = this._write(s, P.text(args.text));
+    }
     else throw fail('Недопустимый ввод Android.');
     s.inputSequence = args.sequence;
     return result;
@@ -341,11 +387,29 @@ class AndroidPort extends EventEmitter {
     this.emit('fault', {captureId: s.captureId, message: error.message});
     await stopping;
   }
-  async stop(reason = 'user') {
+  stop(reason = 'user') {
     const s = this.session; this.generation++;
-    if (!s) return false;
+    const wirelessDone = this.wireless.cancel();
+    if (!s) { this.stopPromise = Promise.all([this.stopPromise, wirelessDone]).then(() => false); return this.stopPromise; }
     this.session = null; s.stopped = true;
-    this._cancelTouch(s); s.abort.abort(); s.video?.destroy(); s.control?.destroy(); s.reader?.end(); s.controlReader?.end();
+    s.abort.abort();
+    const previous = this.stopPromise;
+    this.stopPromise = Promise.all([previous.catch(() => {}), wirelessDone]).then(() => this._stopSession(s, reason));
+    return this.stopPromise;
+  }
+  async _stopSession(s, reason) {
+    this._cancelTouch(s); this._cancelKeys(s); s.abort.abort();
+    // Flush display restoration before destroying the control socket. Upstream
+    // cleanup=true remains the fallback for a broken wire or killed process.
+    if (s.screenOffRequested && s.control && !s.control.destroyed) {
+      await new Promise(resolve => {
+        let finished = false, timer;
+        const done = () => { if (finished) return; finished = true; this.clearTimer(timer); resolve(); };
+        timer = this.setTimer(done, 200);
+        try { s.control.write(P.displayPower(true), done); } catch { done(); }
+      });
+    }
+    s.video?.destroy(); s.control?.destroy(); s.reader?.end(); s.controlReader?.end();
     const error = fail('Подключение Android завершено.');
     if (s.clipboardRead) { this.clearTimer(s.clipboardRead.timer); s.clipboardRead.reject(error); s.clipboardRead = null; }
     for (const waiter of s.clipboardWaits.values()) { this.clearTimer(waiter.timer); waiter.reject(error); } s.clipboardWaits.clear(); s.pending.clear();
@@ -361,7 +425,7 @@ class AndroidPort extends EventEmitter {
     this.emit('ended', {captureId: s.captureId, reason});
     await Promise.all(cleanup); return true;
   }
-  async dispose() { if (this.disposed) return; this.disposed = true; await this.stop('disposed'); this.removeAllListeners(); }
+  async dispose() { if (this.disposed) return; this.disposed = true; this.wireless.dispose(); await this.stop('disposed'); this.removeAllListeners(); }
 }
 
 module.exports = {AndroidPort, AdbRunner, findTools, parseDevices, safeURL, shellQuote, QUALITY, SERVER_SHA, SERVER_BYTES};

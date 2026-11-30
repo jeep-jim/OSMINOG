@@ -6,6 +6,9 @@ if(!isMac&&!isWindows&&!isLinux)throw Error('Mouse Browser supports macOS, Windo
 if(isLinux&&process.arch!=='x64')throw Error('This Mouse Browser Linux build requires x64');
 if(isWindows&&process.arch!=='x64')throw Error('This Mouse Browser Windows build requires x64');
 app.setName('Mouse');
+// Port carries scrcpy video between main and the sandboxed renderer over a
+// loopback-only WebRTC peer. No STUN/TURN or external listener is involved.
+if(isMac)app.commandLine.appendSwitch('allow-loopback-in-peer-connection');
 // Apply before ready so native root/nested page scrollbars stay hidden.
 require('./mouse-scrollbars.cjs').configure(app);
 if(isLinux)require('./mouse-linux-compat.cjs').configure(app);

@@ -8,7 +8,7 @@ async function packageInfo(resourcesPath) {
   const root = path.join(resourcesPath, 'port-tools'), file = path.join(root, 'companion-build.json');
   const stat = await fs.lstat(file); if (!stat.isFile() || stat.size < 1 || stat.size > 65536) throw Error('Неверный манифест компаньона.');
   const value = JSON.parse(await fs.readFile(file, 'utf8'));
-  if (value.schema !== 1 || value.packageName !== 'black.mouse.port' || value.versionCode !== 648 || value.versionName !== '6.0.48' || value.apk?.file !== 'companion-unsigned.apk' || !Number.isSafeInteger(value.apk.bytes) || value.apk.bytes < 1 || value.apk.bytes > MAX_APK || !/^[a-f0-9]{64}$/.test(value.apk.sha256)) throw Error('Пакет компаньона не соответствует Mouse 6.0.48.');
+  if (value.schema !== 1 || value.packageName !== 'black.mouse.port' || value.versionCode !== 649 || value.versionName !== '6.0.49' || value.apk?.file !== 'companion-unsigned.apk' || !Number.isSafeInteger(value.apk.bytes) || value.apk.bytes < 1 || value.apk.bytes > MAX_APK || !/^[a-f0-9]{64}$/.test(value.apk.sha256)) throw Error('Пакет компаньона не соответствует Mouse 6.0.49.');
   const unsignedApk = path.join(root, value.apk.file), apkStat = await fs.lstat(unsignedApk);
   if (!apkStat.isFile() || apkStat.size !== value.apk.bytes) throw Error('Пакет компаньона повреждён.');
   const raw = await fs.readFile(unsignedApk);
@@ -28,7 +28,7 @@ async function installCompanion({resourcesPath, directory, sign, android, captur
     const raw = await fs.readFile(outputApk); check();
     if (raw.length !== signed.bytes || createHash('sha256').update(raw).digest('hex') !== signed.sha256) throw Error('Подписанный пакет компаньона не прошёл проверку.');
     await android.installCompanion({captureId, signedApk: outputApk}); check();
-    return {installed: true, packageName: 'black.mouse.port', versionCode: 648, certificateSha256: signed.certificateSha256, sha256: signed.sha256};
+    return {installed: true, packageName: 'black.mouse.port', versionCode: 649, certificateSha256: signed.certificateSha256, sha256: signed.sha256};
   } finally { await fs.unlink(outputApk).catch(() => {}); }
 }
 module.exports = {packageInfo, installCompanion, MAX_APK};

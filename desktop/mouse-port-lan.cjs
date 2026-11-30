@@ -11,6 +11,7 @@ const path = require('node:path');
 const {randomBytes, randomUUID, timingSafeEqual, createHash} = require('node:crypto');
 const {PortCompanion} = require('./mouse-port-companion.cjs');
 const {packageInfo, MAX_APK} = require('./mouse-port-install.cjs');
+const {connectionPage} = require('./mouse-port-connect-page.cjs');
 const TTL = 10 * 60 * 1000;
 const need = (value, message = 'Недействительное сообщение телефона.') => { if (!value) throw Error(message); };
 const exact = (value, fields) => value && !Array.isArray(value) && Object.keys(value).length === fields.length && fields.every(key => Object.hasOwn(value, key));
@@ -28,7 +29,7 @@ function listen(server, host) { return new Promise((resolve, reject) => { server
 class ScreenFrames {
   constructor() { this.sequence = 0; this.current = null; this.configured = false; }
   accept(value) {
-    if (value.type === 'screen-stop') { need(exact(value, ['type'])); this.current = null; return value; }
+    if (value.type === 'screen-stop') { need(exact(value, ['type'])); this.current = null; this.configured = false; this.sequence = 0; return value; }
     if (value.type === 'screen-config') {
       need(exact(value, ['type','width','height','codec']) && value.codec === 'h264' && [value.width,value.height].every(v => Number.isInteger(v) && v > 0 && v <= 4096));
       need(!this.current); this.sequence = 0; this.configured = true; return {...value};
@@ -51,13 +52,25 @@ class PortLan extends EventEmitter {
   constructor({resourcesPath, directory, sign, isAllowed = () => true, interfaces = os.networkInterfaces, listenServer = listen, companion = new PortCompanion(), now = Date.now} = {}) {
     super(); Object.assign(this,{resourcesPath,directory,sign,isAllowed,interfaces,listenServer,companion,now}); this.generation = 0; this.sockets = new Set(); this.pending = new Map(); this.value = {available:true,status:'idle',qrPayload:null,expiresAt:0,message:''};
     companion.on('change', value => { if (!this.active) return; this.value.companion = value; if (value.status === 'error') this.fail(value.message); else this.publish(); });
-    companion.on('screen', value => { try { need(this.active && this.isAllowed()); const packet = this.frames.accept(value); if (packet) this.emit('screen', packet); } catch { this.fail('Видеопоток телефона прерван. Подключите телефон снова.'); } });
+    companion.on('screen', value => { try {
+      need(this.active && this.isAllowed());
+      if (value.type === 'screen-config') { this.screenPaused = false; this.frames = new ScreenFrames(); }
+      if (value.type === 'screen-frame' && this.screenPaused) return;
+      const packet = this.frames.accept(value);
+      if (value.type === 'screen-stop') this.screenPaused = true;
+      if (packet) this.emit('screen', packet);
+    } catch { this.fail('Видеопоток телефона прерван. Подключите телефон снова.'); } });
+    companion.on('control', value => { if (!this.active) return; this.value.control = value; this.emit('control',value); this.publish(); });
+    companion.on('display-state', value => { if (!this.active) return; this.value.display = value; this.emit('display-state',value); this.publish(); });
+    companion.on('screen-state', value => { if (!this.active) return; this.value.screen = value;
+      if (value.state !== 'streaming') { this.screenPaused = true; this.frames = new ScreenFrames(); }
+      this.emit('screen-state',value); this.publish(); });
   }
   state() { return structuredClone(this.value); }
   publish() { this.emit('change', this.state()); return this.state(); }
   guard(ticket) { need(this.active && ticket === this.generation && this.isAllowed(), 'Подключение телефона отменено.'); }
   async start() {
-    this.stop(); const ticket = this.generation; this.active = true; this.frames = new ScreenFrames(); this.value = {available:true,status:'preparing',qrPayload:null,expiresAt:0,message:'Подготавливаем приложение Port…',companion:this.companion.state()}; this.publish();
+    this.stop(); const ticket = this.generation; this.active = true; this.screenPaused = false; this.frames = new ScreenFrames(); this.value = {available:true,status:'preparing',qrPayload:null,expiresAt:0,message:'Подготавливаем приложение Port…',companion:this.companion.state()}; this.publish();
     let output;
     try {
       const address = lanAddresses(this.interfaces())[0]?.address; need(address, 'Подключите Mac и телефон к одной сети Wi-Fi. Локальный адрес Mac не найден.');
@@ -87,8 +100,8 @@ class PortLan extends EventEmitter {
     if (req.url.endsWith('/Port.apk')) { res.writeHead(200,{...headers,'Content-Type':'application/vnd.android.package-archive','Content-Disposition':'attachment; filename="Port-Mouse.apk"','Content-Length':this.apk.length}); res.end(req.method === 'HEAD' ? undefined : this.apk); return; }
     const link = `mouse-port://connect?host=${this.address}&port=${this.tcpPort}&token=${this.token}`;
     const intent = `intent://connect?host=${this.address}&port=${this.tcpPort}&token=${this.token}#Intent;scheme=mouse-port;package=black.mouse.port;end`;
-    const page = `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Port · Mouse</title><style>:root{color-scheme:light dark}body{font:18px system-ui;background:#101612;color:#f2f5f2;margin:0;padding:32px 24px;max-width:560px}h1{font-size:34px}p{line-height:1.55;color:#cad8ce}a{display:block;background:#80dbad;color:#12261a;padding:18px;border-radius:16px;margin:20px 0;text-decoration:none;font-weight:700}small{line-height:1.5;color:#c0cec5}@media(prefers-color-scheme:light){body{background:#f4f8f5;color:#14251b}p,small{color:#405a49}a{background:#b1edce;color:#123b24}}</style><h1>Телефон в Mouse</h1><p>Mac и Android должны быть в одной сети Wi-Fi. Кабель и режим разработчика не нужны.</p><p>1. Установите приложение Port. Android попросит разрешить установку из этого браузера.</p><a href="${prefix}/Port.apk">Скачать Port для Android</a><p>2. После установки вернитесь сюда и откройте подключение.</p><a href="${intent}">Открыть Port</a><a href="${link}">Открыть через системную ссылку</a><p>3. Сравните код на телефоне и Mac, подтвердите его на обоих устройствах, затем нажмите «Показать экран» на телефоне.</p><small>Это просмотр экрана Android. Телефон сам запрашивает разрешение на трансляцию; её можно остановить в Port. Управление касаниями и звук в этом режиме пока недоступны. Для iPhone это приложение не подходит.</small></html>`;
-    res.writeHead(200,{...headers,'Content-Type':'text/html; charset=utf-8'}); res.end(req.method === 'HEAD' ? undefined : page);
+    const page = connectionPage({prefix,link,intent,acceptLanguage:req.headers['accept-language']});
+    res.writeHead(200,{...headers,'Content-Type':'text/html; charset=utf-8','Vary':'Accept-Language'}); res.end(req.method === 'HEAD' ? undefined : page);
   }
   join(socket) {
     this.sockets.add(socket); socket.on('error',()=>{}); socket.on('close',()=>this.sockets.delete(socket)); socket.setTimeout(5000,()=>socket.destroy());
@@ -102,6 +115,8 @@ class PortLan extends EventEmitter {
   }
   approve(sas) { this.guard(this.generation); this.companion.approve(sas); return this.publish(); }
   ready() { this.guard(this.generation); this.companion.screenReady(); }
+  input(command) { this.guard(this.generation); return this.companion.input(command); }
+  resume() { this.guard(this.generation); return this.companion.screenResume(); }
   closeInvite() { this.token = null; this.apk?.fill(0); this.apk = null; this.http?.close(); this.tcp?.close(); this.value.qrPayload = null; this.value.expiresAt = 0; this.publish(); }
   fail(message) { this.stop(); this.value.status = 'error'; this.value.message = String(message || 'Подключение прервано.').slice(0,300); this.publish(); this.emit('ended',this.value.message); }
   stop() { this.active = false; this.generation++; clearTimeout(this.timer); this.timer = null; this.token = null; this.apk?.fill(0); this.apk = null; this.claimed = false; this.http?.close(); this.tcp?.close(); this.http = this.tcp = null; for (const socket of this.sockets) socket.destroy(); this.sockets.clear(); this.companion.stop('stopped'); this.value = {available:true,status:'idle',qrPayload:null,expiresAt:0,message:''}; return this.publish(); }

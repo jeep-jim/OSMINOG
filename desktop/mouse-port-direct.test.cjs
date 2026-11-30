@@ -4,12 +4,16 @@ const {EventEmitter} = require('node:events');
 const {PortService} = require('./mouse-port.cjs');
 function fixture(t, {companion} = {}) {
   let privateMode = false, count = 0, time = 1000, clipboard = 'Mac text';
-  const sent = [], input = [], clips = [], stops = [], timers = new Map(), ai = [], links = [];
+  const sent = [], input = [], clips = [], stops = [], timers = new Map(), ai = [], links = [], wireless = [], displays = [];
   const android = new EventEmitter();
   Object.assign(android, {
     session: null,
     async devices() { return {devices: [{id: 'phone', name: 'Phone', authorized: true, state: 'device'}, {id: 'blocked', name: 'Phone 2', authorized: false, state: 'unauthorized'}], version: '5.0.1'}; },
     async connectDevice(value) { this.session = {...value}; return value; },
+    async prepareWireless(deviceId) { wireless.push({action: 'setup', deviceId}); return {deviceId: '192.168.1.30:5555', devices: [{id: '192.168.1.30:5555', name: 'Phone', authorized: true, state: 'device', transport: 'tcp'}]}; },
+    async reconnect(deviceId) { wireless.push({action: 'reconnect', deviceId}); return {deviceId: '192.168.1.31:5555', devices: [{id: '192.168.1.31:5555', name: 'Phone', authorized: true, state: 'device', transport: 'tcp'}]}; },
+    async forget(deviceId) { wireless.push({action: 'forget', deviceId}); return {forgotten: true, savedDevices: []}; },
+    async displayPower(value) { displays.push(value); return {queued: true, screenOff: value.off}; },
     async stop(reason) { stops.push(reason); this.session = null; }, async dispose() {},
     ack(value) { return value.sequence === 1; }, input(value) { input.push(value); return {queued: true}; },
     async clipboard(value) { clips.push(value); return value.direction === 'read' ? {text: 'Phone text'} : {acknowledged: true}; }, _cancelTouch() {},
@@ -30,7 +34,7 @@ function fixture(t, {companion} = {}) {
     await service.command('android-connect', args); android.emit('video', {captureId: args.captureId, type: 'frame', sequence: 1, keyFrame: true, pts: 0, data: Buffer.from([1])});
     await service.command('capture-started', {...args, width: 360, height: 640}); return args;
   }
-  return {service, android, sent, input, clips, stops, timers, ai, links, select, live, get clipboard() { return clipboard; }, private(value) { privateMode = value; service.invalidate('private'); }, advance(ms) { time += ms; }};
+  return {service, android, sent, input, clips, stops, timers, ai, links, wireless, displays, select, live, get clipboard() { return clipboard; }, private(value) { privateMode = value; service.invalidate('private'); }, advance(ms) { time += ms; }};
 }
 test('direct selection does not launch ADB or grant macOS display capture; live needs actual packet and renderer frame', async t => {
   const f = fixture(t), selected = await f.select(), args = {id: selected.session.id, captureId: selected.captureId};
@@ -70,6 +74,72 @@ test('stale frames and capture ACKs cannot revive a disconnected adapter', async
   f.android.emit('video', {captureId: args.captureId, type: 'frame', sequence: 2, data: Buffer.from([1])}); assert.equal(f.sent.length, sent);
   assert.deepEqual(await f.service.command('android-frame-ack', {...args, sequence: 1}), {ok: false, stale: true});
   await assert.rejects(f.service.command('capture-started', {...args, width: 1, height: 1}));
+});
+
+test('display-off uses its own control and remains a request rather than hardware proof', async t => {
+  const f = fixture(t), args = await f.live();
+  assert.equal(f.android.session.screenOff, true);
+  assert.equal(f.service.session.phoneDisplay.verified, false);
+  await f.service.command('android-display', {...args, off: false});
+  assert.deepEqual(f.displays, [{captureId: args.captureId, off: false}]);
+  assert.equal(f.input.length, 0, 'display action must not become a sleep key');
+  assert.equal(f.service.session.screenOff, false);
+  await assert.rejects(f.service.command('android-display', {...args, off: 'false'}));
+  await f.service.command('consent', {...args, name: 'input', enabled: false});
+  await assert.rejects(f.service.command('android-display', {...args, off: true}));
+  assert.equal(f.displays.length, 1);
+});
+
+test('view-only capture keeps the physical display on even when screen-off is requested', async t => {
+  const f = fixture(t); await f.service.command('android-devices');
+  const selected = await f.service.command('android-select', {deviceId: 'phone', allowInput: false, screenOff: true});
+  const args = {id: selected.session.id, captureId: selected.captureId};
+  await f.service.command('android-connect', args);
+  assert.equal(f.android.session.screenOff, false);
+});
+
+test('typed Unicode uses phone input only and cannot read or synchronize the Mac clipboard', async t => {
+  const f = fixture(t), args = await f.live();
+  assert.equal(f.service.session.consents.clipboard, false);
+  await f.service.command('android-type', {...args, sequence: 7, text: 'Привет 👋', direction: 'read'});
+  assert.deepEqual(f.input, [{captureId: args.captureId, sequence: 7, kind: 'unicode', text: 'Привет 👋'}]);
+  assert.equal(f.clips.length, 0); assert.equal(f.clipboard, 'Mac text');
+  await assert.rejects(f.service.command('android-paste', {...args, text: 'Unapproved paste'}));
+  f.private(true);
+  await assert.rejects(f.service.command('android-type', {...args, sequence: 8, text: 'Late'}));
+  assert.equal(f.input.length, 1);
+});
+
+test('USB wireless setup requires a fresh selected device and exposes the verified connected endpoint', async t => {
+  const f = fixture(t);
+  await assert.rejects(f.service.command('android-wireless-setup', {deviceId: 'phone'}));
+  await f.service.command('android-devices');
+  await assert.rejects(f.service.command('android-wireless-setup', {deviceId: 'blocked'}));
+  const result = await f.service.command('android-wireless-setup', {deviceId: 'phone'});
+  assert.equal(result.deviceId, '192.168.1.30:5555');
+  const selected = await f.service.command('android-select', {deviceId: result.deviceId, allowInput: true});
+  assert.equal(selected.session.deviceId, result.deviceId);
+  assert.deepEqual(f.wireless, [{action: 'setup', deviceId: 'phone'}]);
+});
+
+test('late Wi-Fi completion after private mode cannot expose devices or select a capture', async t => {
+  const f = fixture(t); await f.service.command('android-devices'); let complete;
+  f.android.prepareWireless = () => new Promise(resolve => { complete = resolve; });
+  const pending = f.service.command('android-wireless-setup', {deviceId: 'phone'});
+  const rejected = assert.rejects(pending, /отменено/);
+  await assert.rejects(f.service.command('android-reconnect', {deviceId: 'saved-phone'}), /Дождитесь/);
+  f.private(true); complete({deviceId: '192.168.1.30:5555', devices: [{id: '192.168.1.30:5555', authorized: true}]});
+  await rejected;
+  assert.equal(f.service.devices.has('192.168.1.30:5555'), false);
+  assert.equal(f.service.androidSetupBusy, false);
+});
+
+test('saved-device reconnect and forgetting use stored identity, never arbitrary renderer shell arguments', async t => {
+  const f = fixture(t);
+  const result = await f.service.command('android-reconnect', {deviceId: 'saved-phone', endpoint: 'attacker.example:22'});
+  assert.deepEqual(f.wireless, [{action: 'reconnect', deviceId: 'saved-phone'}]);
+  assert.equal(result.deviceId, '192.168.1.31:5555');
+  assert.deepEqual(await f.service.command('android-forget', {deviceId: 'saved-phone'}), {forgotten: true, savedDevices: []});
 });
 
 function companionFixture(t) {
