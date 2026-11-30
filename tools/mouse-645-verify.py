@@ -38,6 +38,15 @@ def need(value, message):
         raise ValueError('Mouse645: ' + message)
 
 
+def verify_update_entry(update, platform):
+    available_version = {'darwin': '6.0.48', 'win32': '6.0.47'}.get(platform)
+    need(available_version is not None and update.get('fixtureOnly') is True and update.get('externalReleaseVerified') is False
+         and update.get('available', {}).get('phase') == 'available'
+         and update['available'].get('availableVersion') == available_version
+         and update.get('current', {}).get('phase') == 'current'
+         and update['current'].get('availableVersion') == '', 'update entry did not follow actual checked manifest state')
+
+
 def sha(value):
     return hashlib.sha256(value).hexdigest()
 
@@ -187,12 +196,7 @@ def verify(read, expected_platform=None, expected_arch=None):
          and lifetime.get('dim', {}).get('requested') is False
          and lifetime['dim'].get('applied') is False,
          'Flash646 selection, native outside dismissal or explicit session close failed')
-    update = write.get('update', {})
-    need(update.get('fixtureOnly') is True and update.get('externalReleaseVerified') is False
-         and update.get('available', {}).get('phase') == 'available'
-         and update['available'].get('availableVersion') == '6.0.47'
-         and update.get('current', {}).get('phase') == 'current'
-         and update['current'].get('availableVersion') == '', 'update entry did not follow actual checked manifest state')
+    verify_update_entry(write.get('update', {}), platform)
     private = write.get('private', {})
     need(private.get('privateMode') is True and private.get('flashButtonDisabled') is True
          and private.get('accountOpen') is False and private.get('passwordsEmpty') is True, 'private profile exposed Flash or account fields')
