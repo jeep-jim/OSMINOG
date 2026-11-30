@@ -11,7 +11,7 @@ const {installInputProbe} = require('./mouse-633-smoke-helpers.cjs');
 function fixture(options = {}) {
   const selector = '[data-account-mode="register"]', windowListeners = new Map(), documentListeners = new Map();
   const timers = new Map(), ledger = [], calls = [], deadlineLabels = [];
-  let timerId = 0, posts = 0, prevented = 0, noticeReadback;
+  let timerId = 0, posts = 0, moves = 0, prevented = 0, noticeReadback, clock = 1000, releasePointerRead;
   const readbackStarted = new Promise(resolve => { noticeReadback = resolve; });
   const add = (map, type, callback) => { if (!map.has(type)) map.set(type, new Set()); map.get(type).add(callback); };
   const document = {visibilityState: 'visible', hasFocus: () => true,
@@ -27,7 +27,7 @@ function fixture(options = {}) {
   const wrong = {id: 'wrong-target', tagName: 'BUTTON'};
   document.querySelector = value => value === selector ? button : value === '#settings-dialog' ? settings : null;
   document.elementFromPoint = () => button; document.activeElement = button;
-  const scope = vm.createContext({document, innerWidth: 1200, innerHeight: 794, queueMicrotask,
+  const scope = vm.createContext({document, innerWidth: 1200, innerHeight: 794, queueMicrotask, Date: {now: () => clock},
     MouseTest: {model: {settingsOpen: true}, settingsOverlay: {enabled: true}, overlays: {active: () => false}},
     getComputedStyle: () => ({display: 'block', visibility: 'visible', opacity: '1', pointerEvents: 'auto', webkitAppRegion: 'no-drag'}),
     addEventListener(type, callback, settings) {
@@ -36,12 +36,15 @@ function fixture(options = {}) {
     setTimeout(callback, delay) { assert.equal(delay, 15000); timers.set(++timerId, callback); return timerId; },
     clearTimeout(id) { timers.delete(id); }});
   document.defaultView = scope; vm.runInContext('(' + installInputProbe.toString() + ')()', scope);
-  const webContents = Object.assign(new EventEmitter(), {id: 9, getZoomFactor: () => 1, isFocused: () => true});
+  const zoom = options.zoom || 1, origin = options.origin || {x: 4, y: 29};
+  const expectedPoint = {x: Math.round(origin.x + 810 * zoom), y: Math.round(origin.y + 325 * zoom)};
+  const expectedClient = {x: (expectedPoint.x - origin.x) / zoom, y: (expectedPoint.y - origin.y) / zoom};
+  const webContents = Object.assign(new EventEmitter(), {id: 9, getZoomFactor: () => zoom, isFocused: () => true});
   const shell = {webContents, getBounds: () => ({x: 0, y: 0, width: 1200, height: 794}), getVisible: () => true};
   const guest = {webContents: {id: 10}, getBounds: () => ({x: 0, y: 28, width: 600, height: 698}), getVisible: () => true};
   const win = {webContents, mouseShellView: shell, contentView: {children: [guest, shell]},
     getBounds: () => ({x: 4, y: 4, width: 1200, height: 819}),
-    getContentBounds: () => ({x: 4, y: 29, width: 1200, height: 794}), isVisible: () => true, isFocused: () => true};
+    getContentBounds: () => ({...origin, width: 1200, height: 794}), isVisible: () => true, isFocused: () => true};
   function emit(type, detail = {}) {
     const event = {type, target: options.matches === false ? wrong : button, isTrusted: options.trusted !== false,
       clientX: 810, clientY: 325, button: 0, buttons: type.endsWith('down') ? 1 : 0, eventPhase: 1,
@@ -51,8 +54,16 @@ function fixture(options = {}) {
     for (const callback of documentListeners.get(type) || []) callback(event);
   }
   const nativeInput = {testWindowPresentation: () => ({visible: true, key: true, hitClass: 'RenderWidgetHostViewCocoa'}),
+    testPointer(x, y) {
+      moves++; assert.deepEqual({x, y}, expectedPoint);
+      if (options.pointerFailure) throw Error('owned pointer post failed');
+      if (options.pointerDelivered !== false) emit('pointermove', {isTrusted: options.pointerTrusted !== false,
+        target: options.pointerMatches === false ? wrong : button,
+        clientX: expectedClient.x + (options.pointerDX || 0), clientY: expectedClient.y + (options.pointerDY || 0)});
+      return options.pointerResult || {warpResult: 0, postAccess: true};
+    },
     testClick(x, y) {
-      posts++; assert.deepEqual({x, y}, {x: 814, y: 354});
+      posts++; assert.deepEqual({x, y}, expectedPoint);
       assert.equal(webContents.listenerCount('before-mouse-event'), 1);
       assert.ok(scope.__mouse647AccountClick, 'Window observer exists before the one OS post');
       if (options.nativeDelivered !== false) for (const type of ['mouseDown', 'mouseUp']) {
@@ -64,6 +75,13 @@ function fixture(options = {}) {
     }};
   const js = async source => {
     calls.push(source);
+    if (source === 'globalThis.__mouse647AccountClick?.read()') {
+      if (options.pointerReadFailure) throw Error('owned pointer read failed');
+      const value = structuredClone(vm.runInContext(source, scope));
+      if (options.deferPointerRead) await new Promise(resolve => { releasePointerRead = resolve; });
+      clock += options.pointerReadElapsed || 0;
+      return value;
+    }
     if (options.readbackHang && source.includes('const trace=globalThis.__mouse647AccountClick')) {
       noticeReadback(); return new Promise(() => {});
     }
@@ -77,8 +95,9 @@ function fixture(options = {}) {
     for (let i = 0; i < 3; i++) if (await check()) return;
     throw Error('Account fixture timeout: ' + label);
   };
-  return {args: {selector, win, nativeInput, js, until, ledger}, scope, webContents, win, emit, timers, ledger, calls, deadlineLabels, readbackStarted,
-    posts: () => posts, prevented: () => prevented,
+  return {args: {selector, win, nativeInput, js, until, ledger, platform: options.platform || 'win32', now: () => clock}, scope, webContents, win, emit, timers, ledger, calls, deadlineLabels, readbackStarted,
+    posts: () => posts, moves: () => moves, prevented: () => prevented, expectedPoint, expectedClient,
+    advance: milliseconds => { clock += milliseconds; }, pointerReadPending: () => !!releasePointerRead, releasePointerRead: () => releasePointerRead(),
     listeners: () => [...windowListeners.values()].reduce((sum, values) => sum + values.size, 0)};
 }
 
@@ -179,4 +198,117 @@ test('passive renderer trace caps records and self-removes listeners even when n
   assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0);
   assert.equal(trace.read().events.length, 48, 'Expiry retains the bounded evidence for later readback');
   trace.dispose(); assert.equal(f.scope.__mouse647AccountClick, undefined);
+});
+
+test('Mac observes one trusted native move before one unchanged click within the same absolute 12-second budget', async () => {
+  const f = fixture({platform: 'darwin', pointerReadElapsed: 9000});
+  const row = await smoke.postNativeClick(f.args), readiness = row.pointerReadiness;
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 1); assert.equal(f.prevented(), 0);
+  assert.equal(readiness.completed, true); assert.equal(readiness.deadlineAt, row.at + 12000);
+  assert.equal(readiness.budgetMs, 12000); assert.equal(readiness.source, 'CGEvent');
+  assert.deepEqual(readiness.clientPoint, f.expectedClient); assert.equal(readiness.events.length, 1);
+  assert.equal(readiness.events[0].trusted, true); assert.equal(readiness.events[0].matches, true);
+  assert.equal(row.events.some(event => event.type === 'click' && event.trusted && event.matches), true);
+  assert.equal(f.deadlineLabels.find(value => value.label.startsWith('account trusted native pointer')).maximum, 12000);
+  assert.equal(f.deadlineLabels.find(value => value.label.startsWith('account trusted native click')).maximum, 3000);
+  assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0); assert.equal(f.timers.size, 0);
+});
+
+test('Mac pointer readiness rejects missing, untrusted, wrong-target and wrong-coordinate movement before any click', async () => {
+  for (const options of [{pointerDelivered: false}, {pointerTrusted: false}, {pointerMatches: false}, {pointerDX: 2}, {pointerDY: 2}]) {
+    const f = fixture({platform: 'darwin', ...options});
+    await assert.rejects(smoke.postNativeClick(f.args), /Account fixture timeout: account trusted native pointer/);
+    assert.equal(f.moves(), 1); assert.equal(f.posts(), 0); assert.equal(f.ledger[0].posted, false);
+    assert.equal(f.ledger[0].pointerReadiness.completed, false); assert.equal(f.listeners(), 0);
+    assert.equal(f.webContents.listenerCount('before-mouse-event'), 0); assert.equal(f.timers.size, 0);
+  }
+});
+
+test('Mac movement receipt cannot replace missing, untrusted or wrong-target click acceptance', async () => {
+  for (const options of [{delivered: false}, {trusted: false}, {matches: false}]) {
+    const f = fixture({platform: 'darwin', ...options});
+    await assert.rejects(smoke.postNativeClick(f.args), /Account fixture timeout: account trusted native click/);
+    assert.equal(f.moves(), 1); assert.equal(f.posts(), 1); assert.equal(f.ledger[0].pointerReadiness.completed, true);
+    assert.equal(f.ledger[0].observedAt, undefined); assert.equal(f.listeners(), 0);
+  }
+});
+
+test('Mac pointer posting and observer errors propagate without clicking or retrying', async () => {
+  for (const options of [{pointerResult: {warpResult: 1, postAccess: true}}, {pointerResult: {warpResult: 0, postAccess: false}},
+    {pointerFailure: true}, {pointerReadFailure: true}]) {
+    const f = fixture({platform: 'darwin', ...options});
+    await assert.rejects(smoke.postNativeClick(f.args));
+    assert.equal(f.moves(), 1); assert.equal(f.posts(), 0); assert.equal(f.listeners(), 0);
+    assert.equal(f.webContents.listenerCount('before-mouse-event'), 0);
+  }
+});
+
+test('Mac move coordinates come from the rounded screen point and accept only one native pixel of rounding', async () => {
+  const settings = {platform: 'darwin', zoom: 1.25, origin: {x: 4.2, y: 29.3}};
+  const f = fixture(settings), row = await smoke.postNativeClick(f.args);
+  assert.deepEqual(row.pointerReadiness.clientPoint, f.expectedClient);
+  assert.notDeepEqual(f.expectedClient, row.clientPoint); assert.equal(row.pointerReadiness.tolerance, .8);
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 1);
+  const wrong = fixture({...settings, pointerDX: 1});
+  await assert.rejects(smoke.postNativeClick(wrong.args), /account trusted native pointer/);
+  assert.equal(wrong.moves(), 1); assert.equal(wrong.posts(), 0);
+});
+
+test('Mac starts a fresh pointer trace and cannot use movement retained by an earlier action', async () => {
+  const f = fixture({platform: 'darwin', pointerDelivered: false});
+  smoke.installAccountClickTrace({selector: f.args.selector, point: f.expectedClient, observePointer: true}, f.scope);
+  f.emit('pointermove'); assert.equal(f.scope.__mouse647AccountClick.read().events.length, 1);
+  await assert.rejects(smoke.postNativeClick(f.args), /account trusted native pointer/);
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 0); assert.equal(f.listeners(), 0);
+});
+
+test('Mac never clicks after a late asynchronous readiness read exhausts the shared deadline', async () => {
+  const f = fixture({platform: 'darwin', deferPointerRead: true});
+  const rejected = assert.rejects(smoke.postNativeClick(f.args), /account trusted native pointer/);
+  while (!f.pointerReadPending()) await Promise.resolve();
+  f.advance(12000); f.releasePointerRead(); await rejected;
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 0); assert.equal(f.ledger[0].pointerReadiness.completed, false);
+  assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0);
+});
+
+test('Mac readiness timeout cannot resume posting when its abandoned renderer read resolves later', async t => {
+  const f = fixture({platform: 'darwin', deferPointerRead: true});
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const rejected = assert.rejects(smoke.postNativeClick(f.args), /account trusted native pointer/);
+  while (!f.pointerReadPending()) await Promise.resolve();
+  f.advance(12000); t.mock.timers.tick(12000); await rejected;
+  assert.equal(f.moves(), 1); assert.equal(f.posts(), 0); assert.equal(f.listeners(), 0);
+  f.releasePointerRead(); for (let i = 0; i < 5; i++) await Promise.resolve();
+  assert.equal(f.posts(), 0); assert.equal(f.ledger[0].observedAt, undefined);
+});
+
+test('Mac checks the outer field guard and absolute deadline immediately before every native post', async () => {
+  for (const afterMove of [false, true]) {
+    const f = fixture({platform: 'darwin'}); let guards = 0;
+    f.args.beforePost = () => { if (++guards === (afterMove ? 2 : 1)) throw Error('owned outer field deadline'); };
+    await assert.rejects(smoke.postNativeClick(f.args), /owned outer field deadline/);
+    assert.equal(f.moves(), afterMove ? 1 : 0); assert.equal(f.posts(), 0); assert.equal(f.listeners(), 0);
+  }
+  const expired = fixture({platform: 'darwin'});
+  expired.args.beforePost = () => expired.advance(12000);
+  await assert.rejects(smoke.postNativeClick(expired.args), /account native pointer post/);
+  assert.equal(expired.moves(), 0); assert.equal(expired.posts(), 0);
+});
+
+test('Windows retains one click with no pointer readiness or additional wait', async () => {
+  const f = fixture({platform: 'win32'}), row = await smoke.postNativeClick(f.args);
+  assert.equal(f.moves(), 0); assert.equal(f.posts(), 1); assert.equal(row.source, 'User32');
+  assert.equal(row.pointerReadiness, undefined);
+  assert.deepEqual(f.deadlineLabels.map(value => value.label), ['account native hit target ' + f.args.selector, 'account trusted native click ' + f.args.selector]);
+});
+
+test('Mac pointer trace stays bounded and releases pending event references on read and expiry', () => {
+  const f = fixture({platform: 'darwin'});
+  smoke.installAccountClickTrace({selector: f.args.selector, point: f.expectedClient, observePointer: true}, f.scope);
+  for (let i = 0; i < 100; i++) f.emit('pointermove');
+  const trace = f.scope.__mouse647AccountClick, read = trace.read();
+  assert.equal(read.events.length, 48); assert.equal(read.dropped, 52);
+  assert.ok(read.events.every(event => event.defaultPreventedAtRead === false));
+  for (const callback of [...f.timers.values()]) callback();
+  assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0); trace.dispose();
 });

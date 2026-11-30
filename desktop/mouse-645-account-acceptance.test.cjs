@@ -176,7 +176,8 @@ test('native presentation observation is bounded, cleans up and preserves a sing
 });
 function nativeSelectionFixture({trusted = true, matches = true, failed = false} = {}) {
   const vm = require('node:vm'), target = 'desk-2', listeners = new Map(), inputs = [];
-  let posts = 0, pending = null, nativeDesk = 'desk-1';
+  let posts = 0, moves = 0, pending = null, nativeDesk = 'desk-1';
+  const platform = process.platform === 'win32' ? 'win32' : 'darwin';
   const content = {inert: true}, tray = {open: false, hidden: true, dataset: {motion: 'closed'}, querySelector: () => content};
   const model = {ready: true, desktopId: nativeDesk, state: {desktopId: nativeDesk}, switching: false, desktopSliding: false};
   const ui = {isOpen: false, isPreparing: false, holdsNative: false, motion: {isSettled: true}};
@@ -198,14 +199,21 @@ function nativeSelectionFixture({trusted = true, matches = true, failed = false}
   document.querySelector = selector => selector === '#desktops-button' ? open
     : selector === smoke.desktopSelectionSelector(target) ? go : selector === '#desktop-tray' ? tray : null;
   document.elementFromPoint = (x, y) => x < 50 && y < 50 ? open : go;
-  scope.document = document; vm.createContext(scope);
+  scope.document = document;
+  scope.addEventListener = document.addEventListener; scope.removeEventListener = document.removeEventListener;
+  vm.createContext(scope);
   const js = async source => { const value = vm.runInContext(source, scope); return value === undefined ? undefined : JSON.parse(JSON.stringify(value)); };
   const until = async check => { for (let i = 0; i < 4; i++) {
     if (await check()) return; if (pending) { const deliver = pending; pending = null; deliver(); }
   } throw Error('unchanged native input budget exhausted'); };
   const win = {getContentBounds: () => ({x: 4, y: 29, width: 1200, height: 794}),
     webContents: {id: 71, getZoomFactor: () => 1}};
-  const nativeInput = {testClick(x, y) {
+  const nativeInput = {testPointer(x, y) {
+    moves++; const element = document.elementFromPoint(x - 4, y - 29);
+    pending = () => { for (const listener of listeners.get('pointermove') || []) listener({type: 'pointermove', isTrusted: true,
+      target: element, clientX: x - 4, clientY: y - 29}); };
+    return {warpResult: 0, postAccess: true};
+  }, testClick(x, y) {
     posts++; const element = document.elementFromPoint(x - 4, y - 29);
     pending = () => {
       for (const listener of listeners.get('click') || []) listener({type: 'click', isTrusted: trusted,
@@ -220,13 +228,14 @@ function nativeSelectionFixture({trusted = true, matches = true, failed = false}
     }; return true;
   }};
   const report = {target, before: {...smoke.presentationReadback(scope), nativeDesktopId: nativeDesk}};
-  return {scope, js, until, win, nativeInput, target, report, inputs, posts: () => posts,
-    args: {target, win, nativeInput, js, until, report, nativeDesktopId: () => nativeDesk, probe: () => ({visible: true})}};
+  return {scope, js, until, win, nativeInput, target, report, inputs, posts: () => posts, moves: () => moves,
+    args: {target, win, nativeInput, js, until, report, platform, nativeDesktopId: () => nativeDesk, probe: () => ({visible: true})}};
 }
-test('account native desktop route posts exactly two real-driver inputs and observes delayed trusted targets before accepting the actual live transition', async () => {
+test('account native desktop route posts exactly two native clicks and observes delayed trusted targets before accepting the actual live transition', async () => {
   const fixture = nativeSelectionFixture(), startedAt = Date.now();
   await smoke.selectNativeDesktop(fixture.args);
   assert.equal(fixture.posts(), 2);
+  assert.equal(fixture.moves(), fixture.args.platform === 'darwin' ? 2 : 0);
   assert.deepEqual(fixture.report.nativeInputs.map(row => row.selector), ['#desktops-button', '.desktop-card[data-desk="desk-2"] .desk-open']);
   const platform = process.platform === 'win32' ? 'win32' : 'darwin';
   const expected = {pid: process.pid, startedAt, completedAt: Date.now(), target: fixture.target, platform};

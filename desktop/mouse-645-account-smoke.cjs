@@ -379,10 +379,10 @@ async function replaceAccountControlText({selector, value, win, js, until, click
 }
 // These observers never dispatch, cancel, focus or edit input. Window capture
 // precedes the product's document capture handlers, including click dismissal.
-function installAccountClickTrace({selector, point}, scope = globalThis) {
+function installAccountClickTrace({selector, point, observePointer = false}, scope = globalThis) {
   scope.__mouse647AccountClick?.dispose();
   const document = scope.document, expected = document.querySelector(selector), events = [], pending = [], limit = 48;
-  const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'];
+  const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', ...(observePointer ? ['pointermove'] : [])];
   let dropped = 0, stopped = false, timer;
   const number = value => Number.isFinite(value) ? value : null;
   const node = element => element ? {id: typeof element.id === 'string' ? element.id.slice(0, 96) : '',
@@ -449,7 +449,7 @@ function accountClickNativeState(win, nativeInput) {
       native: typeof nativeInput.testWindowPresentation === 'function' ? read(() => nativeInput.testWindowPresentation()) : {available: false}};
   });
 }
-async function postNativeClick({selector, win, nativeInput, js, until, ledger, now = Date.now, beforePost = () => {}}) {
+async function postNativeClick({selector, win, nativeInput, js, until, ledger, now = Date.now, beforePost = () => {}, platform = process.platform}) {
   // Reuse the retained hit-test and passive observer. Never dispatch DOM input
   // or repeat a failed click; the OS input must reach this exact exposed target.
   const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');
@@ -461,9 +461,30 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, n
   assert.ok(Number.isFinite(zoom) && zoom > 0);
   const clientPoint = {x: hit.x, y: hit.y};
   const point = {x: Math.round(contentBounds.x + hit.x * zoom), y: Math.round(contentBounds.y + hit.y * zoom)};
-  const row = {selector, source: process.platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
+  const row = {selector, source: platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
     point, clientPoint, contentBounds, zoom, at: now(), events: [], posted: false};
   ledger.push(row);
+  const mac = platform === 'darwin', deadline = row.at + 12000;
+  let finished = false;
+  const timeout = label => Error('Account fixture timeout: ' + label);
+  const checkDeadline = label => { if (mac && (finished || now() >= deadline)) throw timeout(label); };
+  async function bounded(work, label) {
+    if (!mac) return work();
+    checkDeadline(label); let timer;
+    try {
+      const result = await Promise.race([Promise.resolve().then(() => { checkDeadline(label); return work(); }),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(timeout(label)), deadline - now()); })]);
+      checkDeadline(label); return result;
+    } finally { clearTimeout(timer); }
+  }
+  const wait = (check, label) => mac ? bounded(() => until(async () => {
+    checkDeadline(label); const result = await bounded(check, label); checkDeadline(label); return result;
+  }, label, deadline - now()), label) : until(check, label);
+  const input = (work, label) => bounded(() => { checkDeadline(label); beforePost(); checkDeadline(label); return work(); }, label);
+  // Quartz cursor warping does not deliver a mouse event. On Mac, observe one
+  // real move at the final rounded screen point before the one unchanged click.
+  // Movement and click share the original 12-second budget, including late reads.
+  const pointerPoint = {x: (point.x - contentBounds.x) / zoom, y: (point.y - contentBounds.y) / zoom};
   const delivery = row.delivery = {nativeEvents: [], nativeDropped: 0};
   const boundedDiagnostic = async (key, operation) => {
     let timer;
@@ -483,19 +504,37 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, n
   let nativeListening = false;
   try {
     await boundedDiagnostic('beforeNative', () => accountClickNativeState(win, nativeInput));
-    await boundedDiagnostic('beforeDOM', () => js('(' + installAccountClickTrace.toString() + ')(' + JSON.stringify({selector, point: clientPoint}) + ')'));
+    const installTrace = () => js('(' + installAccountClickTrace.toString() + ')(' + JSON.stringify({selector, point: mac ? pointerPoint : clientPoint, observePointer: mac}) + ')');
+    if (mac) delivery.beforeDOM = await bounded(installTrace, 'account native pointer observer ' + selector);
+    else await boundedDiagnostic('beforeDOM', installTrace);
     try { if (typeof win.webContents.on === 'function') {
       win.webContents.on('before-mouse-event', observeMouse); nativeListening = true;
     } } catch (error) { delivery.nativeObserverError = {error: error.name || 'Error'}; }
     delivery.nativeObserverInstalled = nativeListening;
-    beforePost();
-    row.posted = await nativeInput.testClick(point.x, point.y);
+    if (mac) {
+      const readiness = row.pointerReadiness = {source: 'CGEvent', action: 'move', point: {...point}, clientPoint: pointerPoint,
+        tolerance: 1 / zoom, deadlineAt: deadline, budgetMs: 12000, events: [], postedAt: now(), completed: false};
+      readiness.posted = await input(() => nativeInput.testPointer(point.x, point.y), 'account native pointer post ' + selector);
+      assert.equal(readiness.posted?.warpResult, 0, 'Native account pointer warp succeeded');
+      assert.equal(readiness.posted?.postAccess, true, 'Native account pointer posting is permitted');
+      await wait(async () => {
+        const observed = await js('globalThis.__mouse647AccountClick?.read()');
+        assert.ok(Array.isArray(observed?.events), 'Native account pointer observer is available');
+        readiness.events = observed.events.filter(event => event.type === 'pointermove');
+        return readiness.events.some(event => event.trusted === true && event.matches === true && event.at >= readiness.postedAt
+          && Number.isFinite(event.x) && Number.isFinite(event.y)
+          && Math.abs(event.x - pointerPoint.x) <= readiness.tolerance && Math.abs(event.y - pointerPoint.y) <= readiness.tolerance);
+      }, 'account trusted native pointer ' + selector);
+      readiness.observedAt = now(); readiness.completed = true;
+    }
+    row.posted = await input(() => nativeInput.testClick(point.x, point.y), 'account native click post ' + selector);
     assert.equal(row.posted, true, 'A single native account-fixture click was posted');
-    await until(async () => { row.events = await js('__mouse633Input.read()');
+    await wait(async () => { row.events = await js('__mouse633Input.read()');
       return row.events.some(event => event.type === 'click' && event.trusted && event.matches && event.selector === selector);
     }, 'account trusted native click ' + selector);
     row.observedAt = now(); return row;
   } finally {
+    finished = true;
     try {
       if (nativeListening) win.webContents.removeListener('before-mouse-event', observeMouse);
       delivery.nativeObserverRemoved = nativeListening;
@@ -504,11 +543,11 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, n
     await boundedDiagnostic('afterDOM', () => js('(()=>{const trace=globalThis.__mouse647AccountClick;try{return trace?.read()||{available:false};}finally{trace?.dispose();}})()'));
   }
 }
-async function selectNativeDesktop({target, win, nativeInput, js, until, nativeDesktopId, probe, report}) {
+async function selectNativeDesktop({target, win, nativeInput, js, until, nativeDesktopId, probe, report, platform = process.platform}) {
   const {installInputProbe} = require('./mouse-633-smoke-helpers.cjs');
   const {noraReadback} = require('./mouse-639-adblock-smoke.cjs').fixtures;
   report.nativeInputs = [];
-  const click = selector => postNativeClick({selector, win, nativeInput, js, until, ledger: report.nativeInputs});
+  const click = selector => postNativeClick({selector, win, nativeInput, js, until, ledger: report.nativeInputs, platform});
   await js('(' + installInputProbe.toString() + ')()');
   try {
     await click('#desktops-button');
