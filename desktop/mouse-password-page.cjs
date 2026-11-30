@@ -9,7 +9,7 @@ function createPasswordPageTools(){
  const passwordType=element=>element?.localName==='input'&&element.type==='password'&&!/(?:one-time-code|cc-|otp|verification|security.?code)/i.test([element.autocomplete,element.name,element.id].join(' '));
  function listen({document,window,send,subscribe}){
   if(!supported(window.location.href))return{dispose(){}};
-  let active=true,disposed=false,policy=null,sequence=0,lastOffer='',lastOfferAt=0,focused=null;
+  let active=true,disposed=false,policy=null,sequence=0,lastOffer='',lastOfferAt=0,focused=null,focusSequence=0,sentFocus=null;
   const documentId=window.crypto.randomUUID(),touched=new WeakSet(),filled=new WeakMap(),targets=new Map(),ids=new WeakMap(),listeners=[];
   const on=(target,type,fn)=>{target.addEventListener(type,fn,true);listeners.push(()=>target.removeEventListener(type,fn,true));};
   const visible=el=>!!el?.isConnected&&!el.disabled&&!el.readOnly&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0&&window.getComputedStyle(el).visibility!=='hidden'&&window.getComputedStyle(el).display!=='none';
@@ -29,10 +29,18 @@ function createPasswordPageTools(){
    return{id,...data};
   }
   function envelope(value){return{...value,documentId,nonce:policy?.nonce||''};}
-  function focus(element){
-   if(!active||!policy?.fill)return;
-   const value=targetFor(element);if(!value)return;focused=value;
+  function reportFocus(){
+   if(!active||!policy?.fill||!focused||document.activeElement!==focused.element||!visible(focused.element))return;
+   const value=targetFor(focused.element);if(!value||value.id!==focused.targetId)return;
+   if(sentFocus?.sequence===focused.sequence)return;
+   if(!document.hasFocus()){focused=null;return;}
    send('mouse:password-focus',envelope({targetId:value.id,hasPassword:!!value.password}));
+   sentFocus={sequence:focused.sequence,nonce:policy.nonce};
+  }
+  function focus(element){
+   if(!active||policy?.fill===false||!loginType(element)&&!passwordType(element))return;
+   const value=targetFor(element);if(!value)return;
+   focused={element,targetId:value.id,sequence:++focusSequence};reportFocus();
   }
   function offer(element){
    if(!active||!policy?.offerSave)return;
@@ -51,6 +59,7 @@ function createPasswordPageTools(){
   }
   on(document,'input',event=>{if(event.isTrusted&&(loginType(event.target)||passwordType(event.target)))touched.add(event.target);});
   on(document,'focusin',event=>{if(event.isTrusted&&(loginType(event.target)||passwordType(event.target)))focus(event.target);});
+  on(window,'blur',()=>{if(focused&&sentFocus?.sequence!==focused.sequence)focused=null;});
   on(document,'submit',event=>{if(event.isTrusted)offer(event.target);});
   on(document,'keydown',event=>{if(event.isTrusted&&event.key==='Enter'&&!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&(loginType(event.target)||passwordType(event.target)))offer(event.target);});
   on(document,'click',event=>{
@@ -62,7 +71,10 @@ function createPasswordPageTools(){
    if(!active||!value||value.documentId!==documentId)return;
    if(kind==='policy'){
     if(typeof value.nonce!=='string'||value.nonce.length>100)return;
-    policy={nonce:value.nonce,offerSave:value.offerSave===true,fill:value.fill===true};if(document.activeElement)focus(document.activeElement);return;
+    policy={nonce:value.nonce,offerSave:value.offerSave===true,fill:value.fill===true};
+    // Policy refresh is not a new field selection. Only a remembered trusted
+    // focus may wait for its first nonce; repeated policy must not reorder it.
+    if(!policy.fill){focused=null;sentFocus=null;}else reportFocus();return;
    }
    if(kind!=='fill'||!policy?.fill||value.nonce!==policy.nonce)return;
    let ok=false;
@@ -76,9 +88,9 @@ function createPasswordPageTools(){
    send('mouse:password-filled',envelope({requestId:value.requestId,targetId:value.targetId,ok}));
   });
   const ready=()=>{active=true;policy=null;send('mouse:password-page-ready',{documentId});};
-  on(window,'pagehide',()=>{active=false;policy=null;lastOffer='';focused=null;targets.clear();});
+  on(window,'pagehide',()=>{active=false;policy=null;lastOffer='';focused=null;sentFocus=null;targets.clear();});
   on(window,'pageshow',ready);ready();
-  return{dispose(){if(disposed)return;disposed=true;active=false;policy=null;lastOffer='';focused=null;targets.clear();for(const remove of listeners)remove();unsubscribe?.();}};
+  return{dispose(){if(disposed)return;disposed=true;active=false;policy=null;lastOffer='';focused=null;sentFocus=null;targets.clear();for(const remove of listeners)remove();unsubscribe?.();}};
  }
  return{supported,listen};
 }

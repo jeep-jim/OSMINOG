@@ -19,17 +19,18 @@ class PasswordManager{
  allowed(){return !this.disposed&&!this.systemLocked&&!this.suspended&&!this.isPrivate()&&!this.browser.disposed&&!this.win.isDestroyed()&&!this.win.webContents.isDestroyed();}
  guard(epoch=this.generation){if(!this.allowed()||epoch!==this.generation)throw cancelled();}
  emit(value){if(this.allowed())this.win.webContents.send('mouse:password-event',value);}
+ emitContext(){const context=this.context();this.emit({kind:'form',origin:context.origin,hasPassword:context.hasForm});}
  async changed(){
   const epoch=this.generation;let state;try{state=await this.vault.status();this.guard(epoch);}catch{return;}
-  this.cachedState=state;for(const record of this.pages.values())this.policy(record);this.emit({kind:'state',state});
+  this.cachedState=state;for(const record of this.pages.values())this.policy(record);this.emit({kind:'state',state:{...state,context:this.context()}});
  }
  track(wc,tab){
   if(this.disposed||!wc||this.pages.has(wc.id)||tab?.managedExtension)return;
   const record={wc,tab,epoch:0,nonce:'',documentId:'',targetId:'',focusedAt:0,hasPassword:false,origin:'',listeners:[]};this.pages.set(wc.id,record);
   const on=(event,fn)=>{wc.on(event,fn);record.listeners.push(()=>wc.removeListener(event,fn));};
-  on('did-start-navigation',(_event,_url,inPlace,main)=>{if(main&&!inPlace){record.epoch++;record.nonce='';record.documentId='';record.targetId='';record.hasPassword=false;this.rejectFills(wc.id);}});
-  on('render-process-gone',()=>{record.nonce='';record.targetId='';this.rejectFills(wc.id);});
-  on('destroyed',()=>{this.rejectFills(wc.id);this.pages.delete(wc.id);for(const remove of record.listeners)remove();});
+  on('did-start-navigation',(_event,_url,inPlace,main)=>{if(main&&!inPlace){record.epoch++;record.nonce='';record.documentId='';record.targetId='';record.hasPassword=false;this.rejectFills(wc.id);this.emitContext();}});
+  on('render-process-gone',()=>{record.nonce='';record.targetId='';this.rejectFills(wc.id);this.emitContext();});
+  on('destroyed',()=>{this.rejectFills(wc.id);this.pages.delete(wc.id);for(const remove of record.listeners)remove();this.emitContext();});
  }
  owner(event,payload,{ready=false}={}){
   this.guard();const record=this.pages.get(event.sender?.id);
@@ -47,7 +48,7 @@ class PasswordManager{
   const record=this.owner(event,payload,{ready:channel==='mouse:password-page-ready'});
   if(channel==='mouse:password-page-ready'){
    // A BFCache activation receives a fresh main-owned nonce as well.
-   this.rejectFills(record.wc.id);record.documentId=payload.documentId;record.nonce=randomUUID();record.origin=origin(event.senderFrame.url);record.targetId='';record.hasPassword=false;this.policy(record);return;
+   this.rejectFills(record.wc.id);record.documentId=payload.documentId;record.nonce=randomUUID();record.origin=origin(event.senderFrame.url);record.targetId='';record.hasPassword=false;this.emitContext();this.policy(record);return;
   }
   if(channel==='mouse:password-filled'){
    const request=this.fills.get(payload.requestId);
@@ -58,7 +59,7 @@ class PasswordManager{
    if(!token(payload.targetId))return;record.targetId=payload.targetId;record.hasPassword=payload.hasPassword===true;record.focusedAt=this.now();
    // Policy refreshes can report a plain input from another visible pane.
    // The shell must display the same selected form that authorization uses.
-   const context=this.context();this.emit({kind:'form',origin:context.origin,hasPassword:context.hasForm});return;
+   this.emitContext();return;
   }
   if(this.cachedState?.settings?.offerSave===false)return;
   if(channel==='mouse:password-username'){

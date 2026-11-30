@@ -17,6 +17,33 @@ function fixture(){
  send('page-ready');
  return{manager,vault,win,browser,ipc,handlers,power,wc,tab,event,send,events,messages,writes,auth,timers,private:()=>{privateMode=true;manager.cancel('private');},advance:ms=>{clock+=ms;},clipboard(value){if(value!==undefined)clipboardText=value;return clipboardText;},deferWrite(){writeGate=new Promise(resolve=>this.releaseWrite=resolve);},dispose(){manager.dispose();}};
 }
+function secondPage(f){
+ const wc=new EventEmitter();wc.id=11;wc.mainFrame={url:'https://second.example/login'};wc.getURL=()=>wc.mainFrame.url;wc.isDestroyed=()=>false;wc.send=()=>{};
+ const tab={id:'second',project:'mouse',visible:true};f.browser.mouseDesktops.bank.members.second='a';f.manager.track(wc,tab);
+ const send=(channel,payload={})=>f.manager.receive('mouse:password-'+channel,{sender:wc,senderFrame:wc.mainFrame},{documentId:'second-document',nonce:f.manager.pages.get(wc.id).nonce,...payload});
+ send('page-ready');return{wc,tab,send};
+}
+test('form and state notifications describe the authoritative selected password form',async()=>{
+ const f=fixture(),other=secondPage(f);await f.manager.changed();f.send('focus',{targetId:'form-a',hasPassword:true});f.advance(10);
+ other.send('focus',{targetId:'ordinary-text',hasPassword:false});
+ assert.deepEqual(f.manager.context(),{origin:'https://login.example',hasForm:true});
+ assert.deepEqual(f.events.at(-1).value,{kind:'form',origin:'https://login.example',hasPassword:true});
+ await f.manager.changed();assert.deepEqual(f.events.at(-1).value.state.context,f.manager.context());
+ f.advance(10);other.send('focus',{targetId:'form-b',hasPassword:true});assert.deepEqual(f.events.at(-1).value,{kind:'form',origin:'https://second.example',hasPassword:true});
+ await f.manager.changed();assert.deepEqual(f.events.at(-1).value.state.context,f.manager.context());f.dispose();
+});
+test('switching the actual selected origin still cancels an already awaited fill',async()=>{
+ const f=fixture(),other=secondPage(f);await f.manager.changed();f.send('focus',{targetId:'form-a',hasPassword:true});let release;
+ f.vault.fill=async({origin},writer)=>{await new Promise(resolve=>release=resolve);return writer({origin,username:'u',password:'secret'});};
+ const pending=f.manager.call('fill',{id:'credential'});await tick();f.advance(10);other.send('focus',{targetId:'form-b',hasPassword:true});release();
+ await assert.rejects(pending,{code:'MOUSE_PASSWORD_CANCELLED'});assert.equal(f.messages.filter(row=>row.channel==='mouse:password-fill').length,0);f.dispose();
+});
+test('document replacement, navigation, renderer exit and destruction publish the cleared context',async()=>{
+ for(const invalidate of [f=>f.send('page-ready'),f=>f.wc.emit('did-start-navigation',{},'https://login.example/next',false,true),f=>f.wc.emit('render-process-gone'),f=>f.wc.emit('destroyed')]){
+  const f=fixture();await f.manager.changed();f.send('focus',{targetId:'form-a',hasPassword:true});invalidate(f);
+  assert.deepEqual(f.manager.context(),{origin:'',hasForm:false});assert.deepEqual(f.events.at(-1).value,{kind:'form',origin:'',hasPassword:false});f.dispose();
+ }
+});
 test('only an owned main frame with the current native nonce can offer a login; metadata excludes secrets',async()=>{
  const f=fixture();await f.manager.changed();
  for(const event of [{sender:f.wc,senderFrame:{url:f.wc.mainFrame.url}},{sender:{id:10},senderFrame:f.wc.mainFrame}])assert.throws(()=>f.manager.receive('mouse:password-submit',event,{documentId:'owned-document',nonce:f.manager.pages.get(10).nonce,username:'u',password:'p'}));
