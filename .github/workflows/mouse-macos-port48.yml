@@ -81,6 +81,7 @@ jobs:
           npm test
           node ../tools/mouse-unit-tests.cjs mouse-port*.test.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs
           python3 -m unittest discover -s ../tools -p test_mouse648_upgrade.py -v
+          node --test ../tools/mouse-648-update-button.test.cjs
       - run: npm run prepare:runtime
       - run: node mouse-native-build.cjs
       - run: node mouse-icon.cjs
@@ -137,6 +138,16 @@ jobs:
             desktop/dist-mouse/SHA256SUMS.txt
             desktop/dist-mouse/mouse-build.json
           if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        name: Preserve failed unverified build bytes; never a release candidate
+        with:
+          name: mouse48-unverified-build-failure-${{ github.run_attempt }}
+          path: |
+            desktop/dist-mouse/*.dmg
+            desktop/dist-mouse/*.zip
+          if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()

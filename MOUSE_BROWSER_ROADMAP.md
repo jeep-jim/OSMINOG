@@ -26,7 +26,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 Делаем Android QR обычной камерой→приложение Port→два подтверждения кода→системное разрешение экрана. Без ADB/USB, только просмотр без звука; управление по новому пути остаётся задачей. iPhone — беспроводной системный «Повтор iPhone», отдельное приложение Apple; Mouse-native iOS/QR/управление не объявлены готовыми. Существующий ADB-путь сохраняется дополнительным. Mac window capture отделён от Android.
 
-Локально: Android API35 compile; Java22/peer14; LAN6 (реальные HTTP/TCP/Java crypto с owned loopback, не физический Wi-Fi); UIrepair8 и WebCodecs actualpixels PASS. Native Mac48 build/update47→48 ещё не подтверждены. Исходный47/профиль/старые выпуски не заменять. Отдельный48 предварительный выпуск после сборки, сохранять отсутствие fullAcceptance.
+Source `e8316d49`, run46442713331: APK, DMG/ZIP, UI/decoder/sticky PASS; native47→48 FAIL до клика: окно CI стало maximized. Исправлен driver (inset8),4tests PASS; повтор впереди. Отказ — в задании48. 30мин прошли;48 не опубликован, физический Wi-Fi не проверен; fullAcceptance=false.
 
 ## Опубликованный47
 

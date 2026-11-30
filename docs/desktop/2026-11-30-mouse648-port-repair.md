@@ -27,3 +27,11 @@ Dedicated `.github/workflows/mouse-macos-port48.yml` preserves the existing47 wo
 ## Status
 
 Implementation and local checks are in progress. No published48, native Mac48 acceptance or successful owner-phone connection is asserted in this initial record. Exact source/run/package identities and the actual publication result will be appended after observation.
+
+## First native run retained: driver geometry failure
+
+Source `e8316d49f486d70e3bf44ac87019cca4e8220c72`, [run46442713331](https://github.com/jeep-jim/OSMINOG/actions/runs/46442713331), attempt1. Android job141931758098 passed and built the actual APK. Mac job141932451394 passed the focused source tests, actual browser Port/decoder/sticky-layout checks and native DMG/ZIP build/branding. It failed before the first update-button click, so no installed47→48 or48 profile readback is claimed.
+
+Verified failure artifact15391515694 (402690B, SHA256 `45141fd74454e12ecccbc3c364400cc482d64ff6156696626e80300c18036a8e`) records a1440×960 predecessor window on a1024×768 CI display. The driver resized it to the full1024×684 work area at y25; macOS then reported `maximized:true`, correctly rejected by the unchanged normal-window click prerequisite. The driver's correction uses an8-point inset, yielding1008×668 at(8,33), while retaining the unchanged800×600 application minimum and all strict visibility/native-input/profile assertions. Four focused driver regression cases passed locally. Product/updater files are unchanged by this correction.
+
+The failed run and its logs remain retained. Future failed builds also retain their DMG/ZIP bytes in a separately named `mouse48-unverified-build-failure-*` artifact, never accepted as a release candidate. At14:57UTC the30-minute requested deadline had passed;48 was not published and native upgrade success remained pending.

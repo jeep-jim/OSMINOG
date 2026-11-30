@@ -114,7 +114,10 @@ function fitMacWindowBounds(geometry){
  validRect(bounds,'Invalid predecessor bounds');validRect(display?.bounds,'Invalid live display');validRect(display?.workArea,'Invalid live work area');
  assert.ok(containsRect(display.bounds,display.workArea),'Live work area must belong to the matching display');
  assert.ok(Array.isArray(min)&&min.length===2&&min.every(value=>Number.isFinite(value)&&value>=0),'Invalid predecessor minimum size');
- const area=display.workArea,left=Math.ceil(area.x),top=Math.ceil(area.y),right=Math.floor(area.x+area.width),bottom=Math.floor(area.y+area.height);
+ // A borderless BaseWindow resized to the entire macOS work area is reported
+ // as maximized. Keep a real inset so the native normal-mode assertion and
+ // trusted click coordinates remain meaningful on the 1024x768 CI display.
+ const area=display.workArea,inset=8,left=Math.ceil(area.x)+inset,top=Math.ceil(area.y)+inset,right=Math.floor(area.x+area.width)-inset,bottom=Math.floor(area.y+area.height)-inset;
  assert.ok(right-left>=Math.max(1,Math.ceil(min[0]))&&bottom-top>=Math.max(1,Math.ceil(min[1])),'Live work area cannot fit the unchanged predecessor minimum size');
  const width=Math.min(right-left,Math.max(1,Math.ceil(min[0]),Math.round(bounds.width))),height=Math.min(bottom-top,Math.max(1,Math.ceil(min[1]),Math.round(bounds.height)));
  return{x:Math.max(left,Math.min(Math.round(bounds.x),right-width)),y:Math.max(top,Math.min(Math.round(bounds.y),bottom-height)),width,height};
