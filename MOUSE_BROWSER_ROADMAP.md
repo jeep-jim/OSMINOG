@@ -22,9 +22,13 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Сейчас — 47, только Mac
 
-[Задание47](docs/desktop/2026-11-30-mouse647-macos.md): устойчивый вход/профили после обновлений, первый экран языка/Mouse ID/гостя, локальный password vault с восстановлением и реальной OS-auth capability; продолжение обоих этапов Порта. Настройки поверх сетки без сдвига окон; фон без blur: чёрный/белый alpha0.50 по теме. Реализация и нативная приёмка в работе; 47 ещё не опубликован. Windows/Linux не собирать. [Port1a и прежние проверки](docs/desktop/2026-11-30-port-macos-core.md) — история, не приёмка47.
+[Задание47](docs/desktop/2026-11-30-mouse647-macos.md): язык/Mouse ID/гость, сохранение профилей, encrypted local vault с паролем/recovery/согласием; Android Port. Settings поверх неподвижной сетки: непрозрачная панель, снаружи чёрный/белый alpha0.50 без blur. Windows/Linux не собирать. [Port1a](docs/desktop/2026-11-30-port-macos-core.md) — история.
 
-Source`1207e306`: [push46393184451](https://github.com/jeep-jim/OSMINOG/actions/runs/46393184451)/[PR46393193394](https://github.com/jeep-jim/OSMINOG/actions/runs/46393193394) прошли vault/Settings624/647, performance и обновления, но первый welcome→main завершает PID сcode0 до normal. Уничтожение единственного welcome окна оставляет промежуток до main lifecycle; window-all-closed hold исправлен,54 focused tests PASS; native критерии прежние. Candidate отсутствует, новая полная Mac приёмка обязательна. Publisher`d929733c`:87 exact bindings/53 contracts/65 frozen PASS,ready:false. Retained1207 RTC/profile9+9 PASS; общий source/fresh/public ещё не принят. Raw/границы — в задании47, PR236/121.
+Source `3e16f32` принят; [PR236](https://github.com/jeep-jim/OSMINOG/pull/236) merged `fd08eefb`. [Mac46400475947](https://github.com/jeep-jim/OSMINOG/actions/runs/46400475947), a1/job141786029703 SUCCESS; retained19 (18+targeted1), new647,624/638/639 PASS. [Flash46400467514](https://github.com/jeep-jim/OSMINOG/actions/runs/46400467514):RTC9/profile9 PASS.
+
+Publisher failures46410662121/46414750718: checker bytes/source graph; исправлены `9c88248`/`25edfcf`. Offline import PASS:87 structured+32 flat,15 inputs unchanged; не native PASS.
+
+[Fresh46416514398](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46416514398), `25edfcf`, a1/job141841252845 — FAILED step10: `#settings-language`, trusted click→BODY. Import PASS; new647/publish/channel skipped. Chromium ACK-order A/B подтвердил chooser pointerdown race. Правка переносит открытие на completed primary click; нативно ещё не проверена. Нужен новый source candidate, полные native/fresh gates и новые package bindings. Public47 не принят; Mac46/Windows46/Linux42 сохраняются. SHA/история — в задании47.
 
 ## Выпуск46 — завершён
 

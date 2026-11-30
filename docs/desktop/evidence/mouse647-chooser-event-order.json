@@ -1,0 +1,710 @@
+{
+  "schema": 1,
+  "classification": "PRODUCT_EVENT_ORDER_FIX_LOCALLY_VERIFIED_NEW_NATIVE_CANDIDATE_PENDING",
+  "recordedAtUTC": "2026-11-30T12:50:27.315479+00:00",
+  "baseSource": "3e16f32c015f708a34885743c5d5161826dfd76a",
+  "baseMain": "fd08eefbdbeb0e2dd351756d50e38507b307ef3b",
+  "failure": {
+    "publisher": "25edfcfb189388969b6c7a4012a9dd8631f6cbb9",
+    "run": 46416514398,
+    "attempt": 1,
+    "job": 141841252845,
+    "artifact": 15378805769,
+    "archiveSHA256": "3145604e6c9bb83e412ddf921b476c91631f7b35acba384248cc9d3a3c76f3c6",
+    "log": {
+      "utf8Bytes": 148495,
+      "utf16Units": 144347,
+      "sha256": "0156747c3f6fe165a2107528ac91855823d6e5e6bbecab4f3c1d94e8bd38fa43"
+    },
+    "nativeFeaturesReportSHA256": "ebe4f3ea5cb24bed632488ab521c8f1626e34b7acde0635d61cd5289a30cb0c2",
+    "inputCount": 14,
+    "lastInput": {
+      "selector": "#settings-language",
+      "tabId": null,
+      "pid": 23025,
+      "source": "CGEvent",
+      "point": {
+        "x": 1106,
+        "y": 745
+      },
+      "at": 1796042145412,
+      "events": [
+        {
+          "type": "click",
+          "trusted": true,
+          "matches": false,
+          "selector": "#settings-language",
+          "target": "BODY",
+          "key": null,
+          "at": 1796042145455,
+          "x": 1102,
+          "y": 710
+        }
+      ]
+    },
+    "nativeAcceptanceCompleted": false,
+    "fresh647Executed": false,
+    "releaseStepExecuted": false,
+    "channelStepExecuted": false
+  },
+  "failureRunURL": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46416514398",
+  "productChange": "pointerdown suppresses native select popup only; completed primary click starts unchanged native modal barrier; keyboard activation unchanged",
+  "changedFiles": [
+    {
+      "path": "desktop/mouse/overlays.js",
+      "sha256": "43f4e954eaf0a6cd5500fee79836ebf0907436a5ad3472a2cf8fd7d21bf3d8c2"
+    },
+    {
+      "path": "desktop/mouse-language-chooser.test.cjs",
+      "sha256": "f56f9d351b03bc5a0c160aed5b2a5e9cb8a086b6dbee535c69a5665aa2f14b4c"
+    }
+  ],
+  "beforeBrowser": {
+    "schema": 1,
+    "classification": "LOCAL_BROWSER_CAUSAL_REPRO_NOT_NATIVE_MAC_ACCEPTANCE",
+    "sourceCommit": "3e16f32c015f708a34885743c5d5161826dfd76a",
+    "browser": "151.0.7922.34",
+    "nativeBoundary": "Explicit existing integration mock; only N.overlay ACK timing is controlled. Input is Chromium browser mouse down/up, not macOS CGEvent.",
+    "productFiles": [
+      {
+        "name": "desktop/mouse/overlays.js",
+        "sha256": "2ec19db5b36e4605eb5dd490c98939a4d34313a0cbcd195213e53d3937aa61b6"
+      },
+      {
+        "name": "desktop/mouse/browser.js",
+        "sha256": "b4ad43315ab2092c1deb9f142cedf5da9f07e2b5c5d218ab74d1c23fe1b86864"
+      },
+      {
+        "name": "desktop/mouse/settings-panel.js",
+        "sha256": "e348abaf9ff7c9e85f776b86f09182bad1367ab5bc894da0b1ed9d0d22f40fa1"
+      }
+    ],
+    "cases": [
+      {
+        "events": [
+          {
+            "type": "pointerdown",
+            "target": "settings-language",
+            "trusted": true,
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1870.699999988079,
+            "chooserOpen": false
+          },
+          {
+            "type": "pointerup",
+            "target": "choice-dialog",
+            "trusted": true,
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 2081.699999988079,
+            "chooserOpen": true
+          },
+          {
+            "type": "click",
+            "target": "BODY",
+            "trusted": true,
+            "x": 1101,
+            "y": 446,
+            "at": 2082,
+            "chooserOpen": true
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 1899.199999988079,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "release",
+            "at": 1904.8999999910593
+          }
+        ],
+        "chooserOpen": true,
+        "pending": 0,
+        "selected": "ru",
+        "mode": "ack-before-up",
+        "point": {
+          "x": 1101.5,
+          "y": 446.0625
+        },
+        "errors": []
+      },
+      {
+        "events": [
+          {
+            "type": "pointerdown",
+            "target": "settings-language",
+            "trusted": true,
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1673.3999999910593,
+            "chooserOpen": false
+          },
+          {
+            "type": "pointerup",
+            "target": "settings-language",
+            "trusted": true,
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1700.0999999940395,
+            "chooserOpen": false
+          },
+          {
+            "type": "click",
+            "target": "settings-language",
+            "trusted": true,
+            "x": 1101,
+            "y": 446,
+            "at": 1700.5,
+            "chooserOpen": false
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 1692.7999999970198,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "release",
+            "at": 1705
+          }
+        ],
+        "chooserOpen": true,
+        "pending": 0,
+        "selected": "ru",
+        "mode": "ack-after-up",
+        "point": {
+          "x": 1101.5,
+          "y": 446.0625
+        },
+        "errors": []
+      }
+    ]
+  },
+  "afterBrowser": {
+    "classification": "LOCAL_SHIPPED_RENDERER_REGRESSION_NOT_NATIVE_MAC_ACCEPTANCE",
+    "browser": "151.0.7922.34",
+    "nativeBoundary": "Existing integration mock. Native ACK is immediate or explicitly held; input is Chromium mouse/keyboard/touch, not macOS CGEvent.",
+    "receiptSHA256": "db88093d96e8eeb4abf38ffae83c5a889c114611e68ac50f603a76ee20e506ac",
+    "cases": [
+      {
+        "mode": "immediate-ack",
+        "chooserOpen": true,
+        "errors": [],
+        "events": [
+          {
+            "type": "pointerdown",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1704.7999999970198,
+            "chooserOpen": false
+          },
+          {
+            "type": "pointerup",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 2028,
+            "chooserOpen": false
+          },
+          {
+            "type": "click",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101,
+            "y": 446,
+            "at": 2028.5,
+            "chooserOpen": false
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 2051.7000000029802,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "immediate-ack",
+            "at": 2051.7000000029802
+          }
+        ]
+      },
+      {
+        "mode": "held-ack",
+        "chooserOpen": true,
+        "errors": [],
+        "events": [
+          {
+            "type": "pointerdown",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1350.7000000029802,
+            "chooserOpen": false
+          },
+          {
+            "type": "pointerup",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1651.5999999940395,
+            "chooserOpen": false
+          },
+          {
+            "type": "click",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101,
+            "y": 446,
+            "at": 1651.7999999970198,
+            "chooserOpen": false
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 1674.5,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "release",
+            "at": 1681.2999999970198
+          }
+        ]
+      },
+      {
+        "mode": "drag-out",
+        "chooserOpen": false,
+        "errors": [],
+        "events": [
+          {
+            "type": "pointerdown",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1192.3999999910593,
+            "chooserOpen": false
+          },
+          {
+            "type": "pointerup",
+            "target": "DIV",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 200,
+            "y": 100,
+            "at": 1648.2000000029802,
+            "chooserOpen": false
+          },
+          {
+            "type": "click",
+            "target": "workspace",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 200,
+            "y": 100,
+            "at": 1648.3999999910593,
+            "chooserOpen": false
+          }
+        ],
+        "barriers": []
+      },
+      {
+        "mode": "disabled",
+        "chooserOpen": false,
+        "errors": [],
+        "events": [
+          {
+            "type": "pointerdown",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1258.699999988079,
+            "chooserOpen": false
+          },
+          {
+            "type": "pointerup",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1259,
+            "chooserOpen": false
+          }
+        ],
+        "barriers": []
+      },
+      {
+        "mode": "secondary",
+        "chooserOpen": false,
+        "errors": [],
+        "events": [
+          {
+            "type": "pointerdown",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1457.5999999940395,
+            "chooserOpen": false
+          },
+          {
+            "type": "mousedown",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": null,
+            "x": 1101,
+            "y": 446,
+            "at": 1468.2000000029802,
+            "chooserOpen": false
+          },
+          {
+            "type": "pointerup",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "mouse",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1472.5999999940395,
+            "chooserOpen": false
+          },
+          {
+            "type": "mouseup",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": null,
+            "x": 1101,
+            "y": 446,
+            "at": 1473.2999999970198,
+            "chooserOpen": false
+          }
+        ],
+        "barriers": []
+      },
+      {
+        "mode": "keyboard-Enter",
+        "chooserOpen": true,
+        "errors": [],
+        "events": [
+          {
+            "type": "keydown",
+            "target": "settings-language",
+            "trusted": true,
+            "key": "Enter",
+            "at": 2548.7999999970198,
+            "chooserOpen": true
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 2480.9000000059605,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "immediate-ack",
+            "at": 2480.9000000059605
+          }
+        ]
+      },
+      {
+        "mode": "keyboard-Space",
+        "chooserOpen": true,
+        "errors": [],
+        "events": [
+          {
+            "type": "keydown",
+            "target": "settings-language",
+            "trusted": true,
+            "key": " ",
+            "at": 2075.5,
+            "chooserOpen": true
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 2023.9000000059605,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "immediate-ack",
+            "at": 2023.9000000059605
+          }
+        ]
+      },
+      {
+        "mode": "keyboard-ArrowDown",
+        "chooserOpen": true,
+        "errors": [],
+        "events": [
+          {
+            "type": "keydown",
+            "target": "settings-language",
+            "trusted": true,
+            "key": "ArrowDown",
+            "at": 1407.7999999970198,
+            "chooserOpen": true
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 1317.7000000029802,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "immediate-ack",
+            "at": 1317.7000000029802
+          }
+        ]
+      },
+      {
+        "mode": "keyboard-ArrowUp",
+        "chooserOpen": true,
+        "errors": [],
+        "events": [
+          {
+            "type": "keydown",
+            "target": "settings-language",
+            "trusted": true,
+            "key": "ArrowUp",
+            "at": 1450.5999999940395,
+            "chooserOpen": true
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 1362.2000000029802,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "immediate-ack",
+            "at": 1362.2000000029802
+          }
+        ]
+      },
+      {
+        "mode": "touch",
+        "chooserOpen": true,
+        "errors": [],
+        "events": [
+          {
+            "type": "pointerdown",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "touch",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1226.1000000089407,
+            "chooserOpen": false
+          },
+          {
+            "type": "pointerup",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "touch",
+            "x": 1101.5,
+            "y": 446.0625,
+            "at": 1227.300000011921,
+            "chooserOpen": false
+          },
+          {
+            "type": "click",
+            "target": "settings-language",
+            "trusted": true,
+            "pointerType": "touch",
+            "x": 1102,
+            "y": 446,
+            "at": 1231.2000000029802,
+            "chooserOpen": false
+          }
+        ],
+        "barriers": [
+          {
+            "type": "requested",
+            "at": 1248.800000011921,
+            "value": {
+              "sequence": 1,
+              "blocked": true
+            }
+          },
+          {
+            "type": "immediate-ack",
+            "at": 1248.800000011921
+          }
+        ]
+      }
+    ]
+  },
+  "focused": {
+    "command": "node --test mouse-language-chooser.test.cjs mouse-overlay-metadata.test.cjs",
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "skip": 0
+  },
+  "baselineFinalTests": {
+    "baseProduct": "3e16f32c015f708a34885743c5d5161826dfd76a",
+    "tests": 12,
+    "pass": 7,
+    "fail": 5,
+    "failed": [
+      "primary press opens before completed click",
+      "drag or cancelled press opens",
+      "touch down opens",
+      "new click-only close/reopen path absent",
+      "new click-only refusal path absent"
+    ]
+  },
+  "unchangedAcceptanceFiles": [
+    {
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "3e16f32c015f708a34885743c5d5161826dfd76a",
+      "path": "desktop/mouse-637-features-smoke.cjs",
+      "bytes": 47592,
+      "sha256": "31e529f7b31db70a8f9c4b8f63b5f5dda9bca6cdc0f1ce2c82acf35f6bdf5037",
+      "unchanged": true
+    },
+    {
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "3e16f32c015f708a34885743c5d5161826dfd76a",
+      "path": "desktop/mouse-631-smoke-helpers.cjs",
+      "bytes": 24483,
+      "sha256": "eae8be9323c3cfbbd81f1a1d68c5faa81f0ac6ffd6eb5764e8f51ec52aa2da2d",
+      "unchanged": true
+    },
+    {
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "3e16f32c015f708a34885743c5d5161826dfd76a",
+      "path": "desktop/mouse-633-smoke-helpers.cjs",
+      "bytes": 7886,
+      "sha256": "5758624e1319c31a667c78dfec7d6f50cd507875c7965a95952f8c836f5a667a",
+      "unchanged": true
+    },
+    {
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "3e16f32c015f708a34885743c5d5161826dfd76a",
+      "path": "desktop/mouse-smoke-hit-target.cjs",
+      "bytes": 4116,
+      "sha256": "1a06e14ebea6530439e1d5116befeb9d57ccd331dafc97f280b79c65a5febd3b",
+      "unchanged": true
+    },
+    {
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "3e16f32c015f708a34885743c5d5161826dfd76a",
+      "path": "tools/mouse-verify.py",
+      "bytes": 18047,
+      "sha256": "5a0904287a4f70f0ba6376631b4fc21128a23cff387eb5c1dd80c6a7fd7242c9",
+      "unchanged": true
+    },
+    {
+      "repository": "jeep-jim/OSMINOG",
+      "commit": "3e16f32c015f708a34885743c5d5161826dfd76a",
+      "path": ".github/workflows/mouse-macos.yml",
+      "bytes": 33258,
+      "sha256": "5961dea96f6acc19002ea1b248171bd50992f37b3837aebf9cded51fe27ff2f5",
+      "unchanged": true
+    },
+    {
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "25edfcfb189388969b6c7a4012a9dd8631f6cbb9",
+      "path": "tools/mouse637-features-evidence.py",
+      "bytes": 44439,
+      "sha256": "a257f8132b18dbd9099bc5bf1b46086ad9b054beae5d531244d641f639d13622",
+      "unchanged": true
+    },
+    {
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "25edfcfb189388969b6c7a4012a9dd8631f6cbb9",
+      "path": "tools/mouse647-features-evidence.py",
+      "bytes": 3604,
+      "sha256": "831a621675397c6d1f45104ca134d960a218b8391531696286fd8609e99765e9",
+      "unchanged": true
+    },
+    {
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "commit": "25edfcfb189388969b6c7a4012a9dd8631f6cbb9",
+      "path": ".github/workflows/publish-mouse647.yml",
+      "bytes": 15973,
+      "sha256": "443722e35eb7f91f8ab46c7f79cbbebc461580e872f612f81b90b61e55f8abe5",
+      "unchanged": true
+    }
+  ],
+  "evidenceDigests": {
+    "before-browser.json": "a9da6f10792bd4be5f1bff124a2d8cad96d648d8c75e018e5e33a7a7fbb6fa18",
+    "after-browser.json": "db88093d96e8eeb4abf38ffae83c5a889c114611e68ac50f603a76ee20e506ac",
+    "unit-red.log": "33d7d99e3186a062e240457e9c0302fbbeec18a705626d9c67fe4bd01eadc290",
+    "baseline-final-tests.log": "c9d9c19ce90cb6734aede6e40646435024adefa80b78ec8b5864e5d4e5c5e65e",
+    "unit-fixed.log": "5c2f1ba985a03b09590effad3f33dd973cfa6a68c559d860dad2f3ce32814abc",
+    "chooser-focused.log": "53941caff7f9c462d67aae853e433aa9deb2f1ef30537dcc59e186480c396509",
+    "browser-fixed.log": "f8d4f9e4e52bdc905e645477ac481fc08c7f19dac1fcc98c3c3ba372636b8a81",
+    "repro.cjs": "9bdc1c784418e7caadd84fb2543c5ef1d53371bd629afca081c105e7d2865225",
+    "validate-fixed.cjs": "1cb8b5365df60ba5959520bdb69c62068ae4c47b2382c4247a1cff3fe8b17d42"
+  },
+  "limits": [
+    "Local Chromium events with an explicitly mocked native integration ACK do not constitute native Mac acceptance.",
+    "The failed native artifact remains a failed partial run and did not publish packages or update the channel.",
+    "A new package, unchanged complete source/native acceptance and fresh Mac26 publication are required."
+  ],
+  "independentReview": {
+    "sha256": "eff1eb76606327ba26c48b122a91a76d50c184729cc4a7c6f9f74f1f89ff1945",
+    "classification": "INDEPENDENT_READ_ONLY_PRODUCT_REVIEW_NATIVE_MAC_PENDING",
+    "materialFindings": [],
+    "reviewedBoundaries": {
+      "nativeACK": "Unchanged show() awaits publish(true) before showModal(); click initiates this only after completed native activation.",
+      "keyboard": "Original Enter, Space, ArrowDown and ArrowUp listener exactly unchanged; choose() deduplicates pending/open chooser.",
+      "disabledAndNonprimary": "Existing select.disabled guard remains; button===0 and actual HTMLSelectElement required. Nonprimary/unrelated and disabled cases logged without barrier.",
+      "dragAndCancel": "pointerdown only suppresses platform select; release/click on other target never acquires chooser barrier. Unit cancellation and actual-browser drag-out covered.",
+      "asyncFailure": "Unchanged show catch deletes held dialog, closes if necessary, publishes release and restores focus; choose finally releases chooserOpening. Unit refusal and later retry covered.",
+      "acceptance": "637 still requires actual nativeInput.testClick and trusted matching click; helper, native input, source verifier, workflow and publisher readers byte-identical to bound commits.",
+      "budgets": "No smoke, helper, reader, workflow or runtime timeout changed; only two product/test files differ in desktop/tools/workflows."
+    },
+    "unchangedGateBindings": 11,
+    "nativeRerun": false
+  }
+}
