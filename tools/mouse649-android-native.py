@@ -61,6 +61,30 @@ def companion_labels(name):
     return labels
 
 
+def app_dialog_positive(nodes, titles, labels):
+    # Framework AlertDialog buttons use all-caps on API35, unlike the app's
+    # regular buttons (setAllCaps(false)). Restrict folding to the positive
+    # button inside this package's exact, reviewed confirmation dialog.
+    actions = {label.casefold() for label in labels}
+    matches = []
+    for panel in nodes:
+        if panel.get('package') != PACKAGE or panel.get('resource-id') != 'android:id/parentPanel':
+            continue
+        children = list(panel.iter('node'))
+        headings = [node for node in children if node.get('package') == PACKAGE
+                    and node.get('resource-id') == 'android:id/alertTitle']
+        if len(headings) != 1 or headings[0].get('text') not in titles:
+            continue
+        buttons = [node for node in children if node.get('package') == PACKAGE
+                   and node.get('resource-id') == 'android:id/button1'
+                   and node.get('class') == 'android.widget.Button'
+                   and node.get('enabled') == 'true' and node.get('clickable') == 'true'
+                   and node.get('text', '').casefold() in actions]
+        matches.extend(buttons)
+    need(len(matches) <= 1, 'Ambiguous native app confirmation button')
+    return matches[0] if matches else None
+
+
 def readback_xml(output, request):
     def field(name):
         prefix = 'INSTRUMENTATION_RESULT: ' + name + '='
@@ -145,6 +169,21 @@ class Device:
 
     def click_app(self, name, **kwargs):
         self.tap(self.app_text(name, **kwargs))
+
+    def click_app_dialog(self, title, action, seconds=15):
+        titles, labels = companion_labels(title), companion_labels(action)
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            target = app_dialog_positive(self.dump(), titles, labels)
+            if target is not None:
+                # Preserve the actual disclosure and recheck that same dialog
+                # immediately before the native consent tap.
+                target = app_dialog_positive(self.dump('app-' + action + '-disclosure'), titles, labels)
+                need(target is not None, 'Native app confirmation changed before consent')
+                self.tap(target)
+                return
+            time.sleep(.25)
+        raise ValueError('Native app confirmation did not appear: ' + title)
 
     def launch(self, package):
         self.shell('am', 'start', '-W', '-n', package + '/.MainActivity')
@@ -270,10 +309,8 @@ def pair(device, peer, candidate=False):
     # adb shell arguments need shell quoting for the ampersands inside the URI.
     import shlex
     device.shell('am start -W -a android.intent.action.VIEW -d ' + shlex.quote(link[1]) + ' ' + PACKAGE)
-    if candidate:
-        device.click_app('connect')
-    else:
-        device.click_text('Подключить')
+    # Published48 has the same reviewed Russian title/action;49 also has EN.
+    device.click_app_dialog('connect_confirm_title', 'connect')
     state = peer.state(lambda v: v.get('companion', {}).get('status') == 'verify')
     sas = state['companion']['sas']
     need(len(sas) == 6, 'Real SAS missing')
@@ -367,7 +404,7 @@ def main():
         device.accessibility(True)
         device.launch(PACKAGE)
         device.click_app('allow_control', scroll=True)
-        device.click_app('allow_this_connection')
+        device.click_app_dialog('control_confirm_title', 'allow_this_connection')
         device.click_app('show_screen', scroll=True)
         device.projection()
         peer.state(lambda v: v.get('control', {}).get('enabled') is True and v.get('frames', 0) > 0, 40)
@@ -431,7 +468,7 @@ def main():
         state = peer.call('state')
         if not state.get('control', {}).get('consent'):
             device.click_app('allow_control', scroll=True)
-            device.click_app('allow_this_connection')
+            device.click_app_dialog('control_confirm_title', 'allow_this_connection')
         peer.state(lambda v: v.get('control', {}).get('enabled') is True)
         device.launch(FIXTURE)
         device.shell('input', 'keyevent', 'KEYCODE_SLEEP')
