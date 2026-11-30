@@ -141,13 +141,15 @@ Stage 2 не возвращает удалённые Agent Mouse runtime, Local 
 | Уровень | Результат | Доказательство |
 | --- | --- | --- |
 | Node: Port backend, Android pairing, renderer lifecycle, внутренние вкладки; прежние document/private тесты | **104/104 PASS**, 0 пропусков | [Receipt и хеши исходников](evidence/port-core/node-validation.json), [полный TAP](evidence/port-core/node-tests.tap) |
-| Синтаксис всех 16 добавленных/изменённых JS/CJS; `git diff --check` | PASS | [Node receipt](evidence/port-core/node-validation.json) |
+| Синтаксис всех 16 добавленных/изменённых JS/CJS; проверка whitespace собственного кода | PASS; сохранённые upstream-файлы QR исключены только из whitespace-проверки | [Node receipt](evidence/port-core/node-validation.json) |
 | Chromium: состояние меню, видеокадры, темы, небольшой размер, смена контекста | **10/10 PASS** | [Controls](evidence/port-core/chromium-controls.json) |
 | Chromium: закрытие меню во время ожидания и сохранение уже запущенного потока | **3/3 PASS** | [Cancellation](evidence/port-core/chromium-cancellation.json) |
 | Chromium: настоящие `index.html` и `browser.js`, размещение/сворачивание/возврат/перестройка/закрытие Port | **8/8 PASS**, ошибок страницы нет | [Shell integration](evidence/port-core/chromium-integration.json) |
 | QR: независимое декодирование фактических светлого и тёмного PNG | **2/2**, точное совпадение полного 105-символьного тестового payload | [QR receipt](evidence/port-core/qr-preview.json) |
 
 Chromium — sandboxed Linux Chrome 151.0.7922.34. В браузерных сценариях используется явно созданный тестовый Native IPC и настоящий анимированный canvas MediaStream. Они проверяют DOM, первый кадр и жизненный цикл tracks, **не** разрешения macOS и **не** телефон. Хеши проверенных renderer-файлов и ссылки на воспроизведение сохранены в [общем receipt](evidence/port-core/validation-summary.json). Переносимый инструмент — [tools/mouse-port-ui-check.cjs](../../tools/mouse-port-ui-check.cjs); параметры запуска перечислены в его начале и receipt.
+
+Полный whitespace-check отмечает конечные пробелы в неизменённом upstream TypeScript QR-кодировщика и скопированном лицензионном заголовке JavaScript. Исходник сохранён побайтно, его git blob совпадает с закреплённой версией Nayuki. Команда и точные исключения сохранены в Node receipt; общее отсутствие замечаний у vendor-файлов не заявляется.
 
 Отдельный существующий тест DesktopBank, который загружает пакет Electron, остался заблокирован средой: Electron не установлен в изолированном worktree; попытка установки остановилась из-за нехватки места при распаковке. Этот тест, native Electron capture, физическое Android QR-сопряжение, трансляция реального телефона и Mac installer **не объявляются прошедшими**. Рабочие профили и ранее собранные пакеты для освобождения места не удалялись.
 

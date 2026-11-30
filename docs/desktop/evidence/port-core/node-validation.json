@@ -35,7 +35,26 @@
       "tools/mouse-port-ui-check.cjs"
     ]
   },
-  "diffCheck": "PASS",
+  "diffCheck": {
+    "result": "PASS_FIRST_PARTY_SCOPE",
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "ada1a2f27509fd1bbee8feebe4330c8217e2b982",
+      "8e8b11b63448355a86dafbcdb7ada6ca777f2085",
+      "--",
+      ".",
+      ":(exclude)desktop/port-vendor/qrcodegen.ts",
+      ":(exclude)desktop/mouse/port-vendor/qrcodegen.js"
+    ],
+    "excludedUpstreamFiles": [
+      "desktop/mouse/port-vendor/qrcodegen.js",
+      "desktop/port-vendor/qrcodegen.ts"
+    ],
+    "fullCheck": "Reports trailing whitespace preserved in the exact upstream TypeScript source and copied upstream MIT comment header. No first-party whitespace errors.",
+    "upstreamTypeScriptGitBlob": "e2ef90b2eede8b3ce36fc03dc21d9e4f66b06fdd"
+  },
   "log": {
     "path": "docs/desktop/evidence/port-core/node-tests.tap",
     "sha256": "f5f1a3c7a4c2b65fb979a83bc8c6cd1c5405bf69b1e3615d43c05e891ea9a106"
