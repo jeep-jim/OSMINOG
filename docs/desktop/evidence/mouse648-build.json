@@ -1,0 +1,173 @@
+{
+  "version": "6.0.48",
+  "source": "3cd1efb98a71fbb8e80061a088b114afc537b918",
+  "runId": "46448358437",
+  "runAttempt": "1",
+  "arch": "arm64",
+  "platform": "darwin",
+  "signing": "ad-hoc",
+  "notarized": false,
+  "scope": "owner-requested Port repair preview; focused source/Chromium checks and actual published47 native update/profile processes",
+  "fullAcceptance": false,
+  "freshPublisherInstallVerified": false,
+  "physicalPhoneVerified": false,
+  "nativeUpdate": {
+    "from": "6.0.47",
+    "to": "6.0.48",
+    "actualNativeButtons": true,
+    "rawProfileReadbackVerified": true,
+    "publicChannelDownloadVerified": false,
+    "candidate": {
+      "name": "Mouse-Browser-6.0.48-mac-arm64.dmg",
+      "size": 140972094,
+      "sha256": "e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c"
+    }
+  },
+  "companion": {
+    "schema": 1,
+    "packageName": "black.mouse.port",
+    "versionCode": 648,
+    "versionName": "6.0.48",
+    "apk": {
+      "file": "companion-unsigned.apk",
+      "bytes": 67522,
+      "sha256": "14a2f269af242f69d66357211148adc7c7a6b3af27dc2316f6aa76d7857b5668"
+    },
+    "source": {
+      "commit": "3cd1efb98a71fbb8e80061a088b114afc537b918",
+      "workflowRun": 46448358437
+    }
+  },
+  "reports": [
+    {
+      "file": "mouse-637-update-button-native-app.log",
+      "bytes": 1814,
+      "sha256": "bb3ce53d60a2f7a6c8b25c8759d402fd0301a8a983f83138abc5f3aac4cf77fb"
+    },
+    {
+      "file": "mouse-637-update-button-native-ready.log",
+      "bytes": 6,
+      "sha256": "5c1dca3047b32209dd199e3e49f72bfaa8aaa4ca6cb1c5f8e6c52ac48e3101ae"
+    },
+    {
+      "file": "mouse-637-update-button-native-startup-quit.log",
+      "bytes": 513,
+      "sha256": "1d20639f7f6f09e954ee40f014e513c0dca88681eb6befb00ee102a510bc4d25"
+    },
+    {
+      "file": "mouse-637-update-button-native-startup-ready.log",
+      "bytes": 386,
+      "sha256": "9014d9199f86650cb7f7fb2e57f3e91bb31f4eda9e743b94c2bec2d02a9887a6"
+    },
+    {
+      "file": "mouse-637-update-button-native.json",
+      "bytes": 41821,
+      "sha256": "306d69dec052c7a982955526eb3c5bbbb7000507620e1a4a7a1d83d9c8fa503c"
+    },
+    {
+      "file": "mouse-637-update-button-native.log",
+      "bytes": 36,
+      "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+    },
+    {
+      "file": "mouse-637-update-button-profile-read-app.log",
+      "bytes": 1274,
+      "sha256": "4e564e13f50b22c3268f6448d4fa8a768fa9ae6dd79d10f706621752a5f5b8e6"
+    },
+    {
+      "file": "mouse-637-update-button-profile-read.json",
+      "bytes": 1525,
+      "sha256": "e049e61984d4a459bedd2fe5263352b156a362155cfcbdbd2317bbe137c57711"
+    },
+    {
+      "file": "mouse-637-update-button-profile-read.log",
+      "bytes": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    {
+      "file": "mouse-637-update-button-profile-write-app.log",
+      "bytes": 1274,
+      "sha256": "850ceb08a32fa87851cdf064cdcee135123c195ed5c9379d9462e4767c8f655b"
+    },
+    {
+      "file": "mouse-637-update-button-profile-write.json",
+      "bytes": 1526,
+      "sha256": "83069b8dd3e3c6426231e3e786dde83f0f29411d4225edb057ee9581be9b32cb"
+    },
+    {
+      "file": "mouse-637-update-button-profile-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    {
+      "file": "mouse-637-update-button.json",
+      "bytes": 57291,
+      "sha256": "f572fc02437f63a5fb19c0edec770eb8567db71c32e67ea57810fbf7853c52bd"
+    },
+    {
+      "file": "mouse-637-upgrade-read-app.log",
+      "bytes": 1274,
+      "sha256": "31d577441f9120a92afb1fa535da8236d4dad1cb2ce1b053dcee7f5b9ab25cd4"
+    },
+    {
+      "file": "mouse-637-upgrade-read.json",
+      "bytes": 1511,
+      "sha256": "74c13b539fd5f9c068fd7b1de58acf215c696b2cebd06009df87c498697f0fd3"
+    },
+    {
+      "file": "mouse-637-upgrade-read.log",
+      "bytes": 36,
+      "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+    },
+    {
+      "file": "mouse-637-upgrade-write-app.log",
+      "bytes": 1274,
+      "sha256": "11b50b3f5a031d86c4d96c095520dd486296e100a1eb2c2b59f81b789c7b970c"
+    },
+    {
+      "file": "mouse-637-upgrade-write.json",
+      "bytes": 1512,
+      "sha256": "bb4415537e25645a8dadcc2262d25f87ec6a717b74da09335640bc55bf571d5e"
+    },
+    {
+      "file": "mouse-637-upgrade-write.log",
+      "bytes": 37,
+      "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+    },
+    {
+      "file": "mouse-637-upgrade.json",
+      "bytes": 5191,
+      "sha256": "684aea22646740329a5a0034db4ef9115bbcd4a8eacdbda63adde7186be78c3f"
+    },
+    {
+      "file": "mouse48-branding.json",
+      "bytes": 1360,
+      "sha256": "b67f89f1b6abc53a70e489931c1e127fa5ff2caaebd797970dfd0689759501ac"
+    },
+    {
+      "file": "mouse48-port-rtc/summary.json",
+      "bytes": 39540,
+      "sha256": "f6abef7e77d9243f9db4e3d191f0b85be7c35087c7c089d79a89ff08e18b9bdc"
+    },
+    {
+      "file": "mouse48-port-ui/summary-repair.json",
+      "bytes": 1754,
+      "sha256": "c60d4eb80d3f47062a9af57f09fce873ea92f870857d01d5ac871c0f3f46bdfb"
+    },
+    {
+      "file": "port-vendor/runtime/build-receipt.json",
+      "bytes": 1208,
+      "sha256": "92c591ec71f606a8d074cf8e5640c6bdce1d6331963075bd62307daf7d694619"
+    },
+    {
+      "file": "port-vendor/runtime/companion-build.json",
+      "bytes": 367,
+      "sha256": "d1916386f0eab0dc449461cbb5c388d8cf129a3bc506acebada8c47547d272fa"
+    }
+  ],
+  "limitations": [
+    "Fresh independent full publisher acceptance is pending",
+    "No physical Android or iPhone device was exercised by this workflow",
+    "Owned native updater transport uses a loopback fixture; public download is a separate publication check"
+  ]
+}

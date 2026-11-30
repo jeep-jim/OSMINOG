@@ -1,0 +1,5 @@
+sticky-step:first
+sticky-step:typing
+sticky-step:accept
+sticky-step:undo
+MOUSE648_STICKY_INPUT_CHROMIUM_PASS {"trustedTyping":true,"noIntermediateHide":true,"explicitApply":true,"nativeUndo":true,"explicitClose":true,"draftDismissal":true,"newDraftOffers":true,"escapeClose":true,"physicalMacVerified":false}

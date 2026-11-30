@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "source": "4d6e1e66f5bb807df549d33ab5138ee4f4913105",
+  "run": 46445027107,
+  "attempt": 1,
+  "job": 141940949349,
+  "runConclusion": "failure",
+  "jobConclusion": "cancelled",
+  "nativeStepsExecuted": 0,
+  "sourceURL": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/141940949349/annotations",
+  "observedAt": "2026-11-30T15:26:27Z",
+  "responseBytes": 694,
+  "responseSHA256": "16d26a90360c0a8d3d135f38c4cab3cde9bec772e754576c472dafc3bd7266a5",
+  "annotations": [
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/jeep-jim/OSMINOG/blob/4d6e1e66f5bb807df549d33ab5138ee4f4913105/.github",
+      "start_line": 1,
+      "start_column": null,
+      "end_line": 1,
+      "end_column": null,
+      "annotation_level": "failure",
+      "title": "",
+      "message": "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "raw_details": ""
+    },
+    {
+      "path": ".github",
+      "blob_href": "https://github.com/jeep-jim/OSMINOG/blob/4d6e1e66f5bb807df549d33ab5138ee4f4913105/.github",
+      "start_line": 1,
+      "start_column": null,
+      "end_line": 1,
+      "end_column": null,
+      "annotation_level": "notice",
+      "title": "",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+      "raw_details": ""
+    }
+  ],
+  "boundedRetry": {
+    "attempt": 2,
+    "job": 141959904321,
+    "nativeStepsExecuted": 0,
+    "jobConclusion": "cancelled",
+    "responseBytes": 694,
+    "responseSHA256": "16d26a90360c0a8d3d135f38c4cab3cde9bec772e754576c472dafc3bd7266a5",
+    "sourceURL": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/141959904321/annotations",
+    "annotations": [
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/jeep-jim/OSMINOG/blob/4d6e1e66f5bb807df549d33ab5138ee4f4913105/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "failure",
+        "title": "",
+        "message": "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "raw_details": ""
+      },
+      {
+        "path": ".github",
+        "blob_href": "https://github.com/jeep-jim/OSMINOG/blob/4d6e1e66f5bb807df549d33ab5138ee4f4913105/.github",
+        "start_line": 1,
+        "start_column": null,
+        "end_line": 1,
+        "end_column": null,
+        "annotation_level": "notice",
+        "title": "",
+        "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+        "raw_details": ""
+      }
+    ]
+  }
+}

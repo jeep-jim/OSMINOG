@@ -5,7 +5,7 @@ const {randomUUID}=require('node:crypto');
 const CONTROL='mouse:input-language',STATE='mouse:input-language-state',SUGGESTION='mouse:input-suggestion';
 const PROPOSAL='mouse:input-correction-proposal',COMMAND='mouse:input-correction-command',RESULT='mouse:input-correction-result',FOCUS='mouse:input-focus';
 const TOKEN=/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
-const MAX_WORD=240,SUGGESTION_MS=120000,RESULT_MS=3000;
+const MAX_WORD=240,RESULT_MS=3000;
 const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const webURL=value=>{try{return['http:','https:'].includes(new URL(value).protocol);}catch{return false;}};
 const unavailable=(platform,reason)=>({available:false,platform,currentId:'',layouts:[],reason});
@@ -56,18 +56,18 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
  const shell=win.webContents,used=new Set();let disposed=false,current=null,lastTarget=null,lastState='';
  const live=()=>!disposed&&!win.isDestroyed()&&!shell.isDestroyed()&&!isTransition();
  const send=(channel,value)=>{try{if(!win.isDestroyed()&&!shell.isDestroyed())shell.send(channel,value);}catch{}};
- function owner(event){
+ function owner(event,{requireFocus=true}={}){
   try{
    const browser=getBrowser(),wc=event.sender,frame=event.senderFrame,bank=browser?.mouseDesktops?.bank;
    if(!live()||!browser||browser.disposed||!bank||!wc||wc.isDestroyed()||frame!==wc.mainFrame||frame?.detached||!webURL(wc.getURL())||!webURL(frame.url||wc.getURL()))return null;
    const page=[...browser.tabs?.values?.()||[],...browser.providers?.values?.()||[]].find(item=>item.view?.webContents===wc&&!item.managedExtension&&!item.ephemeral&&item.project===browser.project);
    const desk=page&&bank.members[page.id];
-   if(!page||!desk||desk!==bank.active||page.visible!==true||page.view.getVisible?.()===false||page.clipView?.getVisible?.()===false||win.isFocused?.()===false)return null;
+   if(!page||!desk||desk!==bank.active||page.visible!==true||page.view.getVisible?.()===false||page.clipView?.getVisible?.()===false||requireFocus&&win.isFocused?.()===false)return null;
    return{browser,page,wc,frame,desk,url:wc.getURL(),epoch:page.navigationEpoch||0};
   }catch{return null;}
  }
  function valid(record){
-  const currentOwner=record&&owner({sender:record.wc,senderFrame:record.frame});
+  const currentOwner=record&&owner({sender:record.wc,senderFrame:record.frame},{requireFocus:false});
   return!!currentOwner&&currentOwner.browser===record.browser&&currentOwner.page===record.page&&currentOwner.desk===record.desk&&currentOwner.url===record.url&&currentOwner.epoch===record.epoch;
  }
  function focusTarget(){
@@ -75,9 +75,9 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   if(lastTarget?.kind==='page'&&valid(lastTarget)){lastTarget.wc.focus();return;}
   if(lastTarget?.kind==='shell'&&lastTarget.frame===shell.mainFrame)shell.focus();
  }
- function finish(record,result={ok:false,reason:'stale-target'}){
+ function finish(record,result={ok:false,reason:'stale-target'},hide=true){
   if(!record)return;
-  if(current===record){current=null;send(SUGGESTION,null);}
+  if(current===record){current=null;if(hide)send(SUGGESTION,null);}
   clearTimer(record.timer);for(const[name,listener]of record.listeners)try{record.wc.removeListener(name,listener);}catch{}
   if(record.resolve){record.resolve(result);record.resolve=null;}
  }
@@ -86,7 +86,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   try{record.frame.send(COMMAND,{action,token:record.token,requestId});return true;}catch{return false;}
  }
  function refresh(){
-  if(current&&(!valid(current)||now()>current.expires))finish(current);
+  if(current&&!valid(current))finish(current);
   if(!live()||win.isFocused?.()===false)return null;
   const value=adapter.state(),encoded=JSON.stringify(value);if(encoded!==lastState){lastState=encoded;send(STATE,value);}return value;
  }
@@ -94,10 +94,10 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   const source=owner(event);if(!source)return;
   if(value===null){if(current?.wc===source.wc&&current.frame===source.frame&&!current.resolve)finish(current);return;}
   const clean=proposal(value,convert);if(!clean||used.has(clean.token))return;
-  finish(current);used.add(clean.token);if(used.size>512)used.delete(used.values().next().value);
-  const record={...source,...clean,expires:now()+SUGGESTION_MS,listeners:[],resolve:null,timer:null,requestId:''};current=record;lastTarget={...source,kind:'page'};
+  finish(current,{ok:false,reason:'stale-target'},false);used.add(clean.token);if(used.size>512)used.delete(used.values().next().value);
+  const record={...source,...clean,listeners:[],resolve:null,timer:null,requestId:''};current=record;lastTarget={...source,kind:'page'};
   const cancel=()=>finish(record);for(const name of ['destroyed','render-process-gone','did-start-navigation']){record.wc.on(name,cancel);record.listeners.push([name,cancel]);}
-  record.timer=setTimer(cancel,SUGGESTION_MS);record.timer?.unref?.();send(SUGGESTION,{...clean,source:'page'});
+  send(SUGGESTION,{...clean,source:'page'});
  }
  function acknowledge(event,value){
   const record=current;if(!record?.resolve||!plain(value)||value.token!==record.token||value.requestId!==record.requestId||event.sender!==record.wc||event.senderFrame!==record.frame)return;
@@ -108,8 +108,8 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   else finish(record,{ok:false,reason:typeof result.reason==='string'?result.reason.slice(0,100):'stale-target'});
  }
  function focus(event){
-  if(event.sender===shell){try{trusted(event);if(live()){finish(current);lastTarget={kind:'shell',wc:shell,frame:event.senderFrame};}}catch{}return;}
-  const source=owner(event);if(source){if(current&&current.wc!==source.wc)finish(current);lastTarget={...source,kind:'page'};}
+  if(event.sender===shell){try{trusted(event);if(live())lastTarget={kind:'shell',wc:shell,frame:event.senderFrame};}catch{}return;}
+  const source=owner(event);if(source)lastTarget={...source,kind:'page'};
  }
  async function command(event,action,args={}){
   trusted(event);if(!live())throw Error('Input language is unavailable during a browser transition');
@@ -121,7 +121,8 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   }
   if(!['accept','reject'].includes(action)||!plain(args)||Object.keys(args).some(key=>key!=='token')||!TOKEN.test(args.token||''))throw Error('Invalid input correction action');
   const record=current;if(!record||record.token!==args.token||record.resolve)return{ok:false,reason:'stale-target'};
-  if(!valid(record)||now()>record.expires){finish(record);return{ok:false,reason:'stale-target'};}
+  if(!valid(record)){finish(record);return{ok:false,reason:'stale-target'};}
+  if(win.isFocused?.()===false)return{ok:false,reason:'native-window-unfocused'};
   if(action==='reject'){sendCommand(record,'reject');finish(record);return{ok:true};}
   record.requestId=randomUUID();clearTimer(record.timer);send(SUGGESTION,null);
   const answer=new Promise(resolve=>{record.resolve=resolve;});record.timer=setTimer(()=>finish(record,{ok:false,reason:'correction-timeout'}),RESULT_MS);record.timer?.unref?.();
@@ -132,12 +133,12 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
  const shellNavigation=()=>clear();
  const timer=setRepeat(refresh,1000);timer?.unref?.();
  ipcMain.on(PROPOSAL,receive);ipcMain.on(RESULT,acknowledge);ipcMain.on(FOCUS,focus);ipcMain.handle(CONTROL,command);
- win.on('focus',refresh);win.on('blur',clear);win.once('closed',dispose);shell.on('did-start-navigation',shellNavigation);shell.on('render-process-gone',clear);
- function dispose(){if(disposed)return;clear();disposed=true;clearRepeat(timer);ipcMain.removeListener(PROPOSAL,receive);ipcMain.removeListener(RESULT,acknowledge);ipcMain.removeListener(FOCUS,focus);ipcMain.removeHandler?.(CONTROL);win.removeListener('focus',refresh);win.removeListener('blur',clear);win.removeListener('closed',dispose);shell.removeListener('did-start-navigation',shellNavigation);shell.removeListener('render-process-gone',clear);used.clear();}
+ win.on('focus',refresh);win.once('closed',dispose);shell.on('did-start-navigation',shellNavigation);shell.on('render-process-gone',clear);
+ function dispose(){if(disposed)return;clear();disposed=true;clearRepeat(timer);ipcMain.removeListener(PROPOSAL,receive);ipcMain.removeListener(RESULT,acknowledge);ipcMain.removeListener(FOCUS,focus);ipcMain.removeHandler?.(CONTROL);win.removeListener('focus',refresh);win.removeListener('closed',dispose);shell.removeListener('did-start-navigation',shellNavigation);shell.removeListener('render-process-gone',clear);used.clear();}
  return{state:()=>adapter.state(),clear,refresh,dispose};
 }
 function bundlePagePreload(source){
  const create=require('./mouse/input-correction.js').createMouseInputCorrectionTools;
  return "'use strict';\nconst MouseInputCorrection=("+create.toString()+")();\n"+source;
 }
-module.exports={createAdapter,cleanState,proposal,install,bundlePagePreload,CONTROL,STATE,SUGGESTION,PROPOSAL,COMMAND,RESULT,FOCUS,TOKEN,MAX_WORD,SUGGESTION_MS,RESULT_MS};
+module.exports={createAdapter,cleanState,proposal,install,bundlePagePreload,CONTROL,STATE,SUGGESTION,PROPOSAL,COMMAND,RESULT,FOCUS,TOKEN,MAX_WORD,RESULT_MS};

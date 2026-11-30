@@ -1,0 +1,163 @@
+name: Mouse48 Port Mac owner preview
+on:
+  push:
+    branches: ['mouse/macos-port48']
+    paths: ['desktop/**', 'tools/**', '.github/workflows/mouse-macos-port48.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mouse-port48-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  port-android:
+    name: Actual Android Port48 companion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.11.1'}
+      - name: Prepare pinned Android SDK
+        run: '"${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Compile actual unsigned companion and execute protocol tests
+        working-directory: desktop/port-companion/android
+        run: gradle --no-daemon protocolTest :app:assembleRelease
+      - name: Verify real package metadata and Android signing oracle
+        env:
+          MOUSE_PORT_REQUIRE_APKSIGNER: '1'
+        run: |
+          python3 -m unittest discover -s tools -p test_mouse647_port_package.py -v
+          node --test desktop/port-companion/android/test/peer.test.cjs
+          MOUSE_PORT_UNSIGNED_APK="$PWD/desktop/port-companion/android/app/build/outputs/apk/release/app-release-unsigned.apk" MOUSE_PORT_APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner" node --test desktop/mouse-port-apk-sign.test.cjs
+      - name: Bind Android APK to exact source/run
+        run: >-
+          python3 desktop/port-companion/android/package-artifact.py
+          --apk desktop/port-companion/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          --aapt2 "$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          --source "$(git rev-parse HEAD)" --run "$GITHUB_RUN_ID"
+          --output "$RUNNER_TEMP/mouse-port-companion"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse-port-companion
+          path: ${{ runner.temp }}/mouse-port-companion/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse48-android-verification-${{ github.run_attempt }}
+          path: desktop/port-companion/android/**/build/reports/
+          retention-days: 14
+  mouse-arm64:
+    needs: port-android
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CSC_FOR_PULL_REQUEST: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: test "$(uname -m)" = arm64
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: mouse-port-companion
+          path: ${{ runner.temp }}/mouse-port-companion
+      - name: Prepare exact reviewed tools and newly built companion
+        run: python3 ../tools/mouse-port-prepare.py --companion "$RUNNER_TEMP/mouse-port-companion/companion-unsigned.apk" --manifest "$RUNNER_TEMP/mouse-port-companion/companion-build.json"
+      - run: npm audit --omit=dev --audit-level=high --json > mouse48-audit.json
+      - name: Core contracts and Port48 regression tests
+        run: |
+          npm test
+          node ../tools/mouse-unit-tests.cjs mouse-port*.test.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs
+          python3 -m unittest discover -s ../tools -p test_mouse648_upgrade.py -v
+          node --test ../tools/mouse-648-update-button.test.cjs
+      - run: npm run prepare:runtime
+      - run: node mouse-native-build.cjs
+      - run: node mouse-icon.cjs
+      - name: Prepare pinned Chromium for shipped Port interface
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/mouse48-playwright
+        run: |
+          npm --prefix "$RUNNER_TEMP/mouse48-browser-qa" install --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/mouse48-browser-qa/node_modules/.bin/playwright" install chromium
+      - name: Check Port UI controls, errors, two themes and transport
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/mouse48-playwright
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse48-browser-qa/node_modules/playwright
+          MOUSE_PORT_UI_OUTPUT: mouse48-port-ui
+          MOUSE_PORT_UI_MODE: repair
+          MOUSE_PORT_COMPANION_OUTPUT: mouse48-port-rtc
+        run: |
+          node ../tools/mouse-port-ui-check.cjs
+          node ../tools/mouse648-input-sticky-check.cjs > mouse48-input-sticky.log
+          node --test ../tools/test-mouse-port-companion-rtc.cjs
+          node ../tools/mouse-port-companion-rtc-check.cjs
+      - name: Restore reviewed Electron/builder download cache
+        id: mouse-builder-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/mouse-electron-cache
+            ${{ runner.temp }}/mouse-builder-cache
+          key: mouse-macos-arm64-downloads-v1-${{ hashFiles('desktop/package-lock.json') }}
+      - name: Build Mac48 native DMG and ZIP
+        env:
+          ELECTRON_CACHE: ${{ runner.temp }}/mouse-electron-cache
+          ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/mouse-builder-cache
+        run: npx electron-builder --config mouse-build.cjs --mac dmg zip --arm64 --publish never
+      - name: Owned CI native prompt preflight
+        run: |
+          xcrun swift ../tools/mouse-647-macos-ci-prompts.swift --self-test
+          xcrun swift ../tools/mouse-647-macos-ci-prompts.swift --output mouse48-ci-prompts.json
+      - name: Actual published47 updater installs48 and preserves owned profile
+        run: |
+          test "$(lipo -archs 'dist-mouse/mac-arm64/Mouse Browser.app/Contents/MacOS/Mouse Browser')" = arm64
+          codesign --verify --deep --strict 'dist-mouse/mac-arm64/Mouse Browser.app'
+          xcrun swift ../tools/mouse-648-branding.swift 'dist-mouse/mac-arm64/Mouse Browser.app' mouse48-branding.json
+          python3 ../tools/mouse-648-update-button.py dist-mouse/Mouse-Browser-6.0.48-mac-arm64.dmg
+          python3 ../tools/mouse-648-upgrade.py dist-mouse/Mouse-Browser-6.0.48-mac-arm64.dmg
+      - name: Bind verified bytes and honest bounded preview scope
+        run: python3 ../tools/mouse-648-bind.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse-arm64-candidate
+          path: |
+            desktop/dist-mouse/*.dmg
+            desktop/dist-mouse/*.zip
+            desktop/dist-mouse/SHA256SUMS.txt
+            desktop/dist-mouse/mouse-build.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        name: Preserve failed unverified build bytes; never a release candidate
+        with:
+          name: mouse48-unverified-build-failure-${{ github.run_attempt }}
+          path: |
+            desktop/dist-mouse/*.dmg
+            desktop/dist-mouse/*.zip
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse48-arm64-verification-${{ github.run_attempt }}
+          path: |
+            desktop/mouse48-*
+            desktop/mouse-637-update-button*
+            desktop/mouse-637-upgrade*
+            desktop/mouse-644-branding-updated.json
+            desktop/port-vendor/runtime/build-receipt.json
+            desktop/port-vendor/runtime/companion-build.json
+          retention-days: 14

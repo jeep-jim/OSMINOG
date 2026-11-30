@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "version": "6.0.48",
+  "startedAt": "2026-11-30T15:43:33.653117Z",
+  "ok": false,
+  "status": "failed",
+  "scope": "Mac48 public publication; retained Windows/Linux catalog and page links",
+  "physicalMacOrPhoneAcceptance": false,
+  "installerBytesSaved": false,
+  "baseline": {
+    "path": "/home/agent/mouse48-online-update/site-before.json",
+    "bytes": 763,
+    "sha256": "f015ca0f2a734c3f20e17aa86a90730e7e83ee2089d0d8644490d744aebbbcf6"
+  },
+  "pin": {
+    "path": "/workspace/scratch/31d9393210ad/publisher47/tools/mouse648-owner-update-pin.json",
+    "bytes": 2908,
+    "sha256": "d8f3a6f16acb6c3f29775ce751c98106586b6a9a57ab13a671239fc52b35252e",
+    "source": "3cd1efb98a71fbb8e80061a088b114afc537b918",
+    "packages": {
+      "Mouse-Browser-6.0.48-mac-arm64.dmg": {
+        "size": 140972094,
+        "sha256": "e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c"
+      },
+      "Mouse-Browser-6.0.48-mac-arm64.zip": {
+        "size": 141026138,
+        "sha256": "e6351cb1f7196f853e6b68446c2ddfc417d026a584e1a15cd4666fec281448d9"
+      }
+    }
+  },
+  "error": {
+    "type": "CheckFailed",
+    "message": "Mac48 is not public yet; no installer bytes will be requested"
+  },
+  "finishedAt": "2026-11-30T15:43:37.928367Z"
+}

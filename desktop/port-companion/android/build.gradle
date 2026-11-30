@@ -9,6 +9,9 @@ tasks.register('compileProtocolTest', JavaCompile) {
     targetCompatibility = JavaVersion.VERSION_11
     source = files('app/src/main/java/black/mouse/port/Wire.java',
             'app/src/main/java/black/mouse/port/SecurePeer.java',
+            'app/src/main/java/black/mouse/port/LanEndpoint.java',
+            'app/src/main/java/black/mouse/port/ScreenFrames.java',
+            'protocol-test/black/mouse/port/LanIntegrationPeer.java',
             'protocol-test/black/mouse/port/ProtocolTest.java')
     classpath = files()
     destinationDirectory = layout.buildDirectory.dir('protocol-test')

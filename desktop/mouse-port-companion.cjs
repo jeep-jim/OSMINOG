@@ -81,6 +81,21 @@ class PortCompanion extends EventEmitter {
   publish() { this.emit('change', this.state()); return this.state(); }
   current(s) { return !this.disposed && this.active === s && !s.stopped; }
   require(s) { need(this.current(s), 'Подключение компаньона уже изменилось.'); }
+  accept(socket) {
+    need(!this.disposed && socket && !socket.destroyed);
+    this.stop('replaced');
+    const s = {lan: true, generation: ++this.generation, stopped: false, socket, buffer: Buffer.alloc(0), out: 0, incoming: 0,
+      keys: null, own: createECDH('prime256v1'), nonce: this.random(32), localApproved: false, remoteApproved: false, requested: {notifications: false, calls: false}};
+    s.own.generateKeys(); this.active = s;
+    this.value = {status: 'connecting', sas: null, expiresAt: this.now() + TTL, capabilities: {notifications: false, calls: false, dataChannel: false}, consents: {notifications: false, calls: false}, peerDeviceId: null, message: ''};
+    s.timer = this.setTimer(() => { if (this.current(s)) this.failure(s, Error('Срок подтверждения телефона истёк.')); }, TTL); s.timer?.unref?.();
+    socket.on('data', data => { try { this.receive(s, data); } catch { this.failure(s, Error('Телефон не прошёл проверку защищённого канала.')); } });
+    socket.on('error', () => this.failure(s, Error('Связь с телефоном прервана.')));
+    socket.on('close', () => { if (this.current(s)) this.failure(s, Error('Телефон отключён.')); });
+    this.publish(); this.write(s, {v: 1, type: 'hello', nonce: s.nonce.toString('base64url'), publicKey: s.own.getPublicKey().toString('base64url'), label: 'Mouse'});
+    socket.resume(); return this.state();
+  }
+  screenReady() { const s = this.active; this.require(s); need(s.lan && this.value.status === 'ready'); this.send(s, {type: 'screen-ready'}); }
   async start(bridge) {
     need(!this.disposed && bridge && ['launch', 'forward', 'removeForward'].every(key => typeof bridge[key] === 'function'));
     this.stop('replaced');
@@ -168,6 +183,7 @@ class PortCompanion extends EventEmitter {
       this.value.capabilities = caps; this.value.consents = consent; this.value.status = 'ready'; this.value.sas = null; this.value.expiresAt = 0; this.clearTimer(s.timer); this.publish(); return;
     }
     need(this.value.status === 'ready');
+    if (s.lan && ['screen-config', 'screen-frame', 'screen-stop'].includes(value.type)) { this.emit('screen', value); return; }
     if (value.type === 'notification' || value.type === 'call') {
       const kind = value.type === 'notification' ? 'notifications' : 'calls', event = eventMessage(value);
       if (s.requested[kind] && this.value.capabilities[kind] && this.value.consents[kind]) this.emit('event', event);

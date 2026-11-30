@@ -152,7 +152,7 @@ test('the full field snapshot is private but guards prefix edits outside the pro
 
 test('caret movement invalidates a token even if the user later returns it',()=>{
  const f=fixture(),field=f.control(),proposal=f.type(field);field.setSelectionRange(0,0);f.fire(f.doc,'selectionchange');field.setSelectionRange(6,6);
- assert.equal(f.notices.at(-1),null);assert.equal(f.controller.accept(proposal.token).ok,false);assert.equal(field.value,'ghbdtn');
+ assert.equal(f.notices.at(-1).token,proposal.token);assert.equal(f.controller.accept(proposal.token).ok,false);assert.equal(field.value,'ghbdtn');
 });
 
 test('text edits, disabled fields, changed documents and detached elements reject acceptance',()=>{
@@ -185,7 +185,7 @@ test('IME composition and its final event are ignored until ordinary typing resu
 });
 
 test('pagehide, field mutations, focus changes and disposal invalidate proposals',()=>{
- for(const invalidate of [(f,t)=>f.fire(f.win,'pagehide'),(f,t)=>f.mutation(t),(f,t)=>f.fire(f.doc,'focusin',{target:f.control()}),(f,t)=>f.controller.dispose(),(f,t)=>f.controller.invalidate('context changed')]){
+ for(const invalidate of [(f,t)=>f.fire(f.win,'pagehide'),(f,t)=>{t.disabled=true;f.mutation(t);},(f,t)=>f.fire(f.doc,'focusin',{target:f.control()}),(f,t)=>f.controller.dispose(),(f,t)=>f.controller.invalidate('context changed')]){
   const f=fixture(),field=f.control(),proposal=f.type(field);invalidate(f,field);assert.equal(f.controller.accept(proposal.token).ok,false);assert.equal(field.value,'ghbdtn');
  }
 });
@@ -272,8 +272,8 @@ test('reading-tone mutation records cannot hide author attributes, style, child 
   {type:'childList',attributeName:'data-mouse-reading-tone'},
  ]){
   const f=fixture(),host=f.editable(''),p=f.paragraph(example);f.append(host,p);const proposal=f.typeSegment(host,p.childNodes[0]);p.setAttribute('data-mouse-reading-tone','black');
-  f.mutation(host,[{type:'attributes',target:p,attributeName:'data-mouse-reading-tone',attributeNamespace:null},{target:p,...record}]);
-  assert.equal(f.notices.at(-1),null);assert.equal(f.controller.accept(proposal.token).ok,false);assert.equal(p.textContent,example);assert.equal(f.commands,0);
+  p.setAttribute('data-owner-change','changed');f.mutation(host,[{type:'attributes',target:p,attributeName:'data-mouse-reading-tone',attributeNamespace:null},{target:p,...record}]);
+  assert.equal(f.notices.at(-1).token,proposal.token);assert.equal(f.controller.accept(proposal.token).ok,false);assert.equal(p.textContent,example);assert.equal(f.commands,0);
  }
 });
 
@@ -368,4 +368,16 @@ test('synthetic/IME input and incomplete words split across text nodes do not of
 test('plain editor traversal and retained text are bounded',()=>{
  const f=fixture(),host=f.editable(''),p=f.paragraph('ghbdtn');f.append(host,...Array.from({length:513},()=>f.paragraph('')),p);f.typeSegment(host,p.childNodes[0]);assert.equal(f.notices.length,0);
  const g=fixture(),other=g.editable(''),earlier=g.paragraph('x'.repeat(16384)),current=g.paragraph('ghbdtn');g.append(other,earlier,current);g.typeSegment(other,current.childNodes[0]);assert.equal(g.notices.length,0);
+});
+
+
+test('a visible layout suggestion persists through typing and updates without a hidden intermediate state',()=>{
+ const f=fixture(),field=f.control(),first=f.type(field);f.fire(field,'beforeinput',{inputType:'insertText',data:' '});assert.equal(f.notices.at(-1).token,first.token);
+ for(const text of ['ghbdtn ','ghbdtn v','ghbdtn vb','ghbdtn vbh'])f.type(field,text);
+ assert.equal(f.notices.some(value=>value===null),false);assert.equal(f.notices.at(-1).replacement,'привет мир');assert.equal(f.controller.accept(first.token).ok,false);assert.equal(f.commands,0);
+ assert.equal(f.controller.accept(f.notices.at(-1).token).ok,true);assert.equal(field.value,'привет мир');f.undo();assert.equal(field.value,'ghbdtn vbh');
+});
+test('closing a suggestion suppresses the current draft until it is cleared',()=>{
+ const f=fixture(),field=f.control(),first=f.type(field);f.controller.reject(first.token);const count=f.notices.length;f.type(field,'ghbdtn vbh');assert.equal(f.notices.length,count);
+ f.type(field,'');f.type(field,'ghbdtn');assert.equal(f.notices.at(-1).replacement,'привет');
 });

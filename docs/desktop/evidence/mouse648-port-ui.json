@@ -1,0 +1,70 @@
+{
+  "pass": true,
+  "mode": "repair",
+  "browser": "151.0.7922.34",
+  "sandbox": true,
+  "scope": "shipped renderer with owned IPC and real canvas MediaStream",
+  "physicalPhoneVerified": false,
+  "macOSTCCVerified": false,
+  "reports": [
+    {
+      "name": "ordinary-camera-LAN-QR-without-ADB-or-window-capture",
+      "pass": true,
+      "targetHeight": 40,
+      "physicalPhoneVerified": false
+    },
+    {
+      "name": "LAN-six-digit-match-is-explicit-and-waits-for-phone",
+      "pass": true
+    },
+    {
+      "name": "iPhone-external-app-action-does-not-request-Mac-capture",
+      "pass": true,
+      "externalAppleAppLaunched": false
+    },
+    {
+      "name": "Mac-window-source-failure-is-localized-and-isolated",
+      "pass": true
+    },
+    {
+      "name": "visible-control-labels-large-targets-disabled-hover-and-EN",
+      "pass": true,
+      "navHeights": [
+        46,
+        46,
+        56.796875,
+        55
+      ],
+      "narrowPaneWidth": 380
+    },
+    {
+      "name": "stopped-pane-keeps-native-error-and-offers-reconnect",
+      "pass": true
+    },
+    {
+      "name": "android-LAN-auto-start-real-WebCodecs-first-frame-and-no-input",
+      "pass": true,
+      "painted": [
+        32,
+        160,
+        126,
+        255
+      ],
+      "frameDimensions": [
+        120,
+        160
+      ],
+      "nativePhone": false
+    },
+    {
+      "name": "android-LAN-private-boundary-clears-decoder",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "hashes": {
+    "port-ui.js": "a53380fcc5d9dbedca2b9215b38b908ee9de521e49580d691d8474bd8f482a36",
+    "port-android.js": "f7fef16e1267dbb9960b2e5b8622b36c0c0c41f9b2b9e0781de423d262cbd730",
+    "port.css": "ae6be59a4ea4a35e64e7078f815b505c71b40a01d23d5ea536782df66c7a005d"
+  }
+}

@@ -1,10 +1,12 @@
 <resources>
     <style name="PortTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#6856BC</item>
+        <item name="android:colorAccent">#16855E</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">#F4F2F8</item>
-        <item name="android:navigationBarColor">#F4F2F8</item>
+        <item name="android:statusBarColor">#F7FAF8</item>
+        <item name="android:navigationBarColor">#F7FAF8</item>
+        <item name="android:colorBackground">#F7FAF8</item>
+        <item name="android:textColorPrimary">#1A2822</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
 </resources>

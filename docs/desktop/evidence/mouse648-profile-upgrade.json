@@ -1,0 +1,158 @@
+{
+  "ok": true,
+  "fromVersion": "6.0.47",
+  "toVersion": "6.0.48",
+  "platform": "darwin",
+  "physicalUserDeviceVerified": false,
+  "method": "verified package replacement and actual old/new profile processes; retained629 gate tests updater",
+  "baseline": {
+    "name": "Mouse-Browser-6.0.47-mac-arm64.dmg",
+    "tag": "quadro-macos-v6.0.47-arm64",
+    "size": 142252821,
+    "sha256": "4d7a927c793750cf375e15fb03132369a6023b4b1ba3b8752aabdf2983d4c32e",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.47-arm64/Mouse-Browser-6.0.47-mac-arm64.dmg"
+  },
+  "package": {
+    "name": "Mouse-Browser-6.0.48-mac-arm64.dmg",
+    "size": 140972094,
+    "sha256": "e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c"
+  },
+  "reportPrefix": "mouse-637-upgrade",
+  "oldWrite": {
+    "report": "mouse-637-upgrade-write.json",
+    "reportSha256": "bb4415537e25645a8dadcc2262d25f87ec6a717b74da09335640bc55bf571d5e",
+    "log": "mouse-637-upgrade-write.log",
+    "logSha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864",
+    "result": {
+      "ok": true,
+      "mode": "write",
+      "version": "6.0.47",
+      "platform": "darwin",
+      "arch": "arm64",
+      "pid": 26834,
+      "launcherPid": 26834,
+      "reportPrefix": "mouse-637-upgrade",
+      "source": "real installed executable and owned loopback CDP fixture",
+      "physicalUserInputVerified": false,
+      "identity": {
+        "version": "6.0.47",
+        "platform": "darwin",
+        "arch": "arm64",
+        "test": true
+      },
+      "pageReadiness": {
+        "target": {
+          "id": "664DF1788484536E220F6534C509D397",
+          "url": "http://127.0.0.1:49286/persisted"
+        },
+        "expectedURL": "http://127.0.0.1:49286/persisted",
+        "expectedOrigin": "http://127.0.0.1:49286",
+        "attempts": 2,
+        "ready": true,
+        "last": {
+          "href": "http://127.0.0.1:49286/persisted",
+          "origin": "http://127.0.0.1:49286",
+          "readyState": "complete",
+          "title": "Mouse637 preserved profile fixture",
+          "input": true,
+          "storageAccessible": true,
+          "storageError": null
+        },
+        "evaluationError": null
+      },
+      "profile": {
+        "pageId": "9be222c9-6eee-435e-b170-ad40d5ec82a6",
+        "url": "http://127.0.0.1:49286/persisted",
+        "tokenSha256": "33429d07469ee813891de73b85c0ba79e4d62bc7e57c8f76c5ee84ae234dae74",
+        "preferences": {
+          "theme": "dark",
+          "aiWidth": 413,
+          "libraryWidth": 417
+        },
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      },
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      }
+    }
+  },
+  "closedProfileSha256": "7cd5f1a649fb6f31d335278c4ed72c991dceedc2791dd96ded2affeeec98047d",
+  "closedProfileUnchanged": true,
+  "newRead": {
+    "report": "mouse-637-upgrade-read.json",
+    "reportSha256": "74c13b539fd5f9c068fd7b1de58acf215c696b2cebd06009df87c498697f0fd3",
+    "log": "mouse-637-upgrade-read.log",
+    "logSha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19",
+    "result": {
+      "ok": true,
+      "mode": "read",
+      "version": "6.0.48",
+      "platform": "darwin",
+      "arch": "arm64",
+      "pid": 27311,
+      "launcherPid": 27311,
+      "reportPrefix": "mouse-637-upgrade",
+      "source": "real installed executable and owned loopback CDP fixture",
+      "physicalUserInputVerified": false,
+      "identity": {
+        "version": "6.0.48",
+        "platform": "darwin",
+        "arch": "arm64",
+        "test": true
+      },
+      "pageReadiness": {
+        "target": {
+          "id": "459788E8F544DBB2B40E1F7150A6AE17",
+          "url": "http://127.0.0.1:49286/persisted"
+        },
+        "expectedURL": "http://127.0.0.1:49286/persisted",
+        "expectedOrigin": "http://127.0.0.1:49286",
+        "attempts": 1,
+        "ready": true,
+        "last": {
+          "href": "http://127.0.0.1:49286/persisted",
+          "origin": "http://127.0.0.1:49286",
+          "readyState": "complete",
+          "title": "Mouse637 preserved profile fixture",
+          "input": true,
+          "storageAccessible": true,
+          "storageError": null
+        },
+        "evaluationError": null
+      },
+      "profile": {
+        "pageId": "9be222c9-6eee-435e-b170-ad40d5ec82a6",
+        "url": "http://127.0.0.1:49286/persisted",
+        "tokenSha256": "33429d07469ee813891de73b85c0ba79e4d62bc7e57c8f76c5ee84ae234dae74",
+        "preferences": {
+          "theme": "dark",
+          "aiWidth": 413,
+          "libraryWidth": 417
+        },
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      },
+      "nativeExit": {
+        "code": 0,
+        "signal": null
+      }
+    }
+  },
+  "differentProcesses": true,
+  "cleanup": {
+    "ok": true,
+    "attempts": 1,
+    "retryBudgetMs": 10000.0,
+    "nativeExitsVerified": true,
+    "errors": [],
+    "elapsedMs": 230.217
+  }
+}

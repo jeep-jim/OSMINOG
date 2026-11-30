@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-30.11.2026. **Mac47 опубликован предварительно, fullAcceptance=false.** Windows46/Linux42. ≤8000UTF-8байт.
+30.11.2026. **Mac48 опубликован предварительно, fullAcceptance=false.** Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,27 +20,25 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Сейчас — 47, только Mac
+## Выпуск48, только Mac
 
-[Задание47](docs/desktop/2026-11-30-mouse647-macos.md): требования, точные пакеты/SHA, runs и receipts.
+[Задание48](docs/desktop/2026-11-30-mouse648-port-repair.md). Исправлена постоянная подсказка раскладки: обновляется при наборе без скрытия, «ОК» применяет, «Оставить»/Esc закрывают; границы документа/профиля сохраняются. Port: крупные подписи, hover/focus-подсказки, обе темы; Android не зависит от захвата окон Mac.
 
-Владелец30.11 разрешил выпуск как есть без ожидания fresh Mac26, затем потребовал обновление внутри Mouse и на mouse.black с сохранением вкладок/входов. Ручной DMG не подходит. Windows46/Linux42 остаются; разрешение не означает fresh PASS.
+Android: QR обычной камерой→приложение Port→сравнение кода→системное разрешение экрана. Новый путь без ADB/USB, только изображение без звука/управления. Старый ADB остаётся дополнительным. iPhone открывает отдельный системный «Видеоповтор iPhone»; встроенные iPhone QR/видео/управление не реализованы. Физические телефоны владельца ещё не проверены.
 
-Source `f0e0e019`, [PR237](https://github.com/jeep-jim/OSMINOG/pull/237), merge `ae327f9`: Mac push46424345273/PR46424354807 и retained46424345259 SUCCESS. SHA/CRC/provenance пакетов PASS. Два reader подтвердили46→F0: cookie/localStorage/bookmark/tab/preferences сохранены; scope — owned profile.
+Source `3cd1efb98`, Mac26 run46448358437 SUCCESS: реальный APK, UI/decoder/sticky, native47→48 и чтение сохранённого тестового профиля. Прежние отказы — в задании. Publisher2063ae63/run46452691347 SUCCESS; выпуск48 опубликован15:39:25UTC, feed30a99c7. Public updater47 полный DMG/SHA PASS; сайт48/HEAD/Range/полныйDMG/3страницы PASS15:48:42UTC. [Доказательство](docs/desktop/evidence/mouse648-public-downloads.json). Windows46/Linux42 неизменны. Срок30мин сорван. Далее: проверка телефонов, управление Android и встроенный iPhone.
 
-Preview3e опубликован13:18:09UTC, run46426909020 SUCCESS/fullAcceptance=false. Fresh25ed/46416514398 остаётся FAILED; нового full fresh PASS нет.
+## Опубликованный47
 
-Канонический47 опубликован13:39:48UTC: publisher46430446461 SUCCESS, feed`dd7770d`. Независимо13:54:39UTC: все5GitHub assets, полныйDMG сайта/SHA, HEAD/Range,3страницы и каталог PASS. Неизменённый updater46 реально обнаружилF0/static, скачал полныйDMG и проверилSHA. Путь: Настройки→Обновления→«Проверить обновления»→«Скачать»→«Установить и перезапустить». Fresh Mac26/физический телефон не объявлены проверенными. [Site log](docs/website/2026-11-22-mouse-black-launch.md).
+[Задание47](docs/desktop/2026-11-30-mouse647-macos.md), [публикация](docs/desktop/evidence/mouse647-online-publication.json), [независимая проверка](docs/desktop/evidence/mouse647-independent-public-verification.json). SourceF0 `f0e0e019`, PR237/mergeae327. Mac push46424345273 иPR46424354807 SUCCESS. Native46→47 owned profile сохранил cookies/localStorage/bookmark/tab/preferences.
+
+Канонический47 опубликован13:39:48UTC, publisher46430446461/feeddd7770d; публичные GitHub/site DMG полныйSHA+каналы PASS. По прямому поручению владельца выпущен как есть через встроенный updater; fullAcceptance=false, свежий полный Mac26 не прошёл, физический телефон прежде не проверялся. Пользователь подтвердил обновление, затем сообщил реальные проблемы Port. Windows46/Linux42 неизменны. [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Выпуск46 — завершён
 
 [Задание/6FAIL](docs/desktop/2026-11-29-mouse646-account-flash-polish.md), [итоговый отчёт](docs/desktop/2026-11-30-mouse646-macos-windows-release.md), [машинный прогресс](docs/desktop/evidence/mouse646-publication-progress.json). Сохранённые прежние отказы не объявлены исправленными без доказательства.
 
-- Аккаунт: Copy/TXT в Downloads, recovery/hide/reopen, отдельный ACK, глазики; аватар над именем, редактор в Mouse ID. Full-window settings backdrop/outside click; Flash/library без затемнения.
-- Flash: hide сохраняет файл/форму/сессию; файлы/папки, defaultDownloads, зелёный progress/success, полка/close-session; история без удаления файлов, проверенные контакты с новым согласием. Windows→Mac45 на физических ноутбуках — сообщение владельца.
-- Mac H `ac28a51ccf8504d7788fe69679924fdd7ecd6869`, PR233/42dabec: [source46285912007](https://github.com/jeep-jim/OSMINOG/actions/runs/46285912007)16/16, [Flash46285902606](https://github.com/jeep-jim/OSMINOG/actions/runs/46285902606)6jobs/RTC9+9 PASS. ZIP/DMG inventories и retained/fresh проверки — в отчёте.
-- Windows46 `3b6971d74985c83369549c075ff7d1d8f0c7d432`, [publisher46270981247](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981247) SUCCESS. Mac activation PR119/5cf5038: свежий publisher46291156730 a1/job141435655086 SUCCESS, независимые16/16+47markers и seals PASS. Release462565158/feed1fbc5e1.
-- Public29.11 18:30:19UTC: DMG/EXE fullsize/SHA, HEAD/GET200/Range206,0redirects,3pages/catalog PASS; обаfeed/9old45metadata сохранены. Linux остаётся42.
+Mac46 H `ac28a51c`, source46285912007, publisher46291156730: native/source/fresh/public PASS; Windows46 `3b6971d7`, publisher46270981247 PASS. Полные SHA, проверки и шесть исторических отказов — в отчёте46.
 
 
 ## Уже выпущенный45

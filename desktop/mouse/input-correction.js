@@ -43,9 +43,12 @@ function createMouseInputCorrectionTools(){
  function listen({document:doc,window:win,onSuggestion=()=>{}}){
   if(!doc||!win)throw new TypeError('A live document and window are required');
   let pending=null,disposed=false,active=true,applying=false,composing=false,compositionBlocked=false,observer=null;
-  const listeners=[];
+  const listeners=[],dismissed=new WeakSet();
   function notify(value){try{onSuggestion(value);}catch{/* A presentation failure must not interfere with typing. */}}
   function clear(){if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
+  // Losing an edit snapshot invalidates its authority, not the user's visible
+  // choice. A later trusted keystroke can replace it without a hide/show cycle.
+  function stale(){if(pending)pending.invalidated=true;}
   function currentElement(){let node=doc.activeElement;while(node?.shadowRoot?.activeElement)node=node.shadowRoot.activeElement;return node;}
   function elementFor(node){
    if(node?.nodeType===3)node=node.parentElement;
@@ -119,7 +122,7 @@ function createMouseInputCorrectionTools(){
    return a.segment===b.segment&&a.anchorNode===b.anchorNode&&a.anchorOffset===b.anchorOffset&&a.focusNode===b.focusNode&&a.focusOffset===b.focusOffset&&sameTree(a.tree,b.tree);
   }
   function valid(item){
-   if(disposed||!active||composing||compositionBlocked||win.document!==doc||item.target.ownerDocument!==doc||currentElement()!==item.target)return false;
+   if(disposed||!active||item.invalidated||composing||compositionBlocked||win.document!==doc||item.target.ownerDocument!==doc||currentElement()!==item.target)return false;
    return same(item.snapshot,read(item.target));
   }
   function token(){
@@ -130,7 +133,7 @@ function createMouseInputCorrectionTools(){
   }
   function propose(target){
    if(disposed||!active||composing||compositionBlocked||currentElement()!==target)return;
-   const snapshot=read(target);if(!snapshot||snapshot.start!==snapshot.end||/[a-zа-яё]/i.test(snapshot.text[snapshot.end]||(snapshot.end===snapshot.text.length?snapshot.after:'')||''))return;
+   const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end||/[a-zа-яё]/i.test(snapshot.text[snapshot.end]||(snapshot.end===snapshot.text.length?snapshot.after:'')||''))return;
    const caret=snapshot.start,lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),snapshot.text.lastIndexOf('\t',caret-1))+1;
    let start=Math.max(lineStart,caret-MAX_PHRASE);
    if(start>lineStart){const gap=snapshot.text.slice(start,caret).search(/\s/);if(gap<0)return;start+=gap+1;}
@@ -138,11 +141,12 @@ function createMouseInputCorrectionTools(){
    if(start===0&&/[a-zа-яё]/i.test(snapshot.before||''))return;
    const proposal=detect(snapshot.text.slice(start,caret));if(!proposal)return;
    const id=token();if(!id)return;
-   pending={target,snapshot,start,end:caret,proposal,token:id};
+   if(observer){observer.disconnect();observer=null;}
+   pending={target,snapshot,start,end:caret,proposal,token:id,invalidated:false};
    if(typeof win.MutationObserver==='function'){
     // A next-frame page-tone pass marks newly typed neutral text. Its reserved
     // color marker cannot invalidate consent; author style and all other edits do.
-    observer=new win.MutationObserver(records=>{if(!applying&&records.some(record=>record.type!=='attributes'||record.attributeName!=='data-mouse-reading-tone'||record.attributeNamespace))clear();});
+    observer=new win.MutationObserver(records=>{if(!applying&&pending&&records.some(record=>record.type!=='attributes'||record.attributeName!=='data-mouse-reading-tone'||record.attributeNamespace)&&!valid(pending))stale();});
     observer.observe(target,{subtree:true,childList:true,characterData:true,attributes:true});
    }
    notify({token:id,...proposal});
@@ -206,25 +210,27 @@ function createMouseInputCorrectionTools(){
    }catch{try{restore(item);}catch{}return{ok:false,reason:'unsupported-editor'};}
    finally{applying=false;}
   }
-  function reject(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};clear();return{ok:true};}
+  function reject(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};dismissed.add(pending.target);clear();return{ok:true};}
   function on(target,type,fn,options=true){target.addEventListener(type,fn,options);listeners.push(()=>target.removeEventListener(type,fn,options));}
-  on(doc,'beforeinput',event=>{if(applying)return;clear();if(event.isComposing){composing=true;compositionBlocked=true;}});
+  on(doc,'beforeinput',event=>{if(applying)return;stale();if(event.isComposing){composing=true;compositionBlocked=true;}});
   on(doc,'input',event=>{
-   if(applying)return;clear();
+   if(applying)return;stale();
+   const path=event.composedPath?.(),target=elementFor(path?.[0]||event.target);
+   if(target&&dismissed.has(target)){const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);}
    if(event.isTrusted!==true||event.isComposing||composing||compositionBlocked||event.defaultPrevented||!/^insert(?:Text|ReplacementText|FromPaste)$/.test(event.inputType||''))return;
-   const path=event.composedPath?.(),target=elementFor(path?.[0]||event.target);if(target)propose(target);
+   if(target)propose(target);
   });
-  on(doc,'compositionstart',()=>{composing=true;compositionBlocked=true;clear();});
-  on(doc,'compositionend',()=>{composing=false;compositionBlocked=true;clear();});
+  on(doc,'compositionstart',()=>{composing=true;compositionBlocked=true;stale();});
+  on(doc,'compositionend',()=>{composing=false;compositionBlocked=true;stale();});
   on(doc,'keydown',event=>{
    if(event.isTrusted!==true||event.isComposing||event.keyCode===229||event.key==='Process')return;
    if(!composing)compositionBlocked=false;
-   if(event.key==='Escape'||event.key==='Tab')clear();
+   if(event.key==='Escape'){if(pending)dismissed.add(pending.target);clear();}else if(event.key==='Tab')stale();
   });
-  const selection=()=>{if(!applying&&pending&&!valid(pending))clear();};
+  const selection=()=>{if(!applying&&pending&&!valid(pending))stale();};
   on(doc,'selectionchange',selection);on(doc,'select',selection);
-  on(doc,'focusin',event=>{if(pending&&elementFor(event.target)!==pending.target)clear();});
-  on(doc,'focusout',event=>{if(pending&&event.relatedTarget&&event.relatedTarget!==pending.target)clear();});
+  on(doc,'focusin',event=>{if(pending&&elementFor(event.target)!==pending.target)stale();});
+  on(doc,'focusout',event=>{if(pending&&event.relatedTarget&&event.relatedTarget!==pending.target)stale();});
   on(win,'pagehide',()=>{active=false;clear();});
   on(win,'beforeunload',()=>{active=false;clear();});
   return{accept,reject,invalidate:clear,dispose(){if(disposed)return;disposed=true;clear();for(const off of listeners)off();}};

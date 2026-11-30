@@ -133,7 +133,7 @@
     }
     async function start(info) {
       if (destroyed) throw Error('Port закрыт');
-      if (!info?.id || !info.captureId || info.adapter !== 'android-direct') throw Error('Invalid direct Android capture');
+      if (!info?.id || !info.captureId || !['android-direct', 'android-lan'].includes(info.adapter)) throw Error('Invalid direct Android capture');
       if (typeof VideoDecoder !== 'function' || typeof VideoDecoder.isConfigSupported !== 'function' || typeof EncodedVideoChunk !== 'function' || typeof createCanvas !== 'function') throw Error('Декодирование Android недоступно в этом Mouse.');
       const previous = records.get(info.id); if (previous?.captureId === info.captureId) return previous;
       if (previous) void stopRecord(previous, 'replaced');
@@ -149,7 +149,7 @@
       const reason = state?.private ? 'private' : state?.locked ? 'locked' : state?.available === false ? 'unavailable' : '';
       for (const record of [...records.values()]) {
         const info = wanted.get(record.id);
-        if (reason || !info || info.captureId !== record.captureId || info.adapter !== 'android-direct' || ['stopped', 'error'].includes(info.status)) void stopRecord(record, reason || 'replaced');
+        if (reason || !info || info.captureId !== record.captureId || !['android-direct', 'android-lan'].includes(info.adapter) || ['stopped', 'error'].includes(info.status)) void stopRecord(record, reason || 'replaced');
         else record.info = {...info};
       }
     }
@@ -163,7 +163,7 @@
       get records() { return new Map(all.flatMap(sessions => [...sessions.records])); },
       get(id) { return all.map(sessions => sessions.get(id)).find(Boolean) || null; },
       async start(info) {
-        const target = info.adapter === 'android-direct' ? androidSessions : windowSessions;
+        const target = ['android-direct', 'android-lan'].includes(info.adapter) ? androidSessions : windowSessions;
         if (!target) throw Error('Адаптер телефона недоступен');
         for (const sessions of all) if (sessions !== target) void sessions.stop(info.id, 'replaced');
         return target.start(info);

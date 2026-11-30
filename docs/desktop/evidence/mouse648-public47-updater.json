@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "checkedAt": "2026-11-30T15:43:48.638Z",
+  "scope": "Unchanged published 6.0.47 updater logic, actual anonymous public feed and complete DMG download; runtime host Linux, native install separately verified in source Mac CI",
+  "updaterSHA256": "e15a7eba207d813b3b512b209e6afd85f38b4b5068c0e8f478dffe77bee15088",
+  "fromVersion": "6.0.47",
+  "source": "3cd1efb98a71fbb8e80061a088b114afc537b918",
+  "feed": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+  "candidate": {
+    "version": "6.0.48",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.dmg",
+    "size": 140972094,
+    "hash": "e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+    "name": "Mouse-Browser-6.0.48-mac-arm64.dmg"
+  },
+  "states": [
+    {
+      "phase": "checking",
+      "version": ""
+    },
+    {
+      "phase": "available",
+      "channel": "static",
+      "version": "6.0.48"
+    },
+    {
+      "phase": "downloading",
+      "channel": "static",
+      "version": "6.0.48"
+    },
+    {
+      "phase": "ready",
+      "channel": "static",
+      "version": "6.0.48"
+    }
+  ],
+  "publicChannelDownloadVerified": true,
+  "nativeInstallExecutedHere": false,
+  "physicalUserDeviceVerified": false
+}
