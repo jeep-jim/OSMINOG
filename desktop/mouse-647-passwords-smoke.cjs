@@ -89,7 +89,15 @@ function createVaultFixture({app, win, fixture, nativeInput, importService, impo
     const read = record ? code => fixture.pageJS(record, code) : js;
     const target = record ? {webContents: record.page.view.webContents} : win;
     return replaceAccountControlText({selector, value, win: target, js: read, until,
-      click: options => click(selector, {...options, record}), proof});
+      click: options => click(selector, {...options, record}), proof,
+      // Electron sendInputEvent forwards Blink keys without AppKit's edit
+      // command interpretation. Only the owned Mac guest needs a native Cmd+A;
+      // shell editing keeps its existing production before-input handler.
+      nativeSelectAll: record && process.platform === 'darwin' ? () => {
+        assert.equal(win.isFocused(), true, 'Owned vault window retains native focus');
+        assert.equal(target.webContents.isFocused(), true, 'Owned vault field retains guest focus');
+        return nativeInput.testKey('SELECT_ALL');
+      } : undefined});
   }
   async function open() {
     if (!await js('document.querySelector("#mouse-password-dialog").open')) await click('#passwords-button');

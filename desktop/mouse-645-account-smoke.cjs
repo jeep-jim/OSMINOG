@@ -294,7 +294,7 @@ function installAccountInputObserver({selector, expected}, scope = globalThis) {
   scope.__mouse646AccountInput = {read: () => ({...state(), events: events.slice()}),
     dispose() { for (const type of types) document.removeEventListener(type, observe, true); }};
 }
-async function replaceAccountControlText({selector, value, win, js, until, click, proof,
+async function replaceAccountControlText({selector, value, win, js, until, click, proof, nativeSelectAll,
   platform = process.platform, now = Date.now}) {
   const began = now(), deadline = began + 12000;
   const row = {selector, method: 'native click, Electron key pairs and insertText', startedAt: began,
@@ -337,7 +337,15 @@ async function replaceAccountControlText({selector, value, win, js, until, click
     if (!row.initiallyEmpty) {
       row.initiallySelected = row.observed.fullySelected;
       if (!row.initiallySelected) {
-        row.phase = 'select-all'; keys('A', [platform === 'darwin' ? 'meta' : 'control']);
+        row.phase = 'select-all';
+        if (nativeSelectAll) {
+          assert.equal(platform, 'darwin');assert.equal(typeof nativeSelectAll, 'function');
+          row.method = 'native click, native select-all, Electron Backspace pair and insertText';
+          row.selectionInput = {source: 'CGEvent', action: 'SELECT_ALL', pid: process.pid,
+            webContentsId: win.webContents.id, at: now(), posted: false};
+          row.selectionInput.posted = await bounded(nativeSelectAll, 'account fixture native selection') === true;
+          assert.equal(row.selectionInput.posted, true, 'Native select-all posted');
+        } else keys('A', [platform === 'darwin' ? 'meta' : 'control']);
         await observed('account fixture field selection', state => ready(state) && state.fullySelected);
       }
       const beforeClear = row.observed.eventSequence;

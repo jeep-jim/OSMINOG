@@ -365,13 +365,18 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  if(!nativeInputProbeAllowed()){napi_throw_error(e,nullptr,"Key probe is CI smoke-only");return nullptr;}
  size_t n=1,size=0;napi_value args[1];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);char key[16];
  if(n!=1||napi_get_value_string_utf8(e,args[0],key,sizeof(key),&size)!=napi_ok||size==0||size>=sizeof(key)-1){napi_throw_error(e,nullptr,"Invalid native menu key");return nullptr;}
- CGKeyCode code=0;bool valid=true;
+ CGKeyCode code=0;CGEventFlags modifiers=0;bool valid=true;
  if(!std::strcmp(key,"HOME"))code=115;else if(!std::strcmp(key,"END"))code=119;
  else if(!std::strcmp(key,"LEFT"))code=123;else if(!std::strcmp(key,"RIGHT"))code=124;
  else if(!std::strcmp(key,"DOWN"))code=125;else if(!std::strcmp(key,"UP"))code=126;
- else if(!std::strcmp(key,"ENTER"))code=36;else if(!std::strcmp(key,"ESC"))code=53;else valid=false;
+ else if(!std::strcmp(key,"ENTER"))code=36;else if(!std::strcmp(key,"ESC"))code=53;
+ else if(!std::strcmp(key,"SELECT_ALL")){code=0;modifiers=kCGEventFlagMaskCommand;}else valid=false;
  if(!valid){napi_throw_error(e,nullptr,"Unsupported native menu key");return nullptr;}
- for(bool down : {true,false}){CGEventRef event=CGEventCreateKeyboardEvent(nullptr,code,down);if(event){CGEventSetFlags(event,0);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}}
+ // Create the complete pair before posting: a failed allocation must never
+ // leave a modifier-bearing key down without its matching release.
+ CGEventRef events[2]={CGEventCreateKeyboardEvent(nullptr,code,true),CGEventCreateKeyboardEvent(nullptr,code,false)};
+ if(!events[0]||!events[1]){for(CGEventRef event:events)if(event)CFRelease(event);napi_throw_error(e,nullptr,"Native key event unavailable");return nullptr;}
+ for(size_t index=0;index<2;index++){CGEventSetFlags(events[index],index==0?modifiers:0);CGEventPost(kCGHIDEventTap,events[index]);CFRelease(events[index]);}
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
 // A noninteractive native chrome overlay paints only the tiny corner cut-outs.

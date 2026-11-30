@@ -1,7 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {assertVaultProof, formHTML, FIELD_SEQUENCE} = require('./mouse-647-passwords-smoke.cjs');
+const vm = require('node:vm');
+const {createVaultFixture, assertVaultProof, formHTML, FIELD_SEQUENCE} = require('./mouse-647-passwords-smoke.cjs');
 
 // These are negative reader-contract fixtures. They make no installed/native
 // claim; actual receipts come only from the packaged Mac/CGEvent fixture.
@@ -55,4 +56,48 @@ test('the owned native form has only a local action and no automatic submit/fill
   const html = formHTML();assert.match(html, /action="\/password-login"/);assert.match(html, /type="password" autocomplete="current-password"/);
   assert.match(html, /event\.preventDefault\(\)/);assert.match(html, /trusted:event\.isTrusted/);
   assert.doesNotMatch(html, /https?:\/\/|MouseNative|requestSubmit|\.submit\(|\.value\s*=/);
+});
+
+test('only the owned Mac guest receives the native selection adapter, with both focus barriers', async () => {
+  const source = createVaultFixture.toString(), start = source.indexOf('async function text('), end = source.indexOf('\n  async function open()', start);
+  assert.ok(start > 0 && end > start);
+  for (const platform of ['darwin', 'win32', 'linux']) for (const guest of [false, true]) {
+    let options, windowFocused = true, guestFocused = true;const posted = [], clicked = [];
+    const wc = {id: 41, isFocused: () => guestFocused}, record = guest ? {page: {view: {webContents: wc}}} : undefined;
+    const win = {webContents: {id: 11}, isFocused: () => windowFocused}, proof = {};
+    const scope = {assert, process: {platform}, win, proof, js: code => 'shell:' + code,
+      fixture: {pageJS(owner, code) {assert.equal(owner, record);return 'guest:' + code;}},
+      until() {}, click: (...args) => {clicked.push(args);return 'clicked';},
+      nativeInput: {testKey(command) {posted.push(command);return true;}},
+      replaceAccountControlText(args) {options = args;return 'prepared';}};
+    const text = vm.runInNewContext('(' + source.slice(start, end) + ')', scope);
+    assert.equal(await text('#owned-user', 'synthetic', record), 'prepared');
+    assert.equal(options.win.webContents, guest ? wc : win.webContents);
+    assert.equal(options.js('probe'), (guest ? 'guest:' : 'shell:') + 'probe');
+    assert.equal(options.proof, proof);assert.equal(posted.length, 0);
+    const barrier = () => {};options.click({beforePost: barrier});
+    assert.equal(clicked[0][1].record, record);assert.equal(clicked[0][1].beforePost, barrier);
+    if (platform === 'darwin' && guest) {
+      assert.equal(typeof options.nativeSelectAll, 'function');
+      windowFocused = false;assert.throws(options.nativeSelectAll, /window retains native focus/);
+      windowFocused = true;guestFocused = false;assert.throws(options.nativeSelectAll, /field retains guest focus/);
+      assert.equal(posted.length, 0);guestFocused = true;
+      assert.equal(options.nativeSelectAll(), true);assert.deepEqual(posted, ['SELECT_ALL']);
+    } else assert.equal(options.nativeSelectAll, undefined);
+  }
+});
+
+test('native vault preparation retains packaged Mac, exact version, CI and owned-loopback guards', () => {
+  const instantiate = ({platform = 'darwin', ci = 'true', packaged = true, version = '6.0.47', base = 'http://127.0.0.1:4321'} = {}) => {
+    const scope = {assert, process: {platform, env: {CI: ci}}, randomUUID: () => 'synthetic-fixture-id'};
+    const create = vm.runInNewContext('(' + createVaultFixture.toString() + ')', scope);
+    return create({app: {isPackaged: packaged, getVersion: () => version}, fixture: {}, facts: {}, base});
+  };
+  assert.equal(instantiate().proof.platform, 'darwin');
+  for (const options of [{platform: 'linux'}, {platform: 'win32'}, {ci: undefined}, {ci: 'false'},
+    {ci: 'TRUE'}, {packaged: false}, {version: '6.0.46'}, {base: 'https://127.0.0.1:4321'},
+    {base: 'http://localhost:4321'}, {base: 'http://127.0.0.1:4321/foreign'}]) {
+    if (Object.hasOwn(options, 'ci') && options.ci === undefined) options.ci = '';
+    assert.throws(() => instantiate(options));
+  }
 });
