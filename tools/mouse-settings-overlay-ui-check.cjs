@@ -18,16 +18,35 @@ async function pixels(page,png,points){
   return Object.fromEntries(Object.entries(points).map(([key,{x,y}])=>[key,[...context.getImageData(x,y,1,1).data]]));
  },{base64:png.toString('base64'),points});
 }
+async function panelPixels(page,png,bounds){
+ return page.evaluate(async({base64,bounds})=>{
+  const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();
+  const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+  const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(image,0,0);
+  // Exclude only the outer 12px rounded corners and border/shadow. Every
+  // interior pixel, including translucent cards and antialiased text, counts.
+  const crop={x:Math.ceil(bounds.x+14),y:Math.ceil(bounds.y+14),width:Math.floor(bounds.width-28),height:Math.floor(bounds.height-28)};
+  if(crop.width<1||crop.height<1)throw Error('Settings panel has no interior pixels');
+  const data=context.getImageData(crop.x,crop.y,crop.width,crop.height).data;let nonopaque=0,firstNonopaque=null;
+  for(let i=0;i<data.length;i+=4)if(data[i+3]!==255){nonopaque++;if(!firstNonopaque)firstNonopaque={x:crop.x+(i/4)%crop.width,y:crop.y+Math.floor((i/4)/crop.width),rgba:[...data.slice(i,i+4)]};}
+  const digest=await crypto.subtle.digest('SHA-256',data);
+  return{crop,pixels:data.length/4,nonopaque,firstNonopaque,sha256:[...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,'0')).join('')};
+ },{base64:png.toString('base64'),bounds});
+}
 async function settledComposition(page,theme){
  // The 180 ms entrance animates both opacity and position. Capturing its first
  // frame made the panel itself look shaded even though its final stacking was
  // correct. Wait for the actual animation, not an arbitrary delay.
  await page.locator('#settings-dialog').evaluate(async element=>{await Promise.all(element.getAnimations().map(animation=>animation.finished));});
+ // Move focus off the auto-focused search field before comparing static
+ // frames; a blinking text caret is not part of the panel backing contract.
+ await page.locator('#settings-dialog > header strong').click();
  const observed=await page.evaluate(()=>{
   const panel=document.querySelector('#settings-dialog'),control=panel.querySelector('[data-setting="blockAds"]'),r=control.getBoundingClientRect();
   const outside=document.querySelector('.pane .page-slot').getBoundingClientRect();
   const style=getComputedStyle(panel),shade=getComputedStyle(document.body,'::after');
-  return{opacity:style.opacity,transform:style.transform,panelZ:style.zIndex,shadeZ:shade.zIndex,
+  return{opacity:style.opacity,transform:style.transform,panelZ:style.zIndex,shadeZ:shade.zIndex,panelBounds:panel.getBoundingClientRect().toJSON(),
+   glass:{surface:style.getPropertyValue('--settings-surface').trim(),background:style.backgroundColor,rail:style.getPropertyValue('--settings-rail').trim(),card:style.getPropertyValue('--settings-card').trim(),control:style.getPropertyValue('--settings-control').trim(),backing:style.getPropertyValue('--mouse-grid-seam').trim()||style.getPropertyValue('--line').trim()},
    version:document.querySelector('#settings-sidebar-version').textContent,checked:control.checked,
    points:{control:{x:Math.floor(r.right-7),y:Math.floor(r.top+r.height/2)},outside:{x:Math.floor(outside.left+32),y:Math.floor(outside.top+32)}}};
  });
@@ -35,18 +54,34 @@ async function settledComposition(page,theme){
  assert.equal(observed.version,'v6.0.47');assert.equal(observed.checked,false);assert.ok(Number(observed.panelZ)>Number(observed.shadeZ));
  const screenshot=await page.screenshot({path:path.join(output,'settings-overlay-'+theme+'.png'),scale:'css'});
  const shaded=await pixels(page,screenshot,observed.points);
+ const firstPanel=await panelPixels(page,screenshot,observed.panelBounds);
+ assert.equal(firstPanel.nonopaque,0,theme+' Settings interior is opaque over the first owned page');
  // The shell is actually transparent above native page viewports. A correct
  // 50% color over an opaque DOM backing still hides the live page completely.
  await page.locator('#owned-native-plane').evaluate(element=>{element.hidden=true;});
- let transparent;
- try{transparent=await pixels(page,await page.screenshot({scale:'css',omitBackground:true}),observed.points);}
+ let transparent,transparentPanel;
+ try{const png=await page.screenshot({scale:'css',omitBackground:true});transparent=await pixels(page,png,observed.points);transparentPanel=await panelPixels(page,png,observed.panelBounds);}
  finally{await page.locator('#owned-native-plane').evaluate(element=>{element.hidden=false;});}
+ assert.equal(transparentPanel.nonopaque,0,theme+' Settings interior remains alpha255 without a native page: '+JSON.stringify(transparentPanel));
+ assert.equal(transparentPanel.sha256,firstPanel.sha256,theme+' removing the owned page cannot change Settings pixels');
  const nativeSlots=await page.evaluate(()=>[...document.querySelectorAll('.pane .page-slot,#ai-slot,#ai-preview-slot')].map(slot=>{
   const branches=[];for(let parent=slot.parentElement;parent;parent=parent.parentElement)if(parent.matches('.branch'))branches.push(getComputedStyle(parent).backgroundColor);
   const empty=slot.querySelector(':scope>.empty');return{id:slot.id||slot.closest('.pane')?.dataset.pane,native:slot.hasAttribute('data-settings-native-page'),placeholder:empty?getComputedStyle(empty).display:null,branches};
  }));
  assert.ok(transparent.outside[3]>=127&&transparent.outside[3]<=128,theme+' native viewport has only the 50% shell scrim, not opaque DOM paint: '+JSON.stringify({transparent,nativeSlots}));
  for(const slot of nativeSlots.filter(value=>['p1','p2','ai-slot'].includes(value.id))){assert.equal(slot.native,true,theme+' actual native slot is marked');assert.equal(slot.placeholder,'none',theme+' native page placeholder is not painted');for(const color of slot.branches)assert.equal(color,'rgba(0, 0, 0, 0)',theme+' branch cannot cover a native page');}
+ // Change the actual owned page pixels, not the requested Settings tokens.
+ // A translucent panel over the scrim used to inherit this page colour.
+ const oldPageColor=await page.locator('#owned-native-plane').evaluate(element=>element.style.backgroundColor);
+ let secondPanel,secondPage;
+ try{
+  await page.locator('#owned-native-plane').evaluate(element=>{element.style.backgroundColor='rgb(211,51,11)';});
+  const png=await page.screenshot({path:path.join(output,'settings-overlay-'+theme+'-second-page.png'),scale:'css'});
+  secondPanel=await panelPixels(page,png,observed.panelBounds);secondPage=await pixels(page,png,observed.points);
+ }finally{await page.locator('#owned-native-plane').evaluate((element,color)=>{element.style.backgroundColor=color;},oldPageColor);}
+ assert.equal(secondPanel.nonopaque,0,theme+' Settings interior is opaque over the second owned page');
+ assert.equal(secondPanel.sha256,firstPanel.sha256,theme+' Settings pixels are independent of two different live page colours');
+ for(let channel=0;channel<3;channel++)assert.ok(Math.abs(secondPage.outside[channel]-Math.round([211,51,11][channel]/2+(theme==='light'?255:0)/2))<=1,theme+' second page still receives the exact 50% backdrop');
  // Compare actual opaque switch pixels with only the backdrop removed. This
  // catches a stacking-context regression even when the child z-index is 51.
  const style=await page.addStyleTag({content:'body.settings-overlay-open.sidebar-dimmed::after{background:transparent!important}'});
@@ -61,7 +96,7 @@ async function settledComposition(page,theme){
   assert.ok(Math.abs(shaded.outside[channel]-expected)<=1,theme+' outside pixel has exactly 50% backdrop');
  }
  assert.ok(shaded.outside.slice(0,3).some((value,index)=>Math.abs(value-unshaded.outside[index])>8),theme+' the backdrop visibly affects the workspace');
- return{theme,...observed,shaded,unshaded,transparent,nativeSlots};
+ return{theme,...observed,shaded,unshaded,transparent,nativeSlots,panelComposition:{firstPageColor:[31,71,111],secondPageColor:[211,51,11],firstPanel,secondPanel,transparentPanel,secondPage}};
 }
 async function backingBoundaries(page){
  const before=await page.evaluate(rectangles),nativeBefore=await page.evaluate(()=>integration.layouts.at(-1).panels);

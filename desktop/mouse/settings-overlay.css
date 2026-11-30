@@ -13,6 +13,12 @@ body.settings-overlay-open #settings-divider{display:block;position:absolute;z-i
 #settings-divider[hidden]{display:none!important}
 body.settings-overlay-open #library-divider{z-index:auto}
 body.settings-overlay-open #settings-dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Keep the existing glass palette above its own opaque workspace-colour base.
+   The live page and its 50% scrim must not tint Settings. The existing seam
+   token includes custom tones and the opaque sample of a custom workspace. */
+body.settings-overlay-open #workspace #settings-dialog{
+ background-image:linear-gradient(155deg,rgba(163,187,225,.045),transparent 52%),linear-gradient(var(--settings-surface),var(--settings-surface)),linear-gradient(var(--mouse-grid-seam,var(--line)),var(--mouse-grid-seam,var(--line)));
+}
 @keyframes mouse-settings-enter{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){body.settings-overlay-open #settings-dialog{animation:none}}
 
