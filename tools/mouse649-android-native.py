@@ -188,10 +188,52 @@ def readback_xml(output, request):
     return data, tree
 
 
+def accessibility_service_row(nodes, labels):
+    matches = {}
+    for container in nodes:
+        if container.get('package') != 'com.android.settings' or container.get('resource-id') != 'com.android.settings:id/recycler_view':
+            continue
+        for row in container.iter('node'):
+            if row.get('package') != 'com.android.settings' or any(row.get(key) != 'true' for key in ('enabled', 'visible-to-user', 'clickable')):
+                continue
+            titles = [n for n in row.iter('node') if n.get('package') == 'com.android.settings'
+                      and n.get('resource-id') == 'android:id/title' and n.get('text') in labels
+                      and n.get('enabled') == 'true' and n.get('visible-to-user') == 'true']
+            if len(titles) == 1:
+                matches[id(row)] = row
+    need(len(matches) <= 1, 'Ambiguous owned Accessibility service row')
+    return next(iter(matches.values()), None)
+
+
+def input_context_states(ime_dump, activity_dump):
+    # Settings/task dumps may contain an earlier pairing Intent or editor text.
+    # Persist only the states needed to distinguish IME dismissal from Back.
+    component = r'[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*/\.?[A-Za-z_][A-Za-z0-9_.$]*'
+    states, foreground = [], []
+    flags = r'mInputShown|mShowRequested|mShowExplicitlyRequested|mRequestedShowExplicitly|mShowForced|mImeWindowVis|mBackDisposition'
+    for number, line in enumerate(ime_dump.splitlines(), 1):
+        values = dict(re.findall(r'\b(' + flags + r')=(true|false|0x[0-9a-fA-F]+|[0-9]+)(?=\s|$)', line))
+        method = re.match(r'\s*(mCurId|mCurMethodId)=(' + component + r')(?=\s|$)', line)
+        package = re.match(r'\s*packageName=([A-Za-z_][A-Za-z0-9_.]*)(?=\s|$)', line)
+        if method:
+            values[method[1]] = method[2]
+        if package:
+            values['packageName'] = package[1]
+        if values:
+            states.append({'line': number, 'values': values})
+    for number, line in enumerate(activity_dump.splitlines(), 1):
+        label = re.match(r'\s*(mResumedActivity|topResumedActivity|mFocusedApp)\b', line)
+        if label:
+            target = re.search(r'\bu[0-9]+\s+(' + component + r')(?=\s|\})', line)
+            foreground.append({'line': number, 'state': label[1], 'component': target[1] if target else None})
+    return {'imeStates': states, 'foreground': foreground}
+
+
 class Device:
     def __init__(self, serial, output):
         need(re.fullmatch(r'emulator-\d+', serial), 'Only owned emulator serials are permitted')
         self.serial, self.output, self.index = serial, output, 0
+        self.accessibility_navigation = []
 
     def adb(self, *arguments, binary=False, timeout=30):
         result = subprocess.run(['adb', '-s', self.serial, *arguments], capture_output=True, timeout=timeout)
@@ -273,11 +315,55 @@ class Device:
     def launch(self, package):
         self.shell('am', 'start', '-W', '-n', package + '/.MainActivity')
 
+    def accessibility_service_switch(self, labels):
+        # A scrolling list can move between a title read and the physical tap.
+        # Re-read the exact clickable row until its bounds settle. A retry is
+        # permitted only while the same list row is still independently seen;
+        # this loop never taps a grant switch or a confirmation button.
+        end = time.monotonic() + 20
+        previous = None
+        taps, next_tap = 0, 0
+        while time.monotonic() < end:
+            nodes = self.dump()
+            if time.monotonic() >= end:
+                break
+            row = accessibility_service_row(nodes, labels)
+            if row is None:
+                previous = None
+                service_visible = any(n.get('package') == 'com.android.settings'
+                                      and (n.get('text') in labels or n.get('content-desc') in labels) for n in nodes)
+                if service_visible:
+                    switch = next((n for n in nodes if n.get('package') == 'com.android.settings'
+                                   and n.get('class', '').endswith('Switch') and n.get('enabled') == 'true'), None)
+                    if switch is not None:
+                        self.accessibility_navigation.append({'state': 'service-page', 'navigationTaps': taps,
+                                                              'switchResource': switch.get('resource-id'), 'switchBounds': self.bounds(switch)})
+                        return switch
+            else:
+                current = tuple(self.bounds(row))
+                now = time.monotonic()
+                if current == previous and taps < 3 and next_tap <= now < end:
+                    self.accessibility_navigation.append({'state': 'list', 'tap': taps + 1, 'rowBounds': list(current)})
+                    self.tap(row)
+                    taps += 1
+                    next_tap = now + 1
+                    previous = None
+                else:
+                    previous = current
+            time.sleep(.25)
+        raise ValueError('Owned Accessibility service settings did not open')
+
+    def input_context(self, label):
+        filtered = input_context_states(self.shell('dumpsys', 'input_method', timeout=10),
+                                        self.shell('dumpsys', 'activity', 'activities', timeout=10))
+        (self.output / (label + '-input-method.txt')).write_text(json.dumps(filtered['imeStates'], indent=2) + '\n')
+        (self.output / (label + '-activities.txt')).write_text(json.dumps(filtered['foreground'], indent=2) + '\n')
+
     def accessibility(self, allowed):
         self.shell('am', 'start', '-W', '-a', 'android.settings.ACCESSIBILITY_SETTINGS')
         labels = companion_labels('port_accessibility_name')
-        self.tap(self.find(lambda n: n.get('package') == 'com.android.settings' and n.get('text') in labels and n.get('enabled') == 'true', 30, scroll=True))
-        switch = self.find(lambda n: n.get('class', '').endswith('Switch') and n.get('enabled') == 'true', 20)
+        self.find(lambda n: n.get('package') == 'com.android.settings' and n.get('text') in labels and n.get('enabled') == 'true', 30, scroll=True)
+        switch = self.accessibility_service_switch(labels)
         if (switch.get('checked') == 'true') != allowed:
             self.tap(switch)
             # API35's enable disclosure has a dedicated Allow button. The
@@ -547,7 +633,9 @@ def main():
         device.find(lambda n: n.get('content-desc') == 'native-text-target' and n.get('text') == text[:-1])
         receipt['checks']['actualNativeUnicodeAndBackspace'] = True
         device.dump('native-after-real-input')
+        device.input_context('before-text-back')
         result_ok(peer, {'kind': 'key', 'key': 'back'}, 'native-dismiss-text-keyboard')
+        device.input_context('after-text-back')
         protected_gesture = peer.call('input', command=gesture('native-password-target'))
         need(protected_gesture.get('ok') is False and protected_gesture.get('reason') == 'secure-field', 'Native protected gesture was not refused')
         # Select the owned password target locally to test text denial too.
@@ -555,7 +643,9 @@ def main():
         secure = peer.call('input', command={'kind': 'text', 'text': 'owned-secret-must-not-enter'})
         need(secure.get('ok') is False and secure.get('reason') == 'secure-field', 'Native secure field was not refused')
         receipt['checks']['secureFieldRefused'] = True
+        device.input_context('before-password-back')
         result_ok(peer, {'kind': 'key', 'key': 'back'}, 'native-dismiss-password-keyboard')
+        device.input_context('after-password-back')
         device.accessibility(False)
         peer.state(lambda v: v.get('control', {}).get('available') is False and v.get('control', {}).get('enabled') is False)
         device.launch(FIXTURE)
@@ -603,11 +693,16 @@ def main():
         receipt['error'] = type(error).__name__ + ': ' + str(error)[:700]
         receipt['traceback'] = traceback.format_exc(limit=12)
         try:
+            device.input_context('failure')
+        except Exception as context_error:
+            receipt['inputContextError'] = type(context_error).__name__ + ': ' + str(context_error)[:300]
+        try:
             device.dump('failure')
         except Exception:
             pass
         raise
     finally:
+        receipt['accessibilityNavigation'] = device.accessibility_navigation
         if peer:
             receipt['inputResults'] = peer.input_results
             (output / 'native-input-results.json').write_text(json.dumps(peer.input_results, ensure_ascii=False, indent=2) + '\n')
