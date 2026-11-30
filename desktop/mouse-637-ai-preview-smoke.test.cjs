@@ -13,6 +13,102 @@ const smoke=loadFixture('mouse-637-ai-preview-smoke.cjs',{'./mouse-631-smoke-hel
 const {ownedPage,readback,assertGeometry,assertNativeGeometry,assertAddressSubmission,traceFaviconNavigation}=smoke.fixtures;
 const plain=value=>JSON.parse(JSON.stringify(value));
 
+// Execute the actual Mac transition helper with an EventEmitter window and a
+// deterministic clock. These scheduling tests do not establish native input.
+function fullscreenFixture({enter=true,eventDuringClick=true,staleFrames=0,neverSettles=false,triggerError=false,hangRead=false,lateTrigger=false,phaseBudget=250}={}){
+ const {EventEmitter}=require('node:events'),win=new EventEmitter(),receipt={},timers=new Set();
+ let now=100,issued=false,frames=0,reads=0,clicks=0,closed=false;
+ const initial={bounds:{x:4,y:25,width:1200,height:820},content:{x:4,y:29,width:1200,height:794}},full={bounds:{x:0,y:0,width:1600,height:900},content:{x:0,y:0,width:1600,height:900}};
+ const origin=enter?initial:full,destination=enter?full:initial,eventName=enter?'enter-full-screen':'leave-full-screen',selector=enter?'[data-action=ai-fullscreen]':'#choice-dialog button[data-value="p2"]',measureSelector=enter?'#ai-preview-target':'.pane[data-pane=p2] .page-slot';
+ const advance=ms=>{now+=ms;for(const timer of [...timers])if(timer.at<=now){timers.delete(timer);timer.callback();}};
+ const timeout=(callback,ms)=>{const timer={callback,at:now+ms};timers.add(timer);return timer;};
+ const geometry=()=>issued?destination:origin;
+ Object.assign(win,{id:9,isDestroyed:()=>closed,isFullScreen:()=>issued?enter:!enter,isFocused:()=>true,
+  getBounds:()=>geometry().bounds,getContentBounds:()=>geometry().content,
+  webContents:{id:17,isDestroyed:()=>closed},mouseShellView:{getBounds:()=>({x:0,y:0,width:geometry().content.width,height:geometry().content.height})}});
+ const deadline=now+phaseBudget,until=actualFunction('mouse-631-smoke-helpers.cjs',' async function until(check,label,ms=10000){',' const frame=',{
+  deadline,performance:{now:()=>now},sleep:async ms=>advance(ms),name:'fullscreen-unit',
+ });
+ const fixture={deadline,until,frame:async()=>{frames++;advance(16);},js:async source=>{
+  reads++;if(hangRead)return new Promise(()=>{});
+  const stale=neverSettles||frames<=staleFrames,viewport=(stale?origin:destination).content;
+  const target=enter?{x:1548,y:395,width:32,height:24}:{x:603,y:74,width:597,height:686};
+  return plain(vm.runInNewContext(source,{innerWidth:viewport.width,innerHeight:viewport.height,devicePixelRatio:2,MouseTest:{model:{focusAI:enter}},document:{querySelector(value){assert.equal(value,measureSelector);return{getBoundingClientRect:()=>target};}}}));
+ }};
+ const click=async value=>{
+  assert.equal(value,selector);assert.equal(win.listenerCount(eventName),1,'The actual native event is armed before the only input');assert.equal(win.listenerCount('closed'),1);
+  clicks++;issued=true;if(triggerError)throw Error('owned native click failed');if(lateTrigger)advance(251);
+  if(eventDuringClick)win.emit(eventName);
+  return{selector,source:'CGEvent',events:[{type:'click',trusted:true,matches:true}]};
+ };
+ const run=actualFunction('mouse-637-ai-preview-smoke.cjs','async function nativeFullscreenTransition(','\nmodule.exports=async function verifyAIPreview',{
+  assert,performance:{now:()=>now},process:{pid:91},Date:{now:()=>1796025670000+now},setTimeout:timeout,clearTimeout:timer=>timers.delete(timer),fullscreenGeometry:smoke.fixtures.fullscreenGeometry,
+ });
+ return{run:(actualClick=click)=>run({win,fixture,click:actualClick,selector,enter,measureSelector,receipt,...(!enter?{restore:initial}:{})}),receipt,win,timers,advance,eventName,
+  flush:()=>new Promise(resolve=>setImmediate(resolve)),close(){closed=true;win.emit('closed');},get reads(){return reads;},get clicks(){return clicks;},get frames(){return frames;},get now(){return now;}};
+}
+function assertTransitionDisposed(f){assert.equal(f.win.listenerCount(f.eventName),0);assert.equal(f.win.listenerCount('closed'),0);assert.equal(f.timers.size,0);assert.equal(f.receipt.listenersDisposed,true);}
+
+for(const enter of [true,false])test('Mac AI '+(enter?'enter':'leave')+' transition catches the native event during the single click and waits for two matching native/renderer frames',async()=>{
+ const f=fullscreenFixture({enter,staleFrames:2});await f.run();
+ assert.equal(f.clicks,1);assert.equal(f.reads,4);assert.equal(f.receipt.ok,true);assert.equal(f.receipt.event.name,f.eventName);
+ assert.equal(f.receipt.event.at,f.receipt.issuedAt);assert.equal(f.receipt.budgetMs,250);
+ assert.notEqual(f.receipt.samples[0].renderer.viewport.width,f.receipt.samples[0].nativeAfter.content.width);
+ const ready=f.receipt.after;assert.equal(ready.renderer.viewport.width,ready.native.content.width);assert.equal(ready.renderer.viewport.height,ready.native.content.height);assert.equal(ready.renderer.focusAI,enter);assert.equal(ready.native.fullscreen,enter);
+ if(!enter){assert.notDeepEqual(plain(ready.native.bounds),plain(f.receipt.before.bounds));assert.equal(ready.native.content.x,4);assert.equal(ready.native.content.y,29);}
+ assertTransitionDisposed(f);
+});
+test('Mac AI fullscreen flags without the exact native event cannot authorize the next action',async()=>{
+ const f=fullscreenFixture({eventDuringClick:false}),rejected=assert.rejects(f.run(),/transition deadline exceeded/);await f.flush();
+ assert.equal(f.win.isFullScreen(),true);assert.equal(f.reads,0);f.advance(250);await rejected;
+ assert.equal(f.clicks,1);assert.equal(f.receipt.ok,false);assert.equal(f.receipt.event,undefined);assertTransitionDisposed(f);
+ f.win.emit(f.eventName);assert.equal(f.receipt.event,undefined,'A late native event cannot turn the timeout into success');
+});
+test('Mac AI fullscreen requires the exact event name from the owned window',async()=>{
+ const f=fullscreenFixture({eventDuringClick:false}),rejected=assert.rejects(f.run(),/transition deadline exceeded/);await f.flush();
+ f.win.emit('leave-full-screen');f.advance(250);await rejected;assert.equal(f.reads,0);assertTransitionDisposed(f);
+});
+test('Mac AI fullscreen rejects a viewport that remains stale after the real native ACK',async()=>{
+ const f=fullscreenFixture({neverSettles:true});await assert.rejects(f.run(),/deadline|timeout/);
+ assert.equal(f.clicks,1);assert.equal(f.receipt.event.name,f.eventName);assert.ok(f.receipt.samples.length>0);assert.equal(f.receipt.ok,false);assert.equal(f.receipt.after,undefined);assertTransitionDisposed(f);
+});
+test('Mac AI fullscreen preserves trigger failure and disposes every listener and timer',async()=>{
+ const f=fullscreenFixture({triggerError:true});await assert.rejects(f.run(),/owned native click failed/);
+ assert.equal(f.clicks,1);assert.equal(f.reads,0);assert.equal(f.receipt.error.message,'owned native click failed');assertTransitionDisposed(f);
+});
+test('Mac AI fullscreen owner closure fails without polling a replacement window',async()=>{
+ const f=fullscreenFixture({eventDuringClick:false}),rejected=assert.rejects(f.run(),/fullscreen owner closed/);await f.flush();f.close();await rejected;
+ assert.equal(f.clicks,1);assert.equal(f.reads,0);assertTransitionDisposed(f);
+});
+test('Mac AI fullscreen hung renderer read is bounded by the same phase deadline',async()=>{
+ const f=fullscreenFixture({hangRead:true}),rejected=assert.rejects(f.run(),/transition deadline exceeded/);await f.flush();
+ assert.equal(f.reads,1);f.advance(250);await rejected;assert.equal(f.clicks,1);assert.equal(f.reads,1);assert.equal(f.receipt.ok,false);assertTransitionDisposed(f);
+});
+test('Mac AI fullscreen cannot accept an event or trigger completion after its absolute deadline',async()=>{
+ const f=fullscreenFixture({lateTrigger:true});await assert.rejects(f.run(),/transition deadline exceeded/);
+ assert.equal(f.clicks,1);assert.equal(f.reads,0);assert.equal(f.receipt.event,undefined);assert.equal(f.receipt.ok,false);assertTransitionDisposed(f);
+});
+test('Mac AI fullscreen retains the existing ten-second cap when the phase has more time left',async()=>{
+ const f=fullscreenFixture({phaseBudget:20000,eventDuringClick:false}),rejected=assert.rejects(f.run(),/transition deadline exceeded/);await f.flush();
+ assert.equal(f.receipt.budgetMs,10000);f.advance(10000);await rejected;assertTransitionDisposed(f);
+});
+test('a late existing 637 click readiness result cannot post OS input after transition timeout',async()=>{
+ const f=fullscreenFixture(),facts={nativeInputs:[]};let release,frameCount=0,posts=0,finished=false,lateError;
+ const clickFixture={frame:()=>++frameCount===1?new Promise(resolve=>{release=resolve;}):Promise.resolve(),
+  async js(source){if(source.includes('function nativeHitTarget'))return{ready:true,x:1161,y:54};if(source==='__mouse633Input.read()')return[{type:'click',trusted:true,matches:true}];return true;},
+  async until(check){assert.ok(await check());}};
+ const actualClick=actualFunction('mouse-637-features-smoke.cjs',' async function click(selector,record,beforePost){',' async function key(',{
+  assert,focus:async()=>{},fixture:clickFixture,nativeHitTarget:function nativeHitTarget(){},installInputProbe:function installInputProbe(){},win:f.win,
+  nativeInput:{testClick(){posts++;return true;}},facts,process:{pid:91,platform:'darwin'},Date,
+ });
+ const trigger=(...args)=>actualClick(...args).catch(error=>{lateError=error;throw error;}).finally(()=>{finished=true;});
+ const rejected=assert.rejects(f.run(trigger),/transition deadline exceeded/);await f.flush();assert.equal(typeof release,'function');assert.equal(posts,0);
+ f.advance(250);await rejected;const original=f.receipt.error.message;assertTransitionDisposed(f);
+ release();await f.flush();assert.equal(finished,true);assert.match(lateError.message,/transition deadline exceeded/);
+ assert.equal(posts,0,'The actual common click checks the live deadline immediately before its only testClick');assert.equal(facts.nativeInputs.length,0);
+ assert.equal(f.receipt.error.message,original);assert.equal(f.receipt.ok,false);assert.equal(f.reads,0);assertTransitionDisposed(f);
+});
+
 function renderer({mode='rounded',theme='light',ratio=.5,imageContainer=true}={}){
  const gap=mode==='square'?1:6,column={x:800,y:48,width:400,height:600},chatHeight=(column.height-gap)*ratio,previewY=column.y+chatHeight+gap;
  const rectangles={
