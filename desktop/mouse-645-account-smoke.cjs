@@ -565,7 +565,7 @@ async function recordStartupGuard({app, profileContext, accountState, gate, onbo
     selectedAccountId: marker.accountId, guestIsolated: marker.guestIsolated,
     guestGeneration: marker.guestGeneration, guestDirectory: profileContext.directoryFor(null),
     phase: accountState.phase, accountId: accountState.accountId,
-    windowCount: require('electron').BrowserWindow.getAllWindows().length,
+    windowCount: require('electron').BaseWindow.getAllWindows().length,
     credentialsPresent: fs.existsSync(path.join(profileContext.control, 'session.json')),
     startedAt: Date.now()};
   assert.equal(value.version, VERSION); assert.equal(value.packaged, true);

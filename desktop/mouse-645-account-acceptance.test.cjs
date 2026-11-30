@@ -492,3 +492,63 @@ test('external account fixture starts the real loopback HTTP and SQLite service 
     assert.equal(fixture.sessionCounts().activeSessions, 0);
   } finally { await fixture.close(); }
 });
+test('failed account coordinator reaps a detached child that ignores TERM and preserves its raw evidence', {skip: process.platform === 'win32'}, async t => {
+  const {execFile} = require('node:child_process'), {promisify} = require('node:util');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-account-cleanup-'));
+  const receipt = path.join(directory, 'native-failure.json'), log = path.join(directory, 'native.log');
+  let pid;
+  t.after(() => {
+    if (pid) { try { process.kill(pid, 'SIGKILL'); } catch {} }
+    fs.rmSync(directory, {recursive: true, force: true});
+  });
+  const raw = JSON.stringify({completed: false, error: {message: 'owned native input fixture failed'}}) + '\n';
+  const native = `const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.writeFileSync(${JSON.stringify(receipt)},${JSON.stringify(raw)});console.log('NATIVE_FAILURE_EVIDENCE');setInterval(()=>{},1000);`;
+  const coordinator = `
+    const fs=require('node:fs'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
+    const runner=require(${JSON.stringify(path.resolve(__dirname, '../tools/mouse-645-account-verify.cjs'))});
+    (async()=>{
+      const fixture=await runner.serviceFixture();
+      const fd=fs.openSync(${JSON.stringify(log)},'wx',0o600);
+      const child=spawn(process.execPath,['-e',${JSON.stringify(native)}],{detached:true,stdio:['ignore',fd,fd]});fs.closeSync(fd);
+      console.log('OWNED_CHILD '+child.pid);
+      try {
+        const deadline=Date.now()+2000;
+        while(!fs.existsSync(${JSON.stringify(receipt)})&&Date.now()<deadline)await new Promise(r=>setTimeout(r,10));
+        assert.equal(fs.readFileSync(${JSON.stringify(receipt)},'utf8'),${JSON.stringify(raw)});
+        assert.equal((await fetch(fixture.identityOrigin+'/health')).status,200);
+        assert.equal((await fetch(fixture.browserOrigin+'/page/A/')).status,200);
+        child.kill('SIGTERM');await new Promise(r=>setTimeout(r,50));await fixture.close();
+        await new Promise(setImmediate);
+        assert.equal(fixture.service.closed,true);assert.equal(child.exitCode,null);assert.equal(child.signalCode,null);
+        const resources=process.getActiveResourcesInfo();
+        assert.ok(resources.includes('ProcessWrap'));assert.ok(!resources.includes('TCPServerWrap'));
+        console.log('REMAINING_CHILD_RESOURCE '+JSON.stringify(resources));
+        throw Error('owned native input fixture failed');
+      } finally {
+        const executable=fs.realpathSync(process.execPath),options={};
+        if(process.platform==='linux')options.observe=async(pid,expected)=>{
+          assert.equal(pid,child.pid);assert.equal(fs.readlinkSync('/proc/'+pid+'/exe'),expected);
+          return {pid,executable:expected};
+        };
+        try {console.log('CLEANUP_REPORT '+JSON.stringify(await runner.terminateOwnedProcesses([child.pid],executable,options)));}
+        finally {child.unref();await fixture.close();}
+      }
+    })().catch(error=>{console.error('MOUSE_645_ACCOUNT_ACCEPTANCE_FAIL: '+error.message);process.exitCode=1;});
+  `;
+  const began = Date.now();
+  await assert.rejects(promisify(execFile)(process.execPath, ['-e', coordinator], {timeout: 10000, maxBuffer: 16384}), error => {
+    pid = Number(/OWNED_CHILD (\d+)/.exec(error.stdout || '')?.[1]);
+    assert.ok(Number.isSafeInteger(pid) && pid > 0);assert.equal(error.code,1);assert.equal(error.killed,false);
+    assert.match(error.stdout,/REMAINING_CHILD_RESOURCE .*ProcessWrap/);
+    const cleanup=JSON.parse(/^CLEANUP_REPORT (.+)$/m.exec(error.stdout)?.[1] || 'null');
+    assert.equal(cleanup?.completed,true);assert.equal(cleanup.budgetMs,10000);
+    assert.equal(cleanup.processes.length,1);assert.equal(cleanup.processes[0].pid,pid);
+    assert.equal(cleanup.processes[0].gone,true);assert.deepEqual(cleanup.processes[0].signals,['SIGTERM','SIGKILL']);
+    assert.match(error.stderr,/MOUSE_645_ACCOUNT_ACCEPTANCE_FAIL: owned native input fixture failed/);
+    assert.doesNotMatch(error.stdout + error.stderr,/MOUSE_645_ACCOUNT_ACCEPTANCE_PASS/);
+    return true;
+  });
+  assert.ok(Date.now()-began<8000,'The failure must return before the subprocess timeout');
+  assert.throws(()=>process.kill(pid,0),error=>error.code==='ESRCH');pid=undefined;
+  assert.equal(fs.readFileSync(receipt,'utf8'),raw);assert.equal(fs.readFileSync(log,'utf8'),'NATIVE_FAILURE_EVIDENCE\n');
+});

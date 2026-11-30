@@ -24,18 +24,17 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание47](docs/desktop/2026-11-30-mouse647-macos.md): устойчивый вход/профили после обновлений, первый экран языка/Mouse ID/гостя, локальный password vault с восстановлением и реальной OS-auth capability; продолжение обоих этапов Порта. Настройки поверх сетки без сдвига окон; фон без blur: чёрный/белый alpha0.50 по теме. Реализация и нативная приёмка в работе; 47 ещё не опубликован. Windows/Linux не собирать. [Port1a и прежние проверки](docs/desktop/2026-11-30-port-macos-core.md) — история, не приёмка47.
 
+Текущий source `69806cdb66d7b05a6e8078abd978b9ec3624295e`: [Mac46351179800](https://github.com/jeep-jim/OSMINOG/actions/runs/46351179800) FAIL на native account/register; raw ZIP/hash и причина перекрытия сохранены в задании47. Flash46351179803 PASS того же SHA. Исправляется общий Electron View stack вместо перестановки NSView; bounded cleanup сохраняет исходный отказ. Локально2442PASS/14явныхskip/0FAIL; новая нативная приёмка впереди. [PR236](https://github.com/jeep-jim/OSMINOG/pull/236), publisher PR121 ready:false.
+
 ## Выпуск46 — завершён
 
-[Задание/6FAIL](docs/desktop/2026-11-29-mouse646-account-flash-polish.md), [прогресс](docs/desktop/evidence/mouse646-publication-progress.json), [итоговый отчёт](docs/desktop/2026-11-30-mouse646-macos-windows-release.md).
+[Задание/6FAIL](docs/desktop/2026-11-29-mouse646-account-flash-polish.md), [итоговый отчёт](docs/desktop/2026-11-30-mouse646-macos-windows-release.md), [машинный прогресс](docs/desktop/evidence/mouse646-publication-progress.json). Сохранённые прежние отказы не объявлены исправленными без доказательства.
 
-- Аккаунт: Copy/TXT в Downloads, recovery/hide/reopen, отдельный ACK, глазики; аватар над именем, редактор в MouseID. Full-window settings backdrop/outside click; Flash/library без затемнения.
+- Аккаунт: Copy/TXT в Downloads, recovery/hide/reopen, отдельный ACK, глазики; аватар над именем, редактор в Mouse ID. Full-window settings backdrop/outside click; Flash/library без затемнения.
 - Flash: hide сохраняет файл/форму/сессию; файлы/папки, defaultDownloads, зелёный progress/success, полка/close-session; история без удаления файлов, проверенные контакты с новым согласием. Windows→Mac45 на физических ноутбуках — сообщение владельца.
-- Product base/Windows `3b6971d74985c83369549c075ff7d1d8f0c7d432`, PR232/e8f14d2: Mac15 source16/16, Windows13/13+13/13, Flash6jobs/RTC9+9 PASS.
-- Mac H `ac28a51ccf8504d7788fe69679924fdd7ecd6869`, PR233/42dabec: [source46285912007](https://github.com/jeep-jim/OSMINOG/actions/runs/46285912007)16/16, [Flash46285902606](https://github.com/jeep-jim/OSMINOG/actions/runs/46285902606)6jobs/RTC9+9 PASS. Ровно5 CI-source paths; вASAR только2 smoke modules. Trusted input ACK подтверждён Mac raw; budgets/predicates прежние. H Windows46285912019 primary/modern SUCCESS — дополнительное coverage.
-- ZIP3b↔H PASS:659entries,320обычных файлов/3.node точны; ASAR только2CI delta, executable только64байта производных hashes. ProtocolPR118/1212e36 фиксирует Windows3b. Оба DMG full inventories и fresh16/47markers PASS.
-- Windows46 [publisher46270981247](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981247) SUCCESS; [сайт](docs/website/2026-11-22-mouse-black-launch.md)29.11,15:14UTC: HEAD/GET200, Range206, fullsize/SHA PASS,0redirects. Опубликованные bytes неизменны.
-- Сохранены6FAIL: Mac15 run46270981212 a1/3 Nora; a2 median20=141.040833>73.057125ms; a4=105.110834>90.271292ms (инициатор неизвестен). Mac26 run46279321764 a1 missing trusted pointerup; a2 stage1 field timeout. Diagnostic46277203658 b: pending capturePage/deadline1500ms; a неPASS. Причины capture/perf неизвестны, product fix не заявлен.
-- Activation PR119/`5cf50384718efd3bf78131c84c02dd51a1fd097f` merged. Fresh46291156730 a1/job141435655086: SUCCESS18:26:02UTC; независимые16/16+47markers, оба DMG/3Win seals PASS. Release462565158/feed1fbc5e1. Public29.11 18:30:19UTC: DMG/EXE fullsize/SHA, HEAD/GET200/Range206,0redirects,3pages/catalog PASS; обаfeed/9old45metadata сохранены.
+- Mac H `ac28a51ccf8504d7788fe69679924fdd7ecd6869`, PR233/42dabec: [source46285912007](https://github.com/jeep-jim/OSMINOG/actions/runs/46285912007)16/16, [Flash46285902606](https://github.com/jeep-jim/OSMINOG/actions/runs/46285902606)6jobs/RTC9+9 PASS. ZIP/DMG inventories и retained/fresh проверки — в отчёте.
+- Windows46 `3b6971d74985c83369549c075ff7d1d8f0c7d432`, [publisher46270981247](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46270981247) SUCCESS. Mac activation PR119/5cf5038: свежий publisher46291156730 a1/job141435655086 SUCCESS, независимые16/16+47markers и seals PASS. Release462565158/feed1fbc5e1.
+- Public29.11 18:30:19UTC: DMG/EXE fullsize/SHA, HEAD/GET200/Range206,0redirects,3pages/catalog PASS; обаfeed/9old45metadata сохранены. Linux остаётся42.
 
 
 ## Уже выпущенный45

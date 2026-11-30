@@ -35,7 +35,11 @@ function assertHost(host){
 }
 function nativeInventory({browser,electron}){
  const owners=new Map();
- for(const window of electron.BrowserWindow.getAllWindows())if(!window.isDestroyed())owners.set(window.webContents.id,'app-window');
+ // The Mac workspace is a BaseWindow with its explicit shell WebContents.
+ // Enumerate real native windows, including ordinary BrowserWindow dialogs.
+ for(const window of electron.BaseWindow.getAllWindows())if(!window.isDestroyed()){
+  const contents=window.webContents;if(contents&&!contents.isDestroyed())owners.set(contents.id,'app-window');
+ }
  for(const [kind,items]of [['browser-tab',browser.tabs],['browser-provider',browser.providers]])for(const page of items.values())if(page.view&&!page.view.webContents.isDestroyed())owners.set(page.view.webContents.id,kind);
  const rows=electron.webContents.getAllWebContents().filter(wc=>!wc.isDestroyed()).map(wc=>({id:wc.id,type:wc.getType(),url:wc.getURL(),preload:path.basename(wc.getLastWebPreferences().preload||''),owner:owners.get(wc.id)||'unowned',sameBrowserSession:wc.session===browser.session})).sort((a,b)=>a.id-b.id);
  return{rows,unownedIds:rows.filter(row=>row.owner==='unowned').map(row=>row.id),searchPreloadIds:rows.filter(row=>row.preload==='mouse-search-page-preload.cjs').map(row=>row.id)};

@@ -10,7 +10,7 @@ module.exports=({app,win,electron,runtime=process,write=line=>fs.writeSync(1,lin
   // Avoid reading BrowserWindow.webContents after 'closed'. Native getters may
   // throw during teardown, so diagnostic failures must never interrupt exit.
   try{
-   const windows=safe(()=>e.BrowserWindow.getAllWindows(),[]),contents=safe(()=>e.webContents.getAllWebContents(),[]);
+   const windows=safe(()=>e.BaseWindow.getAllWindows(),[]),contents=safe(()=>e.webContents.getAllWebContents(),[]);
    const state={mode,pid:runtime.pid,code,time:new Date().toISOString(),uptimeMs:safe(()=>Math.round(runtime.uptime()*1000),null),windowDestroyed:safe(()=>win.isDestroyed(),true),windowCount:windows.length,windows:windows.slice(0,80).map(w=>safe(()=>({id:w.id,destroyed:w.isDestroyed()}),{unavailable:true})),webContentsCount:contents.length,webContents:contents.slice(0,80).map(w=>safe(()=>({id:w.id,destroyed:w.isDestroyed(),type:w.isDestroyed()?'destroyed':w.getType(),pid:w.isDestroyed()?0:w.getOSProcessId()}),{unavailable:true})),resources:safe(()=>runtime.getActiveResourcesInfo().slice(0,100),[]),handles:safe(()=>runtime._getActiveHandles().map(h=>h?.constructor?.name||'Handle').slice(0,100),[])};
    write(marker+' '+JSON.stringify(state));
   }catch{}
