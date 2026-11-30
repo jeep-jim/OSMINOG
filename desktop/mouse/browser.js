@@ -193,8 +193,8 @@
   globalThis.MouseDesktopSlide?.trace?.('layout.begin');try{
   progressUI?.render();globalThis.MouseDesktopSlide?.trace?.('layout.progress');snapPaneLayout();globalThis.MouseDesktopSlide?.trace?.('layout.snapped');
   const noraHeld=desktopUI?.holdsNative===true,otherModal=document.querySelector('dialog[open]:not([data-nonmodal]):not(#desktop-tray)');
-  // This existing direct return is not awaited: hidden-path layout.end marks
-  // dispatch/body return. Ordinary layout.native.ack follows the fulfilled IPC.
+  // Hidden pages settle their native layout before the settings surface syncs.
+  // layout.end follows both; layout.native.ack belongs to the visible path.
   if(m.drag&&m.drag.kind!=='settings'||m.swapDrag||otherModal||(!noraHeld&&overlays.active())){globalThis.MouseDesktopSlide?.trace?.('layout.hidden');if(m.flashOpen){globalThis.MouseDesktopSlide?.trace?.('layout.flash.begin');await flashUI?.layout({visible:false});globalThis.MouseDesktopSlide?.trace?.('layout.flash.end');}await N.browser('layout',{panels:[]});await settingsOverlay.sync([]);return;}
   chromeControls?.round();globalThis.MouseDesktopSlide?.trace?.('layout.rounded');const panels=[],themeColors=getComputedStyle(document.documentElement),roundColor=(themeColors.getPropertyValue('--mouse-grid-seam')||themeColors.getPropertyValue('--line')).trim(),workspaceBounds=$('#workspace').getBoundingClientRect(),roundGradient=MouseAppearance.workspaceGradient?.(m.appearance,m.theme,workspaceBounds,{dim:m.settingsOpen&&!settingsOverlay.enabled?0.14:0});
   for(const pane of m.focusAI?[]:document.querySelectorAll('.pane')){
