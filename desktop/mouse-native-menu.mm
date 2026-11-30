@@ -345,9 +345,10 @@ static napi_value testClick(napi_env e,napi_callback_info info){
  for(CGEventType type : {kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp}){CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonLeft);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);if(observe)emitted[emittedIndex]=(CGEventRef)CFRetain(event);CFRelease(event);}emittedIndex++;}
  if(observe){
   size_t index=0;for(CGEventType requested : {kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp}){
-   CGEventRef event=emitted[index++];CGPoint point=event?CGEventGetLocation(event):p;CGEventSourceRef source=event?CGEventCreateSourceFromEvent(event):nullptr;
-   [accountMousePosts addObject:@{@"requestedType":@(requested),@"type":@(event?static_cast<int64_t>(CGEventGetType(event)):-1),@"timestamp":@(event?CGEventGetTimestamp(event):0),@"at":@(NSDate.date.timeIntervalSince1970*1000),@"warpResult":@(warpResult),@"screenX":@(point.x),@"screenY":@(point.y),@"flags":@(event?CGEventGetFlags(event):0),@"sourcePid":@(event?CGEventGetIntegerValueField(event,kCGEventSourceUnixProcessID):-1),@"targetPid":@(event?CGEventGetIntegerValueField(event,kCGEventTargetUnixProcessID):-1),@"sourceStateId":@(source?CGEventSourceGetSourceStateID(source):-999),@"clickCount":@(event?CGEventGetIntegerValueField(event,kCGMouseEventClickState):0),@"created":@(event!=nullptr),@"postAttempted":@(event!=nullptr),@"postReturned":@(event!=nullptr)}];
-   if(source)CFRelease(source);if(event)CFRelease(event);
+   CGEventRef event=emitted[index++];CGPoint point=event?CGEventGetLocation(event):p;
+   // Read the recorded field without creating/releasing a stateful event source.
+   [accountMousePosts addObject:@{@"requestedType":@(requested),@"type":@(event?static_cast<int64_t>(CGEventGetType(event)):-1),@"timestamp":@(event?CGEventGetTimestamp(event):0),@"at":@(NSDate.date.timeIntervalSince1970*1000),@"warpResult":@(warpResult),@"screenX":@(point.x),@"screenY":@(point.y),@"flags":@(event?CGEventGetFlags(event):0),@"sourcePid":@(event?CGEventGetIntegerValueField(event,kCGEventSourceUnixProcessID):-1),@"targetPid":@(event?CGEventGetIntegerValueField(event,kCGEventTargetUnixProcessID):-1),@"sourceStateId":@(event?CGEventGetIntegerValueField(event,kCGEventSourceStateID):-999),@"clickCount":@(event?CGEventGetIntegerValueField(event,kCGMouseEventClickState):0),@"created":@(event!=nullptr),@"postAttempted":@(event!=nullptr),@"postReturned":@(event!=nullptr)}];
+   if(event)CFRelease(event);
   }
  }
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;

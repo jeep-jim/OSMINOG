@@ -317,8 +317,9 @@ test('post-attempt diagnostics preserve the original single Quartz sequence and 
   assert.ok(click.indexOf('if(observe){') > click.indexOf('emittedIndex++;}'), 'Diagnostic formatting starts after all three original posts');
   assert.match(click, /@"created":@\(event!=nullptr\),@"postAttempted":@\(event!=nullptr\),@"postReturned":@\(event!=nullptr\)/);
   assert.match(click, /@"type":@\(event\?static_cast<int64_t>\(CGEventGetType\(event\)\):-1\)/);
-  assert.match(click, /CGEventSourceRef source=event\?CGEventCreateSourceFromEvent\(event\):nullptr/);
-  assert.match(click, /if\(source\)CFRelease\(source\);if\(event\)CFRelease\(event\)/);
+  assert.match(click, /@"sourceStateId":@\(event\?CGEventGetIntegerValueField\(event,kCGEventSourceStateID\):-999\)/);
+  assert.doesNotMatch(click, /CGEventCreateSourceFromEvent|CGEventSourceCreate|CGEventSourceGetSourceStateID|CFRelease\(source\)/);
+  assert.match(click, /if\(event\)CFRelease\(event\)/);
   assert.match(click, /napi_get_boolean\(e,CGPreflightPostEventAccess\(\),&value\);return value;/);
   assert.doesNotMatch(click, /CGEventSourceSet\w*|CGEventSetTimestamp|CGEventPostToPid|CGRequest\w*Access|\bsleep\s*\(|\busleep\s*\(|dispatch_after|makeKeyAndOrderFront|makeFirstResponder:|sendEvent:|\bwhile\s*\(/);
   assert.match(presentation, /sourceState : \{kCGEventSourceStateCombinedSessionState,kCGEventSourceStateHIDSystemState\}/);

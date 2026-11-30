@@ -138,6 +138,7 @@ jobs:
           node ../tools/mouse-onboarding-ui-check.cjs
           node ../tools/mouse-passwords-ui-check.cjs
           node ../tools/mouse-settings-overlay-ui-check.cjs
+          node --test ../tools/test-mouse-port-companion-rtc.cjs
           node ../tools/mouse-port-companion-rtc-check.cjs
       - name: Restore Electron and builder download cache
         id: mouse-builder-cache
@@ -160,6 +161,10 @@ jobs:
             ${{ runner.temp }}/mouse-electron-cache
             ${{ runner.temp }}/mouse-builder-cache
           key: ${{ steps.mouse-builder-cache.outputs.cache-primary-key }}
+      - name: Resolve owned CI runner network prompt
+        run: |
+          xcrun swift ../tools/mouse-647-macos-ci-prompts.swift --self-test
+          xcrun swift ../tools/mouse-647-macos-ci-prompts.swift --output mouse-647-ci-prompts.json
       - name: Verify installed app, screenshots, controls and saved profile
         shell: bash
         run: |
