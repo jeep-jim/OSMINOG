@@ -26,7 +26,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 Android: QR обычной камерой→приложение Port→сравнение кода→системное разрешение экрана. Новый путь без ADB/USB, только изображение без звука/управления. Старый ADB остаётся дополнительным. iPhone открывает отдельный системный «Видеоповтор iPhone»; встроенные iPhone QR/видео/управление не реализованы. Физические телефоны владельца ещё не проверены.
 
-Source `3cd1efb98`, Mac26 run46448358437 SUCCESS: реальный APK, UI/decoder/sticky, native47→48 и чтение сохранённого тестового профиля. Прежние отказы — в задании. Publisher2063ae63/run46452691347 SUCCESS; выпуск48 опубликован15:39:25UTC, feed30a99c7. Public updater47 полный DMG/SHA PASS; сайт48/HEAD/Range/полныйDMG/3страницы PASS15:48:42UTC. [Доказательство](docs/desktop/evidence/mouse648-public-downloads.json). Windows46/Linux42 неизменны. Срок30мин сорван. Далее: проверка телефонов, управление Android и встроенный iPhone.
+Source `3cd1efb98`, Mac26 run46448358437 SUCCESS: реальный APK, UI/decoder/sticky, native47→48 и чтение сохранённого тестового профиля. Прежние отказы — в задании. Publisher2063ae63/run46452691347 SUCCESS; выпуск48 опубликован15:39:25UTC, feed30a99c7. Public updater47 полный DMG/SHA PASS; сайт48/HEAD/Range/полныйDMG/3страницы PASS15:48:42UTC. [Доказательство](docs/desktop/evidence/mouse648-public-downloads.json). Win46/Linux42: feed/site 3/3 PASS. Срок30мин сорван. Далее: проверка телефонов, управление Android и встроенный iPhone.
 
 ## Опубликованный47
 
