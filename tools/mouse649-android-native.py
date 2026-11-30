@@ -819,7 +819,10 @@ def main():
         peer.state(lambda v: v.get('control', {}).get('enabled') is True)
         device.launch(FIXTURE)
         device.shell('input', 'keyevent', 'KEYCODE_SLEEP')
-        peer.state(lambda v: v.get('control', {}).get('locked') is True and v.get('control', {}).get('enabled') is False, 20)
+        locked_state = peer.state(lambda v: v.get('control', {}).get('locked') is True
+                                  and v.get('control', {}).get('enabled') is False
+                                  and v.get('screen', {}).get('state') == 'locked', 20)
+        receipt['lockObservation'] = peer_diagnostic_state(locked_state)
         locked = peer.call('negative-input', command=tap)
         need(locked.get('ok') is False and locked.get('reason') == 'locked', 'Locked native device did not refuse input')
         receipt['checks']['lockedNativeDeviceRejectsInput'] = True
