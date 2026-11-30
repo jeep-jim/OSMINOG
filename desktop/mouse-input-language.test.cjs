@@ -65,8 +65,8 @@ test('a controller clearing its consumed proposal cannot cancel its in-flight ac
  const f=fixture();f.proposal();const answer=f.command('accept',{token}),command=f.calls.find(x=>x.kind==='frame').data;
  f.proposal(null);f.ipc.emit(I.RESULT,f.event,{...command,result:{ok:true,from:'en',to:'ru',undoPreserved:true}});assert.equal((await answer).ok,true);f.service.dispose();
 });
-test('rejection, navigation, profile change and expiry never apply text',async()=>{
- for(const alter of [f=>f.command('reject',{token}),f=>f.wc.emit('did-start-navigation'),f=>f.service.clear(),f=>{f.advance(I.SUGGESTION_MS+1);f.service.refresh();},f=>{f.browserChanged();f.service.refresh();},f=>f.ipc.emit(I.FOCUS,f.trusted)]){
+test('rejection, navigation and profile change never apply text',async()=>{
+ for(const alter of [f=>f.command('reject',{token}),f=>f.wc.emit('did-start-navigation'),f=>f.service.clear(),f=>{f.browserChanged();f.service.refresh();}]){
   const f=fixture();f.proposal();await alter(f);const result=await f.command('accept',{token});assert.equal(result.ok,false);assert.equal(f.calls.some(x=>x.kind==='frame'&&x.data.action==='accept'),false);f.service.dispose();
  }
 });
@@ -121,4 +121,13 @@ test('Linux map changes select actual group zero first and then restore the orig
   assert.deepEqual(restored,prepared.before);assert.deepEqual(layouts,originalLayouts);assert.equal(group,originalGroup);
   if(originalGroup>0)assert.ok(trace.findIndex(row=>row[0]==='select'&&row[1]==='xkb:0:us:')<trace.findIndex(row=>row[0]==='map'));
  }
+});
+
+
+test('a visible proposal has no timer dismissal and survives window blur and shell focus',async()=>{
+ const f=fixture();f.proposal();const count=f.messages.filter(x=>x.channel===I.SUGGESTION).length;f.advance(24*60*60*1000);f.focused(false);f.win.emit('blur');f.service.refresh();f.focused(true);f.ipc.emit(I.FOCUS,f.trusted);f.service.refresh();
+ assert.equal(f.messages.filter(x=>x.channel===I.SUGGESTION).length,count);assert.equal(f.timers.size,0);assert.equal((await f.command('reject',{token})).ok,true);assert.equal(f.messages.at(-1).data,null);f.service.dispose();
+});
+test('successive trusted proposals replace the visible value without a null IPC flash',()=>{
+ const f=fixture();f.proposal();const next={...value(),token:'54b5536c-a89c-4487-80ee-224ad61f88c0',original:'ghbdtn vbh',replacement:'привет мир'};f.proposal(next);const notifications=f.messages.filter(x=>x.channel===I.SUGGESTION);assert.deepEqual(notifications.map(x=>x.data?.replacement),['привет','привет мир']);f.service.dispose();
 });

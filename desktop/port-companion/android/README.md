@@ -1,6 +1,6 @@
-# Port for Android — Mouse 6.0.47
+# Port for Android — Mouse 6.0.48
 
-This separate application is `black.mouse.port`, versionCode **647**, versionName **6.0.47**, Android **8/API26 or newer**. It is the Android companion for the Mac Port. It does not implement an iOS controller, a notification fixture, a camera sender, or an ADB substitute for WebRTC file transport.
+This separate application is `black.mouse.port`, versionCode **648**, versionName **6.0.48**, Android **8/API26 or newer**. It is the Android companion for the Mac Port. It does not implement an iOS controller, a notification fixture, a camera sender, or an ADB substitute for WebRTC file transport.
 
 ## Build
 
@@ -30,7 +30,7 @@ The `copyReviewedFlash` task copies the original `desktop/mouse/flash/transfer.j
 
 ## Runtime boundaries
 
-The visible Activity starts a foreground connected-device service and a listener on **127.0.0.1:37547 only**. Mouse forwards that listener over its owned authorized-ADB connection. Port neither opens a LAN listener nor enables ADB or grants itself Android permissions. Foreground operation has a visible system indicator and a disconnect action. Its service type and declared prerequisite follow [Android's connected-device requirements](https://developer.android.com/develop/background-work/services/fgs/service-types#connected-device).
+The visible Activity starts a foreground connected-device service. The existing optional ADB path retains its listener on **127.0.0.1:37547 only**. The ordinary QR path instead opens an outbound TCP connection to the exact private IPv4 Mac endpoint selected by the user. Port never opens a phone LAN listener, enables ADB, or grants itself Android permissions. Foreground operation has a visible system indicator and a disconnect action. Its service type and declared prerequisite follow [Android's connected-device requirements](https://developer.android.com/develop/background-work/services/fgs/service-types#connected-device).
 
 `Wire.java` and `SecurePeer.java` implement the exact [protocol1 contract](../../../docs/desktop/port-companion-protocol.md): bounded strict UTF-8/LF JSON, no duplicate or unknown envelope fields, validated P-256 points, two independent random nonces, HKDF-SHA256, AES256-GCM direction/sequence binding, six-digit SAS and a 120-second approval deadline. Both visible screens must approve before capabilities, SDP, notifications or text/file data. Keys and consents remain memory-only; an old reply, file picker, or text dialog cannot cross a session boundary.
 
@@ -43,6 +43,21 @@ Text/control uses one ordered reliable `mouse-port-data-v1` channel. One separat
 Files use [Android's system document picker](https://developer.android.com/training/data-storage/shared/documents-files). Source URI access follows an explicit selection and snapshots the file into private staging. The receiver explicitly accepts metadata and chooses a destination tree; native grants are session-specific. Port rejects existing destination files and ambiguous/renamed names, validates each block before fsync/ACK, verifies the whole file, and reads back the newly created document before completion. A provider without the necessary write/sync/readback behavior fails the transfer. Received files are never executed or installed. No broad storage permission or peer-supplied absolute phone path is accepted.
 
 Phone capacity is at most **1000 files and 1000 directories per selection**, **100000000000 bytes total**, subject to actual free staging space. The phone UI currently selects one outgoing document at a time. Cross-session file resume is not advertised. Files committed into the user-selected destination remain there; incomplete private staging is deleted on disconnect and abandoned app-owned staging is cleared at the next service start.
+
+
+## Android screen over ordinary QR (6.0.48)
+
+The Mac's short-lived QR opens an installation page on the same Wi-Fi network. The existing per-Mac signer signs the updated APK with its original persistent identity. After installation, the page opens `mouse-port://connect?host=<private-ipv4>&port=<port>&token=<64-hex>`. `LanEndpoint` accepts only this exact scheme/host and three unambiguous fields; it rejects public addresses, loopback, DNS names, userinfo, paths, fragments, duplicate fields, invalid ports, and invalid tokens. The Activity asks before connecting; the endpoint and token are not persisted or logged.
+
+The phone sends a bounded `{v:1,type:"join",token}` line, then uses the same production P-256/HKDF/AES-GCM protocol and two visible SAS approvals. A successful join does not grant screen access. The phone user must press **Показать экран на Mac** and approve Android's native MediaProjection prompt. Only then does the existing foreground service add the `mediaProjection` type and consume that one-use token. See Android's [MediaProjection flow and service requirements](https://developer.android.com/media/grow/media-projection).
+
+`ScreenCapture` uses the platform H.264 hardware/software encoder, max dimension1080, requested30fps/4Mbps, with one-second keyframe interval. These are requested encoder parameters, not measured phone performance. An encrypted `screen-config` announces dimensions; capture waits for the Mac renderer's explicit encrypted `screen-ready`. The projection callback is registered before creating a virtual display. Both dedicated codec-config output and `INFO_OUTPUT_FORMAT_CHANGED` CSD0/CSD1 are handled; duplicate configurations are suppressed.
+
+Each encrypted `screen-frame` carries `sequence`, `pts` (microseconds), `key`, `config`, zero-based `part`, `parts`, and canonical base64url `data`. Sequence starts at1 for each screen configuration. The maximum frame is2097152 bytes, split into at most43 chunks of49152 bytes. The existing encrypted message and outbound queue bounds still apply. Overload closes the connection; it does not silently discard predicted frames. The phone stop button, Android system projection stop, phone screen-off, peer disconnection, service destruction, or Mac `screen-stop` releases the projection, virtual display, surface, and codec. A stale callback cannot stop a new projection.
+
+This QR path provides **viewing without sound or remote touch control**. It does not declare an AccessibilityService, request camera or microphone, or enable developer settings. The prior ADB/scrcpy path remains available separately. The screen can stay letterboxed after rotation until the user starts a new capture; dynamic encoder resizing is not implemented.
+
+Local verification for this change: all Android Java production classes compile against the official Android35 platform jar,22 real production parser/crypto/JVM checks pass (including private-address rejection and maximum-frame encrypted reassembly), and14 existing JavaScript peer checks pass. `protocol-test/black/mouse/port/LanIntegrationPeer.java` is a test-only adapter for a real Java↔Node TCP/crypto cross-language check; it explicitly simulates phone consent and receives test frame bytes from a supplied file. These checks do not establish MediaProjection operation, installation, Android permissions, or connectivity on the owner's physical phone. Those outcomes require a device run.
 
 ## Verification and limits
 

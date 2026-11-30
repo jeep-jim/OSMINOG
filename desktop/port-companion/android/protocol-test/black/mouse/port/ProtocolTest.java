@@ -48,6 +48,25 @@ public final class ProtocolTest {
         test("line-size-and-incomplete-frame",()->{rejects(()->Wire.line(new ByteArrayInputStream(Wire.bytes("12345\n")),4));rejects(()->Wire.line(new ByteArrayInputStream(Wire.bytes("{}")),100));check(Wire.line(new ByteArrayInputStream(Wire.bytes("{}\n")),2).equals("{}"));});
         test("json-surrogates-unsafe-integers-and-tail",()->{rejects(()->Wire.parse("{\"x\":\"\\ud800\"}",100));rejects(()->Wire.parse("{\"x\":9007199254740992}",100));rejects(()->Wire.parse("{\"x\":1e2}",100));rejects(()->Wire.parse("{\"x\":01}",100));rejects(()->Wire.parse("{}[]",100));check(Wire.parse("{\"x\":\"\\ud83d\\ude42\"}",100).get("x").equals("🙂"));});
         test("base64url-canonical-only",()->{rejects(()->Wire.un64("AQ==",1,8));rejects(()->Wire.un64("AR",1,8));check(Wire.un64("AQ",1,1)[0]==1);});
+        test("lan-qr-private-address-and-token",()->{
+            for(String host:new String[]{"10.0.1.2","172.16.0.2","172.31.1.254","192.168.1.8"}){LanEndpoint e=LanEndpoint.parse("mouse-port://connect?host="+host+"&port=37548&token="+"ab".repeat(32));check(e.host.equals(host)&&e.port==37548&&e.token.equals("ab".repeat(32)));}
+        });
+        test("lan-qr-rejects-remote-command-and-ambiguous-endpoints",()->{
+            String tail="&port=37548&token="+"ab".repeat(32);
+            for(String host:new String[]{"127.0.0.1","8.8.8.8","localhost","mouse.black","192.168.1.255","192.168.01.2","172.32.0.1","10.0.0.0","[::1]"})rejects(()->LanEndpoint.parse("mouse-port://connect?host="+host+tail));
+            for(String value:new String[]{"https://connect?host=10.0.0.2"+tail,"mouse-port://connect/path?host=10.0.0.2"+tail,"mouse-port://user@connect?host=10.0.0.2"+tail,"mouse-port://connect?host=10.0.0.2"+tail+"&host=10.0.0.3","mouse-port://connect?host=10.0.0.2"+tail+"#secret","mouse-port://connect?host=10.0.0.2&port=65536&token="+"ab".repeat(32),"mouse-port://connect?host=10.0.0.2&port=80&token="+"ab".repeat(32)})rejects(()->LanEndpoint.parse(value));
+        });
+        test("screen-frame-chunks-roundtrip-through-real-crypto",()->{
+            byte[] original=new byte[ScreenFrames.MAX_FRAME_BYTES];for(int i=0;i<original.length;i++)original[i]=(byte)(i*31);
+            java.io.ByteArrayOutputStream output=new java.io.ByteArrayOutputStream();java.util.List<Map<String,Object>> messages=new java.util.ArrayList<>();
+            ScreenFrames.emit(original,7,1000000,true,false,messages::add);check(messages.size()==43);
+            try(SecurePeer mac=new SecurePeer(false);SecurePeer phone=new SecurePeer(true)){mac.acceptHello(phone.hello());phone.acceptHello(mac.hello());
+                for(int i=0;i<messages.size();i++){Map<String,Object> envelope=phone.seal(messages.get(i));check(Wire.bytes(Wire.json(envelope)).length<Wire.MAX_LINE);Map<String,Object> decoded=mac.open(envelope);check(Wire.integer(decoded.get("part"))==i&&Wire.integer(decoded.get("parts"))==43&&Wire.integer(decoded.get("sequence"))==7);output.write(Wire.un64(decoded.get("data"),1,ScreenFrames.CHUNK_BYTES));}
+            }check(Arrays.equals(original,output.toByteArray()));
+        });
+        test("screen-frame-empty-and-oversize-refused",()->{
+            rejects(()->ScreenFrames.emit(new byte[0],0,0,false,false,v->{}));rejects(()->ScreenFrames.emit(new byte[ScreenFrames.MAX_FRAME_BYTES+1],0,0,false,false,v->{}));rejects(()->ScreenFrames.emit(new byte[1],-1,0,false,false,v->{}));
+        });
         System.out.println("PORT_PROTOCOL_TESTS_PASS "+count);
     }
 }

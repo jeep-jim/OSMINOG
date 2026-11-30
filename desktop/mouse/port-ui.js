@@ -3,43 +3,47 @@
 (function (root) {
   const COPY = {
     ru: {
-      title: 'Телефон в вашем пространстве', subtitle: 'Подключите экран телефона и разместите его рядом с вкладками.', close: 'Закрыть меню Port',
-      android: 'Android', iphone: 'iPhone', pairingTitle: 'Сопряжение по Wi-Fi', pairingHint: 'Android 11 и новее: для сопряжения включите «Беспроводную отладку» в настройках разработчика.',
-      pairingStart: 'Показать QR для Android', pairingStop: 'Скрыть QR', pairingUnavailable: 'QR-сопряжение недоступно', pairingUnavailableHint: 'Для этого способа нужен ADB на Mac. Окно уже подключённого телефона можно выбрать ниже.',
+      title: 'Подключить телефон', subtitle: 'Экран телефона рядом с вашими вкладками.', close: 'Закрыть меню Port',
+      android: 'Android', iphone: 'iPhone', pairingTitle: 'Подключение Android через отладку', pairingHint: 'Android 11 и новее: для сопряжения включите «Беспроводную отладку» в настройках разработчика.',
+      pairingStart: 'QR для беспроводной отладки', pairingStop: 'Скрыть QR', pairingUnavailable: 'QR-сопряжение недоступно', pairingUnavailableHint: 'Для этого способа нужен ADB на Mac. Окно уже подключённого телефона можно выбрать ниже.',
       pairingScan: 'На телефоне выберите «Подключить устройство с помощью QR-кода».', pairingOnly: 'QR разрешает подключение ADB. Затем выберите телефон ниже для видео и управления.',
       pairingExpired: 'Код истёк. Создайте новый, когда будете готовы.', pairingWorking: 'Подготавливаем сопряжение…', pairingPaired: 'Android сопряжён. Обновите список и выберите телефон.', qrUnavailable: 'Не удалось показать QR. Остановите сопряжение и повторите попытку.',
       methodAndroid: 'USB: включите отладку по USB и подтвердите этот Mac на телефоне. Wi-Fi: выполните сопряжение по QR. Дополнительная установка ADB не нужна в полном пакете Mouse.',
-      methodIphone: 'Подключите iPhone по USB и откройте его экран в QuickTime Player. Затем выберите окно, если macOS предлагает его для захвата.',
-      sources: 'Окно для трансляции', refresh: 'Обновить список', select: 'Показать в сетке', empty: 'Откройте окно с экраном телефона и обновите список.', permission: 'Разрешите Mouse запись экрана в системных настройках macOS, затем повторите выбор окна.',
+      methodIphone: 'Для беспроводного подключения откройте системный «Видеоповтор iPhone». Он работает в отдельном окне Apple. Прямое подключение iPhone в Mouse по QR пока недоступно.', iphoneOpen: 'Открыть «Видеоповтор iPhone»', iphoneHint: 'Подключение и управление выполняются в приложении Apple. Для показа окна QuickTime используйте отдельный способ ниже.',
+      sources: 'Показать окно Mac', refresh: 'Обновить список', select: 'Показать в сетке', empty: 'Откройте окно с экраном телефона и обновите список.', permission: 'Разрешите Mouse запись экрана в системных настройках macOS, затем повторите выбор окна.',
       example: 'Пример размещения', previewTitle: 'Телефон — одно из окон', previewText: 'Переносите панель по сетке. Меняйте размер. Сворачивайте в нижний трей без отключения.', tabs: 'Ваши вкладки', previewPhone: 'Телефон',
       viewOnly: 'Только просмотр', noAudio: 'Без звука', receiverOnly: 'Android можно подключить напрямую с управлением. Выбранное окно Mac и iPhone доступны в режиме просмотра.',
       privacy: 'Захватывается только выбранное окно Mac.', notifications: 'Звонки и уведомления', notificationsLater: 'Пока недоступны. Включение будет только по вашему выбору.',
       sessions: 'Экраны Port', live: 'Трансляция', connecting: 'Ожидание видео…', stopped: 'Трансляция остановлена', show: 'В сетку', disconnect: 'Отключить', hide: 'В трей', hideHint: 'Свернуть в нижний трей без отключения',
       back: 'Назад', home: 'Главный экран', recent: 'Открытые приложения', lock: 'Выключить экран', inputUnavailable: 'Для этого источника управление недоступно.',
       latency: 'Задержка: —', latencyHint: 'Сквозная задержка телефона не измеряется этим оконным адаптером.', fps: 'кадр/с', fpsHint: 'Измеренная частота отображения; последнее доступное измерение.',
-      initial: 'Выберите окно с экраном телефона.', starting: 'Выбранное окно подключается…', connected: 'Экран подключён. Его можно перемещать и сворачивать без отключения.',
+      initial: 'Выберите способ подключения телефона.', starting: 'Выбранное окно подключается…', connected: 'Экран подключён. Его можно перемещать и сворачивать без отключения.',
       blocked: 'Port недоступен в инкогнито или при блокировке.', unavailable: 'Port доступен только на поддерживаемом Mac.', captureMissing: 'Захват окна недоступен в этом окружении.',
+      lanTitle: 'По Wi-Fi · через приложение Port', lanStart: 'Показать QR подключения', lanStop: 'Отменить подключение', lanHint: 'Mac и Android должны быть в одной сети Wi-Fi. Обычная камера телефона откроет страницу Port.', lanSteps: '1. Отсканируйте QR камерой телефона. 2. Установите или откройте Port. 3. Сравните код и разрешите показ экрана на телефоне.', lanLimit: 'Показ экрана без кабеля и настроек разработчика. Управление телефоном в этом режиме недоступно.', lanUnavailable: 'Подключение по Wi-Fi сейчас недоступно.', lanWorking: 'Готовим подключение…', lanExpired: 'QR устарел. Покажите новый код.', lanApprove: 'Коды совпадают', lanCancel: 'Отменить подключение', lanVerify: 'Сравните код в Mouse и Port на телефоне', lanPhone: 'Подтвердите код и показ экрана на телефоне', lanWaiting: 'Ждём подключения телефона',
+      retry: 'Подключить заново', reconnectHint: 'Открыть меню подключения телефона', tools: 'Настройки', toolsHint: 'Управление, буфер, файлы и разрешения телефона', advanced: 'Другие способы подключения', windowMethod: 'Захват окна Mac / QuickTime', windowHint: 'Разрешение записи экрана нужно только для этого способа. Подключение Android напрямую его не использует.', captureRestart: 'macOS не вернула список окон. Если доступ уже включён, полностью закройте и снова откройте Mouse, затем обновите список. Подключение Android доступно отдельно.',
       sourceEnded: 'Источник прекратил трансляцию.', source: 'Окно Mac', port: 'Port — телефон в сетке', connectedCount: 'подключено',
       devices: 'Подключённые Android', refreshDevices: 'Найти телефон', noDevices: 'Телефон пока не обнаружен. Подключите USB или выполните Wi-Fi-сопряжение.', unauthorized: 'Подтвердите отладку на телефоне', offline: 'Не подключён', directConnect: 'Экран и управление', quality: 'Качество', economy: 'Экономно · 30 кадр/с', balanced: 'Баланс · до 60 кадр/с', detail: 'Детально · до 60 кадр/с', allowInput: 'Разрешить управление', interactive: 'Управление включено', screenSleepHint: 'Выключает экран Android; блокировка паролем зависит от настроек телефона.', sidebar: 'В боковую панель', sidebarHint: 'Переместить вправо без отключения', sessionOptions: 'В этом подключении', allowClipboard: 'Разрешить обмен буфером', toPhone: 'Буфер → телефон', fromPhone: 'Буфер ← телефон', insertText: 'Вставить текст', textPlaceholder: 'Текст для телефона', textHint: 'Вставка меняет буфер телефона и требует разрешения обмена.', linkPlaceholder: 'https://…', sendLink: 'Открыть на телефоне', selectionAI: 'Выделенный текст → ИИ-сайт', copied: 'Буфер передан.', directMissing: 'Прямое подключение Android недоступно в этом окружении.',
       companionTitle: 'Файлы и события телефона', companionHint: 'Компаньон Port нужен для прямого канала данных, звонков и уведомлений. Сначала сравните код на двух экранах; разрешения включаются отдельно на телефоне.', companionInstall: 'Установить и открыть Port', companionOpen: 'Открыть компаньон', companionStop: 'Отключить компаньон', companionReady: 'Компаньон подтверждён', companionWaiting: 'Подтвердите совпадение на телефоне', companionVerify: 'Сравните код на обоих экранах', companionMatch: 'Коды совпадают', companionMismatch: 'Не совпадают', companionWork: 'Подключаем компаньон…', notifyConsent: 'Запросить уведомления', callsConsent: 'Запросить звонки', permissionPhone: 'Доставка начнётся после отдельного разрешения на телефоне.', alertsEmpty: 'Новых событий телефона нет.', ringing: 'Входящий звонок', offhook: 'Звонок активен', idleCall: 'Звонок завершён', dataTitle: 'Прямой канал данных', dataConnected: 'DataChannel подключён', dataConnecting: 'Соединяем устройства…', dataMissing: 'Для файлов подключите компаньон и прямой сетевой маршрут.', dataRetry: 'Повторить соединение', dataRtt: 'RTT данных', chooseFiles: 'Отправить файлы', chooseFolder: 'Отправить папку', dropHint: 'Файлы также можно перетащить на панель телефона. Отправка требует подтверждения.', fileAccept: 'Принять предложение', fileDecline: 'Отклонить', fileDestination: 'Выбрать папку и получить', fileCancel: 'Остановить передачу', fileDone: 'Передача завершена, SHA-256 проверены', fileWaiting: 'Ждём подтверждения телефона', fileOffer: 'Телефон предлагает файлы', fileTransfer: 'Передача файлов', files: 'файлов', autoLinks: 'Автоматически открывать ссылки телефона', incomingURL: 'Ссылка с телефона', incomingText: 'Текст с телефона', openLink: 'Открыть ссылку', sendAI: 'Открыть черновик ИИ-сайта', dismiss: 'Убрать',
     },
     en: {
-      title: 'Your phone, in your workspace', subtitle: 'Connect your phone screen and place it beside your tabs.', close: 'Close Port menu',
-      android: 'Android', iphone: 'iPhone', pairingTitle: 'Pair over Wi-Fi', pairingHint: 'Android 11 or later: enable Wireless debugging in Developer options to pair.',
-      pairingStart: 'Show Android pairing QR', pairingStop: 'Hide QR', pairingUnavailable: 'QR pairing is unavailable', pairingUnavailableHint: 'This method needs ADB on your Mac. You can still choose an already connected phone window below.',
+      title: 'Connect your phone', subtitle: 'Your phone screen beside your tabs.', close: 'Close Port menu',
+      android: 'Android', iphone: 'iPhone', pairingTitle: 'Android debugging connection', pairingHint: 'Android 11 or later: enable Wireless debugging in Developer options to pair.',
+      pairingStart: 'Wireless debugging QR', pairingStop: 'Hide QR', pairingUnavailable: 'QR pairing is unavailable', pairingUnavailableHint: 'This method needs ADB on your Mac. You can still choose an already connected phone window below.',
       pairingScan: 'On your phone, choose Pair device with QR code.', pairingOnly: 'The QR code authorizes ADB. Then choose the phone below for video and control.',
       pairingExpired: 'This code has expired. Create another when you are ready.', pairingWorking: 'Preparing pairing…', pairingPaired: 'Android paired. Refresh devices and choose your phone.', qrUnavailable: 'The QR code could not be displayed. Stop pairing and try again.',
       methodAndroid: 'USB: enable USB debugging and approve this Mac on the phone. Wi-Fi: pair with the QR code. The complete Mouse package includes ADB.',
-      methodIphone: 'Connect your iPhone over USB and open its screen in QuickTime Player. Then choose that window if macOS offers it for capture.',
-      sources: 'Window to display', refresh: 'Refresh windows', select: 'Show in grid', empty: 'Open the phone receiver window, then refresh this list.', permission: 'Allow Mouse to record your screen in macOS System Settings, then choose the window again.',
+      methodIphone: 'For a wireless connection, open the system iPhone Mirroring app. It runs in a separate Apple window. Direct iPhone QR connection inside Mouse is not available yet.', iphoneOpen: 'Open iPhone Mirroring', iphoneHint: 'Connect and control your iPhone in the Apple app. Use the separate method below to display a QuickTime window.',
+      sources: 'Display a Mac window', refresh: 'Refresh windows', select: 'Show in grid', empty: 'Open the phone receiver window, then refresh this list.', permission: 'Allow Mouse to record your screen in macOS System Settings, then choose the window again.',
       example: 'Example arrangement', previewTitle: 'Your phone is a grid pane', previewText: 'Move the pane around the grid. Resize it. Hide it in the bottom tray while staying connected.', tabs: 'Your tabs', previewPhone: 'Phone',
       viewOnly: 'View only', noAudio: 'No audio', receiverOnly: 'Android supports a direct connection with control. A selected Mac receiver window and iPhone remain view only.',
       privacy: 'Only the selected Mac window is captured.', notifications: 'Calls and notifications', notificationsLater: 'Not available yet. Enabling them will be your choice.',
       sessions: 'Port screens', live: 'Streaming', connecting: 'Waiting for video…', stopped: 'Stream stopped', show: 'Show in grid', disconnect: 'Disconnect', hide: 'Hide in tray', hideHint: 'Hide in the bottom tray without disconnecting',
       back: 'Back', home: 'Home', recent: 'Recent apps', lock: 'Turn screen off', inputUnavailable: 'Control is unavailable for this source.',
       latency: 'Latency: —', latencyHint: 'This window adapter does not measure end-to-end phone latency.', fps: 'fps', fpsHint: 'Measured presentation rate; latest available measurement.',
-      initial: 'Choose the window showing your phone.', starting: 'Connecting the selected window…', connected: 'Screen connected. Move or hide it without disconnecting.',
+      initial: 'Choose how to connect your phone.', starting: 'Connecting the selected window…', connected: 'Screen connected. Move or hide it without disconnecting.',
       blocked: 'Port is unavailable in private mode or while locked.', unavailable: 'Port is available on supported Macs only.', captureMissing: 'Window capture is unavailable in this environment.',
+      lanTitle: 'Over Wi-Fi · with the Port app', lanStart: 'Show connection QR', lanStop: 'Cancel connection', lanHint: 'Connect your Mac and Android to the same Wi-Fi. Scan with your phone camera to open Port.', lanSteps: '1. Scan the QR with your phone camera. 2. Install or open Port. 3. Compare the code and approve screen sharing on your phone.', lanLimit: 'Share your screen without a cable or developer settings. Phone control is not available in this mode.', lanUnavailable: 'Wi-Fi connection is currently unavailable.', lanWorking: 'Preparing connection…', lanExpired: 'This QR has expired. Show a new code.', lanApprove: 'Codes match', lanCancel: 'Cancel connection', lanVerify: 'Compare the code in Mouse and Port on your phone', lanPhone: 'Approve the code and screen sharing on your phone', lanWaiting: 'Waiting for your phone',
+      retry: 'Reconnect', reconnectHint: 'Open the phone connection menu', tools: 'Settings', toolsHint: 'Phone control, clipboard, files and permissions', advanced: 'Other connection methods', windowMethod: 'Mac / QuickTime window capture', windowHint: 'Screen recording permission is only needed for this method. A direct Android connection does not use it.', captureRestart: 'macOS did not return its window list. If access is already enabled, quit and reopen Mouse, then refresh the list. Direct Android connection is available separately.',
       sourceEnded: 'The source stopped streaming.', source: 'Mac window', port: 'Port — phone in the grid', connectedCount: 'connected',
       devices: 'Connected Android devices', refreshDevices: 'Find phone', noDevices: 'No phone found yet. Connect USB or pair over Wi-Fi.', unauthorized: 'Approve debugging on the phone', offline: 'Disconnected', directConnect: 'Screen and control', quality: 'Quality', economy: 'Efficient · 30 fps', balanced: 'Balanced · up to 60 fps', detail: 'Detailed · up to 60 fps', allowInput: 'Allow phone control', interactive: 'Control enabled', screenSleepHint: 'Turns the Android screen off; passcode locking follows the phone settings.', sidebar: 'Move to sidebar', sidebarHint: 'Move to the right sidebar without disconnecting', sessionOptions: 'For this connection', allowClipboard: 'Allow clipboard sharing', toPhone: 'Clipboard → phone', fromPhone: 'Clipboard ← phone', insertText: 'Paste text', textPlaceholder: 'Text for your phone', textHint: 'Pasting changes the phone clipboard and requires clipboard consent.', linkPlaceholder: 'https://…', sendLink: 'Open on phone', selectionAI: 'Selected text → AI website', copied: 'Clipboard transferred.', directMissing: 'Direct Android connection is unavailable in this environment.',
       companionTitle: 'Phone files and events', companionHint: 'The Port companion enables the direct data channel, calls and notifications. Compare the code on both screens first, then grant each permission on your phone.', companionInstall: 'Install and open Port', companionOpen: 'Open companion', companionStop: 'Disconnect companion', companionReady: 'Companion verified', companionWaiting: 'Confirm the match on your phone', companionVerify: 'Compare the code on both screens', companionMatch: 'Codes match', companionMismatch: 'Do not match', companionWork: 'Connecting companion…', notifyConsent: 'Request notifications', callsConsent: 'Request call events', permissionPhone: 'Delivery starts only after separate phone permission.', alertsEmpty: 'No new phone events.', ringing: 'Incoming call', offhook: 'Call active', idleCall: 'Call ended', dataTitle: 'Direct data channel', dataConnected: 'DataChannel connected', dataConnecting: 'Connecting devices…', dataMissing: 'Connect the companion and a direct network route to transfer files.', dataRetry: 'Retry connection', dataRtt: 'Data RTT', chooseFiles: 'Send files', chooseFolder: 'Send folder', dropHint: 'You can also drop files onto the phone pane. Sending requires approval.', fileAccept: 'Accept offer', fileDecline: 'Decline', fileDestination: 'Choose folder and receive', fileCancel: 'Stop transfer', fileDone: 'Transfer complete; SHA-256 verified', fileWaiting: 'Waiting for phone approval', fileOffer: 'Your phone is offering files', fileTransfer: 'File transfer', files: 'files', autoLinks: 'Automatically open phone links', incomingURL: 'Link from phone', incomingText: 'Text from phone', openLink: 'Open link', sendAI: 'Open AI website draft', dismiss: 'Dismiss',
@@ -66,13 +70,17 @@
         <section class="port-connect" aria-label="Подключение телефона">
           <div class="port-methods" role="tablist" aria-label="Телефон"><button type="button" role="tab" id="port-method-android" aria-controls="port-method-content" data-port-method="android">Android</button><button type="button" role="tab" id="port-method-iphone" aria-controls="port-method-content" data-port-method="iphone">iPhone</button></div>
           <div id="port-method-content" role="tabpanel">
+          <section class="port-wireless" hidden><div class="port-wireless-main"><div class="port-lan-qr port-qr" role="img"><span class="port-lan-qr-empty" aria-hidden="true">QR</span></div><div class="port-wireless-copy"><h2 data-port-copy="lanTitle"></h2><p data-port-copy="lanHint"></p><button type="button" class="port-lan-action" data-port-action="lan-start" data-port-copy="lanStart"></button></div></div><p class="port-lan-steps" data-port-copy="lanSteps"></p><p class="port-lan-limit" data-port-copy="lanLimit"></p><p class="port-lan-status" role="status"></p><div class="port-lan-sas" hidden><strong data-port-copy="lanVerify"></strong><output></output><p class="port-lan-sas-status"></p><div class="port-tools"><button type="button" data-port-action="lan-approve" data-port-copy="lanApprove"></button><button type="button" data-port-action="lan-stop" data-port-copy="lanCancel"></button></div></div></section>
+          <section class="port-iphone" hidden><button type="button" data-port-action="iphone-mirroring" data-port-copy="iphoneOpen"></button><p data-port-copy="iphoneHint"></p></section>
+          <details class="port-advanced"><summary data-port-copy="advanced"></summary>
             <div class="port-pairing"><div class="port-qr" role="img" aria-label="Сопряжение Android"><span class="port-qr-placeholder" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="21" y="11" width="23" height="42" rx="6"/><path d="M29 46h7M17 22a24 24 0 0 0-5 13m37-13a24 24 0 0 1 5 13M12 16a32 32 0 0 0-7 20m49-20a32 32 0 0 1 7 20" stroke-linecap="round"/></svg></span></div><div class="port-pairing-copy"><strong data-port-copy="pairingTitle"></strong><p class="port-pairing-hint"></p><button type="button" class="port-pairing-action" data-port-action="pairing"></button></div></div>
             <p class="port-pairing-note"></p><p class="port-method-note"></p>
-          </div>
           <section class="port-direct"><div class="port-source-head"><h2 data-port-copy="devices"></h2><button type="button" data-port-action="devices" data-port-copy="refreshDevices"></button></div><div class="port-direct-options"><label><span data-port-copy="quality"></span><select class="port-quality"><option value="economy" data-port-copy="economy"></option><option value="balanced" selected data-port-copy="balanced"></option><option value="detail" data-port-copy="detail"></option></select></label><label class="port-check"><input type="checkbox" class="port-allow-input" checked><span data-port-copy="allowInput"></span></label></div><div class="port-devices"></div></section>
+          </details></div>
+          <details class="port-window-method"><summary data-port-copy="windowMethod"></summary><p class="port-window-hint" data-port-copy="windowHint"></p>
           <div class="port-source-head"><h2 data-port-copy="sources"></h2><button type="button" class="port-refresh" data-port-action="refresh"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 7.5A7 7 0 1 0 17 12M16.5 3v4.5H12"/></svg><span data-port-copy="refresh"></span></button></div>
           <div class="port-sources"></div>
-          <p class="port-local-note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 2.5v5c0 4-6 8-6 8s-6-4-6-8v-5Z"/><path d="m7 9 2 2 4-4"/></svg><span data-port-copy="privacy"></span></p>
+          <p class="port-local-note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 6 2.5v5c0 4-6 8-6 8s-6-4-6-8v-5Z"/><path d="m7 9 2 2 4-4"/></svg><span data-port-copy="privacy"></span></p></details>
         </section>
         <section class="port-preview" aria-label="Пример размещения телефона">
           <span class="port-example-label" data-port-copy="example"></span>
@@ -94,12 +102,39 @@
     parking.setAttribute('aria-hidden', 'true');
     parking.inert = true;
     doc.body.append(parking);
+    const tooltip = make('div', 'port-control-tooltip');
+    tooltip.id = 'port-control-tooltip'; tooltip.setAttribute('role', 'tooltip'); tooltip.hidden = true;
+    doc.body.append(tooltip);
+    let tooltipOwner = null;
+    const hideTooltip = () => { tooltip.hidden = true; tooltipOwner = null; };
+    function showTooltip(owner) {
+      if (!owner || !owner.dataset.portTooltip || owner.closest('.port-parking') || owner.closest('[hidden]')) return hideTooltip();
+      tooltipOwner = owner; tooltip.textContent = owner.dataset.portTooltip; tooltip.hidden = false;
+      const rect = owner.getBoundingClientRect(), bounds = tooltip.getBoundingClientRect();
+      const width = doc.documentElement.clientWidth, height = doc.documentElement.clientHeight;
+      tooltip.style.left = Math.max(8, Math.min(width - bounds.width - 8, rect.left + (rect.width - bounds.width) / 2)) + 'px';
+      const top = rect.bottom + bounds.height + 8 < height ? rect.bottom + 6 : rect.top - bounds.height - 6;
+      tooltip.style.top = Math.max(8, top) + 'px';
+    }
+    function tooltipTarget(event) { return event.target.closest?.('[data-port-tooltip]') || null; }
+    const onTooltipPointer = event => { const owner = tooltipTarget(event); if (owner !== tooltipOwner) showTooltip(owner); };
+    const onTooltipFocus = event => showTooltip(tooltipTarget(event));
+    doc.addEventListener('pointermove', onTooltipPointer, true);
+    doc.addEventListener('focusin', onTooltipFocus, true);
+    doc.addEventListener('pointerdown', hideTooltip, true);
+    doc.addEventListener('scroll', hideTooltip, true);
+    function controlLabel(control, label, hint = label) {
+      control.setAttribute('aria-label', label); control.title = hint;
+      const holder = control.closest('.port-control-wrap') || control;
+      holder.dataset.portTooltip = hint;
+      control.setAttribute('aria-describedby', tooltip.id);
+    }
     const $ = selector => dialog.querySelector(selector);
     const views = new Map(), rows = new Map();
     let state = {available: false, private: false, locked: false, sessions: [], pairing: {available: false, status: 'idle'}};
     let method = 'android', busy = false, pairingBusy = false, opening = false, destroyed = false, observed = 0, lifecycle = 0, qrKey = '', expiryTimer = null;
     let bindings = [], sources = [], devices = [], devicesBusy = false, companionBusy = false, notice = '', unsubscribe, selection = null;
-    let incomingTexts = [];
+    let incomingTexts = [], lanKey = '', lanBusy = false, lanVideoTask = null, hadLanSupport = false;
     const blocked = () => state.private || state.locked || !state.available;
     const safe = operation => Promise.resolve().then(operation).catch(error => { if (!destroyed) report(error?.message || String(error)); });
     function report(message) { notice = String(message || '').slice(0, 700); $('.port-dialog-status').textContent = notice; status(notice); }
@@ -194,12 +229,13 @@
       if (views.has(id)) return views.get(id);
       const node = make('section', 'port-pane');
       node.dataset.portId = id;
-      node.innerHTML = '<div class="port-pane-head"><span class="port-live-dot" aria-hidden="true"></span><strong class="port-pane-name"></strong><span class="port-view-only"></span><button type="button" class="port-sidebar">⇥</button><button type="button" class="port-hide"></button></div><div class="port-media"><div class="port-media-placeholder"><span class="port-wait-mark" aria-hidden="true">P</span><span class="port-wait-text"></span></div></div><div class="port-pane-bottom"><div class="port-phone-navigation"><button type="button" disabled>‹</button><button type="button" disabled>○</button><button type="button" disabled>□</button><button type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="8" width="10" height="9" rx="2"/><path d="M7 8V5a3 3 0 0 1 6 0v3"/></svg></button></div><span class="port-pane-metrics"></span><span class="port-latency"></span><button type="button" class="port-disconnect">×</button></div>';
+      node.innerHTML = '<div class="port-pane-head"><span class="port-live-dot" aria-hidden="true"></span><strong class="port-pane-name"></strong><span class="port-view-only"></span><span class="port-control-wrap"><button type="button" class="port-options"></button></span><span class="port-control-wrap"><button type="button" class="port-sidebar"></button></span><span class="port-control-wrap"><button type="button" class="port-hide"></button></span></div><div class="port-media"><div class="port-media-placeholder"><span class="port-wait-mark" aria-hidden="true">P</span><span class="port-wait-text"></span><button type="button" class="port-reconnect"></button></div></div><div class="port-pane-bottom"><div class="port-phone-navigation"><span class="port-control-wrap"><button type="button" disabled><span aria-hidden="true">‹</span><span class="port-control-label"></span></button></span><span class="port-control-wrap"><button type="button" disabled><span aria-hidden="true">⌂</span><span class="port-control-label"></span></button></span><span class="port-control-wrap"><button type="button" disabled><span aria-hidden="true">▢</span><span class="port-control-label"></span></button></span><span class="port-control-wrap"><button type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="8" width="10" height="9" rx="2"/><path d="M7 8V5a3 3 0 0 1 6 0v3"/></svg><span class="port-control-label"></span></button></span></div><span class="port-pane-metrics"></span><span class="port-latency"></span><span class="port-control-wrap"><button type="button" class="port-disconnect"></button></span></div>';
       const view = {id, node, mounted: false};
       views.set(id, view);
       node.querySelector('.port-hide').onclick = () => void safe(async () => { cancelGesture(view); if (hide) await hide(id, 'tray'); });
       node.querySelector('.port-sidebar').onclick = () => void safe(async () => { cancelGesture(view); if (hide) await hide(id, 'sidebar'); });
       node.querySelector('.port-disconnect').onclick = () => void safe(() => disconnect(id));
+      for (const selector of ['.port-options', '.port-reconnect']) node.querySelector(selector).onclick = () => void safe(open);
       [...node.querySelectorAll('.port-phone-navigation button')].forEach((button, index) => { button.onclick = () => queueInput(id, {kind: 'key', key: ['back', 'home', 'recents', 'sleep'][index]}); });
       const media = node.querySelector('.port-media');
       media.addEventListener('pointerdown', event => beginGesture(view, event));
@@ -229,21 +265,22 @@
       node.querySelector('.port-pane-name').textContent = info?.title || info?.sourceName || c().previewPhone;
       node.querySelector('.port-view-only').textContent = controlled ? c().interactive : c().viewOnly;
       const hideButton = node.querySelector('.port-hide');
-      hideButton.textContent = c().hide; hideButton.title = c().hideHint; hideButton.disabled = !hide;
-      const sidebar = node.querySelector('.port-sidebar'); sidebar.title = c().sidebarHint; sidebar.setAttribute('aria-label', c().sidebar); sidebar.disabled = !hide;
+      hideButton.textContent = c().hide; controlLabel(hideButton, c().hide, c().hideHint); hideButton.disabled = !hide;
+      const sidebar = node.querySelector('.port-sidebar'); sidebar.textContent = c().sidebar; controlLabel(sidebar, c().sidebar, c().sidebarHint); sidebar.disabled = !hide;
+      const options = node.querySelector('.port-options'); options.textContent = c().tools; controlLabel(options, c().tools, c().toolsHint);
       const media = node.querySelector('.port-media');
       if (record?.video && record.video.parentNode !== media) media.prepend(record.video);
       record?.video.setAttribute('aria-label', controlled ? c().interactive : c().viewOnly);
       node.querySelector('.port-media-placeholder').hidden = !!live;
-      node.querySelector('.port-wait-text').textContent = record ? c().connecting : c().stopped;
+      node.querySelector('.port-wait-text').textContent = info?.message || (record ? c().connecting : c().stopped);
+      const retry = node.querySelector('.port-reconnect'); retry.hidden = !!record; retry.textContent = c().retry; controlLabel(retry, c().retry, c().reconnectHint);
       node.querySelector('.port-pane-metrics').textContent = formatMetrics(record);
       node.querySelector('.port-pane-metrics').title = c().fpsHint;
       node.querySelector('.port-latency').textContent = Number.isFinite(info?.data?.rttMs) ? `${c().dataRtt}: ${info.data.rttMs} ms` : c().latency;
       node.querySelector('.port-latency').title = c().latencyHint;
       const nav = node.querySelectorAll('.port-phone-navigation button');
-      [c().back, c().home, c().recent, c().lock].forEach((label, i) => { nav[i].setAttribute('aria-label', label); nav[i].disabled = !controlled; nav[i].title = controlled ? i === 3 ? c().screenSleepHint : label : `${label}. ${c().inputUnavailable}`; });
-      node.querySelector('.port-disconnect').title = c().disconnect;
-      node.querySelector('.port-disconnect').setAttribute('aria-label', c().disconnect);
+      [c().back, c().home, c().recent, c().lock].forEach((label, i) => { nav[i].querySelector('.port-control-label').textContent = label; nav[i].disabled = !controlled; controlLabel(nav[i], label, controlled ? i === 3 ? c().screenSleepHint : label : `${label}. ${c().inputUnavailable}`); });
+      const end = node.querySelector('.port-disconnect'); end.textContent = c().disconnect; controlLabel(end, c().disconnect);
     }
 
     function mount(nextBindings = []) {
@@ -281,7 +318,7 @@
         const record = sessions.get(info.id), live = record?.status === 'live';
         row.dataset.live = String(live);
         row.querySelector('strong').textContent = info.title || info.sourceName || c().previewPhone;
-        row.querySelector('small').textContent = (live ? c().live : record ? c().connecting : c().stopped) + (live ? ' · ' + formatMetrics(record) : '');
+        row.querySelector('small').textContent = (info.message || (live ? c().live : record ? c().connecting : c().stopped)) + (live ? ' · ' + formatMetrics(record) : '');
         row.querySelector('.port-session-show').textContent = c().show;
         row.querySelector('.port-session-show').disabled = blocked();
         row.querySelector('.port-session-end').textContent = c().disconnect;
@@ -302,7 +339,7 @@
       }
     }
     async function refreshDevices() {
-      if (!directAvailable || devicesBusy || blocked() || destroyed || !dialog.open || method !== 'android') return;
+      if (!directAvailable || devicesBusy || blocked() || destroyed || !dialog.open || method !== 'android' || !$('.port-advanced').open) return;
       const intent = lifecycle; devicesBusy = true; render();
       try {
         const result = await call('android-devices');
@@ -407,7 +444,7 @@
 
     function clearQR() {
       qrKey = '';
-      const qr = $('.port-qr');
+      const qr = $('.port-pairing .port-qr');
       for (const node of qr.querySelectorAll('canvas,img')) node.remove();
       qr.querySelector('.port-qr-placeholder').hidden = false;
     }
@@ -423,7 +460,7 @@
       if (key !== qrKey) {
         clearQR();
         if (key) {
-          const qr = $('.port-qr');
+          const qr = $('.port-pairing .port-qr');
           if (payload && root.qrcodegen?.QrCode) {
             try {
               const code = root.qrcodegen.QrCode.encodeText(payload, root.qrcodegen.QrCode.Ecc.MEDIUM), border = 4, scale = 4;
@@ -450,6 +487,69 @@
       action.dataset.running = String(active);
     }
 
+
+    function renderLan() {
+      const lan = state.lan, supported = !!lan, section = $('.port-wireless');
+      section.hidden = method !== 'android' || !supported;
+      if (supported && !hadLanSupport) $('.port-advanced').open = false; hadLanSupport = supported;
+      $('.port-advanced').hidden = method === 'android' && !supported ? false : method !== 'android';
+      if (!supported) $('.port-advanced').open = true;
+      const statusName = String(lan?.status || 'idle'), expires = Number(lan?.expiresAt || 0);
+      const expired = statusName === 'expired' || expires > 0 && expires <= Date.now();
+      const payload = !blocked() && dialog.open && method === 'android' && !expired && typeof lan?.qrPayload === 'string' && lan.qrPayload.length <= 4096 ? lan.qrPayload : '';
+      const qr = $('.port-lan-qr');
+      if (payload !== lanKey) {
+        lanKey = ''; qr.querySelector('canvas')?.remove();
+        if (payload && root.qrcodegen?.QrCode) {
+          try {
+            const code = root.qrcodegen.QrCode.encodeText(payload, root.qrcodegen.QrCode.Ecc.MEDIUM), border = 4, scale = 4;
+            const canvas = make('canvas'); canvas.width = canvas.height = (code.size + border * 2) * scale; canvas.setAttribute('aria-hidden', 'true');
+            const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.fillStyle = '#111';
+            for (let y = 0; y < code.size; y++) for (let x = 0; x < code.size; x++) if (code.getModule(x, y)) context.fillRect((x + border) * scale, (y + border) * scale, scale, scale);
+            qr.append(canvas); lanKey = payload;
+          } catch (_) { /* A QR is only a rendering of the native rendezvous URL. */ }
+        }
+      }
+      qr.querySelector('.port-lan-qr-empty').hidden = !!lanKey; qr.setAttribute('aria-label', c().lanTitle);
+      const active = !!lanKey || ['awaiting', 'connecting', 'verify', 'awaiting-phone'].includes(statusName);
+      const action = $('.port-lan-action'); action.dataset.running = String(active || state.sessions.some(info => info.adapter === 'android-lan' && info.captureId));
+      action.textContent = lanBusy ? c().lanWorking : state.sessions.some(info => info.adapter === 'android-lan' && info.captureId) ? c().disconnect : active ? c().lanStop : c().lanStart;
+      action.disabled = lanBusy || busy || blocked() || lan?.available === false;
+      $('.port-lan-status').textContent = expired ? c().lanExpired : lan?.message || (lanBusy ? c().lanWorking : lan?.available === false ? c().lanUnavailable : active ? c().lanWaiting : '');
+      const peer = lan?.companion || {}, verify = peer.status === 'verify', waiting = peer.status === 'awaiting-phone';
+      const sas = /^\d{6}$/.test(peer.sas || '') ? peer.sas : '';
+      $('.port-lan-sas').hidden = !sas || !(verify || waiting);
+      $('.port-lan-sas output').textContent = sas;
+      $('.port-lan-sas-status').textContent = waiting ? c().lanPhone : peer.message || '';
+      $('[data-port-action="lan-approve"]').disabled = lanBusy || !verify;
+      $('[data-port-action="lan-stop"]').disabled = lanBusy;
+    }
+    async function lanAction(action) {
+      if (blocked() || lanBusy) return;
+      const before = observed, intent = lifecycle;
+      lanBusy = true; render();
+      try {
+        const response = await call(action, action === 'lan-approve' ? {sas: state.lan?.companion?.sas} : undefined);
+        if (response?.sessions && observed === before) await sync(response);
+        if (action === 'lan-start' && (!dialog.open || intent !== lifecycle) && !state.sessions.some(info => info.adapter === 'android-lan' && info.captureId)) await call('lan-stop');
+      } finally { lanBusy = false; render(); }
+    }
+    async function startLanVideo(info) {
+      if (lanVideoTask === info.captureId || sessions.get(info.id)?.captureId === info.captureId) return;
+      const captureId = info.captureId; lanVideoTask = captureId;
+      try {
+        const record = await sessions.start(info);
+        if (!record || destroyed || blocked() || !state.sessions.some(current => current.id === info.id && current.captureId === captureId)) { if (record) await sessions.stop(info.id, 'cancelled'); return; }
+        await call('lan-video-ready', captureArgs(info));
+        if (destroyed || blocked() || sessions.get(info.id) !== record) return;
+        await activate(info.id);
+        if (dialog.open && sessions.get(info.id) === record) close();
+      } catch (error) {
+        if (sessions.get(info.id)?.captureId === captureId) await sessions.stop(info.id, 'capture-failed');
+        if (!destroyed) report(error?.message || c().captureMissing);
+      } finally { if (lanVideoTask === captureId) lanVideoTask = null; }
+    }
+
     function render() {
       if (destroyed) return;
       for (const node of dialog.querySelectorAll('[data-port-copy]')) node.textContent = c()[node.dataset.portCopy] || '';
@@ -457,16 +557,18 @@
       $('.port-connect').setAttribute('aria-label', c().title);
       $('.port-preview').setAttribute('aria-label', c().example);
       $('.port-methods').setAttribute('aria-label', c().previewPhone);
-      $('.port-qr').setAttribute('aria-label', c().pairingTitle);
+      $('.port-pairing .port-qr').setAttribute('aria-label', c().pairingTitle);
       $('.port-alert-option input').setAttribute('aria-label', `${c().notifications}. ${c().notificationsLater}`);
       for (const tab of dialog.querySelectorAll('[data-port-method]')) {
         const selected = tab.dataset.portMethod === method;
         tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1;
       }
       $('#port-method-content').setAttribute('aria-labelledby', 'port-method-' + method);
+      dialog.dataset.method = method; $('.port-iphone').hidden = method !== 'iphone';
       $('.port-pairing').hidden = method !== 'android'; $('.port-pairing-note').hidden = method !== 'android';
       $('.port-direct').hidden = method !== 'android';
       $('.port-method-note').textContent = method === 'iphone' ? c().methodIphone : c().methodAndroid;
+      $('.port-method-note').hidden = method !== 'iphone' && !!state.lan;
       $('.port-refresh').disabled = busy || blocked();
       for (const sourceButton of dialog.querySelectorAll('.port-source-choice')) {
         sourceButton.disabled = busy || blocked();
@@ -474,7 +576,8 @@
       }
       for (const empty of dialog.querySelectorAll('[data-port-empty]')) empty.textContent = c()[empty.dataset.portEmpty];
       $('[data-port-action="devices"]').disabled = !directAvailable || devicesBusy || busy || blocked();
-      renderQR(); renderRows(); renderDevices(); renderOptions();
+      renderQR(); renderLan(); renderRows(); renderDevices(); renderOptions();
+      if (method === 'iphone') { $('.port-advanced').hidden = false; $('.port-advanced').open = true; }
       const live = [...sessions.records.values()].filter(record => record.status === 'live').length;
       if (button) {
         button.hidden = !state.available || !!state.private;
@@ -506,6 +609,8 @@
         if (dialog.open) dialog.close();
       }
       mount(bindings); render();
+      const pendingLan = state.sessions.find(info => info.adapter === 'android-lan' && info.captureId && info.status === 'connecting');
+      if (pendingLan && !blocked()) void startLanVideo(pendingLan);
       return state;
     }
 
@@ -529,13 +634,14 @@
     }
 
     async function refreshSources() {
-      if (busy || blocked()) return;
+      if (busy || blocked() || !$('.port-window-method').open) return;
       const intent = lifecycle;
       busy = true; render();
       try {
         const response = await call('sources');
         if (destroyed || blocked() || intent !== lifecycle || !dialog.open) return;
         sources = Array.isArray(response?.sources) ? response.sources : [];
+        if (response?.error) report(response.message || c().captureRestart);
         const list = $('.port-sources'); list.replaceChildren();
         if (!sources.length) {
           const empty = make('p', 'port-source-empty'); empty.dataset.portEmpty = ['denied', 'restricted'].includes(response?.permission) ? 'permission' : 'empty';
@@ -550,6 +656,10 @@
           const caption = make('span', 'port-source-caption'); caption.append(make('strong', '', source.name || c().source), make('small', '', c().select));
           choice.append(thumbnail, caption, make('span', 'port-source-arrow', '↗'));
           choice.onclick = () => void safe(() => chooseSource(source.id)); list.append(choice);
+        }
+      } catch (error) {
+        if (!destroyed && intent === lifecycle && dialog.open) {
+          const list = $('.port-sources'); list.replaceChildren(make('p', 'port-source-empty port-source-error', /Failed to get sources/i.test(error?.message || '') ? c().captureRestart : error?.message || c().captureRestart));
         }
       } finally { busy = false; render(); }
     }
@@ -608,7 +718,7 @@
     }
 
     async function checkPairing() {
-      if (destroyed || blocked() || pairingBusy || method !== 'android' || !dialog.open) return;
+      if (destroyed || blocked() || pairingBusy || method !== 'android' || !dialog.open || !$('.port-advanced').open) return;
       pairingBusy = true; render();
       try {
         await stateCommand('pairing-check');
@@ -616,9 +726,9 @@
     }
 
     function chooseMethod(next) {
-      method = next; render();
+      method = next; if (method === 'android') $('.port-advanced').open = !state.lan; render();
       if (method === 'android') { void safe(checkPairing); void safe(refreshDevices); }
-      else void safe(() => stateCommand('pairing-stop'));
+      else { void safe(() => stateCommand('pairing-stop')); if ($('.port-window-method').open) void safe(refreshSources); }
     }
 
     async function open() {
@@ -633,10 +743,10 @@
         if (destroyed || blocked()) { if (dialog.open) dialog.close(); return; }
         render();
         const info = activeAndroid(); if (info?.notificationCount) void safe(() => call('events-read', captureArgs(info)));
-        expiryTimer = setInterval(() => { if (!destroyed && dialog.open) renderQR(); }, 1000);
+        expiryTimer = setInterval(() => { if (!destroyed && dialog.open) { renderQR(); renderLan(); } }, 1000);
         void safe(checkPairing);
         void safe(refreshDevices);
-        await refreshSources();
+        if ($('.port-window-method').open) await refreshSources();
       } finally { opening = false; }
     }
 
@@ -647,7 +757,7 @@
       const info = selection.info;
       if (info?.id && sessions.get(info.id)?.captureId === info.captureId) void sessions.stop(info.id, 'cancelled');
     }
-    function close() { if (dialog.open) { cancelSelection(); dialog.close(); } }
+    function close() { hideTooltip(); if (dialog.open) { cancelSelection(); dialog.close(); } }
     function onClosed() {
       // A direct dialog.close() also cancels a pending picker operation. Closing
       // an already mounted stream's menu never owns that stream's lifetime.
@@ -657,6 +767,7 @@
       clearQR(); sources = []; devices = []; $('.port-sources').replaceChildren(); $('.port-devices').replaceChildren(); $('.port-input-text').value = ''; $('.port-input-link').value = '';
       if (!destroyed) {
         void safe(() => stateCommand('pairing-stop'));
+        if (state.lan && !state.sessions.some(info => info.adapter === 'android-lan' && info.captureId)) void safe(() => lanAction('lan-stop'));
         button?.focus(); render();
       }
     }
@@ -671,7 +782,10 @@
       if (action === 'close') close();
       else if (action === 'refresh') void safe(() => Promise.all([refreshSources(), checkPairing()]));
       else if (action === 'pairing') void safe(togglePairing);
+      else if (action === 'lan-start') void safe(() => lanAction($('.port-lan-action').dataset.running === 'true' ? 'lan-stop' : 'lan-start'));
+      else if (action === 'lan-approve' || action === 'lan-stop') void safe(() => lanAction(action));
       else if (action === 'devices') void safe(refreshDevices);
+      else if (action === 'iphone-mirroring') void safe(async () => { const result = await call('iphone-mirroring'); if (result?.message) report(result.message); });
       else if (['clipboard-to', 'clipboard-from', 'selection-ai', 'input-text'].includes(action)) void safe(() => sessionAction(action));
       else if (['companion-install', 'companion-start', 'companion-stop', 'companion-approve', 'companion-reject'].includes(action)) void safe(() => companionAction(action));
       else if (['file-choose', 'folder-choose', 'file-accept', 'file-decline', 'file-receive', 'file-cancel', 'data-retry'].includes(action)) void safe(() => fileAction(action));
@@ -679,6 +793,8 @@
       if (next) chooseMethod(next);
       if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close(); }
     });
+    $('.port-advanced').addEventListener('toggle', () => { if ($('.port-advanced').open && dialog.open && method === 'android') { void safe(checkPairing); void safe(refreshDevices); } });
+    $('.port-window-method').addEventListener('toggle', () => { if ($('.port-window-method').open && dialog.open) void safe(refreshSources); });
     dialog.addEventListener('change', event => {
       const name = event.target.dataset?.portConsent, alert = event.target.dataset?.portAlert, info = activeAndroid(); if (!info) return;
       if (alert) { void safe(() => call('companion-consent', {...captureArgs(info), notifications: $('[data-port-alert="notifications"]').checked, calls: $('[data-port-alert="calls"]').checked})); return; }
@@ -715,7 +831,10 @@
       await sessions.destroy();
       await data?.destroy(); incomingTexts = [];
       await call('pairing-stop').catch(() => {});
-      views.clear(); rows.clear(); dialog.remove(); parking.remove();
+      if (state.lan) await call('lan-stop').catch(() => {});
+      doc.removeEventListener('pointermove', onTooltipPointer, true); doc.removeEventListener('focusin', onTooltipFocus, true);
+      doc.removeEventListener('pointerdown', hideTooltip, true); doc.removeEventListener('scroll', hideTooltip, true);
+      views.clear(); rows.clear(); dialog.remove(); parking.remove(); tooltip.remove();
     }
     return {open, close, sync, mount, destroy, disconnect, sessions};
   }
