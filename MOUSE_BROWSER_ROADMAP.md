@@ -22,13 +22,15 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Сейчас — 47, только Mac
 
-[Задание47](docs/desktop/2026-11-30-mouse647-macos.md): язык/Mouse ID/гость, сохранение профилей, encrypted local vault с паролем/recovery/согласием; Android Port. Словарь: «ладно». Settings поверх неподвижной сетки: непрозрачная панель, снаружи чёрный/белый alpha0.50 без blur. Windows/Linux не собирать. [Port1a](docs/desktop/2026-11-30-port-macos-core.md) — история.
+[Задание47](docs/desktop/2026-11-30-mouse647-macos.md): требования, точные пакеты/SHA, runs и receipts.
 
-Source `3e16f32` принят; [PR236](https://github.com/jeep-jim/OSMINOG/pull/236) merged `fd08eefb`. [Mac46400475947](https://github.com/jeep-jim/OSMINOG/actions/runs/46400475947), a1/job141786029703 SUCCESS; retained19 (18+targeted1), new647,624/638/639 PASS. [Flash46400467514](https://github.com/jeep-jim/OSMINOG/actions/runs/46400467514):RTC9/profile9 PASS.
+Владелец30.11 разрешил выпуск как есть без ожидания fresh Mac26, затем потребовал обновление внутри Mouse и на mouse.black с сохранением вкладок/входов. Ручной DMG не подходит. Windows46/Linux42 остаются; разрешение не означает fresh PASS.
 
-Publisher failures46410662121/46414750718: checker bytes/source graph; исправлены `9c88248`/`25edfcf`. Offline import PASS:87 structured+32 flat,15 inputs unchanged; не native PASS.
+Source `f0e0e019`, [PR237](https://github.com/jeep-jim/OSMINOG/pull/237), merge `ae327f9`: Mac push46424345273/PR46424354807 и retained46424345259 SUCCESS. SHA/CRC/provenance пакетов PASS. Два reader подтвердили46→F0: cookie/localStorage/bookmark/tab/preferences сохранены; scope — owned profile.
 
-[Fresh46416514398](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46416514398), `25edfcf`, a1/job141841252845 — FAILED step10: `#settings-language`, trusted click→BODY. Import PASS; new647/publish/channel skipped. Chromium ACK-order A/B подтвердил chooser pointerdown race. Правка переносит открытие на completed primary click; нативно ещё не проверена. Нужен новый source candidate, полные native/fresh gates и новые package bindings. Public47 не принят; Mac46/Windows46/Linux42 сохраняются. SHA/история — в задании47.
+Preview3e опубликован13:18:09UTC, run46426909020 SUCCESS/fullAcceptance=false. Fresh25ed/46416514398 остаётся FAILED; нового full fresh PASS нет.
+
+Канонический47 опубликован13:39:48UTC: publisher46430446461 SUCCESS, feed`dd7770d`. СайтMac47: полныйDMG/SHA, HEAD/Range,3страницы и каталог PASS. Неизменённый updater46 реально обнаружилF0/static, скачал полныйDMG и проверилSHA. Путь: Настройки→Обновления→«Проверить обновления»→«Скачать»→«Установить и перезапустить». Fresh Mac26/физический телефон не объявлены проверенными.
 
 ## Выпуск46 — завершён
 
