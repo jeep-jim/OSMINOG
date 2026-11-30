@@ -8,6 +8,13 @@ if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&typeof we
  webFrame.insertCSS(MouseScrollbarCSS,{cssOrigin:'user'});
 }
 if(process.isMainFrame){
+ if(process.platform==='darwin'&&typeof MousePasswordPage!=='undefined'&&!process.argv?.includes('--mouse-private-page')){
+  let passwords=null;const beginPasswords=()=>{if(!passwords)passwords=MousePasswordPage.listen({document,window,send:(channel,value)=>ipcRenderer.send(channel,value),subscribe:receive=>{
+   const policy=(_event,value)=>receive('policy',value),fill=(_event,value)=>receive('fill',value);ipcRenderer.on('mouse:password-policy',policy);ipcRenderer.on('mouse:password-fill',fill);return()=>{ipcRenderer.removeListener('mouse:password-policy',policy);ipcRenderer.removeListener('mouse:password-fill',fill);};
+  }});};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',beginPasswords,{once:true});else beginPasswords();
+ }
+
  if(typeof MousePageTheme!=='undefined'&&typeof window!=='undefined'&&typeof location!=='undefined'&&MousePageTheme.isSupported(location.href)){
   MousePageTheme.listen({document,window,readState:()=>ipcRenderer.invoke('mouse:page-theme-state'),subscribe:receive=>{
    const listener=(_event,value)=>receive(value);ipcRenderer.on('mouse:page-theme-state',listener);return()=>ipcRenderer.removeListener('mouse:page-theme-state',listener);

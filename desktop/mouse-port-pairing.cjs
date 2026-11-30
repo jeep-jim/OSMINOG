@@ -34,7 +34,7 @@ const MESSAGES = Object.freeze({
   locked: 'QR-сопряжение остановлено при блокировке.',
   disposed: 'Подключение закрыто.',
   unsupported: 'Автоматический поиск ADB доступен на macOS.',
-  missing: 'ADB не найден. Для QR-сопряжения установите Android Platform Tools самостоятельно.',
+  missing: 'ADB не найден. Переустановите полный пакет Mouse для Mac.',
   path: 'Выберите установленный исполняемый файл adb по абсолютному пути.',
   version: 'Этот ADB не поддерживает безопасное беспроводное сопряжение. Нужны актуальные Android Platform Tools.',
   mdns: 'Обнаружение устройств mDNS недоступно. Проверьте Android Platform Tools и доступ к локальной сети.',
@@ -55,8 +55,8 @@ function validPath(value) {
   return typeof value === 'string' && value.length <= 4096 && path.isAbsolute(value)
     && !/[\x00-\x1f\x7f]/.test(value) && path.basename(value) === 'adb';
 }
-function knownPaths(home) {
-  return ['/opt/homebrew/bin/adb', '/usr/local/bin/adb',
+function knownPaths(home, resourcesPath = process.resourcesPath) {
+  return [...(typeof resourcesPath === 'string' && path.isAbsolute(resourcesPath) ? [path.join(resourcesPath, 'port-tools/adb')] : []), '/opt/homebrew/bin/adb', '/usr/local/bin/adb',
     ...(typeof home === 'string' && path.isAbsolute(home) ? [path.join(home, 'Library/Android/sdk/platform-tools/adb')] : [])];
 }
 function supportedVersion(output) {

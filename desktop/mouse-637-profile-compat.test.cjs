@@ -46,7 +46,7 @@ test('published642 and644 upgrade adds only the declared645 fields and preserves
  }
 });
 test('other or undeclared version pairs receive no migration normalization',()=>{
- for(const [previous,current]of [['6.0.29','6.0.29'],['6.0.29','6.0.47'],[undefined,'6.0.46']]){const record=saved();record.version=previous;assert.deepEqual(expectedProfilePreferences(record,current),record.preferences);assertProfilePreferences(record,current,structuredClone(record.preferences));assert.throws(()=>assertProfilePreferences(record,current,migrated(record)));}
+ for(const [previous,current]of [['6.0.29','6.0.29'],['6.0.29','6.0.48'],[undefined,'6.0.46']]){const record=saved();record.version=previous;assert.deepEqual(expectedProfilePreferences(record,current),record.preferences);assertProfilePreferences(record,current,structuredClone(record.preferences));assert.throws(()=>assertProfilePreferences(record,current,migrated(record)));}
 });
 test('published639 gains declared defaults while preserving independent settings and library widths',()=>{
  const record={version:'6.0.39',preferences:{theme:'dark',libraryWidth:417,aiWidth:413,slots:{p1:'kept'}}};
@@ -59,4 +59,14 @@ test('published645 to646 keeps every stored field exact without normalizing omis
  const record=saved('6.0.45');record.preferences=migrated({...record,version:'6.0.29'});record.preferences.appearance={paneMode:'square',whiteTone:73};record.preferences.flashWidth=537;
  const actual=structuredClone(record.preferences);assertProfilePreferences(record,'6.0.46',actual);assert.deepEqual(expectedProfilePreferences(record,'6.0.46'),record.preferences);
  for(const key of Object.keys(actual)){const missing=structuredClone(actual);delete missing[key];assert.throws(()=>assertProfilePreferences(record,'6.0.46',missing));}
+});
+
+test('Mac published646 to647 preserves every field exactly and rejects omissions',()=>{
+ const record=saved('6.0.46');record.preferences=migrated({...record,version:'6.0.29'});record.preferences.appearance={paneMode:'square',whiteTone:73};record.preferences.flashWidth=537;
+ const actual=structuredClone(record.preferences);assertProfilePreferences(record,'6.0.47',actual);assert.deepEqual(expectedProfilePreferences(record,'6.0.47'),record.preferences);
+ for(const key of Object.keys(actual)){const missing=structuredClone(actual);delete missing[key];assert.throws(()=>assertProfilePreferences(record,'6.0.47',missing));}
+});
+test('Mac retained629 to647 applies only its already-declared schema defaults',()=>{
+ const record=freeze(saved()),actual=freeze(migrated(record));assertProfilePreferences(record,'6.0.47',actual);
+ for(const key of Object.keys(actual)){const missing=structuredClone(actual);delete missing[key];assert.throws(()=>assertProfilePreferences(record,'6.0.47',missing));}
 });

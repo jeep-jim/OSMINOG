@@ -14,15 +14,15 @@
 
 Сетка до12 окон плюс AI-окно; пять рабочих столов; локальное автосохранение текста/скриншотов; управление фильтрами; Flash с прямой передачей бесплатно до100GB. Capture opt-in/default off, пауза private/lock. Оплата/entitlements и18 столов не реализованы. Клиент не назначает себе платный тариф. Сайт/цены этим поручением не менять.
 
-Mouse ID необязателен: пароль, отдельный код восстановления, подписанный аккаунт/устройство, pinned issuer, OS-encrypted storage. ID1 зарезервирован; не регистрировать автоматически. Пароль не сохранять. Mac ad-hoc без DeveloperID/notarization и TouchID entitlement; Windows unsigned preview. Защиту ОС/sandbox не отключать.
+Mouse ID необязателен: пароль, отдельный код восстановления, подписанный аккаунт/устройство, pinned issuer, OS-encrypted storage. ID1 зарезервирован; не регистрировать автоматически. Mouse ID пароль не сохранять; локальный vault сайтов — по заданию47. Mac ad-hoc без DeveloperID/notarization и TouchID entitlement; Windows unsigned preview. Защиту ОС/sandbox не отключать.
 
 Sync до2MiB: столы, сетки, обычные URL, закладки, тема и разрешённые настройки. Исключены файлы/captures/history/downloads/cookies/пароли/auth callbacks. Проверка credentials до окна; аккаунтам отдельные профили, logout открывает чистого гостя. Локальные данные сохраняются отдельно. Remote state применяется явно/при перезапуске с сохранением живых форм.
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Сейчас — Порт, только Mac
+## Сейчас — 47, только Mac
 
-[Спецификация](docs/desktop/2026-11-30-port-macos-core.md). Сначала1a: сеанс видео выбранного окна приёмника, окно в сетке, сворачивание вниз; меню Android/iPhone с настоящим ADB QR и примером сетки справа. Pair не равен видео. Управление, звонки/уведомления и правая панель — ядро1b; clipboard/files/links/ИИ — этап2. Без автозахвата/private/lock и выдуманных показателей. 46 не перепубликовывать; native phone acceptance ещё требуется.
+[Задание47](docs/desktop/2026-11-30-mouse647-macos.md): устойчивый вход/профили после обновлений, первый экран языка/Mouse ID/гостя, локальный password vault с восстановлением и реальной OS-auth capability; продолжение обоих этапов Порта. Настройки поверх сетки без сдвига окон; фон без blur: чёрный/белый alpha0.50 по теме. Реализация и нативная приёмка в работе; 47 ещё не опубликован. Windows/Linux не собирать. [Port1a и прежние проверки](docs/desktop/2026-11-30-port-macos-core.md) — история, не приёмка47.
 
 ## Выпуск46 — завершён
 
@@ -37,7 +37,6 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 - Сохранены6FAIL: Mac15 run46270981212 a1/3 Nora; a2 median20=141.040833>73.057125ms; a4=105.110834>90.271292ms (инициатор неизвестен). Mac26 run46279321764 a1 missing trusted pointerup; a2 stage1 field timeout. Diagnostic46277203658 b: pending capturePage/deadline1500ms; a неPASS. Причины capture/perf неизвестны, product fix не заявлен.
 - Activation PR119/`5cf50384718efd3bf78131c84c02dd51a1fd097f` merged. Fresh46291156730 a1/job141435655086: SUCCESS18:26:02UTC; независимые16/16+47markers, оба DMG/3Win seals PASS. Release462565158/feed1fbc5e1. Public29.11 18:30:19UTC: DMG/EXE fullsize/SHA, HEAD/GET200/Range206,0redirects,3pages/catalog PASS; обаfeed/9old45metadata сохранены.
 
-- Контроль30.11 02:36KRAT: 3/3 feeds=public receipt01:30:19; fresh GET DNS blocked. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Уже выпущенный45
 

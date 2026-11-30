@@ -1,9 +1,14 @@
 'use strict';
 
-// Stage 1a: one explicitly selected receiver window, video only. The transport
-// is intentionally separate from desktop/tab placement and ADB pairing.
+// Transport ownership is separate from desktop placement. Hiding a pane never
+// grants input, changes consent or disconnects an owned phone connection.
 const {EventEmitter} = require('node:events');
 const {randomUUID} = require('node:crypto');
+const path = require('node:path');
+const {AndroidPort, QUALITY, safeURL} = require('./mouse-port-android.cjs');
+const {PortCompanion} = require('./mouse-port-companion.cjs');
+const {PortFiles} = require('./mouse-port-files.cjs');
+const {installCompanion} = require('./mouse-port-install.cjs');
 
 const CAPABILITIES = Object.freeze({
   video: true, input: false, notifications: false,
@@ -12,6 +17,8 @@ const CAPABILITIES = Object.freeze({
 const SOURCE_TTL = 60_000;
 const GRANT_TTL = 8_000;
 const FIRST_FRAME_TTL = 20_000;
+const ANDROID_CONNECT_TTL = 45_000;
+const ANDROID_CAPABILITIES = Object.freeze({...CAPABILITIES, input: true, clipboard: true, links: true, ai: true});
 
 function capturePermission(permission, details) {
   // Electron 44 reports display capture as media with an EMPTY mediaTypes
@@ -27,11 +34,12 @@ function dimension(value) {
 class PortService extends EventEmitter {
   constructor({electron, win, entry, trusted, platform = process.platform,
     isPrivate = () => false, isClosing = () => false,
-    pairing, now = Date.now, uuid = randomUUID,
+    pairing, android, companion, resourcesPath = process.resourcesPath, companionDirectory, signCompanion,
+    openLink, sendToAI, now = Date.now, uuid = randomUUID,
     setTimer = setTimeout, clearTimer = clearTimeout}) {
     super();
     Object.assign(this, {e: electron, win, entry, trusted, platform, isPrivate,
-      isClosing, pairing, now, uuid, setTimer, clearTimer});
+      isClosing, pairing, resourcesPath, companionDirectory, signCompanion, openLink, sendToAI, now, uuid, setTimer, clearTimer});
     this.contents = win.webContents;
     this.session = null;
     this.sources = new Map();
@@ -44,6 +52,14 @@ class PortService extends EventEmitter {
     this.suspended = false;
     this.disposed = false;
     this.installed = false;
+    this.android = android || null;
+    this.androidBound = false;
+    this.devices = new Map();
+    this.devicesAt = 0;
+    this.androidGrant = null;
+    this.companion = companion || null; this.companionBound = false; this.companionCaptureId = null;
+    this.installAbort = null; this.installBusy = false;
+    this.notifications = new Map(); this.unread = new Set(); this.rtcSession = null; this.portFiles = null;
   }
 
   available() {
@@ -102,6 +118,10 @@ class PortService extends EventEmitter {
     this.epoch++;
     for (const complete of [...this.pendingDisplays]) complete(null);
     this.grant = null;
+    this.androidGrant = null;
+    this.companionCaptureId = null; this.rtcSession = null; this.installAbort?.abort();
+    this.companion?.stop(reason); this.notifications.clear(); this.unread.clear();
+    if (this.portFiles) { const files = this.portFiles; this.portFiles = null; void files.close().catch(() => {}); }
     this.sources.clear();
     this.sourcesAt = 0;
     this.clearDeadline();
@@ -110,8 +130,17 @@ class PortService extends EventEmitter {
       this.session.captureId = '';
       this.session.sourceName = '';
       this.session.stats = {fps: null, width: null, height: null, rttMs: null};
+      this.session.consents = {input: false, clipboard: false, notifications: false, calls: false, autoLinks: false};
+      this.session.notificationCount = 0;
+      this.session.events = [];
+      this.session.call = null;
+      this.session.data = {connected: false, rttMs: null};
+      this.session.companion = {status: 'stopped', sas: null, message: ''};
+      this.session.requestedConsents = {notifications: false, calls: false};
+      this.session.capabilities.notifications = false; this.session.capabilities.files = false;
       this.session.message = reason === 'locked' ? 'Трансляция остановлена при блокировке Mac.' : '';
     }
+    void this.android?.stop(reason).catch(() => {});
     this.pairing?.stop(reason);
     return this.publish();
   }
@@ -158,12 +187,18 @@ class PortService extends EventEmitter {
     // Replace a previous capture only on an explicit selection. Reparenting a
     // pane, hiding it or switching desks never calls this method.
     this.epoch++;
+    this.androidGrant = null;
+    this.companionCaptureId = null; this.companion?.stop('replaced'); this.rtcSession = null; this.notifications.clear(); this.unread.clear();
+    if (this.portFiles) { const files = this.portFiles; this.portFiles = null; void files.close().catch(() => {}); }
+    void this.android?.stop('replaced').catch(() => {});
     for (const complete of [...this.pendingDisplays]) complete(null);
     this.clearDeadline();
     const record = this.ensureSession();
     const captureId = this.uuid();
     this.grant = {source, captureId, epoch: this.epoch, expiresAt: this.now() + GRANT_TTL, consumed: false};
-    Object.assign(record, {captureId, sourceName: source.name, status: 'connecting', message: '',
+    Object.assign(record, {captureId, sourceName: source.name, status: 'connecting', message: '', adapter: 'mac-window',
+      capabilities: {...CAPABILITIES}, consents: {input: false, clipboard: false, notifications: false, calls: false, autoLinks: false}, deviceId: null,
+      companion: {status: 'stopped', sas: null, message: ''}, events: [], notificationCount: 0, call: null, data: {connected: false, rttMs: null},
       stats: {fps: null, width: null, height: null, rttMs: null}});
     const ticket = this.epoch;
     this.deadline = this.setTimer(() => {
@@ -240,7 +275,10 @@ class PortService extends EventEmitter {
 
   captureStarted(args) {
     this.assertAllowed();
-    if (!this.currentCapture(args) || !this.grant?.granted || this.grant.epoch !== this.epoch ||
+    const grantReady = this.session?.adapter === 'android-direct'
+      ? this.androidGrant?.epoch === this.epoch && this.androidGrant?.frameSeen === true
+      : this.grant?.granted && this.grant.epoch === this.epoch;
+    if (!this.currentCapture(args) || !grantReady ||
         !dimension(args.width) || !dimension(args.height)) throw Error('Сеанс трансляции уже изменился.');
     this.clearDeadline();
     this.session.status = 'live';
@@ -260,10 +298,243 @@ class PortService extends EventEmitter {
     if (!this.allowed() || !this.currentCapture(args) || this.session.status !== 'live') return {ok: false, stale: true};
     if (!dimension(args.width) || !dimension(args.height) ||
         args.fps !== null && (!Number.isFinite(args.fps) || args.fps < 0 || args.fps > 240)) throw Error('Недействительные показатели трансляции.');
-    this.session.stats = {width: args.width, height: args.height, fps: args.fps, rttMs: null};
+    this.session.stats = {width: args.width, height: args.height, fps: args.fps, rttMs: this.session.data?.rttMs ?? null};
     // Measurements are not browser-tab mutations. The local media controller
     // renders them; state() still returns the latest values when opened again.
     return {ok: true};
+  }
+
+  androidAdapter() {
+    if (!this.android) this.android = new AndroidPort({resourcesPath: this.resourcesPath});
+    if (!this.androidBound) {
+      this.androidBound = true;
+      this.android.on('video', value => {
+        const record = this.session;
+        if (!this.allowed() || record?.adapter !== 'android-direct' || record.captureId !== value.captureId || this.androidGrant?.epoch !== this.epoch) return;
+        if (value.type === 'frame') this.androidGrant.frameSeen = true;
+        if (this.contents.isDestroyed() || this.contents.getURL() !== this.entry) return void this.invalidate('renderer-gone');
+        this.contents.send('mouse:port-video', {id: record.id, ...value});
+      });
+      this.android.on('device', value => {
+        if (this.session?.captureId !== value.captureId) return;
+        this.session.sourceName = value.name || this.session.sourceName; this.session.title = this.session.sourceName; this.publish();
+      });
+      this.android.on('ended', value => {
+        if (this.session?.captureId !== value.captureId) return;
+        this.invalidate(value.reason);
+      });
+      this.android.on('fault', value => {
+        // stop() emits ended before fault; retain the generation that failed.
+        if (!this.session || this.session.captureId && this.session.captureId !== value.captureId) return;
+        this.session.status = 'error'; this.session.message = String(value.message).slice(0, 500); this.publish();
+      });
+    }
+    return this.android;
+  }
+
+  async listDevices() {
+    this.assertAllowed(); const ticket = this.epoch;
+    const result = await this.androidAdapter().devices();
+    if (ticket !== this.epoch || !this.allowed()) throw Error('Поиск Android отменён.');
+    this.devices = new Map(result.devices.map(device => [device.id, device])); this.devicesAt = this.now();
+    return result;
+  }
+
+  selectAndroid(args) {
+    this.assertAllowed();
+    const device = this.devices.get(args.deviceId), quality = args.quality || 'balanced';
+    if (!device?.authorized || this.now() - this.devicesAt > SOURCE_TTL || !Object.hasOwn(QUALITY, quality) || typeof args.allowInput !== 'boolean') throw Error('Обновите список и подтвердите подключение выбранного Android.');
+    this.invalidate('replaced');
+    const record = this.ensureSession(), captureId = this.uuid(), ticket = this.epoch;
+    Object.assign(record, {captureId, adapter: 'android-direct', deviceId: device.id, sourceName: device.name, title: device.name,
+      status: 'connecting', message: '', quality, capabilities: {...ANDROID_CAPABILITIES, ai: typeof this.sendToAI === 'function'},
+      consents: {input: args.allowInput, clipboard: false, notifications: false, calls: false, autoLinks: false}, events: [], notificationCount: 0,
+      stats: {fps: null, width: null, height: null, rttMs: null}});
+    this.androidGrant = {captureId, epoch: ticket, started: false, frameSeen: false};
+    this.deadline = this.setTimer(() => {
+      if (ticket !== this.epoch || this.session?.captureId !== captureId || this.session.status !== 'connecting') return;
+      this.invalidate('timeout'); this.session.status = 'error'; this.session.message = 'Android не передал видео вовремя. Проверьте разрешение отладки и подключение.'; this.publish();
+    }, ANDROID_CONNECT_TTL);
+    this.deadline?.unref?.(); this.publish();
+    return {session: structuredClone(record), captureId};
+  }
+
+  androidCapture(args, {live = true, input = false} = {}) {
+    this.assertAllowed();
+    if (!this.currentCapture(args) || this.session.adapter !== 'android-direct' || live && this.session.status !== 'live' || input && this.session.consents?.input !== true) throw Error('Для действия нужен текущий подключённый Android и разрешение управления.');
+    return this.session;
+  }
+
+  async connectAndroid(args) {
+    const record = this.androidCapture(args, {live: false}), grant = this.androidGrant;
+    if (!grant || grant.epoch !== this.epoch || grant.started) throw Error('Подключение Android уже изменилось.');
+    grant.started = true;
+    try {
+      await this.androidAdapter().connectDevice({deviceId: record.deviceId, captureId: record.captureId, quality: record.quality});
+      if (!this.currentCapture(args) || this.androidGrant !== grant || !this.allowed()) throw Error('Подключение Android отменено.');
+      return {connected: true};
+    } catch (error) {
+      if (this.currentCapture(args)) { this.invalidate('android-error'); this.session.status = 'error'; this.session.message = String(error.message).slice(0, 500); this.publish(); }
+      throw error;
+    }
+  }
+
+  consent(args) {
+    const record = this.androidCapture(args);
+    if (!['input', 'clipboard', 'autoLinks'].includes(args.name) || typeof args.enabled !== 'boolean') throw Error('Недопустимое разрешение Порта.');
+    record.consents[args.name] = args.enabled;
+    if (args.name === 'input' && !args.enabled && this.android?.session) this.android._cancelTouch(this.android.session);
+    return this.publish();
+  }
+
+  async phoneClipboard(args) {
+    const record = this.androidCapture(args);
+    if (!record.consents.clipboard) throw Error('Сначала разрешите обмен буфером в этом подключении.');
+    const ticket = this.epoch;
+    if (args.direction === 'to-phone') {
+      const text = this.e.clipboard.readText();
+      return this.android.clipboard({captureId: record.captureId, direction: 'write', text, paste: false});
+    }
+    if (args.direction === 'from-phone') {
+      const result = await this.android.clipboard({captureId: record.captureId, direction: 'read', copySelection: args.selection === true});
+      if (ticket !== this.epoch || !this.currentCapture(args) || !record.consents.clipboard || !this.allowed()) throw Error('Обмен буфером отменён.');
+      this.e.clipboard.writeText(result.text); return {copied: true, bytes: Buffer.byteLength(result.text)};
+    }
+    throw Error('Недопустимое направление буфера.');
+  }
+
+  async phoneSelectionAI(args) {
+    const record = this.androidCapture(args, {input: true});
+    if (!record.consents.clipboard || typeof this.sendToAI !== 'function') throw Error('Разрешите обмен буфером и выберите доступный ИИ-сайт.');
+    const ticket = this.epoch;
+    const value = await this.android.clipboard({captureId: record.captureId, direction: 'read', copySelection: true});
+    if (ticket !== this.epoch || !this.currentCapture(args) || !this.allowed() || !record.consents.clipboard) throw Error('Передача текста отменена.');
+    if (!value.text.trim()) throw Error('Телефон не предоставил выделенный текст.');
+    await this.sendToAI({text: value.text, site: args.site}); return {draftOpened: true};
+  }
+
+  companionAdapter() {
+    if (!this.companion) this.companion = new PortCompanion();
+    if (!this.companionBound) {
+      this.companionBound = true;
+      const owned = () => this.allowed() && this.session?.adapter === 'android-direct' && this.session.captureId === this.companionCaptureId;
+      this.companion.on('change', value => {
+        if (!owned()) return;
+        const record = this.session;
+        record.companion = value;
+        record.capabilities.notifications = value.status === 'ready' && value.capabilities.notifications;
+        record.capabilities.calls = value.status === 'ready' && value.capabilities.calls;
+        record.consents.notifications = value.consents.notifications;
+        record.consents.calls = value.consents.calls;
+        if (!value.consents.notifications) { this.notifications.clear(); this.unread.clear(); record.events = []; }
+        if (!value.consents.calls) record.call = null;
+        if (value.status !== 'ready' || !value.capabilities.dataChannel) {
+          this.rtcSession = null; record.data = {connected: false, rttMs: null}; record.capabilities.files = false;
+          if (this.portFiles) { const files = this.portFiles; this.portFiles = null; void files.close().catch(() => {}); }
+        }
+        this.refreshEventCount(); this.publish();
+      });
+      this.companion.on('event', value => {
+        if (!owned() || this.companion.state().status !== 'ready') return;
+        if (value.type === 'notification') {
+          if (!this.session.consents.notifications) return;
+          if (value.event === 'removed') { this.notifications.delete(value.key); this.unread.delete(value.key); }
+          else {
+            this.notifications.delete(value.key); this.notifications.set(value.key, value);
+            if (!value.initial) this.unread.add(value.key);
+            while (this.notifications.size > 100) { const key = this.notifications.keys().next().value; this.notifications.delete(key); this.unread.delete(key); }
+          }
+          this.session.events = [...this.notifications.values()].reverse();
+        } else if (value.type === 'call') {
+          if (!this.session.consents.calls) return;
+          this.session.call = value;
+        }
+        this.refreshEventCount(); this.publish();
+      });
+      this.companion.on('signal', signal => {
+        if (!owned() || signal.session !== this.rtcSession || signal.kind === 'offer') return;
+        this.emitPortEvent({type: 'companion-signal', signal});
+      });
+    }
+    return this.companion;
+  }
+
+  refreshEventCount() { if (this.session) this.session.notificationCount = this.unread.size + (this.session.call?.state === 'ringing' ? 1 : 0); }
+  emitPortEvent(value) {
+    if (!this.allowed() || !this.session?.captureId || this.contents.isDestroyed() || this.contents.getURL() !== this.entry) return;
+    this.contents.send('mouse:port-event', {id: this.session.id, captureId: this.session.captureId, ...value});
+  }
+  async installPhoneCompanion(args) {
+    this.androidCapture(args); if (this.installBusy) throw Error('Дождитесь установки компаньона.');
+    const ticket = this.epoch, controller = new AbortController(); this.installAbort = controller; this.installBusy = true;
+    try {
+      return await installCompanion({resourcesPath: this.resourcesPath, directory: this.companionDirectory, sign: this.signCompanion,
+        android: this.androidAdapter(), captureId: args.captureId, signal: controller.signal,
+        isAllowed: () => this.allowed() && ticket === this.epoch && this.currentCapture(args)});
+    } finally { if (this.installAbort === controller) this.installAbort = null; this.installBusy = false; }
+  }
+  async startCompanion(args) {
+    this.androidCapture(args); this.companionCaptureId = args.captureId;
+    const companion = this.companionAdapter(), work = companion.start(this.androidAdapter().companionBridge(args.captureId)), owned = companion.active;
+    await work;
+    if (!this.currentCapture(args) || !this.allowed()) { if (companion.active === owned) companion.stop('cancelled'); throw Error('Подключение компаньона отменено.'); }
+    return this.publish();
+  }
+  companionConsent(args) {
+    this.androidCapture(args);
+    if (this.companionCaptureId !== args.captureId || typeof args.notifications !== 'boolean' || typeof args.calls !== 'boolean') throw Error('Недопустимое разрешение компаньона.');
+    this.session.requestedConsents = {notifications: args.notifications, calls: args.calls};
+    this.companionAdapter().consent(this.session.requestedConsents); return this.publish();
+  }
+  companionSignal(args) {
+    this.androidCapture(args);
+    if (this.companionCaptureId !== args.captureId || this.companionAdapter().state().status !== 'ready') throw Error('Компаньон не подтверждён.');
+    const signal = args.signal;
+    if (signal?.kind === 'offer') {
+      if (this.rtcSession && this.rtcSession !== signal.session) throw Error('Прямой канал уже открыт.');
+      const result = this.companion.signal(signal); this.rtcSession = signal.session; return result;
+    }
+    if (!this.rtcSession || signal?.session !== this.rtcSession || !['candidate', 'close'].includes(signal.kind)) throw Error('Сигнал относится к другому каналу.');
+    const result = this.companion.signal(signal);
+    if (signal.kind === 'close') this.dataState({...args, session: this.rtcSession, connected: false});
+    return result;
+  }
+  dataState(args) {
+    this.androidCapture(args);
+    if (!this.rtcSession || args.session !== this.rtcSession || typeof args.connected !== 'boolean' || this.companionAdapter().state().status !== 'ready') throw Error('Прямой канал уже изменился.');
+    if (args.connected && (!['host', 'srflx', 'prflx'].includes(args.localCandidate) || !['host', 'srflx', 'prflx'].includes(args.remoteCandidate))) throw Error('Не подтверждён прямой путь передачи.');
+    if (args.rttMs != null && (!Number.isFinite(args.rttMs) || args.rttMs < 0 || args.rttMs > 60000)) throw Error('Недопустимое измерение RTT.');
+    this.session.data = {connected: args.connected, rttMs: args.connected ? args.rttMs ?? null : null};
+    this.session.stats.rttMs = this.session.data.rttMs;
+    this.session.capabilities.files = args.connected;
+    if (!args.connected) { this.rtcSession = null; if (this.portFiles) { const files = this.portFiles; this.portFiles = null; void files.close().catch(() => {}); } }
+    this.publish(); return {ok: true};
+  }
+  async fileCommand(args) {
+    this.androidCapture(args);
+    const companion = this.companionAdapter().state();
+    if (!this.session.data?.connected || companion.status !== 'ready' || !companion.capabilities.dataChannel || !this.companionDirectory) throw Error('Сначала откройте прямой канал данных с компаньоном.');
+    if (!this.portFiles) {
+      const captureId = this.session.captureId, rtc = this.rtcSession, peer = companion.peerDeviceId;
+      this.portFiles = new PortFiles({directory: path.join(this.companionDirectory, 'transfers', this.uuid()), electron: this.e, win: this.win,
+        peerDeviceId: peer, isAllowed: () => this.allowed() && this.session?.captureId === captureId && this.rtcSession === rtc && this.session.data?.connected && this.companion?.state().peerDeviceId === peer});
+    }
+    return this.portFiles.command(args.action, args.payload);
+  }
+  async acceptPhoneText(args) {
+    const record = this.androidCapture(args);
+    if (!record.data?.connected || args.session !== this.rtcSession || this.companion?.state().status !== 'ready' || typeof args.text !== 'string' || Buffer.byteLength(args.text) > 65536 || args.text.includes('\0')) throw Error('Недопустимый текст телефона.');
+    if (args.kind === 'clipboard') {
+      if (!record.consents.clipboard) throw Error('Обмен буфером не разрешён.'); this.e.clipboard.writeText(args.text); return {copied: true};
+    }
+    if (args.kind === 'url') {
+      if (args.confirmed !== true && !record.consents.autoLinks || typeof this.openLink !== 'function') throw Error('Подтвердите открытие ссылки.');
+      await this.openLink(safeURL(args.text)); return {requested: true};
+    }
+    if (args.kind === 'selection' && args.confirmed === true && typeof this.sendToAI === 'function') {
+      await this.sendToAI({text: args.text, site: args.site}); return {draftOpened: true};
+    }
+    throw Error('Подтвердите действие с текстом телефона.');
   }
 
   async command(action, args = {}) {
@@ -281,6 +552,33 @@ class PortService extends EventEmitter {
       case 'select-source': return this.selectSource(args.sourceId);
       case 'capture-started': return this.captureStarted(args);
       case 'capture-stats': return this.captureStats(args);
+      case 'android-devices': return this.listDevices();
+      case 'android-select': return this.selectAndroid(args);
+      case 'android-connect': return this.connectAndroid(args);
+      case 'android-frame-ack':
+        if (!this.currentCapture(args) || this.session.adapter !== 'android-direct') return {ok: false, stale: true};
+        return {ok: this.androidAdapter().ack(args)};
+      case 'android-input': this.androidCapture(args, {input: true}); return this.androidAdapter().input(args);
+      case 'android-paste':
+        this.androidCapture(args, {input: true});
+        if (!this.session.consents.clipboard) throw Error('Разрешите обмен буфером для вставки текста.');
+        return this.androidAdapter().clipboard({captureId: args.captureId, direction: 'write', text: args.text, paste: true});
+      case 'consent': return this.consent(args);
+      case 'clipboard': return this.phoneClipboard(args);
+      case 'phone-link': this.androidCapture(args); return this.androidAdapter().openURL({captureId: args.captureId, url: safeURL(args.url)});
+      case 'selection-ai': return this.phoneSelectionAI(args);
+      case 'companion-install': return this.installPhoneCompanion(args);
+      case 'companion-start': return this.startCompanion(args);
+      case 'companion-approve':
+        this.androidCapture(args); if (this.companionCaptureId !== args.captureId) throw Error('Код относится к другому телефону.');
+        this.companionAdapter().approve(args.sas); return this.publish();
+      case 'companion-stop': this.androidCapture(args); this.companion?.stop('user'); return this.publish();
+      case 'companion-consent': return this.companionConsent(args);
+      case 'companion-signal': return this.companionSignal(args);
+      case 'data-state': return this.dataState(args);
+      case 'file-native': return this.fileCommand(args);
+      case 'accept-text': return this.acceptPhoneText(args);
+      case 'events-read': this.androidCapture(args); this.unread.clear(); this.refreshEventCount(); return this.publish();
       case 'pairing-check':
         await this.pairing.check();
         if (!this.allowed()) this.pairing.stop('cancelled');
@@ -334,6 +632,8 @@ class PortService extends EventEmitter {
     this.invalidate('disposed');
     this.disposed = true;
     this.pairing?.dispose();
+    void this.android?.dispose().catch(() => {});
+    this.companion?.dispose();
     this.session = null;
     if (this.installed) {
       this.ipcMain.removeHandler?.('mouse:port');
@@ -352,4 +652,4 @@ class PortService extends EventEmitter {
   }
 }
 
-module.exports = {PortService, CAPABILITIES, capturePermission, SOURCE_TTL, GRANT_TTL, FIRST_FRAME_TTL};
+module.exports = {PortService, CAPABILITIES, ANDROID_CAPABILITIES, capturePermission, SOURCE_TTL, GRANT_TTL, FIRST_FRAME_TTL, ANDROID_CONNECT_TTL};

@@ -12,8 +12,8 @@ test('Windows Mouse NSIS identity, runtime, version and profile preservation',()
  assert.equal(win.mac,undefined);assert.equal(win.dmg,undefined);
  assert.ok(!win.files.includes('mouse-native-menu.node'));assert.ok(win.files.includes('mouse-platform.node'));
  assert.deepEqual(win.extraResources,[]);assert.deepEqual(win.asarUnpack,['mouse-platform.node']);
- // The owner resumed Windows and required parity with accepted Mac 45.
- assert.equal(mac.extraMetadata.version,'6.0.46');assert.equal(mac.extraMetadata.version,win.extraMetadata.version);
+ // This owner-approved release advances Mac only; Windows46 remains sealed.
+ assert.equal(mac.extraMetadata.version,'6.0.47');assert.notEqual(mac.extraMetadata.version,win.extraMetadata.version);
  assert.ok(!win.files.includes('mouse-account-keychain.node'));
 });
 test('Windows ICO contains complete PNG images with matching shell directory sizes',()=>{

@@ -13,6 +13,11 @@ _spec = importlib.util.spec_from_file_location('mouse641_pixels', Path(__file__)
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 SOURCE = 'Installed641 OS input, owned HTTP pages, actual display pixels and separate-process persistence'
 NATIVE = {'darwin': 'CGEvent', 'win32': 'User32', 'linux': 'XTest'}
 FIELDS = ('id', 'index', 'webContentsId', 'url', 'navigationEpoch', 'identity', 'timeOrigin', 'field', 'scrollX', 'scrollY', 'cookie')
@@ -482,16 +487,16 @@ def verify(read, expected_platform=None, expected_arch=None):
     facts, written, processes = (json.loads(bound(name)) for name in ('mouse-641-workspace.json', 'mouse-641-workspace-write.json', 'mouse-641-workspace-processes.json'))
     platform, arch, pid = facts.get('platform'), facts.get('arch'), facts.get('pid')
     need((platform, arch) in (('darwin', 'arm64'), ('win32', 'x64'), ('linux', 'x64')) and (expected_platform is None or platform == expected_platform) and (expected_arch is None or arch == expected_arch), '641 native platform differs')
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('source') == SOURCE and type(pid) is int and pid > 0
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(facts.get('platform')) and facts.get('source') == SOURCE and type(pid) is int and pid > 0
          and all(facts.get(k) is True for k in ('ok', 'restored', 'writeComplete', 'packaged', 'profileIsolated')) and facts.get('awaitingRestart') is False
          and facts.get('physicalUserDeviceVerified') is False and not facts.get('error') and not facts.get('cleanupError'), 'not a successful isolated installed641 process')
     need(written.get('pid') == pid and written.get('write') == facts.get('write') and written.get('writeComplete') is True and written.get('awaitingRestart') is True
          and written.get('ok') is False and written.get('restored') is False, 'restart rewrote the original641 evidence')
-    need(processes.get('version') == VERSION and processes.get('platform') == platform and processes.get('arch') == arch
+    need(processes.get('version') == version_for(facts.get('platform')) and processes.get('platform') == platform and processes.get('arch') == arch
          and processes.get('profile') == facts.get('profile') and re.fullmatch('[a-f0-9]{64}', processes.get('executableSha256', ''))
          and processes.get('reportSha256') == sha(bound('mouse-641-workspace.json')), '641 installed executable/profile/report binding differs')
     seed = json.loads(bound('mouse-641-adblock-cache.json'))
-    need(seed.get('synthetic') is True and seed.get('version') == VERSION and seed.get('profile') == facts['profile']
+    need(seed.get('synthetic') is True and seed.get('version') == version_for(facts.get('platform')) and seed.get('profile') == facts['profile']
          and processes.get('cacheSeedSha256') == sha(bound('mouse-641-adblock-cache.json')), '641 offline list provenance differs')
     cache = []
     for source in ('easylist', 'ruadlist'):
@@ -521,7 +526,7 @@ def verify(read, expected_platform=None, expected_arch=None):
             need(value.get('filename') not in captures, 'duplicate641 capture')
             captures[value['filename']] = (value, screen_capture(bound, value, phase_pid))
         http_name = 'mouse-641-http-' + phase + '.json'; raw = bound(http_name); http = json.loads(raw)
-        need(part.get('http') == {'file': http_name, 'sha256': sha(raw)} and http.get('version') == VERSION and http.get('synthetic') is True
+        need(part.get('http') == {'file': http_name, 'sha256': sha(raw)} and http.get('version') == version_for(facts.get('platform')) and http.get('synthetic') is True
              and http.get('pid') == phase_pid and http.get('origin') == part.get('origin'), 'actual641 HTTP ledger belongs to another process')
     write, restart = facts['write'], facts['restart']; inputs = write['inputs']
     need(len(inputs) >= 35, 'required native641 control sequence was not executed')
@@ -620,10 +625,10 @@ def verify(read, expected_platform=None, expected_arch=None):
     for suffix in ('page', 'allowed-script.js', 'advertising-script.js'):
         need(sum(hit.get('token') == token and hit.get('path') == '/mouse-adblock-fixture/' + suffix for hit in http_read['hits']) == 1, 'restarted request ledger disagrees with excluded page')
     media_facts = json.loads(bound('mouse-637-features.json')); media_write = json.loads(bound('mouse-637-features-write.json'))
-    need(media_facts.get('version') == VERSION and media_facts.get('ok') is True and media_facts.get('packaged') is True and media_facts.get('restored') is True
+    need(media_facts.get('version') == version_for(facts.get('platform')) and media_facts.get('ok') is True and media_facts.get('packaged') is True and media_facts.get('restored') is True
          and media_facts.get('media') == media_write.get('media'), 'separate media removal evidence is not an installed retained process')
     media = verify_media_removal(media_facts.get('media', {}), media_facts.get('audio', {}), media_facts.get('appearance', {}).get('pages', {}).get('before', []), platform=platform, pid=media_facts.get('pid'), inputs=media_facts.get('nativeInputs', []))
-    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': platform, 'arch': arch,
+    return {'schema': 1, 'version': version_for(facts.get('platform')), 'ok': True, 'platform': platform, 'arch': arch,
             'processes': {'writePid': pid, 'readPid': restart['pid']}, 'nativeCaptures': list(captures),
             'classicRoutes': ['link', 'blank-link', 'window-open', 'new-tab', 'top-tab'], 'siteExceptions': True,
             'independentThemes': True, 'libraryGlass': True, 'mediaPlayerRemoved': media,

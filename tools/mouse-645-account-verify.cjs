@@ -210,6 +210,7 @@ function verify(read) {
   const processes = JSON.parse(read(PROCESS_REPORT));
   const server = JSON.parse(read(SERVER_REPORT));
   const {platform, arch} = processes, windows = platform === 'win32', paths = windows ? path.win32 : path.posix;
+  const VERSION = smoke.versionFor(platform);
   const processSource = windows ? 'Win32_Process' : 'ps', parseObserved = windows ? parseWindowsProcess : parseProcess;
   need(processes.schema === 1 && processes.version === VERSION && ((platform === 'darwin' && arch === 'arm64') || (windows && arch === 'x64'))
     && processes.fixtureOnly === true && processes.physicalUserDeviceVerified === false
@@ -418,17 +419,49 @@ function verify(read) {
     && guard.platform === platform && guard.arch === arch && guard.packaged === true
     && guard.profileBase === processes.profiles[0] && guard.executable === executable
     && guard.executableSha256 === processes.executableSha256 && !pids.has(guard.pid)
-    && guard.blockedAccountId === 2 && guard.selectedAccountId === null && guard.guestIsolated === true
-    && guard.guestGeneration === reports[12].guestGeneration && guard.guestDirectory === reports[12].userData
-    && guard.phase === 'guest' && guard.accountId === null && guard.credentialsPresent === false && guard.windowCount === 0,
-  'missing credentials exposed an account window before guest fallback');
+    && guard.blockedAccountId === 2 && guard.guestIsolated === true
+    && guard.phase === 'guest' && guard.accountId === null && guard.credentialsPresent === false,
+  'missing credentials exposed an authenticated account during startup');
   need(guardObserved.runId === runId && guardObserved.pid === guard.pid && guardObserved.source === processSource
     && guardObserved.entrySha256 === sha(read(reportName(12, '-guard-entry'))), 'startup guard was not externally observed');
   parseObserved(guardObserved.raw, guard.pid, executable);
+  if (platform === 'darwin') {
+    const expectedWelcome = require('node:url').pathToFileURL(paths.join(paths.dirname(paths.dirname(executable)), 'Resources', 'app.asar', 'mouse', 'welcome.html')).href;
+    need(guard.mode === 'explicit-native-guest' && guard.selectedAccountId === 2
+      && guard.guestGeneration === reports[11].guestGeneration && guard.guestDirectory === reports[11].guestDirectory
+      && guard.windowCount === 1 && guard.nonGateWebContents === 0 && guard.gateSessionPersistent === false
+      && guard.gateURL === expectedWelcome && Number.isSafeInteger(guard.gateWebContentsId) && guard.gateWebContentsId > 0
+      && guard.blocked === true && guard.accessAllowed === false,
+    'startup must retain the selected account behind only an isolated welcome window');
+    const actionBytes = read(reportName(12, '-guard-action')), action = JSON.parse(actionBytes);
+    need(action.schema === 1 && action.runId === runId && action.index === 12 && action.pid === guard.pid
+      && action.executableSha256 === guard.executableSha256 && action.entrySha256 === sha(read(reportName(12, '-guard-entry')))
+      && action.mode === 'explicit-native-guest' && action.action === 'guest' && action.selectedAccountIdBeforeTransition === 2
+      && action.callbackBlockedUntilTrustedReceipt === true && action.nonGateWebContents === 0
+      && action.gateWebContentsId === guard.gateWebContentsId && action.startedAt === guard.startedAt
+      && action.completedAt >= guardObserved.observedAt && action.completedAt <= guardExit.endedAt
+      && action.nativeInputs?.length === 1, 'the clean guest was not selected by one observed native welcome action');
+    controlInputs(action, ['[data-ob="guest"]'], {...guard, completedAt: action.completedAt});
+    need(action.nativeInputs[0].webContentsId === guard.gateWebContentsId
+      && action.nativeInputs[0].at >= guardObserved.observedAt, 'welcome input preceded the independent process acknowledgement');
+    need(guardExit.actionSha256 === sha(actionBytes) && guardExit.selectedAccountId === null && guardExit.guestIsolated === true
+      && guardExit.guestGeneration === reports[12].guestGeneration && guardExit.guestGeneration !== guard.guestGeneration
+      && guardExit.guestDirectory === reports[12].userData, 'only the explicit native choice may commit the fresh guest selector');
+    const accountDirectory = paths.join(processes.profiles[0], 'mouse-accounts', '2');
+    need(guard.retainedFiles?.privateMarker?.path === paths.join(accountDirectory, 'mouse-645-private-fixture.txt')
+      && [paths.join(reports[11].sessionStoragePath, 'Cookies'), paths.join(reports[11].sessionStoragePath, 'Network', 'Cookies')].includes(guard.retainedFiles?.cookies?.path),
+    'retained files are not from the protected account under test');
+    for (const file of Object.values(guard.retainedFiles)) need(file.bytes > 0 && /^[a-f0-9]{64}$/.test(file.sha256), 'retained account file proof is incomplete');
+    assert.deepEqual(guardExit.retainedFiles, guard.retainedFiles, 'opening a fresh guest changed the protected account cookie or private file');
+  } else {
+    need(guard.selectedAccountId === null && guard.guestGeneration === reports[12].guestGeneration
+      && guard.guestDirectory === reports[12].userData && guard.windowCount === 0,
+    'missing credentials exposed a Windows account window before guest fallback');
+  }
   need(guardExit.code === 0 && guardExit.pid === guard.pid && guardExit.runId === runId
     && guardExit.executableSha256 === processes.executableSha256 && guard.startedAt <= guardObserved.observedAt
     && guardObserved.observedAt <= guardExit.endedAt && guardExit.endedAt - guard.startedAt <= 25000,
-  'startup guard did not exit its real pre-window process');
+  'startup guard did not exit its real protected-profile boundary process');
   need(server.ownerReserved === true && server.database === 'sqlite' && server.passwordHasher === 'scrypt', 'fixture service bypassed real account storage');
   assert.deepEqual(server.accounts.map(row => row.id), [2, 3]);
   for (const row of server.accounts) need(row.status === 'active' && row.passwordProtected === true && row.recoveryProtected === true, 'service stored unprotected account credentials');
@@ -523,6 +556,12 @@ async function run({executable, output, profile, env = process.env}) {
     await fsp.mkdir(current, {recursive: true, mode: 0o700});
     need((await fsp.readdir(current)).length === 0 && !(await fsp.lstat(current)).isSymbolicLink(), 'fresh owned device profile required');
     profiles[index] = await fsp.realpath(current);
+  }
+  // These retained account fixtures start from a deliberately completed local
+  // language choice. The separate 647 welcome fixture exercises actual first
+  // run; the missing-credential stage below still has to use its real gate.
+  if (process.platform === 'darwin') for (const profile of profiles) {
+    await writePrivateJSON(path.join(profile, 'mouse-account', 'onboarding.json'), {v: 1, locale: 'ru', completed: true});
   }
   const fixture = await serviceFixture(), runId = randomBytes(16).toString('hex'), tracked = new Set();
   const processes = {schema: 1, version: VERSION, platform: process.platform, arch: process.arch, fixtureOnly: true,

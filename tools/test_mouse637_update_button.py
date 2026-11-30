@@ -146,7 +146,7 @@ class ButtonMainCleanupTests(unittest.TestCase):
 class ActualButtonWrapperTests(unittest.TestCase):
     def test_platform_version_name_and_canonical_download_are_exact(self):
         identity = {'size': 60000000, 'sha256': 'a' * 64}
-        for platform, suffix, tag in [('darwin', 'mac-arm64.dmg', 'quadro-macos-v6.0.46-arm64'),
+        for platform, suffix, tag in [('darwin', 'mac-arm64.dmg', 'quadro-macos-v6.0.47-arm64'),
                                       ('win32', 'Windows-x64.exe', 'mouse-windows-v6.0.46-x64'),
                                       ('linux', 'Linux-x64.AppImage', 'mouse-linux-v6.0.44-x64')]:
             target_version = B.U.CURRENT_VERSIONS[platform]
@@ -306,7 +306,7 @@ class MacKeychainUpdateTests(unittest.TestCase):
         self.assertTrue(row.facts['keychain']['ok'])
         self.assertTrue(row.facts['keychainNativeExit']['ownedBundleEmpty'])
         self.assertEqual(row.facts['keychainScope'], {'enabled': True,
-            'boundary': 'oldWrite -> native45 -> native46 -> newRead',
+            'boundary': 'oldWrite -> native46 -> native47 -> newRead',
             'oldWriteInsideScope': True, 'newReadBeforeRestore': True})
         self.assertTrue(row.facts['keychainNativeExit']['profileNativeExitsVerified'])
         self.assertTrue(row.facts['keychainNativeExit']['fourDistinctNativeProcessesVerified'])

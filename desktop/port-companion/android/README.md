@@ -1,0 +1,57 @@
+# Port for Android — Mouse 6.0.47
+
+This separate application is `black.mouse.port`, versionCode **647**, versionName **6.0.47**, Android **8/API26 or newer**. It is the Android companion for the Mac Port. It does not implement an iOS controller, a notification fixture, a camera sender, or an ADB substitute for WebRTC file transport.
+
+## Build
+
+The project pins Android Gradle Plugin **8.9.2**, compile/target SDK **35**, Build Tools **35.0.0**, and Java language level **11**. CI supplies **JDK17** and **Gradle8.11.1**. These versions match the [official AGP8.9 compatibility table](https://developer.android.com/build/releases/agp-8-9-0-release-notes). There are no AndroidX, WebRTC native, Gradle runtime library, or test-library dependencies. The system Android WebView supplies WebRTC.
+
+From this directory:
+
+```sh
+gradle --no-daemon protocolTest :app:assembleRelease
+```
+
+The output is `app/build/outputs/apk/release/app-release-unsigned.apk`. Release signing is deliberately unset; no debug, public, or repository-held production signing key is used. The installed Mac signs the exact pinned input with its own persistent, OS-encrypted APK v2 identity before the user approves installation. That identity lives outside account/guest profile directories. A different Mac has a different identity; replacing an already-installed companion signed by another Mac must be an explicit device decision, never an automatic uninstall.
+
+Bind the actual unsigned result before packaging it into the Mac resources:
+
+```sh
+python3 package-artifact.py \
+  --apk app/build/outputs/apk/release/app-release-unsigned.apk \
+  --aapt2 "$ANDROID_HOME/build-tools/35.0.0/aapt2" \
+  --source "$GITHUB_SHA" --run "$GITHUB_RUN_ID" \
+  --output ../../port-tools
+```
+
+The output pair is `companion-unsigned.apk` plus `companion-build.json`. The script checks actual aapt2 package/version/SDK/debug metadata, ZIP CRCs, duplicate entries, required payload, absent existing signature, and the exact reviewed Flash asset. The Mac signer must validate the resulting bytes/hash, then CI must run the independent `35.0.0/apksigner verify --min-sdk-version 26` positive and modified-DEX rejection checks supplied by the signer tests. The unsigned APK is not an installable release by itself.
+
+The `copyReviewedFlash` task copies the original `desktop/mouse/flash/transfer.js` into generated APK assets only when its SHA-256 equals `flash-transport.sha256`. The binary framing, 1MiB blocks, SHA-256 checks, bounded buffering and completion acknowledgment remain the original Flash implementation.
+
+## Runtime boundaries
+
+The visible Activity starts a foreground connected-device service and a listener on **127.0.0.1:37547 only**. Mouse forwards that listener over its owned authorized-ADB connection. Port neither opens a LAN listener nor enables ADB or grants itself Android permissions. Foreground operation has a visible system indicator and a disconnect action. Its service type and declared prerequisite follow [Android's connected-device requirements](https://developer.android.com/develop/background-work/services/fgs/service-types#connected-device).
+
+`Wire.java` and `SecurePeer.java` implement the exact [protocol1 contract](../../../docs/desktop/port-companion-protocol.md): bounded strict UTF-8/LF JSON, no duplicate or unknown envelope fields, validated P-256 points, two independent random nonces, HKDF-SHA256, AES256-GCM direction/sequence binding, six-digit SAS and a 120-second approval deadline. Both visible screens must approve before capabilities, SDP, notifications or text/file data. Keys and consents remain memory-only; an old reply, file picker, or text dialog cannot cross a session boundary.
+
+Notifications come only from [NotificationListenerService callbacks](https://developer.android.com/reference/android/service/notification/NotificationListenerService). Cellular states come only from [TelephonyCallback.CallStateListener](https://developer.android.com/reference/android/telephony/TelephonyCallback.CallStateListener), or the older platform listener on API26–30. Port requests `READ_PHONE_STATE`, not phone numbers, call logs, contacts, SMS, camera, microphone or accessibility control. Effective forwarding requires the Mac request, the visible phone opt-in, and the actual current OS grant. Every new session begins with both phone opt-ins off. App notifications labeled `call` remain notifications.
+
+The WebView loads only three bundled assets from a private virtual HTTPS origin. File/content access, remote navigation, iframes, external resources, cookies, form storage and camera/microphone requests are blocked. The native interface is never attached to a website. See [Android native bridge guidance](https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges) and [local content guidance](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content).
+
+Text/control uses one ordered reliable `mouse-port-data-v1` channel. One separate `mouse-port-file-v1:<transferId>` channel uses the unchanged Flash wire. RTC retry closes only RTC/file state and retains the approved companion; privacy, lock, account change or disconnect closes the entire companion. File cancellation is transfer-ID bound. RTT means the matched DataChannel ping/pong only.
+
+Files use [Android's system document picker](https://developer.android.com/training/data-storage/shared/documents-files). Source URI access follows an explicit selection and snapshots the file into private staging. The receiver explicitly accepts metadata and chooses a destination tree; native grants are session-specific. Port rejects existing destination files and ambiguous/renamed names, validates each block before fsync/ACK, verifies the whole file, and reads back the newly created document before completion. A provider without the necessary write/sync/readback behavior fails the transfer. Received files are never executed or installed. No broad storage permission or peer-supplied absolute phone path is accepted.
+
+Phone capacity is at most **1000 files and 1000 directories per selection**, **100000000000 bytes total**, subject to actual free staging space. The phone UI currently selects one outgoing document at a time. Cross-session file resume is not advertised. Files committed into the user-selected destination remain there; incomplete private staging is deleted on disconnect and abandoned app-owned staging is cleared at the next service start.
+
+## Verification and limits
+
+The JDK tests execute the production parser/crypto and use public synthetic vectors independently generated by Node. They cover HKDF RFC5869, exact AES/P-256/SAS interoperability, replay/gap/tag/direction rejection, invalid curve points, key disposal, strict JSON/UTF-8 and bounds. The test keys live outside the APK source set.
+
+```sh
+node --test desktop/port-companion/android/test/peer.test.cjs
+PLAYWRIGHT_EXECUTABLE=/path/to/chromium \
+  node tools/mouse-port-companion-rtc-check.cjs
+```
+
+The Node tests cover channel/consent/text/cancellation boundaries. The Chromium harness loads both shipped `mouse/port-data.js` and the Android `peer.js`, plus the unchanged Flash transport, and uses two actual RTCPeerConnections. It supplies explicitly labeled in-memory native file adapters; it does not prove Android SAF or real OS permission callbacks. The local Linux workspace has produced offer/answer but no ICE candidates, so its RTC attempt is recorded as blocked/failed, not passed. A CI machine with a usable network interface must run this integration check. Android compilation, real WebView/SAF, actual notification/cellular events, device installation/update and a physical Mac–Android route remain separate required evidence; no local synthetic result declares them successful.

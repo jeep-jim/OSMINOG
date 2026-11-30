@@ -6,6 +6,8 @@
 
 **Выпуск6.0.46 завершён30.11.2026 (UTC+7):** Mac arm64 и Windows x64 опубликованы; source/native, свежие установленные пакеты, обновления, Mouse ID/Flash HTTPS/STUN, каналы и полные публичные загрузки проверены. Mac H содержит только проверенные CI-изменения относительно product base3b; опубликованный Windows3b неизменен. Linux остаётся6.0.42. Шесть прежних Mac-отказов и ограничения сохранены в текущей задаче; исправление их неизвестных причин не заявляется.
 
+**Прямое поручение 30.11.2026:** [Mouse47, только Mac](../docs/desktop/2026-11-30-mouse647-macos.md): первый экран/сохранность входа, локальный vault паролей сайтов и продолжение Порта; настройки поверх неподвижной сетки без blur, alpha0.50 по теме. Windows/Linux сейчас не собирать. Новый локальный vault разрешён этим поручением, пароли сайтов не идут в sync.
+
 ## Код и совместимость
 
 - Имя установленного приложения: **Mouse**, без Browser/«Браузер»; домен `mouse.black`. Исходники: `mouse-main.cjs`, `mouse-preload.cjs`, `mouse-update.cjs`, `mouse-build.cjs`, `mouse/`. Проверка: `../.github/workflows/mouse-macos.yml`, `../tools/mouse-verify.py`; Windows — `../.github/workflows/mouse-windows.yml`, `../tools/mouse-windows-verify.py`.
@@ -22,7 +24,7 @@ Mouse ID только из pinned signed certificate, связанного с de
 
 Синхронизация строго по `mouse-sync-schema.cjs`: разрешённые сетки/столы/закладки/оформление/URL, максимум 2 MiB. Файлы, captures, history/downloads, cookies, пароли сайтов и auth callbacks не отправлять. Сохранять исходные локальные данные и раздельные account partitions; каждый logout выбирает нового чистого гостя. Проверять реальный login/logout/relaunch и второй независимый профиль.
 
-Пароли в native storage не сохранять. Сессии защищены OS storage; Touch ID разрешать только при доступном entitlement-backed Keychain ACL. Текущая ad-hoc сборка биометрию не поддерживает; fake prompt/fallback запрещены. Recovery code реализован, почтовое восстановление и paid billing/18 столов пока нет.
+Пароль Mouse ID в native storage не сохранять. Пароли сайтов сохранять только в отдельном зашифрованном локальном vault по поручению47. Сессии защищены OS storage; Touch ID разрешать только при доступном entitlement-backed Keychain ACL. Текущая ad-hoc сборка биометрию не поддерживает; fake prompt/fallback запрещены. Recovery code реализован, почтовое восстановление и paid billing/18 столов пока нет.
 
 Проверять реальные действия установленной macOS arm64- и Windows x64-сборки, обе темы, инкогнито, перезапуск, сохранение профилей и обновление из опубликованных версий. Windows хранит исходный профиль `Mouse Browser`, AppID `black.mouse.browser.windows`, канал `platforms/windows/mouse-x64/latest.json` и внутренний `Mouse Browser.exe`. Сохранять обязательные gates; готовность объявлять после проверки пакета, канала и публикации.
 

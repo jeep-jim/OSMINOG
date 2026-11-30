@@ -12,6 +12,11 @@ _spec = importlib.util.spec_from_file_location('mouse642_control_pixels', Path(_
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 NATIVE = {'darwin': 'CGEvent', 'win32': 'User32', 'linux': 'XTest'}
 SAMPLE = 'ghbvth ntrcnf lkz ltvjycnhfy=wbb yt dthyjq hfcrkflrb gjkmpjdfntkz -'
 KEYS_EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,./`QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>?~"
@@ -322,7 +327,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     platform, arch, pid = facts.get('platform'), facts.get('arch'), facts.get('pid')
     need((platform, arch) in (('darwin', 'arm64'), ('win32', 'x64'), ('linux', 'x64'))
          and (expected_platform is None or expected_platform == platform) and (expected_arch is None or expected_arch == arch), 'actual platform/architecture differs')
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('packaged') is True
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(facts.get('platform')) and facts.get('packaged') is True
          and facts.get('physicalUserDeviceVerified') is False and facts.get('phase') == 'read' and facts.get('ok') is True
          and facts.get('writeComplete') is True and facts.get('awaitingRestart') is False and type(pid) is int and pid > 0
          and facts.get('writePid') == pid and absolute(facts.get('profile'), platform), 'not a completed installed controls run')
@@ -334,7 +339,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         need(not any(row.get(key) for key in ('error', 'restoreError', 'cleanupError'))
              and row.get('cleanup', {}).get('restored') is True and row['cleanup'].get('desktopStateRestored') is True,
              'owned native fixture was not cleaned up')
-    need(processes.get('schema') == 1 and processes.get('version') == VERSION and processes.get('platform') == platform
+    need(processes.get('schema') == 1 and processes.get('version') == version_for(facts.get('platform')) and processes.get('platform') == platform
          and processes.get('arch') == arch and processes.get('profile') == facts['profile'] and absolute(processes.get('executable'), platform)
          and re.fullmatch('[a-f0-9]{64}', processes.get('executableSha256', '')) and processes.get('reportSha256') == sha(bound(names[0])),
          'installed executable/profile/report hashes differ')
@@ -393,7 +398,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         actual = capture(bound, row, CAPTURES[index], shell_only=index == 2)
         if actual is not None and index < 4:
             need(all(actual[key] == owner[key] for key in ('id', 'index', 'webContentsId', 'desk', 'identity')), 'controls capture replaced its original live page')
-    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': platform, 'arch': arch,
+    return {'schema': 1, 'version': version_for(facts.get('platform')), 'ok': True, 'platform': platform, 'arch': arch,
             'processes': {'writePid': pid, 'readPid': restart['pid']}, 'nativeCaptures': list(CAPTURES),
             'realOSInputLanguage': True, 'physicalKeyBothLayouts': True, 'consentOnlyCorrection': True,
             'nativeUndo': True, 'plainParagraphCorrection': True, 'unmodifiedEditorNodesPreserved': True,

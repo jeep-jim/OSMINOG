@@ -115,12 +115,16 @@ async function linuxProcessIdentity(port,input,launcherPid,launchedImage,facts){
  }finally{client.close();}
 }
 function processExited(pid){try{process.kill(pid,0);return false;}catch(error){if(error.code==='ESRCH')return true;throw error;}}
-function validateProfileVersion(version,platform=process.platform){const old={darwin:'6.0.45',win32:'6.0.45',linux:'6.0.41'}[platform],current=['darwin','win32'].includes(platform)?'6.0.46':'6.0.44';assert.ok(old&&[old,current].includes(version),'Unexpected published/current native profile version');return version;}
+function validateProfileVersion(version,platform=process.platform){const old={darwin:'6.0.46',win32:'6.0.45',linux:'6.0.41'}[platform],current={darwin:'6.0.47',win32:'6.0.46',linux:'6.0.44'}[platform];assert.ok(old&&[old,current].includes(version),'Unexpected published/current native profile version');return version;}
 async function main(){
  const input=JSON.parse(process.argv[2]||'{}');
  assert.equal(process.env.CI,'true');assert.ok(['darwin','win32','linux'].includes(process.platform));assert.ok(['write','read'].includes(input.mode));for(const name of ['executable','profile','output','state'])assert.ok(path.isAbsolute(input[name]||''),name+' must be absolute');validateProfileVersion(input.version);
  const prefix=reportPrefix(input);if(process.platform==='linux'){assert.ok(process.getuid()>0);assert.match(process.env.DISPLAY||'',/^:\d+(?:\.\d+)?$/);}
  await fs.mkdir(input.profile,{recursive:true});await fs.mkdir(input.output,{recursive:true});
+ if(process.platform==='darwin'&&input.mode==='write'){
+  const control=path.join(input.profile,'mouse-account');await fs.mkdir(control,{recursive:true,mode:0o700});
+  await fs.writeFile(path.join(control,'onboarding.json'),JSON.stringify({v:1,locale:'ru',completed:true})+'\n',{flag:'wx',mode:0o600});
+ }
  const prior=input.mode==='read'?JSON.parse(await fs.readFile(input.state,'utf8')):null,token=prior?.token||crypto.randomBytes(24).toString('hex');
  const server=http.createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end('<!doctype html><title>Mouse637 preserved profile fixture</title><h1>Local profile upgrade</h1><input id="value"><script>document.querySelector("input").value=localStorage.getItem("mouse637upgrade")||""</script>');});
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(prior?.port||0,'127.0.0.1',resolve);});

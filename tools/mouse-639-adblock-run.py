@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run installed Mouse 6.0.46 twice using labelled, offline synthetic filters."""
+"""Run installed Mouse Mac 6.0.47 / Windows 6.0.46 twice using labelled, offline synthetic filters."""
 import argparse
 import datetime
 import hashlib
@@ -11,6 +11,11 @@ import time
 from pathlib import Path
 
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 PHASES = (('write', '--mouse-639-adblock-smoke', 'MOUSE_639_ADBLOCK_WRITE_PASS', 210),
           ('read', '--mouse-639-adblock-read', 'MOUSE_639_ADBLOCK_NATIVE_PASS', 90))
 
@@ -27,13 +32,13 @@ def sources():
             for ident in ('easylist', 'ruadlist')]
 
 
-def seed_cache(directory, profile, *, source_records=None, now=None):
+def seed_cache(directory, profile, *, source_records=None, now=None, platform=None):
     """Seed only the newly created CI profile; these are not downloaded lists."""
     directory, profile = Path(directory), Path(profile)
     cache = profile / 'mouse-adblock'
     cache.mkdir(mode=0o700)
     generated = (now or datetime.datetime.now(datetime.timezone.utc)).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
-    receipt = {'schema': 1, 'version': VERSION, 'synthetic': True,
+    receipt = {'schema': 1, 'version': version_for(platform), 'synthetic': True,
                'purpose': 'isolated-installed-adblock-smoke', 'generatedAt': generated,
                'profile': str(profile), 'records': []}
     for source in source_records if source_records is not None else sources():
@@ -110,16 +115,25 @@ def run(executable, directory, profile, *, platform, arch, env=None):
     if profile.exists() and (not profile.is_dir() or any(profile.iterdir())):
         raise ValueError('Mouse639 requires its own initially empty CI profile')
     profile.mkdir(parents=True, exist_ok=True, mode=0o700)
-    seed = seed_cache(directory, profile)
+    if platform == 'darwin':
+        # Only this freshly validated, owned fixture profile skips first launch.
+        control = profile / 'mouse-account'
+        control.mkdir(mode=0o700)
+        onboarding = control / 'onboarding.json'
+        with onboarding.open('x', encoding='utf-8') as stream:
+            json.dump({'v': 1, 'locale': 'ru', 'completed': True}, stream)
+            stream.write('\n')
+        onboarding.chmod(0o600)
+    seed = seed_cache(directory, profile, platform=platform)
     environment = {**(os.environ if env is None else env), 'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile)}
-    receipts = {'version': VERSION, 'platform': platform, 'arch': arch, 'executable': str(executable),
+    receipts = {'version': version_for(platform), 'platform': platform, 'arch': arch, 'executable': str(executable),
                 'executableSha256': digest(executable), 'profile': str(profile),
                 'cacheSeedSha256': digest(directory / 'mouse-639-adblock-cache.json')}
     for phase, flag, marker, budget in PHASES:
         result = run_phase(executable, directory, environment, phase, flag, marker, budget)
         report = directory / 'mouse-639-adblock.json'
         facts = json.loads(report.read_text(encoding='utf-8'))
-        if facts.get('version') != VERSION or facts.get('platform') != platform or facts.get('arch') != arch or facts.get('profile') != str(profile):
+        if facts.get('version') != version_for(platform) or facts.get('platform') != platform or facts.get('arch') != arch or facts.get('profile') != str(profile):
             raise ValueError('Mouse639 installed process identity differs')
         if phase == 'write':
             if facts.get('pid') != result['pid'] or facts.get('write', {}).get('pid') != result['pid'] or facts.get('writeComplete') is not True or facts.get('awaitingRestart') is not True:

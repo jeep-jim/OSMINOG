@@ -1,6 +1,6 @@
 'use strict';
 
-// CI-only driver of the unchanged, installed Mac 6.0.45 application's own UI.
+// CI-only driver of the unchanged, installed Mac 6.0.46 application's own UI.
 // Only fetch transport is redirected to an owned loopback fixture. Selection,
 // byte verification, installer, profile flushing and relaunch remain production.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs');
@@ -9,7 +9,7 @@ const cp=require('node:child_process'),crypto=require('node:crypto');
 const {nativeHitTarget}=require(sync.existsSync(path.join(__dirname,'mouse-smoke-hit-target.cjs'))?'./mouse-smoke-hit-target.cjs':'../desktop/mouse-smoke-hit-target.cjs');
 function versionFor(platform){
  assert.ok(['darwin','win32','linux'].includes(platform));
- return platform==='darwin'?{from:'6.0.45',to:'6.0.46',source:'457566a0c8776f9f8d745d6321fc8add4004a5a5'}:
+ return platform==='darwin'?{from:'6.0.46',to:'6.0.47',source:'ac28a51ccf8504d7788fe69679924fdd7ecd6869'}:
   platform==='win32'?{from:'6.0.45',to:'6.0.46',source:'457566a0c8776f9f8d745d6321fc8add4004a5a5'}:
   {from:'6.0.43',to:'6.0.44',source:'926ad99ffa36e15068b713d110c127e1fa22565e'};
 }
@@ -19,7 +19,7 @@ const PREFIX='mouse-637-update-button-native',BUDGET=300000;
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const names={darwin:'mac-arm64.dmg',win32:'Windows-x64.exe',linux:'Linux-x64.AppImage'};
-const tags={darwin:'quadro-macos-v6.0.46-arm64',win32:'mouse-windows-v6.0.46-x64',linux:'mouse-linux-v6.0.44-x64'};
+const tags={darwin:'quadro-macos-v6.0.47-arm64',win32:'mouse-windows-v6.0.46-x64',linux:'mouse-linux-v6.0.44-x64'};
 const channels={darwin:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json',
  win32:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json',
  linux:'https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json'};
@@ -88,7 +88,7 @@ function injection(config){
 function ownedMacWindow(command='read',requested=null){
  const require=globalThis.require||(process.mainModule&&process.mainModule.require.bind(process.mainModule));
  const e=require('electron'),p=require('node:path'),w=globalThis.__mouse637Button?.win;
- if(process.platform!=='darwin'||process.env.CI!=='true'||!p.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')||!e.app.isPackaged||e.app.getVersion()!=='6.0.45'||!w||w.isDestroyed()||!/\/mouse\/index\.html$/.test(w.webContents.getURL()))throw Error('Expected owned installed CI Mac predecessor window');
+ if(process.platform!=='darwin'||process.env.CI!=='true'||!p.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')||!e.app.isPackaged||e.app.getVersion()!=='6.0.46'||!w||w.isDestroyed()||!/\/mouse\/index\.html$/.test(w.webContents.getURL()))throw Error('Expected owned installed CI Mac predecessor window');
  if(command==='leave-fullscreen'){
   if(w.isFullScreen())w.setFullScreen(false);
   if(w.isSimpleFullScreen())w.setSimpleFullScreen(false);
@@ -250,7 +250,7 @@ async function main(input){
    assert.ok(result.bytes>1000&&result.width>0&&result.height>0);facts.captures.push(result);await save();
   }
   const state=()=>evaluate(client,'__mouse637Button.updates&&({...__mouse637Button.updates.state})');
-  if(FROM==='6.0.45'){await click('#settings-button');await until(()=>shell('document.querySelector("#settings-dialog").open'),'published645 Settings opens');await click('#settings-sidebar-update');}
+  if(['6.0.45','6.0.46'].includes(FROM)){await click('#settings-button');await until(()=>shell('document.querySelector("#settings-dialog").open'),'published predecessor Settings opens');await click('#settings-sidebar-update');}
   else await click('#version-button');
   facts.available=await until(async()=>{const value=await state();if(value?.phase==='error')throw Error(value.error);return value?.phase==='available'&&value;},'actual636 discovers candidate');
   assert.equal(facts.available.currentVersion,FROM);assert.equal(facts.available.availableVersion,TO);assert.equal(facts.available.channel,'static');await snapshot('available');

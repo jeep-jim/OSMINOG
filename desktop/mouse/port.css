@@ -1,6 +1,7 @@
 /* Port owns DOM media. Native website views keep their existing geometry. */
 #port-button{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-left:7px!important}
 #port-button[hidden]{display:none!important}
+#port-dialog [hidden],.port-pane [hidden]{display:none!important}
 #port-button::before{content:"";position:absolute;left:-5px;top:5px;bottom:5px;width:1px;background:var(--line);opacity:.65}
 #port-button .port-tray-dot{position:absolute;width:5px;height:5px;right:3px;bottom:2px;border:1px solid var(--panel);border-radius:50%;background:#28b477}
 .favicon.port-tab-icon{position:relative;display:inline-block;width:10px!important;height:14px!important;min-width:10px;flex:none;margin-left:2px;margin-right:2px;border:1.3px solid currentColor;border-radius:2.5px;color:var(--muted);background:transparent}
@@ -107,6 +108,59 @@
 .port-pane :is(.port-hide,.port-disconnect){min-height:24px;padding:3px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:10px;flex:none}
 .port-media{position:relative;display:flex;flex:1;min-width:0;min-height:0;align-items:center;justify-content:center;background:#121918;overflow:hidden}
 .port-video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.port-pane[data-controlled=true] .port-media{touch-action:none;cursor:crosshair}
+.port-sidebar{flex:none;font-size:15px;line-height:1;padding:3px 6px!important}
+.port-direct{padding:14px 0 18px;margin-bottom:17px;border-bottom:1px solid var(--port-edge)}
+.port-direct-options{display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px;margin-bottom:10px;font-size:10px;color:var(--muted)}
+.port-direct-options>label:first-child{display:flex;align-items:center;gap:8px;flex:1}
+#port-dialog .port-quality{min-width:0;max-width:180px;padding:5px 7px;border:1px solid var(--port-edge);border-radius:7px;background:var(--bg);color:var(--text);font-size:10px}
+.port-check{display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:1.45;color:var(--text)}
+#port-dialog .port-check input{accent-color:var(--port-green);width:14px;height:14px;min-height:0;flex:none;margin:0}
+.port-devices{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow:auto}
+#port-dialog .port-device-choice{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;padding:9px 11px;border:1px solid var(--port-edge);border-radius:11px;background:var(--port-soft);text-align:left}
+.port-device-choice>span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.port-device-choice strong{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.port-device-choice small{font-size:10px;color:var(--muted)}
+.port-device-glyph{font-size:28px;color:var(--port-green);line-height:1}
+#port-dialog [data-port-action=devices]{font-size:10px;min-height:25px;padding:3px 6px;background:transparent;border:0;color:var(--port-green)}
+.port-session-options{padding:16px 26px 21px;border-top:1px solid var(--port-edge)}
+.port-session-options h2{margin:0 0 11px;font-size:12px;font-weight:620}
+.port-consents,.port-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 15px;margin-bottom:12px}
+#port-dialog .port-tools button,#port-dialog .port-text-tools button,#port-dialog .port-link-tools button{font-size:10px;border:1px solid var(--port-edge);border-radius:8px;background:var(--panel);padding:6px 10px;min-height:29px;color:var(--port-green)}
+.port-text-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;margin-bottom:12px}
+.port-text-tools small{grid-column:1 / -1;font-size:10px;color:var(--muted)}
+#port-dialog .port-input-text,#port-dialog .port-input-link{width:100%;min-width:0;padding:8px 10px;resize:vertical;border:1px solid var(--port-edge);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:11px;box-sizing:border-box}
+.port-link-tools{display:flex;align-items:center;gap:10px}
+.port-link-tools button{flex:none}
+#port-dialog .port-device-choice:disabled{opacity:.6}
+#port-button .port-tray-badge{position:absolute;top:-4px;right:-6px;min-width:12px;height:12px;padding:0 3px;display:grid;place-items:center;border:1px solid var(--panel);border-radius:7px;background:#db4b47;color:white;font-size:8px;line-height:1;font-weight:650}
+#port-button .port-tray-badge[hidden]{display:none!important}
+.port-companion,.port-data{margin-top:19px;padding-top:17px;border-top:1px solid var(--port-edge)}
+.port-companion-hint,.port-data-status{margin:7px 0 12px;color:var(--muted);font-size:11px;line-height:1.6}
+.port-companion-status{font-size:11px;color:var(--port-green);margin:5px 0 12px}
+.port-sas{display:flex;flex-direction:column;align-items:center;gap:10px;border:1px solid var(--port-edge);padding:17px;border-radius:13px;background:var(--port-soft);margin:10px 0 16px}
+.port-sas-label{font-size:11px;font-weight:550;color:var(--text)}
+.port-sas-code{font-size:34px;letter-spacing:8px;font-variant-numeric:tabular-nums;font-weight:650;color:var(--text);padding-left:8px}
+.port-sas .port-tools{margin:0;justify-content:center}
+.port-call-status{margin:12px 0;padding:10px 12px;border:1px solid var(--port-edge);border-radius:9px;font-size:12px;background:var(--port-soft)}
+.port-call-status[data-ringing=true]{color:var(--port-green);font-weight:650}
+.port-event-list{display:grid;gap:7px;max-height:230px;overflow:auto}
+.port-event{padding:9px 11px;border:1px solid var(--port-edge);border-radius:9px;background:var(--bg);min-width:0}
+.port-event small{display:block;color:var(--muted);font-size:9px}
+.port-event strong{display:block;font-size:11px;font-weight:600;overflow-wrap:anywhere}
+.port-event p{margin:4px 0 0;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.port-event-empty{margin:4px 0;font-size:10px;color:var(--muted)}
+.port-data>.port-source-head button{font-size:10px;min-height:25px;padding:3px 7px}
+.port-file-status{border:1px solid var(--port-edge);border-radius:11px;padding:12px;margin-top:12px;background:var(--bg)}
+.port-file-status>strong{font-size:11px;font-weight:600}
+.port-file-status>p{font-size:10px;color:var(--muted);margin:5px 0 9px}
+.port-file-status progress{width:100%;height:5px;accent-color:var(--port-green)}
+.port-file-names{max-height:120px;overflow:auto;margin:9px 0;padding-left:16px;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.port-file-status .port-tools{margin:10px 0 0}
+.port-text-offer{margin-top:10px;padding:12px;border:1px solid var(--port-edge);border-radius:10px;background:var(--port-soft)}
+.port-text-offer>strong{font-size:11px}.port-text-offer>p{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+.port-text-offer .port-tools{margin:8px 0 0}
+.port-pane[data-drop=true]::after{content:"";position:absolute;inset:0;border:3px solid #29b477;background:#29b47718;border-radius:inherit;pointer-events:none;z-index:8}
 .port-media-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#c5d3cd;background:#121918;font-size:11px;padding:15px;text-align:center}
 .port-wait-mark{display:grid;place-items:center;width:44px;height:44px;border:1px solid #7bb49744;border-radius:15px;color:#8dd4b4;font-size:28px;font-weight:500}
 .port-pane-bottom{display:flex;align-items:center;gap:9px;flex:none;min-height:32px;padding:4px 7px;border-top:1px solid var(--line);font-size:9px;color:var(--muted);white-space:nowrap}

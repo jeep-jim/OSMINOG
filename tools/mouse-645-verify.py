@@ -14,6 +14,11 @@ import sys
 import time
 
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 PHASES = (('write', '--mouse-645-smoke', 'MOUSE_645_UI_WRITE_PASS', 300),
           ('read', '--mouse-645-read', 'MOUSE_645_UI_NATIVE_PASS', 120))
 CAPTURES = {'mouse-645-account-light.png': '#mouse-account-intro',
@@ -107,7 +112,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     platform, arch = facts.get('platform'), facts.get('arch')
     paths = PureWindowsPath if platform == 'win32' else PurePosixPath
     need(expected_platform in (None, platform) and expected_arch in (None, arch), 'evidence belongs to another target')
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(platform)
          and (platform, arch) in (('darwin', 'arm64'), ('win32', 'x64'))
          and facts.get('packaged') is True and facts.get('physicalUserDeviceVerified') is False
          and facts.get('phase') == 'read' and facts.get('ok') is True
@@ -117,7 +122,7 @@ def verify(read, expected_platform=None, expected_arch=None):
          and written.get('write') == facts.get('write'), 'write phase was replaced')
     for key in ('schema', 'version', 'platform', 'arch', 'packaged', 'profile', 'pid', 'writePid'):
         need(written.get(key) == facts.get(key), 'native process identity changed')
-    need(processes.get('version') == VERSION and processes.get('platform') == platform
+    need(processes.get('version') == version_for(platform) and processes.get('platform') == platform
          and processes.get('arch') == arch and processes.get('profile') == facts.get('profile')
          and paths(facts.get('profile', '')).is_absolute()
          and paths(processes.get('executable', '')).is_absolute()
@@ -150,7 +155,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     for row in account:
         ui = row.get('ui', {})
         need(row.get('phase') == 'guest' and ui.get('accountOpen') is True and ui.get('settingsOpen') is True
-             and ui.get('profileVisible') is True and ui.get('settingsVersion') == 'v' + VERSION
+             and ui.get('profileVisible') is True and ui.get('settingsVersion') == 'v' + version_for(platform)
              and ui.get('settingsUpdateVisible') is True and ui.get('versionVisible') is False
              and ui.get('loginDisabled') is (not row.get('available')) and ui.get('sidebarOverflow') is False,
              'optional account or relocated version controls differ')
@@ -203,7 +208,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         R.shell_capture(read, capture, capture['filename'], CAPTURES[capture['filename']])
         if '-flash-' in capture['filename']:
             flash_pixels(read, capture)
-    return {'schema': 1, 'version': VERSION, 'status': 'PASS', 'platform': platform, 'arch': arch,
+    return {'schema': 1, 'version': version_for(platform), 'status': 'PASS', 'platform': platform, 'arch': arch,
             'checks': ['native-account-sidebar-and-lightweight-sync-disclosure', 'native-flash-sidebar-and-overlay-barrier',
                        'conditional-update-entry', 'native-appearance-distinct-process-roundtrip'],
             'captures': list(CAPTURES), 'physicalUserDeviceVerified': False}
@@ -243,8 +248,17 @@ def run(executable, directory, profile, env=None):
     directory.mkdir(parents=True, exist_ok=True)
     need(not profile.exists() or profile.is_dir() and not any(profile.iterdir()), 'a fresh isolated CI profile is required')
     profile.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if sys.platform == 'darwin':
+        # Only this freshly validated, owned fixture profile skips first launch.
+        control = profile / 'mouse-account'
+        control.mkdir(mode=0o700)
+        onboarding = control / 'onboarding.json'
+        with onboarding.open('x', encoding='utf-8') as stream:
+            json.dump({'v': 1, 'locale': 'ru', 'completed': True}, stream)
+            stream.write('\n')
+        onboarding.chmod(0o600)
     environment = {**(os.environ if env is None else env), 'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile)}
-    receipts = {'schema': 1, 'version': VERSION, 'platform': sys.platform, 'arch': 'x64' if sys.platform == 'win32' else 'arm64',
+    receipts = {'schema': 1, 'version': version_for(sys.platform), 'platform': sys.platform, 'arch': 'x64' if sys.platform == 'win32' else 'arm64',
                 'executable': str(executable), 'executableSha256': sha(executable.read_bytes()), 'profile': str(profile)}
     for phase, flag, marker, budget in PHASES:
         result = run_phase(executable, directory, environment, phase, flag, marker, budget)

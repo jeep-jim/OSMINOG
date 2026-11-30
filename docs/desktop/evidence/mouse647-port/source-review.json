@@ -1,0 +1,262 @@
+{
+  "schema": 1,
+  "status": "LOCAL_SOURCE_VERIFICATION",
+  "checkedAt": "2026-11-30T02:17:56.641438+00:00",
+  "scope": "Mouse 6.0.47 Mac Port implementation; no physical-device or installed-Mac acceptance claim",
+  "files": [
+    {
+      "path": "desktop/mouse-port.cjs",
+      "bytes": 36231,
+      "sha256": "55d38fb07cbd06236b5cb525bec38e883037a53ca29aa4531f191170deb4475a"
+    },
+    {
+      "path": "desktop/mouse-port-pairing.cjs",
+      "bytes": 18366,
+      "sha256": "39be25281c4f21f6a5a26665143dfa9b2bf35db03325f9a6b0757f667cf13717"
+    },
+    {
+      "path": "desktop/mouse-port-scrcpy.cjs",
+      "bytes": 7964,
+      "sha256": "0933d2ee3d2865b6df9fd7d06d8695ab1fdc1eaa4627612ec061c1444fe0ca57"
+    },
+    {
+      "path": "desktop/mouse-port-android.cjs",
+      "bytes": 25352,
+      "sha256": "2d3a252299d6b9bbdc72517aaded231693669c5eb2a57d237ecdacd29fdff881"
+    },
+    {
+      "path": "desktop/mouse-port-companion.cjs",
+      "bytes": 16194,
+      "sha256": "b518ad420cc4b7c746b9fc57d511f3dccd75b687cd7bf59d20bca5b9c6c03687"
+    },
+    {
+      "path": "desktop/mouse-port-files.cjs",
+      "bytes": 6243,
+      "sha256": "6e443dc002ad515c32c53ad76538fa965700c32c9c8327b818e541adc8b60dde"
+    },
+    {
+      "path": "desktop/mouse-port-install.cjs",
+      "bytes": 3639,
+      "sha256": "2ec87f8276bcdda501e890da5756e7581a4e7c5f67e59d4670036701ee0d4dc0"
+    },
+    {
+      "path": "desktop/mouse/port-ui.js",
+      "bytes": 69714,
+      "sha256": "4cb4c916b3c041cce06a69bf0fdbe4a93162ab1337fc53d5cfe70857cbf5eab2"
+    },
+    {
+      "path": "desktop/mouse/port.css",
+      "bytes": 23869,
+      "sha256": "c68b15c7586d094818678087e15e3ca2b06a6ac0e160d3ee5687e28b3e59972a"
+    },
+    {
+      "path": "desktop/mouse/port-android.js",
+      "bytes": 12607,
+      "sha256": "e4194a9a654f8cd5fcdc455eeabb16302afa2264c3c840bd0728d5830db4903a"
+    },
+    {
+      "path": "desktop/mouse/port-data.js",
+      "bytes": 22341,
+      "sha256": "fd7a1ef0f6af3ab184a603cdbc180d1cc4a62bfa2aa75fac0a574a1c408abe48"
+    },
+    {
+      "path": "desktop/port-vendor/toolchain.json",
+      "bytes": 2509,
+      "sha256": "4c6be40de0e6af4314b3f613ce0d341e2e346b1b6d17b1afb4c5b1ceab0e2210"
+    },
+    {
+      "path": "desktop/port-vendor/scrcpy-LICENSE.txt",
+      "bytes": 11388,
+      "sha256": "fbcdf36ffe4b4b529ada47a3a4bba0003470771390c86c478d7a75c3c64f1f4d"
+    },
+    {
+      "path": "docs/desktop/port-companion-protocol.md",
+      "bytes": 10276,
+      "sha256": "0b935f0f6c8db36861af06efb9f0e886f3ccb182f39af60f69041baf9909e0e2"
+    },
+    {
+      "path": "desktop/mouse-port-scrcpy.test.cjs",
+      "bytes": 5050,
+      "sha256": "1c7a02556ffd148967c1fc951357c7b615ff8ab42fe3cb70558a56805a479d80"
+    },
+    {
+      "path": "desktop/mouse-port-android.test.cjs",
+      "bytes": 7378,
+      "sha256": "5e7e074dd563ca35a11ce38b8e59b9b5ceda919f84dbad458f6456bb49fd17aa"
+    },
+    {
+      "path": "desktop/mouse-port-video.test.cjs",
+      "bytes": 5696,
+      "sha256": "c1ab41118fc8756ed2227f3a66c479871356527340050d4d5a7e270c56fe1688"
+    },
+    {
+      "path": "desktop/mouse-port-direct.test.cjs",
+      "bytes": 13675,
+      "sha256": "2adbc84672c0288c33b14e3dcce79aed0893858149312fbe93f95386a1f82c0d"
+    },
+    {
+      "path": "desktop/mouse-port-companion.test.cjs",
+      "bytes": 8021,
+      "sha256": "1409846b4ac1beb61f3668447e325e3e3888fb8948141814328e9768c7b56936"
+    },
+    {
+      "path": "desktop/mouse-port-files.test.cjs",
+      "bytes": 7938,
+      "sha256": "a310213cc06e587affd17a391cb8d4692a0050137a9fe255e56d5f3ae8c3b7c1"
+    },
+    {
+      "path": "desktop/mouse-port-install.test.cjs",
+      "bytes": 5706,
+      "sha256": "3081fa491b2c7163d34140a4c1af49dbd4e6db2941900a67dbc8ca83d898f2a4"
+    },
+    {
+      "path": "desktop/mouse-port-data.test.cjs",
+      "bytes": 13457,
+      "sha256": "8736c966e2a3bb999acc6db5e7db352c6834d34742adac89ae23f08f060bb4a8"
+    }
+  ],
+  "tests": {
+    "command": "node --test desktop/mouse-port*.test.cjs",
+    "total": 152,
+    "passed": 151,
+    "failed": 0,
+    "skipped": 1,
+    "skip": "SDK apksigner oracle requires the Android SDK and actual companion artifact; local SDK unavailable",
+    "rawLogSHA256": "4acd8156296a7c93c514bb698b4e17d852102a7633403e68b539812c7ef0a9a8"
+  },
+  "chromiumUI": {
+    "pass": true,
+    "browser": "151.0.7922.34",
+    "sandbox": true,
+    "fixture": "shipped Port UI/CSS in owned shell skeleton",
+    "media": "real animated canvas MediaStream; no physical phone or macOS TCC proof",
+    "reports": [
+      {
+        "name": "real-dialog-layout-and-unavailable-QR",
+        "pass": true,
+        "layout": {
+          "left": 270,
+          "right": 1170,
+          "top": 39.859375,
+          "bottom": 920.140625,
+          "width": 1440,
+          "height": 960,
+          "scrollWidth": 900,
+          "clientWidth": 900
+        }
+      },
+      {
+        "name": "locale-method-dark-and-minimum-Mac-viewport",
+        "pass": true,
+        "narrow": {
+          "client": 752,
+          "scroll": 752,
+          "rect": {
+            "x": 24,
+            "y": 26,
+            "width": 752,
+            "height": 548,
+            "top": 26,
+            "right": 776,
+            "bottom": 574,
+            "left": 24
+          }
+        }
+      },
+      {
+        "name": "actual-video-first-frame-ACK-persistent-reparent-and-measured-FPS",
+        "pass": true,
+        "first": {
+          "captures": [
+            {
+              "options": {
+                "video": true,
+                "audio": false
+              },
+              "userActive": true
+            }
+          ],
+          "select": {
+            "action": "select-source",
+            "args": {
+              "sourceId": "window:101:0"
+            },
+            "userActive": true
+          },
+          "size": [
+            360,
+            640
+          ],
+          "trackState": "live"
+        },
+        "stats": {
+          "width": 360,
+          "height": 640,
+          "fps": 30.5,
+          "measuredAt": 1520.2
+        }
+      },
+      {
+        "name": "explicit-disconnect-stops-live-track",
+        "pass": true
+      },
+      {
+        "name": "older-pairing-response-cannot-erase-new-capture",
+        "pass": true
+      },
+      {
+        "name": "late-MediaStream-after-privacy-and-unlock-is-stopped",
+        "pass": true
+      },
+      {
+        "name": "late-selection-after-privacy-does-not-request-media",
+        "pass": true
+      },
+      {
+        "name": "capture-denial-remains-visible-and-disconnected",
+        "pass": true
+      },
+      {
+        "name": "QR-is-only-rendered-from-active-unexpired-backend-payload",
+        "pass": true,
+        "qr": {
+          "width": 164,
+          "height": 164
+        },
+        "payloadSynthetic": true
+      },
+      {
+        "name": "UI-disposal-and-browser-console",
+        "pass": true,
+        "pageErrors": []
+      }
+    ],
+    "hashes": {
+      "port-ui.js": "4cb4c916b3c041cce06a69bf0fdbe4a93162ab1337fc53d5cfe70857cbf5eab2",
+      "port-session.js": "80023378e599d43cdace9d8009d11c8309aaa987ba386e0ea4b2712b5e849271",
+      "port.css": "c68b15c7586d094818678087e15e3ca2b06a6ac0e160d3ee5687e28b3e59972a"
+    },
+    "screenshots": [
+      "port-dark-1440.png",
+      "port-dark-800-en.png",
+      "port-light-1440.png",
+      "port-live-grid.png"
+    ]
+  },
+  "coverage": [
+    "scrcpy 5.0.1 exact framed protocol and control encoders",
+    "owned real loopback TCP adapter fixtures and stale capture cleanup",
+    "WebCodecs lifecycle/Annex-B SPS+PPS with decoder doubles",
+    "P256 ECDH, matching SAS, AES-GCM sequence binding against an independent Node peer",
+    "real filesystem grants, durable block writes/full hash, no overwrite and cancellation",
+    "installer exact unsigned/signed hash checks before signing/install and cancellation cleanup",
+    "shipped Flash Transfer with deterministic RTC scheduling doubles; direct-route, consent, manifest and late-file cleanup gates",
+    "real Chromium fallback MediaStream/UI with native API doubles"
+  ],
+  "limits": [
+    "No Android hardware or installed companion test in this Linux environment.",
+    "No native macOS TCC, display capture or Apple system authentication proof in this local receipt.",
+    "The separate portable Mac/Android RTC browser attempt produced zero ICE candidates here and did not pass; a real-network CI/device result is still required.",
+    "The iPhone path remains explicit receiver-window capture where macOS offers it; no arbitrary iOS input/notification adapter is claimed."
+  ]
+}

@@ -9,7 +9,8 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 
-const VERSION = '6.0.46';
+const versionFor = platform => platform === 'darwin' ? '6.0.47' : '6.0.46';
+const VERSION = versionFor(process.platform);
 const FLAG = '--mouse-645-account-smoke';
 const STAGE_FILE = 'mouse-645-account-stage.json';
 const COOKIE = 'mouse645_profile';
@@ -453,9 +454,102 @@ async function captureWriterFailure({failed, index, globalCapture, win, screen, 
     display: {id: display.id, bounds: display.bounds, workArea: display.workArea, scaleFactor: display.scaleFactor}, ...geometry};
 }
 
-async function recordStartupGuard({app, profileContext, accountState}) {
+function ownedGuardFile(filename, base) {
+  assert.ok(inside(base, filename));
+  const stat = fs.lstatSync(filename);
+  assert.ok(stat.isFile() && !stat.isSymbolicLink() && stat.nlink === 1 && stat.size > 0 && stat.size <= 32 * 1024 * 1024);
+  return {path: filename, bytes: stat.size, sha256: sha(fs.readFileSync(filename))};
+}
+async function recordInteractiveStartupGuard({app, profileContext, accountState, gate, onboarding}) {
+  const {BrowserWindow, webContents} = require('electron');
+  const {pathToFileURL} = require('node:url');
+  const {readPrivateJSON, writePrivateJSON} = require('./mouse-profile-context.cjs');
+  const staged = await readPrivateJSON(path.join(profileContext.base, STAGE_FILE), 8192);
+  assert.equal(process.platform, 'darwin');
+  assert.ok(staged?.index === 12 && staged.device === 1 && staged.fixtureOnly === true);
+  const output = path.resolve(process.env.MOUSE_645_ACCOUNT_OUTPUT || '');
+  assert.equal(output, staged.output); assert.ok(path.isAbsolute(staged.output));
+  const marker = await readPrivateJSON(profileContext.marker, 4096), began = Date.now();
+  const entry = pathToFileURL(path.join(__dirname, 'mouse/welcome.html')).href;
+  assert.equal(gate.webContents.getURL(), entry); assert.equal(gate.webContents.session.isPersistent(), false);
+  assert.equal(BrowserWindow.getAllWindows().length, 1); assert.equal(BrowserWindow.getAllWindows()[0], gate);
+  assert.equal(webContents.getAllWebContents().filter(value => value.id !== gate.webContents.id).length, 0);
+  const previous = await readPrivateJSON(path.join(output, reportName(11)), 1024 * 1024);
+  const accountDirectory = profileContext.directoryFor(2);
+  assert.equal(previous.userData, accountDirectory);
+  assert.ok(inside(accountDirectory, previous.sessionStoragePath));
+  const cookieFile = [path.join(previous.sessionStoragePath, 'Cookies'), path.join(previous.sessionStoragePath, 'Network', 'Cookies')].find(filename => fs.existsSync(filename));
+  assert.ok(cookieFile, 'The protected account cookie store is retained before explicit guest selection');
+  const retainedFiles = {privateMarker: ownedGuardFile(path.join(accountDirectory, PRIVATE_FILE), accountDirectory), cookies: ownedGuardFile(cookieFile, accountDirectory)};
+  const state = onboarding.state();
+  assert.equal(state.blocked, true); assert.equal(state.access.allowed, false); assert.equal(state.access.accountId, 2);
+  const value = {schema: 1, runId: staged.runId, index: 12, pid: process.pid,
+    version: app.getVersion(), platform: process.platform, arch: process.arch, packaged: app.isPackaged,
+    executable: process.execPath, executableSha256: sha(await fsp.readFile(process.execPath)),
+    profileBase: path.resolve(profileContext.base), blockedAccountId: profileContext.active,
+    selectedAccountId: marker.accountId, guestIsolated: marker.guestIsolated, guestGeneration: marker.guestGeneration,
+    guestDirectory: profileContext.directoryFor(null), phase: accountState.phase, accountId: accountState.accountId,
+    credentialsPresent: fs.existsSync(path.join(profileContext.control, 'session.json')),
+    windowCount: 1, nonGateWebContents: 0, gateWebContentsId: gate.webContents.id,
+    gateURL: entry, gateSessionPersistent: false, mode: 'explicit-native-guest',
+    blocked: true, accessAllowed: false, retainedFiles, startedAt: began};
+  assert.equal(value.version, VERSION); assert.equal(value.packaged, true);
+  assert.equal(value.blockedAccountId, 2); assert.equal(value.selectedAccountId, 2);
+  assert.equal(value.guestIsolated, true); assert.equal(value.phase, 'guest');
+  assert.equal(value.accountId, null); assert.equal(value.credentialsPresent, false);
+  process.once('exit', code => {
+    try {
+      const stat = fs.lstatSync(profileContext.marker); assert.ok(stat.isFile() && !stat.isSymbolicLink());
+      const selected = JSON.parse(fs.readFileSync(profileContext.marker, 'utf8'));
+      fs.writeFileSync(path.join(output, reportName(12, '-guard-exit')), JSON.stringify({schema: 1,
+        runId: staged.runId, index: 12, pid: process.pid, code, endedAt: Date.now(), executableSha256: value.executableSha256,
+        selectedAccountId: selected.accountId, guestGeneration: selected.guestGeneration, guestIsolated: selected.guestIsolated,
+        guestDirectory: path.join(profileContext.base, 'mouse-guests', selected.guestGeneration),
+        actionSha256: sha(fs.readFileSync(path.join(output, reportName(12, '-guard-action')))),
+        retainedFiles: {privateMarker: ownedGuardFile(retainedFiles.privateMarker.path, accountDirectory), cookies: ownedGuardFile(retainedFiles.cookies.path, accountDirectory)}}) + '\n', {mode: 0o600});
+    } catch { /* Missing or incomplete evidence is rejected by the reader. */ }
+  });
+  await writePrivateJSON(path.join(output, reportName(12, '-guard')), value);
+  const observedDeadline = began + 18000;
+  let observed;
+  do {
+    observed = await readPrivateJSON(path.join(output, reportName(12, '-guard-observed')), 4096);
+    if (observed?.pid === process.pid && observed.runId === staged.runId) break;
+    await sleep(40);
+  } while (Date.now() < observedDeadline);
+  assert.ok(observed?.pid === process.pid && observed.runId === staged.runId, 'The external coordinator observed the real welcome PID');
+  const until = async (check, label) => { const deadline = Math.min(began + 24000, Date.now() + 12000);
+    do { const result = await check(); if (result) return result; await sleep(40); } while (Date.now() < deadline);
+    throw Error('Account startup gate timeout: ' + label); };
+  const js = source => gate.webContents.executeJavaScript(source);
+  app.focus({steal: true}); if (gate.isMinimized()) gate.restore(); gate.show(); gate.focus(); gate.webContents.focus();
+  await until(async () => gate.isVisible() && gate.isFocused() && gate.webContents.isFocused()
+    && await js('globalThis.MouseWelcome?.isOpen()===true&&document.visibilityState==="visible"&&document.hasFocus()'), 'visible welcome-only renderer');
+  await js('(' + require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString() + ')()');
+  const nativeInput = require('./mouse-native-menu.node'), ledger = [], originalGuest = onboarding.onGuest;
+  let release, reject, entered = null;
+  const permit = new Promise((resolve, fail) => { release = resolve; reject = fail; }); permit.catch(() => {});
+  // Hold only the CI transition after the real renderer event until its exact
+  // trusted click is durable. No product state or authorization is fabricated.
+  onboarding.onGuest = async detail => { entered = detail; await permit; return originalGuest.call(onboarding, detail); };
+  try {
+    const input = await postNativeClick({selector: '[data-ob="guest"]', win: gate, nativeInput, js, until, ledger});
+    await until(() => entered?.reason === 'guest' && entered.preserveExisting === true, 'explicit guest callback');
+    assert.equal((await readPrivateJSON(profileContext.marker, 4096)).accountId, 2, 'No selector change precedes the explicit trusted choice');
+    const action = {schema: 1, runId: staged.runId, index: 12, pid: process.pid,
+      executableSha256: value.executableSha256, entrySha256: sha(fs.readFileSync(path.join(output, reportName(12, '-guard-entry')))),
+      mode: 'explicit-native-guest', selectedAccountIdBeforeTransition: 2, nonGateWebContents: webContents.getAllWebContents().filter(wc => wc.id !== gate.webContents.id).length,
+      gateWebContentsId: gate.webContents.id, nativeInputs: ledger, action: entered.reason,
+      startedAt: began, completedAt: Date.now(), callbackBlockedUntilTrustedReceipt: true};
+    assert.equal(action.nonGateWebContents, 0); assert.ok(input.observedAt <= action.completedAt);
+    await writePrivateJSON(path.join(output, reportName(12, '-guard-action')), action); release();
+  } catch (error) { reject(error); throw error; }
+  finally { onboarding.onGuest = originalGuest; }
+}
+async function recordStartupGuard({app, profileContext, accountState, gate, onboarding}) {
   if (process.env.CI !== 'true' || !path.isAbsolute(process.env.MOUSE_TEST_PROFILE || '')
     || !process.argv.includes(FLAG)) return;
+  if (gate) return recordInteractiveStartupGuard({app, profileContext, accountState, gate, onboarding});
   const {readPrivateJSON, writePrivateJSON} = require('./mouse-profile-context.cjs');
   const staged = await readPrivateJSON(path.join(profileContext.base, STAGE_FILE), 8192);
   if (!staged || staged.index !== 12 || staged.device !== 1 || !staged.fixtureOnly) {
@@ -1056,6 +1150,7 @@ async function smoke(ctx) {
 }
 
 module.exports = smoke;
+module.exports.versionFor = versionFor;
 module.exports.constants = {VERSION, FLAG, STAGE_FILE, COOKIE, PRIVATE_KEY, PRIVATE_FILE, PASSWORDS, FIXTURES, STAGES};
 module.exports.reportName = reportName;
 module.exports.verifyRecoveryClipboard = verifyRecoveryClipboard;

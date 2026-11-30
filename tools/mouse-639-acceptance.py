@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently read 6.0.46 native AdBlock evidence, HTTP hits and OS PNGs.
+"""Independently read Mac 6.0.47 / Windows 6.0.46 native AdBlock evidence, HTTP hits and OS PNGs.
 
 The two cache records are labelled synthetic fixtures. This verifies production
 request interception and persistence, not coverage of live advertising lists.
@@ -18,6 +18,11 @@ _spec = importlib.util.spec_from_file_location('mouse639_pixels', Path(__file__)
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 PREFIX = '/mouse-adblock-fixture/'
 SCRIPT = {'allowed': '/* Mouse639 owned allowed script */ globalThis.mouse639.executed.allowed++;',
           'advertising': '/* Mouse639 owned advertising script */ globalThis.mouse639.executed.advertising++;'}
@@ -205,7 +210,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         need(isinstance(value, dict), 'native evidence must be an object')
         return value
     facts, written, processes = (load(name) for name in ('mouse-639-adblock.json', 'mouse-639-adblock-write.json', 'mouse-639-adblock-processes.json'))
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('ok') is True and facts.get('restored') is True and facts.get('awaitingRestart') is False, 'native acceptance did not finish both processes')
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(facts.get('platform')) and facts.get('ok') is True and facts.get('restored') is True and facts.get('awaitingRestart') is False, 'native acceptance did not finish both processes')
     need(facts.get('packaged') is True and facts.get('profileIsolated') is True and facts.get('physicalUserDeviceVerified') is False
          and facts.get('fixture') == 'synthetic-cache-and-loopback-http', 'installed profile or fixture scope differs')
     platform, arch = facts.get('platform'), facts.get('arch')
@@ -217,7 +222,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         need(written.get(key) == facts.get(key), 'read process rewrote first-process evidence: ' + key)
     need(P.integer(facts.get('pid'), 1) and P.integer(facts.get('restart', {}).get('pid'), 1) and facts['pid'] != facts['restart']['pid'], 'two distinct native PIDs are required')
     seed = load('mouse-639-adblock-cache.json')
-    need(seed.get('schema') == 1 and seed.get('version') == VERSION and seed.get('synthetic') is True and seed.get('purpose') == 'isolated-installed-adblock-smoke'
+    need(seed.get('schema') == 1 and seed.get('version') == version_for(facts.get('platform')) and seed.get('synthetic') is True and seed.get('purpose') == 'isolated-installed-adblock-smoke'
          and seed.get('profile') == facts['profile'] and processes.get('cacheSeedSha256') == digest(raw('mouse-639-adblock-cache.json')), 'synthetic cache provenance differs')
     rows = seed.get('records', [])
     need(len(rows) == 2 and {row.get('source') for row in rows} == {'easylist', 'ruadlist'}, 'two labelled synthetic records are required')
@@ -269,7 +274,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         http_raw = raw(http_name)
         need(part.get('http') == {'file': http_name, 'sha256': digest(http_raw)}, 'raw server log hash differs')
         server = json.loads(http_raw)
-        need(server.get('schema') == 1 and server.get('synthetic') is True and server.get('version') == VERSION and server.get('pid') == pid and server.get('origin') == part['origin'], 'server log came from another fixture process')
+        need(server.get('schema') == 1 and server.get('synthetic') is True and server.get('version') == version_for(facts.get('platform')) and server.get('pid') == pid and server.get('origin') == part['origin'], 'server log came from another fixture process')
         hits = server.get('hits', [])
         need(isinstance(hits, list) and hits, 'server saw no actual HTTP requests')
         for sequence, hit in enumerate(hits, 1):
@@ -338,7 +343,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
             tokens = {case['token'] for case in cases}
         need(all(hit['token'] in tokens for hit in hits), 'server log contains an unbound probe request')
     need(facts.get('cleanup', {}).get('restored') is True, 'owned profile fixture cleanup failed')
-    return {'ok': True, 'version': VERSION, 'platform': platform, 'arch': arch, 'scope': 'synthetic cached filters, real HTTP requests and installed native UI',
+    return {'ok': True, 'version': version_for(facts.get('platform')), 'platform': platform, 'arch': arch, 'scope': 'synthetic cached filters, real HTTP requests and installed native UI',
             'syntheticFilters': True, 'cases': accepted_cases, 'processes': {'writePid': facts['pid'], 'readPid': facts['restart']['pid']},
             'cache': {'lists': 2, 'records': cache_records}, 'artifacts': [artifacts[name] for name in sorted(artifacts)]}
 

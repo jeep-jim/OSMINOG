@@ -40,12 +40,12 @@ test('startup diagnostics preserve relaunch and known crypto failures without ex
 test('startup log collection stays inside owned profile logs and refuses linked log files', async t => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(),'mouse-645-startup-'));t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
   const profile=path.join(base,'profile'),output=path.join(base,'output'),account=path.join(profile,'mouse-accounts','2');
-  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY 6.0.46\nsecret=not-exported');
+  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY ' + smoke.constants.VERSION + '\nsecret=not-exported');
   fs.writeFileSync(path.join(profile,'Local State'),'secret-state-never-read');
   const outside=path.join(base,'outside.log');fs.writeFileSync(outside,'MOUSE_APP_QUIT\n');fs.symlinkSync(outside,path.join(account,'mouse-startup.log'));
   const report=await S.collectStartupLogs([profile],output,'fixture-run');
   assert.equal(report.diagnosticOnly,true);assert.equal(report.logs.length,2);
-  assert.deepEqual(report.logs[0].events,['MOUSE_READY 6.0.46']);assert.equal(report.logs[1].unavailable,true);
+  assert.deepEqual(report.logs[0].events,['MOUSE_READY ' + smoke.constants.VERSION]);assert.equal(report.logs[1].unavailable,true);
   const saved=fs.readFileSync(path.join(output,'mouse-645-account-startup-diagnostics.json'),'utf8');
   assert.ok(!saved.includes('secret'));assert.ok(!saved.includes('MOUSE_APP_QUIT'));assert.ok(!saved.includes('Local State'));
 });
@@ -374,13 +374,43 @@ test('account acceptance rejects leaked cookies, local content, incorrect guest 
 });
 test('account acceptance rejects pre-window account exposure, forged account certificates and missing recovery acknowledgement', () => {
   for (const [name, edit] of [
-    [smoke.reportName(12, '-guard'), value => { value.windowCount = 1; }],
+    [smoke.reportName(12, '-guard'), value => { value.windowCount = 2; }],
     [smoke.reportName(12, '-guard'), value => { value.phase = 'authenticated'; }],
     [smoke.reportName(1), value => { value.certificate.signature = Buffer.alloc(64).toString('base64'); }],
     [smoke.reportName(0), value => { value.registration.recoveryShown = false; }],
     [smoke.reportName(1), value => { value.credentials.realSafeStorage = false; }],
     [smoke.reportName(8), value => { value.profile.avatarSha256 = null; }]
   ]) { const fixture = envelope(); fixture.edit(name, edit); assert.throws(() => S.verify(fixture.read), undefined, name); }
+});
+test('Mac startup guard requires one explicit trusted guest action and preserves protected bytes even when all receipt hashes are rebound', () => {
+  const guardName = smoke.reportName(12, '-guard'), entryName = smoke.reportName(12, '-guard-entry');
+  const actionName = smoke.reportName(12, '-guard-action'), exitName = smoke.reportName(12, '-guard-exit');
+  const digest = value => createHash('sha256').update(value).digest('hex');
+  for (const [name, edit] of [
+    [guardName, value => { value.selectedAccountId = null; }],
+    [guardName, value => { value.nonGateWebContents = 1; }],
+    [guardName, value => { value.gateSessionPersistent = true; }],
+    [guardName, value => { value.accessAllowed = true; }],
+    [guardName, value => { value.gateURL = value.gateURL.replace('welcome.html', 'index.html'); }],
+    [actionName, value => { value.nativeInputs[0].events[0].trusted = false; }],
+    [actionName, value => { value.nativeInputs.push(structuredClone(value.nativeInputs[0])); }],
+    [actionName, value => { value.nativeInputs[0].webContentsId++; }],
+    [actionName, value => { value.selectedAccountIdBeforeTransition = null; }],
+    [actionName, value => { value.callbackBlockedUntilTrustedReceipt = false; }],
+    [actionName, value => { value.nativeInputs[0].at = value.startedAt; }],
+    [exitName, value => { value.retainedFiles.cookies.sha256 = '0'.repeat(64); }],
+    [exitName, value => { value.selectedAccountId = 2; }]
+  ]) {
+    const fixture = envelope(); fixture.edit(name, edit);
+    // Keep byte/provenance hashes coherent so these are actual behavioral
+    // rejections rather than an incidental mismatch between duplicated JSON.
+    fixture.files.set(entryName, Buffer.from(fixture.read(guardName)));
+    const entrySHA = digest(fixture.read(entryName));
+    fixture.edit(smoke.reportName(12, '-guard-observed'), value => { value.entrySha256 = entrySHA; });
+    fixture.edit(actionName, value => { value.entrySha256 = entrySHA; });
+    fixture.edit(exitName, value => { value.actionSha256 = digest(fixture.read(actionName)); });
+    assert.throws(() => S.verify(fixture.read), undefined, name);
+  }
 });
 test('account acceptance requires distinct real process/exit bindings and pinned loopback service', () => {
   for (const [name, edit] of [

@@ -14,6 +14,11 @@ _spec = importlib.util.spec_from_file_location('mouse643_native_pixels', Path(__
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 TOKENS = ('native643-mac-chrome-and-tab-shapes', 'native643-search-suggestions-and-address-tools',
           'native643-real-page-theme-and-restart')
 PLATFORMS = {'darwin': 'arm64', 'win32': 'x64'}
@@ -461,7 +466,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     need(platform in PLATFORMS and arch == PLATFORMS[platform]
          and expected_platform in (None, platform) and expected_arch in (None, arch), 'unsupported or mismatched643 platform/architecture')
     absolute_path = PureWindowsPath if platform == 'win32' else PurePosixPath
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('packaged') is True
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(facts.get('platform')) and facts.get('packaged') is True
          and facts.get('physicalUserDeviceVerified') is False and facts.get('phase') == 'read' and facts.get('ok') is True
          and facts.get('writeComplete') is True and facts.get('awaitingRestart') is False and type(pid) is int and pid > 0
          and facts.get('writePid') == pid and absolute_path(facts.get('profile', '')).is_absolute(), 'not completed installed643 evidence')
@@ -472,7 +477,7 @@ def verify(read, expected_platform=None, expected_arch=None):
     for row in (facts, written):
         need(not any(row.get(key) for key in ('error', 'restoreError', 'cleanupError'))
              and row.get('cleanup', {}).get('restored') is True and row['cleanup'].get('desktopStateRestored') is True, 'native fixture cleanup failed')
-    need(processes.get('schema') == 1 and processes.get('version') == VERSION and processes.get('platform') == platform
+    need(processes.get('schema') == 1 and processes.get('version') == version_for(facts.get('platform')) and processes.get('platform') == platform
          and processes.get('arch') == arch and processes.get('profile') == facts['profile']
          and absolute_path(processes.get('executable', '')).is_absolute()
          and re.fullmatch('[a-f0-9]{64}', processes.get('executableSha256', ''))
@@ -571,7 +576,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         need(value.get('pid') == phase_pid, 'native capture belongs to another process')
         if platform == 'win32': window_reference(value, phase_pid, bound)
     checks = (('native643-windows-chrome-and-tab-shapes',) + TOKENS[1:]) if platform == 'win32' else TOKENS
-    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': platform, 'arch': arch,
+    return {'schema': 1, 'version': version_for(facts.get('platform')), 'ok': True, 'platform': platform, 'arch': arch,
             'processes': {'writePid': pid, 'readPid': restart['pid']}, 'nativeCaptures': list(CAPTURES),
             'checks': list(checks), 'externalSearchProviderVerified': False, 'physicalUserDeviceVerified': False,
             'artifacts': sorted(artifacts.values(), key=lambda item: item['file'])}

@@ -3,6 +3,23 @@ import hashlib,importlib.util,json,os,pathlib,subprocess,sys,time
 exe=pathlib.Path(sys.argv[1]).resolve()
 if not exe.is_file():raise SystemExit('Packaged Mouse executable missing')
 root=pathlib.Path(os.environ['RUNNER_TEMP'])/'mouse-profiles';root.mkdir(exist_ok=True)
+def seed_completed_onboarding(profile):
+ # This verifier owns descendants of RUNNER_TEMP/mouse-profiles only. The
+ # separate647 welcome fixture intentionally receives no completed seed.
+ profile=pathlib.Path(profile)
+ if profile.is_symlink() or not profile.resolve().is_relative_to(root.resolve()) or profile.resolve()==root.resolve():raise RuntimeError('Unowned retained onboarding profile')
+ profile.mkdir(parents=True,exist_ok=True,mode=0o700)
+ control=profile/'mouse-account'
+ if control.is_symlink():raise RuntimeError('Linked onboarding control directory')
+ control.mkdir(exist_ok=True,mode=0o700)
+ filename=control/'onboarding.json'
+ if filename.is_symlink():raise RuntimeError('Linked onboarding fixture')
+ expected={'v':1,'locale':'ru','completed':True}
+ if filename.exists():
+  if json.loads(filename.read_text(encoding='utf-8'))!=expected:raise RuntimeError('Retained onboarding fixture changed')
+  return
+ with filename.open('x',encoding='utf-8') as stream:json.dump(expected,stream);stream.write('\n')
+ filename.chmod(0o600)
 def sample_native_exit(process,log_path,deadline):
  # Sample only this verifier's still-running child. Each command is bounded
  # inside the existing deadline; failures are diagnostic and cannot pass a gate.
@@ -25,6 +42,7 @@ def sample_native_exit(process,log_path,deadline):
     except (OSError,subprocess.TimeoutExpired) as error:print(type(error).__name__,str(error),flush=True,file=state)
  except OSError:return
 def run_logged(args,env,log_path,timeout,*,completion_timeout=30,sample_after=5):
+ if env.get('MOUSE_TEST_PROFILE'):seed_completed_onboarding(env['MOUSE_TEST_PROFILE'])
  # Keep failure output even when a native process times out. A regular file
  # also avoids waiting for inherited stdout pipes after the main app exits.
  with log_path.open('w') as log:
@@ -106,7 +124,7 @@ for phase,flag,marker,budget in [('write','--mouse-637-features-smoke','MOUSE_63
   retained=pathlib.Path('mouse-637-features-write.json');retained.write_bytes(receipt.read_bytes());receipt=retained
  feature_processes[phase].update(report=receipt.name,reportSha256=hashlib.sha256(receipt.read_bytes()).hexdigest())
 feature_file=pathlib.Path('mouse-637-features.json');features=json.loads(feature_file.read_text(encoding='utf-8'))
-if not (features.get('ok') is True and features.get('restored') is True and features.get('version')=='6.0.46' and features.get('pid')==feature_processes['write']['pid'] and features.get('restart',{}).get('pid')==feature_processes['read']['pid'] and features['pid']!=features['restart']['pid']):raise SystemExit('Mouse637 feature restoration did not use two actual processes')
+if not (features.get('ok') is True and features.get('restored') is True and features.get('version')=='6.0.47' and features.get('pid')==feature_processes['write']['pid'] and features.get('restart',{}).get('pid')==feature_processes['read']['pid'] and features['pid']!=features['restart']['pid']):raise SystemExit('Mouse637 feature restoration did not use two actual processes')
 feature_processes['reportSha256']=hashlib.sha256(feature_file.read_bytes()).hexdigest()
 pathlib.Path('mouse-637-features-processes.json').write_text(json.dumps(feature_processes,indent=2)+'\n',encoding='utf-8')
 settings_spec=importlib.util.spec_from_file_location('mouse640_settings',pathlib.Path(__file__).with_name('mouse-640-settings-acceptance.py'))
@@ -127,13 +145,14 @@ for mode,markers in [('--mouse-smoke-write',['MOUSE_REAL_HORIZONTAL_VERTICAL_DRA
  result,output=run_logged([str(exe),mode,'--mouse-init-race'],env,pathlib.Path(mode.lstrip('-')+'.log'),600 if mode=='--mouse-smoke-write' else 480)
  if result.returncode or not all(marker in output for marker in markers) or 'MOUSE_ARM64_SMOKE_PASS' not in output:raise SystemExit('Packaged verification failed: '+mode)
 env={**os.environ,'CI':'true','MOUSE_TEST_PROFILE':str(root/'ordinary')}
+seed_completed_onboarding(root/'ordinary')
 with open('mouse-normal-launch.log','w') as log:
  p=subprocess.Popen([str(exe)],env=env,stdout=log,stderr=subprocess.STDOUT)
  try:
   for _ in range(300):
    if p.poll() is not None:raise RuntimeError('Ordinary launch exited')
    f=root/'ordinary'/'mouse-startup.log'
-   if f.exists() and 'MOUSE_READY 6.0.46' in f.read_text():break
+   if f.exists() and 'MOUSE_READY 6.0.47' in f.read_text():break
    time.sleep(.1)
   else:raise RuntimeError('Ordinary launch timed out')
   time.sleep(2)
@@ -146,6 +165,7 @@ with open('mouse-normal-launch.log','w') as log:
 import json
 for mode in ['normal','fullscreen','quit','fullscreen-quit']:
  profile=root/('close-'+mode)
+ seed_completed_onboarding(profile)
  env={**os.environ,'CI':'true','MOUSE_TEST_PROFILE':str(profile)}
  r=subprocess.run([str(exe),'--mouse-close-test='+mode],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=45)
  pathlib.Path('mouse-close-'+mode+'.log').write_text(r.stdout);print(r.stdout,flush=True)
@@ -163,12 +183,12 @@ for mode,marker in [('--mouse-private-smoke','MOUSE_PRIVATE_MEMORY_ISOLATION_CLE
  if 'PRIVATE_SENTINEL_606_6f532' in (profile/'workspace.json').read_text():raise SystemExit('Private data leaked to profile')
  print('MOUSE_PRIVATE_PROCESS_EXIT_DISK_SCAN_PASS '+mode,flush=True)
 # Actual older app replacement, verified new startup and a preserved runner profile.
-candidates=[pathlib.Path('dist-mouse/Mouse-Browser-6.0.46-mac-arm64.dmg'),pathlib.Path('Mouse-Browser-6.0.46-mac-arm64.dmg')]
+candidates=[pathlib.Path('dist-mouse/Mouse-Browser-6.0.47-mac-arm64.dmg'),pathlib.Path('Mouse-Browser-6.0.47-mac-arm64.dmg')]
 dmg=next((p.resolve() for p in candidates if p.is_file()),None)
 installer=pathlib.Path('mouse-install-update.cjs').resolve()
 if not dmg or not installer.is_file():raise SystemExit('Native updater test inputs missing')
 button,button_output=run_logged([sys.executable,str(pathlib.Path(__file__).with_name('mouse-637-update-button.py')),str(dmg)],baseline_env,pathlib.Path('mouse-637-update-button.log'),720)
-if button.returncode or 'MOUSE_646_REAL_645_TO_646_UPDATE_BUTTON_PASS' not in button_output.splitlines():raise SystemExit('Actual published637 update buttons did not preserve the profile')
+if button.returncode or 'MOUSE_647_REAL_646_TO_647_UPDATE_BUTTON_PASS' not in button_output.splitlines():raise SystemExit('Actual published637 update buttons did not preserve the profile')
 subprocess.run([sys.executable,str(pathlib.Path(__file__).with_name('mouse-update-verify.py')),str(dmg),str(installer)],check=True,timeout=360)
 
 # Also preserve the actual current published637 profile with a narrow old/new
@@ -177,4 +197,4 @@ upgrade_log=pathlib.Path('mouse-637-upgrade.log')
 with upgrade_log.open('w') as stream:
  upgrade=subprocess.run([sys.executable,str(pathlib.Path(__file__).with_name('mouse-637-upgrade.py')),str(dmg)],stdout=stream,stderr=subprocess.STDOUT,text=True,timeout=480)
 upgrade_output=upgrade_log.read_text(errors='replace');print(upgrade_output,flush=True)
-if upgrade.returncode or 'MOUSE_646_REAL_645_TO_646_PROFILE_PASS' not in upgrade_output.splitlines():raise SystemExit('Real published636 profile upgrade failed')
+if upgrade.returncode or 'MOUSE_647_REAL_646_TO_647_PROFILE_PASS' not in upgrade_output.splitlines():raise SystemExit('Real published636 profile upgrade failed')

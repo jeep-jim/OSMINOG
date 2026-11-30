@@ -8,7 +8,7 @@ const {exportWorkspace} = require('../mouse-config-sync.cjs');
 const {validateSyncState} = require('../mouse-sync-schema.cjs');
 const L = require('../mouse/layout.js');
 const proof = require('../mouse-account-proof.cjs');
-const {constants: {VERSION, FLAG, STAGES, FIXTURES}, reportName} = require('../mouse-645-account-smoke.cjs');
+const {constants: {FLAG, STAGES, FIXTURES}, reportName, versionFor} = require('../mouse-645-account-smoke.cjs');
 const sha = value => createHash('sha256').update(value).digest('hex');
 const bytes = value => Buffer.from(JSON.stringify(value));
 function png(width = 256, height = 256) {
@@ -22,6 +22,7 @@ function png(width = 256, height = 256) {
 const syntheticProfileFrame = png(1024, 768);
 
 function envelope({platform = 'darwin', arch = platform === 'win32' ? 'x64' : 'arm64'} = {}) {
+  const VERSION = versionFor(platform);
   const files = new Map(), runId = randomBytes(16).toString('hex'), origin = 'http://127.0.0.1:39002';
   const paths = platform === 'win32' ? path.win32 : path.posix;
   const executable = platform === 'win32' ? 'C:\\Program Files\\Mouse\\Mouse Browser.exe' : '/Applications/Mouse.app/Contents/MacOS/Mouse', executableSha256 = sha('unit binary only');
@@ -180,11 +181,26 @@ function envelope({platform = 'darwin', arch = platform === 'win32' ? 'x64' : 'a
     profileBase: profiles[0], executable, executableSha256, blockedAccountId: 2, selectedAccountId: null, guestIsolated: true,
     guestGeneration: rows[12].guestGeneration, guestDirectory: rows[12].userData,
     phase: 'guest', accountId: null, credentialsPresent: false, windowCount: 0, startedAt: started + 11500};
+  if (platform === 'darwin') Object.assign(guard, {selectedAccountId: 2, guestGeneration: rows[11].guestGeneration,
+    guestDirectory: rows[11].guestDirectory, mode: 'explicit-native-guest', windowCount: 1, nonGateWebContents: 0,
+    gateWebContentsId: 412, gateSessionPersistent: false, blocked: true, accessAllowed: false,
+    gateURL: 'file:///Applications/Mouse.app/Contents/Resources/app.asar/mouse/welcome.html',
+    retainedFiles: {privateMarker: {path: paths.join(rows[11].userData, 'mouse-645-private-fixture.txt'), bytes: 64, sha256: sha('synthetic retained private marker')},
+      cookies: {path: paths.join(rows[11].sessionStoragePath, 'Cookies'), bytes: 4096, sha256: sha('synthetic retained encrypted cookies')}}});
   const guardBytes = bytes(guard); files.set(reportName(12, '-guard'), guardBytes); files.set(reportName(12, '-guard-entry'), guardBytes);
   files.set(reportName(12, '-guard-observed'), bytes({runId, index: 12, pid: guard.pid, executable,
     ...observation(guard.pid), entrySha256: sha(guardBytes), observedAt: guard.startedAt + 50}));
-  files.set(reportName(12, '-guard-exit'), bytes({schema: 1, runId, index: 12, pid: guard.pid, code: 0,
-    executableSha256, endedAt: guard.startedAt + 100}));
+  const guardExit = {schema: 1, runId, index: 12, pid: guard.pid, code: 0, executableSha256, endedAt: guard.startedAt + 100};
+  if (platform === 'darwin') {
+    const action = {schema: 1, runId, index: 12, pid: guard.pid, executableSha256, entrySha256: sha(guardBytes),
+      mode: 'explicit-native-guest', action: 'guest', selectedAccountIdBeforeTransition: 2, nonGateWebContents: 0,
+      gateWebContentsId: 412, callbackBlockedUntilTrustedReceipt: true, startedAt: guard.startedAt, completedAt: guard.startedAt + 80,
+      nativeInputs: controlInputs(['[data-ob="guest"]'], {...guard, startedAt: guard.startedAt + 60})};
+    const actionBytes = bytes(action); files.set(reportName(12, '-guard-action'), actionBytes);
+    Object.assign(guardExit, {actionSha256: sha(actionBytes), selectedAccountId: null, guestGeneration: rows[12].guestGeneration,
+      guestDirectory: rows[12].userData, guestIsolated: true, retainedFiles: guard.retainedFiles});
+  }
+  files.set(reportName(12, '-guard-exit'), bytes(guardExit));
   const launches = [[0, 6], [7, 9], [10, 12]].map(([first, last], index) => {
     const log = 'mouse-645-account-run-' + index + '.log', raw = Buffer.from('Synthetic unit receipt only\n'); files.set(log, raw);
     return {first, last, pid: rows[first].pid, exitCode: 0, executable, flag: FLAG, elapsedMs: 1000, log, logSha256: sha(raw)};

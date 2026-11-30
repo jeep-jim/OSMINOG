@@ -166,13 +166,14 @@ class BaselineCleanupTests(unittest.TestCase):
 
 
 class BaselineProvenanceTests(unittest.TestCase):
-    def test_mac_main_records_the_exact_published645_source_version_and_package(self):
+    def test_mac_main_records_the_exact_published646_source_version_and_package(self):
         accepted = json.loads((Path(__file__).resolve().parents[1] /
-                               'docs/desktop/evidence/mouse645-public-release.json').read_text(encoding='utf-8'))
-        self.assertEqual(accepted['status'], 'PUBLIC_VERIFIED')
-        name = 'Mouse-Browser-6.0.45-mac-arm64.dmg'
-        published = accepted['packages']['macos'][name]
-        expected_package = {'name': name, 'tag': 'quadro-macos-v6.0.45-arm64',
+                               'docs/desktop/evidence/mouse646-public-release.json').read_text(encoding='utf-8'))
+        self.assertEqual(accepted['status'], 'PUBLISHED_AND_VERIFIED')
+        name = 'Mouse-Browser-6.0.46-mac-arm64.dmg'
+        assets = json.loads((Path(__file__).resolve().parents[1] / 'docs/desktop/evidence/mouse646-published-assets.json').read_text(encoding='utf-8'))['platforms']['macosArm64']
+        published = next(asset for asset in assets['assets'] if asset['name'] == name)
+        expected_package = {'name': name, 'tag': 'quadro-macos-v6.0.46-arm64',
                             'size': published['size'], 'sha256': published['sha256']}
         downloaded, installed = [], []
         with tempfile.TemporaryDirectory() as directory:
@@ -193,6 +194,8 @@ class BaselineProvenanceTests(unittest.TestCase):
                 return executable
 
             def measure(_executable, _profile, raw, _env):
+                self.assertEqual(json.loads((_profile / 'mouse-account/onboarding.json').read_text()),
+                                 {'v': 1, 'locale': 'ru', 'completed': True})
                 _, process = fixture(raw, version=accepted['version'], target_platform='darwin')
                 for report_name in B.REPORTS:
                     path = raw / report_name
@@ -212,10 +215,10 @@ class BaselineProvenanceTests(unittest.TestCase):
 
         self.assertIs(actual['ok'], True)
         self.assertEqual((actual['version'], actual['platform'], actual['arch']),
-                         ('6.0.46', 'darwin', 'arm64'))
+                         ('6.0.47', 'darwin', 'arm64'))
         self.assertEqual({'version': actual['baselineVersion'], 'source': actual['baselineSource'],
                           'package': actual['baseline']},
-                         {'version': accepted['version'], 'source': accepted['source']['head'],
+                         {'version': accepted['version'], 'source': accepted['sourceProvenance']['publishedMac']['source'],
                           'package': {**expected_package, 'url': B.U.baseline_url(expected_package)}})
         self.assertEqual(downloaded, [expected_package])
         self.assertEqual(installed, [{'name': name, 'version': accepted['version'], 'stage': 'baseline'}])
