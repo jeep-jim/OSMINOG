@@ -110,6 +110,10 @@ jobs:
           PY
       - name: Prepare actual API35 emulator and isolated native target
         run: |
+          # The API35 emulator loads libpulse even with -no-audio. Ubuntu24.04
+          # does not include this runtime in the hosted image.
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0
           test -c /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'emulator' 'system-images;android-35;google_apis;x86_64'
