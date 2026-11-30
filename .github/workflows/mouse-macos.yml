@@ -35,6 +35,7 @@ jobs:
         env:
           MOUSE_PORT_REQUIRE_APKSIGNER: '1'
         run: |
+          python3 -m unittest discover -s tools -p test_mouse647_port_package.py -v
           node --test desktop/port-companion/android/test/peer.test.cjs
           MOUSE_PORT_UNSIGNED_APK="$PWD/desktop/port-companion/android/app/build/outputs/apk/release/app-release-unsigned.apk" MOUSE_PORT_APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner" node --test desktop/mouse-port-apk-sign.test.cjs
       - name: Bind the phone package to its exact source

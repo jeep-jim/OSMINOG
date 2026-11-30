@@ -65,7 +65,7 @@ function rendererSwitchFixture({focus='',library=true,targetAI=true}={}){
   assert.equal(action,'switch');return{preferences:{desktopId:'new',tree:{id:'p2'},slots:{'p2':'target-page'},active:'p2',aiOpen:targetAI,aiId:targetAI?'target-ai':''},state:{desktops:{items:[{id:'old'},{id:'new'}]},tabs:[{id:'target-page',lane:'main'},...(targetAI?[{id:'target-ai',lane:'side'}]:[])],desktopId:'new',snapshot:{epoch:'unit-slide',revision:2}}};
  }};
  const context={m:model,N,desktopUI,searchUI:null,addressTools:null,flashUI:null,mediaWidget:{render(){events.push('media.render');assert.equal(model.desktopId,'new');}},progressUI:{prepareLayout(){events.push('progress.prepare');assert.equal(model.desktopId,'new');assert.equal(model.desktopSliding,true);assert.equal(workspace.style.visibility,desktopUI.isOpen?'hidden':'');}},deskSwitch:Promise.resolve(),clearTimeout,arrangement:{cancel(){}},browsing:{hideHints(){},close(){events.push('browsing.close');model.libraryOpen=false;geometry++;}},feedback:{hide(){}},zoomUI:{async close(){events.push('zoom.close');}},overlays:{async sync(){}},restorePane(){events.push('restorePane');model.focusPane='';model.focusAI=false;geometry++;},MouseDesktopSlide:{trace:slide.trace,run:options=>slide.run({...options,sceneFactory:()=>scene,present:async()=>true})},$:()=>workspace,L:require('./mouse/layout.js'),prefs:()=>({}),renderTree(){events.push('renderTree');geometry++;},renderAISites(){},applySide(){},requestLayout(){events.push('requestLayout');},layoutNow:async()=>{events.push('layout');}};
- const receiver=browserSource.slice(browserSource.indexOf('function createStateReceiver('),browserSource.indexOf('\n const resizeHUD'));
+ const receiver=browserSource.slice(browserSource.indexOf('function createStateReceiver('),browserSource.indexOf('\n const settingsOverlay'));
  vm.runInNewContext(receiver+'\nstateReceiver.init(m.state,m.desktopId);\n'+browserSource.slice(begin,end),context);
  return{events,staged,model,desktopUI,context,observe(record){slideContext.MouseNative=N;slideContext.__mouse631Frames={switchTrace:{record}};},async run(keepNora){await context.switchDesktop('new',false,{keepNora});return slide.last;}};
 }
@@ -131,7 +131,7 @@ test('presentation records the two existing callback timestamps and callback-ent
 });
 
 function diagnosticRenderer(extra={}){
- const events=[],context=vm.createContext({module:{exports:{}},MouseNative:{test:true},addressTools:null,flashUI:null,__mouse631Frames:{switchTrace:{record:phase=>events.push(phase)}},...extra});vm.runInContext(source,context);context.MouseDesktopSlide=context.module.exports;
+ const events=[],context=vm.createContext({settingsOverlay:{enabled:true,sync:async()=>{}},module:{exports:{}},MouseNative:{test:true},addressTools:null,flashUI:null,__mouse631Frames:{switchTrace:{record:phase=>events.push(phase)}},...extra});vm.runInContext(source,context);context.MouseDesktopSlide=context.module.exports;
  const script=fs.readFileSync('mouse/browser.js','utf8');
  return{context,events,load(start,end){const a=script.indexOf(start),b=script.indexOf(end,a);assert.ok(a>=0&&b>a);vm.runInContext(script.slice(a,b),context);}};
 }
@@ -148,11 +148,11 @@ test('renderer lexical trace closes early-return and exceptional render, side an
  assert.throws(()=>f.context.receiveState({...state,tabs:[{id:'page'}]}),error=>error===failure);assert.deepEqual(f.events,['state.begin','state.changed','state.end']);
 });
 
-test('layout trace preserves the hidden direct-return dispatch and the ordinary existing IPC await',async()=>{
+test('layout trace waits for hidden native completion and preserves the ordinary existing IPC acknowledgement',async()=>{
  for(const hidden of [true,false]){
   let resolve,settled=false,calls=0,snaps=0,geometry=0;const reply=new Promise(done=>{resolve=done;}),f=diagnosticRenderer({m:{drag:hidden,aiOpen:false},progressUI:{render(){}},snapPaneLayout(){snaps++;},desktopUI:null,document:{querySelector:()=>null,querySelectorAll:()=>[],documentElement:{}},overlays:{active:()=>false},chromeControls:null,getComputedStyle:()=>({getPropertyValue:()=>''}),$:()=>({getBoundingClientRect(){geometry++;return{};}}),MouseAppearance:{},browsing:{bounds:()=>null},feedback:{bounds:()=>null},zoomUI:null,toneUI:null,inputLanguageUI:null,N:{browser(action,args){calls++;assert.equal(action,'layout');assert.deepEqual(JSON.parse(JSON.stringify(args)),{panels:[]});return reply;}}});
   f.load(' async function layoutNow(){','\n\n function restorePane(');const pending=f.context.layoutNow().then(()=>{settled=true;});await Promise.resolve();assert.equal(settled,false);assert.equal(calls,1);assert.equal(snaps,1);assert.equal(geometry,hidden?0:1);
-  assert.deepEqual(f.events,hidden?['layout.begin','layout.progress','layout.snapped','layout.hidden','layout.end']:['layout.begin','layout.progress','layout.snapped','layout.rounded','layout.geometry']);resolve();await pending;
+  assert.deepEqual(f.events,hidden?['layout.begin','layout.progress','layout.snapped','layout.hidden']:['layout.begin','layout.progress','layout.snapped','layout.rounded','layout.geometry']);resolve();await pending;
   assert.deepEqual(f.events,hidden?['layout.begin','layout.progress','layout.snapped','layout.hidden','layout.end']:['layout.begin','layout.progress','layout.snapped','layout.rounded','layout.geometry','layout.native.ack','layout.end']);assert.equal(calls,1);
  }
 });

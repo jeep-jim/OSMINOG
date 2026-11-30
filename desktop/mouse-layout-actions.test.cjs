@@ -9,13 +9,13 @@ const clone=value=>structuredClone(value),flush=()=>new Promise(resolve=>setImme
 // layout, saving, drag, or restore behavior under test.
 function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'Production renderer section exists: '+start);return source.slice(a,b);}
 const actions=[
- section(' let arrangement,','\n const resizeHUD'),
+ section(' let arrangement,','\n const settingsOverlay'),
  section(' const tab=id=>','\n const feedback='),
  section(' const safe=','\n const el='),
  section(' const prefs=','\n function selected'),
  section(' function reconcile(','\n function setActive'),
  section(' function changeLayout(','\n async function mutateDesktopTabs'),
- section(' function beginDrag(','\n const libraryDivider='),
+ section(' function beginDrag(','\n const settingsDivider='),
  section(' async function restoreLayout(','\n async function action(')
 ].join('\n');
 

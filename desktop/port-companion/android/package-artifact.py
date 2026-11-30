@@ -9,6 +9,38 @@ import shutil
 import subprocess
 import zipfile
 
+
+def metadata_diagnostics(badging):
+    """Bounded public manifest fields; never dump unrelated tool output."""
+    prefixes = ('package:', 'sdkVersion:', 'minSdkVersion:', 'targetSdkVersion:', 'maxSdkVersion:', 'application-debuggable')
+    lines = [line.strip() for line in badging.splitlines() if line.strip().startswith(prefixes)]
+    return {'lines': [line[:240] for line in lines[:12]], 'truncated': len(lines) > 12 or any(len(line) > 240 for line in lines),
+            'badgingSHA256': hashlib.sha256(badging.encode('utf-8')).hexdigest()}
+
+
+def validate_badging(badging):
+    lines = [line.strip() for line in badging.splitlines()]
+    packages = [line for line in lines if line.startswith('package:')]
+    if len(packages) != 1 or not re.match(r"package:\s+name='black\.mouse\.port'\s+versionCode='647'\s+versionName='6\.0\.47'(?:\s|$)", packages[0]):
+        raise ValueError('Package identity/version mismatch')
+    for key in ('name', 'versionCode', 'versionName'):
+        if len(re.findall(r"(?:^|\s)" + key + r"='[^']*'", packages[0])) != 1:
+            raise ValueError('Package identity/version metadata is ambiguous')
+    # AOSP d228691c8c4e768002ae48a5e428db1359aa36a1 renamed sdkVersion
+    # to minSdkVersion. Both spellings denote the actual manifest minimum:
+    # https://android.googlesource.com/platform/frameworks/base/+/d228691c8c4e
+    minimum = [line for line in lines if re.match(r'(?:minSdkVersion|sdkVersion)\s*:', line)]
+    target = [line for line in lines if re.match(r'targetSdkVersion\s*:', line)]
+    if (len(minimum) != 1 or len(target) != 1
+            or not re.fullmatch(r"(?:minSdkVersion|sdkVersion)\s*:\s*'26'", minimum[0])
+            or not re.fullmatch(r"targetSdkVersion\s*:\s*'35'", target[0])):
+        raise ValueError('SDK contract mismatch: require exactly one minimum 26 and target 35 record')
+    if 'application-debuggable' in badging:
+        raise ValueError('Release APK must not be debuggable')
+    return {'packageName': 'black.mouse.port', 'versionCode': 647, 'versionName': '6.0.47',
+            'minSdkVersion': 26, 'targetSdkVersion': 35, 'minSdkLabel': minimum[0].split(':', 1)[0].strip(), 'debuggable': False}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--apk', required=True, type=Path)
@@ -22,12 +54,12 @@ def main():
     if args.apk.is_symlink() or not args.apk.is_file() or not 0 < args.apk.stat().st_size <= 64 * 1024 * 1024:
         raise SystemExit('Invalid unsigned APK file')
     badging = subprocess.run([str(args.aapt2), 'dump', 'badging', str(args.apk)], check=True, capture_output=True, text=True).stdout
-    if not re.search(r"^package: name='black\.mouse\.port' versionCode='647' versionName='6\.0\.47'", badging, re.M):
-        raise SystemExit('Package identity/version mismatch')
-    if not re.search(r"^sdkVersion:'26'$", badging, re.M) or not re.search(r"^targetSdkVersion:'35'$", badging, re.M):
-        raise SystemExit('SDK contract mismatch')
-    if 'application-debuggable' in badging:
-        raise SystemExit('Release APK must not be debuggable')
+    print('PORT_COMPANION_AAPT2_METADATA', json.dumps(metadata_diagnostics(badging), ensure_ascii=True), flush=True)
+    try:
+        validated = validate_badging(badging)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    print('PORT_COMPANION_MANIFEST_VALIDATED', json.dumps(validated, ensure_ascii=True), flush=True)
     raw = args.apk.read_bytes()
     with zipfile.ZipFile(args.apk) as archive:
         entries = archive.infolist()

@@ -41,9 +41,9 @@ bool entitled(){
 }
 const char* authenticationCode(NSError* error){switch(error.code){case LAErrorUserCancel:case LAErrorAppCancel:case LAErrorSystemCancel:return "MOUSE_LOCAL_AUTH_CANCELLED";case LAErrorPasscodeNotSet:case LAErrorBiometryNotAvailable:case LAErrorBiometryNotEnrolled:case LAErrorBiometryLockout:case LAErrorNotInteractive:return "MOUSE_LOCAL_AUTH_NOT_READY";default:return "MOUSE_LOCAL_AUTH_FAILED";}}
 void statusCode(Work* data){if(data->code||data->status==errSecSuccess)return;switch(data->status){case errSecUserCanceled:data->code="MOUSE_LOCAL_AUTH_CANCELLED";break;case errSecMissingEntitlement:data->code="MOUSE_LOCAL_AUTH_ENTITLEMENT";break;case errSecAuthFailed:data->code="MOUSE_LOCAL_AUTH_FAILED";break;case errSecInteractionNotAllowed:data->code="MOUSE_LOCAL_AUTH_NOT_READY";break;case errSecNotAvailable:data->code="MOUSE_LOCAL_AUTH_UNAVAILABLE";break;default:data->code="MOUSE_LOCAL_AUTH_KEYCHAIN";}}
-NSMutableDictionary* query(NSString* service,NSString* id){return [@{(__bridge id)kSecClass:(__bridge id)kSecClassGenericPassword,(__bridge id)kSecAttrService:service,(__bridge id)kSecAttrAccount:id,(__bridge id)kSecUseDataProtectionKeychain:@YES,(__bridge id)kSecAttrSynchronizable:@NO} mutableCopy];}
-bool discardCreated(NSString* service,NSString* id){
- @try{NSMutableDictionary* item=query(service,id);item[(__bridge id)kSecUseAuthenticationUI]=(__bridge id)kSecUseAuthenticationUIFail;const OSStatus status=SecItemDelete((__bridge CFDictionaryRef)item);return status==errSecSuccess||status==errSecItemNotFound;}@catch(NSException* exception){return false;}
+NSMutableDictionary* query(NSString* service,NSString* accountId){return [@{(__bridge id)kSecClass:(__bridge id)kSecClassGenericPassword,(__bridge id)kSecAttrService:service,(__bridge id)kSecAttrAccount:accountId,(__bridge id)kSecUseDataProtectionKeychain:@YES,(__bridge id)kSecAttrSynchronizable:@NO} mutableCopy];}
+bool discardCreated(NSString* service,NSString* accountId){
+ @try{NSMutableDictionary* item=query(service,accountId);item[(__bridge id)kSecUseAuthenticationUI]=(__bridge id)kSecUseAuthenticationUIFail;const OSStatus status=SecItemDelete((__bridge CFDictionaryRef)item);return status==errSecSuccess||status==errSecItemNotFound;}@catch(NSException* exception){return false;}
 }
 SecAccessControlRef accessControl(){return SecAccessControlCreateWithFlags(kCFAllocatorDefault,kSecAttrAccessibleWhenUnlockedThisDeviceOnly,kSecAccessControlUserPresence,nullptr);}
 bool authenticate(LAContext* context,Work* data){
