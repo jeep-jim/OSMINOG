@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -324,6 +325,7 @@ class Device:
 class Peer:
     def __init__(self, config, output):
         self.events, self.latest, self.next_id = queue.Queue(), {}, 0
+        self.input_results = []
         self.log = (output / 'peer-stderr.log').open('w')
         self.proc = subprocess.Popen(['node', str(ROOT / 'tools/mouse649-android-peer.cjs'), json.dumps(config)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, text=True)
         threading.Thread(target=self.pump, daemon=True).start()
@@ -415,9 +417,18 @@ def pair(device, peer, candidate=False):
     return identity
 
 
-def result_ok(peer, command):
-    result = peer.call('input', command=command)
-    need(result.get('ok') is True and result.get('reason') == 'ok', 'Native input was not acknowledged: ' + str(result.get('reason')))
+def result_ok(peer, command, step):
+    entry = {'step': step, 'command': {key: command[key] for key in ('kind', 'key', 'action') if key in command}}
+    if command.get('kind') == 'text':
+        entry['command']['textUtf8Bytes'] = len(command['text'].encode('utf-8'))
+    peer.input_results.append(entry)
+    try:
+        result = peer.call('input', command=command)
+    except Exception as error:
+        entry['error'] = type(error).__name__ + ': ' + str(error)[:300]
+        raise
+    entry['reply'] = result
+    need(result.get('ok') is True and result.get('reason') == 'ok', 'Native input was not acknowledged at ' + step + ': ' + str(result.get('reason')))
 
 
 def main():
@@ -510,32 +521,33 @@ def main():
             return {'kind': 'gesture', 'points': [{'x': round((left + right) * 5000 / wm[0]), 'y': round((top + bottom) * 5000 / wm[1])}], 'durationMs': 100, **frame}
 
         tap = gesture('native-tap-target')
-        result_ok(peer, tap)
+        result_ok(peer, tap, 'native-tap')
         device.text('TAPS=1')
         receipt['checks']['actualDispatchGestureChangedNativeView'] = True
         touch_point = gesture('native-touch-target')
         down = {'kind': 'touch', 'action': 'down', **touch_point['points'][0], 'width': touch_point['width'], 'height': touch_point['height']}
-        result_ok(peer, down)
+        result_ok(peer, down, 'native-held-down')
         held = device.find(lambda n: n.get('content-desc') == 'native-touch-state' and n.get('text', '').startswith('PRESSED=1'))
         before = {k: int(v) for k, v in re.findall(r'(PRESSED|MOVES|X|Y)=(\d+)', held.get('text'))}
         move = {**down, 'action': 'move', 'x': down['x'] + 900}
-        result_ok(peer, move)
+        result_ok(peer, move, 'native-move-before-up')
         moved = device.find(lambda n: n.get('content-desc') == 'native-touch-state' and n.get('text', '').startswith('PRESSED=1') and int(re.search(r'X=(\d+)', n.get('text', 'X=0'))[1]) > before['X'] + 20)
         after = {k: int(v) for k, v in re.findall(r'(PRESSED|MOVES|X|Y)=(\d+)', moved.get('text'))}
         need(after['MOVES'] > before['MOVES'], 'Native drag did not move while held')
-        result_ok(peer, {**move, 'action': 'up'})
+        result_ok(peer, {**move, 'action': 'up'}, 'native-release')
         device.find(lambda n: n.get('content-desc') == 'native-touch-state' and n.get('text', '').startswith('PRESSED=0'))
         receipt['checks']['actualHeldDownAndDragBeforeUp'] = True
         receipt['touchReadback'] = {'down': before, 'movedBeforeUp': after, 'released': True}
-        result_ok(peer, gesture('native-text-target'))
+        result_ok(peer, gesture('native-text-target'), 'native-focus-text')
+        device.dump('native-focused-text-before-unicode')
         text = 'Mouse49 Привет ✓'
-        result_ok(peer, {'kind': 'text', 'text': text})
+        result_ok(peer, {'kind': 'text', 'text': text}, 'native-unicode')
         device.find(lambda n: n.get('content-desc') == 'native-text-target' and n.get('text') == text)
-        result_ok(peer, {'kind': 'key', 'key': 'backspace'})
+        result_ok(peer, {'kind': 'key', 'key': 'backspace'}, 'native-backspace')
         device.find(lambda n: n.get('content-desc') == 'native-text-target' and n.get('text') == text[:-1])
         receipt['checks']['actualNativeUnicodeAndBackspace'] = True
         device.dump('native-after-real-input')
-        result_ok(peer, {'kind': 'key', 'key': 'back'})
+        result_ok(peer, {'kind': 'key', 'key': 'back'}, 'native-dismiss-text-keyboard')
         protected_gesture = peer.call('input', command=gesture('native-password-target'))
         need(protected_gesture.get('ok') is False and protected_gesture.get('reason') == 'secure-field', 'Native protected gesture was not refused')
         # Select the owned password target locally to test text denial too.
@@ -543,7 +555,7 @@ def main():
         secure = peer.call('input', command={'kind': 'text', 'text': 'owned-secret-must-not-enter'})
         need(secure.get('ok') is False and secure.get('reason') == 'secure-field', 'Native secure field was not refused')
         receipt['checks']['secureFieldRefused'] = True
-        result_ok(peer, {'kind': 'key', 'key': 'back'})
+        result_ok(peer, {'kind': 'key', 'key': 'back'}, 'native-dismiss-password-keyboard')
         device.accessibility(False)
         peer.state(lambda v: v.get('control', {}).get('available') is False and v.get('control', {}).get('enabled') is False)
         device.launch(FIXTURE)
@@ -580,7 +592,7 @@ def main():
         peer.state(lambda v: v.get('control', {}).get('enabled') is True and v.get('frame') and v.get('frames', 0) > 1, 40)
         device.launch(FIXTURE)
         device.text('TAPS=1')
-        result_ok(peer, gesture('native-tap-target'))
+        result_ok(peer, gesture('native-tap-target'), 'native-tap-after-unlock')
         device.text('TAPS=2')
         receipt['checks']['unlockResumeThenNativeTap'] = True
         device.dump('native-after-lock-resume')
@@ -589,6 +601,7 @@ def main():
         receipt['pass'] = True
     except Exception as error:
         receipt['error'] = type(error).__name__ + ': ' + str(error)[:700]
+        receipt['traceback'] = traceback.format_exc(limit=12)
         try:
             device.dump('failure')
         except Exception:
@@ -596,6 +609,8 @@ def main():
         raise
     finally:
         if peer:
+            receipt['inputResults'] = peer.input_results
+            (output / 'native-input-results.json').write_text(json.dumps(peer.input_results, ensure_ascii=False, indent=2) + '\n')
             try:
                 peer.close()
             except Exception as error:

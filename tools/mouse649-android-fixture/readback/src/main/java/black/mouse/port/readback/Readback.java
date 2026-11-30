@@ -84,6 +84,10 @@ public final class Readback extends Instrumentation {
         xml.attribute(null, "enabled", Boolean.toString(value.isEnabled()));
         xml.attribute(null, "focusable", Boolean.toString(value.isFocusable()));
         xml.attribute(null, "focused", Boolean.toString(value.isFocused()));
+        xml.attribute(null, "editable", Boolean.toString(value.isEditable()));
+        xml.attribute(null, "showing-hint-text", Boolean.toString(value.isShowingHintText()));
+        xml.attribute(null, "text-selection-start", Integer.toString(value.getTextSelectionStart()));
+        xml.attribute(null, "text-selection-end", Integer.toString(value.getTextSelectionEnd()));
         xml.attribute(null, "scrollable", Boolean.toString(value.isScrollable()));
         xml.attribute(null, "long-clickable", Boolean.toString(value.isLongClickable()));
         xml.attribute(null, "password", Boolean.toString(value.isPassword()));

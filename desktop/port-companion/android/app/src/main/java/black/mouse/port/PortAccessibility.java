@@ -79,6 +79,7 @@ public final class PortAccessibility extends AccessibilityService {
         }finally{root.recycle();}
         gesture=new GestureRun(ticket,points,input.durationMs,result);gesture.next();
     }
+    private static TextEdits.Value textValue(AccessibilityNodeInfo node){return TextEdits.accessibilityValue(node.getText(),node.isShowingHintText(),node.getTextSelectionStart(),node.getTextSelectionEnd());}
     private void text(PortService.InputTicket ticket,InputProtocol.Request input,Consumer<String> result){
         AccessibilityNodeInfo node=findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
         if(node==null){result.accept("unsupported");return;}
@@ -89,8 +90,8 @@ public final class PortAccessibility extends AccessibilityService {
                 result.accept(node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId())?"ok":"unsupported");return;
             }
             if(input.kind.equals("key")&&input.key.equals("enter")&&!node.isMultiLine()){result.accept("unsupported");return;}
-            CharSequence value=node.getText();String previous=value==null?"":value.toString();int start=node.getTextSelectionStart(),end=node.getTextSelectionEnd();if(previous.isEmpty()&&start<0&&end<0)start=end=0;
-            TextEdits.Edit change=TextEdits.create(previous,start,end,input.key,input.kind.equals("text")?input.text:null);
+            TextEdits.Value value=textValue(node);
+            TextEdits.Edit change=TextEdits.create(value.text,value.start,value.end,input.key,input.kind.equals("text")?input.text:null);
             PendingEdit pending=new PendingEdit(ticket,node,change,result);edit=pending;node=null;pending.start();
         }finally{if(node!=null)node.recycle();}
     }
@@ -118,10 +119,17 @@ public final class PortAccessibility extends AccessibilityService {
         }
         void verify(){if(done)return;String denied=ticket.reason();if(!denied.equals("ok")){finish(denied);return;}
             if(!node.refresh()||secure(node)||protectedPackage(node.getPackageName())||!node.isFocused()){finish("secure-field");return;}
-            String observed=node.getText()==null?"":node.getText().toString();
-            if(observed.equals(change.text)){
-                if(!selectionSent){Bundle args=new Bundle();args.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT,change.start);args.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT,change.end);selectionSent=true;if(!node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION,args)){finish("unsupported");return;}node.refresh();}
-                if(node.getTextSelectionStart()==change.start&&node.getTextSelectionEnd()==change.end){finish("ok");return;}
+            TextEdits.Value observed=textValue(node);
+            // ACTION_SET_TEXT already moves the caret to the end. TextView
+            // returns false for a redundant ACTION_SET_SELECTION; only the
+            // independently refreshed value/caret determine success.
+            if(observed.matches(change)){finish("ok");return;}
+            if(observed.text.equals(change.text)&&!selectionSent){
+                Bundle args=new Bundle();args.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT,change.start);args.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT,change.end);selectionSent=true;
+                boolean accepted=node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION,args);
+                if(!node.refresh()||secure(node)||protectedPackage(node.getPackageName())||!node.isFocused()){finish("secure-field");return;}
+                if(textValue(node).matches(change)){finish("ok");return;}
+                if(!accepted){finish("unsupported");return;}
             }
             if(++attempts>=8){finish("unsupported");return;}ticket.service.main.postDelayed(this::verify,40);
         }

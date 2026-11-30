@@ -28,6 +28,27 @@ public final class InputTest {
         test("unicode-insert-selection-and-surrogate-delete",()->{edit("ab",1,1,"","🙂Я","a🙂Яb",4,4);edit("a🙂b",1,3,"","漢","a漢b",2,2);edit("a🙂b",3,3,"backspace",null,"ab",1,1);edit("a🙂b",1,1,"delete",null,"ab",1,1);rejects(()->TextEdits.create("a🙂b",2,2,"backspace",null));});
         test("cursor-keys-select-all-and-multiline",()->{edit("a🙂b",3,3,"left",null,"a🙂b",1,1);edit("a🙂b",1,1,"right",null,"a🙂b",3,3);edit("a🙂b",1,3,"right",null,"a🙂b",3,3);edit("a🙂b",1,3,"left",null,"a🙂b",1,1);edit("ab\n🙂cd",2,2,"down",null,"ab\n🙂cd",6,6);edit("ab\n🙂cd",6,6,"up",null,"ab\n🙂cd",2,2);edit("ab",1,1,"select-all",null,"ab",0,2);edit("ab",1,1,"enter",null,"a\nb",2,2);});
         test("field-bounds-and-unrepresentable-selection-refused",()->{rejects(()->TextEdits.create("abc",-1,-1,"","x"));rejects(()->TextEdits.create("abc",0,4,"delete",null));rejects(()->TextEdits.create("x".repeat(TextEdits.MAX_TEXT),0,0,"","x"));edit("",0,0,"backspace",null,"",0,0);edit("",0,0,"delete",null,"",0,0);});
+        test("empty-accessibility-hint-is-not-field-content",()->{
+            TextEdits.Value empty=TextEdits.accessibilityValue("Native Unicode text",true,-1,-1);check(empty.text.isEmpty()&&empty.start==0&&empty.end==0);
+            TextEdits.Edit inserted=TextEdits.create(empty.text,empty.start,empty.end,"","Mouse49 Привет 🙂");check(inserted.text.equals("Mouse49 Привет 🙂")&&inserted.start==inserted.text.length());
+            TextEdits.Value literal=TextEdits.accessibilityValue("Native Unicode text",false,0,0);check(literal.text.equals("Native Unicode text"));
+            TextEdits.Value unknown=TextEdits.accessibilityValue("actual text",false,-1,-1);rejects(()->TextEdits.create(unknown.text,unknown.start,unknown.end,"","x"));
+            TextEdits.Value partial=TextEdits.accessibilityValue("Hint",true,-1,0);rejects(()->TextEdits.create(partial.text,partial.start,partial.end,"","x"));
+        });
+        test("set-text-caret-readback-needs-no-redundant-selection",()->{
+            TextEdits.Edit inserted=TextEdits.create("ab",2,2,"","🙂Я");
+            check(TextEdits.accessibilityValue("ab🙂Я",false,5,5).matches(inserted));
+            check(!TextEdits.accessibilityValue("ab🙂Я",false,0,0).matches(inserted));
+            check(!TextEdits.accessibilityValue("ab🙂Z",false,5,5).matches(inserted));
+            TextEdits.Edit middle=TextEdits.create("ab",1,1,"","Я");check(!TextEdits.accessibilityValue("aЯb",false,3,3).matches(middle));check(TextEdits.accessibilityValue("aЯb",false,2,2).matches(middle));
+        });
+        test("deleting-last-codepoint-restores-hint-and-empty-caret",()->{
+            TextEdits.Edit removed=TextEdits.create("🙂",2,2,"backspace",null);check(removed.text.isEmpty()&&removed.start==0&&removed.end==0);
+            check(TextEdits.accessibilityValue("Native Unicode text",true,-1,-1).matches(removed));
+            check(TextEdits.accessibilityValue(null,false,-1,-1).matches(removed));
+            check(!TextEdits.accessibilityValue("Native Unicode text",false,-1,-1).matches(removed));
+            check(!TextEdits.accessibilityValue("",false,-1,0).matches(removed));
+        });
         test("negative-result-is-correlated-and-reason-bounded",()->{for(String reason:InputProtocol.REASONS){Map<String,Object> result=InputProtocol.result(ID,reason);check(result.size()==4&&result.get("id").equals(ID)&&result.get("ok").equals(reason.equals("ok")));}rejects(()->InputProtocol.result(ID,"any-error-message"));rejects(()->InputProtocol.result("bad", "ok"));});
         System.out.println("PORT_INPUT_TESTS_PASS "+count);
     }

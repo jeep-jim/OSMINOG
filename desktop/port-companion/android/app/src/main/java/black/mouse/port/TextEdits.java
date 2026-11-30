@@ -4,7 +4,18 @@ package black.mouse.port;
 public final class TextEdits {
     public static final int MAX_TEXT=16384;
     public static final class Edit {public final String text;public final int start,end;public final boolean changed;Edit(String text,int start,int end,boolean changed){this.text=text;this.start=start;this.end=end;this.changed=changed;}}
+    public static final class Value {
+        public final String text;public final int start,end;
+        private Value(String text,int start,int end){this.text=text;this.start=start;this.end=end;}
+        public boolean matches(Edit expected){return text.equals(expected.text)&&start==expected.start&&end==expected.end;}
+    }
     private TextEdits(){}
+    /** TextView exposes its hint as accessibility text and omits selection for an empty value. */
+    public static Value accessibilityValue(CharSequence text,boolean showingHint,int start,int end){
+        String actual=showingHint||text==null?"":text.toString();
+        if(actual.isEmpty()&&start==-1&&end==-1)start=end=0;
+        return new Value(actual,start,end);
+    }
     private static boolean boundary(String text,int at){return at>=0&&at<=text.length()&&!(at>0&&at<text.length()&&Character.isHighSurrogate(text.charAt(at-1))&&Character.isLowSurrogate(text.charAt(at)));}
     private static int previous(String text,int at){return at==0?0:text.offsetByCodePoints(at,-1);}
     private static int next(String text,int at){return at==text.length()?at:text.offsetByCodePoints(at,1);}
