@@ -258,11 +258,89 @@ def input_context_states(ime_dump, activity_dump):
     return {'imeStates': states, 'foreground': foreground}
 
 
+def peer_diagnostic_state(value):
+    # The full peer state contains the invitation URL and SAS. Preserve only
+    # enumerated lifecycle states, booleans, dimensions and fixed error codes.
+    statuses = {'idle', 'preparing', 'awaiting', 'connected', 'connecting', 'verify', 'awaiting-phone', 'ready', 'stopped', 'error'}
+    failures = {
+        'Видеопоток телефона прерван. Подключите телефон снова.': 'video-rejected',
+        'Телефон не прошёл проверку защищённого канала.': 'protocol-rejected',
+        'Компаньон не прошёл проверку защищённого канала.': 'protocol-rejected',
+        'Телефон отключён.': 'peer-closed', 'Компаньон отключён.': 'peer-closed',
+        'Связь с телефоном прервана.': 'socket-error', 'Связь с компаньоном прервана.': 'socket-error',
+        'Срок подтверждения телефона истёк.': 'approval-expired',
+    }
+    value = value if isinstance(value, dict) else {}
+    status = value.get('status')
+    result = {'status': status if isinstance(status, str) and status in statuses else 'unknown'}
+    if value.get('message'):
+        result['failureCode'] = failures.get(value.get('message'), 'unclassified') if isinstance(value.get('message'), str) else 'unclassified'
+    companion = value.get('companion')
+    if isinstance(companion, dict):
+        result['companion'] = peer_diagnostic_state({key: companion.get(key) for key in ('status', 'message')})
+    control = value.get('control')
+    if isinstance(control, dict):
+        result['control'] = {key: control[key] for key in ('available', 'consent', 'enabled', 'locked', 'screenReady', 'needsScreenPermission', 'keepAwake')
+                             if type(control.get(key)) is bool}
+    screen = value.get('screen')
+    if isinstance(screen, dict):
+        result['screen'] = {}
+        if screen.get('state') in ('streaming', 'locked', 'paused', 'permission-required', 'stopped'):
+            result['screen']['state'] = screen['state']
+        if type(screen.get('needsPermission')) is bool:
+            result['screen']['needsPermission'] = screen['needsPermission']
+    frame = value.get('frame')
+    if isinstance(frame, dict) and all(type(frame.get(key)) is int and 0 < frame[key] <= 4096 for key in ('width', 'height')):
+        result['frame'] = {key: frame[key] for key in ('width', 'height')}
+    if type(value.get('frames')) is int and 0 <= value['frames'] <= 2 ** 53 - 1:
+        result['frames'] = value['frames']
+    return result
+
+
+def session_diagnostic_records(text):
+    stages = {'connect', 'hello-read', 'hello-validate', 'hello-reply', 'encrypted-read', 'encrypted-open',
+              'encrypted-receive', 'read-eof', 'read-after-close', 'write', 'queue', 'socket-setup', 'close'}
+    reasons = {'CONNECT_FAILURE', 'USER_DISCONNECT', 'SERVICE_DESTROYED', 'APPROVAL_TIMEOUT', 'READ_EOF',
+               'READ_EXCEPTION', 'WRITE_EXCEPTION', 'QUEUE_FULL', 'SOCKET_SETUP', 'MOUSE_REJECTED', 'MOUSE_DISCONNECTED'}
+    location = r'black\.mouse\.port\.[A-Za-z0-9_.$]{1,160}#[A-Za-z0-9_$]{1,100}:-?[0-9]{1,10}'
+    pattern = r'stage=([a-z-]{1,32}) reason=([A-Z_]{1,32}) exception=([A-Za-z0-9_.$]{1,160})((?: at=' + location + r'){0,4})'
+    records = []
+    for line in text.splitlines():
+        match = re.fullmatch(pattern, line.strip()) if len(line) <= 1600 else None
+        if match and match[1] in stages and match[2] in reasons:
+            records.append({'stage': match[1], 'reason': match[2], 'exceptionClass': match[3],
+                            'ownLocations': re.findall(r' at=(' + location + r')', match[4])})
+    return records[-200:]
+
+
+def process_exit_records(text):
+    # AOSP15 ApplicationExitInfo.dump: keep two structural lines only.
+    # description/state/trace can contain an earlier Intent; never save them.
+    records, current = [], None
+    for line in text.splitlines():
+        if re.fullmatch(r'\s*ApplicationExitInfo #[0-9]+:\s*', line):
+            current = {}
+            continue
+        if current is None:
+            continue
+        stamp = re.fullmatch(r'\s*timestamp=(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}) pid=([0-9]{1,10}) realUid=-?[0-9]{1,10} packageUid=-?[0-9]{1,10} definingUid=-?[0-9]{1,10} user=-?[0-9]{1,10}\s*', line)
+        if stamp:
+            current.update({'timestampDeviceLocal': stamp[1], 'pid': int(stamp[2])})
+            continue
+        details = re.fullmatch(r'\s*process=(black\.mouse\.port) reason=([0-9]{1,3}) \([A-Z0-9_ ()-]{1,80}\) subreason=([0-9]{1,3}) \([A-Z0-9_ -]{1,100}\) status=(-?[0-9]{1,10})\s*', line)
+        if details and 'timestampDeviceLocal' in current:
+            records.append({**current, 'process': details[1], 'reason': int(details[2]),
+                            'subreason': int(details[3]), 'status': int(details[4])})
+            current = None
+    return records[-32:]
+
+
 class Device:
     def __init__(self, serial, output):
         need(re.fullmatch(r'emulator-\d+', serial), 'Only owned emulator serials are permitted')
         self.serial, self.output, self.index = serial, output, 0
         self.accessibility_navigation = []
+        self.session_pids = []
 
     def adb(self, *arguments, binary=False, timeout=30):
         result = subprocess.run(['adb', '-s', self.serial, *arguments], capture_output=True, timeout=timeout)
@@ -384,6 +462,32 @@ class Device:
         (self.output / (label + '-input-method.txt')).write_text(json.dumps(filtered['imeStates'], indent=2) + '\n')
         (self.output / (label + '-activities.txt')).write_text(json.dumps(filtered['foreground'], indent=2) + '\n')
 
+    def remember_session_pid(self):
+        try:
+            value = self.shell('pidof', PACKAGE, timeout=10).strip()
+        except (ValueError, OSError, subprocess.TimeoutExpired):
+            return None
+        if not re.fullmatch(r'[1-9][0-9]{0,9}', value):
+            return None
+        pid = int(value)
+        if pid not in self.session_pids:
+            self.session_pids.append(pid)
+            self.session_pids = self.session_pids[-2:]
+        return pid
+
+    def session_diagnostics(self):
+        current = self.remember_session_pid()
+        sessions = []
+        for pid in self.session_pids:
+            raw = self.shell('logcat', '-d', '-t', '200', '-v', 'raw', '--pid=' + str(pid),
+                             '-s', 'MousePortSession:W', '*:S', timeout=10)
+            sessions.append({'pid': pid, 'records': session_diagnostic_records(raw)})
+        exits = process_exit_records(self.shell('dumpsys', 'activity', 'exit-info', PACKAGE, timeout=10))
+        result = {'currentPid': current, 'sessionLogScope': 'owned-process-ids' if self.session_pids else 'owned-pid-unavailable',
+                  'sessions': sessions, 'processExits': exits}
+        (self.output / 'native-session-diagnostics.json').write_text(json.dumps(result, indent=2) + '\n')
+        return result
+
     def accessibility(self, allowed):
         self.shell('am', 'start', '-W', '-a', 'android.settings.ACCESSIBILITY_SETTINGS')
         labels = companion_labels('port_accessibility_name')
@@ -439,6 +543,7 @@ class Peer:
     def __init__(self, config, output):
         self.events, self.latest, self.next_id = queue.Queue(), {}, 0
         self.input_results = []
+        self.state_history, self.last_diagnostic_state, self.started = [], None, time.monotonic()
         self.log = (output / 'peer-stderr.log').open('w')
         self.proc = subprocess.Popen(['node', str(ROOT / 'tools/mouse649-android-peer.cjs'), json.dumps(config)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, text=True)
         threading.Thread(target=self.pump, daemon=True).start()
@@ -453,6 +558,13 @@ class Peer:
                 self.events.put({'event': 'error', 'error': 'Peer output was not structured'})
         self.events.put({'event': 'error', 'error': 'Native peer process ended'})
 
+    def remember_state(self, value):
+        state = peer_diagnostic_state(value)
+        if state != self.last_diagnostic_state:
+            self.state_history.append({'elapsedMs': round((time.monotonic() - self.started) * 1000), 'state': state})
+            self.state_history = self.state_history[-128:]
+            self.last_diagnostic_state = state
+
     def wait_event(self, predicate, timeout):
         end = time.monotonic() + timeout
         while time.monotonic() < end:
@@ -462,6 +574,7 @@ class Peer:
                 continue
             if value.get('event') == 'state':
                 self.latest = value['value']
+                self.remember_state(self.latest)
             need(value.get('event') != 'error', value.get('error', 'Peer failed'))
             if predicate(value):
                 return value
@@ -474,6 +587,8 @@ class Peer:
         self.proc.stdin.flush()
         value = self.wait_event(lambda v: v.get('id') == request['id'], 20)
         need(value.get('ok') is True, value.get('error', 'Native peer operation failed'))
+        if method == 'state':
+            self.remember_state(value['result'])
         return value['result']
 
     def state(self, predicate, timeout=20):
@@ -611,6 +726,7 @@ def main():
         need(all(after_identity[key] == before_identity[key] for key in ('package', 'user', 'uid', 'firstInstallTime')),
              'In-place upgrade replaced the native package identity')
         pair(device, peer, candidate=True)
+        device.remember_session_pid()
         receipt['checks']['apk48To49SameSignerAndPackageIdentity'] = True
         state = peer.state(lambda v: isinstance(v.get('control'), dict))
         need(state['control']['consent'] is False and state['control']['enabled'] is False, 'Control must start without consent')
@@ -745,6 +861,20 @@ def main():
         if peer:
             receipt['inputResults'] = peer.input_results
             (output / 'native-input-results.json').write_text(json.dumps(peer.input_results, ensure_ascii=False, indent=2) + '\n')
+            try:
+                receipt['finalPeerState'] = peer_diagnostic_state(peer.call('state'))
+                receipt['finalPeerStateRead'] = True
+            except Exception as error:
+                receipt['finalPeerState'] = peer.last_diagnostic_state
+                receipt['finalPeerStateRead'] = False
+                receipt['peerDiagnosticErrorClass'] = type(error).__name__
+            receipt['peerStateHistory'] = peer.state_history
+            (output / 'native-peer-states.json').write_text(json.dumps({
+                key: receipt[key] for key in ('finalPeerState', 'finalPeerStateRead', 'peerStateHistory')}, indent=2) + '\n')
+            try:
+                receipt['nativeSessionDiagnostics'] = device.session_diagnostics()
+            except Exception as error:
+                receipt['sessionDiagnosticErrorClass'] = type(error).__name__
             try:
                 peer.close()
             except Exception as error:

@@ -43,6 +43,19 @@ import java.util.function.BooleanSupplier;
 
 /** One explicit memory-only session; ADB loopback or a user-selected LAN QR. */
 public final class PortService extends Service {
+    private enum SessionEnd { CONNECT_FAILURE, USER_DISCONNECT, SERVICE_DESTROYED, APPROVAL_TIMEOUT, READ_EOF, READ_EXCEPTION, WRITE_EXCEPTION, QUEUE_FULL, SOCKET_SETUP, MOUSE_REJECTED, MOUSE_DISCONNECTED }
+    private static void sessionDiagnostic(String stage,SessionEnd reason,Throwable error){
+        // Never log exception messages, protocol values, URIs, keys or a raw
+        // stack trace. Only fixed call-site stages and own code locations.
+        try{String name=error==null?"none":error.getClass().getName();if(!name.matches("[A-Za-z0-9_.$]{1,160}"))name="unknown";
+            StringBuilder value=new StringBuilder("stage=").append(stage).append(" reason=").append(reason.name()).append(" exception=").append(name);
+            StackTraceElement[] frames=(error==null?new Throwable():error).getStackTrace();int count=0;
+            for(StackTraceElement frame:frames){String owner=frame.getClassName(),method=frame.getMethodName();
+                if(owner.startsWith("black.mouse.port.")&&owner.matches("[A-Za-z0-9_.$]{1,160}")&&method.matches("[A-Za-z0-9_$]{1,100}")&&!method.equals("sessionDiagnostic")){
+                    value.append(" at=").append(owner).append('#').append(method).append(':').append(frame.getLineNumber());if(++count==4)break;}}
+            android.util.Log.w("MousePortSession",value.toString());
+        }catch(RuntimeException ignored){/* Diagnostics never alter session cleanup. */}
+    }
     public interface Observer { void changed(); }
     public final class LocalBinder extends Binder { public PortService service(){return PortService.this;} }
     public static volatile PortService current;
@@ -112,7 +125,7 @@ public final class PortService extends Service {
                 session=claimSession(socket,true);if(session==null)throw new IOException("Another session is active");
                 pendingLan=null;connectingLan=false;
                 session.raw(Wire.obj("v",1,"type","join","token",endpoint.token));session.begin();session.run();
-            }catch(Exception error){if(session!=null)session.close(getString(R.string.connection_interrupted));else{try{socket.close();}catch(IOException ignored){}if(!destroyed)main.post(()->{if(active==null){phase="error";status=getString(R.string.connection_failed);changed();}});}}
+            }catch(Exception error){if(session!=null){sessionDiagnostic("connect",SessionEnd.CONNECT_FAILURE,error);session.close(getString(R.string.connection_interrupted),SessionEnd.CONNECT_FAILURE);}else{try{socket.close();}catch(IOException ignored){}if(!destroyed)main.post(()->{if(active==null){phase="error";status=getString(R.string.connection_failed);changed();}});}}
             finally{if(pendingLan==socket)pendingLan=null;connectingLan=false;}
         });
     }
@@ -168,7 +181,7 @@ public final class PortService extends Service {
     }
     public void approve(){Session session=active;if(session!=null)session.approve();}
     public void reject(){disconnect(getString(R.string.codes_rejected));}
-    public void disconnect(String why){connectingLan=false;try{if(pendingLan!=null)pendingLan.close();}catch(IOException ignored){}Session s=active;if(s!=null)s.close(why);else reset(why);}
+    public void disconnect(String why){connectingLan=false;try{if(pendingLan!=null)pendingLan.close();}catch(IOException ignored){}Session s=active;if(s!=null)s.close(why,SessionEnd.USER_DISCONNECT);else reset(why);}
     private void reset(String why){main.post(()->{if(active!=null)return;cancelInput("stale-session");controlConsent=keepAwakeChoice=needsScreenPermission=resumeRequested=false;lastControl=null;releaseWake();notificationConsent=callConsent=clipboardConsent=automaticLinks=false;
         requestedNotifications=requestedCalls=false;unregisterCalls();if(capture!=null){ScreenCapture old=capture;capture=null;old.close();}if(web!=null)web.reset();sas="";phase="waiting";status=why;changed();});}
     boolean ready(){Session s=active;return s!=null&&s.ready&&!s.closed.get();}
@@ -201,7 +214,7 @@ public final class PortService extends Service {
     private final class CallListener extends TelephonyCallback implements TelephonyCallback.CallStateListener {public void onCallStateChanged(int state){callState(state);}}
     void webReady(){Session s=active;if(s!=null)s.maybeReady();}
     void webSignal(Map<String,Object> value){Session s=active;if(s!=null&&s.ready)s.send(value);}
-    @Override public void onDestroy(){cancelInput("stale-session");controlConsent=false;releaseWake();destroyed=true;current=null;connectingLan=false;main.removeCallbacks(permissionMonitor);try{unregisterReceiver(screenLock);}catch(IllegalArgumentException ignored){}Session s=active;if(s!=null)s.close(getString(R.string.app_closed));if(capture!=null){capture.close();capture=null;}try{if(server!=null)server.close();if(pendingLan!=null)pendingLan.close();}catch(IOException ignored){}network.shutdownNow();lanNetwork.shutdownNow();unregisterCalls();if(web!=null)web.destroy();observer=null;super.onDestroy();}
+    @Override public void onDestroy(){cancelInput("stale-session");controlConsent=false;releaseWake();destroyed=true;current=null;connectingLan=false;main.removeCallbacks(permissionMonitor);try{unregisterReceiver(screenLock);}catch(IllegalArgumentException ignored){}Session s=active;if(s!=null)s.close(getString(R.string.app_closed),SessionEnd.SERVICE_DESTROYED);if(capture!=null){capture.close();capture=null;}try{if(server!=null)server.close();if(pendingLan!=null)pendingLan.close();}catch(IOException ignored){}network.shutdownNow();lanNetwork.shutdownNow();unregisterCalls();if(web!=null)web.destroy();observer=null;super.onDestroy();}
 
     final class Session {
         final Socket socket;final boolean lan;final SecurePeer crypto;final BufferedOutputStream output;final AtomicBoolean closed=new AtomicBoolean();
@@ -210,22 +223,23 @@ public final class PortService extends Service {
         volatile boolean localApproved=false,remoteApproved=false,ready=false;
         final LinkedHashSet<String> inputIds=new LinkedHashSet<>();
         final java.util.concurrent.atomic.AtomicInteger queuedInputs=new java.util.concurrent.atomic.AtomicInteger();
-        final Runnable expiry=()->{if(!ready)close(getString(R.string.approval_expired_retry));};
+        final Runnable expiry=()->{if(!ready)close(getString(R.string.approval_expired_retry),SessionEnd.APPROVAL_TIMEOUT);};
         Session(Socket socket,boolean lan)throws Exception{this.socket=socket;this.lan=lan;crypto=new SecurePeer(true);output=new BufferedOutputStream(socket.getOutputStream());main.postDelayed(expiry,120000);}
         void begin(){main.post(()->{if(active!=this||closed.get())return;cancelInput("stale-session");controlConsent=keepAwakeChoice=needsScreenPermission=resumeRequested=false;lastControl=null;releaseWake();notificationConsent=callConsent=clipboardConsent=automaticLinks=false;requestedNotifications=requestedCalls=false;lastNotifications=lastCalls=false;unregisterCalls();if(web!=null)web.reset();});}
-        void run(){try{BufferedInputStream input=new BufferedInputStream(socket.getInputStream());String first=Wire.line(input,Wire.MAX_HELLO);Wire.need(first!=null,"Missing hello");crypto.acceptHello(Wire.parse(first,Wire.MAX_HELLO));raw(crypto.hello());
+        void run(){String stage="hello-read";SessionEnd ended=SessionEnd.READ_EOF;try{BufferedInputStream input=new BufferedInputStream(socket.getInputStream());String first=Wire.line(input,Wire.MAX_HELLO);stage="hello-validate";Wire.need(first!=null,"Missing hello");crypto.acceptHello(Wire.parse(first,Wire.MAX_HELLO));stage="hello-reply";raw(crypto.hello());
             main.post(()->{if(active!=this||closed.get())return;sas=crypto.sas();phase="approval";status=getString(R.string.compare_six_digits);changed();});
-            String line;while(!closed.get()&&(line=Wire.line(input,Wire.MAX_LINE))!=null){Map<String,Object> payload=crypto.open(Wire.parse(line,Wire.MAX_LINE));receive(payload);}
-        }catch(Exception e){/* Protocol details and payloads are deliberately not logged. */}finally{close(getString(R.string.mouse_connection_closed));}}
+            stage="encrypted-read";String line;while(!closed.get()&&(line=Wire.line(input,Wire.MAX_LINE))!=null){stage="encrypted-open";Map<String,Object> payload=crypto.open(Wire.parse(line,Wire.MAX_LINE));stage="encrypted-receive";receive(payload);stage="encrypted-read";}
+            if(!closed.get())sessionDiagnostic("read-eof",SessionEnd.READ_EOF,null);
+        }catch(Exception error){ended=SessionEnd.READ_EXCEPTION;sessionDiagnostic(closed.get()?"read-after-close":stage,ended,error);}finally{close(getString(R.string.mouse_connection_closed),ended);}}
         synchronized void raw(Map<String,Object> value)throws Exception{Wire.need(!closed.get(),"Closed socket");byte[] bytes=Wire.bytes(Wire.json(value));Wire.need(bytes.length<=Wire.MAX_LINE,"Oversized outbound message");output.write(bytes);output.write(10);output.flush();}
         void send(Map<String,Object> value){send(value,()->true);}
-        void send(Map<String,Object> value,BooleanSupplier valid){if(closed.get())return;try{outbound.execute(()->{if(closed.get()||!valid.getAsBoolean())return;try{raw(crypto.seal(value));}catch(Exception e){close(getString(R.string.secure_connection_interrupted));}});}catch(java.util.concurrent.RejectedExecutionException e){close(getString(R.string.secure_queue_full));}}
+        void send(Map<String,Object> value,BooleanSupplier valid){if(closed.get())return;try{outbound.execute(()->{if(closed.get()||!valid.getAsBoolean())return;try{raw(crypto.seal(value));}catch(Exception error){sessionDiagnostic("write",SessionEnd.WRITE_EXCEPTION,error);close(getString(R.string.secure_connection_interrupted),SessionEnd.WRITE_EXCEPTION);}});}catch(java.util.concurrent.RejectedExecutionException error){sessionDiagnostic("queue",SessionEnd.QUEUE_FULL,error);close(getString(R.string.secure_queue_full),SessionEnd.QUEUE_FULL);}}
         void approve(){if(closed.get()||active!=this||SystemClock.elapsedRealtime()>deadline||localApproved)return;localApproved=true;send(Wire.obj("type","approve"));maybeReady();changed();}
         synchronized void maybeReady(){if(closed.get()||ready||!localApproved||!remoteApproved||web==null||!web.loaded)return;
-            if(SystemClock.elapsedRealtime()>deadline){close(getString(R.string.approval_expired));return;}ready=true;main.removeCallbacks(expiry);try{socket.setSoTimeout(0);}catch(IOException e){close(getString(R.string.connection_closed));return;}
+            if(SystemClock.elapsedRealtime()>deadline){close(getString(R.string.approval_expired),SessionEnd.APPROVAL_TIMEOUT);return;}ready=true;main.removeCallbacks(expiry);try{socket.setSoTimeout(0);}catch(IOException error){sessionDiagnostic("socket-setup",SessionEnd.SOCKET_SETUP,error);close(getString(R.string.connection_closed),SessionEnd.SOCKET_SETUP);return;}
             main.post(()->{if(active!=this||closed.get())return;phase="connected";status=lan?getString(R.string.approved_share_screen):getString(R.string.approved_permissions_off);web.start(crypto.peerDeviceId());send(capabilities("ready",false,false));lastControl=null;refreshCapabilities();changed();});}
         void receive(Map<String,Object> value){String type=Wire.string(value.get("type"),32);
-            if(!remoteApproved){Wire.keys(value,"type");Wire.need(type.equals("approve")||type.equals("reject"),"Approval must be first");Wire.need(SystemClock.elapsedRealtime()<=deadline,"Handshake expired");if(type.equals("reject")){close(getString(R.string.mouse_rejected));return;}remoteApproved=true;maybeReady();return;}
+            if(!remoteApproved){Wire.keys(value,"type");Wire.need(type.equals("approve")||type.equals("reject"),"Approval must be first");Wire.need(SystemClock.elapsedRealtime()<=deadline,"Handshake expired");if(type.equals("reject")){close(getString(R.string.mouse_rejected),SessionEnd.MOUSE_REJECTED);return;}remoteApproved=true;maybeReady();return;}
             Wire.need(ready,"Both visible approvals are required");
             if(type.equals("input")){Wire.need(lan,"Input requires LAN");String id=Wire.id(value.get("id"));if(inputIds.contains(id)){send(InputProtocol.result(id,"invalid-input"));return;}inputIds.add(id);if(inputIds.size()>2048)inputIds.remove(inputIds.iterator().next());
                 final InputProtocol.Request request;try{request=InputProtocol.parse(value);}catch(IllegalArgumentException error){send(InputProtocol.result(id,"invalid-input"));return;}
@@ -238,10 +252,10 @@ public final class PortService extends Service {
             if(type.equals("screen-stop")){Wire.keys(value,"type");main.post(()->{if(active==this&&!closed.get())stopScreen(getString(R.string.screen_stopped_by_mac));});return;}
             if(type.equals("consent")){Wire.keys(value,"type","notifications","calls");boolean n=Wire.bool(value.get("notifications")),c=Wire.bool(value.get("calls"));main.post(()->{if(active!=this||closed.get())return;boolean initial=n&&!requestedNotifications;requestedNotifications=n;requestedCalls=c;refreshCapabilities();if(initial&&notificationConsent&&notificationsGranted())PortNotifications.initial();status=getString(R.string.choose_permissions);changed();});return;}
             if(type.equals("rtc")){validateRtc(value);main.post(()->{if(active==this&&ready&&!closed.get()&&web!=null)web.signal(value);});return;}
-            if(type.equals("reject")){Wire.keys(value,"type");close(getString(R.string.mouse_disconnected));return;}
+            if(type.equals("reject")){Wire.keys(value,"type");close(getString(R.string.mouse_disconnected),SessionEnd.MOUSE_DISCONNECTED);return;}
             throw new IllegalArgumentException("Unknown encrypted message");
         }
-        void close(String why){if(!closed.compareAndSet(false,true))return;main.removeCallbacks(expiry);ready=false;outbound.shutdownNow();try{socket.close();}catch(IOException ignored){}crypto.close();main.post(()->{if(capture!=null&&capture.owner==this){ScreenCapture old=capture;capture=null;old.close();if(!destroyed&&Build.VERSION.SDK_INT>=29)startForeground(647,foregroundNote,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);}});if(active==this){active=null;reset(why);}}
+        void close(String why,SessionEnd reason){if(!closed.compareAndSet(false,true))return;sessionDiagnostic("close",reason,null);main.removeCallbacks(expiry);ready=false;outbound.shutdownNow();try{socket.close();}catch(IOException ignored){}crypto.close();main.post(()->{if(capture!=null&&capture.owner==this){ScreenCapture old=capture;capture=null;old.close();if(!destroyed&&Build.VERSION.SDK_INT>=29)startForeground(647,foregroundNote,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);}});if(active==this){active=null;reset(why);}}
     }
     static void validateRtc(Map<String,Object> value){
         Wire.need("rtc".equals(value.get("type")),"Wrong signaling type");Wire.id(value.get("session"));String kind=Wire.string(value.get("kind"),12);
