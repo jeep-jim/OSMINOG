@@ -1,0 +1,182 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const {EventEmitter} = require('node:events');
+const smoke = require('./mouse-645-account-smoke.cjs');
+const {installInputProbe} = require('./mouse-633-smoke-helpers.cjs');
+
+// Separate window/document listeners model the failure boundary. These tests
+// prove observer isolation and retained predicates, not installed OS delivery.
+function fixture(options = {}) {
+  const selector = '[data-account-mode="register"]', windowListeners = new Map(), documentListeners = new Map();
+  const timers = new Map(), ledger = [], calls = [], deadlineLabels = [];
+  let timerId = 0, posts = 0, prevented = 0, noticeReadback;
+  const readbackStarted = new Promise(resolve => { noticeReadback = resolve; });
+  const add = (map, type, callback) => { if (!map.has(type)) map.set(type, new Set()); map.get(type).add(callback); };
+  const document = {visibilityState: 'visible', hasFocus: () => true,
+    body: {className: 'settings-overlay-open sidebar-dimmed'}, documentElement: {className: ''},
+    addEventListener: (type, callback) => add(documentListeners, type, callback),
+    removeEventListener: (type, callback) => documentListeners.get(type)?.delete(callback)};
+  const rect = {x: 790, y: 305, left: 790, top: 305, right: 830, bottom: 345, width: 40, height: 40};
+  const settings = {open: true, matches: () => false};
+  const button = {id: 'account-register-tab', tagName: 'BUTTON', ownerDocument: document, parentElement: null,
+    contains: value => value === button, closest: value => value === '#settings-dialog' ? settings : null,
+    matches: () => false, getBoundingClientRect: () => rect, getClientRects: () => [rect]};
+  for (const key of ['value', 'textContent', 'innerHTML']) Object.defineProperty(button, key, {get() { throw Error('A diagnostic read form contents'); }});
+  const wrong = {id: 'wrong-target', tagName: 'BUTTON'};
+  document.querySelector = value => value === selector ? button : value === '#settings-dialog' ? settings : null;
+  document.elementFromPoint = () => button; document.activeElement = button;
+  const scope = vm.createContext({document, innerWidth: 1200, innerHeight: 794, queueMicrotask,
+    MouseTest: {model: {settingsOpen: true}, settingsOverlay: {enabled: true}, overlays: {active: () => false}},
+    getComputedStyle: () => ({display: 'block', visibility: 'visible', opacity: '1', pointerEvents: 'auto', webkitAppRegion: 'no-drag'}),
+    addEventListener(type, callback, settings) {
+      assert.deepEqual(JSON.parse(JSON.stringify(settings)), {capture: true, passive: true}); add(windowListeners, type, callback);
+    }, removeEventListener(type, callback, capture) { assert.equal(capture, true); windowListeners.get(type)?.delete(callback); },
+    setTimeout(callback, delay) { assert.equal(delay, 15000); timers.set(++timerId, callback); return timerId; },
+    clearTimeout(id) { timers.delete(id); }});
+  document.defaultView = scope; vm.runInContext('(' + installInputProbe.toString() + ')()', scope);
+  const webContents = Object.assign(new EventEmitter(), {id: 9, getZoomFactor: () => 1, isFocused: () => true});
+  const shell = {webContents, getBounds: () => ({x: 0, y: 0, width: 1200, height: 794}), getVisible: () => true};
+  const guest = {webContents: {id: 10}, getBounds: () => ({x: 0, y: 28, width: 600, height: 698}), getVisible: () => true};
+  const win = {webContents, mouseShellView: shell, contentView: {children: [guest, shell]},
+    getBounds: () => ({x: 4, y: 4, width: 1200, height: 819}),
+    getContentBounds: () => ({x: 4, y: 29, width: 1200, height: 794}), isVisible: () => true, isFocused: () => true};
+  function emit(type, detail = {}) {
+    const event = {type, target: options.matches === false ? wrong : button, isTrusted: options.trusted !== false,
+      clientX: 810, clientY: 325, button: 0, buttons: type.endsWith('down') ? 1 : 0, eventPhase: 1,
+      defaultPrevented: false, preventDefault() { prevented++; this.defaultPrevented = true; }, ...detail};
+    for (const callback of windowListeners.get(type) || []) callback(event);
+    if (options.swallow && type === 'click') { event.defaultPrevented = true; return; }
+    for (const callback of documentListeners.get(type) || []) callback(event);
+  }
+  const nativeInput = {testWindowPresentation: () => ({visible: true, key: true, hitClass: 'RenderWidgetHostViewCocoa'}),
+    testClick(x, y) {
+      posts++; assert.deepEqual({x, y}, {x: 814, y: 354});
+      assert.equal(webContents.listenerCount('before-mouse-event'), 1);
+      assert.ok(scope.__mouse647AccountClick, 'Window observer exists before the one OS post');
+      if (options.nativeDelivered !== false) for (const type of ['mouseDown', 'mouseUp']) {
+        webContents.emit('before-mouse-event', {defaultPrevented: false, preventDefault() { prevented++; }},
+          {type, x: 810, y: 325, globalX: x, globalY: y, button: 'left', clickCount: 1, value: 'do not retain this secret'});
+      }
+      if (options.delivered !== false) for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) emit(type);
+      return true;
+    }};
+  const js = async source => {
+    calls.push(source);
+    if (options.readbackHang && source.includes('const trace=globalThis.__mouse647AccountClick')) {
+      noticeReadback(); return new Promise(() => {});
+    }
+    if (options.readbackFailure && source.includes('const trace=globalThis.__mouse647AccountClick')) {
+      vm.runInContext(source, scope); throw Object.assign(Error('redacted readback failure'), {name: 'RendererReadbackError'});
+    }
+    return structuredClone(vm.runInContext(source, scope));
+  };
+  const until = async (check, label, maximum = 12000) => {
+    deadlineLabels.push({label, maximum});
+    for (let i = 0; i < 3; i++) if (await check()) return;
+    throw Error('Account fixture timeout: ' + label);
+  };
+  return {args: {selector, win, nativeInput, js, until, ledger}, scope, webContents, win, emit, timers, ledger, calls, deadlineLabels, readbackStarted,
+    posts: () => posts, prevented: () => prevented,
+    listeners: () => [...windowListeners.values()].reduce((sum, values) => sum + values.size, 0)};
+}
+
+test('account click trace observes one native post through both layers, actual shell ordering and redacted bounds', async () => {
+  const f = fixture(), row = await smoke.postNativeClick(f.args);
+  assert.equal(f.posts(), 1); assert.equal(f.prevented(), 0); assert.equal(row.posted, true);
+  assert.deepEqual(row.delivery.nativeEvents.map(event => event.type), ['mouseDown', 'mouseUp']);
+  assert.deepEqual(row.delivery.afterDOM.events.map(event => event.type), ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']);
+  assert.equal(row.events.some(event => event.type === 'click' && event.trusted && event.matches), true);
+  assert.equal(row.delivery.beforeNative.shellIndex, 1); assert.equal(row.delivery.beforeNative.rootChildCount, 2);
+  assert.deepEqual(row.delivery.beforeNative.rootChildren.map(view => view.webContentsId), [10, 9]);
+  assert.deepEqual(row.delivery.beforeNative.shellBounds, {x: 0, y: 0, width: 1200, height: 794});
+  assert.equal(row.delivery.beforeDOM.targetInSettings, true); assert.equal(row.delivery.beforeDOM.model.settingsOpen, true);
+  assert.equal(row.delivery.beforeDOM.targetStyle.webkitAppRegion, 'no-drag');
+  assert.equal(row.delivery.afterNative.native.hitClass, 'RenderWidgetHostViewCocoa');
+  assert.equal(row.delivery.nativeObserverInstalled, true); assert.equal(row.delivery.nativeObserverRemoved, true);
+  assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0);
+  assert.equal(f.timers.size, 0); assert.equal(f.scope.__mouse647AccountClick, undefined);
+  assert.ok(f.deadlineLabels.every(value => value.maximum === 12000));
+  assert.doesNotMatch(JSON.stringify(row.delivery), /do not retain this secret|value|textContent|innerHTML/);
+});
+
+test('window capture retains a document-swallowed trusted click on timeout without satisfying or repeating the gate', async () => {
+  const f = fixture({swallow: true});
+  await assert.rejects(smoke.postNativeClick(f.args), /Account fixture timeout: account trusted native click/);
+  const row = f.ledger[0], click = row.delivery.afterDOM.events.find(event => event.type === 'click');
+  assert.deepEqual(row.events, []); assert.equal(row.observedAt, undefined); assert.equal(f.posts(), 1);
+  assert.equal(click.trusted, true); assert.equal(click.matches, true); assert.equal(click.defaultPrevented, false);
+  assert.equal(click.defaultPreventedAtRead, true); assert.equal(f.prevented(), 0);
+  assert.equal(row.delivery.nativeEvents.length, 2); assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0);
+  assert.equal(f.webContents.listenerCount('before-mouse-event'), 0);
+});
+
+test('trace separates no native delivery from native delivery without DOM delivery, preserving the same failed click predicate', async () => {
+  for (const nativeDelivered of [false, true]) {
+    const f = fixture({delivered: false, nativeDelivered});
+    await assert.rejects(smoke.postNativeClick(f.args), /Account fixture timeout: account trusted native click/);
+    const row = f.ledger[0];
+    assert.equal(f.posts(), 1); assert.equal(row.delivery.nativeEvents.length, nativeDelivered ? 2 : 0);
+    assert.deepEqual(row.delivery.afterDOM.events, []); assert.deepEqual(row.events, []);
+    assert.equal(row.delivery.afterDOM.state.target.id, 'account-register-tab');
+    assert.equal(f.listeners(), 0); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0);
+  }
+});
+
+test('diagnostic events never accept untrusted or different targets and cleanup failure cannot replace the click timeout', async () => {
+  for (const options of [{trusted: false}, {matches: false}, {swallow: true, readbackFailure: true}]) {
+    const f = fixture(options);
+    await assert.rejects(smoke.postNativeClick(f.args), /Account fixture timeout: account trusted native click/);
+    assert.equal(f.posts(), 1); assert.equal(f.ledger[0].observedAt, undefined); assert.equal(f.listeners(), 0);
+    assert.equal(f.webContents.listenerCount('before-mouse-event'), 0);
+    if (options.readbackFailure) assert.deepEqual(f.ledger[0].delivery.afterDOM, {error: 'RendererReadbackError'});
+  }
+});
+
+test('destroyed native View getters and presentation diagnostics cannot prevent one click or mask its original result', async () => {
+  const success = fixture();
+  Object.defineProperty(success.win.contentView.children[0], 'webContents', {get() { throw Object.assign(Error('destroyed guest'), {name: 'DestroyedViewError'}); }});
+  Object.defineProperty(success.args.nativeInput, 'testWindowPresentation', {get() { throw Object.assign(Error('destroyed native probe'), {name: 'NativeProbeError'}); }});
+  const row = await smoke.postNativeClick(success.args);
+  assert.equal(success.posts(), 1); assert.ok(row.observedAt);
+  assert.deepEqual(row.delivery.beforeNative, {error: 'NativeProbeError'});
+  assert.deepEqual(row.delivery.afterNative, {error: 'NativeProbeError'});
+  const child = fixture();
+  Object.defineProperty(child.win.contentView.children[0], 'webContents', {get() { throw Object.assign(Error('destroyed guest'), {name: 'DestroyedViewError'}); }});
+  assert.deepEqual(smoke.accountClickNativeState(child.win, child.args.nativeInput).rootChildren[0], {error: 'DestroyedViewError'});
+  const failure = fixture({swallow: true});
+  Object.defineProperty(failure.win, 'mouseShellView', {get() { throw Object.assign(Error('destroyed shell'), {name: 'DestroyedViewError'}); }});
+  await assert.rejects(smoke.postNativeClick(failure.args), /Account fixture timeout: account trusted native click/);
+  assert.equal(failure.posts(), 1); assert.equal(failure.ledger[0].observedAt, undefined);
+  assert.deepEqual(failure.ledger[0].delivery.afterNative, {error: 'DestroyedViewError'});
+  assert.equal(failure.listeners(), 0); assert.equal(failure.webContents.listenerCount('before-mouse-event'), 0);
+});
+
+test('a hung renderer diagnostic ends at one second, preserves the original click timeout and leaves bounded self-cleanup', async t => {
+  const f = fixture({swallow: true, readbackHang: true});
+  t.mock.timers.enable({apis: ['setTimeout']});
+  let settled = false;
+  const result = smoke.postNativeClick(f.args).finally(() => { settled = true; });
+  const rejected = assert.rejects(result, /Account fixture timeout: account trusted native click/);
+  await f.readbackStarted;
+  t.mock.timers.tick(999); await Promise.resolve(); assert.equal(settled, false);
+  t.mock.timers.tick(1); await rejected;
+  assert.equal(f.posts(), 1); assert.equal(f.webContents.listenerCount('before-mouse-event'), 0);
+  assert.deepEqual(f.ledger[0].delivery.afterDOM, {error: 'DiagnosticTimeout'});
+  for (const callback of [...f.timers.values()]) callback();
+  assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0);
+  f.scope.__mouse647AccountClick.dispose();
+});
+
+test('passive renderer trace caps records and self-removes listeners even when no readback arrives', () => {
+  const f = fixture();
+  smoke.installAccountClickTrace({selector: f.args.selector, point: {x: 810, y: 325}}, f.scope);
+  for (let i = 0; i < 100; i++) f.emit('pointerdown');
+  const trace = f.scope.__mouse647AccountClick, read = trace.read();
+  assert.equal(read.events.length, 48); assert.equal(read.dropped, 52); assert.equal(f.prevented(), 0);
+  for (const callback of [...f.timers.values()]) callback();
+  assert.equal(f.listeners(), 0); assert.equal(f.timers.size, 0);
+  assert.equal(trace.read().events.length, 48, 'Expiry retains the bounded evidence for later readback');
+  trace.dispose(); assert.equal(f.scope.__mouse647AccountClick, undefined);
+});

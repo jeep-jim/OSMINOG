@@ -377,6 +377,78 @@ async function replaceAccountControlText({selector, value, win, js, until, click
     if (!failure && cleanupError) throw cleanupError;
   }
 }
+// These observers never dispatch, cancel, focus or edit input. Window capture
+// precedes the product's document capture handlers, including click dismissal.
+function installAccountClickTrace({selector, point}, scope = globalThis) {
+  scope.__mouse647AccountClick?.dispose();
+  const document = scope.document, expected = document.querySelector(selector), events = [], pending = [], limit = 48;
+  const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'];
+  let dropped = 0, stopped = false, timer;
+  const number = value => Number.isFinite(value) ? value : null;
+  const node = element => element ? {id: typeof element.id === 'string' ? element.id.slice(0, 96) : '',
+    tag: typeof element.tagName === 'string' ? element.tagName.slice(0, 24) : ''} : null;
+  function state() {
+    const model = scope.MouseTest?.model, settings = document.querySelector('#settings-dialog');
+    const rect = expected?.getBoundingClientRect(), css = expected ? scope.getComputedStyle(expected) : null;
+    return {focused: document.hasFocus(), visibility: document.visibilityState,
+      bodyClass: String(document.body?.className || '').slice(0, 500),
+      rootClass: String(document.documentElement?.className || '').slice(0, 500),
+      activeElement: node(document.activeElement), target: node(expected),
+      targetBounds: rect ? Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number(rect[key])])) : null,
+      targetStyle: css ? Object.fromEntries(['display', 'visibility', 'opacity', 'pointerEvents', 'zIndex', 'webkitAppRegion'].map(key => [key, css[key] || ''])) : null,
+      elementAtPoint: node(document.elementFromPoint(point.x, point.y)),
+      settingsDialogOpen: settings?.open === true, settingsDialogModal: settings?.matches?.(':modal') === true,
+      targetInSettings: !!expected?.closest?.('#settings-dialog'),
+      model: model ? Object.fromEntries(['settingsOpen', 'flashOpen', 'libraryOpen', 'switching', 'desktopSliding'].map(key => [key, model[key] === true])) : null,
+      settingsOverlayEnabled: scope.MouseTest?.settingsOverlay?.enabled === true,
+      overlaysActive: !!scope.MouseTest?.overlays?.active?.()};
+  }
+  function listener(event) {
+    if (events.length >= limit) { dropped++; return; }
+    const row = {type: event.type, at: Date.now(), trusted: event.isTrusted === true, target: node(event.target),
+      matches: !!expected && (event.target === expected || expected.contains(event.target)),
+      x: number(event.clientX), y: number(event.clientY), button: number(event.button), buttons: number(event.buttons),
+      eventPhase: number(event.eventPhase), defaultPrevented: event.defaultPrevented === true};
+    events.push(row);
+    // A browser microtask can run between capture listeners. Sample cancellation
+    // at later collection instead; keep at most 48 temporary event references,
+    // expose only this boolean, and release them on readback/disposal/expiry.
+    pending.push({row, event});
+  }
+  function collectCancellation() {
+    for (const {row, event} of pending) row.defaultPreventedAtRead = event.defaultPrevented === true;
+    pending.length = 0;
+  }
+  function stop() {
+    if (stopped) return; stopped = true;
+    collectCancellation();
+    for (const type of types) scope.removeEventListener(type, listener, true);
+    if (timer !== undefined) scope.clearTimeout(timer);
+  }
+  const trace = {read() { collectCancellation(); return {events: events.slice(), dropped, state: state()}; },
+    dispose() { stop(); if (scope.__mouse647AccountClick === trace) delete scope.__mouse647AccountClick; }};
+  scope.__mouse647AccountClick = trace;
+  for (const type of types) scope.addEventListener(type, listener, {capture: true, passive: true});
+  // A renderer readback failure must not leave an unbounded observer behind.
+  if (typeof scope.setTimeout === 'function') timer = scope.setTimeout(stop, 15000);
+  return state();
+}
+function accountClickNativeState(win, nativeInput) {
+  const read = callback => { try { return callback(); } catch (error) { return {error: error.name || 'Error'}; } };
+  return read(() => {
+    const shell = win.mouseShellView, rootChildren = read(() => win.contentView?.children || []);
+    const children = Array.isArray(rootChildren) ? rootChildren : [];
+    return {windowBounds: read(() => win.getBounds()), contentBounds: read(() => win.getContentBounds()),
+      windowFocused: read(() => win.isFocused()), windowVisible: read(() => win.isVisible()),
+      webContentsFocused: read(() => win.webContents.isFocused()),
+      shellBounds: shell ? read(() => shell.getBounds()) : null,
+      shellIndex: shell ? children.indexOf(shell) : null, rootChildCount: children.length,
+      ...(Array.isArray(rootChildren) ? {} : {rootChildrenError: rootChildren}),
+      rootChildren: children.slice(0, 32).map((view, index) => read(() => ({index, shell: view === shell,
+        webContentsId: view.webContents?.id ?? null, bounds: read(() => view.getBounds()), visible: read(() => view.getVisible())}))),
+      native: typeof nativeInput.testWindowPresentation === 'function' ? read(() => nativeInput.testWindowPresentation()) : {available: false}};
+  });
+}
 async function postNativeClick({selector, win, nativeInput, js, until, ledger, now = Date.now, beforePost = () => {}}) {
   // Reuse the retained hit-test and passive observer. Never dispatch DOM input
   // or repeat a failed click; the OS input must reach this exact exposed target.
@@ -392,13 +464,45 @@ async function postNativeClick({selector, win, nativeInput, js, until, ledger, n
   const row = {selector, source: process.platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
     point, clientPoint, contentBounds, zoom, at: now(), events: [], posted: false};
   ledger.push(row);
-  beforePost();
-  row.posted = await nativeInput.testClick(point.x, point.y);
-  assert.equal(row.posted, true, 'A single native account-fixture click was posted');
-  await until(async () => { row.events = await js('__mouse633Input.read()');
-    return row.events.some(event => event.type === 'click' && event.trusted && event.matches && event.selector === selector);
-  }, 'account trusted native click ' + selector);
-  row.observedAt = now(); return row;
+  const delivery = row.delivery = {nativeEvents: [], nativeDropped: 0};
+  const boundedDiagnostic = async (key, operation) => {
+    let timer;
+    try { delivery[key] = await Promise.race([Promise.resolve().then(operation), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(Error('Passive diagnostic timeout'), {name: 'DiagnosticTimeout'})), 1000);
+    })]); } catch (error) { delivery[key] = {error: error.name || 'Error'}; } finally { clearTimeout(timer); }
+  };
+  const observeMouse = (event, input) => {
+    if (delivery.nativeEvents.length >= 48) { delivery.nativeDropped++; return; }
+    const value = {at: now(), type: ['mouseDown', 'mouseUp', 'mouseEnter', 'mouseLeave', 'contextMenu', 'mouseWheel', 'mouseMove'].includes(input.type) ? input.type : null,
+      defaultPrevented: event.defaultPrevented === true};
+    for (const key of ['x', 'y', 'globalX', 'globalY', 'clickCount']) value[key] = Number.isFinite(input[key]) ? input[key] : null;
+    value.button = ['left', 'middle', 'right'].includes(input.button) ? input.button : null;
+    delivery.nativeEvents.push(value);
+    queueMicrotask(() => { value.defaultPreventedAfterDispatch = event.defaultPrevented === true; });
+  };
+  let nativeListening = false;
+  try {
+    await boundedDiagnostic('beforeNative', () => accountClickNativeState(win, nativeInput));
+    await boundedDiagnostic('beforeDOM', () => js('(' + installAccountClickTrace.toString() + ')(' + JSON.stringify({selector, point: clientPoint}) + ')'));
+    try { if (typeof win.webContents.on === 'function') {
+      win.webContents.on('before-mouse-event', observeMouse); nativeListening = true;
+    } } catch (error) { delivery.nativeObserverError = {error: error.name || 'Error'}; }
+    delivery.nativeObserverInstalled = nativeListening;
+    beforePost();
+    row.posted = await nativeInput.testClick(point.x, point.y);
+    assert.equal(row.posted, true, 'A single native account-fixture click was posted');
+    await until(async () => { row.events = await js('__mouse633Input.read()');
+      return row.events.some(event => event.type === 'click' && event.trusted && event.matches && event.selector === selector);
+    }, 'account trusted native click ' + selector);
+    row.observedAt = now(); return row;
+  } finally {
+    try {
+      if (nativeListening) win.webContents.removeListener('before-mouse-event', observeMouse);
+      delivery.nativeObserverRemoved = nativeListening;
+    } catch (error) { delivery.nativeObserverCleanupError = {error: error.name || 'Error'}; }
+    await boundedDiagnostic('afterNative', () => accountClickNativeState(win, nativeInput));
+    await boundedDiagnostic('afterDOM', () => js('(()=>{const trace=globalThis.__mouse647AccountClick;try{return trace?.read()||{available:false};}finally{trace?.dispose();}})()'));
+  }
 }
 async function selectNativeDesktop({target, win, nativeInput, js, until, nativeDesktopId, probe, report}) {
   const {installInputProbe} = require('./mouse-633-smoke-helpers.cjs');
@@ -1167,6 +1271,8 @@ module.exports.captureWriterFailure = captureWriterFailure;
 module.exports.desktopSelectionSelector = desktopSelectionSelector;
 module.exports.assertDesktopSelection = assertDesktopSelection;
 module.exports.postNativeClick = postNativeClick;
+module.exports.installAccountClickTrace = installAccountClickTrace;
+module.exports.accountClickNativeState = accountClickNativeState;
 module.exports.selectNativeDesktop = selectNativeDesktop;
 module.exports.installAccountInputObserver = installAccountInputObserver;
 module.exports.replaceAccountControlText = replaceAccountControlText;

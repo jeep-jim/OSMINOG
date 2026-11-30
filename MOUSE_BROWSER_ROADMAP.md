@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание47](docs/desktop/2026-11-30-mouse647-macos.md): устойчивый вход/профили после обновлений, первый экран языка/Mouse ID/гостя, локальный password vault с восстановлением и реальной OS-auth capability; продолжение обоих этапов Порта. Настройки поверх сетки без сдвига окон; фон без blur: чёрный/белый alpha0.50 по теме. Реализация и нативная приёмка в работе; 47 ещё не опубликован. Windows/Linux не собирать. [Port1a и прежние проверки](docs/desktop/2026-11-30-port-macos-core.md) — история, не приёмка47.
 
-Текущий source `69806cdb66d7b05a6e8078abd978b9ec3624295e`: [Mac46351179800](https://github.com/jeep-jim/OSMINOG/actions/runs/46351179800) FAIL на native account/register; raw ZIP/hash и причина перекрытия сохранены в задании47. Flash46351179803 PASS того же SHA. Исправляется общий Electron View stack вместо перестановки NSView; bounded cleanup сохраняет исходный отказ. Локально2442PASS/14явныхskip/0FAIL; новая нативная приёмка впереди. [PR236](https://github.com/jeep-jim/OSMINOG/pull/236), publisher PR121 ready:false.
+Последний проверенный source `a9da8d7f4d51bec63b4b92ac22f87d8cd4129ebb`: [Mac46355548796](https://github.com/jeep-jim/OSMINOG/actions/runs/46355548796) и PR46355553132 FAIL на native account/register; Flash46355548839 PASS. Общий Electron View stack исправил перекрытие панели, но клик ещё не подтверждён. Следующий кандидат убирает непрозрачный DOM фон над живыми страницами (Chromium pixels8/8 PASS) и записывает пассивный путь того же единственного CGEvent; predicates/deadlines сохранены. Raw/hash и ограничения — в задании47. [PR236](https://github.com/jeep-jim/OSMINOG/pull/236), publisher PR121 ready:false.
 
 ## Выпуск46 — завершён
 

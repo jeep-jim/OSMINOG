@@ -1,7 +1,10 @@
 /* macOS: a live transparent shell above native pages. Only the chrome and
    Settings paint over them; the underlay paints seams, not website viewports. */
 body.settings-overlay-open,html:has(body.settings-overlay-open){background:transparent!important}
-body.settings-overlay-open :is(#workspace,#stage,.split,.pane,#ai-panel,.page-slot,#ai-slot,#ai-preview-slot){background:transparent!important;background-image:none!important}
+body.settings-overlay-open :is(#workspace,#stage,.split,.branch,.pane,#ai-panel,.page-slot,#ai-slot,#ai-preview-slot){background:transparent!important;background-image:none!important}
+/* Only a slot with an actual visible native page loses its shell placeholder.
+   Empty/start/document/Port panes keep their own DOM content and backing. */
+body.settings-overlay-open [data-settings-native-page]>.empty{display:none!important}
 #settings-grid-underlay{display:none;position:absolute;inset:0;pointer-events:none;z-index:0;background:var(--mouse-workspace-background,var(--line))}
 body.settings-overlay-open #settings-grid-underlay{display:block}
 body.settings-overlay-open #stage,body.settings-overlay-open #ai-panel{position:relative;z-index:1}

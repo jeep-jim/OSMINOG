@@ -263,6 +263,17 @@ test('read-only AppKit presentation probe is restricted to exact account CI and 
   const traversal = code.match(/static void presentationViews\([^\n]+\{([\s\S]*?)\n\}/)[1];
   assert.match(traversal, /depth>6\|\|count>=64/);
   assert.doesNotMatch(traversal, /\b(?:setNeedsDisplay|setFrame|setHidden|setAlphaValue)\b/);
+  assert.match(body, /NSEvent\.mouseLocation/); assert.match(body, /view&&depth<8/);
+  assert.doesNotMatch(body, /CGEventPost|CGWarpMouseCursorPosition|sendEvent:|makeFirstResponder:/);
+  const monitor = code.match(/static void observeAccountMouse\(\)\{([\s\S]*?)\n\}/)[1];
+  assert.match(monitor, /clearAccountMouseMonitor\(\);\s*if\(!nativePresentationProbeAllowed\(\)\)return;/);
+  assert.match(monitor, /NSEventMaskLeftMouseDown\|NSEventMaskLeftMouseUp/);
+  assert.match(monitor, /event\.window==mouseWindow&&mouseWindow&&accountMouseEvents\.count<128/);
+  assert.match(monitor, /return event;\s*\}\];/);
+  assert.doesNotMatch(monitor, /return nil|CGEventPost|CGWarpMouseCursorPosition|sendEvent:|makeFirstResponder:|characters|keyCode|setLocation|setType/);
+  const cleanup = code.match(/static void clearAccountMouseMonitor\(\)\{([\s\S]*?)\n\}/)[1];
+  assert.match(cleanup, /\[NSEvent removeMonitor:accountMouseMonitor\]/);
+  assert.match(code, /NSWindowWillCloseNotification[^\n]+clearAccountMouseMonitor\(\)/);
 });
 test('failure capture uses one bounded OS acquisition only for failed writer stages and never writes after a late timeout', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-failure-capture-unit-'));

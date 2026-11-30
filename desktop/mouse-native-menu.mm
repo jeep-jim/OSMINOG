@@ -18,6 +18,27 @@ static NSHashTable<NSWindow*>* hiddenTitleWindows;
 static bool nativePresentationProbeAllowed();
 static BOOL titleDiagnosticsEnabled=NO;
 static uint64_t titleUpdateNotifications=0,titleDispatchRuns=0;
+static id accountMouseMonitor;
+static NSMutableArray<NSDictionary*>* accountMouseEvents;
+static void clearAccountMouseMonitor(){
+ if(accountMouseMonitor){[NSEvent removeMonitor:accountMouseMonitor];accountMouseMonitor=nil;}
+ accountMouseEvents=nil;
+}
+static void observeAccountMouse(){
+ clearAccountMouseMonitor();
+ if(!nativePresentationProbeAllowed())return;
+ accountMouseEvents=[NSMutableArray new];
+ // Account CI only: observe the original AppKit button events and return
+ // each identical object. This never reads keys/text or injects input.
+ accountMouseMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:(NSEventMaskLeftMouseDown|NSEventMaskLeftMouseUp) handler:^NSEvent*(NSEvent* event){
+  if(event.window==mouseWindow&&mouseWindow&&accountMouseEvents.count<128){
+   NSPoint point=[mouseWindow convertPointToScreen:event.locationInWindow];
+   CGFloat top=NSScreen.screens.count?NSMaxY(NSScreen.screens.firstObject.frame):0;
+   [accountMouseEvents addObject:@{@"type":@(event.type),@"timestamp":@(event.timestamp),@"at":@(NSDate.date.timeIntervalSince1970*1000),@"windowNumber":@(event.windowNumber),@"button":@(event.buttonNumber),@"clickCount":@(event.clickCount),@"screenX":@(point.x),@"screenY":@(top-point.y)}];
+  }
+  return event;
+ }];
+}
 // Hide ONLY chrome obtained from this window's standard traffic-light buttons.
 // Electron adds Titled during native fullscreen for AppKit stability; removing
 // that style mask can crash. Keep the style, but remove its redundant title view
@@ -92,6 +113,7 @@ static napi_value install(napi_env e,napi_callback_info info){
  if(!NSThread.isMainThread||n!=1){napi_throw_error(e,nullptr,"Main UI thread and native handle required");return nullptr;}
  NSWindow* w=windowFrom(e,args[0]);if(!w){napi_throw_error(e,nullptr,"Invalid native window");return nullptr;}
  clearPaneTrim();windowClosing=NO;mouseWindow=w;titleDiagnosticsEnabled=nativePresentationProbeAllowed();titleUpdateNotifications=0;titleDispatchRuns=0;observers=[NSMutableArray new];hiddenTitleViews=[NSHashTable weakObjectsHashTable];hiddenTitleWindows=[NSHashTable weakObjectsHashTable];windowCorners();suppressTitleChrome();
+ observeAccountMouse();
  NSNotificationCenter* c=NSNotificationCenter.defaultCenter;
  [observers addObject:[c addObserverForName:NSApplicationDidUpdateNotification object:NSApp queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){if(titleDiagnosticsEnabled)titleUpdateNotifications++;queueTitleChrome();}]];
 
@@ -100,7 +122,7 @@ static napi_value install(napi_env e,napi_callback_info info){
  [observers addObject:[c addObserverForName:NSWindowDidBecomeKeyNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){ensureSystemMenu();}]];
  [observers addObject:[c addObserverForName:NSWindowWillExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){restoreHover();}]];
  [observers addObject:[c addObserverForName:NSWindowDidExitFullScreenNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){menuHeld=NO;windowCorners();if(hasSaved){@try{NSApp.presentationOptions=savedOptions;}@catch(NSException* e){}hasSaved=NO;}}]];
- [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
+ [observers addObject:[c addObserverForName:NSWindowWillCloseNotification object:w queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification* note){windowClosing=YES;clearAccountMouseMonitor();clearPaneTrim();restoreHover();for(id token in observers)[NSNotificationCenter.defaultCenter removeObserver:token];observers=nil;mouseWindow=nil;}]];
  return state(e,info);
 }
 static napi_value reveal(napi_env e,napi_callback_info info){
@@ -175,7 +197,43 @@ static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
  boolean(e,result,"attached",w!=nil);boolean(e,result,"appActive",NSApp.active);boolean(e,result,"visible",w.visible);boolean(e,result,"keyWindow",w.keyWindow);boolean(e,result,"mainWindow",w.mainWindow);boolean(e,result,"miniaturized",w.miniaturized);boolean(e,result,"onActiveSpace",w.onActiveSpace);
  number(e,result,"occlusionState",w.occlusionState);boolean(e,result,"occlusionVisible",(w.occlusionState&NSWindowOcclusionStateVisible)!=0);number(e,result,"alpha",w.alphaValue);number(e,result,"windowLevel",w.level);
  number(e,result,"titleUpdateNotifications",titleUpdateNotifications);number(e,result,"titleDispatchRuns",titleDispatchRuns);
- presentationViews(e,w.contentView.superview?:w.contentView,views,count,0,-1);napi_set_named_property(e,result,"views",views);number(e,result,"viewCount",count);return result;
+ napi_value mouseEvents;napi_create_array(e,&mouseEvents);uint32_t eventIndex=0;
+ for(NSDictionary* row in accountMouseEvents){
+  napi_value item;napi_create_object(e,&item);
+  for(NSString* key in @[@"type",@"timestamp",@"at",@"windowNumber",@"button",@"clickCount",@"screenX",@"screenY"])number(e,item,key.UTF8String,[row[key] doubleValue]);
+  napi_set_element(e,mouseEvents,eventIndex++,item);
+ }
+ napi_set_named_property(e,result,"appKitMouseEvents",mouseEvents);
+ presentationViews(e,w.contentView.superview?:w.contentView,views,count,0,-1);napi_set_named_property(e,result,"views",views);number(e,result,"viewCount",count);
+ // Read the OS pointer and its current native hit target. This observation
+ // does not post input or ask any view/window to take focus. No page content,
+ // field value, key text or other application's title is recorded.
+ napi_value pointer,ancestors;napi_create_object(e,&pointer);napi_create_array(e,&ancestors);
+ const NSPoint screenPoint=NSEvent.mouseLocation;
+ const CGFloat primaryTop=NSScreen.screens.count?NSMaxY(NSScreen.screens.firstObject.frame):0;
+ number(e,pointer,"screenX",screenPoint.x);number(e,pointer,"screenY",primaryTop-screenPoint.y);
+ number(e,pointer,"windowNumber",w?w.windowNumber:0);
+ number(e,pointer,"frontWindowNumber",[NSWindow windowNumberAtPoint:screenPoint belowWindowWithWindowNumber:0]);
+ number(e,pointer,"pressedMouseButtons",NSEvent.pressedMouseButtons);
+ @try{
+  NSView* root=w.contentView;
+  if(root){
+   NSPoint windowPoint=[w convertPointFromScreen:screenPoint];
+   NSPoint local=[root convertPoint:windowPoint fromView:nil];
+   number(e,pointer,"contentX",local.x);number(e,pointer,"contentY",root.isFlipped?local.y:NSHeight(root.bounds)-local.y);
+   boolean(e,pointer,"insideContent",NSPointInRect(local,root.bounds));
+   NSView* hit=[root hitTest:[root convertPoint:local toView:root.superview]];
+   boolean(e,pointer,"hasHit",hit!=nil);
+   uint32_t depth=0;
+   for(NSView* view=hit;view&&depth<8;view=view.superview){
+    napi_value item,name;napi_create_object(e,&item);napi_create_string_utf8(e,NSStringFromClass(view.class).UTF8String?:"",NAPI_AUTO_LENGTH,&name);napi_set_named_property(e,item,"className",name);
+    boolean(e,item,"inMouseWindow",view.window==w);boolean(e,item,"hidden",view.hiddenOrHasHiddenAncestor);
+    number(e,item,"x",NSMinX(view.frame));number(e,item,"y",NSMinY(view.frame));number(e,item,"width",NSWidth(view.frame));number(e,item,"height",NSHeight(view.frame));
+    napi_set_element(e,ancestors,depth++,item);if(view==root)break;
+   }
+  }
+ }@catch(NSException* error){boolean(e,pointer,"hitTestFailed",true);}
+ napi_set_named_property(e,pointer,"ancestors",ancestors);napi_set_named_property(e,result,"pointer",pointer);return result;
 }
 // Read the real native alert controls for installed CI acceptance. This does
 // not choose or press a button; the existing native pointer path does that.
