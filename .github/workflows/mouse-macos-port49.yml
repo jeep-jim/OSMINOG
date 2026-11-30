@@ -109,6 +109,8 @@ jobs:
           print('SCRCPY_5_0_1_SERVER_PIN_VERIFIED', expected_sha, len(data))
           PY
       - name: Prepare actual API35 emulator and isolated native target
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/mouse49-avd
         run: |
           # The API35 emulator loads libpulse even with -no-audio. Ubuntu24.04
           # does not include this runtime in the hosted image.
@@ -120,9 +122,14 @@ jobs:
           "$ANDROID_HOME/platform-tools/adb" version
           printf '%s\n' "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           "$ANDROID_HOME/emulator/emulator" -accel-check
-          printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n mouse649 -k 'system-images;android-35;google_apis;x86_64' --device pixel_5
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n mouse649 -k 'system-images;android-35;google_apis;x86_64' --device pixel_5 -p "$ANDROID_AVD_HOME/mouse649.avd"
+          test -f "$ANDROID_AVD_HOME/mouse649.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds
           gradle --no-daemon -p tools/mouse649-android-fixture :app:assembleDebug :readback:assembleDebug
       - name: Verify scrcpy screen-off control, then real48 to49 companion upgrade and native permissions
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/mouse49-avd
         run: |
           mkdir -p "$RUNNER_TEMP/mouse49-native-android"
           "$ANDROID_HOME/emulator/emulator" -version > "$RUNNER_TEMP/mouse49-native-android/emulator-version.txt" 2>&1
