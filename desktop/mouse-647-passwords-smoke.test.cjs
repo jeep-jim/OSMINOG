@@ -2,7 +2,66 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const {createVaultFixture, assertVaultProof, formHTML, FIELD_SEQUENCE} = require('./mouse-647-passwords-smoke.cjs');
+const {createVaultFixture, assertVaultProof, formHTML, FIELD_SEQUENCE, installVaultContextObserver, vaultReadinessReadback, vaultFailureReadback} = require('./mouse-647-passwords-smoke.cjs');
+
+test('vault context diagnostics observe bounded booleans without state IPC, secrets or retained event objects', () => {
+  let listener, unsubscribed = 0;
+  const scope = {MouseNative: {passwords() {throw Error('Diagnostic invoked product state');},
+    onPasswords(callback) {listener = callback;return () => {unsubscribed++;};}}};
+  installVaultContextObserver(scope);const observer = scope.__mouse647VaultContext;
+  const forbidden = object => {
+    for (const key of ['origin', 'username', 'password', 'recoveryCode', 'value']) Object.defineProperty(object, key, {get() {throw Error('Diagnostic read private contents');}});
+    return object;
+  };
+  listener(forbidden({kind: 'save'}));assert.equal(observer.read().received, 0);
+  for (let i = 0; i < 20; i++) listener(forbidden({kind: 'form', hasPassword: i % 2 === 0}));
+  const state = forbidden({configured: true, unlocked: true, recoveryAcknowledged: true,
+    context: forbidden({hasForm: true}), settings: {fill: true}});
+  listener(forbidden({kind: 'state', state}));state.context.hasForm = false;
+  const read = observer.read();assert.equal(read.received, 21);assert.equal(read.events.length, 16);
+  assert.equal(read.events[0].sequence, 6);assert.equal(read.events.at(-1).hasForm, true);
+  assert.equal(read.events.at(-1).unlocked, true);assert.equal(read.events.at(-1).fillEnabled, true);
+  read.events.at(-1).hasForm = false;assert.equal(observer.read().events.at(-1).hasForm, true);
+  assert.doesNotMatch(JSON.stringify(read), /origin|username|password|recoveryCode|value/);
+  listener({kind: 'state', state: {unlocked: true}});
+  assert.equal(observer.read().events.at(-1).hasForm, null, 'A status-only event does not claim there is no form');
+  assert.equal(observer.read().events.at(-1).private, null);assert.equal(observer.read().events.at(-1).fillEnabled, null);
+  listener({kind: 'form', hasPassword: false});assert.equal(observer.read().events.at(-1).hasForm, false);
+  observer.dispose();observer.dispose();assert.equal(unsubscribed, 1);assert.equal(scope.__mouse647VaultContext, undefined);
+  listener({kind: 'form', hasPassword: false});assert.equal(observer.read().received, 23);
+});
+
+test('vault pre-cleanup projection records only dialog state, action disability and the passive context ledger', () => {
+  const sections = {'#mouse-password-dialog': {open: true, matches: () => true}, '#password-auth': {hidden: true},
+    '#password-list-section': {hidden: false}, '#password-recovery-code': {hidden: true}};
+  const buttons = Array.from({length: 12}, (_, index) => ({disabled: index === 0}));
+  for (const object of [...Object.values(sections), ...buttons]) for (const key of ['value', 'textContent', 'innerHTML']) {
+    Object.defineProperty(object, key, {get() {throw Error('Diagnostic read displayed secret');}});
+  }
+  const scope = {MouseTest: {model: {privateMode: false}}, MouseNative: {passwords() {throw Error('Diagnostic invoked state');}},
+    __mouse647VaultContext: {read: () => ({received: 2, events: [{sequence: 2, kind: 'form', hasForm: false}]})},
+    document: {querySelector: selector => sections[selector], querySelectorAll: selector => selector.endsWith('button') ? buttons : [{}, {}]}};
+  const read = vaultReadinessReadback(scope);
+  assert.equal(read.dialogOpen, true);assert.equal(read.dialogModal, true);assert.equal(read.authHidden, true);
+  assert.equal(read.listHidden, false);assert.equal(read.entries, 2);assert.equal(read.actionDisabled.length, 8);
+  assert.equal(read.actionDisabled[0], true);assert.equal(read.events.events[0].hasForm, false);
+  assert.doesNotMatch(JSON.stringify(read), /origin|username|password|recoveryCode|value|textContent|innerHTML/);
+  delete scope.MouseTest.model.privateMode;assert.equal(vaultReadinessReadback(scope).privateMode, null);
+});
+
+test('failed passive reads or unsubscribe cannot prevent the original secret-hiding close', () => {
+  for (const readThrows of [false, true]) {
+    const order = [];let listener;
+    const scope = {MouseNative: {onPasswords(callback) {listener = callback;return () => {order.push('unsubscribe');throw Error('secret diagnostic failure');};}},
+      MouseTest: {passwordsUI: {close() {order.push('close');}}}};
+    installVaultContextObserver(scope);const observer = scope.__mouse647VaultContext;
+    const result = vaultFailureReadback(() => {order.push('read');if (readThrows) throw Error('secret context');return {dialogOpen: true};}, scope);
+    assert.deepEqual(order, ['read', 'unsubscribe', 'close']);assert.equal(result.observerCleanupFailed, true);
+    assert.equal(result.diagnosticError, readThrows ? 'readback-failed' : undefined);
+    assert.equal(scope.__mouse647VaultContext, undefined);listener({kind: 'form', hasPassword: true});
+    assert.equal(observer.read().received, 0);assert.doesNotMatch(JSON.stringify(result), /secret/);
+  }
+});
 
 // These are negative reader-contract fixtures. They make no installed/native
 // claim; actual receipts come only from the packaged Mac/CGEvent fixture.

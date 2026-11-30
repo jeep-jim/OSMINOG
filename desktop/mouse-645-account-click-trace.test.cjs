@@ -20,7 +20,7 @@ function fixture(options = {}) {
     removeEventListener: (type, callback) => documentListeners.get(type)?.delete(callback)};
   const rect = {x: 790, y: 305, left: 790, top: 305, right: 830, bottom: 345, width: 40, height: 40};
   const settings = {open: true, matches: () => false};
-  const button = {id: 'account-register-tab', tagName: 'BUTTON', ownerDocument: document, parentElement: null,
+  const button = {id: 'account-register-tab', tagName: 'BUTTON', ownerDocument: document, parentElement: null, disabled: false, isConnected: true,
     contains: value => value === button, closest: value => value === '#settings-dialog' ? settings : null,
     matches: () => false, getBoundingClientRect: () => rect, getClientRects: () => [rect]};
   for (const key of ['value', 'textContent', 'innerHTML']) Object.defineProperty(button, key, {get() { throw Error('A diagnostic read form contents'); }});
@@ -118,6 +118,67 @@ test('account click trace observes one native post through both layers, actual s
   assert.equal(f.timers.size, 0); assert.equal(f.scope.__mouse647AccountClick, undefined);
   assert.ok(f.deadlineLabels.every(value => value.maximum === 12000));
   assert.doesNotMatch(JSON.stringify(row.delivery), /do not retain this secret|value|textContent|innerHTML/);
+});
+
+test('passive pre-hit diagnostics distinguish disabled, missing and covered targets without posting input', async () => {
+  for (const kind of ['disabled', 'missing', 'covered']) {
+    const f = fixture({platform: 'darwin'}), readiness = [], button = f.scope.document.querySelector(f.args.selector);
+    button.isConnected = true;
+    if (kind === 'disabled') button.disabled = true;
+    if (kind === 'missing') {
+      const query = f.scope.document.querySelector;
+      f.scope.document.querySelector = selector => selector === f.args.selector ? null : query(selector);
+    }
+    if (kind === 'covered') f.scope.document.elementFromPoint = () => ({tagName: 'DIV', className: 'private-text-not-to-retain'});
+    await assert.rejects(smoke.postNativeClick({...f.args, readinessLedger: readiness}), /account native hit target/);
+    assert.equal(f.posts(), 0);assert.equal(f.moves(), 0);assert.deepEqual(f.ledger, []);
+    assert.equal(readiness.length, 1);assert.equal(readiness[0].samples, 3);assert.equal(readiness[0].completed, false);
+    assert.equal(readiness[0].kind, 'pre-native-hit-readiness');assert.equal(readiness[0].diagnosticOnly, true);
+    for (const sample of [readiness[0].first, readiness[0].last]) {
+      assert.equal(sample.target.ready, false);
+      assert.equal(sample.target.reason, kind === 'missing' ? 'missing' : kind === 'disabled' ? 'hidden or disabled' : 'covered or clipped');
+      assert.equal(sample.target.present, kind !== 'missing');
+      assert.equal(sample.target.disabled, kind === 'missing' ? null : kind === 'disabled');
+      assert.equal(sample.target.point, null);
+      assert.deepEqual(sample.target.viewport, {width: 1200, height: 794});
+      if (kind === 'covered') assert.deepEqual(sample.target.clip, {left: 0, top: 0, right: 1200, bottom: 794});
+      if (kind !== 'missing') assert.deepEqual(sample.target.bounds, {x: 790, y: 305, width: 40, height: 40});
+    }
+    assert.equal(f.calls.length, 3, 'Diagnostics piggyback each existing renderer hit read');
+    assert.doesNotMatch(JSON.stringify(readiness), /private-text-not-to-retain|value|textContent|innerHTML/);
+    assert.equal(f.listeners(), 0);assert.equal(f.timers.size, 0);
+  }
+});
+
+test('bounded hit readiness preserves first failure and final success before exactly one existing native click', async () => {
+  const f = fixture({platform: 'darwin'}), button = f.scope.document.querySelector(f.args.selector);
+  const readiness = Array.from({length: 64}, (_, index) => ({older: index}));button.disabled = true;
+  const until = async (check, label, ...rest) => {
+    if (!label.startsWith('account native hit target')) return f.args.until(check, label, ...rest);
+    assert.equal(rest.length, 0, 'The retained hit-target budget is not replaced');
+    assert.equal(await check(), false);button.disabled = false;assert.equal(await check(), true);
+  };
+  const row = await smoke.postNativeClick({...f.args, until, readinessLedger: readiness});
+  const record = readiness.at(-1);
+  assert.equal(readiness.length, 64);assert.equal(readiness[0].older, 1);
+  assert.equal(record.samples, 2);assert.equal(record.first.target.disabled, true);assert.equal(record.first.target.ready, false);
+  assert.equal(record.last.target.disabled, false);assert.equal(record.last.target.ready, true);assert.equal(record.completed, true);
+  assert.equal(f.moves(), 1);assert.equal(f.posts(), 1);assert.equal(f.ledger.length, 1);assert.equal(row.posted, true);
+  assert.equal(row.pointerReadiness.budgetMs, 12000);assert.equal(row.pointerReadiness.completed, true);
+});
+
+test('a passive context diagnostic failure cannot change the hit gate or leak its error message', async () => {
+  for (const disabled of [false, true]) {
+    const f = fixture(), readiness = [];
+    f.scope.document.querySelector(f.args.selector).disabled = disabled;
+    const operation = smoke.postNativeClick({...f.args, readinessLedger: readiness,
+      readinessContext: function () {throw Error('synthetic secret context');}});
+    if (disabled) await assert.rejects(operation, /account native hit target/);else await operation;
+    assert.equal(f.posts(), disabled ? 0 : 1);assert.equal(f.ledger.length, disabled ? 0 : 1);
+    assert.equal(readiness[0].last.target.disabled, disabled);
+    assert.equal(readiness[0].last.diagnosticError, 'readback-failed');
+    assert.doesNotMatch(JSON.stringify(readiness), /synthetic secret context/);
+  }
 });
 
 test('window capture retains a document-swallowed trusted click on timeout without satisfying or repeating the gate', async () => {

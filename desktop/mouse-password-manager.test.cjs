@@ -38,6 +38,26 @@ test('fill authorization uses the actual focused origin and one current form ACK
  assert.equal(msg.username,'owned-user');f.send('filled',{requestId:msg.requestId,targetId:'wrong',ok:true});assert.equal(f.manager.fills.size,1);
  f.send('filled',{requestId:msg.requestId,targetId:'form-1',ok:true});assert.deepEqual(await promise,{filled:true});f.dispose();
 });
+test('form notifications retain the authoritative selected form when another pane reports a plain input',async()=>{
+ const f=fixture();await f.manager.changed();f.send('focus',{targetId:'login-form',hasPassword:true});
+ const other=new EventEmitter();other.id=11;other.mainFrame={url:'https://plain.example/'};other.getURL=()=>other.mainFrame.url;other.isDestroyed=()=>false;other.send=()=>{};
+ f.browser.mouseDesktops.bank.members.other='a';f.manager.track(other,{id:'other',project:'mouse',visible:true});
+ const event={sender:other,senderFrame:other.mainFrame};f.manager.receive('mouse:password-page-ready',event,{documentId:'other-document'});
+ const send=(hasPassword)=>f.manager.receive('mouse:password-focus',event,{documentId:'other-document',nonce:f.manager.pages.get(11).nonce,targetId:'other-form',hasPassword});
+ f.advance(1);send(false);
+ assert.deepEqual(f.manager.context(),{origin:'https://login.example',hasForm:true});
+ assert.deepEqual(f.events.at(-1).value,{kind:'form',origin:'https://login.example',hasPassword:true});
+ await f.manager.call('authorize',{id:'credential',purpose:'fill',origin:'https://plain.example',password:'master'});
+ assert.equal(f.auth.at(-1).origin,'https://login.example');
+ f.advance(1);send(true);
+ assert.deepEqual(f.events.at(-1).value,{kind:'form',origin:'https://plain.example',hasPassword:true});
+ f.browser.mouseDesktops.bank.members.other='b';send(false);
+ assert.deepEqual(f.events.at(-1).value,{kind:'form',origin:'https://login.example',hasPassword:true});
+ f.send('focus',{targetId:'login-form',hasPassword:false});
+ assert.deepEqual(f.manager.context(),{origin:'',hasForm:false});
+ assert.deepEqual(f.events.at(-1).value,{kind:'form',origin:'',hasPassword:false});
+ await assert.rejects(f.manager.call('authorize',{id:'credential',purpose:'fill',password:'master'}),/выберите поле/);f.dispose();
+});
 test('navigation, desktop changes and a replaced document cannot receive an awaited secret',async()=>{
  const f=fixture();await f.manager.changed();f.send('focus',{targetId:'form-1',hasPassword:true});let release;
  f.vault.fill=async({origin},writer)=>{await new Promise(resolve=>release=resolve);return writer({origin,username:'u',password:'secret'});};

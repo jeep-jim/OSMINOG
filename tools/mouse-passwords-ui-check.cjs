@@ -14,7 +14,7 @@ const pageFixture=`(() => {const listeners=new Set();window.ownedDeliver=(channe
 async function main(){
  await fsp.mkdir(output,{recursive:true});const temp=await fsp.mkdtemp(path.join(os.tmpdir(),'mouse47-password-ui-'));let browser,page,formPage,manager,vault,server;const reports=[],errors=[],searchTransitions=[],listCalls=[],heldLists=[];let clipboardText='',holdLists=false;
  try{
-  server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/form'){res.setHeader('Content-Type','text/html');res.end(html.replace('<script src="passwords-ui.js"></script>','').replace('owned-fixture.js','owned-page-fixture.js'));return;}if(name==='/owned-page-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(pageFixture);return;}if(name==='/owned-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url=`http://127.0.0.1:${server.address().port}/`;
+  server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/plain'){res.setHeader('Content-Type','text/html');res.end(html.replace('<input id="owned-pass" type="password" autocomplete="current-password" aria-label="Password">','').replace('<script src="passwords-ui.js"></script>','').replace('owned-fixture.js','owned-page-fixture.js'));return;}if(name==='/form'){res.setHeader('Content-Type','text/html');res.end(html.replace('<script src="passwords-ui.js"></script>','').replace('owned-fixture.js','owned-page-fixture.js'));return;}if(name==='/owned-page-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(pageFixture);return;}if(name==='/owned-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url=`http://127.0.0.1:${server.address().port}/`;
   browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});page=await browser.newPage({viewport:{width:1280,height:900}});await page.clock.install();page.on('pageerror',e=>errors.push(e.message));formPage=await browser.newPage();formPage.on('pageerror',e=>errors.push(e.message));
   const ipc=new EventEmitter();ipc.handle=()=>{};ipc.removeHandler=()=>{};const win=new EventEmitter();win.isDestroyed=()=>false;const shell=new EventEmitter();shell.isDestroyed=()=>false;shell.send=(channel,value)=>void page.evaluate(({channel,value})=>window.ownedDeliver?.(channel,value),{channel,value}).catch(()=>{});win.webContents=shell;
   const wc=new EventEmitter();wc.id=12;wc.mainFrame={url:url+'form'};wc.isDestroyed=()=>false;wc.getURL=()=>wc.mainFrame.url;wc.send=(channel,value)=>void formPage.evaluate(({channel,value})=>window.ownedDeliver?.(channel,value),{channel,value}).catch(()=>{});
@@ -69,6 +69,67 @@ async function main(){
   }
   await currentSearch('no-such-owned-entry',0);await currentSearch('owned@example.test',1);reports.push('Current debounced search filters the real vault and restores the matching entry');
   await searchTransition('authenticate');await searchTransition('close');reports.push('Pending search is cancelled before authentication or close; one trusted auth click reaches the real vault');
+  // A visible sibling with only a plain input receives the same real policy.
+  // Deliver its actual notification after the selected-form list; IPC timing is
+  // controlled here, while manager/preload/UI and encrypted storage are real.
+  const fillSelector='#password-entries .password-entry .password-actions button:nth-child(1)';
+  const formContextEvidence=[],queuedForms=[],originalShellSend=shell.send;
+  shell.send=(channel,value)=>{if(channel==='mouse:password-event'&&value.kind==='form'){queuedForms.push({channel,value:structuredClone(value)});return;}originalShellSend(channel,value);};
+  let resolvePlain;const plainFocused=new Promise(resolve=>resolvePlain=resolve);
+  const plainPage=await browser.newPage();plainPage.on('pageerror',e=>errors.push(e.message));
+  const plainWC=new EventEmitter();plainWC.id=13;plainWC.mainFrame={url:url+'plain'};plainWC.isDestroyed=()=>false;plainWC.getURL=()=>plainWC.mainFrame.url;
+  plainWC.send=(channel,value)=>void plainPage.evaluate(({channel,value})=>window.ownedDeliver?.(channel,value),{channel,value}).catch(()=>{});
+  manager.browser.mouseDesktops.bank.members.plain='a';manager.track(plainWC,{id:'plain',project:'mouse',visible:true,title:'Owned plain input page'});
+  await plainPage.exposeBinding('ownedSend',(_source,channel,value)=>{try{const before=queuedForms.length;manager.receive(channel,{sender:plainWC,senderFrame:plainWC.mainFrame},value);if(channel==='mouse:password-focus'&&value.hasPassword===false)resolvePlain({pageHasPassword:false,notifications:queuedForms.slice(before)});return true;}catch{return false;}});
+  let plainTimer,plainSignal;
+  try{
+   await plainPage.goto(url+'plain');
+   plainSignal=await Promise.race([plainFocused,new Promise((_,reject)=>{plainTimer=setTimeout(()=>reject(Error('Owned plain-page policy notification missing')),5000);})]);
+   assert.equal(await plainPage.locator('input[type=password]').count(),0);assert.equal(await plainPage.locator('#owned-user').count(),1);
+   assert.deepEqual(manager.context(),{origin:url.slice(0,-1),hasForm:true});
+   assert.equal(plainSignal.notifications.length,1);
+   assert.deepEqual(plainSignal.notifications[0].value,{kind:'form',origin:url.slice(0,-1),hasPassword:true},'A plain sibling cannot replace the manager-selected password form in the shell');
+   await page.evaluate(event=>window.ownedDeliver(event.channel,event.value),plainSignal.notifications[0]);
+  }finally{clearTimeout(plainTimer);shell.send=originalShellSend;}
+  await currentSearch('owned@example.test',1);
+  assert.equal(await page.locator(fillSelector).isEnabled(),true,'The actual late sibling event and a search retain Fill');
+  formContextEvidence.push({case:'real plain sibling policy',pageHasPassword:plainSignal.pageHasPassword,managerHasForm:manager.context().hasForm,emittedHasPassword:plainSignal.notifications[0].value.hasPassword,fillEnabled:true});
+  reports.push('A real sibling-page policy keeps Fill consistent with the manager-selected password form after search');
+  // Context changes must reconcile the already-rendered control, without
+  // another list query or bypassing busy/authentication/origin preferences.
+  await page.evaluate(selector=>{window.ownedFillButton=document.querySelector(selector);},fillSelector);
+  async function contextUpdate(origin,hasPassword,label,enabled){
+   const before=listCalls.length;
+   const observed=await page.evaluate(({selector,origin,hasPassword})=>{
+    window.ownedDeliver('mouse:password-event',{kind:'form',origin,hasPassword});
+    const button=document.querySelector(selector);return{disabled:button.disabled,sameButton:button===window.ownedFillButton};
+   },{selector:fillSelector,origin,hasPassword});
+   assert.equal(listCalls.length,before);assert.equal(observed.sameButton,true);assert.equal(!observed.disabled,enabled,label);
+   formContextEvidence.push({case:label,fillEnabled:!observed.disabled,sameButton:observed.sameButton,newListCalls:0});
+  }
+  await contextUpdate('https://foreign-owned.example',true,'foreign selected origin',false);
+  await contextUpdate('',false,'no selected password form',false);
+  await contextUpdate(url.slice(0,-1),true,'valid context refreshes the existing row',true);
+  await page.evaluate(()=>window.ownedDeliver('mouse:password-event',{kind:'state',state:{settings:{offerSave:true,fill:false}}}));
+  await contextUpdate(url.slice(0,-1),true,'disabled fill preference stays disabled',false);
+  await page.evaluate(()=>window.ownedDeliver('mouse:password-event',{kind:'state',state:{settings:{offerSave:true,fill:true}}}));
+  await contextUpdate(url.slice(0,-1),true,'restored fill preference',true);
+  holdLists=true;
+  try{
+   await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
+   await page.locator('#password-search').fill('owned@example.test');await page.clock.runFor(181);
+   assert.equal(heldLists.length,1,'The actual current list operation is pending');
+   await contextUpdate(url.slice(0,-1),true,'context notification cannot enable Fill during a pending operation',false);
+  }finally{holdLists=false;for(const release of heldLists.splice(0))release();await page.clock.resume();}
+  await page.waitForFunction(selector=>!document.querySelector(selector).disabled,fillSelector);
+  await page.evaluate(selector=>{window.ownedFillButton=document.querySelector(selector);},fillSelector);
+  await page.locator(fillSelector).click();await page.locator('#password-auth').waitFor({state:'visible'});
+  await contextUpdate(url.slice(0,-1),true,'context notification cannot enable Fill during authentication',false);
+  await page.locator('[data-pw=cancel-auth]').click();await page.waitForFunction(()=>document.querySelector('#password-auth').hidden);
+  await contextUpdate(url.slice(0,-1),true,'cancel returns the current Fill eligibility',true);
+  await fsp.writeFile(path.join(output,'form-context.json'),JSON.stringify({schema:1,cases:formContextEvidence,scope:'Real two-page preload/manager notification; explicit DI context mutations for UI negatives; no native Mac acceptance'},null,2)+'\n');
+  reports.push('Existing Fill controls follow exact origin, current context and preference while remaining disabled during work and authentication');
+
   await page.locator('.password-close').click();await formPage.locator('#owned-user').fill('');await formPage.locator('#owned-pass').fill('');await formPage.locator('#owned-pass').click();await page.locator('#passwords-button').click();await page.getByRole('button',{name:'Заполнить',exact:true}).click();await page.locator('#password-auth-form [name=password]').fill('incorrect master');await page.locator('#password-auth-form button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('#password-notice').dataset.error==='true');assert.equal(await formPage.locator('#owned-pass').inputValue(),'');
   await page.locator('#password-auth-form [name=password]').fill('owned master phrase 47');await page.locator('#password-auth-form button[type=submit]').click();await page.waitForFunction(()=>!document.querySelector('#mouse-password-dialog').open);assert.equal(await formPage.locator('#owned-pass').inputValue(),'OWNED-WEBSITE-SECRET-47');assert.equal(await formPage.locator('#owned-user').inputValue(),'owned@example.test');reports.push('Fresh master authentication fills the actual selected form; wrong password does not');
   await page.locator('#passwords-button').click();await page.evaluate(()=>{document.documentElement.dataset.theme='dark';ownedLanguage('en');});await page.screenshot({path:path.join(output,'password-vault-dark.png')});await page.getByRole('button',{name:'Reveal',exact:true}).click();await page.locator('#password-auth-form [name=password]').fill('owned master phrase 47');await page.locator('#password-auth-form button[type=submit]').click();await page.locator('.password-revealed').waitFor();assert.equal(await page.locator('.password-revealed').inputValue(),'OWNED-WEBSITE-SECRET-47');await page.locator('.password-close').click();assert.equal(await page.locator('.password-revealed').count(),0);reports.push('English/dark presentation and explicit reveal clears on close');

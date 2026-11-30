@@ -56,7 +56,9 @@ class PasswordManager{
   if(record.tab?.project!==this.browser.project||record.tab?.visible===false)return;
   if(channel==='mouse:password-focus'){
    if(!token(payload.targetId))return;record.targetId=payload.targetId;record.hasPassword=payload.hasPassword===true;record.focusedAt=this.now();
-   this.emit({kind:'form',origin:record.origin,hasPassword:record.hasPassword});return;
+   // Policy refreshes can report a plain input from another visible pane.
+   // The shell must display the same selected form that authorization uses.
+   const context=this.context();this.emit({kind:'form',origin:context.origin,hasPassword:context.hasForm});return;
   }
   if(this.cachedState?.settings?.offerSave===false)return;
   if(channel==='mouse:password-username'){

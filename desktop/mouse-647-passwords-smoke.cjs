@@ -24,6 +24,55 @@ function formHTML() {
 <script>globalThis.mouse647Form={submits:[]};document.querySelector('form').addEventListener('submit',event=>{event.preventDefault();mouse647Form.submits.push({trusted:event.isTrusted,at:Date.now()});});</script></html>`;
 }
 
+// CI-only observer of the product's existing event stream. Calling passwords
+// state() would itself publish page policies, so diagnostics must never do so.
+// Only context/state booleans are retained; no origin, username or secret bytes.
+function installVaultContextObserver(scope = globalThis) {
+  scope.__mouse647VaultContext?.dispose();
+  const events = [];let received = 0, stopped = false;
+  const unsubscribe = scope.MouseNative.onPasswords(event => {
+    if (stopped || !['state', 'form', 'locked'].includes(event?.kind)) return;
+    const row = {sequence: ++received, at: Date.now(), kind: event.kind};
+    const boolean = value => typeof value === 'boolean' ? value : null;
+    if (event.kind === 'form') row.hasForm = boolean(event.hasPassword);
+    else if (event.kind === 'state') {
+      const state = event.state || {};
+      for (const key of ['configured', 'unlocked', 'recoveryAcknowledged', 'private']) row[key] = boolean(state[key]);
+      row.hasForm = boolean(state.context?.hasForm);
+      row.fillEnabled = boolean(state.settings?.fill);
+    }
+    if (events.length === 16) events.shift();events.push(row);
+  });
+  const observer = {read: () => ({received, events: events.map(row => ({...row}))}),
+    dispose() {if (stopped) return;stopped = true;try {unsubscribe?.();}
+      finally {if (scope.__mouse647VaultContext === observer) delete scope.__mouse647VaultContext;}}};
+  scope.__mouse647VaultContext = observer;
+}
+
+function vaultReadinessReadback(scope = globalThis) {
+  const document = scope.document, dialog = document.querySelector('#mouse-password-dialog');
+  const hidden = selector => {const element = document.querySelector(selector);return element ? element.hidden === true : null;};
+  const inputs = document.querySelectorAll('#password-entries .password-entry .password-actions button');
+  return {dialogOpen: dialog?.open === true, dialogModal: dialog?.matches?.(':modal') === true,
+    authHidden: hidden('#password-auth'), listHidden: hidden('#password-list-section'),
+    recoveryHidden: hidden('#password-recovery-code'),
+    privateMode: typeof scope.MouseTest?.model?.privateMode === 'boolean' ? scope.MouseTest.model.privateMode : null,
+    entries: document.querySelectorAll('#password-entries .password-entry').length,
+    actionDisabled: Array.from(inputs).slice(0, 8).map(button => button.disabled === true),
+    events: scope.__mouse647VaultContext?.read() || null};
+}
+
+function vaultFailureReadback(read, scope = globalThis) {
+  let observed;
+  try {observed = read(scope);}catch {observed = {diagnosticError: 'readback-failed'};}
+  finally {
+    try {scope.__mouse647VaultContext?.dispose();}
+    catch {observed.observerCleanupFailed = true;}
+    finally {scope.MouseTest.passwordsUI.close();}
+  }
+  return observed;
+}
+
 function assertVaultProof(proof, {privateGuard = true} = {}) {
   assert.equal(proof.schema, 1);assert.equal(proof.version, '6.0.47');assert.equal(proof.platform, 'darwin');
   assert.equal(proof.physicalUserDeviceVerified, false);
@@ -66,7 +115,7 @@ function createVaultFixture({app, win, fixture, nativeInput, importService, impo
   assert.equal(process.env.CI, 'true');assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/);
   const proof = {schema: 1, version: '6.0.47', platform: 'darwin', physicalUserDeviceVerified: false,
     source: 'Installed app, native pointer input, real local vault and isolated loopback login form',
-    setup: {}, importCopy: {}, website: {}, recovery: {}, fieldInputs: [], nativeInputs: [], completed: false};
+    setup: {}, importCopy: {}, website: {}, recovery: {}, fieldInputs: [], nativeInputs: [], hitReadiness: [], completed: false};
   facts.vault647 = proof;
   let master = 'Owned vault phrase ' + randomUUID(), recoveryCode = '', disposed = false;
   const js = code => fixture.js(code), until = (...args) => fixture.until(...args);
@@ -83,7 +132,8 @@ function createVaultFixture({app, win, fixture, nativeInput, importService, impo
       const origin = win.getContentBounds(), bounds = record.page.bounds;
       return {x: origin.x + bounds.x, y: origin.y + bounds.y, width: bounds.width, height: bounds.height};
     }} : win;
-    return postNativeClick({selector, win: target, nativeInput, js: read, until: wait, beforePost, ledger: proof.nativeInputs});
+    return postNativeClick({selector, win: target, nativeInput, js: read, until: wait, beforePost, ledger: proof.nativeInputs,
+      readinessLedger: proof.hitReadiness, readinessContext: record ? undefined : vaultReadinessReadback});
   }
   async function text(selector, value, record) {
     const read = record ? code => fixture.pageJS(record, code) : js;
@@ -133,6 +183,7 @@ function createVaultFixture({app, win, fixture, nativeInput, importService, impo
     return code;
   }
   async function setup() {
+    await js('(' + installVaultContextObserver.toString() + ')()');
     const before = await state();assert.equal(before.configured, false);assert.equal(before.unlocked, false);
     await assert.rejects(importService.handle('passwords'), error => error.code === 'MOUSE_PASSWORD_UNCONFIGURED');
     proof.setup.unconfiguredImportRejected = true;
@@ -216,14 +267,15 @@ function createVaultFixture({app, win, fixture, nativeInput, importService, impo
     assert.equal((await state()).unlocked, false);proof.privateGuard.lockedAfterReturn = true;assertVaultProof(proof);
   }
   async function hideSecretsForFailure() {
-    await js('MouseTest.passwordsUI.close();true');
+    proof.failureReadback = await js('(' + vaultFailureReadback.toString() + ')(' + vaultReadinessReadback.toString() + ')');
     assert.equal(await js('document.querySelector("#password-recovery-code code").textContent===""&&Array.from(document.querySelectorAll("#mouse-password-dialog input[type=password]")).every(input=>input.value==="")'), true);
   }
   async function cleanup() {
-    try {if (!disposed) {await js('MouseTest.passwordsUI.close();MouseNative.passwords("lock")');await importService.flush();}}
+    try {if (!disposed) {await js('(()=>{try{globalThis.__mouse647VaultContext?.dispose();}catch{}'
+      + 'finally{MouseTest.passwordsUI.close();}return MouseNative.passwords("lock");})()');await importService.flush();}}
     finally {disposed = true;master = '';recoveryCode = '';}
   }
   return {setup, copied, exerciseWebsite, privateState, returnedFromPrivate, hideSecretsForFailure, cleanup, proof};
 }
 
-module.exports = {createVaultFixture, assertVaultProof, formHTML, FIELD_SEQUENCE};
+module.exports = {createVaultFixture, assertVaultProof, formHTML, FIELD_SEQUENCE, installVaultContextObserver, vaultReadinessReadback, vaultFailureReadback};

@@ -1,7 +1,7 @@
 "use strict";
 // Actual installed Electron proof, sharing the existing local-page fixture.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises');
-const {screen}=require('electron');
+const {app,screen}=require('electron');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
 const {bounded}=require('./mouse-631-smoke-helpers.cjs');
@@ -38,16 +38,37 @@ async function settingsDiagnostic(operation,label,originalError,errors=[]){
 }
 // Renderer expressions cannot close over main-process variables.
 function settingsSnapshotScript(selector){
- return `(()=>{const dialog=document.querySelector('#settings-dialog'),target=document.querySelector(${JSON.stringify(selector)}),rect=element=>{if(!element)return null;const r=element.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};return{at:performance.now(),timeOrigin:performance.timeOrigin,viewport:{width:innerWidth,height:innerHeight},focusPane:MouseTest.model.focusPane,focusAI:MouseTest.model.focusAI,settingsOpen:MouseTest.model.settingsOpen,dialog:{open:dialog.open,hidden:dialog.hidden,bounds:rect(dialog),scrollTop:dialog.querySelector('.dialog-content')?.scrollTop??null},target:{selector:${JSON.stringify(selector)},bounds:rect(target),hit:(${nativeHitTarget.toString()})(target)}};})()`;
+ return `(()=>{const dialog=document.querySelector('#settings-dialog'),target=document.querySelector(${JSON.stringify(selector)}),rect=element=>{if(!element)return null;const r=element.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};return{at:performance.now(),timeOrigin:performance.timeOrigin,viewport:{width:innerWidth,height:innerHeight},focusPane:MouseTest.model.focusPane,focusAI:MouseTest.model.focusAI,settingsOpen:MouseTest.model.settingsOpen,settingsOverlayEnabled:MouseTest.settingsOverlay?.enabled===true,dialog:{open:dialog.open,hidden:dialog.hidden,bounds:rect(dialog),scrollTop:dialog.querySelector('.dialog-content')?.scrollTop??null},target:{selector:${JSON.stringify(selector)},bounds:rect(target),hit:(${nativeHitTarget.toString()})(target)}};})()`;
 }
 // A renderer IPC response is not the native fullscreen transition completion.
 // Match the existing six stable baseline observations before measuring a click.
-function settingsRestoreBarrier(expectedBounds){
+function settingsRestoreBarrier(expectedBounds,{settingsOpen=true}={}){
+ assert.equal(typeof settingsOpen,'boolean');
  const expected={...expectedBounds};let stable=0;
  return sample=>{
-  const shell=sample.renderer,ready=sample.leftFullscreen===true&&sample.fullscreen===false&&sample.maximized===false&&['x','y','width','height'].every(key=>sample.bounds[key]===expected[key])&&shell.focusPane===''&&shell.focusAI===false&&shell.settingsOpen===true&&shell.dialog.open===true&&shell.dialog.hidden===false;
+  const shell=sample.renderer,ready=sample.leftFullscreen===true&&sample.fullscreen===false&&sample.maximized===false&&['x','y','width','height'].every(key=>sample.bounds[key]===expected[key])&&shell.focusPane===''&&shell.focusAI===false&&shell.settingsOpen===settingsOpen&&shell.dialog.open===settingsOpen&&shell.dialog.hidden===false;
   stable=ready?stable+1:0;return{ready:stable>=6,stable};
  };
+}
+function settingsOverlay47(platform,version){return platform==='darwin'&&version==='6.0.47';}
+function assertSettingsOverlayUnchanged(before,after,open){
+ assert.equal(before.fullscreen,true);assert.equal(before.leftFullscreen,false);
+ assert.equal(before.renderer.focusPane,'p3');assert.equal(before.renderer.focusAI,false);
+ assert.equal(before.renderer.settingsOpen,false);assert.equal(before.renderer.dialog.open,false);
+ assert.equal(before.renderer.settingsOverlayEnabled,true);assert.equal(after.renderer.settingsOverlayEnabled,true);
+ for(const key of ['bounds','contentBounds','normal','fullscreen','maximized','leftFullscreen'])assert.deepEqual(after[key],before[key],'Settings overlay preserves native '+key);
+ for(const key of ['viewport','timeOrigin','focusPane','focusAI'])assert.deepEqual(after.renderer[key],before.renderer[key],'Settings overlay preserves renderer '+key);
+ assert.equal(after.renderer.settingsOpen,open);assert.equal(after.renderer.dialog.open,open);assert.equal(after.renderer.dialog.hidden,false);
+ assert.ok(Array.isArray(before.pages)&&before.pages.length>0,'The overlay proof includes actual native guest views');
+ assert.deepEqual(after.pages,before.pages,'Settings overlay preserves every native guest, viewport and document');
+}
+async function closeSettingsOverlayAndRestore(before,{snapshot,click,until,closed,snapshots}){
+ const opened=await snapshot('settings-overlay-open');snapshots.push(opened);assertSettingsOverlayUnchanged(before,opened,true);
+ await click('#settings-dialog [data-close-dialog]','close-settings');await until(closed,'browser settings closes');
+ const after=await snapshot('settings-overlay-closed');snapshots.push(after);assertSettingsOverlayUnchanged(before,after,false);
+ // The47 overlay leaves the pane in fullscreen. Use its ordinary native
+ // restore control once; the existing native-exit/bounds barrier follows.
+ await click('.pane[data-pane="p3"] [data-pane-action="fullscreen"]','restore-focused-pane');
 }
 module.exports=({win,browser,store,js,click,until,sleep,painted})=>{
  const facts={version:'6.0.24'};let records;
@@ -86,6 +107,7 @@ module.exports=({win,browser,store,js,click,until,sleep,painted})=>{
  }
  async function verifyLayoutAndHistory({root,bank}){
   const originalBounds=win.getBounds(),work=screen.getDisplayMatching(originalBounds).workArea;let start,verificationError,baselineBounds,enteredFullscreen=false,leftFullscreen=false;
+  const overlay47=settingsOverlay47(process.platform,app.getVersion());
   const entered=()=>{enteredFullscreen=true;},left=()=>{leftFullscreen=true;};
   const transition=facts.settingsTransition={snapshots:[],restoreSamples:[],nativeInputs:[]};let inputProbeInstalled=false;
   const diagnostic=(operation,label,error)=>settingsDiagnostic(operation,label,error,(transition.diagnosticErrors??=[]));
@@ -94,6 +116,16 @@ module.exports=({win,browser,store,js,click,until,sleep,painted})=>{
    const renderer=await js(settingsSnapshotScript(selector));
    return{stage,at:Date.now(),bounds:win.getBounds(),contentBounds:win.getContentBounds(),normal:win.getNormalBounds(),fullscreen:win.isFullScreen(),maximized:win.isMaximized(),leftFullscreen,renderer};
    },stage,error);
+  }
+  async function overlaySnapshot(stage){
+   const sample=await settingsSnapshot(stage);await samePages(stage);
+   sample.pages=await Promise.all([...records].filter(([,entry])=>!entry.internal).map(async([id])=>{
+    const page=browser.get(id),view=page.view,wc=view.webContents,root=page.clipView||view;
+    return{tabId:id,webContentsId:wc.id,navigationEpoch:page.navigationEpoch||0,
+     bounds:page.bounds?{...page.bounds}:null,viewBounds:view.getBounds(),clipBounds:page.clipView?.getBounds()||null,
+     visible:view.getVisible(),parentVisible:page.clipView?.getVisible()??true,attached:win.contentView.children.includes(root),
+     document:await wc.executeJavaScript('({identity:window.identity,timeOrigin:performance.timeOrigin,viewport:{width:innerWidth,height:innerHeight}})')};
+   }));return sample;
   }
   async function settingsClick(selector,label){
    const input={selector,label};let inputError;transition.nativeInputs.push(input);await diagnostic(()=>js(`__mouse633Input.begin(${JSON.stringify(selector)})`),'observe '+label);
@@ -125,18 +157,23 @@ module.exports=({win,browser,store,js,click,until,sleep,painted})=>{
   await js(`(()=>{const m=MouseTest.model;m.tree=${JSON.stringify(tree)};m.slots=${JSON.stringify(slots)};m.active='p3';m.aiWidth=312;m.tabOrder=[${JSON.stringify(created[2])},m.aiId,...m.state.tabs.map(t=>t.id).filter(id=>id!==${JSON.stringify(created[2])}&&id!==m.aiId)];MouseTest.renderTree();MouseTest.renderAISites();MouseTest.applySide();return MouseTest.save();})()`);
   await painted();records=await capturePages();const baseline=await layout(),geometry=await rectangles(),bounds=win.getBounds();assert.deepEqual(bounds,baselineBounds,'The fullscreen baseline is the settled on-screen window');await nativeContext('before-fullscreen');
   assert.deepEqual(baseline.tree,tree);assert.deepEqual(baseline.slots,slots);
-  // Browser settings must restore the focused pane without losing live pages.
+  // Keep the retained native restoration proof; Mac47 Settings first proves
+  // its intended overlay behavior without changing the focused fullscreen pane.
   win.once('enter-full-screen',entered);win.once('leave-full-screen',left);
   await js('MouseTest.togglePaneFullscreen("p3")');await until(()=>enteredFullscreen&&win.isFullScreen(),'native focused start pane finishes entering fullscreen');await until(()=>js('MouseTest.model.focusPane==="p3"'),'focused start pane');await painted();await nativeContext('focused-fullscreen');
   await click('#desktops-button');await until(()=>js('document.querySelector("#desktop-tray").dataset.motion==="open"'),'Nora ready from focused pane');assert.equal(await js('!!document.querySelector("#desk-settings")'),false,'Nora has no settings gear');await click('#desks-close');await until(()=>js('!MouseTest.desktopUI.holdsNative&&!document.querySelector("#desktop-tray").open'),'Nora closes before footer settings');
   await diagnostic(()=>js(`(${installInputProbe.toString()})()`),'install passive input observer');inputProbeInstalled=true;
+  const overlayBefore=overlay47?await overlaySnapshot('before-settings-overlay'):null;
+  if(overlay47){transition.mode='Mac47 overlay then explicit native restore';transition.snapshots.push(overlayBefore);}
   await settingsClick('#settings-button','footer-settings');await until(()=>js('document.querySelector("#settings-dialog").open'),'footer settings from focused pane');
-  // Settings now restores the focused pane before opening. Wait for its actual
-  // native exit and stable restored geometry before measuring the browser settings controls.
-  const restored=settingsRestoreBarrier(bounds);
+  if(overlay47)await closeSettingsOverlayAndRestore(overlayBefore,{snapshot:overlaySnapshot,click:settingsClick,until,
+   closed:()=>js('!MouseTest.model.settingsOpen'),snapshots:transition.snapshots});
+  // Legacy Settings performs the restore on open. Mac47 performs it through
+  // the one user restore action above; both retain the same six native samples.
+  const restored=settingsRestoreBarrier(bounds,{settingsOpen:!overlay47});
   await until(async()=>{const sample=await settingsSnapshot('settings-native-restoration'),state=restored(sample);transition.restoreSamples.push({...sample,stable:state.stable});return state.ready;},'native624 settings restores stable native window and renderer');
   await painted();transition.snapshots.push(await settingsSnapshot('settings-restored'));await diagnostic(saveFacts,'save settings restoration proof');
-  await settingsClick('#settings-dialog [data-close-dialog]','close-settings');await until(()=>js('!MouseTest.model.settingsOpen'),'browser settings closes');
+  if(!overlay47){await settingsClick('#settings-dialog [data-close-dialog]','close-settings');await until(()=>js('!MouseTest.model.settingsOpen'),'browser settings closes');}
   await until(()=>leftFullscreen&&!win.isFullScreen()&&JSON.stringify(win.getBounds())===JSON.stringify(bounds),'Browser settings restores the actual native window bounds');await painted();
   await diagnostic(()=>js('__mouse633Input.dispose()'),'dispose passive input observer');inputProbeInstalled=false;
   await sameLayout(baseline,'Browser settings selection');await sameRects(geometry,'Browser settings selection');
@@ -144,7 +181,7 @@ module.exports=({win,browser,store,js,click,until,sleep,painted})=>{
   await reload();await sameLayout(baseline,'Browser settings shell reload');await sameRects(geometry,'Browser settings shell reload');
   await js(`MouseTest.openAI(${JSON.stringify(aiUrl)})`);await painted();await sameLayout(baseline,'Return to the original web AI');await sameRects(geometry,'Return to the original web AI');
   await reload();await sameLayout(baseline,'Web AI shell reload');
-  facts.settings={layoutExact:true,pagesPreserved:true,aiReturn:true,reloadExact:true,fullscreenRestored:true};await saveFacts();console.log('MOUSE_624_SETTINGS_LAYOUT_PERSIST_PASS');
+  facts.settings={layoutExact:true,pagesPreserved:true,aiReturn:true,reloadExact:true,fullscreenRestored:true,...(overlay47?{overlayPreserved:true,explicitNativeRestore:true}:{})};await saveFacts();console.log('MOUSE_624_SETTINGS_LAYOUT_PERSIST_PASS');
   // One actual layout edit, followed by native controls and persisted history.
   await js('(async()=>{await MouseTest.split("y");await MouseTest.save();})()');const changed=await layout();assert.notDeepEqual(changed.tree,baseline.tree);await samePages('Layout edit');
   await until(()=>js('MouseNative.desktops("history-state",{from:MouseTest.model.desktopId}).then(h=>h.canUndo)'),'layout history commit');
@@ -198,3 +235,6 @@ module.exports.selectProgressPill=selectProgressPill;
 module.exports.settingsRestoreBarrier=settingsRestoreBarrier;
 module.exports.settingsDiagnostic=settingsDiagnostic;
 module.exports.settingsSnapshotScript=settingsSnapshotScript;
+module.exports.settingsOverlay47=settingsOverlay47;
+module.exports.assertSettingsOverlayUnchanged=assertSettingsOverlayUnchanged;
+module.exports.closeSettingsOverlayAndRestore=closeSettingsOverlayAndRestore;

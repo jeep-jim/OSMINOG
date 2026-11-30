@@ -457,13 +457,57 @@ function accountClickNativeState(win, nativeInput) {
       native: typeof nativeInput.testWindowPresentation === 'function' ? read(() => nativeInput.testWindowPresentation()) : {available: false}};
   });
 }
-async function postNativeClick({selector, win, nativeInput, js, until, ledger, now = Date.now, beforePost = () => {}, platform = process.platform}) {
+// Pure passive projection: never retain form contents, element text, URLs or
+// arbitrary class names from a covered target. It also records disabled geometry
+// when nativeHitTarget correctly refuses to produce a click point.
+function accountHitReadback(element, hit) {
+  const number = value => Number.isFinite(value) ? value : null;
+  const view = element?.ownerDocument.defaultView || globalThis;
+  const bounds = element?.getBoundingClientRect(), style = element ? view.getComputedStyle(element) : null;
+  return {ready: hit?.ready === true,
+    reason: ['missing', 'hidden or disabled', 'covered or clipped'].includes(hit?.reason) ? hit.reason : null,
+    present: !!element, connected: typeof element?.isConnected === 'boolean' ? element.isConnected : null,
+    disabled: typeof element?.disabled === 'boolean' ? element.disabled : null,
+    bounds: bounds ? Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number(bounds[key])])) : null,
+    viewport: {width: number(view.innerWidth), height: number(view.innerHeight)},
+    clip: hit?.clip ? Object.fromEntries(['left', 'top', 'right', 'bottom'].map(key => [key, number(hit.clip[key])])) : null,
+    point: hit?.ready === true ? {x: number(hit.x), y: number(hit.y)} : null,
+    style: style ? {displayed: style.display !== 'none', visible: style.visibility !== 'hidden',
+      pointerEnabled: style.pointerEvents !== 'none', opacity: number(Number(style.opacity))} : null};
+}
+async function postNativeClick({selector, win, nativeInput, js, until, ledger, readinessLedger, readinessContext,
+  now = Date.now, beforePost = () => {}, platform = process.platform}) {
   // Reuse the retained hit-test and passive observer. Never dispatch DOM input
   // or repeat a failed click; the OS input must reach this exact exposed target.
   const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');
   let hit;
-  await until(async () => { hit = await js('(' + nativeHitTarget.toString() + ')(document.querySelector(' + JSON.stringify(selector) + '))');
-    return hit.ready; }, 'account native hit target ' + selector);
+  const readiness = Array.isArray(readinessLedger) ? {selector, kind: 'pre-native-hit-readiness', diagnosticOnly: true,
+    startedAt: now(), samples: 0, first: null, last: null, completed: false} : null;
+  if (readiness) {
+    if (readinessLedger.length >= 64) readinessLedger.shift();
+    readinessLedger.push(readiness);
+  }
+  try {
+    await until(async () => {
+      if (readiness) {
+        // One existing renderer evaluation; diagnostics neither add a state IPC
+        // nor change the original hit predicate, polling budget or native input.
+        const sample = await js('(()=>{const element=document.querySelector(' + JSON.stringify(selector) + '),hit=(' + nativeHitTarget.toString() + ')(element);'
+          + 'const observed={};try{observed.target=(' + accountHitReadback.toString() + ')(element,hit);observed.context='
+          + (typeof readinessContext === 'function' ? '(' + readinessContext.toString() + ')()' : 'null')
+          + ';}catch{observed.diagnosticError="readback-failed";}return{hit,observed};})()');
+        hit = sample.hit;const observed = {at: now(), ...sample.observed};
+        readiness.samples++;readiness.first ??= observed;readiness.last = observed;
+      } else hit = await js('(' + nativeHitTarget.toString() + ')(document.querySelector(' + JSON.stringify(selector) + '))');
+      return hit.ready;
+    }, 'account native hit target ' + selector);
+    if (readiness) readiness.completed = true;
+  } catch (error) {
+    if (readiness) readiness.error = {type: error.name || 'Error'};
+    throw error;
+  } finally {
+    if (readiness) {readiness.finishedAt = now();readiness.elapsedMs = readiness.finishedAt - readiness.startedAt;}
+  }
   await js('__mouse633Input.begin(' + JSON.stringify(selector) + ')');
   const contentBounds = win.getContentBounds(), zoom = win.webContents.getZoomFactor();
   assert.ok(Number.isFinite(zoom) && zoom > 0);
@@ -1345,6 +1389,7 @@ module.exports.assertDesktopSelection = assertDesktopSelection;
 module.exports.postNativeClick = postNativeClick;
 module.exports.installAccountClickTrace = installAccountClickTrace;
 module.exports.accountClickNativeState = accountClickNativeState;
+module.exports.accountHitReadback = accountHitReadback;
 module.exports.selectNativeDesktop = selectNativeDesktop;
 module.exports.installAccountInputObserver = installAccountInputObserver;
 module.exports.replaceAccountControlText = replaceAccountControlText;

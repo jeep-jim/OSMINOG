@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание47](docs/desktop/2026-11-30-mouse647-macos.md): устойчивый вход/профили после обновлений, первый экран языка/Mouse ID/гостя, локальный password vault с восстановлением и реальной OS-auth capability; продолжение обоих этапов Порта. Настройки поверх сетки без сдвига окон; фон без blur: чёрный/белый alpha0.50 по теме. Реализация и нативная приёмка в работе; 47 ещё не опубликован. Windows/Linux не собирать. [Port1a и прежние проверки](docs/desktop/2026-11-30-port-macos-core.md) — история, не приёмка47.
 
-Source `d45b4066`: [Mac46380484074](https://github.com/jeep-jim/OSMINOG/actions/runs/46380484074) прошёл vault, extension/fullscreen637 и новый Settings overlay; затем отказал на старом равенстве материалов библиотеки/Settings641. Исправлена только Mac47-проверка разных слоёв с независимым расчётом непрозрачной подложки;29 focused tests PASS. Publisher`2a470ee6`:17 кадров633 и overlay/zoom совместимость,51 contracts PASS. Raw/hash/границы — в задании47. PR236/121,ready:false; полный source/fresh gate и публикация47 ещё впереди.
+Source `c14c9d7f`: push46383662713 отказал перед Fill; локальная ошибка контекста исправлена,9 manager/12 UI групп PASS. PR46383670014 прошёл vault/637/638/639/641, но624 ожидал выхода из fullscreen при открытии overlay47. Исправлена проверка неизменности окна и отдельного native restore,13 tests PASS; пассивная hit-диагностика31 tests PASS. Независимый обзор принят; новая Mac приёмка впереди. Publisher`e0621eda` неактивен; дополняется точным Python631 dependency Settings reader. Retained RTC/profile exact c14 PASS. Полный source/fresh gate и публикация47 не завершены; raw/hash/границы — в задании47, PR236/121.
 
 ## Выпуск46 — завершён
 
