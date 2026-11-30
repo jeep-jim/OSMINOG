@@ -1,0 +1,98 @@
+{
+  "scope": "Independent decoding of the owned test fixture, not a phone capture or RTC pass",
+  "source": "acd97e4fc80a04d9a4bc3f023e1740730a3c472a",
+  "fixtureSource": "tools/mouse-port-ui-check.cjs",
+  "fixtureBytes": 755,
+  "fixtureSHA256": "f83f5d27348690eda412f6e76dce0a5608e2a8af80b37e8c67068083e909e19d",
+  "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "stream": {
+    "width": 120,
+    "height": 160,
+    "pix_fmt": "yuv420p",
+    "color_range": null,
+    "color_space": null,
+    "color_transfer": null,
+    "color_primaries": null
+  },
+  "references": [
+    {
+      "inputMatrix": "bt601",
+      "command": [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "h264",
+        "-i",
+        "pipe:0",
+        "-vf",
+        "scale=in_color_matrix=bt601:out_color_matrix=bt709",
+        "-frames:v",
+        "1",
+        "-pix_fmt",
+        "rgba",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "rgba": [
+        42,
+        174,
+        125,
+        255
+      ],
+      "decodedPixelCount": 19200,
+      "uniform": true,
+      "decodedSHA256": "c7585787b3b4d10e1ecc4a8fd8a4d771be990f503534bce836f7d59a746186d5"
+    },
+    {
+      "inputMatrix": "bt709",
+      "command": [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-f",
+        "h264",
+        "-i",
+        "pipe:0",
+        "-vf",
+        "scale=in_color_matrix=bt709:out_color_matrix=bt709",
+        "-frames:v",
+        "1",
+        "-pix_fmt",
+        "rgba",
+        "-f",
+        "rawvideo",
+        "pipe:1"
+      ],
+      "rgba": [
+        31,
+        159,
+        125,
+        255
+      ],
+      "decodedPixelCount": 19200,
+      "uniform": true,
+      "decodedSHA256": "535b1acdde8505aa0a3e063f968c2e4dd50a4300a8c7ddf56f259f3fc66f726f"
+    }
+  ],
+  "observedMacUI": {
+    "source": "acd97e4fc80a04d9a4bc3f023e1740730a3c472a",
+    "runId": 46487861474,
+    "jobId": 142093121434,
+    "artifactId": 15409654257,
+    "artifactSHA256": "231617f9e7e7913409f107f273f5047bfbce76caefdb3b2ea0fbb4a2207079b8",
+    "reports": [
+      "mouse49-port-ui/summary-repair.json",
+      "mouse49-port-ui/summary-control.json"
+    ],
+    "rgba": [
+      32,
+      160,
+      126,
+      255
+    ]
+  }
+}

@@ -85,6 +85,57 @@ def app_dialog_positive(nodes, titles, labels):
     return matches[0] if matches else None
 
 
+def projection_action(nodes, app_names):
+    # API35 BaseMediaProjectionPermissionDialogDelegate uses separate Spinner
+    # and ListView windows. Its selected Spinner TextView has no resource ID;
+    # only dropdown option labels have android:id/text1. A fixed-display
+    # MediaProjection config makes Entire screen the default selected option.
+    # https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android15-release/packages/SystemUI/src/com/android/systemui/mediaprojection/permission/BaseMediaProjectionPermissionDialogDelegate.kt
+    # https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android15-release/packages/SystemUI/res/layout/screen_share_dialog.xml
+    package = 'com.android.systemui'
+    entire, single = {'Entire screen', 'Весь экран'}, {'A single app', 'Отдельное приложение'}
+    def visible(node):
+        return node.get('package') == package and node.get('enabled') == 'true' and node.get('visible-to-user') == 'true'
+    popups = [node for node in nodes if visible(node) and node.get('class') == 'android.widget.ListView'
+              and any(child.get('resource-id') == 'android:id/text1' and child.get('text') in entire | single
+                      for child in node.iter('node'))]
+    need(len(popups) <= 1, 'Ambiguous native screen-share popup')
+    if popups:
+        options = [node for node in popups[0].iter('node') if visible(node)
+                   and node.get('resource-id') == 'android:id/text1' and node.get('class') == 'android.widget.TextView'
+                   and node.get('text') in entire]
+        need(len(options) <= 1, 'Ambiguous enabled Entire screen option')
+        return ('select-entire', options[0]) if options else (None, None)
+    dialogs = [node for node in nodes if visible(node)
+               and node.get('resource-id') == package + ':id/screen_share_permission_dialog']
+    need(len(dialogs) <= 1, 'Ambiguous native screen-share permission dialog')
+    if not dialogs:
+        return None, None
+    children = list(dialogs[0].iter('node'))
+    for resource in ('screen_share_dialog_title', 'text_warning'):
+        labels = [node for node in children if visible(node) and node.get('resource-id') == package + ':id/' + resource]
+        need(len(labels) <= 1, 'Ambiguous native projection disclosure')
+        if not labels or not any(name in labels[0].get('text', '') for name in app_names):
+            return None, None
+    spinners = [node for node in children if visible(node) and node.get('class') == 'android.widget.Spinner'
+                and node.get('resource-id') == package + ':id/screen_share_mode_spinner']
+    need(len(spinners) <= 1, 'Ambiguous native screen-share mode')
+    if not spinners:
+        return None, None
+    selected = [node for node in spinners[0].iter('node') if visible(node)
+                and node.get('class') == 'android.widget.TextView' and node.get('text') in entire | single]
+    need(len(selected) <= 1, 'Ambiguous selected screen-share mode')
+    if not selected:
+        return None, None
+    if selected[0].get('text') in single:
+        return ('open-modes', spinners[0]) if spinners[0].get('clickable') == 'true' else (None, None)
+    buttons = [node for node in children if visible(node) and node.get('resource-id') == 'android:id/button1'
+               and node.get('class') == 'android.widget.Button' and node.get('clickable') == 'true'
+               and node.get('text', '').casefold() in ('start', 'начать')]
+    need(len(buttons) <= 1, 'Ambiguous native projection Start button')
+    return ('start', buttons[0]) if buttons else (None, None)
+
+
 def installed_package_identity(text, expected_version, package=PACKAGE):
     # API35 dumps the package's appId, not the older userId field. On the
     # owned emulator's User0 this is its UID. firstInstallTime belongs to the
@@ -248,22 +299,26 @@ class Device:
         raise ValueError('Native Android accessibility grant did not change')
 
     def projection(self):
-        # API35 defaults to one app; explicitly choose the entire owned emulator.
-        for _ in range(5):
-            nodes = self.dump()
-            entire = next((n for n in nodes if n.get('text') in ('Entire screen', 'Весь экран')), None)
-            if entire:
-                self.tap(entire)
-                break
-            single = next((n for n in nodes if n.get('text') in ('A single app', 'Single app', 'Одно приложение') or 'spinner' in n.get('resource-id', '')), None)
-            if single:
-                self.tap(single)
+        app_names = companion_labels('app_name')
+        end, selections = time.monotonic() + 20, 0
+        while time.monotonic() < end:
+            action, target = projection_action(self.dump(), app_names)
+            if target is not None:
+                if action == 'start':
+                    # Preserve and recheck the actual SystemUI disclosure,
+                    # selected Entire screen mode and explicit Start action.
+                    action, target = projection_action(self.dump('real-mediaprojection-prompt'), app_names)
+                    need(action == 'start' and target is not None, 'Native projection prompt changed before consent')
+                    need(time.monotonic() < end, 'Native projection consent exceeded its20-second deadline')
+                    self.tap(target)
+                    return
+                need(selections < 5 and time.monotonic() < end, 'Native screen-share mode did not settle')
+                self.tap(target)
+                selections += 1
                 time.sleep(.3)
                 continue
             time.sleep(.4)
-        accept = self.find(lambda n: n.get('package') == 'com.android.systemui' and n.get('enabled') == 'true' and (n.get('resource-id') == 'android:id/button1' or n.get('text') in ('Start now', 'Start', 'Начать')), 20)
-        self.dump('real-mediaprojection-prompt')
-        self.tap(accept)
+        raise ValueError('Native Entire screen projection prompt and Start action did not appear')
 
 
 class Peer:

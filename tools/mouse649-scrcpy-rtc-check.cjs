@@ -16,6 +16,18 @@ const fixtureSource = fs.readFileSync(path.join(__dirname, 'mouse-port-ui-check.
 const fixtureMatch = /const ownedH264 = Uint8Array\.from\(atob\('([A-Za-z0-9+/=]+)'\)/.exec(fixtureSource);
 assert.ok(fixtureMatch, 'Owned H264 fixture not found');
 const ownedH264 = Buffer.from(fixtureMatch[1], 'base64');
+const fixtureOracle={
+  bytes:755,sha256:'f83f5d27348690eda412f6e76dce0a5608e2a8af80b37e8c67068083e909e19d',width:120,height:160,
+  rgbTolerance:2,alpha:255,
+  references:[{matrix:'BT.601',rgb:[42,174,125]},{matrix:'BT.709',rgb:[31,159,125]}],
+  sourceMethod:'Independent FFmpeg7.1.5 RGBA decode of the exact pinned Annex-B bytes: default/BT.601 and scale=in_color_matrix=bt709:out_color_matrix=bt709. ffprobe reports yuv420p with no color range, space, transfer or primaries metadata.',
+};
+assert.equal(ownedH264.length,fixtureOracle.bytes,'Owned H264 fixture byte length changed');
+assert.equal(hash(ownedH264),fixtureOracle.sha256,'Owned H264 fixture SHA256 changed');
+function matchesFixturePixel(pixel){
+  return Array.isArray(pixel)&&pixel.length===4&&pixel[3]===fixtureOracle.alpha&&
+    fixtureOracle.references.some(reference=>reference.rgb.every((value,index)=>Number.isInteger(pixel[index])&&Math.abs(pixel[index]-value)<=fixtureOracle.rgbTolerance));
+}
 const reports = [], commands = [], ipcVideo = [], faults = [];
 let page, browser, privateMode = false, count = 0, service, serial = 0;
 const android = new EventEmitter();
@@ -51,9 +63,10 @@ const server=http.createServer((req,res)=>{
 function record(name,details={}){reports.push({name,pass:true,...details});console.log('SCRCPY_RTC_PASS '+name);}
 (async()=>{
   let pass=false,error;
+  const observations={fixtureOracle};
   try {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));console.log('SCRCPY_RTC_STAGE server');
-    browser=await chromium.launch({headless:true,chromiumSandbox:true,args:['--disable-gpu','--renderer-process-limit=1','--allow-loopback-in-peer-connection'],executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});
+    browser=await chromium.launch({headless:true,chromiumSandbox:true,args:['--allow-loopback-in-peer-connection'],executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});
     console.log('SCRCPY_RTC_STAGE browser');page=await browser.newPage({viewport:{width:600,height:600}});
     page.on('pageerror',err=>faults.push(err.message));
     const origin='http://127.0.0.1:'+server.address().port;
@@ -75,7 +88,13 @@ function record(name,details={}){reports.push({name,pass:true,...details});conso
     });
     await page.waitForFunction(()=>decoder.get(args.id)?.status==='live',{timeout:15000});
     const pixels=await page.evaluate(()=>{const canvas=decoder.get(args.id).video;return {width:canvas.width,height:canvas.height,pixel:[...canvas.getContext('2d').getImageData(40,40,1,1).data]};});
-    assert.equal(pixels.width,120);assert.equal(pixels.height,160);assert.ok(pixels.pixel[1]>80&&pixels.pixel[0]<30&&pixels.pixel[2]<30,'Actual H264 green pixels were not decoded');
+    observations.decodedPixels={...pixels,sample:{x:40,y:40}};
+    fs.writeFileSync(path.join(output,'decoded-pixels.json'),JSON.stringify(observations,null,2)+'\n');
+    const screenshotName='decoded-before-assert.png';
+    const screenshot=await page.screenshot({path:path.join(output,screenshotName)});
+    observations.screenshot={file:screenshotName,bytes:screenshot.length,sha256:hash(screenshot)};
+    fs.writeFileSync(path.join(output,'decoded-pixels.json'),JSON.stringify(observations,null,2)+'\n');
+    assert.equal(pixels.width,120);assert.equal(pixels.height,160);assert.ok(matchesFixturePixel(pixels.pixel),'Actual H264 pixels differ from the independently decoded fixture');
     assert.equal(ipcVideo.length,0,'Direct video must use WebRTC, not the legacy IPC fixture');
     assert.equal(service.session.status,'live');assert.equal(service.session.videoTransport,'webrtc-datachannel');
     record('actual-main-to-Chromium-WebRTC-H264-decoded',pixels);
@@ -101,7 +120,7 @@ function record(name,details={}){reports.push({name,pass:true,...details});conso
     const summary={pass,actualRTCPeerConnections:true,mainProcessPeer:true,sandbox:true,H264Reencoded:false,videoViaLegacyIPC:ipcVideo.length,
       actualAndroidEmulator:false,physicalPhoneVerified:false,source:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),
       runId:process.env.GITHUB_RUN_ID||null,runAttempt:process.env.GITHUB_RUN_ATTEMPT||null,
-      hashes:Object.fromEntries(sourceFiles.map(name=>[name,hash(fs.readFileSync(path.join(root,name)))])),fixtureSHA256:hash(ownedH264),reports,...(error?{error}:{})};
+      hashes:Object.fromEntries(sourceFiles.map(name=>[name,hash(fs.readFileSync(path.join(root,name)))])),fixtureSHA256:hash(ownedH264),observations,reports,...(error?{error}:{})};
     fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');
   }
 })().catch(error=>{console.error(error);process.exitCode=1;});
