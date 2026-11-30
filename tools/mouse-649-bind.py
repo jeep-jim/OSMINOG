@@ -237,9 +237,11 @@ def main():
     for name, expected in oracle['sourceFiles'].items():
         require(digest(root.parent / name) == expected and native.get('sourceFiles', {}).get(name) == expected,
                 'Readback oracle source differs from the native-tested observer')
-    require({'readback-oracle.apk', 'readback-oracle-package.txt', 'readback-oracle-instrumentation.txt'}
-            <= {item.get('file') for item in native.get('evidence', [])},
-            'Independent installed readback identity evidence missing')
+    native_evidence_names = {item.get('file') for item in native.get('evidence', [])}
+    require({'readback-oracle.apk', 'readback-oracle-package.txt', 'readback-oracle-instrumentation.txt',
+             'emulator-running.log', 'baseline-installed-package.txt', 'baseline-package.txt', 'upgraded-package.txt'}
+            <= native_evidence_names and 'emulator.log' not in native_evidence_names,
+            'Independent readback, upgrade identity or immutable emulator evidence missing')
     for name, expected in native.get('sourceFiles', {}).items():
         require(not Path(name).is_absolute() and '..' not in Path(name).parts and digest(root.parent / name) == expected, 'Android native verifier source differs')
     require(len(native.get('sourceFiles', {})) >= 5, 'Android source fingerprints absent')

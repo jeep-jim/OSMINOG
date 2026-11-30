@@ -81,6 +81,7 @@ jobs:
       - name: Prepare the independently pinned scrcpy server
         run: |
           node --test tools/mouse649-scrcpy-native.test.cjs
+          python3 -m unittest discover -s tools -p test_mouse649_native_evidence.py -v
           python3 - <<'PY'
           import hashlib, json, os
           from pathlib import Path
@@ -162,7 +163,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   mouse-arm64:
-    needs: [port-android, port-android-native]
+    needs: port-android
     runs-on: macos-26
     timeout-minutes: 45
     defaults:
@@ -239,6 +240,83 @@ jobs:
           xcrun swift ../tools/mouse-649-branding.swift 'dist-mouse/mac-arm64/Mouse Browser.app' mouse49-branding.json
           python3 ../tools/mouse-649-update-button.py dist-mouse/Mouse-Browser-6.0.49-mac-arm64.dmg
           python3 ../tools/mouse-649-upgrade.py dist-mouse/Mouse-Browser-6.0.49-mac-arm64.dmg
+      - name: Require the exact current native Android job before artifact binding
+        timeout-minutes: 26
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, time
+          from pathlib import Path
+          def need(value, message):
+              if not value:
+                  raise ValueError(message)
+          def native_result(data, repo, run, attempt, source):
+              jobs = data.get('jobs')
+              need(isinstance(jobs, list) and type(data.get('total_count')) is int
+                   and data['total_count'] == len(jobs) <= 100, 'Incomplete current-attempt job listing')
+              need(all(isinstance(job, dict) for job in jobs), 'Malformed current-attempt job listing')
+              matches = [job for job in jobs if job.get('name') == 'Real Android49 native input and48 upgrade']
+              need(len(matches) <= 1, 'Ambiguous native Android job')
+              if not matches:
+                  return False, None
+              job = matches[0]
+              need(type(job.get('id')) is int and job['id'] > 0
+                   and type(job.get('run_id')) is int and job['run_id'] == run
+                   and type(job.get('run_attempt')) is int and job['run_attempt'] == attempt
+                   and job.get('head_sha') == source
+                   and job.get('run_url') == f'https://api.github.com/repos/{repo}/actions/runs/{run}',
+                   'Native job repository/source/run/attempt mismatch')
+              if job.get('status') == 'completed':
+                  need(job.get('conclusion') == 'success', f'Native Android job {job["id"]} did not pass: {job.get("conclusion")}')
+                  need(job.get('labels') == ['ubuntu-24.04'], 'Native Android job used an unexpected runner')
+                  return True, job
+              need(job.get('status') in ('queued', 'in_progress', 'waiting', 'pending', 'requested')
+                   and job.get('conclusion') is None, 'Unexpected native Android job state')
+              return False, job
+          repo = os.environ['GITHUB_REPOSITORY']
+          source = os.environ['GITHUB_SHA']
+          need(repo == 'jeep-jim/OSMINOG' and re.fullmatch(r'[a-f0-9]{40}', source), 'Exact Mouse source repository/SHA required')
+          need(all(re.fullmatch(r'[1-9][0-9]*', os.environ.get(key, '')) for key in ('GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT')), 'Exact workflow run/attempt required')
+          run, attempt = int(os.environ['GITHUB_RUN_ID']), int(os.environ['GITHUB_RUN_ATTEMPT'])
+          need(subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == source, 'Checkout differs from workflow source')
+          deadline = time.monotonic() + 1500
+          output = Path('mouse49-native-job-wait.json')
+          proof = {'pass': False, 'repository': repo, 'source': source, 'runId': str(run), 'runAttempt': str(attempt), 'maximumWaitSeconds': 1500}
+          def record():
+              output.write_text(json.dumps(proof, indent=2) + '\n')
+          def api(endpoint):
+              remaining = deadline - time.monotonic()
+              need(remaining > 0, 'Exact native Android job did not pass within25 minutes')
+              result = subprocess.run(['gh', 'api', '--hostname', 'github.com', endpoint], text=True, capture_output=True, timeout=min(20, remaining))
+              need(result.returncode == 0, 'Cannot verify current native Android job: ' + result.stderr[-1000:])
+              return json.loads(result.stdout)
+          record()
+          try:
+              base = f'repos/{repo}/actions/runs/{run}/attempts/{attempt}'
+              current = api(base)
+              need(current.get('id') == run and current.get('run_attempt') == attempt
+                   and current.get('head_sha') == source
+                   and current.get('repository', {}).get('full_name') == repo
+                   and current.get('head_repository', {}).get('full_name') == repo
+                   and current.get('path') == '.github/workflows/mouse-macos-port49.yml', 'Current workflow attempt identity differs')
+              while True:
+                  done, job = native_result(api(base + '/jobs?per_page=100&page=1'), repo, run, attempt, source)
+                  need(time.monotonic() < deadline, 'Exact native Android job did not pass within25 minutes')
+                  proof['job'] = None if job is None else {key: job.get(key) for key in ('id', 'name', 'run_id', 'run_attempt', 'head_sha', 'status', 'conclusion', 'labels', 'run_url')}
+                  proof['pass'] = done
+                  record()
+                  if done:
+                      print('MOUSE49_EXACT_NATIVE_ANDROID_JOB_PASSED', job['id'], source, run, attempt, flush=True)
+                      break
+                  print('Waiting for exact native Android job:', None if job is None else job['status'], flush=True)
+                  time.sleep(min(15, max(0, deadline - time.monotonic())))
+          except Exception as error:
+              proof['pass'] = False
+              proof['error'] = str(error)
+              record()
+              raise
+          PY
       - uses: actions/download-artifact@v4
         with:
           name: mouse49-native-android-${{ github.run_attempt }}

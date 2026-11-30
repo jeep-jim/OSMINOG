@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание49](docs/desktop/2026-11-30-mouse649-port-control.md). Владелец требует доделать встроенный телефон с полным вводом и погашенным физическим дисплеем Android. Главный путь: scrcpy5.0.1, первый USB→Wi-Fi, сохранённые телефоны, локальный WebRTC без перекодирования H.264. Baseb2cb6abb, ветка mouse/port49-scrcpy-control; прежний checkpoint49 сохранён.
 
-Добавлены scrcpy display-power, live pointer/scroll/Unicode, сверка личности Wi-Fi, чистая плитка, RU/EN. QR-компаньон — альтернатива с включённым экраном. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): Mirroring управляет заблокированным iPhone, включая MacT2; публичного API встраивания/глобального ввода ReplayKit нет. Локальные UI7direct/7control/8repair и NodeRTC PASS. API35 scrcpy16/16 PASS: run46481796800/sourcea2eed5d9; companion затем не нашёл UI target. MacRTC/48→49 ещё требуются; локальный ChromiumRTC блокирует EPERM. Выпуска49/physical49/fullAcceptance нет. Звук/звонки/уведомления не готовы.
+Добавлены scrcpy display-power, live pointer/scroll/Unicode, сверка личности Wi-Fi, чистая плитка, RU/EN. QR-компаньон — альтернатива с включённым экраном. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): Mirroring управляет заблокированным iPhone, включая MacT2; публичного API встраивания/глобального ввода ReplayKit нет. Локальные UI7direct/7control/8repair и NodeRTC PASS. API35 scrcpy16/16 PASS: run46481796800/sourcea2eed5d9, повтор46483812515/a2/source5b355e5b. Companion/MacRTC/48→49 ещё требуются; локальный ChromiumRTC блокирует EPERM. Выпуска49/physical49/fullAcceptance нет. Звук/звонки/уведомления не готовы.
 
 ## Опубликованный48
 

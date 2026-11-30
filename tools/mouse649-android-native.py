@@ -85,6 +85,39 @@ def app_dialog_positive(nodes, titles, labels):
     return matches[0] if matches else None
 
 
+def installed_package_identity(text, expected_version, package=PACKAGE):
+    # API35 dumps the package's appId, not the older userId field. On the
+    # owned emulator's User0 this is its UID. firstInstallTime belongs to the
+    # per-user state, so another package/user must never satisfy this read.
+    def section(lines, pattern, label):
+        indices = [i for i, line in enumerate(lines) if re.fullmatch(pattern, line.strip())]
+        need(len(indices) == 1, 'Native package dump missing or ambiguous: ' + label)
+        start = indices[0]
+        indent = len(lines[start]) - len(lines[start].lstrip())
+        end = start + 1
+        while end < len(lines):
+            line = lines[end]
+            if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                break
+            end += 1
+        return lines[start], lines[start + 1:end]
+
+    _, packages = section(text.splitlines(), r'Packages:', 'Packages section')
+    _, details = section(packages, r'Package \[' + re.escape(package) + r'\] \([0-9a-f]+\):', package)
+    app_ids = [match[1] for line in details if (match := re.fullmatch(r'\s+appId=([1-9][0-9]*)', line))]
+    versions = [match[1] for line in details if (match := re.fullmatch(r'\s+versionCode=(\d+)(?:\s+.*)?', line))]
+    need(len(app_ids) == 1 and len(versions) == 1 and int(versions[0]) == expected_version,
+         'Native installed package appId/version missing or different')
+    user, user_details = section(details, r'User 0:.*', package + ' User0')
+    need(re.findall(r'\binstalled=(\S+)', user) == ['true'], 'Native package is not installed for User0')
+    installed = [match[1] for line in user_details
+                 if (match := re.fullmatch(r'\s+firstInstallTime=(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})', line))]
+    need(len(installed) == 1, 'Native User0 firstInstallTime missing or ambiguous')
+    time.strptime(installed[0], '%Y-%m-%d %H:%M:%S')
+    return {'package': package, 'user': 0, 'uid': app_ids[0],
+            'versionCode': expected_version, 'firstInstallTime': installed[0]}
+
+
 def readback_xml(output, request):
     def field(name):
         prefix = 'INSTRUMENTATION_RESULT: ' + name + '='
@@ -380,22 +413,24 @@ def main():
             (output / (name + '-apksigner.log')).write_text(oracle.stdout + oracle.stderr)
             need(oracle.returncode == 0 and 'Verified using v2 scheme (APK Signature Scheme v2): true' in oracle.stdout, 'Real Android apksigner rejected installed APK')
         device.adb('install', peer.signing['baseline']['path'], timeout=60)
-        need('versionCode=648' in device.shell('dumpsys', 'package', PACKAGE), 'Installed baseline must be actual648')
+        installed_baseline = device.shell('dumpsys', 'package', PACKAGE)
+        (output / 'baseline-installed-package.txt').write_text(installed_baseline)
+        installed_package_identity(installed_baseline, 648)
         pair(device, peer)
         baseline_package = device.shell('dumpsys', 'package', PACKAGE)
-        before_uid = re.search(r'\buserId=(\d+)', baseline_package)
-        before_install = re.search(r'\bfirstInstallTime=([^\r\n]+)', baseline_package)
-        need(before_uid and before_install, 'Native baseline package identity missing')
-        receipt['baselinePackage'] = {'uid': before_uid[1], 'firstInstallTime': before_install[1].strip()}
+        (output / 'baseline-package.txt').write_text(baseline_package)
+        before_identity = installed_package_identity(baseline_package, 648)
+        receipt['baselinePackage'] = before_identity
         peer.call('stop')
         device.shell('am', 'force-stop', PACKAGE)
         upgrade = device.adb('install', '-r', peer.signing['candidate']['path'], timeout=60)
         need('Success' in upgrade, 'Native Android in-place upgrade failed')
         after_package = device.shell('dumpsys', 'package', PACKAGE)
-        need('versionCode=649' in after_package, 'Native installed version is not649')
-        after_uid = re.search(r'\buserId=(\d+)', after_package)
-        after_install = re.search(r'\bfirstInstallTime=([^\r\n]+)', after_package)
-        need(after_uid and after_install and after_uid[1] == before_uid[1] and after_install[1].strip() == before_install[1].strip(), 'In-place upgrade replaced the native package identity')
+        (output / 'upgraded-package.txt').write_text(after_package)
+        after_identity = installed_package_identity(after_package, 649)
+        receipt['upgradedPackage'] = after_identity
+        need(all(after_identity[key] == before_identity[key] for key in ('package', 'user', 'uid', 'firstInstallTime')),
+             'In-place upgrade replaced the native package identity')
         pair(device, peer, candidate=True)
         receipt['checks']['apk48To49SameSignerAndPackageIdentity'] = True
         state = peer.state(lambda v: isinstance(v.get('control'), dict))
@@ -516,11 +551,29 @@ def main():
         shutil.rmtree(output / 'private-peer', ignore_errors=True)
         tools = [ROOT / 'tools/mouse649-android-native.py', ROOT / 'tools/mouse649-android-peer.cjs', ROOT / 'desktop/mouse-port-companion.cjs', ROOT / 'desktop/mouse-port-input.cjs', ROOT / 'desktop/mouse-port-lan.cjs', *COMPANION_RESOURCES, *ORACLE_SOURCES]
         receipt['sourceFiles'] = {str(file.relative_to(ROOT)): sha(file) for file in tools}
-        receipt['evidence'] = [{'file': file.name, 'bytes': file.stat().st_size, 'sha256': sha(file)} for file in sorted(output.iterdir()) if file.is_file() and file.name != 'summary.json']
+        receipt['evidence'] = native_evidence(output)
+        receipt['diagnostics'] = {'emulatorLiveLog': 'emulator.log', 'emulatorSnapshot': 'emulator-running.log',
+                                  'snapshotScope': 'Exact log bytes captured before emulator shutdown'}
         (output / 'summary.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
         print('MOUSE649_NATIVE_ANDROID_' + ('PASS' if receipt['pass'] else 'FAIL'), receipt.get('error', ''))
         if not receipt['pass']:
             sys.exit(1)
+
+
+def native_evidence(output):
+    # The workflow's emulator still owns this writer until its EXIT trap. Its
+    # shutdown lines must not invalidate hashes of the completed native proof.
+    # Keep the live file as diagnostics; the release binder also binds its
+    # final bytes after the workflow has stopped the emulator.
+    live = output / 'emulator.log'
+    need(live.is_file() and not live.is_symlink(), 'Owned emulator diagnostic log missing')
+    captured = live.read_bytes()
+    snapshot = output / 'emulator-running.log'
+    with snapshot.open('xb') as stream:
+        stream.write(captured)
+    return [{'file': file.name, 'bytes': file.stat().st_size, 'sha256': sha(file)}
+            for file in sorted(output.iterdir())
+            if file.is_file() and file.name not in ('summary.json', 'emulator.log')]
 
 
 if __name__ == '__main__':
