@@ -131,6 +131,44 @@ def pixel_at(image, mapping, point):
     return x, y, P.pixel(image, x, y)
 
 
+def settings_overlay_frame(shot, platform, version):
+    """Recompute Mac47 native order from the readbacks around this OS frame.
+
+    Geometric overlap remains expected for the unchanged live grid. Producer
+    accepted/nativeClear flags cannot replace the native shell observations.
+    """
+    if platform != 'darwin' or version != '6.0.47':
+        return
+    attempts, number = shot.get('uiAttempts'), shot.get('attempt')
+    need(P.integer(number, 1) and number <= 6 and isinstance(attempts, list) and len(attempts) == number,
+         'Mac47 settings frame lacks bounded native readbacks')
+    last = attempts[-1]
+    need(isinstance(last, dict) and P.integer(last.get('attempt'), 1) and last['attempt'] == number, 'Mac47 settings frame attempt differs')
+    before, after = last.get('before'), last.get('after')
+    need(isinstance(before, dict) and isinstance(after, dict), 'Mac47 settings before/after readback missing')
+    for value in (before, after):
+        snapshot, proof = value.get('snapshot'), value.get('settingsOverlay')
+        need(isinstance(snapshot, dict) and snapshot.get('visible') is True and snapshot.get('settingsOverlayOpen') is True
+             and snapshot.get('ui') == shot.get('ui'), 'Mac47 settings frame does not bind the active visible overlay')
+        need(isinstance(proof, dict) and P.integer(proof.get('schema'), 1) and proof['schema'] == 1 and proof.get('platform') == 'darwin'
+             and proof.get('version') == '6.0.47' and not proof.get('readError'), 'Mac47 native shell proof is missing or ineligible')
+        need(all(proof.get(key) is False for key in ('windowDestroyed', 'contentsDestroyed', 'surfaceDestroyed'))
+             and all(proof.get(key) is True for key in ('windowVisible', 'sameContents', 'rootVisible', 'shellVisible')), 'Mac47 native shell is not the same live visible surface')
+        need(P.integer(proof.get('windowId'), 1) and P.integer(proof.get('shellWebContentsId'), 1) and P.integer(proof.get('surfaceWebContentsId'), 1)
+             and proof.get('surfaceWebContentsId') == proof['shellWebContentsId'], 'Mac47 shell WebContents identity differs')
+        need(P.integer(proof.get('childCount'), 1) and P.integer(proof.get('shellIndex'), 0)
+             and proof['shellIndex'] == proof['childCount'] - 1, 'Mac47 shell is not the front native child')
+        frame = proof.get('frame', {})
+        need(isinstance(frame, dict) and frame.get('detached') is False and P.integer(frame.get('processId'), 1)
+             and P.integer(frame.get('routingId'), 0) and isinstance(frame.get('frameToken'), str) and frame['frameToken'], 'Mac47 native shell frame is detached or unidentified')
+        content, shell = P.rectangle(proof.get('contentBounds'), 'Mac47 content'), P.rectangle(proof.get('shellBounds'), 'Mac47 shell')
+        need(content == shot.get('contentBounds') and shell == {'x': 0, 'y': 0, 'width': content['width'], 'height': content['height']},
+             'Mac47 shell does not cover the captured content viewport')
+        need(isinstance(value.get('guests'), list), 'Mac47 actual guest intersections were not recorded')
+    need(before['snapshot'] == after['snapshot'] and before['settingsOverlay'] == after['settingsOverlay'],
+         'Mac47 native overlay changed during the OS frame')
+
+
 def input_receipts(part, platform):
     values = part.get('inputs', [])
     need(values, 'native input receipts are missing')
@@ -299,6 +337,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         for value in ui.values():
             shot = captures.get(value.get('capture'))
             need(shot and value.get('open') is True and shot.get('ui') == {k: v for k, v in value.items() if k not in ('name', 'capture')}, 'settings screenshot does not bind the actual checkbox readback')
+            settings_overlay_frame(shot, platform, facts['version'])
             rect = P.rectangle(value.get('bounds'), 'checkbox')
             image, mapping = decoded[shot['filename']]
             shades = [sum(pixel_at(image, mapping, {'x': rect['x'] + rect['width'] * x, 'y': rect['y'] + rect['height'] * y})[2][:3]) for x in (.2, .4, .6, .8) for y in (.2, .4, .6, .8)]

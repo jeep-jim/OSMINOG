@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const {fixturePage,createHTTPFixture,pageReadback,settingsReadback,inputProbe,noraReadback,settingsCaptureReadback,settingsGuestOverlaps,settingsPixelContrast,settingsFrameAcceptance,assertPage,SCRIPT,COLORS,PREFIX,sha}=require('./mouse-639-adblock-smoke.cjs').fixtures;
+const {fixturePage,createHTTPFixture,pageReadback,settingsReadback,inputProbe,noraReadback,settingsCaptureReadback,settingsGuestOverlaps,settingsPixelContrast,settingsFrameAcceptance,settingsNativeClear,assertPage,SCRIPT,COLORS,PREFIX,sha}=require('./mouse-639-adblock-smoke.cjs').fixtures;
 const smoke=fs.readFileSync(path.join(__dirname,'mouse-639-adblock-smoke.cjs'),'utf8');
 function actualFunction(start,end){const a=smoke.indexOf(start),b=smoke.indexOf(end,a);assert.ok(a>=0&&b>a);return smoke.slice(a,b).trim();}
 
@@ -128,7 +128,7 @@ test('an exposed Nora click still requires foreground focus, native delivery and
 test('settings capture visibility allows the disabled private switch but rejects clipping and DOM coverage',()=>{
  const bounds={x:1148,y:425,width:31,height:18},ui={open:true,checked:true,disabled:true,privateMode:true,bounds},body={scrollLeft:0,scrollTop:210,getBoundingClientRect:()=>({x:820,y:105,width:380,height:655})},panel={querySelector:()=>body,getBoundingClientRect:()=>({x:820,y:44,width:380,height:716})};
  const input={isConnected:true,disabled:true,contains:node=>node===input};let covered=false;
- const context={document:{querySelector:selector=>selector==='#settings-dialog'?panel:input,elementFromPoint:()=>covered?panel:input},getComputedStyle:(_element,pseudo)=>pseudo?{transform:'matrix(1, 0, 0, 1, 13, 0)'}:{display:'block',visibility:'visible',opacity:'.45',backgroundColor:'rgb(42, 79, 210)'},innerWidth:1200,innerHeight:794};
+ const context={document:{body:{classList:{contains:()=>false}},querySelector:selector=>selector==='#settings-dialog'?panel:input,elementFromPoint:()=>covered?panel:input},getComputedStyle:(_element,pseudo)=>pseudo?{transform:'matrix(1, 0, 0, 1, 13, 0)'}:{display:'block',visibility:'visible',opacity:'.45',backgroundColor:'rgb(42, 79, 210)'},innerWidth:1200,innerHeight:794};
  const read=vm.runInNewContext('('+settingsCaptureReadback.toString()+')',context);
  assert.equal(read(()=>ui).visible,true);assert.equal(read(()=>ui).ui.disabled,true);assert.equal(input.disabled,true);
  covered=true;assert.equal(read(()=>ui).visible,false);covered=false;
@@ -164,7 +164,7 @@ test('the actual OS capture retries blank and changing UI frames, binds the acce
  for(const permanentlyBlank of [false,true]){
   const size={width:50,height:40},header=Buffer.alloc(24),state=settingsState(),part={captures:[]},writes=[];header.writeUInt32BE(size.width,16);header.writeUInt32BE(size.height,20);let acquisitions=0;
   const display={bounds:{x:0,y:0,...size},workArea:{x:0,y:0,...size},scaleFactor:1},geometry={cropPixels:{x:0,y:0,...size},mapping:{originX:0,originY:0,scaleX:1,scaleY:1}};
-  const context={phase:'write',part,facts:{},assert,Buffer,process:{pid:123,platform:'darwin'},sha,settingsPixelContrast,settingsFrameAcceptance,
+  const context={phase:'write',part,facts:{},assert,Buffer,process:{pid:123,platform:'darwin'},sha,settingsPixelContrast,settingsFrameAcceptance,settingsNativeClear,
    fixture:{frame:async()=>{}},screen:{getDisplayMatching:()=>display},win:{getBounds:()=>display.bounds,getContentBounds:()=>display.bounds},screenCropGeometry:()=>geometry,
    readSettingsCapture:async()=>structuredClone(state),until:async check=>{for(let i=0;i<10;i++)if(await check())return;throw Error('readiness timed out');},
    bounded:async operation=>await operation,sleep:async()=>{},save:async()=>{},fs:{writeFile:async(name,bytes)=>{writes.push({name,bytes});}},
@@ -175,6 +175,19 @@ test('the actual OS capture retries blank and changing UI frames, binds the acce
   else{assert.equal(await capture('initial-off',{settings:true}),'mouse-639-adblock-write-initial-off.png');assert.equal(acquisitions,3);assert.equal(part.captures[0].accepted,true);assert.equal(part.captures[0].ui.bounds.x,12);assert.deepEqual(Array.from(part.captures[0].uiAttempts,row=>row.accepted),[false,false,true]);}
   assert.equal(writes.length,2,'only the final actual window/display buffers are written');assert.equal(part.captures[0].uiAttempts.length,acquisitions);
  }
+});
+
+test('Mac47 settings pixels require the real front shell before and after the OS capture',()=>{
+ const size={width:50,height:40},mapping={originX:0,originY:0,scaleX:1,scaleY:1},before=settingsState();
+ before.snapshot.settingsOverlayOpen=true;before.guests=[{id:'owned-live-page',bounds:{x:0,y:2,width:50,height:38}}];
+ before.settingsOverlay={schema:1,platform:'darwin',version:'6.0.47',windowId:1,windowDestroyed:false,windowVisible:true,shellWebContentsId:2,surfaceWebContentsId:2,sameContents:true,contentsDestroyed:false,surfaceDestroyed:false,rootVisible:true,shellVisible:true,contentBounds:{x:4,y:4,width:50,height:40},shellBounds:{x:0,y:0,width:50,height:40},childCount:2,shellIndex:1};
+ before.settingsOverlay.frame={processId:5,routingId:1,frameToken:'owned-frame',detached:false};
+ const painted=settingsPixelContrast(checkboxBitmap(size,before.snapshot.ui.bounds),size,mapping,before.snapshot.ui.bounds);
+ assert.equal(settingsFrameAcceptance(before,structuredClone(before),painted).accepted,true);assert.equal(before.guests.length,1,'The live overlapping page remains in the receipt');
+ for(const change of [s=>{s.snapshot.settingsOverlayOpen=false;},s=>{s.settingsOverlay.shellIndex=0;},s=>{s.settingsOverlay.childCount=3;},s=>{s.settingsOverlay.shellVisible=false;},s=>{s.settingsOverlay.sameContents=false;},s=>{s.settingsOverlay.surfaceWebContentsId=3;},s=>{s.settingsOverlay.contentsDestroyed=true;},s=>{s.settingsOverlay.shellBounds.width--;},s=>{s.settingsOverlay.platform='win32';},s=>{s.settingsOverlay.version='6.0.46';}]){
+  const changed=structuredClone(before);change(changed);assert.equal(settingsFrameAcceptance(changed,structuredClone(changed),painted).accepted,false);assert.equal(settingsFrameAcceptance(before,changed,painted).accepted,false);
+ }
+ const blank=settingsPixelContrast(checkboxBitmap(size,before.snapshot.ui.bounds,true),size,mapping,before.snapshot.ui.bounds);assert.equal(settingsFrameAcceptance(before,before,blank).accepted,false,'Native order cannot substitute for actual OS pixels');
 });
 
 test('the actual settings receipt uses the UI readback bound to the accepted OS frame',async()=>{

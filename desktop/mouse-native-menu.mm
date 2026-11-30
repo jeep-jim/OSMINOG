@@ -20,24 +20,57 @@ static BOOL titleDiagnosticsEnabled=NO;
 static uint64_t titleUpdateNotifications=0,titleDispatchRuns=0;
 static id accountMouseMonitor;
 static NSMutableArray<NSDictionary*>* accountMouseEvents;
+static NSMutableArray<NSDictionary*>* accountMousePosts;
+static NSMutableArray<NSDictionary*>* accountQuartzEvents;
+static CFMachPortRef accountQuartzTap=nullptr;
+static CFRunLoopSourceRef accountQuartzSource=nullptr;
+static BOOL accountQuartzListenAllowed=NO;
+static const char* accountQuartzStatus="not-installed";
+static CGEventRef observeAccountQuartz(CGEventTapProxy,CGEventType type,CGEventRef event,void*){
+ if(type==kCGEventTapDisabledByTimeout){accountQuartzStatus="disabled-timeout";return event;}
+ if(type==kCGEventTapDisabledByUserInput){accountQuartzStatus="disabled-user-input";return event;}
+ if(event&&mouseWindow&&accountQuartzEvents.count<128&&(type==kCGEventLeftMouseDown||type==kCGEventLeftMouseUp)){
+  CGPoint point=CGEventGetLocation(event);
+  [accountQuartzEvents addObject:@{@"type":@(type),@"timestamp":@(CGEventGetTimestamp(event)),@"at":@(NSDate.date.timeIntervalSince1970*1000),@"screenX":@(point.x),@"screenY":@(point.y),@"flags":@(CGEventGetFlags(event)),@"sourcePid":@(CGEventGetIntegerValueField(event,kCGEventSourceUnixProcessID)),@"targetPid":@(CGEventGetIntegerValueField(event,kCGEventTargetUnixProcessID))}];
+ }
+ return event;
+}
 static void clearAccountMouseMonitor(){
  if(accountMouseMonitor){[NSEvent removeMonitor:accountMouseMonitor];accountMouseMonitor=nil;}
- accountMouseEvents=nil;
+ if(accountQuartzSource)CFRunLoopRemoveSource(CFRunLoopGetMain(),accountQuartzSource,kCFRunLoopCommonModes);
+ if(accountQuartzTap)CFMachPortInvalidate(accountQuartzTap);
+ if(accountQuartzSource){CFRelease(accountQuartzSource);accountQuartzSource=nullptr;}
+ if(accountQuartzTap){CFRelease(accountQuartzTap);accountQuartzTap=nullptr;}
+ accountMouseEvents=nil;accountMousePosts=nil;accountQuartzEvents=nil;accountQuartzListenAllowed=NO;accountQuartzStatus="not-installed";
 }
 static void observeAccountMouse(){
  clearAccountMouseMonitor();
  if(!nativePresentationProbeAllowed())return;
- accountMouseEvents=[NSMutableArray new];
+ accountMouseEvents=[NSMutableArray new];accountMousePosts=[NSMutableArray new];accountQuartzEvents=[NSMutableArray new];
  // Account CI only: observe the original AppKit button events and return
  // each identical object. This never reads keys/text or injects input.
  accountMouseMonitor=[NSEvent addLocalMonitorForEventsMatchingMask:(NSEventMaskLeftMouseDown|NSEventMaskLeftMouseUp) handler:^NSEvent*(NSEvent* event){
-  if(event.window==mouseWindow&&mouseWindow&&accountMouseEvents.count<128){
-   NSPoint point=[mouseWindow convertPointToScreen:event.locationInWindow];
+  if(mouseWindow&&accountMouseEvents.count<128){
+   // A local monitor sees this application only. Keep other-owned-window and
+   // nil-window events as numeric diagnostics instead of silently discarding
+   // them; no application/window title, key or form content is read.
+   CGEventRef quartz=event.CGEvent;NSWindow* window=event.window;
+   NSPoint point=window?[window convertPointToScreen:event.locationInWindow]:NSEvent.mouseLocation;
    CGFloat top=NSScreen.screens.count?NSMaxY(NSScreen.screens.firstObject.frame):0;
-   [accountMouseEvents addObject:@{@"type":@(event.type),@"timestamp":@(event.timestamp),@"at":@(NSDate.date.timeIntervalSince1970*1000),@"windowNumber":@(event.windowNumber),@"button":@(event.buttonNumber),@"clickCount":@(event.clickCount),@"screenX":@(point.x),@"screenY":@(top-point.y)}];
+   CGPoint global=quartz?CGEventGetLocation(quartz):CGPointMake(point.x,top-point.y);
+   [accountMouseEvents addObject:@{@"type":@(event.type),@"timestamp":@(event.timestamp),@"at":@(NSDate.date.timeIntervalSince1970*1000),@"windowNumber":@(event.windowNumber),@"button":@(event.buttonNumber),@"clickCount":@(event.clickCount),@"screenX":@(global.x),@"screenY":@(global.y),@"matchesMouseWindow":@(window==mouseWindow),@"nilWindow":@(window==nil),@"quartzAvailable":@(quartz!=nullptr),@"quartzType":@(quartz?static_cast<int64_t>(CGEventGetType(quartz)):-1),@"flags":@(event.modifierFlags),@"sourcePid":@(quartz?CGEventGetIntegerValueField(quartz,kCGEventSourceUnixProcessID):-1),@"targetPid":@(quartz?CGEventGetIntegerValueField(quartz,kCGEventTargetUnixProcessID):-1)}];
   }
   return event;
  }];
+ // Observe only this CI process, only when listening is already authorized.
+ // Never request access, enable a disabled tap, modify events or post input.
+ accountQuartzListenAllowed=CGPreflightListenEventAccess();
+ if(!accountQuartzListenAllowed){accountQuartzStatus="listen-access-unavailable";return;}
+ accountQuartzTap=CGEventTapCreateForPid(NSProcessInfo.processInfo.processIdentifier,kCGTailAppendEventTap,kCGEventTapOptionListenOnly,CGEventMaskBit(kCGEventLeftMouseDown)|CGEventMaskBit(kCGEventLeftMouseUp),observeAccountQuartz,nullptr);
+ if(!accountQuartzTap){accountQuartzStatus="tap-unavailable";return;}
+ accountQuartzSource=CFMachPortCreateRunLoopSource(kCFAllocatorDefault,accountQuartzTap,0);
+ if(!accountQuartzSource){CFMachPortInvalidate(accountQuartzTap);CFRelease(accountQuartzTap);accountQuartzTap=nullptr;accountQuartzStatus="runloop-source-unavailable";return;}
+ CFRunLoopAddSource(CFRunLoopGetMain(),accountQuartzSource,kCFRunLoopCommonModes);accountQuartzStatus="installed";
 }
 // Hide ONLY chrome obtained from this window's standard traffic-light buttons.
 // Electron adds Titled during native fullscreen for AppKit stability; removing
@@ -200,10 +233,36 @@ static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
  napi_value mouseEvents;napi_create_array(e,&mouseEvents);uint32_t eventIndex=0;
  for(NSDictionary* row in accountMouseEvents){
   napi_value item;napi_create_object(e,&item);
-  for(NSString* key in @[@"type",@"timestamp",@"at",@"windowNumber",@"button",@"clickCount",@"screenX",@"screenY"])number(e,item,key.UTF8String,[row[key] doubleValue]);
+  for(NSString* key in @[@"type",@"timestamp",@"at",@"windowNumber",@"button",@"clickCount",@"screenX",@"screenY",@"quartzType",@"flags",@"sourcePid",@"targetPid"])number(e,item,key.UTF8String,[row[key] doubleValue]);
+  for(NSString* key in @[@"matchesMouseWindow",@"nilWindow",@"quartzAvailable"])boolean(e,item,key.UTF8String,[row[key] boolValue]);
   napi_set_element(e,mouseEvents,eventIndex++,item);
  }
  napi_set_named_property(e,result,"appKitMouseEvents",mouseEvents);
+ napi_value posts;napi_create_array(e,&posts);uint32_t postIndex=0;
+ for(NSDictionary* row in accountMousePosts){
+  napi_value item;napi_create_object(e,&item);
+  for(NSString* key in @[@"requestedType",@"type",@"timestamp",@"at",@"warpResult",@"screenX",@"screenY",@"flags",@"sourcePid",@"targetPid",@"sourceStateId",@"clickCount"])number(e,item,key.UTF8String,[row[key] doubleValue]);
+  for(NSString* key in @[@"created",@"postAttempted",@"postReturned"])boolean(e,item,key.UTF8String,[row[key] boolValue]);
+  napi_set_element(e,posts,postIndex++,item);
+ }
+ napi_set_named_property(e,result,"quartzPostAttempts",posts);
+ napi_value tap,tapStatus,tapEvents;napi_create_object(e,&tap);napi_create_array(e,&tapEvents);napi_create_string_utf8(e,accountQuartzStatus,NAPI_AUTO_LENGTH,&tapStatus);napi_set_named_property(e,tap,"status",tapStatus);
+ boolean(e,tap,"listenAccessAlreadyAllowed",accountQuartzListenAllowed);boolean(e,tap,"installed",accountQuartzTap!=nullptr&&accountQuartzSource!=nullptr);boolean(e,tap,"enabled",accountQuartzTap&&CGEventTapIsEnabled(accountQuartzTap));number(e,tap,"pid",NSProcessInfo.processInfo.processIdentifier);
+ uint32_t tapIndex=0;for(NSDictionary* row in accountQuartzEvents){
+  napi_value item;napi_create_object(e,&item);for(NSString* key in @[@"type",@"timestamp",@"at",@"screenX",@"screenY",@"flags",@"sourcePid",@"targetPid"])number(e,item,key.UTF8String,[row[key] doubleValue]);napi_set_element(e,tapEvents,tapIndex++,item);
+ }
+ napi_set_named_property(e,tap,"events",tapEvents);napi_set_named_property(e,result,"quartzOwnProcessTap",tap);
+ // These counters are global to the source-state table, not per process.
+ // They locate an event-stream boundary; they never prove this click passed.
+ napi_value counters;napi_create_array(e,&counters);uint32_t counterIndex=0;
+ for(CGEventSourceStateID sourceState : {kCGEventSourceStateCombinedSessionState,kCGEventSourceStateHIDSystemState}){
+  napi_value item;napi_create_object(e,&item);number(e,item,"sourceStateId",sourceState);
+  number(e,item,"leftDown",CGEventSourceCounterForEventType(sourceState,kCGEventLeftMouseDown));number(e,item,"leftUp",CGEventSourceCounterForEventType(sourceState,kCGEventLeftMouseUp));number(e,item,"mouseMoved",CGEventSourceCounterForEventType(sourceState,kCGEventMouseMoved));
+  boolean(e,item,"leftButtonDown",CGEventSourceButtonState(sourceState,kCGMouseButtonLeft));number(e,item,"flags",CGEventSourceFlagsState(sourceState));napi_set_element(e,counters,counterIndex++,item);
+ }
+ napi_set_named_property(e,result,"quartzGlobalStateCounters",counters);
+ napi_value mode;napi_create_string_utf8(e,NSRunLoop.currentRunLoop.currentMode.UTF8String?:"",NAPI_AUTO_LENGTH,&mode);napi_set_named_property(e,result,"runLoopMode",mode);
+ number(e,result,"currentEventType",NSApp.currentEvent?static_cast<NSInteger>(NSApp.currentEvent.type):-1);number(e,result,"keyWindowNumber",NSApp.keyWindow?NSApp.keyWindow.windowNumber:0);number(e,result,"mainWindowNumber",NSApp.mainWindow?NSApp.mainWindow.windowNumber:0);number(e,result,"modalWindowNumber",NSApp.modalWindow?NSApp.modalWindow.windowNumber:0);number(e,result,"attachedSheetWindowNumber",w.attachedSheet?w.attachedSheet.windowNumber:0);
  presentationViews(e,w.contentView.superview?:w.contentView,views,count,0,-1);napi_set_named_property(e,result,"views",views);number(e,result,"viewCount",count);
  // Read the OS pointer and its current native hit target. This observation
  // does not post input or ask any view/window to take focus. No page content,
@@ -277,8 +336,20 @@ static napi_value testClick(napi_env e,napi_callback_info info){
  if(!nativeInputProbeAllowed()){napi_throw_error(e,nullptr,"Click probe is CI smoke-only");return nullptr;}
  size_t n=2;napi_value args[2];napi_get_cb_info(e,info,&n,args,nullptr,nullptr);double x=0,y=0;
  if(n!=2||napi_get_value_double(e,args[0],&x)!=napi_ok||napi_get_value_double(e,args[1],&y)!=napi_ok||!std::isfinite(x)||!std::isfinite(y)){napi_throw_error(e,nullptr,"Invalid click probe");return nullptr;}
- CGPoint p=CGPointMake(x,y);CGWarpMouseCursorPosition(p);
- for(CGEventType type : {kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp}){CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonLeft);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}}
+ CGPoint p=CGPointMake(x,y);CGError warpResult=CGWarpMouseCursorPosition(p);
+ const bool observe=nativePresentationProbeAllowed()&&accountMousePosts&&accountMousePosts.count<=125;
+ CGEventRef emitted[3]={nullptr,nullptr,nullptr};size_t emittedIndex=0;
+ // Preserve the original source, three-event sequence and single post of
+ // each event. Only retain immutable references here; format diagnostics
+ // after the whole sequence, without a delay, retry or focus operation.
+ for(CGEventType type : {kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp}){CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonLeft);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);if(observe)emitted[emittedIndex]=(CGEventRef)CFRetain(event);CFRelease(event);}emittedIndex++;}
+ if(observe){
+  size_t index=0;for(CGEventType requested : {kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp}){
+   CGEventRef event=emitted[index++];CGPoint point=event?CGEventGetLocation(event):p;CGEventSourceRef source=event?CGEventCreateSourceFromEvent(event):nullptr;
+   [accountMousePosts addObject:@{@"requestedType":@(requested),@"type":@(event?static_cast<int64_t>(CGEventGetType(event)):-1),@"timestamp":@(event?CGEventGetTimestamp(event):0),@"at":@(NSDate.date.timeIntervalSince1970*1000),@"warpResult":@(warpResult),@"screenX":@(point.x),@"screenY":@(point.y),@"flags":@(event?CGEventGetFlags(event):0),@"sourcePid":@(event?CGEventGetIntegerValueField(event,kCGEventSourceUnixProcessID):-1),@"targetPid":@(event?CGEventGetIntegerValueField(event,kCGEventTargetUnixProcessID):-1),@"sourceStateId":@(source?CGEventSourceGetSourceStateID(source):-999),@"clickCount":@(event?CGEventGetIntegerValueField(event,kCGMouseEventClickState):0),@"created":@(event!=nullptr),@"postAttempted":@(event!=nullptr),@"postReturned":@(event!=nullptr)}];
+   if(source)CFRelease(source);if(event)CFRelease(event);
+  }
+ }
  napi_value value;napi_get_boolean(e,CGPreflightPostEventAccess(),&value);return value;
 }
 static napi_value testRightClick(napi_env e,napi_callback_info info){

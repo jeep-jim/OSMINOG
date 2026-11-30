@@ -24,8 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание47](docs/desktop/2026-11-30-mouse647-macos.md): устойчивый вход/профили после обновлений, первый экран языка/Mouse ID/гостя, локальный password vault с восстановлением и реальной OS-auth capability; продолжение обоих этапов Порта. Настройки поверх сетки без сдвига окон; фон без blur: чёрный/белый alpha0.50 по теме. Реализация и нативная приёмка в работе; 47 ещё не опубликован. Windows/Linux не собирать. [Port1a и прежние проверки](docs/desktop/2026-11-30-port-macos-core.md) — история, не приёмка47.
 
-Source `970dc7f`: [Mac46358562090](https://github.com/jeep-jim/OSMINOG/actions/runs/46358562090) FAIL native register после успешных Chromium/PortRTC/DMG/ZIP. Диагностика: нет AppKit down/up и DOM input; pointer/hit-test указывают на верхний shell. Точная причина не установлена. Следующий патч разделяет непрозрачный host и прозрачный shell; 14+7 unit PASS, прежние input gates/budgets сохранены. Raw/hash — в задании47. [PR236](https://github.com/jeep-jim/OSMINOG/pull/236); publisher PR121 ready:false.
-
+Последний source `b92ead9ebccdb99fcd9dd4d487c686ec659ed447`: [Mac46359489923](https://github.com/jeep-jim/OSMINOG/actions/runs/46359489923) и PR46359495117 FAIL native account/register. Непрозрачный host/прозрачный shell сохранены, но down/up по-прежнему не наблюдаются; причина не установлена. Новый кандидат уточняет пассивные Quartz diagnostics и заменяет no-overlap632/639 реальным shell-order proof, сохраняя OS pixels/trusted input. Предыдущий970: UI6/8/8,RTC5 и independent Flash46358562053 PASS. Raw/hash — в задании47. [PR236](https://github.com/jeep-jim/OSMINOG/pull/236), publisher PR121 ready:false.
 
 ## Выпуск46 — завершён
 

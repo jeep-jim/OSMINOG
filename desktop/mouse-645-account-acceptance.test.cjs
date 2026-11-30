@@ -268,12 +268,73 @@ test('read-only AppKit presentation probe is restricted to exact account CI and 
   const monitor = code.match(/static void observeAccountMouse\(\)\{([\s\S]*?)\n\}/)[1];
   assert.match(monitor, /clearAccountMouseMonitor\(\);\s*if\(!nativePresentationProbeAllowed\(\)\)return;/);
   assert.match(monitor, /NSEventMaskLeftMouseDown\|NSEventMaskLeftMouseUp/);
-  assert.match(monitor, /event\.window==mouseWindow&&mouseWindow&&accountMouseEvents\.count<128/);
+  assert.match(monitor, /if\(mouseWindow&&accountMouseEvents\.count<128\)/);
+  assert.doesNotMatch(monitor, /if\(event\.window==mouseWindow/);
+  assert.match(monitor, /@"matchesMouseWindow":@\(window==mouseWindow\)/);
+  assert.match(monitor, /@"nilWindow":@\(window==nil\)/);
+  assert.match(monitor, /global=quartz\?CGEventGetLocation\(quartz\):CGPointMake\(point\.x,top-point\.y\)/);
+  assert.match(monitor, /@"quartzType":@\(quartz\?static_cast<int64_t>\(CGEventGetType\(quartz\)\):-1\)/);
   assert.match(monitor, /return event;\s*\}\];/);
   assert.doesNotMatch(monitor, /return nil|CGEventPost|CGWarpMouseCursorPosition|sendEvent:|makeFirstResponder:|characters|keyCode|setLocation|setType/);
   const cleanup = code.match(/static void clearAccountMouseMonitor\(\)\{([\s\S]*?)\n\}/)[1];
   assert.match(cleanup, /\[NSEvent removeMonitor:accountMouseMonitor\]/);
   assert.match(code, /NSWindowWillCloseNotification[^\n]+clearAccountMouseMonitor\(\)/);
+});
+test('optional Quartz observation is own-PID listen-only, never requests access and releases its common-mode source', () => {
+  const code = fs.readFileSync(path.join(__dirname, 'mouse-native-menu.mm'), 'utf8');
+  const monitor = code.match(/static void observeAccountMouse\(\)\{([\s\S]*?)\n\}/)[1];
+  const tap = code.match(/static CGEventRef observeAccountQuartz\([^\n]+\{([\s\S]*?)\n\}/)[1];
+  const cleanup = code.match(/static void clearAccountMouseMonitor\(\)\{([\s\S]*?)\n\}/)[1];
+  assert.match(monitor, /accountQuartzListenAllowed=CGPreflightListenEventAccess\(\);\s*if\(!accountQuartzListenAllowed\)\{accountQuartzStatus="listen-access-unavailable";return;\}\s*accountQuartzTap=CGEventTapCreateForPid\(NSProcessInfo\.processInfo\.processIdentifier,kCGTailAppendEventTap,kCGEventTapOptionListenOnly,CGEventMaskBit\(kCGEventLeftMouseDown\)\|CGEventMaskBit\(kCGEventLeftMouseUp\),observeAccountQuartz,nullptr\)/);
+  assert.match(monitor, /if\(!accountQuartzTap\)\{accountQuartzStatus="tap-unavailable";return;\}/);
+  assert.match(monitor, /if\(!accountQuartzSource\)\{CFMachPortInvalidate\(accountQuartzTap\);CFRelease\(accountQuartzTap\);accountQuartzTap=nullptr;accountQuartzStatus="runloop-source-unavailable";return;\}/);
+  assert.match(monitor, /CFRunLoopAddSource\(CFRunLoopGetMain\(\),accountQuartzSource,kCFRunLoopCommonModes\)/);
+  assert.match(tap, /accountQuartzEvents\.count<128&&\(type==kCGEventLeftMouseDown\|\|type==kCGEventLeftMouseUp\)/);
+  assert.deepEqual([...tap.matchAll(/\breturn\s+([^;]+);/g)].map(match => match[1]), ['event', 'event', 'event']);
+  assert.match(tap, /type==kCGEventTapDisabledByTimeout\)\{accountQuartzStatus="disabled-timeout";return event;/);
+  assert.match(tap, /type==kCGEventTapDisabledByUserInput\)\{accountQuartzStatus="disabled-user-input";return event;/);
+  assert.doesNotMatch(monitor + tap, /CGRequest\w*Access|CGEventTapEnable|CGEventPost|CGWarpMouseCursorPosition|CGEventSet\w*|CGEventSourceSet\w*|sendEvent:|makeFirstResponder:|characters|keyCode|window\.title|URL/);
+  assert.match(cleanup, /if\(accountQuartzSource\)CFRunLoopRemoveSource\(CFRunLoopGetMain\(\),accountQuartzSource,kCFRunLoopCommonModes\);\s*if\(accountQuartzTap\)CFMachPortInvalidate\(accountQuartzTap\);\s*if\(accountQuartzSource\)\{CFRelease\(accountQuartzSource\);accountQuartzSource=nullptr;\}\s*if\(accountQuartzTap\)\{CFRelease\(accountQuartzTap\);accountQuartzTap=nullptr;\}/);
+  assert.match(cleanup, /accountQuartzEvents=nil;accountQuartzListenAllowed=NO;accountQuartzStatus="not-installed"/);
+});
+test('post-attempt diagnostics preserve the original single Quartz sequence and cannot claim delivery from access or global counters', () => {
+  const code = fs.readFileSync(path.join(__dirname, 'mouse-native-menu.mm'), 'utf8');
+  const click = code.match(/static napi_value testClick\([^\n]+\{([\s\S]*?)\n\}/)[1];
+  const presentation = code.match(/static napi_value testWindowPresentation\([^\n]+\{([\s\S]*?)\n\}/)[1];
+  assert.match(click, /CGError warpResult=CGWarpMouseCursorPosition\(p\)/);
+  assert.match(click, /const bool observe=nativePresentationProbeAllowed\(\)&&accountMousePosts&&accountMousePosts\.count<=125/);
+  assert.match(click, /for\(CGEventType type : \{kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp\}\)\{CGEventRef event=CGEventCreateMouseEvent\(nullptr,type,p,kCGMouseButtonLeft\);if\(event\)\{CGEventSetIntegerValueField\(event,kCGMouseEventClickState,1\);CGEventPost\(kCGHIDEventTap,event\);if\(observe\)emitted\[emittedIndex\]=\(CGEventRef\)CFRetain\(event\);CFRelease\(event\);\}emittedIndex\+\+;\}/);
+  assert.equal((click.match(/CGEventPost\(/g) || []).length, 1);
+  assert.ok(click.indexOf('if(observe){') > click.indexOf('emittedIndex++;}'), 'Diagnostic formatting starts after all three original posts');
+  assert.match(click, /@"created":@\(event!=nullptr\),@"postAttempted":@\(event!=nullptr\),@"postReturned":@\(event!=nullptr\)/);
+  assert.match(click, /@"type":@\(event\?static_cast<int64_t>\(CGEventGetType\(event\)\):-1\)/);
+  assert.match(click, /CGEventSourceRef source=event\?CGEventCreateSourceFromEvent\(event\):nullptr/);
+  assert.match(click, /if\(source\)CFRelease\(source\);if\(event\)CFRelease\(event\)/);
+  assert.match(click, /napi_get_boolean\(e,CGPreflightPostEventAccess\(\),&value\);return value;/);
+  assert.doesNotMatch(click, /CGEventSourceSet\w*|CGEventSetTimestamp|CGEventPostToPid|CGRequest\w*Access|\bsleep\s*\(|\busleep\s*\(|dispatch_after|makeKeyAndOrderFront|makeFirstResponder:|sendEvent:|\bwhile\s*\(/);
+  assert.match(presentation, /sourceState : \{kCGEventSourceStateCombinedSessionState,kCGEventSourceStateHIDSystemState\}/);
+  for (const type of ['LeftMouseDown', 'LeftMouseUp', 'MouseMoved']) assert.ok(presentation.includes('CGEventSourceCounterForEventType(sourceState,kCGEvent' + type + ')'));
+  assert.match(presentation, /"quartzGlobalStateCounters",counters/);
+  assert.match(presentation, /"currentEventType",NSApp\.currentEvent\?static_cast<NSInteger>\(NSApp\.currentEvent\.type\):-1/);
+  assert.doesNotMatch(presentation, /CGEventSourceSet\w*|CGEventSet\w*|CGEventPost|CGWarpMouseCursorPosition/);
+});
+test('synthetic verifier contract never replaces the required trusted target click with successful Quartz diagnostics', () => {
+  const fixture = envelope();
+  fixture.edit(smoke.reportName(0), row => {
+    row.accountControls.nativeInputs[0].delivery = {afterNative: {native: {
+      quartzPostAttempts: [5, 1, 2].map(type => ({requestedType: type, type, created: true, postAttempted: true, postReturned: true})),
+      quartzOwnProcessTap: {status: 'listen-access-unavailable', installed: false, events: []},
+      quartzGlobalStateCounters: [{sourceStateId: 0, leftDown: 25, leftUp: 25}, {sourceStateId: 1, leftDown: 25, leftUp: 25}]
+    }}};
+  });
+  assert.equal(S.verify(fixture.read).status, 'PASS', 'Unavailable optional observers do not change valid retained evidence');
+  fixture.edit(smoke.reportName(0), row => {
+    const input = row.accountControls.nativeInputs[0];
+    input.events = [];
+    input.delivery.afterNative.native.quartzOwnProcessTap = {status: 'installed', installed: true, enabled: true,
+      events: [{type: 1, targetPid: row.pid}, {type: 2, targetPid: row.pid}]};
+  });
+  assert.throws(() => S.verify(fixture.read), undefined, 'Post attempts, own-PID observation and global counters cannot prove the DOM target was clicked');
 });
 test('failure capture uses one bounded OS acquisition only for failed writer stages and never writes after a late timeout', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-failure-capture-unit-'));
