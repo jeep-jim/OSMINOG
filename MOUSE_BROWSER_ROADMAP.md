@@ -30,7 +30,7 @@ Source `f0e0e019`, [PR237](https://github.com/jeep-jim/OSMINOG/pull/237), merge 
 
 Preview3e опубликован13:18:09UTC, run46426909020 SUCCESS/fullAcceptance=false. Fresh25ed/46416514398 остаётся FAILED; нового full fresh PASS нет.
 
-Канонический47 опубликован13:39:48UTC: publisher46430446461 SUCCESS, feed`dd7770d`. Независимо13:54:39UTC: все5GitHub assets, полныйDMG сайта/SHA, HEAD/Range,3страницы и каталог PASS. Неизменённый updater46 реально обнаружилF0/static, скачал полныйDMG и проверилSHA. Путь: Настройки→Обновления→«Проверить обновления»→«Скачать»→«Установить и перезапустить». Fresh Mac26/физический телефон не объявлены проверенными.
+Канонический47 опубликован13:39:48UTC: publisher46430446461 SUCCESS, feed`dd7770d`. Независимо13:54:39UTC: все5GitHub assets, полныйDMG сайта/SHA, HEAD/Range,3страницы и каталог PASS. Неизменённый updater46 реально обнаружилF0/static, скачал полныйDMG и проверилSHA. Путь: Настройки→Обновления→«Проверить обновления»→«Скачать»→«Установить и перезапустить». Fresh Mac26/физический телефон не объявлены проверенными. [Site log](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Выпуск46 — завершён
 
