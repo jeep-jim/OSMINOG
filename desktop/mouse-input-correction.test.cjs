@@ -89,6 +89,19 @@ test('mapping is reversible for supported letter rows and preserves case and unr
  assert.equal(tools.convert('anything','en','de'),null);
 });
 
+test('a common acknowledgement supplies dictionary evidence without correcting an unfinished word',()=>{
+ for(const [typed,replacement] of [['kflyj','ладно'],['Kflyj!','Ладно!'],['kflyj vbh ;e','ладно мир жу']])
+  assert.deepEqual(tools.detect(typed),{original:typed,replacement,from:'en',to:'ru'});
+ for(const text of ['ладно','ладно мир жу','okay world','hello world','kflyj@example.org','const kflyj = 1;'])assert.equal(tools.detect(text),null);
+});
+
+test('an acknowledgement proposal still waits for consent and preserves native undo',()=>{
+ const f=fixture(),original='kflyj vbh ;e',input=f.control(original),proposal=f.type(input);
+ assert.equal(proposal.replacement,'ладно мир жу');assert.equal(input.value,original);assert.equal(f.commands,0);
+ assert.equal(f.controller.accept(proposal.token).ok,true);assert.equal(input.value,'ладно мир жу');assert.equal(f.commands,1);
+ f.undo();assert.equal(input.value,original);
+});
+
 test('normal English, Russian, mixed text, addresses, identifiers and code do not alert',()=>{
  for(const text of ['Hello world','This is a normal English sentence.','Please send the message today','Привет мир','Это пример текста для пользователя','Как у тебя дела?','ghbdtn hello','ghbdtn привет','привет hello','https://ghbdtn.com','name@example.com','const ghbdtn = 1;','<input value=ghbdtn>','helloWorldIdentifier','नमस्ते दुनिया','ghbdtn 😊'])assert.equal(tools.detect(text),null,text);
 });

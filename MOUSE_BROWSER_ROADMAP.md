@@ -22,7 +22,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Сейчас — 47, только Mac
 
-[Задание47](docs/desktop/2026-11-30-mouse647-macos.md): язык/Mouse ID/гость, сохранение профилей, encrypted local vault с паролем/recovery/согласием; Android Port. Settings поверх неподвижной сетки: непрозрачная панель, снаружи чёрный/белый alpha0.50 без blur. Windows/Linux не собирать. [Port1a](docs/desktop/2026-11-30-port-macos-core.md) — история.
+[Задание47](docs/desktop/2026-11-30-mouse647-macos.md): язык/Mouse ID/гость, сохранение профилей, encrypted local vault с паролем/recovery/согласием; Android Port. Словарь: «ладно». Settings поверх неподвижной сетки: непрозрачная панель, снаружи чёрный/белый alpha0.50 без blur. Windows/Linux не собирать. [Port1a](docs/desktop/2026-11-30-port-macos-core.md) — история.
 
 Source `3e16f32` принят; [PR236](https://github.com/jeep-jim/OSMINOG/pull/236) merged `fd08eefb`. [Mac46400475947](https://github.com/jeep-jim/OSMINOG/actions/runs/46400475947), a1/job141786029703 SUCCESS; retained19 (18+targeted1), new647,624/638/639 PASS. [Flash46400467514](https://github.com/jeep-jim/OSMINOG/actions/runs/46400467514):RTC9/profile9 PASS.
 
