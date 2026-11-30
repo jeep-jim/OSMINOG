@@ -3,7 +3,7 @@
 // Native-only account transport. No bearer, refresh token, password or recovery
 // code is placed in renderer storage, a Chromium session, a URL or a log.
 const https=require('node:https'),http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
-const {randomBytes}=require('node:crypto');
+const {randomBytes,createHash}=require('node:crypto');
 const {isDeepStrictEqual:equal}=require('node:util');
 const proof=require('./mouse-account-proof.cjs');
 const {profileName,avatarHash}=require('./mouse-profile.cjs');
@@ -38,11 +38,12 @@ function nativeJSON({origin,pathname,method,body,bearer,signal,allowLoopback=fal
 class MouseAccountClient{
  constructor({directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain=null,canUse=()=>true,onState=()=>{},onActivate=async()=>{},beforeLogout=async()=>true,onLogout=async()=>{},allowLoopback=false,transport=nativeJSON,now=Date.now}){
   Object.assign(this,{directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain,canUse,onState,onActivate,beforeLogout,onLogout,allowLoopback,transport,now});
-  this.filename=path.join(directory,'session.json');this.registrationFile=path.join(directory,'registration.json');this.signoutFile=path.join(directory,'signed-out.json');this.tokens=null;this.record=null;this.phase='guest';this.touchIdEnabled=false;this.touchIdFailed=false;this.recoveryKey=null;this.recoveryPending=false;this.activationRegistration=false;this.epoch=0;this.logoutSerial=0;this.storageQueue=Promise.resolve();this.loggingOut=null;this.busy=false;this.refreshing=null;this.requests=new Set();this.sync={phase:'idle',lastSyncedAt:null,error:''};this.ready=this.initialize();this.ready.catch(()=>{});
+  this.filename=path.join(directory,'session.json');this.registrationFile=path.join(directory,'registration.json');this.signoutFile=path.join(directory,'signed-out.json');this.rejectedFile=path.join(directory,'session-rejected.json');this.tokens=null;this.record=null;this.phase='guest';this.touchIdEnabled=false;this.touchIdFailed=false;this.recoveryKey=null;this.recoveryPending=false;this.activationRegistration=false;this.epoch=0;this.logoutSerial=0;this.storageQueue=Promise.resolve();this.loggingOut=null;this.busy=false;this.refreshing=null;this.requests=new Set();this.sync={phase:'idle',lastSyncedAt:null,error:''};this.sessionIssue='';this.restoreError=null;this.initializationError=null;this.startupAttempted=false;this.ready=this.initialize().catch(error=>{this.initializationError=error;throw error;});this.ready.catch(()=>{});
  }
  configured(){try{return !!this.origin&&!!proof.publicKey(this.serverPublicKey);}catch{return false;}}
  touchAvailable(){try{return !this.touchIdFailed&&!!this.keychain?.available();}catch{return false;}}
  async initialize(){
+  const serial=this.logoutSerial,epoch=this.epoch,current=()=>{if(serial!==this.logoutSerial||epoch!==this.epoch)throw failure('ACCOUNT_CANCELLED','Действие отменено.');};
   await fs.mkdir(this.directory,{recursive:true,mode:0o700});const s=await fs.lstat(this.directory);if(!s.isDirectory()||s.isSymbolicLink())throw failure('ACCOUNT_STORAGE','Недоступно хранилище Mouse ID.');await fs.chmod(this.directory,0o700);
   // Presence is intentionally sufficient: even a damaged marker must never
   // restore credentials left behind by a failed unlink during logout.
@@ -52,14 +53,20 @@ class MouseAccountClient{
   // A locked account label still comes from a pinned certificate. Expiry is
   // allowed only for restoring the refresh credential, never for Flash auth.
   const identity=await this.getIdentity();this.verifyOwn(saved,identity,{allowExpired:true});
-  this.record=saved;this.phase='locked';this.touchIdEnabled=saved.storage==='keychain';
+  current();this.record=saved;this.phase='locked';this.touchIdEnabled=saved.storage==='keychain';
+  const rejected=await readPrivateJSON(this.rejectedFile,2048);
+  if(rejected){
+   if(rejected.v!==1||!Number.isSafeInteger(rejected.accountId)||typeof rejected.digest!=='string'||!/^[a-f0-9]{64}$/.test(rejected.digest)||!Number.isSafeInteger(rejected.at))throw failure('ACCOUNT_STORAGE','Повреждена запись блокировки сессии Mouse ID.');
+   current();if(rejected.accountId===saved.account.id&&rejected.digest===sessionDigest(saved)){this.sessionIssue='authentication';return;}
+  }
   if(!this.touchIdEnabled&&saved.ciphertext&&this.configured()){
-   try{const raw=await this.unprotect(Buffer.from(saved.ciphertext,'base64'));this.tokens=this.tokenValue(JSON.parse(raw));this.restoreRecovery(this.tokens);
+   try{const raw=await this.unprotect(Buffer.from(saved.ciphertext,'base64')),tokens=this.tokenValue(JSON.parse(raw));current();this.tokens=tokens;this.restoreRecovery(this.tokens);
+    this.sessionIssue='';
     if(this.tokens.accessExpiresAt>this.now()&&saved.certificate.claims.expiresAt>this.now())this.phase='authenticated';
-   }catch{this.tokens=null;}
+   }catch(error){current();this.tokens=null;this.sessionIssue=error.reason==='expired'?'expired':'storage';}
   }
  }
- tokenValue(v){if(!v||!TOKEN.test(v.accessToken)||!TOKEN.test(v.refreshToken)||![v.accessExpiresAt,v.refreshExpiresAt].every(Number.isSafeInteger)||v.refreshExpiresAt<=this.now())throw failure('ACCOUNT_SESSION','Недействительная сессия Mouse ID.');const value={accessToken:v.accessToken,refreshToken:v.refreshToken,accessExpiresAt:v.accessExpiresAt,refreshExpiresAt:v.refreshExpiresAt};if(v.pendingRecoveryCode!==undefined){if(!TOKEN.test(v.pendingRecoveryCode)||typeof v.pendingRegistration!=='boolean')throw failure('ACCOUNT_SESSION','Недействительная запись восстановления Mouse ID.');value.pendingRecoveryCode=v.pendingRecoveryCode;value.pendingRegistration=v.pendingRegistration;}return value;}
+ tokenValue(v){if(!v||!TOKEN.test(v.accessToken)||!TOKEN.test(v.refreshToken)||![v.accessExpiresAt,v.refreshExpiresAt].every(Number.isSafeInteger))throw failure('ACCOUNT_SESSION','Недействительная сессия Mouse ID.');if(v.refreshExpiresAt<=this.now())throw Object.assign(failure('ACCOUNT_SESSION','Срок сессии Mouse ID истёк. Войдите снова.'),{reason:'expired'});const value={accessToken:v.accessToken,refreshToken:v.refreshToken,accessExpiresAt:v.accessExpiresAt,refreshExpiresAt:v.refreshExpiresAt};if(v.pendingRecoveryCode!==undefined){if(!TOKEN.test(v.pendingRecoveryCode)||typeof v.pendingRegistration!=='boolean')throw failure('ACCOUNT_SESSION','Недействительная запись восстановления Mouse ID.');value.pendingRecoveryCode=v.pendingRecoveryCode;value.pendingRegistration=v.pendingRegistration;}return value;}
  restoreRecovery(value){this.recoveryKey=value.pendingRecoveryCode||null;this.recoveryPending=!!this.recoveryKey;this.activationRegistration=this.recoveryPending&&value.pendingRegistration===true;}
  verifyCertificate(certificate,expected={},options={}){
   const now=this.now(),expires=certificate?.claims?.expiresAt;
@@ -70,7 +77,7 @@ class MouseAccountClient{
  verifyOwn(value,identity,options){const claims=this.verifyCertificate(value.certificate,{deviceId:identity.identity.deviceId,publicKey:identity.identity.publicKey},options);
   if(claims.v!==2||claims.encryptionKey!==identity.encryptionKey||claims.accountId!==value.account.id||claims.name!==value.account.name||claims.avatarHash!==avatarHash(value.account.avatar??null))throw failure('ACCOUNT_PROOF_INVALID','Профиль Mouse ID не совпадает с подписью сервера.');return claims;}
  snapshot(){if(this.phase!=='authenticated'||!this.record||!this.tokens)return null;try{const claims=this.verifyCertificate(this.record.certificate);return{accountId:claims.accountId,name:claims.name,avatar:this.record.account.avatar??null,certificate:clone(this.record.certificate)};}catch{return null;}}
- state(){const current=this.snapshot(),known=this.record?.account;return{available:this.configured(),phase:this.phase,accountId:current?.accountId||known?.id||null,name:current?.name||known?.name||'',avatar:current?.avatar||known?.avatar||null,deviceName:this.deviceName||'',touchIdAvailable:this.touchAvailable(),touchIdReason:this.keychain?.reason||'',touchIdEnabled:this.touchIdEnabled,recoveryPending:this.recoveryPending,...(this.recoveryPending&&this.recoveryKey?{recoveryKey:this.recoveryKey}:{}),sync:{...this.sync},busy:this.busy};}
+ state(){const current=this.snapshot(),known=this.record?.account;return{available:this.configured(),phase:this.phase,accountId:current?.accountId||known?.id||null,name:current?.name||known?.name||'',avatar:current?.avatar||known?.avatar||null,deviceName:this.deviceName||'',touchIdAvailable:this.touchAvailable(),touchIdReason:this.keychain?.reason||'',touchIdEnabled:this.touchIdEnabled,recoveryPending:this.recoveryPending,...(this.recoveryPending&&this.recoveryKey?{recoveryKey:this.recoveryKey}:{}),connection:networkFailure(this.restoreError)?'offline':'unknown',sessionIssue:this.sessionIssue,sync:{...this.sync},busy:this.busy};}
  emit(){this.onState(this.state());}
  setSync(value){this.sync={...value};this.emit();}
  async raw(method,endpoint,body,bearer,{signal}={}){const controller=new AbortController(),cancel=()=>controller.abort();if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});this.requests.add(controller);try{return await this.transport({origin:this.origin,pathname:'/v1/accounts'+endpoint,method,body,bearer,signal:controller.signal,allowLoopback:this.allowLoopback});}finally{this.requests.delete(controller);signal?.removeEventListener('abort',cancel);}}
@@ -106,24 +113,63 @@ class MouseAccountClient{
   this.tokens=tokens;this.record={v:1,account:clone(value.account),certificate:clone(value.certificate),storage:this.touchIdEnabled?'keychain':'os'};this.phase='authenticated';
   if(recovery){this.recoveryKey=value.recoveryCode;this.recoveryPending=true;this.activationRegistration=registration;}
   else if(!preserveRecovery){this.recoveryKey=null;this.recoveryPending=false;this.activationRegistration=false;}
-  if(persist)await this.persist({clearSignoutIntent});if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');this.emit();return this.state();
+  if(persist){await this.persist({clearSignoutIntent});await this.serializeStorage(async()=>{if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');await fs.unlink(this.rejectedFile).catch(error=>{if(error.code!=='ENOENT')throw error;});await syncDirectory(this.directory);});}if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');this.sessionIssue='';this.restoreError=null;this.initializationError=null;this.ready=Promise.resolve();this.emit();return this.state();
+ }
+ async rejectSession(error,serial,id,expectedTokens){
+  if(serial!==this.logoutSerial||this.record?.account?.id!==id||this.tokens!==expectedTokens)return;
+  const digest=sessionDigest(this.record);this.tokens=null;this.phase='locked';this.sessionIssue='authentication';this.restoreError=error;this.emit();
+  // A definitive server rejection must not be forgotten by a cold/offline
+  // restart. Keep the encrypted session and all profile data for recovery;
+  // bind this fence to precisely that record so a newer login is unaffected.
+  await this.serializeStorage(async()=>{if(serial!==this.logoutSerial||this.record?.account?.id!==id||sessionDigest(this.record)!==digest)return;await writePrivateJSON(this.rejectedFile,{v:1,accountId:id,digest,at:this.now()});});
  }
  async refresh(){
   if(this.refreshing)return this.refreshing;if(!this.tokens||!this.record)throw failure('AUTH_REQUIRED',messages.AUTH_REQUIRED,401);
-  const epoch=this.epoch,serial=this.logoutSerial,id=this.record.account.id;
-  this.refreshing=(async()=>{const signed=await this.challenge('refresh',{id});const value=await this.raw('POST','/refresh',{challengeId:signed.challengeId,signature:signed.signature,refreshToken:this.tokens.refreshToken});
+  const epoch=this.epoch,serial=this.logoutSerial,id=this.record.account.id,tokens=this.tokens;
+  this.refreshing=(async()=>{const signed=await this.challenge('refresh',{id});const value=await this.raw('POST','/refresh',{challengeId:signed.challengeId,signature:signed.signature,refreshToken:tokens.refreshToken});
    if(epoch!==this.epoch||serial!==this.logoutSerial||this.record?.account?.id!==id){await this.raw('POST','/logout',{},value.accessToken).catch(()=>{});throw failure('ACCOUNT_CANCELLED','Действие отменено.');}await this.accept(value,{identity:signed.identity,expectedId:id,serial,preserveRecovery:true});return this.state();
-  })().catch(error=>{if(error.status===401&&serial===this.logoutSerial&&this.record?.account?.id===id){this.tokens=null;this.phase='locked';this.emit();}throw error;}).finally(()=>{this.refreshing=null;});return this.refreshing;
+  })().catch(async error=>{if(error.status===401)await this.rejectSession(error,serial,id,tokens);if(serial===this.logoutSerial&&this.record?.account?.id===id&&(!this.tokens||this.tokens===tokens)){this.restoreError=error;this.emit();}throw error;}).finally(()=>{this.refreshing=null;});return this.refreshing;
  }
  async request(method,endpoint,body,{expectedAccountId,signal}={}){
   await this.ready;if(!this.configured())throw failure('ACCOUNT_UNAVAILABLE','Mouse ID пока недоступен.');if(!this.canUse())throw failure('ACCOUNT_PRIVATE','Mouse ID недоступен в этом режиме.');if(!this.tokens)throw failure('AUTH_REQUIRED',messages.AUTH_REQUIRED,401);
   const serial=this.logoutSerial,id=this.record?.account?.id;
   const current=()=>{if(signal?.aborted||serial!==this.logoutSerial||this.record?.account?.id!==id||!this.tokens||expectedAccountId!==undefined&&id!==expectedAccountId||!this.canUse())throw failure('ACCOUNT_CANCELLED','Действие отменено.');};current();
   if(this.tokens.accessExpiresAt<=this.now()+30000)await abortable(this.refresh(),signal);current();
-  try{const value=await this.raw(method,endpoint,body,this.tokens.accessToken,{signal});current();return value;}
-  catch(error){if(error.status===401&&serial===this.logoutSerial&&this.record?.account?.id===id){this.tokens=null;this.phase='locked';this.emit();}throw error;}
+  const tokens=this.tokens;
+  try{const value=await this.raw(method,endpoint,body,tokens.accessToken,{signal});current();return value;}
+  catch(error){if(error.status===401)await this.rejectSession(error,serial,id,tokens);throw error;}
  }
  async restore(){await this.ready;if(this.tokens){try{await this.refresh();}catch{} }return this.state();}
+ async startupAccess(activeId,{retry=false}={}){
+  if(activeId!==null)accountId(activeId);
+  const serial=this.logoutSerial,epoch=this.epoch;
+  const decision=(allowed,reason,retryable=false)=>({allowed,accountId:activeId,reason,retryable,offline:networkFailure(this.restoreError)});
+  // This is a native decision, not an authorization granted by renderer state.
+  // It never changes the selected profile, deletes data, or invents a guest.
+  if(activeId===null)return decision(true,'guest');
+  if(retry&&(this.initializationError||this.sessionIssue==='storage')){
+   this.initializationError=null;this.sessionIssue='';this.restoreError=null;this.startupAttempted=false;
+   this.ready=this.initialize().catch(error=>{this.initializationError=error;throw error;});this.ready.catch(()=>{});
+  }
+  try{await this.ready;}catch{return this.initializationError?.code==='ACCOUNT_PROOF_INVALID'?decision(false,'authentication'):decision(false,'storage',true);}
+  if(serial!==this.logoutSerial||epoch!==this.epoch)return decision(false,'authentication');
+  if(this.record?.account?.id!==activeId)return decision(false,this.record?'mismatch':'authentication');
+  if(this.sessionIssue==='authentication')return decision(false,'authentication');
+  const verified=()=>this.record?.account?.id===activeId&&this.tokens?.accessExpiresAt>this.now()&&this.tokens?.refreshExpiresAt>this.now()&&!!this.snapshot();
+  if(!verified()&&(!this.startupAttempted||retry)){
+   this.startupAttempted=true;
+   try{if(this.touchIdEnabled&&!this.tokens)await this.unlockStoredSession();else if(this.tokens)await this.refresh();}
+   catch(error){this.restoreError=error;}
+  }
+  if(serial!==this.logoutSerial||epoch!==this.epoch)return decision(false,'authentication');
+  if(this.recoveryPending)return decision(false,'recovery');
+  if(verified())return decision(true,'verified');
+  if(networkFailure(this.restoreError))return decision(false,'network',true);
+  if(this.sessionIssue==='storage')return decision(false,'storage',true);
+  if(this.sessionIssue==='expired'||this.tokens?.refreshExpiresAt<=this.now())return decision(false,'expired');
+  if(this.touchIdEnabled&&this.sessionIssue!=='authentication')return decision(false,'storage',true);
+  return decision(false,'authentication');
+ }
  async unlockStoredSession(){
   await this.ready;if(!this.canUse())throw failure('ACCOUNT_PRIVATE','Mouse ID недоступен в этом режиме.');
   if(!this.touchIdEnabled||!this.record||!this.touchAvailable())throw failure('MOUSE_TOUCH_ID_UNAVAILABLE','Touch ID недоступен.');
@@ -136,9 +182,10 @@ class MouseAccountClient{
   return this.state();
  }
  async operation(action,payload={},localProfile={}){
-  await this.ready;if(action==='state')return this.state();
   if(action==='cancel'){this.epoch++;return this.state();}
   if(action==='logout')return this.logout();
+  try{await this.ready;}catch(error){if(!['state','login','recover'].includes(action))throw error;}
+  if(action==='state')return this.state();
   if(!this.canUse())throw failure('ACCOUNT_PRIVATE','Mouse ID недоступен в инкогнито или при завершении работы.');
   if(!this.configured())throw failure('ACCOUNT_UNAVAILABLE','Сервис Mouse ID ещё не подключён.');
   if(this.busy||this.loggingOut)throw failure('ACCOUNT_BUSY','Дождитесь предыдущего действия Mouse ID.');
@@ -218,6 +265,8 @@ class MouseAccountClient{
  dispose(){this.epoch++;for(const c of this.requests)c.abort();this.tokens=null;this.recoveryKey=null;}
 }
 function clone(value){return structuredClone(value);}
+function networkFailure(error){return !!error&&(['ACCOUNT_NETWORK','ACCOUNT_TIMEOUT','SERVICE_BUSY','AUTH_BUSY','RATE_LIMITED'].includes(error.code)||error.status>=500);}
+function sessionDigest(record){return createHash('sha256').update(JSON.stringify({accountId:record.account.id,storage:record.storage,ciphertext:record.ciphertext||null,certificate:record.certificate})).digest('hex');}
 async function syncDirectory(directory){
  if(process.platform==='win32'){
   // Windows does not permit directory fsync via fs.open. File content was

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent, dependency-free verification of installed Mouse 6.0.46 evidence.
+"""Independent, dependency-free verification of installed Mouse Mac 6.0.47 / Windows 6.0.46 evidence.
 
 verify(read) accepts a bounded filename -> bytes reader, including ZipFile.read.
 It decodes the archived native PNGs; JSON success flags alone are insufficient.
@@ -15,6 +15,11 @@ import zlib
 from pathlib import Path
 
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 IDENTITY_FIELDS = ('id', 'index', 'desk', 'webContentsId', 'url', 'navigationEpoch',
                    'identity', 'timeOrigin', 'field', 'scrollX', 'scrollY', 'cookie')
 
@@ -564,7 +569,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         blob = read(name)
         need(isinstance(blob, bytes) and len(blob) <= 8 * 1024**2, name + ' report is not bounded bytes')
         report = json.loads(blob)
-        need(report.get('version') == VERSION and (report.get('platform'), report.get('arch')) in (('win32', 'x64'), ('darwin', 'arm64'), ('linux', 'x64')),
+        need(report.get('version') == version_for(report.get('platform')) and (report.get('platform'), report.get('arch')) in (('win32', 'x64'), ('darwin', 'arm64'), ('linux', 'x64')),
              name + ' has the wrong installed version or native architecture')
         need(report.get('ok') is True and report.get('restored') is True and not report.get('error') and not report.get('cleanupError')
              and report.get('cleanup', {}).get('restored') is True and report['cleanup'].get('desktopStateRestored') is True,
@@ -579,7 +584,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         need(task['arch'] == expected_arch, 'evidence belongs to another native architecture')
     task_result = verify_task(read, task)
     stress_result = verify_stress(read, stress)
-    return {'ok': True, 'version': VERSION, 'platform': task['platform'], 'arch': task['arch'], 'taskReportSHA256': hashes['task'],
+    return {'ok': True, 'version': version_for(task['platform']), 'platform': task['platform'], 'arch': task['arch'], 'taskReportSHA256': hashes['task'],
             'stressReportSHA256': hashes['stress'], 'task': task_result, 'stress': stress_result,
             'physicalUserDeviceVerified': False, 'externalAccountsVerified': False}
 

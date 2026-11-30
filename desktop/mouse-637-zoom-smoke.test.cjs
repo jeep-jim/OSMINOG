@@ -35,3 +35,10 @@ test('capture waits for both native pages to finish the expected sidebar present
  assert.equal(presentationSettled([],false),false);
  assert.equal(presentationSettled([null],false),false);
 });
+
+test('Mac47 settings blend the independent ruler with the exact half-opacity theme color',()=>{
+ for(const theme of ['light','dark']){
+  const p=zoomPresentation('6.0.47','settings',theme),tone=theme==='light'?255:0;
+  assert.equal(p.opacity,.5);assert.equal(p.overlay,true);assert.deepEqual(p.expectedRGB,METER_RGB.map(x=>Math.round((x+tone)/2)));
+ }
+});

@@ -11,6 +11,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   mouse-windows-x64:
+    # Owner request: Mouse47 is a Mac-only release.
+    if: github.event_name != 'pull_request' || github.head_ref != 'mouse/macos-47'
     # Node 22's bundled node-gyp supports the VS2022 toolchain on this image.
     # windows-latest has advanced to VS18, which that node-gyp cannot discover.
     runs-on: windows-2022
@@ -155,6 +157,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   mouse-windows-x64-modern:
+    if: github.event_name != 'pull_request' || github.head_ref != 'mouse/macos-47'
     # Match the fresh publisher host (currently Windows Server 2025). Reuse the
     # exact VS2022-built installer: this checks composition/runtime differences,
     # independently of the newer image's native compiler availability.

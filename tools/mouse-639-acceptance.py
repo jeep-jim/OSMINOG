@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independently read 6.0.46 native AdBlock evidence, HTTP hits and OS PNGs.
+"""Independently read Mac 6.0.47 / Windows 6.0.46 native AdBlock evidence, HTTP hits and OS PNGs.
 
 The two cache records are labelled synthetic fixtures. This verifies production
 request interception and persistence, not coverage of live advertising lists.
@@ -18,6 +18,11 @@ _spec = importlib.util.spec_from_file_location('mouse639_pixels', Path(__file__)
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 PREFIX = '/mouse-adblock-fixture/'
 SCRIPT = {'allowed': '/* Mouse639 owned allowed script */ globalThis.mouse639.executed.allowed++;',
           'advertising': '/* Mouse639 owned advertising script */ globalThis.mouse639.executed.advertising++;'}
@@ -126,6 +131,44 @@ def pixel_at(image, mapping, point):
     return x, y, P.pixel(image, x, y)
 
 
+def settings_overlay_frame(shot, platform, version):
+    """Recompute Mac47 native order from the readbacks around this OS frame.
+
+    Geometric overlap remains expected for the unchanged live grid. Producer
+    accepted/nativeClear flags cannot replace the native shell observations.
+    """
+    if platform != 'darwin' or version != '6.0.47':
+        return
+    attempts, number = shot.get('uiAttempts'), shot.get('attempt')
+    need(P.integer(number, 1) and number <= 6 and isinstance(attempts, list) and len(attempts) == number,
+         'Mac47 settings frame lacks bounded native readbacks')
+    last = attempts[-1]
+    need(isinstance(last, dict) and P.integer(last.get('attempt'), 1) and last['attempt'] == number, 'Mac47 settings frame attempt differs')
+    before, after = last.get('before'), last.get('after')
+    need(isinstance(before, dict) and isinstance(after, dict), 'Mac47 settings before/after readback missing')
+    for value in (before, after):
+        snapshot, proof = value.get('snapshot'), value.get('settingsOverlay')
+        need(isinstance(snapshot, dict) and snapshot.get('visible') is True and snapshot.get('settingsOverlayOpen') is True
+             and snapshot.get('ui') == shot.get('ui'), 'Mac47 settings frame does not bind the active visible overlay')
+        need(isinstance(proof, dict) and P.integer(proof.get('schema'), 1) and proof['schema'] == 1 and proof.get('platform') == 'darwin'
+             and proof.get('version') == '6.0.47' and not proof.get('readError'), 'Mac47 native shell proof is missing or ineligible')
+        need(all(proof.get(key) is False for key in ('windowDestroyed', 'contentsDestroyed', 'surfaceDestroyed'))
+             and all(proof.get(key) is True for key in ('windowVisible', 'sameContents', 'rootVisible', 'shellVisible')), 'Mac47 native shell is not the same live visible surface')
+        need(P.integer(proof.get('windowId'), 1) and P.integer(proof.get('shellWebContentsId'), 1) and P.integer(proof.get('surfaceWebContentsId'), 1)
+             and proof.get('surfaceWebContentsId') == proof['shellWebContentsId'], 'Mac47 shell WebContents identity differs')
+        need(P.integer(proof.get('childCount'), 1) and P.integer(proof.get('shellIndex'), 0)
+             and proof['shellIndex'] == proof['childCount'] - 1, 'Mac47 shell is not the front native child')
+        frame = proof.get('frame', {})
+        need(isinstance(frame, dict) and frame.get('detached') is False and P.integer(frame.get('processId'), 1)
+             and P.integer(frame.get('routingId'), 0) and isinstance(frame.get('frameToken'), str) and frame['frameToken'], 'Mac47 native shell frame is detached or unidentified')
+        content, shell = P.rectangle(proof.get('contentBounds'), 'Mac47 content'), P.rectangle(proof.get('shellBounds'), 'Mac47 shell')
+        need(content == shot.get('contentBounds') and shell == {'x': 0, 'y': 0, 'width': content['width'], 'height': content['height']},
+             'Mac47 shell does not cover the captured content viewport')
+        need(isinstance(value.get('guests'), list), 'Mac47 actual guest intersections were not recorded')
+    need(before['snapshot'] == after['snapshot'] and before['settingsOverlay'] == after['settingsOverlay'],
+         'Mac47 native overlay changed during the OS frame')
+
+
 def input_receipts(part, platform):
     values = part.get('inputs', [])
     need(values, 'native input receipts are missing')
@@ -205,7 +248,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         need(isinstance(value, dict), 'native evidence must be an object')
         return value
     facts, written, processes = (load(name) for name in ('mouse-639-adblock.json', 'mouse-639-adblock-write.json', 'mouse-639-adblock-processes.json'))
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('ok') is True and facts.get('restored') is True and facts.get('awaitingRestart') is False, 'native acceptance did not finish both processes')
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(facts.get('platform')) and facts.get('ok') is True and facts.get('restored') is True and facts.get('awaitingRestart') is False, 'native acceptance did not finish both processes')
     need(facts.get('packaged') is True and facts.get('profileIsolated') is True and facts.get('physicalUserDeviceVerified') is False
          and facts.get('fixture') == 'synthetic-cache-and-loopback-http', 'installed profile or fixture scope differs')
     platform, arch = facts.get('platform'), facts.get('arch')
@@ -217,7 +260,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         need(written.get(key) == facts.get(key), 'read process rewrote first-process evidence: ' + key)
     need(P.integer(facts.get('pid'), 1) and P.integer(facts.get('restart', {}).get('pid'), 1) and facts['pid'] != facts['restart']['pid'], 'two distinct native PIDs are required')
     seed = load('mouse-639-adblock-cache.json')
-    need(seed.get('schema') == 1 and seed.get('version') == VERSION and seed.get('synthetic') is True and seed.get('purpose') == 'isolated-installed-adblock-smoke'
+    need(seed.get('schema') == 1 and seed.get('version') == version_for(facts.get('platform')) and seed.get('synthetic') is True and seed.get('purpose') == 'isolated-installed-adblock-smoke'
          and seed.get('profile') == facts['profile'] and processes.get('cacheSeedSha256') == digest(raw('mouse-639-adblock-cache.json')), 'synthetic cache provenance differs')
     rows = seed.get('records', [])
     need(len(rows) == 2 and {row.get('source') for row in rows} == {'easylist', 'ruadlist'}, 'two labelled synthetic records are required')
@@ -269,7 +312,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         http_raw = raw(http_name)
         need(part.get('http') == {'file': http_name, 'sha256': digest(http_raw)}, 'raw server log hash differs')
         server = json.loads(http_raw)
-        need(server.get('schema') == 1 and server.get('synthetic') is True and server.get('version') == VERSION and server.get('pid') == pid and server.get('origin') == part['origin'], 'server log came from another fixture process')
+        need(server.get('schema') == 1 and server.get('synthetic') is True and server.get('version') == version_for(facts.get('platform')) and server.get('pid') == pid and server.get('origin') == part['origin'], 'server log came from another fixture process')
         hits = server.get('hits', [])
         need(isinstance(hits, list) and hits, 'server saw no actual HTTP requests')
         for sequence, hit in enumerate(hits, 1):
@@ -294,6 +337,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
         for value in ui.values():
             shot = captures.get(value.get('capture'))
             need(shot and value.get('open') is True and shot.get('ui') == {k: v for k, v in value.items() if k not in ('name', 'capture')}, 'settings screenshot does not bind the actual checkbox readback')
+            settings_overlay_frame(shot, platform, facts['version'])
             rect = P.rectangle(value.get('bounds'), 'checkbox')
             image, mapping = decoded[shot['filename']]
             shades = [sum(pixel_at(image, mapping, {'x': rect['x'] + rect['width'] * x, 'y': rect['y'] + rect['height'] * y})[2][:3]) for x in (.2, .4, .6, .8) for y in (.2, .4, .6, .8)]
@@ -338,7 +382,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
             tokens = {case['token'] for case in cases}
         need(all(hit['token'] in tokens for hit in hits), 'server log contains an unbound probe request')
     need(facts.get('cleanup', {}).get('restored') is True, 'owned profile fixture cleanup failed')
-    return {'ok': True, 'version': VERSION, 'platform': platform, 'arch': arch, 'scope': 'synthetic cached filters, real HTTP requests and installed native UI',
+    return {'ok': True, 'version': version_for(facts.get('platform')), 'platform': platform, 'arch': arch, 'scope': 'synthetic cached filters, real HTTP requests and installed native UI',
             'syntheticFilters': True, 'cases': accepted_cases, 'processes': {'writePid': facts['pid'], 'readPid': facts['restart']['pid']},
             'cache': {'lists': 2, 'records': cache_records}, 'artifacts': [artifacts[name] for name in sorted(artifacts)]}
 

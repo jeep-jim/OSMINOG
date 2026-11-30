@@ -1,0 +1,26 @@
+{
+  "note": "Public deterministic synthetic test keys. Never used by the Android application.",
+  "mac": {
+    "privateKey": "0000000000000000000000000000000000000000000000000000000000000001",
+    "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "publicKey": "BGsX0fLhLEJH-Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU"
+  },
+  "phone": {
+    "privateKey": "0000000000000000000000000000000000000000000000000000000000000002",
+    "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+    "publicKey": "BHzyexiNA09-ilI4AwS1GsPAiWnid_IbNaYLSPxHZpl4B3dVENuO0EApPZrGn3Qw27p9reY86YIpngS3nSJ4c9E"
+  },
+  "keyMaterial": "c20810634062bbd304f4a46510c23b7d5ddc0384652daddf14a567a3a68a55741032a057a26a3ad3666d5e866d2ba11bc98bcde4ffcdae95afe2d0fc0a9f631e",
+  "sas": "358842",
+  "peerDeviceId": "fdeab9acf3710362bd2658cdc9a29e8f",
+  "macApprove": {
+    "v": 1,
+    "seq": 1,
+    "data": "0tHrmmZwxclgx59YVECbURoT9jG3Ff-MOAdf3IfESDQGxQ"
+  },
+  "phoneApprove": {
+    "v": 1,
+    "seq": 1,
+    "data": "d96GFx0qq-Op-xiSxT-32AmZu4J4sbRwTYsXDyEdBQxknA"
+  }
+}

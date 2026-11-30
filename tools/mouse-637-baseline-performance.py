@@ -31,7 +31,7 @@ NAME = FOLDER + '.json'
 MARKERS = ['MOUSE_631_TASK_ONLY_NATIVE_PASS', 'MOUSE_631_FIFTY_TABS_FIVE_DESKTOPS_NATIVE_PASS',
            'MOUSE_631_INSTALLED_TASK_STRESS_PASS', 'MOUSE_632_STATIONARY_MEDIA_PASS']
 REPORTS = ['mouse-631-native.json', 'mouse-631-task.json', 'mouse-631-stress.json', 'mouse-632-media.json']
-PUBLISHED_SOURCES = {'darwin': '457566a0c8776f9f8d745d6321fc8add4004a5a5',
+PUBLISHED_SOURCES = {'darwin': 'ac28a51ccf8504d7788fe69679924fdd7ecd6869',
                      'win32': '457566a0c8776f9f8d745d6321fc8add4004a5a5',
                      'linux': '3a32e02a8893b4c2f1397cd0a08e94af737f42fc'}
 
@@ -153,6 +153,16 @@ def main(argv=None):
                                        native_exit_check=baseline_native_exit_verified) as root:
             package = U.download_baseline(baseline, root)
             profile = root / 'Isolated previous-version performance profile'
+            if sys.platform == 'darwin':
+                # Match the retained current fixture's completed first launch,
+                # only inside this newly owned predecessor profile.
+                control = profile / 'mouse-account'
+                control.mkdir(parents=True, mode=0o700)
+                onboarding = control / 'onboarding.json'
+                with onboarding.open('x', encoding='utf-8') as stream:
+                    json.dump({'v': 1, 'locale': 'ru', 'completed': True}, stream)
+                    stream.write('\n')
+                onboarding.chmod(0o600)
             env = {**os.environ, 'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile), 'GDK_SCALE': '1', 'GDK_DPI_SCALE': '1'}
             for key in ('ELECTRON_RUN_AS_NODE', 'APPIMAGE', 'APPDIR', 'GH_TOKEN', 'GITHUB_TOKEN'):
                 env.pop(key, None)

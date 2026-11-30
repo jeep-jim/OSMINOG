@@ -1,0 +1,121 @@
+{
+  "pass": true,
+  "browser": "151.0.7922.34",
+  "sandbox": true,
+  "fixture": "shipped Port UI/CSS in owned shell skeleton",
+  "media": "real animated canvas MediaStream; no physical phone or macOS TCC proof",
+  "reports": [
+    {
+      "name": "real-dialog-layout-and-unavailable-QR",
+      "pass": true,
+      "layout": {
+        "left": 270,
+        "right": 1170,
+        "top": 97.203125,
+        "bottom": 862.796875,
+        "width": 1440,
+        "height": 960,
+        "scrollWidth": 900,
+        "clientWidth": 900
+      }
+    },
+    {
+      "name": "locale-method-dark-and-minimum-Mac-viewport",
+      "pass": true,
+      "narrow": {
+        "client": 752,
+        "scroll": 752,
+        "rect": {
+          "x": 24,
+          "y": 26,
+          "width": 752,
+          "height": 548,
+          "top": 26,
+          "right": 776,
+          "bottom": 574,
+          "left": 24
+        }
+      }
+    },
+    {
+      "name": "actual-video-first-frame-ACK-persistent-reparent-and-measured-FPS",
+      "pass": true,
+      "first": {
+        "captures": [
+          {
+            "options": {
+              "video": true,
+              "audio": false
+            },
+            "userActive": true
+          }
+        ],
+        "select": {
+          "action": "select-source",
+          "args": {
+            "sourceId": "window:101:0"
+          },
+          "userActive": true
+        },
+        "size": [
+          360,
+          640
+        ],
+        "trackState": "live"
+      },
+      "stats": {
+        "width": 360,
+        "height": 640,
+        "fps": 30.5,
+        "measuredAt": 1874.2
+      }
+    },
+    {
+      "name": "explicit-disconnect-stops-live-track",
+      "pass": true
+    },
+    {
+      "name": "older-pairing-response-cannot-erase-new-capture",
+      "pass": true
+    },
+    {
+      "name": "late-MediaStream-after-privacy-and-unlock-is-stopped",
+      "pass": true
+    },
+    {
+      "name": "late-selection-after-privacy-does-not-request-media",
+      "pass": true
+    },
+    {
+      "name": "capture-denial-remains-visible-and-disconnected",
+      "pass": true
+    },
+    {
+      "name": "QR-is-only-rendered-from-active-unexpired-backend-payload",
+      "pass": true,
+      "qr": {
+        "width": 164,
+        "height": 164
+      },
+      "payloadSynthetic": true
+    },
+    {
+      "name": "UI-disposal-and-browser-console",
+      "pass": true,
+      "pageErrors": []
+    }
+  ],
+  "hashes": {
+    "port-ui.js": "50681739fbc8db57d3f95fd2ea886f4f5c0a1255450fa0a579511bb6f923f846",
+    "port-session.js": "80023378e599d43cdace9d8009d11c8309aaa987ba386e0ea4b2712b5e849271",
+    "port.css": "6e2f66bd21301db1ba2139484376c2fbf35d31ca3912bf25b5ebc33e0c0ea5d9"
+  },
+  "screenshots": [
+    "port-light-1440.png",
+    "port-dark-1440.png",
+    "port-dark-800-en.png",
+    "port-live-grid.png"
+  ],
+  "sourceReceiptSHA256": "263507d37d2f027071130b37e88d987d7694d0e6a205f872275c68088c1c62dd",
+  "screenshotsScope": "Only screenshots produced by this final controls run; prior diagnostic files in output are excluded."
+}

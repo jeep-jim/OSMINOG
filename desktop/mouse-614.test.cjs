@@ -4,7 +4,7 @@ const source=fs.readFileSync('mouse/browser.js','utf8'),L=require('./mouse/layou
 const clone=value=>structuredClone(value),flush=()=>new Promise(resolve=>setImmediate(resolve));
 function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'Production renderer section exists: '+start);return source.slice(a,b);}
 const closeActions=[
- section(' let arrangement,','\n const resizeHUD'),
+ section(' let arrangement,','\n const settingsOverlay'),
  section(' const tab=id=>','\n const feedback='),
  section(' const prefs=','\n function selected'),
  section(' function reconcile(','\n function setActive'),
@@ -91,7 +91,7 @@ test('new-tab smoke waits beyond the emitted browser state for selection and the
  const N={browser:(action,args)=>{requests.push({action,args});if(action==='open'){m.state={tabs,desktopId:'desk-3',snapshot:{epoch:'unit-start',revision:2}};return opened;}if(action==='state')return state;throw Error('Unexpected browser action: '+action);}};
  const pane={dataset:{pane:'p0'},querySelector:selector=>{assert.equal(selector,'.home-page');return homeMounted?{}:null;}},document={querySelector:selector=>{assert.equal(selector,'.pane.active');return pane;}};
  const ctx=vm.createContext({m,N,L:require('./mouse/layout.js'),document,searchUI:null,tab:id=>m.state.tabs.find(t=>t.id===id),renderTree:()=>{renders++;homeMounted=true;},save:()=>saves++,applySide:()=>{},setStatus:value=>assert.equal(value,'')});
- vm.runInContext(section(' function createStateReceiver(','\n const resizeHUD')+'\nstateReceiver.init(m.state,m.desktopId);\n'+section(' function placementPane(','\n function setActive')+'\n'+section(' async function showClassic(','\n function returnToGrid')+'\n'+section(' async function openPage(','\n async function navigateStart')+'\nglobalThis.openPage=openPage;globalThis.MouseTest={model:m};',ctx,{filename:'mouse/browser.js new tab fixture',timeout:1000});
+ vm.runInContext(section(' function createStateReceiver(','\n const settingsOverlay')+'\nstateReceiver.init(m.state,m.desktopId);\n'+section(' function placementPane(','\n function setActive')+'\n'+section(' async function showClassic(','\n function returnToGrid')+'\n'+section(' async function openPage(','\n async function navigateStart')+'\nglobalThis.openPage=openPage;globalThis.MouseTest={model:m};',ctx,{filename:'mouse/browser.js new tab fixture',timeout:1000});
  const opening=ctx.openPage('mouse://start');await flush();
  assert.equal(m.state.tabs.length,beforeIds.length+1,'The former count-only wait already passes');assert.equal(m.slots.p1,'main');assert.equal(homeMounted,false);
  const js=async text=>vm.runInContext(text,ctx),sleep=ms=>new Promise(resolve=>{delays.push(ms);ticks.push(resolve);});let settled=false;

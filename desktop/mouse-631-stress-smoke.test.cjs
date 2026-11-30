@@ -186,7 +186,7 @@ test('actual stress finally restores the installed outer command and other wrapp
   return require(name);
  }};
  vm.runInNewContext(source,sandbox,{filename:'mouse-631-stress-smoke.cjs'});
- await assert.rejects(sandbox.module.exports({app:{getVersion:()=> '6.0.46'}}),error=>error===failure);
+ await assert.rejects(sandbox.module.exports({app:{getVersion:()=> process.platform==='darwin'?'6.0.47':'6.0.46'}}),error=>error===failure);
  assert.equal(cleanupCalls,1);assert.equal(serverClosed,1);assert.equal(attached,false);assert.equal(reduced,true);assert.equal(report.restored,true);assert.equal(report.wrapperCleanupError,undefined);
 });
 

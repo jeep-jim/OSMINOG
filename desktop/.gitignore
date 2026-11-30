@@ -12,3 +12,9 @@ page-pointer-preload.cjs
 *.node
 dist-mouse*/
 mouse-native/native-win/build/
+
+# Verified native Port payloads are prepared in CI, never committed.
+port-vendor/runtime/
+port-companion/android/.gradle/
+port-companion/android/build/
+port-companion/android/app/build/

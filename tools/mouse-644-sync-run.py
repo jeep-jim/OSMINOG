@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the installed 6.0.46 sync in two isolated, actual OS processes."""
+"""Run the installed Mac 6.0.47 / Windows 6.0.46 sync in two isolated, actual OS processes."""
 import argparse
 import hashlib
 import importlib.util
@@ -11,6 +11,11 @@ import time
 from pathlib import Path
 
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 PHASES = (('write', '--mouse-644-sync-smoke', 'MOUSE_644_SYNC_WRITE_PASS', 300),
           ('read', '--mouse-644-sync-read', 'MOUSE_644_SYNC_NATIVE_PASS', 120))
 
@@ -63,14 +68,23 @@ def run_native(executable, directory, profile, *, platform, arch, env=None):
     if profile.exists() and (not profile.is_dir() or any(profile.iterdir())):
         raise ValueError('Mouse644 sync requires its own empty CI profile')
     profile.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if platform == 'darwin':
+        # Only this freshly validated, owned fixture profile skips first launch.
+        control = profile / 'mouse-account'
+        control.mkdir(mode=0o700)
+        onboarding = control / 'onboarding.json'
+        with onboarding.open('x', encoding='utf-8') as stream:
+            json.dump({'v': 1, 'locale': 'ru', 'completed': True}, stream)
+            stream.write('\n')
+        onboarding.chmod(0o600)
     environment = {**(os.environ if env is None else env), 'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile)}
-    receipts = {'schema': 1, 'version': VERSION, 'platform': platform, 'arch': arch,
+    receipts = {'schema': 1, 'version': version_for(platform), 'platform': platform, 'arch': arch,
                 'executable': str(executable), 'executableSha256': digest(executable), 'profile': str(profile)}
     for phase, flag, marker, budget in PHASES:
         result = run_phase(executable, directory, environment, phase, flag, marker, budget)
         report = directory / 'mouse-644-sync.json'
         facts = json.loads(report.read_text(encoding='utf-8'))
-        if any(facts.get(key) != value for key, value in {'version': VERSION, 'platform': platform, 'arch': arch, 'profile': str(profile)}.items()):
+        if any(facts.get(key) != value for key, value in {'version': version_for(platform), 'platform': platform, 'arch': arch, 'profile': str(profile)}.items()):
             raise ValueError('Mouse644 sync process identity differs')
         if phase == 'write':
             if facts.get('pid') != result['pid'] or facts.get('write', {}).get('pid') != result['pid'] or facts.get('writeComplete') is not True or facts.get('awaitingRestart') is not True:

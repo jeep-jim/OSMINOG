@@ -13,6 +13,11 @@ _spec = importlib.util.spec_from_file_location('mouse641_pixels', Path(__file__)
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 SOURCE = 'Installed641 OS input, owned HTTP pages, actual display pixels and separate-process persistence'
 NATIVE = {'darwin': 'CGEvent', 'win32': 'User32', 'linux': 'XTest'}
 FIELDS = ('id', 'index', 'webContentsId', 'url', 'navigationEpoch', 'identity', 'timeOrigin', 'field', 'scrollX', 'scrollY', 'cookie')
@@ -355,6 +360,76 @@ def screen_capture(read, value, pid):
     return image
 
 
+def settings_workspace_backing(appearance, theme):
+    """Derive the opaque midpoint seam from saved colours, not claimed CSS RGB."""
+    need(theme in ('light', 'dark') and isinstance(appearance, dict), 'Settings backing lacks its appearance/theme')
+    tones = appearance.get('tones', {})
+    need(isinstance(tones, dict) and set(tones) <= {'whiteTemperature', 'blackTone', 'blackTemperature'},
+         'Settings backing has unknown tone settings')
+    defaults = {'whiteTemperature': 0, 'blackTone': 55, 'blackTemperature': 0}
+    tones = {**defaults, **tones}
+    need(all(type(value) is int and (0 if key == 'blackTone' else -100) <= value <= 100
+             for key, value in tones.items()), 'Settings backing has invalid tone settings')
+    rounded = lambda value: math.floor(min(255, max(0, value)) + .5)
+    def palette(channels):
+        if theme == 'light':
+            temperature = tones['whiteTemperature']
+            offsets = (0, -14, -32) if temperature >= 0 else (-24, -10, 0)
+            return [rounded(value + offsets[i] * abs(temperature) / 100) for i, value in enumerate(channels)]
+        level, temperature = tones['blackTone'], tones['blackTemperature']
+        shift = -16 * (55 - level) / 55 if level < 55 else 10 * (level - 55) / 45
+        offsets = (9, 2, -9) if temperature >= 0 else (-5, -2, 8)
+        return [rounded(value + shift + offsets[i] * abs(temperature) / 100) for i, value in enumerate(channels)]
+    surfaces = appearance.get('surfaces', {})
+    need(isinstance(surfaces, dict) and isinstance(surfaces.get(theme, {}), dict), 'Settings backing has invalid surfaces')
+    workspace = surfaces.get(theme, {}).get('workspace')
+    if workspace is None:
+        return palette([199, 207, 223] if theme == 'light' else [53, 67, 87])
+    need(isinstance(workspace, dict) and set(workspace) == {'mode', 'color', 'endColor', 'angle', 'opacity'}
+         and workspace['mode'] in ('solid', 'gradient')
+         and type(workspace['angle']) is int and 0 <= workspace['angle'] <= 359
+         and type(workspace['opacity']) is int and 0 <= workspace['opacity'] <= 100,
+         'Settings backing has invalid workspace settings')
+    def rgb(value):
+        need(isinstance(value, str) and re.fullmatch('#[A-F0-9]{6}', value), 'Settings backing colour is not canonical RGB')
+        return [int(value[index:index + 2], 16) for index in (1, 3, 5)]
+    start, finish = rgb(workspace['color']), rgb(workspace['endColor'])
+    if workspace['mode'] == 'solid':
+        finish = start
+    base = palette([243, 245, 249] if theme == 'light' else [16, 21, 30])
+    alpha = workspace['opacity'] / 100
+    return [rounded((a + b) / 2 * alpha + base[i] * (1 - alpha)) for i, (a, b) in enumerate(zip(start, finish))]
+
+
+def library_material(surface, settings, platform, version, *, theme=None, appearance=None):
+    if platform != 'darwin' or version != '6.0.47':
+        keys = ('backgroundColor', 'backgroundImage', 'borderColor', 'backdropFilter')
+        need(all(surface.get(key) == settings.get(key) for key in keys), 'library material does not match Settings')
+        return
+    # Mac47 keeps the library's original glass. The independent Settings
+    # overlay adds its own opaque seam backing beneath the unchanged palette.
+    # Their whole image stacks must differ; validate each exact stack instead.
+    backing = settings_workspace_backing(appearance, theme)
+    color, border = (('rgba(247, 249, 253, 0.94)', 'rgba(123, 142, 170, 0.2)') if theme == 'light' else
+                     ('rgba(21, 29, 42, 0.95)', 'rgba(187, 207, 235, 0.11)'))
+    need(surface.get('backgroundColor') == settings.get('backgroundColor') == color
+         and surface.get('borderColor') == settings.get('borderColor') == border
+         and isinstance(surface.get('color'), str) and surface['color'] == settings.get('color'),
+         'library and Settings palette/border/text differ')
+    # Chromium may serialize the authored .045 alpha after 8-bit storage as
+    # .043. Both preserve the same authored accent; positions and stops stay exact.
+    accents = ['linear-gradient(155deg, rgba(163, 187, 225, ' + alpha + '), rgba(0, 0, 0, 0) 52%)'
+               for alpha in ('0.043', '0.045')]
+    accent = next((value for value in accents if surface.get('backgroundImage') == value + ', none'), None)
+    need(accent is not None, 'retained library gradient layers/position differ')
+    rgb = 'rgb(' + ', '.join(str(channel) for channel in backing) + ')'
+    expected = accent + ', linear-gradient(' + color + ', ' + color + '), linear-gradient(' + rgb + ', ' + rgb + ')'
+    need(settings.get('backgroundImage') == expected, 'Mac47 Settings opaque backing or gradient layers differ')
+    need(settings.get('opacity') == 1 and settings.get('backdropFilter') == 'none', 'Mac47 Settings must be opaque and must not blur pages')
+    need(re.fullmatch(r'blur\(28px\)\s+saturate\((?:1\.35|135%)\)', surface.get('backdropFilter', '')),
+         'retained library blur or saturation differs')
+
+
 def gradient(settings, theme, bounds):
     """CSS sRGB line and preblended endpoints, derived without runtime helpers."""
     def rgb(color):
@@ -482,16 +557,16 @@ def verify(read, expected_platform=None, expected_arch=None):
     facts, written, processes = (json.loads(bound(name)) for name in ('mouse-641-workspace.json', 'mouse-641-workspace-write.json', 'mouse-641-workspace-processes.json'))
     platform, arch, pid = facts.get('platform'), facts.get('arch'), facts.get('pid')
     need((platform, arch) in (('darwin', 'arm64'), ('win32', 'x64'), ('linux', 'x64')) and (expected_platform is None or platform == expected_platform) and (expected_arch is None or arch == expected_arch), '641 native platform differs')
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('source') == SOURCE and type(pid) is int and pid > 0
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(facts.get('platform')) and facts.get('source') == SOURCE and type(pid) is int and pid > 0
          and all(facts.get(k) is True for k in ('ok', 'restored', 'writeComplete', 'packaged', 'profileIsolated')) and facts.get('awaitingRestart') is False
          and facts.get('physicalUserDeviceVerified') is False and not facts.get('error') and not facts.get('cleanupError'), 'not a successful isolated installed641 process')
     need(written.get('pid') == pid and written.get('write') == facts.get('write') and written.get('writeComplete') is True and written.get('awaitingRestart') is True
          and written.get('ok') is False and written.get('restored') is False, 'restart rewrote the original641 evidence')
-    need(processes.get('version') == VERSION and processes.get('platform') == platform and processes.get('arch') == arch
+    need(processes.get('version') == version_for(facts.get('platform')) and processes.get('platform') == platform and processes.get('arch') == arch
          and processes.get('profile') == facts.get('profile') and re.fullmatch('[a-f0-9]{64}', processes.get('executableSha256', ''))
          and processes.get('reportSha256') == sha(bound('mouse-641-workspace.json')), '641 installed executable/profile/report binding differs')
     seed = json.loads(bound('mouse-641-adblock-cache.json'))
-    need(seed.get('synthetic') is True and seed.get('version') == VERSION and seed.get('profile') == facts['profile']
+    need(seed.get('synthetic') is True and seed.get('version') == version_for(facts.get('platform')) and seed.get('profile') == facts['profile']
          and processes.get('cacheSeedSha256') == sha(bound('mouse-641-adblock-cache.json')), '641 offline list provenance differs')
     cache = []
     for source in ('easylist', 'ruadlist'):
@@ -521,7 +596,7 @@ def verify(read, expected_platform=None, expected_arch=None):
             need(value.get('filename') not in captures, 'duplicate641 capture')
             captures[value['filename']] = (value, screen_capture(bound, value, phase_pid))
         http_name = 'mouse-641-http-' + phase + '.json'; raw = bound(http_name); http = json.loads(raw)
-        need(part.get('http') == {'file': http_name, 'sha256': sha(raw)} and http.get('version') == VERSION and http.get('synthetic') is True
+        need(part.get('http') == {'file': http_name, 'sha256': sha(raw)} and http.get('version') == version_for(facts.get('platform')) and http.get('synthetic') is True
              and http.get('pid') == phase_pid and http.get('origin') == part.get('origin'), 'actual641 HTTP ledger belongs to another process')
     write, restart = facts['write'], facts['restart']; inputs = write['inputs']
     need(len(inputs) >= 35, 'required native641 control sequence was not executed')
@@ -607,7 +682,11 @@ def verify(read, expected_platform=None, expected_arch=None):
         input_receipt(row['input'], platform, pid, inputs); state = row.get('state', {})
         need(state.get('open') is True and state.get('theme') == row['theme'] and state.get('kind') == row['kind'] and state.get('title', '').strip()
              and row.get('capture') in captures and len(state.get('tabs', [])) >= 5 and all(tab.get('viewBox') == '0 0 24 24' and tab.get('paths', 0) > 0 and tab.get('tone') for tab in state['tabs']), 'native library category lost its visible title/icons')
-        need(all(state.get('surface', {}).get(key) == row.get('settingsSurface', {}).get(key) for key in ('backgroundColor', 'backgroundImage', 'backdropFilter', 'borderColor')), 'library material does not match Settings')
+        reference = next(value['after'] for value in surfaces if value['theme'] == row['theme'])
+        if platform == 'darwin' and facts['version'] == '6.0.47':
+            need(row.get('settingsSurface') == reference.get('settings'), 'library reference is not the recorded Settings surface')
+        library_material(state.get('surface', {}), row.get('settingsSurface', {}), platform, facts['version'],
+                         theme=row['theme'], appearance=reference['model'])
     persisted = write.get('persisted', {})
     need(persisted.get('appearance') == surfaces[-1]['after']['model'] and persisted.get('exceptions', {}).get('hosts') == ['127.0.0.1', 'localhost']
          and restart.get('surfaces') == {'model': persisted['appearance'], 'stored': persisted['appearance']}
@@ -620,10 +699,10 @@ def verify(read, expected_platform=None, expected_arch=None):
     for suffix in ('page', 'allowed-script.js', 'advertising-script.js'):
         need(sum(hit.get('token') == token and hit.get('path') == '/mouse-adblock-fixture/' + suffix for hit in http_read['hits']) == 1, 'restarted request ledger disagrees with excluded page')
     media_facts = json.loads(bound('mouse-637-features.json')); media_write = json.loads(bound('mouse-637-features-write.json'))
-    need(media_facts.get('version') == VERSION and media_facts.get('ok') is True and media_facts.get('packaged') is True and media_facts.get('restored') is True
+    need(media_facts.get('version') == version_for(facts.get('platform')) and media_facts.get('ok') is True and media_facts.get('packaged') is True and media_facts.get('restored') is True
          and media_facts.get('media') == media_write.get('media'), 'separate media removal evidence is not an installed retained process')
     media = verify_media_removal(media_facts.get('media', {}), media_facts.get('audio', {}), media_facts.get('appearance', {}).get('pages', {}).get('before', []), platform=platform, pid=media_facts.get('pid'), inputs=media_facts.get('nativeInputs', []))
-    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': platform, 'arch': arch,
+    return {'schema': 1, 'version': version_for(facts.get('platform')), 'ok': True, 'platform': platform, 'arch': arch,
             'processes': {'writePid': pid, 'readPid': restart['pid']}, 'nativeCaptures': list(captures),
             'classicRoutes': ['link', 'blank-link', 'window-open', 'new-tab', 'top-tab'], 'siteExceptions': True,
             'independentThemes': True, 'libraryGlass': True, 'mediaPlayerRemoved': media,

@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'black.mouse.port'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'black.mouse.port'
+        minSdk 26
+        targetSdk 35
+        versionCode 647
+        versionName '6.0.47'
+    }
+    buildTypes {
+        release {
+            debuggable false
+            minifyEnabled false
+            // Intentionally UNSIGNED. The installed Mac signs this exact APK
+            // with its persistent OS-encrypted identity before an explicit install.
+            signingConfig null
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/flash-assets')
+}
+
+def flashSource = file('../../../mouse/flash/transfer.js')
+def generatedAssets = layout.buildDirectory.dir('generated/flash-assets')
+tasks.register('copyReviewedFlash', Copy) {
+    from flashSource
+    into generatedAssets
+    doFirst {
+        if (!flashSource.isFile()) throw new GradleException('Reviewed Flash transport is missing')
+        def actual = java.security.MessageDigest.getInstance('SHA-256').digest(flashSource.bytes).encodeHex().toString()
+        def expected = file('../flash-transport.sha256').text.trim()
+        if (actual != expected) throw new GradleException('Reviewed Flash transport changed; review its wire contract first')
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'copyReviewedFlash' }

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{createRequire}=require('node:module');
-const load=(file,overrides={})=>{const filename=require.resolve(file),module={exports:{}},localRequire=createRequire(filename);vm.runInNewContext(fs.readFileSync(filename,'utf8'),{module,require:id=>Object.hasOwn(overrides,id)?overrides[id]:localRequire(id)},{filename});return module.exports;};
+const load=(file,overrides={})=>{const filename=require.resolve(file),module={exports:{}},localRequire=createRequire(filename);vm.runInNewContext(fs.readFileSync(filename,'utf8'),{module,process,require:id=>Object.hasOwn(overrides,id)?overrides[id]:localRequire(id)},{filename});return module.exports;};
 const helpers=load('./mouse-631-smoke-helpers.cjs',{electron:{},'./mouse-628-ui-smoke.cjs':{},'./mouse-smoke-frames.cjs':{}}),dependencies={'./mouse-631-smoke-helpers.cjs':helpers};
 const {fixtures:{ownedPage,assertGuest,assertShell,ORIGINAL,DIMMED}}=load('./mouse-637-sidebar-focus-smoke.cjs',dependencies);
 const guest=enabled=>({buttonReceivesPoint:true,viewport:{width:400,height:700},mask:enabled?{count:1,ariaHidden:'true',inert:true,closedShadow:true,pointerEvents:'none',backdropPointerEvents:'none',popoverOpen:true,bounds:{x:0,y:0,width:400,height:700}}:null});
@@ -33,8 +33,16 @@ test('sidebar fixture treats the real start service as internal and closes only 
   return vm.runInNewContext(source,{MouseTest:{mutateDesktopTabs:async(action,args)=>{assert.equal(action,'close-tab');closed.push(args.id);return browser.command('close',args);}}});
  }};
  const verify=load('./mouse-637-sidebar-focus-smoke.cjs',{...dependencies,'node:http':{createServer:()=>({once(){},listen(_port,_host,ready){ready();},address:()=>({port:41005}),closeAllConnections(){},close(done){stopped=true;done();}})}});
- await assert.rejects(verify({browser,fixture,facts,records:nativePages}),error=>error===failure);
+ await assert.rejects(verify({app:{getVersion:()=> '6.0.46'},browser,fixture,facts,records:nativePages}),error=>error===failure);
  assert.equal(nativeLookups,0);assert.deepEqual(created,[nativePage]);assert.equal(closed.length,1);assert.notEqual(closed[0],original.id);assert.equal(service.tabs.has(closed[0]),false);assert.equal(service.tabs.has(original.id),true);
  assert.deepEqual([...nativeTabs.values()],nativePages);assert.deepEqual(saved.quadroStartTabs.map(tab=>tab.id),[original.id]);assert.equal(stopped,true);assert.equal(facts.sidebarFocus.ok,false);
  await browser.command('close',{id:original.id});assert.equal(service.tabs.size,0);
+});
+
+test('Mac47 overlay requires the exact theme half-opacity and no blur while retaining the native document',()=>{
+ for(const theme of ['light','dark']){
+  const value=shell(true,'settings');value.theme=theme;value.overlay=true;value.mask.backgroundColor=theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)';value.mask.backdropFilter='none';value.settings.backdropFilter='none';
+  assertShell(value,true,'settings',{overlay:true});assertGuest(guest(false),false);
+  for(const change of [v=>v.overlay=false,v=>v.mask.backgroundColor='rgba(0, 0, 0, 0.14)',v=>v.mask.backdropFilter='blur(6px)',v=>v.settings.backdropFilter='blur(24px)']){const changed=structuredClone(value);change(changed);assert.throws(()=>assertShell(changed,true,'settings',{overlay:true}));}
+ }
 });

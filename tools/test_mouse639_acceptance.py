@@ -27,20 +27,21 @@ def encode_png(width, height, rows):
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(b''.join(b'\0' + row for row in rows))) + chunk(b'IEND', b'')
 
 
-def fixture():
+def fixture(platform='linux'):
     """Return (raw files, report, refresh bindings) for mutation tests.
 
     All PIDs, click receipts and bitmaps below are explicitly synthetic unit
     data. Only the separate installed runner can create actual release proof.
     """
     files = {}
+    version, arch = A.version_for(platform), 'arm64' if platform == 'darwin' else 'x64'
     generated = datetime.datetime(2026, 11, 25, 12, 0, tzinfo=datetime.timezone.utc)
     start = int(generated.timestamp() * 1000) + 100
     with tempfile.TemporaryDirectory() as root:
         output, profile = Path(root) / 'out', Path(root) / 'profile'
         output.mkdir()
         profile.mkdir()
-        seed = R.seed_cache(output, profile, now=generated)
+        seed = R.seed_cache(output, profile, now=generated, platform=platform)
         for name in output.iterdir():
             files[name.name] = name.read_bytes()
     profile = seed['profile']
@@ -50,11 +51,11 @@ def fixture():
         records.append({'source': row['source'], 'sha256': row['sha256'], 'textSha256': record['sha256'], 'updatedAt': record['updatedAt']})
     template = b"<!doctype html><title>Owned local AdBlock fixture</title><script>for(const kind of ['allowed','advertising']){mouse639.attempted[kind]++;script.onload=load;script.onerror=error;document.head.append(script);}</script>"
     files['mouse-639-adblock-fixture.html'] = template
-    facts = {'schema': 1, 'version': A.VERSION, 'platform': 'linux', 'arch': 'x64', 'packaged': True, 'pid': 101,
+    facts = {'schema': 1, 'version': version, 'platform': platform, 'arch': arch, 'packaged': True, 'pid': 101,
              'profile': profile, 'profileIsolated': True, 'physicalUserDeviceVerified': False,
              'fixture': 'synthetic-cache-and-loopback-http', 'ok': True, 'restored': True, 'writeComplete': True,
              'awaitingRestart': False, 'cleanup': {'restored': True}}
-    processes = {'version': A.VERSION, 'platform': 'linux', 'arch': 'x64', 'profile': profile,
+    processes = {'version': version, 'platform': platform, 'arch': arch, 'profile': profile,
                  'executable': '/synthetic/unit-only/Mouse', 'executableSha256': 'f' * 64,
                  'cacheSeedSha256': A.digest(files['mouse-639-adblock-cache.json'])}
     images = {}
@@ -114,7 +115,7 @@ def fixture():
         return value
     def native_click(part, selector):
         ident = ticket()
-        value = {'ticket': ident, 'selector': selector, 'action': 'click', 'pid': part['pid'], 'source': 'XTest',
+        value = {'ticket': ident, 'selector': selector, 'action': 'click', 'pid': part['pid'], 'source': {'darwin': 'CGEvent', 'linux': 'XTest', 'win32': 'User32'}[platform],
                  'point': {'x': 30, 'y': 50}, 'at': part['startedAt'] + 300,
                  'events': [{'ticket': ident, 'selector': selector, 'type': 'click', 'trusted': True, 'matches': True, 'at': part['startedAt'] + 301}]}
         part['inputs'].append(value)
@@ -124,6 +125,17 @@ def fixture():
                  'stored': enabled, 'status': 'Local filter lists are ready' if enabled else 'Ad blocking is off', 'label': 'Block ads',
                  'bounds': {'x': 540, 'y': 200, 'width': 20, 'height': 20}}
         shot = capture(part, phase, name, ui=copy.deepcopy(value))
+        if platform == 'darwin':
+            proof = {'schema': 1, 'platform': 'darwin', 'version': '6.0.47', 'windowId': 1,
+                     'windowDestroyed': False, 'contentsDestroyed': False, 'surfaceDestroyed': False,
+                     'windowVisible': True, 'rootVisible': True, 'shellVisible': True, 'sameContents': True,
+                     'shellWebContentsId': 2, 'surfaceWebContentsId': 2, 'childCount': 2, 'shellIndex': 1,
+                     'frame': {'processId': 5, 'routingId': 1, 'frameToken': 'synthetic-owned-frame', 'detached': False},
+                     'contentBounds': copy.deepcopy(shot['contentBounds']), 'shellBounds': {'x': 0, 'y': 0, 'width': 640, 'height': 480}}
+            snapshot = {'visible': True, 'settingsOverlayOpen': True, 'ui': copy.deepcopy(value)}
+            observation = {'snapshot': snapshot, 'settingsOverlay': proof,
+                           'guests': [{'id': 'still-live-under-settings', 'bounds': {'x': 0, 'y': 40, 'width': 640, 'height': 400}}]}
+            shot.update(attempt=1, uiAttempts=[{'attempt': 1, 'before': copy.deepcopy(observation), 'after': copy.deepcopy(observation), 'accepted': True, 'nativeClear': True}])
         part['ui'].append({'name': name, **value, 'capture': shot['filename']})
         return value
     for phase, key, pid in [('write', 'write', 101), ('read', 'restart', 202)]:
@@ -201,7 +213,7 @@ def fixture():
         else:
             ui_shot(part, phase, 'restored-enabled', True)
         filename = 'mouse-639-adblock-http-' + phase + '.json'
-        files[filename] = (json.dumps({'schema': 1, 'synthetic': True, 'version': A.VERSION, 'pid': pid, 'origin': part['origin'], 'hits': hits}) + '\n').encode()
+        files[filename] = (json.dumps({'schema': 1, 'synthetic': True, 'version': version, 'pid': pid, 'origin': part['origin'], 'hits': hits}) + '\n').encode()
         part['http'] = {'file': filename, 'sha256': A.digest(files[filename])}
         marker = 'MOUSE_639_ADBLOCK_WRITE_PASS' if phase == 'write' else 'MOUSE_639_ADBLOCK_NATIVE_PASS'
         log = 'mouse-639-adblock-' + phase + '.log'
@@ -225,6 +237,70 @@ def fixture():
 
 
 class AdBlockReader(unittest.TestCase):
+    def test_mac47_keeps_overlapping_guests_with_independent_native_overlay_and_os_pixels(self):
+        files, facts, refresh = fixture('darwin')
+        result = A.verify(files.__getitem__, expected_platform='darwin', expected_arch='arm64')
+        self.assertEqual(result['processes'], {'writePid': 101, 'readPid': 202})
+        self.assertTrue(all(shot['uiAttempts'][-1]['before']['guests'] for shot in facts['write']['captures'] if shot['ui']))
+
+    def test_mac47_shell_mutations_fail_despite_claimed_accepted_native_clear_and_rebound_hashes(self):
+        changes = [lambda p: p.__setitem__('shellIndex', 0),
+                   lambda p: p.__setitem__('childCount', 3),
+                   lambda p: p.__setitem__('sameContents', False),
+                   lambda p: p.__setitem__('surfaceWebContentsId', 3),
+                   lambda p: p.__setitem__('shellVisible', False),
+                   lambda p: p.__setitem__('rootVisible', False),
+                   lambda p: p.__setitem__('windowVisible', False),
+                   lambda p: p.__setitem__('contentsDestroyed', True),
+                   lambda p: p['shellBounds'].__setitem__('width', 639),
+                   lambda p: p['shellBounds'].__setitem__('x', 1),
+                   lambda p: p['frame'].__setitem__('detached', True),
+                   lambda p: p.__setitem__('version', '6.0.46'),
+                   lambda p: p.__setitem__('platform', 'win32')]
+        for change in changes:
+            with self.subTest(change=change):
+                files, facts, refresh = fixture('darwin')
+                shot = next(row for row in facts['write']['captures'] if row['ui'])
+                attempt = shot['uiAttempts'][-1]
+                for key in ('before', 'after'):
+                    change(attempt[key]['settingsOverlay'])
+                refresh()
+                self.assertTrue(attempt['accepted'] and attempt['nativeClear'])
+                with self.assertRaisesRegex(ValueError, 'Mac47'):
+                    A.verify(files.__getitem__)
+
+    def test_mac47_missing_stale_or_inactive_native_frame_proof_is_rejected(self):
+        changes = [lambda s: s.pop('uiAttempts'),
+                   lambda s: s['uiAttempts'][-1]['before'].pop('settingsOverlay'),
+                   lambda s: s['uiAttempts'][-1]['before']['snapshot'].__setitem__('settingsOverlayOpen', False),
+                   lambda s: s['uiAttempts'][-1]['before']['snapshot']['ui'].__setitem__('checked', False),
+                   lambda s: s['uiAttempts'][-1]['after']['settingsOverlay'].__setitem__('windowId', 2),
+                   lambda s: s['uiAttempts'][-1]['after']['settingsOverlay']['frame'].__setitem__('frameToken', 'replacement-frame'),
+                   lambda s: s.__setitem__('attempt', 2)]
+        for change in changes:
+            with self.subTest(change=change):
+                files, facts, refresh = fixture('darwin')
+                shot = next(row for row in facts['write']['captures'] if row['ui'])
+                change(shot); refresh()
+                with self.assertRaisesRegex(ValueError, 'Mac47'):
+                    A.verify(files.__getitem__)
+
+    def test_mac47_correct_native_order_cannot_replace_os_pixels_or_trusted_input(self):
+        files, facts, refresh = fixture('darwin')
+        shot = next(row for row in facts['write']['captures'] if row['ui'])
+        crop = encode_png(640, 480, [bytes([243, 240, 232]) * 640] * 480)
+        full = encode_png(700, 520, [bytes([243, 240, 232]) * 700] * 520)
+        files[shot['filename']], files[shot['displayFilename']] = crop, full
+        shot['sha256'], shot['displaySha256'] = A.digest(crop), A.digest(full)
+        refresh()
+        with self.assertRaisesRegex(ValueError, 'checkbox OS pixels are blank'):
+            A.verify(files.__getitem__)
+        files, facts, refresh = fixture('darwin')
+        facts['write']['inputs'][0]['events'][0]['trusted'] = False
+        refresh()
+        with self.assertRaisesRegex(ValueError, 'matching trusted DOM receipt'):
+            A.verify(files.__getitem__)
+
     def test_complete_synthetic_shape_passes_and_binds_all_raw_artifacts(self):
         files, facts, refresh = fixture()
         result = A.verify(files.__getitem__, expected_platform='linux', expected_arch='x64')

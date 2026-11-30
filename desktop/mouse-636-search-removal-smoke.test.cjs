@@ -15,9 +15,16 @@ test('negative IPC proof refuses unavailable introspection and detects handlers 
 });
 test('native inventory catches an unowned SERP even when it uses the ordinary page preload',()=>{
  const session={},wc=(id,preload='page-pointer-preload.cjs')=>({id,session,isDestroyed:()=>false,getType:()=>id===1?'window':'browserView',getURL:()=>id===1?'file:///shell':'https://www.bing.com/search?q=x',getLastWebPreferences:()=>({preload})});
- const shell=wc(1),page=wc(2),source=wc(3),rows=[shell,page],browser={session,tabs:new Map([['a',{view:{webContents:page}}]]),providers:new Map()},electron={BrowserWindow:{getAllWindows:()=>[{isDestroyed:()=>false,webContents:shell}]},webContents:{getAllWebContents:()=>rows}};
+ const shell=wc(1),page=wc(2),source=wc(3),rows=[shell,page],browser={session,tabs:new Map([['a',{view:{webContents:page}}]]),providers:new Map()},electron={BaseWindow:{getAllWindows:()=>[{isDestroyed:()=>false,webContents:shell}]},BrowserWindow:{getAllWindows:()=>[]},webContents:{getAllWebContents:()=>rows}};
  S.assertInventory(S.nativeInventory({browser,electron}));rows.push(source);assert.deepEqual(S.nativeInventory({browser,electron}).unownedIds,[3]);assert.throws(()=>S.assertInventory(S.nativeInventory({browser,electron})));
  rows.pop();page.getLastWebPreferences=()=>({preload:'/app/mouse-search-page-preload.cjs'});assert.deepEqual(S.nativeInventory({browser,electron}).searchPreloadIds,[2]);assert.throws(()=>S.assertInventory(S.nativeInventory({browser,electron})));
+});
+test('native inventory includes live BaseWindow shells and BrowserWindow dialogs without inventing ownership',()=>{
+ const session={},wc=id=>({id,session,isDestroyed:()=>false,getType:()=> 'window',getURL:()=> 'file:///owned',getLastWebPreferences:()=>({preload:'mouse-preload.cjs'})});
+ const shell=wc(1),dialog=wc(2),orphan=wc(3),windows=[{isDestroyed:()=>false,webContents:shell},{isDestroyed:()=>false,webContents:dialog},{isDestroyed:()=>false},{isDestroyed:()=>true,get webContents(){throw Error('Destroyed window');}}];
+ const browser={session,tabs:new Map(),providers:new Map()},rows=[shell,dialog],electron={BaseWindow:{getAllWindows:()=>windows},BrowserWindow:{getAllWindows:()=>[windows[1]]},webContents:{getAllWebContents:()=>rows}};
+ const inventory=S.nativeInventory({browser,electron});S.assertInventory(inventory);assert.deepEqual(inventory.rows.map(row=>row.owner),['app-window','app-window']);
+ rows.push(orphan);assert.deepEqual(S.nativeInventory({browser,electron}).unownedIds,[3]);assert.throws(()=>S.assertInventory(S.nativeInventory({browser,electron})));
 });
 test('ordinary selected engines preserve the entire original Unicode query and reject wrong domains or extra parameters',()=>{
  const query='обычный поиск & + C++';for(const [engine,[host,pathname,param]]of Object.entries(S.ENGINES)){const url=new URL('https://'+host+pathname);url.searchParams.set(param,query);S.assertEngineURL(engine,query,url.href);assert.throws(()=>S.assertEngineURL(engine,query,url.href+'&other=1'));assert.throws(()=>S.assertEngineURL(engine,query,url.href.replace(host,'example.com')));assert.throws(()=>S.assertEngineURL(engine,query+'x',url.href));}

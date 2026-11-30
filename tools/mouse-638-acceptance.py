@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent reader of installed 6.0.46 rendering and Web Store evidence.
+"""Independent reader of installed Mac 6.0.47 / Windows 6.0.46 rendering and Web Store evidence.
 
 No Electron process or success marker supplies the pixel verdict: PNGs, crop
 geometry, input receipts, persistent identities and two process logs are read
@@ -20,6 +20,11 @@ _spec = importlib.util.spec_from_file_location('mouse631_pixels', Path(__file__)
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 
 
 def need(condition, message):
@@ -288,7 +293,7 @@ def verify_input(value, platform, pid):
 
 def processes(read, facts):
     value = json.loads(read('mouse-638-feedback-processes.json'))
-    need(value.get('version') == VERSION and value.get('reportSha256') == P.digest(read('mouse-638-feedback.json')), 'native process receipt does not bind final evidence')
+    need(value.get('version') == version_for(facts.get('platform')) and value.get('reportSha256') == P.digest(read('mouse-638-feedback.json')), 'native process receipt does not bind final evidence')
     write = json.loads(read('mouse-638-feedback-write.json'))
     need(write.get('writeComplete') is True and write.get('awaitingRestart') is True and write.get('ok') is False, 'write process was not awaiting an actual restart')
     for phase, marker in (('write', 'MOUSE_638_FEEDBACK_WRITE_PASS'), ('read', 'MOUSE_638_FEEDBACK_NATIVE_PASS')):
@@ -468,7 +473,7 @@ def verify_webstore(read, facts):
 
 def verify(read, *, expected_platform=None, expected_arch=None):
     facts = json.loads(read('mouse-638-feedback.json'))
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('ok') is True and facts.get('restored') is True, 'native final report did not finish')
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(facts.get('platform')) and facts.get('ok') is True and facts.get('restored') is True, 'native final report did not finish')
     need(facts.get('packaged') is True and facts.get('profileIsolated') is True and facts.get('physicalUserDeviceVerified') is False, 'installed/profile/verification scope differs')
     platform, arch = facts.get('platform'), facts.get('arch')
     need((platform, arch) in (('darwin', 'arm64'), ('win32', 'x64'), ('linux', 'x64')), 'unsupported native platform')
@@ -507,7 +512,7 @@ def verify(read, *, expected_platform=None, expected_arch=None):
     need(sum(item.get('selector') == '#new-tab' for item in inputs) == len(newtabs), 'new tabs were not opened with native user input')
     webstore = verify_webstore(read, facts)
     need(facts.get('cleanup', {}).get('restored') is True, 'isolated native fixture cleanup failed')
-    return {'ok': True, 'version': VERSION, 'platform': platform, 'arch': arch, 'grid': grids, 'newTabs': starts, 'readingTone': reading, 'webStore': webstore}
+    return {'ok': True, 'version': version_for(facts.get('platform')), 'platform': platform, 'arch': arch, 'grid': grids, 'newTabs': starts, 'readingTone': reading, 'webStore': webstore}
 
 
 def main():

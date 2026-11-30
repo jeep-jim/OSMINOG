@@ -15,6 +15,11 @@ R = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(R)
 P = R.P
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 TOKENS = ('native644-filter-subscriptions-and-conditional-refresh',
           'native644-page-theme-sync-and-restoration', 'native644-private-isolation-and-restart')
 CAPTURES = tuple('mouse-644-' + name + '.png' for name in (
@@ -62,7 +67,7 @@ def read_envelope(bound, expected_platform=None, expected_arch=None):
     need(platform in R.PLATFORMS and arch == R.PLATFORMS[platform]
          and expected_platform in (None, platform) and expected_arch in (None, arch), 'unsupported or mismatched644 platform/architecture')
     absolute_path = PureWindowsPath if platform == 'win32' else PurePosixPath
-    need(facts.get('schema') == 1 and facts.get('version') == VERSION and facts.get('packaged') is True
+    need(facts.get('schema') == 1 and facts.get('version') == version_for(facts.get('platform')) and facts.get('packaged') is True
          and facts.get('physicalUserDeviceVerified') is False and facts.get('phase') == 'read' and facts.get('ok') is True
          and facts.get('writeComplete') is True and facts.get('awaitingRestart') is False and type(pid) is int and pid > 0
          and facts.get('writePid') == pid and absolute_path(facts.get('profile', '')).is_absolute(), 'not completed installed644 evidence')
@@ -74,7 +79,7 @@ def read_envelope(bound, expected_platform=None, expected_arch=None):
         need(not any(row.get(key) for key in ('error', 'restoreError', 'cleanupError'))
              and row.get('cleanup', {}).get('restored') is True and row['cleanup'].get('desktopStateRestored') is True,
              'native fixture cleanup failed')
-    need(processes.get('schema') == 1 and processes.get('version') == VERSION and processes.get('platform') == platform
+    need(processes.get('schema') == 1 and processes.get('version') == version_for(facts.get('platform')) and processes.get('platform') == platform
          and processes.get('arch') == arch and processes.get('profile') == facts['profile']
          and absolute_path(processes.get('executable', '')).is_absolute()
          and re.fullmatch('[a-f0-9]{64}', processes.get('executableSha256', ''))
@@ -477,7 +482,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         name = 'mouse-644-filters-' + theme + '.png'
         filter_ui(captures[name].get('ui', {}), theme, persisted)
         R.shell_capture(bound, captures[name], name, '#settings-dialog')
-    return {'schema': 1, 'version': VERSION, 'ok': True, 'platform': facts['platform'], 'arch': facts['arch'],
+    return {'schema': 1, 'version': version_for(facts.get('platform')), 'ok': True, 'platform': facts['platform'], 'arch': facts['arch'],
             'processes': {'writePid': facts['pid'], 'readPid': restart['pid']}, 'nativeCaptures': list(CAPTURES),
             'checks': list(TOKENS), 'liveGitHubVerified': False, 'physicalUserDeviceVerified': False,
             'artifacts': sorted(artifacts.values(), key=lambda item: item['file'])}

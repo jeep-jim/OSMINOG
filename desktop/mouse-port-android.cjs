@@ -1,0 +1,367 @@
+'use strict';
+
+const {EventEmitter} = require('node:events');
+const {spawn: nativeSpawn} = require('node:child_process');
+const {createConnection} = require('node:net');
+const fs = require('node:fs/promises');
+const {constants} = require('node:fs');
+const {homedir} = require('node:os');
+const path = require('node:path');
+const {createHash, randomBytes} = require('node:crypto');
+const P = require('./mouse-port-scrcpy.cjs');
+
+const SERVER_SHA = '764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536';
+const SERVER_BYTES = 733930;
+const MAX_PENDING_FRAMES = 12, MAX_PENDING_BYTES = 16 * 1024 * 1024;
+const SERIAL = /^[A-Za-z0-9_.:=+-]{1,200}$/;
+const QUALITY = Object.freeze({economy: {maxSize: 1024, bitRate: 2_000_000, maxFps: 30}, balanced: {maxSize: 1600, bitRate: 6_000_000, maxFps: 60}, detail: {maxSize: 2560, bitRate: 12_000_000, maxFps: 60}});
+function fail(message) { return Error(message); }
+function shellQuote(value) { return "'" + String(value).replace(/'/g, "'\\''") + "'"; }
+function safeURL(value) { const u = new URL(value); if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password || u.href.length > 8192) throw fail('Недопустимая ссылка.'); return u.href; }
+function parseDevices(output) {
+  if (typeof output !== 'string' || !/^List of devices attached\s*$/m.test(output)) throw fail('ADB не вернул список устройств.');
+  const rows = [], ids = new Set();
+  for (const line of output.split(/\r?\n/)) {
+    const fields = line.trim().split(/\s+/), serial = fields[0], state = fields[1];
+    if (!SERIAL.test(serial || '') || !['device', 'offline', 'unauthorized', 'no'].includes(state)) continue;
+    if (ids.has(serial)) throw fail('ADB вернул неоднозначное устройство.'); ids.add(serial);
+    const model = fields.find(value => value.startsWith('model:'))?.slice(6).replace(/_/g, ' ').slice(0, 80) || 'Android';
+    rows.push({id: serial, name: model, state: state === 'no' ? 'permission-denied' : state, authorized: state === 'device'});
+    if (rows.length > 100) throw fail('Слишком много устройств ADB.');
+  }
+  return rows;
+}
+
+class AdbRunner {
+  constructor({spawn = nativeSpawn, setTimer = setTimeout, clearTimer = clearTimeout, env = process.env} = {}) {
+    Object.assign(this, {spawn, setTimer, clearTimer}); this.env = {...env};
+    for (const key of ['ADB_TRACE', 'ADB_SERVER_SOCKET', 'ANDROID_ADB_SERVER_ADDRESS', 'ANDROID_ADB_SERVER_PORT']) delete this.env[key];
+    this.children = new Set();
+  }
+  run(executable, args, {signal, timeout = 10000, maxBytes = 65536} = {}) {
+    if (signal?.aborted) return Promise.reject(fail('Операция Android отменена.'));
+    return new Promise((resolve, reject) => {
+      let child, done = false, closed = false, total = 0, out = [], err = [], timer, killTimer;
+      const finish = (error, value) => {
+        if (done) return; done = true; this.clearTimer(timer); signal?.removeEventListener('abort', cancel);
+        out = []; err = []; error ? reject(error) : resolve(value);
+      };
+      const kill = error => {
+        if (done) return;
+        finish(error);
+        try { child?.stdin?.destroy(); child?.kill('SIGTERM'); } catch {}
+        if (child && !closed) { killTimer = this.setTimer(() => { if (!closed) { try { child.kill('SIGKILL'); } catch {} } }, 250); killTimer?.unref?.(); }
+      };
+      const cancel = () => kill(fail('Операция Android отменена.'));
+      const collect = (target, chunk) => { if (done) return; total += chunk.length; if (total > maxBytes) return kill(fail('Ответ ADB превышает допустимый размер.')); target.push(Buffer.from(chunk)); };
+      try {
+        child = this.spawn(executable, args, {shell: false, stdio: ['ignore', 'pipe', 'pipe'], env: {...this.env}, windowsHide: true});
+        this.children.add(child);
+        child.stdout.on('data', value => collect(out, value)); child.stderr.on('data', value => collect(err, value));
+        child.stdout.on('error', () => kill(fail('Не удалось прочитать ответ ADB.'))); child.stderr.on('error', () => kill(fail('Не удалось прочитать ответ ADB.')));
+        child.once('error', () => kill(fail('Не удалось запустить ADB.')));
+        child.once('close', (code, termSignal) => {
+          closed = true; this.children.delete(child); this.clearTimer(killTimer);
+          if (done) return;
+          if (code !== 0 || termSignal) {
+            const signatureMismatch = /INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures?.*do not match/i.test(Buffer.concat([...out, ...err]).toString('utf8'));
+            finish(fail(signatureMismatch ? 'Компаньон подписан другим Mac. Автоматическая замена и удаление данных отключены.' : 'Команда ADB не выполнена. Проверьте подключение и разрешение на телефоне.'));
+          }
+          else finish(null, {stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8')});
+        });
+        signal?.addEventListener('abort', cancel, {once: true});
+        timer = this.setTimer(() => kill(fail('Android не ответил вовремя.')), timeout);
+        if (signal?.aborted) cancel();
+      } catch { kill(fail('Не удалось запустить ADB.')); }
+    });
+  }
+}
+
+async function findTools({resourcesPath = process.resourcesPath, runner = new AdbRunner(), home = homedir(), files = fs} = {}) {
+  const roots = [resourcesPath && path.join(resourcesPath, 'port-tools'), '/opt/homebrew/bin', '/usr/local/bin', path.join(home, 'Library/Android/sdk/platform-tools')].filter(Boolean);
+  let adb;
+  for (const root of roots) {
+    const candidate = path.join(root, 'adb');
+    try {
+      await files.access(candidate, constants.X_OK);
+      const value = await runner.run(candidate, ['version'], {timeout: 5000, maxBytes: 8192});
+      if (/^Android Debug Bridge version 1\.0\.41\s*$/m.test(value.stdout)) { adb = candidate; break; }
+    } catch {}
+  }
+  if (!adb) throw fail('Не найден поддерживаемый ADB. Переустановите полный пакет Mouse для Mac.');
+  const servers = [resourcesPath && path.join(resourcesPath, 'port-tools/scrcpy-server.jar'), '/opt/homebrew/share/scrcpy/scrcpy-server', '/usr/local/share/scrcpy/scrcpy-server'].filter(Boolean);
+  let server;
+  for (const candidate of servers) {
+    try {
+      const stat = await files.lstat(candidate);
+      if (!stat.isFile() || stat.size !== SERVER_BYTES) continue;
+      const data = await files.readFile(candidate);
+      if (data.length === SERVER_BYTES && createHash('sha256').update(data).digest('hex') === SERVER_SHA) { server = candidate; break; }
+    } catch {}
+  }
+  if (!server) throw fail('Не найден проверенный сервер scrcpy 5.0.1. Переустановите полный пакет Mouse.');
+  return {adb, server, version: P.VERSION};
+}
+
+class AndroidPort extends EventEmitter {
+  constructor({runner = new AdbRunner(), resolveTools, connect = createConnection, random = randomBytes,
+    now = Date.now, setTimer = setTimeout, clearTimer = clearTimeout, resourcesPath = process.resourcesPath} = {}) {
+    super(); Object.assign(this, {runner, dial: connect, random, now, setTimer, clearTimer});
+    this.resolveTools = resolveTools || (() => findTools({resourcesPath, runner}));
+    this.session = null; this.disposed = false; this.generation = 0; this.tools = null;
+  }
+  async devices() {
+    if (this.disposed) throw fail('Порт закрыт.');
+    const tools = await this.resolveTools();
+    const value = await this.runner.run(tools.adb, ['devices', '-l'], {timeout: 10000});
+    if (this.disposed) throw fail('Порт закрыт.');
+    this.tools = tools; return {devices: parseDevices(value.stdout), version: tools.version};
+  }
+  _current(s) { return !this.disposed && this.session === s && !s.abort.signal.aborted; }
+  _assert(s) { if (!this._current(s)) throw fail('Сеанс Android уже изменился.'); }
+  async _run(s, args, options) { this._assert(s); const out = await this.runner.run(s.tools.adb, ['-s', s.serial, ...args], {...options, signal: s.abort.signal}); this._assert(s); return out; }
+  async _removeForward(s, port) {
+    if (!s.forwards.delete(port)) return;
+    await this.runner.run(s.tools.adb, ['-s', s.serial, 'forward', '--remove', 'tcp:' + port], {timeout: 3000});
+  }
+  async _forward(s, target) {
+    this._assert(s);
+    // Let this bounded allocation return its exact local port even if the user
+    // cancels meanwhile. Aborting after adb created it would lose ownership.
+    const result = await this.runner.run(s.tools.adb, ['-s', s.serial, 'forward', 'tcp:0', target], {timeout: 5000});
+    const port = Number(result.stdout.trim()); if (!Number.isInteger(port) || port < 1 || port > 65535) throw fail('ADB не создал локальный канал.');
+    s.forwards.add(port);
+    if (!this._current(s)) { await this._removeForward(s, port).catch(() => {}); this._assert(s); }
+    return port;
+  }
+  _emitVideo(s, value) {
+    if (!this._current(s)) return;
+    const sequence = ++s.sequence;
+    const size = value.data?.length || 0;
+    s.pending.set(sequence, size); s.pendingBytes += size;
+    if (s.pendingBytes > MAX_PENDING_BYTES || s.pending.size > 64) return void this._fail(s, fail('Отображение Android не успевает принимать видео.'));
+    if (s.pending.size >= MAX_PENDING_FRAMES || s.pendingBytes >= MAX_PENDING_BYTES / 2) s.video?.pause();
+    this.emit('video', {captureId: s.captureId, sequence, ...value});
+  }
+  async connectDevice({deviceId, captureId, quality = 'balanced'}) {
+    if (this.disposed || !SERIAL.test(deviceId || '') || typeof captureId !== 'string' || !captureId || !Object.hasOwn(QUALITY, quality)) throw fail('Недопустимое подключение Android.');
+    const generation = this.generation + 1;
+    await this.stop('replaced');
+    if (this.disposed || generation !== this.generation) throw fail('Подключение Android отменено.');
+    const tools = await this.resolveTools();
+    if (this.disposed || generation !== this.generation) throw fail('Подключение Android отменено.');
+    const s = {serial: deviceId, captureId, quality, tools, abort: new AbortController(), generation,
+      scid: (this.random(4).readUInt32BE(0) & 0x7fffffff).toString(16).padStart(8, '0'),
+      port: null, forwards: new Set(), child: null, childClosed: false, video: null, control: null, sequence: 0, pending: new Map(), pendingBytes: 0,
+      width: 0, height: 0, touch: null, inputSequence: 0, clipboardSequence: 0n, clipboardWaits: new Map(), clipboardRead: null, started: this.now(), stopped: false};
+    this.session = s;
+    s.remote = '/data/local/tmp/mouse-port-' + s.scid + '.jar';
+    try {
+      const list = await this._run(s, ['devices', '-l']);
+      if (!parseDevices(list.stdout).some(d => d.id === s.serial && d.authorized)) throw fail('Разрешите этому Mac отладку на выбранном Android.');
+      await this._run(s, ['push', tools.server, s.remote], {timeout: 20000});
+      s.port = await this._forward(s, 'localabstract:scrcpy_' + s.scid); this._assert(s);
+      this._startServer(s);
+      const video = await this._openVideo(s); this._assert(s); s.video = video.socket;
+      const reader = new P.VideoReader(); s.reader = reader;
+      reader.on('device', value => { if (this._current(s)) this.emit('device', {captureId, name: value.name}); });
+      reader.on('session', value => {
+        if (!this._current(s)) return;
+        this._cancelTouch(s); s.width = value.width; s.height = value.height;
+        this._emitVideo(s, {type: 'session', width: s.width, height: s.height});
+      });
+      reader.on('packet', value => this._emitVideo(s, value));
+      video.socket.on('data', value => { try { reader.push(value); } catch (e) { void this._fail(s, e); } });
+      this._watchSocket(s, video.socket);
+      reader.push(video.initial);
+      s.control = await this._openControl(s); this._assert(s);
+      const controlReader = new P.DeviceReader(); s.controlReader = controlReader;
+      controlReader.on('clipboard', ({text}) => {
+        const waiter = s.clipboardRead; if (!this._current(s) || !waiter) return;
+        s.clipboardRead = null; this.clearTimer(waiter.timer); waiter.resolve({text});
+      });
+      controlReader.on('clipboard-ack', ({sequence}) => {
+        const waiter = s.clipboardWaits.get(sequence); if (!this._current(s) || !waiter) return;
+        s.clipboardWaits.delete(sequence); this.clearTimer(waiter.timer); waiter.resolve({acknowledged: true});
+      });
+      s.control.on('data', value => { try { controlReader.push(value); } catch (e) { void this._fail(s, e); } });
+      this._watchSocket(s, s.control);
+      s.control.resume();
+      video.socket.resume();
+      this.emit('connected', {captureId, deviceId, quality, version: P.VERSION});
+      return {deviceId, captureId, quality, version: P.VERSION};
+    } catch (error) { if (this.session === s) await this.stop('connect-failed'); throw error; }
+  }
+  _startServer(s) {
+    const q = QUALITY[s.quality];
+    const args = ['-s', s.serial, 'shell', 'CLASSPATH=' + s.remote, 'app_process', '/', 'com.genymobile.scrcpy.Server', P.VERSION,
+      'scid=' + s.scid, 'log_level=warn', 'video=true', 'video_codec=h264', 'audio=false', 'control=true', 'tunnel_forward=true',
+      'max_size=' + q.maxSize, 'video_bit_rate=' + q.bitRate, 'max_fps=' + q.maxFps,
+      'clipboard_autosync=false', 'cleanup=true', 'power_on=true', 'send_device_meta=true', 'send_dummy_byte=true', 'send_stream_meta=true', 'send_frame_meta=true'];
+    const child = this.runner.spawn(s.tools.adb, args, {shell: false, stdio: ['ignore', 'pipe', 'pipe'], env: {...this.runner.env}, windowsHide: true});
+    s.child = child;
+    // Keep neither typed text nor server diagnostics in product logs. Drain a
+    // bounded amount; unexpected unbounded output fails this owned process.
+    let output = 0;
+    const data = value => { output += value.length; if (output > 65536) void this._fail(s, fail('Сервер Android вернул слишком большой ответ.')); };
+    child.stdout.on('data', data); child.stderr.on('data', data);
+    child.stdout.on('error', () => void this._fail(s, fail('Канал сервера Android прерван.')));
+    child.stderr.on('error', () => void this._fail(s, fail('Канал сервера Android прерван.')));
+    child.once('error', () => void this._fail(s, fail('Не удалось запустить сервер Android.')));
+    child.once('close', () => { s.childClosed = true; if (this._current(s)) void this._fail(s, fail('Подключение Android завершено.')); });
+  }
+  _watchSocket(s, socket) {
+    socket.on('error', () => void this._fail(s, fail('Канал Android прерван.')));
+    socket.on('close', () => { if (this._current(s)) void this._fail(s, fail('Android отключён.')); });
+  }
+  _socket(s, firstByte = false) {
+    return new Promise((resolve, reject) => {
+      let finished = false, socket, timer;
+      const abort = () => done(fail('Подключение Android отменено.'));
+      const done = (error, initial) => {
+        if (finished) return; finished = true; this.clearTimer(timer); s.abort.signal.removeEventListener('abort', abort);
+        socket?.removeListener('error', onError); socket?.removeListener('close', onClose); socket?.removeListener('data', onData);
+        if (error) { socket?.destroy(); reject(error); } else resolve({socket, initial});
+      };
+      const onError = () => done(fail('Сервер Android ещё не готов.'));
+      const onClose = () => done(fail('Сервер Android ещё не готов.'));
+      const onData = data => { if (!data.length) return; socket.pause(); if (data[0] !== 0) return done(fail('Неверный ответ сервера Android.')); done(null, Buffer.from(data)); };
+      try {
+        this._assert(s); socket = this.dial({host: '127.0.0.1', port: s.port});
+        socket.on('error', () => {}); // Owned sockets must remain handled across the async handoff.
+        socket.once('error', onError); socket.once('close', onClose);
+        if (firstByte) socket.on('data', onData);
+        else socket.once('connect', () => { socket.pause(); done(null, null); });
+        timer = this.setTimer(() => done(fail('Сервер Android не ответил.')), 1500);
+        s.abort.signal.addEventListener('abort', abort, {once: true}); if (s.abort.signal.aborted) abort();
+      } catch (error) { done(error); }
+    });
+  }
+  async _openVideo(s) {
+    const deadline = this.now() + 10000;
+    while (this._current(s) && !s.childClosed && this.now() < deadline) {
+      try { return await this._socket(s, true); } catch (error) { this._assert(s); if (s.childClosed || this.now() >= deadline) throw error; }
+      await new Promise(resolve => this.setTimer(resolve, 100));
+    }
+    throw fail('Сервер Android не подключился.');
+  }
+  async _openControl(s) { const result = await this._socket(s); return result.socket; }
+  ack({captureId, sequence}) {
+    const s = this.session;
+    if (!s || s.captureId !== captureId || !Number.isSafeInteger(sequence) || sequence < 1 || sequence > s.sequence) return false;
+    for (const [id, size] of s.pending) if (id <= sequence) { s.pending.delete(id); s.pendingBytes -= size; }
+    if (s.pending.size < MAX_PENDING_FRAMES && s.pendingBytes < MAX_PENDING_BYTES / 2) s.video?.resume();
+    return true;
+  }
+  _write(s, value) {
+    this._assert(s); if (!s.control || s.control.destroyed || s.control.writableLength + value.length > 262144) throw fail('Канал управления Android занят.');
+    s.control.write(value); return {queued: true};
+  }
+  _cancelTouch(s) {
+    if (!s.touch) return;
+    const position = s.touch; s.touch = null;
+    try { if (!s.control?.destroyed) s.control.write(P.touch({...position, action: 'cancel'})); } catch {}
+  }
+  input(args) {
+    const s = this.session;
+    if (!s || args.captureId !== s.captureId || !Number.isSafeInteger(args.sequence) || args.sequence <= s.inputSequence) throw fail('Управление относится к другому сеансу.');
+    this._assert(s);
+    let result;
+    if (args.kind === 'key') {
+      if (!['back', 'home', 'recents', 'sleep', 'wake', 'enter', 'backspace'].includes(args.key)) throw fail('Недопустимая клавиша Android.');
+      this._write(s, P.key(args.key, true)); result = this._write(s, P.key(args.key, false));
+    } else if (args.kind === 'touch') {
+      if (args.width !== s.width || args.height !== s.height || args.action === 'down' && s.touch || args.action !== 'down' && !s.touch) throw fail('Размер или жест Android уже изменился.');
+      const value = P.touch(args); result = this._write(s, value);
+      s.touch = args.action === 'up' || args.action === 'cancel' ? null : {x: args.x, y: args.y, width: args.width, height: args.height};
+    } else if (args.kind === 'text') result = this._write(s, P.text(args.text));
+    else throw fail('Недопустимый ввод Android.');
+    s.inputSequence = args.sequence;
+    return result;
+  }
+  clipboard({captureId, direction, text, paste = false, copySelection = false}) {
+    const s = this.session;
+    if (!s || s.captureId !== captureId) return Promise.reject(fail('Буфер обмена относится к другому сеансу.'));
+    this._assert(s);
+    if (direction === 'read') {
+      if (s.clipboardRead) return Promise.reject(fail('Чтение буфера уже выполняется.'));
+      return new Promise((resolve, reject) => {
+        const waiter = {resolve, reject, timer: null}; s.clipboardRead = waiter;
+        waiter.timer = this.setTimer(() => { if (s.clipboardRead === waiter) { s.clipboardRead = null; reject(fail('Android не предоставил буфер обмена.')); } }, 5000);
+        try { this._write(s, P.getClipboard(copySelection)); } catch (error) { this.clearTimer(waiter.timer); s.clipboardRead = null; reject(error); }
+      });
+    }
+    if (direction !== 'write') return Promise.reject(fail('Недопустимое направление буфера обмена.'));
+    if (s.clipboardWaits.size >= 4) return Promise.reject(fail('Дождитесь подтверждения буфера обмена.'));
+    const sequence = ++s.clipboardSequence;
+    const payload = P.clipboard(text, sequence, paste);
+    return new Promise((resolve, reject) => {
+      const waiter = {resolve, reject, timer: null}; s.clipboardWaits.set(sequence, waiter);
+      waiter.timer = this.setTimer(() => { if (s.clipboardWaits.delete(sequence)) reject(fail('Android не подтвердил буфер обмена.')); }, 5000);
+      try { this._write(s, payload); } catch (error) { this.clearTimer(waiter.timer); s.clipboardWaits.delete(sequence); reject(error); }
+    });
+  }
+  async openURL({captureId, url}) {
+    const s = this.session; if (!s || s.captureId !== captureId) throw fail('Ссылка относится к другому сеансу.');
+    const value = safeURL(url);
+    const result = await this._run(s, ['shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', shellQuote(value)], {timeout: 10000});
+    if (/\b(?:Error|Exception):/i.test(result.stdout + '\n' + result.stderr)) throw fail('Android не принял ссылку.');
+    return {requested: true};
+  }
+  companionBridge(captureId) {
+    const s = this.session; if (!s || s.captureId !== captureId) throw fail('Компаньон относится к другому Android.');
+    this._assert(s);
+    const forwards = new Set();
+    return {
+      launch: async () => {
+        const result = await this._run(s, ['shell', 'am', 'start', '-n', 'black.mouse.port/.MainActivity'], {timeout: 10000});
+        if (/\b(?:Error|Exception):/i.test(result.stdout + '\n' + result.stderr)) throw fail('Установите компаньон Port на телефоне.');
+      },
+      forward: async () => {
+        const port = await this._forward(s, 'tcp:37547');
+        forwards.add(port); return port;
+      },
+      removeForward: async port => {
+        if (!forwards.delete(port)) return;
+        await this._removeForward(s, port);
+      },
+    };
+  }
+  async installCompanion({captureId, signedApk}) {
+    const s = this.session; if (!s || s.captureId !== captureId || typeof signedApk !== 'string' || !path.isAbsolute(signedApk)) throw fail('Недопустимый пакет компаньона.');
+    const result = await this._run(s, ['install', '-r', signedApk], {timeout: 60000});
+    const output = result.stdout + '\n' + result.stderr;
+    if (/INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures?.*do not match/i.test(output)) throw fail('Компаньон на телефоне подписан другим Mac. Автоматическая замена и удаление данных отключены.');
+    if (!/^Success\s*$/m.test(output)) throw fail('Android не подтвердил установку компаньона. Проверьте разрешение установки на телефоне.');
+    return {installed: true};
+  }
+  async _fail(s, error) {
+    if (!this._current(s)) return;
+    const stopping = this.stop('error');
+    this.emit('fault', {captureId: s.captureId, message: error.message});
+    await stopping;
+  }
+  async stop(reason = 'user') {
+    const s = this.session; this.generation++;
+    if (!s) return false;
+    this.session = null; s.stopped = true;
+    this._cancelTouch(s); s.abort.abort(); s.video?.destroy(); s.control?.destroy(); s.reader?.end(); s.controlReader?.end();
+    const error = fail('Подключение Android завершено.');
+    if (s.clipboardRead) { this.clearTimer(s.clipboardRead.timer); s.clipboardRead.reject(error); s.clipboardRead = null; }
+    for (const waiter of s.clipboardWaits.values()) { this.clearTimer(waiter.timer); waiter.reject(error); } s.clipboardWaits.clear(); s.pending.clear();
+    if (s.child && !s.childClosed) {
+      try { s.child.kill('SIGTERM'); } catch {}
+      const child = s.child;
+      const timer = this.setTimer(() => { if (!s.childClosed) { try { child.kill('SIGKILL'); } catch {} } }, 500); timer?.unref?.();
+      child.once('close', () => this.clearTimer(timer));
+    }
+    const cleanup = [];
+    for (const port of [...s.forwards]) cleanup.push(this._removeForward(s, port).catch(() => {}));
+    if (s.remote) cleanup.push(this.runner.run(s.tools.adb, ['-s', s.serial, 'shell', 'rm', '-f', s.remote], {timeout: 3000}).catch(() => {}));
+    this.emit('ended', {captureId: s.captureId, reason});
+    await Promise.all(cleanup); return true;
+  }
+  async dispose() { if (this.disposed) return; this.disposed = true; await this.stop('disposed'); this.removeAllListeners(); }
+}
+
+module.exports = {AndroidPort, AdbRunner, findTools, parseDevices, safeURL, shellQuote, QUALITY, SERVER_SHA, SERVER_BYTES};

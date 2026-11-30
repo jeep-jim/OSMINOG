@@ -24,7 +24,7 @@ def native_input(selector='#theme-button', platform='darwin'):
 def envelope(platform='darwin'):
     captures = [{'filename': name, 'pid': 202 if name in S.CAPTURES[-2:] else 101} for name in S.CAPTURES]
     arch = 'x64' if platform == 'win32' else 'arm64'
-    facts = {'schema': 1, 'version': S.VERSION, 'platform': platform, 'arch': arch, 'packaged': True,
+    facts = {'schema': 1, 'version': S.version_for(platform), 'platform': platform, 'arch': arch, 'packaged': True,
              'physicalUserDeviceVerified': False, 'profile': r'C:\owned\profile' if platform == 'win32' else '/owned/profile', 'pid': 101, 'writePid': 101,
              'phase': 'read', 'ok': True, 'writeComplete': True, 'awaitingRestart': False,
              'cleanup': {'restored': True, 'desktopStateRestored': True}, 'captures': captures,
@@ -34,7 +34,7 @@ def envelope(platform='darwin'):
     written = {**copy.deepcopy(facts), 'phase': 'write', 'ok': False, 'awaitingRestart': True, 'captures': captures[:-2]}
     written.pop('restart')
     raw = {'mouse-644-sync.json': serialized(facts), 'mouse-644-sync-write.json': serialized(written)}
-    processes = {'schema': 1, 'version': S.VERSION, 'platform': platform, 'arch': arch,
+    processes = {'schema': 1, 'version': S.version_for(platform), 'platform': platform, 'arch': arch,
                  'profile': facts['profile'], 'executable': r'C:\owned\Mouse Browser.exe' if platform == 'win32' else '/owned/Mouse Browser', 'executableSha256': 'a' * 64,
                  'reportSha256': S.sha(raw['mouse-644-sync.json'])}
     for phase, pid, marker, report in (('write', 101, 'MOUSE_644_SYNC_WRITE_PASS', 'mouse-644-sync-write.json'),

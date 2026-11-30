@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const {readNativeSidebar,nativeSidebarReceipt,sidebarClickTarget,sidebarReadiness,clickNativeSidebar}=require('./mouse-632-native-sidebar.cjs');
 
 function fixture({clip=false}={}){
@@ -77,6 +77,48 @@ test('a failed OS driver is called once and keeps failure receipts',async()=>{
 
 test('the actual renderer observer reads target and sidebar together without UI operations',()=>{
  const target={isConnected:true},sidebar={open:true,isConnected:true,contains:value=>value===target,matches:selector=>selector===':modal'?false:assert.fail(selector),getBoundingClientRect:()=>({x:440,y:44,width:760,height:742,right:1200,bottom:786})},input={timeOrigin:123000};
- const context=vm.createContext({document:{querySelector:selector=>selector==='#settings-dialog'?sidebar:target,hasFocus:()=>true,visibilityState:'visible'},performance:{now:()=>10,timeOrigin:123000},innerWidth:1200,innerHeight:820,__mouse632DocumentInput:{snapshot:()=>input},hit:element=>{assert.equal(element,target);return{ready:true,x:536,y:615};}});
+ const context=vm.createContext({document:{body:{classList:{contains:()=>false}},querySelector:selector=>selector==='#settings-dialog'?sidebar:target,hasFocus:()=>true,visibilityState:'visible'},performance:{now:()=>10,timeOrigin:123000},innerWidth:1200,innerHeight:820,__mouse632DocumentInput:{snapshot:()=>input},hit:element=>{assert.equal(element,target);return{ready:true,x:536,y:615};}});
  const result=vm.runInContext('('+sidebarClickTarget.toString()+')("#documents-button",hit)',context);assert.equal(result.connected,true);assert.equal(result.insideSidebar,true);assert.equal(result.sidebar.modal,false);assert.equal(result.input,input);assert.equal(result.point.x,536);
+});
+
+function overlayFixture({platform='darwin',version='6.0.47',clip=false}={}){
+ const f=fixture({clip}),load=(name,dependencies={})=>{const module={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,name),'utf8'),{module,exports:module.exports,require:name=>dependencies[name]||require(name),process:{platform},performance});return module.exports;};
+ const readback=load('mouse-647-settings-overlay-readback.cjs'),subject=load('mouse-632-native-sidebar.cjs',{'./mouse-647-settings-overlay-readback.cjs':readback});
+ Object.assign(f.native,{version,windowVisible:true,rootVisible:true,overlayVisible:true,shellDestroyed:false,overlayBounds:{x:0,y:0,width:1200,height:820}});
+ f.ctx.app={getVersion:()=>f.native.version};f.win.id=1;f.win.isVisible=()=>f.native.windowVisible;f.shell.isDestroyed=()=>f.native.shellDestroyed;
+ f.win.contentView.getVisible=()=>f.native.rootVisible;
+ f.win.mouseShellView={webContents:f.shell,getVisible:()=>f.native.overlayVisible,getBounds:()=>({...f.native.overlayBounds})};
+ f.win.contentView.children.push(f.win.mouseShellView);f.dom.settingsOverlayOpen=true;
+ f.read=()=>subject.readNativeSidebar(f.ctx);f.owner=f.read().owner;
+ f.verdict=()=>subject.sidebarReadiness(f.dom,f.read(),f.owner,f.dom.timeOrigin);
+ return f;
+}
+
+test('Mac47 overlay keeps overlapping live pages and posts one native click only with the actual front shell',async()=>{
+ for(const clip of [false,true]){
+  const f=overlayFixture({clip});if(clip)f.native.viewBounds={x:0,y:0,width:1000,height:700};
+  const before=structuredClone({bounds:f.native.viewBounds,parent:f.native.parentBounds}),roots=f.win.contentView.children.slice();
+  assert.equal(f.verdict().ready,true);assert.equal(f.verdict().coveringCount,1);
+  const d=driver(f);await d.run();assert.equal(d.posts.length,1);assert.equal(d.reads,1);assert.equal(d.posts[0].point.x,536);
+  assert.deepEqual({bounds:f.native.viewBounds,parent:f.native.parentBounds},before);assert.deepEqual(f.win.contentView.children,roots);
+  const proof=d.report.samples.at(-1).native.settingsOverlay;assert.equal(proof.sameContents,true);assert.equal(proof.shellWebContentsId,1);assert.equal(proof.surfaceWebContentsId,1);assert.equal(proof.shellIndex,proof.childCount-1);
+ }
+});
+
+test('Mac47 overlay readiness rejects hidden, detached, stale-owner, partial or reordered shell surfaces',()=>{
+ const changes=[f=>{f.dom.settingsOverlayOpen=false;},f=>{f.native.windowVisible=false;},f=>{f.native.rootVisible=false;},f=>{f.native.overlayVisible=false;},f=>{f.native.shellDestroyed=true;},f=>{f.native.overlayBounds.width--;},f=>{f.native.overlayBounds.x=1;},f=>{f.win.contentView.children.reverse();},f=>{f.win.contentView.children.pop();},f=>{f.win.contentView.children.push({});},f=>{f.win.mouseShellView.webContents={...f.shell};},f=>{f.win.mouseShellView.getBounds=()=>{throw Error('Destroyed view');};},f=>{f.win.mouseShellView={...f.win.mouseShellView};}];
+ for(const change of changes){const f=overlayFixture();change(f);assert.equal(f.verdict().ready,false);}
+});
+
+test('Mac47 native order or shell identity changing between readiness and DOWN prevents the click',async()=>{
+ for(const change of [f=>f.win.contentView.children.reverse(),f=>{f.win.mouseShellView={...f.win.mouseShellView};},f=>{f.native.overlayVisible=false;}]){
+  const f=overlayFixture(),d=driver(f,{afterUntil:()=>change(f)});await assert.rejects(d.run(),/changed before DOWN/);assert.equal(d.posts.length,0);assert.equal(d.report.clickRequested,false);
+ }
+});
+
+test('a renderer overlay flag cannot enable the Mac47 native exemption on other platforms or versions',()=>{
+ for(const options of [{platform:'win32'},{platform:'linux'},{version:'6.0.46'},{version:'6.0.48'}]){
+  const f=overlayFixture(options);assert.equal(f.read().state.settingsOverlay,null);assert.equal(f.verdict().ready,false);assert.equal(f.verdict().reason,'native child covers the sidebar');
+  f.native.viewBounds.width=400;assert.equal(f.verdict().ready,true,'The retained non-overlap path remains valid');
+ }
 });

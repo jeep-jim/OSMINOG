@@ -20,6 +20,11 @@ test('Windows updater probe starts from the actual published645 source',()=>{
  assert.equal(receipt.status,'PUBLIC_VERIFIED');assert.deepEqual(D.versionFor('win32'),{from:receipt.version,to:'6.0.46',source:receipt.source.head});
 });
 
+test('Mac47 updater starts from exact published646 harness source',()=>{
+ const receipt=require('../docs/desktop/evidence/mouse646-public-release.json');
+ assert.equal(receipt.status,'PUBLISHED_AND_VERIFIED');assert.deepEqual(D.versionFor('darwin'),{from:receipt.version,to:'6.0.47',source:receipt.sourceProvenance.publishedMac.source});
+});
+
 test('the current packaged updater is byte-identical to the published636 module pinned by the probe',()=>{
  const bytes=sync.readFileSync(path.join(__dirname,'../desktop/mouse-update.cjs'));
  assert.equal(crypto.createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex'),D.UPDATER_BLOB);

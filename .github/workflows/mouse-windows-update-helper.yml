@@ -13,6 +13,8 @@ env:
   MOUSE_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
   helper-build:
+    # Owner request: do not build Windows helpers for the Mac-only Mouse47 PR.
+    if: github.event_name != 'pull_request' || github.head_ref != 'mouse/macos-47'
     # Compile once with the supported VS2022 toolchain. The helper tests use
     # only Node built-ins and this addon; no Electron or Agent npm tree is needed.
     runs-on: windows-2022
@@ -88,6 +90,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   helper-verify:
+    if: github.event_name != 'pull_request' || github.head_ref != 'mouse/macos-47'
     needs: helper-build
     strategy:
       fail-fast: false

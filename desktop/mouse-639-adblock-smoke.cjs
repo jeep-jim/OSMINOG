@@ -1,9 +1,10 @@
 'use strict';
+const {readSettingsOverlay,settingsOverlayFront}=require('./mouse-647-settings-overlay-readback.cjs');
 // Installed-process acceptance against owned HTTP pages and explicitly
 // synthetic cached lists. This never claims to test the live EasyList content.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
 const {randomUUID,createHash}=require('node:crypto');
-const VERSION='6.0.46',REPORT='mouse-639-adblock.json',PREFIX='/mouse-adblock-fixture/';
+const VERSION=process.platform==='darwin'?'6.0.47':'6.0.46',REPORT='mouse-639-adblock.json',PREFIX='/mouse-adblock-fixture/';
 const SCRIPT={allowed:'/* Mouse639 owned allowed script */ globalThis.mouse639.executed.allowed++;',advertising:'/* Mouse639 owned advertising script */ globalThis.mouse639.executed.advertising++;'};
 const COLORS={allowed:[42,178,93],advertising:[235,158,43],blocked:[200,65,85]};
 const sha=value=>createHash('sha256').update(value).digest('hex');
@@ -51,7 +52,7 @@ function settingsCaptureReadback(readSettings){
  // A disabled private checkbox is still visible evidence. This readback must
  // not use nativeHitTarget(), which deliberately rejects disabled controls.
  const visible=ui.open&&input.isConnected&&b.width>0&&b.height>0&&style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)>0&&inside(panelBounds)&&inside(bodyBounds)&&inside({x:0,y:0,width:innerWidth,height:innerHeight})&&!!hit&&input.contains(hit);
- return{ui,panel:panelBounds,body:bodyBounds,scroll:{x:body.scrollLeft,y:body.scrollTop},style:{opacity:style.opacity,background:style.backgroundColor,thumbTransform:thumb.transform},visible};
+ return{ui,panel:panelBounds,body:bodyBounds,scroll:{x:body.scrollLeft,y:body.scrollTop},style:{opacity:style.opacity,background:style.backgroundColor,thumbTransform:thumb.transform},visible,settingsOverlayOpen:document.body.classList.contains('settings-overlay-open')};
 }
 function settingsGuestOverlaps(pages,children,panel){
  const overlaps=[];
@@ -73,8 +74,11 @@ function settingsPixelContrast(pixels,size,mapping,bounds){
  return{contrast:Math.max(...shades)-Math.min(...shades),opaque,shades};
 }
 function settingsFrameAcceptance(before,after,pixelReadback){
- const stable=before.snapshot.visible&&after.snapshot.visible&&JSON.stringify(before.snapshot)===JSON.stringify(after.snapshot),nativeClear=before.guests.length===0&&after.guests.length===0;
+ const stable=before.snapshot.visible&&after.snapshot.visible&&JSON.stringify(before.snapshot)===JSON.stringify(after.snapshot)&&JSON.stringify(before.settingsOverlay)===JSON.stringify(after.settingsOverlay),nativeClear=settingsNativeClear(before)&&settingsNativeClear(after);
  return{stable,nativeClear,...pixelReadback,accepted:stable&&nativeClear&&pixelReadback.opaque&&pixelReadback.contrast>=20};
+}
+function settingsNativeClear(value){
+ return value.settingsOverlay?settingsOverlayFront(value.settingsOverlay,value.snapshot.settingsOverlayOpen):value.guests.length===0;
 }
 function assertPage(value,counts,blocked){
  assert.deepEqual(value.attempted,{allowed:1,advertising:1});assert.deepEqual(value.executed,{allowed:1,advertising:blocked?0:1});
@@ -111,7 +115,8 @@ async function run(ctx){
  }
  async function readSettingsCapture(){
   const snapshot=await js(`(${settingsCaptureReadback.toString()})(${settingsReadback.toString()})`),workspace=privateMode.current?.browser||browser;
-  return{snapshot,guests:settingsGuestOverlaps([...workspace.tabs.values(),...workspace.providers.values()],win.contentView.children,snapshot.panel)};
+  const children=win.contentView.children;
+  return{snapshot,guests:settingsGuestOverlaps([...workspace.tabs.values(),...workspace.providers.values()],children,snapshot.panel),settingsOverlay:readSettingsOverlay({app,win},children)};
  }
  async function capture(name,{probes=[],settings=false}={}){
   const filename='mouse-639-adblock-'+phase+'-'+name+'.png';assert.match(filename,/^mouse-639-adblock-[a-z0-9-]+\.png$/);
@@ -120,7 +125,7 @@ async function run(ctx){
    let beforeUI=null,preparation=null;
    if(settings){
     preparation={reads:0,first:null};let previous=null;
-    try{await until(async()=>{const next=await readSettingsCapture();preparation.reads++;preparation.first??=next;const stable=previous&&JSON.stringify(previous.snapshot)===JSON.stringify(next.snapshot);previous=next;beforeUI=next;if(stable&&next.snapshot.visible&&next.guests.length===0)return true;await fixture.frame();return false;},'visible stable settings sidebar');}
+    try{await until(async()=>{const next=await readSettingsCapture();preparation.reads++;preparation.first??=next;const stable=previous&&JSON.stringify(previous.snapshot)===JSON.stringify(next.snapshot)&&JSON.stringify(previous.settingsOverlay)===JSON.stringify(next.settingsOverlay);previous=next;beforeUI=next;if(stable&&next.snapshot.visible&&settingsNativeClear(next))return true;await fixture.frame();return false;},'visible stable settings sidebar');}
     catch(error){facts.uiCaptureFailure={name,preparation,last:beforeUI};throw error;}
    }
    const frame=await bounded(globalCapture.acquire(display),4500,'639 OS screen readback');assert.equal(frame.kind,'screen');assert.ok(frame.backend);
@@ -173,7 +178,7 @@ async function run(ctx){
  }
  async function togglePrivate(enabled){const input=await click('#private-button');await until(async()=>!!privateMode.current===enabled&&!privateMode.busy&&await ready(),'private context switch',20000);assert.equal(await js('MouseTest.model.privateMode'),enabled);return input;}
  try{
-  assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),VERSION);assert.equal(app.getName(),['darwin','win32'].includes(process.platform)&&app.getVersion()==='6.0.46'?'Mouse':'Mouse Browser');assert.ok(globalCapture&&adBlock&&privateMode);
+  assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),VERSION);assert.equal(app.getName(),['darwin','win32'].includes(process.platform)&&['6.0.46','6.0.47'].includes(app.getVersion())?'Mouse':'Mouse Browser');assert.ok(globalCapture&&adBlock&&privateMode);
   assert.ok([['darwin','arm64'],['win32','x64'],['linux','x64']].some(([platform,arch])=>platform===process.platform&&arch===process.arch));await until(ready,'initial shell ready',15000);
   if(read){facts=JSON.parse(await fs.readFile(REPORT,'utf8'));assert.equal(facts.version,VERSION);assert.equal(facts.awaitingRestart,true);assert.equal(facts.writeComplete,true);assert.notEqual(facts.pid,process.pid);assert.equal(facts.profile,path.resolve(app.getPath('userData')));}
   facts.profileIsolated=true;part={pid:process.pid,startedAt,budgetMs,inputs:[],captures:[],cases:[],changes:[],ui:[]};facts[read?'restart':'write']=part;
@@ -207,4 +212,4 @@ async function run(ctx){
  if(error){console.error('MOUSE_639_ADBLOCK_FAIL',error.stack);return exit(1);}console.log(read?'MOUSE_639_ADBLOCK_NATIVE_PASS':'MOUSE_639_ADBLOCK_WRITE_PASS');return exit(0);
 }
 module.exports=run;
-module.exports.fixtures={fixturePage,createHTTPFixture,pageReadback,settingsReadback,inputProbe,noraReadback,settingsCaptureReadback,settingsGuestOverlaps,settingsPixelContrast,settingsFrameAcceptance,assertPage,SCRIPT,COLORS,PREFIX,sha};
+module.exports.fixtures={fixturePage,createHTTPFixture,pageReadback,settingsReadback,inputProbe,noraReadback,settingsCaptureReadback,settingsGuestOverlaps,settingsPixelContrast,settingsFrameAcceptance,settingsNativeClear,assertPage,SCRIPT,COLORS,PREFIX,sha};

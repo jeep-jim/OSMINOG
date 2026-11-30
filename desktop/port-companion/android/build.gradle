@@ -1,0 +1,21 @@
+plugins {
+    id 'com.android.application' version '8.9.2' apply false
+}
+
+// This task executes the real production parser/crypto with the JDK, without
+// Android stubs, an emulator, or test credentials in the application package.
+tasks.register('compileProtocolTest', JavaCompile) {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+    source = files('app/src/main/java/black/mouse/port/Wire.java',
+            'app/src/main/java/black/mouse/port/SecurePeer.java',
+            'protocol-test/black/mouse/port/ProtocolTest.java')
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('protocol-test')
+    options.release = 11
+}
+tasks.register('protocolTest', JavaExec) {
+    dependsOn 'compileProtocolTest'
+    classpath = files(layout.buildDirectory.dir('protocol-test'))
+    mainClass = 'black.mouse.port.ProtocolTest'
+}

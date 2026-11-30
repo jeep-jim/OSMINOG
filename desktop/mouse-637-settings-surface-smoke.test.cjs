@@ -15,8 +15,9 @@ function splitSelectors(text){
 function expandIs(selector){
  const match=selector.match(/:is\(([^()]*)\)/);return match?splitSelectors(match[1]).flatMap(part=>expandIs(selector.replace(match[0],part))):[selector];
 }
-function cssScene({theme='dark',version='6.0.46',withoutSidebar=false,withoutGlass=false,changeCSS=(name,css)=>css}={}){
- const html={tag:'html',id:'',classes:[],attrs:{'data-theme':theme,'data-platform':'darwin'}},body={tag:'body',id:'',classes:[],attrs:{},parent:html};
+function cssScene({theme='dark',version='6.0.46',platform='darwin',overlay=version==='6.0.47'&&platform==='darwin',withoutSidebar=false,withoutGlass=false,changeCSS=(name,css)=>css}={}){
+ const html={tag:'html',id:'',classes:[],attrs:{'data-theme':theme,'data-platform':platform}},body={tag:'body',id:'',classes:overlay?['settings-overlay-open','sidebar-dimmed']:[],attrs:{},parent:html};
+ body.classList={contains:name=>body.classes.includes(name)};
  const workspace={tag:'main',id:'workspace',classes:[],attrs:{},parent:body},settings={tag:'dialog',id:'settings-dialog',classes:[],attrs:{open:''},parent:workspace},toolbar={tag:'header',id:'',classes:['toolbar'],attrs:{},parent:body};
  function simple(selector,node){
   if(!node)return false;let valid=true;
@@ -53,19 +54,20 @@ function cssScene({theme='dark',version='6.0.46',withoutSidebar=false,withoutGla
  }
  function variablesFor(node){const chain=[];while(node){chain.unshift(node);node=node.parent;}const variables=new Map();for(const item of chain)for(const [key,value]of declarations(item))if(key.startsWith('--'))variables.set(key,value);return variables;}
  function resolve(value,variables){for(let i=0;i<12&&value.includes('var(');i++)value=value.replace(/var\((--[\w-]+)\)/g,(_,name)=>{assert.ok(variables.has(name),'Actual CSS variable exists: '+name);return variables.get(name).value;});return value;}
- function style(node){
-  assert.ok(node===settings||node===toolbar,'Readback targets the actual Settings and toolbar nodes');
+ function style(node,pseudo=''){
+  assert.ok(node===settings||node===toolbar||node===body&&pseudo==='::after','Readback targets the actual Settings, toolbar and backdrop nodes');
   const values=new Map();
   function put(key,value,weight){if(weight>=(values.get(key)?.weight??-1))values.set(key,{value,weight});}
-  for(const rule of rules)if(matches(rule.selector,node))for(const [key,raw]of rule.declarations){
+  for(const rule of rules)if((pseudo?rule.selector.endsWith(pseudo)&&matches(rule.selector.slice(0,-pseudo.length),node):!rule.selector.includes('::')&&matches(rule.selector,node)))for(const [key,raw]of rule.declarations){
    if(!['background','background-image','background-color','backdrop-filter'].includes(key))continue;
    const weight=rule.weight+(/!important\s*$/.test(raw)?10000:0),value=resolve(raw.replace(/\s*!important\s*$/,''),variablesFor(node));
    if(key==='background'){const layers=splitSelectors(value),base=layers.at(-1),hasColor=/^(?:rgba?\(|#)/.test(base);put('background-image',value.includes('gradient(')?layers.filter(layer=>layer.includes('gradient(')).join(', '):'none',weight);put('background-color',hasColor?base:'rgba(0, 0, 0, 0)',weight);}
    else put(key,value,weight);
   }
-  return{backgroundImage:values.get('background-image')?.value??'none',backgroundColor:values.get('background-color')?.value??'rgba(0, 0, 0, 0)',backdropFilter:values.get('backdrop-filter')?.value??'none'};
+  const backgroundColor=values.get('background-color')?.value??'rgba(0, 0, 0, 0)';
+  return{backgroundImage:values.get('background-image')?.value??'none',backgroundColor:pseudo?backgroundColor.replace(/^rgba\(([^)]+)\)$/,(_,channels)=>'rgba('+channels.split(',').map(channel=>String(Number(channel.trim()))).join(', ')+')'):backgroundColor,backdropFilter:values.get('backdrop-filter')?.value??'none'};
  }
- const readback=()=>vm.runInNewContext('('+settingsSurfaceReadback.toString()+')()',{MouseNative:{version},MouseTest:{model:{theme}},document:{querySelector:selector=>selector==='#settings-dialog'?settings:selector==='.toolbar'?toolbar:null},getComputedStyle:style});
+ const readback=()=>vm.runInNewContext('('+settingsSurfaceReadback.toString()+')()',{MouseNative:{version,platform},MouseTest:{model:{theme}},document:{body,querySelector:selector=>selector==='#settings-dialog'?settings:selector==='.toolbar'?toolbar:null},getComputedStyle:style});
  return{readback,check:()=>assertSettingsSurface(readback())};
 }
 
@@ -96,5 +98,20 @@ test('missing current glass, missing blur, opaque bases and barely blurred surfa
 test('the surface reader rejects absent or malformed installed identities',()=>{
  for(const version of [undefined,null,640,{version:'6.0.46'}]){
   const value=cssScene().readback();value.version=version;assert.throws(()=>assertSettingsSurface(value),/installed version/);
+ }
+});
+
+test('Mac47 loaded settings keeps its legible surface with exact theme half-opacity and no blur',()=>{
+ for(const theme of ['light','dark']){
+  const scene=cssScene({version:'6.0.47',theme}),value=scene.readback();scene.check();
+  assert.equal(value.platform,'darwin');assert.equal(value.overlay,true);assert.equal(value.settings.backdropFilter,'none');
+  assert.equal(value.mask.backgroundColor,theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)');
+  for(const change of [v=>v.overlay=false,v=>v.settings.backdropFilter='blur(28px)',v=>v.mask.backdropFilter='blur(6px)',v=>v.mask.backgroundColor='rgba(0, 0, 0, 0.14)',v=>v.mask.backgroundColor=theme==='light'?'rgba(0, 0, 0, 0.5)':'rgba(255, 255, 255, 0.5)',v=>v.settings.backgroundColor='rgba(21, 29, 42, 1)',v=>v.settings.backgroundColor=v.toolbar.backgroundColor]){
+   const changed=structuredClone(value);change(changed);assert.throws(()=>assertSettingsSurface(changed),{code:'ERR_ASSERTION'});
+  }
+ }
+ assert.throws(()=>cssScene({version:'6.0.47',overlay:false}).check(),{code:'ERR_ASSERTION'});
+ for(const platform of ['win32','linux']){
+  const scene=cssScene({version:'6.0.47',platform});scene.check();const value=scene.readback();value.settings.backdropFilter='none';assert.throws(()=>assertSettingsSurface(value),/glass backdrop blur/);
  }
 });

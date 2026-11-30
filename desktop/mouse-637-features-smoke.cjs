@@ -9,7 +9,7 @@ const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');
 const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./mouse-smoke-frames.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const {installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
-const VERSION='6.0.46',REPORT='mouse-637-features.json',BUDGET=240000;
+const VERSION=process.platform==='darwin'?'6.0.47':'6.0.46',REPORT='mouse-637-features.json',BUDGET=240000;
 
 function ownedWave(frequency=440){
  const rate=8000,seconds=45,samples=rate*seconds,data=Buffer.alloc(44+samples*2);
@@ -99,13 +99,14 @@ module.exports=async ctx=>{
  const watchdog=setTimeout(()=>{facts.ok=false;facts.error={stage:facts.stage,message:'Mouse637 fixed native budget exceeded'};void diagnostic().finally(()=>exit(1));},phaseBudget);
  const stage=async(name,work)=>{facts.stage=name;await save();console.log('MOUSE_637_STAGE '+name);return work()};
  async function focus(wc=win.webContents){app.focus({steal:true});win.show();win.focus();wc.focus();await fixture.until(()=>win.isFocused(),'637 native window focus')}
- async function click(selector,record){
+ async function click(selector,record,beforePost){
+  beforePost?.();
   const wc=record?.page.view.webContents||win.webContents,js=record?source=>fixture.pageJS(record,source):fixture.js;
   await focus(wc);await js(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});true`);await fixture.frame();
   let hit;await fixture.until(async()=>{hit=await js(`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);return hit.ready},'637 native target '+selector);
   await js(`if(!globalThis.__mouse633Input)(${installInputProbe.toString()})();__mouse633Input.begin(${JSON.stringify(selector)})`);
   const origin=win.getContentBounds(),offset=record?fixture.nativeState(record).bounds:{x:0,y:0},point={x:Math.round(origin.x+offset.x+hit.x),y:Math.round(origin.y+offset.y+hit.y)};
-  assert.equal(await nativeInput.testClick(point.x,point.y),true);
+  beforePost?.();assert.equal(await nativeInput.testClick(point.x,point.y),true);
   const entry={selector,tabId:record?.id||null,pid:process.pid,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',point,at:Date.now()};facts.nativeInputs.push(entry);
   await fixture.until(async()=>{entry.events=await js('__mouse633Input.read()');return entry.events.some(e=>e.type==='click'&&e.trusted&&e.matches)},'637 trusted click '+selector);
   await fixture.frame();return entry;
@@ -180,6 +181,16 @@ module.exports=async ctx=>{
  }
  async function openExtensions(){await click('#mouse-extensions-button');await fixture.until(()=>fixture.js('document.querySelector("#mouse-extensions-dialog").open'),'extensions dialog')}
  async function closeExtensions(){await click('#mouse-extensions-dialog [data-close-dialog]');await fixture.until(()=>fixture.js('!document.querySelector("#mouse-extensions-dialog").open'),'extensions dialog closes')}
+ async function placeExtensionInGrid(record,other){
+  // The main-process tab exists before the pin's async renderer state request
+  // finishes. Let that public opening complete before returning through its UI;
+  // directly clearing classicTabId can otherwise be overwritten by showClassic.
+  const id=JSON.stringify(record.id),desk=JSON.stringify(record.desk),page=record.page,wc=page.view.webContents;
+  await fixture.until(async()=>!wc.isDestroyed()&&!page.loading&&!page.error&&wc.getURL()===page.url&&await fixture.js(`(()=>{const m=MouseTest.model,b=document.querySelector('#return-to-grid');return m.ready&&!m.switching&&m.desktopId===${desk}&&m.state.desktopId===${desk}&&m.state.tabs.some(t=>t.id===${id}&&t.lane==='main')&&m.classicTabId===${id}&&document.body.dataset.viewMode==='classic'&&document.documentElement.dataset.viewMode==='classic'&&b&&!b.hidden})()`),'managed extension public opening completes');
+  await click('#return-to-grid');
+  await fixture.until(()=>fixture.js(`(()=>{const m=MouseTest.model,b=document.querySelector('#return-to-grid');return !m.switching&&m.desktopId===${desk}&&m.state.desktopId===${desk}&&m.classicTabId===''&&document.body.dataset.viewMode==='grid'&&document.documentElement.dataset.viewMode==='grid'&&b&&b.hidden})()`),'managed extension returned to saved grid');
+  await fixture.setLayout([record,other]);
+ }
  async function prepareDialogs(folder){
   originalDialog={showOpenDialog:dialog.showOpenDialog,showMessageBox:dialog.showMessageBox};const calls=[];
   dialog.showOpenDialog=async(_win,options)=>{assert.deepEqual(options.properties,['openDirectory']);calls.push({kind:'folder',selection:'owned unpacked fixture',at:Date.now()});return{canceled:false,filePaths:[folder]}};
@@ -288,7 +299,7 @@ module.exports=async ctx=>{
     assert.equal(await fixture.js('document.querySelectorAll("#mouse-extensions-pins .mouse-extension-pin").length'),1);await capture('mouse-637-extensions-installed.png');await closeExtensions();
     const before=new Set(browser.tabs.keys());await click('#mouse-extensions-pins .mouse-extension-pin');let page;
     await fixture.until(()=>{page=[...browser.tabs.values()].find(p=>!before.has(p.id)&&p.managedExtension);return page},'real managed extension pane');
-    const record={id:page.id,index:2,desk:fixture.bank.active,page};fixture.created.push(record);await fixture.setLayout([record,records[1]]);
+    const record={id:page.id,index:2,desk:fixture.bank.active,page};fixture.created.push(record);await placeExtensionInGrid(record,records[1]);
     await fixture.until(()=>fixture.pageJS(record,'!!globalThis.mouse637Extension'),'extension JavaScript executes');await click('#extension-action',record);
     const beforeResize=fixture.nativeState(record),guestBefore=await fixture.pageJS(record,'({...mouse637Extension,url:location.href})');assert.equal(guestBefore.clicks,1);assert.equal(guestBefore.trusted,true);assert.match(guestBefore.url,/^chrome-extension:\/\/[a-p]{32}\/panel\.html$/);
     await dragDivider(60,0);

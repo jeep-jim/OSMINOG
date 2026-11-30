@@ -9,7 +9,8 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 
-const VERSION = '6.0.46';
+const versionFor = platform => platform === 'darwin' ? '6.0.47' : '6.0.46';
+const VERSION = versionFor(process.platform);
 const FLAG = '--mouse-645-account-smoke';
 const STAGE_FILE = 'mouse-645-account-stage.json';
 const COOKIE = 'mouse645_profile';
@@ -293,7 +294,7 @@ function installAccountInputObserver({selector, expected}, scope = globalThis) {
   scope.__mouse646AccountInput = {read: () => ({...state(), events: events.slice()}),
     dispose() { for (const type of types) document.removeEventListener(type, observe, true); }};
 }
-async function replaceAccountControlText({selector, value, win, js, until, click, proof,
+async function replaceAccountControlText({selector, value, win, js, until, click, proof, nativeSelectAll,
   platform = process.platform, now = Date.now}) {
   const began = now(), deadline = began + 12000;
   const row = {selector, method: 'native click, Electron key pairs and insertText', startedAt: began,
@@ -336,7 +337,15 @@ async function replaceAccountControlText({selector, value, win, js, until, click
     if (!row.initiallyEmpty) {
       row.initiallySelected = row.observed.fullySelected;
       if (!row.initiallySelected) {
-        row.phase = 'select-all'; keys('A', [platform === 'darwin' ? 'meta' : 'control']);
+        row.phase = 'select-all';
+        if (nativeSelectAll) {
+          assert.equal(platform, 'darwin');assert.equal(typeof nativeSelectAll, 'function');
+          row.method = 'native click, native select-all, Electron Backspace pair and insertText';
+          row.selectionInput = {source: 'CGEvent', action: 'SELECT_ALL', pid: process.pid,
+            webContentsId: win.webContents.id, at: now(), posted: false};
+          row.selectionInput.posted = await bounded(nativeSelectAll, 'account fixture native selection') === true;
+          assert.equal(row.selectionInput.posted, true, 'Native select-all posted');
+        } else keys('A', [platform === 'darwin' ? 'meta' : 'control']);
         await observed('account fixture field selection', state => ready(state) && state.fullySelected);
       }
       const beforeClear = row.observed.eventSequence;
@@ -376,34 +385,221 @@ async function replaceAccountControlText({selector, value, win, js, until, click
     if (!failure && cleanupError) throw cleanupError;
   }
 }
-async function postNativeClick({selector, win, nativeInput, js, until, ledger, now = Date.now, beforePost = () => {}}) {
+// These observers never dispatch, cancel, focus or edit input. Window capture
+// precedes the product's document capture handlers, including click dismissal.
+function installAccountClickTrace({selector, point, observePointer = false}, scope = globalThis) {
+  scope.__mouse647AccountClick?.dispose();
+  const document = scope.document, expected = document.querySelector(selector), events = [], pending = [], limit = 48;
+  const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', ...(observePointer ? ['pointermove'] : [])];
+  let dropped = 0, stopped = false, timer;
+  const number = value => Number.isFinite(value) ? value : null;
+  const node = element => element ? {id: typeof element.id === 'string' ? element.id.slice(0, 96) : '',
+    tag: typeof element.tagName === 'string' ? element.tagName.slice(0, 24) : ''} : null;
+  function state() {
+    const model = scope.MouseTest?.model, settings = document.querySelector('#settings-dialog');
+    const rect = expected?.getBoundingClientRect(), css = expected ? scope.getComputedStyle(expected) : null;
+    return {focused: document.hasFocus(), visibility: document.visibilityState,
+      bodyClass: String(document.body?.className || '').slice(0, 500),
+      rootClass: String(document.documentElement?.className || '').slice(0, 500),
+      activeElement: node(document.activeElement), target: node(expected),
+      targetBounds: rect ? Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number(rect[key])])) : null,
+      targetStyle: css ? Object.fromEntries(['display', 'visibility', 'opacity', 'pointerEvents', 'zIndex', 'webkitAppRegion'].map(key => [key, css[key] || ''])) : null,
+      elementAtPoint: node(document.elementFromPoint(point.x, point.y)),
+      settingsDialogOpen: settings?.open === true, settingsDialogModal: settings?.matches?.(':modal') === true,
+      targetInSettings: !!expected?.closest?.('#settings-dialog'),
+      model: model ? Object.fromEntries(['settingsOpen', 'flashOpen', 'libraryOpen', 'switching', 'desktopSliding'].map(key => [key, model[key] === true])) : null,
+      settingsOverlayEnabled: scope.MouseTest?.settingsOverlay?.enabled === true,
+      overlaysActive: !!scope.MouseTest?.overlays?.active?.()};
+  }
+  function listener(event) {
+    if (events.length >= limit) { dropped++; return; }
+    const row = {type: event.type, at: Date.now(), trusted: event.isTrusted === true, target: node(event.target),
+      matches: !!expected && (event.target === expected || expected.contains(event.target)),
+      x: number(event.clientX), y: number(event.clientY), button: number(event.button), buttons: number(event.buttons),
+      eventPhase: number(event.eventPhase), defaultPrevented: event.defaultPrevented === true};
+    events.push(row);
+    // A browser microtask can run between capture listeners. Sample cancellation
+    // at later collection instead; keep at most 48 temporary event references,
+    // expose only this boolean, and release them on readback/disposal/expiry.
+    pending.push({row, event});
+  }
+  function collectCancellation() {
+    for (const {row, event} of pending) row.defaultPreventedAtRead = event.defaultPrevented === true;
+    pending.length = 0;
+  }
+  function stop() {
+    if (stopped) return; stopped = true;
+    collectCancellation();
+    for (const type of types) scope.removeEventListener(type, listener, true);
+    if (timer !== undefined) scope.clearTimeout(timer);
+  }
+  const trace = {read() { collectCancellation(); return {events: events.slice(), dropped, state: state()}; },
+    dispose() { stop(); if (scope.__mouse647AccountClick === trace) delete scope.__mouse647AccountClick; }};
+  scope.__mouse647AccountClick = trace;
+  for (const type of types) scope.addEventListener(type, listener, {capture: true, passive: true});
+  // A renderer readback failure must not leave an unbounded observer behind.
+  if (typeof scope.setTimeout === 'function') timer = scope.setTimeout(stop, 15000);
+  return state();
+}
+function accountClickNativeState(win, nativeInput) {
+  const read = callback => { try { return callback(); } catch (error) { return {error: error.name || 'Error'}; } };
+  return read(() => {
+    const shell = win.mouseShellView, rootChildren = read(() => win.contentView?.children || []);
+    const children = Array.isArray(rootChildren) ? rootChildren : [];
+    return {windowBounds: read(() => win.getBounds()), contentBounds: read(() => win.getContentBounds()),
+      windowFocused: read(() => win.isFocused()), windowVisible: read(() => win.isVisible()),
+      webContentsFocused: read(() => win.webContents.isFocused()),
+      shellBounds: shell ? read(() => shell.getBounds()) : null,
+      shellIndex: shell ? children.indexOf(shell) : null, rootChildCount: children.length,
+      ...(Array.isArray(rootChildren) ? {} : {rootChildrenError: rootChildren}),
+      rootChildren: children.slice(0, 32).map((view, index) => read(() => ({index, shell: view === shell,
+        webContentsId: view.webContents?.id ?? null, bounds: read(() => view.getBounds()), visible: read(() => view.getVisible())}))),
+      native: typeof nativeInput.testWindowPresentation === 'function' ? read(() => nativeInput.testWindowPresentation()) : {available: false}};
+  });
+}
+// Pure passive projection: never retain form contents, element text, URLs or
+// arbitrary class names from a covered target. It also records disabled geometry
+// when nativeHitTarget correctly refuses to produce a click point.
+function accountHitReadback(element, hit) {
+  const number = value => Number.isFinite(value) ? value : null;
+  const view = element?.ownerDocument.defaultView || globalThis;
+  const bounds = element?.getBoundingClientRect(), style = element ? view.getComputedStyle(element) : null;
+  return {ready: hit?.ready === true,
+    reason: ['missing', 'hidden or disabled', 'covered or clipped'].includes(hit?.reason) ? hit.reason : null,
+    present: !!element, connected: typeof element?.isConnected === 'boolean' ? element.isConnected : null,
+    disabled: typeof element?.disabled === 'boolean' ? element.disabled : null,
+    bounds: bounds ? Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, number(bounds[key])])) : null,
+    viewport: {width: number(view.innerWidth), height: number(view.innerHeight)},
+    clip: hit?.clip ? Object.fromEntries(['left', 'top', 'right', 'bottom'].map(key => [key, number(hit.clip[key])])) : null,
+    point: hit?.ready === true ? {x: number(hit.x), y: number(hit.y)} : null,
+    style: style ? {displayed: style.display !== 'none', visible: style.visibility !== 'hidden',
+      pointerEnabled: style.pointerEvents !== 'none', opacity: number(Number(style.opacity))} : null};
+}
+async function postNativeClick({selector, win, nativeInput, js, until, ledger, readinessLedger, readinessContext,
+  now = Date.now, beforePost = () => {}, platform = process.platform}) {
   // Reuse the retained hit-test and passive observer. Never dispatch DOM input
   // or repeat a failed click; the OS input must reach this exact exposed target.
   const {nativeHitTarget} = require('./mouse-smoke-hit-target.cjs');
   let hit;
-  await until(async () => { hit = await js('(' + nativeHitTarget.toString() + ')(document.querySelector(' + JSON.stringify(selector) + '))');
-    return hit.ready; }, 'account native hit target ' + selector);
+  const readiness = Array.isArray(readinessLedger) ? {selector, kind: 'pre-native-hit-readiness', diagnosticOnly: true,
+    startedAt: now(), samples: 0, first: null, last: null, completed: false} : null;
+  if (readiness) {
+    if (readinessLedger.length >= 64) readinessLedger.shift();
+    readinessLedger.push(readiness);
+  }
+  try {
+    await until(async () => {
+      if (readiness) {
+        // One existing renderer evaluation; diagnostics neither add a state IPC
+        // nor change the original hit predicate, polling budget or native input.
+        const sample = await js('(()=>{const element=document.querySelector(' + JSON.stringify(selector) + '),hit=(' + nativeHitTarget.toString() + ')(element);'
+          + 'const observed={};try{observed.target=(' + accountHitReadback.toString() + ')(element,hit);observed.context='
+          + (typeof readinessContext === 'function' ? '(' + readinessContext.toString() + ')()' : 'null')
+          + ';}catch{observed.diagnosticError="readback-failed";}return{hit,observed};})()');
+        hit = sample.hit;const observed = {at: now(), ...sample.observed};
+        readiness.samples++;readiness.first ??= observed;readiness.last = observed;
+      } else hit = await js('(' + nativeHitTarget.toString() + ')(document.querySelector(' + JSON.stringify(selector) + '))');
+      return hit.ready;
+    }, 'account native hit target ' + selector);
+    if (readiness) readiness.completed = true;
+  } catch (error) {
+    if (readiness) readiness.error = {type: error.name || 'Error'};
+    throw error;
+  } finally {
+    if (readiness) {readiness.finishedAt = now();readiness.elapsedMs = readiness.finishedAt - readiness.startedAt;}
+  }
   await js('__mouse633Input.begin(' + JSON.stringify(selector) + ')');
   const contentBounds = win.getContentBounds(), zoom = win.webContents.getZoomFactor();
   assert.ok(Number.isFinite(zoom) && zoom > 0);
   const clientPoint = {x: hit.x, y: hit.y};
   const point = {x: Math.round(contentBounds.x + hit.x * zoom), y: Math.round(contentBounds.y + hit.y * zoom)};
-  const row = {selector, source: process.platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
+  const row = {selector, source: platform === 'win32' ? 'User32' : 'CGEvent', action: 'click', pid: process.pid, webContentsId: win.webContents.id,
     point, clientPoint, contentBounds, zoom, at: now(), events: [], posted: false};
   ledger.push(row);
-  beforePost();
-  row.posted = await nativeInput.testClick(point.x, point.y);
-  assert.equal(row.posted, true, 'A single native account-fixture click was posted');
-  await until(async () => { row.events = await js('__mouse633Input.read()');
-    return row.events.some(event => event.type === 'click' && event.trusted && event.matches && event.selector === selector);
-  }, 'account trusted native click ' + selector);
-  row.observedAt = now(); return row;
+  const mac = platform === 'darwin', deadline = row.at + 12000;
+  let finished = false;
+  const timeout = label => Error('Account fixture timeout: ' + label);
+  const checkDeadline = label => { if (mac && (finished || now() >= deadline)) throw timeout(label); };
+  async function bounded(work, label) {
+    if (!mac) return work();
+    checkDeadline(label); let timer;
+    try {
+      const result = await Promise.race([Promise.resolve().then(() => { checkDeadline(label); return work(); }),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(timeout(label)), deadline - now()); })]);
+      checkDeadline(label); return result;
+    } finally { clearTimeout(timer); }
+  }
+  const wait = (check, label) => mac ? bounded(() => until(async () => {
+    checkDeadline(label); const result = await bounded(check, label); checkDeadline(label); return result;
+  }, label, deadline - now()), label) : until(check, label);
+  const input = (work, label) => bounded(() => { checkDeadline(label); beforePost(); checkDeadline(label); return work(); }, label);
+  // Quartz cursor warping does not deliver a mouse event. On Mac, observe one
+  // real move at the final rounded screen point before the one unchanged click.
+  // Movement and click share the original 12-second budget, including late reads.
+  const pointerPoint = {x: (point.x - contentBounds.x) / zoom, y: (point.y - contentBounds.y) / zoom};
+  const delivery = row.delivery = {nativeEvents: [], nativeDropped: 0};
+  const boundedDiagnostic = async (key, operation) => {
+    let timer;
+    try { delivery[key] = await Promise.race([Promise.resolve().then(operation), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(Error('Passive diagnostic timeout'), {name: 'DiagnosticTimeout'})), 1000);
+    })]); } catch (error) { delivery[key] = {error: error.name || 'Error'}; } finally { clearTimeout(timer); }
+  };
+  const observeMouse = (event, input) => {
+    if (delivery.nativeEvents.length >= 48) { delivery.nativeDropped++; return; }
+    const value = {at: now(), type: ['mouseDown', 'mouseUp', 'mouseEnter', 'mouseLeave', 'contextMenu', 'mouseWheel', 'mouseMove'].includes(input.type) ? input.type : null,
+      defaultPrevented: event.defaultPrevented === true};
+    for (const key of ['x', 'y', 'globalX', 'globalY', 'clickCount']) value[key] = Number.isFinite(input[key]) ? input[key] : null;
+    value.button = ['left', 'middle', 'right'].includes(input.button) ? input.button : null;
+    delivery.nativeEvents.push(value);
+    queueMicrotask(() => { value.defaultPreventedAfterDispatch = event.defaultPrevented === true; });
+  };
+  let nativeListening = false;
+  try {
+    await boundedDiagnostic('beforeNative', () => accountClickNativeState(win, nativeInput));
+    const installTrace = () => js('(' + installAccountClickTrace.toString() + ')(' + JSON.stringify({selector, point: mac ? pointerPoint : clientPoint, observePointer: mac}) + ')');
+    if (mac) delivery.beforeDOM = await bounded(installTrace, 'account native pointer observer ' + selector);
+    else await boundedDiagnostic('beforeDOM', installTrace);
+    try { if (typeof win.webContents.on === 'function') {
+      win.webContents.on('before-mouse-event', observeMouse); nativeListening = true;
+    } } catch (error) { delivery.nativeObserverError = {error: error.name || 'Error'}; }
+    delivery.nativeObserverInstalled = nativeListening;
+    if (mac) {
+      const readiness = row.pointerReadiness = {source: 'CGEvent', action: 'move', point: {...point}, clientPoint: pointerPoint,
+        tolerance: 1 / zoom, deadlineAt: deadline, budgetMs: 12000, events: [], postedAt: now(), completed: false};
+      readiness.posted = await input(() => nativeInput.testPointer(point.x, point.y), 'account native pointer post ' + selector);
+      assert.equal(readiness.posted?.warpResult, 0, 'Native account pointer warp succeeded');
+      assert.equal(readiness.posted?.postAccess, true, 'Native account pointer posting is permitted');
+      await wait(async () => {
+        const observed = await js('globalThis.__mouse647AccountClick?.read()');
+        assert.ok(Array.isArray(observed?.events), 'Native account pointer observer is available');
+        readiness.events = observed.events.filter(event => event.type === 'pointermove');
+        return readiness.events.some(event => event.trusted === true && event.matches === true && event.at >= readiness.postedAt
+          && Number.isFinite(event.x) && Number.isFinite(event.y)
+          && Math.abs(event.x - pointerPoint.x) <= readiness.tolerance && Math.abs(event.y - pointerPoint.y) <= readiness.tolerance);
+      }, 'account trusted native pointer ' + selector);
+      readiness.observedAt = now(); readiness.completed = true;
+    }
+    row.posted = await input(() => nativeInput.testClick(point.x, point.y), 'account native click post ' + selector);
+    assert.equal(row.posted, true, 'A single native account-fixture click was posted');
+    await wait(async () => { row.events = await js('__mouse633Input.read()');
+      return row.events.some(event => event.type === 'click' && event.trusted && event.matches && event.selector === selector);
+    }, 'account trusted native click ' + selector);
+    row.observedAt = now(); return row;
+  } finally {
+    finished = true;
+    try {
+      if (nativeListening) win.webContents.removeListener('before-mouse-event', observeMouse);
+      delivery.nativeObserverRemoved = nativeListening;
+    } catch (error) { delivery.nativeObserverCleanupError = {error: error.name || 'Error'}; }
+    await boundedDiagnostic('afterNative', () => accountClickNativeState(win, nativeInput));
+    await boundedDiagnostic('afterDOM', () => js('(()=>{const trace=globalThis.__mouse647AccountClick;try{return trace?.read()||{available:false};}finally{trace?.dispose();}})()'));
+  }
 }
-async function selectNativeDesktop({target, win, nativeInput, js, until, nativeDesktopId, probe, report}) {
+async function selectNativeDesktop({target, win, nativeInput, js, until, nativeDesktopId, probe, report, platform = process.platform}) {
   const {installInputProbe} = require('./mouse-633-smoke-helpers.cjs');
   const {noraReadback} = require('./mouse-639-adblock-smoke.cjs').fixtures;
   report.nativeInputs = [];
-  const click = selector => postNativeClick({selector, win, nativeInput, js, until, ledger: report.nativeInputs});
+  const click = selector => postNativeClick({selector, win, nativeInput, js, until, ledger: report.nativeInputs, platform});
   await js('(' + installInputProbe.toString() + ')()');
   try {
     await click('#desktops-button');
@@ -453,9 +649,126 @@ async function captureWriterFailure({failed, index, globalCapture, win, screen, 
     display: {id: display.id, bounds: display.bounds, workArea: display.workArea, scaleFactor: display.scaleFactor}, ...geometry};
 }
 
-async function recordStartupGuard({app, profileContext, accountState}) {
+async function persistAccountProfileCapture({output, png, reference, metadata, proof}) {
+  assert.ok(path.isAbsolute(output) && Buffer.isBuffer(png) && Buffer.isBuffer(reference?.png));
+  assert.ok(Array.isArray(metadata.attempts) && metadata.attempts.length >= 1 && metadata.attempts.length <= 6);
+  const accepted = metadata.attempts.at(-1).accepted === true;
+  const filename = accepted ? 'mouse-645-account-profile.png' : 'mouse-645-account-profile-rejected.png';
+  const referenceFilename = 'mouse-645-account-profile-reference.png';
+  const capture = {...metadata, filename, bytes: png.length, sha256: sha(png),
+    diagnosticOnly: !accepted, comparisonAccepted: accepted,
+    pixelSize: {width: png.readUInt32BE(16), height: png.readUInt32BE(20)},
+    reference: {filename: referenceFilename, source: reference.source, bytes: reference.png.length,
+      sha256: sha(reference.png), pixelSize: {width: reference.width, height: reference.height}},
+    comparisonFilename: 'mouse-645-account-profile-readback.json'};
+  // Preserve the exact rejected comparison before asserting. The later failure
+  // display capture cannot reconstruct these earlier shell/native pixel pairs.
+  proof.capture = capture;
+  await Promise.all([
+    fsp.writeFile(path.join(output, filename), png, {mode: 0o600, flag: 'wx'}),
+    fsp.writeFile(path.join(output, referenceFilename), reference.png, {mode: 0o600, flag: 'wx'}),
+    fsp.writeFile(path.join(output, capture.comparisonFilename), JSON.stringify({schema: 1, ...capture}, null, 2) + '\n', {mode: 0o600, flag: 'wx'})
+  ]);
+  assert.equal(metadata.attempts.at(-1).accepted, true, 'The OS screenshot contains the current synthetic profile controls');
+  return capture;
+}
+
+function ownedGuardFile(filename, base) {
+  assert.ok(inside(base, filename));
+  const stat = fs.lstatSync(filename);
+  assert.ok(stat.isFile() && !stat.isSymbolicLink() && stat.nlink === 1 && stat.size > 0 && stat.size <= 32 * 1024 * 1024);
+  return {path: filename, bytes: stat.size, sha256: sha(fs.readFileSync(filename))};
+}
+async function recordInteractiveStartupGuard({app, profileContext, accountState, gate, onboarding}) {
+  const {BrowserWindow, webContents} = require('electron');
+  const {pathToFileURL} = require('node:url');
+  const {readPrivateJSON, writePrivateJSON} = require('./mouse-profile-context.cjs');
+  const staged = await readPrivateJSON(path.join(profileContext.base, STAGE_FILE), 8192);
+  assert.equal(process.platform, 'darwin');
+  assert.ok(staged?.index === 12 && staged.device === 1 && staged.fixtureOnly === true);
+  const output = path.resolve(process.env.MOUSE_645_ACCOUNT_OUTPUT || '');
+  assert.equal(output, staged.output); assert.ok(path.isAbsolute(staged.output));
+  const marker = await readPrivateJSON(profileContext.marker, 4096), began = Date.now();
+  const entry = pathToFileURL(path.join(__dirname, 'mouse/welcome.html')).href;
+  assert.equal(gate.webContents.getURL(), entry); assert.equal(gate.webContents.session.isPersistent(), false);
+  assert.equal(BrowserWindow.getAllWindows().length, 1); assert.equal(BrowserWindow.getAllWindows()[0], gate);
+  assert.equal(webContents.getAllWebContents().filter(value => value.id !== gate.webContents.id).length, 0);
+  const previous = await readPrivateJSON(path.join(output, reportName(11)), 1024 * 1024);
+  const accountDirectory = profileContext.directoryFor(2);
+  assert.equal(previous.userData, accountDirectory);
+  assert.ok(inside(accountDirectory, previous.sessionStoragePath));
+  const cookieFile = [path.join(previous.sessionStoragePath, 'Cookies'), path.join(previous.sessionStoragePath, 'Network', 'Cookies')].find(filename => fs.existsSync(filename));
+  assert.ok(cookieFile, 'The protected account cookie store is retained before explicit guest selection');
+  const retainedFiles = {privateMarker: ownedGuardFile(path.join(accountDirectory, PRIVATE_FILE), accountDirectory), cookies: ownedGuardFile(cookieFile, accountDirectory)};
+  const state = onboarding.state();
+  assert.equal(state.blocked, true); assert.equal(state.access.allowed, false); assert.equal(state.access.accountId, 2);
+  const value = {schema: 1, runId: staged.runId, index: 12, pid: process.pid,
+    version: app.getVersion(), platform: process.platform, arch: process.arch, packaged: app.isPackaged,
+    executable: process.execPath, executableSha256: sha(await fsp.readFile(process.execPath)),
+    profileBase: path.resolve(profileContext.base), blockedAccountId: profileContext.active,
+    selectedAccountId: marker.accountId, guestIsolated: marker.guestIsolated, guestGeneration: marker.guestGeneration,
+    guestDirectory: profileContext.directoryFor(null), phase: accountState.phase, accountId: accountState.accountId,
+    credentialsPresent: fs.existsSync(path.join(profileContext.control, 'session.json')),
+    windowCount: 1, nonGateWebContents: 0, gateWebContentsId: gate.webContents.id,
+    gateURL: entry, gateSessionPersistent: false, mode: 'explicit-native-guest',
+    blocked: true, accessAllowed: false, retainedFiles, startedAt: began};
+  assert.equal(value.version, VERSION); assert.equal(value.packaged, true);
+  assert.equal(value.blockedAccountId, 2); assert.equal(value.selectedAccountId, 2);
+  assert.equal(value.guestIsolated, true); assert.equal(value.phase, 'guest');
+  assert.equal(value.accountId, null); assert.equal(value.credentialsPresent, false);
+  process.once('exit', code => {
+    try {
+      const stat = fs.lstatSync(profileContext.marker); assert.ok(stat.isFile() && !stat.isSymbolicLink());
+      const selected = JSON.parse(fs.readFileSync(profileContext.marker, 'utf8'));
+      fs.writeFileSync(path.join(output, reportName(12, '-guard-exit')), JSON.stringify({schema: 1,
+        runId: staged.runId, index: 12, pid: process.pid, code, endedAt: Date.now(), executableSha256: value.executableSha256,
+        selectedAccountId: selected.accountId, guestGeneration: selected.guestGeneration, guestIsolated: selected.guestIsolated,
+        guestDirectory: path.join(profileContext.base, 'mouse-guests', selected.guestGeneration),
+        actionSha256: sha(fs.readFileSync(path.join(output, reportName(12, '-guard-action')))),
+        retainedFiles: {privateMarker: ownedGuardFile(retainedFiles.privateMarker.path, accountDirectory), cookies: ownedGuardFile(retainedFiles.cookies.path, accountDirectory)}}) + '\n', {mode: 0o600});
+    } catch { /* Missing or incomplete evidence is rejected by the reader. */ }
+  });
+  await writePrivateJSON(path.join(output, reportName(12, '-guard')), value);
+  const observedDeadline = began + 18000;
+  let observed;
+  do {
+    observed = await readPrivateJSON(path.join(output, reportName(12, '-guard-observed')), 4096);
+    if (observed?.pid === process.pid && observed.runId === staged.runId) break;
+    await sleep(40);
+  } while (Date.now() < observedDeadline);
+  assert.ok(observed?.pid === process.pid && observed.runId === staged.runId, 'The external coordinator observed the real welcome PID');
+  const until = async (check, label) => { const deadline = Math.min(began + 24000, Date.now() + 12000);
+    do { const result = await check(); if (result) return result; await sleep(40); } while (Date.now() < deadline);
+    throw Error('Account startup gate timeout: ' + label); };
+  const js = source => gate.webContents.executeJavaScript(source);
+  app.focus({steal: true}); if (gate.isMinimized()) gate.restore(); gate.show(); gate.focus(); gate.webContents.focus();
+  await until(async () => gate.isVisible() && gate.isFocused() && gate.webContents.isFocused()
+    && await js('globalThis.MouseWelcome?.isOpen()===true&&document.visibilityState==="visible"&&document.hasFocus()'), 'visible welcome-only renderer');
+  await js('(' + require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString() + ')()');
+  const nativeInput = require('./mouse-native-menu.node'), ledger = [], originalGuest = onboarding.onGuest;
+  let release, reject, entered = null;
+  const permit = new Promise((resolve, fail) => { release = resolve; reject = fail; }); permit.catch(() => {});
+  // Hold only the CI transition after the real renderer event until its exact
+  // trusted click is durable. No product state or authorization is fabricated.
+  onboarding.onGuest = async detail => { entered = detail; await permit; return originalGuest.call(onboarding, detail); };
+  try {
+    const input = await postNativeClick({selector: '[data-ob="guest"]', win: gate, nativeInput, js, until, ledger});
+    await until(() => entered?.reason === 'guest' && entered.preserveExisting === true, 'explicit guest callback');
+    assert.equal((await readPrivateJSON(profileContext.marker, 4096)).accountId, 2, 'No selector change precedes the explicit trusted choice');
+    const action = {schema: 1, runId: staged.runId, index: 12, pid: process.pid,
+      executableSha256: value.executableSha256, entrySha256: sha(fs.readFileSync(path.join(output, reportName(12, '-guard-entry')))),
+      mode: 'explicit-native-guest', selectedAccountIdBeforeTransition: 2, nonGateWebContents: webContents.getAllWebContents().filter(wc => wc.id !== gate.webContents.id).length,
+      gateWebContentsId: gate.webContents.id, nativeInputs: ledger, action: entered.reason,
+      startedAt: began, completedAt: Date.now(), callbackBlockedUntilTrustedReceipt: true};
+    assert.equal(action.nonGateWebContents, 0); assert.ok(input.observedAt <= action.completedAt);
+    await writePrivateJSON(path.join(output, reportName(12, '-guard-action')), action); release();
+  } catch (error) { reject(error); throw error; }
+  finally { onboarding.onGuest = originalGuest; }
+}
+async function recordStartupGuard({app, profileContext, accountState, gate, onboarding}) {
   if (process.env.CI !== 'true' || !path.isAbsolute(process.env.MOUSE_TEST_PROFILE || '')
     || !process.argv.includes(FLAG)) return;
+  if (gate) return recordInteractiveStartupGuard({app, profileContext, accountState, gate, onboarding});
   const {readPrivateJSON, writePrivateJSON} = require('./mouse-profile-context.cjs');
   const staged = await readPrivateJSON(path.join(profileContext.base, STAGE_FILE), 8192);
   if (!staged || staged.index !== 12 || staged.device !== 1 || !staged.fixtureOnly) {
@@ -471,7 +784,7 @@ async function recordStartupGuard({app, profileContext, accountState}) {
     selectedAccountId: marker.accountId, guestIsolated: marker.guestIsolated,
     guestGeneration: marker.guestGeneration, guestDirectory: profileContext.directoryFor(null),
     phase: accountState.phase, accountId: accountState.accountId,
-    windowCount: require('electron').BrowserWindow.getAllWindows().length,
+    windowCount: require('electron').BaseWindow.getAllWindows().length,
     credentialsPresent: fs.existsSync(path.join(profileContext.control, 'session.json')),
     startedAt: Date.now()};
   assert.equal(value.version, VERSION); assert.equal(value.packaged, true);
@@ -850,10 +1163,10 @@ async function smoke(ctx) {
     const regions = await js('["#settings-profile-editor","#settings-profile"].map(selector=>{const e=document.querySelector(selector),r=e.getBoundingClientRect(),clip=e.closest(".settings-main")?.getBoundingClientRect()||{x:0,y:0,right:innerWidth,bottom:innerHeight},x=Math.max(r.x,clip.x,0)+3,y=Math.max(r.y,clip.y,0)+3,right=Math.min(r.right,clip.right,innerWidth)-3,bottom=Math.min(r.bottom,clip.bottom,innerHeight)-3;return {label:selector,bounds:{x,y,width:right-x,height:bottom-y}}})');
     const display = screen.getDisplayMatching(win.getBounds()), contentBounds = win.getContentBounds();
     const probe = await js('(' + staticThemeProbe.toString() + ')()'), background = {...probe, ...cornerBackground(probe.css)};
-    const attempts = []; let image, png, geometry, frame, screenPixelSize;
+    const attempts = []; let image, png, geometry, frame, screenPixelSize, reference;
     await nativeInput.testPointer(contentBounds.x + contentBounds.width - 3, contentBounds.y + contentBounds.height - 3);
     for (let attempt = 1; attempt <= 6; attempt++) {
-      const reference = await bounded(staticShellReadback(win.webContents), 3500, 'account profile shell reference');
+      reference = await bounded(staticShellReadback(win.webContents), 3500, 'account profile shell reference');
       frame = await bounded(globalCapture.acquire(display), 4500, 'account profile OS screen');
       assert.equal(frame.kind, 'screen'); assert.ok(frame.backend);
       const full = Buffer.from(frame.base.slice(frame.base.indexOf(',') + 1), 'base64');
@@ -865,11 +1178,11 @@ async function smoke(ctx) {
       attempts.push({attempt, accepted: match.accepted, match}); if (match.accepted) break;
       await sleep(70);
     }
-    assert.equal(attempts.at(-1).accepted, true, 'The OS screenshot contains the current synthetic profile controls');
-    const filename = 'mouse-645-account-profile.png'; await fsp.writeFile(path.join(output, filename), png, {mode: 0o600, flag: 'wx'});
-    return {filename, bytes: png.length, sha256: sha(png), source: 'globalCapture.acquire(display)', kind: 'screen', backend: frame.backend,
-      pid: process.pid, capturedAt: Date.now(), secretFree: true, fixtureOnly: true, pixelSize: {width: png.readUInt32BE(16), height: png.readUInt32BE(20)},
-      contentBounds, screenPixelSize, ...geometry, regions, attempts};
+    return persistAccountProfileCapture({output, png, reference, proof: facts.profileControls,
+      metadata: {source: 'globalCapture.acquire(display)', kind: 'screen', backend: frame.backend,
+        pid: process.pid, shellWebContentsId: win.webContents.id, capturedAt: Date.now(), secretFree: true, fixtureOnly: true,
+        contentBounds, screenPixelSize, display: {id: display.id, bounds: display.bounds, scaleFactor: display.scaleFactor},
+        ...geometry, regions, background, attempts}});
   }
   async function profileControls() {
     const proof = {nativeInputs: []}, original = (await profileService.state()).name, draft = original + ' edited';
@@ -1056,6 +1369,7 @@ async function smoke(ctx) {
 }
 
 module.exports = smoke;
+module.exports.versionFor = versionFor;
 module.exports.constants = {VERSION, FLAG, STAGE_FILE, COOKIE, PRIVATE_KEY, PRIVATE_FILE, PASSWORDS, FIXTURES, STAGES};
 module.exports.reportName = reportName;
 module.exports.verifyRecoveryClipboard = verifyRecoveryClipboard;
@@ -1069,9 +1383,13 @@ module.exports.presentationReadback = presentationReadback;
 module.exports.installPresentationTrace = installPresentationTrace;
 module.exports.observeNativePresentation = observeNativePresentation;
 module.exports.captureWriterFailure = captureWriterFailure;
+module.exports.persistAccountProfileCapture = persistAccountProfileCapture;
 module.exports.desktopSelectionSelector = desktopSelectionSelector;
 module.exports.assertDesktopSelection = assertDesktopSelection;
 module.exports.postNativeClick = postNativeClick;
+module.exports.installAccountClickTrace = installAccountClickTrace;
+module.exports.accountClickNativeState = accountClickNativeState;
+module.exports.accountHitReadback = accountHitReadback;
 module.exports.selectNativeDesktop = selectNativeDesktop;
 module.exports.installAccountInputObserver = installAccountInputObserver;
 module.exports.replaceAccountControlText = replaceAccountControlText;

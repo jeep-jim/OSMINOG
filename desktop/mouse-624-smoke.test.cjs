@@ -15,6 +15,67 @@ test('624 settings needs six consecutive restored observations and restarts the 
  for(let i=1;i<=6;i++){const state=barrier(readySample());assert.equal(state.ready,i===6);assert.equal(state.stable,i);}
  const stale=readySample();stale.renderer.focusPane='p3';assert.equal(barrier(stale).ready,false);
 });
+test('624 overlay compatibility is restricted to the exact Mac47 runtime',()=>{
+ for(const platform of ['darwin','win32','linux'])for(const version of ['6.0.46','6.0.47','6.0.48',undefined]){
+  assert.equal(smoke.exports.settingsOverlay47(platform,version),platform==='darwin'&&version==='6.0.47');
+ }
+});
+test('624 explicit restore still requires six native exit samples with Settings closed',()=>{
+ const barrier=smoke.exports.settingsRestoreBarrier(bounds,{settingsOpen:false}),sample=readySample();
+ sample.renderer.settingsOpen=false;sample.renderer.dialog.open=false;
+ for(let i=1;i<=6;i++)assert.equal(barrier(sample).ready,i===6);
+ for(const change of [s=>{s.leftFullscreen=false;},s=>{s.fullscreen=true;},s=>{s.bounds.width++;},
+  s=>{s.renderer.focusPane='p3';},s=>{s.renderer.settingsOpen=true;},s=>{s.renderer.dialog.open=true;}]){
+  const bad=structuredClone(sample);change(bad);assert.equal(barrier(bad).ready,false);assert.equal(barrier(bad).stable,0);
+ }
+ // The retained default continues to demand the old open-Settings state.
+ assert.equal(smoke.exports.settingsRestoreBarrier(bounds)(sample).ready,false);
+});
+function overlaySample(open=false){
+ return{bounds:{x:0,y:0,width:1600,height:900},contentBounds:{x:0,y:0,width:1600,height:900},normal:{...bounds},
+  fullscreen:true,maximized:false,leftFullscreen:false,
+  renderer:{viewport:{width:1600,height:900},timeOrigin:1000,focusPane:'p3',focusAI:false,settingsOpen:open,
+   settingsOverlayEnabled:true,dialog:{open,hidden:false}},
+  pages:[{tabId:'owned-page',webContentsId:31,navigationEpoch:2,bounds:{x:2,y:70,width:600,height:700},
+   viewBounds:{x:0,y:0,width:600,height:700},clipBounds:{x:2,y:70,width:600,height:700},visible:false,parentVisible:false,attached:false,
+   document:{identity:.123,timeOrigin:500,viewport:{width:600,height:700}}}]};
+}
+test('624 Settings overlay requires unchanged native window, renderer and every guest before open and close',()=>{
+ for(const open of [true,false]){
+  smoke.exports.assertSettingsOverlayUnchanged(overlaySample(),overlaySample(open),open);
+  const changes=[s=>{s.fullscreen=false;},s=>{s.leftFullscreen=true;},s=>{s.maximized=true;},s=>{s.bounds.x++;},
+   s=>{s.contentBounds.height--;},s=>{s.normal.width++;},s=>{s.renderer.viewport.width--;},s=>{s.renderer.timeOrigin++;},
+   s=>{s.renderer.focusPane='';},s=>{s.renderer.focusAI=true;},s=>{s.renderer.settingsOverlayEnabled=false;},
+   s=>{s.renderer.settingsOpen=!open;},s=>{s.renderer.dialog.open=!open;},s=>{s.renderer.dialog.hidden=true;},
+   s=>{s.pages[0].webContentsId++;},s=>{s.pages[0].navigationEpoch++;},s=>{s.pages[0].viewBounds.height--;},
+   s=>{s.pages[0].clipBounds.x++;},s=>{s.pages[0].visible=true;},s=>{s.pages[0].attached=true;},
+   s=>{s.pages[0].document.viewport.width--;},s=>{s.pages[0].document.identity++;},s=>{s.pages[0].document.timeOrigin++;},s=>{s.pages=[];}];
+  for(const change of changes){const bad=overlaySample(open);change(bad);assert.throws(()=>smoke.exports.assertSettingsOverlayUnchanged(overlaySample(),bad,open));}
+ }
+ const absent=overlaySample();absent.pages=[];assert.throws(()=>smoke.exports.assertSettingsOverlayUnchanged(absent,{...absent,renderer:{...absent.renderer,settingsOpen:true,dialog:{open:true,hidden:false}}},true));
+});
+test('624 closes the unchanged47 overlay before exactly one ordinary native restore action',async()=>{
+ const actions=[],snapshots=[];let open=true;
+ await smoke.exports.closeSettingsOverlayAndRestore(overlaySample(),{
+  snapshot:async()=>overlaySample(open),snapshots,closed:()=>!open,
+  until:async(check,label,...extra)=>{assert.deepEqual(extra,[]);assert.equal(label,'browser settings closes');assert.equal(await check(),true);},
+  click:async(selector,label)=>{actions.push({selector,label});if(label==='close-settings')open=false;else assert.equal(open,false);}
+ });
+ assert.deepEqual(actions,[{selector:'#settings-dialog [data-close-dialog]',label:'close-settings'},
+  {selector:'.pane[data-pane="p3"] [data-pane-action="fullscreen"]',label:'restore-focused-pane'}]);
+ assert.equal(snapshots.length,2);assert.equal(snapshots[0].fullscreen,true);assert.equal(snapshots[1].fullscreen,true);
+});
+test('624 does not restore or repeat input after a changed overlay or a failed native restore',async()=>{
+ for(const failure of ['open-geometry','close-viewport','native-restore']){
+  const calls=[],snapshots=[],original=Error('owned native restore failed');let open=true;
+  await assert.rejects(smoke.exports.closeSettingsOverlayAndRestore(overlaySample(),{
+   snapshots,closed:()=>!open,until:async check=>assert.equal(await check(),true),
+   snapshot:async()=>{const sample=overlaySample(open);if(failure==='open-geometry'&&open)sample.bounds.width--;if(failure==='close-viewport'&&!open)sample.pages[0].document.viewport.width--;return sample;},
+   click:async(_selector,label)=>{calls.push(label);if(label==='close-settings')open=false;else throw original;}
+  }),error=>failure==='native-restore'?error===original:!!error);
+  assert.deepEqual(calls,failure==='open-geometry'?[]:failure==='close-viewport'?['close-settings']:['close-settings','restore-focused-pane']);
+ }
+});
 test('624 failed diagnostic read/write retains the original input error, while required success proof errors reject',async()=>{
  const original=Error('actual native click failed'),write=Error('proof write failed'),errors=[];
  await assert.rejects(async()=>{try{throw original;}finally{await smoke.exports.settingsDiagnostic(()=>Promise.reject(write),'save failed click',original,errors);}},error=>error===original);

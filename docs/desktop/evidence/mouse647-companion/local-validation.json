@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-11-30T02:15:45.000302+00:00",
+  "tests": {
+    "productionJvmProtocol": {
+      "passed": 18
+    },
+    "nodePeer": {
+      "passed": 14
+    },
+    "javaGrammar": {
+      "files": 7,
+      "androidTypeCheck": false
+    }
+  },
+  "checks": [
+    {
+      "name": "jvm-compile",
+      "exitCode": 0,
+      "log": "/workspace/scratch/a80103ee8ac5/mouse47-companion-local/jvm-compile.log",
+      "sha256": "1ea034f4dc1fb08054e9217ce3b9ab05ef1793f931ad7346e38747537c84a63a"
+    },
+    {
+      "name": "jvm-production-protocol",
+      "exitCode": 0,
+      "log": "/workspace/scratch/a80103ee8ac5/mouse47-companion-local/jvm-production-protocol.log",
+      "sha256": "81099633caab62968971d898f73e9e05ccd3c1a8a721df1c16b4f5c9053de348"
+    },
+    {
+      "name": "node-peer",
+      "exitCode": 0,
+      "log": "/workspace/scratch/a80103ee8ac5/mouse47-companion-local/node-peer.log",
+      "sha256": "20a3783b35d18bfab878960a6ffddce0509328192eb41dad456698cf73a6f6b6"
+    },
+    {
+      "name": "all-java-parse",
+      "exitCode": 0,
+      "log": "/workspace/scratch/a80103ee8ac5/mouse47-companion-local/all-java-parse.log",
+      "sha256": "4fbee3e099b624be141ff5bab8dd0ed1d17004b26dad39d433b0549468dcd2ba"
+    },
+    {
+      "name": "rtc-harness-syntax",
+      "exitCode": 0,
+      "log": "/workspace/scratch/a80103ee8ac5/mouse47-companion-local/rtc-harness-syntax.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtimeSources": [
+    {
+      "file": "desktop/port-companion/android/.gitignore",
+      "bytes": 48,
+      "sha256": "ea76aa90c443eaa2a862e4913dfdb19b721d23877d3704ee7abc8149da6c9a7e"
+    },
+    {
+      "file": "desktop/port-companion/android/README.md",
+      "bytes": 7803,
+      "sha256": "c8700d68e1d9113eaf121b7444d6133c00c0e2d2edcb4d530022c80d6ad22de1"
+    },
+    {
+      "file": "desktop/port-companion/android/app/build.gradle",
+      "bytes": 1546,
+      "sha256": "95cc5abe60f1c9ff801337a834817ea495eab690b3fca544f4a062f426b6f071"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/AndroidManifest.xml",
+      "bytes": 2071,
+      "sha256": "5f71d34f4a49c0bd32bde693bebefed742f7cd44cf25a2f011e8630e344a51a7"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/assets/peer.html",
+      "bytes": 440,
+      "sha256": "2471a7a417012da278b8ea9619967352c7ee18dceecdb155fb3e047862077fa8"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/assets/peer.js",
+      "bytes": 15165,
+      "sha256": "6f04ad8ddfdfb7d20061b918d5c4ac0602c7523a8186f817c905e19a8c802baf"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/java/black/mouse/port/MainActivity.java",
+      "bytes": 14697,
+      "sha256": "c11c181087a38376c6093b089e1283ed1c424c29f1a16b96570f2fe0944a60b1"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/java/black/mouse/port/PeerWebView.java",
+      "bytes": 11426,
+      "sha256": "63b3589157d1f9852996afa10f19e40d559c564252c81c3904e26f4679a214bb"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/java/black/mouse/port/PortFiles.java",
+      "bytes": 16270,
+      "sha256": "4c081d894b70c766f358401a9797beec7a925c9fa010cc22c4fe97394452ba6f"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/java/black/mouse/port/PortNotifications.java",
+      "bytes": 3278,
+      "sha256": "4d09cb37b2768549b8758a131bf761c2410a9ee0b3f625b22fe8ed9641d09b27"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/java/black/mouse/port/PortService.java",
+      "bytes": 16088,
+      "sha256": "9ef79412b3b8b2af0c7fe2ad8d8990c14e4f49868fdcadb1de08314787c63dab"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/java/black/mouse/port/SecurePeer.java",
+      "bytes": 7361,
+      "sha256": "6a864b0acb94c9b089a265b02b2c05c183166de6d2863ef2f042767c351f37de"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/java/black/mouse/port/Wire.java",
+      "bytes": 8477,
+      "sha256": "0e6dc34d4f91b41266efa6f36f136f7e2430ea34bc0a00dcd1a8a76721216d1a"
+    },
+    {
+      "file": "desktop/port-companion/android/app/src/main/res/values/styles.xml",
+      "bytes": 480,
+      "sha256": "d4c7b0b31f10b212ae6a2ef446707c6ce83ebfb79a03a24d0c216869a9786462"
+    },
+    {
+      "file": "desktop/port-companion/android/build.gradle",
+      "bytes": 797,
+      "sha256": "fc4ef125619d385634e5bd539c3ada49b960352e4b7d6f5f9c073fbcd8b1a23e"
+    },
+    {
+      "file": "desktop/port-companion/android/flash-transport.sha256",
+      "bytes": 65,
+      "sha256": "e526698edd812d7d4f5ab0777be81cac5908cc34758f64338ae506566ea37325"
+    },
+    {
+      "file": "desktop/port-companion/android/gradle.properties",
+      "bytes": 136,
+      "sha256": "22113811ccd6813719ec7f460621e26ba2c272ef41a038caed14671a9dc8d510"
+    },
+    {
+      "file": "desktop/port-companion/android/package-artifact.py",
+      "bytes": 3372,
+      "sha256": "d66a670eab1dc206b7a5940529f6efc5c89afafc08edc9190700326b3f3c9996"
+    },
+    {
+      "file": "desktop/port-companion/android/protocol-test/black/mouse/port/ProtocolTest.java",
+      "bytes": 7420,
+      "sha256": "2ae3e0b77d5d6f90cfb6b46661193d6e9edf3a16c3797f2abc465651189e8f62"
+    },
+    {
+      "file": "desktop/port-companion/android/protocol-test/vectors.json",
+      "bytes": 1081,
+      "sha256": "9b6454fc989456670c197aada72b85089c72a94e8b8060e23a53acf0aa9c08e7"
+    },
+    {
+      "file": "desktop/port-companion/android/settings.gradle",
+      "bytes": 290,
+      "sha256": "293297ec3c9233c8bb13f9f4ba5fbb53207ff3b9a5cc3c6760c21dbea08340c9"
+    },
+    {
+      "file": "desktop/port-companion/android/test/peer.test.cjs",
+      "bytes": 7165,
+      "sha256": "82c7d3db2963e5c3acffd7151fb8e8fe5c5b0522f17958d887050ff7ee21c940"
+    },
+    {
+      "file": "tools/mouse-port-companion-rtc-check.cjs",
+      "bytes": 11752,
+      "sha256": "aa84d89d577da876cbb2fae5e087f0206154a6c762008767297f3f29dd01e0bf"
+    }
+  ],
+  "androidSdkCompile": false,
+  "physicalPhone": false,
+  "AndroidPermissions": false,
+  "SAF": false,
+  "nativeRTC": false,
+  "rtcLocalFailure": {
+    "path": "/workspace/scratch/a80103ee8ac5/mouse47-companion-rtc/failure.json",
+    "observed": "Chromium offer/answer completed, no ICE candidates, no open DataChannel",
+    "harnessChangedToShippedMacManagerAfterThisAttempt": true
+  },
+  "postReviewCorrection": "Per-file generation ignores an obsolete deferred Flash pause/error after the next transfer starts in the same authenticated RTC session; causal Node regression test passes."
+}

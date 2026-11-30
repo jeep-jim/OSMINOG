@@ -35,7 +35,11 @@ function assertHost(host){
 }
 function nativeInventory({browser,electron}){
  const owners=new Map();
- for(const window of electron.BrowserWindow.getAllWindows())if(!window.isDestroyed())owners.set(window.webContents.id,'app-window');
+ // The Mac workspace is a BaseWindow with its explicit shell WebContents.
+ // Enumerate real native windows, including ordinary BrowserWindow dialogs.
+ for(const window of electron.BaseWindow.getAllWindows())if(!window.isDestroyed()){
+  const contents=window.webContents;if(contents&&!contents.isDestroyed())owners.set(contents.id,'app-window');
+ }
  for(const [kind,items]of [['browser-tab',browser.tabs],['browser-provider',browser.providers]])for(const page of items.values())if(page.view&&!page.view.webContents.isDestroyed())owners.set(page.view.webContents.id,kind);
  const rows=electron.webContents.getAllWebContents().filter(wc=>!wc.isDestroyed()).map(wc=>({id:wc.id,type:wc.getType(),url:wc.getURL(),preload:path.basename(wc.getLastWebPreferences().preload||''),owner:owners.get(wc.id)||'unowned',sameBrowserSession:wc.session===browser.session})).sort((a,b)=>a.id-b.id);
  return{rows,unownedIds:rows.filter(row=>row.owner==='unowned').map(row=>row.id),searchPreloadIds:rows.filter(row=>row.preload==='mouse-search-page-preload.cjs').map(row=>row.id)};
@@ -85,7 +89,7 @@ module.exports=async(ctx,{fixture,click,nativeInput}={})=>{
  const filename='mouse-636-search-removal.json',save=()=>fs.writeFile(filename,JSON.stringify(facts,null,2)+'\n'),records=[],requests=[];let server,originalLoad,wrappedWC,observer,original,originalEngine,savedSearch,error;
  const native=nativeInput||ctx.nativeInput;
  try{
-  assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.equal(app.isPackaged,true);assert.ok(['6.0.36','6.0.46'].includes(app.getVersion()),'Retained636 acceptance requires636 or637');assert.equal(privateMode?.current??null,null);assert.ok(fixture&&click&&native?.testKey);facts.profileIsolated=true;
+  assert.equal(process.env.CI,'true');assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(app.getPath('userData')),path.resolve(process.env.MOUSE_TEST_PROFILE));assert.equal(app.isPackaged,true);assert.ok(['6.0.36','6.0.46','6.0.47'].includes(app.getVersion()),'Retained636 acceptance requires636 or637');assert.equal(privateMode?.current??null,null);assert.ok(fixture&&click&&native?.testKey);facts.profileIsolated=true;
   facts.packagedFiles=await packageReadback(__dirname);assertPackage(facts.packagedFiles);facts.host=hostReadback({ipcMain,browser});assertHost(facts.host);
   facts.native={before:nativeInventory({browser,electron})};assertInventory(facts.native.before);facts.ui.push(await fixture.js(`(${uiReadback.toString()})()`));assertUI(facts.ui[0]);
   original=await fixture.js('MouseTest.prefs()');originalEngine=browser.mouseSearch.state().engine;savedSearch=await store.get('mouseSearch');

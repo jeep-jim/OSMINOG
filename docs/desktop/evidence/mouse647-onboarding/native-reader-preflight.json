@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-11-30T02:25:37.139121+00:00",
+  "version": "6.0.47",
+  "nativeMacRun": false,
+  "physicalUserDeviceVerified": false,
+  "readerRejectionTests": {
+    "passed": 20,
+    "exitCode": 0,
+    "logSHA256": "862f70858ea3ca225be029f61b9a9f7704d07ad12be8e1d6b302c0c8fbc98c13"
+  },
+  "realFixturePreflight": {
+    "sqlite": true,
+    "HTTPStatus": 200,
+    "accountId": 2,
+    "productionAccountsUsed": false
+  },
+  "files": [
+    {
+      "file": "desktop/mouse-647-welcome-smoke.cjs",
+      "bytes": 15789,
+      "sha256": "ad8d3e3beb3a9287eb6eccfd3d77e2b5503944951318a79fdab014c5a40c648d"
+    },
+    {
+      "file": "tools/mouse-647-welcome-verify.cjs",
+      "bytes": 29578,
+      "sha256": "9ed6a5badab1eff8f795a5f8cceb5e3cebb4c14d1b51b87dc3378060f6c898ee"
+    },
+    {
+      "file": "desktop/mouse-647-welcome.test.cjs",
+      "bytes": 13074,
+      "sha256": "b58565a4f64c3de83d4ce32ac40a1c9db6a502398077848976306318d0a561e6"
+    }
+  ],
+  "nativeCommand": "node tools/mouse-647-welcome-verify.cjs --executable <installed-app-executable> --profile <fresh-owned-profile-root> --output <fresh-evidence-directory>",
+  "nativeScenarioNames": [
+    "first-en-guest",
+    "first-ru-dismiss",
+    "first-en-login",
+    "verified-account-continue",
+    "missing-credential-dismiss"
+  ],
+  "scope": "Packaged Mac CGEvent and OS PID, before-persistent-pages gate, actual HTTP/SQLite login, actual safeStorage session, real account-cookie read/preservation. Local rejection fixtures are not native acceptance."
+}

@@ -30,6 +30,7 @@ function fixture(options = {}) {
     clock = to;
   }
   const webContents = {
+    id: 42,
     sendInputEvent(event) {
       actions.push({action: 'key', at: clock, ...event});
       if (event.type !== 'keyDown') return;
@@ -123,6 +124,53 @@ test('already-selected nonempty input needs one real clear; Windows uses the ori
   const windows = fixture({platform: 'win32'}); await smoke.replaceAccountControlText(windows.args);
   assert.deepEqual(windows.actions.filter(action => action.keyCode === 'A').map(action => action.modifiers), [['control'], ['control']]);
   assert.ok(windows.actions.filter(action => action.keyCode === 'Backspace').every(action => !('modifiers' in action)));
+});
+
+test('owned Mac native select-all replaces only the chord and still observes a real clear before one insertion', async () => {
+  const f = fixture({clearDelay: 400});let selections = 0;
+  f.args.nativeSelectAll = () => {
+    selections++;f.actions.push({action: 'native-select-all', at: f.now()});
+    assert.equal(f.document.activeElement, f.input);
+    f.advance(f.now() + 120);f.input.selectionStart = 0;f.input.selectionEnd = f.value().length;
+    f.emit('select');f.emit('selectionchange');return true;
+  };
+  const row = await smoke.replaceAccountControlText(f.args);
+  assert.equal(selections, 1);assert.equal(f.value(), f.expected);assert.equal(row.completed, true);
+  assert.deepEqual(f.actions.map(a => a.action === 'key' ? a.type + ':' + a.keyCode : a.action),
+    ['click', 'native-select-all', 'keyDown:Backspace', 'keyUp:Backspace', 'insert']);
+  assert.deepEqual(row.snapshots.map(s => s.phase), ['focus', 'select-all', 'clear', 'insert']);
+  assert.ok(row.events.some(e => e.type === 'input' && e.trusted && e.empty));
+  assert.deepEqual(row.selectionInput, {source: 'CGEvent', action: 'SELECT_ALL', pid: process.pid,
+    webContentsId: 42, at: 1000, posted: true});
+  assert.equal(row.deadlineAt - row.startedAt, 12000);assert.equal(f.listeners(), 0);
+});
+
+for (const [name, options, accepted] of [
+  ['refused native post', {}, false], ['posted without selection', {}, true],
+  ['expired native callback', {expired: true}, true], ['lost focus after native post', {blurred: true}, true]
+]) test(name + ' never falls back, deletes or inserts into the field', async () => {
+  const f = fixture();let selections = 0;
+  f.args.nativeSelectAll = () => {
+    selections++;
+    if (options.expired) f.advance(13000);
+    if (options.blurred) {f.input.selectionStart = 0;f.input.selectionEnd = f.value().length;f.document.activeElement = null;}
+    return accepted;
+  };
+  await assert.rejects(smoke.replaceAccountControlText(f.args), /Native select-all posted|Account fixture timeout/);
+  assert.equal(selections, 1);assert.equal(f.value(), f.initial);
+  assert.deepEqual(f.actions.map(a => a.action), ['click']);
+  assert.equal(f.proof.fieldInputs[0].completed, false);assert.ok(f.now() <= 13000);
+});
+
+test('native select-all is unused for empty/already-selected fields and rejects a non-Mac injection', async () => {
+  for (const options of [{initial: ''}, {selected: true}]) {
+    const f = fixture(options);f.args.nativeSelectAll = () => assert.fail('Unexpected native select-all');
+    await smoke.replaceAccountControlText(f.args);assert.equal(f.value(), f.expected);
+    assert.equal(f.proof.fieldInputs[0].selectionInput, undefined);
+  }
+  const f = fixture({platform: 'win32'});f.args.nativeSelectAll = () => assert.fail('Unexpected non-Mac native select-all');
+  await assert.rejects(smoke.replaceAccountControlText(f.args));
+  assert.deepEqual(f.actions.map(a => a.action), ['click']);
 });
 
 for (const [name, options, phase, keys, insertions] of [

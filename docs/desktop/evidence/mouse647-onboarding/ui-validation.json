@@ -1,0 +1,46 @@
+{
+  "pass": true,
+  "scope": "real sandboxed Chromium; shipped UI/CSS/welcome HTML, owned native IPC fixture",
+  "browser": "151.0.7922.34",
+  "sandbox": true,
+  "nativeElectronAcceptance": false,
+  "realAccountAuthentication": false,
+  "realKeychainAccess": false,
+  "reports": [
+    {
+      "name": "language-choice-goes-only-to-native-and-updates-the-whole-screen",
+      "pass": true
+    },
+    {
+      "name": "offline-saved-account-remains-labelled-and-blocked-with-an-explicit-retry",
+      "pass": true
+    },
+    {
+      "name": "native-password-clears-before-IPC-and-close-cancels-late-login-without-reopening",
+      "pass": true
+    },
+    {
+      "name": "ordinary-Escape-uses-one-native-dismiss-and-never-requests-a-new-guest",
+      "pass": true
+    },
+    {
+      "name": "recovery-validates-confirmation-clears-secrets-and-requires-separate-code-ack",
+      "pass": true
+    },
+    {
+      "name": "minimum-native-window-is-readable-and-dispose-removes-listeners-and-secret-DOM",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "hashes": {
+    "onboarding-ui.js": "add581c106b38fab9c6252ebc839d11b1d90f33c95505a36a56229bec00d6ec7",
+    "onboarding.css": "5f6bc73180e9a251470ebcfc992c2ce65e28696b5d9f37a317ed8edeb0a4a3ce",
+    "welcome.html": "4df7fb403b0c2c8c1d3a92125c01b967d13c0bb369ba2a2a84fb51d76113e0c1"
+  },
+  "screenshots": [
+    "welcome-language-light.png",
+    "welcome-protected-dark.png",
+    "welcome-login-800.png"
+  ]
+}

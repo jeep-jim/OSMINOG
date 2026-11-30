@@ -7,7 +7,7 @@ const {createFixture,pageHTML,bounded,sleep,sha256,closeFixtureServer}=require('
 const {screenCropGeometry,cornerBackground}=require('./mouse-628-ui-smoke.cjs');
 const {staticShellReadback,staticThemeProbe,nativeStaticFrameMatch}=require('./mouse-smoke-frames.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs'),{installInputProbe}=require('./mouse-633-smoke-helpers.cjs');
-const VERSION='6.0.46',REPORT='mouse-644-sync.json',CUSTOM_URL='https://filters.example.org/mouse-644.txt';
+const VERSION=process.platform==='darwin'?'6.0.47':'6.0.46',REPORT='mouse-644-sync.json',CUSTOM_URL='https://filters.example.org/mouse-644.txt';
 const ATTRS={'data-color-mode':'dark','data-light-theme':'dark','data-dark-theme':'dark_dimmed'};
 function themePage(index,github=false){
  const kind=github?'github':index===2||index===7?'attribute':index===3?'class':'standard';
@@ -69,7 +69,7 @@ module.exports=async ctx=>{
     full=Buffer.from(frame.base.slice(frame.base.indexOf(',')+1),'base64');const screenPixelSize={width:full.readUInt32BE(16),height:full.readUInt32BE(20)},geometry=screenCropGeometry(display.bounds,contentBounds,screenPixelSize),image=nativeImage.createFromBuffer(full).crop(geometry.cropPixels);png=image.toPNG({scaleFactor:1});const pixelSize={width:png.readUInt32BE(16),height:png.readUInt32BE(20)},match=nativeStaticFrameMatch({reference,candidate:{...pixelSize,data:image.toBitmap({scaleFactor:1})},viewport:{width:contentBounds.width,height:contentBounds.height},mapping:geometry.mapping,regions,background});attempts.push({attempt,accepted:match.accepted,shellMatch:match});
     shot={filename,displayFilename:filename.replace(/\.png$/,'-display.png'),sha256:sha256(png),displaySha256:sha256(full),source:'globalCapture.acquire(display)',kind:'screen',backend:frame.backend,screenPixelSize,pixelSize,contentBounds,display:{id:display.id,bounds:display.bounds,workArea:display.workArea,scaleFactor:display.scaleFactor},...geometry,probes:[],native:[],content:[],attempts,shellOnly:true};if(match.accepted)break;await sleep(60);
    }
-   await fs.writeFile(filename,png);await fs.writeFile(shot.displayFilename,full);const referenceFilename=filename.replace(/\.png$/,'-shell-reference.png');await fs.writeFile(referenceFilename,reference.png);shot.shell={filename:referenceFilename,sha256:sha256(reference.png),pixelSize:{width:reference.width,height:reference.height},regions,background,match:attempts.at(-1).shellMatch};assert.equal(attempts.at(-1).accepted,true);shot.ui=await fixture.js('('+settingsReadback.toString()+')()');
+   await fs.writeFile(filename,png);await fs.writeFile(shot.displayFilename,full);const referenceFilename=filename.replace(/\.png$/,'-shell-reference.png');await fs.writeFile(referenceFilename,reference.png);shot.shell={filename:referenceFilename,sha256:sha256(reference.png),pixelSize:{width:reference.width,height:reference.height},regions,background,match:attempts.at(-1).shellMatch};try{assert.equal(attempts.at(-1).accepted,true);}catch(error){error.capture={...shot,pid:process.pid,diagnosticOnly:true};throw error;}shot.ui=await fixture.js('('+settingsReadback.toString()+')()');
   }
   shot.pid=process.pid;facts.captures.push(shot);await save();return filename;
  }

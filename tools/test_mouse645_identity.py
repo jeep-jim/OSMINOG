@@ -42,6 +42,35 @@ def flash_fixture(blank=False, changed=False):
 
 
 class Mouse645UIContracts(unittest.TestCase):
+    def test_update_entry_requires_the_exact_next_version_for_the_evidence_platform(self):
+        for platform, version in [('darwin', '6.0.48'), ('win32', '6.0.47')]:
+            update = {'fixtureOnly': True, 'externalReleaseVerified': False,
+                      'available': {'phase': 'available', 'availableVersion': version},
+                      'current': {'phase': 'current', 'availableVersion': ''}}
+            with self.subTest(platform=platform), patch.object(S.sys, 'platform', 'win32' if platform == 'darwin' else 'darwin'):
+                S.verify_update_entry(update, platform)
+                for wrong in ['6.0.46', '6.0.47', '6.0.48', '6.0.49', None]:
+                    if wrong == version:
+                        continue
+                    changed = json.loads(json.dumps(update))
+                    changed['available']['availableVersion'] = wrong
+                    with self.subTest(rejected=wrong), self.assertRaisesRegex(ValueError, 'update entry'):
+                        S.verify_update_entry(changed, platform)
+                with self.assertRaisesRegex(ValueError, 'update entry'):
+                    S.verify_update_entry(update, 'linux')
+
+    def test_update_entry_preserves_fixture_and_current_state_requirements(self):
+        update = {'fixtureOnly': True, 'externalReleaseVerified': False,
+                  'available': {'phase': 'available', 'availableVersion': '6.0.48'},
+                  'current': {'phase': 'current', 'availableVersion': ''}}
+        for section, key, value in [(None, 'fixtureOnly', False), (None, 'externalReleaseVerified', True),
+                                    ('available', 'phase', 'current'), ('current', 'phase', 'available'),
+                                    ('current', 'availableVersion', '6.0.48')]:
+            changed = json.loads(json.dumps(update))
+            (changed if section is None else changed[section])[key] = value
+            with self.subTest(section=section, key=key), self.assertRaisesRegex(ValueError, 'update entry'):
+                S.verify_update_entry(changed, 'darwin')
+
     def test_windows_input_requires_the_platform_driver_and_trusted_target(self):
         row = {'pid': 17, 'source': 'User32', 'selector': '#receive-mode', 'at': 1,
                'point': {'x': 100, 'y': 200}, 'events': [{'type': 'click', 'trusted': True, 'matches': True}]}

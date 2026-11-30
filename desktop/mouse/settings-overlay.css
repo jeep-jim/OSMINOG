@@ -1,0 +1,30 @@
+/* macOS: a live transparent shell above native pages. Only the chrome and
+   Settings paint over them; the underlay paints seams, not website viewports. */
+body.settings-overlay-open,html:has(body.settings-overlay-open){background:transparent!important}
+body.settings-overlay-open :is(#workspace,#stage,.split,.branch,.pane,#ai-panel,.page-slot,#ai-slot,#ai-preview-slot){background:transparent!important;background-image:none!important}
+/* Only a slot with an actual visible native page loses its shell placeholder.
+   Empty/start/document/Port panes keep their own DOM content and backing. */
+body.settings-overlay-open [data-settings-native-page]>.empty{display:none!important}
+/* The clipped underlay owns the same seams and bottom corners as native chrome.
+   A custom workspace may be a translucent colour or a spatial gradient; paint
+   it over the opaque theme base, without flattening it to a midpoint sample. */
+#settings-grid-underlay{display:none;position:absolute;inset:0;pointer-events:none;z-index:0;background:var(--bg)}
+#settings-grid-underlay::before{content:"";position:absolute;inset:0;background:var(--mouse-workspace-background,var(--mouse-grid-seam,var(--line)))}
+body.settings-overlay-open #settings-grid-underlay{display:block}
+body.settings-overlay-open #stage,body.settings-overlay-open #ai-panel{position:relative;z-index:1}
+body.settings-overlay-open #settings-dialog{position:absolute!important;z-index:51;top:var(--workspace-gap);bottom:var(--workspace-gap);right:0;height:auto;margin:0;max-width:100%;animation:mouse-settings-enter .18s ease-out}
+body.settings-overlay-open #settings-divider{display:block;position:absolute;z-index:52;top:var(--workspace-gap);bottom:var(--workspace-gap);width:6px;cursor:col-resize;touch-action:none;outline-offset:-2px}
+#settings-divider[hidden]{display:none!important}
+body.settings-overlay-open #library-divider{z-index:auto}
+body.settings-overlay-open #settings-dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Keep the existing glass palette above its own opaque workspace-colour base.
+   The live page and its 50% scrim must not tint Settings. The existing seam
+   token includes custom tones and the opaque sample of a custom workspace. */
+body.settings-overlay-open #workspace #settings-dialog{
+ background-image:linear-gradient(155deg,rgba(163,187,225,.045),transparent 52%),linear-gradient(var(--settings-surface),var(--settings-surface)),linear-gradient(var(--mouse-grid-seam,var(--line)),var(--mouse-grid-seam,var(--line)));
+}
+@keyframes mouse-settings-enter{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){body.settings-overlay-open #settings-dialog{animation:none}}
+
+body.settings-overlay-open.sidebar-dimmed::after{background:rgba(0,0,0,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme=light] body.settings-overlay-open.sidebar-dimmed::after{background:rgba(255,255,255,.5)}

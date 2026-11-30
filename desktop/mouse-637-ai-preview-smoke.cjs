@@ -67,6 +67,52 @@ function traceFaviconNavigation(page){
  return{events,dispose(){for(const [event,listener]of Object.entries(listeners))wc.removeListener(event,listener);}};
 }
 
+function fullscreenGeometry(selector){
+ const element=document.querySelector(selector),r=element?.getBoundingClientRect();
+ return{viewport:{width:innerWidth,height:innerHeight,devicePixelRatio},focusAI:MouseTest.model.focusAI,
+  target:r?{x:r.x,y:r.y,width:r.width,height:r.height}:null};
+}
+// macOS changes the native window asynchronously. A renderer model flag (and
+// even isFullScreen()) is not the documented enter/leave-full-screen ACK.
+// This is confined to the two native transitions in this owned AI fixture.
+async function nativeFullscreenTransition({win,fixture,click,selector,enter,measureSelector,receipt,restore}){
+ const started=performance.now(),deadline=Math.min(fixture.deadline,started+10000),eventName=enter?'enter-full-screen':'leave-full-screen',shell=win.webContents;
+ Object.assign(receipt,{source:'Owned native window fullscreen event and renderer geometry',pid:process.pid,windowId:win.id,webContentsId:shell.id,eventName,selector,measureSelector,armedAt:Date.now(),budgetMs:deadline-started,samples:[],sampleCount:0,ok:false});
+ let active=true,issued=false,timer,rejectAbort,resolveEvent;
+ const timeout=()=>Error('AI preview '+eventName+' transition deadline exceeded');
+ const check=()=>{if(!active||performance.now()>=deadline)throw timeout();if(win.isDestroyed()||win.webContents!==shell||shell.isDestroyed())throw Error('AI preview fullscreen owner changed or closed');};
+ const abort=new Promise((_,reject)=>{rejectAbort=reject;});abort.catch(()=>{});
+ const event=new Promise(resolve=>{resolveEvent=resolve;});
+ const observe=()=>{if(active&&issued&&performance.now()<deadline){receipt.event={name:eventName,at:Date.now()};resolveEvent();}};
+ const closed=()=>{active=false;rejectAbort(Error('AI preview fullscreen owner closed'));};
+ const step=async operation=>{check();const value=await Promise.race([Promise.resolve().then(()=>{check();return operation();}),abort]);check();return value;};
+ const native=()=>({bounds:{...win.getBounds()},content:{...win.getContentBounds()},shell:{...win.mouseShellView.getBounds()},fullscreen:win.isFullScreen(),focused:win.isFocused()});
+ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b),valid=r=>r&&['x','y','width','height'].every(k=>Number.isFinite(r[k]))&&r.width>0&&r.height>0;
+ try{
+  check();receipt.before=native();assert.equal(receipt.before.fullscreen,!enter,'The owned fixture starts on the opposite side of the native transition');
+  win.on(eventName,observe);win.on('closed',closed);
+  timer=setTimeout(()=>{active=false;rejectAbort(timeout());},Math.max(1,deadline-performance.now()));
+  issued=true;receipt.issuedAt=Date.now();receipt.input=await step(()=>click(selector,undefined,check));
+  await step(()=>event);
+  let previous;
+  await step(()=>fixture.until(async()=>{
+   await step(()=>fixture.frame());const before=native();
+   const renderer=await step(()=>fixture.js(`(${fullscreenGeometry.toString()})(${JSON.stringify(measureSelector)})`)),after=native();
+   const sample={at:Date.now(),nativeBefore:before,nativeAfter:after,renderer};receipt.samples.push(sample);receipt.sampleCount++;if(receipt.samples.length>8)receipt.samples.shift();
+   const {content,shell:bounds}=after,{viewport,target}=renderer;
+   const ready=equal(before,after)&&valid(after.bounds)&&valid(content)&&valid(bounds)&&after.fullscreen===enter&&after.focused&&
+    bounds.x===0&&bounds.y===0&&bounds.width===content.width&&bounds.height===content.height&&
+    viewport.width===content.width&&viewport.height===content.height&&renderer.focusAI===enter&&valid(target)&&
+    target.x>=0&&target.y>=0&&target.x+target.width<=viewport.width&&target.y+target.height<=viewport.height&&
+    (!restore||equal(after.bounds,restore.bounds)&&equal(content,restore.content));
+   const current={native:after,renderer},stable=ready&&equal(previous,current);previous=ready?current:null;check();
+   if(stable){receipt.after=current;receipt.readyAt=Date.now();return true;}return false;
+  },'AI preview '+eventName+' native and renderer geometry',Math.max(1,deadline-performance.now())));
+  receipt.ok=true;return receipt;
+ }catch(error){receipt.error={message:error.message};throw error;}
+ finally{active=false;clearTimeout(timer);win.removeListener(eventName,observe);win.removeListener('closed',closed);receipt.listenersDisposed=true;receipt.elapsedMs=Math.round(performance.now()-started);}
+}
+
 module.exports=async function verifyAIPreview({app,win,browser,fixture,nativeInput,click,text,capture,theme,openAppearance,closeAppearance,facts,records,save}){
  const report={schema:1,source:'Native cross-origin link routing, explicit existing-preview fixture, native resize and native chooser/header transfers',samples:[],ok:false};facts.aiPreview=report;
  const servers=[];let previewBase,chatBase;
@@ -178,8 +224,15 @@ module.exports=async function verifyAIPreview({app,win,browser,fixture,nativeInp
   assert.ok(Math.abs(savedRatio-.5)>.02);await fixture.switchDesk(other);await fixture.switchDesk(desk);const restored=await state();assert.equal(restored.ratio,savedRatio);assertGeometry(restored,chat.id,preview.id);
   report.persistence={desk,other,savedRatio,restored};
   const before=await fixture.identity(preview),displacedBefore=await fixture.identity(records[1]),beforeNative=native(preview);
-  await click('[data-action=ai-fullscreen]');await fixture.until(()=>fixture.js('MouseTest.model.focusAI===true'),'AI fullscreen before moving its lower source');const fullscreen=await state();
-  await click('#ai-preview-target');await fixture.until(()=>fixture.js('document.querySelector("#choice-dialog").open'),'preview move target chooser');await click('#choice-dialog button[data-value="p2"]');
+  if(process.platform==='darwin'){
+   report.fullscreenTransitions={enter:{},leave:{}};
+   await nativeFullscreenTransition({win,fixture,click,selector:'[data-action=ai-fullscreen]',enter:true,measureSelector:'#ai-preview-target',receipt:report.fullscreenTransitions.enter});await save();
+  }else await click('[data-action=ai-fullscreen]');
+  await fixture.until(()=>fixture.js('MouseTest.model.focusAI===true'),'AI fullscreen before moving its lower source');const fullscreen=await state();
+  await click('#ai-preview-target');await fixture.until(()=>fixture.js('document.querySelector("#choice-dialog").open'),'preview move target chooser');
+  if(process.platform==='darwin'){
+   await nativeFullscreenTransition({win,fixture,click,selector:'#choice-dialog button[data-value="p2"]',enter:false,measureSelector:'.pane[data-pane=p2] .page-slot',receipt:report.fullscreenTransitions.leave,restore:report.fullscreenTransitions.enter.before});await save();
+  }else await click('#choice-dialog button[data-value="p2"]');
   await fixture.until(()=>preview.page.lane==='main'&&!preview.page.previewOf&&preview.page.visible,'same native page becomes an ordinary pane');
   await fixture.until(()=>fixture.js(`MouseTest.model.slots.p2===${JSON.stringify(preview.id)}&&!MouseTest.model.focusAI&&!MouseTest.model.aiPreviewId`),'preview is placed in the selected main pane');
   await placed(preview,'p2');
@@ -207,4 +260,4 @@ module.exports=async function verifyAIPreview({app,win,browser,fixture,nativeInp
  }
  return report;
 };
-module.exports.fixtures={ownedPage,readback,assertGeometry,assertNativeGeometry,assertAddressSubmission,traceFaviconNavigation};
+module.exports.fixtures={ownedPage,readback,assertGeometry,assertNativeGeometry,assertAddressSubmission,traceFaviconNavigation,fullscreenGeometry,nativeFullscreenTransition};

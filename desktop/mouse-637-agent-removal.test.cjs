@@ -5,12 +5,14 @@ function loadSource(name,overrides={},globals={}){
  const module={exports:{}},run=vm.runInThisContext('(function(require,module,exports,URL,process,console,structuredClone){\n'+fs.readFileSync(path.join(__dirname,name),'utf8')+'\n})',{filename:name});
  run(id=>Object.hasOwn(overrides,id)?overrides[id]:require(id),module,module.exports,URL,globals.process||process,globals.console||console,structuredClone);return module.exports;
 }
-async function installedRemovalFixture(mutateIdentity=()=>{}){
+async function installedRemovalFixture(mutateIdentity=()=>{},{platform='linux',version=platform==='darwin'?'6.0.47':'6.0.46'}={}){
  // Run the actual HTTP producer and unchanged pageHTML script. The document
  // shim applies its declared cookie Path at the URL the producer really opens.
  const helpers=loadSource('mouse-631-smoke-helpers.cjs',{'electron':{},'./mouse-628-ui-smoke.cjs':{},'./mouse-smoke-frames.cjs':{}}),files=new Map(),opened=[],cookies=new Map();
  const io={async stat(){throw Object.assign(Error('absent'),{code:'ENOENT'});},async readFile(name){return files.get(name)||Buffer.from('const browserOnly=true;');},async writeFile(name,data){files.set(name,Buffer.from(data));}};
- const smoke=loadSource('mouse-637-agent-removal-smoke.cjs',{'node:fs/promises':io,'./mouse-631-smoke-helpers.cjs':helpers,'./mouse-637-agent-removal-contract.cjs':C},{process:{pid:631,platform:'linux',arch:'x64',resourcesPath:'/owned-test-resources'},console:{log(){}}});
+ // Both observed application identity and expected native identity belong to
+ // this explicit fixture, independently of the OS running the unit tests.
+ const smoke=loadSource('mouse-637-agent-removal-smoke.cjs',{'node:fs/promises':io,'./mouse-631-smoke-helpers.cjs':helpers,'./mouse-637-agent-removal-contract.cjs':C},{process:{pid:631,platform,arch:platform==='darwin'?'arm64':'x64',resourcesPath:'/owned-test-resources'},console:{log(){}}});
  let theme='light',settings=false;const counts=new Map();
  const fixture={
   async js(source){
@@ -37,7 +39,7 @@ async function installedRemovalFixture(mutateIdentity=()=>{}){
   assertIdentity(before,after){assert.deepEqual(after,before);}
  };
  const click=async selector=>{if(selector==='#theme-button')theme=theme==='light'?'dark':'light';else if(selector==='#settings-button')settings=true;else if(selector==='#settings-dialog [data-close-dialog]')settings=false;else throw Error('Unexpected click: '+selector);};
- const app={getVersion:()=> '6.0.46',isPackaged:true,getAppPath:()=>'/owned-test-app'};
+ const app={getVersion:()=>version,isPackaged:true,getAppPath:()=>'/owned-test-app'};
  const result=await smoke({app,win:{}},{fixture,click,screenCapture:async filename=>({filename})});return{result,opened};
 }
 function readback(){return{theme:'light',selectors:Object.fromEntries(C.SELECTORS.map(selector=>[selector,0])),preloadKeys:[],globals:[],modelKeys:[],modes:['trader','support','design','content'],presetKeys:['support'],aiOptions:[...C.AI_CATALOG,'custom'],settingsSections:['privacy','overview-links','appearance','surface-theme','surface-top','surface-bottom','surface-workspace','interface','scale','workspace','imports','passwords','adblock-subscriptions','adblock-exclusions','private-browsing','capture','downloads','documents','updates','about']};}
@@ -52,10 +54,17 @@ test('removal keeps every canonical AI website and allows the user ordinary webs
  const value=readback();value.aiOptions.splice(-1,0,'http://127.0.0.1:41000/owned-chat');C.assertReadback(value);
 });
 test('removal fixture routes expose the actual pageHTML cookie in both identity snapshots',async()=>{
- const {result,opened}=await installedRemovalFixture();assert.equal(result.ok,true);assert.equal(opened.length,2);
- for(const phase of ['before','after'])for(const page of result.pages[phase]){
-  assert.equal(page.cookie,'mouse631_'+page.index+'='+page.identity,'Actual page cookie must be visible at the requested fixture route');
-  assert.equal(new URL(page.url).pathname,'/page/'+page.index+'/');
+ for(const [platform,version]of [['darwin','6.0.47'],['linux','6.0.46']]){
+  const {result,opened}=await installedRemovalFixture(undefined,{platform,version});assert.equal(result.ok,true);assert.equal(opened.length,2);assert.equal(result.platform,platform);assert.equal(result.version,version);
+  for(const phase of ['before','after'])for(const page of result.pages[phase]){
+   assert.equal(page.cookie,'mouse631_'+page.index+'='+page.identity,'Actual page cookie must be visible at the requested fixture route');
+   assert.equal(new URL(page.url).pathname,'/page/'+page.index+'/');
+  }
+ }
+});
+test('the removal producer rejects a package version from the other platform instead of borrowing the test host version',async()=>{
+ for(const [platform,version,expected]of [['darwin','6.0.46','6.0.47'],['linux','6.0.47','6.0.46']]){
+  await assert.rejects(installedRemovalFixture(undefined,{platform,version}),error=>error instanceof assert.AssertionError&&error.actual===version&&error.expected===expected);
  }
 });
 test('actual removal producer rejects an empty or foreign cookie before and after the UI checks',async()=>{

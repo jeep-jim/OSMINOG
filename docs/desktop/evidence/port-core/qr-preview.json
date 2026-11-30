@@ -1,0 +1,164 @@
+{
+  "pass": true,
+  "scope": "Design and pixel-decoding proof using a synthetic full-length ADB QR; not device pairing or macOS capture.",
+  "design": {
+    "pass": true,
+    "previewOnly": true,
+    "browser": "151.0.7922.34",
+    "sandbox": true,
+    "encoder": "shipped qrcodegen",
+    "qr": {
+      "width": 196,
+      "height": 196
+    },
+    "payloadSynthetic": true,
+    "lightBitmap": {
+      "darkPixels": 13072,
+      "width": 196,
+      "height": 196,
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "block",
+      "filter": "none",
+      "rect": {
+        "x": 319,
+        "y": 326.203125,
+        "width": 96,
+        "height": 96
+      }
+    },
+    "darkBitmapBeforePaint": {
+      "darkPixels": 13072,
+      "width": 196,
+      "height": 196,
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "block",
+      "filter": "none",
+      "rect": {
+        "x": 319,
+        "y": 326.203125,
+        "width": 96,
+        "height": 96
+      }
+    },
+    "darkBitmap": {
+      "darkPixels": 13072,
+      "width": 196,
+      "height": 196,
+      "opacity": "1",
+      "visibility": "visible",
+      "display": "block",
+      "filter": "none",
+      "rect": {
+        "x": 319,
+        "y": 326.203125,
+        "width": 96,
+        "height": 96
+      }
+    },
+    "devicePaired": false,
+    "mediaStarted": false,
+    "label": "Тестовый QR — предпросмотр подключения. Устройство не сопряжено.",
+    "screenshots": [
+      "port-active-qr-light-1440.png",
+      "port-active-qr-dark-1440.png"
+    ],
+    "pageErrors": []
+  },
+  "decode": {
+    "pass": true,
+    "decoder": "jsqr1.4.0/pngjs7.0.0",
+    "previewOnly": true,
+    "physicalPhonePairingVerified": false,
+    "receipts": [
+      {
+        "name": "port-active-qr-light-1440.png",
+        "sha256": "e9a668b84eb46ea7426682b04b02af6e343cf5087ec65091ddf77030bf4c82b5",
+        "bytes": 247623,
+        "decodedExactSyntheticPayload": true,
+        "payloadCharacters": 105,
+        "serviceSuffixHexCharacters": 32,
+        "passwordHexCharacters": 48,
+        "location": {
+          "topRightCorner": {
+            "x": 406.7941176470589,
+            "y": 334.2058823529412
+          },
+          "topLeftCorner": {
+            "x": 327.17649541090833,
+            "y": 334.17649541090833
+          },
+          "bottomRightCorner": {
+            "x": 406.481957954189,
+            "y": 413.48195795418894
+          },
+          "bottomLeftCorner": {
+            "x": 327.2058823529412,
+            "y": 413.7941176470589
+          },
+          "topRightFinderPattern": {
+            "x": 400,
+            "y": 341
+          },
+          "topLeftFinderPattern": {
+            "x": 334,
+            "y": 341
+          },
+          "bottomLeftFinderPattern": {
+            "x": 334,
+            "y": 407
+          },
+          "bottomRightAlignmentPattern": {
+            "x": 394,
+            "y": 401
+          }
+        }
+      },
+      {
+        "name": "port-active-qr-dark-1440.png",
+        "sha256": "ce5131cf3906276740aa668f8d3aaaf046d57c93168c6100062679cbc84a7079",
+        "bytes": 238323,
+        "decodedExactSyntheticPayload": true,
+        "payloadCharacters": 105,
+        "serviceSuffixHexCharacters": 32,
+        "passwordHexCharacters": 48,
+        "location": {
+          "topRightCorner": {
+            "x": 406.7941176470589,
+            "y": 334.2058823529412
+          },
+          "topLeftCorner": {
+            "x": 327.17649541090833,
+            "y": 334.17649541090833
+          },
+          "bottomRightCorner": {
+            "x": 406.481957954189,
+            "y": 413.48195795418894
+          },
+          "bottomLeftCorner": {
+            "x": 327.2058823529412,
+            "y": 413.7941176470589
+          },
+          "topRightFinderPattern": {
+            "x": 400,
+            "y": 341
+          },
+          "topLeftFinderPattern": {
+            "x": 334,
+            "y": 341
+          },
+          "bottomLeftFinderPattern": {
+            "x": 334,
+            "y": 407
+          },
+          "bottomRightAlignmentPattern": {
+            "x": 394,
+            "y": 401
+          }
+        }
+      }
+    ]
+  },
+  "observation": "An initial immediate post-theme-change screenshot was blank while active QR state remained. Production code was unchanged; the final capture waits two animation frames after theme change. Final light/dark canvas pixel counts match and both PNGs decode exactly. The initial screenshot does not establish a product root cause."
+}

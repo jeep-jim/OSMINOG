@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-11-30T00:27:41.909310+00:00",
+  "scope": "Local Node authorization, cancellation, pairing, renderer lifecycle, tab integration and retained document/private regression tests. No native macOS capture or physical phone acceptance.",
+  "runtime": "v24.22.3",
+  "command": "node --test --test-reporter=tap desktop/mouse-port.test.cjs desktop/mouse-port-tabs.test.cjs desktop/mouse-port-session.test.cjs desktop/mouse-port-pairing.test.cjs desktop/mouse-document-tabs.test.cjs desktop/mouse-private.test.cjs",
+  "result": "PASS",
+  "exitCode": 0,
+  "counts": {
+    "tests": 104,
+    "pass": 104,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "syntaxCheck": {
+    "result": "PASS",
+    "files": [
+      "desktop/mouse-build.cjs",
+      "desktop/mouse-main.cjs",
+      "desktop/mouse-port-pairing.cjs",
+      "desktop/mouse-port-pairing.test.cjs",
+      "desktop/mouse-port-session.test.cjs",
+      "desktop/mouse-port-tabs.cjs",
+      "desktop/mouse-port-tabs.test.cjs",
+      "desktop/mouse-port.cjs",
+      "desktop/mouse-port.test.cjs",
+      "desktop/mouse-preload.cjs",
+      "desktop/mouse-private.cjs",
+      "desktop/mouse/browser.js",
+      "desktop/mouse/port-session.js",
+      "desktop/mouse/port-ui.js",
+      "desktop/mouse/port-vendor/qrcodegen.js",
+      "tools/mouse-port-ui-check.cjs"
+    ]
+  },
+  "diffCheck": {
+    "result": "PASS_FIRST_PARTY_SCOPE",
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "ada1a2f27509fd1bbee8feebe4330c8217e2b982",
+      "8e8b11b63448355a86dafbcdb7ada6ca777f2085",
+      "--",
+      ".",
+      ":(exclude)desktop/port-vendor/qrcodegen.ts",
+      ":(exclude)desktop/mouse/port-vendor/qrcodegen.js"
+    ],
+    "excludedUpstreamFiles": [
+      "desktop/mouse/port-vendor/qrcodegen.js",
+      "desktop/port-vendor/qrcodegen.ts"
+    ],
+    "fullCheck": "Reports trailing whitespace preserved in the exact upstream TypeScript source and copied upstream MIT comment header. No first-party whitespace errors.",
+    "upstreamTypeScriptGitBlob": "e2ef90b2eede8b3ce36fc03dc21d9e4f66b06fdd"
+  },
+  "log": {
+    "path": "docs/desktop/evidence/port-core/node-tests.tap",
+    "sha256": "f5f1a3c7a4c2b65fb979a83bc8c6cd1c5405bf69b1e3615d43c05e891ea9a106"
+  },
+  "sources": {
+    "desktop/mouse-build.cjs": "9134ba7ad0925d43c4562ba72e78cb7f25b4f01809bff8bc7ab4a32311045bf5",
+    "desktop/mouse-main.cjs": "71a8dcb860a7fe12650b4e90c616a466d18cda03ae401c02e2d76de6adc7d057",
+    "desktop/mouse-port-pairing.cjs": "2d70fed907e8e052609db0b3eebe841a2d2773b75482fb1716a9dbfd66012deb",
+    "desktop/mouse-port-pairing.test.cjs": "4cf7224a0f76a017171e18e25d4453971e0dffdf23d50b7b6987b76b9596ec45",
+    "desktop/mouse-port-session.test.cjs": "38f21d0388083ef19f72037b1bf9276628822d66d7ce782563d97f8a9238fe5a",
+    "desktop/mouse-port-tabs.cjs": "aaa191d06db0662a4a3bbc85e3e349e599715b71d827b61fd20bc65191caf3bc",
+    "desktop/mouse-port-tabs.test.cjs": "4c2cf86773345aa9fcdc97cbc7b8b6c5d8544b4ee39bdaa4f0f99e50a7b68f62",
+    "desktop/mouse-port.cjs": "b848533b19c5f341d0221ebe241176efcf486391c6c50132731a7ca78aa2e0a0",
+    "desktop/mouse-port.test.cjs": "75cfa37c8b9497ea286b55e937523669016f15405aec221740fa4b5cc6d79687",
+    "desktop/mouse-preload.cjs": "1a061d1347950f95e11e215ae59b97aa23816ce5dab7fd15e96c8f9429f6e0fd",
+    "desktop/mouse-private.cjs": "2462b80364f32f7d4eabbcf784c0f8aa64fbe8e0f195bc54416d3c384cbed1bc",
+    "desktop/mouse/browser.js": "df7607d0bb9c87c2b1321f433e0e813a06b67533063883b9cb3d7e20732ead14",
+    "desktop/mouse/index.html": "8123d85255116e946d48ea5f99688d7b1f4499b18bdee2d349c1ede9d4c3fb7d",
+    "desktop/mouse/port-session.js": "80023378e599d43cdace9d8009d11c8309aaa987ba386e0ea4b2712b5e849271",
+    "desktop/mouse/port-ui.js": "50681739fbc8db57d3f95fd2ea886f4f5c0a1255450fa0a579511bb6f923f846",
+    "desktop/mouse/port-vendor/qrcodegen.js": "e8e571fe854c125a959af471ce96d35b8feadeae585d345d9e372c889f7f8612",
+    "desktop/mouse/port.css": "6e2f66bd21301db1ba2139484376c2fbf35d31ca3912bf25b5ebc33e0c0ea5d9",
+    "desktop/port-vendor/qrcodegen.ts": "239c01a99206650266402e8fe5dd34739e7d4e7190df215412fa0d3e2365afa2",
+    "tools/mouse-port-ui-check.cjs": "82ff783f0bef2d58e5b11f8207906d96e1d6397cae143e8642476d8cf0840057"
+  },
+  "adjacentDesktopTestLimitation": {
+    "result": "ENVIRONMENT_BLOCKED",
+    "name": "final desktop snapshots share one increasing transport sequence without persisting it or reading state twice",
+    "reason": "The adjacent desktop test loads electron, which is not installed in this isolated worktree. npm ci could not extract Electron because the workspace filesystem was full. The partial installation created by this task was removed. This is not reported as a passing native or release gate."
+  },
+  "nativeAcceptance": {
+    "macOSTCC": false,
+    "electronNativeCapture": false,
+    "physicalAndroidPairing": false,
+    "physicalPhoneVideo": false,
+    "macOSInstaller": false,
+    "releaseBuild": false
+  }
+}

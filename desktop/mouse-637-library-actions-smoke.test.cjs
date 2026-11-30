@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{createRequire}=require('node:module');
-const load=(file,overrides={})=>{const filename=require.resolve(file),module={exports:{}},localRequire=createRequire(filename);vm.runInNewContext(fs.readFileSync(filename,'utf8'),{module,Buffer,require:id=>Object.hasOwn(overrides,id)?overrides[id]:localRequire(id)},{filename});return module.exports;};
+const load=(file,overrides={})=>{const filename=require.resolve(file),module={exports:{}},localRequire=createRequire(filename);vm.runInNewContext(fs.readFileSync(filename,'utf8'),{module,Buffer,process,require:id=>Object.hasOwn(overrides,id)?overrides[id]:localRequire(id)},{filename});return module.exports;};
 const helpers=load('./mouse-631-smoke-helpers.cjs',{electron:{},'./mouse-628-ui-smoke.cjs':{},'./mouse-smoke-frames.cjs':{}});
 const {assertRows,assertReceived,installReceiver,libraryGuestWitness,observeTransfer,TEXT}=load('./mouse-637-library-actions-smoke.cjs',{electron:{},'./mouse-631-smoke-helpers.cjs':helpers});
 const {fixtures:{sampleWitnesses}}=load('./mouse-637-features-smoke.cjs',{electron:{},'./mouse-631-smoke-helpers.cjs':helpers,'./mouse-628-ui-smoke.cjs':{},'./mouse-633-smoke-helpers.cjs':{}});

@@ -1,0 +1,74 @@
+{
+  "recordedAt": "2026-11-30T01:26:53.833455+00:00",
+  "scope": "Local implementation checks; native packaged Mac acceptance remains required.",
+  "node": {
+    "accountAndOnboarding": {
+      "tests": 39,
+      "pass": 39,
+      "fail": 0,
+      "exitCode": 0,
+      "logSHA256": "f73f012d88d320fb99474e4814db93c2739b04b0d1b2a52ee6749c5db15cf1e9"
+    },
+    "welcomePreload": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0
+    },
+    "targetedIndependentGuardReader": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "exitCode": 0,
+      "logSHA256": "1fc18dfaa3ac40b82a6658fcb4c34c310b9fc66dedb64b6254d8da235472ccfd"
+    },
+    "fullAcceptancePlusPreload": {
+      "tests": 34,
+      "pass": 31,
+      "fail": 3,
+      "environmentBlock": "Three existing geometry/capture tests require the missing Electron npm module; no local Electron install or substitute was used.",
+      "logSHA256": "2b198e49fd856a5fe34f0d72a091175bba336d204890ece853ba8293bf61dfd7"
+    }
+  },
+  "chromium": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "exitCode": 0,
+    "receipt": "ui-validation.json",
+    "sha256": "02b2a83ff5eeb70cbee74c930d4b352acb01356b6b1c0fdc5ffb6cde4501a5bc"
+  },
+  "nativeMacVerified": false,
+  "realUserAccountTested": false,
+  "published": false,
+  "protectedProfileGuard": "Retains selected account and saved bytes until real authentication or explicit native guest choice. The independent reader requires one trusted CGEvent and binds before/after selector plus retained file hashes.",
+  "sourceHashes": {
+    "desktop/mouse-account-client.cjs": "d0cc92cb2d1ca595de9a8f3460e03f46d0ed425a5076b0a4eb6dd3627c57ee0b",
+    "desktop/mouse-account-client.test.cjs": "63eea191aacc0b686875f9f662112d0a5ecc54102a8e91e75d05d14ef46bdf76",
+    "desktop/mouse-onboarding.cjs": "4676e604de9ad6e4c9b0e612843b4ef430cc643db9ed01d1e9bc30e95cbe6481",
+    "desktop/mouse-onboarding.test.cjs": "4221e59e381bb72fa8e5a3f05cf434a68b65243dad30b6ab8aa80c6a87e3ba81",
+    "desktop/mouse-welcome-preload.cjs": "9b74c1fa42ec7b9e26154adef708b676a3f0da70b39204c9639e0fa8db942667",
+    "desktop/mouse-welcome-preload.test.cjs": "d0fe3f90b185aa7f87c3ed7a47341ed1d02e664c328f243fb96b8ecdde22a8be",
+    "desktop/mouse/welcome.html": "4df7fb403b0c2c8c1d3a92125c01b967d13c0bb369ba2a2a84fb51d76113e0c1",
+    "desktop/mouse/onboarding-ui.js": "add581c106b38fab9c6252ebc839d11b1d90f33c95505a36a56229bec00d6ec7",
+    "desktop/mouse/onboarding.css": "5f6bc73180e9a251470ebcfc992c2ce65e28696b5d9f37a317ed8edeb0a4a3ce",
+    "desktop/mouse-645-account-smoke.cjs": "c2a813243eea722051ecde496e47052f7f400c6cc4150bb366d67479adb8eee5",
+    "desktop/mouse-645-account-acceptance.test.cjs": "377423eed25ba62463baa312136119ed5d8e0b022264eb09538e8d40ac8e5c23",
+    "desktop/testfixtures/mouse-645-account-evidence.cjs": "2e379e4f68d9f73ab3b6450cd5a2ac74e82bbf9b46e763bb575636711a68ee14",
+    "tools/mouse-645-account-verify.cjs": "0076a89fc9ab0d295cba5184c4c0c765fe1c2ecbb7655db1b765e6432ffd1818",
+    "tools/mouse-onboarding-ui-check.cjs": "c7e1305f8f562466521a829c2d5df3373079fa72276707a5a3c4e72109283364"
+  },
+  "screenshots": [
+    {
+      "name": "welcome-language-light.png",
+      "sha256": "746983158beece9f7ccc91100e3e48d804c638dea57ee864e2efc19d8c2ec8d5"
+    },
+    {
+      "name": "welcome-login-800.png",
+      "sha256": "59b22245b7fcc2a44441b82b7371a0f832d44a040d5e99f7bbe13f42a3df741a"
+    },
+    {
+      "name": "welcome-protected-dark.png",
+      "sha256": "3c83c384d86c6e45e82703161f7d77e1cf7ea6aff8c9ca5272321a0dcf82f1d6"
+    }
+  ]
+}

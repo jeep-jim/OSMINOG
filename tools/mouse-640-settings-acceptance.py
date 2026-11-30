@@ -11,6 +11,11 @@ _spec = importlib.util.spec_from_file_location('mouse640_pixels', Path(__file__)
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 VERSION = '6.0.46'
+
+
+def version_for(platform):
+    # Offline readers follow the evidence platform, not the host running Python.
+    return '6.0.47' if platform == 'darwin' else VERSION
 PAGES = ['overview', 'appearance', 'surfaces', 'workspace', 'privacy', 'imports', 'capture', 'downloads', 'documents', 'about']
 SECTIONS = ['privacy', 'overview-links', 'appearance', 'surface-theme', 'surface-top', 'surface-bottom', 'surface-workspace', 'interface', 'scale', 'workspace', 'imports', 'passwords', 'adblock-subscriptions', 'adblock-exclusions', 'private-browsing', 'capture', 'downloads', 'documents', 'updates', 'about']
 
@@ -30,7 +35,16 @@ def rgba(value):
     return [int(match[i]) for i in (1, 2, 3)] + [float(match[4]) if match[4] is not None else 1.0]
 
 
-def base(value, theme):
+
+def overlay_surface(value, theme):
+    mask = value.get('overlay', {})
+    need(mask.get('open') is True and mask.get('backdropFilter') == 'none'
+         and value.get('surface', {}).get('backdropFilter') == 'none', 'settings overlay must have no blur')
+    need(rgba(mask.get('backgroundColor')) == ([255, 255, 255, .5] if theme == 'light' else [0, 0, 0, .5]),
+         'settings overlay must use the exact theme color at 50 percent opacity')
+
+
+def base(value, theme, overlay=False):
     need(value.get('open') is True and value.get('theme') == theme, 'settings theme or open state differs')
     panel, main = P.rectangle(value.get('panel'), 'settings'), P.rectangle(value.get('main'), 'settings content')
     need(main['width'] > 180 and value['main']['scrollWidth'] <= value['main']['clientWidth'] + 1,
@@ -48,15 +62,18 @@ def base(value, theme):
              'a navigation entry lost its labelled vector icon')
     surface = value.get('surface', {})
     match = re.search(r'blur\(([\d.]+)px\)', surface.get('backdropFilter', ''))
-    need(match and 16 <= float(match[1]) <= 40, 'actual glass backdrop blur differs')
+    if overlay:
+        overlay_surface(value, theme)
+    else:
+        need(match and 16 <= float(match[1]) <= 40, 'actual glass backdrop blur differs')
     color = rgba(surface.get('backgroundColor'))
     need(.65 <= color[3] < 1 and (max(color[:3]) < 100 if theme == 'dark' else min(color[:3]) > 220),
          'the glass base is opaque, illegible or wrong for its theme')
     need(surface.get('backgroundColor') != value.get('toolbar', {}).get('backgroundColor'), 'settings still uses the old solid toolbar surface')
 
 
-def overview(value, theme):
-    base(value, theme)
+def overview(value, theme, overlay=False):
+    base(value, theme, overlay)
     need(value.get('selectedPage') == 'overview' and value.get('query') == '' and visible(value) == ['privacy', 'overview-links'],
          'opening settings must expose only its overview groups')
     ad = value.get('adblock', {})
@@ -135,7 +152,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         return data
     facts = json.loads(bound('mouse-637-features.json'))
     write = json.loads(bound('mouse-637-features-write.json'))
-    need(facts.get('version') == VERSION and facts.get('ok') is True and facts.get('restored') is True
+    need(facts.get('version') == version_for(facts.get('platform')) and facts.get('ok') is True and facts.get('restored') is True
          and facts.get('packaged') is True and facts.get('profileIsolated') is True, 'not a completed installed feature report')
     platform, arch = facts.get('platform'), facts.get('arch')
     need((platform, arch) in [('darwin', 'arm64'), ('linux', 'x64'), ('win32', 'x64')]
@@ -143,8 +160,10 @@ def verify(read, expected_platform=None, expected_arch=None):
     need(type(facts.get('pid')) is int and type(facts.get('restart', {}).get('pid')) is int
          and facts['pid'] != facts['restart']['pid'] and write.get('pid') == facts['pid'], 'distinct installed processes are required')
     report = facts.get('settings640', {})
-    need(report == write.get('settings640') and report.get('schema') == 1 and report.get('version') == VERSION and report.get('ok') is True
+    need(report == write.get('settings640') and report.get('schema') == 1 and report.get('version') == version_for(facts.get('platform')) and report.get('ok') is True
          and report.get('source') == 'Installed app, trusted native controls and actual OS captures', 'settings raw evidence changed during restart')
+    overlay = platform == 'darwin'
+    need(report.get('overlay') is overlay, 'platform settings presentation differs')
     samples = report.get('samples', [])
     need([s.get('theme') for s in samples] == ['light', 'dark'], 'both settings themes are required')
     captures = {c['filename']: c for c in facts.get('captures', [])}
@@ -152,29 +171,29 @@ def verify(read, expected_platform=None, expected_arch=None):
     for sample in samples:
         theme = sample['theme']
         native_input(sample['openInput'], '#settings-button', facts)
-        overview(sample['overview'], theme)
+        overview(sample['overview'], theme, overlay)
         need([row.get('page') for row in sample.get('navigation', [])] == PAGES[1:], 'every category must receive a native click')
         for row in [*sample['navigation'], sample['appearance']]:
             page, state = row['page'], row['readback']
             native_input(row['input'], '#settings-dialog .settings-nav-item[data-settings-page="' + page + '"]', facts)
-            base(state, theme)
+            base(state, theme, overlay)
             need(state.get('query') == '' and state.get('selectedPage') == page and visible(state)
                  and all(section['hidden'] is (page not in section['pages'].split()) for section in state['sections']), 'category reveals the wrong controls')
         need(sample['appearance']['page'] == 'appearance', 'appearance capture belongs to another category')
         need(len(sample.get('search', [])) == 1, 'required AdBlock search is missing')
         for row, query, expected in [(sample['search'][0], 'AdBlock', ['privacy', 'adblock-subscriptions', 'adblock-exclusions']), (sample['empty'], 'mouse-no-such-setting-640', [])]:
             keyboard(row['input'], query)
-            state = row['readback']; base(state, theme)
+            state = row['readback']; base(state, theme, overlay)
             need(row.get('query') == query and state.get('query') == query and visible(state) == expected
                  and state.get('clearVisible') is True and state.get('emptyVisible') is (not expected), 'search or empty state differs')
         need(sample['search'][0]['readback']['adblock']['receivesPoint'] is True, 'search did not reveal the actual actionable AdBlock control')
         native_input(sample['clearInput'], '#settings-search-clear', facts)
-        clear = sample['cleared']; base(clear, theme)
+        clear = sample['cleared']; base(clear, theme, overlay)
         need(clear.get('query') == '' and clear.get('selectedPage') == 'appearance' and clear.get('focused') == 'settings-search'
              and clear.get('emptyVisible') is False, 'clearing search lost its category or keyboard focus')
         native_input(sample['narrowSelection']['input'], '#settings-dialog .settings-nav-item[data-settings-page="overview"]', facts)
         need(sample['narrowSelection']['readback'] == sample['narrow'], 'narrow selection receipt differs')
-        overview(sample['narrow'], theme); overview(sample['wide'], theme)
+        overview(sample['narrow'], theme, overlay); overview(sample['wide'], theme, overlay)
         need(sample['narrow']['panel']['width'] <= 421 and sample['narrow']['sidebar']['y'] < sample['narrow']['main']['y'], 'narrow layout did not move navigation above content')
         native_input(sample['closeInput'], '#settings-dialog [data-close-dialog]', facts)
         need(sample.get('closed') == {'open': False, 'focused': 'settings-button'}, 'closing settings lost focus restoration')
@@ -183,7 +202,7 @@ def verify(read, expected_platform=None, expected_arch=None):
             need(sample.get('captures', {}).get(kind) == name and name in captures, 'required native settings capture is missing')
             capture(bound, captures[name], name, state, with_switch=kind != 'appearance')
             checked.append(name)
-    return {'schema': 1, 'version': VERSION, 'platform': platform, 'arch': arch, 'ok': True,
+    return {'schema': 1, 'version': version_for(facts.get('platform')), 'platform': platform, 'arch': arch, 'ok': True,
             'processes': {'writePid': facts['pid'], 'readPid': facts['restart']['pid']},
             'themes': ['light', 'dark'], 'categories': PAGES, 'nativeCaptures': checked,
             'artifacts': list(artifacts.values())}

@@ -310,6 +310,111 @@ test('a valid thirty-day refresh survives expired access and a twenty-four-hour 
   assert.ok(reopened.snapshot().certificate.claims.expiresAt > f.clock.value);
 });
 
+test('startup preserves an authenticated encrypted session without needing an online refresh', async t => {
+  const f = await environment(t), first = f.client('startup-local');
+  await create(first); await first.operation('ack-recovery');
+  const bytes = await fs.readFile(first.filename); first.dispose(); let requests = 0;
+  const reopened = f.client('startup-local', {transport: async () => { requests++; throw Object.assign(Error('owned offline fixture'), {code: 'ACCOUNT_NETWORK'}); }});
+  const access = await reopened.startupAccess(2);
+  assert.deepEqual(access, {allowed: true, accountId: 2, reason: 'verified', retryable: false, offline: false});
+  assert.equal(requests, 0); assert.deepEqual(await fs.readFile(reopened.filename), bytes);
+  assert.equal((await reopened.startupAccess(3)).allowed, false);
+  assert.equal((await reopened.startupAccess(3)).reason, 'mismatch');
+});
+
+test('expired online proof and offline refresh keep the exact stored session and account identity behind a locked startup gate', async t => {
+  const f = await environment(t), first = f.client('startup-offline');
+  await create(first); await first.operation('ack-recovery');
+  const bytes = await fs.readFile(first.filename); first.dispose(); f.clock.value += 25 * 60 * 60 * 1000;
+  const reopened = f.client('startup-offline', {transport: async () => { throw Object.assign(Error('owned offline fixture'), {code: 'ACCOUNT_NETWORK'}); }});
+  assert.deepEqual(await reopened.startupAccess(2), {allowed: false, accountId: 2, reason: 'network', retryable: true, offline: true});
+  assert.equal(reopened.state().phase, 'locked'); assert.equal(reopened.state().accountId, 2);
+  assert.equal(reopened.state().connection, 'offline'); assert.ok(reopened.tokens.refreshToken);
+  assert.deepEqual(await fs.readFile(reopened.filename), bytes);
+  await assert.rejects(fs.stat(reopened.signoutFile), {code: 'ENOENT'});
+  await assert.rejects(fs.stat(reopened.rejectedFile), {code: 'ENOENT'});
+  reopened.transport = nativeJSON;
+  assert.equal((await reopened.startupAccess(2, {retry: true})).allowed, true);
+  assert.equal(reopened.state().connection, 'unknown');
+});
+
+test('a temporary OS credential refusal is recoverable in place without replacing the account or protected record', async t => {
+  const f = await environment(t), first = f.client('startup-storage');
+  await create(first); await first.operation('ack-recovery');
+  const bytes = await fs.readFile(first.filename); first.dispose(); let denied = true;
+  const reopened = f.client('startup-storage', {unprotect: async value => { if (denied) throw Error('owned OS storage denial'); return f.unprotect(value); }});
+  assert.deepEqual(await reopened.startupAccess(2), {allowed: false, accountId: 2, reason: 'storage', retryable: true, offline: false});
+  assert.equal(reopened.record.account.id, 2); assert.equal(reopened.tokens, null);
+  assert.deepEqual(await fs.readFile(reopened.filename), bytes);
+  denied = false;
+  assert.equal((await reopened.startupAccess(2, {retry: true})).allowed, true);
+  assert.deepEqual(await fs.readFile(reopened.filename), bytes);
+  await assert.rejects(fs.stat(reopened.signoutFile), {code: 'ENOENT'});
+});
+
+test('an expired refresh cannot unlock a protected profile or erase its recoverable account label', async t => {
+  const f = await environment(t), first = f.client('startup-expired');
+  await create(first); await first.operation('ack-recovery');
+  const bytes = await fs.readFile(first.filename); first.dispose(); f.clock.value += 31 * 24 * 60 * 60 * 1000;
+  const reopened = f.client('startup-expired');
+  assert.deepEqual(await reopened.startupAccess(2), {allowed: false, accountId: 2, reason: 'expired', retryable: false, offline: false});
+  assert.equal(reopened.state().accountId, 2); assert.equal(reopened.tokens, null);
+  assert.deepEqual(await fs.readFile(reopened.filename), bytes);
+});
+
+test('a server-rejected session stays locked across an offline restart until a new real login', async t => {
+  const f = await environment(t), first = f.client('startup-rejected');
+  await create(first); await first.operation('ack-recovery'); const bytes = await fs.readFile(first.filename);
+  first.transport = async () => { throw Object.assign(Error('owned revoked-session response'), {status: 401, code: 'AUTH_REQUIRED'}); };
+  await assert.rejects(first.request('GET', '/me'), code('AUTH_REQUIRED'));
+  assert.equal(first.state().phase, 'locked'); assert.deepEqual(await fs.readFile(first.filename), bytes);
+  const fence = JSON.parse(await fs.readFile(first.rejectedFile)); assert.equal(fence.accountId, 2); assert.match(fence.digest, /^[a-f0-9]{64}$/);
+  first.dispose(); let requests = 0;
+  const reopened = f.client('startup-rejected', {transport: async () => { requests++; throw Object.assign(Error('owned offline fixture'), {code: 'ACCOUNT_NETWORK'}); }});
+  assert.deepEqual(await reopened.startupAccess(2, {retry: true}), {allowed: false, accountId: 2, reason: 'authentication', retryable: false, offline: false});
+  assert.equal(requests, 0); assert.equal(reopened.tokens, null);
+  reopened.transport = nativeJSON;
+  await reopened.operation('login', {accountId: 2, password: PASSWORD});
+  assert.equal((await reopened.startupAccess(2)).allowed, true);
+  await assert.rejects(fs.stat(reopened.rejectedFile), {code: 'ENOENT'});
+});
+
+test('a late rejection for an older bearer cannot lock a newer successful login to the same account', async t => {
+  const f = await environment(t), client = f.client('startup-old-request');
+  await create(client); await client.operation('ack-recovery');
+  let release, reached; const arrived = new Promise(resolve => { reached = resolve; });
+  client.transport = options => options.pathname.endsWith('/me') ? new Promise((_, reject) => { release = () => reject(Object.assign(Error('old bearer rejected'), {status: 401, code: 'AUTH_REQUIRED'})); reached(); }) : nativeJSON(options);
+  const old = client.request('GET', '/me'), rejected = assert.rejects(old, code('AUTH_REQUIRED')); await arrived;
+  await client.operation('login', {accountId: 2, password: PASSWORD}); const token = client.tokens.accessToken;
+  release(); await rejected;
+  assert.equal(client.tokens.accessToken, token); assert.equal((await client.startupAccess(2)).allowed, true);
+  await assert.rejects(fs.stat(client.rejectedFile), {code: 'ENOENT'});
+});
+
+test('disposing during a repeated native storage read prevents late credentials from reopening the startup gate', async t => {
+  const f = await environment(t), first = f.client('startup-cancelled');
+  await create(first); await first.operation('ack-recovery'); first.dispose();
+  const reopened = f.client('startup-cancelled', {unprotect: async () => { throw Error('owned storage denial'); }});
+  await reopened.ready;
+  let release, reached; const arrived = new Promise(resolve => { reached = resolve; });
+  reopened.unprotect = value => new Promise(resolve => { release = async () => resolve(await f.unprotect(value)); reached(); });
+  const pending = reopened.startupAccess(2, {retry: true}); await arrived; reopened.dispose(); await release();
+  assert.equal((await pending).allowed, false); assert.equal(reopened.tokens, null);
+  assert.equal(reopened.snapshot(), null);
+});
+
+test('a damaged saved identity never authenticates but a new verified password login can recover the same profile', async t => {
+  const f = await environment(t), first = f.client('startup-damaged');
+  await create(first); await first.operation('ack-recovery'); first.dispose();
+  const damaged = JSON.parse(await fs.readFile(first.filename)); damaged.account.id = 1;
+  await fs.writeFile(first.filename, JSON.stringify(damaged));
+  const reopened = f.client('startup-damaged'); await assert.rejects(reopened.ready, code('ACCOUNT_PROOF_INVALID'));
+  assert.equal((await reopened.startupAccess(2)).allowed, false); assert.equal(reopened.state().accountId, null);
+  await reopened.operation('login', {accountId: 2, password: PASSWORD});
+  assert.equal((await reopened.startupAccess(2)).allowed, true);
+  assert.equal((await reopened.request('GET', '/me')).account.id, 2);
+});
+
 test('pending recovery survives a cold restart only in encrypted storage and ack removes it before activating', async t => {
   const f = await environment(t), activated = [], first = f.client('backup');
   const created = await create(first), recoveryCode = created.recoveryKey;

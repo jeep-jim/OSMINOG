@@ -40,12 +40,12 @@ test('startup diagnostics preserve relaunch and known crypto failures without ex
 test('startup log collection stays inside owned profile logs and refuses linked log files', async t => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(),'mouse-645-startup-'));t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
   const profile=path.join(base,'profile'),output=path.join(base,'output'),account=path.join(profile,'mouse-accounts','2');
-  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY 6.0.46\nsecret=not-exported');
+  fs.mkdirSync(account,{recursive:true});fs.mkdirSync(output);fs.writeFileSync(path.join(profile,'mouse-startup.log'),'MOUSE_READY ' + smoke.constants.VERSION + '\nsecret=not-exported');
   fs.writeFileSync(path.join(profile,'Local State'),'secret-state-never-read');
   const outside=path.join(base,'outside.log');fs.writeFileSync(outside,'MOUSE_APP_QUIT\n');fs.symlinkSync(outside,path.join(account,'mouse-startup.log'));
   const report=await S.collectStartupLogs([profile],output,'fixture-run');
   assert.equal(report.diagnosticOnly,true);assert.equal(report.logs.length,2);
-  assert.deepEqual(report.logs[0].events,['MOUSE_READY 6.0.46']);assert.equal(report.logs[1].unavailable,true);
+  assert.deepEqual(report.logs[0].events,['MOUSE_READY ' + smoke.constants.VERSION]);assert.equal(report.logs[1].unavailable,true);
   const saved=fs.readFileSync(path.join(output,'mouse-645-account-startup-diagnostics.json'),'utf8');
   assert.ok(!saved.includes('secret'));assert.ok(!saved.includes('MOUSE_APP_QUIT'));assert.ok(!saved.includes('Local State'));
 });
@@ -176,7 +176,8 @@ test('native presentation observation is bounded, cleans up and preserves a sing
 });
 function nativeSelectionFixture({trusted = true, matches = true, failed = false} = {}) {
   const vm = require('node:vm'), target = 'desk-2', listeners = new Map(), inputs = [];
-  let posts = 0, pending = null, nativeDesk = 'desk-1';
+  let posts = 0, moves = 0, pending = null, nativeDesk = 'desk-1';
+  const platform = process.platform === 'win32' ? 'win32' : 'darwin';
   const content = {inert: true}, tray = {open: false, hidden: true, dataset: {motion: 'closed'}, querySelector: () => content};
   const model = {ready: true, desktopId: nativeDesk, state: {desktopId: nativeDesk}, switching: false, desktopSliding: false};
   const ui = {isOpen: false, isPreparing: false, holdsNative: false, motion: {isSettled: true}};
@@ -198,14 +199,21 @@ function nativeSelectionFixture({trusted = true, matches = true, failed = false}
   document.querySelector = selector => selector === '#desktops-button' ? open
     : selector === smoke.desktopSelectionSelector(target) ? go : selector === '#desktop-tray' ? tray : null;
   document.elementFromPoint = (x, y) => x < 50 && y < 50 ? open : go;
-  scope.document = document; vm.createContext(scope);
+  scope.document = document;
+  scope.addEventListener = document.addEventListener; scope.removeEventListener = document.removeEventListener;
+  vm.createContext(scope);
   const js = async source => { const value = vm.runInContext(source, scope); return value === undefined ? undefined : JSON.parse(JSON.stringify(value)); };
   const until = async check => { for (let i = 0; i < 4; i++) {
     if (await check()) return; if (pending) { const deliver = pending; pending = null; deliver(); }
   } throw Error('unchanged native input budget exhausted'); };
   const win = {getContentBounds: () => ({x: 4, y: 29, width: 1200, height: 794}),
     webContents: {id: 71, getZoomFactor: () => 1}};
-  const nativeInput = {testClick(x, y) {
+  const nativeInput = {testPointer(x, y) {
+    moves++; const element = document.elementFromPoint(x - 4, y - 29);
+    pending = () => { for (const listener of listeners.get('pointermove') || []) listener({type: 'pointermove', isTrusted: true,
+      target: element, clientX: x - 4, clientY: y - 29}); };
+    return {warpResult: 0, postAccess: true};
+  }, testClick(x, y) {
     posts++; const element = document.elementFromPoint(x - 4, y - 29);
     pending = () => {
       for (const listener of listeners.get('click') || []) listener({type: 'click', isTrusted: trusted,
@@ -220,13 +228,14 @@ function nativeSelectionFixture({trusted = true, matches = true, failed = false}
     }; return true;
   }};
   const report = {target, before: {...smoke.presentationReadback(scope), nativeDesktopId: nativeDesk}};
-  return {scope, js, until, win, nativeInput, target, report, inputs, posts: () => posts,
-    args: {target, win, nativeInput, js, until, report, nativeDesktopId: () => nativeDesk, probe: () => ({visible: true})}};
+  return {scope, js, until, win, nativeInput, target, report, inputs, posts: () => posts, moves: () => moves,
+    args: {target, win, nativeInput, js, until, report, platform, nativeDesktopId: () => nativeDesk, probe: () => ({visible: true})}};
 }
-test('account native desktop route posts exactly two real-driver inputs and observes delayed trusted targets before accepting the actual live transition', async () => {
+test('account native desktop route posts exactly two native clicks and observes delayed trusted targets before accepting the actual live transition', async () => {
   const fixture = nativeSelectionFixture(), startedAt = Date.now();
   await smoke.selectNativeDesktop(fixture.args);
   assert.equal(fixture.posts(), 2);
+  assert.equal(fixture.moves(), fixture.args.platform === 'darwin' ? 2 : 0);
   assert.deepEqual(fixture.report.nativeInputs.map(row => row.selector), ['#desktops-button', '.desktop-card[data-desk="desk-2"] .desk-open']);
   const platform = process.platform === 'win32' ? 'win32' : 'darwin';
   const expected = {pid: process.pid, startedAt, completedAt: Date.now(), target: fixture.target, platform};
@@ -263,6 +272,79 @@ test('read-only AppKit presentation probe is restricted to exact account CI and 
   const traversal = code.match(/static void presentationViews\([^\n]+\{([\s\S]*?)\n\}/)[1];
   assert.match(traversal, /depth>6\|\|count>=64/);
   assert.doesNotMatch(traversal, /\b(?:setNeedsDisplay|setFrame|setHidden|setAlphaValue)\b/);
+  assert.match(body, /NSEvent\.mouseLocation/); assert.match(body, /view&&depth<8/);
+  assert.doesNotMatch(body, /CGEventPost|CGWarpMouseCursorPosition|sendEvent:|makeFirstResponder:/);
+  const monitor = code.match(/static void observeAccountMouse\(\)\{([\s\S]*?)\n\}/)[1];
+  assert.match(monitor, /clearAccountMouseMonitor\(\);\s*if\(!nativePresentationProbeAllowed\(\)\)return;/);
+  assert.match(monitor, /NSEventMaskLeftMouseDown\|NSEventMaskLeftMouseUp/);
+  assert.match(monitor, /if\(mouseWindow&&accountMouseEvents\.count<128\)/);
+  assert.doesNotMatch(monitor, /if\(event\.window==mouseWindow/);
+  assert.match(monitor, /@"matchesMouseWindow":@\(window==mouseWindow\)/);
+  assert.match(monitor, /@"nilWindow":@\(window==nil\)/);
+  assert.match(monitor, /global=quartz\?CGEventGetLocation\(quartz\):CGPointMake\(point\.x,top-point\.y\)/);
+  assert.match(monitor, /@"quartzType":@\(quartz\?static_cast<int64_t>\(CGEventGetType\(quartz\)\):-1\)/);
+  assert.match(monitor, /return event;\s*\}\];/);
+  assert.doesNotMatch(monitor, /return nil|CGEventPost|CGWarpMouseCursorPosition|sendEvent:|makeFirstResponder:|characters|keyCode|setLocation|setType/);
+  const cleanup = code.match(/static void clearAccountMouseMonitor\(\)\{([\s\S]*?)\n\}/)[1];
+  assert.match(cleanup, /\[NSEvent removeMonitor:accountMouseMonitor\]/);
+  assert.match(code, /NSWindowWillCloseNotification[^\n]+clearAccountMouseMonitor\(\)/);
+});
+test('optional Quartz observation is own-PID listen-only, never requests access and releases its common-mode source', () => {
+  const code = fs.readFileSync(path.join(__dirname, 'mouse-native-menu.mm'), 'utf8');
+  const monitor = code.match(/static void observeAccountMouse\(\)\{([\s\S]*?)\n\}/)[1];
+  const tap = code.match(/static CGEventRef observeAccountQuartz\([^\n]+\{([\s\S]*?)\n\}/)[1];
+  const cleanup = code.match(/static void clearAccountMouseMonitor\(\)\{([\s\S]*?)\n\}/)[1];
+  assert.match(monitor, /accountQuartzListenAllowed=CGPreflightListenEventAccess\(\);\s*if\(!accountQuartzListenAllowed\)\{accountQuartzStatus="listen-access-unavailable";return;\}\s*accountQuartzTap=CGEventTapCreateForPid\(NSProcessInfo\.processInfo\.processIdentifier,kCGTailAppendEventTap,kCGEventTapOptionListenOnly,CGEventMaskBit\(kCGEventLeftMouseDown\)\|CGEventMaskBit\(kCGEventLeftMouseUp\),observeAccountQuartz,nullptr\)/);
+  assert.match(monitor, /if\(!accountQuartzTap\)\{accountQuartzStatus="tap-unavailable";return;\}/);
+  assert.match(monitor, /if\(!accountQuartzSource\)\{CFMachPortInvalidate\(accountQuartzTap\);CFRelease\(accountQuartzTap\);accountQuartzTap=nullptr;accountQuartzStatus="runloop-source-unavailable";return;\}/);
+  assert.match(monitor, /CFRunLoopAddSource\(CFRunLoopGetMain\(\),accountQuartzSource,kCFRunLoopCommonModes\)/);
+  assert.match(tap, /accountQuartzEvents\.count<128&&\(type==kCGEventLeftMouseDown\|\|type==kCGEventLeftMouseUp\)/);
+  assert.deepEqual([...tap.matchAll(/\breturn\s+([^;]+);/g)].map(match => match[1]), ['event', 'event', 'event']);
+  assert.match(tap, /type==kCGEventTapDisabledByTimeout\)\{accountQuartzStatus="disabled-timeout";return event;/);
+  assert.match(tap, /type==kCGEventTapDisabledByUserInput\)\{accountQuartzStatus="disabled-user-input";return event;/);
+  assert.doesNotMatch(monitor + tap, /CGRequest\w*Access|CGEventTapEnable|CGEventPost|CGWarpMouseCursorPosition|CGEventSet\w*|CGEventSourceSet\w*|sendEvent:|makeFirstResponder:|characters|keyCode|window\.title|URL/);
+  assert.match(cleanup, /if\(accountQuartzSource\)CFRunLoopRemoveSource\(CFRunLoopGetMain\(\),accountQuartzSource,kCFRunLoopCommonModes\);\s*if\(accountQuartzTap\)CFMachPortInvalidate\(accountQuartzTap\);\s*if\(accountQuartzSource\)\{CFRelease\(accountQuartzSource\);accountQuartzSource=nullptr;\}\s*if\(accountQuartzTap\)\{CFRelease\(accountQuartzTap\);accountQuartzTap=nullptr;\}/);
+  assert.match(cleanup, /accountQuartzEvents=nil;accountQuartzListenAllowed=NO;accountQuartzStatus="not-installed"/);
+});
+test('post-attempt diagnostics preserve the original single Quartz sequence and cannot claim delivery from access or global counters', () => {
+  const code = fs.readFileSync(path.join(__dirname, 'mouse-native-menu.mm'), 'utf8');
+  const click = code.match(/static napi_value testClick\([^\n]+\{([\s\S]*?)\n\}/)[1];
+  const presentation = code.match(/static napi_value testWindowPresentation\([^\n]+\{([\s\S]*?)\n\}/)[1];
+  assert.match(click, /CGError warpResult=CGWarpMouseCursorPosition\(p\)/);
+  assert.match(click, /const bool observe=nativePresentationProbeAllowed\(\)&&accountMousePosts&&accountMousePosts\.count<=125/);
+  assert.match(click, /for\(CGEventType type : \{kCGEventMouseMoved,kCGEventLeftMouseDown,kCGEventLeftMouseUp\}\)\{CGEventRef event=CGEventCreateMouseEvent\(nullptr,type,p,kCGMouseButtonLeft\);if\(event\)\{CGEventSetIntegerValueField\(event,kCGMouseEventClickState,1\);CGEventPost\(kCGHIDEventTap,event\);if\(observe\)emitted\[emittedIndex\]=\(CGEventRef\)CFRetain\(event\);CFRelease\(event\);\}emittedIndex\+\+;\}/);
+  assert.equal((click.match(/CGEventPost\(/g) || []).length, 1);
+  assert.ok(click.indexOf('if(observe){') > click.indexOf('emittedIndex++;}'), 'Diagnostic formatting starts after all three original posts');
+  assert.match(click, /@"created":@\(event!=nullptr\),@"postAttempted":@\(event!=nullptr\),@"postReturned":@\(event!=nullptr\)/);
+  assert.match(click, /@"type":@\(event\?static_cast<int64_t>\(CGEventGetType\(event\)\):-1\)/);
+  assert.match(click, /@"sourceStateId":@\(event\?CGEventGetIntegerValueField\(event,kCGEventSourceStateID\):-999\)/);
+  assert.doesNotMatch(click, /CGEventCreateSourceFromEvent|CGEventSourceCreate|CGEventSourceGetSourceStateID|CFRelease\(source\)/);
+  assert.match(click, /if\(event\)CFRelease\(event\)/);
+  assert.match(click, /napi_get_boolean\(e,CGPreflightPostEventAccess\(\),&value\);return value;/);
+  assert.doesNotMatch(click, /CGEventSourceSet\w*|CGEventSetTimestamp|CGEventPostToPid|CGRequest\w*Access|\bsleep\s*\(|\busleep\s*\(|dispatch_after|makeKeyAndOrderFront|makeFirstResponder:|sendEvent:|\bwhile\s*\(/);
+  assert.match(presentation, /sourceState : \{kCGEventSourceStateCombinedSessionState,kCGEventSourceStateHIDSystemState\}/);
+  for (const type of ['LeftMouseDown', 'LeftMouseUp', 'MouseMoved']) assert.ok(presentation.includes('CGEventSourceCounterForEventType(sourceState,kCGEvent' + type + ')'));
+  assert.match(presentation, /"quartzGlobalStateCounters",counters/);
+  assert.match(presentation, /"currentEventType",NSApp\.currentEvent\?static_cast<NSInteger>\(NSApp\.currentEvent\.type\):-1/);
+  assert.doesNotMatch(presentation, /CGEventSourceSet\w*|CGEventSet\w*|CGEventPost|CGWarpMouseCursorPosition/);
+});
+test('synthetic verifier contract never replaces the required trusted target click with successful Quartz diagnostics', () => {
+  const fixture = envelope();
+  fixture.edit(smoke.reportName(0), row => {
+    row.accountControls.nativeInputs[0].delivery = {afterNative: {native: {
+      quartzPostAttempts: [5, 1, 2].map(type => ({requestedType: type, type, created: true, postAttempted: true, postReturned: true})),
+      quartzOwnProcessTap: {status: 'listen-access-unavailable', installed: false, events: []},
+      quartzGlobalStateCounters: [{sourceStateId: 0, leftDown: 25, leftUp: 25}, {sourceStateId: 1, leftDown: 25, leftUp: 25}]
+    }}};
+  });
+  assert.equal(S.verify(fixture.read).status, 'PASS', 'Unavailable optional observers do not change valid retained evidence');
+  fixture.edit(smoke.reportName(0), row => {
+    const input = row.accountControls.nativeInputs[0];
+    input.events = [];
+    input.delivery.afterNative.native.quartzOwnProcessTap = {status: 'installed', installed: true, enabled: true,
+      events: [{type: 1, targetPid: row.pid}, {type: 2, targetPid: row.pid}]};
+  });
+  assert.throws(() => S.verify(fixture.read), undefined, 'Post attempts, own-PID observation and global counters cannot prove the DOM target was clicked');
 });
 test('failure capture uses one bounded OS acquisition only for failed writer stages and never writes after a late timeout', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-failure-capture-unit-'));
@@ -279,6 +361,48 @@ test('failure capture uses one bounded OS acquisition only for failed writer sta
   t.mock.timers.tick(4500); await rejected;
   late({kind: 'screen', backend: 'late diagnostic fixture', base: 'unused'}); await Promise.resolve();
   assert.equal(captures, 1); assert.deepEqual(fs.readdirSync(directory), []);
+});
+
+test('profile pixel rejection preserves all six comparisons and the exact final images before the unchanged assertion', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-profile-readback-unit-'));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  // These bytes exercise evidence persistence only, never native acceptance.
+  const png = Buffer.alloc(32, 4), referencePNG = Buffer.alloc(32, 9);
+  for (const bytes of [png, referencePNG]) { bytes.writeUInt32BE(1200, 16); bytes.writeUInt32BE(794, 20); }
+  const attempts = Array.from({length: 6}, (_, index) => ({attempt: index + 1, accepted: false,
+    match: {accepted: false, tolerance: 2, regions: [{label: '#settings-profile', mismatched: 1,
+      firstMismatch: {referenceRGBA: [250, 250, 250, 248], nativeRGBA: [250, 250, 250, 255]}}]}}));
+  const metadata = {pid: 17, capturedAt: 1000, source: 'globalCapture.acquire(display)', kind: 'screen', backend: 'synthetic contract',
+    contentBounds: {x: 4, y: 29, width: 1200, height: 794}, screenPixelSize: {width: 1600, height: 900},
+    cropPixels: {x: 4, y: 29, width: 1200, height: 794}, mapping: {scaleX: 1, scaleY: 1, originX: 0, originY: 0},
+    regions: [{label: '#settings-profile', bounds: {x: 700, y: 200, width: 100, height: 100}}],
+    background: {css: 'rgb(27, 38, 56)', rgb: [27, 38, 56]}, attempts};
+  const proof = {}, reference = {png: referencePNG, width: 1200, height: 794, source: 'capturePage'};
+  await assert.rejects(smoke.persistAccountProfileCapture({output: directory, png, reference, metadata, proof}),
+    /The OS screenshot contains the current synthetic profile controls/);
+  assert.equal(proof.capture.comparisonAccepted, false);assert.equal(proof.capture.diagnosticOnly, true);
+  assert.equal(proof.capture.filename, 'mouse-645-account-profile-rejected.png');
+  assert.equal(fs.existsSync(path.join(directory, 'mouse-645-account-profile.png')), false);
+  assert.deepEqual(fs.readFileSync(path.join(directory, proof.capture.filename)), png);
+  assert.deepEqual(fs.readFileSync(path.join(directory, proof.capture.reference.filename)), referencePNG);
+  const saved = JSON.parse(fs.readFileSync(path.join(directory, proof.capture.comparisonFilename), 'utf8'));
+  assert.deepEqual(saved.attempts, attempts);assert.deepEqual(saved.regions, metadata.regions);assert.deepEqual(saved.background, metadata.background);
+  assert.deepEqual(saved.mapping, metadata.mapping);assert.deepEqual(saved.cropPixels, metadata.cropPixels);
+  assert.equal(saved.sha256, createHash('sha256').update(png).digest('hex'));
+  assert.equal(saved.reference.sha256, createHash('sha256').update(referencePNG).digest('hex'));
+});
+
+test('accepted profile capture keeps the required filename and refuses to overwrite existing evidence', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-profile-accepted-unit-'));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const png = Buffer.alloc(24);png.writeUInt32BE(1200, 16);png.writeUInt32BE(794, 20);
+  const args = {output: directory, png, reference: {png, width: 1200, height: 794, source: 'capturePage'},
+    metadata: {attempts: [{attempt: 1, accepted: true, match: {accepted: true}}]}, proof: {}};
+  const capture = await smoke.persistAccountProfileCapture(args);
+  assert.equal(capture.filename, 'mouse-645-account-profile.png');assert.equal(capture.comparisonAccepted, true);
+  assert.equal(capture.diagnosticOnly, false);assert.equal(args.proof.capture, capture);
+  await assert.rejects(smoke.persistAccountProfileCapture(args), error => error.code === 'EEXIST');
+  assert.deepEqual(fs.readFileSync(path.join(directory, capture.filename)), png);
 });
 
 test('account acceptance checks a complete synthetic envelope only as a verifier contract, not native execution', () => {
@@ -374,13 +498,43 @@ test('account acceptance rejects leaked cookies, local content, incorrect guest 
 });
 test('account acceptance rejects pre-window account exposure, forged account certificates and missing recovery acknowledgement', () => {
   for (const [name, edit] of [
-    [smoke.reportName(12, '-guard'), value => { value.windowCount = 1; }],
+    [smoke.reportName(12, '-guard'), value => { value.windowCount = 2; }],
     [smoke.reportName(12, '-guard'), value => { value.phase = 'authenticated'; }],
     [smoke.reportName(1), value => { value.certificate.signature = Buffer.alloc(64).toString('base64'); }],
     [smoke.reportName(0), value => { value.registration.recoveryShown = false; }],
     [smoke.reportName(1), value => { value.credentials.realSafeStorage = false; }],
     [smoke.reportName(8), value => { value.profile.avatarSha256 = null; }]
   ]) { const fixture = envelope(); fixture.edit(name, edit); assert.throws(() => S.verify(fixture.read), undefined, name); }
+});
+test('Mac startup guard requires one explicit trusted guest action and preserves protected bytes even when all receipt hashes are rebound', () => {
+  const guardName = smoke.reportName(12, '-guard'), entryName = smoke.reportName(12, '-guard-entry');
+  const actionName = smoke.reportName(12, '-guard-action'), exitName = smoke.reportName(12, '-guard-exit');
+  const digest = value => createHash('sha256').update(value).digest('hex');
+  for (const [name, edit] of [
+    [guardName, value => { value.selectedAccountId = null; }],
+    [guardName, value => { value.nonGateWebContents = 1; }],
+    [guardName, value => { value.gateSessionPersistent = true; }],
+    [guardName, value => { value.accessAllowed = true; }],
+    [guardName, value => { value.gateURL = value.gateURL.replace('welcome.html', 'index.html'); }],
+    [actionName, value => { value.nativeInputs[0].events[0].trusted = false; }],
+    [actionName, value => { value.nativeInputs.push(structuredClone(value.nativeInputs[0])); }],
+    [actionName, value => { value.nativeInputs[0].webContentsId++; }],
+    [actionName, value => { value.selectedAccountIdBeforeTransition = null; }],
+    [actionName, value => { value.callbackBlockedUntilTrustedReceipt = false; }],
+    [actionName, value => { value.nativeInputs[0].at = value.startedAt; }],
+    [exitName, value => { value.retainedFiles.cookies.sha256 = '0'.repeat(64); }],
+    [exitName, value => { value.selectedAccountId = 2; }]
+  ]) {
+    const fixture = envelope(); fixture.edit(name, edit);
+    // Keep byte/provenance hashes coherent so these are actual behavioral
+    // rejections rather than an incidental mismatch between duplicated JSON.
+    fixture.files.set(entryName, Buffer.from(fixture.read(guardName)));
+    const entrySHA = digest(fixture.read(entryName));
+    fixture.edit(smoke.reportName(12, '-guard-observed'), value => { value.entrySha256 = entrySHA; });
+    fixture.edit(actionName, value => { value.entrySha256 = entrySHA; });
+    fixture.edit(exitName, value => { value.actionSha256 = digest(fixture.read(actionName)); });
+    assert.throws(() => S.verify(fixture.read), undefined, name);
+  }
 });
 test('account acceptance requires distinct real process/exit bindings and pinned loopback service', () => {
   for (const [name, edit] of [
@@ -461,4 +615,64 @@ test('external account fixture starts the real loopback HTTP and SQLite service 
     assert.equal((await fetch(fixture.browserOrigin + '/external')).status, 404);
     assert.equal(fixture.sessionCounts().activeSessions, 0);
   } finally { await fixture.close(); }
+});
+test('failed account coordinator reaps a detached child that ignores TERM and preserves its raw evidence', {skip: process.platform === 'win32'}, async t => {
+  const {execFile} = require('node:child_process'), {promisify} = require('node:util');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-account-cleanup-'));
+  const receipt = path.join(directory, 'native-failure.json'), log = path.join(directory, 'native.log');
+  let pid;
+  t.after(() => {
+    if (pid) { try { process.kill(pid, 'SIGKILL'); } catch {} }
+    fs.rmSync(directory, {recursive: true, force: true});
+  });
+  const raw = JSON.stringify({completed: false, error: {message: 'owned native input fixture failed'}}) + '\n';
+  const native = `const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.writeFileSync(${JSON.stringify(receipt)},${JSON.stringify(raw)});console.log('NATIVE_FAILURE_EVIDENCE');setInterval(()=>{},1000);`;
+  const coordinator = `
+    const fs=require('node:fs'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
+    const runner=require(${JSON.stringify(path.resolve(__dirname, '../tools/mouse-645-account-verify.cjs'))});
+    (async()=>{
+      const fixture=await runner.serviceFixture();
+      const fd=fs.openSync(${JSON.stringify(log)},'wx',0o600);
+      const child=spawn(process.execPath,['-e',${JSON.stringify(native)}],{detached:true,stdio:['ignore',fd,fd]});fs.closeSync(fd);
+      console.log('OWNED_CHILD '+child.pid);
+      try {
+        const deadline=Date.now()+2000;
+        while(!fs.existsSync(${JSON.stringify(receipt)})&&Date.now()<deadline)await new Promise(r=>setTimeout(r,10));
+        assert.equal(fs.readFileSync(${JSON.stringify(receipt)},'utf8'),${JSON.stringify(raw)});
+        assert.equal((await fetch(fixture.identityOrigin+'/health')).status,200);
+        assert.equal((await fetch(fixture.browserOrigin+'/page/A/')).status,200);
+        child.kill('SIGTERM');await new Promise(r=>setTimeout(r,50));await fixture.close();
+        await new Promise(setImmediate);
+        assert.equal(fixture.service.closed,true);assert.equal(child.exitCode,null);assert.equal(child.signalCode,null);
+        const resources=process.getActiveResourcesInfo();
+        assert.ok(resources.includes('ProcessWrap'));assert.ok(!resources.includes('TCPServerWrap'));
+        console.log('REMAINING_CHILD_RESOURCE '+JSON.stringify(resources));
+        throw Error('owned native input fixture failed');
+      } finally {
+        const executable=fs.realpathSync(process.execPath),options={};
+        if(process.platform==='linux')options.observe=async(pid,expected)=>{
+          assert.equal(pid,child.pid);assert.equal(fs.readlinkSync('/proc/'+pid+'/exe'),expected);
+          return {pid,executable:expected};
+        };
+        try {console.log('CLEANUP_REPORT '+JSON.stringify(await runner.terminateOwnedProcesses([child.pid],executable,options)));}
+        finally {child.unref();await fixture.close();}
+      }
+    })().catch(error=>{console.error('MOUSE_645_ACCOUNT_ACCEPTANCE_FAIL: '+error.message);process.exitCode=1;});
+  `;
+  const began = Date.now();
+  await assert.rejects(promisify(execFile)(process.execPath, ['-e', coordinator], {timeout: 10000, maxBuffer: 16384}), error => {
+    pid = Number(/OWNED_CHILD (\d+)/.exec(error.stdout || '')?.[1]);
+    assert.ok(Number.isSafeInteger(pid) && pid > 0);assert.equal(error.code,1);assert.equal(error.killed,false);
+    assert.match(error.stdout,/REMAINING_CHILD_RESOURCE .*ProcessWrap/);
+    const cleanup=JSON.parse(/^CLEANUP_REPORT (.+)$/m.exec(error.stdout)?.[1] || 'null');
+    assert.equal(cleanup?.completed,true);assert.equal(cleanup.budgetMs,10000);
+    assert.equal(cleanup.processes.length,1);assert.equal(cleanup.processes[0].pid,pid);
+    assert.equal(cleanup.processes[0].gone,true);assert.deepEqual(cleanup.processes[0].signals,['SIGTERM','SIGKILL']);
+    assert.match(error.stderr,/MOUSE_645_ACCOUNT_ACCEPTANCE_FAIL: owned native input fixture failed/);
+    assert.doesNotMatch(error.stdout + error.stderr,/MOUSE_645_ACCOUNT_ACCEPTANCE_PASS/);
+    return true;
+  });
+  assert.ok(Date.now()-began<8000,'The failure must return before the subprocess timeout');
+  assert.throws(()=>process.kill(pid,0),error=>error.code==='ESRCH');pid=undefined;
+  assert.equal(fs.readFileSync(receipt,'utf8'),raw);assert.equal(fs.readFileSync(log,'utf8'),'NATIVE_FAILURE_EVIDENCE\n');
 });
