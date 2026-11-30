@@ -597,6 +597,30 @@ async function captureWriterFailure({failed, index, globalCapture, win, screen, 
     display: {id: display.id, bounds: display.bounds, workArea: display.workArea, scaleFactor: display.scaleFactor}, ...geometry};
 }
 
+async function persistAccountProfileCapture({output, png, reference, metadata, proof}) {
+  assert.ok(path.isAbsolute(output) && Buffer.isBuffer(png) && Buffer.isBuffer(reference?.png));
+  assert.ok(Array.isArray(metadata.attempts) && metadata.attempts.length >= 1 && metadata.attempts.length <= 6);
+  const accepted = metadata.attempts.at(-1).accepted === true;
+  const filename = accepted ? 'mouse-645-account-profile.png' : 'mouse-645-account-profile-rejected.png';
+  const referenceFilename = 'mouse-645-account-profile-reference.png';
+  const capture = {...metadata, filename, bytes: png.length, sha256: sha(png),
+    diagnosticOnly: !accepted, comparisonAccepted: accepted,
+    pixelSize: {width: png.readUInt32BE(16), height: png.readUInt32BE(20)},
+    reference: {filename: referenceFilename, source: reference.source, bytes: reference.png.length,
+      sha256: sha(reference.png), pixelSize: {width: reference.width, height: reference.height}},
+    comparisonFilename: 'mouse-645-account-profile-readback.json'};
+  // Preserve the exact rejected comparison before asserting. The later failure
+  // display capture cannot reconstruct these earlier shell/native pixel pairs.
+  proof.capture = capture;
+  await Promise.all([
+    fsp.writeFile(path.join(output, filename), png, {mode: 0o600, flag: 'wx'}),
+    fsp.writeFile(path.join(output, referenceFilename), reference.png, {mode: 0o600, flag: 'wx'}),
+    fsp.writeFile(path.join(output, capture.comparisonFilename), JSON.stringify({schema: 1, ...capture}, null, 2) + '\n', {mode: 0o600, flag: 'wx'})
+  ]);
+  assert.equal(metadata.attempts.at(-1).accepted, true, 'The OS screenshot contains the current synthetic profile controls');
+  return capture;
+}
+
 function ownedGuardFile(filename, base) {
   assert.ok(inside(base, filename));
   const stat = fs.lstatSync(filename);
@@ -1087,10 +1111,10 @@ async function smoke(ctx) {
     const regions = await js('["#settings-profile-editor","#settings-profile"].map(selector=>{const e=document.querySelector(selector),r=e.getBoundingClientRect(),clip=e.closest(".settings-main")?.getBoundingClientRect()||{x:0,y:0,right:innerWidth,bottom:innerHeight},x=Math.max(r.x,clip.x,0)+3,y=Math.max(r.y,clip.y,0)+3,right=Math.min(r.right,clip.right,innerWidth)-3,bottom=Math.min(r.bottom,clip.bottom,innerHeight)-3;return {label:selector,bounds:{x,y,width:right-x,height:bottom-y}}})');
     const display = screen.getDisplayMatching(win.getBounds()), contentBounds = win.getContentBounds();
     const probe = await js('(' + staticThemeProbe.toString() + ')()'), background = {...probe, ...cornerBackground(probe.css)};
-    const attempts = []; let image, png, geometry, frame, screenPixelSize;
+    const attempts = []; let image, png, geometry, frame, screenPixelSize, reference;
     await nativeInput.testPointer(contentBounds.x + contentBounds.width - 3, contentBounds.y + contentBounds.height - 3);
     for (let attempt = 1; attempt <= 6; attempt++) {
-      const reference = await bounded(staticShellReadback(win.webContents), 3500, 'account profile shell reference');
+      reference = await bounded(staticShellReadback(win.webContents), 3500, 'account profile shell reference');
       frame = await bounded(globalCapture.acquire(display), 4500, 'account profile OS screen');
       assert.equal(frame.kind, 'screen'); assert.ok(frame.backend);
       const full = Buffer.from(frame.base.slice(frame.base.indexOf(',') + 1), 'base64');
@@ -1102,11 +1126,11 @@ async function smoke(ctx) {
       attempts.push({attempt, accepted: match.accepted, match}); if (match.accepted) break;
       await sleep(70);
     }
-    assert.equal(attempts.at(-1).accepted, true, 'The OS screenshot contains the current synthetic profile controls');
-    const filename = 'mouse-645-account-profile.png'; await fsp.writeFile(path.join(output, filename), png, {mode: 0o600, flag: 'wx'});
-    return {filename, bytes: png.length, sha256: sha(png), source: 'globalCapture.acquire(display)', kind: 'screen', backend: frame.backend,
-      pid: process.pid, capturedAt: Date.now(), secretFree: true, fixtureOnly: true, pixelSize: {width: png.readUInt32BE(16), height: png.readUInt32BE(20)},
-      contentBounds, screenPixelSize, ...geometry, regions, attempts};
+    return persistAccountProfileCapture({output, png, reference, proof: facts.profileControls,
+      metadata: {source: 'globalCapture.acquire(display)', kind: 'screen', backend: frame.backend,
+        pid: process.pid, shellWebContentsId: win.webContents.id, capturedAt: Date.now(), secretFree: true, fixtureOnly: true,
+        contentBounds, screenPixelSize, display: {id: display.id, bounds: display.bounds, scaleFactor: display.scaleFactor},
+        ...geometry, regions, background, attempts}});
   }
   async function profileControls() {
     const proof = {nativeInputs: []}, original = (await profileService.state()).name, draft = original + ' edited';
@@ -1307,6 +1331,7 @@ module.exports.presentationReadback = presentationReadback;
 module.exports.installPresentationTrace = installPresentationTrace;
 module.exports.observeNativePresentation = observeNativePresentation;
 module.exports.captureWriterFailure = captureWriterFailure;
+module.exports.persistAccountProfileCapture = persistAccountProfileCapture;
 module.exports.desktopSelectionSelector = desktopSelectionSelector;
 module.exports.assertDesktopSelection = assertDesktopSelection;
 module.exports.postNativeClick = postNativeClick;

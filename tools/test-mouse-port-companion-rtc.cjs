@@ -102,12 +102,14 @@ for(const[name,mutate]of [
  ['disconnected peer',v=>{v.pcs[1].connection='disconnected';}],
  ['multiple succeeded nominated pairs',v=>{v.pcs[1].stats.push({...v.pcs[1].stats[0],id:'other'});}],
  ['selected transport mismatch',v=>{v.pcs[1].stats[3].selectedCandidatePairId='other';}],
+ ['null selected transport pair',v=>{v.pcs[1].stats[3].selectedCandidatePairId=null;}],
  ['missing selected transport pair',v=>{delete v.pcs[1].stats[3].selectedCandidatePairId;}],
  ['relay route',v=>{v.pcs[1].stats[1].candidateType='relay';}],
  ['TCP route',v=>{v.pcs[1].stats[2].protocol='tcp';}],
  ['missing candidate',v=>{v.pcs[1].stats.splice(1,1);}],
  ['candidate direction mismatch',v=>{v.pcs[1].stats[1].type='remote-candidate';}],
  ['invalid route RTT',v=>{v.pcs[1].stats[0].currentRoundTripTime=-1;}],
+ ['missing route RTT',v=>{delete v.pcs[1].stats[0].currentRoundTripTime;}],
  ['shipped TURN configuration',v=>{v.pcs[1].requestedConfig.iceServers=[{urls:'turn:fixture.invalid'}];}],
  ['shipped relay policy',v=>{v.pcs[1].requestedConfig.iceTransportPolicy='relay';}]
 ])test(name+' remains a hard failure after bounded passive sampling',async()=>{

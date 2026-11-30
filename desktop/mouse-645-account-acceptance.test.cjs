@@ -363,6 +363,48 @@ test('failure capture uses one bounded OS acquisition only for failed writer sta
   assert.equal(captures, 1); assert.deepEqual(fs.readdirSync(directory), []);
 });
 
+test('profile pixel rejection preserves all six comparisons and the exact final images before the unchanged assertion', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-profile-readback-unit-'));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  // These bytes exercise evidence persistence only, never native acceptance.
+  const png = Buffer.alloc(32, 4), referencePNG = Buffer.alloc(32, 9);
+  for (const bytes of [png, referencePNG]) { bytes.writeUInt32BE(1200, 16); bytes.writeUInt32BE(794, 20); }
+  const attempts = Array.from({length: 6}, (_, index) => ({attempt: index + 1, accepted: false,
+    match: {accepted: false, tolerance: 2, regions: [{label: '#settings-profile', mismatched: 1,
+      firstMismatch: {referenceRGBA: [250, 250, 250, 248], nativeRGBA: [250, 250, 250, 255]}}]}}));
+  const metadata = {pid: 17, capturedAt: 1000, source: 'globalCapture.acquire(display)', kind: 'screen', backend: 'synthetic contract',
+    contentBounds: {x: 4, y: 29, width: 1200, height: 794}, screenPixelSize: {width: 1600, height: 900},
+    cropPixels: {x: 4, y: 29, width: 1200, height: 794}, mapping: {scaleX: 1, scaleY: 1, originX: 0, originY: 0},
+    regions: [{label: '#settings-profile', bounds: {x: 700, y: 200, width: 100, height: 100}}],
+    background: {css: 'rgb(27, 38, 56)', rgb: [27, 38, 56]}, attempts};
+  const proof = {}, reference = {png: referencePNG, width: 1200, height: 794, source: 'capturePage'};
+  await assert.rejects(smoke.persistAccountProfileCapture({output: directory, png, reference, metadata, proof}),
+    /The OS screenshot contains the current synthetic profile controls/);
+  assert.equal(proof.capture.comparisonAccepted, false);assert.equal(proof.capture.diagnosticOnly, true);
+  assert.equal(proof.capture.filename, 'mouse-645-account-profile-rejected.png');
+  assert.equal(fs.existsSync(path.join(directory, 'mouse-645-account-profile.png')), false);
+  assert.deepEqual(fs.readFileSync(path.join(directory, proof.capture.filename)), png);
+  assert.deepEqual(fs.readFileSync(path.join(directory, proof.capture.reference.filename)), referencePNG);
+  const saved = JSON.parse(fs.readFileSync(path.join(directory, proof.capture.comparisonFilename), 'utf8'));
+  assert.deepEqual(saved.attempts, attempts);assert.deepEqual(saved.regions, metadata.regions);assert.deepEqual(saved.background, metadata.background);
+  assert.deepEqual(saved.mapping, metadata.mapping);assert.deepEqual(saved.cropPixels, metadata.cropPixels);
+  assert.equal(saved.sha256, createHash('sha256').update(png).digest('hex'));
+  assert.equal(saved.reference.sha256, createHash('sha256').update(referencePNG).digest('hex'));
+});
+
+test('accepted profile capture keeps the required filename and refuses to overwrite existing evidence', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse645-profile-accepted-unit-'));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const png = Buffer.alloc(24);png.writeUInt32BE(1200, 16);png.writeUInt32BE(794, 20);
+  const args = {output: directory, png, reference: {png, width: 1200, height: 794, source: 'capturePage'},
+    metadata: {attempts: [{attempt: 1, accepted: true, match: {accepted: true}}]}, proof: {}};
+  const capture = await smoke.persistAccountProfileCapture(args);
+  assert.equal(capture.filename, 'mouse-645-account-profile.png');assert.equal(capture.comparisonAccepted, true);
+  assert.equal(capture.diagnosticOnly, false);assert.equal(args.proof.capture, capture);
+  await assert.rejects(smoke.persistAccountProfileCapture(args), error => error.code === 'EEXIST');
+  assert.deepEqual(fs.readFileSync(path.join(directory, capture.filename)), png);
+});
+
 test('account acceptance checks a complete synthetic envelope only as a verifier contract, not native execution', () => {
   const fixture = envelope(), value = S.verify(fixture.read);
   assert.equal(value.status, 'PASS'); assert.equal(value.physicalUserDeviceVerified, false);
