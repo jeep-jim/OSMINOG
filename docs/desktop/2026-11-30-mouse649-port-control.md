@@ -83,3 +83,7 @@ Before publication, `.github/workflows/mouse-macos-port49.yml` requires all of t
 4. The real Mac48→49 updater/profile preservation checks, native branding/signature checks, package hashes and source/run/attempt binding. `tools/mouse-649-bind.py` rejects missing, failed or mismatched native and browser receipts.
 
 Exact successful CI run/package/publication identities will be appended only after observation. No physical-phone49 verification, end-to-end latency figure, universally supported secure app, embedded iPhone implementation or full original-scope acceptance is asserted by these local results.
+
+### Observed CI history
+
+- [Run46477223356](https://github.com/jeep-jim/OSMINOG/actions/runs/46477223356), source `79df4a4539834a262e8b070e96dd805fe4d3d5ec`: the actual release APK compiled; production protocol22/22 and input12/12 checks passed. The following metadata-parser test step failed because its positive fixture still described648/6.0.48. Native emulator and Mac jobs did not run. The fixture now targets649/6.0.49 and separately rejects the published48 identity; the unchanged production validator passes all7 corresponding local tests. A new complete CI run is required.
