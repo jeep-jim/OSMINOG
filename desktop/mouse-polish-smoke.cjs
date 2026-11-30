@@ -4,13 +4,21 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label){for(let n=0;n<200;n++){if(await fn())return;await sleep(60)}throw Error('Timed out '+label);}
 function settingsSurfaceReadback(){
  const surface=selector=>{const style=getComputedStyle(document.querySelector(selector));return{backdropFilter:style.backdropFilter,backgroundImage:style.backgroundImage,backgroundColor:style.backgroundColor};};
- return{version:MouseNative.version,theme:MouseTest.model.theme,settings:surface('#settings-dialog'),toolbar:surface('.toolbar')};
+ const mask=getComputedStyle(document.body,'::after');
+ return{version:MouseNative.version,platform:MouseNative.platform,theme:MouseTest.model.theme,overlay:document.body.classList.contains('settings-overlay-open'),mask:{backgroundColor:mask.backgroundColor,backdropFilter:mask.backdropFilter},settings:surface('#settings-dialog'),toolbar:surface('.toolbar')};
 }
 function assertSettingsSurface(value){
  assert.equal(typeof value.version,'string','The installed version is read from MouseNative');
  if(['6.0.46','6.0.47'].includes(value.version)){
-  const match=value.settings.backdropFilter.match(/blur\(([0-9.]+)px\)/);
-  assert.ok(match&&Number(match[1])>=16,'640 Settings has the actual glass backdrop blur');
+  if(value.platform==='darwin'&&value.version==='6.0.47'){
+   assert.ok(value.theme==='light'||value.theme==='dark');assert.equal(value.overlay,true,'Mac47 Settings uses the elevated overlay');
+   assert.equal(value.settings.backdropFilter,'none','Mac47 Settings has no backdrop blur');
+   assert.equal(value.mask.backdropFilter,'none','Mac47 Settings does not blur the window');
+   assert.equal(value.mask.backgroundColor,value.theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)','Mac47 Settings uses the exact half-opacity theme shade');
+  }else{
+   const match=value.settings.backdropFilter.match(/blur\(([0-9.]+)px\)/);
+   assert.ok(match&&Number(match[1])>=16,'640 Settings has the actual glass backdrop blur');
+  }
   const alpha=value.settings.backgroundColor.match(/^rgba\([\d., ]+,\s*([0-9.]+)\)$/);
   assert.ok(alpha&&Number(alpha[1])>=.65&&Number(alpha[1])<1,'640 Settings has a legible translucent base');
   assert.notEqual(value.settings.backgroundColor,value.toolbar.backgroundColor,'640 Settings has its own glass surface');

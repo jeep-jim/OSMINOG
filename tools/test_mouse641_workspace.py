@@ -20,6 +20,33 @@ W = module('mouse-641-workspace-acceptance')
 R = module('mouse-641-workspace-run')
 
 
+class LibraryMaterial47(unittest.TestCase):
+    def test_mac47_keeps_library_glass_and_only_removes_open_settings_blur(self):
+        material = {'backgroundColor': 'rgba(21, 29, 42, 0.95)', 'backgroundImage': 'linear-gradient(owned)',
+                    'borderColor': 'rgb(22, 31, 44)', 'backdropFilter': 'blur(28px) saturate(135%)'}
+        settings = {**material, 'backdropFilter': 'none'}
+        W.library_material(material, settings, 'darwin', '6.0.47')
+        W.library_material({**material, 'backdropFilter': 'blur(28px) saturate(1.35)'}, settings, 'darwin', '6.0.47')
+        for blur in ('none', 'blur(2px)', 'blur(48px)', '', 'blur(28px)',
+                     'blur(28px) saturate(1)', 'blur(28px) saturate(120%)', 'blur(20px) saturate(135%)'):
+            with self.subTest(libraryBlur=blur), self.assertRaises(ValueError):
+                W.library_material({**material, 'backdropFilter': blur}, settings, 'darwin', '6.0.47')
+        for key in ('backgroundColor', 'backgroundImage', 'borderColor'):
+            with self.subTest(changed=key), self.assertRaises(ValueError):
+                W.library_material({**material, key: 'changed'}, settings, 'darwin', '6.0.47')
+        with self.assertRaises(ValueError):
+            W.library_material(material, material, 'darwin', '6.0.47')
+
+    def test_other_platforms_and_prior_versions_keep_exact_material_equality(self):
+        material = {'backgroundColor': 'rgba(21, 29, 42, 0.95)', 'backgroundImage': 'linear-gradient(owned)',
+                    'borderColor': 'rgb(22, 31, 44)', 'backdropFilter': 'blur(28px) saturate(135%)'}
+        for platform, version in (('darwin', '6.0.46'), ('win32', '6.0.47'), ('win32', '6.0.46'), ('linux', '6.0.46')):
+            with self.subTest(platform=platform, version=version):
+                W.library_material(material, material, platform, version)
+                with self.assertRaises(ValueError):
+                    W.library_material(material, {**material, 'backdropFilter': 'none'}, platform, version)
+
+
 def identity(name='a', desk='desk-1'):
     return {'id': name, 'index': 1, 'desk': desk, 'webContentsId': 71, 'url': 'http://127.0.0.1:4100/page/1/',
             'navigationEpoch': 2, 'identity': 'owned-token', 'timeOrigin': 17000, 'field': 'owned text',

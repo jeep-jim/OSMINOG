@@ -360,6 +360,19 @@ def screen_capture(read, value, pid):
     return image
 
 
+def library_material(surface, settings, platform, version):
+    keys = ('backgroundColor', 'backgroundImage', 'borderColor')
+    need(all(surface.get(key) == settings.get(key) for key in keys), 'library material does not match Settings')
+    if platform == 'darwin' and version == '6.0.47':
+        # The recorded Settings surface was open: its new shell overlay has
+        # no blur. Library retains its existing independent glass surface.
+        need(settings.get('backdropFilter') == 'none', 'Mac47 Settings must not blur pages')
+        need(re.fullmatch(r'blur\(28px\)\s+saturate\((?:1\.35|135%)\)', surface.get('backdropFilter', '')),
+             'retained library blur or saturation differs')
+    else:
+        need(surface.get('backdropFilter') == settings.get('backdropFilter'), 'library material does not match Settings')
+
+
 def gradient(settings, theme, bounds):
     """CSS sRGB line and preblended endpoints, derived without runtime helpers."""
     def rgb(color):
@@ -612,7 +625,7 @@ def verify(read, expected_platform=None, expected_arch=None):
         input_receipt(row['input'], platform, pid, inputs); state = row.get('state', {})
         need(state.get('open') is True and state.get('theme') == row['theme'] and state.get('kind') == row['kind'] and state.get('title', '').strip()
              and row.get('capture') in captures and len(state.get('tabs', [])) >= 5 and all(tab.get('viewBox') == '0 0 24 24' and tab.get('paths', 0) > 0 and tab.get('tone') for tab in state['tabs']), 'native library category lost its visible title/icons')
-        need(all(state.get('surface', {}).get(key) == row.get('settingsSurface', {}).get(key) for key in ('backgroundColor', 'backgroundImage', 'backdropFilter', 'borderColor')), 'library material does not match Settings')
+        library_material(state.get('surface', {}), row.get('settingsSurface', {}), platform, facts['version'])
     persisted = write.get('persisted', {})
     need(persisted.get('appearance') == surfaces[-1]['after']['model'] and persisted.get('exceptions', {}).get('hosts') == ['127.0.0.1', 'localhost']
          and restart.get('surfaces') == {'model': persisted['appearance'], 'stored': persisted['appearance']}
