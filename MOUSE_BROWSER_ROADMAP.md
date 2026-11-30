@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание47](docs/desktop/2026-11-30-mouse647-macos.md): устойчивый вход/профили после обновлений, первый экран языка/Mouse ID/гостя, локальный password vault с восстановлением и реальной OS-auth capability; продолжение обоих этапов Порта. Настройки поверх сетки без сдвига окон; фон без blur: чёрный/белый alpha0.50 по теме. Реализация и нативная приёмка в работе; 47 ещё не опубликован. Windows/Linux не собирать. [Port1a и прежние проверки](docs/desktop/2026-11-30-port-macos-core.md) — история, не приёмка47.
 
-Source `6bd1d542`: [Mac46376354409](https://github.com/jeep-jim/OSMINOG/actions/runs/46376354409) и PR46376362236 прошли account, sync644 и633 vault. Независимый vault replay:18 вводов/48 native clicks PASS; прежние Cmd+A/auth отказы исправлены. Дальше637: гонка открытия extension перед сеткой и клик во время native fullscreen перехода. Исправляется синхронизация fixtures, строгие gates сохраняются. [Flash46376354406](https://github.com/jeep-jim/OSMINOG/actions/runs/46376354406) независимо PASS. Raw/hash/границы — в задании47. PR236, publisher PR121 ready:false;47 не опубликован.
+Source `d45b4066`: [Mac46380484074](https://github.com/jeep-jim/OSMINOG/actions/runs/46380484074) прошёл vault, extension/fullscreen637 и новый Settings overlay; затем отказал на старом равенстве материалов библиотеки/Settings641. Исправлена только Mac47-проверка разных слоёв с независимым расчётом непрозрачной подложки;29 focused tests PASS. Publisher`2a470ee6`:17 кадров633 и overlay/zoom совместимость,51 contracts PASS. Raw/hash/границы — в задании47. PR236/121,ready:false; полный source/fresh gate и публикация47 ещё впереди.
 
 ## Выпуск46 — завершён
 

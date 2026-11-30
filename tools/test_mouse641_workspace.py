@@ -21,21 +21,82 @@ R = module('mouse-641-workspace-run')
 
 
 class LibraryMaterial47(unittest.TestCase):
-    def test_mac47_keeps_library_glass_and_only_removes_open_settings_blur(self):
-        material = {'backgroundColor': 'rgba(21, 29, 42, 0.95)', 'backgroundImage': 'linear-gradient(owned)',
-                    'borderColor': 'rgb(22, 31, 44)', 'backdropFilter': 'blur(28px) saturate(135%)'}
-        settings = {**material, 'backdropFilter': 'none'}
-        W.library_material(material, settings, 'darwin', '6.0.47')
-        W.library_material({**material, 'backdropFilter': 'blur(28px) saturate(1.35)'}, settings, 'darwin', '6.0.47')
+    def materials(self, theme='dark'):
+        # Exact material shapes and custom midpoint colours observed in both
+        # 6bd1 native runs. These small fixtures remain unit evidence only.
+        accent = 'linear-gradient(155deg, rgba(163, 187, 225, 0.043), rgba(0, 0, 0, 0) 52%)'
+        if theme == 'light':
+            color, border, text, backing = 'rgba(247, 249, 253, 0.94)', 'rgba(123, 142, 170, 0.2)', 'rgb(27, 38, 56)', 'rgb(243, 225, 201)'
+            start, end = '#F3E6CA', '#F2DCC8'
+        else:
+            color, border, text, backing = 'rgba(21, 29, 42, 0.95)', 'rgba(187, 207, 235, 0.11)', 'rgb(212, 212, 212)', 'rgb(77, 68, 55)'
+            start, end = '#594B30', '#403C3D'
+        material = {'backgroundColor': color, 'backgroundImage': accent + ', none', 'borderColor': border,
+                    'color': text, 'backdropFilter': 'blur(28px) saturate(1.35)'}
+        settings = {**material, 'backgroundImage': accent + ', linear-gradient(' + color + ', ' + color + '), linear-gradient(' + backing + ', ' + backing + ')',
+                    'opacity': 1, 'backdropFilter': 'none'}
+        appearance = {'paneMode': 'rounded', 'whiteTone': 55, 'surfaces': {theme: {'workspace':
+            {'mode': 'gradient', 'color': start, 'endColor': end, 'angle': 135, 'opacity': 100}}}}
+        return material, settings, appearance
+
+    def test_mac47_keeps_exact_library_glass_and_its_own_opaque_settings_backing(self):
+        for theme in ('light', 'dark'):
+            material, settings, appearance = self.materials(theme)
+            for saturation in ('1.35', '135%'):
+                with self.subTest(theme=theme, saturation=saturation):
+                    W.library_material({**material, 'backdropFilter': 'blur(28px) saturate(' + saturation + ')'},
+                                       settings, 'darwin', '6.0.47', theme=theme, appearance=appearance)
+
+    def test_mac47_rejects_swapped_missing_translucent_or_recoloured_backing(self):
+        for theme in ('light', 'dark'):
+            material, settings, appearance = self.materials(theme)
+            def verify(library=material, panel=settings, model=appearance):
+                W.library_material(library, panel, 'darwin', '6.0.47', theme=theme, appearance=model)
+            with self.subTest(theme=theme, mutation='swapped'), self.assertRaises(ValueError):
+                verify(settings, material)
+            for changed in [material['backgroundImage'], settings['backgroundImage'].replace('linear-gradient(rgb(', 'linear-gradient(rgba('),
+                            settings['backgroundImage'].replace('linear-gradient(rgb(', 'linear-gradient(black, rgb('),
+                            settings['backgroundImage'].replace('155deg', '154deg'), settings['backgroundImage'].replace('52%', '51%'),
+                            settings['backgroundImage'].replace('rgb(77, 68, 55)', 'rgba(77, 68, 55, 0.5)') if theme == 'dark' else
+                            settings['backgroundImage'].replace('rgb(243, 225, 201)', 'rgba(243, 225, 201, 0.5)'),
+                            settings['backgroundImage'].replace('rgb(77, 68, 55)', 'rgb(78, 68, 55)') if theme == 'dark' else
+                            settings['backgroundImage'].replace('rgb(243, 225, 201)', 'rgb(242, 225, 201)')]:
+                with self.subTest(theme=theme, image=changed), self.assertRaises(ValueError):
+                    verify(panel={**settings, 'backgroundImage': changed})
+            altered = copy.deepcopy(appearance); altered['surfaces'][theme]['workspace']['color'] = '#000000'
+            with self.subTest(theme=theme, mutation='different saved colour'), self.assertRaises(ValueError):
+                verify(model=altered)
+            for key, value in [('backgroundColor', 'rgba(21, 29, 42, 0.5)'), ('borderColor', 'transparent'),
+                               ('color', 'rgb(1, 2, 3)'), ('backgroundImage', material['backgroundImage'].replace('52%', '51%'))]:
+                with self.subTest(theme=theme, library=key), self.assertRaises(ValueError):
+                    verify(library={**material, key: value})
+            for key, value in [('opacity', .5), ('backdropFilter', 'blur(28px) saturate(1.35)')]:
+                with self.subTest(theme=theme, panel=key), self.assertRaises(ValueError):
+                    verify(panel={**settings, key: value})
+
+    def test_mac47_still_requires_the_original_library_blur(self):
+        material, settings, appearance = self.materials()
         for blur in ('none', 'blur(2px)', 'blur(48px)', '', 'blur(28px)',
                      'blur(28px) saturate(1)', 'blur(28px) saturate(120%)', 'blur(20px) saturate(135%)'):
             with self.subTest(libraryBlur=blur), self.assertRaises(ValueError):
-                W.library_material({**material, 'backdropFilter': blur}, settings, 'darwin', '6.0.47')
-        for key in ('backgroundColor', 'backgroundImage', 'borderColor'):
-            with self.subTest(changed=key), self.assertRaises(ValueError):
-                W.library_material({**material, key: 'changed'}, settings, 'darwin', '6.0.47')
-        with self.assertRaises(ValueError):
-            W.library_material(material, material, 'darwin', '6.0.47')
+                W.library_material({**material, 'backdropFilter': blur}, settings, 'darwin', '6.0.47', theme='dark', appearance=appearance)
+
+    def test_workspace_backing_is_derived_from_saved_colors_alpha_and_tones(self):
+        self.assertEqual(W.settings_workspace_backing({}, 'light'), [199, 207, 223])
+        self.assertEqual(W.settings_workspace_backing({}, 'dark'), [53, 67, 87])
+        appearance = {'surfaces': {'light': {'workspace': {'mode': 'gradient', 'color': '#000000',
+            'endColor': '#FFFFFF', 'angle': 135, 'opacity': 50}}}}
+        # Midpoint 127.5 blended 50% over (243,245,249), then rounded once.
+        self.assertEqual(W.settings_workspace_backing(appearance, 'light'), [185, 186, 188])
+        appearance['surfaces']['light']['workspace']['mode'] = 'solid'
+        self.assertEqual(W.settings_workspace_backing(appearance, 'light'), [122, 123, 125])
+        appearance['surfaces']['light']['workspace']['opacity'] = 0
+        appearance['tones'] = {'whiteTemperature': 100}
+        self.assertEqual(W.settings_workspace_backing(appearance, 'light'), [243, 231, 217])
+        for change in [('opacity', True), ('opacity', 101), ('color', '#bad'), ('angle', 360)]:
+            invalid = copy.deepcopy(appearance); invalid['surfaces']['light']['workspace'][change[0]] = change[1]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                W.settings_workspace_backing(invalid, 'light')
 
     def test_other_platforms_and_prior_versions_keep_exact_material_equality(self):
         material = {'backgroundColor': 'rgba(21, 29, 42, 0.95)', 'backgroundImage': 'linear-gradient(owned)',

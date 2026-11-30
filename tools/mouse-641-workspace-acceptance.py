@@ -360,17 +360,74 @@ def screen_capture(read, value, pid):
     return image
 
 
-def library_material(surface, settings, platform, version):
-    keys = ('backgroundColor', 'backgroundImage', 'borderColor')
-    need(all(surface.get(key) == settings.get(key) for key in keys), 'library material does not match Settings')
-    if platform == 'darwin' and version == '6.0.47':
-        # The recorded Settings surface was open: its new shell overlay has
-        # no blur. Library retains its existing independent glass surface.
-        need(settings.get('backdropFilter') == 'none', 'Mac47 Settings must not blur pages')
-        need(re.fullmatch(r'blur\(28px\)\s+saturate\((?:1\.35|135%)\)', surface.get('backdropFilter', '')),
-             'retained library blur or saturation differs')
-    else:
-        need(surface.get('backdropFilter') == settings.get('backdropFilter'), 'library material does not match Settings')
+def settings_workspace_backing(appearance, theme):
+    """Derive the opaque midpoint seam from saved colours, not claimed CSS RGB."""
+    need(theme in ('light', 'dark') and isinstance(appearance, dict), 'Settings backing lacks its appearance/theme')
+    tones = appearance.get('tones', {})
+    need(isinstance(tones, dict) and set(tones) <= {'whiteTemperature', 'blackTone', 'blackTemperature'},
+         'Settings backing has unknown tone settings')
+    defaults = {'whiteTemperature': 0, 'blackTone': 55, 'blackTemperature': 0}
+    tones = {**defaults, **tones}
+    need(all(type(value) is int and (0 if key == 'blackTone' else -100) <= value <= 100
+             for key, value in tones.items()), 'Settings backing has invalid tone settings')
+    rounded = lambda value: math.floor(min(255, max(0, value)) + .5)
+    def palette(channels):
+        if theme == 'light':
+            temperature = tones['whiteTemperature']
+            offsets = (0, -14, -32) if temperature >= 0 else (-24, -10, 0)
+            return [rounded(value + offsets[i] * abs(temperature) / 100) for i, value in enumerate(channels)]
+        level, temperature = tones['blackTone'], tones['blackTemperature']
+        shift = -16 * (55 - level) / 55 if level < 55 else 10 * (level - 55) / 45
+        offsets = (9, 2, -9) if temperature >= 0 else (-5, -2, 8)
+        return [rounded(value + shift + offsets[i] * abs(temperature) / 100) for i, value in enumerate(channels)]
+    surfaces = appearance.get('surfaces', {})
+    need(isinstance(surfaces, dict) and isinstance(surfaces.get(theme, {}), dict), 'Settings backing has invalid surfaces')
+    workspace = surfaces.get(theme, {}).get('workspace')
+    if workspace is None:
+        return palette([199, 207, 223] if theme == 'light' else [53, 67, 87])
+    need(isinstance(workspace, dict) and set(workspace) == {'mode', 'color', 'endColor', 'angle', 'opacity'}
+         and workspace['mode'] in ('solid', 'gradient')
+         and type(workspace['angle']) is int and 0 <= workspace['angle'] <= 359
+         and type(workspace['opacity']) is int and 0 <= workspace['opacity'] <= 100,
+         'Settings backing has invalid workspace settings')
+    def rgb(value):
+        need(isinstance(value, str) and re.fullmatch('#[A-F0-9]{6}', value), 'Settings backing colour is not canonical RGB')
+        return [int(value[index:index + 2], 16) for index in (1, 3, 5)]
+    start, finish = rgb(workspace['color']), rgb(workspace['endColor'])
+    if workspace['mode'] == 'solid':
+        finish = start
+    base = palette([243, 245, 249] if theme == 'light' else [16, 21, 30])
+    alpha = workspace['opacity'] / 100
+    return [rounded((a + b) / 2 * alpha + base[i] * (1 - alpha)) for i, (a, b) in enumerate(zip(start, finish))]
+
+
+def library_material(surface, settings, platform, version, *, theme=None, appearance=None):
+    if platform != 'darwin' or version != '6.0.47':
+        keys = ('backgroundColor', 'backgroundImage', 'borderColor', 'backdropFilter')
+        need(all(surface.get(key) == settings.get(key) for key in keys), 'library material does not match Settings')
+        return
+    # Mac47 keeps the library's original glass. The independent Settings
+    # overlay adds its own opaque seam backing beneath the unchanged palette.
+    # Their whole image stacks must differ; validate each exact stack instead.
+    backing = settings_workspace_backing(appearance, theme)
+    color, border = (('rgba(247, 249, 253, 0.94)', 'rgba(123, 142, 170, 0.2)') if theme == 'light' else
+                     ('rgba(21, 29, 42, 0.95)', 'rgba(187, 207, 235, 0.11)'))
+    need(surface.get('backgroundColor') == settings.get('backgroundColor') == color
+         and surface.get('borderColor') == settings.get('borderColor') == border
+         and isinstance(surface.get('color'), str) and surface['color'] == settings.get('color'),
+         'library and Settings palette/border/text differ')
+    # Chromium may serialize the authored .045 alpha after 8-bit storage as
+    # .043. Both preserve the same authored accent; positions and stops stay exact.
+    accents = ['linear-gradient(155deg, rgba(163, 187, 225, ' + alpha + '), rgba(0, 0, 0, 0) 52%)'
+               for alpha in ('0.043', '0.045')]
+    accent = next((value for value in accents if surface.get('backgroundImage') == value + ', none'), None)
+    need(accent is not None, 'retained library gradient layers/position differ')
+    rgb = 'rgb(' + ', '.join(str(channel) for channel in backing) + ')'
+    expected = accent + ', linear-gradient(' + color + ', ' + color + '), linear-gradient(' + rgb + ', ' + rgb + ')'
+    need(settings.get('backgroundImage') == expected, 'Mac47 Settings opaque backing or gradient layers differ')
+    need(settings.get('opacity') == 1 and settings.get('backdropFilter') == 'none', 'Mac47 Settings must be opaque and must not blur pages')
+    need(re.fullmatch(r'blur\(28px\)\s+saturate\((?:1\.35|135%)\)', surface.get('backdropFilter', '')),
+         'retained library blur or saturation differs')
 
 
 def gradient(settings, theme, bounds):
@@ -625,7 +682,11 @@ def verify(read, expected_platform=None, expected_arch=None):
         input_receipt(row['input'], platform, pid, inputs); state = row.get('state', {})
         need(state.get('open') is True and state.get('theme') == row['theme'] and state.get('kind') == row['kind'] and state.get('title', '').strip()
              and row.get('capture') in captures and len(state.get('tabs', [])) >= 5 and all(tab.get('viewBox') == '0 0 24 24' and tab.get('paths', 0) > 0 and tab.get('tone') for tab in state['tabs']), 'native library category lost its visible title/icons')
-        library_material(state.get('surface', {}), row.get('settingsSurface', {}), platform, facts['version'])
+        reference = next(value['after'] for value in surfaces if value['theme'] == row['theme'])
+        if platform == 'darwin' and facts['version'] == '6.0.47':
+            need(row.get('settingsSurface') == reference.get('settings'), 'library reference is not the recorded Settings surface')
+        library_material(state.get('surface', {}), row.get('settingsSurface', {}), platform, facts['version'],
+                         theme=row['theme'], appearance=reference['model'])
     persisted = write.get('persisted', {})
     need(persisted.get('appearance') == surfaces[-1]['after']['model'] and persisted.get('exceptions', {}).get('hosts') == ['127.0.0.1', 'localhost']
          and restart.get('surfaces') == {'model': persisted['appearance'], 'stored': persisted['appearance']}
