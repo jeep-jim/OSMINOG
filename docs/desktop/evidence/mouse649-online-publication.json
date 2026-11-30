@@ -1,0 +1,2269 @@
+{
+  "scope": "owner-requested-online-macos-preview",
+  "version": "6.0.49",
+  "fullAcceptance": false,
+  "freshPublisherInstallVerified": false,
+  "websiteVerified": false,
+  "physicalPhoneVerified": false,
+  "channelActivated": true,
+  "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+  "publisher": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+  "tag": "quadro-macos-v6.0.49-arm64",
+  "pin": {
+    "path": "/home/runner/work/OSMINOG-Releases/OSMINOG-Releases/tools/mouse649-owner-update-pin.json",
+    "sha256": "51c86d4a216311fa1fcc356e3b0acd860071021ada684d38e03b0c00874a3b07",
+    "data": {
+      "schema": 1,
+      "template": false,
+      "version": "6.0.49",
+      "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+      "workflow": ".github/workflows/mouse-macos-port49.yml",
+      "runner": "macos-26",
+      "run": 46511186951,
+      "attempt": 3,
+      "job": 142198191495,
+      "artifact": 15427660982,
+      "archiveSize": 293365756,
+      "archiveSHA256": "f6be39dfbb7df9294d0ffb6a69ad1bb7aea10a4b7cf3b27c6f552fbe33cb9589",
+      "files": {
+        "Mouse-Browser-6.0.49-mac-arm64.dmg": {
+          "size": 146941297,
+          "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b"
+        },
+        "SHA256SUMS.txt": {
+          "size": 202,
+          "sha256": "46e12b7bdd17edf49d6ed69b1811ce4388b922cc955a60318a00bf3a17413ce4"
+        },
+        "mouse-build.json": {
+          "size": 31703,
+          "sha256": "3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364"
+        },
+        "Mouse-Browser-6.0.49-mac-arm64.zip": {
+          "size": 146991571,
+          "sha256": "8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f"
+        }
+      },
+      "fullAcceptance": false,
+      "physicalPhoneVerified": false,
+      "nativeAndroidEmulatorVerified": true,
+      "nativeScrcpyEmulatorVerified": true,
+      "mainProcessWebRTCVerified": true,
+      "directUIVerified": true,
+      "evidenceArtifacts": {
+        "android": {
+          "job": 142198191449,
+          "artifact": 15424794877,
+          "archiveSize": 1022215,
+          "archiveSHA256": "f1fb3dc4e125c1b59047dec914e4ffd4f4e23b9610ee42e389b4c3821a40dc76"
+        },
+        "mac": {
+          "job": 142198191495,
+          "artifact": 15427496204,
+          "archiveSize": 2943439,
+          "archiveSHA256": "1bc75289cc6eafab9c85f1486cbeeeaa78fadbb645cda861b8320065743e000b"
+        }
+      },
+      "changes": [
+        "Основной Android-путь через scrcpy: экран телефона в обычной перемещаемой и изменяемой по размеру плитке Mouse, без постоянных верхней и нижней полос.",
+        "Первое подключение с USB-разрешением, настройка Wi-Fi и сохранение подтверждённого телефона; повторное подключение из списка «Ваши телефоны». После перезагрузки телефона или изменения сети разрешение может потребоваться снова.",
+        "Управление физическим дисплеем через официальный протокол scrcpy: дисплей можно погасить, продолжая получать изображение и отправлять ввод. Это не снимает защитную блокировку Android.",
+        "Клики, удержание и движение мыши, свайпы, прокрутка, клавиши и Unicode, включая русский текст и emoji. Для Unicode используется буфер телефона; буфер Mac автоматически не читается.",
+        "Настоящий локальный WebRTC между Main-процессом и sandboxed renderer: исходный H.264 передаётся по DataChannel и декодируется WebCodecs без повторного кодирования.",
+        "Сохранён отдельный QR-компаньон с явным разрешением управления и включённым дисплеем. Исправлено продолжение старого видеопотока после быстрой блокировки; проверяются новые кадры после возобновления.",
+        "iPhone остаётся отдельным путём: Mouse открывает системный «Видеоповтор iPhone». Встроенное в плитку управление iOS и Swift-компаньон не объявлены реализованными.",
+        "Проверки выполнены на Android API35 эмуляторе и нативном Mac arm64. Физические телефоны владельца и полный объём звука, звонков и уведомлений этим предварительным выпуском не приняты."
+      ]
+    }
+  },
+  "provenance": {
+    "run": {
+      "id": 46511186951,
+      "name": "Mouse49 Android control Mac owner preview",
+      "node_id": "WFR_kwLOUDlJsM8AAAAK1EhkBw",
+      "head_branch": "mouse/port49-scrcpy-control",
+      "head_sha": "2655fa436040da62b4a1fde501c3be131b3040c9",
+      "path": ".github/workflows/mouse-macos-port49.yml",
+      "display_title": "Keep capture epochs invalid across rapid phone lock and require fresh…",
+      "run_number": 14,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 435994379,
+      "check_suite_id": 125802572464,
+      "check_suite_node_id": "CS_kwDOUDlJsM8AAAAdSmrqsA",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951",
+      "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951",
+      "pull_requests": [],
+      "created_at": "2026-11-30T21:31:21Z",
+      "updated_at": "2026-11-30T21:48:03Z",
+      "actor": {
+        "login": "jeep-jim",
+        "id": 173029176,
+        "node_id": "U_kgDOClA3OA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/173029176?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/jeep-jim",
+        "html_url": "https://github.com/jeep-jim",
+        "followers_url": "https://api.github.com/users/jeep-jim/followers",
+        "following_url": "https://api.github.com/users/jeep-jim/following{/other_user}",
+        "gists_url": "https://api.github.com/users/jeep-jim/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/jeep-jim/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/jeep-jim/subscriptions",
+        "organizations_url": "https://api.github.com/users/jeep-jim/orgs",
+        "repos_url": "https://api.github.com/users/jeep-jim/repos",
+        "events_url": "https://api.github.com/users/jeep-jim/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/jeep-jim/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 3,
+      "referenced_workflows": [],
+      "run_started_at": "2026-11-30T21:31:18Z",
+      "triggering_actor": {
+        "login": "jeep-jim",
+        "id": 173029176,
+        "node_id": "U_kgDOClA3OA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/173029176?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/jeep-jim",
+        "html_url": "https://github.com/jeep-jim",
+        "followers_url": "https://api.github.com/users/jeep-jim/followers",
+        "following_url": "https://api.github.com/users/jeep-jim/following{/other_user}",
+        "gists_url": "https://api.github.com/users/jeep-jim/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/jeep-jim/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/jeep-jim/subscriptions",
+        "organizations_url": "https://api.github.com/users/jeep-jim/orgs",
+        "repos_url": "https://api.github.com/users/jeep-jim/repos",
+        "events_url": "https://api.github.com/users/jeep-jim/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/jeep-jim/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951/attempts/3/jobs",
+      "logs_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951/attempts/3/logs",
+      "check_suite_url": "https://api.github.com/repos/jeep-jim/OSMINOG/check-suites/125802572464",
+      "artifacts_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951/artifacts",
+      "cancel_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951/cancel",
+      "rerun_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951/rerun",
+      "previous_attempt_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951/attempts/2",
+      "workflow_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/workflows/435994379",
+      "head_commit": {
+        "id": "2655fa436040da62b4a1fde501c3be131b3040c9",
+        "tree_id": "1d181584f7fd8861c06d0a55da149bb1d511cc6c",
+        "message": "Keep capture epochs invalid across rapid phone lock and require fresh resumed video",
+        "timestamp": "2026-11-30T20:55:06Z",
+        "author": {
+          "name": "jeep-jim",
+          "email": "yokkey@ya.ru"
+        },
+        "committer": {
+          "name": "jeep-jim",
+          "email": "yokkey@ya.ru"
+        }
+      },
+      "repository": {
+        "id": 1345931696,
+        "node_id": "R_kgDOUDlJsA",
+        "name": "OSMINOG",
+        "full_name": "jeep-jim/OSMINOG",
+        "private": false,
+        "owner": {
+          "login": "jeep-jim",
+          "id": 173029176,
+          "node_id": "U_kgDOClA3OA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/173029176?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/jeep-jim",
+          "html_url": "https://github.com/jeep-jim",
+          "followers_url": "https://api.github.com/users/jeep-jim/followers",
+          "following_url": "https://api.github.com/users/jeep-jim/following{/other_user}",
+          "gists_url": "https://api.github.com/users/jeep-jim/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/jeep-jim/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/jeep-jim/subscriptions",
+          "organizations_url": "https://api.github.com/users/jeep-jim/orgs",
+          "repos_url": "https://api.github.com/users/jeep-jim/repos",
+          "events_url": "https://api.github.com/users/jeep-jim/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/jeep-jim/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/jeep-jim/OSMINOG",
+        "description": "Ai promt ",
+        "fork": false,
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG",
+        "forks_url": "https://api.github.com/repos/jeep-jim/OSMINOG/forks",
+        "keys_url": "https://api.github.com/repos/jeep-jim/OSMINOG/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/jeep-jim/OSMINOG/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/jeep-jim/OSMINOG/teams",
+        "hooks_url": "https://api.github.com/repos/jeep-jim/OSMINOG/hooks",
+        "issue_events_url": "https://api.github.com/repos/jeep-jim/OSMINOG/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/jeep-jim/OSMINOG/events",
+        "assignees_url": "https://api.github.com/repos/jeep-jim/OSMINOG/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/jeep-jim/OSMINOG/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/jeep-jim/OSMINOG/tags",
+        "blobs_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/jeep-jim/OSMINOG/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/jeep-jim/OSMINOG/languages",
+        "stargazers_url": "https://api.github.com/repos/jeep-jim/OSMINOG/stargazers",
+        "contributors_url": "https://api.github.com/repos/jeep-jim/OSMINOG/contributors",
+        "subscribers_url": "https://api.github.com/repos/jeep-jim/OSMINOG/subscribers",
+        "subscription_url": "https://api.github.com/repos/jeep-jim/OSMINOG/subscription",
+        "commits_url": "https://api.github.com/repos/jeep-jim/OSMINOG/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/jeep-jim/OSMINOG/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/jeep-jim/OSMINOG/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/jeep-jim/OSMINOG/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/jeep-jim/OSMINOG/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/jeep-jim/OSMINOG/merges",
+        "archive_url": "https://api.github.com/repos/jeep-jim/OSMINOG/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/jeep-jim/OSMINOG/downloads",
+        "issues_url": "https://api.github.com/repos/jeep-jim/OSMINOG/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/jeep-jim/OSMINOG/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/jeep-jim/OSMINOG/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/jeep-jim/OSMINOG/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/jeep-jim/OSMINOG/labels{/name}",
+        "releases_url": "https://api.github.com/repos/jeep-jim/OSMINOG/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/jeep-jim/OSMINOG/deployments"
+      },
+      "head_repository": {
+        "id": 1345931696,
+        "node_id": "R_kgDOUDlJsA",
+        "name": "OSMINOG",
+        "full_name": "jeep-jim/OSMINOG",
+        "private": false,
+        "owner": {
+          "login": "jeep-jim",
+          "id": 173029176,
+          "node_id": "U_kgDOClA3OA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/173029176?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/jeep-jim",
+          "html_url": "https://github.com/jeep-jim",
+          "followers_url": "https://api.github.com/users/jeep-jim/followers",
+          "following_url": "https://api.github.com/users/jeep-jim/following{/other_user}",
+          "gists_url": "https://api.github.com/users/jeep-jim/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/jeep-jim/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/jeep-jim/subscriptions",
+          "organizations_url": "https://api.github.com/users/jeep-jim/orgs",
+          "repos_url": "https://api.github.com/users/jeep-jim/repos",
+          "events_url": "https://api.github.com/users/jeep-jim/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/jeep-jim/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/jeep-jim/OSMINOG",
+        "description": "Ai promt ",
+        "fork": false,
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG",
+        "forks_url": "https://api.github.com/repos/jeep-jim/OSMINOG/forks",
+        "keys_url": "https://api.github.com/repos/jeep-jim/OSMINOG/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/jeep-jim/OSMINOG/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/jeep-jim/OSMINOG/teams",
+        "hooks_url": "https://api.github.com/repos/jeep-jim/OSMINOG/hooks",
+        "issue_events_url": "https://api.github.com/repos/jeep-jim/OSMINOG/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/jeep-jim/OSMINOG/events",
+        "assignees_url": "https://api.github.com/repos/jeep-jim/OSMINOG/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/jeep-jim/OSMINOG/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/jeep-jim/OSMINOG/tags",
+        "blobs_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/jeep-jim/OSMINOG/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/jeep-jim/OSMINOG/languages",
+        "stargazers_url": "https://api.github.com/repos/jeep-jim/OSMINOG/stargazers",
+        "contributors_url": "https://api.github.com/repos/jeep-jim/OSMINOG/contributors",
+        "subscribers_url": "https://api.github.com/repos/jeep-jim/OSMINOG/subscribers",
+        "subscription_url": "https://api.github.com/repos/jeep-jim/OSMINOG/subscription",
+        "commits_url": "https://api.github.com/repos/jeep-jim/OSMINOG/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/jeep-jim/OSMINOG/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/jeep-jim/OSMINOG/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/jeep-jim/OSMINOG/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/jeep-jim/OSMINOG/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/jeep-jim/OSMINOG/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/jeep-jim/OSMINOG/merges",
+        "archive_url": "https://api.github.com/repos/jeep-jim/OSMINOG/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/jeep-jim/OSMINOG/downloads",
+        "issues_url": "https://api.github.com/repos/jeep-jim/OSMINOG/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/jeep-jim/OSMINOG/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/jeep-jim/OSMINOG/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/jeep-jim/OSMINOG/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/jeep-jim/OSMINOG/labels{/name}",
+        "releases_url": "https://api.github.com/repos/jeep-jim/OSMINOG/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/jeep-jim/OSMINOG/deployments"
+      }
+    },
+    "job": {
+      "id": 142198191495,
+      "run_id": 46511186951,
+      "workflow_name": "Mouse49 Android control Mac owner preview",
+      "head_branch": "mouse/port49-scrcpy-control",
+      "run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951",
+      "run_attempt": 3,
+      "node_id": "CR_kwDOUDlJsM8AAAAhG6w1hw",
+      "head_sha": "2655fa436040da62b4a1fde501c3be131b3040c9",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/jobs/142198191495",
+      "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951/job/142198191495",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-30T21:32:42Z",
+      "started_at": "2026-11-30T21:42:46Z",
+      "completed_at": "2026-11-30T21:48:02Z",
+      "name": "mouse-arm64",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-30T21:42:47Z",
+          "completed_at": "2026-11-30T21:42:49Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-30T21:42:49Z",
+          "completed_at": "2026-11-30T21:42:53Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-30T21:42:53Z",
+          "completed_at": "2026-11-30T21:42:55Z"
+        },
+        {
+          "name": "Run test \"$(uname -m)\" = arm64",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-30T21:42:55Z",
+          "completed_at": "2026-11-30T21:42:55Z"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-30T21:42:55Z",
+          "completed_at": "2026-11-30T21:43:08Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-30T21:43:08Z",
+          "completed_at": "2026-11-30T21:43:09Z"
+        },
+        {
+          "name": "Prepare exact reviewed tools and newly built companion",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-30T21:43:09Z",
+          "completed_at": "2026-11-30T21:43:13Z"
+        },
+        {
+          "name": "Run npm audit --omit=dev --audit-level=high --json > mouse49-audit.json",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-30T21:43:13Z",
+          "completed_at": "2026-11-30T21:43:14Z"
+        },
+        {
+          "name": "Core contracts and Port49 regression tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-30T21:43:14Z",
+          "completed_at": "2026-11-30T21:43:21Z"
+        },
+        {
+          "name": "Run npm run prepare:runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-30T21:43:21Z",
+          "completed_at": "2026-11-30T21:43:22Z"
+        },
+        {
+          "name": "Run node mouse-native-build.cjs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-30T21:43:22Z",
+          "completed_at": "2026-11-30T21:43:32Z"
+        },
+        {
+          "name": "Run node mouse-icon.cjs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-30T21:43:32Z",
+          "completed_at": "2026-11-30T21:43:33Z"
+        },
+        {
+          "name": "Prepare pinned Chromium for shipped Port interface",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-30T21:43:33Z",
+          "completed_at": "2026-11-30T21:43:47Z"
+        },
+        {
+          "name": "Check Port UI controls, errors, two themes and transport",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-30T21:43:47Z",
+          "completed_at": "2026-11-30T21:44:16Z"
+        },
+        {
+          "name": "Restore reviewed Electron/builder download cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-30T21:44:16Z",
+          "completed_at": "2026-11-30T21:44:20Z"
+        },
+        {
+          "name": "Build Mac49 native DMG and ZIP",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-30T21:44:20Z",
+          "completed_at": "2026-11-30T21:45:48Z"
+        },
+        {
+          "name": "Owned CI native prompt preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-30T21:45:48Z",
+          "completed_at": "2026-11-30T21:46:03Z"
+        },
+        {
+          "name": "Actual published48 updater installs49 and preserves owned profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-30T21:46:03Z",
+          "completed_at": "2026-11-30T21:47:37Z"
+        },
+        {
+          "name": "Require the exact current native Android job before artifact binding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-30T21:47:37Z",
+          "completed_at": "2026-11-30T21:47:39Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-11-30T21:47:39Z",
+          "completed_at": "2026-11-30T21:47:40Z"
+        },
+        {
+          "name": "Bind verified bytes and honest bounded preview scope",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-11-30T21:47:40Z",
+          "completed_at": "2026-11-30T21:47:41Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-11-30T21:47:41Z",
+          "completed_at": "2026-11-30T21:47:53Z"
+        },
+        {
+          "name": "Preserve failed unverified build bytes; never a release candidate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23,
+          "started_at": "2026-11-30T21:47:53Z",
+          "completed_at": "2026-11-30T21:47:53Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-11-30T21:47:53Z",
+          "completed_at": "2026-11-30T21:47:55Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47,
+          "started_at": "2026-11-30T21:47:55Z",
+          "completed_at": "2026-11-30T21:47:55Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48,
+          "started_at": "2026-11-30T21:47:55Z",
+          "completed_at": "2026-11-30T21:47:57Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49,
+          "started_at": "2026-11-30T21:47:57Z",
+          "completed_at": "2026-11-30T21:48:00Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/142198191495",
+      "labels": [
+        "macos-26"
+      ],
+      "runner_id": 1000055852,
+      "runner_name": "GitHub Actions 1000055852",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    "artifact": {
+      "id": 15427660982,
+      "node_id": "MDg6QXJ0aWZhY3QxNTQyNzY2MDk4Mg==",
+      "name": "mouse-arm64-candidate",
+      "size_in_bytes": 293365756,
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/15427660982",
+      "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/15427660982/zip",
+      "expired": false,
+      "digest": "sha256:f6be39dfbb7df9294d0ffb6a69ad1bb7aea10a4b7cf3b27c6f552fbe33cb9589",
+      "created_at": "2026-11-30T21:47:53Z",
+      "updated_at": "2026-11-30T21:47:53Z",
+      "expires_at": "2026-12-14T21:47:41Z",
+      "workflow_run": {
+        "id": 46511186951,
+        "repository_id": 1345931696,
+        "head_repository_id": 1345931696,
+        "head_branch": "mouse/port49-scrcpy-control",
+        "head_sha": "2655fa436040da62b4a1fde501c3be131b3040c9"
+      }
+    },
+    "evidence": {
+      "android": {
+        "job": {
+          "id": 142198191449,
+          "run_id": 46511186951,
+          "workflow_name": "Mouse49 Android control Mac owner preview",
+          "head_branch": "mouse/port49-scrcpy-control",
+          "run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951",
+          "run_attempt": 3,
+          "node_id": "CR_kwDOUDlJsM8AAAAhG6w1WQ",
+          "head_sha": "2655fa436040da62b4a1fde501c3be131b3040c9",
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/jobs/142198191449",
+          "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951/job/142198191449",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-30T21:32:42Z",
+          "started_at": "2026-11-30T21:32:46Z",
+          "completed_at": "2026-11-30T21:37:53Z",
+          "name": "Real Android49 native input and48 upgrade",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T21:32:47Z",
+              "completed_at": "2026-11-30T21:32:52Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T21:32:52Z",
+              "completed_at": "2026-11-30T21:32:58Z"
+            },
+            {
+              "name": "Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T21:32:58Z",
+              "completed_at": "2026-11-30T21:32:58Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T21:32:58Z",
+              "completed_at": "2026-11-30T21:33:03Z"
+            },
+            {
+              "name": "Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T21:33:03Z",
+              "completed_at": "2026-11-30T21:33:14Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-30T21:33:14Z",
+              "completed_at": "2026-11-30T21:33:16Z"
+            },
+            {
+              "name": "Download exact published48 Android baseline",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T21:33:16Z",
+              "completed_at": "2026-11-30T21:33:20Z"
+            },
+            {
+              "name": "Prepare the independently pinned scrcpy server",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T21:33:20Z",
+              "completed_at": "2026-11-30T21:33:21Z"
+            },
+            {
+              "name": "Prepare actual API35 emulator and isolated native target",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-30T21:33:21Z",
+              "completed_at": "2026-11-30T21:35:10Z"
+            },
+            {
+              "name": "Verify scrcpy screen-off control, then real48 to49 companion upgrade and native permissions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-30T21:35:10Z",
+              "completed_at": "2026-11-30T21:37:47Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-30T21:37:47Z",
+              "completed_at": "2026-11-30T21:37:49Z"
+            },
+            {
+              "name": "Post Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-30T21:37:49Z",
+              "completed_at": "2026-11-30T21:37:49Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-11-30T21:37:49Z",
+              "completed_at": "2026-11-30T21:37:49Z"
+            },
+            {
+              "name": "Post Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-11-30T21:37:49Z",
+              "completed_at": "2026-11-30T21:37:49Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-11-30T21:37:49Z",
+              "completed_at": "2026-11-30T21:37:49Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-11-30T21:37:49Z",
+              "completed_at": "2026-11-30T21:37:49Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/142198191449",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000055850,
+          "runner_name": "GitHub Actions 1000055850",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        "artifact": {
+          "id": 15424794877,
+          "node_id": "MDg6QXJ0aWZhY3QxNTQyNDc5NDg3Nw==",
+          "name": "mouse49-native-android-3",
+          "size_in_bytes": 1022215,
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/15424794877",
+          "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/15424794877/zip",
+          "expired": false,
+          "digest": "sha256:f1fb3dc4e125c1b59047dec914e4ffd4f4e23b9610ee42e389b4c3821a40dc76",
+          "created_at": "2026-11-30T21:37:49Z",
+          "updated_at": "2026-11-30T21:37:49Z",
+          "expires_at": "2026-12-14T21:37:47Z",
+          "workflow_run": {
+            "id": 46511186951,
+            "repository_id": 1345931696,
+            "head_repository_id": 1345931696,
+            "head_branch": "mouse/port49-scrcpy-control",
+            "head_sha": "2655fa436040da62b4a1fde501c3be131b3040c9"
+          }
+        }
+      },
+      "mac": {
+        "job": {
+          "id": 142198191495,
+          "run_id": 46511186951,
+          "workflow_name": "Mouse49 Android control Mac owner preview",
+          "head_branch": "mouse/port49-scrcpy-control",
+          "run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/runs/46511186951",
+          "run_attempt": 3,
+          "node_id": "CR_kwDOUDlJsM8AAAAhG6w1hw",
+          "head_sha": "2655fa436040da62b4a1fde501c3be131b3040c9",
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/jobs/142198191495",
+          "html_url": "https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951/job/142198191495",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-11-30T21:32:42Z",
+          "started_at": "2026-11-30T21:42:46Z",
+          "completed_at": "2026-11-30T21:48:02Z",
+          "name": "mouse-arm64",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T21:42:47Z",
+              "completed_at": "2026-11-30T21:42:49Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T21:42:49Z",
+              "completed_at": "2026-11-30T21:42:53Z"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T21:42:53Z",
+              "completed_at": "2026-11-30T21:42:55Z"
+            },
+            {
+              "name": "Run test \"$(uname -m)\" = arm64",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T21:42:55Z",
+              "completed_at": "2026-11-30T21:42:55Z"
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T21:42:55Z",
+              "completed_at": "2026-11-30T21:43:08Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-30T21:43:08Z",
+              "completed_at": "2026-11-30T21:43:09Z"
+            },
+            {
+              "name": "Prepare exact reviewed tools and newly built companion",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T21:43:09Z",
+              "completed_at": "2026-11-30T21:43:13Z"
+            },
+            {
+              "name": "Run npm audit --omit=dev --audit-level=high --json > mouse49-audit.json",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T21:43:13Z",
+              "completed_at": "2026-11-30T21:43:14Z"
+            },
+            {
+              "name": "Core contracts and Port49 regression tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-30T21:43:14Z",
+              "completed_at": "2026-11-30T21:43:21Z"
+            },
+            {
+              "name": "Run npm run prepare:runtime",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-30T21:43:21Z",
+              "completed_at": "2026-11-30T21:43:22Z"
+            },
+            {
+              "name": "Run node mouse-native-build.cjs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-30T21:43:22Z",
+              "completed_at": "2026-11-30T21:43:32Z"
+            },
+            {
+              "name": "Run node mouse-icon.cjs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-11-30T21:43:32Z",
+              "completed_at": "2026-11-30T21:43:33Z"
+            },
+            {
+              "name": "Prepare pinned Chromium for shipped Port interface",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-11-30T21:43:33Z",
+              "completed_at": "2026-11-30T21:43:47Z"
+            },
+            {
+              "name": "Check Port UI controls, errors, two themes and transport",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-30T21:43:47Z",
+              "completed_at": "2026-11-30T21:44:16Z"
+            },
+            {
+              "name": "Restore reviewed Electron/builder download cache",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-30T21:44:16Z",
+              "completed_at": "2026-11-30T21:44:20Z"
+            },
+            {
+              "name": "Build Mac49 native DMG and ZIP",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-30T21:44:20Z",
+              "completed_at": "2026-11-30T21:45:48Z"
+            },
+            {
+              "name": "Owned CI native prompt preflight",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-30T21:45:48Z",
+              "completed_at": "2026-11-30T21:46:03Z"
+            },
+            {
+              "name": "Actual published48 updater installs49 and preserves owned profile",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-11-30T21:46:03Z",
+              "completed_at": "2026-11-30T21:47:37Z"
+            },
+            {
+              "name": "Require the exact current native Android job before artifact binding",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-30T21:47:37Z",
+              "completed_at": "2026-11-30T21:47:39Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-11-30T21:47:39Z",
+              "completed_at": "2026-11-30T21:47:40Z"
+            },
+            {
+              "name": "Bind verified bytes and honest bounded preview scope",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-11-30T21:47:40Z",
+              "completed_at": "2026-11-30T21:47:41Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-11-30T21:47:41Z",
+              "completed_at": "2026-11-30T21:47:53Z"
+            },
+            {
+              "name": "Preserve failed unverified build bytes; never a release candidate",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 23,
+              "started_at": "2026-11-30T21:47:53Z",
+              "completed_at": "2026-11-30T21:47:53Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24,
+              "started_at": "2026-11-30T21:47:53Z",
+              "completed_at": "2026-11-30T21:47:55Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 47,
+              "started_at": "2026-11-30T21:47:55Z",
+              "completed_at": "2026-11-30T21:47:55Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48,
+              "started_at": "2026-11-30T21:47:55Z",
+              "completed_at": "2026-11-30T21:47:57Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49,
+              "started_at": "2026-11-30T21:47:57Z",
+              "completed_at": "2026-11-30T21:48:00Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/jeep-jim/OSMINOG/check-runs/142198191495",
+          "labels": [
+            "macos-26"
+          ],
+          "runner_id": 1000055852,
+          "runner_name": "GitHub Actions 1000055852",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        "artifact": {
+          "id": 15427496204,
+          "node_id": "MDg6QXJ0aWZhY3QxNTQyNzQ5NjIwNA==",
+          "name": "mouse49-arm64-verification-3",
+          "size_in_bytes": 2943439,
+          "url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/15427496204",
+          "archive_download_url": "https://api.github.com/repos/jeep-jim/OSMINOG/actions/artifacts/15427496204/zip",
+          "expired": false,
+          "digest": "sha256:1bc75289cc6eafab9c85f1486cbeeeaa78fadbb645cda861b8320065743e000b",
+          "created_at": "2026-11-30T21:47:55Z",
+          "updated_at": "2026-11-30T21:47:55Z",
+          "expires_at": "2026-12-14T21:47:53Z",
+          "workflow_run": {
+            "id": 46511186951,
+            "repository_id": 1345931696,
+            "head_repository_id": 1345931696,
+            "head_branch": "mouse/port49-scrcpy-control",
+            "head_sha": "2655fa436040da62b4a1fde501c3be131b3040c9"
+          }
+        }
+      }
+    }
+  },
+  "verification": {
+    "archiveBytes": 293365756,
+    "archiveSHA256": "f6be39dfbb7df9294d0ffb6a69ad1bb7aea10a4b7cf3b27c6f552fbe33cb9589",
+    "safeMembers": 4,
+    "allMembersCRCAndSHA256Verified": true,
+    "members": {
+      "Mouse-Browser-6.0.49-mac-arm64.dmg": {
+        "bytes": 146941297,
+        "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b"
+      },
+      "SHA256SUMS.txt": {
+        "bytes": 202,
+        "sha256": "46e12b7bdd17edf49d6ed69b1811ce4388b922cc955a60318a00bf3a17413ce4"
+      },
+      "mouse-build.json": {
+        "bytes": 31703,
+        "sha256": "3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364"
+      },
+      "Mouse-Browser-6.0.49-mac-arm64.zip": {
+        "bytes": 146991571,
+        "sha256": "8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f"
+      }
+    },
+    "sourceChecksumLedger": {
+      "bytes": 202,
+      "sha256": "46e12b7bdd17edf49d6ed69b1811ce4388b922cc955a60318a00bf3a17413ce4",
+      "text": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b  Mouse-Browser-6.0.49-mac-arm64.dmg\n8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f  Mouse-Browser-6.0.49-mac-arm64.zip\n"
+    }
+  },
+  "evidenceVerification": {
+    "rawBoundReports": 139,
+    "crossJobNativeEvidenceVerified": true,
+    "nativeScrcpyRawPowerTouchUnicodeVerified": true,
+    "mainProcessWebRTCVerified": true,
+    "directUIVerified": true,
+    "independentReadbackOracleVerified": true,
+    "retainedMac48To49NativeUpdateAndProfileVerified": true,
+    "actualAndroidEmulator": true,
+    "physicalPhoneVerified": false,
+    "fullAcceptance": false,
+    "reports": {
+      "mouse-637-update-button-native-app.log": {
+        "bytes": 1814,
+        "sha256": "8f4096d9e445613f1000b1953b7f235718ddd2ce1dfc78741a6453f894a8f238"
+      },
+      "mouse-637-update-button-native-ready.log": {
+        "bytes": 6,
+        "sha256": "178dcd4e36fe085e1142b8b145ef244e18c2cebbb9509684a5a2f169a409ee86"
+      },
+      "mouse-637-update-button-native-startup-quit.log": {
+        "bytes": 513,
+        "sha256": "dd50ca01954db8eac74aeea123b8d0ad699be2cfb8b02e3a2090668cd501001e"
+      },
+      "mouse-637-update-button-native-startup-ready.log": {
+        "bytes": 386,
+        "sha256": "608ba93299c6849d564904e5afd72f34089630c637f0f0192230d347498202ed"
+      },
+      "mouse-637-update-button-native.json": {
+        "bytes": 41823,
+        "sha256": "b59c289de5e4105c2fbf606baed255a5b95a1018ff51e3fc7cd696bdc504a5b5"
+      },
+      "mouse-637-update-button-native.log": {
+        "bytes": 36,
+        "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+      },
+      "mouse-637-update-button-profile-read-app.log": {
+        "bytes": 1274,
+        "sha256": "93f84f3609cd19836962c7cbddbf45b1f5f8ee2ffc7e7720e1af2cb86b77d601"
+      },
+      "mouse-637-update-button-profile-read.json": {
+        "bytes": 1525,
+        "sha256": "a22a11b855bbe808be209ad2e9b1be79973cd0ee0651397ff38388223c6b9a01"
+      },
+      "mouse-637-update-button-profile-read.log": {
+        "bytes": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      "mouse-637-update-button-profile-write-app.log": {
+        "bytes": 1073,
+        "sha256": "f0d1565a88f80db8177301a1cf280cc23fe7927a9bc47dc409139cd69c9928e6"
+      },
+      "mouse-637-update-button-profile-write.json": {
+        "bytes": 1526,
+        "sha256": "d2e76c54595ebbe31d1a5647517ca6d24815dbae2dff97ffbfca920ee123dd91"
+      },
+      "mouse-637-update-button-profile-write.log": {
+        "bytes": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      "mouse-637-update-button.json": {
+        "bytes": 57293,
+        "sha256": "c44ce6485a58cbf7cc977cbbc14179fd629d509437602fcda27fa547b442547f"
+      },
+      "mouse-637-upgrade-read-app.log": {
+        "bytes": 1274,
+        "sha256": "0a03296ab8072185069b48600d353c5f42a383e1e3412fecc847ed0b836387b7"
+      },
+      "mouse-637-upgrade-read.json": {
+        "bytes": 1511,
+        "sha256": "ee48ca3e8fdfaa0a802d5eb0fd577cb9967e5c6a411bf34e1c7bb9d1294a7a93"
+      },
+      "mouse-637-upgrade-read.log": {
+        "bytes": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      "mouse-637-upgrade-write-app.log": {
+        "bytes": 1274,
+        "sha256": "a3636eca868233711c49b69460dd9e99cc5944cf25e0c86760f512e49bcbfa69"
+      },
+      "mouse-637-upgrade-write.json": {
+        "bytes": 1512,
+        "sha256": "ee417aff4b6f727b2b36dc92d7b45f9c0124b95ab068b1ed16d367e6f4b5c9ff"
+      },
+      "mouse-637-upgrade-write.log": {
+        "bytes": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      "mouse-637-upgrade.json": {
+        "bytes": 5191,
+        "sha256": "8b84f0f7bbc6667cbf89259ca5b9234bd597c2a6ced289ddd83a930c55018b1f"
+      },
+      "mouse49-branding.json": {
+        "bytes": 1360,
+        "sha256": "7d07a4bcd904fafb7fcae1bee29192d5da44aabbf958ab2f6fed1f3b18c6464f"
+      },
+      "mouse49-native-android/01-app-connect-disclosure.png": {
+        "bytes": 42602,
+        "sha256": "f003f9dfd92fd9259109911202a22836ab57b2a414d212467cea7321b38c1e8b"
+      },
+      "mouse49-native-android/01-app-connect-disclosure.xml": {
+        "bytes": 7723,
+        "sha256": "b3e4e84f22cfd9b637354a1da28854828b4e490ec4c934639c241e4e335fd04e"
+      },
+      "mouse49-native-android/02-native-sas-match.png": {
+        "bytes": 6358,
+        "sha256": "2a5df6816793815669d72be08b3ada68c9805d21e9bf9e4d41d487ec61006aa7"
+      },
+      "mouse49-native-android/02-native-sas-match.xml": {
+        "bytes": 7776,
+        "sha256": "13957ef3262eac780c21bd188b2a16becf244c94421608671a0fa1d9f14e9003"
+      },
+      "mouse49-native-android/03-app-connect-disclosure.png": {
+        "bytes": 37393,
+        "sha256": "1bf8d8f148e915ab9b95c3171868d246657bb3f547a9a17afa9aafd3efb9b50a"
+      },
+      "mouse49-native-android/03-app-connect-disclosure.xml": {
+        "bytes": 7590,
+        "sha256": "1221a96c2624d0525883b95e94caf9139ad7b9ea89b17c4ce3f5dc16c6bcfa48"
+      },
+      "mouse49-native-android/04-native-sas-match.png": {
+        "bytes": 6358,
+        "sha256": "2a5df6816793815669d72be08b3ada68c9805d21e9bf9e4d41d487ec61006aa7"
+      },
+      "mouse49-native-android/04-native-sas-match.xml": {
+        "bytes": 8922,
+        "sha256": "264e29b97b5667b9a42f41fb1888cdfbd052ff6dcb9ef034e5249b1ffde77ae0"
+      },
+      "mouse49-native-android/05-accessibility-allow-disclosure.png": {
+        "bytes": 140708,
+        "sha256": "47ce4066878e1c3ce28255baec907d8e1fc413d4d1321d6b2d3fddd6bb946bb4"
+      },
+      "mouse49-native-android/05-accessibility-allow-disclosure.xml": {
+        "bytes": 12654,
+        "sha256": "ec120f1ffaa3d5b10da06ec8388560af9c2b336729a14c67352754ffc70b4917"
+      },
+      "mouse49-native-android/06-accessibility-granted.png": {
+        "bytes": 101613,
+        "sha256": "c303ea7a5062ffdfd45293bef3971fc62bcf868cee3517fe451bde79e78fcfcf"
+      },
+      "mouse49-native-android/06-accessibility-granted.xml": {
+        "bytes": 20989,
+        "sha256": "f97f0f2fadb8e9d5237e796b9f56b240728462a98ed5501d079f9a67a1cdca05"
+      },
+      "mouse49-native-android/07-app-allow_this_connection-disclosure.png": {
+        "bytes": 73730,
+        "sha256": "397d45af024d3b4479dde4182d959dba9db657efecbb2d417c37294db5614b68"
+      },
+      "mouse49-native-android/07-app-allow_this_connection-disclosure.xml": {
+        "bytes": 7926,
+        "sha256": "b4f576f557f6aa4c0d94f410fa7d4fe539683c0a51492c6ccfdc0875d68272fa"
+      },
+      "mouse49-native-android/08-real-mediaprojection-prompt.png": {
+        "bytes": 60997,
+        "sha256": "942278d680ae8f5fab4372e522a5fbf205fb902ac1334de92ec3ca9664816b5d"
+      },
+      "mouse49-native-android/08-real-mediaprojection-prompt.xml": {
+        "bytes": 6436,
+        "sha256": "158e7d129fdd215c2e54681e638c2f1f6c365e07097b2e4fd86276042405d9d9"
+      },
+      "mouse49-native-android/09-native-before-input.png": {
+        "bytes": 17040,
+        "sha256": "d92abd8b179c3b7546ec0616d647a5ece772c7a5cbd3f2d84bca81d5d2d5cbcb"
+      },
+      "mouse49-native-android/09-native-before-input.xml": {
+        "bytes": 5787,
+        "sha256": "dd5c67d4d88a28833a6f10279bf72d899d881e9bfbe8e55f5cef7267597301e1"
+      },
+      "mouse49-native-android/10-native-focused-text-before-unicode.png": {
+        "bytes": 10203,
+        "sha256": "26b04ad19ce12b5858fb366f6bef2616b339974fce556710c25d41677e3e8547"
+      },
+      "mouse49-native-android/10-native-focused-text-before-unicode.xml": {
+        "bytes": 5790,
+        "sha256": "8c4baab936450785ac0d17d8dd10204ba641fddd26340a4392ecf6ad749a554b"
+      },
+      "mouse49-native-android/11-native-after-real-input.png": {
+        "bytes": 10203,
+        "sha256": "26b04ad19ce12b5858fb366f6bef2616b339974fce556710c25d41677e3e8547"
+      },
+      "mouse49-native-android/11-native-after-real-input.xml": {
+        "bytes": 5793,
+        "sha256": "2404aa7096dce54a1a9711507ebc1cab4d2f5f228c361c2aea4618bdd703643e"
+      },
+      "mouse49-native-android/12-native-ordinary-focus-after-password.png": {
+        "bytes": 10203,
+        "sha256": "26b04ad19ce12b5858fb366f6bef2616b339974fce556710c25d41677e3e8547"
+      },
+      "mouse49-native-android/12-native-ordinary-focus-after-password.xml": {
+        "bytes": 5820,
+        "sha256": "67bfd97a035601d1d1f81ab0a9d0150d498d71ba52a3d1866c89f67356a6e520"
+      },
+      "mouse49-native-android/13-accessibility-stop-disclosure.png": {
+        "bytes": 98071,
+        "sha256": "a7b60cebe992d3041a55e2d6460228a62ff44f63a3abbc7dda3ccebca5872539"
+      },
+      "mouse49-native-android/13-accessibility-stop-disclosure.xml": {
+        "bytes": 5215,
+        "sha256": "177f3bd22dfaedb453e7612f1db2049bf1f9bd2857c42e6bf736afc675838ac8"
+      },
+      "mouse49-native-android/14-accessibility-revoked.png": {
+        "bytes": 102989,
+        "sha256": "bf67d9d6fd199af12e0c3a89df0d461a9691ed634dc87a5b1300e2c5f838f882"
+      },
+      "mouse49-native-android/14-accessibility-revoked.xml": {
+        "bytes": 20990,
+        "sha256": "b3ff61b835cc7addd9cdfdec4415556102936b6bbc34c27f4a7bc23a2146a944"
+      },
+      "mouse49-native-android/15-accessibility-allow-disclosure.png": {
+        "bytes": 6358,
+        "sha256": "2a5df6816793815669d72be08b3ada68c9805d21e9bf9e4d41d487ec61006aa7"
+      },
+      "mouse49-native-android/15-accessibility-allow-disclosure.xml": {
+        "bytes": 12654,
+        "sha256": "ec120f1ffaa3d5b10da06ec8388560af9c2b336729a14c67352754ffc70b4917"
+      },
+      "mouse49-native-android/16-accessibility-granted.png": {
+        "bytes": 6358,
+        "sha256": "2a5df6816793815669d72be08b3ada68c9805d21e9bf9e4d41d487ec61006aa7"
+      },
+      "mouse49-native-android/16-accessibility-granted.xml": {
+        "bytes": 20989,
+        "sha256": "f97f0f2fadb8e9d5237e796b9f56b240728462a98ed5501d079f9a67a1cdca05"
+      },
+      "mouse49-native-android/17-app-allow_this_connection-disclosure.png": {
+        "bytes": 133674,
+        "sha256": "98d7e285e99b1865e3ecceecafddc21656f2584854ffabaaf109cb8d371ddeea"
+      },
+      "mouse49-native-android/17-app-allow_this_connection-disclosure.xml": {
+        "bytes": 7926,
+        "sha256": "b4f576f557f6aa4c0d94f410fa7d4fe539683c0a51492c6ccfdc0875d68272fa"
+      },
+      "mouse49-native-android/18-native-after-lock-resume.png": {
+        "bytes": 10203,
+        "sha256": "26b04ad19ce12b5858fb366f6bef2616b339974fce556710c25d41677e3e8547"
+      },
+      "mouse49-native-android/18-native-after-lock-resume.xml": {
+        "bytes": 5820,
+        "sha256": "85d1c0132b0d00cdc391cf5794a117ba1a701021d9eaef2e7063eccf2f0c48d7"
+      },
+      "mouse49-native-android/after-password-back-activities.txt": {
+        "bytes": 316,
+        "sha256": "179d7c8ed30c895661f4350c98c9af50954fc7e807737aa8f82cacd941f9866d"
+      },
+      "mouse49-native-android/after-password-back-input-method.txt": {
+        "bytes": 1090,
+        "sha256": "4f144a2495563bf227d194b3b9db94766a639f89c78cbf66df47d0a4280eee4d"
+      },
+      "mouse49-native-android/after-text-back-activities.txt": {
+        "bytes": 316,
+        "sha256": "179d7c8ed30c895661f4350c98c9af50954fc7e807737aa8f82cacd941f9866d"
+      },
+      "mouse49-native-android/after-text-back-input-method.txt": {
+        "bytes": 1090,
+        "sha256": "7c8fafe423f2a3ac13324d4a49081848deb06f1a03f97475fd8ab0e19dc4b30c"
+      },
+      "mouse49-native-android/baseline-apksigner.log": {
+        "bytes": 954,
+        "sha256": "16a752e1cbf331851ed9e506461772735a5748a5ddf95e8121a5e56aebd4cbc9"
+      },
+      "mouse49-native-android/baseline-installed-package.txt": {
+        "bytes": 4837,
+        "sha256": "9457da88b55b20cdcafadaabcefcdaf9790a38f7c57b215f8a140839aec0fe76"
+      },
+      "mouse49-native-android/baseline-package.txt": {
+        "bytes": 5771,
+        "sha256": "98d11cfe55b3fddfca70e2cf8c84923100cd5ad4ea4c84cc67ae68c1ca884310"
+      },
+      "mouse49-native-android/before-password-back-activities.txt": {
+        "bytes": 316,
+        "sha256": "7bb4365511e1eab67e5c1acb3731477a3eff9f3ea1dad6ec407a76194886bf83"
+      },
+      "mouse49-native-android/before-password-back-input-method.txt": {
+        "bytes": 1189,
+        "sha256": "b07aee4d871195ff1b10d0490493584788bbd500e69c7a85164937c3d37c0ab4"
+      },
+      "mouse49-native-android/before-text-back-activities.txt": {
+        "bytes": 316,
+        "sha256": "7bb4365511e1eab67e5c1acb3731477a3eff9f3ea1dad6ec407a76194886bf83"
+      },
+      "mouse49-native-android/before-text-back-input-method.txt": {
+        "bytes": 1189,
+        "sha256": "20669db9032ac6fb40ddccb4d0784b97b0e4c1d71352c82befc6e0885df80aae"
+      },
+      "mouse49-native-android/candidate-apksigner.log": {
+        "bytes": 954,
+        "sha256": "16a752e1cbf331851ed9e506461772735a5748a5ddf95e8121a5e56aebd4cbc9"
+      },
+      "mouse49-native-android/emulator-running.log": {
+        "bytes": 12811,
+        "sha256": "ccce3aa6612b2fccf72312044bfe266ec00bfa92ce6df3dcfbc0716b25fb8ed8"
+      },
+      "mouse49-native-android/emulator-version.txt": {
+        "bytes": 655,
+        "sha256": "d678ca7fa00eee8fd6241663550b9625d4f31545c917b35f5448ce2693d27bf4"
+      },
+      "mouse49-native-android/emulator.log": {
+        "bytes": 13165,
+        "sha256": "11de290dbc31800316810572ec3f83add48d3cebb2470ab5174d471cf117988c"
+      },
+      "mouse49-native-android/native-input-results.json": {
+        "bytes": 2448,
+        "sha256": "0301bc5050aca4cae41d8dce7229eef8332a4883659f084a2d033bd406fa2077"
+      },
+      "mouse49-native-android/native-peer-states.json": {
+        "bytes": 21122,
+        "sha256": "6d9e14b0bab8bece166b1b061a0d3e2bf96cf1e871e5436cf4c0d200d7bfb09c"
+      },
+      "mouse49-native-android/native-session-diagnostics.json": {
+        "bytes": 350,
+        "sha256": "039fc7dabb32c0a3cd21da15959a0cb659c5abc73a41a32ab31636944c57be11"
+      },
+      "mouse49-native-android/peer-stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mouse49-native-android/readback-oracle-instrumentation.txt": {
+        "bytes": 87,
+        "sha256": "06f7cad847a95c963df917e391020b88711517906d05e90dbcb84f92fb59421c"
+      },
+      "mouse49-native-android/readback-oracle-package.txt": {
+        "bytes": 3107,
+        "sha256": "d9b23159b6d89e49dd6c3fad0db95f45be8542b1935d2ad4e5594096f893ad66"
+      },
+      "mouse49-native-android/readback-oracle.apk": {
+        "bytes": 9589,
+        "sha256": "2b1640b1fdced957152f971c106680b7e31edfd943364df121fb577eda3d0363"
+      },
+      "mouse49-native-android/scrcpy/01-native-initial.xml": {
+        "bytes": 3365,
+        "sha256": "19e236ab489cf8a647d86e09ff6d21e9a54d9512f8a02ac7799c3c4268e3d1e3"
+      },
+      "mouse49-native-android/scrcpy/02-before-connect.PowerManager.txt": {
+        "bytes": 33240,
+        "sha256": "98bc677c6920510d36a6c61f06b66be2ca1a5ca894304a45e9520a344db9f8c0"
+      },
+      "mouse49-native-android/scrcpy/02-before-connect.SurfaceFlinger.displays.txt": {
+        "bytes": 895,
+        "sha256": "2559d401b043ce606700fa9588be0ccf3ffc8abeb37a79fbf2a1dd5f31c60529"
+      },
+      "mouse49-native-android/scrcpy/02-before-connect.SurfaceFlinger.txt": {
+        "bytes": 30745,
+        "sha256": "ada86ecee7b459c0eddc64417e61f89c40bb87b1100d372f8857c694b2c02bbd"
+      },
+      "mouse49-native-android/scrcpy/02-before-connect.power-observations.json": {
+        "bytes": 130,
+        "sha256": "503c470e2812e4f2b5cbada2b2a8c282f9326b090e29e96bdbdb67a1a7bf09b6"
+      },
+      "mouse49-native-android/scrcpy/03-connected-display-off.PowerManager.txt": {
+        "bytes": 36416,
+        "sha256": "93e8c3a75a2e1c85e3ef0b2ee4bf6da03f63cbf546aeeb7604ef48a7fc450995"
+      },
+      "mouse49-native-android/scrcpy/03-connected-display-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "41092e194ee2219ef8165d0eb14052e12a41d5909c37ad1a1d59024a4eff0e16"
+      },
+      "mouse49-native-android/scrcpy/03-connected-display-off.SurfaceFlinger.txt": {
+        "bytes": 40037,
+        "sha256": "bb97de82e1b9f0de274537e3361ea384e1915d4094a78cbcba1a2de63a6d1ce4"
+      },
+      "mouse49-native-android/scrcpy/03-connected-display-off.power-observations.json": {
+        "bytes": 131,
+        "sha256": "5d298278b6d463178cbb86a9fd4f9ee292b8bcb46f82978180bcf017f46d9f28"
+      },
+      "mouse49-native-android/scrcpy/04-off-native-tap.xml": {
+        "bytes": 3365,
+        "sha256": "c292a9960ab012b50e529f08f7a5c4f8fb7002e4e9972959f46730d770250202"
+      },
+      "mouse49-native-android/scrcpy/05-after-tap-still-off.PowerManager.txt": {
+        "bytes": 45303,
+        "sha256": "4225667acfdfc06d6a6f67d34541aae2dc4c417682ff870e0082251e32838cf3"
+      },
+      "mouse49-native-android/scrcpy/05-after-tap-still-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "41092e194ee2219ef8165d0eb14052e12a41d5909c37ad1a1d59024a4eff0e16"
+      },
+      "mouse49-native-android/scrcpy/05-after-tap-still-off.SurfaceFlinger.txt": {
+        "bytes": 40230,
+        "sha256": "99a6ea2cb4d24dd3b2b4f53958e11e239a7e740a936a22c9d64fb48a16c1c02f"
+      },
+      "mouse49-native-android/scrcpy/05-after-tap-still-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "72bc82084a3287e1f91cf6c2426a6084dad6565acdde3732fcae06d60fa6fc4e"
+      },
+      "mouse49-native-android/scrcpy/06-native-held-down.xml": {
+        "bytes": 3369,
+        "sha256": "963e3b2aa48ae4e338dd7f5bedfd8ee45b7c2b0896eddd1c2656a33a0efef00d"
+      },
+      "mouse49-native-android/scrcpy/07-native-moved-before-up.xml": {
+        "bytes": 3369,
+        "sha256": "538466c1aa9e88f989aed5245acb115610d4edd731bc0e5891522bb6ee8fecab"
+      },
+      "mouse49-native-android/scrcpy/08-live-drag-still-off.PowerManager.txt": {
+        "bytes": 69590,
+        "sha256": "3879f1b34c9e8a9f5690117405cebe265af8970a569fd435f40c2b6d983c363e"
+      },
+      "mouse49-native-android/scrcpy/08-live-drag-still-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "41092e194ee2219ef8165d0eb14052e12a41d5909c37ad1a1d59024a4eff0e16"
+      },
+      "mouse49-native-android/scrcpy/08-live-drag-still-off.SurfaceFlinger.txt": {
+        "bytes": 40168,
+        "sha256": "998995b7c291a1f62ea6f4119d8471d5032b351387551b7b12bb9cdcbd46fa5c"
+      },
+      "mouse49-native-android/scrcpy/08-live-drag-still-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "bef4f0eea19c8c4c7b54d5b17d96e8c2c34534e41b085af132b1d0abf9ed6841"
+      },
+      "mouse49-native-android/scrcpy/09-native-released.xml": {
+        "bytes": 3369,
+        "sha256": "652c2f2ed721ac688f62dd75e2d3647dcbfddea7f5bd412d8515643693651f19"
+      },
+      "mouse49-native-android/scrcpy/10-off-native-unicode.xml": {
+        "bytes": 3389,
+        "sha256": "3406b2d4561534280b18deb80f1fcd1f68004ce337bc92c8f2fde263c6ce1cc6"
+      },
+      "mouse49-native-android/scrcpy/11-after-unicode-still-off.PowerManager.txt": {
+        "bytes": 84084,
+        "sha256": "1984c8effc9f3d0facdd2186acb8baed5c5f5f62c93ef301a43e07e4be0700e8"
+      },
+      "mouse49-native-android/scrcpy/11-after-unicode-still-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "41092e194ee2219ef8165d0eb14052e12a41d5909c37ad1a1d59024a4eff0e16"
+      },
+      "mouse49-native-android/scrcpy/11-after-unicode-still-off.SurfaceFlinger.txt": {
+        "bytes": 49297,
+        "sha256": "1467e2a858a8c88ab553810b78b802b5436f1fdd7cd017254428049faf286c5f"
+      },
+      "mouse49-native-android/scrcpy/11-after-unicode-still-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "a372804e4f500df6dcaf9146d0d562249aa8f272a41a753e1d4560c8a7a2a449"
+      },
+      "mouse49-native-android/scrcpy/12-off-native-backspace.xml": {
+        "bytes": 3388,
+        "sha256": "2f33a6da5d760395e318bd0f220e9206ac7f6b84a167aa865b5024381332a2cb"
+      },
+      "mouse49-native-android/scrcpy/13-after-key-still-off.PowerManager.txt": {
+        "bytes": 94138,
+        "sha256": "a1185d5345113a5175db8b1fa0c15e9138bd8e736a87ff360ef2c527476c9cd4"
+      },
+      "mouse49-native-android/scrcpy/13-after-key-still-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "41092e194ee2219ef8165d0eb14052e12a41d5909c37ad1a1d59024a4eff0e16"
+      },
+      "mouse49-native-android/scrcpy/13-after-key-still-off.SurfaceFlinger.txt": {
+        "bytes": 46592,
+        "sha256": "7adf5cf3ec0749b970e633bef83bec910ffb168670e92b4861a658fa231dd61c"
+      },
+      "mouse49-native-android/scrcpy/13-after-key-still-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "9ccc7a547b6b6da725dbfccb9b2ca461ebadbba95893701543c603368d752c16"
+      },
+      "mouse49-native-android/scrcpy/14-stale-input-no-native-effect.xml": {
+        "bytes": 3388,
+        "sha256": "2f33a6da5d760395e318bd0f220e9206ac7f6b84a167aa865b5024381332a2cb"
+      },
+      "mouse49-native-android/scrcpy/15-toggle-display-on.PowerManager.txt": {
+        "bytes": 102825,
+        "sha256": "467326573669091d35ad17cb44f843bceaec66a37b926d7f6e2237af6a22f64f"
+      },
+      "mouse49-native-android/scrcpy/15-toggle-display-on.SurfaceFlinger.displays.txt": {
+        "bytes": 968,
+        "sha256": "6a430de784eb3d7b5f5683b638fc9b9bcfdd35f40ba9459d7bce4b739dd5ccc5"
+      },
+      "mouse49-native-android/scrcpy/15-toggle-display-on.SurfaceFlinger.txt": {
+        "bytes": 50015,
+        "sha256": "35045c3c64724f338473cffdbf6c247d55fc7f6cad8074b1d8843eb328da1454"
+      },
+      "mouse49-native-android/scrcpy/15-toggle-display-on.power-observations.json": {
+        "bytes": 131,
+        "sha256": "b4d55dc8e9fa59d364dc608ead361a125a6631b98dda4d6e6f31a5eb9a6526e5"
+      },
+      "mouse49-native-android/scrcpy/16-toggle-display-off.PowerManager.txt": {
+        "bytes": 103855,
+        "sha256": "cfe7af5d0dd41f701338819f79bcc76f7e4011dcd6cdeec31a3b8c7aa09a23ed"
+      },
+      "mouse49-native-android/scrcpy/16-toggle-display-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "41092e194ee2219ef8165d0eb14052e12a41d5909c37ad1a1d59024a4eff0e16"
+      },
+      "mouse49-native-android/scrcpy/16-toggle-display-off.SurfaceFlinger.txt": {
+        "bytes": 49901,
+        "sha256": "a95922b6f14a1d4f54942b5849a463da3a6113d163347261039c14a37ff99bd7"
+      },
+      "mouse49-native-android/scrcpy/16-toggle-display-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "17ba189404d08223c917d737705cc313c6f15884e2af203e2cce3145816de6b9"
+      },
+      "mouse49-native-android/scrcpy/17-after-stop-display-restored.PowerManager.txt": {
+        "bytes": 106020,
+        "sha256": "ee2f7032fec68ec741588f8d6276cad1d2c1dad45f1be6da9ae4a9aacfca7ac5"
+      },
+      "mouse49-native-android/scrcpy/17-after-stop-display-restored.SurfaceFlinger.displays.txt": {
+        "bytes": 895,
+        "sha256": "2559d401b043ce606700fa9588be0ccf3ffc8abeb37a79fbf2a1dd5f31c60529"
+      },
+      "mouse49-native-android/scrcpy/17-after-stop-display-restored.SurfaceFlinger.txt": {
+        "bytes": 36548,
+        "sha256": "994aae458b7f29f857f54f4dbc6bb7a0319823864f4fc9915960c0484a1c3bb2"
+      },
+      "mouse49-native-android/scrcpy/17-after-stop-display-restored.power-observations.json": {
+        "bytes": 131,
+        "sha256": "5c9bf34024ccf31864d62af1978d8cb7167c8bfbb1c3c8e1723e3c0556f33e21"
+      },
+      "mouse49-native-android/scrcpy/18-stopped-input-no-native-effect.xml": {
+        "bytes": 3388,
+        "sha256": "2f33a6da5d760395e318bd0f220e9206ac7f6b84a167aa865b5024381332a2cb"
+      },
+      "mouse49-native-android/scrcpy/adb-commands.json": {
+        "bytes": 18950,
+        "sha256": "4ed9fd99a0bc9c72a6edf0f5c9ea5e6646e6d966c116a1650508c097fd85fcf9"
+      },
+      "mouse49-native-android/scrcpy/first-config.h264": {
+        "bytes": 32,
+        "sha256": "8a592b9020682b512d4abbe5e190faac9b2bc1c8428013f22fb8241b3d4810a7"
+      },
+      "mouse49-native-android/scrcpy/first-keyframe.h264": {
+        "bytes": 18209,
+        "sha256": "f3899bdf9d4314ce68a910c814f7e27b4b2b9fd25c3d0c6bb10ba7615bd8f342"
+      },
+      "mouse49-native-android/scrcpy/mouse649-scrcpy-native.json": {
+        "bytes": 14105,
+        "sha256": "158e87367c4706da358eee1d75aeb71acec385dc93c50f49adae855fb34310e2"
+      },
+      "mouse49-native-android/scrcpy/native-fixture-package.txt": {
+        "bytes": 3521,
+        "sha256": "7c8771532a480f0ed9374fd42347a8ae3c1c5c204ac4923d9fca50703eaf1093"
+      },
+      "mouse49-native-android/scrcpy/wm-size.txt": {
+        "bytes": 49,
+        "sha256": "af38db471c9bbe5277270c16cb25ce5df4a392db189e84050d9b919b231ee71e"
+      },
+      "mouse49-native-android/summary.json": {
+        "bytes": 41967,
+        "sha256": "76ceafcd527bab69ca4b3aa80f49c44a86d7d459f9a006ef8d12e9de0f82002b"
+      },
+      "mouse49-native-android/upgraded-package.txt": {
+        "bytes": 5532,
+        "sha256": "2b9f97567bda02fd0c2c2cd88ae0f384c3dde62e9f62a6c65be93eba5cc8d331"
+      },
+      "mouse49-port-rtc/summary.json": {
+        "bytes": 39525,
+        "sha256": "9d04d2954fbadc5fd197341ee505d69b983a6dc9f9ebe398b9578f1e5e154511"
+      },
+      "mouse49-port-ui/summary-control.json": {
+        "bytes": 2017,
+        "sha256": "e10db2cce2cb1be8739522de610dd9225b28c081e4a82bc9f7107ef1d9854033"
+      },
+      "mouse49-port-ui/summary-direct.json": {
+        "bytes": 1546,
+        "sha256": "eb3fb55196cb4898e8f8b90b6863132f720ae1db116cc5a161964bee721c2716"
+      },
+      "mouse49-port-ui/summary-repair.json": {
+        "bytes": 1768,
+        "sha256": "f1864345678afca21ad9c1d4911ad12951192b5393e3f59f9bc6e9e6d1d12cfe"
+      },
+      "mouse49-scrcpy-rtc/summary.json": {
+        "bytes": 3069,
+        "sha256": "24b5a92b742a0a289559bfc69e482f05d65b1f2594f2a6db3b843b86f61db227"
+      },
+      "port-vendor/runtime/build-receipt.json": {
+        "bytes": 1209,
+        "sha256": "a18ea22d1e27072fc660f170e2b27256ba24e66b74eb323e4441f38da573320b"
+      },
+      "port-vendor/runtime/companion-build.json": {
+        "bytes": 368,
+        "sha256": "b2f3a06bf4189720e20f6470dff4607a70141812a31c68989dfead847ccc381e"
+      }
+    },
+    "sourceFiles": {
+      "desktop/mouse-main.cjs": {
+        "bytes": 58457,
+        "sha256": "37bf21c71040d80d15dcd0e6e6b7f0b22bfd117ed0c98b334d8f66cfa876a402"
+      },
+      "desktop/mouse-port-android.cjs": {
+        "bytes": 30060,
+        "sha256": "9fe2d9ca520305b8e3d72ece21f03f2febc13821b5693af84cf20e0aec1e6d6c"
+      },
+      "desktop/mouse-port-companion.cjs": {
+        "bytes": 21279,
+        "sha256": "eeb816121b74f2e38a3b526b296a5bf210b06fbfde0768ef6ce413648019cdf0"
+      },
+      "desktop/mouse-port-input.cjs": {
+        "bytes": 6069,
+        "sha256": "8b8b275c9a089ec96997d6861b41c36a83915857c67daa74b85a418aad5bac08"
+      },
+      "desktop/mouse-port-lan.cjs": {
+        "bytes": 13038,
+        "sha256": "f88fe4a9e119b7a3438ddc9484ba7a193d4007e9ac08c8b53f83e149e8ee7209"
+      },
+      "desktop/mouse-port-scrcpy.cjs": {
+        "bytes": 9344,
+        "sha256": "5add62ea0f1bbc32c7ebdaa050a18c037cb22582b5ef7b16b05268c8ccf8a764"
+      },
+      "desktop/mouse-port-webrtc.cjs": {
+        "bytes": 7720,
+        "sha256": "d4de832f04abfff9fcce718f8b11539429b60a10247d9bfc1d17b26d0b7c68d3"
+      },
+      "desktop/mouse-port-wireless.cjs": {
+        "bytes": 16877,
+        "sha256": "404a53f922ffc64a04cec0298fcd5fd2b1e5bd8560c5c42056856837a66bba1d"
+      },
+      "desktop/mouse-port.cjs": {
+        "bytes": 55688,
+        "sha256": "d1d0c261910910cb078836869f3c971c97433d5170a14ba120d4cf43183ca457"
+      },
+      "desktop/mouse/port-android.js": {
+        "bytes": 12964,
+        "sha256": "95a6e8b96e253f24b741d50075d16e98c24205fdf793b701a54587a241ac0cf1"
+      },
+      "desktop/mouse/port-rtc-wire.js": {
+        "bytes": 4344,
+        "sha256": "fcbb1b9534a45e27e84f9a140f1c4e569e90e798f415058bf098870c66ff05dc"
+      },
+      "desktop/mouse/port-ui.js": {
+        "bytes": 111810,
+        "sha256": "1c27559f4d62cc909d173f8c542a41cde990479b6ddb58ae93ed5e179dc0e67c"
+      },
+      "desktop/mouse/port-webrtc.js": {
+        "bytes": 8001,
+        "sha256": "e1d27629faf5a32a046e4ac65023186c9cea2654b215e1bf1b9837c52514c844"
+      },
+      "desktop/mouse/port.css": {
+        "bytes": 42681,
+        "sha256": "92440d4d9c9a4a32a8ba4cf0ad66e986b010a5bbea9ea776e96440cf3800c452"
+      },
+      "desktop/package-lock.json": {
+        "bytes": 162205,
+        "sha256": "f023bb49ffbdc9734ad9fa3712a9f3db885f62c324c2299276745a52c0822634"
+      },
+      "desktop/port-companion/android/app/src/main/res/values-ru/strings.xml": {
+        "bytes": 22827,
+        "sha256": "def6b0c0c490ee568963f6d9e44c0bd6404b48f6a644f411fe9ca0fa74ce5cd1"
+      },
+      "desktop/port-companion/android/app/src/main/res/values/strings.xml": {
+        "bytes": 15389,
+        "sha256": "233e16899eee5412b877bff054e400b025e7aaeba16ddd6afc860bd694c92f04"
+      },
+      "desktop/port-vendor/toolchain.json": {
+        "bytes": 2509,
+        "sha256": "4c6be40de0e6af4314b3f613ce0d341e2e346b1b6d17b1afb4c5b1ceab0e2210"
+      },
+      "tools/mouse-port-ui-check.cjs": {
+        "bytes": 81700,
+        "sha256": "d1f457aad2b2a70263f34dd0b386be6e9ed6abc9ef8195140c3a99fdb9d3dd66"
+      },
+      "tools/mouse649-android-fixture/app/build.gradle": {
+        "bytes": 381,
+        "sha256": "e64a419283714c1f2438967b7ac9517ff9b6010792bbe41a68bff3b76647d04c"
+      },
+      "tools/mouse649-android-fixture/app/src/main/AndroidManifest.xml": {
+        "bytes": 529,
+        "sha256": "429e5491fee0743134f4c4210c5ad7dfbc5133e0e0a2d5babc766fca65f0eb70"
+      },
+      "tools/mouse649-android-fixture/app/src/main/java/black/mouse/port/testfixture/MainActivity.java": {
+        "bytes": 3338,
+        "sha256": "caafd3512c0500c9c4434ff5a740db28906c5f2f4ccb40ccedc906243f780ebf"
+      },
+      "tools/mouse649-android-fixture/build.gradle": {
+        "bytes": 69,
+        "sha256": "048ecfefe09971849fc8c9326de9d0e8af7e50e371aed980e2e1617124bb969f"
+      },
+      "tools/mouse649-android-fixture/readback/build.gradle": {
+        "bytes": 415,
+        "sha256": "691502cbbb76d23f66445aad33511cbef54ef5b23ceec440538ced77126f11e2"
+      },
+      "tools/mouse649-android-fixture/readback/src/main/AndroidManifest.xml": {
+        "bytes": 389,
+        "sha256": "aed1eeaa67cda41b3c8383fa246c46bb04237729cb83071f9c1b1e606beef11c"
+      },
+      "tools/mouse649-android-fixture/readback/src/main/java/black/mouse/port/readback/Readback.java": {
+        "bytes": 6598,
+        "sha256": "602eb63e0dbc02f8ff9e2c5d42c4722c627a41bf88910e6778df2c125d346c96"
+      },
+      "tools/mouse649-android-fixture/settings.gradle": {
+        "bytes": 300,
+        "sha256": "e6ba26930dc30dd878c1f5dc1ed5e4d77ae5108ed0fd5e5ced2b0b712be41fa9"
+      },
+      "tools/mouse649-android-native.py": {
+        "bytes": 55264,
+        "sha256": "de3ccb1214615f348f4aa8126f499e8a61bb23d0937b63a2bcabf6870377282c"
+      },
+      "tools/mouse649-android-peer.cjs": {
+        "bytes": 6192,
+        "sha256": "b6fc587685e20cc3c659588ddf96854ca430e60f22c67b1a760f1a45e5500ee7"
+      },
+      "tools/mouse649-scrcpy-native.cjs": {
+        "bytes": 29883,
+        "sha256": "51414180b5a66268748b9d52179e8b76d48ea038853b4e3f2b0be358bbdf0004"
+      },
+      "tools/mouse649-scrcpy-native.test.cjs": {
+        "bytes": 5105,
+        "sha256": "2e4f05aba8c622ed03ccc150a61db7da5808dca432197f065468818a65c8b078"
+      },
+      "tools/mouse649-scrcpy-rtc-check.cjs": {
+        "bytes": 10450,
+        "sha256": "7b2cc3e572af4e0c88ad70ccaa56d07e4442fa744f88236e82e1c4a985d86c47"
+      }
+    },
+    "artifacts": {
+      "android": {
+        "job": 142198191449,
+        "artifact": 15424794877,
+        "archiveSize": 1022215,
+        "archiveSHA256": "f1fb3dc4e125c1b59047dec914e4ffd4f4e23b9610ee42e389b4c3821a40dc76"
+      },
+      "mac": {
+        "job": 142198191495,
+        "artifact": 15427496204,
+        "archiveSize": 2943439,
+        "archiveSHA256": "1bc75289cc6eafab9c85f1486cbeeeaa78fadbb645cda861b8320065743e000b"
+      }
+    }
+  },
+  "releasePayload": {
+    "Mouse-Browser-6.0.49-mac-arm64.dmg": {
+      "size": 146941297,
+      "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b"
+    },
+    "Mouse-Browser-6.0.49-mac-arm64.zip": {
+      "size": 146991571,
+      "digest": "sha256:8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f"
+    },
+    "Quadro-Browser-6.0.49-mac-arm64.dmg": {
+      "size": 146941297,
+      "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b"
+    },
+    "SHA256SUMS.txt": {
+      "size": 304,
+      "digest": "sha256:00b010a9b9fa390a7e410dc6c9d144cf0282a91e6a12edd7b4afb2951067cc68"
+    },
+    "mouse-build.json": {
+      "size": 31703,
+      "digest": "sha256:3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364"
+    }
+  },
+  "previousChannel": {
+    "blob": "406b33de49e7b41b203ea04ff711db6675be7725",
+    "sha256": "0f29a5d9b8f11a917046312615c6810761c698bb45fb8280bc55827ea20d62f9",
+    "data": {
+      "schema": 1,
+      "platform": "darwin",
+      "arch": "arm64",
+      "version": "6.0.48",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.dmg",
+      "size": 140972094,
+      "digest": "sha256:e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+      "publishedAt": "2026-11-30T15:39:25Z",
+      "prerelease": true,
+      "fullAcceptance": false,
+      "source": "3cd1efb98a71fbb8e80061a088b114afc537b918",
+      "sourceRun": 46448358437
+    }
+  },
+  "preservedBefore": {
+    "registryBlobs": {
+      "platforms": "253ac99aef09d11d10e667664affc0f2136938b5",
+      "platforms/windows": "a0213542a1ad33e2ccb767cf86a8611ff888572b",
+      "platforms/linux": "3ca7ebf0a5d25e44e13448f401a4170323251acf",
+      "platforms/windows/mouse-x64/latest.json": "28dc1d531bae7932b003e39ba56dc2ac43b14361",
+      "platforms/linux/mouse-x64/latest.json": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+      "registry.json": "559af7cf5589dbbd7ef5d700341a93ac7e7caea8",
+      "channels/README.md": "3c4c74f8622b6103a9b01cb4366ad09561773bc8",
+      "channels/android-vision/dev.json": "14738534250fb48813ecb0181a921aadc0d21505",
+      "channels/beta/android.json": "23f1f1e87465af819f01723835c617e3452c80cd",
+      "channels/beta/chrome-extension.json": "9c8a9bb86a3b4a91ff6b6a5ae357b8416f21a9b0",
+      "channels/beta/ios.json": "5aee0cb7d007f32b2e5cd918bd1bd9ce66cd8ea7",
+      "channels/beta/macos.json": "17a7d28ddf62db36ac922839307283b5e4a6f02b",
+      "channels/beta/web-pwa.json": "4b2b5843fe5a70b20b90947fa28e828ac50f4beb",
+      "channels/beta/windows.json": "e2ebf00ac4c0ec5b5a8e2ab666c22bed448d07ee",
+      "channels/desktop-light/dev.json": "38c0089fb7e9fee6ca56c3e3336dca43b4b62a1c",
+      "channels/dev/android.json": "dd1aa996d3e20ac039e5f3427da436b1c1018f21",
+      "channels/dev/chrome-extension.json": "941b594a104fb179234fbf174c13bd6448608359",
+      "channels/dev/ios.json": "5a51d2f0d01a1a6b5800f74c8706a7581748d8cb",
+      "channels/dev/macos.json": "396b9d5a73064b208ca25894b1cb4b809950e640",
+      "channels/dev/web-pwa.json": "a588522f90cf1df7b728b717ce03a226c8b2c0a6",
+      "channels/dev/windows.json": "11de1ab897532f79fb623593798aa750317637a5",
+      "channels/stable/android.json": "2239d1545406089adca19909dc5a432c6eb5be06",
+      "channels/stable/chrome-extension.json": "029953ad55147faee2379f2f2922055f37d84819",
+      "channels/stable/ios.json": "993bd6a49e7c2e454260d1155088dd5836e1f75a",
+      "channels/stable/macos.json": "ced4e178b39cc19d7737849c9ff2da1a491c990d",
+      "channels/stable/web-pwa.json": "06c70d7a07196672c4a3eda90500c52d34eda7f1",
+      "channels/stable/windows.json": "93146fd0cdab7dddf9a8da18a144e51079995bea"
+    },
+    "mac48Release": {
+      "id": 463577473,
+      "tag_name": "quadro-macos-v6.0.48-arm64",
+      "target_commitish": "2063ae63eb8526beb67e8d7902617d6d5066b2e5",
+      "name": "Mouse 6.0.48 — исправления Port по запросу владельца",
+      "body": "Предварительное обновление Port по прямому запросу владельца от30.11.2026.\n\nНеизменённые DMG и ZIP из source `3cd1efb98a71fbb8e80061a088b114afc537b918`, [source run 46448358437](https://github.com/jeep-jim/OSMINOG/actions/runs/46448358437), attempt 1, native job 141952842949, runner `macos-26`, workflow `.github/workflows/mouse-macos-port48-alternate.yml`, artifact 15394207357. Перед публикацией проверяются успешный исходный Mac CI, точная привязка пакета к source/run/attempt, SHA/размер каждого файла и полная публичная загрузка DMG.\n\nИзменения:\n- Android: обычный QR открывает локальную страницу для установки или открытия Port; соединение по одной сети Wi-Fi, без USB и режима разработчика.\n- Экран Android передаётся после сравнения кода на двух устройствах и системного разрешения Android. Этот новый способ пока поддерживает просмотр без звука и управления касаниями.\n- Port: компактный интерфейс, видимые подписи кнопок, подсказки и повторное подключение с сообщением о причине остановки.\n- Светлая и тёмная тема применяются к окну Port и его кнопкам; приложение Android и страница подключения следуют системной теме телефона.\n- Получение окон Mac выполняется только в отдельном разделе; его ошибка больше не мешает основному подключению Android.\n- iPhone: кнопка открытия системного «Видеоповтора iPhone» Apple с условиями доступности. Прямой QR и встроенная трансляция iPhone этим выпуском не реализованы.\n- Подсказка исправления раскладки сохраняется при продолжении ввода, обновляется без мигания и остаётся до явного действия пользователя или смены документа.\n\nПолная свежая publisher-приёмка macOS26 и подключение физических телефонов владельца этим выпуском не подтверждены. `fullAcceptance: false`, `physicalPhoneVerified: false`. Успешная сборка не доказывает подключение конкретного телефона. Требуемые разрешения устройства остаются явными.\n\nMac arm64, ad-hoc подпись, без Developer ID/нотариализации. Prerelease. Используются новый тег `quadro-macos-v6.0.48-arm64` и существующий Mac feed. Релиз47 и данные профиля не заменяются или не удаляются; Windows/Linux не меняются. DMG alias `Quadro-Browser` побайтно совпадает с Mouse DMG. `mouse-build.json` сохранён из source artifact; checksum-файл дополнен alias, исходный файл и hash сохраняются в provenance receipt.\n",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-11-30T15:39:25Z",
+      "assets": [
+        {
+          "id": 813305520,
+          "name": "Mouse-Browser-6.0.48-mac-arm64.dmg",
+          "size": 140972094,
+          "digest": "sha256:e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.dmg",
+          "created_at": "2026-11-30T15:39:05Z",
+          "updated_at": "2026-11-30T15:39:10Z"
+        },
+        {
+          "id": 813305784,
+          "name": "Mouse-Browser-6.0.48-mac-arm64.zip",
+          "size": 141026138,
+          "digest": "sha256:e6351cb1f7196f853e6b68446c2ddfc417d026a584e1a15cd4666fec281448d9",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.zip",
+          "created_at": "2026-11-30T15:39:10Z",
+          "updated_at": "2026-11-30T15:39:16Z"
+        },
+        {
+          "id": 813306207,
+          "name": "Quadro-Browser-6.0.48-mac-arm64.dmg",
+          "size": 140972094,
+          "digest": "sha256:e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Quadro-Browser-6.0.48-mac-arm64.dmg",
+          "created_at": "2026-11-30T15:39:16Z",
+          "updated_at": "2026-11-30T15:39:22Z"
+        },
+        {
+          "id": 813306697,
+          "name": "SHA256SUMS.txt",
+          "size": 304,
+          "digest": "sha256:85607bde20442815068587e21acb1f77a12e47373b1d3160ef4ce78e65862e5f",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/SHA256SUMS.txt",
+          "created_at": "2026-11-30T15:39:23Z",
+          "updated_at": "2026-11-30T15:39:23Z"
+        },
+        {
+          "id": 813306759,
+          "name": "mouse-build.json",
+          "size": 5766,
+          "digest": "sha256:23001e84a74bad9b528414af5549a203384527a18ffd8556281edb35c7f10f1e",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/mouse-build.json",
+          "created_at": "2026-11-30T15:39:23Z",
+          "updated_at": "2026-11-30T15:39:24Z"
+        }
+      ]
+    },
+    "mac48TagObject": {
+      "sha": "2063ae63eb8526beb67e8d7902617d6d5066b2e5",
+      "type": "commit",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/2063ae63eb8526beb67e8d7902617d6d5066b2e5"
+    }
+  },
+  "draftRelease": {
+    "id": 463994420,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/untagged-aa735d4d9e39748341fe"
+  },
+  "publishedRelease": {
+    "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/463994420",
+    "assets_url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/463994420/assets",
+    "upload_url": "https://uploads.github.com/repos/jeep-jim/OSMINOG-Releases/releases/463994420/assets{?name,label}",
+    "html_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.49-arm64",
+    "id": 463994420,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 41898282,
+      "node_id": "MDM6Qm90NDE4OTgyODI=",
+      "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+      "html_url": "https://github.com/apps/github-actions",
+      "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "node_id": "RE_kwDOUJmx8s4bp_40",
+    "tag_name": "quadro-macos-v6.0.49-arm64",
+    "target_commitish": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+    "name": "Mouse 6.0.49 — управление Android по запросу владельца",
+    "draft": false,
+    "immutable": false,
+    "prerelease": true,
+    "created_at": "2026-11-30T21:54:25Z",
+    "updated_at": "2026-11-30T21:55:53Z",
+    "published_at": "2026-11-30T21:55:53Z",
+    "assets": [
+      {
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/assets/814612110",
+        "id": 814612110,
+        "node_id": "RA_kwDOUJmx8s4wjf6O",
+        "name": "Mouse-Browser-6.0.49-mac-arm64.dmg",
+        "label": "",
+        "uploader": {
+          "login": "github-actions[bot]",
+          "id": 41898282,
+          "node_id": "MDM6Qm90NDE4OTgyODI=",
+          "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+          "html_url": "https://github.com/apps/github-actions",
+          "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+          "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+          "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+          "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+          "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+          "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+          "type": "Bot",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 146941297,
+        "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+        "download_count": 0,
+        "created_at": "2026-11-30T21:55:32Z",
+        "updated_at": "2026-11-30T21:55:37Z",
+        "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg"
+      },
+      {
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/assets/814612347",
+        "id": 814612347,
+        "node_id": "RA_kwDOUJmx8s4wjf97",
+        "name": "Mouse-Browser-6.0.49-mac-arm64.zip",
+        "label": "",
+        "uploader": {
+          "login": "github-actions[bot]",
+          "id": 41898282,
+          "node_id": "MDM6Qm90NDE4OTgyODI=",
+          "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+          "html_url": "https://github.com/apps/github-actions",
+          "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+          "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+          "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+          "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+          "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+          "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+          "type": "Bot",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 146991571,
+        "digest": "sha256:8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f",
+        "download_count": 0,
+        "created_at": "2026-11-30T21:55:38Z",
+        "updated_at": "2026-11-30T21:55:43Z",
+        "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.zip"
+      },
+      {
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/assets/814612860",
+        "id": 814612860,
+        "node_id": "RA_kwDOUJmx8s4wjgF8",
+        "name": "mouse-build.json",
+        "label": "",
+        "uploader": {
+          "login": "github-actions[bot]",
+          "id": 41898282,
+          "node_id": "MDM6Qm90NDE4OTgyODI=",
+          "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+          "html_url": "https://github.com/apps/github-actions",
+          "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+          "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+          "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+          "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+          "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+          "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+          "type": "Bot",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 31703,
+        "digest": "sha256:3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364",
+        "download_count": 0,
+        "created_at": "2026-11-30T21:55:50Z",
+        "updated_at": "2026-11-30T21:55:50Z",
+        "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/mouse-build.json"
+      },
+      {
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/assets/814612622",
+        "id": 814612622,
+        "node_id": "RA_kwDOUJmx8s4wjgCO",
+        "name": "Quadro-Browser-6.0.49-mac-arm64.dmg",
+        "label": "",
+        "uploader": {
+          "login": "github-actions[bot]",
+          "id": 41898282,
+          "node_id": "MDM6Qm90NDE4OTgyODI=",
+          "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+          "html_url": "https://github.com/apps/github-actions",
+          "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+          "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+          "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+          "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+          "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+          "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+          "type": "Bot",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 146941297,
+        "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+        "download_count": 0,
+        "created_at": "2026-11-30T21:55:44Z",
+        "updated_at": "2026-11-30T21:55:49Z",
+        "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Quadro-Browser-6.0.49-mac-arm64.dmg"
+      },
+      {
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/assets/814612828",
+        "id": 814612828,
+        "node_id": "RA_kwDOUJmx8s4wjgFc",
+        "name": "SHA256SUMS.txt",
+        "label": "",
+        "uploader": {
+          "login": "github-actions[bot]",
+          "id": 41898282,
+          "node_id": "MDM6Qm90NDE4OTgyODI=",
+          "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+          "html_url": "https://github.com/apps/github-actions",
+          "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+          "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+          "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+          "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+          "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+          "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+          "type": "Bot",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 304,
+        "digest": "sha256:00b010a9b9fa390a7e410dc6c9d144cf0282a91e6a12edd7b4afb2951067cc68",
+        "download_count": 0,
+        "created_at": "2026-11-30T21:55:49Z",
+        "updated_at": "2026-11-30T21:55:49Z",
+        "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/SHA256SUMS.txt"
+      }
+    ],
+    "tarball_url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/tarball/quadro-macos-v6.0.49-arm64",
+    "zipball_url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/zipball/quadro-macos-v6.0.49-arm64",
+    "body": "Предварительное обновление Port по прямому запросу владельца от30.11.2026.\n\nНеизменённые DMG и ZIP из source `2655fa436040da62b4a1fde501c3be131b3040c9`, [source run 46511186951](https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951), attempt 3, native job 142198191495, runner `macos-26`, workflow `.github/workflows/mouse-macos-port49.yml`, artifact 15427660982. Перед публикацией проверяются успешный исходный Mac CI, точная привязка пакета к source/run/attempt, SHA/размер каждого файла и полная публичная загрузка DMG. Отдельные закреплённые Android и Mac evidence artifacts повторно проверяются по сырым данным: native scrcpy при выключенном дисплее, русский текст и emoji, живой drag, восстановление дисплея, настоящий Node→Chromium WebRTC без перекодирования H.264, direct UI и сохранённые companion/update проверки.\n\nИзменения:\n- Основной Android-путь через scrcpy: экран телефона в обычной перемещаемой и изменяемой по размеру плитке Mouse, без постоянных верхней и нижней полос.\n- Первое подключение с USB-разрешением, настройка Wi-Fi и сохранение подтверждённого телефона; повторное подключение из списка «Ваши телефоны». После перезагрузки телефона или изменения сети разрешение может потребоваться снова.\n- Управление физическим дисплеем через официальный протокол scrcpy: дисплей можно погасить, продолжая получать изображение и отправлять ввод. Это не снимает защитную блокировку Android.\n- Клики, удержание и движение мыши, свайпы, прокрутка, клавиши и Unicode, включая русский текст и emoji. Для Unicode используется буфер телефона; буфер Mac автоматически не читается.\n- Настоящий локальный WebRTC между Main-процессом и sandboxed renderer: исходный H.264 передаётся по DataChannel и декодируется WebCodecs без повторного кодирования.\n- Сохранён отдельный QR-компаньон с явным разрешением управления и включённым дисплеем. Исправлено продолжение старого видеопотока после быстрой блокировки; проверяются новые кадры после возобновления.\n- iPhone остаётся отдельным путём: Mouse открывает системный «Видеоповтор iPhone». Встроенное в плитку управление iOS и Swift-компаньон не объявлены реализованными.\n- Проверки выполнены на Android API35 эмуляторе и нативном Mac arm64. Физические телефоны владельца и полный объём звука, звонков и уведомлений этим предварительным выпуском не приняты.\n\nПолная свежая publisher-приёмка macOS26 и подключение физических телефонов владельца этим выпуском не подтверждены. `fullAcceptance: false`, `physicalPhoneVerified: false`. Успешная сборка не доказывает подключение конкретного телефона. Требуемые разрешения устройства остаются явными.\n\nMac arm64, ad-hoc подпись, без Developer ID/нотариализации. Prerelease. Используются новый тег `quadro-macos-v6.0.49-arm64` и существующий Mac feed. Релиз48 и данные профиля не заменяются или не удаляются; Windows/Linux не меняются. DMG alias `Quadro-Browser` побайтно совпадает с Mouse DMG. `mouse-build.json` сохранён из source artifact; checksum-файл дополнен alias, исходный файл и hash сохраняются в provenance receipt.\n"
+  },
+  "publicDmg": {
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+    "bytes": 146941297,
+    "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+    "anonymousFullGet": true
+  },
+  "channel": {
+    "path": "channels/mouse/macos-arm64.json",
+    "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+    "previous": {
+      "blob": "406b33de49e7b41b203ea04ff711db6675be7725",
+      "sha256": "0f29a5d9b8f11a917046312615c6810761c698bb45fb8280bc55827ea20d62f9",
+      "data": {
+        "schema": 1,
+        "platform": "darwin",
+        "arch": "arm64",
+        "version": "6.0.48",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.dmg",
+        "size": 140972094,
+        "digest": "sha256:e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+        "publishedAt": "2026-11-30T15:39:25Z",
+        "prerelease": true,
+        "fullAcceptance": false,
+        "source": "3cd1efb98a71fbb8e80061a088b114afc537b918",
+        "sourceRun": 46448358437
+      }
+    },
+    "current": {
+      "blob": "c59a1835426bacf00d5e32f61b3452f4d2f0fb26",
+      "sha256": "7d6179f17423703b373714686366b2eea8d437b76441442690728f6886c47fc4",
+      "data": {
+        "schema": 1,
+        "platform": "darwin",
+        "arch": "arm64",
+        "version": "6.0.49",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+        "size": 146941297,
+        "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+        "publishedAt": "2026-11-30T21:55:53Z",
+        "prerelease": true,
+        "fullAcceptance": false,
+        "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+        "sourceRun": 46511186951
+      }
+    },
+    "commit": "ad5a2399027135194085c60608bb0384c7e76054",
+    "fullAcceptance": false
+  },
+  "preservedAfter": {
+    "registryBlobs": {
+      "platforms": "253ac99aef09d11d10e667664affc0f2136938b5",
+      "platforms/windows": "a0213542a1ad33e2ccb767cf86a8611ff888572b",
+      "platforms/linux": "3ca7ebf0a5d25e44e13448f401a4170323251acf",
+      "platforms/windows/mouse-x64/latest.json": "28dc1d531bae7932b003e39ba56dc2ac43b14361",
+      "platforms/linux/mouse-x64/latest.json": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+      "registry.json": "559af7cf5589dbbd7ef5d700341a93ac7e7caea8",
+      "channels/README.md": "3c4c74f8622b6103a9b01cb4366ad09561773bc8",
+      "channels/android-vision/dev.json": "14738534250fb48813ecb0181a921aadc0d21505",
+      "channels/beta/android.json": "23f1f1e87465af819f01723835c617e3452c80cd",
+      "channels/beta/chrome-extension.json": "9c8a9bb86a3b4a91ff6b6a5ae357b8416f21a9b0",
+      "channels/beta/ios.json": "5aee0cb7d007f32b2e5cd918bd1bd9ce66cd8ea7",
+      "channels/beta/macos.json": "17a7d28ddf62db36ac922839307283b5e4a6f02b",
+      "channels/beta/web-pwa.json": "4b2b5843fe5a70b20b90947fa28e828ac50f4beb",
+      "channels/beta/windows.json": "e2ebf00ac4c0ec5b5a8e2ab666c22bed448d07ee",
+      "channels/desktop-light/dev.json": "38c0089fb7e9fee6ca56c3e3336dca43b4b62a1c",
+      "channels/dev/android.json": "dd1aa996d3e20ac039e5f3427da436b1c1018f21",
+      "channels/dev/chrome-extension.json": "941b594a104fb179234fbf174c13bd6448608359",
+      "channels/dev/ios.json": "5a51d2f0d01a1a6b5800f74c8706a7581748d8cb",
+      "channels/dev/macos.json": "396b9d5a73064b208ca25894b1cb4b809950e640",
+      "channels/dev/web-pwa.json": "a588522f90cf1df7b728b717ce03a226c8b2c0a6",
+      "channels/dev/windows.json": "11de1ab897532f79fb623593798aa750317637a5",
+      "channels/stable/android.json": "2239d1545406089adca19909dc5a432c6eb5be06",
+      "channels/stable/chrome-extension.json": "029953ad55147faee2379f2f2922055f37d84819",
+      "channels/stable/ios.json": "993bd6a49e7c2e454260d1155088dd5836e1f75a",
+      "channels/stable/macos.json": "ced4e178b39cc19d7737849c9ff2da1a491c990d",
+      "channels/stable/web-pwa.json": "06c70d7a07196672c4a3eda90500c52d34eda7f1",
+      "channels/stable/windows.json": "93146fd0cdab7dddf9a8da18a144e51079995bea"
+    },
+    "mac48Release": {
+      "id": 463577473,
+      "tag_name": "quadro-macos-v6.0.48-arm64",
+      "target_commitish": "2063ae63eb8526beb67e8d7902617d6d5066b2e5",
+      "name": "Mouse 6.0.48 — исправления Port по запросу владельца",
+      "body": "Предварительное обновление Port по прямому запросу владельца от30.11.2026.\n\nНеизменённые DMG и ZIP из source `3cd1efb98a71fbb8e80061a088b114afc537b918`, [source run 46448358437](https://github.com/jeep-jim/OSMINOG/actions/runs/46448358437), attempt 1, native job 141952842949, runner `macos-26`, workflow `.github/workflows/mouse-macos-port48-alternate.yml`, artifact 15394207357. Перед публикацией проверяются успешный исходный Mac CI, точная привязка пакета к source/run/attempt, SHA/размер каждого файла и полная публичная загрузка DMG.\n\nИзменения:\n- Android: обычный QR открывает локальную страницу для установки или открытия Port; соединение по одной сети Wi-Fi, без USB и режима разработчика.\n- Экран Android передаётся после сравнения кода на двух устройствах и системного разрешения Android. Этот новый способ пока поддерживает просмотр без звука и управления касаниями.\n- Port: компактный интерфейс, видимые подписи кнопок, подсказки и повторное подключение с сообщением о причине остановки.\n- Светлая и тёмная тема применяются к окну Port и его кнопкам; приложение Android и страница подключения следуют системной теме телефона.\n- Получение окон Mac выполняется только в отдельном разделе; его ошибка больше не мешает основному подключению Android.\n- iPhone: кнопка открытия системного «Видеоповтора iPhone» Apple с условиями доступности. Прямой QR и встроенная трансляция iPhone этим выпуском не реализованы.\n- Подсказка исправления раскладки сохраняется при продолжении ввода, обновляется без мигания и остаётся до явного действия пользователя или смены документа.\n\nПолная свежая publisher-приёмка macOS26 и подключение физических телефонов владельца этим выпуском не подтверждены. `fullAcceptance: false`, `physicalPhoneVerified: false`. Успешная сборка не доказывает подключение конкретного телефона. Требуемые разрешения устройства остаются явными.\n\nMac arm64, ad-hoc подпись, без Developer ID/нотариализации. Prerelease. Используются новый тег `quadro-macos-v6.0.48-arm64` и существующий Mac feed. Релиз47 и данные профиля не заменяются или не удаляются; Windows/Linux не меняются. DMG alias `Quadro-Browser` побайтно совпадает с Mouse DMG. `mouse-build.json` сохранён из source artifact; checksum-файл дополнен alias, исходный файл и hash сохраняются в provenance receipt.\n",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-11-30T15:39:25Z",
+      "assets": [
+        {
+          "id": 813305520,
+          "name": "Mouse-Browser-6.0.48-mac-arm64.dmg",
+          "size": 140972094,
+          "digest": "sha256:e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.dmg",
+          "created_at": "2026-11-30T15:39:05Z",
+          "updated_at": "2026-11-30T15:39:10Z"
+        },
+        {
+          "id": 813305784,
+          "name": "Mouse-Browser-6.0.48-mac-arm64.zip",
+          "size": 141026138,
+          "digest": "sha256:e6351cb1f7196f853e6b68446c2ddfc417d026a584e1a15cd4666fec281448d9",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.zip",
+          "created_at": "2026-11-30T15:39:10Z",
+          "updated_at": "2026-11-30T15:39:16Z"
+        },
+        {
+          "id": 813306207,
+          "name": "Quadro-Browser-6.0.48-mac-arm64.dmg",
+          "size": 140972094,
+          "digest": "sha256:e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Quadro-Browser-6.0.48-mac-arm64.dmg",
+          "created_at": "2026-11-30T15:39:16Z",
+          "updated_at": "2026-11-30T15:39:22Z"
+        },
+        {
+          "id": 813306697,
+          "name": "SHA256SUMS.txt",
+          "size": 304,
+          "digest": "sha256:85607bde20442815068587e21acb1f77a12e47373b1d3160ef4ce78e65862e5f",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/SHA256SUMS.txt",
+          "created_at": "2026-11-30T15:39:23Z",
+          "updated_at": "2026-11-30T15:39:23Z"
+        },
+        {
+          "id": 813306759,
+          "name": "mouse-build.json",
+          "size": 5766,
+          "digest": "sha256:23001e84a74bad9b528414af5549a203384527a18ffd8556281edb35c7f10f1e",
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/mouse-build.json",
+          "created_at": "2026-11-30T15:39:23Z",
+          "updated_at": "2026-11-30T15:39:24Z"
+        }
+      ]
+    },
+    "mac48TagObject": {
+      "sha": "2063ae63eb8526beb67e8d7902617d6d5066b2e5",
+      "type": "commit",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/2063ae63eb8526beb67e8d7902617d6d5066b2e5"
+    }
+  },
+  "otherPlatformsAndMac48Preserved": true
+}

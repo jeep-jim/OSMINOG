@@ -1,5 +1,13 @@
 # Mouse 6.0.49 — embedded Android control with scrcpy and separate iPhone architecture
 
+## Current release status — published 30 November 2026 at 21:55:53 UTC
+
+**Mac 6.0.49 is published as the owner-requested preview.** The shipped Android path uses the pinned scrcpy server, compressed H.264 over local WebRTC, an ordinary Mouse grid pane, mouse/keyboard input and physical-display power control. USB-to-Wi-Fi preparation and saved-phone reconnection are implemented. The connection instructions below apply to this release.
+
+The exact product source is `2655fa436040da62b4a1fde501c3be131b3040c9`. [Source run46511186951, attempt3](https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951/attempts/3) and [publisher run46521646140](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46521646140) both completed successfully. The [6.0.49 release](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.49-arm64) is available through the existing Mac update channel and this [verified Mac ARM64 DMG](https://mouse.black/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg). The [machine-readable publication summary](evidence/mouse649-publication-summary.json) records the final identities and139 bound raw reports; the detailed evidence ledger is at the end of this document.
+
+The actual Android API35 emulator checks, macOS26.7.2 ARM64 UI/WebRTC checks, native48-to49 update/profile checks and complete public DMG download passed. Publisher HTTP, pinned Mouse ID, Flash broker and STUN readiness also passed. These results retain `fullAcceptance:false`, `physicalPhoneVerified:false` and `freshPublisherInstallVerified:false`; the release is ad-hoc signed and not notarized. Audio, calls and notifications remain outstanding. iPhone support remains a separate launch of Apple's system Mirroring application, with no embedded iPhone session or general ReplayKit input API claimed. See the [publication receipt](evidence/mouse649-online-publication.json), [public-download receipt](evidence/mouse649-public-downloads.json) and [independent publication verification](evidence/mouse649-independent-publication.json).
+
 ## Current instruction — 1 December 2026, Asia/Krasnoyarsk
 
 The owner explicitly requires continued implementation, not a new proposal: the phone should feel like an ordinary Mouse grid pane, support mouse and keyboard interaction, reconnect with little effort, and keep the Android physical display off. Android must use scrcpy; iPhone must have a separate architecture with accurately stated platform limits. The main Android path below supersedes the earlier companion-only approach. The earlier work is retained as an alternative connection method.
@@ -73,7 +81,7 @@ The original29November Port request includes Android/iPhone mouse gestures and k
 
 - The Android companion adds an explicitly enabled AccessibilityService, plus a separate per-connection control consent. Gestures and editable-field text execute on the phone through public Android APIs. The desktop sends bounded, frame-bound commands through the existing approved encrypted channel and waits for the phone result. This alternative does not require ADB/developer mode and does not add root, hidden grants, keyguard bypass or secure-field text extraction. It requires the phone display to remain on for ongoing MediaProjection and is not the primary display-off solution.
 - Touch coordinates bind to the actual current decoded frame, rejecting letterbox, stale capture identity, replayed command sequence and changed dimensions. The queue is bounded; permission removal, private mode, lock and disconnect revoke pending input. Unicode text stays in the current phone field and is not copied back to the Mac.
-- The lifecycle pauses media and clears the displayed frame while retaining the approved connection for renewed screen permission when required and a new decoder/capture identity. The current source2655 native attempt2 verified a processed media pause, five fresh frames after resume and a subsequent native tap without losing the approved session. The earlier unrecorded disconnect and narrower diagnostic tests remain in the history below; their causes are not inferred from this success. Old video chunks and input callbacks cannot revive a paused stream. Android can itself stop MediaProjection on lock; this is not presented as permission to control a locked phone.
+- The lifecycle pauses media and clears the displayed frame while retaining the approved connection for renewed screen permission when required and a new decoder/capture identity. The published source2655 native attempt3 verified a processed media pause, four fresh frames after resume and a subsequent native tap without losing the approved session. The earlier unrecorded disconnect and narrower diagnostic tests remain in the history below; their causes are not inferred from this success. Old video chunks and input callbacks cannot revive a paused stream. Android can itself stop MediaProjection on lock; this is not presented as permission to control a locked phone.
 - An explicit keep-awake option can prevent idle sleep during use; it does not bypass manual locking or the operating system's capture revocation.
 - The phone pane has no reserved Port header/footer. Hover/focus actions and a menu hold placement, disconnect and metrics. The connection dialog restores the phone-in-grid illustration and displays actual pairing progress. Both Mouse themes are retained. The phone installation page offers the49 app update and one primary OpenPort action.
 - Live down/move/up/cancel has explicit phone-side handling. A finite gesture replayed only after mouse release is not called live dragging; the native gate checks movement before release.
@@ -84,7 +92,7 @@ Android's official documentation states that MediaProjection automatically stops
 
 Apple's system iPhoneMirroring is a separate application: https://support.apple.com/en-us/120421 . Mouse-native iPhone QR, embedded video/input and a universal AirPlay/Miracast receiver remain unimplemented. The49 work does not relabel the Apple launcher as an integrated solution. New LAN audio, calls/notifications and Stage2 capabilities remain outstanding unless separately implemented and verified.
 
-## Verification and publication state — not yet a published49 release
+## Verification before publication — retained history and required gates
 
 The restored checkpoint had earlier local controller/UI/decoder results. Those historical results are not re-labelled as validation of the new scrcpy/WebRTC implementation. Current local checks include actual Node-to-Node WebRTC, controller/input consent cases, scrcpy binary protocol, saved-device identity/cancellation, iPhone launch boundaries, and UI direct/control/repair groups in sandboxed Chromium. Direct UI passed7groups, companion control7groups and repair8groups. These use owned fixtures and are not physical phone proof. Production dependency audit reported no vulnerabilities in the observed run.
 
@@ -97,7 +105,7 @@ Before publication, `.github/workflows/mouse-macos-port49.yml` requires all of t
 3. Actual main-process-to-sandboxed-Chromium WebRTC, H.264 pixel decoding, reverse control dispatch, permission revocation and private-mode cleanup. `tools/mouse649-scrcpy-rtc-check.cjs` uses an owned encoded fixture and explicitly reports that it is not a real Android or physical phone test.
 4. The real Mac48→49 updater/profile preservation checks, native branding/signature checks, package hashes and source/run/attempt binding. `tools/mouse-649-bind.py` rejects missing, failed or mismatched native and browser receipts.
 
-Exact successful CI run/package/publication identities will be appended only after observation. No physical-phone49 verification, end-to-end latency figure, universally supported secure app, embedded iPhone implementation or full original-scope acceptance is asserted by these local results.
+The following history preserves the intermediate failures and observations. The final successful CI run, package and publication identities are appended in the release ledger below. No physical-phone49 verification, end-to-end latency figure, universally supported secure app, embedded iPhone implementation or full original-scope acceptance is asserted by these local results.
 
 ### Observed CI history
 
@@ -175,10 +183,55 @@ The native resume observation now requires complete streaming/enabled control an
 Inspection of the actuala8 artifact also exposed an evidence snapshot alias: the raw peer JSON was written before cleanup, but the summary held the live history list, so `peer.close()` could append a later event only to the summary. The harness now copies that list before writing either receipt. Existing state dictionaries are immutable snapshots; no diagnostic filter or functional assertion was loosened. This final one-line copy was independently reviewed after the local suite run. The temporary read-only collector draft was never committed or run; local artifact inspection resumed when execution became available. No release/feed mutation or new physical-phone claim has occurred.
 
 
-### Current2655 source: Android verified, Mac runner pending
+### Source2655 attempts1 and2 — retained runner-capacity history
 
 [Run46511186951](https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951), exact source `2655fa436040da62b4a1fde501c3be131b3040c9`, attempt1: complete Android build passed protocol22/input18, including the three production epoch regressions. Native job142175389207 passed scrcpy16/16 and companion10/10. Artifact15423637278 is829436bytes, checked ZIP SHA256 `04c9fab3fa73b256513c1d1b70c74a1e392e41e67ab8c88c4deb9610c442e25f`; all58 companion and50 scrcpy raw files, plus12+9 source identities, matched. Processed pause at103149ms had545 frames; resumed state at104988ms had552 frames before the final remote tap, and independent XML reported `TAPS=2`. All43 raw/summary state-history entries matched. Mac job142175389061 executed no steps and was cancelled by GitHub after15m02s waiting for a hosted runner. Its check annotations report failure to acquire a hosted runner and macOS arm64 capacity constraints. This is not a Mac test failure or a successful package verification.
 
 The Android prerequisite job and its dependants were rerun together for [attempt2](https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951/attempts/2), preserving the exact source and all acceptance gates. Android build142186419046 passed protocol22/input18. Native job142187262683 passed all16 scrcpy and10 companion checks. Exact artifact15426125554, `mouse49-native-android-2`, is1066027bytes with checked ZIP SHA256 `a4cda2c1b391a13113975ce38aadb569e9219169ebec463267342ea43fc71d91`. Again all58+50 declared raw files and12+9 source identities matched. The processed pause at87304ms had509 frames; complete streaming/enabled control at88877ms had514 frames, so five new frames preceded the final remote tap. Independent XML reports `TAPS=2`, final state contains564 frames, and all44 raw/summary history entries and final fields agree. In this emulator scenario no new system projection permission was needed. The source binder independently accepted this actual resume proof.
 
 At21:27UTC, Mac job142187262773 remained queued with no executed steps. No current-source Mac candidate, final publication pin or release49 is claimed. Earlier sourcea8 packages are not substituted for the corrected source. Publisher preparation is [95307cff](https://github.com/jeep-jim/OSMINOG-Releases/commit/95307cffbd74aa4d5d917420e172a49e81a36c05), retaining strict raw pause/resume proof and independent public download checks. The read-only public service probe at20:58UTC passed website, pinned Mouse ID and the Flash broker response; local UDP DNS resolution returned `gaierror`, leaving overall readiness false. The publisher must pass the unchanged service probe on its own runner before any release write. No server outage is inferred from the local DNS failure.
+
+## Final release ledger — source2655, attempt3, published6.0.49
+
+### Exact source execution and native evidence
+
+The second Mac attempt was subsequently cancelled before executing steps because GitHub could not allocate the hosted ARM64 runner. The successful Android prerequisite and its dependants were rerun together for [attempt3](https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951/attempts/3), preserving source `2655fa436040da62b4a1fde501c3be131b3040c9` and every acceptance gate. This third attempt completed successfully on the original `.github/workflows/mouse-macos-port49.yml` / `macos-26` pair. A macOS15 alternative and its exact-pair publisher allowance were prepared as drafts while capacity was unavailable. Neither draft was committed or activated; no alternate Mac workflow was launched. The publisher working tree was restored to `95307cffbd74aa4d5d917420e172a49e81a36c05` before the final publication pin, retaining only the original approved workflow/runner pair.
+
+| Evidence | Observed result |
+| --- | --- |
+| Android build job142197346911 | Actual APK compilation, protocol22/22 and input18/18, including all three production ScreenEpoch regressions, passed |
+| Native job142198191449 | Actual API35 emulator: scrcpy16/16 and retained companion10/10 passed |
+| Native artifact15424794877 | `mouse49-native-android-3`; 1022215 bytes; ZIP SHA256 `f1fb3dc4e125c1b59047dec914e4ffd4f4e23b9610ee42e389b4c3821a40dc76` |
+| Independent native verification | All58 companion and50 scrcpy raw file sizes/hashes, plus12+9 exact source hashes, matched |
+| Mac job142198191495 | Native macOS26.7.2 ARM64; direct/repair/control UI7/8/7, companionRTC5 and main-process scrcpyRTC4 passed |
+| Native update and binder | Actual published48-to49 update and profile preservation, native evidence guard, source/run/attempt/package binding passed |
+
+The companion lock observation at82090ms has `screen.state=locked`, disabled control and487 frames. The complete streaming/enabled resume observation at83409ms has491 frames: **four new encoded frames were received before the concluding remote tap**. Independent XML reports `TAPS=2`; the final connected state has543 frames. No new system projection grant was needed in this emulator scenario. All44 raw/summary history entries and their final fields match. The source fix and deterministic regressions address the documented stream-epoch interleaving; the unrecorded cause of the earlier2c disconnect is not retroactively asserted.
+
+The Mac renderer proof decoded the owned H.264 fixture to the expected RGBA `[32,160,126,255]` through the actual main-process WebRTC peer. It is a browser transport/pixel proof, separate from the actual Android native control proof. Both native update paths preserved the test cookie, localStorage, bookmark, tab and preferences, with their required native exits and cleanup. Evidence: [native inspection](evidence/mouse649-native-inspection.json), [Mac inspection](evidence/mouse649-mac-inspection.json) and the unchanged packaged [mouse-build.json](evidence/mouse649-build.json).
+
+### Exact candidate and published package bytes
+
+[Candidate artifact15427660982](https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951/artifacts/15427660982) belongs to the successful source attempt3. Its ZIP is293365756 bytes with SHA256 `f6be39dfbb7df9294d0ffb6a69ad1bb7aea10a4b7cf3b27c6f552fbe33cb9589`. The downloaded archive, safe member set, CRCs, source checksum ledger, member sizes and SHA256 values were verified before publication. See the [source archive verification](evidence/mouse649-source-verification.json).
+
+| Published member | Bytes | SHA256 |
+| --- | ---: | --- |
+| `Mouse-Browser-6.0.49-mac-arm64.dmg` | 146941297 | `d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b` |
+| `Mouse-Browser-6.0.49-mac-arm64.zip` | 146991571 | `8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f` |
+
+The compatibility `Quadro-Browser-6.0.49-mac-arm64.dmg` alias is byte-identical to the Mouse DMG. Packaged `mouse-build.json` is unchanged from the source candidate. Its recorded signing is `ad-hoc`, `notarized:false`; `fullAcceptance`, `physicalPhoneVerified` and `freshPublisherInstallVerified` remain false.
+
+### Publication, public downloads and retained scope
+
+| Publication identity | Exact value |
+| --- | --- |
+| Publisher commit | `025f6597471b72532e0fec4bd09cd6ad373b6903` |
+| Publisher execution | [Run46521646140](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46521646140), attempt1, job142211706988 — SUCCESS |
+| Release | ID463994420; tag `quadro-macos-v6.0.49-arm64`; published30November2026 at21:55:53UTC |
+| Existing Mac feed commit | `ad5a2399027135194085c60608bb0384c7e76054` |
+| Public service readiness | `ready:true` at2026-11-30T21:55:03.596402Z |
+| Independent public-download completion | `ok:true`, `siteVerified:true` at2026-11-30T21:57:31.842174Z |
+
+The unchanged publisher readiness gate passed public HTTPS, the pinned Mouse ID endpoint, the expected Flash broker response and an actual STUN binding response before the release write. The publisher verified the complete anonymous upstream DMG download. Its independent public-download step then verified the site metadata, retained platform identities, exact HEAD/Range responses and the full146941297-byte DMG from `mouse.black` against the same SHA256. Existing48 release/package identities and Windows/Linux feeds were preserved. Receipts: [publication](evidence/mouse649-online-publication.json), [public downloads](evidence/mouse649-public-downloads.json), [public services](evidence/mouse649-public-services.json) and [independent publication check](evidence/mouse649-independent-publication.json).
+
+The current deliverable is the published Mac preview with embedded Android scrcpy control and a separate iPhone architecture. The owner's physical phone, physical Wi-Fi setup, audio, calls/notifications and the wider original Port scope have not been accepted by these CI results. Apple's iPhone Mirroring remains a system application launched by Mouse; no embedded iPhone session, arbitrary iOS Accessibility injection or shipped Swift ReplayKit companion is claimed. The next user check is the explicit USB authorization and Wi-Fi connection sequence at the top of this document, on the owner's Android device. Display power control preserves Android's security and consent boundaries.

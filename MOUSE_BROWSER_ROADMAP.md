@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Mac48 опубликован предварительно; исправление49 в работе.** Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Mac49 опубликован предварительно; Android scrcpy/WebRTC проверены в CI.** Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,11 +20,13 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Исправление49 — в работе, только Mac
+## Опубликованный49 — только Mac
 
-[Задание49](docs/desktop/2026-11-30-mouse649-port-control.md). Владелец требует доделать встроенный телефон с полным вводом и погашенным физическим дисплеем Android. Главный путь: scrcpy5.0.1, первый USB→Wi-Fi, сохранённые телефоны, локальный WebRTC без перекодирования H.264. Baseb2cb6abb, ветка mouse/port49-scrcpy-control; прежний checkpoint49 сохранён.
+[Задание49 и подключение](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy 5.0.1, первый USB→Wi-Fi, сохранённые телефоны, встроенная плитка, погашенный дисплей, pointer/scroll/Unicode, локальный WebRTC без перекодирования H.264. QR-компаньон требует включённого дисплея. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): системный iPhone Mirroring; встроенного iPhone/input через ReplayKit нет.
 
-Добавлены scrcpy display-power, live pointer/scroll/Unicode, сверка личности Wi-Fi, чистая плитка, RU/EN. QR-компаньон — с включённым экраном. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): Mirroring управляет заблокированным iPhone, включая MacT2; публичного API встраивания/глобального ввода ReplayKit нет. Source2655fa43, run46511186951 attempt2: Android protocol22/input18, scrcpy16 и companion10 PASS; после паузы5 новых кадров и nativeTAPS2, raw/source SHA сверены. Fast-lock epoch и снимок истории исправлены. Mac ещё queued; attempt1 GitHub отменил из-за нехватки ARM64 runner. Publisher95307cff подготовлен, pin/выпуска49/physical49/fullAcceptance нет. Звук/звонки/уведомления не готовы.
+Source2655fa43/run46511186951 attempt3 SUCCESS: protocol22/input18, scrcpy16/companion10; после паузы 4 новых кадра (487→491), затем TAPS=2. Mac26.7.2 ARM64: UI7/8/7, companionRTC5, scrcpyRTC4, updater48→49/profile/binder PASS. Raw/source/пакетные SHA сверены.
+
+Publisher025f6597/run46521646140 attempt1 SUCCESS; release463994420 опубликован 30.11 в 21:55:53 UTC, feed ad5a2399. Полная публичная загрузка DMG, mouse.black и HTTP/MouseID/Flash/STUN PASS. [Публикация](docs/desktop/evidence/mouse649-online-publication.json). fullAcceptance=false, physicalPhoneVerified=false; ad-hoc без нотариализации. Следующий шаг — проверка телефона владельца; звук/звонки/уведомления остаются. Windows/Linux и пакеты48 сохранены.
 
 ## Опубликованный48
 

@@ -1,0 +1,156 @@
+{
+  "schema": 1,
+  "version": "6.0.49",
+  "status": "published-and-public-download-verified",
+  "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+  "sourceRun": 46511186951,
+  "sourceAttempt": 3,
+  "sourceMacJob": 142198191495,
+  "sourceWorkflow": ".github/workflows/mouse-macos-port49.yml",
+  "sourceRunner": "macos-26",
+  "observedMacOS": "26.7.2",
+  "arch": "arm64",
+  "candidate": {
+    "artifact": 15427660982,
+    "archiveSize": 293365756,
+    "archiveSHA256": "f6be39dfbb7df9294d0ffb6a69ad1bb7aea10a4b7cf3b27c6f552fbe33cb9589",
+    "files": {
+      "Mouse-Browser-6.0.49-mac-arm64.dmg": {
+        "size": 146941297,
+        "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b"
+      },
+      "SHA256SUMS.txt": {
+        "size": 202,
+        "sha256": "46e12b7bdd17edf49d6ed69b1811ce4388b922cc955a60318a00bf3a17413ce4"
+      },
+      "mouse-build.json": {
+        "size": 31703,
+        "sha256": "3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364"
+      },
+      "Mouse-Browser-6.0.49-mac-arm64.zip": {
+        "size": 146991571,
+        "sha256": "8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f"
+      }
+    }
+  },
+  "evidenceArtifacts": {
+    "android": {
+      "job": 142198191449,
+      "artifact": 15424794877,
+      "archiveSize": 1022215,
+      "archiveSHA256": "f1fb3dc4e125c1b59047dec914e4ffd4f4e23b9610ee42e389b4c3821a40dc76"
+    },
+    "mac": {
+      "job": 142198191495,
+      "artifact": 15427496204,
+      "archiveSize": 2943439,
+      "archiveSHA256": "1bc75289cc6eafab9c85f1486cbeeeaa78fadbb645cda861b8320065743e000b"
+    }
+  },
+  "checks": {
+    "androidProtocolPassed": 22,
+    "androidInputPassed": 18,
+    "nativeScrcpyPassed": 16,
+    "nativeCompanionPassed": 10,
+    "mainProcessWebRTCPassed": 4,
+    "companionRTCPassed": 5,
+    "uiDirectPassed": 7,
+    "uiRepairPassed": 8,
+    "uiControlPassed": 7,
+    "boundRawReports": 139,
+    "actual48To49NativeUpdateAndProfileVerified": true,
+    "nativePauseFrames": 487,
+    "nativeResumeFrames": 491,
+    "freshFramesBeforeNativeTap": 4,
+    "independentFinalNativeTapCount": 2
+  },
+  "publisher": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+  "publisherRun": 46521646140,
+  "publisherAttempt": 1,
+  "publisherJob": 142211706988,
+  "releaseId": 463994420,
+  "tag": "quadro-macos-v6.0.49-arm64",
+  "publishedAt": "2026-11-30T21:55:53Z",
+  "channelCommit": "ad5a2399027135194085c60608bb0384c7e76054",
+  "download": {
+    "url": "https://mouse.black/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+    "status": 200,
+    "bytes": 146941297,
+    "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+    "headers": {
+      "server": "nginx/1.28.3 (Ubuntu)",
+      "date": "Mon, 30 Nov 2026 21:57:14 GMT",
+      "content-type": "application/octet-stream",
+      "content-length": "146941297",
+      "last-modified": "Mon, 30 Nov 2026 21:57:01 GMT",
+      "connection": "close",
+      "etag": "\"6b0df12d-8c22571\"",
+      "content-disposition": "attachment",
+      "cache-control": "public, max-age=31536000, immutable",
+      "x-content-type-options": "nosniff",
+      "accept-ranges": "bytes"
+    },
+    "elapsedSeconds": 16.495,
+    "savedInstaller": false
+  },
+  "publicVerificationFinishedAt": "2026-11-30T21:57:31.842174Z",
+  "publicServicesReady": true,
+  "publicServicesCheckedAt": "2026-11-30T21:55:03.596402+00:00",
+  "otherPlatformsAndMac48Preserved": true,
+  "fullAcceptance": false,
+  "physicalPhoneVerified": false,
+  "signing": "ad-hoc",
+  "notarized": false,
+  "limitations": [
+    "Physical Android and iPhone devices were not exercised by the agent.",
+    "iPhone uses the separate system iPhone Mirroring window; embedded iOS control is not implemented.",
+    "New audio, calls and notifications remain outside the accepted preview scope."
+  ],
+  "retainedReports": {
+    "mouse649-online-publication.json": {
+      "bytes": 118625,
+      "sha256": "a832e956c52ff03951a7abd329038c722cb36d17052155ff5854ba3db774bb0b"
+    },
+    "mouse649-public-downloads.json": {
+      "bytes": 48295,
+      "sha256": "da7603b4a2bd1b555932094620577ebce8abce9b946d65cb472d084d98189932"
+    },
+    "mouse649-public-services.json": {
+      "bytes": 537,
+      "sha256": "9b653d7dce82b30cecd390204583bb77c081097a2a814b6b9684a8b4780459fa"
+    },
+    "mouse649-public-services-source.json": {
+      "bytes": 347,
+      "sha256": "bc760fcbab8f23675fe7a31bc169cfc4d3ea633aee08b361ec0bba002e1807ca"
+    },
+    "mouse649-independent-publication.json": {
+      "bytes": 25824,
+      "sha256": "f39f775de10bc6b1019c8953684cae52ce811abf16a34fca8f9b5389ddd8b7f5"
+    },
+    "mouse649-build.json": {
+      "bytes": 31703,
+      "sha256": "3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364"
+    },
+    "mouse649-source-verification.json": {
+      "bytes": 33881,
+      "sha256": "19d150733823a7d5e9c99e6f569fdfcd49faab9787db62e67837626f55738033"
+    },
+    "mouse649-native-inspection.json": {
+      "bytes": 2947,
+      "sha256": "96355712de647769d9a4ff188fab7044243726c29b0a496fa43f996f8c989c04"
+    },
+    "mouse649-mac-inspection.json": {
+      "bytes": 3476,
+      "sha256": "ec7485c50527f02d8e1f0b1ace103c8e34ed853eb77b9b769c0bbc6f5450a23e"
+    },
+    "mouse649-publisher-inspection.json": {
+      "bytes": 2638,
+      "sha256": "0152d64a88f19e2b5fe626e50017ec9697fe6a70f2d66b0281d10407b3862bd3"
+    }
+  },
+  "publisherReceiptArtifact": {
+    "artifact": 15426579615,
+    "archiveSize": 3942552,
+    "archiveSHA256": "952685bb846f671a85509ffe7b437f21807fd54724ea169b624df8d46bbbf402"
+  }
+}

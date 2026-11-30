@@ -1,0 +1,1006 @@
+{
+  "schema": 1,
+  "version": "6.0.49",
+  "startedAt": "2026-11-30T21:56:04.679341Z",
+  "ok": true,
+  "status": "verified",
+  "scope": "Independent Mac49 public delivery after this job publisher",
+  "fullAcceptance": false,
+  "physicalPhoneVerified": false,
+  "freshPublisherInstallVerified": false,
+  "siteVerified": true,
+  "websiteVerified": true,
+  "installerBytesSaved": false,
+  "windowsLinuxInstallerBytesRequested": false,
+  "upstreamInstallerBytesRequested": false,
+  "publisherContext": {
+    "repository": "jeep-jim/OSMINOG-Releases",
+    "workflow": ".github/workflows/publish-mouse649-owner-update.yml",
+    "commit": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+    "run": 46521646140,
+    "attempt": 1,
+    "publisherStepOutcome": "success",
+    "binding": "same_job_successful_previous_step_and_local_receipt"
+  },
+  "pin": {
+    "path": "/home/runner/work/OSMINOG-Releases/OSMINOG-Releases/tools/mouse649-owner-update-pin.json",
+    "bytes": 4253,
+    "sha256": "51c86d4a216311fa1fcc356e3b0acd860071021ada684d38e03b0c00874a3b07",
+    "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+    "sourceRun": 46511186951,
+    "sourceAttempt": 3,
+    "files": {
+      "Mouse-Browser-6.0.49-mac-arm64.dmg": {
+        "size": 146941297,
+        "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b"
+      },
+      "SHA256SUMS.txt": {
+        "size": 202,
+        "sha256": "46e12b7bdd17edf49d6ed69b1811ce4388b922cc955a60318a00bf3a17413ce4"
+      },
+      "mouse-build.json": {
+        "size": 31703,
+        "sha256": "3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364"
+      },
+      "Mouse-Browser-6.0.49-mac-arm64.zip": {
+        "size": 146991571,
+        "sha256": "8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f"
+      }
+    }
+  },
+  "publisherReceipt": {
+    "path": "/home/runner/work/_temp/mouse649-owner-update/receipt.json",
+    "bytes": 118625,
+    "sha256": "a832e956c52ff03951a7abd329038c722cb36d17052155ff5854ba3db774bb0b"
+  },
+  "baseline": {
+    "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG/2655fa436040da62b4a1fde501c3be131b3040c9/docs/desktop/evidence/mouse648-public-downloads.json",
+    "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG/2655fa436040da62b4a1fde501c3be131b3040c9/docs/desktop/evidence/mouse648-public-downloads.json",
+    "status": 200,
+    "headers": {
+      "connection": "close",
+      "content-length": "25846",
+      "cache-control": "max-age=300",
+      "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      "content-type": "text/plain; charset=utf-8",
+      "etag": "\"bd6e80e4b1e66f76c30feafa8697785e523e8e089e82b91dfd62a77ce76bf9e5\"",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "deny",
+      "x-xss-protection": "1; mode=block",
+      "x-github-request-id": "F89C:27BE28:5705A:70F08:6B0DF0F4",
+      "x-github-edge-region": "iad",
+      "accept-ranges": "bytes",
+      "date": "Mon, 30 Nov 2026 21:56:04 GMT",
+      "via": "1.1 varnish",
+      "x-served-by": "cache-chi-kmdw8640076-CHI",
+      "x-cache": "MISS",
+      "x-cache-hits": "0",
+      "x-timer": "S1796075765.722039,VS0,VE80",
+      "vary": "Authorization,Accept-Encoding",
+      "access-control-allow-origin": "*",
+      "cross-origin-resource-policy": "cross-origin",
+      "x-fastly-request-id": "facf2ba164e74ddfed9e697a8a42b19945600c72",
+      "expires": "Mon, 30 Nov 2026 22:01:04 GMT",
+      "source-age": "0"
+    },
+    "bytes": 25846,
+    "sha256": "2c82614b28bb9604222d6813d49735b9a9646d648225d14f466cd8f4de2453a1",
+    "gitBlob": "4e6729b6c3507ba28fef39ceab084f3934f1d2c5",
+    "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+    "data": {
+      "schema": 1,
+      "version": "6.0.48",
+      "files": [
+        {
+          "platform": "macos",
+          "version": "6.0.48",
+          "filename": "Mouse-Browser-6.0.48-mac-arm64.dmg",
+          "url": "/downloads/Mouse-Browser-6.0.48-mac-arm64.dmg",
+          "size": 140972094,
+          "sha256": "e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c"
+        },
+        {
+          "platform": "windows",
+          "version": "6.0.46",
+          "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+          "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+          "size": 114883735,
+          "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+        },
+        {
+          "platform": "linux",
+          "version": "6.0.42",
+          "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "size": 128892006,
+          "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+        }
+      ]
+    }
+  },
+  "catalogPolls": [
+    {
+      "at": "2026-11-30T21:56:05.577918Z",
+      "version": "6.0.48",
+      "sha256": "2f822863bbeb26e860b14bf07aa6ef5bde80584e821c27b45338153ecd30f0b5"
+    },
+    {
+      "at": "2026-11-30T21:56:36.439250Z",
+      "version": "6.0.48",
+      "sha256": "2f822863bbeb26e860b14bf07aa6ef5bde80584e821c27b45338153ecd30f0b5"
+    },
+    {
+      "at": "2026-11-30T21:57:07.131014Z",
+      "version": "6.0.49",
+      "sha256": "f87cc101fccbb29c3f8562010f17bf829334bf6f6ecc074adec9a27070d56df6"
+    }
+  ],
+  "catalogBefore": {
+    "url": "https://mouse.black/downloads.json",
+    "finalUrl": "https://mouse.black/downloads.json",
+    "status": 200,
+    "headers": {
+      "server": "nginx/1.28.3 (Ubuntu)",
+      "date": "Mon, 30 Nov 2026 21:57:07 GMT",
+      "content-type": "application/json",
+      "content-length": "763",
+      "last-modified": "Mon, 30 Nov 2026 21:57:02 GMT",
+      "connection": "close",
+      "etag": "\"6b0df12e-2fb\"",
+      "cache-control": "no-cache",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "accept-ranges": "bytes"
+    },
+    "bytes": 763,
+    "sha256": "f87cc101fccbb29c3f8562010f17bf829334bf6f6ecc074adec9a27070d56df6",
+    "gitBlob": "9c3088a6504f6cef84a9ccff7281a41fe9a9c818",
+    "data": {
+      "schema": 1,
+      "version": "6.0.49",
+      "files": [
+        {
+          "platform": "macos",
+          "version": "6.0.49",
+          "filename": "Mouse-Browser-6.0.49-mac-arm64.dmg",
+          "url": "/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+          "size": 146941297,
+          "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b"
+        },
+        {
+          "platform": "windows",
+          "version": "6.0.46",
+          "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+          "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+          "size": 114883735,
+          "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+        },
+        {
+          "platform": "linux",
+          "version": "6.0.42",
+          "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "size": 128892006,
+          "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+        }
+      ]
+    }
+  },
+  "metadataBefore": {
+    "macFeed": {
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+      "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+      "status": 200,
+      "headers": {
+        "connection": "close",
+        "content-length": "503",
+        "cache-control": "max-age=300",
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        "content-type": "text/plain; charset=utf-8",
+        "etag": "\"6beb81bddb77a595a794b2f4f30dfdf5b4d58786b6947b0a69f459c1f7a69082\"",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "deny",
+        "x-xss-protection": "1; mode=block",
+        "x-github-request-id": "B2CA:3F1A20:3044A:3F384:6B0DF132",
+        "x-github-edge-region": "iad",
+        "accept-ranges": "bytes",
+        "date": "Mon, 30 Nov 2026 21:57:07 GMT",
+        "via": "1.1 varnish",
+        "x-served-by": "cache-chi-kmdw8640040-CHI",
+        "x-cache": "MISS",
+        "x-cache-hits": "0",
+        "x-timer": "S1796075827.169398,VS0,VE103",
+        "vary": "Authorization,Accept-Encoding",
+        "access-control-allow-origin": "*",
+        "cross-origin-resource-policy": "cross-origin",
+        "x-fastly-request-id": "2dea0f34591cbe307a2545d40c4958ff4efe22b2",
+        "expires": "Mon, 30 Nov 2026 22:02:07 GMT",
+        "source-age": "0"
+      },
+      "bytes": 503,
+      "sha256": "7d6179f17423703b373714686366b2eea8d437b76441442690728f6886c47fc4",
+      "gitBlob": "c59a1835426bacf00d5e32f61b3452f4d2f0fb26",
+      "data": {
+        "schema": 1,
+        "platform": "darwin",
+        "arch": "arm64",
+        "version": "6.0.49",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+        "size": 146941297,
+        "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+        "publishedAt": "2026-11-30T21:55:53Z",
+        "prerelease": true,
+        "fullAcceptance": false,
+        "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+        "sourceRun": 46511186951
+      }
+    },
+    "release": {
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.49-arm64",
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.49-arm64",
+      "status": 200,
+      "headers": {
+        "date": "Mon, 30 Nov 2026 21:57:07 GMT",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "public, max-age=60, s-maxage=60",
+        "vary": "Accept,Accept-Encoding, Accept, X-Requested-With",
+        "etag": "W/\"1c7d0231b9b894b79158ec6a8ed6c6eab660ec3f16bdf44dc277fa35282b531d\"",
+        "last-modified": "Mon, 30 Nov 2026 21:55:53 GMT",
+        "x-github-media-type": "github.v3",
+        "x-github-api-version-selected": "2022-11-28",
+        "access-control-expose-headers": "ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning",
+        "access-control-allow-origin": "*",
+        "strict-transport-security": "max-age=31536000; includeSubdomains; preload",
+        "x-frame-options": "deny",
+        "x-content-type-options": "nosniff",
+        "x-xss-protection": "0",
+        "referrer-policy": "origin-when-cross-origin, strict-origin-when-cross-origin",
+        "content-security-policy": "default-src 'none'",
+        "server": "github.com",
+        "accept-ranges": "bytes",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "54",
+        "x-ratelimit-used": "6",
+        "x-ratelimit-resource": "core",
+        "x-ratelimit-reset": "1796075835",
+        "content-length": "15428",
+        "x-github-request-id": "9828:118CDC:7E2284:18B56EC:6B0DF133",
+        "x-github-edge-region": "iad",
+        "connection": "close"
+      },
+      "bytes": 15428,
+      "sha256": "0c28b55ee75ac9263c4a4779e4be771632e99bd85c06bd349da7228803937d7b",
+      "gitBlob": "15f1095916e47ecd7b8fd5fde4e140d5d46bf12c",
+      "id": 463994420,
+      "tag": "quadro-macos-v6.0.49-arm64",
+      "publisher": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+      "publishedAt": "2026-11-30T21:55:53Z",
+      "assets": {
+        "Mouse-Browser-6.0.49-mac-arm64.dmg": {
+          "size": 146941297,
+          "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg"
+        },
+        "Mouse-Browser-6.0.49-mac-arm64.zip": {
+          "size": 146991571,
+          "digest": "sha256:8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.zip"
+        },
+        "Quadro-Browser-6.0.49-mac-arm64.dmg": {
+          "size": 146941297,
+          "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Quadro-Browser-6.0.49-mac-arm64.dmg"
+        },
+        "SHA256SUMS.txt": {
+          "size": 304,
+          "digest": "sha256:00b010a9b9fa390a7e410dc6c9d144cf0282a91e6a12edd7b4afb2951067cc68",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/SHA256SUMS.txt"
+        },
+        "mouse-build.json": {
+          "size": 31703,
+          "digest": "sha256:3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/mouse-build.json"
+        }
+      }
+    },
+    "registry": {
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/main",
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/main",
+      "status": 200,
+      "headers": {
+        "date": "Mon, 30 Nov 2026 21:57:07 GMT",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "public, max-age=60, s-maxage=60",
+        "vary": "Accept,Accept-Encoding, Accept, X-Requested-With",
+        "etag": "W/\"7d314f37789a85a70291eec45cdf60174946aa2c7e9fa85b0d977f3099942346\"",
+        "last-modified": "Wed, 18 Nov 2026 21:13:27 GMT",
+        "x-github-media-type": "github.v3",
+        "x-github-api-version-selected": "2022-11-28",
+        "access-control-expose-headers": "ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning",
+        "access-control-allow-origin": "*",
+        "strict-transport-security": "max-age=31536000; includeSubdomains; preload",
+        "x-frame-options": "deny",
+        "x-content-type-options": "nosniff",
+        "x-xss-protection": "0",
+        "referrer-policy": "origin-when-cross-origin, strict-origin-when-cross-origin",
+        "content-security-policy": "default-src 'none'",
+        "server": "github.com",
+        "accept-ranges": "bytes",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "53",
+        "x-ratelimit-used": "7",
+        "x-ratelimit-resource": "core",
+        "x-ratelimit-reset": "1796075835",
+        "transfer-encoding": "chunked",
+        "x-github-request-id": "9829:33D701:9BA90E:1E8690F:6B0DF133",
+        "x-github-edge-region": "iad",
+        "connection": "close"
+      },
+      "bytes": 1449235,
+      "sha256": "ed39d7937eb4d39c6481121082fa3d24763686873c9a3f041da2de1554018429",
+      "gitBlob": "53afe115a5a71305d6b459c89507579b22ce2ad4",
+      "preservedBlobs": {
+        "platforms": "253ac99aef09d11d10e667664affc0f2136938b5",
+        "platforms/linux/mouse-x64/latest.json": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+        "platforms/windows": "a0213542a1ad33e2ccb767cf86a8611ff888572b",
+        "platforms/windows/mouse-x64/latest.json": "28dc1d531bae7932b003e39ba56dc2ac43b14361",
+        "platforms/linux": "3ca7ebf0a5d25e44e13448f401a4170323251acf",
+        "registry.json": "559af7cf5589dbbd7ef5d700341a93ac7e7caea8",
+        "channels/README.md": "3c4c74f8622b6103a9b01cb4366ad09561773bc8",
+        "channels/android-vision/dev.json": "14738534250fb48813ecb0181a921aadc0d21505",
+        "channels/beta/android.json": "23f1f1e87465af819f01723835c617e3452c80cd",
+        "channels/beta/chrome-extension.json": "9c8a9bb86a3b4a91ff6b6a5ae357b8416f21a9b0",
+        "channels/beta/ios.json": "5aee0cb7d007f32b2e5cd918bd1bd9ce66cd8ea7",
+        "channels/beta/macos.json": "17a7d28ddf62db36ac922839307283b5e4a6f02b",
+        "channels/beta/web-pwa.json": "4b2b5843fe5a70b20b90947fa28e828ac50f4beb",
+        "channels/beta/windows.json": "e2ebf00ac4c0ec5b5a8e2ab666c22bed448d07ee",
+        "channels/desktop-light/dev.json": "38c0089fb7e9fee6ca56c3e3336dca43b4b62a1c",
+        "channels/dev/android.json": "dd1aa996d3e20ac039e5f3427da436b1c1018f21",
+        "channels/dev/chrome-extension.json": "941b594a104fb179234fbf174c13bd6448608359",
+        "channels/dev/ios.json": "5a51d2f0d01a1a6b5800f74c8706a7581748d8cb",
+        "channels/dev/macos.json": "396b9d5a73064b208ca25894b1cb4b809950e640",
+        "channels/dev/web-pwa.json": "a588522f90cf1df7b728b717ce03a226c8b2c0a6",
+        "channels/dev/windows.json": "11de1ab897532f79fb623593798aa750317637a5",
+        "channels/stable/android.json": "2239d1545406089adca19909dc5a432c6eb5be06",
+        "channels/stable/chrome-extension.json": "029953ad55147faee2379f2f2922055f37d84819",
+        "channels/stable/ios.json": "993bd6a49e7c2e454260d1155088dd5836e1f75a",
+        "channels/stable/macos.json": "ced4e178b39cc19d7737849c9ff2da1a491c990d",
+        "channels/stable/web-pwa.json": "06c70d7a07196672c4a3eda90500c52d34eda7f1",
+        "channels/stable/windows.json": "93146fd0cdab7dddf9a8da18a144e51079995bea"
+      }
+    },
+    "otherFeeds": {
+      "windows": {
+        "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+        "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+        "status": 200,
+        "headers": {
+          "connection": "close",
+          "content-length": "368",
+          "cache-control": "max-age=300",
+          "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+          "content-type": "text/plain; charset=utf-8",
+          "etag": "\"e962887c7d175fa7c796737831fdb1cd0b222f6b55fa415256118b6b50c1ce89\"",
+          "strict-transport-security": "max-age=31536000",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "deny",
+          "x-xss-protection": "1; mode=block",
+          "x-github-request-id": "7BB6:7F3AE:309F3:4CCA3:6B0DF133",
+          "x-github-edge-region": "iad",
+          "accept-ranges": "bytes",
+          "date": "Mon, 30 Nov 2026 21:57:08 GMT",
+          "via": "1.1 varnish",
+          "x-served-by": "cache-dfw-kdfw8210061-DFW",
+          "x-cache": "MISS",
+          "x-cache-hits": "0",
+          "x-timer": "S1796075828.149506,VS0,VE92",
+          "vary": "Authorization,Accept-Encoding",
+          "access-control-allow-origin": "*",
+          "cross-origin-resource-policy": "cross-origin",
+          "x-fastly-request-id": "4ea83b513f06914ee2d56277ac938e7ffef55648",
+          "expires": "Mon, 30 Nov 2026 22:02:08 GMT",
+          "source-age": "0"
+        },
+        "bytes": 368,
+        "sha256": "41d342f51dbb1d3394580ca8fe3133b858bd5db4277da6b5635956b4e4e50aef",
+        "gitBlob": "28dc1d531bae7932b003e39ba56dc2ac43b14361",
+        "data": {
+          "schema": 1,
+          "version": "6.0.46",
+          "platform": "win32",
+          "arch": "x64",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/Mouse-Browser-6.0.46-Windows-x64.exe",
+          "size": 114883735,
+          "digest": "sha256:28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+          "publishedAt": "2026-11-29T15:04:04Z"
+        }
+      },
+      "linux": {
+        "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json",
+        "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json",
+        "status": 200,
+        "headers": {
+          "connection": "close",
+          "content-length": "945",
+          "cache-control": "max-age=300",
+          "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+          "content-type": "text/plain; charset=utf-8",
+          "etag": "\"d6debe5f8aa08a0438172b7b4305d22bc0d93a8cc9a086d2e01f3897827a45a8\"",
+          "strict-transport-security": "max-age=31536000",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "deny",
+          "x-xss-protection": "1; mode=block",
+          "x-github-request-id": "2E36:21C04:334DE:4F4ED:6B0DF133",
+          "x-github-edge-region": "iad",
+          "accept-ranges": "bytes",
+          "date": "Mon, 30 Nov 2026 21:57:08 GMT",
+          "via": "1.1 varnish",
+          "x-served-by": "cache-dfw-kdfw8210115-DFW",
+          "x-cache": "MISS",
+          "x-cache-hits": "0",
+          "x-timer": "S1796075828.294519,VS0,VE92",
+          "vary": "Authorization,Accept-Encoding",
+          "access-control-allow-origin": "*",
+          "cross-origin-resource-policy": "cross-origin",
+          "x-fastly-request-id": "7323b34f81406b9af9f945b94a5d65f14c5b9576",
+          "expires": "Mon, 30 Nov 2026 22:02:08 GMT",
+          "source-age": "0"
+        },
+        "bytes": 945,
+        "sha256": "9050339d31fcfee0a4af3a40c08e75ce73932603e3c003ba13f0d273ee292306",
+        "gitBlob": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+        "data": {
+          "schema": 1,
+          "version": "6.0.42",
+          "platform": "linux",
+          "arch": "x64",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "size": 128892006,
+          "digest": "sha256:47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde",
+          "packages": {
+            "appimage": {
+              "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+              "size": 128892006,
+              "digest": "sha256:47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+            },
+            "deb": {
+              "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.deb",
+              "size": 101442060,
+              "digest": "sha256:053c32bfc70d61256cd70f5d2988b2ac0d0c88fa0f25cf44389801264770e2ad"
+            }
+          },
+          "publishedAt": "2026-11-27T10:10:16Z"
+        }
+      }
+    }
+  },
+  "retainedPlatforms": {
+    "windows": {
+      "platform": "windows",
+      "version": "6.0.46",
+      "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+      "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+      "size": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+    },
+    "linux": {
+      "platform": "linux",
+      "version": "6.0.42",
+      "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "size": 128892006,
+      "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+    }
+  },
+  "pages": [
+    {
+      "url": "https://mouse.black/",
+      "finalUrl": "https://mouse.black/",
+      "status": 200,
+      "headers": {
+        "server": "nginx/1.28.3 (Ubuntu)",
+        "date": "Mon, 30 Nov 2026 21:57:09 GMT",
+        "content-type": "text/html",
+        "content-length": "60087",
+        "last-modified": "Mon, 30 Nov 2026 21:57:02 GMT",
+        "connection": "close",
+        "etag": "\"6b0df12e-eab7\"",
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "accept-ranges": "bytes"
+      },
+      "bytes": 60087,
+      "sha256": "6534cf921d65eb768a00d47c0cf88bd7e1290881e20954e9437f517b9fdec11d",
+      "gitBlob": "55f2fa12cdbdb5d0a1c763e1f7a0b2875d48e736",
+      "downloadLinksVerified": true
+    },
+    {
+      "url": "https://mouse.black/ru/",
+      "finalUrl": "https://mouse.black/ru/",
+      "status": 200,
+      "headers": {
+        "server": "nginx/1.28.3 (Ubuntu)",
+        "date": "Mon, 30 Nov 2026 21:57:10 GMT",
+        "content-type": "text/html",
+        "content-length": "60087",
+        "last-modified": "Mon, 30 Nov 2026 21:57:02 GMT",
+        "connection": "close",
+        "etag": "\"6b0df12e-eab7\"",
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "accept-ranges": "bytes"
+      },
+      "bytes": 60087,
+      "sha256": "6534cf921d65eb768a00d47c0cf88bd7e1290881e20954e9437f517b9fdec11d",
+      "gitBlob": "55f2fa12cdbdb5d0a1c763e1f7a0b2875d48e736",
+      "downloadLinksVerified": true
+    },
+    {
+      "url": "https://mouse.black/en/",
+      "finalUrl": "https://mouse.black/en/",
+      "status": 200,
+      "headers": {
+        "server": "nginx/1.28.3 (Ubuntu)",
+        "date": "Mon, 30 Nov 2026 21:57:11 GMT",
+        "content-type": "text/html",
+        "content-length": "56197",
+        "last-modified": "Mon, 30 Nov 2026 21:57:02 GMT",
+        "connection": "close",
+        "etag": "\"6b0df12e-db85\"",
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "accept-ranges": "bytes"
+      },
+      "bytes": 56197,
+      "sha256": "97d6bfdccc4b95b797f4df66e70490ba6509965ad26b57290face0015dfe97c7",
+      "gitBlob": "8090bcc5c04d7ed39b6e994e09ece8014950cad7",
+      "downloadLinksVerified": true
+    }
+  ],
+  "currentScript": {
+    "url": "https://mouse.black/downloads-current.js",
+    "finalUrl": "https://mouse.black/downloads-current.js",
+    "status": 200,
+    "headers": {
+      "server": "nginx/1.28.3 (Ubuntu)",
+      "date": "Mon, 30 Nov 2026 21:57:12 GMT",
+      "content-type": "application/javascript",
+      "content-length": "795",
+      "last-modified": "Mon, 30 Nov 2026 21:57:02 GMT",
+      "connection": "close",
+      "etag": "\"6b0df12e-31b\"",
+      "cache-control": "no-cache",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "accept-ranges": "bytes"
+    },
+    "bytes": 795,
+    "sha256": "c5f743b3d381b5d05457b5ad6cc8bedd1a2f209fa7e6dbc9346fc78ef95f256a",
+    "gitBlob": "2b3ec2b4f00648543effed87280fbd264b7d5f09"
+  },
+  "dmgHead": {
+    "url": "https://mouse.black/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+    "status": 200,
+    "headers": {
+      "server": "nginx/1.28.3 (Ubuntu)",
+      "date": "Mon, 30 Nov 2026 21:57:12 GMT",
+      "content-type": "application/octet-stream",
+      "content-length": "146941297",
+      "last-modified": "Mon, 30 Nov 2026 21:57:01 GMT",
+      "connection": "close",
+      "etag": "\"6b0df12d-8c22571\"",
+      "content-disposition": "attachment",
+      "cache-control": "public, max-age=31536000, immutable",
+      "x-content-type-options": "nosniff",
+      "accept-ranges": "bytes"
+    }
+  },
+  "dmgRange": {
+    "url": "https://mouse.black/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+    "finalUrl": "https://mouse.black/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+    "status": 206,
+    "headers": {
+      "server": "nginx/1.28.3 (Ubuntu)",
+      "date": "Mon, 30 Nov 2026 21:57:13 GMT",
+      "content-type": "application/octet-stream",
+      "content-length": "16",
+      "last-modified": "Mon, 30 Nov 2026 21:57:01 GMT",
+      "connection": "close",
+      "etag": "\"6b0df12d-8c22571\"",
+      "content-disposition": "attachment",
+      "cache-control": "public, max-age=31536000, immutable",
+      "x-content-type-options": "nosniff",
+      "content-range": "bytes 0-15/146941297"
+    },
+    "bytes": 16,
+    "sha256": "207badce48849c1427440ba7b47fe9fcac54cac041db11eaeda00a52bbca54a2",
+    "gitBlob": "e1668428b12ff0d9449fdfd1f604d22d50d994a9"
+  },
+  "dmgFull": {
+    "url": "https://mouse.black/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+    "status": 200,
+    "bytes": 146941297,
+    "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+    "headers": {
+      "server": "nginx/1.28.3 (Ubuntu)",
+      "date": "Mon, 30 Nov 2026 21:57:14 GMT",
+      "content-type": "application/octet-stream",
+      "content-length": "146941297",
+      "last-modified": "Mon, 30 Nov 2026 21:57:01 GMT",
+      "connection": "close",
+      "etag": "\"6b0df12d-8c22571\"",
+      "content-disposition": "attachment",
+      "cache-control": "public, max-age=31536000, immutable",
+      "x-content-type-options": "nosniff",
+      "accept-ranges": "bytes"
+    },
+    "elapsedSeconds": 16.495,
+    "savedInstaller": false
+  },
+  "catalogAfter": {
+    "url": "https://mouse.black/downloads.json",
+    "finalUrl": "https://mouse.black/downloads.json",
+    "status": 200,
+    "headers": {
+      "server": "nginx/1.28.3 (Ubuntu)",
+      "date": "Mon, 30 Nov 2026 21:57:31 GMT",
+      "content-type": "application/json",
+      "content-length": "763",
+      "last-modified": "Mon, 30 Nov 2026 21:57:02 GMT",
+      "connection": "close",
+      "etag": "\"6b0df12e-2fb\"",
+      "cache-control": "no-cache",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "accept-ranges": "bytes"
+    },
+    "bytes": 763,
+    "sha256": "f87cc101fccbb29c3f8562010f17bf829334bf6f6ecc074adec9a27070d56df6",
+    "gitBlob": "9c3088a6504f6cef84a9ccff7281a41fe9a9c818",
+    "data": {
+      "schema": 1,
+      "version": "6.0.49",
+      "files": [
+        {
+          "platform": "macos",
+          "version": "6.0.49",
+          "filename": "Mouse-Browser-6.0.49-mac-arm64.dmg",
+          "url": "/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+          "size": 146941297,
+          "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b"
+        },
+        {
+          "platform": "windows",
+          "version": "6.0.46",
+          "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+          "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+          "size": 114883735,
+          "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+        },
+        {
+          "platform": "linux",
+          "version": "6.0.42",
+          "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "size": 128892006,
+          "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+        }
+      ]
+    }
+  },
+  "metadataAfter": {
+    "macFeed": {
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+      "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+      "status": 200,
+      "headers": {
+        "connection": "close",
+        "content-length": "503",
+        "cache-control": "max-age=300",
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        "content-type": "text/plain; charset=utf-8",
+        "etag": "\"6beb81bddb77a595a794b2f4f30dfdf5b4d58786b6947b0a69f459c1f7a69082\"",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "deny",
+        "x-xss-protection": "1; mode=block",
+        "x-github-request-id": "FF3E:3F1A20:30C0C:3FD9C:6B0DF14A",
+        "x-github-edge-region": "iad",
+        "accept-ranges": "bytes",
+        "date": "Mon, 30 Nov 2026 21:57:31 GMT",
+        "via": "1.1 varnish",
+        "x-served-by": "cache-dfw-kdfw8210061-DFW",
+        "x-cache": "MISS",
+        "x-cache-hits": "0",
+        "x-timer": "S1796075851.263050,VS0,VE40",
+        "vary": "Authorization,Accept-Encoding",
+        "access-control-allow-origin": "*",
+        "cross-origin-resource-policy": "cross-origin",
+        "x-fastly-request-id": "3d163649fcda7bee56b03c12ee4fcda3ec856b5a",
+        "expires": "Mon, 30 Nov 2026 22:02:31 GMT",
+        "source-age": "0"
+      },
+      "bytes": 503,
+      "sha256": "7d6179f17423703b373714686366b2eea8d437b76441442690728f6886c47fc4",
+      "gitBlob": "c59a1835426bacf00d5e32f61b3452f4d2f0fb26",
+      "data": {
+        "schema": 1,
+        "platform": "darwin",
+        "arch": "arm64",
+        "version": "6.0.49",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+        "size": 146941297,
+        "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+        "publishedAt": "2026-11-30T21:55:53Z",
+        "prerelease": true,
+        "fullAcceptance": false,
+        "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+        "sourceRun": 46511186951
+      }
+    },
+    "release": {
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.49-arm64",
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.49-arm64",
+      "status": 200,
+      "headers": {
+        "date": "Mon, 30 Nov 2026 21:57:07 GMT",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "public, max-age=60, s-maxage=60",
+        "vary": "Accept,Accept-Encoding, Accept, X-Requested-With",
+        "etag": "W/\"1c7d0231b9b894b79158ec6a8ed6c6eab660ec3f16bdf44dc277fa35282b531d\"",
+        "last-modified": "Mon, 30 Nov 2026 21:55:53 GMT",
+        "x-github-media-type": "github.v3",
+        "x-github-api-version-selected": "2022-11-28",
+        "access-control-expose-headers": "ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning",
+        "access-control-allow-origin": "*",
+        "strict-transport-security": "max-age=31536000; includeSubdomains; preload",
+        "x-frame-options": "deny",
+        "x-content-type-options": "nosniff",
+        "x-xss-protection": "0",
+        "referrer-policy": "origin-when-cross-origin, strict-origin-when-cross-origin",
+        "content-security-policy": "default-src 'none'",
+        "server": "github.com",
+        "accept-ranges": "bytes",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "59",
+        "x-ratelimit-used": "1",
+        "x-ratelimit-resource": "core",
+        "x-ratelimit-reset": "1796079451",
+        "content-length": "15428",
+        "x-github-request-id": "9828:118CDC:7EC9AF:18D67D7:6B0DF14B",
+        "x-github-edge-region": "iad",
+        "connection": "close"
+      },
+      "bytes": 15428,
+      "sha256": "0c28b55ee75ac9263c4a4779e4be771632e99bd85c06bd349da7228803937d7b",
+      "gitBlob": "15f1095916e47ecd7b8fd5fde4e140d5d46bf12c",
+      "id": 463994420,
+      "tag": "quadro-macos-v6.0.49-arm64",
+      "publisher": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+      "publishedAt": "2026-11-30T21:55:53Z",
+      "assets": {
+        "Mouse-Browser-6.0.49-mac-arm64.dmg": {
+          "size": 146941297,
+          "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg"
+        },
+        "Mouse-Browser-6.0.49-mac-arm64.zip": {
+          "size": 146991571,
+          "digest": "sha256:8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.zip"
+        },
+        "Quadro-Browser-6.0.49-mac-arm64.dmg": {
+          "size": 146941297,
+          "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Quadro-Browser-6.0.49-mac-arm64.dmg"
+        },
+        "SHA256SUMS.txt": {
+          "size": 304,
+          "digest": "sha256:00b010a9b9fa390a7e410dc6c9d144cf0282a91e6a12edd7b4afb2951067cc68",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/SHA256SUMS.txt"
+        },
+        "mouse-build.json": {
+          "size": 31703,
+          "digest": "sha256:3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364",
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/mouse-build.json"
+        }
+      }
+    },
+    "registry": {
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/main",
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/main",
+      "status": 200,
+      "headers": {
+        "date": "Mon, 30 Nov 2026 21:57:07 GMT",
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "public, max-age=60, s-maxage=60",
+        "vary": "Accept,Accept-Encoding, Accept, X-Requested-With",
+        "etag": "W/\"7d314f37789a85a70291eec45cdf60174946aa2c7e9fa85b0d977f3099942346\"",
+        "last-modified": "Wed, 18 Nov 2026 21:13:27 GMT",
+        "x-github-media-type": "github.v3",
+        "x-github-api-version-selected": "2022-11-28",
+        "access-control-expose-headers": "ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning",
+        "access-control-allow-origin": "*",
+        "strict-transport-security": "max-age=31536000; includeSubdomains; preload",
+        "x-frame-options": "deny",
+        "x-content-type-options": "nosniff",
+        "x-xss-protection": "0",
+        "referrer-policy": "origin-when-cross-origin, strict-origin-when-cross-origin",
+        "content-security-policy": "default-src 'none'",
+        "server": "github.com",
+        "accept-ranges": "bytes",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "58",
+        "x-ratelimit-used": "2",
+        "x-ratelimit-resource": "core",
+        "x-ratelimit-reset": "1796079451",
+        "content-length": "1449235",
+        "x-github-request-id": "9829:33D701:9C5742:1EA93E3:6B0DF14B",
+        "x-github-edge-region": "iad",
+        "connection": "close"
+      },
+      "bytes": 1449235,
+      "sha256": "ed39d7937eb4d39c6481121082fa3d24763686873c9a3f041da2de1554018429",
+      "gitBlob": "53afe115a5a71305d6b459c89507579b22ce2ad4",
+      "preservedBlobs": {
+        "platforms": "253ac99aef09d11d10e667664affc0f2136938b5",
+        "platforms/linux/mouse-x64/latest.json": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+        "platforms/windows": "a0213542a1ad33e2ccb767cf86a8611ff888572b",
+        "platforms/windows/mouse-x64/latest.json": "28dc1d531bae7932b003e39ba56dc2ac43b14361",
+        "platforms/linux": "3ca7ebf0a5d25e44e13448f401a4170323251acf",
+        "registry.json": "559af7cf5589dbbd7ef5d700341a93ac7e7caea8",
+        "channels/README.md": "3c4c74f8622b6103a9b01cb4366ad09561773bc8",
+        "channels/android-vision/dev.json": "14738534250fb48813ecb0181a921aadc0d21505",
+        "channels/beta/android.json": "23f1f1e87465af819f01723835c617e3452c80cd",
+        "channels/beta/chrome-extension.json": "9c8a9bb86a3b4a91ff6b6a5ae357b8416f21a9b0",
+        "channels/beta/ios.json": "5aee0cb7d007f32b2e5cd918bd1bd9ce66cd8ea7",
+        "channels/beta/macos.json": "17a7d28ddf62db36ac922839307283b5e4a6f02b",
+        "channels/beta/web-pwa.json": "4b2b5843fe5a70b20b90947fa28e828ac50f4beb",
+        "channels/beta/windows.json": "e2ebf00ac4c0ec5b5a8e2ab666c22bed448d07ee",
+        "channels/desktop-light/dev.json": "38c0089fb7e9fee6ca56c3e3336dca43b4b62a1c",
+        "channels/dev/android.json": "dd1aa996d3e20ac039e5f3427da436b1c1018f21",
+        "channels/dev/chrome-extension.json": "941b594a104fb179234fbf174c13bd6448608359",
+        "channels/dev/ios.json": "5a51d2f0d01a1a6b5800f74c8706a7581748d8cb",
+        "channels/dev/macos.json": "396b9d5a73064b208ca25894b1cb4b809950e640",
+        "channels/dev/web-pwa.json": "a588522f90cf1df7b728b717ce03a226c8b2c0a6",
+        "channels/dev/windows.json": "11de1ab897532f79fb623593798aa750317637a5",
+        "channels/stable/android.json": "2239d1545406089adca19909dc5a432c6eb5be06",
+        "channels/stable/chrome-extension.json": "029953ad55147faee2379f2f2922055f37d84819",
+        "channels/stable/ios.json": "993bd6a49e7c2e454260d1155088dd5836e1f75a",
+        "channels/stable/macos.json": "ced4e178b39cc19d7737849c9ff2da1a491c990d",
+        "channels/stable/web-pwa.json": "06c70d7a07196672c4a3eda90500c52d34eda7f1",
+        "channels/stable/windows.json": "93146fd0cdab7dddf9a8da18a144e51079995bea"
+      }
+    },
+    "otherFeeds": {
+      "windows": {
+        "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+        "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+        "status": 200,
+        "headers": {
+          "connection": "close",
+          "content-length": "368",
+          "cache-control": "max-age=300",
+          "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+          "content-type": "text/plain; charset=utf-8",
+          "etag": "\"e962887c7d175fa7c796737831fdb1cd0b222f6b55fa415256118b6b50c1ce89\"",
+          "strict-transport-security": "max-age=31536000",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "deny",
+          "x-xss-protection": "1; mode=block",
+          "x-github-request-id": "091E:12F704:2DD07:3CD12:6B0DF145",
+          "x-github-edge-region": "iad",
+          "accept-ranges": "bytes",
+          "date": "Mon, 30 Nov 2026 21:57:31 GMT",
+          "via": "1.1 varnish",
+          "x-served-by": "cache-chi-kmdw8640076-CHI",
+          "x-cache": "HIT",
+          "x-cache-hits": "1",
+          "x-timer": "S1796075852.787033,VS0,VE1",
+          "vary": "Authorization,Accept-Encoding",
+          "access-control-allow-origin": "*",
+          "cross-origin-resource-policy": "cross-origin",
+          "x-fastly-request-id": "438208c5b8195cbcc410cc2dac27221d675e3095",
+          "expires": "Mon, 30 Nov 2026 22:02:31 GMT",
+          "source-age": "6"
+        },
+        "bytes": 368,
+        "sha256": "41d342f51dbb1d3394580ca8fe3133b858bd5db4277da6b5635956b4e4e50aef",
+        "gitBlob": "28dc1d531bae7932b003e39ba56dc2ac43b14361",
+        "data": {
+          "schema": 1,
+          "version": "6.0.46",
+          "platform": "win32",
+          "arch": "x64",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/Mouse-Browser-6.0.46-Windows-x64.exe",
+          "size": 114883735,
+          "digest": "sha256:28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+          "publishedAt": "2026-11-29T15:04:04Z"
+        }
+      },
+      "linux": {
+        "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json",
+        "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json",
+        "status": 200,
+        "headers": {
+          "connection": "close",
+          "content-length": "945",
+          "cache-control": "max-age=300",
+          "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+          "content-type": "text/plain; charset=utf-8",
+          "etag": "\"d6debe5f8aa08a0438172b7b4305d22bc0d93a8cc9a086d2e01f3897827a45a8\"",
+          "strict-transport-security": "max-age=31536000",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "deny",
+          "x-xss-protection": "1; mode=block",
+          "x-github-request-id": "ED02:3ACA54:5CB25:7721D:6B0DF145",
+          "x-github-edge-region": "iad",
+          "accept-ranges": "bytes",
+          "date": "Mon, 30 Nov 2026 21:57:31 GMT",
+          "via": "1.1 varnish",
+          "x-served-by": "cache-chi-kmdw8640040-CHI",
+          "x-cache": "HIT",
+          "x-cache-hits": "1",
+          "x-timer": "S1796075852.828384,VS0,VE1",
+          "vary": "Authorization,Accept-Encoding",
+          "access-control-allow-origin": "*",
+          "cross-origin-resource-policy": "cross-origin",
+          "x-fastly-request-id": "9ff58409e2a25136d23e2b61f60f649860987106",
+          "expires": "Mon, 30 Nov 2026 22:02:31 GMT",
+          "source-age": "6"
+        },
+        "bytes": 945,
+        "sha256": "9050339d31fcfee0a4af3a40c08e75ce73932603e3c003ba13f0d273ee292306",
+        "gitBlob": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+        "data": {
+          "schema": 1,
+          "version": "6.0.42",
+          "platform": "linux",
+          "arch": "x64",
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "size": 128892006,
+          "digest": "sha256:47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde",
+          "packages": {
+            "appimage": {
+              "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+              "size": 128892006,
+              "digest": "sha256:47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+            },
+            "deb": {
+              "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.deb",
+              "size": 101442060,
+              "digest": "sha256:053c32bfc70d61256cd70f5d2988b2ac0d0c88fa0f25cf44389801264770e2ad"
+            }
+          },
+          "publishedAt": "2026-11-27T10:10:16Z"
+        }
+      }
+    }
+  },
+  "windowsLinuxRecordsAndFeedsPreserved": true,
+  "downloadedInstallerNames": [
+    "Mouse-Browser-6.0.49-mac-arm64.dmg"
+  ],
+  "upstreamDmg": {
+    "status": "verified_by_this_job_publisher_full_get",
+    "proof": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+      "bytes": 146941297,
+      "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+      "anonymousFullGet": true
+    },
+    "repeatedDownload": false
+  },
+  "finishedAt": "2026-11-30T21:57:31.842174Z"
+}

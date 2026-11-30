@@ -1,0 +1,67 @@
+{
+  "pass": true,
+  "publisherCommit": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+  "publisherRun": 46521646140,
+  "publisherAttempt": 1,
+  "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+  "sourceRun": 46511186951,
+  "sourceAttempt": 3,
+  "pinSHA256": "51c86d4a216311fa1fcc356e3b0acd860071021ada684d38e03b0c00874a3b07",
+  "receiptArtifact": {
+    "id": 15426579615,
+    "bytes": 3942552,
+    "sha256": "952685bb846f671a85509ffe7b437f21807fd54724ea169b624df8d46bbbf402"
+  },
+  "receiptSHA256": "a832e956c52ff03951a7abd329038c722cb36d17052155ff5854ba3db774bb0b",
+  "publicReceiptSHA256": "da7603b4a2bd1b555932094620577ebce8abce9b946d65cb472d084d98189932",
+  "servicesReady": true,
+  "channelActivated": true,
+  "channelCommit": "ad5a2399027135194085c60608bb0384c7e76054",
+  "channelBlob": "c59a1835426bacf00d5e32f61b3452f4d2f0fb26",
+  "channelSHA256": "7d6179f17423703b373714686366b2eea8d437b76441442690728f6886c47fc4",
+  "releaseId": 463994420,
+  "releaseURL": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.49-arm64",
+  "publicWebsiteVerified": true,
+  "publicVerificationFinishedAt": "2026-11-30T21:57:31.842174Z",
+  "publicDMG": {
+    "url": "https://mouse.black/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+    "bytes": 146941297,
+    "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+    "headStatus": 200,
+    "rangeStatus": 206,
+    "fullGetStatus": 200
+  },
+  "redirects": false,
+  "pages": [
+    "https://mouse.black/",
+    "https://mouse.black/ru/",
+    "https://mouse.black/en/"
+  ],
+  "currentScriptVerified": true,
+  "catalogBeforeAfterIdentical": true,
+  "catalogSHA256": "f87cc101fccbb29c3f8562010f17bf829334bf6f6ecc074adec9a27070d56df6",
+  "windowsLinuxRecordsAndFeedsPreserved": true,
+  "retainedPlatforms": {
+    "windows": {
+      "platform": "windows",
+      "version": "6.0.46",
+      "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+      "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+      "size": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+    },
+    "linux": {
+      "platform": "linux",
+      "version": "6.0.42",
+      "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "size": 128892006,
+      "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+    }
+  },
+  "rawBoundReportsMatchedExistingMacEvidence": 139,
+  "embeddedEvidenceArchivesMatchFinalPins": true,
+  "installerBytesDownloadedDuringLocalInspection": 0,
+  "fullAcceptance": false,
+  "physicalPhoneVerified": false
+}

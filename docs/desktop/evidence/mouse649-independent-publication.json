@@ -1,0 +1,384 @@
+{
+  "actualPublicURLs": {
+    "catalog": "https://mouse.black/downloads.json",
+    "channel": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+    "githubInstaller": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+    "release": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.49-arm64",
+    "websiteInstaller": "https://mouse.black/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg"
+  },
+  "baseline": {
+    "bytes": 10873,
+    "file": "/home/agent/mouse49-prepublication-lease.json",
+    "publisher": "95307cffbd74aa4d5d917420e172a49e81a36c05",
+    "sha256": "389b6056b04e7f5ffe88484140be1e4c7398b58ef05c7dff50156ffaafcba576"
+  },
+  "checks": {
+    "all27ProtectedIdentitiesUnchanged": true,
+    "mac48ReleaseAndAll5AssetMetadataUnchanged": true,
+    "mac48TagUnchanged": true,
+    "mac49All5AssetMetadataMatchPinnedPayload": true,
+    "mac49FeedMatchesExactCandidate": true,
+    "metadataGETsHaveNoRedirects": true,
+    "publicMacChannel49Matches": true,
+    "publicWebsiteCatalog49Matches": true,
+    "publicWindows46Linux42MetadataUnchanged": true
+  },
+  "externalMutationsPerformed": false,
+  "feedCommit": {
+    "parents": [
+      "025f6597471b72532e0fec4bd09cd6ad373b6903"
+    ],
+    "sha": "ad5a2399027135194085c60608bb0384c7e76054"
+  },
+  "fullAcceptance": false,
+  "installerDownloadsPerformed": 0,
+  "limits": [
+    "No installer bytes downloaded in this independent metadata/preservation review.",
+    "Mandatory full public installer verification is owned by publisher workflow; its receipt is reviewed separately.",
+    "No physical-phone or full-acceptance claim."
+  ],
+  "mac48": {
+    "release": {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.dmg",
+          "created_at": "2026-11-30T15:39:05Z",
+          "digest": "sha256:e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+          "id": 813305520,
+          "name": "Mouse-Browser-6.0.48-mac-arm64.dmg",
+          "size": 140972094,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T15:39:10Z"
+        },
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Mouse-Browser-6.0.48-mac-arm64.zip",
+          "created_at": "2026-11-30T15:39:10Z",
+          "digest": "sha256:e6351cb1f7196f853e6b68446c2ddfc417d026a584e1a15cd4666fec281448d9",
+          "id": 813305784,
+          "name": "Mouse-Browser-6.0.48-mac-arm64.zip",
+          "size": 141026138,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T15:39:16Z"
+        },
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/mouse-build.json",
+          "created_at": "2026-11-30T15:39:23Z",
+          "digest": "sha256:23001e84a74bad9b528414af5549a203384527a18ffd8556281edb35c7f10f1e",
+          "id": 813306759,
+          "name": "mouse-build.json",
+          "size": 5766,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T15:39:24Z"
+        },
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/Quadro-Browser-6.0.48-mac-arm64.dmg",
+          "created_at": "2026-11-30T15:39:16Z",
+          "digest": "sha256:e03311903c82b09f43cb75a4fe4a818303116ce9ce8647a837381d5232d7849c",
+          "id": 813306207,
+          "name": "Quadro-Browser-6.0.48-mac-arm64.dmg",
+          "size": 140972094,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T15:39:22Z"
+        },
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.48-arm64/SHA256SUMS.txt",
+          "created_at": "2026-11-30T15:39:23Z",
+          "digest": "sha256:85607bde20442815068587e21acb1f77a12e47373b1d3160ef4ce78e65862e5f",
+          "id": 813306697,
+          "name": "SHA256SUMS.txt",
+          "size": 304,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T15:39:23Z"
+        }
+      ],
+      "body": "Предварительное обновление Port по прямому запросу владельца от30.11.2026.\n\nНеизменённые DMG и ZIP из source `3cd1efb98a71fbb8e80061a088b114afc537b918`, [source run 46448358437](https://github.com/jeep-jim/OSMINOG/actions/runs/46448358437), attempt 1, native job 141952842949, runner `macos-26`, workflow `.github/workflows/mouse-macos-port48-alternate.yml`, artifact 15394207357. Перед публикацией проверяются успешный исходный Mac CI, точная привязка пакета к source/run/attempt, SHA/размер каждого файла и полная публичная загрузка DMG.\n\nИзменения:\n- Android: обычный QR открывает локальную страницу для установки или открытия Port; соединение по одной сети Wi-Fi, без USB и режима разработчика.\n- Экран Android передаётся после сравнения кода на двух устройствах и системного разрешения Android. Этот новый способ пока поддерживает просмотр без звука и управления касаниями.\n- Port: компактный интерфейс, видимые подписи кнопок, подсказки и повторное подключение с сообщением о причине остановки.\n- Светлая и тёмная тема применяются к окну Port и его кнопкам; приложение Android и страница подключения следуют системной теме телефона.\n- Получение окон Mac выполняется только в отдельном разделе; его ошибка больше не мешает основному подключению Android.\n- iPhone: кнопка открытия системного «Видеоповтора iPhone» Apple с условиями доступности. Прямой QR и встроенная трансляция iPhone этим выпуском не реализованы.\n- Подсказка исправления раскладки сохраняется при продолжении ввода, обновляется без мигания и остаётся до явного действия пользователя или смены документа.\n\nПолная свежая publisher-приёмка macOS26 и подключение физических телефонов владельца этим выпуском не подтверждены. `fullAcceptance: false`, `physicalPhoneVerified: false`. Успешная сборка не доказывает подключение конкретного телефона. Требуемые разрешения устройства остаются явными.\n\nMac arm64, ad-hoc подпись, без Developer ID/нотариализации. Prerelease. Используются новый тег `quadro-macos-v6.0.48-arm64` и существующий Mac feed. Релиз47 и данные профиля не заменяются или не удаляются; Windows/Linux не меняются. DMG alias `Quadro-Browser` побайтно совпадает с Mouse DMG. `mouse-build.json` сохранён из source artifact; checksum-файл дополнен alias, исходный файл и hash сохраняются в provenance receipt.\n",
+      "draft": false,
+      "id": 463577473,
+      "name": "Mouse 6.0.48 — исправления Port по запросу владельца",
+      "prerelease": true,
+      "published_at": "2026-11-30T15:39:25Z",
+      "tag_name": "quadro-macos-v6.0.48-arm64",
+      "target_commitish": "2063ae63eb8526beb67e8d7902617d6d5066b2e5"
+    },
+    "tagObject": {
+      "sha": "2063ae63eb8526beb67e8d7902617d6d5066b2e5",
+      "type": "commit",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/2063ae63eb8526beb67e8d7902617d6d5066b2e5"
+    }
+  },
+  "mac49": {
+    "feed": {
+      "bytes": 503,
+      "data": {
+        "arch": "arm64",
+        "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+        "fullAcceptance": false,
+        "platform": "darwin",
+        "prerelease": true,
+        "publishedAt": "2026-11-30T21:55:53Z",
+        "schema": 1,
+        "size": 146941297,
+        "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+        "sourceRun": 46511186951,
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+        "version": "6.0.49"
+      },
+      "sha256": "7d6179f17423703b373714686366b2eea8d437b76441442690728f6886c47fc4"
+    },
+    "feedBlob": "c59a1835426bacf00d5e32f61b3452f4d2f0fb26",
+    "release": {
+      "assets": [
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+          "created_at": "2026-11-30T21:55:32Z",
+          "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+          "id": 814612110,
+          "name": "Mouse-Browser-6.0.49-mac-arm64.dmg",
+          "size": 146941297,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T21:55:37Z"
+        },
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.zip",
+          "created_at": "2026-11-30T21:55:38Z",
+          "digest": "sha256:8a993314325ed7e4ad28969a63eb37558e7b493936e8e8826a69e1873249da6f",
+          "id": 814612347,
+          "name": "Mouse-Browser-6.0.49-mac-arm64.zip",
+          "size": 146991571,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T21:55:43Z"
+        },
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/mouse-build.json",
+          "created_at": "2026-11-30T21:55:50Z",
+          "digest": "sha256:3606df24bc2c211175c6710cdc9d08dab35a9e4375bd1b6677f5fb8768065364",
+          "id": 814612860,
+          "name": "mouse-build.json",
+          "size": 31703,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T21:55:50Z"
+        },
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Quadro-Browser-6.0.49-mac-arm64.dmg",
+          "created_at": "2026-11-30T21:55:44Z",
+          "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+          "id": 814612622,
+          "name": "Quadro-Browser-6.0.49-mac-arm64.dmg",
+          "size": 146941297,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T21:55:49Z"
+        },
+        {
+          "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/SHA256SUMS.txt",
+          "created_at": "2026-11-30T21:55:49Z",
+          "digest": "sha256:00b010a9b9fa390a7e410dc6c9d144cf0282a91e6a12edd7b4afb2951067cc68",
+          "id": 814612828,
+          "name": "SHA256SUMS.txt",
+          "size": 304,
+          "state": "uploaded",
+          "updated_at": "2026-11-30T21:55:49Z"
+        }
+      ],
+      "body": "Предварительное обновление Port по прямому запросу владельца от30.11.2026.\n\nНеизменённые DMG и ZIP из source `2655fa436040da62b4a1fde501c3be131b3040c9`, [source run 46511186951](https://github.com/jeep-jim/OSMINOG/actions/runs/46511186951), attempt 3, native job 142198191495, runner `macos-26`, workflow `.github/workflows/mouse-macos-port49.yml`, artifact 15427660982. Перед публикацией проверяются успешный исходный Mac CI, точная привязка пакета к source/run/attempt, SHA/размер каждого файла и полная публичная загрузка DMG. Отдельные закреплённые Android и Mac evidence artifacts повторно проверяются по сырым данным: native scrcpy при выключенном дисплее, русский текст и emoji, живой drag, восстановление дисплея, настоящий Node→Chromium WebRTC без перекодирования H.264, direct UI и сохранённые companion/update проверки.\n\nИзменения:\n- Основной Android-путь через scrcpy: экран телефона в обычной перемещаемой и изменяемой по размеру плитке Mouse, без постоянных верхней и нижней полос.\n- Первое подключение с USB-разрешением, настройка Wi-Fi и сохранение подтверждённого телефона; повторное подключение из списка «Ваши телефоны». После перезагрузки телефона или изменения сети разрешение может потребоваться снова.\n- Управление физическим дисплеем через официальный протокол scrcpy: дисплей можно погасить, продолжая получать изображение и отправлять ввод. Это не снимает защитную блокировку Android.\n- Клики, удержание и движение мыши, свайпы, прокрутка, клавиши и Unicode, включая русский текст и emoji. Для Unicode используется буфер телефона; буфер Mac автоматически не читается.\n- Настоящий локальный WebRTC между Main-процессом и sandboxed renderer: исходный H.264 передаётся по DataChannel и декодируется WebCodecs без повторного кодирования.\n- Сохранён отдельный QR-компаньон с явным разрешением управления и включённым дисплеем. Исправлено продолжение старого видеопотока после быстрой блокировки; проверяются новые кадры после возобновления.\n- iPhone остаётся отдельным путём: Mouse открывает системный «Видеоповтор iPhone». Встроенное в плитку управление iOS и Swift-компаньон не объявлены реализованными.\n- Проверки выполнены на Android API35 эмуляторе и нативном Mac arm64. Физические телефоны владельца и полный объём звука, звонков и уведомлений этим предварительным выпуском не приняты.\n\nПолная свежая publisher-приёмка macOS26 и подключение физических телефонов владельца этим выпуском не подтверждены. `fullAcceptance: false`, `physicalPhoneVerified: false`. Успешная сборка не доказывает подключение конкретного телефона. Требуемые разрешения устройства остаются явными.\n\nMac arm64, ad-hoc подпись, без Developer ID/нотариализации. Prerelease. Используются новый тег `quadro-macos-v6.0.49-arm64` и существующий Mac feed. Релиз48 и данные профиля не заменяются или не удаляются; Windows/Linux не меняются. DMG alias `Quadro-Browser` побайтно совпадает с Mouse DMG. `mouse-build.json` сохранён из source artifact; checksum-файл дополнен alias, исходный файл и hash сохраняются в provenance receipt.\n",
+      "draft": false,
+      "id": 463994420,
+      "name": "Mouse 6.0.49 — управление Android по запросу владельца",
+      "prerelease": true,
+      "published_at": "2026-11-30T21:55:53Z",
+      "tag_name": "quadro-macos-v6.0.49-arm64",
+      "target_commitish": "025f6597471b72532e0fec4bd09cd6ad373b6903"
+    },
+    "tagObject": {
+      "sha": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+      "type": "commit",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/025f6597471b72532e0fec4bd09cd6ad373b6903"
+    }
+  },
+  "observedAt": "2026-11-30 21:57:47 UTC",
+  "physicalPhoneVerified": false,
+  "pin": {
+    "attempt": 3,
+    "bytes": 4253,
+    "run": 46511186951,
+    "sha256": "51c86d4a216311fa1fcc356e3b0acd860071021ada684d38e03b0c00874a3b07",
+    "source": "2655fa436040da62b4a1fde501c3be131b3040c9"
+  },
+  "protected": {
+    "channels/README.md": "3c4c74f8622b6103a9b01cb4366ad09561773bc8",
+    "channels/android-vision/dev.json": "14738534250fb48813ecb0181a921aadc0d21505",
+    "channels/beta/android.json": "23f1f1e87465af819f01723835c617e3452c80cd",
+    "channels/beta/chrome-extension.json": "9c8a9bb86a3b4a91ff6b6a5ae357b8416f21a9b0",
+    "channels/beta/ios.json": "5aee0cb7d007f32b2e5cd918bd1bd9ce66cd8ea7",
+    "channels/beta/macos.json": "17a7d28ddf62db36ac922839307283b5e4a6f02b",
+    "channels/beta/web-pwa.json": "4b2b5843fe5a70b20b90947fa28e828ac50f4beb",
+    "channels/beta/windows.json": "e2ebf00ac4c0ec5b5a8e2ab666c22bed448d07ee",
+    "channels/desktop-light/dev.json": "38c0089fb7e9fee6ca56c3e3336dca43b4b62a1c",
+    "channels/dev/android.json": "dd1aa996d3e20ac039e5f3427da436b1c1018f21",
+    "channels/dev/chrome-extension.json": "941b594a104fb179234fbf174c13bd6448608359",
+    "channels/dev/ios.json": "5a51d2f0d01a1a6b5800f74c8706a7581748d8cb",
+    "channels/dev/macos.json": "396b9d5a73064b208ca25894b1cb4b809950e640",
+    "channels/dev/web-pwa.json": "a588522f90cf1df7b728b717ce03a226c8b2c0a6",
+    "channels/dev/windows.json": "11de1ab897532f79fb623593798aa750317637a5",
+    "channels/stable/android.json": "2239d1545406089adca19909dc5a432c6eb5be06",
+    "channels/stable/chrome-extension.json": "029953ad55147faee2379f2f2922055f37d84819",
+    "channels/stable/ios.json": "993bd6a49e7c2e454260d1155088dd5836e1f75a",
+    "channels/stable/macos.json": "ced4e178b39cc19d7737849c9ff2da1a491c990d",
+    "channels/stable/web-pwa.json": "06c70d7a07196672c4a3eda90500c52d34eda7f1",
+    "channels/stable/windows.json": "93146fd0cdab7dddf9a8da18a144e51079995bea",
+    "platforms": "253ac99aef09d11d10e667664affc0f2136938b5",
+    "platforms/linux": "3ca7ebf0a5d25e44e13448f401a4170323251acf",
+    "platforms/linux/mouse-x64/latest.json": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+    "platforms/windows": "a0213542a1ad33e2ccb767cf86a8611ff888572b",
+    "platforms/windows/mouse-x64/latest.json": "28dc1d531bae7932b003e39ba56dc2ac43b14361",
+    "registry.json": "559af7cf5589dbbd7ef5d700341a93ac7e7caea8"
+  },
+  "publicMetadata": {
+    "metadataGetsOnly": true,
+    "observedAt": "2026-11-30T21:57:27.080832+00:00",
+    "responses": [
+      {
+        "bytes": 763,
+        "data": {
+          "files": [
+            {
+              "filename": "Mouse-Browser-6.0.49-mac-arm64.dmg",
+              "platform": "macos",
+              "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+              "size": 146941297,
+              "url": "/downloads/Mouse-Browser-6.0.49-mac-arm64.dmg",
+              "version": "6.0.49"
+            },
+            {
+              "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+              "platform": "windows",
+              "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+              "size": 114883735,
+              "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+              "version": "6.0.46"
+            },
+            {
+              "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+              "platform": "linux",
+              "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde",
+              "size": 128892006,
+              "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+              "version": "6.0.42"
+            }
+          ],
+          "schema": 1,
+          "version": "6.0.49"
+        },
+        "finalUrl": "https://mouse.black/downloads.json",
+        "headers": {
+          "Cache-Control": "no-cache",
+          "Content-Type": "application/json",
+          "ETag": "\"6b0df12e-2fb\"",
+          "Last-Modified": "Mon, 30 Nov 2026 21:57:02 GMT"
+        },
+        "method": "GET",
+        "status": 200,
+        "url": "https://mouse.black/downloads.json"
+      },
+      {
+        "bytes": 503,
+        "data": {
+          "arch": "arm64",
+          "digest": "sha256:d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+          "fullAcceptance": false,
+          "platform": "darwin",
+          "prerelease": true,
+          "publishedAt": "2026-11-30T21:55:53Z",
+          "schema": 1,
+          "size": 146941297,
+          "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+          "sourceRun": 46511186951,
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+          "version": "6.0.49"
+        },
+        "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json",
+        "headers": {
+          "Cache-Control": "max-age=300",
+          "Content-Type": "text/plain; charset=utf-8",
+          "ETag": "\"6beb81bddb77a595a794b2f4f30dfdf5b4d58786b6947b0a69f459c1f7a69082\"",
+          "Last-Modified": null
+        },
+        "method": "GET",
+        "status": 200,
+        "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/macos-arm64.json"
+      },
+      {
+        "bytes": 368,
+        "data": {
+          "arch": "x64",
+          "digest": "sha256:28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808",
+          "platform": "win32",
+          "publishedAt": "2026-11-29T15:04:04Z",
+          "schema": 1,
+          "size": 114883735,
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.46-x64/Mouse-Browser-6.0.46-Windows-x64.exe",
+          "version": "6.0.46"
+        },
+        "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json",
+        "headers": {
+          "Cache-Control": "max-age=300",
+          "Content-Type": "text/plain; charset=utf-8",
+          "ETag": "\"e962887c7d175fa7c796737831fdb1cd0b222f6b55fa415256118b6b50c1ce89\"",
+          "Last-Modified": null
+        },
+        "method": "GET",
+        "status": 200,
+        "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/windows/mouse-x64/latest.json"
+      },
+      {
+        "bytes": 945,
+        "data": {
+          "arch": "x64",
+          "digest": "sha256:47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde",
+          "packages": {
+            "appimage": {
+              "digest": "sha256:47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde",
+              "size": 128892006,
+              "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.AppImage"
+            },
+            "deb": {
+              "digest": "sha256:053c32bfc70d61256cd70f5d2988b2ac0d0c88fa0f25cf44389801264770e2ad",
+              "size": 101442060,
+              "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.deb"
+            }
+          },
+          "platform": "linux",
+          "publishedAt": "2026-11-27T10:10:16Z",
+          "schema": 1,
+          "size": 128892006,
+          "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "version": "6.0.42"
+        },
+        "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json",
+        "headers": {
+          "Cache-Control": "max-age=300",
+          "Content-Type": "text/plain; charset=utf-8",
+          "ETag": "\"d6debe5f8aa08a0438172b7b4305d22bc0d93a8cc9a086d2e01f3897827a45a8\"",
+          "Last-Modified": null
+        },
+        "method": "GET",
+        "status": 200,
+        "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/platforms/linux/mouse-x64/latest.json"
+      }
+    ]
+  },
+  "publisher": {
+    "attempt": 1,
+    "commit": "025f6597471b72532e0fec4bd09cd6ad373b6903",
+    "conclusion": "success",
+    "run": 46521646140,
+    "status": "completed"
+  },
+  "releasesMain": "ad5a2399027135194085c60608bb0384c7e76054",
+  "schema": 1,
+  "scope": "independent-postpublication-preservation-and-public-metadata",
+  "tree": {
+    "entries": 5599,
+    "sha": "ad5a2399027135194085c60608bb0384c7e76054",
+    "truncated": false
+  }
+}

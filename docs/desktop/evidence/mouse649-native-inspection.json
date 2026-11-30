@@ -1,0 +1,129 @@
+{
+  "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+  "runId": 46511186951,
+  "runAttempt": 3,
+  "artifactId": 15424794877,
+  "zipBytes": 1022215,
+  "zipSha256": "f1fb3dc4e125c1b59047dec914e4ffd4f4e23b9610ee42e389b4c3821a40dc76",
+  "verified": {
+    "native": {
+      "checks": 10,
+      "rawFilesVerified": 58,
+      "sourceFilesVerified": 12
+    },
+    "scrcpy": {
+      "checks": 16,
+      "rawFilesVerified": 50,
+      "sourceFilesVerified": 9
+    }
+  },
+  "rawSummaryStateEquality": true,
+  "historyEntries": 44,
+  "lockObservation": {
+    "status": "connected",
+    "failureCode": "unclassified",
+    "companion": {
+      "status": "ready"
+    },
+    "control": {
+      "available": true,
+      "consent": true,
+      "enabled": false,
+      "locked": true,
+      "screenReady": false,
+      "needsScreenPermission": false,
+      "keepAwake": false
+    },
+    "screen": {
+      "state": "locked",
+      "needsPermission": false
+    },
+    "frame": {
+      "width": 608,
+      "height": 1080
+    },
+    "frames": 487
+  },
+  "lockAtMs": 82090,
+  "resumeObservation": {
+    "status": "connected",
+    "failureCode": "unclassified",
+    "companion": {
+      "status": "ready"
+    },
+    "control": {
+      "available": true,
+      "consent": true,
+      "enabled": true,
+      "locked": false,
+      "screenReady": true,
+      "needsScreenPermission": false,
+      "keepAwake": false
+    },
+    "screen": {
+      "state": "streaming",
+      "needsPermission": false
+    },
+    "frame": {
+      "width": 608,
+      "height": 1080
+    },
+    "frames": 491
+  },
+  "resumeAtMs": 83409,
+  "freshFramesBeforeRemoteTap": 4,
+  "finalPeerState": {
+    "status": "connected",
+    "failureCode": "unclassified",
+    "companion": {
+      "status": "ready"
+    },
+    "control": {
+      "available": true,
+      "consent": true,
+      "enabled": true,
+      "locked": false,
+      "screenReady": true,
+      "needsScreenPermission": false,
+      "keepAwake": false
+    },
+    "screen": {
+      "state": "streaming",
+      "needsPermission": false
+    },
+    "frame": {
+      "width": 608,
+      "height": 1080
+    },
+    "frames": 543
+  },
+  "nativeFinalTapCount": "TAPS=2",
+  "resumeRequiredNewSystemPermission": false,
+  "snapshotLogPresentLiveLogExcluded": true,
+  "sessionDiagnostics": {
+    "currentPid": 4822,
+    "sessionLogScope": "owned-process-ids",
+    "sessions": [
+      {
+        "pid": 4822,
+        "records": []
+      }
+    ],
+    "processExits": [
+      {
+        "timestampDeviceLocal": "2026-11-30 21:36:29.366",
+        "pid": 4416,
+        "process": "black.mouse.port",
+        "reason": 10,
+        "subreason": 21,
+        "status": 0
+      }
+    ]
+  },
+  "scrcpyTextReadback": {
+    "typed": "Mouse49 Привет 🐭🙂!",
+    "afterBackspace": "Mouse49 Привет 🐭🙂"
+  },
+  "androidBuildFingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+  "androidRelease": "15"
+}
