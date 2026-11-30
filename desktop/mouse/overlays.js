@@ -102,7 +102,10 @@ globalThis.createMouseOverlays=({N,restore,error,prepare})=>{
   await show(chooser);(search||chooser.querySelector('[aria-selected=true]'))?.focus();
   }finally{chooserOpening=false;}
  }
- document.addEventListener('pointerdown',e=>{if(e.button===0&&e.target instanceof HTMLSelectElement){e.preventDefault();void choose(e.target).catch(e=>error(e.message));}},true);
+ // Suppress the native popup on press, but wait for the completed activation.
+ // Opening a modal before pointerup can retarget the original click to BODY.
+ document.addEventListener('pointerdown',e=>{if(e.button===0&&e.target instanceof HTMLSelectElement)e.preventDefault();},true);
+ document.addEventListener('click',e=>{if(e.button===0&&e.target instanceof HTMLSelectElement){e.preventDefault();void choose(e.target).catch(e=>error(e.message));}},true);
  document.addEventListener('keydown',e=>{if(e.target instanceof HTMLSelectElement&&[' ','Enter','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();void choose(e.target).catch(e=>error(e.message));}},true);
  return{show,active,choose,sync:()=>publish(true)};
 };
