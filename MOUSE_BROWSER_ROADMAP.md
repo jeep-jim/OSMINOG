@@ -20,6 +20,10 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
+## Сейчас — Порт, только Mac
+
+[Спецификация](docs/desktop/2026-11-30-port-macos-core.md). Сначала1a: сеанс видео выбранного окна приёмника, окно в сетке, сворачивание вниз; меню Android/iPhone с настоящим ADB QR и примером сетки справа. Pair не равен видео. Управление, звонки/уведомления и правая панель — ядро1b; clipboard/files/links/ИИ — этап2. Без автозахвата/private/lock и выдуманных показателей. 46 не перепубликовывать; native phone acceptance ещё требуется.
+
 ## Выпуск46 — завершён
 
 [Задание/6FAIL](docs/desktop/2026-11-29-mouse646-account-flash-polish.md), [прогресс](docs/desktop/evidence/mouse646-publication-progress.json), [итоговый отчёт](docs/desktop/2026-11-30-mouse646-macos-windows-release.md).
@@ -37,8 +41,4 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Уже выпущенный45
 
-[Полный отчёт45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md), [машинные результаты](docs/desktop/evidence/mouse645-public-release.json), [публичные файлы](docs/desktop/evidence/mouse645-public-downloads.json).
-
-Source `457566a0c8776f9f8d745d6321fc8add4004a5a5`, merge `4546fcc947d303659b853a932f53a4b091560238`. [Mac source](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264725) PASS; [Windows source](https://github.com/jeep-jim/OSMINOG/actions/runs/46223264767) primary/modern PASS; [Flash](https://github.com/jeep-jim/OSMINOG/actions/runs/46223260523)6 jobs PASS.
-
-Publisher merge `a502bc997045a0806fef986f8cfa48a5a0b3c334`. [Mac publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227679217), [Windows publish](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46227678109) SUCCESS. Public gate29.11 в12:49:51KRAT: DMG/EXE size/SHA256, HEAD/GET200, Range206, feeds/catalog/pages matchMac45/Win45/Linux42. На этом gate предыдущие пакеты были неизменны;46 ещё не был опубликован.
+[Полный отчёт45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md), [машинные результаты](docs/desktop/evidence/mouse645-public-release.json), [публичные файлы](docs/desktop/evidence/mouse645-public-downloads.json). Source457566a/merge4546fcc, publishera502bc9: Mac/Windows native и publication SUCCESS; public29.11 12:49:51KRAT PASS. Полные SHA, runs и ограничения — в отчёте.

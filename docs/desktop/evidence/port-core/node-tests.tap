@@ -1,0 +1,642 @@
+TAP version 13
+# Subtest: documents use the ordinary tab bank without allocating WebContents and keep their desk while edited
+ok 1 - documents use the ordinary tab bank without allocating WebContents and keep their desk while edited
+  ---
+  duration_ms: 58.792141
+  type: 'test'
+  ...
+# Subtest: ordinary tab close honors cancel, cancelled Save As and successful save before release
+ok 2 - ordinary tab close honors cancel, cancelled Save As and successful save before release
+  ---
+  duration_ms: 34.330032
+  type: 'test'
+  ...
+# Subtest: cancelled pane removal leaves both layout and dirty document intact, including inactive-desk preview close
+ok 3 - cancelled pane removal leaves both layout and dirty document intact, including inactive-desk preview close
+  ---
+  duration_ms: 15.636242
+  type: 'test'
+  ...
+# Subtest: document navigation validates first, preserves cancellation and replaces the same tab ID after discard
+ok 4 - document navigation validates first, preserves cancellation and replaces the same tab ID after discard
+  ---
+  duration_ms: 8.307013
+  type: 'test'
+  ...
+# Subtest: privacy clearing removes document descriptors and disposing removes subscriptions
+ok 5 - privacy clearing removes document descriptors and disposing removes subscriptions
+  ---
+  duration_ms: 7.08216
+  type: 'test'
+  ...
+# Subtest: dirty release cannot bypass the ordinary tab close guard
+ok 6 - dirty release cannot bypass the ordinary tab close guard
+  ---
+  duration_ms: 11.350381
+  type: 'test'
+  ...
+# Subtest: typing keeps stale-write generations without repeating unchanged browser tab metadata
+ok 7 - typing keeps stale-write generations without repeating unchanged browser tab metadata
+  ---
+  duration_ms: 9.23294
+  type: 'test'
+  ...
+# Subtest: QR exists only after actual adb version and mDNS checks; state copies cannot mutate the session
+ok 8 - QR exists only after actual adb version and mDNS checks; state copies cannot mutate the session
+  ---
+  duration_ms: 39.840676
+  type: 'test'
+  ...
+# Subtest: missing adb never yields a dummy QR or attempts PATH lookup, install, server reset, or TCP downgrade
+ok 9 - missing adb never yields a dummy QR or attempts PATH lookup, install, server reset, or TCP downgrade
+  ---
+  duration_ms: 5.222665
+  type: 'test'
+  ...
+# Subtest: selected adb is explicit and absolute; invalid selection never falls back to another executable
+    # Subtest: "adb"
+    ok 1 - "adb"
+      ---
+      duration_ms: 3.634426
+      type: 'test'
+      ...
+    # Subtest: "/bin/sh"
+    ok 2 - "/bin/sh"
+      ---
+      duration_ms: 1.282308
+      type: 'test'
+      ...
+    # Subtest: "/tmp/adb\\n"
+    ok 3 - "/tmp/adb\\n"
+      ---
+      duration_ms: 1.076268
+      type: 'test'
+      ...
+    # Subtest: ""
+    ok 4 - ""
+      ---
+      duration_ms: 0.89562
+      type: 'test'
+      ...
+    # Subtest: "$(echo secret)/adb"
+    ok 5 - "$(echo secret)/adb"
+      ---
+      duration_ms: 1.0619
+      type: 'test'
+      ...
+    # Subtest: an explicitly selected executable may have spaces in its absolute path
+    ok 6 - an explicitly selected executable may have spaces in its absolute path
+      ---
+      duration_ms: 2.258649
+      type: 'test'
+      ...
+    1..6
+ok 10 - selected adb is explicit and absolute; invalid selection never falls back to another executable
+  ---
+  duration_ms: 11.688982
+  type: 'test'
+  ...
+# Subtest: unrecognized/old adb and unavailable mDNS are fail closed before displaying a credential
+    # Subtest: unrecognized executable
+    ok 1 - unrecognized executable
+      ---
+      duration_ms: 1.474937
+      type: 'test'
+      ...
+    # Subtest: old adb
+    ok 2 - old adb
+      ---
+      duration_ms: 8.232485
+      type: 'test'
+      ...
+    # Subtest: mdns nonzero
+    ok 3 - mdns nonzero
+      ---
+      duration_ms: 1.0872
+      type: 'test'
+      ...
+    # Subtest: mdns disabled
+    ok 4 - mdns disabled
+      ---
+      duration_ms: 1.424803
+      type: 'test'
+      ...
+    # Subtest: missing mdns proof
+    ok 5 - missing mdns proof
+      ---
+      duration_ms: 2.521803
+      type: 'test'
+      ...
+    1..5
+ok 11 - unrecognized/old adb and unavailable mDNS are fail closed before displaying a credential
+  ---
+  duration_ms: 15.845368
+  type: 'test'
+  ...
+# Subtest: only the exact unique pairing service receives the secret, on stdin; paired is not streaming
+ok 12 - only the exact unique pairing service receives the secret, on stdin; paired is not streaming
+  ---
+  duration_ms: 14.402897
+  type: 'test'
+  ...
+# Subtest: other phones, near-matching session names, and connect/legacy advertisements cannot cause pairing
+ok 13 - other phones, near-matching session names, and connect/legacy advertisements cannot cause pairing
+  ---
+  duration_ms: 10.497076
+  type: 'test'
+  ...
+# Subtest: invalid or ambiguous matching mDNS endpoints are rejected instead of being passed to adb
+    # Subtest: example.com:1234
+    ok 1 - example.com:1234
+      ---
+      duration_ms: 1.521622
+      type: 'test'
+      ...
+    # Subtest: 192.168.1.2:0
+    ok 2 - 192.168.1.2:0
+      ---
+      duration_ms: 1.916548
+      type: 'test'
+      ...
+    # Subtest: 192.168.1.2:65536
+    ok 3 - 192.168.1.2:65536
+      ---
+      duration_ms: 6.187656
+      type: 'test'
+      ...
+    # Subtest: 999.1.1.1:1234
+    ok 4 - 999.1.1.1:1234
+      ---
+      duration_ms: 29.646628
+      type: 'test'
+      ...
+    # Subtest: 0.0.0.0:1234
+    ok 5 - 0.0.0.0:1234
+      ---
+      duration_ms: 1.243956
+      type: 'test'
+      ...
+    # Subtest: 192.168.1.2:1234;echo
+    ok 6 - 192.168.1.2:1234;echo
+      ---
+      duration_ms: 1.734817
+      type: 'test'
+      ...
+    # Subtest: two addresses for one session
+    ok 7 - two addresses for one session
+      ---
+      duration_ms: 1.700279
+      type: 'test'
+      ...
+    # Subtest: bracketed IPv6 is an IP endpoint, not a shell expression
+    ok 8 - bracketed IPv6 is an IP endpoint, not a shell expression
+      ---
+      duration_ms: 4.374294
+      type: 'test'
+      ...
+    1..8
+ok 14 - invalid or ambiguous matching mDNS endpoints are rejected instead of being passed to adb
+  ---
+  duration_ms: 52.608032
+  type: 'test'
+  ...
+# Subtest: a zero exit without matching pairing confirmation cannot report paired, and raw failures never leak
+    # Subtest: empty
+    ok 1 - empty
+      ---
+      duration_ms: 6.100495
+      type: 'test'
+      ...
+    # Subtest: wrong-endpoint
+    ok 2 - wrong-endpoint
+      ---
+      duration_ms: 1.646159
+      type: 'test'
+      ...
+    # Subtest: nonzero
+    ok 3 - nonzero
+      ---
+      duration_ms: 1.701477
+      type: 'test'
+      ...
+    # Subtest: exception
+    ok 4 - exception
+      ---
+      duration_ms: 2.385232
+      type: 'test'
+      ...
+    1..4
+ok 15 - a zero exit without matching pairing confirmation cannot report paired, and raw failures never leak
+  ---
+  duration_ms: 12.687766
+  type: 'test'
+  ...
+# Subtest: TTL erases the QR and cancels polling without touching adb server or already paired transports
+ok 16 - TTL erases the QR and cancels polling without touching adb server or already paired transports
+  ---
+  duration_ms: 111.811318
+  type: 'test'
+  ...
+# Subtest: stop/private/lock/dispose erase credentials and cancel an in-flight pair; late success is ignored
+    # Subtest: stop
+    ok 1 - stop
+      ---
+      duration_ms: 5.088801
+      type: 'test'
+      ...
+    # Subtest: private
+    ok 2 - private
+      ---
+      duration_ms: 7.350465
+      type: 'test'
+      ...
+    # Subtest: lock
+    ok 3 - lock
+      ---
+      duration_ms: 3.812903
+      type: 'test'
+      ...
+    # Subtest: dispose
+    ok 4 - dispose
+      ---
+      duration_ms: 4.248923
+      type: 'test'
+      ...
+    1..4
+ok 17 - stop/private/lock/dispose erase credentials and cancel an in-flight pair; late success is ignored
+  ---
+  duration_ms: 23.14675
+  type: 'test'
+  ...
+# Subtest: cancelled async executable discovery and subprocess completion cannot resurrect a stopped or newer session
+    # Subtest: late filesystem result
+    ok 1 - late filesystem result
+      ---
+      duration_ms: 5.146348
+      type: 'test'
+      ...
+    # Subtest: old mdns result after a new session starts
+    ok 2 - old mdns result after a new session starts
+      ---
+      duration_ms: 5.93925
+      type: 'test'
+      ...
+    1..2
+ok 18 - cancelled async executable discovery and subprocess completion cannot resurrect a stopped or newer session
+  ---
+  duration_ms: 11.540299
+  type: 'test'
+  ...
+# Subtest: command deadlines/output limits stop owned children and clear QR, including a blocked pair
+    # Subtest: version timeout
+    ok 1 - version timeout
+      ---
+      duration_ms: 3.745275
+      type: 'test'
+      ...
+    # Subtest: mDNS timeout
+    ok 2 - mDNS timeout
+      ---
+      duration_ms: 1.225405
+      type: 'test'
+      ...
+    # Subtest: pair timeout
+    ok 3 - pair timeout
+      ---
+      duration_ms: 15.366672
+      type: 'test'
+      ...
+    # Subtest: stdout limit
+    ok 4 - stdout limit
+      ---
+      duration_ms: 4.808833
+      type: 'test'
+      ...
+    1..4
+ok 19 - command deadlines/output limits stop owned children and clear QR, including a blocked pair
+  ---
+  duration_ms: 28.99082
+  type: 'test'
+  ...
+# Subtest: expiration is checked after async completion even if the timer callback has not run yet
+ok 20 - expiration is checked after async completion even if the timer callback has not run yet
+  ---
+  duration_ms: 4.304536
+  type: 'test'
+  ...
+# Subtest: TTL also cancels a pairing that starts just before expiration; its own timeout cannot extend the QR
+ok 21 - TTL also cancels a pairing that starts just before expiration; its own timeout cannot extend the QR
+  ---
+  duration_ms: 19.175157
+  type: 'test'
+  ...
+# Subtest: an unavailable selected volume has a bounded check and cannot generate a QR after returning late
+ok 22 - an unavailable selected volume has a bounded check and cannot generate a QR after returning late
+  ---
+  duration_ms: 1.062336
+  type: 'test'
+  ...
+# Subtest: pipe errors, combined output overflow, and synchronous spawn failures remain redacted and bounded
+    # Subtest: stdout
+    ok 1 - stdout
+      ---
+      duration_ms: 32.082359
+      type: 'test'
+      ...
+    # Subtest: stderr
+    ok 2 - stderr
+      ---
+      duration_ms: 5.102902
+      type: 'test'
+      ...
+    # Subtest: stdin
+    ok 3 - stdin
+      ---
+      duration_ms: 6.201695
+      type: 'test'
+      ...
+    # Subtest: combined
+    ok 4 - combined
+      ---
+      duration_ms: 1.894866
+      type: 'test'
+      ...
+    # Subtest: synchronous spawn failure
+    ok 5 - synchronous spawn failure
+      ---
+      duration_ms: 4.195786
+      type: 'test'
+      ...
+    1..5
+ok 23 - pipe errors, combined output overflow, and synchronous spawn failures remain redacted and bounded
+  ---
+  duration_ms: 50.303087
+  type: 'test'
+  ...
+# Subtest: a reentrant private-mode callback stops before discovery/pairing, and notification exceptions do not leak
+ok 24 - a reentrant private-mode callback stops before discovery/pairing, and notification exceptions do not leak
+  ---
+  duration_ms: 3.565075
+  type: 'test'
+  ...
+# Subtest: capture requests video only; live status waits for an actual first frame and its native ACK
+ok 25 - capture requests video only; live status waits for an actual first frame and its native ACK
+  ---
+  duration_ms: 13.641653
+  type: 'test'
+  ...
+# Subtest: audio tracks are stopped and a denied or video-less stream never becomes live
+ok 26 - audio tracks are stopped and a denied or video-less stream never becomes live
+  ---
+  duration_ms: 2.388698
+  type: 'test'
+  ...
+# Subtest: privacy followed by unlock cannot resurrect a pending capture; late tracks stop exactly once
+ok 27 - privacy followed by unlock cannot resurrect a pending capture; late tracks stop exactly once
+  ---
+  duration_ms: 1.466462
+  type: 'test'
+  ...
+# Subtest: source-ended and inactive converge on one cleanup even when end notification fails
+ok 28 - source-ended and inactive converge on one cleanup even when end notification fails
+  ---
+  duration_ms: 19.010471
+  type: 'test'
+  ...
+# Subtest: a stale first-frame rejection cannot stop a replacement capture
+ok 29 - a stale first-frame rejection cannot stop a replacement capture
+  ---
+  duration_ms: 3.785401
+  type: 'test'
+  ...
+# Subtest: obsolete end ACK neither delays a new capture nor overrides its later replacement
+ok 30 - obsolete end ACK neither delays a new capture nor overrides its later replacement
+  ---
+  duration_ms: 5.315819
+  type: 'test'
+  ...
+# Subtest: destroy stops pending results and rejects future starts without another capture request
+ok 31 - destroy stops pending results and rejects future starts without another capture request
+  ---
+  duration_ms: 2.827827
+  type: 'test'
+  ...
+# Subtest: a Port tab joins the current desktop once and exports placement without capture or pairing secrets
+ok 32 - a Port tab joins the current desktop once and exports placement without capture or pairing secrets
+  ---
+  duration_ms: 3.477698
+  type: 'test'
+  ...
+# Subtest: grid visibility, pane layout and desktop moves preserve the capture session
+ok 33 - grid visibility, pane layout and desktop moves preserve the capture session
+  ---
+  duration_ms: 0.843899
+  type: 'test'
+  ...
+# Subtest: website navigation and media commands cannot escape through the internal Port tab
+ok 34 - website navigation and media commands cannot escape through the internal Port tab
+  ---
+  duration_ms: 1.211611
+  type: 'test'
+  ...
+# Subtest: closing Port revokes its session and saves placement; stale close cannot close a new session
+ok 35 - closing Port revokes its session and saves placement; stale close cannot close a new session
+  ---
+  duration_ms: 0.504331
+  type: 'test'
+  ...
+# Subtest: BrowserWorkspace disposal owns one Port cleanup and still reaches its original disposer
+ok 36 - BrowserWorkspace disposal owns one Port cleanup and still reaches its original disposer
+  ---
+  duration_ms: 0.397715
+  type: 'test'
+  ...
+# Subtest: detaching change observation does not disable the original browser cleanup chain
+ok 37 - detaching change observation does not disable the original browser cleanup chain
+  ---
+  duration_ms: 0.302491
+  type: 'test'
+  ...
+# Subtest: Port is Mac-only and pairing alone never claims a live stream or capture capability
+ok 38 - Port is Mac-only and pairing alone never claims a live stream or capture capability
+  ---
+  duration_ms: 8.236295
+  type: 'test'
+  ...
+# Subtest: source discovery requests windows only, excludes Mouse and unsafe IDs, and never creates a grant
+ok 39 - source discovery requests windows only, excludes Mouse and unsafe IDs, and never creates a grant
+  ---
+  duration_ms: 1.954077
+  type: 'test'
+  ...
+# Subtest: refresh and expiry revoke stale source choices before a new capture can start
+ok 40 - refresh and expiry revoke stale source choices before a new capture can start
+  ---
+  duration_ms: 0.903754
+  type: 'test'
+  ...
+# Subtest: Electron 44 media[] and 45 display video require a fresh exact shell main-frame grant
+ok 41 - Electron 44 media[] and 45 display video require a fresh exact shell main-frame grant
+  ---
+  duration_ms: 2.06859
+  type: 'test'
+  ...
+# Subtest: installed IPC calls retain actual trusted-frame validation and deny missing or foreign callers
+ok 42 - installed IPC calls retain actual trusted-frame validation and deny missing or foreign callers
+  ---
+  duration_ms: 8.926656
+  type: 'test'
+  ...
+# Subtest: display capture rejects wrong frames, missing user gesture, audio and non-video without discovery
+ok 43 - display capture rejects wrong frames, missing user gesture, audio and non-video without discovery
+  ---
+  duration_ms: 1.811586
+  type: 'test'
+  ...
+# Subtest: a concurrent second capture cannot reuse the selection while native discovery is pending
+ok 44 - a concurrent second capture cannot reuse the selection while native discovery is pending
+  ---
+  duration_ms: 2.026818
+  type: 'test'
+  ...
+# Subtest: disconnect settles Chromium immediately while native source discovery remains pending
+ok 45 - disconnect settles Chromium immediately while native source discovery remains pending
+  ---
+  duration_ms: 1.024016
+  type: 'test'
+  ...
+# Subtest: selected window must still exist in fresh native discovery; no first-window fallback is granted
+ok 46 - selected window must still exist in fresh native discovery; no first-window fallback is granted
+  ---
+  duration_ms: 0.934845
+  type: 'test'
+  ...
+# Subtest: native discovery error settles denial and never supplies a source
+ok 47 - native discovery error settles denial and never supplies a source
+  ---
+  duration_ms: 0.865277
+  type: 'test'
+  ...
+# Subtest: a callback exception cannot invoke the native completion twice
+ok 48 - a callback exception cannot invoke the native completion twice
+  ---
+  duration_ms: 0.603081
+  type: 'test'
+  ...
+# Subtest: a detached requesting main frame cannot receive a window grant
+ok 49 - a detached requesting main frame cannot receive a window grant
+  ---
+  duration_ms: 0.603473
+  type: 'test'
+  ...
+# Subtest: pending window discovery cannot restore source choices after disconnect, privacy or closing
+ok 50 - pending window discovery cannot restore source choices after disconnect, privacy or closing
+  ---
+  duration_ms: 0.735631
+  type: 'test'
+  ...
+# Subtest: pending capture callback is denied after stop, privacy, main navigation, lock, suspension or expiry
+ok 51 - pending capture callback is denied after stop, privacy, main navigation, lock, suspension or expiry
+  ---
+  duration_ms: 2.163776
+  type: 'test'
+  ...
+# Subtest: stale first capture cannot displace an explicit newer selection or end its session
+ok 52 - stale first capture cannot displace an explicit newer selection or end its session
+  ---
+  duration_ms: 0.686544
+  type: 'test'
+  ...
+# Subtest: first frame requires granted current capture and real positive dimensions; timeout remains an error
+ok 53 - first frame requires granted current capture and real positive dimensions; timeout remains an error
+  ---
+  duration_ms: 1.023401
+  type: 'test'
+  ...
+# Subtest: live measurements preserve unknown RTT and disabled phone capabilities without tab-change events
+ok 54 - live measurements preserve unknown RTT and disabled phone capabilities without tab-change events
+  ---
+  duration_ms: 14.038826
+  type: 'test'
+  ...
+# Subtest: ended capture clears source, metrics and grant exactly once and cannot implicitly restart
+ok 55 - ended capture clears source, metrics and grant exactly once and cannot implicitly restart
+  ---
+  duration_ms: 0.577391
+  type: 'test'
+  ...
+# Subtest: lock hides private state, stops pending work and unlocking does not restart capture or pairing
+ok 56 - lock hides private state, stops pending work and unlocking does not restart capture or pairing
+  ---
+  duration_ms: 0.894306
+  type: 'test'
+  ...
+# Subtest: subframe navigation and in-page shell navigation do not terminate an unrelated live capture
+ok 57 - subframe navigation and in-page shell navigation do not terminate an unrelated live capture
+  ---
+  duration_ms: 0.300268
+  type: 'test'
+  ...
+# Subtest: dispose removes IPC ownership and listeners, restores deny handlers and settles pending discovery
+ok 58 - dispose removes IPC ownership and listeners, restores deny handlers and settles pending discovery
+  ---
+  duration_ms: 0.455583
+  type: 'test'
+  ...
+# Subtest: window-closed cleanup never dereferences BrowserWindow.webContents after destruction
+ok 59 - window-closed cleanup never dereferences BrowserWindow.webContents after destruction
+  ---
+  duration_ms: 0.310712
+  type: 'test'
+  ...
+# Subtest: private store is cloned, memory-only, and rejects late retention after destruction
+ok 60 - private store is cloned, memory-only, and rejects late retention after destruction
+  ---
+  duration_ms: 2.136946
+  type: 'test'
+  ...
+# Subtest: private host routes do not fall through into normal privileged storage handlers
+ok 61 - private host routes do not fall through into normal privileged storage handlers
+  ---
+  duration_ms: 0.664033
+  type: 'test'
+  ...
+# Subtest: private cleanup clears storage, cache, auth, resolver and network; no silent success
+ok 62 - private cleanup clears storage, cache, auth, resolver and network; no silent success
+  ---
+  duration_ms: 2.324947
+  type: 'test'
+  ...
+# Subtest: incognito page exposes only the frozen browser task API and excludes wallet, file and wallpaper authority
+ok 63 - incognito page exposes only the frozen browser task API and excludes wallet, file and wallpaper authority
+  ---
+  duration_ms: 27.823737
+  type: 'test'
+  ...
+# Subtest: owner mascot keeps exact source, has no invented name; capture flash is not painted into PNG
+ok 64 - owner mascot keeps exact source, has no invented name; capture flash is not painted into PNG
+  ---
+  duration_ms: 0.939851
+  type: 'test'
+  ...
+# Subtest: privacy completion notifies observers only after the transition is no longer busy, including failure
+ok 65 - privacy completion notifies observers only after the transition is no longer busy, including failure
+  ---
+  duration_ms: 1.001733
+  type: 'test'
+  ...
+# Subtest: privacy entry and exit wait for pending secret cleanup before navigating, and stay put if cleanup fails
+ok 66 - privacy entry and exit wait for pending secret cleanup before navigating, and stay put if cleanup fails
+  ---
+  duration_ms: 13.986035
+  type: 'test'
+  ...
+1..66
+# tests 104
+# suites 0
+# pass 104
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 967.158412

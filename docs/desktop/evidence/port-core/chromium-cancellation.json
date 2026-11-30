@@ -1,0 +1,22 @@
+{
+  "pass": true,
+  "browser": "151.0.7922.34",
+  "sandbox": true,
+  "scope": "targeted pending-selection/pending-media menu cancellation and live-session retention",
+  "reports": [
+    {
+      "name": "menu-close-before-selection-reply-never-requests-media",
+      "pass": true
+    },
+    {
+      "name": "menu-close-before-MediaStream-stops-late-track-without-placing",
+      "pass": true
+    },
+    {
+      "name": "closing-menu-after-connection-preserves-live-video-and-track",
+      "pass": true
+    }
+  ],
+  "uiSHA256": "50681739fbc8db57d3f95fd2ea886f4f5c0a1255450fa0a579511bb6f923f846",
+  "pageErrors": []
+}

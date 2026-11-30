@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "browser": "151.0.7922.34",
+  "sandbox": true,
+  "fixture": "unchanged shipped Mouse index/scripts/browser.js; owned Native IPC and synthetic canvas media",
+  "scenarios": [
+    "shell-init",
+    "footer-Port-modal-native-overlay-contract",
+    "select-place-live-in-grid",
+    "internal-Port-excluded-from-native-panels",
+    "actual-hide-in-tray",
+    "actual-show-existing-session",
+    "renderTree-retains-video-and-track",
+    "actual-tab-close-stops-track"
+  ],
+  "actualMacCaptureVerified": false,
+  "pageErrors": [],
+  "hashes": {
+    "browser.js": "df7607d0bb9c87c2b1321f433e0e813a06b67533063883b9cb3d7e20732ead14",
+    "port-ui.js": "50681739fbc8db57d3f95fd2ea886f4f5c0a1255450fa0a579511bb6f923f846",
+    "port-session.js": "80023378e599d43cdace9d8009d11c8309aaa987ba386e0ea4b2712b5e849271",
+    "port.css": "6e2f66bd21301db1ba2139484376c2fbf35d31ca3912bf25b5ebc33e0c0ea5d9"
+  }
+}

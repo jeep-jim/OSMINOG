@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-11-30T00:26:07.448757+00:00",
+  "result": "PASS_FOR_DECLARED_LOCAL_SCOPE",
+  "scope": "Linux sandboxed Chrome with shipped Port renderer and actual Mouse browser.js; owned Native IPC fixtures and real animated canvas MediaStreams.",
+  "counts": {
+    "chromiumControls": 10,
+    "menuCancellation": 3,
+    "actualShellIntegration": 8,
+    "fullLengthSyntheticQRThemesDecoded": 2
+  },
+  "browser": {
+    "version": "151.0.7922.34",
+    "chromiumSandbox": true,
+    "headless": true
+  },
+  "nativeOrPhysicalAcceptance": {
+    "macOSTCC": false,
+    "electronNativeDesktopCapture": false,
+    "physicalAndroidPairing": false,
+    "physicalPhoneVideo": false,
+    "releaseBuild": false
+  },
+  "sources": {
+    "desktop/mouse/port-ui.js": "50681739fbc8db57d3f95fd2ea886f4f5c0a1255450fa0a579511bb6f923f846",
+    "desktop/mouse/port-session.js": "80023378e599d43cdace9d8009d11c8309aaa987ba386e0ea4b2712b5e849271",
+    "desktop/mouse/port.css": "6e2f66bd21301db1ba2139484376c2fbf35d31ca3912bf25b5ebc33e0c0ea5d9",
+    "desktop/mouse/browser.js": "df7607d0bb9c87c2b1321f433e0e813a06b67533063883b9cb3d7e20732ead14",
+    "tools/mouse-port-ui-check.cjs": "82ff783f0bef2d58e5b11f8207906d96e1d6397cae143e8642476d8cf0840057",
+    "desktop/mouse-port.test.cjs": "75cfa37c8b9497ea286b55e937523669016f15405aec221740fa4b5cc6d79687",
+    "desktop/mouse-port-tabs.test.cjs": "4c2cf86773345aa9fcdc97cbc7b8b6c5d8544b4ee39bdaa4f0f99e50a7b68f62",
+    "desktop/mouse-port-session.test.cjs": "38f21d0388083ef19f72037b1bf9276628822d66d7ce782563d97f8a9238fe5a"
+  },
+  "receipts": [
+    {
+      "path": "docs/desktop/evidence/port-core/chromium-controls.json",
+      "bytes": 3045,
+      "sha256": "0a940336519f2f772209ad9bcd641382293f8612c44e8fc98c3c06c171501897"
+    },
+    {
+      "path": "docs/desktop/evidence/port-core/chromium-cancellation.json",
+      "bytes": 615,
+      "sha256": "0b83d4bcf9d13a57fb5838cb091b2ceb1c572d5c4b84ce0cf8c07f40dceaa0e9"
+    },
+    {
+      "path": "docs/desktop/evidence/port-core/chromium-integration.json",
+      "bytes": 911,
+      "sha256": "32c0a5a1e6e80f318675691265f14d966159a5fcf1673adc3e2baa6206c3f1bc"
+    },
+    {
+      "path": "docs/desktop/evidence/port-core/qr-preview.json",
+      "bytes": 4554,
+      "sha256": "17dd38fe4fb8a0dd8da945b80264a1114450b87cb93a2486a05b6b7c4dda0fde"
+    }
+  ],
+  "nodeDI": {
+    "previousThreeFileRun": {
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "logSHA256": "156d9a9dfc8dcec2deaaa3aa53cda6a3a2029681a2d2bd074ece08bd0122c744"
+    },
+    "subsequentPendingDisplayCancellationRegression": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "logSHA256": "a5a3396df5f05df93e5b8f5234d49cc58bfb8d1dad0c641c378d590b2ed6e009"
+    },
+    "note": "These are explicit earlier run and subsequent regression results. Final combined project suite is recorded separately by the parent task."
+  },
+  "reproduction": {
+    "tool": "tools/mouse-port-ui-check.cjs",
+    "modes": [
+      "all",
+      "cancel",
+      "integration",
+      "design"
+    ],
+    "environment": [
+      "PLAYWRIGHT_MODULE or CODEX_PRIMARY_RUNTIME_NODE_MODULES",
+      "PLAYWRIGHT_EXECUTABLE",
+      "MOUSE_PORT_UI_OUTPUT",
+      "MOUSE_PORT_UI_MODE"
+    ]
+  }
+}
