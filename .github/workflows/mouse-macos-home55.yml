@@ -15,7 +15,9 @@ concurrency:
 jobs:
   port-ui:
     name: Home55 connection flow before native build
-    runs-on: macos-15
+    # This early static Chromium check also runs on the actual Mac below.
+    # Keep the preflight off the constrained macOS acquisition queue.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -27,9 +29,10 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse55-browser-qa/node_modules/playwright
           MOUSE_PORT_UI_OUTPUT: ${{ runner.temp }}/mouse55-port-ui
         run: |
-          test "$(uname -m)" = arm64
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
           npm --prefix "$RUNNER_TEMP/mouse55-browser-qa" install --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.62.1
-          "$RUNNER_TEMP/mouse55-browser-qa/node_modules/.bin/playwright" install chromium
+          "$RUNNER_TEMP/mouse55-browser-qa/node_modules/.bin/playwright" install --with-deps chromium
       - name: Verify shipped connection flow and retained controls
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/mouse55-playwright
