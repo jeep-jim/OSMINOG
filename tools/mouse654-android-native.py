@@ -22,18 +22,46 @@ def command(*arguments, timeout=120, check=True):
 
 def prepare_emulator(output):
     """Require a responsive owned AVD before interpreting app test results."""
-    assert command('adb', 'shell', 'getprop', 'sys.boot_completed').stdout.strip() == '1'
+    deadline = time.monotonic() + 120
+    transport_failures = []
+    def boot_read(*arguments, timeout=30):
+        # Boot can briefly restart adbd/logd after sys.boot_completed. Retry
+        # only read-only preparation, never installation or application tests.
+        for attempt in range(3):
+            remaining = deadline - time.monotonic()
+            assert remaining > 0, 'Boot transport readiness deadline exceeded'
+            try:
+                result = command(*arguments, timeout=min(timeout, remaining), check=False)
+                if result.returncode == 0:
+                    return result.stdout
+                diagnostic = result.stdout
+                code = result.returncode
+            except subprocess.TimeoutExpired as error:
+                raw = error.stdout or b''
+                diagnostic = raw.decode('utf-8', 'replace') if isinstance(raw, bytes) else raw
+                code = -1
+            state = command('adb', 'get-state', timeout=max(1, min(5, deadline - time.monotonic())), check=False)
+            transport_failures.append({'command': list(arguments), 'attempt': attempt + 1, 'exitCode': code,
+                                       'output': diagnostic[-32768:], 'deviceState': state.stdout.strip()})
+            (output / 'boot-transport-failures.json').write_text(json.dumps(transport_failures, indent=2) + '\n')
+            transport_error = state.returncode != 0 or state.stdout.strip() != 'device' or re.search(
+                r'offline|waiting for device|device .*not found|no devices|closed|unexpected EOF|transport', diagnostic, re.I)
+            assert transport_error and attempt < 2, diagnostic
+            command('adb', 'reconnect', 'offline', timeout=max(1, min(10, deadline - time.monotonic())), check=False)
+            command('adb', 'wait-for-device', timeout=max(1, min(30, deadline - time.monotonic())), check=False)
+        raise AssertionError('Boot transport did not recover')
+
+    assert boot_read('adb', 'shell', 'getprop', 'sys.boot_completed').strip() == '1'
     command('adb', 'shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
     command('adb', 'shell', 'wm', 'dismiss-keyguard')
-    (output / 'boot-logcat.txt').write_text(command('adb', 'logcat', '-d', '-b', 'all', timeout=30).stdout)
-    (output / 'boot-last-anr.txt').write_text(command('adb', 'shell', 'dumpsys', 'activity', 'lastanr', timeout=30).stdout)
-    home = command('adb', 'shell', 'cmd', 'package', 'resolve-activity', '--brief',
-                   '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME').stdout
+    (output / 'boot-logcat.txt').write_text(boot_read('adb', 'logcat', '-d', '-b', 'all'))
+    (output / 'boot-last-anr.txt').write_text(boot_read('adb', 'shell', 'dumpsys', 'activity', 'lastanr'))
+    home = boot_read('adb', 'shell', 'cmd', 'package', 'resolve-activity', '--brief',
+                    '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME')
     homes = re.findall(r'^com\.android\.launcher3/[^\s]+$', home, re.M)
     assert len(homes) == 1, home
     recovered = False
     healthy = 0
-    deadline = time.monotonic() + 120
     for index in range(40):
         if time.monotonic() >= deadline:
             break
