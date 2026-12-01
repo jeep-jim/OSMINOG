@@ -1,0 +1,615 @@
+{
+  "pass": true,
+  "scope": "Current-source early Mac15 UI only; full Mac26 workflow, native devices, updater and package acceptance remain separate.",
+  "source": "ca1a125da020ae92b96c81f790bcb3e7ab68fca2",
+  "run": 46578026737,
+  "attempt": 1,
+  "job": 142405318853,
+  "jobTimes": {
+    "created_at": "2026-12-01T04:45:27Z",
+    "started_at": "2026-12-01T04:45:31Z",
+    "completed_at": "2026-12-01T04:47:00Z"
+  },
+  "artifactID": 15453632012,
+  "artifactCreatedAt": "2026-12-01T04:46:57Z",
+  "archive": {
+    "bytes": 4448986,
+    "sha256": "47693f1f33600d18b35930d2093dacb2398f490ea2c88b5e61baf39909974c31"
+  },
+  "totalChecks": 38,
+  "checks": {
+    "stability": {
+      "count": 4,
+      "names": [
+        "empty-periodic-device-refresh-keeps-dialog-and-controls-stable",
+        "expanded-setup-keeps-focus-scroll-and-options-through-refresh",
+        "unchanged-device-refresh-preserves-row-focus-and-list-scroll",
+        "changed-device-refresh-updates-availability-without-stale-actions"
+      ],
+      "bytes": 48137,
+      "sha256": "ca3151f94357c254becb925d5583de6c10d97f757c27f384ab107e552728d44d"
+    },
+    "route": {
+      "count": 5,
+      "names": [
+        "locked-companion-route-offers-direct-control-in-RU-EN",
+        "companion-prerequisites-use-specific-help-and-retain-secure-gates",
+        "explicit-companion-to-direct-painted-frame-and-stale-pixel-cleanup",
+        "direct-route-trusted-pointer-Unicode-and-display-power",
+        "direct-wizard-remains-accessible-with-stale-saved-phone"
+      ],
+      "bytes": 2332,
+      "sha256": "25debf6176f74cdf9f1507e4d6e793785b7fe91c0794c9e7bb38d7a6c1c866eb"
+    },
+    "ease": {
+      "count": 7,
+      "names": [
+        "approved-phone-explicit-open-and-compact-settings-both-themes",
+        "dialog-waits-for-painted-frame-before-grid-activation",
+        "terminal-push-survives-successful-connect-reply-and-retry",
+        "native-error-survives-cleanup-and-retry",
+        "cancel-waiting-phone-discards-late-picture",
+        "bounded-first-picture-wait-restores-retry",
+        "no-cable-button-opens-guided-debugging-QR-without-companion"
+      ],
+      "bytes": 1344,
+      "sha256": "e9ab4e95d8bdd1f4cdb5957212e07da315b70c0cd63b22ed9681466005cbb689"
+    },
+    "direct": {
+      "count": 7,
+      "names": [
+        "primary-direct-USB-approval-screen-off-default-and-localized-layout",
+        "USB-to-WiFi-verified-device-selected-and-mounted-after-real-decode",
+        "direct-Unicode-typing-special-keys-and-native-scroll",
+        "physical-display-toggle-is-not-security-lock-key",
+        "bounded-direct-input-coalesces-moves-and-revocation-drops-pending-work",
+        "saved-phone-reconnect-and-forget-are-explicit-actions",
+        "late-wireless-setup-cannot-open-phone-after-dialog-close"
+      ],
+      "bytes": 1546,
+      "sha256": "1677dae6d69d38a485885dd21d4e78c44f4c52bf96b25a788ab8ba702effe58a"
+    },
+    "repair": {
+      "count": 8,
+      "names": [
+        "optional-camera-LAN-QR-keeps-explicit-screen-on-limit-and-no-window-capture",
+        "LAN-six-digit-match-is-explicit-and-waits-for-phone",
+        "iPhone-external-app-action-does-not-request-Mac-capture",
+        "Mac-window-source-failure-is-localized-and-isolated",
+        "view-only-hides-input-controls-menu-labels-hover-and-EN",
+        "stopped-pane-keeps-native-error-and-offers-reconnect",
+        "android-LAN-auto-start-real-WebCodecs-first-frame-and-no-input",
+        "android-LAN-private-boundary-clears-decoder"
+      ],
+      "bytes": 1768,
+      "sha256": "c6763202e127b9b7ba8fd657b06e76a948e849fae20e942900cf3d2a39897aa4"
+    },
+    "control": {
+      "count": 7,
+      "names": [
+        "ordinary-QR-image-and-real-progress-both-themes",
+        "trusted-live-DOWN-MOVE-before-UP-coalesced-move-cancel-wheel-letterbox",
+        "trusted-Unicode-typing-special-keys-and-phone-navigation",
+        "consent-and-capability-revocation-lock-blanking-and-resume-without-QR",
+        "bounded-ack-queue-revocation-actual-result-and-UTF8-size",
+        "legacy-direct-ADB-input-keeps-separate-adapter",
+        "ended-paused-transport-reconnect-and-obsolete-start-cannot-stop-new-capture"
+      ],
+      "bytes": 2017,
+      "sha256": "45dc26be2067ad7b41fcbb85b166392260ccf2f5d227c33a4929a896f05b50a7"
+    }
+  },
+  "sourceHashesVerified": {
+    "port-ui.js": "f7ea983280d4550382c2119b2d48c55531eb8e1854e37553e735d1a50cd66686",
+    "port-android.js": "95a6e8b96e253f24b741d50075d16e98c24205fdf793b701a54587a241ac0cf1",
+    "port.css": "430123bbe25d3d60b2c9d2b9d00a097abeae932ab9aedf8af4cf48ea61b9dac3"
+  },
+  "browser": "151.0.7922.34",
+  "sandbox": true,
+  "pageErrors": [],
+  "physicalPhoneVerified": false,
+  "nativeUSBVerified": false,
+  "macOSTCCVerified": false,
+  "stability": {
+    "measuredCycles": 11,
+    "maxGeometryDeltaCSSPixels": 0,
+    "maxScrollDeltaCSSPixels": 0,
+    "requestIntervalsMs": [
+      2995.100000000006,
+      2995.399999999994,
+      2994.9000000000087,
+      2986.5,
+      2999.5
+    ],
+    "allFocusPreserved": true,
+    "expandedOptionsPreserved": true,
+    "staleForgetResponseIgnored": true,
+    "authorizationAndFirstFrameRetained": true,
+    "geometry": [
+      {
+        "scenario": "{'locale': 'ru', 'width': 1440, 'height': 960, 'theme': 'dark'}",
+        "beforeRects": {
+          "#port-dialog": {
+            "x": 325,
+            "y": 133.15625,
+            "width": 790,
+            "height": 693.671875
+          },
+          ".port-no-cable": {
+            "x": 351,
+            "y": 496.234375,
+            "width": 426,
+            "height": 41.5
+          },
+          ".port-advanced>summary": {
+            "x": 351,
+            "y": 698.828125,
+            "width": 426,
+            "height": 25
+          },
+          ".port-picture-settings>summary": {
+            "x": 351,
+            "y": 648.328125,
+            "width": 426,
+            "height": 30.5
+          },
+          "[data-port-action=\"devices\"]": {
+            "x": 688.90625,
+            "y": 455.234375,
+            "width": 88.09375,
+            "height": 25
+          }
+        },
+        "scroll": {
+          "#port-dialog": 0,
+          ".port-devices": 0,
+          ".port-saved-devices": 0
+        },
+        "cycles": 2,
+        "requestIntervalsMs": [
+          2995.100000000006
+        ]
+      },
+      {
+        "scenario": "{'locale': 'en', 'width': 1440, 'height': 960, 'theme': 'light'}",
+        "beforeRects": {
+          "#port-dialog": {
+            "x": 325,
+            "y": 133.15625,
+            "width": 790,
+            "height": 693.671875
+          },
+          ".port-no-cable": {
+            "x": 351,
+            "y": 496.234375,
+            "width": 426,
+            "height": 41.5
+          },
+          ".port-advanced>summary": {
+            "x": 351,
+            "y": 698.828125,
+            "width": 426,
+            "height": 25
+          },
+          ".port-picture-settings>summary": {
+            "x": 351,
+            "y": 648.328125,
+            "width": 426,
+            "height": 30.5
+          },
+          "[data-port-action=\"devices\"]": {
+            "x": 711.390625,
+            "y": 455.234375,
+            "width": 65.609375,
+            "height": 25
+          }
+        },
+        "scroll": {
+          "#port-dialog": 0,
+          ".port-devices": 0,
+          ".port-saved-devices": 0
+        },
+        "cycles": 2,
+        "requestIntervalsMs": [
+          2995.399999999994
+        ]
+      },
+      {
+        "scenario": "{'locale': 'ru', 'width': 560, 'height': 760, 'theme': 'dark'}",
+        "beforeRects": {
+          "#port-dialog": {
+            "x": 12,
+            "y": 12,
+            "width": 536,
+            "height": 736
+          },
+          ".port-no-cable": {
+            "x": 32,
+            "y": 371.078125,
+            "width": 496,
+            "height": 41.5
+          },
+          ".port-advanced>summary": {
+            "x": 32,
+            "y": 556.625,
+            "width": 496,
+            "height": 25
+          },
+          ".port-picture-settings>summary": {
+            "x": 32,
+            "y": 506.125,
+            "width": 496,
+            "height": 30.5
+          },
+          "[data-port-action=\"devices\"]": {
+            "x": 439.90625,
+            "y": 330.078125,
+            "width": 88.09375,
+            "height": 25
+          }
+        },
+        "scroll": {
+          "#port-dialog": 0,
+          ".port-devices": 0,
+          ".port-saved-devices": 0
+        },
+        "cycles": 2,
+        "requestIntervalsMs": [
+          2994.9000000000087
+        ]
+      },
+      {
+        "scenario": "expanded",
+        "beforeRects": {
+          "#port-dialog": {
+            "x": 55,
+            "y": 26,
+            "width": 790,
+            "height": 708
+          },
+          ".port-no-cable": {
+            "x": 81,
+            "y": -106.921875,
+            "width": 426,
+            "height": 41.5
+          },
+          ".port-advanced>summary": {
+            "x": 81,
+            "y": 425.515625,
+            "width": 426,
+            "height": 25
+          },
+          ".port-picture-settings>summary": {
+            "x": 81,
+            "y": 180.015625,
+            "width": 426,
+            "height": 30.5
+          },
+          "[data-port-action=\"devices\"]": {
+            "x": 418.90625,
+            "y": -147.921875,
+            "width": 88.09375,
+            "height": 25
+          }
+        },
+        "scroll": {
+          "#port-dialog": 496,
+          ".port-devices": 0,
+          ".port-saved-devices": 0
+        },
+        "cycles": 2,
+        "requestIntervalsMs": [
+          2986.5
+        ]
+      },
+      {
+        "scenario": "deviceFocus",
+        "beforeRects": {
+          "#port-dialog": {
+            "x": 325,
+            "y": 26,
+            "width": 790,
+            "height": 908
+          },
+          ".port-no-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          ".port-advanced>summary": {
+            "x": 351,
+            "y": 975.1875,
+            "width": 426,
+            "height": 25
+          },
+          ".port-picture-settings>summary": {
+            "x": 351,
+            "y": 924.6875,
+            "width": 426,
+            "height": 30.5
+          },
+          "[data-port-action=\"devices\"]": {
+            "x": 688.90625,
+            "y": 264.796875,
+            "width": 88.09375,
+            "height": 25
+          }
+        },
+        "scroll": {
+          "#port-dialog": 0,
+          ".port-devices": 765,
+          ".port-saved-devices": 180
+        },
+        "cycles": 2,
+        "requestIntervalsMs": [
+          2999.5
+        ]
+      },
+      {
+        "scenario": "savedFocus",
+        "beforeRects": {
+          "#port-dialog": {
+            "x": 325,
+            "y": 26,
+            "width": 790,
+            "height": 908
+          },
+          ".port-no-cable": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          ".port-advanced>summary": {
+            "x": 351,
+            "y": 975.1875,
+            "width": 426,
+            "height": 25
+          },
+          ".port-picture-settings>summary": {
+            "x": 351,
+            "y": 924.6875,
+            "width": 426,
+            "height": 30.5
+          },
+          "[data-port-action=\"devices\"]": {
+            "x": 688.90625,
+            "y": 264.796875,
+            "width": 88.09375,
+            "height": 25
+          }
+        },
+        "scroll": {
+          "#port-dialog": 0,
+          ".port-devices": 765,
+          ".port-saved-devices": 180
+        },
+        "cycles": 1,
+        "requestIntervalsMs": []
+      }
+    ]
+  },
+  "visualInspection": {
+    "inspectedNow": [
+      "port52-idle-ru-1440-polling.png"
+    ],
+    "byteIdenticalToReviewedPrevious": [
+      "port52-idle-en-1440-after.png",
+      "port52-idle-ru-560-polling.png",
+      "port52-expanded-settings.png",
+      "port52-existing-devices.png"
+    ],
+    "previousInspection": "/workspace/scratch/013a59616f46/mouse52-final-review/ui/run46576321834/inspection.json",
+    "beforeAfterPNGIdentical": {
+      "idle-ru-1440": false,
+      "idle-en-1440": false,
+      "idle-ru-560": false
+    },
+    "notes": [
+      "RU/EN desktop and compact chooser readable; pending search does not add a content block.",
+      "Expanded screenshot intentionally retains the user scroll position and unchecked options.",
+      "Long lists are intentionally scrolled; existing rows and action labels remain legible."
+    ]
+  },
+  "retainedNamesBaseline": {
+    "path": "/workspace/scratch/013a59616f46/mouse51-final-review/ui/run46570426243/inspection.json",
+    "bytes": 11239,
+    "sha256": "a0f53185cf1b916b9a226cc5c053aa2cf4c658a1c71266741a1d56723d075014"
+  },
+  "files": {
+    "artifact/port-controls-dark.png": {
+      "bytes": 80652,
+      "sha256": "3f553b97cd083879761fce1e96ee5f9cef44cef5d37ff234946317486d1ac488"
+    },
+    "artifact/port-controls-light.png": {
+      "bytes": 79841,
+      "sha256": "4c25e999a2237d38614aa91a5219ae966c2231909a0fcd6311a10e9e40334acf"
+    },
+    "artifact/port48-wireless-dark.png": {
+      "bytes": 178766,
+      "sha256": "e656dedaf2d9b6883fefa03f43ab942acc12a8022f516130a4274641fb4dcbec"
+    },
+    "artifact/port48-wireless-light.png": {
+      "bytes": 185724,
+      "sha256": "969c6818f4e2cc2678e9eef63bde59c3472c4728f4f296aa3cd0d58d68634134"
+    },
+    "artifact/port49-connect-dark.png": {
+      "bytes": 178766,
+      "sha256": "e656dedaf2d9b6883fefa03f43ab942acc12a8022f516130a4274641fb4dcbec"
+    },
+    "artifact/port49-connect-light.png": {
+      "bytes": 185724,
+      "sha256": "969c6818f4e2cc2678e9eef63bde59c3472c4728f4f296aa3cd0d58d68634134"
+    },
+    "artifact/port49-direct-en-dark.png": {
+      "bytes": 128619,
+      "sha256": "042a351d92b6354fdb54dafd687b92164b494d2a378f6293a768f3f857b0cdfa"
+    },
+    "artifact/port49-direct-ru-light.png": {
+      "bytes": 139087,
+      "sha256": "a2ef1d8944335ae5c55e3198826261dd6c44ba78450b314e3318cfdd28b654ca"
+    },
+    "artifact/port49-full-phone-clean.png": {
+      "bytes": 39370,
+      "sha256": "48dd17818a2925a17aa38b9819dc30d1d05b8a088aeb0b01e693b1e74e3283f7"
+    },
+    "artifact/port49-locked-resume.png": {
+      "bytes": 74537,
+      "sha256": "1bd8c08c52e4db9e2fb49cba8015864d5ed6dd93e01ce20410391a112a4eb79f"
+    },
+    "artifact/port49-overlay-menu-dark.png": {
+      "bytes": 86162,
+      "sha256": "4274da94a848b92940e014adde56f7e4f875608554c2163d81ee7b8cd2e753f4"
+    },
+    "artifact/port49-overlay-menu-light.png": {
+      "bytes": 85122,
+      "sha256": "987dea3943ceb9bc817e630dc521288d3c869dcb333ed0195a1212882d3580a1"
+    },
+    "artifact/port50-error-ended.png": {
+      "bytes": 152573,
+      "sha256": "db57bb24f4d1e9faccc83afdba72adb06cfdbeab86e1cfab46ab1c65cd07bcae"
+    },
+    "artifact/port50-error-rejected.png": {
+      "bytes": 152596,
+      "sha256": "337d1ce39fbb248096b61ea4cf6f1a2b013ed5219224d9ab58511c921eead297"
+    },
+    "artifact/port50-no-cable-guide.png": {
+      "bytes": 194427,
+      "sha256": "c9bce5a64d4930f49f42333cacba194135c2d4cb03b006c8db8cc0a9b3b4e374"
+    },
+    "artifact/port50-ready-en-dark.png": {
+      "bytes": 128523,
+      "sha256": "57cf6bd918a716a92d6715494e10e63ecec578cbff16e71395d5ac725f1873fc"
+    },
+    "artifact/port50-ready-narrow.png": {
+      "bytes": 67182,
+      "sha256": "ea1175e014aadaaebe4acaf28f35b40e59cc629d4a36f1bca2f81523d38de184"
+    },
+    "artifact/port50-ready-ru-dark.png": {
+      "bytes": 132614,
+      "sha256": "b3f8abd23a1a01e6b0adee76d186e96051bf29601f80c818712d42de1a50876b"
+    },
+    "artifact/port50-ready-ru-light.png": {
+      "bytes": 138597,
+      "sha256": "09bb03ddfd57d5452dc2ec65df5d2a9d1b0e70ab89da7c73b765afd9f893a866"
+    },
+    "artifact/port50-waiting-first-frame.png": {
+      "bytes": 142366,
+      "sha256": "889566ced95cb245f1806df2f8a56c1fa99ce544ef5e41651dd6ee411927a470"
+    },
+    "artifact/port51-companion-locked-en-dark.png": {
+      "bytes": 84419,
+      "sha256": "24cdf6a29d7efcd08d058e9def878f44a702e054307831f99db9523f061b52fd"
+    },
+    "artifact/port51-companion-locked-ru-dark.png": {
+      "bytes": 92083,
+      "sha256": "80336a7b14ed40d8a6811e07b2fd97db97b85542e9d0c0686d9daa6ffd61aaa4"
+    },
+    "artifact/port51-companion-locked-ru-light.png": {
+      "bytes": 91780,
+      "sha256": "b203c92349f0162edd1b92c2924919cd09df108165b614959d4ee27cd85f1170"
+    },
+    "artifact/port51-direct-control-wizard.png": {
+      "bytes": 153852,
+      "sha256": "f576f83381a5932d0ef7fe1d9c663a83c339bb20f63d4efa8a2306c9b6d8f3d4"
+    },
+    "artifact/port51-direct-painted-usb.png": {
+      "bytes": 77267,
+      "sha256": "b7cb4f7be439bbfbb7897b5374ca567ce26ac6c75bc64e3be0b0a69abfc74731"
+    },
+    "artifact/port51-stale-phone-guide-en.png": {
+      "bytes": 77003,
+      "sha256": "e103b223838d8d828659968862f758a82cdd456683e77a8705dda1f4df8060ec"
+    },
+    "artifact/port51-stale-phone-guide-ru.png": {
+      "bytes": 83442,
+      "sha256": "226b2b989b66d14552d1969e553e7a626a0797bf3f1122454d56a3b416276692"
+    },
+    "artifact/port52-existing-devices.png": {
+      "bytes": 157383,
+      "sha256": "84ed326995c9a2926758a3027fddd402c4892f888eb6cd6022e74e80a29bf248"
+    },
+    "artifact/port52-expanded-settings.png": {
+      "bytes": 119231,
+      "sha256": "cc72783ec31d448f72200000d74a136e664b25bb1fb1c60e8baae63775367f16"
+    },
+    "artifact/port52-idle-en-1440-after.png": {
+      "bytes": 145543,
+      "sha256": "71c41bf3807a978cfb94dc7d0ee82ecf751a4b7859c85ec96cc23875eb18a85d"
+    },
+    "artifact/port52-idle-en-1440-before.png": {
+      "bytes": 145540,
+      "sha256": "a45b76b8beba12c424e6a80a961480233ebdb1e7781af14ddb2c0301cb4bcc17"
+    },
+    "artifact/port52-idle-en-1440-polling.png": {
+      "bytes": 145584,
+      "sha256": "e4f47a2035e17ba50d87c207a18cd0c0f879629ca2383b5ce3c649e2b5a805b4"
+    },
+    "artifact/port52-idle-ru-1440-after.png": {
+      "bytes": 145279,
+      "sha256": "f410dbb7241ccaefabe926e4c58b639f84c3704c09e6e6a69f4427861c2ea18b"
+    },
+    "artifact/port52-idle-ru-1440-before.png": {
+      "bytes": 145304,
+      "sha256": "912e8996a5fc41d964081de0e00e4ba9ffd8a55de09f08d31bc95aeaa558b6f9"
+    },
+    "artifact/port52-idle-ru-1440-polling.png": {
+      "bytes": 145345,
+      "sha256": "6050eb9e0095e6226b2e0aa36177840a368b1c86c04c7830bb4a9b434757581b"
+    },
+    "artifact/port52-idle-ru-560-after.png": {
+      "bytes": 78490,
+      "sha256": "94a9da22d5543ab75bb07d3d256b8fc9295a9fd97088efe06a84cf359e689342"
+    },
+    "artifact/port52-idle-ru-560-before.png": {
+      "bytes": 78489,
+      "sha256": "d347259a9e4aacefa4dd80c34bd3170aa1fd751a11b56cc01c2cbfda8d9e9945"
+    },
+    "artifact/port52-idle-ru-560-polling.png": {
+      "bytes": 78536,
+      "sha256": "1153079ef94fb12da796a417cbf58115bf46ddb86cf587f81bf2280fe37152b7"
+    },
+    "artifact/summary-control.json": {
+      "bytes": 2017,
+      "sha256": "45dc26be2067ad7b41fcbb85b166392260ccf2f5d227c33a4929a896f05b50a7"
+    },
+    "artifact/summary-direct.json": {
+      "bytes": 1546,
+      "sha256": "1677dae6d69d38a485885dd21d4e78c44f4c52bf96b25a788ab8ba702effe58a"
+    },
+    "artifact/summary-ease.json": {
+      "bytes": 1344,
+      "sha256": "e9ab4e95d8bdd1f4cdb5957212e07da315b70c0cd63b22ed9681466005cbb689"
+    },
+    "artifact/summary-repair.json": {
+      "bytes": 1768,
+      "sha256": "c6763202e127b9b7ba8fd657b06e76a948e849fae20e942900cf3d2a39897aa4"
+    },
+    "artifact/summary-route.json": {
+      "bytes": 2332,
+      "sha256": "25debf6176f74cdf9f1507e4d6e793785b7fe91c0794c9e7bb38d7a6c1c866eb"
+    },
+    "artifact/summary-stability.json": {
+      "bytes": 48137,
+      "sha256": "ca3151f94357c254becb925d5583de6c10d97f757c27f384ab107e552728d44d"
+    },
+    "artifact.zip": {
+      "bytes": 4448986,
+      "sha256": "47693f1f33600d18b35930d2093dacb2398f490ea2c88b5e61baf39909974c31"
+    },
+    "inspect.py": {
+      "bytes": 8911,
+      "sha256": "ae1f2bb9f5804f1e31ad27172e9663d3abfc6c58ecd505d980c00b10d596a7e5"
+    },
+    "job.log": {
+      "bytes": 28211,
+      "sha256": "d91cd34403cf33f9538d82e8079daa49be46a24761c0482719ec09d4ce98988c"
+    },
+    "origin-artifact.json": {
+      "bytes": 36933,
+      "sha256": "412a62be1e755e0550132eeb377617d626d23d1623ed4782f73ee3eaeb2b4614"
+    }
+  },
+  "inspectedAt": "2026-12-01T04:48:08.710157+00:00"
+}

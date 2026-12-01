@@ -1,0 +1,780 @@
+{
+  "archiveBytes": 293368190,
+  "archiveSHA256": "8214b48eb9991f5c2d9aa200932860223294b2cef10c5d9b46377745b005980d",
+  "safeMembers": 4,
+  "allMembersCRCAndSHA256Verified": true,
+  "members": {
+    "Mouse-Browser-6.0.52-mac-arm64.zip": {
+      "bytes": 146999435,
+      "sha256": "b09d29356404a4820e1530640b1cffacb9c09027ccdbf4a6a8d6762ae86a0f8b"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 202,
+      "sha256": "bd16896d59a1c57d67167797b61139400556459b832ccaab0bebdb3ddbe47806"
+    },
+    "mouse-build.json": {
+      "bytes": 32298,
+      "sha256": "b8660442b17de9145de6429935ca7fb6eada2628fed531c64bf83257053c9991"
+    },
+    "Mouse-Browser-6.0.52-mac-arm64.dmg": {
+      "bytes": 146938734,
+      "sha256": "56892cc67a6469a74a2146286fea9768fc22da4fc58820e2d2fa00ddaa48bca4"
+    }
+  },
+  "sourceChecksumLedger": {
+    "bytes": 202,
+    "sha256": "bd16896d59a1c57d67167797b61139400556459b832ccaab0bebdb3ddbe47806",
+    "text": "56892cc67a6469a74a2146286fea9768fc22da4fc58820e2d2fa00ddaa48bca4  Mouse-Browser-6.0.52-mac-arm64.dmg\nb09d29356404a4820e1530640b1cffacb9c09027ccdbf4a6a8d6762ae86a0f8b  Mouse-Browser-6.0.52-mac-arm64.zip\n"
+  },
+  "evidence": {
+    "rawBoundReports": 142,
+    "crossJobNativeEvidenceVerified": true,
+    "nativeScrcpyRawPowerTouchUnicodeVerified": true,
+    "mainProcessWebRTCVerified": true,
+    "directUIVerified": true,
+    "easeUIVerified": true,
+    "routeUIVerified": true,
+    "stabilityUIVerified": true,
+    "independentReadbackOracleVerified": true,
+    "retainedMac51To52NativeUpdateAndProfileVerified": true,
+    "actualAndroidEmulator": true,
+    "physicalPhoneVerified": false,
+    "fullAcceptance": false,
+    "reports": {
+      "mouse-637-update-button-native-app.log": {
+        "bytes": 1814,
+        "sha256": "eb4220e3072cd18beae7a8983d44e3ed5281fff0cb0d7346ca6fbd5a4ed90aa7"
+      },
+      "mouse-637-update-button-native-ready.log": {
+        "bytes": 6,
+        "sha256": "89a9447e3153e845970e5bb7cc670b049a853c9fe62c2532b86c58298ae469d6"
+      },
+      "mouse-637-update-button-native-startup-quit.log": {
+        "bytes": 513,
+        "sha256": "d560e77e6f0adcd080a785daa821baefdce7da468602a83f442805b0418f73bb"
+      },
+      "mouse-637-update-button-native-startup-ready.log": {
+        "bytes": 386,
+        "sha256": "8ff152be240751751fc5b2ec022d8cf87bd2326bc03351b2df36ceb6e31164ea"
+      },
+      "mouse-637-update-button-native.json": {
+        "bytes": 41817,
+        "sha256": "6dbd00bcc78bce46624cc1fb9ada90bac540e1541b6111ece0cd2522755bf8df"
+      },
+      "mouse-637-update-button-native.log": {
+        "bytes": 36,
+        "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+      },
+      "mouse-637-update-button-profile-read-app.log": {
+        "bytes": 1274,
+        "sha256": "9f77c3df141b59dbf3305a7a55fbd78af94ed3e8f7e7c2c0e2f33c87dadd8f3b"
+      },
+      "mouse-637-update-button-profile-read.json": {
+        "bytes": 1525,
+        "sha256": "e4b9a65efe496f0889fa81d7ad6d52c70ec2e82d1f0c00afdb8fba9bc0913186"
+      },
+      "mouse-637-update-button-profile-read.log": {
+        "bytes": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      "mouse-637-update-button-profile-write-app.log": {
+        "bytes": 1274,
+        "sha256": "96ec61efa68d36baef14978dfbc49596d73ae8e54500198617a06fb733ff8d50"
+      },
+      "mouse-637-update-button-profile-write.json": {
+        "bytes": 1526,
+        "sha256": "8ea2a4d1b49a18e6482e12ef6a084dc5caa9ecbde684a807c5974583b4d0e5a7"
+      },
+      "mouse-637-update-button-profile-write.log": {
+        "bytes": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      "mouse-637-update-button.json": {
+        "bytes": 57287,
+        "sha256": "8f5d442a51f8e9f2573b1318acda55506547b0e022fc631b72a468514ba64743"
+      },
+      "mouse-637-upgrade-read-app.log": {
+        "bytes": 1274,
+        "sha256": "3dfdff255418387ed78a360561e5dc85573606d5d8ef4f205f0ecc6ba1fad453"
+      },
+      "mouse-637-upgrade-read.json": {
+        "bytes": 1511,
+        "sha256": "a9f2a85a33d12835eaea775619f59349ba1d2f9dd688211e0723c07b3b27a754"
+      },
+      "mouse-637-upgrade-read.log": {
+        "bytes": 36,
+        "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+      },
+      "mouse-637-upgrade-write-app.log": {
+        "bytes": 1274,
+        "sha256": "6df03a86557479d709a7c2aea6100e6117764bb3ce4e8eb5bf488bd37b23a1fb"
+      },
+      "mouse-637-upgrade-write.json": {
+        "bytes": 1512,
+        "sha256": "e2fbcaa55bc9d1906165249db0456184cc17b566712f94247ced03be2fc1f810"
+      },
+      "mouse-637-upgrade-write.log": {
+        "bytes": 37,
+        "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+      },
+      "mouse-637-upgrade.json": {
+        "bytes": 5191,
+        "sha256": "b0670460fcfc54777c398371242a657887c2b63d4ef7a4c1cef32e727e134a34"
+      },
+      "mouse52-branding.json": {
+        "bytes": 1360,
+        "sha256": "e0b34bce648f780995ffe6a5682fe8fe02f29e336ba529acdefa8dc244e980b0"
+      },
+      "mouse52-native-android/01-app-connect-disclosure.png": {
+        "bytes": 37083,
+        "sha256": "13e5c3ef9b06815ade71d4ff505b1159341e14a0782aac334d8c868e06a5a6f2"
+      },
+      "mouse52-native-android/01-app-connect-disclosure.xml": {
+        "bytes": 7590,
+        "sha256": "1221a96c2624d0525883b95e94caf9139ad7b9ea89b17c4ce3f5dc16c6bcfa48"
+      },
+      "mouse52-native-android/02-native-sas-match.png": {
+        "bytes": 6358,
+        "sha256": "2a5df6816793815669d72be08b3ada68c9805d21e9bf9e4d41d487ec61006aa7"
+      },
+      "mouse52-native-android/02-native-sas-match.xml": {
+        "bytes": 8922,
+        "sha256": "177b753e64d00617d430c55bc8a7830e95a89a7befe7ae5a5b6f6314ca651e2b"
+      },
+      "mouse52-native-android/03-app-connect-disclosure.png": {
+        "bytes": 37097,
+        "sha256": "681e802ad58300c974f68a966a470ac721649db39c2352a1b41360c23f483e23"
+      },
+      "mouse52-native-android/03-app-connect-disclosure.xml": {
+        "bytes": 7590,
+        "sha256": "1221a96c2624d0525883b95e94caf9139ad7b9ea89b17c4ce3f5dc16c6bcfa48"
+      },
+      "mouse52-native-android/04-native-sas-match.png": {
+        "bytes": 6358,
+        "sha256": "2a5df6816793815669d72be08b3ada68c9805d21e9bf9e4d41d487ec61006aa7"
+      },
+      "mouse52-native-android/04-native-sas-match.xml": {
+        "bytes": 8922,
+        "sha256": "81e846750de2c99efa5a5c985fa2930c40bdc6584c0e43da3081747195270310"
+      },
+      "mouse52-native-android/05-accessibility-allow-disclosure.png": {
+        "bytes": 140348,
+        "sha256": "876b2287583d8beff09faab055361c41720f6ac375adc8e5ef008b54c79d60a5"
+      },
+      "mouse52-native-android/05-accessibility-allow-disclosure.xml": {
+        "bytes": 12654,
+        "sha256": "ec120f1ffaa3d5b10da06ec8388560af9c2b336729a14c67352754ffc70b4917"
+      },
+      "mouse52-native-android/06-accessibility-granted.png": {
+        "bytes": 101259,
+        "sha256": "74b6f344e037ffb43fa1cda4a62c0339a8a6413fcf941b82c0cc817535be852a"
+      },
+      "mouse52-native-android/06-accessibility-granted.xml": {
+        "bytes": 20990,
+        "sha256": "6eabb8f4e286555d035e11493fdc5d5cf33af4a12be4fb3b062857e92de1548a"
+      },
+      "mouse52-native-android/07-app-allow_this_connection-disclosure.png": {
+        "bytes": 73458,
+        "sha256": "699257bc36c59e9c98dd95855b60f79fa2b362870bcdc81edaacf7596a035e28"
+      },
+      "mouse52-native-android/07-app-allow_this_connection-disclosure.xml": {
+        "bytes": 7926,
+        "sha256": "b4f576f557f6aa4c0d94f410fa7d4fe539683c0a51492c6ccfdc0875d68272fa"
+      },
+      "mouse52-native-android/08-real-mediaprojection-prompt.png": {
+        "bytes": 60816,
+        "sha256": "d5ed327c71cf5bbf4beca2b5665f8b1bc7d6a37d5f13b77342b67bb8c9c746b9"
+      },
+      "mouse52-native-android/08-real-mediaprojection-prompt.xml": {
+        "bytes": 6436,
+        "sha256": "158e7d129fdd215c2e54681e638c2f1f6c365e07097b2e4fd86276042405d9d9"
+      },
+      "mouse52-native-android/09-native-before-input.png": {
+        "bytes": 16909,
+        "sha256": "01b77aa879d19c04714401af35b54ed90e501ef319751114d08f6fec85076d5f"
+      },
+      "mouse52-native-android/09-native-before-input.xml": {
+        "bytes": 5787,
+        "sha256": "dd5c67d4d88a28833a6f10279bf72d899d881e9bfbe8e55f5cef7267597301e1"
+      },
+      "mouse52-native-android/10-native-focused-text-before-unicode.png": {
+        "bytes": 10109,
+        "sha256": "b415f676cea837364323575ede65bddc7eef05bd34c5eb3dbbeb9e3c434eb1b6"
+      },
+      "mouse52-native-android/10-native-focused-text-before-unicode.xml": {
+        "bytes": 5790,
+        "sha256": "90952bed16286332a9e1860012a954d3a030971c83ec458ab16032ac1b0a0f0a"
+      },
+      "mouse52-native-android/11-native-after-real-input.png": {
+        "bytes": 10109,
+        "sha256": "b415f676cea837364323575ede65bddc7eef05bd34c5eb3dbbeb9e3c434eb1b6"
+      },
+      "mouse52-native-android/11-native-after-real-input.xml": {
+        "bytes": 5793,
+        "sha256": "013c0128c48f023f00b794c8b91fb0ae98b82dbe805ad0e3b26ad651ca64c392"
+      },
+      "mouse52-native-android/12-native-ordinary-focus-after-password.png": {
+        "bytes": 10109,
+        "sha256": "b415f676cea837364323575ede65bddc7eef05bd34c5eb3dbbeb9e3c434eb1b6"
+      },
+      "mouse52-native-android/12-native-ordinary-focus-after-password.xml": {
+        "bytes": 5820,
+        "sha256": "6becf31d2e646ffd4e75b322906e639468fe671f72b68f5b73c522be169a8650"
+      },
+      "mouse52-native-android/13-accessibility-stop-disclosure.png": {
+        "bytes": 97980,
+        "sha256": "8108855317087075801e8dff77cfe141b7878358b9504b97b523ccdf526ce7f4"
+      },
+      "mouse52-native-android/13-accessibility-stop-disclosure.xml": {
+        "bytes": 5215,
+        "sha256": "177f3bd22dfaedb453e7612f1db2049bf1f9bd2857c42e6bf736afc675838ac8"
+      },
+      "mouse52-native-android/14-accessibility-revoked.png": {
+        "bytes": 102944,
+        "sha256": "8c22cb8ff6e3b608dd281c0f53a308979e03786d02164519701678c25dc22d0d"
+      },
+      "mouse52-native-android/14-accessibility-revoked.xml": {
+        "bytes": 20991,
+        "sha256": "cda78562c9902bdac99c1a80d5ac112ab84dc82dcb3e9a1303a23e95618d3e6b"
+      },
+      "mouse52-native-android/15-accessibility-allow-disclosure.png": {
+        "bytes": 140911,
+        "sha256": "f455ed97db61a108ecd06e4640165ade2bbca59b6b3e93fdd56c6a60e0afae0f"
+      },
+      "mouse52-native-android/15-accessibility-allow-disclosure.xml": {
+        "bytes": 12654,
+        "sha256": "ec120f1ffaa3d5b10da06ec8388560af9c2b336729a14c67352754ffc70b4917"
+      },
+      "mouse52-native-android/16-accessibility-granted.png": {
+        "bytes": 101901,
+        "sha256": "9c6e5c3f86a6ce53df03cfe99227eeefbe41865149ec9b67d60a8ecc912a9347"
+      },
+      "mouse52-native-android/16-accessibility-granted.xml": {
+        "bytes": 20990,
+        "sha256": "6eabb8f4e286555d035e11493fdc5d5cf33af4a12be4fb3b062857e92de1548a"
+      },
+      "mouse52-native-android/17-app-allow_this_connection-disclosure.png": {
+        "bytes": 133281,
+        "sha256": "756614690c74ff77106d1b2fbba6e356cc1061f82ec08622b24252e4714e0010"
+      },
+      "mouse52-native-android/17-app-allow_this_connection-disclosure.xml": {
+        "bytes": 7926,
+        "sha256": "b4f576f557f6aa4c0d94f410fa7d4fe539683c0a51492c6ccfdc0875d68272fa"
+      },
+      "mouse52-native-android/18-native-after-lock-resume.png": {
+        "bytes": 9740,
+        "sha256": "86fb4eab4e9ae5479758ef558e9048af081f8f64507f20f2b4458e94446eb3fa"
+      },
+      "mouse52-native-android/18-native-after-lock-resume.xml": {
+        "bytes": 5820,
+        "sha256": "673f8bcc549d34dfafe9caa3442d5f2896321d4bf5d16ddc97e2d25e5923e0cf"
+      },
+      "mouse52-native-android/after-password-back-activities.txt": {
+        "bytes": 316,
+        "sha256": "179d7c8ed30c895661f4350c98c9af50954fc7e807737aa8f82cacd941f9866d"
+      },
+      "mouse52-native-android/after-password-back-input-method.txt": {
+        "bytes": 1090,
+        "sha256": "4f144a2495563bf227d194b3b9db94766a639f89c78cbf66df47d0a4280eee4d"
+      },
+      "mouse52-native-android/after-text-back-activities.txt": {
+        "bytes": 316,
+        "sha256": "179d7c8ed30c895661f4350c98c9af50954fc7e807737aa8f82cacd941f9866d"
+      },
+      "mouse52-native-android/after-text-back-input-method.txt": {
+        "bytes": 1189,
+        "sha256": "b7ce7d13cdd5498654d60e6043166c960fe9c1571ee55dbe4a52706aeaaf9086"
+      },
+      "mouse52-native-android/baseline-apksigner.log": {
+        "bytes": 954,
+        "sha256": "c31116e556983b8676f92755bc68ca85d5e281fe5525585e7ed18b1158269cc9"
+      },
+      "mouse52-native-android/baseline-installed-package.txt": {
+        "bytes": 4922,
+        "sha256": "fe5e010d498b6925b2a4cb571e1c42c2038c0ac2b39a66a5fe13e5618ea817e6"
+      },
+      "mouse52-native-android/baseline-package.txt": {
+        "bytes": 6106,
+        "sha256": "7110518b1284d0694683af87c68962c75dbdafe120d4acf4cf9b87b564df104f"
+      },
+      "mouse52-native-android/before-password-back-activities.txt": {
+        "bytes": 316,
+        "sha256": "7ef0cffe5798bebc18c0f1f1cf20f5912826a2f6c48a589ef453ef0da1ab756f"
+      },
+      "mouse52-native-android/before-password-back-input-method.txt": {
+        "bytes": 1189,
+        "sha256": "77afaff02b804143f0ae389c65bc67544386e81c1b1707d032c894401d0b7f85"
+      },
+      "mouse52-native-android/before-text-back-activities.txt": {
+        "bytes": 316,
+        "sha256": "7bb4365511e1eab67e5c1acb3731477a3eff9f3ea1dad6ec407a76194886bf83"
+      },
+      "mouse52-native-android/before-text-back-input-method.txt": {
+        "bytes": 1189,
+        "sha256": "f981b438f8c78bfc72415b4a222be9c0f70f3b57b4457a20eee44b2dde54dd78"
+      },
+      "mouse52-native-android/candidate-apksigner.log": {
+        "bytes": 954,
+        "sha256": "c31116e556983b8676f92755bc68ca85d5e281fe5525585e7ed18b1158269cc9"
+      },
+      "mouse52-native-android/emulator-running.log": {
+        "bytes": 12811,
+        "sha256": "c36968279f0a5e9db5fc47e88094c5c18169205965eab9fa784e8f2a1eaaa655"
+      },
+      "mouse52-native-android/emulator-version.txt": {
+        "bytes": 655,
+        "sha256": "d678ca7fa00eee8fd6241663550b9625d4f31545c917b35f5448ce2693d27bf4"
+      },
+      "mouse52-native-android/emulator.log": {
+        "bytes": 12811,
+        "sha256": "c36968279f0a5e9db5fc47e88094c5c18169205965eab9fa784e8f2a1eaaa655"
+      },
+      "mouse52-native-android/native-input-results.json": {
+        "bytes": 2448,
+        "sha256": "6e22585e3b9dfe55668476feca39cb38f3cb5069788e1f6fb5e33aaea5003ec4"
+      },
+      "mouse52-native-android/native-peer-states.json": {
+        "bytes": 21602,
+        "sha256": "c0031c5402245f7cf050939523b185fdb2d70a521c21cc76ad36597d628a2077"
+      },
+      "mouse52-native-android/native-session-diagnostics.json": {
+        "bytes": 350,
+        "sha256": "8957f990b18bb5796640efa81b493178f046aa0fcf6f941c99224e8450ca8811"
+      },
+      "mouse52-native-android/peer-stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mouse52-native-android/readback-oracle-instrumentation.txt": {
+        "bytes": 87,
+        "sha256": "06f7cad847a95c963df917e391020b88711517906d05e90dbcb84f92fb59421c"
+      },
+      "mouse52-native-android/readback-oracle-package.txt": {
+        "bytes": 2746,
+        "sha256": "3cbaf17e087caee15341c657d2b2cbf6243692ce2cb7ce263f237d276dc29cae"
+      },
+      "mouse52-native-android/readback-oracle.apk": {
+        "bytes": 9589,
+        "sha256": "c1bd3d93552663bbdb2e25427ecd171cafc694c7dab0df805fcb72252e00abef"
+      },
+      "mouse52-native-android/scrcpy/01-native-initial.xml": {
+        "bytes": 3365,
+        "sha256": "19e236ab489cf8a647d86e09ff6d21e9a54d9512f8a02ac7799c3c4268e3d1e3"
+      },
+      "mouse52-native-android/scrcpy/02-before-connect.PowerManager.txt": {
+        "bytes": 32895,
+        "sha256": "6ff187f814119381ce6b4361f034f66858c541a409d7a6fcb6fe0e2e05f9bd2f"
+      },
+      "mouse52-native-android/scrcpy/02-before-connect.SurfaceFlinger.displays.txt": {
+        "bytes": 895,
+        "sha256": "2559d401b043ce606700fa9588be0ccf3ffc8abeb37a79fbf2a1dd5f31c60529"
+      },
+      "mouse52-native-android/scrcpy/02-before-connect.SurfaceFlinger.txt": {
+        "bytes": 30767,
+        "sha256": "6d3b56aeb0c5db6ecd24611892540a06029b8896e55536c3c8baff52dd2b1682"
+      },
+      "mouse52-native-android/scrcpy/02-before-connect.power-observations.json": {
+        "bytes": 130,
+        "sha256": "1a0b6a33b30fa796bae0d5ae4db16ee29c3d15b4f2dc37999b350ca6ac16908f"
+      },
+      "mouse52-native-android/scrcpy/03-connected-display-off.PowerManager.txt": {
+        "bytes": 37806,
+        "sha256": "ee7ce4a499f03cf28525666dc1848461c24e3cac7c2937f67afff185a248386d"
+      },
+      "mouse52-native-android/scrcpy/03-connected-display-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "1bbf3df5ff7d3c4d89ce88c2836a3e73da8c204d2deca3dcd66a1bc6c090837b"
+      },
+      "mouse52-native-android/scrcpy/03-connected-display-off.SurfaceFlinger.txt": {
+        "bytes": 40019,
+        "sha256": "65fb4da6954d7b74f8438bc5c90eb65276d38e1968a0515ee0cd526209716c3e"
+      },
+      "mouse52-native-android/scrcpy/03-connected-display-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "a0378febbfe33072af7f9035305ff109befe64d4793247051b0c217b8fabd8ee"
+      },
+      "mouse52-native-android/scrcpy/04-off-native-tap.xml": {
+        "bytes": 3365,
+        "sha256": "c292a9960ab012b50e529f08f7a5c4f8fb7002e4e9972959f46730d770250202"
+      },
+      "mouse52-native-android/scrcpy/05-after-tap-still-off.PowerManager.txt": {
+        "bytes": 43633,
+        "sha256": "e2719cc0df4f6dae6bb7482f3a1b66b4a752c7c4fff8f89c5c869c7aa52ad5d0"
+      },
+      "mouse52-native-android/scrcpy/05-after-tap-still-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "1bbf3df5ff7d3c4d89ce88c2836a3e73da8c204d2deca3dcd66a1bc6c090837b"
+      },
+      "mouse52-native-android/scrcpy/05-after-tap-still-off.SurfaceFlinger.txt": {
+        "bytes": 40159,
+        "sha256": "2278a7c9d17b70b0573a3d719a61fbfcf45d1309679d17bae951b0ab897935d9"
+      },
+      "mouse52-native-android/scrcpy/05-after-tap-still-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "33e000b2b45197566389874b166ec9fce501a0b265ecf813356aa3106058982f"
+      },
+      "mouse52-native-android/scrcpy/06-native-held-down.xml": {
+        "bytes": 3369,
+        "sha256": "963e3b2aa48ae4e338dd7f5bedfd8ee45b7c2b0896eddd1c2656a33a0efef00d"
+      },
+      "mouse52-native-android/scrcpy/07-native-moved-before-up.xml": {
+        "bytes": 3369,
+        "sha256": "538466c1aa9e88f989aed5245acb115610d4edd731bc0e5891522bb6ee8fecab"
+      },
+      "mouse52-native-android/scrcpy/08-live-drag-still-off.PowerManager.txt": {
+        "bytes": 56963,
+        "sha256": "553952f1157dfd0615a11acd8cda853e7b8ace9453f1c37025c20e69d45d58ee"
+      },
+      "mouse52-native-android/scrcpy/08-live-drag-still-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "1bbf3df5ff7d3c4d89ce88c2836a3e73da8c204d2deca3dcd66a1bc6c090837b"
+      },
+      "mouse52-native-android/scrcpy/08-live-drag-still-off.SurfaceFlinger.txt": {
+        "bytes": 40084,
+        "sha256": "c251445ecc0a0b0092bd31814e9657db9de65fd14d995fee5cc05b56cec6762f"
+      },
+      "mouse52-native-android/scrcpy/08-live-drag-still-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "6d2cff2055d3fa8d15681d648515db7be3fc1ffebee1a794bf37300214b2d6f7"
+      },
+      "mouse52-native-android/scrcpy/09-native-released.xml": {
+        "bytes": 3369,
+        "sha256": "652c2f2ed721ac688f62dd75e2d3647dcbfddea7f5bd412d8515643693651f19"
+      },
+      "mouse52-native-android/scrcpy/10-off-native-unicode.xml": {
+        "bytes": 3389,
+        "sha256": "3406b2d4561534280b18deb80f1fcd1f68004ce337bc92c8f2fde263c6ce1cc6"
+      },
+      "mouse52-native-android/scrcpy/11-after-unicode-still-off.PowerManager.txt": {
+        "bytes": 75524,
+        "sha256": "fa0d0aab0321f89a28bef255507e1071b7bea43f59c8a5aa571526d6d36ee240"
+      },
+      "mouse52-native-android/scrcpy/11-after-unicode-still-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "1bbf3df5ff7d3c4d89ce88c2836a3e73da8c204d2deca3dcd66a1bc6c090837b"
+      },
+      "mouse52-native-android/scrcpy/11-after-unicode-still-off.SurfaceFlinger.txt": {
+        "bytes": 49193,
+        "sha256": "2ccfa6e5733cc702317a5533a39e00c5b5625b6ce848c47d49ea96f270ee874e"
+      },
+      "mouse52-native-android/scrcpy/11-after-unicode-still-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "207cfaf72da0484bd37455b3218f27dd8a84d94d9694de040722d65bcf2c6ad4"
+      },
+      "mouse52-native-android/scrcpy/12-off-native-backspace.xml": {
+        "bytes": 3388,
+        "sha256": "2f33a6da5d760395e318bd0f220e9206ac7f6b84a167aa865b5024381332a2cb"
+      },
+      "mouse52-native-android/scrcpy/13-after-key-still-off.PowerManager.txt": {
+        "bytes": 85703,
+        "sha256": "88263cefbfeca3ca51eae5c4e7557203d2b38c270847f6958d12852ff6121626"
+      },
+      "mouse52-native-android/scrcpy/13-after-key-still-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "1bbf3df5ff7d3c4d89ce88c2836a3e73da8c204d2deca3dcd66a1bc6c090837b"
+      },
+      "mouse52-native-android/scrcpy/13-after-key-still-off.SurfaceFlinger.txt": {
+        "bytes": 46432,
+        "sha256": "ee75facb64477a1d06e276cbb576e07a35899820348168de193fcb531dc5f0f6"
+      },
+      "mouse52-native-android/scrcpy/13-after-key-still-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "440b6fae85b99786907d21800e20a4ab369be8b46f86f818c5fb06fbb53f3aa5"
+      },
+      "mouse52-native-android/scrcpy/14-stale-input-no-native-effect.xml": {
+        "bytes": 3388,
+        "sha256": "2f33a6da5d760395e318bd0f220e9206ac7f6b84a167aa865b5024381332a2cb"
+      },
+      "mouse52-native-android/scrcpy/15-toggle-display-on.PowerManager.txt": {
+        "bytes": 88340,
+        "sha256": "f3a21167bf67764a4a45d8e61fa6734bdc47acbedfe7febcdb94e426d4e65eac"
+      },
+      "mouse52-native-android/scrcpy/15-toggle-display-on.SurfaceFlinger.displays.txt": {
+        "bytes": 968,
+        "sha256": "f2b3b514cae8773993b9c5e4ef0245171345bac2bb75d0cce6e7efbc5602e8b9"
+      },
+      "mouse52-native-android/scrcpy/15-toggle-display-on.SurfaceFlinger.txt": {
+        "bytes": 44715,
+        "sha256": "aa6c529bd2845ef5c851734cbdd40c46b6914ec44eb704068f3b51fbdfe85591"
+      },
+      "mouse52-native-android/scrcpy/15-toggle-display-on.power-observations.json": {
+        "bytes": 131,
+        "sha256": "40cc3885aa6353bb0f38a6796e0e86c6bd59d1713505ff45c45f7e1e19d48bcd"
+      },
+      "mouse52-native-android/scrcpy/16-toggle-display-off.PowerManager.txt": {
+        "bytes": 88550,
+        "sha256": "7d7fae7509f222a16f9dce772319ee1541858cf87517f417e0b458be9e91cc40"
+      },
+      "mouse52-native-android/scrcpy/16-toggle-display-off.SurfaceFlinger.displays.txt": {
+        "bytes": 969,
+        "sha256": "1bbf3df5ff7d3c4d89ce88c2836a3e73da8c204d2deca3dcd66a1bc6c090837b"
+      },
+      "mouse52-native-android/scrcpy/16-toggle-display-off.SurfaceFlinger.txt": {
+        "bytes": 44740,
+        "sha256": "9c5a53d4f64ab4cf20582946238ca0da6bcf49b6144fde7c02c2918685adb18f"
+      },
+      "mouse52-native-android/scrcpy/16-toggle-display-off.power-observations.json": {
+        "bytes": 132,
+        "sha256": "d83ac87743b028c74d2718752a608e5c836db44237c5f9af49dbaa5afc2f2a6b"
+      },
+      "mouse52-native-android/scrcpy/17-after-stop-display-restored.PowerManager.txt": {
+        "bytes": 88727,
+        "sha256": "bb01cbfb1e81b952cb032dc7303b7566db6c32bda1ceedad97b6c3a2e0ca89d3"
+      },
+      "mouse52-native-android/scrcpy/17-after-stop-display-restored.SurfaceFlinger.displays.txt": {
+        "bytes": 895,
+        "sha256": "2559d401b043ce606700fa9588be0ccf3ffc8abeb37a79fbf2a1dd5f31c60529"
+      },
+      "mouse52-native-android/scrcpy/17-after-stop-display-restored.SurfaceFlinger.txt": {
+        "bytes": 33474,
+        "sha256": "3eb1978778123c3bc325e7a12fc6ff4e422d1a60d8067d1dd4495cb26875adef"
+      },
+      "mouse52-native-android/scrcpy/17-after-stop-display-restored.power-observations.json": {
+        "bytes": 131,
+        "sha256": "a988a5b9ab9ea5f648f1c8979ce8aa8898a39273dc126b1a86517913695b9947"
+      },
+      "mouse52-native-android/scrcpy/18-stopped-input-no-native-effect.xml": {
+        "bytes": 3388,
+        "sha256": "2f33a6da5d760395e318bd0f220e9206ac7f6b84a167aa865b5024381332a2cb"
+      },
+      "mouse52-native-android/scrcpy/adb-commands.json": {
+        "bytes": 18954,
+        "sha256": "473856ed5e73128657ee7233ece76bd0fcf2c17dd180a67a5962c5e4a9b9bf6d"
+      },
+      "mouse52-native-android/scrcpy/first-config.h264": {
+        "bytes": 32,
+        "sha256": "8a592b9020682b512d4abbe5e190faac9b2bc1c8428013f22fb8241b3d4810a7"
+      },
+      "mouse52-native-android/scrcpy/first-keyframe.h264": {
+        "bytes": 18046,
+        "sha256": "32e942ef4834e987d6e65b331f213a014a8791bc09f944893e12e90cfb377d4f"
+      },
+      "mouse52-native-android/scrcpy/mouse649-scrcpy-native.json": {
+        "bytes": 14105,
+        "sha256": "bc4b7fa30001b0f13117cb2d34c2a86fa3c70ad30e62b61121da2d21945c8cf3"
+      },
+      "mouse52-native-android/scrcpy/native-fixture-package.txt": {
+        "bytes": 3453,
+        "sha256": "ef4004bff0d70e4770c4f453556e41306feabce132d9b2e186afccb9ff8248fe"
+      },
+      "mouse52-native-android/scrcpy/wm-size.txt": {
+        "bytes": 49,
+        "sha256": "af38db471c9bbe5277270c16cb25ce5df4a392db189e84050d9b919b231ee71e"
+      },
+      "mouse52-native-android/summary.json": {
+        "bytes": 42349,
+        "sha256": "382ce61ecdf159a8c2c1d6fa240a12cfaabad2259b7f9c86fd09f47872798807"
+      },
+      "mouse52-native-android/upgraded-package.txt": {
+        "bytes": 5532,
+        "sha256": "6a25d97094a2500f7a5e5e9f091503702c135a9dbc992c22c0ab423a7639d2dc"
+      },
+      "mouse52-port-rtc/summary.json": {
+        "bytes": 41695,
+        "sha256": "9c8f60e5fc847727a6488c6ca2c7ad38c84fcb7e1dd7261917fb2cf8089cff5d"
+      },
+      "mouse52-port-ui/summary-control.json": {
+        "bytes": 2017,
+        "sha256": "45dc26be2067ad7b41fcbb85b166392260ccf2f5d227c33a4929a896f05b50a7"
+      },
+      "mouse52-port-ui/summary-direct.json": {
+        "bytes": 1546,
+        "sha256": "1677dae6d69d38a485885dd21d4e78c44f4c52bf96b25a788ab8ba702effe58a"
+      },
+      "mouse52-port-ui/summary-ease.json": {
+        "bytes": 1344,
+        "sha256": "e9ab4e95d8bdd1f4cdb5957212e07da315b70c0cd63b22ed9681466005cbb689"
+      },
+      "mouse52-port-ui/summary-repair.json": {
+        "bytes": 1768,
+        "sha256": "c6763202e127b9b7ba8fd657b06e76a948e849fae20e942900cf3d2a39897aa4"
+      },
+      "mouse52-port-ui/summary-route.json": {
+        "bytes": 2332,
+        "sha256": "25debf6176f74cdf9f1507e4d6e793785b7fe91c0794c9e7bb38d7a6c1c866eb"
+      },
+      "mouse52-port-ui/summary-stability.json": {
+        "bytes": 48095,
+        "sha256": "b4c2d5cd483b21ababf7ca29960b26cf1de7e0226ae29dbaa467da6314bec7f8"
+      },
+      "mouse52-scrcpy-rtc/summary.json": {
+        "bytes": 3069,
+        "sha256": "7805796d7c131c3d58bd7c58003ac3160180d392086e387abd243d784419e067"
+      },
+      "port-vendor/runtime/build-receipt.json": {
+        "bytes": 1209,
+        "sha256": "192f0cd2357e3dce7f758a201f0c87f254d99396bcee2554e05d38fcb4ddc8ca"
+      },
+      "port-vendor/runtime/companion-build.json": {
+        "bytes": 368,
+        "sha256": "32fc15998e2673b668d2b672667c3e5bc67d064bb583bd06b0d41565ee6a4749"
+      }
+    },
+    "sourceFiles": {
+      "desktop/mouse-main.cjs": {
+        "bytes": 58457,
+        "sha256": "37bf21c71040d80d15dcd0e6e6b7f0b22bfd117ed0c98b334d8f66cfa876a402"
+      },
+      "desktop/mouse-port-android.cjs": {
+        "bytes": 36779,
+        "sha256": "6a2c966e01cea5c589040205ce2a6880d9ca3a6d5776509dc32f8e2da48c65cb"
+      },
+      "desktop/mouse-port-companion.cjs": {
+        "bytes": 21279,
+        "sha256": "eeb816121b74f2e38a3b526b296a5bf210b06fbfde0768ef6ce413648019cdf0"
+      },
+      "desktop/mouse-port-input.cjs": {
+        "bytes": 6069,
+        "sha256": "8b8b275c9a089ec96997d6861b41c36a83915857c67daa74b85a418aad5bac08"
+      },
+      "desktop/mouse-port-lan.cjs": {
+        "bytes": 13038,
+        "sha256": "f88fe4a9e119b7a3438ddc9484ba7a193d4007e9ac08c8b53f83e149e8ee7209"
+      },
+      "desktop/mouse-port-scrcpy.cjs": {
+        "bytes": 9344,
+        "sha256": "5add62ea0f1bbc32c7ebdaa050a18c037cb22582b5ef7b16b05268c8ccf8a764"
+      },
+      "desktop/mouse-port-webrtc.cjs": {
+        "bytes": 7720,
+        "sha256": "d4de832f04abfff9fcce718f8b11539429b60a10247d9bfc1d17b26d0b7c68d3"
+      },
+      "desktop/mouse-port-wireless.cjs": {
+        "bytes": 17510,
+        "sha256": "f2dbba6fa75aed579f82470d21e942f47010547fff762559d1870d91c838db10"
+      },
+      "desktop/mouse-port.cjs": {
+        "bytes": 59890,
+        "sha256": "4f94aef51caec77850056d61ef5c7efc1a52ecb9cc98d586f68d114e1dd559cc"
+      },
+      "desktop/mouse/port-android.js": {
+        "bytes": 12964,
+        "sha256": "95a6e8b96e253f24b741d50075d16e98c24205fdf793b701a54587a241ac0cf1"
+      },
+      "desktop/mouse/port-rtc-wire.js": {
+        "bytes": 4344,
+        "sha256": "fcbb1b9534a45e27e84f9a140f1c4e569e90e798f415058bf098870c66ff05dc"
+      },
+      "desktop/mouse/port-ui.js": {
+        "bytes": 136949,
+        "sha256": "f7ea983280d4550382c2119b2d48c55531eb8e1854e37553e735d1a50cd66686"
+      },
+      "desktop/mouse/port-webrtc.js": {
+        "bytes": 8007,
+        "sha256": "81545d7338a8d0dc4a1a755d4044786e8a4b523880d99ff6b3c9598bbb71bbd3"
+      },
+      "desktop/mouse/port.css": {
+        "bytes": 48670,
+        "sha256": "430123bbe25d3d60b2c9d2b9d00a097abeae932ab9aedf8af4cf48ea61b9dac3"
+      },
+      "desktop/package-lock.json": {
+        "bytes": 162205,
+        "sha256": "f023bb49ffbdc9734ad9fa3712a9f3db885f62c324c2299276745a52c0822634"
+      },
+      "desktop/port-companion/android/app/src/main/res/values-ru/strings.xml": {
+        "bytes": 22827,
+        "sha256": "def6b0c0c490ee568963f6d9e44c0bd6404b48f6a644f411fe9ca0fa74ce5cd1"
+      },
+      "desktop/port-companion/android/app/src/main/res/values/strings.xml": {
+        "bytes": 15389,
+        "sha256": "233e16899eee5412b877bff054e400b025e7aaeba16ddd6afc860bd694c92f04"
+      },
+      "desktop/port-vendor/toolchain.json": {
+        "bytes": 2509,
+        "sha256": "4c6be40de0e6af4314b3f613ce0d341e2e346b1b6d17b1afb4c5b1ceab0e2210"
+      },
+      "tools/mouse-port-ui-check.cjs": {
+        "bytes": 122182,
+        "sha256": "b6a339fdc0967e1b65612105d4ca8f30b3248af4763df0da55494b70e2e1b02a"
+      },
+      "tools/mouse649-android-fixture/app/build.gradle": {
+        "bytes": 381,
+        "sha256": "e64a419283714c1f2438967b7ac9517ff9b6010792bbe41a68bff3b76647d04c"
+      },
+      "tools/mouse649-android-fixture/app/src/main/AndroidManifest.xml": {
+        "bytes": 529,
+        "sha256": "429e5491fee0743134f4c4210c5ad7dfbc5133e0e0a2d5babc766fca65f0eb70"
+      },
+      "tools/mouse649-android-fixture/app/src/main/java/black/mouse/port/testfixture/MainActivity.java": {
+        "bytes": 3338,
+        "sha256": "caafd3512c0500c9c4434ff5a740db28906c5f2f4ccb40ccedc906243f780ebf"
+      },
+      "tools/mouse649-android-fixture/build.gradle": {
+        "bytes": 69,
+        "sha256": "048ecfefe09971849fc8c9326de9d0e8af7e50e371aed980e2e1617124bb969f"
+      },
+      "tools/mouse649-android-fixture/readback/build.gradle": {
+        "bytes": 415,
+        "sha256": "691502cbbb76d23f66445aad33511cbef54ef5b23ceec440538ced77126f11e2"
+      },
+      "tools/mouse649-android-fixture/readback/src/main/AndroidManifest.xml": {
+        "bytes": 389,
+        "sha256": "aed1eeaa67cda41b3c8383fa246c46bb04237729cb83071f9c1b1e606beef11c"
+      },
+      "tools/mouse649-android-fixture/readback/src/main/java/black/mouse/port/readback/Readback.java": {
+        "bytes": 6598,
+        "sha256": "602eb63e0dbc02f8ff9e2c5d42c4722c627a41bf88910e6778df2c125d346c96"
+      },
+      "tools/mouse649-android-fixture/settings.gradle": {
+        "bytes": 300,
+        "sha256": "e6ba26930dc30dd878c1f5dc1ed5e4d77ae5108ed0fd5e5ced2b0b712be41fa9"
+      },
+      "tools/mouse649-android-peer.cjs": {
+        "bytes": 6192,
+        "sha256": "b6fc587685e20cc3c659588ddf96854ca430e60f22c67b1a760f1a45e5500ee7"
+      },
+      "tools/mouse649-scrcpy-native.cjs": {
+        "bytes": 29883,
+        "sha256": "51414180b5a66268748b9d52179e8b76d48ea038853b4e3f2b0be358bbdf0004"
+      },
+      "tools/mouse649-scrcpy-native.test.cjs": {
+        "bytes": 5105,
+        "sha256": "2e4f05aba8c622ed03ccc150a61db7da5808dca432197f065468818a65c8b078"
+      },
+      "tools/mouse649-scrcpy-rtc-check.cjs": {
+        "bytes": 10450,
+        "sha256": "7b2cc3e572af4e0c88ad70ccaa56d07e4442fa744f88236e82e1c4a985d86c47"
+      },
+      "tools/mouse652-android-native.py": {
+        "bytes": 55227,
+        "sha256": "f8f02d5f9f12528d9528a0004b8f326b48893f50e29525e1672fbd41054f00df"
+      }
+    },
+    "artifacts": {
+      "android": {
+        "job": 142405773760,
+        "artifact": 15453557125,
+        "archiveSize": 1233267,
+        "archiveSHA256": "8f97e24d09fc9db40658398521a33d9817b493853620dfaaa8d329de80ff0d0b"
+      },
+      "mac": {
+        "job": 142405929425,
+        "artifact": 15454127389,
+        "archiveSize": 5919310,
+        "archiveSHA256": "8385ca964fd2659c90f2d29a10fb7c8c5be985d5e7735585ebabbc5a5d4e4b74"
+      }
+    }
+  },
+  "releasePayload": {
+    "Mouse-Browser-6.0.52-mac-arm64.dmg": {
+      "size": 146938734,
+      "digest": "sha256:56892cc67a6469a74a2146286fea9768fc22da4fc58820e2d2fa00ddaa48bca4"
+    },
+    "Mouse-Browser-6.0.52-mac-arm64.zip": {
+      "size": 146999435,
+      "digest": "sha256:b09d29356404a4820e1530640b1cffacb9c09027ccdbf4a6a8d6762ae86a0f8b"
+    },
+    "Quadro-Browser-6.0.52-mac-arm64.dmg": {
+      "size": 146938734,
+      "digest": "sha256:56892cc67a6469a74a2146286fea9768fc22da4fc58820e2d2fa00ddaa48bca4"
+    },
+    "SHA256SUMS.txt": {
+      "size": 304,
+      "digest": "sha256:223f97c7c712b1c5ff389533a3a6728293e9a369079bd0b6744f6c22038552a1"
+    },
+    "mouse-build.json": {
+      "size": 32298,
+      "digest": "sha256:b8660442b17de9145de6429935ca7fb6eada2628fed531c64bf83257053c9991"
+    }
+  }
+}

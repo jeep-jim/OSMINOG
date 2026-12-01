@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "version": "6.0.52",
+  "source": "ca1a125da020ae92b96c81f790bcb3e7ab68fca2",
+  "workflow": ".github/workflows/mouse-macos-port52.yml",
+  "runner": "macos-26",
+  "run": 46578026737,
+  "attempt": 1,
+  "job": 142405929425,
+  "artifact": 15452989953,
+  "archiveSize": 293368190,
+  "archiveSHA256": "8214b48eb9991f5c2d9aa200932860223294b2cef10c5d9b46377745b005980d",
+  "files": {
+    "Mouse-Browser-6.0.52-mac-arm64.zip": {
+      "size": 146999435,
+      "sha256": "b09d29356404a4820e1530640b1cffacb9c09027ccdbf4a6a8d6762ae86a0f8b"
+    },
+    "SHA256SUMS.txt": {
+      "size": 202,
+      "sha256": "bd16896d59a1c57d67167797b61139400556459b832ccaab0bebdb3ddbe47806"
+    },
+    "mouse-build.json": {
+      "size": 32298,
+      "sha256": "b8660442b17de9145de6429935ca7fb6eada2628fed531c64bf83257053c9991"
+    },
+    "Mouse-Browser-6.0.52-mac-arm64.dmg": {
+      "size": 146938734,
+      "sha256": "56892cc67a6469a74a2146286fea9768fc22da4fc58820e2d2fa00ddaa48bca4"
+    }
+  },
+  "fullAcceptance": false,
+  "physicalPhoneVerified": false,
+  "nativeAndroidEmulatorVerified": true,
+  "nativeScrcpyEmulatorVerified": true,
+  "mainProcessWebRTCVerified": true,
+  "directUIVerified": true,
+  "evidenceArtifacts": {
+    "android": {
+      "job": 142405773760,
+      "artifact": 15453557125,
+      "archiveSize": 1233267,
+      "archiveSHA256": "8f97e24d09fc9db40658398521a33d9817b493853620dfaaa8d329de80ff0d0b"
+    },
+    "mac": {
+      "job": 142405929425,
+      "artifact": 15454127389,
+      "archiveSize": 5919310,
+      "archiveSHA256": "8385ca964fd2659c90f2d29a10fb7c8c5be985d5e7735585ebabbc5a5d4e4b74"
+    }
+  },
+  "changes": [
+    "Убраны периодические скачки окна подключения при фоновом поиске телефона.",
+    "Раскрытые разделы, выбранные параметры, фокус кнопок и прокрутка сохраняются при обновлении списка.",
+    "Изменения доступности телефонов отображаются; запоздалый ответ поиска не возвращает удалённый сохранённый телефон."
+  ],
+  "easeUIVerified": true,
+  "routeUIVerified": true,
+  "stabilityUIVerified": true
+}

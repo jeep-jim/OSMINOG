@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Mac51 опубликован; новое поручение52 — убрать прыжки настройки Port.** Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Mac52 опубликован: исправлены прыжки настройки Port.** Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,19 +20,17 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Текущая задача52 — неподвижная настройка Port
+## Опубликованный52 — неподвижная настройка Port
 
-[Задание52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md): убран меняющий высоту busy-placeholder, сохраняются раскрытие/фокус/прокрутка. Source872bddd8/run46576321834: UI38 на обоихMac,11циклов/0px; native16/10 PASS. Whole FAILURE: телефонный RTT не пришёл, причина неизвестна. Добавляется пассивный trace без изменения продукта/deadlines/gates. Новый полный CI и публикация52 ожидаются.
+[Задание52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md): убран меняющий высоту busy-placeholder; сохраняются раскрытие, фокус, параметры и прокрутка. Изменения телефонов продолжают отображаться, late-response не возвращает удалённый телефон.
+
+Sourceca1a125d/run46578026737 SUCCESS: UI38 на обоихMac,11циклов/0px; native16/10, RTC4/5, actual51→52/profile. Первый872/run46576321834 упал на phoneRTT после UI38 PASS; пассивный trace не меняет продукт/deadlines/gates, причина прежнего timeout не установлена.
+
+Publisher0b5b79a2/run46579603227 SUCCESS; release464303008/feed8ea2da12. [Full public receipt52](docs/desktop/evidence/mouse652-public-downloads.json):146938734B/SHA25656892cc6…aa48bca4, HEAD200/Range206/GET200, завершён12:02:21KRAT. СтарыеMac51/50/49 и Windows46/Linux42 сохранены. physicalPhoneVerified/fullAcceptance/freshPublisherInstallVerified=false; управление при Off проверено API35-эмулятором, физическийTECNO ещё не проверен.
 
 ## Опубликованный51 — управление Android
 
-[Задание51](docs/desktop/2026-12-01-mouse651-port-control-route.md): снимок владельца относился кcompanion с паузой при погашенном дисплее. Причина отказа физического USB/TECNO не установлена.
-
-«Подключить управление» открывает прямой scrcpy; старыйLAN не закрывает настройку. Companion явно требует включённый экран. Исправлены причины недоступности ввода, transport, диагностикаINJECT_EVENTS и доступ ксистемномуQR при stale saved phone.
-
-Source `f5654127b6e4da2e790de7f358cd66aafa052cd5`/run46570426243 SUCCESS: native16/10, UI34, RTC4/5, actual50→51/profile/binder. Publisher `e0ae38d147b55bbfd0e30201b2cbb82497e4d037`/run46573148370 SUCCESS; release464266736/feed0167930d. [Полный public receipt51](docs/desktop/evidence/mouse651-public-downloads.json):146944770B, SHA256 `6aecac29c823c25f5f1dea93f24e27c6c0334b96ee85b8e5fe39ae85e5229c52`.
-
-physicalPhoneVerified=false/fullAcceptance=false: ввод при SurfaceFlingerOff проверен API35-эмулятором, физическийTECNO недоступен. Старые отказыCI сохранены. Следующая фактическая приёмка — прямой сеанс владельца после исправления52.
+[Задание51](docs/desktop/2026-12-01-mouse651-port-control-route.md): «Подключить управление» ведёт кscrcpy; companion явно требует включённый экран, исправлены диагностика/доступ кQR при stale saved phone. Sourcef5654127/run46570426243 SUCCESS; publishere0ae38d1/run46573148370 SUCCESS, release464266736/feed0167930d. [Full public receipt51](docs/desktop/evidence/mouse651-public-downloads.json). Причина отказа физическогоUSB/TECNO не установлена; прежние отказы и ограничения сохранены.
 
 ## Опубликованный50
 

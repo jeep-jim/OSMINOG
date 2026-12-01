@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "pass": true,
+  "checkedAt": "2026-12-01T04:55:37.051311+00:00",
+  "scope": "Independent readback of package-bound passive control metadata from the successful exact-source RTC fixture",
+  "source": "ca1a125da020ae92b96c81f790bcb3e7ab68fca2",
+  "runId": 46578026737,
+  "runAttempt": 1,
+  "jobId": 142405929425,
+  "artifact": {
+    "id": 15454127389,
+    "name": "mouse52-arm64-verification-1",
+    "bytes": 5919310,
+    "sha256": "8385ca964fd2659c90f2d29a10fb7c8c5be985d5e7735585ebabbc5a5d4e4b74",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/46578026737/artifacts/15454127389"
+  },
+  "rawSummary": {
+    "member": "mouse52-port-rtc/summary.json",
+    "bytes": 41695,
+    "sha256": "9c8f60e5fc847727a6488c6ca2c7ad38c84fcb7e1dd7261917fb2cf8089cff5d"
+  },
+  "traceVerifierSourceSHA256": "66787c23dfb9b2af818269e1554c0392b9ea4a756aa30cfdfa2b8fe740b5c727",
+  "limits": {
+    "rows": 128,
+    "correlations": 32
+  },
+  "rows": 12,
+  "correlations": 2,
+  "droppedRows": 0,
+  "droppedCorrelations": 0,
+  "strictMetadataOnly": true,
+  "bothCorrelatedPingPongDirectionsObserved": true,
+  "bothProductionRTTReadbacks": {
+    "phoneMs": 7,
+    "macMs": 1.5
+  },
+  "chains": [
+    {
+      "correlation": 1,
+      "senderPeer": 1,
+      "receiverPeer": 0,
+      "observedNativeSendToPongMessageMs": 6.4,
+      "events": [
+        {
+          "peer": 1,
+          "event": "send",
+          "atMs": 351.2,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 1
+        },
+        {
+          "peer": 0,
+          "event": "receive",
+          "atMs": 352.1,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 1
+        },
+        {
+          "peer": 0,
+          "event": "send",
+          "atMs": 356.8,
+          "readyState": "open",
+          "message": "pong",
+          "correlation": 1
+        },
+        {
+          "peer": 1,
+          "event": "receive",
+          "atMs": 357.6,
+          "readyState": "open",
+          "message": "pong",
+          "correlation": 1
+        }
+      ]
+    },
+    {
+      "correlation": 2,
+      "senderPeer": 0,
+      "receiverPeer": 1,
+      "observedNativeSendToPongMessageMs": 1.5,
+      "events": [
+        {
+          "peer": 0,
+          "event": "send",
+          "atMs": 356.6,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 2
+        },
+        {
+          "peer": 1,
+          "event": "receive",
+          "atMs": 357.5,
+          "readyState": "open",
+          "message": "ping",
+          "correlation": 2
+        },
+        {
+          "peer": 1,
+          "event": "send",
+          "atMs": 357.6,
+          "readyState": "open",
+          "message": "pong",
+          "correlation": 2
+        },
+        {
+          "peer": 0,
+          "event": "receive",
+          "atMs": 358.1,
+          "readyState": "open",
+          "message": "pong",
+          "correlation": 2
+        }
+      ]
+    }
+  ],
+  "originalDeadlinesMs": {
+    "connected": 25000,
+    "rttAndDirectRoute": 5000
+  },
+  "wholeSourceRunSuccessVerified": true,
+  "priorFailure": {
+    "source": "872bddd833a937eff84a6fb6622c931cd15e49c6",
+    "run": 46576321834,
+    "artifact": 15452439964,
+    "member": "mouse52-port-rtc/failure.json",
+    "bytes": 1591,
+    "sha256": "b1085382e89de1d76e70fca8df051948805e3ccb575c82ba12be6b7d15838ba1",
+    "causeResolved": false,
+    "note": "The earlier missing phone RTT did not recur; this successful trace cannot establish the cause of the prior failure."
+  },
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false
+}

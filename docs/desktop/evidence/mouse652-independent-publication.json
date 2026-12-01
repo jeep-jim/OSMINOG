@@ -1,0 +1,64 @@
+{
+  "pass": true,
+  "checkedAt": "2026-12-01T05:05:24.519929+00:00",
+  "source": "ca1a125da020ae92b96c81f790bcb3e7ab68fca2",
+  "publisher": "0b5b79a2ed3b13f65436ff9e4cf237cc9c8f86a9",
+  "run": 46579603227,
+  "attempt": 1,
+  "artifact": 15452939790,
+  "archiveBytes": 7090080,
+  "archiveSHA256": "9ef5b8efa3a38ef009d193fac831994b08c24650df7e5f194f965a9cb0f6d3a5",
+  "membersVerified": 8,
+  "rawOwnerReceipt": {
+    "bytes": 143222,
+    "sha256": "f6a9b26fc05f817ed4558f015791bb7fc9b03d0eec1d78ef64b4249623e2286e"
+  },
+  "rawPublicReceipt": {
+    "bytes": 49223,
+    "sha256": "1c5fc2c47a599003bd3d8080c1f55902c25e169f039da5431dfc95436e9cb9ea"
+  },
+  "onlineOfflineEvidenceEqual": true,
+  "liveReleaseAndFeedMatch": true,
+  "publishedRelease": 464303008,
+  "feedCommit": "8ea2da128da815ec9a4a9a0479e2d9256122f293",
+  "feedBlob": "532b83c13f1c6b9c9847d6198d157ce3c891d7a9",
+  "dmg": {
+    "url": "https://mouse.black/downloads/Mouse-Browser-6.0.52-mac-arm64.dmg",
+    "status": 200,
+    "bytes": 146938734,
+    "sha256": "56892cc67a6469a74a2146286fea9768fc22da4fc58820e2d2fa00ddaa48bca4",
+    "headers": {
+      "server": "nginx/1.28.3 (Ubuntu)",
+      "date": "Tue, 01 Dec 2026 05:02:08 GMT",
+      "content-type": "application/octet-stream",
+      "content-length": "146938734",
+      "last-modified": "Tue, 01 Dec 2026 05:01:32 GMT",
+      "connection": "close",
+      "etag": "\"6b0e54ac-8c21b6e\"",
+      "content-disposition": "attachment",
+      "cache-control": "public, max-age=31536000, immutable",
+      "x-content-type-options": "nosniff",
+      "accept-ranges": "bytes"
+    },
+    "elapsedSeconds": 11.804,
+    "savedInstaller": false
+  },
+  "finishedAt": "2026-12-01T05:02:21.044549Z",
+  "catalogLastModified": "Tue, 01 Dec 2026 05:01:33 GMT",
+  "networkPolicy": {
+    "githubMetadataAuthentication": "bearer-token-on-exact-metadata-GETs",
+    "allowedGitHubMetadataGETs": [
+      "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/main?recursive=1",
+      "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.52-arm64"
+    ],
+    "publicWebsiteAndInstallerRequestsAnonymous": true,
+    "rawSourceAndFeedRequestsAnonymous": true,
+    "redirectsFollowed": false
+  },
+  "metadataStableAcrossFullGet": true,
+  "metadataComparison": "Payloads, status, URLs, SHA and Git blob identities agree; HTTP response headers contain expected per-request Date/cache/request IDs and remain preserved verbatim in raw receipts.",
+  "publicServicesReady": true,
+  "physicalPhoneVerified": false,
+  "freshPublisherInstallVerified": false,
+  "fullAcceptance": false
+}
