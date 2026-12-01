@@ -30,7 +30,7 @@ async function fixture(t, options = {}) {
     }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const runner = {env: {}, spawn(exe, args) { commands.push({exe, args}); const c = child(); children.push(c); options.spawn?.(c); return c; }, async run(exe, args, runOptions = {}) {
+  const runner = {env: {}, spawn(exe, args) { video = null; control = null; commands.push({exe, args}); const c = child(); children.push(c); options.spawn?.(c); return c; }, async run(exe, args, runOptions = {}) {
     commands.push({exe, args});
     const overridden = await options.onRun?.(args, runOptions); if (overridden) return overridden;
     if (args.includes('devices')) return {stdout: 'List of devices attached\nfixture-1 device model:Test_Phone transport_id:1\nforeign unauthorized\n', stderr: ''};
@@ -139,6 +139,91 @@ test('server exit during setup publishes its first failure before cleanup and ne
   assert.equal(events[0].value.failure.code, 'android-server-closed');
   assert.deepEqual(events[1].value.failure, events[0].value.failure);
   assert.equal(f.android.session, null);
+});
+const permissionDiagnostic = '[server] ERROR: Make sure you have enabled "USB debugging (Security Settings)" and then rebooted your device.\n';
+test('exact split scrcpy permission denial stops control, keeps diagnostics private and restores the display', async t => {
+  for (const stream of ['stdout', 'stderr']) await t.test(stream, async t => {
+    const f = await fixture(t), events = [];
+    f.android.on('fault', value => events.push({type: 'fault', value}));
+    f.android.on('ended', value => events.push({type: 'ended', value}));
+    await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'denied-' + stream}); await later();
+    const output = f.children[0][stream];
+    output.write('private-before: fixture typed text\n' + permissionDiagnostic.slice(0, 7));
+    output.write(permissionDiagnostic.slice(7, -1));
+    assert.deepEqual(events, []);
+    const ended = once(f.android, 'ended', {signal: AbortSignal.timeout(2000)});
+    output.write('\nprivate-after: fixture clipboard text\n');
+    await ended; await f.android.stopPromise; await later();
+    assert.deepEqual(events.map(event => event.type), ['fault', 'ended']);
+    assert.equal(events[0].value.code, 'android-input-permission-denied');
+    assert.equal(events[0].value.stage, 'control');
+    assert.equal(events[0].value.captureId, 'denied-' + stream);
+    assert.match(events[0].value.message, /Android.*Если.*настройки безопасности/s);
+    assert.equal(/private-|fixture typed|fixture clipboard|macOS|\[server\]|Make sure/.test(JSON.stringify(events)), false);
+    assert.deepEqual(events[1].value.failure, events[0].value.failure);
+    assert.equal(f.android.session, null);
+    assert.throws(() => f.android.input({captureId: 'denied-' + stream, sequence: 1, kind: 'key', key: 'home'}));
+    assert.deepEqual(f.received.filter(value => value[0] === 10).map(value => [...value]), [[10, 0], [10, 1]]);
+    assert.equal(f.children[0].kills[0], 'SIGTERM');
+    assert.ok(f.commands.some(command => command.args.includes('--remove') && command.args.includes('tcp:' + f.server.address().port)));
+    assert.ok(f.commands.some(command => command.args.includes('rm') && command.args.at(-1).startsWith('/data/local/tmp/mouse-port-')));
+  });
+});
+test('ordinary diagnostics, embedded guidance and separate streams cannot fabricate a permission denial', async t => {
+  const f = await fixture(t), faults = [];
+  f.android.on('fault', value => faults.push(value));
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'ordinary'}); await later();
+  const c = f.children[0], split = 53;
+  c.stdout.write(permissionDiagnostic.slice(0, split));
+  c.stderr.write(permissionDiagnostic.slice(split));
+  c.stdout.write('\n');
+  c.stderr.write('[server] ERROR: Could not invoke method\n[server] ERROR: INJECT_EVENTS permission\n');
+  c.stdout.write(permissionDiagnostic.replace('ERROR:', 'WARN:'));
+  c.stderr.write('private quotation: ' + permissionDiagnostic);
+  c.stderr.write(permissionDiagnostic.trimEnd() + ' additional diagnostic\n');
+  c.stdout.write(Buffer.alloc(32000, 120)); c.stdout.write('\n');
+  await later();
+  assert.deepEqual(faults, []); assert.equal(f.android.session.captureId, 'ordinary');
+  assert.equal(f.children[0].kills.length, 0);
+  f.android.input({captureId: 'ordinary', sequence: 1, kind: 'key', key: 'home'}); await later();
+  assert.equal(f.received.filter(value => value[0] === 0).length, 2);
+});
+test('late permission diagnostics from a stopped server cannot stop the replacement capture', async t => {
+  const f = await fixture(t), faults = [];
+  f.android.on('fault', value => faults.push(value));
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'old'}); await later();
+  const old = f.children[0], split = 44;
+  old.stderr.write(permissionDiagnostic.slice(0, split));
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'replacement'}); await later();
+  old.stderr.write(permissionDiagnostic.slice(split));
+  old.stdout.write(permissionDiagnostic); old.stderr.write(Buffer.alloc(65537));
+  await later();
+  assert.deepEqual(faults, []); assert.equal(f.android.session.captureId, 'replacement');
+  assert.equal(f.children[1].kills.length, 0);
+  f.android.input({captureId: 'replacement', sequence: 1, kind: 'key', key: 'home'}); await later();
+  assert.equal(f.received.filter(value => value[0] === 0).length, 2);
+});
+test('permission denial during startup preserves the fixed control failure through cleanup', async t => {
+  const f = await fixture(t, {spawn(c) { queueMicrotask(() => c.stderr.write(permissionDiagnostic)); }}), events = [];
+  f.android.on('fault', value => events.push({type: 'fault', value}));
+  f.android.on('ended', value => events.push({type: 'ended', value}));
+  await assert.rejects(f.android.connectDevice({deviceId: 'fixture-1', captureId: 'startup-denied'}),
+    error => error.code === 'android-input-permission-denied' && error.failure.stage === 'control');
+  await f.android.stopPromise;
+  assert.deepEqual(events.map(value => value.type), ['fault', 'ended']);
+  assert.deepEqual(events[1].value.failure, events[0].value.failure);
+  assert.equal(f.android.session, null);
+});
+test('server diagnostic byte limit still stops the owned capture without retaining its text', async t => {
+  const f = await fixture(t), faults = [];
+  f.android.on('fault', value => faults.push(value));
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'large-diagnostic'}); await later();
+  const ended = once(f.android, 'ended', {signal: AbortSignal.timeout(2000)});
+  f.children[0].stderr.write(Buffer.alloc(65537, 120));
+  await ended; await f.android.stopPromise;
+  assert.equal(faults.length, 1); assert.equal(faults[0].code, 'android-server-failed');
+  assert.equal(faults[0].stage, 'server'); assert.equal(f.android.session, null);
+  assert.ok(JSON.stringify(faults).length < 1024);
 });
 test('late generation frame ACK and clipboard requests cannot control another capture', async t => {
   const f = await fixture(t); await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'new'}); await later();

@@ -10,10 +10,10 @@ function fixture(t, {companion, android: suppliedAndroid} = {}) {
   const android = suppliedAndroid || new EventEmitter();
   if (!suppliedAndroid) Object.assign(android, {
     session: null,
-    async devices() { return {devices: [{id: 'phone', name: 'Phone', authorized: true, state: 'device'}, {id: 'blocked', name: 'Phone 2', authorized: false, state: 'unauthorized'}], version: '5.0.1'}; },
+    async devices() { return {devices: [{id: 'phone', name: 'Phone', authorized: true, state: 'device', transport: 'usb'}, {id: 'blocked', name: 'Phone 2', authorized: false, state: 'unauthorized', transport: 'usb'}], version: '5.0.1'}; },
     async connectDevice(value) { this.session = {...value}; return value; },
-    async prepareWireless(deviceId) { wireless.push({action: 'setup', deviceId}); return {deviceId: '192.168.1.30:5555', devices: [{id: '192.168.1.30:5555', name: 'Phone', authorized: true, state: 'device', transport: 'tcp'}]}; },
-    async reconnect(deviceId) { wireless.push({action: 'reconnect', deviceId}); return {deviceId: '192.168.1.31:5555', devices: [{id: '192.168.1.31:5555', name: 'Phone', authorized: true, state: 'device', transport: 'tcp'}]}; },
+    async prepareWireless(deviceId) { wireless.push({action: 'setup', deviceId}); return {deviceId: '192.168.1.30:5555', devices: [{id: '192.168.1.30:5555', name: 'Phone', authorized: true, state: 'device', transport: 'wifi'}]}; },
+    async reconnect(deviceId) { wireless.push({action: 'reconnect', deviceId}); return {deviceId: '192.168.1.31:5555', devices: [{id: '192.168.1.31:5555', name: 'Phone', authorized: true, state: 'device', transport: 'wifi'}]}; },
     async forget(deviceId) { wireless.push({action: 'forget', deviceId}); return {forgotten: true, savedDevices: []}; },
     async displayPower(value) { displays.push(value); return {queued: true, screenOff: value.off}; },
     async stop(reason) { stops.push(reason); this.session = null; }, async dispose() {},
@@ -59,6 +59,21 @@ test('unauthorized, expired and unlisted devices are rejected before connecting'
   for (const deviceId of ['blocked', 'invented']) await assert.rejects(f.service.command('android-select', {deviceId, quality: 'balanced', allowInput: true}));
   f.advance(61000); await assert.rejects(f.service.command('android-select', {deviceId: 'phone', quality: 'balanced', allowInput: true}));
   assert.equal(f.android.session, null);
+});
+test('active transport comes from device discovery and clears with the connection', async t => {
+  const f = fixture(t);
+  await f.service.command('android-devices');
+  const usb = await f.service.command('android-select', {deviceId: 'phone', allowInput: true, transport: 'wifi'});
+  assert.equal(usb.session.transport, 'usb', 'renderer cannot relabel USB as Wi-Fi');
+  const wireless = await f.service.command('android-wireless-setup', {deviceId: 'phone'});
+  const wifi = await f.service.command('android-select', {deviceId: wireless.deviceId, allowInput: true});
+  assert.equal(wifi.session.transport, 'wifi');
+  await f.service.command('disconnect', {id: wifi.session.id, captureId: wifi.captureId});
+  assert.equal(f.service.snapshot().sessions[0].transport, null);
+  f.android.devices = async () => ({devices: [{id: 'phone', name: 'Phone', state: 'device', authorized: true}]});
+  await f.service.command('android-devices');
+  const unknown = await f.service.command('android-select', {deviceId: 'phone', allowInput: true, transport: 'usb'});
+  assert.equal(unknown.session.transport, null, 'missing discovery data is not advertised as a USB connection');
 });
 test('input and clipboard require independent live-session consents; private transition revokes both', async t => {
   const f = fixture(t), args = await f.live(false);

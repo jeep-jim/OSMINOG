@@ -112,7 +112,7 @@ class PortService extends EventEmitter {
   ensureSession() {
     if (!this.session) this.session = {
       id: 'port-' + this.uuid(), title: 'Порт', status: 'idle',
-      adapter: 'mac-window', sourceName: '', captureId: '',
+      adapter: 'mac-window', sourceName: '', captureId: '', transport: null,
       capabilities: {...CAPABILITIES}, stats: {fps: null, width: null, height: null, rttMs: null},
       message: '', notificationCount: 0
     };
@@ -169,6 +169,7 @@ class PortService extends EventEmitter {
       this.session.status = failure ? 'error' : 'stopped';
       this.session.captureId = '';
       this.session.sourceName = '';
+      this.session.transport = null;
       this.session.stats = {fps: null, width: null, height: null, rttMs: null};
       this.session.consents = {input: false, clipboard: false, notifications: false, calls: false, autoLinks: false};
       this.session.notificationCount = 0;
@@ -636,6 +637,7 @@ class PortService extends EventEmitter {
     this.invalidate('replaced');
     const record = this.ensureSession(), captureId = this.uuid(), ticket = this.epoch;
     Object.assign(record, {captureId, adapter: 'android-direct', deviceId: device.id, sourceName: device.name, title: device.name,
+      transport: ['usb', 'wifi', 'emulator'].includes(device.transport) ? device.transport : null,
       status: 'connecting', message: '', failure: null, connectionStage: 'preparing', quality, capabilities: {...ANDROID_CAPABILITIES, ai: typeof this.sendToAI === 'function'},
       videoTransport: 'local-ipc',
       screenOff: args.allowInput && args.screenOff !== false, phoneDisplay: {requestedOff: args.allowInput && args.screenOff !== false, verified: false},

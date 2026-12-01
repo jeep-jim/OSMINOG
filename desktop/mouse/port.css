@@ -250,6 +250,8 @@
 .port-pane-menu{position:absolute;z-index:5;right:10px;bottom:62px;display:flex;flex-direction:column;gap:3px;width:min(255px,calc(100% - 20px));max-height:calc(100% - 82px);overflow:auto;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);box-shadow:0 8px 30px #0003;scrollbar-width:thin;box-sizing:border-box}
 .port-menu-caption{display:grid;grid-template-columns:7px minmax(0,1fr);gap:4px 8px;align-items:center;padding:2px 3px 9px;border-bottom:1px solid var(--line);margin-bottom:5px}
 .port-menu-caption .port-view-only{display:block;grid-column:2;font-size:10px;white-space:normal}
+.port-menu-caption .port-route-label{grid-column:2;color:var(--port-green);font:10px/1.45 system-ui;white-space:normal}
+.port-pane[data-adapter=android-lan] .port-pane-name{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 .port-pane[data-live=true] .port-menu-caption>.port-live-dot{background:var(--port-green);opacity:1}
 .port-pane-menu .port-pane-name{font-size:12px;min-width:0}
 .port-pane .port-pane-menu>button{display:block;flex:none;width:100%;min-height:34px;padding:7px 9px!important;border:0;border-radius:7px;background:transparent;color:var(--text);text-align:left;font:500 12px/1.4 system-ui}
@@ -260,6 +262,12 @@
 .port-input-consent input{width:16px;height:16px;flex:none;accent-color:var(--port-green)}
 .port-control-help{margin:0 3px 6px;color:var(--muted);font:11px/1.5 system-ui}
 .port-control-help:empty{display:none}
+.port-route-help{margin:0 3px 7px;color:var(--muted);font:11px/1.5 system-ui}
+.port-route-explanation{max-width:300px;margin:0;color:var(--muted);font:12px/1.55 system-ui;overflow-wrap:anywhere}
+.port-pane .port-control-connect,.port-pane .port-pane-menu>.port-control-connect{border:1px solid var(--port-green);border-radius:8px;min-height:40px;padding:10px 13px!important;background:var(--port-green);color:var(--panel);font:600 12px/1.4 system-ui;cursor:pointer;text-align:center;max-width:100%;white-space:normal}
+.port-pane .port-control-connect:hover,.port-pane .port-pane-menu>.port-control-connect:hover{background:color-mix(in srgb,var(--port-green) 86%,var(--text))}
+.port-pane .port-control-connect:focus-visible{outline:2px solid var(--port-green);outline-offset:3px}
+.port-pane[data-adapter=android-lan] .port-media-placeholder .port-reconnect{background:transparent;border-color:var(--line);color:var(--muted);font-size:11px;min-height:32px}
 .port-menu-measurements{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding:8px 3px 3px;margin-top:4px;color:var(--muted)}
 .port-menu-measurements .port-pane-metrics,.port-menu-measurements .port-latency{display:block;font:10px/1.45 system-ui;overflow:visible;white-space:normal}
 .port-input-notice{position:absolute;z-index:6;left:10px;right:10px;top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);box-shadow:0 2px 16px #0002;font:12px/1.5 system-ui;overflow-wrap:anywhere}
@@ -328,6 +336,7 @@
 .port-device-choice:disabled .port-device-open{opacity:.6}
 #port-dialog .port-device-wireless{min-height:36px;padding:8px 12px;font-size:11px;background:var(--panel);color:var(--text);font-weight:500}
 .port-settings-summary{font-size:11px;line-height:1.55;margin:11px 0;color:var(--muted)}
+.port-control-route-note{padding:12px 14px;border:1px solid var(--port-green);border-radius:10px;background:var(--port-soft);color:var(--text);font:12px/1.65 system-ui;margin:12px 0}
 .port-picture-settings>summary,.port-usb-help>summary,.port-wireless-guide summary,.port-companion-method>summary{cursor:pointer;font:500 11px/1.5 system-ui;padding:7px 0;color:var(--muted)}
 .port-picture-settings .port-direct-options{margin-top:4px;padding-top:10px}.port-picture-settings .port-direct-options .port-check{font-size:11px}
 .port-no-device-help{display:flex;flex-direction:column;align-items:stretch;margin:8px 0 12px;gap:4px}

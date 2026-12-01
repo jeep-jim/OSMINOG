@@ -14,6 +14,8 @@ const {WirelessDevices, localEndpoint} = require('./mouse-port-wireless.cjs');
 const SERVER_SHA = '764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536';
 const SERVER_BYTES = 733930;
 const MAX_PENDING_FRAMES = 12, MAX_PENDING_BYTES = 16 * 1024 * 1024;
+// Exact fixed line from scrcpy 5.0.1 InputManager.java and util/Ln.java.
+const INPUT_PERMISSION_DIAGNOSTIC = Buffer.from('[server] ERROR: Make sure you have enabled "USB debugging (Security Settings)" and then rebooted your device.\n');
 const SERIAL = /^[A-Za-z0-9_.:=+\[\]%-]{1,200}$/;
 const QUALITY = Object.freeze({economy: {maxSize: 1024, bitRate: 2_000_000, maxFps: 30}, balanced: {maxSize: 1600, bitRate: 6_000_000, maxFps: 60}, detail: {maxSize: 2560, bitRate: 12_000_000, maxFps: 60}});
 const CONNECTION_STAGES = Object.freeze(['preparing', 'device', 'push', 'forward', 'server', 'video', 'control', 'first-frame', 'ready']);
@@ -25,6 +27,7 @@ const CONNECTION_MESSAGES = Object.freeze({
   'android-server-failed': 'Не удалось запустить показ экрана телефона. Проверьте подключение и повторите попытку.',
   'android-video-failed': 'Не удалось получить видео Android. Проверьте подключение телефона и повторите попытку.',
   'android-control-failed': 'Не удалось открыть канал управления Android. Повторите подключение телефона.',
+  'android-input-permission-denied': 'Android запретил ввод через отладку. Если в параметрах разработчика телефона есть «Отладка по USB (настройки безопасности)», включите её и перезагрузите телефон. Затем подключите телефон снова.',
   'android-first-frame-failed': 'Android не передал изображение. Разблокируйте телефон и повторите подключение.',
   'android-startup-timeout': 'Android не передал изображение вовремя. Проверьте разрешение отладки и подключите телефон снова.',
   'android-decoder-failed': 'Не удалось показать видео Android. Повторите подключение телефона.',
@@ -278,11 +281,26 @@ class AndroidPort extends EventEmitter {
       'clipboard_autosync=false', 'cleanup=true', 'power_on=true', 'keep_active=true', 'send_device_meta=true', 'send_dummy_byte=true', 'send_stream_meta=true', 'send_frame_meta=true'];
     const child = this.runner.spawn(s.tools.adb, args, {shell: false, stdio: ['ignore', 'pipe', 'pipe'], env: {...this.runner.env}, windowsHide: true});
     s.child = child;
-    // Keep neither typed text nor server diagnostics in product logs. Drain a
-    // bounded amount; unexpected unbounded output fails this owned process.
+    // Keep neither typed text nor server diagnostics in product logs. Each
+    // stream retains only a match length for the fixed line, never raw text.
+    // Match from a line boundary; stdout/stderr must not complete one another.
     let output = 0;
-    const data = value => { output += value.length; if (output > 65536) void this._fail(s, fail('Сервер Android вернул слишком большой ответ.'), 'server'); };
-    child.stdout.on('data', data); child.stderr.on('data', data);
+    const data = () => {
+      let matched = 0;
+      return value => {
+        if (!this._current(s)) return;
+        output += value.length;
+        if (output > 65536) return void this._fail(s, fail('Сервер Android вернул слишком большой ответ.'), 'server');
+        for (const byte of value) {
+          if (matched >= 0 && byte === INPUT_PERMISSION_DIAGNOSTIC[matched]) {
+            if (++matched === INPUT_PERMISSION_DIAGNOSTIC.length) {
+              return void this._fail(s, fail(CONNECTION_MESSAGES['android-input-permission-denied'], 'android-input-permission-denied'), 'control');
+            }
+          } else matched = byte === 10 ? 0 : -1;
+        }
+      };
+    };
+    child.stdout.on('data', data()); child.stderr.on('data', data());
     child.stdout.on('error', () => void this._fail(s, fail('Канал сервера Android прерван.'), 'server'));
     child.stderr.on('error', () => void this._fail(s, fail('Канал сервера Android прерван.'), 'server'));
     child.once('error', () => void this._fail(s, fail('Не удалось запустить сервер Android.'), 'server'));

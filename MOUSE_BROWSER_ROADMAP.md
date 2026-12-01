@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Mac50 опубликован, полная доставка проверена. TECNO владельца ещё не испытан.** Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Mac50 опубликован; по отзыву владельца исправляем маршрут управления в Mac51.** Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,17 +20,23 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Текущий выпуск50 — понятное подключение
+## Текущая задача51 — управление Android
 
-[Задание50](docs/desktop/2026-12-01-mouse650-port-connection.md), поручение01.12: владелец не смог открытьTECNO KL4. Screenshot49: USB разрешён, session stopped, footer connecting. Исправлена воспроизведённая потеря startup error при cleanup; причина физического USB-сбоя не установлена. Кнопка «Открыть телефон», свёрнутые настройки, retry/cancel; success только transport+первыйкадр, deadline45с. Android11+ Wireless debugging QR безUSB; companion отдельно.
+[Задание51](docs/desktop/2026-12-01-mouse651-port-control-route.md): владелец подключилTECNO поWi-Fi, но ввод недоступен и гашение дисплея останавливает показ. Снимок относится кcompanion; отсутствие Accessibility или отказ USB им не доказаны. Требование: довести управление с погашенным дисплеем, иначе убрать функцию.
 
-Sourcebf38a755/run46550455084 attempt1 SUCCESS: scrcpy16/companion10, UI7/7/8/7, RTC4/5, actual Mac49→50/profile/binder. Независимо сверены140 raw reports/32 source files. Publisher e6dd8857/run46552395019: readiness/публикация PASS, release464151999, feed1280d2d3; overall FAILURE из-за HTTP403 GitHub API в public verifier. Отдельный локальный анонимный full audit PASS08:39:08 KRAT: HEAD200/Range206/GET200,146946395B, полный SHA совпал; 3/3 feeds и страницы согласованы. [Public receipt](docs/desktop/evidence/mouse650-public-downloads.json); исходный failure сохранён, publisher не повторялся. physicalPhoneVerified=false/fullAcceptance=false; следующий шаг — обновить Mouse и открыть TECNO кнопкой «Открыть телефон». Звук/звонки/уведомления остаются.
+Исправляем переход кпрямому scrcpy, причины паузы/недоступности ввода, удержание настройки при возобновлении старогоLAN, фактический transport и узкую диагностику отказаINJECT_EVENTS. Ветка `mouse/port51-control-route`, база4540322a; adapter/input53/53 PASS. До native/UI/RTC, actual50→51/profile/binder и публикации51 не готов. physicalPhoneVerified=false/fullAcceptance=false.
+
+## Опубликованный50
+
+[Задание50](docs/desktop/2026-12-01-mouse650-port-connection.md): устранена потеря startup error приcleanup; «Открыть телефон», retry/cancel, success после первого кадра; Android11+ Wireless debugging QR безUSB, companion отдельно. Причина физического USB-сбоя49 не установлена.
+
+Sourcebf38a755/run46550455084 SUCCESS: scrcpy16/companion10, UI7/7/8/7, RTC4/5, actual49→50/profile/binder. Publishere6dd8857/run46552395019: readiness/публикация PASS, release464151999, feed1280d2d3; overall FAILURE из-за GitHubAPI403 вpublic verifier. [Отдельный анонимный full audit](docs/desktop/evidence/mouse650-public-downloads.json) PASS08:39:08KRAT: HEAD200/Range206/GET200,146946395B, SHA/feeds/страницы совпали. Исходный failure сохранён, publisher не повторялся. Проверки50 не закрыли новую жалобу владельца; работа выше.
 
 ## Опубликованный49 — только Mac
 
 [Задание49 и подключение](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy 5.0.1, первый USB→Wi-Fi, сохранённые телефоны, встроенная плитка, погашенный дисплей, pointer/scroll/Unicode, локальный WebRTC без перекодирования H.264. QR-компаньон требует включённого дисплея. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): системный iPhone Mirroring; встроенного iPhone/input через ReplayKit нет.
 
-Source2655fa43/run46511186951 attempt3 и publisher025f6597/run46521646140 SUCCESS; release463994420, прежний feed ad5a2399. Native Android, Mac updater48→49/profile, полный DMG с mouse.black и MouseID/Flash/STUN PASS. [Публикация49](docs/desktop/evidence/mouse649-online-publication.json), [журнал сайта](docs/website/2026-11-22-mouse-black-launch.md). Пакеты49 сохранены. fullAcceptance=false, physicalPhoneVerified=false; ad-hoc без нотариализации. Успешный CI49 не подтвердил подключение TECNO владельца; продолжение выше.
+Source2655fa43/run46511186951 attempt3, publisher025f6597/run46521646140 SUCCESS; release463994420. Native/updater48→49/profile/public PASS. [Публикация49](docs/desktop/evidence/mouse649-online-publication.json), [журнал сайта](docs/website/2026-11-22-mouse-black-launch.md). Пакеты49 сохранены. fullAcceptance=false, physicalPhoneVerified=false; ad-hoc без нотариализации. Успешный CI49 не подтвердил подключение TECNO владельца; продолжение выше.
 
 ## Предыдущие выпуски
 

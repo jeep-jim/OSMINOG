@@ -8,14 +8,14 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 // Usage: PLAYWRIGHT_EXECUTABLE=/path/to/chromium MOUSE_PORT_UI_OUTPUT=/tmp/port-ui
-// node tools/mouse-port-ui-check.cjs (MOUSE_PORT_UI_MODE=all|followup|cancel|design|integration|repair|control|direct).
+// node tools/mouse-port-ui-check.cjs (MOUSE_PORT_UI_MODE=all|followup|cancel|design|integration|repair|control|direct|ease|route).
 const playwrightModule = process.env.PLAYWRIGHT_MODULE || (process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
   ? path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES, 'playwright') : 'playwright');
 const {chromium} = require(playwrightModule);
 const root = path.resolve(__dirname, '../desktop/mouse');
 const output = path.resolve(process.env.MOUSE_PORT_UI_OUTPUT || 'mouse-port-ui-evidence');
 const mode = process.env.MOUSE_PORT_UI_MODE || 'all';
-assert.ok(['all', 'followup', 'cancel', 'design', 'integration', 'repair', 'control', 'direct', 'ease'].includes(mode), 'Unknown Port UI mode');
+assert.ok(['all', 'followup', 'cancel', 'design', 'integration', 'repair', 'control', 'direct', 'ease', 'route'].includes(mode), 'Unknown Port UI mode');
 fs.mkdirSync(output, {recursive: true});
 
 const fixtureScript = String.raw`
@@ -86,10 +86,11 @@ const fixtureScript = String.raw`
       }
       if (action === 'android-forget') { savedDevices=savedDevices.filter(device=>device.id!==args.deviceId);return {forgotten:true}; }
       if (action === 'android-select') {
-        const session={id:'port-owned',captureId:'direct-'+(++count),adapter:'android-direct',title:'Owned Pixel',deviceId:args.deviceId,status:'connecting',screenOff:args.screenOff,capabilities:{video:true,input:true,clipboard:true},consents:{input:args.allowInput,clipboard:false}};
-        push({...state,sessions:[session]});return{session:clone(session),captureId:session.captureId};
+        const device=androidDevices.find(value=>value.id===args.deviceId);
+        const session={id:'port-owned',captureId:'direct-'+(++count),adapter:'android-direct',title:device?.name||'Owned Pixel',deviceId:args.deviceId,transport:device?.transport||null,status:'connecting',screenOff:args.screenOff,phoneDisplay:{requestedOff:args.screenOff,verified:false},capabilities:{video:true,input:true,clipboard:true},consents:{input:args.allowInput,clipboard:false}};
+        push({...state,lan:state.lan?{...state.lan,status:'stopped',qrPayload:null}:undefined,sessions:[session]});return{session:clone(session),captureId:session.captureId};
       }
-      if (action === 'android-display') { push({...state,sessions:state.sessions.map(info=>info.id===args.id?{...info,screenOff:args.off}:info)});return{requestedOff:args.off,verified:false}; }
+      if (action === 'android-display') { push({...state,sessions:state.sessions.map(info=>info.id===args.id?{...info,screenOff:args.off,phoneDisplay:{requestedOff:args.off,verified:false}}:info)});return{requestedOff:args.off,verified:false}; }
       if (action === 'android-frame-ack') return {ok: true};
       if (['android-input','android-type','android-paste'].includes(action)) {
         if (inputMode === 'deferred') return new Promise((resolve,reject) => pendingInputs.push({resolve,reject}));
@@ -311,13 +312,147 @@ const server = http.createServer((req, res) => {
   async function screenshot(name) { await page.screenshot({path: path.join(output, name)}); }
   async function record(name, details) { reports.push({name, pass: true, ...details}); console.log('PORT_UI_PASS ' + name); }
   try {
+    if (mode === 'route') {
+      const usb={id:'owned-tecno-route',name:'TECNO KL4 · owned fixture',authorized:true,state:'device',transport:'usb'};
+      const saved={id:'stale-owned-phone',name:'Owned offline phone',endpoint:'192.168.4.20:5555'};
+      const locked={status:'paused',screenState:'locked',capabilities:{video:true,input:false},consents:{input:false},phoneControl:{available:true,consent:true,enabled:false,locked:true,screenReady:false,needsScreenPermission:false}};
+      const inputCount=()=>page.evaluate(()=>fixture.calls.filter(call=>['lan-input','android-input','android-type','android-paste'].includes(call.action)).length);
+      const menu=async()=>{await page.locator('.port-media').hover();if(!await page.locator('.port-pane-menu').isVisible())await page.locator('.port-more').click();};
+      const update=async(patch,reason)=>{await page.evaluate(value=>fixture.updatePhone(value),patch);await page.waitForFunction(value=>document.querySelector('.port-control-help')?.dataset.reason===value,reason);};
+      await fresh();await page.locator('#port-button').click();await page.evaluate(()=>fixture.startLAN(true));
+      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&!document.querySelector('#port-dialog').open);
+      await page.evaluate(()=>{window.routeOldCanvas=fixture.ui.sessions.get('port-owned').video;});
+      await update({...locked,title:'Android · Wi-Fi'},'locked');
+      await page.waitForFunction(()=>fixture.ui.sessions.records.size===0&&routeOldCanvas.width===1&&routeOldCanvas.height===1);
+      assert.equal(await page.locator('.port-keyboard-input').isDisabled(),true);
+      assert.equal(await page.locator('.port-phone-navigation').isVisible(),false);
+      assert.equal(await page.locator('.port-sleep').isVisible(),false);
+      for(const [language,theme] of [['ru','light'],['ru','dark'],['en','dark']]){
+        await page.evaluate(async value=>{await fixture.setLocale(value[0]);document.documentElement.dataset.theme=value[1];},[language,theme]);await menu();
+        assert.equal(await page.locator('.port-input-consent').isVisible(),false,'unavailable companion control is an actionable route, not a dead checkbox');
+        assert.match(await page.locator('.port-pane-name').textContent(),language==='ru'?/приложение Port.*экран включён/:/Port app.*display on/);
+        assert.match(await page.locator('.port-control-help').textContent(),language==='ru'?/Включите и разблокируйте/:/Turn on and unlock/);
+        assert.doesNotMatch(await page.locator('.port-control-help').textContent(),/Включите управление в приложении|enable control in the Port app/i);
+        assert.equal(await page.locator('.port-pane-menu .port-control-connect').isEnabled(),true);
+        assert.equal(await page.locator('.port-pane-menu').evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
+        await screenshot('port51-companion-locked-'+language+'-'+theme+'.png');
+      }
+      await page.evaluate(()=>fixture.setLocale('ru'));
+      await record('locked-companion-route-offers-direct-control-in-RU-EN',{oldPixelsCleared:true,screenOnLimitation:true,physicalPhoneVerified:false});
+
+      const prerequisites=[
+        ['screen-permission',{...locked,screenState:'permission-required',phoneControl:{...locked.phoneControl,locked:false,needsScreenPermission:true}},/Подтвердите показ экрана/],
+        ['accessibility',{...locked,screenState:'paused',phoneControl:{...locked.phoneControl,locked:false,available:false}},/Настроить управление.*MousePort/],
+        ['phone-consent',{...locked,screenState:'paused',phoneControl:{...locked.phoneControl,locked:false,consent:false}},/Разрешить управление с Mac.*Разрешить на это соединение/],
+      ];
+      for(const [reason,patch,text] of prerequisites){
+        await update(patch,reason);await menu();assert.match(await page.locator('.port-control-help').textContent(),text);
+        assert.equal(await page.locator('.port-input-consent').isVisible(),false);assert.equal(await page.locator('.port-keyboard-input').isDisabled(),true);
+        const before=await inputCount();await page.locator('.port-media').click({position:{x:8,y:20}});await page.keyboard.insertText('must not send');assert.equal(await inputCount(),before);
+      }
+      await update(locked,'locked');
+      const beforeLocked=await inputCount();await page.locator('.port-media').click({position:{x:8,y:20}});await page.keyboard.insertText('locked must not send');assert.equal(await inputCount(),beforeLocked);
+      assert.equal(await page.evaluate(()=>fixture.calls.some(call=>call.action==='consent')),false);
+      await record('companion-prerequisites-use-specific-help-and-retain-secure-gates',{reasons:['locked','screen-permission','accessibility','phone-consent'],noRemoteInputOrConsentGranted:true});
+
+      // The ordinary tray entry also expresses a new connection choice when a
+      // companion already exists. Opening it must preserve the user's options.
+      await page.evaluate(()=>{document.querySelector('.port-allow-input').checked=false;document.querySelector('.port-screen-off').checked=false;});
+      const generalBefore=await page.evaluate(()=>fixture.activations.length);
+      await page.locator('#port-button').click();
+      assert.equal(await page.locator('.port-allow-input').isChecked(),false);assert.equal(await page.locator('.port-screen-off').isChecked(),false);
+      await page.evaluate(()=>fixture.startLAN(true,'lan-resumed-general-menu'));
+      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&fixture.ui.sessions.get('port-owned')?.captureId==='lan-resumed-general-menu');
+      assert.equal(await page.locator('#port-dialog').evaluate(node=>node.open),true);assert.equal(await page.evaluate(()=>fixture.activations.length),generalBefore);
+      await page.locator('.port-close').click();await page.waitForFunction(()=>!document.querySelector('#port-dialog').open);
+      // A fresh companion pairing after close must still activate normally:
+      // it is not a continuation of the cancelled direct setup intent.
+      await page.evaluate(()=>fixture.push({...fixture.state,sessions:[],lan:{available:true,status:'idle',qrPayload:null}}));
+      await page.waitForFunction(()=>fixture.ui.sessions.records.size===0);
+      await page.locator('#port-button').click();await page.evaluate(()=>fixture.startLAN(true,'lan-new-after-general-close'));
+      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&fixture.ui.sessions.get('port-owned')?.captureId==='lan-new-after-general-close'&&!document.querySelector('#port-dialog').open);
+      assert.equal(await page.evaluate(()=>fixture.activations.length),generalBefore+1);
+      await update(locked,'locked');await page.waitForFunction(()=>fixture.ui.sessions.records.size===0);
+      await page.evaluate(value=>fixture.setDevices([value.usb],[value.saved]),{usb,saved});
+      const activationBefore=await page.evaluate(()=>fixture.activations.length);
+      await page.locator('.port-media-placeholder .port-control-connect').click();await page.locator('.port-device-choice').waitFor();
+      assert.equal(await page.locator('#port-dialog').evaluate(node=>node.open),true);
+      assert.equal(await page.locator('.port-control-route-note').isVisible(),true);
+      assert.equal(await page.locator('.port-allow-input').isChecked(),true);assert.equal(await page.locator('.port-screen-off').isChecked(),true);
+      assert.equal(await page.locator('.port-companion-method').evaluate(node=>node.open),false);
+      assert.equal(await page.locator('.port-window-method').evaluate(node=>node.open),false);
+      assert.equal(await page.locator('.port-no-cable').isVisible(),true);
+      assert.match(await page.locator('.port-control-route-note').textContent(),/записи экрана macOS.*не нужно/);
+      assert.equal(await page.evaluate(()=>fixture.calls.some(call=>call.action==='android-select'||call.action==='lan-start'||call.action==='sources')),false);
+      // Unlocking a companion can produce a new capture while the user is
+      // approving debugging. That recovery must not close the direct wizard.
+      await page.evaluate(()=>fixture.startLAN(true,'lan-resumed-during-direct-setup'));
+      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&fixture.ui.sessions.get('port-owned')?.captureId==='lan-resumed-during-direct-setup');
+      assert.equal(await page.locator('#port-dialog').evaluate(node=>node.open),true);
+      assert.equal(await page.evaluate(()=>fixture.activations.length),activationBefore);
+      await page.evaluate(()=>{window.routeResumedCanvas=fixture.ui.sessions.get('port-owned').video;fixture.setDirectMode('waiting');});
+      await screenshot('port51-direct-control-wizard.png');
+      await page.locator('.port-device-choice').click();await page.waitForFunction(()=>fixture.pendingDirect);
+      assert.equal(await page.locator('#port-dialog').evaluate(node=>node.open),true);
+      assert.equal(await page.evaluate(()=>fixture.activations.length),activationBefore);
+      assert.equal(await page.evaluate(()=>routeResumedCanvas.width===1&&routeResumedCanvas.height===1),true);
+      await page.evaluate(()=>fixture.deliverDirect());
+      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&fixture.state.sessions[0]?.adapter==='android-direct'&&!document.querySelector('#port-dialog').open);
+      assert.equal(await page.evaluate(()=>fixture.activations.length),activationBefore+1);
+      assert.deepEqual(await page.evaluate(()=>fixture.calls.find(call=>call.action==='android-select').args),{deviceId:usb.id,quality:'balanced',allowInput:true,screenOff:true});
+      const painted=await page.locator('.port-android-video').evaluate(canvas=>({width:canvas.width,height:canvas.height,pixel:[...canvas.getContext('2d').getImageData(60,80,1,1).data]}));
+      const h264=Buffer.from(/const ownedH264 = Uint8Array\.from\(atob\('([A-Za-z0-9+/=]+)'\)/.exec(fixtureScript)[1],'base64');
+      assert.equal(h264.length,755);assert.equal(crypto.createHash('sha256').update(h264).digest('hex'),'f83f5d27348690eda412f6e76dce0a5608e2a8af80b37e8c67068083e909e19d');
+      assert.deepEqual([painted.width,painted.height],[120,160]);assert.equal(painted.pixel[3],255);
+      assert.ok([[42,174,125],[31,159,125]].some(rgb=>rgb.every((value,index)=>Math.abs(painted.pixel[index]-value)<=2)),'exact owned FFmpeg BT.601/BT.709 reference pixel');
+      await menu();assert.match(await page.locator('.port-route-label').textContent(),/Прямое управление Android.*USB/);
+      assert.equal(await page.locator('.port-pane-menu .port-control-connect').isVisible(),false);
+      assert.equal(await page.evaluate(()=>fixture.captures.length),0);
+      await screenshot('port51-direct-painted-usb.png');
+      await record('explicit-companion-to-direct-painted-frame-and-stale-pixel-cleanup',{painted,oldPixelsCleared:true,autoResumeKeptWizardOpen:true,generalMenuResumeKeptWizardOpen:true,closeResetIntent:true,generalMenuPreservedOptions:true,deviceTransport:'owned USB fixture',nativeUSBVerified:false});
+
+      const captureId=await page.evaluate(()=>fixture.state.sessions[0].captureId),lanBefore=await page.evaluate(()=>fixture.calls.filter(call=>call.action==='lan-input').length);
+      const rect=await page.locator('.port-android-video').evaluate(node=>{const r=node.getBoundingClientRect(),s=Math.min(r.width/120,r.height/160);return{x:r.left+(r.width-120*s)/2,y:r.top+(r.height-160*s)/2,w:120*s,h:160*s};});
+      const center={x:rect.x+rect.w*.5,y:rect.y+rect.h*.5};
+      await page.mouse.move(center.x,center.y);await page.mouse.down();await page.mouse.move(center.x+25,center.y+30,{steps:5});await page.mouse.up();
+      await page.keyboard.insertText('Привет 🐭');
+      await page.waitForFunction(()=>fixture.calls.some(call=>call.action==='android-type'&&call.args.text==='Привет 🐭'));
+      const input=await page.evaluate(()=>fixture.calls.filter(call=>['android-input','android-type'].includes(call.action)).map(call=>({action:call.action,args:call.args})));
+      assert.ok(input.every(call=>call.args.id==='port-owned'&&call.args.captureId===captureId));
+      const actions=input.filter(call=>call.args.kind==='touch').map(call=>call.args.action);
+      assert.equal(actions[0],'down');assert.ok(actions.includes('move'));assert.equal(actions.at(-1),'up');
+      assert.equal(await page.evaluate(()=>fixture.calls.filter(call=>call.action==='lan-input').length),lanBefore);
+      await menu();await page.locator('.port-sleep').click();await page.waitForFunction(()=>fixture.state.sessions[0].screenOff===false);
+      await page.locator('.port-sleep').click();await page.waitForFunction(()=>fixture.state.sessions[0].screenOff===true);
+      assert.deepEqual(await page.evaluate(()=>fixture.calls.filter(call=>call.action==='android-display').map(call=>call.args)),[{id:'port-owned',captureId,off:false},{id:'port-owned',captureId,off:true}]);
+      assert.equal(await page.evaluate(()=>fixture.calls.some(call=>call.action==='android-input'&&['sleep','power'].includes(call.args.key))),false);
+      assert.deepEqual(await page.evaluate(()=>fixture.state.sessions[0].phoneDisplay),{requestedOff:true,verified:false});
+      assert.equal(await page.locator('.port-pane').getAttribute('data-live'),'true');
+      await record('direct-route-trusted-pointer-Unicode-and-display-power',{captureId,requestedDisplayOff:true,physicalDisplayPowerVerified:false,actions,Unicode:'owned typed text'});
+
+      await page.evaluate(()=>fixture.cleanup());await fresh();await page.evaluate(value=>fixture.setDevices([],[value]),saved);await page.locator('#port-button').click();await page.locator('.port-saved-connect').waitFor();
+      assert.equal(await page.locator('.port-no-cable').isVisible(),true);await page.locator('.port-no-cable').click();await page.locator('.port-pairing .port-qr canvas').waitFor();
+      assert.equal(await page.locator('.port-companion-method').evaluate(node=>node.open),false);
+      assert.equal(await page.evaluate(()=>fixture.calls.some(call=>call.action==='android-reconnect'||call.action==='android-select'||call.action==='lan-start')),false);
+      assert.equal(await page.evaluate(()=>fixture.calls.filter(call=>call.action==='pairing-start').length),1);
+      for(const language of ['ru','en']){
+        await page.evaluate(value=>fixture.setLocale(value),language);await page.setViewportSize({width:460,height:820});
+        assert.equal(await page.locator('#port-dialog').evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
+        assert.match(await page.locator('.port-companion-method>summary').textContent(),language==='ru'?/только с включённым экраном/:/display must stay on/);
+        await screenshot('port51-stale-phone-guide-'+language+'.png');
+      }
+      await record('direct-wizard-remains-accessible-with-stale-saved-phone',{staleSavedPhone:true,debuggingQR:true,noCompanionFallback:true});
+      await page.evaluate(()=>fixture.cleanup());assert.deepEqual(errors,[]);
+      const summary={pass:true,mode:'route',browser:browser.version(),sandbox:true,physicalPhoneVerified:false,nativeUSBVerified:false,macOSTCCVerified:false,scope:'shipped renderer with owned device/Native IPC fixtures, actual WebCodecs H264 frames and trusted browser input; no physical phone or USB connection',reports,pageErrors:errors,hashes:Object.fromEntries(['port-ui.js','port-android.js','port.css'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+      fs.writeFileSync(path.join(output,'summary-route.json'),JSON.stringify(summary,null,2)+'\n');console.log('PORT_UI_ROUTE_PASS '+reports.length);return;
+    }
     if (mode === 'ease') {
       const phone = {id:'owned-tecno',name:'TECNO KL4',authorized:true,state:'device',transport:'usb'};
       const showPhone = async () => { await fresh(); await page.evaluate(device => fixture.setDevices([device]), phone); await page.locator('#port-button').click(); await page.locator('.port-device-choice').waitFor(); };
       await showPhone();
       assert.match(await page.locator('.port-device-open').textContent(), /Открыть телефон/);
       assert.equal(await page.locator('.port-picture-settings').evaluate(node => node.open), false);
-      assert.equal(await page.locator('.port-no-device-help').isVisible(), false);
+      assert.equal(await page.locator('.port-no-device-help').isVisible(), true);
       assert.equal(await page.locator('.port-direct-intro').isVisible(), false);
       assert.equal(await page.locator('.port-connect-progress').isVisible(), false);
       assert.equal(await page.evaluate(() => fixture.calls.some(call => call.action === 'sources')), false);
