@@ -11,6 +11,26 @@ import subprocess
 import zipfile
 
 
+def validate_badging(report):
+    """Accept both AOSP minimum labels while keeping the package/SDK gate exact."""
+    lines = [line.strip() for line in report.splitlines()]
+    packages = [line for line in lines if line.startswith('package:')]
+    assert len(packages) == 1 and re.match(
+        r"package:\s+name='black\.mouse\.home'\s+versionCode='654'\s+versionName='6\.0\.54'(?:\s|$)", packages[0]), 'Package identity/version mismatch'
+    for key in ('name', 'versionCode', 'versionName'):
+        assert len(re.findall(r"(?:^|\s)" + key + r"='[^']*'", packages[0])) == 1, 'Ambiguous package identity'
+    # AOSP d228691c8c4e768002ae48a5e428db1359aa36a1 renamed sdkVersion to
+    # minSdkVersion; the existing Port package verifier already handles both.
+    minimum = [line for line in lines if re.match(r'(?:minSdkVersion|sdkVersion)\s*:', line)]
+    target = [line for line in lines if re.match(r'targetSdkVersion\s*:', line)]
+    assert len(minimum) == len(target) == 1, 'Exactly one minimum and target SDK record required'
+    assert re.fullmatch(r"(?:minSdkVersion|sdkVersion)\s*:\s*'26'", minimum[0]), 'Minimum Android SDK must be 26'
+    assert re.fullmatch(r"targetSdkVersion\s*:\s*'35'", target[0]), 'Target Android SDK must be 35'
+    assert 'application-debuggable' not in report, 'Release APK must not be debuggable'
+    launch = [line for line in lines if line.startswith('launchable-activity:')]
+    assert len(launch) == 1 and re.match(r"launchable-activity:\s+name='black\.mouse\.home\.MainActivity'(?:\s|$)", launch[0]), 'Wrong launcher activity'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', type=Path, required=True)
@@ -24,10 +44,10 @@ def main():
     assert 1024 * 1024 < size < 512 * 1024 * 1024, f'Unexpected Android download size: {size} bytes'
     aapt = args.sdk / 'build-tools/36.0.0/aapt2'
     report = subprocess.check_output([str(aapt), 'dump', 'badging', str(apk)], text=True)
-    for item in ("name='black.mouse.home'", "versionCode='654'", "versionName='6.0.54'", "sdkVersion:'26'"):
-        assert item in report, item
-    assert 'application-debuggable' not in report
-    assert "launchable-activity: name='black.mouse.home.MainActivity'" in report
+    diagnostic_prefixes = ('package:', 'sdkVersion:', 'minSdkVersion:', 'targetSdkVersion:', 'application-debuggable', 'launchable-activity:')
+    diagnostics = [line.strip()[:300] for line in report.splitlines() if line.strip().startswith(diagnostic_prefixes)]
+    print(json.dumps({'apkManifest': diagnostics[:12], 'badgingSha256': hashlib.sha256(report.encode()).hexdigest()}), flush=True)
+    validate_badging(report)
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     assert re.fullmatch('[0-9a-f]{40}', source)
     required = ('assets/filter/manifest.json', 'assets/filter/matcher.js',
