@@ -10,6 +10,7 @@ test('generated bundle remains bound to the desktop implementation and list file
  assert.equal(proof.sourceSha256,hash(fs.readFileSync(path.join(root,proof.source))));assert.equal(proof.matcherSha256,hash(fs.readFileSync(path.join(dir,'matcher.js'))));
  assert.deepEqual(proof.versions,{esbuild:'0.28.2',tldts:'7.5.5','tldts-core':'7.5.6'});
  for(const [name,digest] of Object.entries(proof.files)){assert.equal(digest,hash(fs.readFileSync(path.join(dir,name))));assert.equal(digest,hash(fs.readFileSync(path.join(root,'desktop/mouse-filter-lists',name))));}
+ assert.equal(proof.listManifest.sha256,hash(fs.readFileSync(path.join(dir,proof.listManifest.file))));assert.equal(proof.listManifest.sha256,hash(fs.readFileSync(path.join(root,proof.listManifest.source))));
 });
 test('native browser contexts map media, socket, document exceptions and first-party PSL',()=>{
  const c=new adapter.RequestContext(),s={enabled:true,hosts:new Set()};c.committed({tabId:1,frameId:0,url:'https://site.example/'});
@@ -40,8 +41,11 @@ test('private protection has no content-native bridge or navigation-history cach
  const script=fs.readFileSync(path.join(dir,'background.js'),'utf8');assert.equal((script.match(/storage\.local\.set/g)||[]).length,1);assert.match(script,/storage\.local\.set\(\{lists:records,checkedAt:/);assert.doesNotMatch(script,/tabs\.onUpdated.*storage/);
 });
 test('bundled production filters compile and preserve media request handling',()=>{
- const full=mobile.compile([mobile.SEED_RULES,fs.readFileSync(path.join(dir,'easylist.txt'),'utf8'),fs.readFileSync(path.join(dir,'ruadlist.txt'),'utf8')]);assert.ok(full.count>1000);assert.ok(full.blockCount>1000);
- assert.equal(full.shouldBlock({url:'https://doubleclick.net/ad.mp4',resourceType:'media',initiatorOrigin:'https://video.example/'}),true);
+ const full=mobile.compile([fs.readFileSync(path.join(dir,'easylist.txt'),'utf8'),fs.readFileSync(path.join(dir,'ruadlist.txt'),'utf8')]);assert.ok(full.count>1000);assert.ok(full.blockCount>1000);
+ assert.equal(full.shouldBlock({url:'http://127.0.0.1:8765/ads/advert.mp4',resourceType:'media',initiatorOrigin:'http://127.0.0.1:8765/'}),true);
+ assert.equal(full.shouldBlock({url:'http://127.0.0.1:8765/ads/custom_ads.js',resourceType:'script',initiatorOrigin:'http://127.0.0.1:8765/'}),true);
+ // The desktop's fallback blanket rule is absent when full lists are usable.
+ assert.equal(full.shouldBlock({url:'https://doubleclick.net/ad.mp4',resourceType:'media',initiatorOrigin:'https://video.example/'}),false);
  assert.equal(full.shouldBlock({url:'https://doubleclick.net/',resourceType:'mainFrame'}),false);
 });
 
@@ -49,7 +53,9 @@ function backgroundFixture(fetchLists){
  const sent=[],callbacks={},event=()=>({addListener:()=>{}}),port={postMessage:value=>sent.push(value),onMessage:{addListener:fn=>{callbacks.message=fn;}},onDisconnect:event()};
  const browser={storage:{local:{get:async()=>({checkedAt:Date.now()}),set:async()=>{}}},runtime:{getURL:name=>'moz-extension://fixture/'+name,connectNative:()=>port},
   webNavigation:{onBeforeNavigate:event(),onCommitted:event(),onHistoryStateUpdated:event()},tabs:{onRemoved:event()},webRequest:{onBeforeRequest:event()},alarms:{create:()=>{},onAlarm:event()}};
- const runtime=vm.createContext({MouseFilter:mobile,MouseFilterAdapter:adapter,browser,crypto:crypto.webcrypto,TextEncoder,TextDecoder,URL,AbortController,setTimeout,clearTimeout,fetch:fetchLists});
+ const bundledManifest={schema:1,lists:['easylist','ruadlist'].map(id=>({id,url:'https://easylist-downloads.adblockplus.org/'+id+'.txt',file:id+'.txt',bytes:Buffer.byteLength(fixtureList),sha256:crypto.createHash('sha256').update(fixtureList).digest('hex'),updatedAt:new Date().toISOString()}))};
+ const fetcher=url=>url.endsWith('list-manifest.json')?Promise.resolve({ok:true,json:async()=>bundledManifest}):fetchLists(url);
+ const runtime=vm.createContext({MouseFilter:mobile,MouseFilterAdapter:adapter,browser,crypto:crypto.webcrypto,TextEncoder,TextDecoder,URL,AbortController,setTimeout,clearTimeout,fetch:fetcher});
  vm.runInContext(fs.readFileSync(path.join(dir,'background.js'),'utf8'),runtime);
  return {sent,settings:revision=>callbacks.message({type:'settings',revision,enabled:true,hosts:[]})};
 }

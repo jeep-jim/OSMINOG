@@ -22,7 +22,8 @@ async function main(){
   const data=fs.readFileSync(path.join(root,'desktop/mouse-filter-lists',name));fs.writeFileSync(path.join(out,name),data);files[name]=digest(data);
  }
  for(const name of ['tldts','tldts-core'])fs.copyFileSync(path.join(deps,name,'LICENSE'),path.join(out,name+'-LICENSE'));
- fs.writeFileSync(path.join(out,'provenance.json'),JSON.stringify({schema:1,source:'desktop/mouse-adblock-rules.cjs',sourceSha256:digest(fs.readFileSync(source)),versions,matcherSha256:digest(result.outputFiles[0].contents),files},null,2)+'\n');
+ const listManifest=fs.readFileSync(path.join(root,'desktop/mouse-filter-lists/manifest.json'));fs.writeFileSync(path.join(out,'list-manifest.json'),listManifest);
+ fs.writeFileSync(path.join(out,'provenance.json'),JSON.stringify({schema:1,source:'desktop/mouse-adblock-rules.cjs',sourceSha256:digest(fs.readFileSync(source)),versions,matcherSha256:digest(result.outputFiles[0].contents),files,listManifest:{source:'desktop/mouse-filter-lists/manifest.json',file:'list-manifest.json',sha256:digest(listManifest)}},null,2)+'\n');
  console.log('MOUSE_HOME_FILTER_BUNDLE',versions,files['easylist.txt'],files['ruadlist.txt']);
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});

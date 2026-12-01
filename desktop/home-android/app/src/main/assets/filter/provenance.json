@@ -14,5 +14,10 @@
     "CC-BY-3.0.txt": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
     "CC-BY-SA-3.0.txt": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f",
     "README.md": "74182b747552609735ef72ba54649a03eb366486388518bb37ef36a6ecf6a031"
+  },
+  "listManifest": {
+    "source": "desktop/mouse-filter-lists/manifest.json",
+    "file": "list-manifest.json",
+    "sha256": "93e039aaa0f0caf94320d862e30f7b5209d11d0cda64f561dbabee8d2fb04b2d"
   }
 }
