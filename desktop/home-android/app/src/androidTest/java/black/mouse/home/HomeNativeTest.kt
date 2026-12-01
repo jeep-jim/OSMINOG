@@ -1,12 +1,14 @@
 package black.mouse.home
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.ViewCompat
@@ -66,6 +68,7 @@ class HomeNativeTest {
                         .put("visibleBrowserView", browser != null)
                         .put("accessibilityProviderPresent", browser?.accessibilityNodeProvider != null)
                         .put("windowFocused", activity.window.decorView.hasWindowFocus())
+                        .put("browserAccessibility", browserAccessibilitySnapshot(activity))
                 }
             }
             File(evidence, "$name.json").writeText(record.toString())
@@ -97,6 +100,56 @@ class HomeNativeTest {
         device.waitForIdle(1000)
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
+    }
+    /** Read the actual provider/holder directly, without clearing Android's cache
+     * or changing focus. This distinguishes provider readiness from a stale
+     * service-side tree if a visible-page assertion fails.
+     */
+    @Suppress("DEPRECATION")
+    private fun browserAccessibilitySnapshot(activity: MainActivity): JSONObject {
+        fun bounds(rect: Rect) = JSONArray(listOf(rect.left, rect.top, rect.right, rect.bottom))
+        fun nodeValues(info: AccessibilityNodeInfo?): Any {
+            if (info == null) return JSONObject.NULL
+            return try {
+                val rect = Rect().also(info::getBoundsInScreen)
+                JSONObject().put("class", info.className?.toString() ?: JSONObject.NULL)
+                    .put("visible", info.isVisibleToUser).put("children", info.childCount)
+                    .put("bounds", bounds(rect)).put("windowId", info.windowId)
+                    .put("important", info.isImportantForAccessibility)
+            } finally { info.recycle() }
+        }
+        fun viewValues(view: View) = JSONObject().put("identity", System.identityHashCode(view))
+            .put("class", view.javaClass.name).put("attached", view.isAttachedToWindow)
+            .put("shown", view.isShown).put("focused", view.hasFocus())
+            .put("important", view.importantForAccessibility)
+            .put("bounds", bounds(Rect().also { view.getGlobalVisibleRect(it) }))
+            .put("children", if (view is ViewGroup) view.childCount else 0)
+        val browser = activity.controller.visibleBrowserView()
+        val active = activity.controller.activeSession
+        val result = JSONObject().put("uptimeMs", SystemClock.elapsedRealtime())
+            .put("present", browser != null).put("loading", activity.controller.currentStatus.loading)
+            .put("progress", activity.controller.currentStatus.progress)
+            .put("activeSessionIdentity", active?.let(System::identityHashCode) ?: JSONObject.NULL)
+        if (browser != null) {
+            result.put("view", viewValues(browser))
+                .put("sessionMatchesActive", browser.session === active)
+                .put("accessibilityViewMatchesHost", browser.session?.accessibility?.view === browser)
+            result.put("providerRoot", runCatching {
+                nodeValues(browser.accessibilityNodeProvider?.createAccessibilityNodeInfo(View.NO_ID))
+            }.getOrElse { JSONObject().put("readError", it.javaClass.simpleName) })
+            (browser.parent as? View)?.let { holder ->
+                result.put("holder", viewValues(holder))
+                    .put("holderNode", runCatching { nodeValues(holder.createAccessibilityNodeInfo()) }
+                        .getOrElse { JSONObject().put("readError", it.javaClass.simpleName) })
+            }
+        }
+        return result
+    }
+    private fun captureBrowserAccessibility(name: String) {
+        val activity = requireNotNull(resumedActivity())
+        var record: JSONObject? = null
+        instrumentation.runOnMainSync { record = browserAccessibilitySnapshot(activity) }
+        File(evidence, "$name.json").writeText(requireNotNull(record).toString())
     }
     @Suppress("DEPRECATION")
     private fun captureSystemBarAppearance(theme: String) {
@@ -216,6 +269,7 @@ class HomeNativeTest {
         val windowsBefore = requireNotNull(resumedActivity()).home.windows.size
         requireNotNull(device.wait(Until.findObject(By.text("Open test window")), 15000)).click()
         waitText("Mouse popup document")
+        captureBrowserAccessibility("02a-empty-popup-accessibility")
         assertEquals("A real user-gesture popup must create its own native window", windowsBefore + 1, requireNotNull(resumedActivity()).home.windows.size)
         requireNotNull(device.wait(Until.findObject(By.text("Continue popup")), 15000)).click()
         waitText("Mouse fixture second page")

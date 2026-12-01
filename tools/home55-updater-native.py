@@ -16,6 +16,12 @@ import xml.etree.ElementTree as ET
 PACKAGE = 'black.mouse.home.debug'
 INSTALLERS = {'com.android.packageinstaller', 'com.google.android.packageinstaller',
               'com.android.permissioncontroller', 'com.google.android.permissioncontroller'}
+ACTIVITY_READBACK_TIMEOUTS = {
+    'update-restored-home': 60,
+    'update-unknown-sources-before': 60,
+    'update-install-return-ready': 60,
+    'update-system-confirmation': 90,
+}
 
 
 def sha(path):
@@ -92,6 +98,21 @@ def installer_confirmation(root, label):
     return candidates[0]
 
 
+def readback_deadline(name, timeout, recover_transition=False):
+    assert not recover_transition or ACTIVITY_READBACK_TIMEOUTS.get(name) == timeout, 'Unreviewed updater readback transition or deadline'
+    return time.monotonic() + timeout
+
+
+def return_to_install_confirmation(command, wait_for, click, application_label):
+    # The install control was already revealed before opening Settings. Each
+    # Activity boundary may re-read its hierarchy, never replay Back or Install.
+    command('adb', 'shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    click(wait_for('update-install-return-ready', lambda root: home_action(root, 'update_install'),
+                   timeout=60, recover_transition=True))
+    return wait_for('update-system-confirmation', lambda root: installer_confirmation(root, application_label),
+                    timeout=90, recover_transition=True)
+
+
 def package_identity(raw, code):
     versions = re.findall(r'^\s*versionCode=(\d+)(?:\s|$)', raw, re.M)
     names = re.findall(r'^\s*versionName=(\S+)\s*$', raw, re.M)
@@ -130,7 +151,7 @@ def preserved_home(data, preferences, expected, sentinel):
 
 
 def fresh_hierarchy(command, output, name, deadline, recover_transition=False):
-    """Read a fresh hierarchy; replacement recovery never replays a UI action."""
+    """Read a fresh hierarchy; scoped recovery never replays a UI action."""
     remote = '/sdcard/mouse55-update-window.xml'
     records = []
 
@@ -250,8 +271,7 @@ def verify_update(output, apks, command):
         return tree
 
     def wait_for(name, predicate, timeout=60, recover_transition=False):
-        assert not recover_transition or name == 'update-restored-home', 'Unreviewed updater readback transition'
-        deadline = time.monotonic() + timeout
+        deadline = readback_deadline(name, timeout, recover_transition)
         while time.monotonic() < deadline:
             tree = hierarchy('update-current-window', deadline=deadline, recover_transition=recover_transition)
             value = predicate(tree)
@@ -329,7 +349,11 @@ def verify_update(output, apks, command):
         click(wait_for('update-menu-button', lambda root: home_action(root, 'home_menu')))
         click(wait_for('update-settings-button', lambda root: home_action(root, 'home_settings')))
         click(scroll_action('update_install', 'update-install-ready'))
-        switch = wait_for('update-unknown-sources-before', lambda root: permission_switch(root, expected['applicationLabel']))
+        # Source11 observed a null accessibility root while the first Install
+        # opened Android Settings; its final snapshot showed the exact owned
+        # source switch still off. Retry only fresh reads of this transition.
+        switch = wait_for('update-unknown-sources-before', lambda root: permission_switch(root, expected['applicationLabel']),
+                          recover_transition=True)
         assert switch.get('checked') == 'false'
         click(switch)
         def granted(root):
@@ -339,9 +363,7 @@ def verify_update(output, apks, command):
         proof['unknownSourcesGrantedThroughUI'] = True
         proof['unknownSourcesSettingsPackage'] = 'com.android.settings'
         record()
-        command('adb', 'shell', 'input', 'keyevent', 'KEYCODE_BACK')
-        click(scroll_action('update_install', 'update-install-return-ready'))
-        confirmation = wait_for('update-system-confirmation', lambda root: installer_confirmation(root, expected['applicationLabel']), timeout=90)
+        confirmation = return_to_install_confirmation(command, wait_for, click, expected['applicationLabel'])
         proof.update(actualInstallButton=True, actualSystemConfirmation=True, installerPackage=confirmation.get('package'))
         record()
         click(confirmation)

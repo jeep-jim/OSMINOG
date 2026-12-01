@@ -281,6 +281,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onSecurityChange(s: GeckoSession, securityInfo: GeckoSession.ProgressDelegate.SecurityInformation) { if (owns(s)) update(w.id) { it.copy(secure = securityInfo.isSecure && !securityInfo.isException) } }
         }
         session.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onFirstComposite(s: GeckoSession) {
+                if (owns(s) && s === activeSession) currentView?.notifyAccessibilitySubtreeChanged(s)
+            }
+            override fun onFirstContentfulPaint(s: GeckoSession) {
+                if (owns(s) && s === activeSession) currentView?.notifyAccessibilitySubtreeChanged(s)
+            }
             override fun onTitleChange(s: GeckoSession, title: String?) { if (owns(s)) state.updateWindow(w.id) { it.copy(title = title.orEmpty().take(500)) } }
             override fun onCloseRequest(s: GeckoSession) { if (owns(s)) close(w.id) }
             override fun onFullScreen(s: GeckoSession, enabled: Boolean) { if (owns(s) && s === activeSession) fullScreen = enabled }

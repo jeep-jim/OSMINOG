@@ -144,6 +144,76 @@ class NativeHierarchyReadbackTests(unittest.TestCase):
                 patch.object(native.time, 'sleep', side_effect=lambda seconds: now.__setitem__(0, now[0] + seconds)):
             return native.fresh_hierarchy(command, Path(directory), 'owned', deadline, recover)
 
+    def test_activity_recovery_is_limited_to_four_boundaries_and_their_existing_budgets(self):
+        reviewed = {'update-restored-home': 60, 'update-unknown-sources-before': 60,
+                    'update-install-return-ready': 60, 'update-system-confirmation': 90}
+        with patch.object(native.time, 'monotonic', return_value=100):
+            for name, timeout in reviewed.items():
+                self.assertEqual(native.readback_deadline(name, timeout, True), 100 + timeout)
+                for changed in (timeout - 1, timeout + 1):
+                    with self.subTest(name=name, timeout=changed), self.assertRaisesRegex(AssertionError, 'Unreviewed'):
+                        native.readback_deadline(name, changed, True)
+            for name in ('update-unknown-sources-after', 'update-install-ready', 'update-current-window', 'other'):
+                with self.subTest(name=name), self.assertRaisesRegex(AssertionError, 'Unreviewed'):
+                    native.readback_deadline(name, 60, True)
+                self.assertEqual(native.readback_deadline(name, 60, False), 160)
+
+    def test_back_and_install_boundaries_retry_only_reads_without_scroll_or_repeated_actions(self):
+        # Synthetic host observations exercise both real caller predicates;
+        # this is not evidence of a new emulator update.
+        home = screen({'package': native.PACKAGE, 'resource-id': 'update_install'})
+        installer = screen({'package': 'com.android.packageinstaller', 'text': 'Mouse Home'},
+                           {'package': 'com.android.packageinstaller', 'text': 'Do you want to update this app?'},
+                           {'package': 'com.android.packageinstaller', 'class': 'android.widget.Button',
+                            'resource-id': 'android:id/button1', 'text': 'Update'})
+        stages = {'update-install-return-ready': home, 'update-system-confirmation': installer}
+        events = []
+        def command(*args):
+            events.append(args)
+        def click(node):
+            events.append(('click', node.get('package'), node.get('resource-id')))
+        def wait_for(name, predicate, timeout, recover_transition):
+            events.append(('wait', name, timeout, recover_transition))
+            with tempfile.TemporaryDirectory() as directory:
+                _, tree = self.observe(directory, [
+                    (0, 'ERROR: null root node returned by UiTestAutomationBridge.\n'),
+                    (1, 'cat: /sdcard/mouse55-update-window.xml: No such file or directory\n'),
+                    (0, 'UI hierarchy dumped'), (0, ET.tostring(stages[name], encoding='unicode'))],
+                    recover=recover_transition, deadline=timeout)
+                self.assertEqual([cmd[2] for cmd in self.commands], ['rm', 'uiautomator', 'cat'] * 2)
+            value = predicate(tree)
+            self.assertIsNotNone(value)
+            return value
+        confirmation = native.return_to_install_confirmation(command, wait_for, click, 'Mouse Home')
+        self.assertEqual(confirmation.get('package'), 'com.android.packageinstaller')
+        self.assertEqual(confirmation.get('resource-id'), 'android:id/button1')
+        self.assertEqual(events, [('adb', 'shell', 'input', 'keyevent', 'KEYCODE_BACK'),
+                                 ('wait', 'update-install-return-ready', 60, True),
+                                 ('click', native.PACKAGE, 'update_install'),
+                                 ('wait', 'update-system-confirmation', 90, True)])
+
+    def test_activity_boundary_errors_propagate_without_replaying_back_or_install(self):
+        for failing in ('update-install-return-ready', 'update-system-confirmation'):
+            with self.subTest(failing=failing):
+                events = []
+                failure = RuntimeError('adb: device offline')
+                def command(*args):
+                    events.append(args)
+                def click(node):
+                    events.append(('click', node.get('resource-id')))
+                def wait_for(name, predicate, **kwargs):
+                    events.append(('wait', name))
+                    if name == failing:
+                        raise failure
+                    return predicate(screen({'package': native.PACKAGE, 'resource-id': 'update_install'}))
+                with self.assertRaises(RuntimeError) as caught:
+                    native.return_to_install_confirmation(command, wait_for, click, 'Mouse Home')
+                self.assertIs(caught.exception, failure)
+                expected = [('adb', 'shell', 'input', 'keyevent', 'KEYCODE_BACK'), ('wait', 'update-install-return-ready')]
+                if failing == 'update-system-confirmation':
+                    expected += [('click', 'update_install'), ('wait', 'update-system-confirmation')]
+                self.assertEqual(events, expected)
+
     def test_relaunch_read_retries_missing_fresh_file_without_replaying_any_action(self):
         valid = '<hierarchy><node package="black.mouse.home.debug" resource-id="home_address"/></hierarchy>'
         missing = 'cat: /sdcard/mouse55-update-window.xml: No such file or directory\n'
@@ -157,8 +227,10 @@ class NativeHierarchyReadbackTests(unittest.TestCase):
             self.assertEqual(records[0]['readOutput'], missing)
             self.assertEqual([cmd[2] for cmd in self.commands], ['rm', 'uiautomator', 'cat'] * 2)
 
-    def test_only_replacement_transition_may_retry_and_other_errors_fail(self):
+    def test_unscoped_read_and_other_errors_do_not_retry(self):
         cases = [(False, 0, '', 1, 'cat: /sdcard/mouse55-update-window.xml: No such file or directory'),
+                 (False, 0, 'ERROR: null root node returned by UiTestAutomationBridge.\n',
+                  1, 'cat: /sdcard/mouse55-update-window.xml: No such file or directory\n'),
                  (True, 1, 'adb: device offline', 1, 'adb: device offline'),
                  (True, 0, '', 1, 'cat: /sdcard/mouse55-update-window.xml: Permission denied')]
         for recover, dump_code, dumped, read_code, read in cases:
@@ -166,6 +238,46 @@ class NativeHierarchyReadbackTests(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, 'Fresh native hierarchy unavailable'):
                     self.observe(directory, [(dump_code, dumped), (read_code, read)], recover=recover)
                 self.assertEqual(len(self.commands), 3)
+
+    def test_permission_open_recovers_source11_null_root_then_reads_actual_ungranted_switch(self):
+        # Source11 update-hierarchy-7-readback.json, followed by its real final
+        # Settings XML. That XML is byte-identical to this existing API35 fixture.
+        # This replays host observations only; it does not claim a new native run.
+        failure = 'ERROR: null root node returned by UiTestAutomationBridge.\n'
+        missing = 'cat: /sdcard/mouse55-update-window.xml: No such file or directory\n'
+        settings = (Path(__file__).with_name('fixtures') / 'home55-update-unknown-sources-api35.xml').read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            raw, tree = self.observe(directory, [(0, failure), (1, missing),
+                                                  (0, 'UI hierchary dumped to: /sdcard/mouse55-update-window.xml\n'),
+                                                  (0, settings)])
+            self.assertEqual(raw, settings)
+            switch = native.permission_switch(tree, 'Mouse Home')
+            self.assertIsNotNone(switch)
+            self.assertEqual(switch.get('checked'), 'false')
+            records = json.loads((Path(directory) / 'owned-readback.json').read_text())
+            self.assertEqual(records[0]['dumpOutput'], failure)
+            self.assertEqual(records[0]['readOutput'], missing)
+            self.assertEqual([row['retried'] for row in records], [True, False])
+            self.assertEqual([cmd[2] for cmd in self.commands], ['rm', 'uiautomator', 'cat'] * 2)
+
+    def test_permission_read_retry_cannot_accept_foreign_page_duplicate_or_already_granted_switch(self):
+        settings = (Path(__file__).with_name('fixtures') / 'home55-update-unknown-sources-api35.xml').read_text()
+        duplicate = ET.fromstring(settings)
+        row = native.permission_switch(duplicate, 'Mouse Home')
+        duplicate.append(copy.deepcopy(row))
+        variants = (settings.replace('Mouse Home', 'Another app'), settings.replace('Install unknown apps', 'App permissions'),
+                    settings.replace('checked="false" clickable="true"', 'checked="true" clickable="true"'),
+                    ET.tostring(duplicate, encoding='unicode'))
+        for changed in variants:
+            with self.subTest(changed=changed[:60]), tempfile.TemporaryDirectory() as directory:
+                _, tree = self.observe(directory, [
+                    (0, 'ERROR: null root node returned by UiTestAutomationBridge.\n'),
+                    (1, 'cat: /sdcard/mouse55-update-window.xml: No such file or directory\n'),
+                    (0, 'UI hierchary dumped to: /sdcard/mouse55-update-window.xml\n'), (0, changed)])
+                with self.assertRaises(AssertionError):
+                    switch = native.permission_switch(tree, 'Mouse Home')
+                    assert switch is not None and switch.get('checked') == 'false'
+                self.assertEqual([cmd[2] for cmd in self.commands], ['rm', 'uiautomator', 'cat'] * 2)
 
     def test_malformed_or_wrong_root_xml_is_not_retried(self):
         for raw in ('<broken', '<unexpected/>'):
