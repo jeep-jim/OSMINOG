@@ -360,8 +360,15 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         if (uris.isEmpty() || uris.size > 1000 || uris.any { it.scheme != "content" }) {
             task.resumeWithException(IllegalArgumentException("Выберите файлы на устройстве.")); return
         }
+        val readGranted = (data.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0
+        val writeGranted = (data.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0
         for (uri in uris) if ((data.flags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0) try {
-            owner.contentResolver.takePersistableUriPermission(uri, data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+            when {
+                readGranted && writeGranted -> owner.contentResolver.takePersistableUriPermission(uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                readGranted -> owner.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                writeGranted -> owner.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            }
         } catch (_: SecurityException) { /* Resume can ask for the same folder again. */ }
         task.resume(uris.distinct())
     }

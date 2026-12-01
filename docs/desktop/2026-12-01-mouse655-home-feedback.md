@@ -27,6 +27,7 @@
 |---|---|
 | d028fc99, run46687396715 | Kotlin ещё не запущен: static test искал CSP в прежнем FlashActivity, тогда как тот же connect-src находится в Service-owned FlashRuntime. Исправлен путь теста. |
 | 9e46c188, run46687758189 | Все76 static tests PASS; Kotlin/Java compile PASS. Lint отказал API31 TelephonyCallback в Port при min26. API31 код изолирован в аннотированном nested helper; API26–30 сохраняют PhoneStateListener. Lint не отключался. Новые native tests ещё не выполнялись. |
+| 74a9a185, run46696171345 | Все151 static tests и5 host updater tests PASS; Kotlin debug/release/AndroidTest compile и testDebugUnitTest PASS. Lint отказал единственный WrongConstant в FlashRuntime при takePersistableUriPermission. Нативная приёмка ещё не запускалась; исправление ограничивает сохранение фактически выданными read/write флагами, без отключения lint. |
 
 Локальный synthetic-тест17 файлов/3340000байт/RTT50мс: медиана транспорта1835.52→342.78мс (5.35×). Это fixture очереди без реального диска/телефона, а не обещание ускорения на устройстве владельца и не доказательство причины его минутной задержки. Следующий native gate измеряет отдельно соединение и передачу реальных файлов.
 
