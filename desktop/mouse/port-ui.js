@@ -155,7 +155,7 @@
     const views = new Map(), rows = new Map();
     let state = {available: false, private: false, locked: false, sessions: [], pairing: {available: false, status: 'idle'}};
     let method = 'android', busy = false, pairingBusy = false, opening = false, destroyed = false, observed = 0, lifecycle = 0, qrKey = '', expiryTimer = null;
-    let bindings = [], sources = [], devices = [], savedDevices = [], devicesBusy = false, wirelessBusy = false, companionBusy = false, notice = '', unsubscribe, selection = null;
+    let bindings = [], sources = [], devices = [], savedDevices = [], devicesBusy = false, devicesRevision = 0, wirelessBusy = false, companionBusy = false, notice = '', unsubscribe, selection = null;
     let incomingTexts = [], lanKey = '', lanBusy = false, lanVideoTask = null, lastFailure = null, directSetup = false;
     const blocked = () => state.private || state.locked || !state.available;
     const safe = operation => Promise.resolve().then(operation).catch(error => { if (!destroyed) report(error?.message || String(error)); });
@@ -180,7 +180,6 @@
       const cancel = $('[data-port-action="cancel-connect"]'); cancel.hidden = !waiting;
       $('.port-no-device-help').hidden = devices.length > 0;
       $('.port-control-route-note').hidden = !directSetup;
-      $('.port-usb-help').open = devices.some(device => device.state === 'unauthorized');
       $('.port-direct-intro').hidden = !!devices.length || !!savedDevices.length;
       $('.port-method-note').textContent = devices.some(device => device.authorized) ? c().readyPhone : devices.some(device => device.state === 'unauthorized') ? c().unauthorized : c().deviceNotFound;
       $('.port-settings-summary').textContent = c().nextConnection + ': ' + ($('.port-allow-input').checked ? c().inputOnSummary : c().inputOffSummary) + ' ' + ($('.port-allow-input').checked && $('.port-screen-off').checked ? c().displayOffSummary : c().displayOnSummary);
@@ -558,51 +557,93 @@
       $('.port-connected').hidden = ![...rows.values()].some(row => !row.hidden);
     }
 
+    function reconcileDeviceRows(list, items, create, update) {
+      const wanted = new Set(items.map(device => device.id));
+      const current = new Map();
+      for (const row of [...list.children]) {
+        if (wanted.has(row.dataset.deviceId)) current.set(row.dataset.deviceId, row);
+        else row.remove();
+      }
+      for (const device of items) {
+        let row = current.get(device.id);
+        if (!row) { row = create(device.id); row.dataset.deviceId = device.id; list.append(row); }
+        update(row, device);
+      }
+      // A discovery response has no meaningful sort order. Retaining rows also
+      // retains keyboard focus and each list's scroll position during polling.
+    }
     function renderDevices() {
-      const list = $('.port-devices'); list.replaceChildren();
-      if (!directAvailable) { list.append(make('p', 'port-source-empty', c().directMissing)); return; }
-      if (!devices.length && devicesBusy) list.append(make('p', 'port-source-empty', c().finding));
-      for (const device of devices) {
-        const row = make('div','port-device-row');
-        const choice = make('button', 'port-device-choice'); choice.type = 'button'; choice.disabled = busy || devicesBusy || wirelessBusy || blocked() || !device.authorized;
-        const transport=device.transport==='usb'?c().usb:device.transport==='wifi'||device.transport==='wireless'?c().wireless:'';
+      const list = $('.port-devices'); list.setAttribute('aria-busy', String(devicesBusy));
+      if (!directAvailable) {
+        if (!list.firstElementChild) list.append(make('p', 'port-source-empty', c().directMissing));
+        else list.firstElementChild.textContent = c().directMissing;
+        return;
+      }
+      reconcileDeviceRows(list, devices, id => {
+        const row = make('div', 'port-device-row'), choice = make('button', 'port-device-choice'); choice.type = 'button';
+        const caption = make('span', 'port-device-caption'); caption.append(make('strong'), make('small'));
+        choice.append(make('span', 'port-device-glyph', '▯'), caption, make('span', 'port-device-open'));
+        choice.onclick = () => void safe(async () => {
+          if (!devices.some(device => device.id === id && device.authorized) || wirelessBusy) return;
+          const existing = state.sessions.find(info => info.adapter === 'android-direct' && info.deviceId === id && info.status === 'live');
+          if (existing && sessions.get(existing.id)?.status === 'live') { await activate(existing.id); close(); }
+          else await chooseCapture('android-select', connectionOptions(id));
+        });
+        const wireless = make('button', 'port-device-wireless'); wireless.type = 'button';
+        wireless.onclick = () => void safe(() => connectWireless(id, false));
+        row.append(choice, wireless); return row;
+      }, (row, device) => {
+        const choice = row.querySelector('.port-device-choice'); choice.disabled = busy || wirelessBusy || blocked() || !device.authorized;
+        const transport = device.transport === 'usb' ? c().usb : ['wifi', 'wireless'].includes(device.transport) ? c().wireless : '';
         const previous = state.sessions.find(info => info.adapter === 'android-direct' && info.deviceId === device.id);
         const retry = !!lastFailure && (!lastFailure.id || lastFailure.id === previous?.id) || previous && ['error', 'stopped'].includes(previous.status);
-        const caption = make('span', 'port-device-caption'); caption.append(make('strong', '', device.name || 'Android'), make('small', '', device.authorized ? [transport,c().directConnect].filter(Boolean).join(' · ') : device.state === 'unauthorized' ? c().unauthorized : c().offline));
-        const openLabel = make('span', 'port-device-open', busy ? c().connecting : retry ? c().openAgain : c().openPhone); openLabel.hidden = !device.authorized;
-        choice.append(make('span', 'port-device-glyph', '▯'), caption, openLabel);
+        row.querySelector('strong').textContent = device.name || 'Android';
+        row.querySelector('small').textContent = device.authorized ? [transport, c().directConnect].filter(Boolean).join(' · ') : device.state === 'unauthorized' ? c().unauthorized : c().offline;
+        const openLabel = row.querySelector('.port-device-open'); openLabel.hidden = !device.authorized;
+        openLabel.textContent = busy ? c().connecting : retry ? c().openAgain : c().openPhone;
         choice.setAttribute('aria-label', (retry ? c().openAgain : c().openPhone) + ' · ' + (device.name || 'Android'));
-        choice.onclick = () => void safe(async () => { const existing = state.sessions.find(info => info.adapter === 'android-direct' && info.deviceId === device.id && info.status === 'live'); if (existing && sessions.get(existing.id)?.status === 'live') { await activate(existing.id); close(); } else await chooseCapture('android-select', connectionOptions(device.id)); });
-        row.append(choice);
-        if(device.authorized&&device.transport==='usb'){
-          const wireless=make('button','port-device-wireless',wirelessBusy?c().wirelessWorking:c().wirelessSetup);wireless.type='button';wireless.disabled=busy||devicesBusy||wirelessBusy||blocked();wireless.title=c().wirelessHint;
-          wireless.onclick=()=>void safe(()=>connectWireless(device.id,false));row.append(wireless);
-        }
-        list.append(row);
-      }
-      const saved=$('.port-saved-devices');saved.replaceChildren();$('.port-saved').hidden=!savedDevices.length;
-      for(const device of savedDevices){
-        const row=make('div','port-saved-row'),connect=make('button','port-saved-connect');connect.type='button';connect.disabled=busy||devicesBusy||wirelessBusy||blocked();
-        const label=make('span');label.append(make('strong','',device.name||'Android'),make('small','',c().savedConnect));connect.append(make('span','port-device-glyph','▯'),label);
-        connect.onclick=()=>void safe(()=>connectWireless(device.id,true));
-        const forget=make('button','port-forget',c().forget);forget.type='button';forget.disabled=busy||devicesBusy||wirelessBusy||blocked();forget.setAttribute('aria-label',c().forget+' · '+(device.name||'Android'));
-        forget.onclick=()=>void safe(async()=>{await call('android-forget',{deviceId:device.id});await refreshDevices();});
-        row.append(connect,forget);saved.append(row);
-      }
+        const wireless = row.querySelector('.port-device-wireless'); wireless.hidden = !device.authorized || device.transport !== 'usb';
+        wireless.disabled = busy || wirelessBusy || blocked(); wireless.title = c().wirelessHint; wireless.textContent = wirelessBusy ? c().wirelessWorking : c().wirelessSetup;
+      });
+      $('.port-saved').hidden = !savedDevices.length;
+      reconcileDeviceRows($('.port-saved-devices'), savedDevices, id => {
+        const row = make('div', 'port-saved-row'), connect = make('button', 'port-saved-connect'); connect.type = 'button';
+        const label = make('span'); label.append(make('strong'), make('small')); connect.append(make('span', 'port-device-glyph', '▯'), label);
+        connect.onclick = () => void safe(() => connectWireless(id, true));
+        const forget = make('button', 'port-forget'); forget.type = 'button';
+        forget.onclick = () => void safe(async () => {
+          devicesRevision++; await call('android-forget', {deviceId: id});
+          savedDevices = savedDevices.filter(device => device.id !== id); render(); await refreshDevices();
+        });
+        row.append(connect, forget); return row;
+      }, (row, device) => {
+        row.querySelector('strong').textContent = device.name || 'Android'; row.querySelector('small').textContent = c().savedConnect;
+        row.querySelector('.port-saved-connect').disabled = busy || wirelessBusy || blocked();
+        const forget = row.querySelector('.port-forget'); forget.disabled = busy || wirelessBusy || blocked(); forget.textContent = c().forget;
+        forget.setAttribute('aria-label', c().forget + ' · ' + (device.name || 'Android'));
+      });
     }
     function connectionOptions(deviceId){return{deviceId,quality:$('.port-quality').value,allowInput:$('.port-allow-input').checked,screenOff:$('.port-screen-off').checked};}
-    function applyDevices(result){devices=Array.isArray(result?.devices)?result.devices:[];savedDevices=Array.isArray(result?.savedDevices)?result.savedDevices:[];}
+    function applyDevices(result) {
+      const next = Array.isArray(result?.devices) ? result.devices : [];
+      // Offer help for a newly observed authorization request; ordinary renders
+      // must never close or reopen a section the user has already chosen.
+      if (next.some(device => device.state === 'unauthorized' && !devices.some(previous => previous.id === device.id && previous.state === 'unauthorized'))) $('.port-usb-help').open = true;
+      devices = next; savedDevices = Array.isArray(result?.savedDevices) ? result.savedDevices : [];
+    }
     async function refreshDevices() {
       if (!directAvailable || devicesBusy || wirelessBusy || busy || blocked() || destroyed || !dialog.open || method !== 'android') return;
-      const intent = lifecycle; devicesBusy = true; render();
+      const intent = lifecycle, revision = devicesRevision; devicesBusy = true; render();
       try {
         const result = await call('android-devices');
-        if (destroyed || blocked() || !dialog.open || intent !== lifecycle) return;
+        if (destroyed || blocked() || !dialog.open || intent !== lifecycle || revision !== devicesRevision) return;
         applyDevices(result);
       } finally { devicesBusy = false; render(); }
     }
     async function connectWireless(deviceId,saved){
-      if(wirelessBusy||devicesBusy||busy||blocked()||destroyed)return;
+      if(wirelessBusy||busy||blocked()||destroyed)return;
+      if (!(saved ? savedDevices.some(device => device.id === deviceId) : devices.some(device => device.id === deviceId && device.authorized && device.transport === 'usb'))) return;
+      devicesRevision++;
       const intent=lifecycle;let connected;
       wirelessBusy=true;lastFailure=null;report(c().wirelessWorking);render();
       try{
@@ -850,7 +891,9 @@
         sourceButton.querySelector('.port-source-caption small').textContent = c().select;
       }
       for (const empty of dialog.querySelectorAll('[data-port-empty]')) empty.textContent = c()[empty.dataset.portEmpty];
-      $('[data-port-action="devices"]').disabled = !directAvailable || devicesBusy || wirelessBusy || busy || blocked();
+      const refresh = $('[data-port-action="devices"]');
+      refresh.disabled = !directAvailable || wirelessBusy || busy || blocked();
+      refresh.setAttribute('aria-busy', String(devicesBusy)); refresh.title = devicesBusy ? c().finding : c().refreshDevices;
       renderQR(); renderLan(); renderDevices(); renderRows(); renderOptions();
       const live = [...sessions.records.values()].filter(record => record.status === 'live').length;
       if (button) {
@@ -953,6 +996,7 @@
 
     async function chooseCapture(action, args) {
       if (busy || blocked() || destroyed) return;
+      if (action === 'android-select') devicesRevision++;
       const intent = lifecycle, observation = observed;
       const attempt = {info: null, committed: false, cancelled: false, action, deadline: Date.now() + 50000, settled: false, timer: null, frameTimer: null, cancelWait: null};
       selection = attempt; lastFailure = null;

@@ -8,14 +8,14 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 // Usage: PLAYWRIGHT_EXECUTABLE=/path/to/chromium MOUSE_PORT_UI_OUTPUT=/tmp/port-ui
-// node tools/mouse-port-ui-check.cjs (MOUSE_PORT_UI_MODE=all|followup|cancel|design|integration|repair|control|direct|ease|route).
+// node tools/mouse-port-ui-check.cjs (MOUSE_PORT_UI_MODE=all|followup|cancel|design|integration|repair|control|direct|ease|route|stability).
 const playwrightModule = process.env.PLAYWRIGHT_MODULE || (process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
   ? path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES, 'playwright') : 'playwright');
 const {chromium} = require(playwrightModule);
 const root = path.resolve(__dirname, '../desktop/mouse');
 const output = path.resolve(process.env.MOUSE_PORT_UI_OUTPUT || 'mouse-port-ui-evidence');
 const mode = process.env.MOUSE_PORT_UI_MODE || 'all';
-assert.ok(['all', 'followup', 'cancel', 'design', 'integration', 'repair', 'control', 'direct', 'ease', 'route'].includes(mode), 'Unknown Port UI mode');
+assert.ok(['all', 'followup', 'cancel', 'design', 'integration', 'repair', 'control', 'direct', 'ease', 'route', 'stability'].includes(mode), 'Unknown Port UI mode');
 fs.mkdirSync(output, {recursive: true});
 
 const fixtureScript = String.raw`
@@ -27,7 +27,8 @@ const fixtureScript = String.raw`
   let count = 0, language = 'ru', captureMode = 'live', selectMode = 'live', pairingMode = 'live';
   let captureResolve = null, selectResolve = null, pairingResolve = null, sourceFailure = false, inputMode = 'live';
   let directMode = 'live', pendingDirect = null, endMode = 'live'; const pendingEnds = [];
-  let androidDevices = [], savedDevices = [], wirelessMode = 'live', wirelessResolve = null;
+  let androidDevices = [], savedDevices = [], wirelessMode = 'live', wirelessResolve = null, devicesMode = 'live';
+  const pendingDevices = [], deviceRequests = [];
   const pendingInputs = [];
   let state = {available: true, private: false, locked: false, sessions: [], pairing: {
     available: false, status: 'unavailable', qrPayload: null, expiresAt: 0,
@@ -78,7 +79,13 @@ const fixtureScript = String.raw`
     async port(action, args = {}) {
       calls.push({action, args: clone(args), userActive: navigator.userActivation.isActive});
       if (action === 'state') return clone(state);
-      if (action === 'android-devices') return {devices: clone(androidDevices), savedDevices: clone(savedDevices)};
+      if (action === 'android-devices') {
+        const result = {devices: clone(androidDevices), savedDevices: clone(savedDevices)};
+        const request = {startedAt: performance.now(), completed: false}; deviceRequests.push(request);
+        const finish = () => { request.completed = true; return result; };
+        if (devicesMode === 'deferred') return new Promise(resolve => pendingDevices.push(() => resolve(finish())));
+        return finish();
+      }
       if (action === 'android-wireless-setup' || action === 'android-reconnect') {
         const connect=()=>{androidDevices=[{id:'192.168.4.7:5555',name:'Owned Pixel',authorized:true,state:'device',transport:'wifi'}];savedDevices=[{id:'saved-owned-pixel',name:'Owned Pixel',endpoint:'192.168.4.7:5555'}];return{deviceId:'192.168.4.7:5555'};};
         if(wirelessMode==='deferred')return new Promise(resolve=>{wirelessResolve=()=>resolve(connect());});
@@ -174,6 +181,7 @@ const fixtureScript = String.raw`
     setEndMode(value) { endMode = value; }, resolveEnds() { pendingEnds.splice(0).forEach(resolve => resolve({ok:true})); }, get pendingEnds() { return pendingEnds.length; },
     setDirectMode(value) { directMode = value; }, deliverDirect() { pendingDirect?.(); pendingDirect = null; }, get pendingDirect() { return !!pendingDirect; },
     setDevices(devices,saved=[]) { androidDevices=clone(devices);savedDevices=clone(saved); },
+    setDevicesMode(value) { devicesMode=value; }, resolveDevices() { pendingDevices.shift()?.(); }, get pendingDevices() { return pendingDevices.length; }, get deviceRequests() { return clone(deviceRequests); },
     setWirelessMode(value) { wirelessMode=value; },resolveWireless(){wirelessResolve?.();wirelessResolve=null;},get pendingWireless(){return!!wirelessResolve;},
     setSourceFailure(value) { sourceFailure = value; },
     setCaptureMode(value) { captureMode = value; }, setSelectMode(value) { selectMode = value; },
@@ -312,6 +320,147 @@ const server = http.createServer((req, res) => {
   async function screenshot(name) { await page.screenshot({path: path.join(output, name)}); }
   async function record(name, details) { reports.push({name, pass: true, ...details}); console.log('PORT_UI_PASS ' + name); }
   try {
+    if (mode === 'stability') {
+      const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const waitDevices = async () => {
+        await page.waitForFunction(() => fixture.deviceRequests.length > 0 && fixture.deviceRequests.every(request => request.completed));
+        await settle();
+      };
+      const rememberFocus = () => page.evaluate(() => { window.stabilityFocus = document.activeElement; });
+      const sample = () => page.evaluate(() => {
+        const selectors = ['#port-dialog', '.port-no-cable', '.port-advanced>summary', '.port-picture-settings>summary', '[data-port-action="devices"]'];
+        const rects = Object.fromEntries(selectors.map(selector => {
+          const node = document.querySelector(selector), rect = node.getBoundingClientRect();
+          return [selector, {x: rect.x, y: rect.y, width: rect.width, height: rect.height}];
+        }));
+        return {at: performance.now(), rects,
+          scroll: Object.fromEntries(['#port-dialog', '.port-devices', '.port-saved-devices'].map(selector => [selector, document.querySelector(selector).scrollTop])),
+          open: Object.fromEntries(['.port-usb-help', '.port-picture-settings', '.port-advanced'].map(selector => [selector, document.querySelector(selector).open])),
+          focusPreserved: document.activeElement === window.stabilityFocus && window.stabilityFocus.isConnected,
+          focusedDisabled: document.activeElement.disabled === true,
+          options: {input: document.querySelector('.port-allow-input').checked, screenOff: document.querySelector('.port-screen-off').checked, quality: document.querySelector('.port-quality').value}};
+      });
+      const stable = (before, after, label) => {
+        for (const [selector, rect] of Object.entries(before.rects)) for (const key of ['x', 'y', 'width', 'height']) {
+          assert.ok(Math.abs(rect[key] - after.rects[selector][key]) <= .5, label + ': ' + selector + ' ' + key + ' moved: ' + rect[key] + ' -> ' + after.rects[selector][key]);
+        }
+        for (const [selector, top] of Object.entries(before.scroll)) assert.ok(Math.abs(top - after.scroll[selector]) <= .5, label + ': scroll changed in ' + selector);
+        assert.deepEqual(after.open, before.open, label + ': disclosure state changed');
+        assert.deepEqual(after.options, before.options, label + ': connection options changed');
+        assert.equal(after.focusPreserved, true, label + ': focus was lost');
+        assert.equal(after.focusedDisabled, false, label + ': focused control became disabled');
+      };
+      async function stablePolls(label, cycles = 2, capture = false) {
+        await rememberFocus(); const before = await sample();
+        assert.equal(before.focusPreserved, true); assert.equal(before.focusedDisabled, false);
+        await page.evaluate(() => fixture.setDevicesMode('deferred'));
+        let previousRequest = null;
+        const observations = [];
+        for (let cycle = 0; cycle < cycles; cycle++) {
+          // No fake clock, manual refresh, or sleep: the shipped three-second
+          // discovery timer must initiate the deferred request itself.
+          await page.waitForFunction(() => fixture.pendingDevices === 1, null, {timeout: 8000});
+          await settle(); const request = await page.evaluate(() => fixture.deviceRequests.at(-1));
+          if (previousRequest !== null) assert.ok(request.startedAt - previousRequest >= 2500, 'Expected actual periodic discovery ticks');
+          previousRequest = request.startedAt;
+          const during = await sample(); stable(before, during, label + ': during poll ' + cycle);
+          assert.equal(await page.locator('.port-devices').getAttribute('aria-busy'), 'true');
+          if (capture && cycle === 0) await screenshot('port52-' + label + '-polling.png');
+          await page.evaluate(() => fixture.resolveDevices()); await waitDevices();
+          const after = await sample(); stable(before, after, label + ': after poll ' + cycle);
+          observations.push({requestStartedAt: request.startedAt, during, after});
+        }
+        await page.evaluate(() => fixture.setDevicesMode('live'));
+        return {before, observations};
+      }
+      const idleCases = [];
+      for (const spec of [{locale:'ru', width:1440, height:960, theme:'dark'}, {locale:'en', width:1440, height:960, theme:'light'}, {locale:'ru', width:560, height:760, theme:'dark'}]) {
+        await page.setViewportSize({width:spec.width, height:spec.height}); await fresh();
+        await page.evaluate(async value => { await fixture.setLocale(value.locale); document.documentElement.dataset.theme = value.theme; }, spec);
+        await page.locator('#port-button').click(); await waitDevices();
+        // Match the reported idle chooser, including a focused, closed summary.
+        await page.locator('.port-advanced>summary').click(); await page.locator('.port-advanced>summary').click(); await waitDevices();
+        assert.equal(await page.locator('.port-advanced').evaluate(node => node.open), false);
+        assert.equal(await page.locator('.port-no-cable').isVisible(), true);
+        const label = 'idle-' + spec.locale + '-' + spec.width;
+        await screenshot('port52-' + label + '-before.png');
+        const result = await stablePolls(label, 2, true);
+        await screenshot('port52-' + label + '-after.png');
+        idleCases.push({spec, ...result}); await page.evaluate(() => fixture.cleanup());
+      }
+      await record('empty-periodic-device-refresh-keeps-dialog-and-controls-stable', {realTimers:true, toleranceCSSPixels:.5, cases:idleCases});
+
+      await page.setViewportSize({width:900, height:760}); await fresh(); await page.locator('#port-button').click(); await waitDevices();
+      await page.locator('.port-usb-help>summary').click();
+      await page.locator('.port-picture-settings>summary').click();
+      await page.locator('.port-advanced>summary').click(); await waitDevices();
+      await page.locator('.port-quality').selectOption('detail');
+      await page.locator('.port-allow-input').uncheck(); await page.locator('.port-screen-off').uncheck();
+      await page.locator('#port-dialog').hover({position:{x:45,y:150}}); await page.mouse.wheel(0,180);
+      await page.waitForFunction(() => {
+        const top = document.querySelector('#port-dialog').scrollTop;
+        const previous = window.stabilityScroll || {top:-1,stable:0};
+        window.stabilityScroll = {top,stable:top === previous.top ? previous.stable + 1 : 0};
+        return top > 0 && window.stabilityScroll.stable >= 4;
+      }, null, {polling:'raf',timeout:3000});
+      for (const selector of ['.port-usb-help', '.port-picture-settings', '.port-advanced']) assert.equal(await page.locator(selector).evaluate(node => node.open), true, selector + ' stays expanded after the user opens it');
+      const expanded = await stablePolls('expanded-settings', 2);
+      assert.deepEqual(expanded.before.options, {input:false, screenOff:false, quality:'detail'});
+      await screenshot('port52-expanded-settings.png');
+      await record('expanded-setup-keeps-focus-scroll-and-options-through-refresh', {realTimers:true, ...expanded});
+
+      const devices = Array.from({length:8}, (_, index) => ({id:'owned-stable-' + index,name:'Owned phone ' + index,authorized:true,state:'device',transport:'usb'}));
+      const saved = Array.from({length:8}, (_, index) => ({id:'owned-saved-' + index,name:'Owned saved phone ' + index,endpoint:'192.168.4.' + (index + 10) + ':5555'}));
+      await page.setViewportSize({width:1440,height:960}); await fresh();
+      await page.evaluate(value => fixture.setDevices(value.devices,value.saved),{devices,saved});
+      await page.locator('#port-button').click(); await waitDevices();
+      await page.locator('.port-device-choice').nth(5).focus();
+      await page.locator('.port-saved-devices').evaluate(node => { node.scrollTop = 180; }); await settle();
+      const deviceFocus = await stablePolls('existing-device',2);
+      assert.ok(deviceFocus.before.scroll['.port-devices'] > 0, 'Device list is actually scrolled');
+      assert.ok(deviceFocus.before.scroll['.port-saved-devices'] > 0, 'Saved list is actually scrolled');
+      await page.locator('.port-saved-connect').nth(5).focus(); await settle();
+      const savedFocus = await stablePolls('saved-device',1);
+      assert.ok(savedFocus.before.scroll['.port-saved-devices'] > 0);
+      await screenshot('port52-existing-devices.png');
+      await record('unchanged-device-refresh-preserves-row-focus-and-list-scroll', {realTimers:true, deviceFocus, savedFocus});
+
+      await fresh(); await page.evaluate(value => fixture.setDevices(value.devices,value.saved),{devices:[devices[0]],saved:[saved[0]]});
+      await page.locator('#port-button').click(); await waitDevices();
+      await page.evaluate(() => fixture.setDevicesMode('deferred'));
+      await page.waitForFunction(() => fixture.pendingDevices === 1, null, {timeout:8000});
+      // An older read must not resurrect a saved phone forgotten while polling.
+      await page.locator('.port-forget').click(); await page.waitForFunction(() => document.querySelectorAll('.port-saved-row').length === 0);
+      await page.evaluate(() => fixture.resolveDevices()); await waitDevices();
+      assert.equal(await page.locator('.port-saved-row').count(),0);
+      const replacement = {id:'owned-new-phone',name:'Owned authorization request',authorized:false,state:'unauthorized',transport:'wifi'};
+      await page.evaluate(value => fixture.setDevices([value],[]),replacement);
+      await page.waitForFunction(() => fixture.pendingDevices === 1, null, {timeout:8000});
+      await page.evaluate(() => fixture.resolveDevices()); await waitDevices();
+      assert.equal(await page.locator('.port-device-choice').count(),1);
+      assert.equal(await page.locator('.port-device-choice').isDisabled(),true);
+      assert.match(await page.locator('.port-device-choice').textContent(),/Owned authorization request/);
+      assert.equal(await page.locator('.port-device-wireless').isVisible(),false);
+      assert.equal(await page.locator('.port-usb-help').evaluate(node => node.open),true);
+      assert.equal(await page.evaluate(() => fixture.calls.some(call => call.action === 'android-select')),false);
+      await page.evaluate(value => fixture.setDevices([{...value,name:'Owned authorized Wi-Fi phone',authorized:true,state:'device'}],[]),replacement);
+      await page.waitForFunction(() => fixture.pendingDevices === 1, null, {timeout:8000});
+      await page.evaluate(() => fixture.resolveDevices()); await waitDevices();
+      assert.equal(await page.locator('.port-device-choice').isEnabled(),true);
+      assert.match(await page.locator('.port-device-choice').textContent(),/Owned authorized Wi-Fi phone/);
+      await page.evaluate(() => fixture.setDevicesMode('live'));
+      await page.locator('.port-device-choice').click();
+      await page.waitForFunction(() => fixture.ui.sessions.get('port-owned')?.status === 'live' && !document.querySelector('#port-dialog').open);
+      const selections = await page.evaluate(() => fixture.calls.filter(call => call.action === 'android-select'));
+      assert.equal(selections.length,1); assert.equal(selections[0].args.deviceId,replacement.id); assert.equal(selections[0].userActive,true);
+      await record('changed-device-refresh-updates-availability-without-stale-actions', {realTimers:true, staleForgetResponseIgnored:true, authorizationGateRetained:true, selectedDeviceID:replacement.id, trustedSelection:true, firstFrame:true});
+      await page.evaluate(() => fixture.cleanup()); assert.deepEqual(errors,[]);
+      const summary = {pass:true,mode:'stability',browser:browser.version(),sandbox:true,physicalPhoneVerified:false,nativeUSBVerified:false,macOSTCCVerified:false,
+        scope:'shipped renderer, actual timer-driven discovery with deferred owned IPC responses, real Chromium geometry/focus/scroll and trusted selection; no physical phone or USB proof',
+        reports,pageErrors:errors,hashes:Object.fromEntries(['port-ui.js','port-android.js','port.css'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+      fs.writeFileSync(path.join(output,'summary-stability.json'),JSON.stringify(summary,null,2)+'\n');
+      console.log('PORT_UI_STABILITY_BROWSER_PASS ' + reports.length); return;
+    }
     if (mode === 'route') {
       const usb={id:'owned-tecno-route',name:'TECNO KL4 · owned fixture',authorized:true,state:'device',transport:'usb'};
       const saved={id:'stale-owned-phone',name:'Owned offline phone',endpoint:'192.168.4.20:5555'};

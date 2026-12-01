@@ -319,6 +319,8 @@
 #port-dialog .port-saved-connect{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:10px 11px;min-height:57px;border:0;border-radius:0;background:transparent;text-align:left}
 #port-dialog .port-forget{flex:none;min-width:58px;max-width:90px;min-height:38px;border:0;border-left:1px solid var(--port-edge);border-radius:0;background:transparent;color:var(--muted);font-size:10px;padding:6px 8px;white-space:normal}
 .port-direct .port-source-head button{min-height:32px;padding:5px 9px;font-size:11px;border-radius:7px}
+#port-dialog [data-port-action=devices]{position:relative}
+#port-dialog [data-port-action=devices][aria-busy=true]::before{content:"";position:absolute;left:2px;top:50%;width:4px;height:4px;border-radius:50%;background:currentColor;transform:translateY(-50%)}
 .port-advanced .port-wireless{margin-top:17px;background:var(--bg)}
 @media(max-width:440px){.port-direct-intro{padding:12px;gap:10px}.port-direct-intro h2{font-size:13px}.port-direct-options select{max-width:72%}.port-devices,.port-saved-devices{max-height:220px}}
 

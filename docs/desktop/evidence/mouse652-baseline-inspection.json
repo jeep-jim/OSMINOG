@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "inspectedAtUTC": "2026-12-01T04:27:36.251925+00:00",
+  "pass": true,
+  "scope": "Exact published51 baseline bytes for native52 gate preparation; not a native52 execution result",
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false,
+  "artifact": {
+    "id": 15449647455,
+    "name": "mouse-port-companion",
+    "size_in_bytes": 104337,
+    "digest": "sha256:91ec87fdb3d5401759e5b2d8e0756fc0ac8bf31bbc5363bf0c17993d79a2f84f",
+    "created_at": "2026-12-01T03:43:00Z",
+    "updated_at": "2026-12-01T03:43:00Z",
+    "expires_at": "2026-12-15T03:42:59Z",
+    "expired": false,
+    "workflow_run": {
+      "id": 46570426243,
+      "repository_id": 1345931696,
+      "head_repository_id": 1345931696,
+      "head_branch": "mouse/port51-control-route",
+      "head_sha": "f5654127b6e4da2e790de7f358cd66aafa052cd5"
+    }
+  },
+  "archive": {
+    "path": "/workspace/scratch/013a59616f46/mouse52-baseline-review/published51-companion.zip",
+    "bytes": 104337,
+    "sha256": "91ec87fdb3d5401759e5b2d8e0756fc0ac8bf31bbc5363bf0c17993d79a2f84f",
+    "members": [
+      "companion-build.json",
+      "companion-unsigned.apk"
+    ]
+  },
+  "descriptor": {
+    "schema": 1,
+    "packageName": "black.mouse.port",
+    "versionCode": 651,
+    "versionName": "6.0.51",
+    "apk": {
+      "file": "companion-unsigned.apk",
+      "bytes": 129674,
+      "sha256": "c1c6029e1e95b0fdc7929b348e9b897f6fb00167bfd6e01b88a83282d6f541d9"
+    },
+    "source": {
+      "commit": "f5654127b6e4da2e790de7f358cd66aafa052cd5",
+      "workflowRun": 46570426243
+    }
+  },
+  "apkBytesMatchedDownloadedArchiveAndNewExtractor": true,
+  "priorNative51Evidence": {
+    "artifactId": 15450930965,
+    "archiveBytes": 828586,
+    "archiveSha256": "5d8790b0919823ad341246c814d6af84dec2aa67f8687e568741a29bbce34a25",
+    "summarySha256": "83bcd10fb8c4426fc6f2ec310f58b935623926fe3366875878d623ab54bd89f0",
+    "source": "f5654127b6e4da2e790de7f358cd66aafa052cd5",
+    "runId": 46570426243,
+    "runAttempt": 1,
+    "pass": true,
+    "installedVersionCode": 651,
+    "candidateExactlyMatchesBaselineDescriptor": true
+  },
+  "localValidation": {
+    "targetedUnitTests": {
+      "passed": 16,
+      "failed": 0
+    },
+    "newPythonFilesAST": "pass",
+    "newBaselineExtractor": "EXACT_PUBLISHED51_ANDROID_BASELINE_VERIFIED",
+    "old651FilesUnchanged": true
+  },
+  "limitations": [
+    "No native52 CI or emulator test has run in this preparation step",
+    "Physical phone, USB trust, optical QR and user side-load permissions are not verified"
+  ]
+}
