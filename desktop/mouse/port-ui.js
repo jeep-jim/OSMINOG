@@ -178,7 +178,7 @@
       feedback.querySelector('strong').textContent = waiting ? info?.title || c().currentConnection : c().connectFailed;
       feedback.querySelector('p').textContent = waiting ? stageText(info) : lastFailure?.message || '';
       const cancel = $('[data-port-action="cancel-connect"]'); cancel.hidden = !waiting;
-      $('.port-no-device-help').hidden = false;
+      $('.port-no-device-help').hidden = devices.length > 0;
       $('.port-control-route-note').hidden = !directSetup;
       $('.port-usb-help').open = devices.some(device => device.state === 'unauthorized');
       $('.port-direct-intro').hidden = !!devices.length || !!savedDevices.length;

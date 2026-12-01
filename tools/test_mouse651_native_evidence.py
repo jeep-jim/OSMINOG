@@ -1,3 +1,4 @@
+import ast
 import hashlib
 import importlib.util
 import json
@@ -15,6 +16,32 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeEvidenceTests(unittest.TestCase):
+    def test_native_and_extractor_require_the_exact_published50_baseline(self):
+        # Independently downloaded published50 artifact15440917693, source bf38.
+        expected_sha = '18b98b2b15b59527bdd37ee03b029d772a93a8ea7344e01a136d3675b17d0dc2'
+        extractor = ast.parse(SOURCE.with_name('mouse651-baseline-apk.py').read_text())
+        constants = {row.targets[0].id: ast.literal_eval(row.value) for row in extractor.body
+                     if isinstance(row, ast.Assign) and isinstance(row.targets[0], ast.Name)}
+        self.assertEqual(NATIVE.BASE_APK_SHA, expected_sha)
+        self.assertEqual((constants['APK_SHA256'], constants['APK_BYTES']), (expected_sha, 129674))
+        self.assertEqual((constants['ARCHIVE_SHA256'], constants['ARCHIVE_BYTES']),
+                         ('92c925609350aa9d2209cf48bab41c0d90a308948eff6d516404c1de22f73314', 104342))
+        self.assertEqual(constants['SOURCE'], 'bf38a7553646c8643d8cd20c18dfea48fffb9772')
+        descriptors = [row.comparators[0] for row in ast.walk(extractor)
+                       if isinstance(row, ast.Compare) and isinstance(row.left, ast.Name)
+                       and row.left.id == 'info' and len(row.comparators) == 1 and isinstance(row.comparators[0], ast.Dict)]
+        self.assertEqual(len(descriptors), 1)
+        versions = {ast.literal_eval(key): ast.literal_eval(value)
+                    for key, value in zip(descriptors[0].keys, descriptors[0].values)
+                    if ast.literal_eval(key) in ('versionCode', 'versionName')}
+        self.assertEqual(versions, {'versionCode': 650, 'versionName': '6.0.50'})
+        native_tree = ast.parse(SOURCE.read_text())
+        guards = {(row.args[0].id, ast.literal_eval(row.args[1])) for row in ast.walk(native_tree)
+                  if isinstance(row, ast.Call) and isinstance(row.func, ast.Name)
+                  and row.func.id == 'installed_package_identity' and len(row.args) >= 2
+                  and isinstance(row.args[0], ast.Name)}
+        self.assertEqual(guards, {('installed_baseline', 650), ('baseline_package', 650), ('after_package', 651)})
+
     def test_shutdown_append_preserves_bound_native_evidence(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

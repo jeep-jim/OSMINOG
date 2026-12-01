@@ -382,7 +382,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.port-allow-input').isChecked(),true);assert.equal(await page.locator('.port-screen-off').isChecked(),true);
       assert.equal(await page.locator('.port-companion-method').evaluate(node=>node.open),false);
       assert.equal(await page.locator('.port-window-method').evaluate(node=>node.open),false);
-      assert.equal(await page.locator('.port-no-cable').isVisible(),true);
+      assert.equal(await page.locator('.port-no-cable').isVisible(),false);
       assert.match(await page.locator('.port-control-route-note').textContent(),/записи экрана macOS.*не нужно/);
       assert.equal(await page.evaluate(()=>fixture.calls.some(call=>call.action==='android-select'||call.action==='lan-start'||call.action==='sources')),false);
       // Unlocking a companion can produce a new capture while the user is
@@ -455,7 +455,7 @@ const server = http.createServer((req, res) => {
       await showPhone();
       assert.match(await page.locator('.port-device-open').textContent(), /Открыть телефон/);
       assert.equal(await page.locator('.port-picture-settings').evaluate(node => node.open), false);
-      assert.equal(await page.locator('.port-no-device-help').isVisible(), true);
+      assert.equal(await page.locator('.port-no-device-help').isVisible(), false);
       assert.equal(await page.locator('.port-direct-intro').isVisible(), false);
       assert.equal(await page.locator('.port-connect-progress').isVisible(), false);
       assert.equal(await page.evaluate(() => fixture.calls.some(call => call.action === 'sources')), false);

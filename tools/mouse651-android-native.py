@@ -35,7 +35,7 @@ ORACLE_SOURCES = tuple(ROOT / relative for relative in (
     'tools/mouse649-android-fixture/readback/src/main/AndroidManifest.xml',
     'tools/mouse649-android-fixture/readback/src/main/java/black/mouse/port/readback/Readback.java',
 ))
-BASE_APK_SHA = '35091c3a49d480b5b81ec4d79572a4910c401d274474967a1d2e7903189d3c83'
+BASE_APK_SHA = '18b98b2b15b59527bdd37ee03b029d772a93a8ea7344e01a136d3675b17d0dc2'
 
 
 def need(value, message):
