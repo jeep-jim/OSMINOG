@@ -1,6 +1,7 @@
 package black.mouse.home
 
 import android.content.Intent
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -88,8 +89,12 @@ class HomeNativeTest {
         val editable = if (field.className == "android.widget.EditText") field
                        else field.findObject(By.clazz("android.widget.EditText")) ?: device.findObject(By.clazz("android.widget.EditText"))
         requireNotNull(editable) { "Address must expose an editable text field" }.text = url
-        device.waitForIdle(1000)
-        device.pressEnter()
+        assertTrue("The focused address must contain the owner's exact input before submission",
+            device.wait(Until.hasObject(By.res("home_address").clazz("android.widget.EditText").focused(true).text(url)), 15000))
+        val open = device.wait(Until.findObject(By.res("home_reload")
+            .hasDescendant(By.desc(Regex("^(Open|Открыть)$").toPattern()))), 15000)
+            ?: error("Focused address must expose the native Open action")
+        open.click()
     }
     private fun waitText(value: String) {
         assertTrue("Rendered page text not visible: $value", device.wait(Until.hasObject(By.textContains(value)), 25000))
@@ -217,7 +222,11 @@ class HomeNativeTest {
             press("theme_$theme")
             assertTrue("Chosen theme must be reflected by the actual visible control",
                 device.wait(Until.hasObject(By.res("theme_$theme").checked(true)), 15000))
+            SystemClock.sleep(500) // Settle the SystemUI bar-color transition before capturing evidence.
             screenshot("09-theme-$theme")
+            ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("dumpsys window windows")).use { input ->
+                File(evidence, "09-theme-$theme-windows.txt").outputStream().use { output -> input.copyTo(output) }
+            }
             assertEquals(theme, context.getSharedPreferences("mouse-home-preferences", 0).getString("theme", null))
             device.pressBack()
         }

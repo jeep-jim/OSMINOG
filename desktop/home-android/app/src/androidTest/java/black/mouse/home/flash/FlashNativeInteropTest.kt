@@ -129,7 +129,9 @@ class FlashNativeInteropTest {
     }
     private fun receiveFromDesktop(fixture: String = "standard") {
         if (fixture != "standard") desktop("open", JSONObject().put("fixture", fixture))
-        desktop("choose"); waitFor("Desktop selects real source files") { desktop("state").getBoolean("sourceReady") }
+        desktop("choose"); waitFor("Desktop selects real source files and enables the visible invitation button") {
+            val value = desktop("state"); value.getBoolean("sourceReady") && value.getBoolean("createReady")
+        }
         desktop("create"); waitFor("Desktop creates encrypted invitation") { desktop("state").getString("invite").isNotBlank() }
         join(desktop("state").getString("invite")); authenticated()
         waitFor("Desktop host approval enabled") { desktop("state").getBoolean("hostReady") }; desktop("approve-host")
@@ -183,8 +185,12 @@ class FlashNativeInteropTest {
     }
 
     @Test fun androidToDesktopVerifiesRealNativeBytesAndEmptyDirectory() {
-        val selection = picker(source); click("choose-folder"); waitFor("Android stages the selected SAF source") { state().getBoolean("sourceReady") }; drop(selection)
-        click("create-invite"); waitFor("Android creates encrypted invitation") { state().getString("invite").isNotBlank() }
+        val selection = picker(source); click("choose-folder"); waitFor("Android stages the selected SAF source and enables the visible invitation button") {
+            val value = state(); value.getBoolean("sourceReady") && value.getBoolean("createReady")
+        }; drop(selection)
+        val dispatch = evaluate("globalThis.__home54.createInvitationOnce()")
+        File(evidence, "flash-android-invitation-dispatch.json").writeText(dispatch.toString(2))
+        waitFor("Android creates encrypted invitation") { state().getString("invite").isNotBlank() }
         desktop("join", JSONObject().put("invite", state().getString("invite"))); authenticated()
         waitFor("Android host approval enabled") { state().getBoolean("hostReady") }; click("approve-host")
         waitFor("Desktop confirms receiving manifest") { desktop("state").getBoolean("receiverReady") }

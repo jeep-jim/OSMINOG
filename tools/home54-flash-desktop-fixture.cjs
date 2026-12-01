@@ -41,7 +41,7 @@ async function command(body){
   case'open':return reset(body.fixture||'standard');
   case'state':return {...await snapshot(),native:counts};
   case'choose':await click('choose-folder');return {ok:true};
-  case'create':await click('create-invite');return {ok:true};
+  case'create':return evaluate('globalThis.__home54.createInvitationOnce()');
   case'join':{
    if(typeof body.invite!=='string'||body.invite.length>8192)throw Error('Invalid test invite');
    await click('receive-mode');await evaluate(`(()=>{const field=document.getElementById('join-text');field.value=${JSON.stringify(body.invite)};field.dispatchEvent(new Event('input',{bubbles:true}));})();`);await click('join');return{ok:true};
