@@ -364,6 +364,7 @@ const server = http.createServer((req, res) => {
       await page.evaluate(()=>fixture.startLAN(true,'lan-resumed-general-menu'));
       await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&fixture.ui.sessions.get('port-owned')?.captureId==='lan-resumed-general-menu');
       assert.equal(await page.locator('#port-dialog').evaluate(node=>node.open),true);assert.equal(await page.evaluate(()=>fixture.activations.length),generalBefore);
+      assert.equal(await page.locator('.port-connect-progress').isVisible(),false);assert.equal(await page.locator('.port-progress-note').isVisible(),false);
       await page.locator('.port-close').click();await page.waitForFunction(()=>!document.querySelector('#port-dialog').open);
       // A fresh companion pairing after close must still activate normally:
       // it is not a continuation of the cancelled direct setup intent.
@@ -389,6 +390,7 @@ const server = http.createServer((req, res) => {
       await page.evaluate(()=>fixture.startLAN(true,'lan-resumed-during-direct-setup'));
       await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&fixture.ui.sessions.get('port-owned')?.captureId==='lan-resumed-during-direct-setup');
       assert.equal(await page.locator('#port-dialog').evaluate(node=>node.open),true);
+      assert.equal(await page.locator('.port-connect-progress').isVisible(),false);assert.equal(await page.locator('.port-progress-note').isVisible(),false);
       assert.equal(await page.evaluate(()=>fixture.activations.length),activationBefore);
       await page.evaluate(()=>{window.routeResumedCanvas=fixture.ui.sessions.get('port-owned').video;fixture.setDirectMode('waiting');});
       await screenshot('port51-direct-control-wizard.png');
@@ -409,7 +411,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.port-pane-menu .port-control-connect').isVisible(),false);
       assert.equal(await page.evaluate(()=>fixture.captures.length),0);
       await screenshot('port51-direct-painted-usb.png');
-      await record('explicit-companion-to-direct-painted-frame-and-stale-pixel-cleanup',{painted,oldPixelsCleared:true,autoResumeKeptWizardOpen:true,generalMenuResumeKeptWizardOpen:true,closeResetIntent:true,generalMenuPreservedOptions:true,deviceTransport:'owned USB fixture',nativeUSBVerified:false});
+      await record('explicit-companion-to-direct-painted-frame-and-stale-pixel-cleanup',{painted,oldPixelsCleared:true,autoResumeKeptWizardOpen:true,generalMenuResumeKeptWizardOpen:true,noStaleCompanionInstructions:true,closeResetIntent:true,generalMenuPreservedOptions:true,deviceTransport:'owned USB fixture',nativeUSBVerified:false});
 
       await page.locator('.port-more').click();assert.equal(await page.locator('.port-pane-menu').isVisible(),false);
       const captureId=await page.evaluate(()=>fixture.state.sessions[0].captureId),lanBefore=await page.evaluate(()=>fixture.calls.filter(call=>call.action==='lan-input').length);
@@ -431,7 +433,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.port-pane').getAttribute('data-live'),'true');
       await record('direct-route-trusted-pointer-Unicode-and-display-power',{captureId,requestedDisplayOff:true,physicalDisplayPowerVerified:false,actions,Unicode:'owned typed text'});
 
-      await page.evaluate(()=>fixture.cleanup());await fresh();await page.evaluate(value=>fixture.setDevices([],[value]),saved);await page.locator('#port-button').click();await page.locator('.port-saved-connect').waitFor();
+      await page.evaluate(()=>fixture.cleanup());await fresh();await page.evaluate(value=>{fixture.setDevices([],[value]);fixture.push({...fixture.state,pairing:{available:true,status:'ready'}});},saved);await page.locator('#port-button').click();await page.locator('.port-saved-connect').waitFor();
       assert.equal(await page.locator('.port-no-cable').isVisible(),true);await page.locator('.port-no-cable').click();await page.locator('.port-pairing .port-qr canvas').waitFor();
       assert.equal(await page.locator('.port-companion-method').evaluate(node=>node.open),false);
       assert.equal(await page.evaluate(()=>fixture.calls.some(call=>call.action==='android-reconnect'||call.action==='android-select'||call.action==='lan-start')),false);
@@ -671,6 +673,7 @@ const server = http.createServer((req, res) => {
       await page.locator('.port-more').click();await page.locator('.port-input-consent input').uncheck();
       await page.waitForFunction(()=>document.querySelector('.port-pane').dataset.controlled==='false');
       assert.equal(await page.locator('.port-phone-navigation').isVisible(),false);
+      await page.locator('.port-more').click();assert.equal(await page.locator('.port-pane-menu').isVisible(),false);
       count=await countInputs();await page.mouse.click(center.x,center.y);await page.keyboard.insertText('blocked');await page.mouse.wheel(0,100);await page.waitForTimeout(100);assert.equal(await countInputs(),count);
       await page.locator('.port-more').click();await page.locator('.port-input-consent input').check();await page.waitForFunction(()=>document.querySelector('.port-pane').dataset.controlled==='true');await page.locator('.port-more').click();
       await update({capabilities:{video:true,input:false}});count=await countInputs();await page.mouse.click(center.x,center.y);await page.waitForTimeout(100);assert.equal(await countInputs(),count);assert.equal(await page.locator('.port-phone-navigation').isVisible(),false);

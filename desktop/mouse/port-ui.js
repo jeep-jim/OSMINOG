@@ -784,7 +784,7 @@
       const peer = lan?.companion || {}, verify = peer.status === 'verify', waiting = peer.status === 'awaiting-phone';
       const live=state.sessions.some(info=>isLan(info)&&info.status==='live'&&sessions.get(info.id)?.status==='live'), approved=peer.status==='ready';
       const directLive=state.sessions.some(info=>info.adapter==='android-direct'&&info.status==='live'&&sessions.get(info.id)?.status==='live');
-      const lanFlow=active||live||approved,step=lanFlow?(live?3:approved?2:verify||waiting?1:0):directLive?3:devices.some(device=>device.authorized)?2:devices.length?1:0;
+      const lanFlow=!directSetup&&(active||live||approved),step=lanFlow?(live?3:approved?2:verify||waiting?1:0):directLive?3:devices.some(device=>device.authorized)?2:devices.length?1:0;
       const titles=lanFlow?[c().progressQR,c().progressCode,c().progressScreen]:[c().directStepUSB,c().directStepAllow,c().directStepConnect];
       const hints=lanFlow?[c().progressQRHint,c().progressCodeHint,c().progressScreenHint]:[c().directStepUSBHint,c().directStepAllowHint,c().directStepConnectHint];
       for(const [index,item] of [...dialog.querySelectorAll('[data-port-step]')].entries()){item.dataset.phase=index<step?'done':index===step?'active':'pending';item.querySelector('strong').textContent=titles[index];item.querySelector('small').textContent=hints[index];if(index===step)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');}
