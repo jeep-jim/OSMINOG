@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import black.mouse.home.HomeApplication
-import black.mouse.home.filter.FilterController
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
@@ -27,7 +26,7 @@ data class PageStatus(val back: Boolean = false, val forward: Boolean = false, v
 
 class HomeController(private val activity: Activity, val state: HomeState) {
     val runtime = (activity.application as HomeApplication).runtime
-    val filter = FilterController(activity.applicationContext)
+    val filter = (activity.application as HomeApplication).filters
     val sessions = linkedMapOf<String, GeckoSession>()
     val status = mutableStateMapOf<String, PageStatus>()
     val manifests = mutableStateMapOf<String, JSONObject>()
@@ -40,6 +39,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     var fullScreen by mutableStateOf(false)
     var documentEpoch: Long = 0
         private set
+    private var disposed = false
+    private var starting = false
     private var privateContext = "private-${UUID.randomUUID()}"
     val privateSessionId: String get() = privateContext
     var promptDelegate: GeckoSession.PromptDelegate? = null
@@ -53,12 +54,17 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     init { filter.setProfile(state.profileKey) }
 
     fun start() {
-        if (ready) return
+        if (disposed || ready || starting) return
+        starting = true
         applyTheme()
         filter.setEnabled(state.blockAds)
         filter.install(runtime).accept({
+            starting = false
+            if (disposed) return@accept
             ready = true; startupError = null; activate()
         }, {
+            starting = false
+            if (disposed) return@accept
             startupError = state.text("Защита не загрузилась. Закрой Дом и открой снова.", "Protection could not start. Close Home and reopen it.")
         })
     }
@@ -70,6 +76,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         }
     }
     fun activate() {
+        if (disposed) return
         sessions.values.forEach { it.setActive(false) }
         val w = state.current
         if (!ready || w == null || w.url == HomeUrls.START) { activeSession = null; fullScreen = false; return }
@@ -112,7 +119,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         state.endPrivate(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun switchProfile(key: String) {
-        sessions.values.forEach { it.close() }; sessions.clear(); activeSession = null; status.clear(); manifests.clear()
+        if (disposed) return
+        val closing = sessions.values.toList()
+        sessions.clear(); activeSession = null; status.clear(); manifests.clear()
+        closing.forEach { it.close() }
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
         state.switchProfile(key); filter.setProfile(state.profileKey); filter.setEnabled(state.blockAds); documentEpoch++; onPrivacyChanged?.invoke(); activate()
@@ -130,7 +140,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         reload()
     }
     fun dispose() {
-        state.persist(); sessions.values.forEach { it.close() }; sessions.clear(); activeSession = null
+        disposed = true
+        val closing = sessions.values.toList()
+        state.persist(); sessions.clear(); activeSession = null
+        closing.forEach { it.close() }
         runtime.storageController.clearDataForSessionContext(privateContext)
     }
     private fun create(w: HomeWindow, openNow: Boolean): GeckoSession {
@@ -142,15 +155,17 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             .build()
         val session = GeckoSession(settings)
         sessions[w.id] = session
+        fun owns(s: GeckoSession) = !disposed && sessions[w.id] === s
         session.promptDelegate = promptDelegate
         session.permissionDelegate = permissionDelegate
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
-                if (url != null && HomeUrls.origin(url) != null) state.updateWindow(w.id) { it.copy(url = url) }
+                if (owns(s) && url != null && HomeUrls.origin(url) != null) state.updateWindow(w.id) { it.copy(url = url) }
             }
-            override fun onCanGoBack(s: GeckoSession, canGoBack: Boolean) { update(w.id) { it.copy(back = canGoBack) } }
-            override fun onCanGoForward(s: GeckoSession, canGoForward: Boolean) { update(w.id) { it.copy(forward = canGoForward) } }
+            override fun onCanGoBack(s: GeckoSession, canGoBack: Boolean) { if (owns(s)) update(w.id) { it.copy(back = canGoBack) } }
+            override fun onCanGoForward(s: GeckoSession, canGoForward: Boolean) { if (owns(s)) update(w.id) { it.copy(forward = canGoForward) } }
             override fun onLoadRequest(s: GeckoSession, request: GeckoSession.NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
+                if (!owns(s)) return GeckoResult.fromValue(AllowOrDeny.DENY)
                 val scheme = Uri.parse(request.uri).scheme?.lowercase()
                 if (scheme in setOf("https", "http") && HomeUrls.origin(request.uri) != null) return GeckoResult.fromValue(AllowOrDeny.ALLOW)
                 if (request.uri == "about:blank") return GeckoResult.fromValue(AllowOrDeny.ALLOW)
@@ -158,7 +173,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 return GeckoResult.fromValue(AllowOrDeny.DENY)
             }
             override fun onNewSession(s: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
-                if (HomeUrls.origin(uri) == null || state.windows.size >= 1000) return null
+                if (!owns(s) || HomeUrls.origin(uri) == null || state.windows.size >= 1000) return null
                 val next = state.newWindow(w.privateMode, uri)
                 documentEpoch++; onPrivacyChanged?.invoke()
                 val openedByGecko = create(next, false)
@@ -167,31 +182,33 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 return GeckoResult.fromValue(openedByGecko)
             }
             override fun onLoadError(s: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
+                if (!owns(s)) return null
                 update(w.id) { it.copy(loading = false, error = state.text("Не удалось открыть страницу. Проверь адрес и соединение.", "Could not open this page. Check the address and connection.")) }
                 return null // Never suppress certificate validation or add certificate exceptions.
             }
         }
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
-            override fun onPageStart(s: GeckoSession, url: String) { if (state.activeWindowId == w.id) documentEpoch++; update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) } }
-            override fun onProgressChange(s: GeckoSession, progress: Int) { update(w.id) { it.copy(progress = progress) } }
+            override fun onPageStart(s: GeckoSession, url: String) { if (!owns(s)) return; if (state.activeWindowId == w.id) documentEpoch++; update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) } }
+            override fun onProgressChange(s: GeckoSession, progress: Int) { if (owns(s)) update(w.id) { it.copy(progress = progress) } }
             override fun onPageStop(s: GeckoSession, success: Boolean) {
+                if (!owns(s)) return
                 update(w.id) { it.copy(loading = false, progress = 100) }
                 if (success) state.windows.firstOrNull { it.id == w.id }?.let { state.rememberVisit(it) }
             }
-            override fun onSecurityChange(s: GeckoSession, securityInfo: GeckoSession.ProgressDelegate.SecurityInformation) { update(w.id) { it.copy(secure = securityInfo.isSecure && !securityInfo.isException) } }
+            override fun onSecurityChange(s: GeckoSession, securityInfo: GeckoSession.ProgressDelegate.SecurityInformation) { if (owns(s)) update(w.id) { it.copy(secure = securityInfo.isSecure && !securityInfo.isException) } }
         }
         session.contentDelegate = object : GeckoSession.ContentDelegate {
-            override fun onTitleChange(s: GeckoSession, title: String?) { state.updateWindow(w.id) { it.copy(title = title.orEmpty().take(500)) } }
-            override fun onCloseRequest(s: GeckoSession) { close(w.id) }
-            override fun onFullScreen(s: GeckoSession, enabled: Boolean) { if (s === activeSession) fullScreen = enabled }
+            override fun onTitleChange(s: GeckoSession, title: String?) { if (owns(s)) state.updateWindow(w.id) { it.copy(title = title.orEmpty().take(500)) } }
+            override fun onCloseRequest(s: GeckoSession) { if (owns(s)) close(w.id) }
+            override fun onFullScreen(s: GeckoSession, enabled: Boolean) { if (owns(s) && s === activeSession) fullScreen = enabled }
             override fun onExternalResponse(s: GeckoSession, response: WebResponse) {
                 val callback = onDownload
-                if (callback != null) callback(s, response) else response.body?.close()
+                if (owns(s) && callback != null) callback(s, response) else response.body?.close()
             }
-            override fun onContextMenu(s: GeckoSession, screenX: Int, screenY: Int, element: GeckoSession.ContentDelegate.ContextElement) { onContextMenu?.invoke(s, element) }
-            override fun onWebAppManifest(s: GeckoSession, manifest: JSONObject) { if (!w.privateMode) manifests[w.id] = manifest }
-            override fun onCrash(s: GeckoSession) { broken(w.id) }
-            override fun onKill(s: GeckoSession) { broken(w.id) }
+            override fun onContextMenu(s: GeckoSession, screenX: Int, screenY: Int, element: GeckoSession.ContentDelegate.ContextElement) { if (owns(s) && s === activeSession) onContextMenu?.invoke(s, element) }
+            override fun onWebAppManifest(s: GeckoSession, manifest: JSONObject) { if (owns(s) && !w.privateMode) manifests[w.id] = manifest }
+            override fun onCrash(s: GeckoSession) { if (owns(s)) broken(w.id) }
+            override fun onKill(s: GeckoSession) { if (owns(s)) broken(w.id) }
         }
         if (openNow) session.open(runtime)
         return session

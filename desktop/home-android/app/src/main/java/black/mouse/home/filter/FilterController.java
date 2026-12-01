@@ -18,7 +18,7 @@ import org.mozilla.geckoview.GeckoResult;
 import org.mozilla.geckoview.GeckoRuntime;
 import org.mozilla.geckoview.WebExtension;
 
-/** Native policy owner; no native bridge is exposed to site content. */
+/** Application-scoped native policy owner; no bridge is exposed to site content. */
 public final class FilterController {
     private static final String ID="mouse-filter@mouse.black";
     private final Context context;
@@ -50,7 +50,10 @@ public final class FilterController {
         GeckoResult<Void> result=new GeckoResult<>();publish(result);return result;
     }
     public GeckoResult<Void> install(GeckoRuntime runtime){
-        if(ready)return GeckoResult.fromValue(null);if(installing!=null)return installing;
+        // A recreated Activity reuses the live extension/port. Wait for its
+        // current profile policy before allowing the replacement UI to load.
+        if(ready&&port!=null){GeckoResult<Void> applied=new GeckoResult<>();publish(applied);return applied;}
+        if(installing!=null)return installing;
         installing=new GeckoResult<>();final GeckoResult<Void> result=installing;
         main.postDelayed(()->{if(!ready&&installing==result){state="Защита не запустилась";installing=null;result.completeExceptionally(new IllegalStateException("Не удалось запустить защиту сайтов"));}},30000);
         runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/filter/",ID)
@@ -63,11 +66,18 @@ public final class FilterController {
                             if(source!=port||!(value instanceof JSONObject))return;
                             String type=((JSONObject)value).optString("type");
                             if("hello".equals(type))publish();
-                            else if("ready".equals(type)||"updated".equals(type)){ready=true;state=isEnabled()?"Защита включена":"Защита отключена";GeckoResult<Void> applied=policies.remove(((JSONObject)value).optLong("revision",-1));if(applied!=null)applied.complete(null);if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.complete(null);}}
-                            else if("failed".equals(type)){state="Защита не запустилась";failPolicies();if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.completeExceptionally(new IllegalStateException(state));}}
+                            else if("ready".equals(type)){
+                                long appliedRevision=((JSONObject)value).optLong("revision",-1);if(appliedRevision<1||appliedRevision>revision)return;
+                                // A subscription update or an older profile ACK
+                                // cannot release a replacement Activity's gate.
+                                if(appliedRevision==revision){ready=true;state=isEnabled()?"Защита включена":"Защита отключена";if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.complete(null);}}
+                                GeckoResult<Void> applied=policies.remove(appliedRevision);if(applied!=null)applied.complete(null);
+                            }
+                            else if("updated".equals(type)&&ready)state=isEnabled()?"Защита включена":"Защита отключена";
+                            else if("failed".equals(type)){ready=false;state="Защита не запустилась";failPolicies();if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.completeExceptionally(new IllegalStateException(state));}}
                             else if("update-failed".equals(type))state="Работают сохранённые фильтры";
                         }
-                        @Override public void onDisconnect(WebExtension.Port source){if(source==port){port=null;failPolicies();}}
+                        @Override public void onDisconnect(WebExtension.Port source){if(source==port){port=null;ready=false;failPolicies();}}
                     });publish();
                 }
             },"mouse_filters");

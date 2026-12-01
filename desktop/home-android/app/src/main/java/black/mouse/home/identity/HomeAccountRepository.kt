@@ -12,7 +12,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.text.Normalizer
 
-data class AccountState(val accountId: Long? = null, val name: String = "", val phase: String = "guest", val error: String = "", val recoveryCode: String? = null, val busy: Boolean = false)
+data class AccountState(val accountId: Long? = null, val name: String = "", val phase: String = "guest", val error: String = "", val recoveryCode: String? = null, val busy: Boolean = false,
+    /** Historical, signature/device-verified recovery binding. Never authorizes opening protected sessions while locked. */
+    val localProfileKey: String? = null)
 data class AccountResult(val accountId: Long, val name: String, val recoveryCode: String? = null)
 class AccountException(val code: String, override val message: String, val status: Int = 0, val response: JSONObject? = null) : Exception(message)
 
@@ -21,15 +23,42 @@ class HomeAccountRepository(context: Context) {
     val identity = DeviceIdentity(context)
     private val store = SecureLocalStore(context, "mouse-account-control-v1")
     private val mutex = Mutex()
+    private val generationFence = Any()
     private val mutable = MutableStateFlow(AccountState())
     val state: StateFlow<AccountState> = mutable
     @Volatile private var record: JSONObject? = null
     private var initialized = false
+    private var startupRefreshAttempted = false
     @Volatile private var epoch = 0L
     @Volatile private var privateMode = false
-    fun setPrivateMode(enabled: Boolean) { privateMode = enabled; if (enabled) epoch++ }
-    private fun allowed(ticket: Long = epoch) { check(!privateMode && ticket == epoch) { "Действие недоступно в инкогнито или после смены аккаунта" } }
-    suspend fun initialize(): AccountState = withContext(Dispatchers.IO) { mutex.withLock { restoreLocal(); mutable.value } }
+    @Volatile private var logoutPending = false
+    fun setPrivateMode(enabled: Boolean) { synchronized(generationFence) {
+        privateMode = enabled
+        if (enabled) { epoch++; if (!logoutPending) mutable.value = mutable.value.copy(busy = false) }
+    } }
+    private fun allowed(ticket: Long = epoch) { check(!privateMode && !logoutPending && ticket == epoch) { "Действие недоступно в инкогнито или после смены аккаунта" } }
+    private inline fun <T> commit(ticket: Long, action: () -> T): T = synchronized(generationFence) { allowed(ticket); action() }
+    private inline fun updateCurrent(ticket: Long, action: () -> Unit) { synchronized(generationFence) { if (ticket == epoch && !logoutPending) action() } }
+    /** One refresh attempt before the caller may attach a protected account partition.
+     * Offline/rejected sessions keep their recovery binding and files, but remain locked. */
+    suspend fun initialize(): AccountState = withContext(Dispatchers.IO) { mutex.withLock {
+        restoreLocal()
+        val saved = record
+        if (!startupRefreshAttempted && !privateMode && !logoutPending && saved != null) {
+            startupRefreshAttempted = true
+            if (mutable.value.phase == "locked" && !saved.optBoolean("rejected", false) && saved.getLong("refreshExpiresAt") > System.currentTimeMillis()) {
+                val ticket = epoch
+                mutable.value = mutable.value.copy(busy = true, error = "")
+                try { refreshLocked() }
+                catch (error: Exception) {
+                    updateCurrent(ticket) { mutable.value = mutable.value.copy(phase = "locked", busy = false, error = userMessage(error)) }
+                } finally {
+                    updateCurrent(ticket) { mutable.value = mutable.value.copy(busy = false) }
+                }
+            }
+        }
+        mutable.value
+    } }
     private fun restoreLocal() {
         if (initialized) return
         initialized = true
@@ -41,19 +70,23 @@ class HomeAccountRepository(context: Context) {
             record = saved
             val rejected = saved.optBoolean("rejected", false)
             val valid = !rejected && saved.getLong("accessExpiresAt") > System.currentTimeMillis() && c.getLong("expiresAt") > System.currentTimeMillis()
-            mutable.value = AccountState(c.getLong("accountId"), c.getString("name"), if (valid) "authenticated" else "locked", recoveryCode = saved.optString("pendingRecoveryCode").ifBlank { null })
+            val id = c.getLong("accountId")
+            synchronized(generationFence) { mutable.value = AccountState(id, c.getString("name"), if (valid && !logoutPending) "authenticated" else "locked",
+                error = if (valid && !logoutPending) "" else "Сохранённый вход требует подтверждения Mouse ID. Локальные данные сохранены.",
+                recoveryCode = saved.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-$id") }
         } catch (_: Exception) {
             record = null; mutable.value = AccountState(phase = "locked", error = "Не удалось открыть сохранённый вход. Локальные данные сохранены.")
         }
     }
-    private fun validateTokens(value: JSONObject, allowExpired: Boolean = false) {
+    private fun validateTokens(value: JSONObject, allowExpired: Boolean = false, requireCurrentAccess: Boolean = false) {
         AccountProof.token(value.getString("accessToken")); AccountProof.token(value.getString("refreshToken"))
-        AccountProof.number(value.get("accessExpiresAt")); val expires = AccountProof.number(value.get("refreshExpiresAt"))
+        val accessExpires = AccountProof.number(value.get("accessExpiresAt")); val expires = AccountProof.number(value.get("refreshExpiresAt"))
         require(allowExpired || expires > System.currentTimeMillis()) { "Срок входа истёк" }
+        require(!requireCurrentAccess || accessExpires > System.currentTimeMillis()) { "Срок входа истёк" }
         if (value.has("pendingRecoveryCode")) AccountProof.token(value.getString("pendingRecoveryCode"))
     }
     fun certificate(): JSONObject? = try {
-        if (privateMode || mutable.value.phase != "authenticated") null else record?.getJSONObject("certificate")?.let {
+        if (privateMode || logoutPending || mutable.value.phase != "authenticated") null else record?.getJSONObject("certificate")?.let {
             AccountProof.verifyCertificate(it, identity.deviceId); JSONObject(it.toString())
         }
     } catch (_: Exception) { null }
@@ -75,16 +108,19 @@ class HomeAccountRepository(context: Context) {
                 val body = JSONObject().put("challengeId", challenge.first).put("signature", challenge.second).put("password", normalized)
                 if (action == "register") body.put("avatar", JSONObject.NULL)
                 val value = try { raw("POST", "/$action", body) } finally { body.remove("password") }; allowed(ticket)
-                val c = AccountProof.verifyOwn(value, identity); validateTokens(value)
+                val c = AccountProof.verifyOwn(value, identity); validateTokens(value, requireCurrentAccess = true)
                 require(id == null || c.getLong("accountId") == id)
                 if (action == "register") value.put("pendingRecoveryCode", AccountProof.token(value.getString("recoveryCode")))
                 value.remove("recoveryCode"); value.remove("rejected")
-                store.writeJson("session.json", value); store.delete("signed-out.json"); record = value
-                mutable.value = AccountState(c.getLong("accountId"), c.getString("name"), "authenticated", recoveryCode = value.optString("pendingRecoveryCode").ifBlank { null })
+                commit(ticket) {
+                    store.writeJson("session.json", value); store.delete("signed-out.json"); record = value
+                    epoch++
+                    mutable.value = AccountState(c.getLong("accountId"), c.getString("name"), "authenticated", recoveryCode = value.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-${c.getLong("accountId")}")
+                }
                 AccountResult(c.getLong("accountId"), c.getString("name"), mutable.value.recoveryCode)
             } catch (error: Exception) {
-                mutable.value = before.copy(busy = false, error = userMessage(error)); throw error
-            } finally { mutable.value = mutable.value.copy(busy = false) }
+                updateCurrent(ticket) { mutable.value = before.copy(busy = false, error = userMessage(error)) }; throw error
+            } finally { updateCurrent(ticket) { mutable.value = mutable.value.copy(busy = false) } }
         }
     }
     private fun challenge(action: String, id: Long?, profile: JSONObject? = null, registrationId: String? = null): Pair<String, String> {
@@ -104,13 +140,17 @@ class HomeAccountRepository(context: Context) {
         try {
             validateTokens(old); val signed = challenge("refresh", id); allowed(ticket)
             val next = raw("POST", "/refresh", JSONObject().put("challengeId", signed.first).put("signature", signed.second).put("refreshToken", old.getString("refreshToken")))
-            allowed(ticket); val c = AccountProof.verifyOwn(next, identity); require(c.getLong("accountId") == id); validateTokens(next)
+            allowed(ticket); val c = AccountProof.verifyOwn(next, identity); require(c.getLong("accountId") == id); validateTokens(next, requireCurrentAccess = true)
             if (old.has("pendingRecoveryCode")) next.put("pendingRecoveryCode", old.getString("pendingRecoveryCode"))
-            store.writeJson("session.json", next); record = next
-            mutable.value = AccountState(id, c.getString("name"), "authenticated", recoveryCode = next.optString("pendingRecoveryCode").ifBlank { null })
+            commit(ticket) {
+                store.writeJson("session.json", next); record = next
+                mutable.value = AccountState(id, c.getString("name"), "authenticated", recoveryCode = next.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-$id")
+            }
         } catch (error: Exception) {
-            if (error is AccountException && error.status == 401) { old.put("rejected", true); store.writeJson("session.json", old); mutable.value = mutable.value.copy(phase = "locked") }
-            mutable.value = mutable.value.copy(error = userMessage(error)); throw error
+            updateCurrent(ticket) {
+                if (error is AccountException && error.status == 401) { old.put("rejected", true); store.writeJson("session.json", old); mutable.value = mutable.value.copy(phase = "locked") }
+                mutable.value = mutable.value.copy(error = userMessage(error))
+            }; throw error
         }
     }
     suspend fun request(method: String, path: String, body: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
@@ -122,7 +162,7 @@ class HomeAccountRepository(context: Context) {
             allowed(ticket)
             try { raw(method, path, body, current.getString("accessToken")).also { allowed(ticket) } }
             catch (error: AccountException) {
-                if (error.status == 401) { current.put("rejected", true); store.writeJson("session.json", current); mutable.value = mutable.value.copy(phase = "locked", error = userMessage(error)) }
+                updateCurrent(ticket) { if (error.status == 401) { current.put("rejected", true); store.writeJson("session.json", current); mutable.value = mutable.value.copy(phase = "locked", error = userMessage(error)) } }
                 throw error
             }
         }
@@ -130,16 +170,16 @@ class HomeAccountRepository(context: Context) {
     suspend fun acknowledgeRecovery() = withContext(Dispatchers.IO) {
         mutex.withLock { restoreLocal(); allowed(); record?.let { it.remove("pendingRecoveryCode"); store.writeJson("session.json", it); store.delete("registration.json") }; mutable.value = mutable.value.copy(recoveryCode = null) }
     }
-    suspend fun logout() = withContext(Dispatchers.IO) {
-        epoch++
-        mutex.withLock {
+    suspend fun logout() {
+        synchronized(generationFence) { epoch++; logoutPending = true; mutable.value = mutable.value.copy(phase = "locked", busy = true) }
+        try { withContext(Dispatchers.IO) { mutex.withLock {
             restoreLocal(); val token = record?.optString("accessToken")
             // Durable sign-out intent precedes deletion. A failed unlink can never restore this account.
             store.writeJson("signed-out.json", JSONObject().put("at", System.currentTimeMillis()))
             record = null; mutable.value = AccountState()
             store.delete("session.json"); store.delete("registration.json")
             if (!token.isNullOrBlank()) try { raw("POST", "/logout", JSONObject(), token, timeout = 2500) } catch (_: Exception) { }
-        }
+        } } } finally { synchronized(generationFence) { logoutPending = false; mutable.value = mutable.value.copy(busy = false) } }
     }
     private fun raw(method: String, path: String, body: JSONObject? = null, bearer: String? = null, timeout: Int = 12000): JSONObject {
         require(method in setOf("GET", "POST", "PUT", "DELETE"))

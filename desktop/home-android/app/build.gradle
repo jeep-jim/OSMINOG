@@ -33,7 +33,11 @@ android {
     }
     // Built-in Kotlin inherits Java's targetCompatibility; no kotlin-android plugin.
     buildFeatures { compose true; buildConfig true }
-    packaging { resources { excludes += ['/META-INF/{AL2.0,LGPL2.1}', '/META-INF/versions/9/OSGI-INF/MANIFEST.MF'] } }
+    packaging {
+        // Keep every Gecko ABI in the same APK; Android extracts compressed JNI at install.
+        jniLibs { useLegacyPackaging = true }
+        resources { excludes += ['/META-INF/{AL2.0,LGPL2.1}', '/META-INF/versions/9/OSGI-INF/MANIFEST.MF'] }
+    }
     testOptions { unitTests.returnDefaultValues = true }
 }
 

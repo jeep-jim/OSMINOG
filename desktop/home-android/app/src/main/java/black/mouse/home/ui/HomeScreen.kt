@@ -52,6 +52,7 @@ import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
 import black.mouse.home.model.SavedSite
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.mozilla.geckoview.GeckoView
 
 enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY, ACCOUNT, PASSWORDS, SYNC, DOWNLOADS, SITE, CUSTOMIZE }
@@ -59,6 +60,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
 @Composable fun HomeScreen(activity: MainActivity) {
     val state = activity.home; val controller = activity.controller
     var panel by remember { mutableStateOf(HomePanel.NONE) }
+    val scope = rememberCoroutineScope()
     val current = state.current
     val account by activity.account.state.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
@@ -66,13 +68,13 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     val configuration = LocalConfiguration.current
     LaunchedEffect(state.theme, configuration.uiMode) { controller.applyTheme(); activity.applyAppearance() }
     LaunchedEffect(state.blockAds, state.profileKey) { controller.filter.setEnabled(state.blockAds) }
-    LaunchedEffect(state.revision, account.phase, state.privateMode, activity.accountReady) {
-        if (activity.accountReady && account.phase == "authenticated" && !state.privateMode) {
+    LaunchedEffect(state.revision, account.phase, state.privateMode, activity.accountReady, activity.startupLocked) {
+        if (activity.accountReady && !activity.startupLocked && account.phase == "authenticated" && !state.privateMode) {
             delay(2000)
             activity.synchronize(announce = false)
         }
     }
-    BackHandler(panel != HomePanel.NONE || controller.fullScreen || controller.currentStatus.back || state.privateMode) {
+    BackHandler(panel != HomePanel.NONE || (activity.accountReady && !activity.startupLocked && (controller.fullScreen || controller.currentStatus.back || state.privateMode))) {
         when {
             panel != HomePanel.NONE -> panel = HomePanel.NONE
             controller.fullScreen || controller.currentStatus.back -> controller.back()
@@ -81,7 +83,14 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     }
     MouseHomeTheme(state.theme) {
         Surface(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }, color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+            if (!activity.accountReady) {
+                Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else if (activity.startupLocked) {
+                LockedRestoration(activity,
+                    retry = { scope.launch { activity.restoreHome(retry = true) } },
+                    signIn = { panel = HomePanel.ACCOUNT },
+                    guest = { scope.launch { try { activity.signOut() } catch (e: Exception) { activity.notify(black.mouse.home.identity.HomeAccountRepository.userMessage(e)) } } })
+            } else Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 if (!controller.fullScreen) {
                     AddressBar(activity) { panel = HomePanel.SITE }
                     if (state.privateMode) {
@@ -99,7 +108,6 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                 Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
                     val error = controller.currentStatus.error
                     when {
-                        !activity.accountReady -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         controller.startupError != null -> MessagePage(controller.startupError!!, state.text("Повторить", "Retry")) { controller.start() }
                         current == null || current.url == HomeUrls.START -> StartPage(activity, { panel = HomePanel.CUSTOMIZE })
                         error != null -> MessagePage(error, state.text("Повторить", "Retry")) { controller.retry() }
@@ -118,7 +126,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                     BottomDock(activity) { target -> focus.clearFocus(); panel = target }
                 }
             }
-            if (panel != HomePanel.NONE) {
+            if (activity.accountReady && panel != HomePanel.NONE && (!activity.startupLocked || panel == HomePanel.ACCOUNT)) {
                 val chosen = panel
                 ModalBottomSheet(onDismissRequest = { panel = HomePanel.NONE },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -151,6 +159,30 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
             }
         }
     }
+}
+
+@Composable private fun LockedRestoration(activity: MainActivity, retry: () -> Unit, signIn: () -> Unit, guest: () -> Unit) {
+    val state = activity.home
+    var confirmGuest by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp).verticalScroll(rememberScrollState()).testTag("home_locked_restore"),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Icon(Icons.Outlined.Lock, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(20.dp))
+        Text(state.text("Войди в свой Дом", "Sign in to your Home"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(12.dp))
+        Text(activity.restorationError ?: state.text("Подтверди вход в Mouse ID.", "Confirm your Mouse ID sign-in."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(12.dp))
+        Text(state.text("Комнаты, окна и пароли остаются на этом устройстве. Они откроются после подтверждения входа.", "Your rooms, windows and passwords remain on this device. They open after your sign-in is verified."), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(24.dp))
+        Button(signIn, Modifier.fillMaxWidth().testTag("restore_sign_in")) { Text(state.text("Войти в Mouse ID", "Sign in to Mouse ID")) }
+        OutlinedButton(retry, Modifier.fillMaxWidth().testTag("restore_retry")) { Text(state.text("Повторить подключение", "Retry connection")) }
+        TextButton({ confirmGuest = true }, Modifier.testTag("restore_guest")) { Text(state.text("Открыть гостевой Дом", "Open a guest Home")) }
+    }
+    if (confirmGuest) AlertDialog(onDismissRequest = { confirmGuest = false },
+        title = { Text(state.text("Открыть гостевой Дом?", "Open a guest Home?")) },
+        text = { Text(state.text("На устройстве откроется новый гостевой Дом. Данные Mouse ID сохранятся и будут доступны после входа в этот аккаунт.", "A new guest Home will open on this device. Mouse ID data is preserved and becomes available after signing in to that account.")) },
+        confirmButton = { TextButton({ confirmGuest = false; guest() }, Modifier.testTag("restore_guest_confirm")) { Text(state.text("Открыть", "Open")) } },
+        dismissButton = { TextButton({ confirmGuest = false }) { Text(state.text("Отмена", "Cancel")) } })
 }
 
 @Composable private fun AddressBar(activity: MainActivity, site: () -> Unit) {

@@ -4,6 +4,8 @@ import android.content.Intent
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
@@ -66,6 +68,14 @@ class HomeNativeTest {
         while (!condition() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
         assertTrue(message, condition())
     }
+    private fun resumedActivity(): MainActivity? {
+        var activity: MainActivity? = null
+        instrumentation.runOnMainSync {
+            activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull()
+        }
+        return activity
+    }
 
     @Test fun test01DailyNavigationAndNorka() {
         screenshot("01-new-window")
@@ -100,6 +110,29 @@ class HomeNativeTest {
         assertEquals("Bundled EasyList /ads/custom_ads.js\$script must cancel the network request", 0, fixture.count("/ads/custom_ads.js"))
         assertEquals("Bundled media rule must cancel the media request", 0, fixture.count("/ads/advert.mp4"))
         screenshot("06-real-network-filter")
+        val previous = requireNotNull(resumedActivity())
+        val process = android.os.Process.myPid()
+        instrumentation.runOnMainSync { previous.recreate() }
+        eventually("A replacement Activity must reconnect to the running engine") {
+            val next = resumedActivity()
+            next != null && next !== previous && next.accountReady && next.controller.ready
+        }
+        assertEquals("Activity recreation must preserve the actual process", process, android.os.Process.myPid())
+        assertSame("Filter lifetime must match its process-wide Gecko runtime", previous.controller.filter, requireNotNull(resumedActivity()).controller.filter)
+        // Exercise the actual settings UI and extension ACK, not only an object identity.
+        press("home_site"); press("site_filter"); device.pressBack()
+        eventually("The acknowledged site exception must allow the real script request") { fixture.count("/ads/custom_ads.js") > 0 }
+        eventually("The acknowledged site exception must allow the real media request") { fixture.count("/ads/advert.mp4") > 0 }
+        fixture.clearCounts()
+        press("home_site"); press("site_filter"); device.pressBack()
+        eventually("Re-enabled policy must reload the allowed control resource") { fixture.count("/allowed.js") > 0 }
+        SystemClock.sleep(800)
+        assertEquals("Script blocking must survive Activity recreation and policy changes", 0, fixture.count("/ads/custom_ads.js"))
+        assertEquals("Media blocking must survive Activity recreation and policy changes", 0, fixture.count("/ads/advert.mp4"))
+        File(evidence, "filter-activity-recreation.json").writeText(JSONObject()
+            .put("sameProcess", true).put("samePolicyOwner", true).put("actualNativePolicyToggle", true)
+            .put("excludedScriptReachedServer", true).put("reenabledScriptBlocked", true).put("reenabledMediaBlocked", true).toString())
+        screenshot("06b-filter-after-activity-recreation")
     }
 
     @Test fun test03PrivateSessionIsolation() {

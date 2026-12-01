@@ -41,6 +41,7 @@ import black.mouse.home.sync.HomeConfigSync
 import black.mouse.home.sync.HomeWorkspaceAdapter
 import black.mouse.home.vault.LocalPasswordVault
 import black.mouse.home.vault.VaultLoginDelegate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -66,6 +67,10 @@ class MainActivity : FragmentActivity() {
     var vault by mutableStateOf<LocalPasswordVault?>(null)
         private set
     var accountReady by mutableStateOf(false)
+        private set
+    var startupLocked by mutableStateOf(false)
+        private set
+    var restorationError by mutableStateOf<String?>(null)
         private set
     var syncEngine by mutableStateOf<HomeConfigSync?>(null)
         private set
@@ -143,27 +148,53 @@ class MainActivity : FragmentActivity() {
         controller.onExternalLink = ::externalLink
         controller.onContextMenu = { _, element -> showContextMenu(element) }
         setContent { HomeScreen(this) }
-        lifecycleScope.launch {
-            runCatching {
-                val restored = account.initialize()
-                val target = if (restored.phase == "authenticated" && restored.accountId != null) "account-${restored.accountId}"
-                    else if (home.profileKey.startsWith("guest-")) home.profileKey else home.newGuest()
-                if (target != home.profileKey) controller.switchProfile(target)
-                vault = LocalPasswordVault(this@MainActivity, target)
-                vault?.initialize()
-                if (restored.phase == "authenticated" && target.startsWith("account-")) syncEngine = HomeConfigSync(this@MainActivity, account, target)
-            }.onFailure {
-                syncEngine = null
-                if (!home.profileKey.startsWith("guest-")) controller.switchProfile(home.newGuest())
-                vault = LocalPasswordVault(this@MainActivity, home.profileKey)
-                notify(home.text("Сохранённые данные защищены. Войди в Mouse ID повторно.", "Saved data is protected. Sign in to Mouse ID again."))
+        lifecycleScope.launch { restoreHome() }
+    }
+    /** An expired historical certificate identifies recovery data; it never opens cookies/windows. */
+    suspend fun restoreHome(retry: Boolean = false) {
+        accountReady = false; startupLocked = true; restorationError = null
+        vault?.lock(); syncEngine?.pause(); syncEngine = null
+        try {
+            val restored = if (retry) account.refresh() else account.initialize()
+            val authenticated = restored.phase == "authenticated" && restored.accountId != null &&
+                account.certificate()?.optJSONObject("claims")?.optLong("accountId") == restored.accountId
+            val target = when {
+                authenticated -> "account-${restored.accountId}"
+                restored.phase == "guest" && home.profileKey.startsWith("guest-") -> home.profileKey
+                else -> null
             }
+            if (target == null) {
+                restorationError = restored.error.ifBlank { home.text("Подтверди вход в Mouse ID. Данные твоего Дома сохранены на устройстве.", "Confirm your Mouse ID sign-in. Your Home data is preserved on this device.") }
+                accountReady = true
+                return
+            }
+            if (target != home.profileKey) controller.switchProfile(target)
+            vault = LocalPasswordVault(this, target)
+            initializeVaultSafely()
+            if (authenticated) {
+                check(account.certificate()?.optJSONObject("claims")?.optLong("accountId") == restored.accountId) { "Подтверди вход в Mouse ID" }
+                syncEngine = HomeConfigSync(this, account, target)
+            }
+            finishRestoration()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            vault?.lock(); syncEngine = null
+            restorationError = HomeAccountRepository.userMessage(error)
             accountReady = true
-            controller.start()
-            handleIntent(intent)
         }
     }
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (accountReady) handleIntent(intent) }
+    private suspend fun initializeVaultSafely() {
+        try { vault?.initialize() }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { notify(home.text("Не удалось открыть сохранённые пароли. Данные оставлены на устройстве.", "Saved passwords could not be opened. Their data is preserved on this device.")) }
+    }
+    private fun finishRestoration() {
+        startupLocked = false; restorationError = null; accountReady = true
+        controller.start()
+        handleIntent(intent)
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (accountReady && !startupLocked) handleIntent(intent) }
     private fun handleIntent(intent: Intent?) {
         val input = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.dataString?.takeIf { HomeUrls.origin(it) != null }
@@ -183,6 +214,8 @@ class MainActivity : FragmentActivity() {
         if (::home.isInitialized && !home.privateMode) syncEngine?.resume()
     }
     override fun onDestroy() {
+        // A blocking HTTPS response from this Activity must not revive a signed-out replacement.
+        if (::account.isInitialized) account.setPrivateMode(true)
         pendingDownload?.body?.close(); pendingDownload = null
         pendingFile?.let { (_, prompt, result) -> if (!prompt.isComplete) result.complete(prompt.dismiss()) }
         pendingAndroid?.second?.reject(); pendingAndroid = null
@@ -215,21 +248,25 @@ class MainActivity : FragmentActivity() {
             controller.switchProfile(target)
             val next = LocalPasswordVault(this, target); vault = next
             syncEngine = HomeConfigSync(this, account, target)
-            next.initialize()
+            initializeVaultSafely()
             try { next.initializeFromVerifiedAccountPassword(password) }
+            catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { notify(home.text("Вход выполнен. Для старых сохранённых паролей потребуется прежний пароль Mouse ID.", "Signed in. Existing saved passwords still require your previous Mouse ID password.")) }
+            finishRestoration()
         } finally { password.fill('\u0000') }
     }
     suspend fun signOut() {
         syncEngine?.pause(); syncEngine = null; vault?.lock()
         account.logout()
         controller.switchProfile(home.newGuest())
-        vault = LocalPasswordVault(this, home.profileKey).also { it.initialize() }
+        vault = LocalPasswordVault(this, home.profileKey)
+        initializeVaultSafely()
+        finishRestoration()
         privacyChanged()
     }
     suspend fun synchronize(apply: Boolean = false, announce: Boolean = true) {
         val sync = syncEngine ?: return
-        if (home.privateMode) return
+        if (!accountReady || startupLocked || home.privateMode) return
         try {
             val result = sync.sync(HomeWorkspaceAdapter(home).export(), apply)
             if (sync !== syncEngine || home.privateMode) return
@@ -245,7 +282,7 @@ class MainActivity : FragmentActivity() {
         }
     }
     suspend fun unlockPasswords(): Boolean {
-        if (home.privateMode) return false
+        if (!accountReady || startupLocked || home.privateMode) return false
         val current = vault ?: return false
         try {
             current.initialize()

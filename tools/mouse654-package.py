@@ -19,7 +19,9 @@ def main():
     root = Path(__file__).resolve().parents[1]
     apk = root / 'desktop/home-android/app/build/outputs/apk/release/app-release-unsigned.apk'
     assert apk.is_file() and not apk.is_symlink()
-    assert 1024 * 1024 < apk.stat().st_size < 512 * 1024 * 1024
+    size = apk.stat().st_size
+    print(json.dumps({'unsignedApkBytes': size}), flush=True)
+    assert 1024 * 1024 < size < 512 * 1024 * 1024, f'Unexpected Android download size: {size} bytes'
     aapt = args.sdk / 'build-tools/36.0.0/aapt2'
     report = subprocess.check_output([str(aapt), 'dump', 'badging', str(apk)], text=True)
     for item in ("name='black.mouse.home'", "versionCode='654'", "versionName='6.0.54'", "sdkVersion:'26'"):
