@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "pass": true,
+  "inspectedAt": "2026-12-01T04:02:02.077263+00:00",
+  "source": "f5654127b6e4da2e790de7f358cd66aafa052cd5",
+  "runId": 46570426243,
+  "runAttempt": 1,
+  "jobId": 142384210494,
+  "runner": "macos-26",
+  "arch": "arm64",
+  "artifact": {
+    "id": 15449504763,
+    "name": "mouse51-arm64-verification-1",
+    "bytes": 4173064,
+    "sha256": "1ee2dc109bd4fc997c701f5297ccb84db852ed527a3459409edb39021b22b8d3",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/46570426243/artifacts/15449504763"
+  },
+  "candidateArtifact": {
+    "id": 15450617640,
+    "bytes": 293369044,
+    "sha256": "4d0b29bf775c49d15ecec080f4fa0a54b64c1892bac80105745da7638173524a"
+  },
+  "candidateFilesVerified": {
+    "Mouse-Browser-6.0.51-mac-arm64.dmg": {
+      "bytes": 146944770,
+      "sha256": "6aecac29c823c25f5f1dea93f24e27c6c0334b96ee85b8e5fe39ae85e5229c52"
+    },
+    "Mouse-Browser-6.0.51-mac-arm64.zip": {
+      "bytes": 146999653,
+      "sha256": "38e975ad870b5371d61cc4344de5012e45e34d3f4d2b9c322e643c9183a531c8"
+    },
+    "SHA256SUMS.txt": {
+      "bytes": 202,
+      "sha256": "a5e8b9a4f8c904a7442ff9b31a13f257c2624ea7532eee41cb74ea4a455b7176"
+    },
+    "mouse-build.json": {
+      "bytes": 32091,
+      "sha256": "8ce918fb766a7c8e42d7c3994c72a38f889f8b8ff709f9d301fd4332532d54c7"
+    }
+  },
+  "macRawFilesVerified": 177,
+  "packageBoundReportsVerified": 141,
+  "sourceFilesVerified": {
+    "desktop/mouse/port-ui.js": {
+      "bytes": 134609,
+      "sha256": "2fe49077dbabddca1eac4882eb4da09ff899d38bb2a8dd39d26a9778e7e84dbb"
+    },
+    "desktop/mouse/port-android.js": {
+      "bytes": 12964,
+      "sha256": "95a6e8b96e253f24b741d50075d16e98c24205fdf793b701a54587a241ac0cf1"
+    },
+    "desktop/mouse/port.css": {
+      "bytes": 48410,
+      "sha256": "891fa446ae958fc706e1a3678776807940948fe19ca425c9991ac2ff5de6e4fd"
+    },
+    "desktop/mouse-main.cjs": {
+      "bytes": 58457,
+      "sha256": "37bf21c71040d80d15dcd0e6e6b7f0b22bfd117ed0c98b334d8f66cfa876a402"
+    },
+    "desktop/mouse-port.cjs": {
+      "bytes": 59890,
+      "sha256": "4f94aef51caec77850056d61ef5c7efc1a52ecb9cc98d586f68d114e1dd559cc"
+    },
+    "desktop/mouse-port-webrtc.cjs": {
+      "bytes": 7720,
+      "sha256": "d4de832f04abfff9fcce718f8b11539429b60a10247d9bfc1d17b26d0b7c68d3"
+    },
+    "desktop/mouse/port-webrtc.js": {
+      "bytes": 8007,
+      "sha256": "81545d7338a8d0dc4a1a755d4044786e8a4b523880d99ff6b3c9598bbb71bbd3"
+    },
+    "desktop/mouse/port-rtc-wire.js": {
+      "bytes": 4344,
+      "sha256": "fcbb1b9534a45e27e84f9a140f1c4e569e90e798f415058bf098870c66ff05dc"
+    },
+    "desktop/package-lock.json": {
+      "bytes": 162205,
+      "sha256": "f023bb49ffbdc9734ad9fa3712a9f3db885f62c324c2299276745a52c0822634"
+    },
+    "tools/mouse-port-ui-check.cjs": {
+      "bytes": 109061,
+      "sha256": "51d68a3986578f2e4f671fa1e0e6bbad8ba2171c1e69fc34aaba9fcb98e76e88"
+    },
+    "tools/mouse649-scrcpy-rtc-check.cjs": {
+      "bytes": 10450,
+      "sha256": "7b2cc3e572af4e0c88ad70ccaa56d07e4442fa744f88236e82e1c4a985d86c47"
+    },
+    "desktop/port-companion/android/app/src/main/assets/peer.js": {
+      "bytes": 15165,
+      "sha256": "6f04ad8ddfdfb7d20061b918d5c4ac0602c7523a8186f817c905e19a8c802baf"
+    },
+    "desktop/mouse/flash/transfer.js": {
+      "bytes": 29086,
+      "sha256": "dcda9bbfea8e77652e7b1ac09058faa8c304a5bf57bba34e12213760128929ab"
+    },
+    "desktop/mouse/port-data.js": {
+      "bytes": 22341,
+      "sha256": "fd7a1ef0f6af3ab184a603cdbc180d1cc4a62bfa2aa75fac0a574a1c408abe48"
+    }
+  },
+  "ui": {
+    "route": {
+      "passed": 5,
+      "required": 5,
+      "reports": [
+        "locked-companion-route-offers-direct-control-in-RU-EN",
+        "companion-prerequisites-use-specific-help-and-retain-secure-gates",
+        "explicit-companion-to-direct-painted-frame-and-stale-pixel-cleanup",
+        "direct-route-trusted-pointer-Unicode-and-display-power",
+        "direct-wizard-remains-accessible-with-stale-saved-phone"
+      ],
+      "bytes": 2332,
+      "sha256": "cdb1aa13d7834c13cd2223969237b6e5e3847214af39403d96731726ecbf1842"
+    },
+    "ease": {
+      "passed": 7,
+      "required": 7,
+      "reports": [
+        "approved-phone-explicit-open-and-compact-settings-both-themes",
+        "dialog-waits-for-painted-frame-before-grid-activation",
+        "terminal-push-survives-successful-connect-reply-and-retry",
+        "native-error-survives-cleanup-and-retry",
+        "cancel-waiting-phone-discards-late-picture",
+        "bounded-first-picture-wait-restores-retry",
+        "no-cable-button-opens-guided-debugging-QR-without-companion"
+      ],
+      "bytes": 1344,
+      "sha256": "28428f1c2e830d5175d9ec20432f4c2336aa65cac1ca07dd705988f9bffb38d2"
+    },
+    "direct": {
+      "passed": 7,
+      "required": 7,
+      "reports": [
+        "primary-direct-USB-approval-screen-off-default-and-localized-layout",
+        "USB-to-WiFi-verified-device-selected-and-mounted-after-real-decode",
+        "direct-Unicode-typing-special-keys-and-native-scroll",
+        "physical-display-toggle-is-not-security-lock-key",
+        "bounded-direct-input-coalesces-moves-and-revocation-drops-pending-work",
+        "saved-phone-reconnect-and-forget-are-explicit-actions",
+        "late-wireless-setup-cannot-open-phone-after-dialog-close"
+      ],
+      "bytes": 1546,
+      "sha256": "3f90cc17a0e6dbee048edbfa18b91c9c6c327b82d34d3f9e9a2a54bc382546f3"
+    },
+    "repair": {
+      "passed": 8,
+      "required": 8,
+      "reports": [
+        "optional-camera-LAN-QR-keeps-explicit-screen-on-limit-and-no-window-capture",
+        "LAN-six-digit-match-is-explicit-and-waits-for-phone",
+        "iPhone-external-app-action-does-not-request-Mac-capture",
+        "Mac-window-source-failure-is-localized-and-isolated",
+        "view-only-hides-input-controls-menu-labels-hover-and-EN",
+        "stopped-pane-keeps-native-error-and-offers-reconnect",
+        "android-LAN-auto-start-real-WebCodecs-first-frame-and-no-input",
+        "android-LAN-private-boundary-clears-decoder"
+      ],
+      "bytes": 1768,
+      "sha256": "e8b0bc1e4e422b5a119028929122ab624e74b690cf344825004a6673d3bdf531"
+    },
+    "control": {
+      "passed": 7,
+      "required": 7,
+      "reports": [
+        "ordinary-QR-image-and-real-progress-both-themes",
+        "trusted-live-DOWN-MOVE-before-UP-coalesced-move-cancel-wheel-letterbox",
+        "trusted-Unicode-typing-special-keys-and-phone-navigation",
+        "consent-and-capability-revocation-lock-blanking-and-resume-without-QR",
+        "bounded-ack-queue-revocation-actual-result-and-UTF8-size",
+        "legacy-direct-ADB-input-keeps-separate-adapter",
+        "ended-paused-transport-reconnect-and-obsolete-start-cannot-stop-new-capture"
+      ],
+      "bytes": 2017,
+      "sha256": "3174ae9bd7b7e0f48d8eedd80f59922e22fb26ba73f9f5a8eead05cc57208b8d"
+    }
+  },
+  "rtc": {
+    "directPassed": 4,
+    "companionPassed": 5,
+    "mainProcessPeer": true,
+    "H264Reencoded": false,
+    "videoViaLegacyIPC": 0
+  },
+  "nativeUpdate": {
+    "from": "6.0.50",
+    "to": "6.0.51",
+    "candidate": {
+      "name": "Mouse-Browser-6.0.51-mac-arm64.dmg",
+      "size": 146944770,
+      "sha256": "6aecac29c823c25f5f1dea93f24e27c6c0334b96ee85b8e5fe39ae85e5229c52"
+    },
+    "settingsSelectors": [
+      "#settings-button",
+      "#settings-sidebar-update",
+      "#update-download",
+      "#update-install"
+    ],
+    "nativeCGEventsAndTrustedDOMEventsVerified": true,
+    "fourDistinctProcessIds": [
+      28841,
+      29323,
+      30676,
+      30697
+    ],
+    "rawLifecycleVerified": true,
+    "keychainRestoredAfterNativeExit": true,
+    "ownedProfileRemoved": true,
+    "publicChannelDownloadVerified": false
+  },
+  "profiles": {
+    "mouse-637-update-button.json": {
+      "oldPid": 28841,
+      "newPid": 30697,
+      "fields": {
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      }
+    },
+    "mouse-637-upgrade.json": {
+      "oldPid": 30992,
+      "newPid": 31275,
+      "fields": {
+        "cookiePreserved": true,
+        "localStoragePreserved": true,
+        "bookmarkPreserved": true,
+        "tabPreserved": true,
+        "preferencesPreserved": true
+      }
+    }
+  },
+  "physicalPhoneVerified": false,
+  "freshPublisherInstallVerified": false,
+  "fullAcceptance": false,
+  "legacyHarnessLabels": {
+    "keychainScopeBoundary": "oldWrite -> native49 -> native50 -> newRead",
+    "usedAsVersionEvidence": false,
+    "note": "Original descriptive label retained; actual versions are verified from raw 6.0.50/6.0.51 profile, updater and package records."
+  },
+  "fullSourceRunSuccessVerified": true,
+  "inspectionCode": {
+    "file": "inspect_mac.py",
+    "sha256": "7a09e571aa702d1c8933f91419f7b92870270bbb32a302b26ec808834a5c33b5",
+    "evidenceReaderSHA256": "b3daed24d629c8fb62e66d0953d88b89707ef921d5eaa8558d4c46f8dc0a0246"
+  }
+}

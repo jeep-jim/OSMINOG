@@ -1,0 +1,26 @@
+{
+  "verified": true,
+  "source": "f5654127b6e4da2e790de7f358cd66aafa052cd5",
+  "run": 46570426243,
+  "attempt": 1,
+  "jobArtifactBindings": [
+    {
+      "artifact": 15450617640,
+      "job": 142384210494,
+      "name": "mouse-arm64-candidate",
+      "runner": "macos-26"
+    },
+    {
+      "artifact": 15449504763,
+      "job": 142384210494,
+      "name": "mouse51-arm64-verification-1",
+      "runner": "macos-26"
+    },
+    {
+      "artifact": 15450930965,
+      "job": 142380371742,
+      "name": "mouse51-native-android-1",
+      "runner": "ubuntu-24.04"
+    }
+  ]
+}

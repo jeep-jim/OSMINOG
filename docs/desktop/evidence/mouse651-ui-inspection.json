@@ -1,0 +1,277 @@
+{
+  "pass": true,
+  "scope": "Exact current-source early Mac15 UI only; final Mac26/native/package acceptance is separate.",
+  "source": "f5654127b6e4da2e790de7f358cd66aafa052cd5",
+  "run": 46570426243,
+  "attempt": 1,
+  "job": 142379915334,
+  "runner": "macos-15-arm64",
+  "artifactID": 15450527812,
+  "archive": {
+    "bytes": 3096039,
+    "sha256": "318b3b2965eff6a7eb2f9b2276f7db7161ec6451ff9baceda37c0d0a5ba87cba"
+  },
+  "totalChecks": 34,
+  "checks": {
+    "route": {
+      "pass": true,
+      "count": 5,
+      "names": [
+        "locked-companion-route-offers-direct-control-in-RU-EN",
+        "companion-prerequisites-use-specific-help-and-retain-secure-gates",
+        "explicit-companion-to-direct-painted-frame-and-stale-pixel-cleanup",
+        "direct-route-trusted-pointer-Unicode-and-display-power",
+        "direct-wizard-remains-accessible-with-stale-saved-phone"
+      ],
+      "sha256": "cdb1aa13d7834c13cd2223969237b6e5e3847214af39403d96731726ecbf1842"
+    },
+    "ease": {
+      "pass": true,
+      "count": 7,
+      "names": [
+        "approved-phone-explicit-open-and-compact-settings-both-themes",
+        "dialog-waits-for-painted-frame-before-grid-activation",
+        "terminal-push-survives-successful-connect-reply-and-retry",
+        "native-error-survives-cleanup-and-retry",
+        "cancel-waiting-phone-discards-late-picture",
+        "bounded-first-picture-wait-restores-retry",
+        "no-cable-button-opens-guided-debugging-QR-without-companion"
+      ],
+      "sha256": "28428f1c2e830d5175d9ec20432f4c2336aa65cac1ca07dd705988f9bffb38d2"
+    },
+    "direct": {
+      "pass": true,
+      "count": 7,
+      "names": [
+        "primary-direct-USB-approval-screen-off-default-and-localized-layout",
+        "USB-to-WiFi-verified-device-selected-and-mounted-after-real-decode",
+        "direct-Unicode-typing-special-keys-and-native-scroll",
+        "physical-display-toggle-is-not-security-lock-key",
+        "bounded-direct-input-coalesces-moves-and-revocation-drops-pending-work",
+        "saved-phone-reconnect-and-forget-are-explicit-actions",
+        "late-wireless-setup-cannot-open-phone-after-dialog-close"
+      ],
+      "sha256": "3f90cc17a0e6dbee048edbfa18b91c9c6c327b82d34d3f9e9a2a54bc382546f3"
+    },
+    "repair": {
+      "pass": true,
+      "count": 8,
+      "names": [
+        "optional-camera-LAN-QR-keeps-explicit-screen-on-limit-and-no-window-capture",
+        "LAN-six-digit-match-is-explicit-and-waits-for-phone",
+        "iPhone-external-app-action-does-not-request-Mac-capture",
+        "Mac-window-source-failure-is-localized-and-isolated",
+        "view-only-hides-input-controls-menu-labels-hover-and-EN",
+        "stopped-pane-keeps-native-error-and-offers-reconnect",
+        "android-LAN-auto-start-real-WebCodecs-first-frame-and-no-input",
+        "android-LAN-private-boundary-clears-decoder"
+      ],
+      "sha256": "e8b0bc1e4e422b5a119028929122ab624e74b690cf344825004a6673d3bdf531"
+    },
+    "control": {
+      "pass": true,
+      "count": 7,
+      "names": [
+        "ordinary-QR-image-and-real-progress-both-themes",
+        "trusted-live-DOWN-MOVE-before-UP-coalesced-move-cancel-wheel-letterbox",
+        "trusted-Unicode-typing-special-keys-and-phone-navigation",
+        "consent-and-capability-revocation-lock-blanking-and-resume-without-QR",
+        "bounded-ack-queue-revocation-actual-result-and-UTF8-size",
+        "legacy-direct-ADB-input-keeps-separate-adapter",
+        "ended-paused-transport-reconnect-and-obsolete-start-cannot-stop-new-capture"
+      ],
+      "sha256": "3174ae9bd7b7e0f48d8eedd80f59922e22fb26ba73f9f5a8eead05cc57208b8d"
+    }
+  },
+  "sourceHashesVerified": {
+    "port-ui.js": "2fe49077dbabddca1eac4882eb4da09ff899d38bb2a8dd39d26a9778e7e84dbb",
+    "port-android.js": "95a6e8b96e253f24b741d50075d16e98c24205fdf793b701a54587a241ac0cf1",
+    "port.css": "891fa446ae958fc706e1a3678776807940948fe19ca425c9991ac2ff5de6e4fd"
+  },
+  "harnessByteIdenticalTo": "edd40a1440c2bbaf0273080dd1edc7440c86ea35",
+  "physicalPhoneVerified": false,
+  "nativeUSBVerified": false,
+  "macOSTCCVerified": false,
+  "visualInspection": {
+    "previousInspection": "/workspace/scratch/013a59616f46/mouse51-final-review/ui/run46569722086/inspection.json",
+    "previousInspectionSHA256": "30029f126802be28b81651fc06b7230a5855942cc826a0d8beb819e9474dce27",
+    "byteIdenticalScreenshots": [
+      "port-controls-dark.png",
+      "port48-wireless-dark.png",
+      "port48-wireless-light.png",
+      "port49-connect-dark.png",
+      "port49-connect-light.png",
+      "port49-direct-en-dark.png",
+      "port49-direct-ru-light.png",
+      "port49-full-phone-clean.png",
+      "port49-locked-resume.png",
+      "port49-overlay-menu-dark.png",
+      "port49-overlay-menu-light.png",
+      "port50-error-ended.png",
+      "port50-error-rejected.png",
+      "port50-no-cable-guide.png",
+      "port50-ready-en-dark.png",
+      "port50-ready-narrow.png",
+      "port50-ready-ru-dark.png",
+      "port50-ready-ru-light.png",
+      "port50-waiting-first-frame.png",
+      "port51-companion-locked-en-dark.png",
+      "port51-companion-locked-ru-dark.png",
+      "port51-direct-control-wizard.png",
+      "port51-stale-phone-guide-en.png",
+      "port51-stale-phone-guide-ru.png"
+    ],
+    "changedScreenshotsInspectedNow": [
+      "port-controls-light.png",
+      "port51-companion-locked-ru-light.png",
+      "port51-direct-painted-usb.png"
+    ],
+    "notes": [
+      "Unchanged RU/EN compact and wizard images match the independently inspected prior renderer run byte-for-byte.",
+      "Three changed captures were read visually: controls/menu and direct fixture remain legible and correctly labelled; no layout regression observed.",
+      "The screen is an owned H264 fixture, not a physical phone screenshot."
+    ]
+  },
+  "files": {
+    "artifact/port-controls-dark.png": {
+      "bytes": 80375,
+      "sha256": "35cda03bd175149a7c63995b184a652c948314ed5119639672e64e847696b486"
+    },
+    "artifact/port-controls-light.png": {
+      "bytes": 80164,
+      "sha256": "149576961ca3e6df415139164c9a5b40333ec0319238b9de95417ac7c3e57d42"
+    },
+    "artifact/port48-wireless-dark.png": {
+      "bytes": 178766,
+      "sha256": "e656dedaf2d9b6883fefa03f43ab942acc12a8022f516130a4274641fb4dcbec"
+    },
+    "artifact/port48-wireless-light.png": {
+      "bytes": 185724,
+      "sha256": "969c6818f4e2cc2678e9eef63bde59c3472c4728f4f296aa3cd0d58d68634134"
+    },
+    "artifact/port49-connect-dark.png": {
+      "bytes": 178766,
+      "sha256": "e656dedaf2d9b6883fefa03f43ab942acc12a8022f516130a4274641fb4dcbec"
+    },
+    "artifact/port49-connect-light.png": {
+      "bytes": 185724,
+      "sha256": "969c6818f4e2cc2678e9eef63bde59c3472c4728f4f296aa3cd0d58d68634134"
+    },
+    "artifact/port49-direct-en-dark.png": {
+      "bytes": 128619,
+      "sha256": "042a351d92b6354fdb54dafd687b92164b494d2a378f6293a768f3f857b0cdfa"
+    },
+    "artifact/port49-direct-ru-light.png": {
+      "bytes": 139087,
+      "sha256": "a2ef1d8944335ae5c55e3198826261dd6c44ba78450b314e3318cfdd28b654ca"
+    },
+    "artifact/port49-full-phone-clean.png": {
+      "bytes": 39370,
+      "sha256": "48dd17818a2925a17aa38b9819dc30d1d05b8a088aeb0b01e693b1e74e3283f7"
+    },
+    "artifact/port49-locked-resume.png": {
+      "bytes": 74537,
+      "sha256": "1bd8c08c52e4db9e2fb49cba8015864d5ed6dd93e01ce20410391a112a4eb79f"
+    },
+    "artifact/port49-overlay-menu-dark.png": {
+      "bytes": 86162,
+      "sha256": "4274da94a848b92940e014adde56f7e4f875608554c2163d81ee7b8cd2e753f4"
+    },
+    "artifact/port49-overlay-menu-light.png": {
+      "bytes": 85122,
+      "sha256": "987dea3943ceb9bc817e630dc521288d3c869dcb333ed0195a1212882d3580a1"
+    },
+    "artifact/port50-error-ended.png": {
+      "bytes": 152573,
+      "sha256": "db57bb24f4d1e9faccc83afdba72adb06cfdbeab86e1cfab46ab1c65cd07bcae"
+    },
+    "artifact/port50-error-rejected.png": {
+      "bytes": 152596,
+      "sha256": "337d1ce39fbb248096b61ea4cf6f1a2b013ed5219224d9ab58511c921eead297"
+    },
+    "artifact/port50-no-cable-guide.png": {
+      "bytes": 194427,
+      "sha256": "c9bce5a64d4930f49f42333cacba194135c2d4cb03b006c8db8cc0a9b3b4e374"
+    },
+    "artifact/port50-ready-en-dark.png": {
+      "bytes": 128523,
+      "sha256": "57cf6bd918a716a92d6715494e10e63ecec578cbff16e71395d5ac725f1873fc"
+    },
+    "artifact/port50-ready-narrow.png": {
+      "bytes": 67182,
+      "sha256": "ea1175e014aadaaebe4acaf28f35b40e59cc629d4a36f1bca2f81523d38de184"
+    },
+    "artifact/port50-ready-ru-dark.png": {
+      "bytes": 132614,
+      "sha256": "b3f8abd23a1a01e6b0adee76d186e96051bf29601f80c818712d42de1a50876b"
+    },
+    "artifact/port50-ready-ru-light.png": {
+      "bytes": 138597,
+      "sha256": "09bb03ddfd57d5452dc2ec65df5d2a9d1b0e70ab89da7c73b765afd9f893a866"
+    },
+    "artifact/port50-waiting-first-frame.png": {
+      "bytes": 142366,
+      "sha256": "889566ced95cb245f1806df2f8a56c1fa99ce544ef5e41651dd6ee411927a470"
+    },
+    "artifact/port51-companion-locked-en-dark.png": {
+      "bytes": 84419,
+      "sha256": "24cdf6a29d7efcd08d058e9def878f44a702e054307831f99db9523f061b52fd"
+    },
+    "artifact/port51-companion-locked-ru-dark.png": {
+      "bytes": 92116,
+      "sha256": "5348b90304da53b80789ae8709205ff5344955f194098e4975b6fa222f4b6f79"
+    },
+    "artifact/port51-companion-locked-ru-light.png": {
+      "bytes": 91850,
+      "sha256": "89299ce7060c9febc63287a0acaa2b4627ca970c7fcfc2927bfc814e72659c63"
+    },
+    "artifact/port51-direct-control-wizard.png": {
+      "bytes": 153852,
+      "sha256": "f576f83381a5932d0ef7fe1d9c663a83c339bb20f63d4efa8a2306c9b6d8f3d4"
+    },
+    "artifact/port51-direct-painted-usb.png": {
+      "bytes": 77328,
+      "sha256": "c5628a31bd00208aa33caba873ed20bb67f4abed55b464f6d415ab8c515c2b08"
+    },
+    "artifact/port51-stale-phone-guide-en.png": {
+      "bytes": 77003,
+      "sha256": "e103b223838d8d828659968862f758a82cdd456683e77a8705dda1f4df8060ec"
+    },
+    "artifact/port51-stale-phone-guide-ru.png": {
+      "bytes": 83442,
+      "sha256": "226b2b989b66d14552d1969e553e7a626a0797bf3f1122454d56a3b416276692"
+    },
+    "artifact/summary-control.json": {
+      "bytes": 2017,
+      "sha256": "3174ae9bd7b7e0f48d8eedd80f59922e22fb26ba73f9f5a8eead05cc57208b8d"
+    },
+    "artifact/summary-direct.json": {
+      "bytes": 1546,
+      "sha256": "3f90cc17a0e6dbee048edbfa18b91c9c6c327b82d34d3f9e9a2a54bc382546f3"
+    },
+    "artifact/summary-ease.json": {
+      "bytes": 1344,
+      "sha256": "28428f1c2e830d5175d9ec20432f4c2336aa65cac1ca07dd705988f9bffb38d2"
+    },
+    "artifact/summary-repair.json": {
+      "bytes": 1768,
+      "sha256": "e8b0bc1e4e422b5a119028929122ab624e74b690cf344825004a6673d3bdf531"
+    },
+    "artifact/summary-route.json": {
+      "bytes": 2332,
+      "sha256": "cdb1aa13d7834c13cd2223969237b6e5e3847214af39403d96731726ecbf1842"
+    },
+    "artifact.zip": {
+      "bytes": 3096039,
+      "sha256": "318b3b2965eff6a7eb2f9b2276f7db7161ec6451ff9baceda37c0d0a5ba87cba"
+    },
+    "job.log": {
+      "bytes": 27627,
+      "sha256": "1f5e2bf8472f148e89530b14ec0b7cc7a3bdb58378ed700f90156b5b219711e9"
+    },
+    "origin-artifact.json": {
+      "bytes": 16503,
+      "sha256": "ba002f7d771b1a45c0c163834833a16393bfcc2e1691537c070f8f44bf8778c6"
+    }
+  }
+}

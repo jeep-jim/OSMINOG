@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "status": "verified",
+  "ok": true,
+  "scope": "Independent read-only inspection of immutable Mac51 publication receipts and saved REST/anonymous metadata; no repeated installer GET or publication",
+  "checkedAt": "2026-12-01T04:19:56.391471+00:00",
+  "source": "f5654127b6e4da2e790de7f358cd66aafa052cd5",
+  "sourceRun": 46570426243,
+  "publisher": "e0ae38d147b55bbfd0e30201b2cbb82497e4d037",
+  "publisherRun": 46573148370,
+  "publisherAttempt": 1,
+  "publisherJob": 142389044832,
+  "publisherRunConclusion": "success",
+  "receiptArtifact": {
+    "id": 15451801573,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46573148370/artifacts/15451801573",
+    "bytes": 4978248,
+    "sha256": "a4b9e8e107b417ab15a80c25a65d6dd100c190618d017450b5c55fa2a8003787",
+    "members": {
+      "mouse651-public-services-source.json": {
+        "bytes": 347,
+        "sha256": "cc95bde58aa3118628d0ed5a299d4ec5e4e5427edab83e5dcb72927cf1b3ed1c"
+      },
+      "mouse651-owner-update/mac-evidence.zip": {
+        "bytes": 4173064,
+        "sha256": "1ee2dc109bd4fc997c701f5297ccb84db852ed527a3459409edb39021b22b8d3"
+      },
+      "mouse651-public-services.json": {
+        "bytes": 537,
+        "sha256": "d1e04a03d3c377d16c7c37c07800c0f29a4c703fe9550ba0ded7d7f69bfd4f6c"
+      },
+      "mouse651-owner-update/android-evidence.zip": {
+        "bytes": 828586,
+        "sha256": "5d8790b0919823ad341246c814d6af84dec2aa67f8687e568741a29bbce34a25"
+      },
+      "mouse651-owner-update/public-downloads.json": {
+        "bytes": 50029,
+        "sha256": "c3c24b283e3a4e743f155bb973f4ab9d13e650ffed928655cb952ad42bcc6a36"
+      },
+      "mouse651-owner-update/receipt.json": {
+        "bytes": 131004,
+        "sha256": "be7477f47017cbddeb90d90e46f32cd5f0080c2cdbac7a1eb374abf42ddb735f"
+      },
+      "mouse651-owner-update/source-SHA256SUMS.txt": {
+        "bytes": 202,
+        "sha256": "a5e8b9a4f8c904a7442ff9b31a13f257c2624ea7532eee41cb74ea4a455b7176"
+      },
+      "mouse651-owner-update/verification-evidence.json": {
+        "bytes": 30847,
+        "sha256": "f1b841aa17acb80ea2ccfdadcf2204ca2a527b7ab507e967d859ae6e831a5dde"
+      }
+    }
+  },
+  "originMetadata": {
+    "file": "origin.json",
+    "bytes": 37051,
+    "sha256": "80f080c3fd96cc7736bfcc86f3232a3134791b717e8b0c2fb2a70b4632fd50ef"
+  },
+  "pinSHA256": "50685878bf5147c18deb7d2e5ce36a6a241b67732bd4cef6698117dfa048dd62",
+  "release": {
+    "id": 464266736,
+    "tag": "quadro-macos-v6.0.51-arm64",
+    "prerelease": true
+  },
+  "channel": {
+    "commit": "0167930d91500d7477703f2c2839c6dd2ecc320a",
+    "sha256": "ef1b1e4129589cb59ebd751bb9c904094598cec32404d4fe5c195d838c00d8ab",
+    "version": "6.0.51"
+  },
+  "publicDelivery": {
+    "ok": true,
+    "status": "verified",
+    "siteVerified": true,
+    "websiteVerified": true,
+    "finishedAt": "2026-12-01T04:10:34.298823Z",
+    "headStatus": 200,
+    "rangeStatus": 206,
+    "fullGET": {
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.51-mac-arm64.dmg",
+      "status": 200,
+      "bytes": 146944770,
+      "sha256": "6aecac29c823c25f5f1dea93f24e27c6c0334b96ee85b8e5fe39ae85e5229c52",
+      "headers": {
+        "server": "nginx/1.28.3 (Ubuntu)",
+        "date": "Tue, 01 Dec 2026 04:10:26 GMT",
+        "content-type": "application/octet-stream",
+        "content-length": "146944770",
+        "last-modified": "Tue, 01 Dec 2026 04:10:08 GMT",
+        "connection": "close",
+        "etag": "\"6b0e48a0-8c23302\"",
+        "content-disposition": "attachment",
+        "cache-control": "public, max-age=31536000, immutable",
+        "x-content-type-options": "nosniff",
+        "accept-ranges": "bytes"
+      },
+      "elapsedSeconds": 7.601,
+      "savedInstaller": false
+    },
+    "catalogSHA256": "0c34731dbfe992fd542ed1ac1eb04b1b3c05cd386017fa81de874720e070b494",
+    "networkPolicy": {
+      "githubMetadataAuthentication": "bearer-token-on-exact-metadata-GETs",
+      "allowedGitHubMetadataGETs": [
+        "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/main?recursive=1",
+        "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.51-arm64"
+      ],
+      "publicWebsiteAndInstallerRequestsAnonymous": true,
+      "rawSourceAndFeedRequestsAnonymous": true,
+      "redirectsFollowed": false
+    }
+  },
+  "preserved": {
+    "mac50": true,
+    "mac49": true,
+    "windows": "6.0.46",
+    "linux": "6.0.42",
+    "registryBlobs": true
+  },
+  "publicServicesReady": true,
+  "fullAcceptance": false,
+  "physicalPhoneVerified": false,
+  "freshPublisherInstallVerified": false,
+  "phaseNote": "The unchanged owner receipt has websiteVerified=false because it precedes the independently successful public-delivery step; final public-downloads.json has websiteVerified=true.",
+  "checks": [
+    "receiptArchiveMatchesExactRESTSizeAndSHA",
+    "actualPublisherRunAndJobSuccess",
+    "exactReceiptArtifactAndTimeBinding",
+    "exactReadinessPublisherPublicAndUploadStepsSuccess",
+    "archiveHasExactEightMembers",
+    "safeMember:mouse651-public-services-source.json",
+    "memberCRCAndExtractedBytes:mouse651-public-services-source.json",
+    "safeMember:mouse651-owner-update/mac-evidence.zip",
+    "memberCRCAndExtractedBytes:mouse651-owner-update/mac-evidence.zip",
+    "safeMember:mouse651-public-services.json",
+    "memberCRCAndExtractedBytes:mouse651-public-services.json",
+    "safeMember:mouse651-owner-update/android-evidence.zip",
+    "memberCRCAndExtractedBytes:mouse651-owner-update/android-evidence.zip",
+    "safeMember:mouse651-owner-update/public-downloads.json",
+    "memberCRCAndExtractedBytes:mouse651-owner-update/public-downloads.json",
+    "safeMember:mouse651-owner-update/receipt.json",
+    "memberCRCAndExtractedBytes:mouse651-owner-update/receipt.json",
+    "safeMember:mouse651-owner-update/source-SHA256SUMS.txt",
+    "memberCRCAndExtractedBytes:mouse651-owner-update/source-SHA256SUMS.txt",
+    "safeMember:mouse651-owner-update/verification-evidence.json",
+    "memberCRCAndExtractedBytes:mouse651-owner-update/verification-evidence.json",
+    "exactCommittedPinHashAndData",
+    "sourceAndPublisherIdentity",
+    "publicReportSameSuccessfulActualJobBinding",
+    "publicReportBindsOriginalOwnerReceipt",
+    "boundNativeAndMacEvidenceUnchanged",
+    "retainedMac50Mac49OtherPlatformsAndRegistry",
+    "actualFeedReleaseAndAnonymousLiveMetadata",
+    "publicSiteAndFullDMGVerified",
+    "catalogStableAndMatchesIndependentAnonymousReadback",
+    "noWindowsLinuxOrRepeatedUpstreamInstallerDownload",
+    "publicTrafficAnonymousAndMetadataAuthExactAllowlist",
+    "publicServicesReadyWithoutCreatedData",
+    "scopeLimitsRemainExplicit"
+  ]
+}

@@ -33,9 +33,9 @@ Companion остаётся отдельным способом с включён
 
 ## Проверка и выпуск
 
-Ветка `mouse/port51-control-route`, база свежего main `4540322a433161a0a5fc0417c0f44bb3a3dd3565`. Проверки адаптера, контроллера прямого подключения и ввода: 53/53 PASS, включая точный отказ Android, восстановление дисплея, transport из backend и очистку при disconnect. Version-bound651 Python:22/22 PASS; package:7/7 PASS; install/LAN/updater-driver:18/18 PASS. Новый extractor фактически проверил скачанный опубликованный companion50, его APK/hash/package/version. Остальные результаты, точный source/run, независимая проверка artifacts и публикация дописываются после фактического завершения.
+Ветка `mouse/port51-control-route`, база свежего main `4540322a433161a0a5fc0417c0f44bb3a3dd3565`. Проверки адаптера, контроллера прямого подключения и ввода: 53/53 PASS, включая точный отказ Android, восстановление дисплея, transport из backend и очистку при disconnect. Version-bound651 Python:22/22 PASS; package:7/7 PASS; install/LAN/updater-driver:18/18 PASS. Новый extractor фактически проверил скачанный опубликованный companion50, его APK/hash/package/version. Ниже сохранены последовательные неуспешные проходы и итоговая успешная проверка точного source.
 
-Обязательны текущие native scrcpy/companion, Mac UI/RTC, реальное обновление50→51 и сохранность профиля, готовность Mouse ID/Flash, binder и полный публичный DMG. До их завершения51 не считается выпущенным. `physicalPhoneVerified=false`, `fullAcceptance=false`: доступ к физическому TECNO владельца отсутствует, прежний CI не заменяет проверку его телефона.
+Для выпуска обязательны текущие native scrcpy/companion, Mac UI/RTC, реальное обновление50→51 и сохранность профиля, готовность Mouse ID/Flash, binder и полный публичный DMG. Итоговые результаты приведены ниже. `physicalPhoneVerified=false`, `fullAcceptance=false`: доступ к физическому TECNO владельца отсутствует, CI не заменяет проверку его телефона.
 
 ### Первый CI-проход
 
@@ -62,3 +62,49 @@ Source `edd40a1440c2bbaf0273080dd1edc7440c86ea35`, run `46569722086` attempt1: e
 Mac26 job `142378012823` остановился в core tests до сборки/установки: новый stale-server test ждал лишь один event-loop turn после двух TCP-записей; в момент assert fixture получил одно из двух сообщений. Оба новых теста теперь ждут фактического декодирования двух key messages по событию с timeout2000мс; строгий count2 сохранён, sleep не добавлен, runtime не изменён. Targeted suite20/20 PASS.
 
 Native job `142378012857` не запустил эмулятор: sdkmanager сообщил `Error on ZipFile unknown archive` при подготовке Google APIs Intel x86_64 Atom System Image. Это отказ prerequisite, не native assertion; причина содержимого архива не установлена. Пакет companion и18 Java protocol tests этого run прошли. Назначен один следующий полный exact-source проход после test-fix; повторный такой SDK-отказ потребует отдельной диагностики, а не бесконечных перезапусков. Ни candidate, ни успешного native/Mac proof у этого run нет.
+
+## Проверенная сборка51
+
+Итоговый product source `f5654127b6e4da2e790de7f358cd66aafa052cd5`, [run46570426243 attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/46570426243/attempts/1) — **SUCCESS**, все четыре jobs текущего source. Android build142379915017:18 Java checks; early Mac15 UI142379915334:34/34; native Android142380371742:16 scrcpy+10 companion; Mac26 ARM64142384210494:core/UI/RTC/build/actual updater/profile/binder PASS. Подготовка API35 в этом запуске успешна; постоянное устранение неизвестной причины прежнего ZIP-отказа не заявляется.
+
+Независимо сверены141 bound raw reports,32 source files, происхождение/размер/SHA трёх архивов и все четыре candidate files. [Сверка исходников и пакетов](evidence/mouse651-source-verification.json), [Android](evidence/mouse651-native-inspection.json), [Mac](evidence/mouse651-mac-inspection.json), [early UI](evidence/mouse651-ui-inspection.json), [CI provenance](evidence/mouse651-ci-provenance.json), [неизменённый manifest сборки](evidence/mouse651-build.json).
+
+- Candidate15450617640:293369044B, SHA256 `4d0b29bf775c49d15ecec080f4fa0a54b64c1892bac80105745da7638173524a`.
+- Native15450930965:828586B, SHA256 `5d8790b0919823ad341246c814d6af84dec2aa67f8687e568741a29bbce34a25`.
+- Mac15449504763:4173064B, SHA256 `1ee2dc109bd4fc997c701f5297ccb84db852ed527a3459409edb39021b22b8d3`.
+- DMG146944770B, SHA256 `6aecac29c823c25f5f1dea93f24e27c6c0334b96ee85b8e5fe39ae85e5229c52`.
+- ZIP146999653B, SHA256 `38e975ad870b5371d61cc4344de5012e45e34d3f4d2b9c322e643c9183a531c8`.
+
+Scrcpy raw SurfaceFlinger показывает Off во время tap, held-drag, Unicode/Backspace и On после stop;181 H.264 кадров720×1280. Companion50→51 сохранил signer, UID10211, firstInstallTime, CE/DE inodes; после locked наблюдения были508 кадров, после восстановления513, затем native tap. Проверка относится к эмулятору API35.
+
+Mac50→51 прошёл через настоящие Settings/download/install кнопки, четыре native процесса, корректный выход и восстановление изолированного keychain, два сценария сохранения профиля по пяти полям. В raw keychainScope сохранён старый текстовый label «native49 -> native50»; он не используется как свидетельство версии. Реальные package/process/profile records подтверждают50→51. Исходные отчёты не переписаны.
+
+Publisher `e0ae38d147b55bbfd0e30201b2cbb82497e4d037`: offline verification PASS, feature preflight46573068528 SUCCESS без публикации; main publication46573148370 после свежего CAS. Сохраняются50/49 assets/tags и Windows46/Linux42. Для чтения двух точных GitHub metadata GET разрешён токен текущего publisher job; сайт, raw feeds и installer HEAD/Range/full GET остаются анонимными, redirects запрещены. Это не устанавливает причину прежнего403 в50.
+
+## Публикация51 — 1 декабря 2026
+
+[Publisher run46573148370 attempt1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46573148370/attempts/1) завершён **SUCCESS** в04:10:37UTC (11:10:37KRAT). Preflight142388955568 и owner-update142389044832 успешны; отдельно прошли готовность Mouse ID/Flash, публикация exact candidate, проверка публичного сайта и полных байтов DMG. Повторной публикации не выполнялось.
+
+[Release464266736](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.51-arm64) опубликован04:06:07UTC (11:06:07KRAT), draft=false, prerelease=true, target e0ae38d147b55bbfd0e30201b2cbb82497e4d037. Пять assets: Mouse DMG146944770B, Mouse ZIP146999653B, legacy Quadro DMG с теми же байтами, mouse-build.json32091B и SHA256SUMS.txt304B. Manifest unchanged SHA256 `8ce918fb766a7c8e42d7c3994c72a38f889f8b8ff709f9d301fd4332532d54c7`; опубликованные SUMS SHA256 `f14ee45fe477e50024fad5509e61aac5f7cf65e22040122d2e8df2e48956d5c3` включают legacy alias. ZIP/DMG hashes совпадают с проверенной сборкой выше.
+
+Канал Mac обновлён коммитом `0167930d91500d7477703f2c2839c6dd2ecc320a`, parent e0ae38d1. Свежий readback канала подтвердил6.0.51, darwin/arm64, исходный source f5654127 и run46570426243, размер/хеш DMG и fullAcceptance=false. Исходный product source не подменён последующим документационным checkpoint.
+
+[Исходный publisher receipt](evidence/mouse651-online-publication.json):131004B, SHA256 `be7477f47017cbddeb90d90e46f32cd5f0080c2cdbac7a1eb374abf42ddb735f`. [Отдельный финальный public receipt](evidence/mouse651-public-downloads.json):50029B, SHA256 `c3c24b283e3a4e743f155bb973f4ab9d13e650ffed928655cb952ad42bcc6a36`, завершён04:10:34.298823UTC (11:10:34KRAT), ok=true/siteVerified=true/websiteVerified=true. В первом receipt websiteVerified=false сохранён: он записан до отдельного успешного публичного шага.
+
+Фактический анонимный HEAD200/Range206/full GET200 https://mouse.black/downloads/Mouse-Browser-6.0.51-mac-arm64.dmg:146944770B, SHA256 `6aecac29c823c25f5f1dea93f24e27c6c0334b96ee85b8e5fe39ae85e5229c52`, полное чтение7.601с. Сайт, /ru/, /en/, downloads-current.js и каталоги до/после согласованы; Last-Modified каталога04:10:09UTC. Mac feed blob321d0f45cb78ec94eced7f5a24703bfe3bffc906. Сохранены exact Mac50/49 releases/tags и остальные registry blobs; Windows46/Linux42 не скачивались повторно.
+
+Receipt artifact15451801573:4978248B, SHA256 `a4b9e8e107b417ab15a80c25a65d6dd100c190618d017450b5c55fa2a8003787`; происхождение/current run-attempt-job, время, восемь ZIP members и raw report hashes проверены отдельно. [Metadata provenance](evidence/mouse651-publication-provenance.json), [независимая сверка](evidence/mouse651-independent-publication.json), [34 проверки второго прочтения](evidence/mouse651-publication-inspection.json), [готовность служб](evidence/mouse651-public-services.json). Повторный full GET при локальном чтении отчётов не выполнялся; это проверка исходных доказательств успешного CI, а не новый запуск установщика.
+
+## Путь подключения в51
+
+1. В Mouse открыть «Настройки», рядом с версией нажать «Проверить» и установить6.0.51. Альтернатива — [Mac arm64 DMG](https://mouse.black/downloads/Mouse-Browser-6.0.51-mac-arm64.dmg).
+2. В существующей панели телефона нажать «Подключить управление». При обнаруженном устройстве — «Открыть телефон» в его карточке.
+3. Если устройства нет, «Подключить без кабеля» открывает инструкцию Android11+: одна сеть Wi-Fi, системные «Для разработчиков» → «Беспроводная отладка» → «Подключить устройство с помощью QR-кода». Код сканируется из этого системного экрана. QR приложения Port относится к другому способу. При уже найденном устройстве альтернативный вход — «Другие способы подключения» → «QR для беспроводной отладки».
+4. После обнаружения выбрать реальный телефон и нажать «Открыть телефон». CTA заранее включает «Разрешить управление» и «Гасить дисплей телефона» в «Настройки изображения и управления» для следующего прямого сеанса.
+5. В меню телефона ожидается «Прямое управление Android · Wi-Fi» либо «… · USB». Проверить обычное нажатие, прокрутку и ввод текста. Физический дисплей гасится средствами Mouse; защитная блокировка/PIN не обходится.
+
+Фактическое беспроводное сопряжение и дальнейшая работа конкретного TECNO владельца этим выпуском пока не подтверждены. Сохраняются physicalPhoneVerified=false, fullAcceptance=false и freshPublisherInstallVerified=false. Выпуск закрывает подтверждённые ошибки маршрута/состояния и прошёл перечисленные native/package/public проверки; приёмка телефона владельца остаётся отдельным наблюдением.
+
+## Продолжение по новому отзыву
+
+После публикации51 владелец сообщил, что окно настройки постоянно прыгает вверх-вниз. Номер установленной версии на новом снимке не показан. В актуальном51 подтверждена конкретная цепочка фонового ADB-поиска, меняющая высоту диалога; прежние UI-проверки не проверяли геометрию между тиками. Работа продолжается в [задании52](2026-12-01-mouse652-stable-port-setup.md), опубликованные51/50/49 не переписываются.

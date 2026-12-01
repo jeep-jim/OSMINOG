@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-01T04:05:24.849396+00:00",
+  "website": {
+    "status": 200,
+    "ok": true
+  },
+  "identity": {
+    "status": 200,
+    "json": true,
+    "ok": true,
+    "pinnedIssuerMatches": true
+  },
+  "broker": {
+    "status": 404,
+    "json": true,
+    "ok": true
+  },
+  "stun": {
+    "host": "mouse.black",
+    "port": 3478,
+    "transport": "udp",
+    "ok": true,
+    "responseBytes": 40,
+    "attempts": 1
+  },
+  "accountsCreated": 0,
+  "transferRoomsCreated": 0,
+  "filesUploaded": 0,
+  "ready": true
+}

@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Mac50 опубликован; по отзыву владельца исправляем маршрут управления в Mac51.** Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Mac51 опубликован; новое поручение52 — убрать прыжки настройки Port.** Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,24 +20,32 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Текущая задача51 — управление Android
+## Текущая задача52 — неподвижная настройка Port
 
-[Задание51](docs/desktop/2026-12-01-mouse651-port-control-route.md): владелец подключилTECNO поWi-Fi, но ввод недоступен и гашение дисплея останавливает показ. Снимок относится кcompanion; отсутствие Accessibility или отказ USB им не доказаны. Требование: довести управление с погашенным дисплеем, иначе убрать функцию.
+[Задание52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md): пользователь не может настроить телефон из-за прыжков окна. В51 подтверждено: periodicADB временно добавляет84px busy-placeholder, auto-centeredдиалог смещается; перерисовка сбрасывает USB-help и DOM-кнопки. Исправляем геометрию, раскрытие, фокус и прокрутку, сохраняя обнаружение. Ветка mouse/port52-stable-setup; новые behavioral/native/package проверки и выпуск52 ещё не выполнены.
 
-Исправляем переход кпрямому scrcpy, причины паузы/недоступности ввода, удержание настройки при возобновлении старогоLAN, фактический transport и узкую диагностику отказаINJECT_EVENTS. Ветка `mouse/port51-control-route`, база4540322a; adapter/input53/53 PASS. До native/UI/RTC, actual50→51/profile/binder и публикации51 не готов. physicalPhoneVerified=false/fullAcceptance=false.
+## Опубликованный51 — управление Android
+
+[Задание51](docs/desktop/2026-12-01-mouse651-port-control-route.md): снимок владельца относился кcompanion с паузой при погашенном дисплее. Причина отказа физического USB/TECNO не установлена.
+
+«Подключить управление» открывает прямой scrcpy; старыйLAN не закрывает настройку. Companion явно требует включённый экран. Исправлены причины недоступности ввода, transport, диагностикаINJECT_EVENTS и доступ ксистемномуQR при stale saved phone.
+
+Source `f5654127b6e4da2e790de7f358cd66aafa052cd5`/run46570426243 SUCCESS: native16/10, UI34, RTC4/5, actual50→51/profile/binder. Publisher `e0ae38d147b55bbfd0e30201b2cbb82497e4d037`/run46573148370 SUCCESS; release464266736/feed0167930d. [Полный public receipt51](docs/desktop/evidence/mouse651-public-downloads.json):146944770B, SHA256 `6aecac29c823c25f5f1dea93f24e27c6c0334b96ee85b8e5fe39ae85e5229c52`.
+
+physicalPhoneVerified=false/fullAcceptance=false: ввод при SurfaceFlingerOff проверен API35-эмулятором, физическийTECNO недоступен. Старые отказыCI сохранены. Следующая фактическая приёмка — прямой сеанс владельца после исправления52.
 
 ## Опубликованный50
 
-[Задание50](docs/desktop/2026-12-01-mouse650-port-connection.md): устранена потеря startup error приcleanup; «Открыть телефон», retry/cancel, success после первого кадра; Android11+ Wireless debugging QR безUSB, companion отдельно. Причина физического USB-сбоя49 не установлена.
+[Задание50](docs/desktop/2026-12-01-mouse650-port-connection.md): startup error, «Открыть телефон», retry/cancel и Wireless debugging QR. Причина USB-сбоя владельца не установлена.
 
-Sourcebf38a755/run46550455084 SUCCESS: scrcpy16/companion10, UI7/7/8/7, RTC4/5, actual49→50/profile/binder. Publishere6dd8857/run46552395019: readiness/публикация PASS, release464151999, feed1280d2d3; overall FAILURE из-за GitHubAPI403 вpublic verifier. [Отдельный анонимный full audit](docs/desktop/evidence/mouse650-public-downloads.json) PASS08:39:08KRAT: HEAD200/Range206/GET200,146946395B, SHA/feeds/страницы совпали. Исходный failure сохранён, publisher не повторялся. Проверки50 не закрыли новую жалобу владельца; работа выше.
+Sourcebf38a755/run46550455084 SUCCESS, actual49→50/profile. Publishere6dd8857/run46552395019: release464151999/feed1280d2d3 опубликованы, overall FAILURE из-за GitHubAPI403 вpublic verifier. [Отдельный полный аудит](docs/desktop/evidence/mouse650-public-downloads.json) PASS08:39:08KRAT. Исходный failure сохранён, publisher не повторялся; позднее замечание владельца обработано в51.
 
 ## Опубликованный49 — только Mac
 
-[Задание49 и подключение](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy 5.0.1, первый USB→Wi-Fi, сохранённые телефоны, встроенная плитка, погашенный дисплей, pointer/scroll/Unicode, локальный WebRTC без перекодирования H.264. QR-компаньон требует включённого дисплея. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): системный iPhone Mirroring; встроенного iPhone/input через ReplayKit нет.
+[Задание49](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy5.0.1, USB/Wi-Fi, встроенная плитка, ввод/гашение, WebRTC без перекодирования H.264. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): системный iPhone Mirroring; межприложенческого ввода через ReplayKit нет.
 
-Source2655fa43/run46511186951 attempt3, publisher025f6597/run46521646140 SUCCESS; release463994420. Native/updater48→49/profile/public PASS. [Публикация49](docs/desktop/evidence/mouse649-online-publication.json), [журнал сайта](docs/website/2026-11-22-mouse-black-launch.md). Пакеты49 сохранены. fullAcceptance=false, physicalPhoneVerified=false; ad-hoc без нотариализации. Успешный CI49 не подтвердил подключение TECNO владельца; продолжение выше.
+[Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md). Пакеты49/50 и прежние physical/fullAcceptance=false сохранены.
 
 ## Предыдущие выпуски
 
-[Mac48](docs/desktop/2026-11-30-mouse648-port-repair.md): source3cd1efb98, native46448358437/publisher46452691347, update47→48/public PASS; fullAcceptance=false. [Mac47](docs/desktop/2026-11-30-mouse647-macos.md): sourcef0e0e019, publisher46430446461; пользователь подтвердил обновление и ошибкиPort. [Mac/Windows46](docs/desktop/2026-11-30-mouse646-macos-windows-release.md): sourceMacac28a51c, publisher46291156730; Windows3b6971d7/publisher46270981247; проверки/public PASS, прежние6отказов сохранены. [Mac/Windows45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md): опубликованы. Прежние пакеты и история неизменны.
+[Mac48](docs/desktop/2026-11-30-mouse648-port-repair.md), [Mac47](docs/desktop/2026-11-30-mouse647-macos.md), [Mac/Windows46](docs/desktop/2026-11-30-mouse646-macos-windows-release.md), [Mac/Windows45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md) опубликованы. Exact source/run, результаты и ограничения — в заданиях; прежние пакеты и история неизменны.
