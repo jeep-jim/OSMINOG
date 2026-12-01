@@ -10,7 +10,7 @@ concurrency:
 jobs:
   port-ui:
     name: Port50 connection flow before native build
-    runs-on: ubuntu-24.04
+    runs-on: macos-15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -22,17 +22,15 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse50-browser-qa/node_modules/playwright
           MOUSE_PORT_UI_OUTPUT: ${{ runner.temp }}/mouse50-port-ui
         run: |
+          test "$(uname -m)" = arm64
           npm --prefix "$RUNNER_TEMP/mouse50-browser-qa" install --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.62.1
-          "$RUNNER_TEMP/mouse50-browser-qa/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/mouse50-browser-qa/node_modules/.bin/playwright" install chromium
       - name: Verify shipped connection flow and retained controls
         env:
-          # Chromium's documented helper keeps sandboxing enabled on Ubuntu24.
-          CHROME_DEVEL_SANDBOX: /opt/google/chrome/chrome-sandbox
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/mouse50-playwright
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse50-browser-qa/node_modules/playwright
           MOUSE_PORT_UI_OUTPUT: ${{ runner.temp }}/mouse50-port-ui
         run: |
-          test -u "$CHROME_DEVEL_SANDBOX"
           MOUSE_PORT_UI_MODE=ease node tools/mouse-port-ui-check.cjs
           MOUSE_PORT_UI_MODE=direct node tools/mouse-port-ui-check.cjs
           MOUSE_PORT_UI_MODE=repair node tools/mouse-port-ui-check.cjs
