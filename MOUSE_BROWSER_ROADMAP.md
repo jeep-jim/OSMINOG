@@ -26,7 +26,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 Source2655fa43/run46511186951 attempt3 SUCCESS: protocol22/input18, scrcpy16/companion10; после паузы 4 новых кадра (487→491), затем TAPS=2. Mac26.7.2 ARM64: UI7/8/7, companionRTC5, scrcpyRTC4, updater48→49/profile/binder PASS. Raw/source/пакетные SHA сверены.
 
-Publisher025f6597/run46521646140 attempt1 SUCCESS; release463994420 опубликован 30.11 в 21:55:53 UTC, feed ad5a2399. Полная публичная загрузка DMG, mouse.black и HTTP/MouseID/Flash/STUN PASS. [Публикация](docs/desktop/evidence/mouse649-online-publication.json). fullAcceptance=false, physicalPhoneVerified=false; ad-hoc без нотариализации. Контроль сайта: 3/3 feeds, DMG HTTPS200/206 без redirect, полный SHA256 PASS 04:57:31 KRAT; каталог +69с. [Журнал](docs/website/2026-11-22-mouse-black-launch.md). Следующий шаг — проверка телефона владельца; звук/звонки/уведомления остаются. Windows/Linux и пакеты48 сохранены.
+Publisher025f6597/run46521646140 attempt1 SUCCESS; release463994420 опубликован 30.11 в 21:55:53 UTC, feed ad5a2399. Полная публичная загрузка DMG, mouse.black и HTTP/MouseID/Flash/STUN PASS. [Публикация](docs/desktop/evidence/mouse649-online-publication.json). fullAcceptance=false, physicalPhoneVerified=false; ad-hoc без нотариализации. Сайт:49 full PASS;50 каталог 08:26:58 KRAT, DMG не проверен (GitHub403). [Журнал](docs/website/2026-11-22-mouse-black-launch.md). Следующий шаг — проверка телефона владельца; звук/звонки/уведомления остаются. Windows/Linux и пакеты48 сохранены.
 
 ## Опубликованный48
 
