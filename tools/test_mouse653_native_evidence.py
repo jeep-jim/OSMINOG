@@ -97,11 +97,12 @@ class NativeHomeOnboardingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Ambiguous'):
             NATIVE.native_pair_link(page.replace('href="', 'href="http://example.invalid/" href="', 1))
 
-    def camera_nodes(self, app='Mouse Home', package='com.android.permissioncontroller', enabled=True):
-        message = ET.Element('node', {'package': package, 'resource-id': package + ':id/permission_message',
+    def camera_nodes(self, app='Mouse Home', package='com.android.permissioncontroller', enabled=True, resource_package=None):
+        resource_package = resource_package or package
+        message = ET.Element('node', {'package': package, 'resource-id': resource_package + ':id/permission_message',
                                      'text': 'Allow ' + app + ' to take pictures and record video?',
                                      'visible-to-user': 'true'})
-        deny = ET.Element('node', {'package': package, 'resource-id': package + ':id/permission_deny_button',
+        deny = ET.Element('node', {'package': package, 'resource-id': resource_package + ':id/permission_deny_button',
                                   'class': 'android.widget.Button', 'text': 'Don’t allow',
                                   'enabled': str(enabled).lower(), 'visible-to-user': 'true', 'clickable': 'true'})
         return [message, deny]
@@ -110,6 +111,11 @@ class NativeHomeOnboardingTests(unittest.TestCase):
         for package in ('com.android.permissioncontroller', 'com.google.android.permissioncontroller'):
             nodes = self.camera_nodes(package=package)
             self.assertIs(NATIVE.camera_permission_deny(nodes, {'Mouse Home'}), nodes[1])
+        # The real source5 API35 snapshot uses the Google controller package
+        # with AOSP resource IDs; this is still the same system disclosure.
+        nodes = self.camera_nodes(package='com.google.android.permissioncontroller',
+                                  resource_package='com.android.permissioncontroller')
+        self.assertIs(NATIVE.camera_permission_deny(nodes, {'Mouse Home'}), nodes[1])
         self.assertIsNone(NATIVE.camera_permission_deny(self.camera_nodes(app='Another app'), {'Mouse Home'}))
         self.assertIsNone(NATIVE.camera_permission_deny(self.camera_nodes(package=NATIVE.PACKAGE), {'Mouse Home'}))
         self.assertIsNone(NATIVE.camera_permission_deny(self.camera_nodes(enabled=False), {'Mouse Home'}))
@@ -233,6 +239,78 @@ class NativeReadbackTransitionTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(device.readback_diagnostics, [{'scope': 'readback', 'attempt': 1, 'category': 'no-active-window', 'retried': False}])
         device.tap.assert_not_called()
+
+    def camera_xml(self, app='Mouse Home'):
+        root = ET.Element('hierarchy')
+        root.extend(NativeHomeOnboardingTests().camera_nodes(app=app,
+            package='com.google.android.permissioncontroller', resource_package='com.android.permissioncontroller'))
+        return ET.tostring(root)
+
+    def run_camera_denial(self, device, clock):
+        with mock.patch.object(NATIVE.time, 'monotonic', side_effect=lambda: clock[0]), \
+             mock.patch.object(NATIVE.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
+             mock.patch.object(NATIVE, 'companion_labels', return_value={'Mouse Home'}):
+            return device.deny_camera_permission()
+
+    def test_camera_transition_retries_only_fresh_reads_then_rechecks_actual_denial(self):
+        xml = self.camera_xml()
+        device, calls, clock = self.observer([
+            lambda request: self.response(request, 'no-active-window'),
+            lambda request: self.response(request, 'idle-timeout'),
+            lambda request: self.response(request, xml=xml)])
+        device.tap = mock.Mock()
+        device.click_app = mock.Mock(side_effect=AssertionError('Scan must not be replayed'))
+        # This is a host selection test, not a native Android screenshot.
+        device.adb = mock.Mock(return_value=b'host-screenshot-fixture')
+        with tempfile.TemporaryDirectory() as folder:
+            device.output = Path(folder)
+            self.run_camera_denial(device, clock)
+            self.assertEqual((device.output / '01-home-camera-permission.xml').read_bytes(), xml)
+        self.assertEqual(len(calls), 4)  # two failed reads, current view, fresh consent recheck
+        self.assertEqual(len({request for request, _ in calls}), 4)
+        self.assertTrue(all(0 < timeout <= 15 for _, timeout in calls))
+        self.assertLess(clock[0], 15)
+        self.assertTrue(all(event['scope'] == 'camera-permission-transition' and event['retried']
+                            for event in device.readback_diagnostics))
+        device.click_app.assert_not_called()
+        device.tap.assert_called_once()
+        self.assertEqual(device.tap.call_args.args[0].get('resource-id'),
+                         'com.android.permissioncontroller:id/permission_deny_button')
+        device.adb.assert_called_once_with('exec-out', 'screencap', '-p', binary=True)
+
+    def test_camera_recheck_failure_changed_app_or_expired_snapshot_never_taps(self):
+        xml = self.camera_xml()
+        cases = (
+            (lambda request: self.response(request, 'no-active-window'), 0),
+            (lambda request: self.response(request, xml=self.camera_xml('Another app')), 0),
+            (lambda request: self.response(request, xml=xml), 16),
+        )
+        for recheck, screenshot_seconds in cases:
+            with self.subTest(screenshot_seconds=screenshot_seconds), tempfile.TemporaryDirectory() as folder:
+                device, calls, clock = self.observer([
+                    lambda request: self.response(request, xml=xml), recheck])
+                device.output = Path(folder)
+                def screenshot(*args, **kwargs):
+                    clock[0] += screenshot_seconds
+                    return b'host-screenshot-fixture'
+                device.adb = screenshot
+                with self.assertRaises(ValueError):
+                    self.run_camera_denial(device, clock)
+                self.assertEqual(len(calls), 2)
+                self.assertFalse(any(event['retried'] for event in device.readback_diagnostics))
+                device.tap.assert_not_called()
+
+    def test_camera_transition_keeps_original_deadline_and_three_read_limit(self):
+        for elapsed, expected in ((1, 3), (14.9, 1)):
+            with self.subTest(elapsed=elapsed):
+                device, calls, clock = self.observer([
+                    lambda request: self.response(request, 'no-active-window')], elapsed=elapsed)
+                with self.assertRaises(NATIVE.NativeReadbackFailure):
+                    self.run_camera_denial(device, clock)
+                self.assertEqual(len(calls), expected)
+                self.assertTrue(all(0 < timeout <= 15 for _, timeout in calls))
+                self.assertFalse(device.readback_diagnostics[-1]['retried'])
+                device.tap.assert_not_called()
 
 
 class NativeProtectedInputNoEffectTests(unittest.TestCase):

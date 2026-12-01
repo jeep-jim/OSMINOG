@@ -1,6 +1,7 @@
 package black.mouse.home.flash
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Instrumentation
 import android.app.NotificationManager
 import android.content.Intent
@@ -49,6 +50,8 @@ class FlashNativeInteropTest {
     private var browserActivity: MainActivity? = null
     private val monitors = mutableListOf<Instrumentation.ActivityMonitor>()
     private var connectionSetupMs = 0L
+    private var connectionStartedAtMs = 0L
+    private var authenticatedAtMs = 0L
     private val source get() = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "source")
     private val destination get() = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "receive")
     private fun required(name: String) = args.getString(name)?.takeIf { it.isNotEmpty() } ?: error("Missing native Flash fixture argument: $name")
@@ -165,10 +168,11 @@ class FlashNativeInteropTest {
         desktop("choose"); waitFor("Desktop selects real source files and enables the visible invitation button") {
             val value = desktop("state"); value.getBoolean("sourceReady") && value.getBoolean("createReady")
         }
-        val connectionStarted = SystemClock.elapsedRealtime()
+        connectionStartedAtMs = SystemClock.elapsedRealtime()
         desktop("create"); waitFor("Desktop creates encrypted invitation") { desktop("state").getString("invite").isNotBlank() }
         join(desktop("state").getString("invite")); authenticated()
-        connectionSetupMs = SystemClock.elapsedRealtime() - connectionStarted
+        authenticatedAtMs = SystemClock.elapsedRealtime()
+        connectionSetupMs = authenticatedAtMs - connectionStartedAtMs
         waitFor("Desktop host approval enabled") { desktop("state").getBoolean("hostReady") }; desktop("approve-host")
         waitFor("Android receives manifest without payload") { state().getBoolean("receiverReady") }
         assertEquals(0L, desktop("state").getLong("sent")); assertEquals(0L, state().getLong("received"))
@@ -177,6 +181,15 @@ class FlashNativeInteropTest {
         val hash = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { stream -> val bytes = ByteArray(65536); while (true) { val read = stream.read(bytes); if (read < 0) break; hash.update(bytes, 0, read) } }
         return hash.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+    }
+    @Suppress("DEPRECATION")
+    private fun flashServiceState(): JSONObject {
+        // The platform still reports the caller's own services on API26+.
+        // This is test observation, never a production lifecycle decision.
+        val entries = target.getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE)
+            .filter { it.service.packageName == target.packageName && it.service.className == FlashService::class.java.name }
+        return JSONObject().put("running", entries.isNotEmpty()).put("foreground", entries.any { it.foreground })
+            .put("processIds", JSONArray(entries.map { it.pid }))
     }
     private fun capture(name: String, value: JSONObject) {
         File(evidence, "$name.json").writeText(value.toString(2))
@@ -347,21 +360,34 @@ class FlashNativeInteropTest {
         val acceptedAt = SystemClock.elapsedRealtime()
         click("approve-receiver")
         waitFor("All 17 real files are saved and verified", 120000) { state().getBoolean("complete") && desktop("state").getBoolean("complete") }
-        val duration = SystemClock.elapsedRealtime() - acceptedAt
+        val protocolCompleteAt = SystemClock.elapsedRealtime()
+        val duration = protocolCompleteAt - acceptedAt
         drop(selection)
         val expected = desktop("source").getJSONArray("files")
         assertEquals(17, expected.length())
+        val verifiedFiles = JSONArray()
+        val auditStartedAt = SystemClock.elapsedRealtime()
         var total = 0L
         for (index in 0 until expected.length()) {
             val entry = expected.getJSONObject(index)
             val file = File(root, "receive/" + entry.getString("path"))
+            val actualHash = digest(file)
             assertEquals(entry.getLong("size"), file.length())
-            assertEquals(entry.getString("sha256"), digest(file))
+            assertEquals(entry.getString("sha256"), actualHash)
+            verifiedFiles.put(JSONObject().put("path", entry.getString("path")).put("size", file.length()).put("sha256", actualHash))
             total += file.length()
         }
+        val auditFinishedAt = SystemClock.elapsedRealtime()
         assertEquals(3340000L, total)
         capture("flash-seventeen-file-timing", JSONObject().put("nativeAndroidWebView", true).put("physicalPhone", false)
-            .put("fileCount", 17).put("verifiedBytes", total).put("connectionSetupMs", connectionSetupMs)
+            .put("fileCount", verifiedFiles.length()).put("verifiedBytes", total).put("verifiedFiles", verifiedFiles)
+            .put("connectionSetupMs", connectionSetupMs).put("acceptToProtocolCompleteMs", duration)
+            .put("timing", JSONObject().put("clock", "android.os.SystemClock.elapsedRealtime")
+                .put("connectionStartedMs", connectionStartedAtMs).put("authenticatedObservedMs", authenticatedAtMs)
+                .put("acceptClickStartedMs", acceptedAt).put("protocolCompleteObservedMs", protocolCompleteAt)
+                .put("independentAuditStartedMs", auditStartedAt).put("independentAuditFinishedMs", auditFinishedAt))
+            // Preserve the older field for existing readers; its exact segment
+            // ends at protocolCompleteAt, before the independent SAF hash audit.
             .put("acceptToVerifiedMs", duration).put("verifiedBytesPerSecond", if (duration > 0) total * 1000 / duration else 0)
             .put("android", state()).put("desktop", desktop("state")))
     }
@@ -374,8 +400,13 @@ class FlashNativeInteropTest {
         waitFor("Payload is flowing before the visible Activity closes") { state().getLong("received") >= 1048576 }
         drop(selection)
         val notifications = target.getSystemService(NotificationManager::class.java)
-        assertTrue("A real visible foreground notification owns the transfer", notifications.activeNotifications.any { it.id == 655 })
+        val notificationBefore = notifications.activeNotifications.any { it.id == 655 }
+        assertTrue("A real visible foreground notification owns the transfer", notificationBefore)
+        val serviceBefore = flashServiceState()
+        assertTrue("The operating system reports the real foreground transfer service", serviceBefore.getBoolean("running") && serviceBefore.getBoolean("foreground"))
         val before = state()
+        assertFalse("The payload must still be in flight when its Activity closes", before.getBoolean("complete"))
+        assertTrue("Bytes must remain to be sent after the Activity closes", before.getLong("received") < expected.getLong("size"))
         instrumentation.runOnMainSync { activity.finish() }
         instrumentation.waitForIdleSync()
         val device = UiDevice.getInstance(instrumentation)
@@ -396,9 +427,10 @@ class FlashNativeInteropTest {
             // Save the terminal peer/native observations even if the assertion
             // fails. A missing ACK must be distinguishable from missing payload.
             File(evidence, "flash-background-observation.json").writeText(JSONObject()
-                .put("activityClosed", activity.isDestroyed).put("screenOff", !device.isScreenOn)
+                .put("activityClosed", onMain { activity.isDestroyed }).put("screenOff", !device.isScreenOn)
                 .put("desktopComplete", complete).put("desktop", finalDesktop)
                 .put("foregroundNotification", notifications.activeNotifications.any { it.id == 655 })
+                .put("service", flashServiceState())
                 .put("publishedFile", file.isFile).put("publishedBytes", if (file.isFile) file.length() else 0)
                 .put("expectedBytes", expected.getLong("size"))
                 .put("publishedSha256", if (file.isFile && file.length() == expected.getLong("size")) digest(file) else JSONObject.NULL)
@@ -406,12 +438,32 @@ class FlashNativeInteropTest {
             assertTrue("RTC, SAF publication and final ACK survive the closed screen", complete)
             assertEquals(expected.getLong("size"), file.length())
             assertEquals(expected.getString("sha256"), digest(file))
-            val stopDeadline = SystemClock.elapsedRealtime() + 5000
-            while (notifications.activeNotifications.any { it.id == 655 } && SystemClock.elapsedRealtime() < stopDeadline) SystemClock.sleep(50)
-            assertFalse("The foreground notification is removed on verified completion", notifications.activeNotifications.any { it.id == 655 })
-            File(evidence, "flash-background-screen-off.json").writeText(JSONObject().put("activityClosed", true).put("screenOff", true)
+            val cleanupStartedAt = SystemClock.elapsedRealtime()
+            val stopDeadline = cleanupStartedAt + 5000
+            var notificationAfter = notifications.activeNotifications.any { it.id == 655 }
+            var serviceAfter = flashServiceState()
+            while ((notificationAfter || serviceAfter.getBoolean("running")) && SystemClock.elapsedRealtime() < stopDeadline) {
+                SystemClock.sleep(50)
+                notificationAfter = notifications.activeNotifications.any { it.id == 655 }
+                serviceAfter = flashServiceState()
+            }
+            val cleanupWaitMs = SystemClock.elapsedRealtime() - cleanupStartedAt
+            val activityClosed = onMain { activity.isDestroyed }
+            val screenOff = !device.isScreenOn
+            val after = desktop("state")
+            // Save the measured post-cleanup state before assertions too, so a
+            // retained service/notification remains visible in failed artifacts.
+            File(evidence, "flash-background-screen-off.json").writeText(JSONObject().put("activityClosed", activityClosed).put("screenOff", screenOff)
                 .put("physicalPhone", false).put("verifiedBytes", file.length()).put("sha256", digest(file))
-                .put("beforeActivityClose", before).put("desktop", desktop("state")).toString(2))
+                .put("foregroundNotificationBeforeActivityClose", notificationBefore).put("serviceBeforeActivityClose", serviceBefore)
+                .put("foregroundNotificationAfterCleanup", notificationAfter).put("serviceAfterCleanup", serviceAfter)
+                .put("cleanupWaitMs", cleanupWaitMs)
+                .put("beforeActivityClose", before).put("desktop", after).toString(2))
+            assertTrue("The Activity remains destroyed after background completion", activityClosed)
+            assertTrue("The screen stays off through completion and cleanup", screenOff)
+            assertTrue("The sender observed the final ACK before background cleanup", after.getBoolean("complete"))
+            assertFalse("The foreground notification is removed on verified completion", notificationAfter)
+            assertFalse("The unbound service terminates after the final RTC acknowledgement", serviceAfter.getBoolean("running"))
         } finally { device.wakeUp() }
     }
 

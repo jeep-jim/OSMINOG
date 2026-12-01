@@ -32,15 +32,43 @@ class NativeUpdaterHostTests(unittest.TestCase):
             native.home_action(screen(correct, correct), 'update_install')
 
     def test_source_permission_switch_requires_android_settings_and_matching_page(self):
-        text = {'package': 'com.android.settings', 'text': 'Allow from this source'}
-        switch = {'package': 'com.android.settings', 'class': 'android.widget.Switch', 'checkable': 'true', 'checked': 'false'}
-        self.assertEqual(native.permission_switch(screen(text, switch)).get('checked'), 'false')
-        for change in ({'package': native.PACKAGE}, {'enabled': 'false'}, {'checkable': 'false'}, {'class': 'android.widget.Button'}):
+        # Exact independent uiautomator snapshot from source5 run46703805385,
+        # job142849136094. It failed the former widget-only class selector.
+        root = ET.parse(Path(__file__).with_name('fixtures') / 'home55-update-unknown-sources-api35.xml').getroot()
+        row = native.permission_switch(root, 'Mouse Home')
+        self.assertEqual(row.get('class'), 'android.view.View')
+        self.assertEqual(row.get('bounds'), '[0,968][1080,1124]')
+        self.assertEqual(row.get('checked'), 'false')
+        row.set('checked', 'true')
+        self.assertEqual(native.permission_switch(root, 'Mouse Home').get('checked'), 'true')
+        for change in ({'package': native.PACKAGE}, {'enabled': 'false'}, {'checkable': 'false'},
+                       {'clickable': 'false'}, {'class': 'android.widget.Button'}):
             with self.subTest(change=change):
-                self.assertIsNone(native.permission_switch(screen(text, {**switch, **change})))
-        for rows in ((switch,), (text, switch, switch)):
+                changed = copy.deepcopy(root)
+                native.permission_switch(changed, 'Mouse Home').attrib.update(change)
+                self.assertIsNone(native.permission_switch(changed, 'Mouse Home'))
+
+    def test_source_permission_rejects_other_app_page_duplicate_or_unbound_disclosure(self):
+        raw = (Path(__file__).with_name('fixtures') / 'home55-update-unknown-sources-api35.xml').read_text()
+        for old, new in (('Mouse Home', 'Another app'), ('Install unknown apps', 'App permissions'),
+                         ('Allow from this source', 'Allow unrelated action'), ('checked="false" clickable="true"', 'checked="unknown" clickable="true"'),
+                         ('bounds="[0,968][1080,1124]"', 'bounds="[0,0][0,0]"'),
+                         ('bounds="[63,1015][610,1077]"', 'bounds="[63,1200][610,1250]"')):
+            with self.subTest(old=old), self.assertRaises(AssertionError):
+                native.permission_switch(ET.fromstring(raw.replace(old, new)), 'Mouse Home')
+        for mutate in ('duplicate-row', 'duplicate-app-label', 'outside-row-label'):
+            root = ET.fromstring(raw)
+            row = native.permission_switch(root, 'Mouse Home')
+            if mutate == 'duplicate-row':
+                root.append(copy.deepcopy(row))
+            elif mutate == 'duplicate-app-label':
+                root.append(ET.Element('node', {'package': 'com.android.settings', 'text': 'Mouse Home', 'enabled': 'true'}))
+            else:
+                label = next(node for node in row if node.get('text') == 'Allow from this source')
+                row.remove(label)
+                root.append(label)
             with self.assertRaises(AssertionError):
-                native.permission_switch(screen(*rows))
+                native.permission_switch(root, 'Mouse Home')
 
     def test_confirmation_requires_actual_system_update_for_exact_home_label(self):
         label = {'package': 'com.android.packageinstaller', 'text': 'Mouse'}

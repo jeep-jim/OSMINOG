@@ -48,18 +48,31 @@ def home_action(root, tag):
     return found[0] if found else None
 
 
-def permission_switch(root):
+def permission_switch(root, application_label):
+    # Source5 API35 Settings exposes its Compose toggle as a checkable View,
+    # not android.widget.Switch. Bind the action to its own exact disclosure,
+    # the owned app label and the system page; never tap a generic View.
+    assert isinstance(application_label, str) and 0 < len(application_label) <= 100, 'Exact Home application label required'
     candidates = [node for node in root.iter('node') if node.get('package') == 'com.android.settings'
-                  and node.get('enabled') == 'true' and node.get('checkable') == 'true'
-                  and (node.get('class') in ('android.widget.Switch', 'android.widget.CompoundButton', 'android.widget.CheckBox')
-                       or node.get('resource-id', '').endswith(':id/switch_widget'))]
+                  and all(node.get(key) == 'true' for key in ('enabled', 'checkable', 'clickable'))
+                  and node.get('class') in ('android.view.View', 'android.widget.Switch',
+                                            'android.widget.CompoundButton', 'android.widget.CheckBox')]
     assert len(candidates) <= 1, 'Ambiguous system installation source switch'
     if not candidates:
         return None
-    texts = '\n'.join(node.get('text', '') for node in root.iter('node') if node.get('package') == 'com.android.settings')
-    assert re.search(r'Allow from this source|Разрешить.*источник', texts, re.I), 'Wrong Android Settings page'
-    rect(candidates[0])
-    return candidates[0]
+    switch = candidates[0]
+    texts = [node.get('text', '') for node in root.iter('node')
+             if node.get('package') == 'com.android.settings' and node.get('enabled') == 'true']
+    assert texts.count('Install unknown apps') == 1 and texts.count(application_label) == 1, 'Wrong Android Settings page or application'
+    assert texts.count('Allow from this source') == 1, 'Ambiguous installation source disclosure'
+    disclosure = [node for node in switch.iter('node') if node.get('package') == 'com.android.settings'
+                  and node.get('enabled') == 'true' and node.get('text') == 'Allow from this source']
+    assert len(disclosure) == 1, 'Installation source disclosure must belong to its toggle'
+    assert switch.get('checked') in ('true', 'false'), 'Missing actual system installation source state'
+    left, top, right, bottom = rect(switch)
+    x1, y1, x2, y2 = rect(disclosure[0])
+    assert left <= x1 < x2 <= right and top <= y1 < y2 <= bottom, 'Source disclosure lies outside its control'
+    return switch
 
 
 def installer_confirmation(root, label):
@@ -278,11 +291,11 @@ def verify_update(output, apks, command):
         click(wait_for('update-menu-button', lambda root: home_action(root, 'home_menu')))
         click(wait_for('update-settings-button', lambda root: home_action(root, 'home_settings')))
         click(scroll_action('update_install', 'update-install-ready'))
-        switch = wait_for('update-unknown-sources-before', permission_switch)
+        switch = wait_for('update-unknown-sources-before', lambda root: permission_switch(root, expected['applicationLabel']))
         assert switch.get('checked') == 'false'
         click(switch)
         def granted(root):
-            value = permission_switch(root)
+            value = permission_switch(root, expected['applicationLabel'])
             return value if value is not None and value.get('checked') == 'true' else None
         wait_for('update-unknown-sources-after', granted)
         proof['unknownSourcesGrantedThroughUI'] = True

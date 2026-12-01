@@ -418,15 +418,19 @@ class Device:
     def shell(self, *args, **kwargs):
         return self.adb('shell', *args, **kwargs)
 
-    def dump(self, label=None, recover_transition=False):
+    def dump(self, label=None, recover_transition=False, *, transition_scope='accessibility-transition', deadline=None):
         # The standard uiautomator shell dump suppresses other Accessibility
         # services on API35. A separate self-targeting instrumentation observer
         # uses FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES for independent OS
         # reads while the actual Port service and native target keep running.
-        # A first observation immediately after opening Android Settings can
-        # meet an unsettled window. Re-read only that transition; never replay
+        # A first observation immediately after opening Android Settings or
+        # its camera disclosure can meet an unsettled window. Re-read only
+        # those explicit transitions; never replay
         # a tap or turn a failed/mismatched hierarchy into positive evidence.
-        deadline = time.monotonic() + (18 if recover_transition else 30)
+        need(transition_scope in ('accessibility-transition', 'camera-permission-transition'),
+             'Unreviewed native readback transition')
+        read_deadline = time.monotonic() + (18 if recover_transition else 30)
+        deadline = read_deadline if deadline is None else min(deadline, read_deadline)
         for attempt in range(1, (3 if recover_transition else 1) + 1):
             remaining = deadline - time.monotonic()
             need(remaining > 0, 'Independent native readback deadline exceeded')
@@ -439,7 +443,7 @@ class Device:
                 break
             except NativeReadbackFailure as error:
                 retry = recover_transition and error.retryable and attempt < 3 and deadline - time.monotonic() > .25
-                self.readback_diagnostics.append({'scope': 'accessibility-transition' if recover_transition else 'readback',
+                self.readback_diagnostics.append({'scope': transition_scope if recover_transition else 'readback',
                                                   'attempt': attempt, 'category': error.category, 'retried': retry})
                 self.readback_diagnostics = self.readback_diagnostics[-200:]
                 if not retry:
@@ -522,17 +526,7 @@ class Device:
         self.app_text('scan_qr', scroll=True)
         self.dump('home-first-launch')
         self.click_app('scan_qr', scroll=True)
-        end = time.monotonic() + 15
-        while time.monotonic() < end:
-            deny = camera_permission_deny(self.dump(), companion_labels('app_name'))
-            if deny is not None:
-                deny = camera_permission_deny(self.dump('home-camera-permission'), companion_labels('app_name'))
-                need(deny is not None, 'Camera disclosure changed before the local denial')
-                self.tap(deny)
-                break
-            time.sleep(.25)
-        else:
-            raise ValueError('Home scan button did not reach actual Android camera permission')
+        self.deny_camera_permission()
         self.app_text('camera_permission_title')
         self.dump('home-camera-denied-fallback')
         # Cancel only the app's exact fallback; keep camera permission denied.
@@ -541,6 +535,26 @@ class Device:
         self.app_text('scan_qr', scroll=True)
         self.app_text('paste_connection_link', scroll=True)
         self.dump('home-camera-denied-return')
+
+    def deny_camera_permission(self):
+        # run46703805214 observed no-active-window immediately after Scan;
+        # its independent failure snapshot already showed the owned Android
+        # camera disclosure. Retry only reads while that disclosure opens.
+        # The original Scan is never replayed and no permission is granted.
+        end = time.monotonic() + 15
+        while time.monotonic() < end:
+            deny = camera_permission_deny(self.dump(recover_transition=True,
+                transition_scope='camera-permission-transition', deadline=end), companion_labels('app_name'))
+            if deny is not None:
+                # This fresh, saved read is deliberately not retried. If the
+                # observed dialog changes or disappears, no tap is allowed.
+                deny = camera_permission_deny(self.dump('home-camera-permission', deadline=end), companion_labels('app_name'))
+                need(deny is not None, 'Camera disclosure changed before the local denial')
+                need(time.monotonic() < end, 'Camera permission observation deadline exceeded')
+                self.tap(deny)
+                return
+            time.sleep(.25)
+        raise ValueError('Home scan button did not reach actual Android camera permission')
 
     def launcher_component(self):
         value = self.shell('cmd', 'package', 'resolve-activity', '--brief',

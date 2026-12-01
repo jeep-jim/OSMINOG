@@ -1,8 +1,16 @@
 package black.mouse.home
 
 import android.content.Intent
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.inspector.WindowInspector
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -15,6 +23,7 @@ import androidx.test.uiautomator.StaleObjectException
 import black.mouse.home.vault.LocalPasswordVault
 import black.mouse.home.vault.SiteLogin
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Before
@@ -89,7 +98,39 @@ class HomeNativeTest {
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
     }
-    private fun address(url: String) {
+    @Suppress("DEPRECATION")
+    private fun captureSystemBarAppearance(theme: String) {
+        val activity = requireNotNull(resumedActivity())
+        val record = JSONObject().put("requestedTheme", theme).put("sdk", Build.VERSION.SDK_INT)
+        fun windowValues(window: Window) = JSONObject()
+            .put("legacySystemUiVisibility", window.decorView.systemUiVisibility)
+            .put("windowFlags", window.attributes.flags)
+            .put("shown", window.decorView.isShown)
+            .put("focused", window.decorView.hasWindowFocus())
+            .put("statusBarColor", window.statusBarColor).put("navigationBarColor", window.navigationBarColor)
+            .put("navigationBarContrastEnforced", if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced else JSONObject.NULL)
+            .put("systemBarsAppearance", if (Build.VERSION.SDK_INT >= 30)
+                window.insetsController?.systemBarsAppearance ?: JSONObject.NULL else JSONObject.NULL)
+        fun descendants(view: View): Sequence<View> = sequence {
+            yield(view)
+            if (view is ViewGroup) for (index in 0 until view.childCount) yieldAll(descendants(view.getChildAt(index)))
+        }
+        instrumentation.runOnMainSync {
+            record.put("appTheme", activity.home.theme).put("systemUiMode", activity.resources.configuration.uiMode)
+                .put("main", windowValues(activity.window))
+            val sheets = JSONArray()
+            if (Build.VERSION.SDK_INT >= 30) {
+                val roots = WindowInspector.getGlobalWindowViews().filter { it.isShown }
+                record.put("visibleProcessWindowRoots", roots.size)
+                roots.asSequence().flatMap { descendants(it) }.filterIsInstance<DialogWindowProvider>()
+                    .map { it.window }.distinct().filter { it !== activity.window && it.decorView.isShown }
+                    .forEach { sheets.put(windowValues(it)) }
+            }
+            record.put("visibleSheets", sheets)
+        }
+        File(evidence, "09-theme-$theme-bars.json").writeText(record.toString())
+    }
+    private fun address(url: String, captureKeyboard: Boolean = false) {
         val field = node("home_address")
         field.click()
         val editable = if (field.className == "android.widget.EditText") field
@@ -97,6 +138,31 @@ class HomeNativeTest {
         requireNotNull(editable) { "Address must expose an editable text field" }.text = url
         assertTrue("The focused address must contain the owner's exact input before submission",
             device.wait(Until.hasObject(By.res("home_address").clazz("android.widget.EditText").focused(true).text(url)), 15000))
+        if (captureKeyboard) {
+            val activity = requireNotNull(resumedActivity())
+            var keyboardInset = 0
+            eventually("The real Android keyboard must be visible for address-entry evidence") {
+                var visible = false
+                instrumentation.runOnMainSync {
+                    val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+                    keyboardInset = insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+                    visible = insets?.isVisible(WindowInsetsCompat.Type.ime()) == true && keyboardInset > 0
+                }
+                visible
+            }
+            assertTrue("The floating Burrow must hide while the keyboard is open",
+                device.wait(Until.gone(By.res("home_burrow")), 5000))
+            val toolbar = node("home_toolbar").visibleBounds
+            val density = context.resources.displayMetrics.density
+            val keyboardTop = device.displayHeight - keyboardInset
+            assertTrue("Address entry must retain the single compact top row", toolbar.height() <= 56f * density + 2)
+            assertTrue("The address row must remain fully above the Android keyboard", toolbar.bottom <= keyboardTop)
+            screenshot("01b-address-keyboard")
+            File(evidence, "01b-address-keyboard.json").writeText(JSONObject()
+                .put("nativeImeVisible", true).put("focusedEditableAddress", true).put("burrowHidden", true)
+                .put("toolbarPx", toolbar.height()).put("toolbarDp", toolbar.height() / density)
+                .put("keyboardInsetPx", keyboardInset).put("keyboardTopPx", keyboardTop).toString())
+        }
         val open = device.wait(Until.findObject(By.res("home_reload")
             .hasDescendant(By.desc(Regex("^(Open|Открыть)$").toPattern()))), 15000)
             ?: error("Focused address must expose the native Open action")
@@ -125,7 +191,7 @@ class HomeNativeTest {
 
     @Test fun test01DailyNavigationAndNorka() {
         screenshot("01-new-window")
-        address(fixture.url("/one"))
+        address(fixture.url("/one"), captureKeyboard = true)
         waitText("Mouse fixture first page")
         eventually("HTML accessibility coordinates must match the actual native content position") {
             runCatching {
@@ -234,6 +300,15 @@ class HomeNativeTest {
             ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("dumpsys window windows")).use { input ->
                 File(evidence, "09-theme-$theme-windows.txt").outputStream().use { output -> input.copyTo(output) }
             }
+            ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("dumpsys window displays")).use { input ->
+                File(evidence, "09-theme-$theme-displays.txt").outputStream().use { output -> input.copyTo(output) }
+            }
+            if (theme == "dark") {
+                ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("dumpsys activity service com.android.systemui/.SystemUIService")).use { input ->
+                    File(evidence, "09-theme-dark-systemui.txt").outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+            captureSystemBarAppearance(theme)
             assertEquals(theme, context.getSharedPreferences("mouse-home-preferences", 0).getString("theme", null))
             device.pressBack()
         }
