@@ -1,0 +1,30 @@
+import org.gradle.api.GradleException
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+// CI transport for the same pinned dependencies; ordinary project repositories
+// remain unchanged. Google documents this Maven Central mirror at:
+// https://docs.cloud.google.com/docs/buildpacks/java
+if (System.getenv('CI') != 'true' || System.getenv('GITHUB_ACTIONS') != 'true'
+        || System.getenv('GITHUB_REPOSITORY') != 'jeep-jim/OSMINOG') {
+    throw new GradleException('Mouse50 repository transport is restricted to its GitHub CI')
+}
+
+def centralUrls = ['https://repo.maven.apache.org/maven2',
+                   'https://repo.maven.apache.org/maven2/'] as Set
+def centralMirror = new URI('https://maven-central.storage-download.googleapis.com/maven2/')
+
+// Both owned settings files declare their repositories before project plugins
+// resolve. Keep google(), the Plugin Portal and FAIL_ON_PROJECT_REPOS intact.
+gradle.settingsEvaluated { settings ->
+    [pluginManagement: settings.pluginManagement.repositories,
+     dependencyResolutionManagement: settings.dependencyResolutionManagement.repositories].each { scope, repositories ->
+        def matches = repositories.withType(MavenArtifactRepository).findAll { repository ->
+            centralUrls.contains(repository.url.toString())
+        }
+        if (matches.size() != 1) {
+            throw new GradleException('Mouse50 CI expected one exact Maven Central repository in ' + scope)
+        }
+        matches.iterator().next().setUrl(centralMirror)
+        logger.lifecycle('Mouse50 CI uses the documented Maven Central mirror for ' + scope)
+    }
+}

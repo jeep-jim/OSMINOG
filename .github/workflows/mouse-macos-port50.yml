@@ -57,12 +57,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: '8.11.1'}
+        with:
+          gradle-version: '8.11.1'
+          cache-read-only: ${{ github.ref != 'refs/heads/mouse/port50-easy-connect' }}
       - name: Prepare pinned Android SDK
         run: '"${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
       - name: Compile actual unsigned companion and execute protocol tests
         working-directory: desktop/port-companion/android
-        run: gradle --no-daemon protocolTest :app:assembleRelease
+        run: gradle --no-daemon --info --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" protocolTest :app:assembleRelease
       - name: Verify real package metadata and Android signing oracle
         env:
           MOUSE_PORT_REQUIRE_APKSIGNER: '1'
@@ -104,7 +106,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: '8.11.1'}
+        with:
+          gradle-version: '8.11.1'
+          cache-read-only: ${{ github.ref != 'refs/heads/mouse/port50-easy-connect' }}
       - uses: actions/download-artifact@v4
         with:
           name: mouse-port-companion
@@ -162,7 +166,7 @@ jobs:
           printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n mouse650 -k 'system-images;android-35;google_apis;x86_64' --device pixel_5 -p "$ANDROID_AVD_HOME/mouse650.avd"
           test -f "$ANDROID_AVD_HOME/mouse650.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds
-          gradle --no-daemon -p tools/mouse649-android-fixture :app:assembleDebug :readback:assembleDebug
+          gradle --no-daemon --info --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" -p tools/mouse649-android-fixture :app:assembleDebug :readback:assembleDebug
       - name: Verify scrcpy screen-off control, then real49 to50 companion upgrade and native permissions
         env:
           ANDROID_AVD_HOME: ${{ runner.temp }}/mouse50-avd

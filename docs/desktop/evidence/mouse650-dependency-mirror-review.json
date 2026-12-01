@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-01",
+  "scope": "Two public dependency POM files independently downloaded from the original Maven Central and its Google-hosted mirror; not a complete dependency audit or native build acceptance.",
+  "documentation": [
+    "https://docs.cloud.google.com/docs/buildpacks/java",
+    "https://github.com/gradle/actions/blob/v4/setup-gradle/action.yml"
+  ],
+  "files": [
+    {
+      "path": "org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.0/kotlin-stdlib-jdk8-2.1.0.pom",
+      "original": {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.0/kotlin-stdlib-jdk8-2.1.0.pom",
+        "httpStatus": 200,
+        "bytes": 1578,
+        "sha256": "e762b8c45690ae8a6a35df584f54be9c9da65885e61a905426aeafca5937e1ce"
+      },
+      "mirror": {
+        "url": "https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.0/kotlin-stdlib-jdk8-2.1.0.pom",
+        "httpStatus": 200,
+        "bytes": 1578,
+        "sha256": "e762b8c45690ae8a6a35df584f54be9c9da65885e61a905426aeafca5937e1ce"
+      },
+      "identicalSizeAndSHA256": true
+    },
+    {
+      "path": "org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom",
+      "original": {
+        "url": "https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom",
+        "httpStatus": 200,
+        "bytes": 5236,
+        "sha256": "dfbfd6ffe2a784ca9817c46365aa7f8a578320b805bde39d6f55a0b09d8aa8ca"
+      },
+      "mirror": {
+        "url": "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom",
+        "httpStatus": 200,
+        "bytes": 5236,
+        "sha256": "dfbfd6ffe2a784ca9817c46365aa7f8a578320b805bde39d6f55a0b09d8aa8ca"
+      },
+      "identicalSizeAndSHA256": true
+    }
+  ],
+  "fullAcceptance": false,
+  "physicalPhoneVerified": false
+}
