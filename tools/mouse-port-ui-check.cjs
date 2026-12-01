@@ -489,7 +489,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.port-connect-progress li[data-phase=active]').getAttribute('data-port-step'),'screen');
       await record('ordinary-QR-image-and-real-progress-both-themes',{themeColors});
       await page.evaluate(()=>fixture.startLAN(true));
-      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&document.querySelector('.port-pane')?.dataset.controlled==='true');
+      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&document.querySelector('.port-pane')?.dataset.controlled==='true'&&!document.querySelector('#port-dialog').open);
       const painted=await page.locator('.port-android-video').evaluate(node=>[...node.getContext('2d').getImageData(60,80,1,1).data]);
       assert.ok(painted[1]>painted[0]&&painted[3]===255);
       await page.mouse.move(0,0); await page.evaluate(()=>document.activeElement?.blur());
@@ -624,7 +624,7 @@ const server = http.createServer((req, res) => {
       assert.doesNotMatch(await page.locator('.port-source-error').textContent(), /Error invoking remote/);
       await record('Mac-window-source-failure-is-localized-and-isolated', {});
       await fresh(); await open(); await page.locator('.port-source-choice').click();
-      await page.waitForFunction(() => fixture.ui.sessions.get('port-owned')?.status === 'live');
+      await page.waitForFunction(() => fixture.ui.sessions.get('port-owned')?.status === 'live' && !document.querySelector('#port-dialog').open);
       assert.equal(await page.locator('.port-phone-navigation').isVisible(), false);
       assert.equal(await page.locator('.port-pane-head,.port-pane-bottom').count(), 0);
       await page.locator('.port-media').hover(); await page.locator('.port-more').click();
@@ -647,7 +647,7 @@ const server = http.createServer((req, res) => {
       await record('stopped-pane-keeps-native-error-and-offers-reconnect', {});
       await fresh(); await page.locator('#port-button').click();
       await page.evaluate(() => fixture.startLAN());
-      await page.waitForFunction(() => fixture.ui.sessions.get('port-owned')?.status === 'live');
+      await page.waitForFunction(() => fixture.ui.sessions.get('port-owned')?.status === 'live' && !document.querySelector('#port-dialog').open);
       assert.equal(await page.evaluate(() => fixture.ui.sessions.get('port-owned').info.adapter), 'android-lan');
       assert.deepEqual(await page.locator('.port-android-video').evaluate(node => [node.width, node.height]), [120, 160]);
       const painted = await page.locator('.port-android-video').evaluate(node => [...node.getContext('2d').getImageData(60, 80, 1, 1).data]);
