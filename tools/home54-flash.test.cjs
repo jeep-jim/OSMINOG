@@ -38,7 +38,7 @@ test('Android carries the exact desktop crypto and transfer protocol, with an au
   assert.equal(item.sha256,hash(fs.readFileSync(path.join(root,item.source))));assert.equal(item.packagedSha256||item.sha256,hash(fs.readFileSync(path.join(assets,name))));
  }
  for(const name of ['transfer.js','crypto.js'])assert.deepEqual(fs.readFileSync(path.join(assets,name)),fs.readFileSync(path.join(root,proof.files[name].source)));
- const activity=fs.readFileSync(path.join(root,'desktop/home-android/app/src/main/java/black/mouse/home/flash/FlashActivity.kt'),'utf8');
+ const activity=fs.readFileSync(path.join(root,'desktop/home-android/app/src/main/java/black/mouse/home/flash/FlashRuntime.kt'),'utf8');
  assert.match(activity,/connect-src 'none'/);assert.match(activity,/allowFileAccess = false; allowContentAccess = false/);assert.match(activity,/shouldOverrideUrlLoading[\s\S]*?Boolean = true/);assert.match(activity,/WebView\.setWebContentsDebuggingEnabled\(BuildConfig\.DEBUG\)/);
  const flash=fs.readFileSync(path.join(assets,'flash.js'),'utf8');assert.match(flash,/typ relay/);assert.match(flash,/directCandidatePair/);assert.match(flash,/Подтвердить|Подтвердите/);
 });
