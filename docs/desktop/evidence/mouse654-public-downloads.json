@@ -1,0 +1,497 @@
+{
+  "schema": "mouse-home54-website/v1",
+  "startedAt": "2026-12-01T14:00:51.548927Z",
+  "passed": true,
+  "stage": "complete",
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false,
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://mouse.black/downloads.json",
+      "startedAt": "2026-12-01T14:00:51.550289Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://mouse.black/downloads.json",
+      "headers": {
+        "Content-Type": "application/json",
+        "Content-Length": "1000",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed052-3e8\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:06 GMT"
+      },
+      "size": 1000,
+      "sha256": "4f48dc5f772a771e088c3b497cc865acf5fad03791d7cc5d09685bde827d238f"
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/8ea2da128da815ec9a4a9a0479e2d9256122f293/channels/mouse/macos-arm64.json",
+      "startedAt": "2026-12-01T14:00:56.543312Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/8ea2da128da815ec9a4a9a0479e2d9256122f293/channels/mouse/macos-arm64.json",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "503",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "max-age=300",
+        "ETag": "\"d98fa2cae3beabc7641bf20d3b1e9af8b19b3df4d036c4b040d51008b3a634ff\""
+      },
+      "size": 503,
+      "sha256": "ae760c1bbf56b351381baf7e0c39c3dee9417ce2195043dae691cf3539d391d8"
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/8ea2da128da815ec9a4a9a0479e2d9256122f293/platforms/windows/mouse-x64/latest.json",
+      "startedAt": "2026-12-01T14:00:59.844941Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/8ea2da128da815ec9a4a9a0479e2d9256122f293/platforms/windows/mouse-x64/latest.json",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "368",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "max-age=300",
+        "ETag": "\"e962887c7d175fa7c796737831fdb1cd0b222f6b55fa415256118b6b50c1ce89\""
+      },
+      "size": 368,
+      "sha256": "41d342f51dbb1d3394580ca8fe3133b858bd5db4277da6b5635956b4e4e50aef"
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/8ea2da128da815ec9a4a9a0479e2d9256122f293/platforms/linux/mouse-x64/latest.json",
+      "startedAt": "2026-12-01T14:01:02.993092Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/8ea2da128da815ec9a4a9a0479e2d9256122f293/platforms/linux/mouse-x64/latest.json",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "945",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "max-age=300",
+        "ETag": "\"d6debe5f8aa08a0438172b7b4305d22bc0d93a8cc9a086d2e01f3897827a45a8\""
+      },
+      "size": 945,
+      "sha256": "9050339d31fcfee0a4af3a40c08e75ce73932603e3c003ba13f0d273ee292306"
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/home-android.json?mouse54=1796133666069408891",
+      "startedAt": "2026-12-01T14:01:06.069689Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/home-android.json?mouse54=1796133666069408891",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "1352",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "max-age=300",
+        "ETag": "\"9099144fcfaad6773c42708a4350cdedcd0efd4b314a2b91e175127fd8a16a58\""
+      },
+      "size": 1352,
+      "sha256": "015cca0f195d6d05ba574ee04b33e2e3751bfaad1eaf6a5cc91fa8af8fabc5c8"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/mouse-home-android-v6.0.54",
+      "startedAt": "2026-12-01T14:01:09.353921Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/mouse-home-android-v6.0.54",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "10264",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"759750d97cc0465c279291fc5248bd59c250adc7398c83bfc39c38fa4835470c\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:47:49 GMT"
+      },
+      "size": 10264,
+      "sha256": "759750d97cc0465c279291fc5248bd59c250adc7398c83bfc39c38fa4835470c"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/tags/mouse-home-android-v6.0.54",
+      "startedAt": "2026-12-01T14:01:12.537738Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/tags/mouse-home-android-v6.0.54",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": "421",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=60, s-maxage=60",
+        "ETag": "W/\"f1120434ea96b121896659e47727bbcee2ab4d5a8f2bca41ce3162fd1b5f7447\"",
+        "Last-Modified": "Wed, 18 Nov 2026 21:13:27 GMT"
+      },
+      "size": 421,
+      "sha256": "f1120434ea96b121896659e47727bbcee2ab4d5a8f2bca41ce3162fd1b5f7447"
+    },
+    {
+      "method": "GET",
+      "url": "https://mouse.black/downloads.json?mouse54=1796133675629836412",
+      "startedAt": "2026-12-01T14:01:15.630380Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://mouse.black/downloads.json?mouse54=1796133675629836412",
+      "headers": {
+        "Content-Type": "application/json",
+        "Content-Length": "1000",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed052-3e8\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:06 GMT"
+      },
+      "size": 1000,
+      "sha256": "4f48dc5f772a771e088c3b497cc865acf5fad03791d7cc5d09685bde827d238f"
+    },
+    {
+      "method": "GET",
+      "url": "https://mouse.black/downloads-current.js",
+      "startedAt": "2026-12-01T14:01:19.080049Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://mouse.black/downloads-current.js",
+      "headers": {
+        "Content-Type": "application/javascript",
+        "Content-Length": "1032",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed052-408\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:06 GMT"
+      },
+      "size": 1032,
+      "sha256": "d69374143fad4f62cfd68b1587705830de470c9fa4d7c9ddd031dc3c1623d34f"
+    },
+    {
+      "method": "GET",
+      "url": "https://mouse.black/ru/",
+      "startedAt": "2026-12-01T14:01:22.287525Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://mouse.black/ru/",
+      "headers": {
+        "Content-Type": "text/html",
+        "Content-Length": "60822",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed052-ed96\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:06 GMT"
+      },
+      "size": 60822,
+      "sha256": "d882070e840a89986cbbe3eef28a35d0dcd3a0a7fa24529ff96b7b0b2dc26aad"
+    },
+    {
+      "method": "GET",
+      "url": "https://mouse.black/en/",
+      "startedAt": "2026-12-01T14:01:25.843884Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://mouse.black/en/",
+      "headers": {
+        "Content-Type": "text/html",
+        "Content-Length": "56910",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed052-de4e\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:06 GMT"
+      },
+      "size": 56910,
+      "sha256": "4c900865ab95ff15a8e92cb432a6cfc1387f51baf0ee46a5e080c76e50e02e23"
+    },
+    {
+      "method": "HEAD",
+      "url": "https://mouse.black/downloads/Mouse-Home-6.0.54-Android.apk",
+      "startedAt": "2026-12-01T14:01:30.774702Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://mouse.black/downloads/Mouse-Home-6.0.54-Android.apk",
+      "headers": {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "268952411",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed051-1007e35b\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:05 GMT"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "https://mouse.black/downloads/Mouse-Home-6.0.54-Android.apk",
+      "startedAt": "2026-12-01T14:01:33.991699Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://mouse.black/downloads/Mouse-Home-6.0.54-Android.apk",
+      "headers": {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "268952411",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed051-1007e35b\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:05 GMT"
+      },
+      "size": 268952411,
+      "sha256": "3cbc315138acf33707fd6f40085e0da4f45266234707a9eae8e5a1e58d9a9652"
+    },
+    {
+      "method": "GET",
+      "url": "https://mouse.black/downloads/Mouse-Home-6.0.54-Android.apk",
+      "startedAt": "2026-12-01T14:01:52.460702Z",
+      "anonymous": true,
+      "requestedRange": "bytes=0-15",
+      "status": 206,
+      "finalUrl": "https://mouse.black/downloads/Mouse-Home-6.0.54-Android.apk",
+      "headers": {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "16",
+        "Content-Range": "bytes 0-15/268952411",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed051-1007e35b\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:05 GMT"
+      },
+      "size": 16,
+      "sha256": "e3236c185b520e179d360803f6fa3940d16d59321fc8d91836ed7eeb3a61f412"
+    },
+    {
+      "method": "GET",
+      "url": "https://mouse.black/downloads/Mouse-Home-6.0.54-Android.apk",
+      "startedAt": "2026-12-01T14:01:55.613804Z",
+      "anonymous": true,
+      "requestedRange": "bytes=-16",
+      "status": 206,
+      "finalUrl": "https://mouse.black/downloads/Mouse-Home-6.0.54-Android.apk",
+      "headers": {
+        "Content-Type": "application/octet-stream",
+        "Content-Length": "16",
+        "Content-Range": "bytes 268952395-268952410/268952411",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed051-1007e35b\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:05 GMT"
+      },
+      "size": 16,
+      "sha256": "f4128a59706df69d06f78deef30c68394678be82610b892e30230b42e46c0c97"
+    },
+    {
+      "method": "GET",
+      "url": "https://mouse.black/downloads.json",
+      "startedAt": "2026-12-01T14:01:58.893922Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://mouse.black/downloads.json",
+      "headers": {
+        "Content-Type": "application/json",
+        "Content-Length": "1000",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-cache",
+        "ETag": "\"6b0ed052-3e8\"",
+        "Last-Modified": "Tue, 01 Dec 2026 13:49:06 GMT"
+      },
+      "size": 1000,
+      "sha256": "4f48dc5f772a771e088c3b497cc865acf5fad03791d7cc5d09685bde827d238f"
+    },
+    {
+      "method": "GET",
+      "url": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/home-android.json?mouse54=1796133722074342204",
+      "startedAt": "2026-12-01T14:02:02.074385Z",
+      "anonymous": true,
+      "status": 200,
+      "finalUrl": "https://raw.githubusercontent.com/jeep-jim/OSMINOG-Releases/main/channels/mouse/home-android.json?mouse54=1796133722074342204",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Length": "1352",
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "max-age=300",
+        "ETag": "\"9099144fcfaad6773c42708a4350cdedcd0efd4b314a2b91e175127fd8a16a58\""
+      },
+      "size": 1352,
+      "sha256": "015cca0f195d6d05ba574ee04b33e2e3751bfaad1eaf6a5cc91fa8af8fabc5c8"
+    }
+  ],
+  "desktopBefore": {
+    "macos": {
+      "platform": "macos",
+      "version": "6.0.52",
+      "filename": "Mouse-Browser-6.0.52-mac-arm64.dmg",
+      "url": "/downloads/Mouse-Browser-6.0.52-mac-arm64.dmg",
+      "size": 146938734,
+      "sha256": "56892cc67a6469a74a2146286fea9768fc22da4fc58820e2d2fa00ddaa48bca4"
+    },
+    "windows": {
+      "platform": "windows",
+      "version": "6.0.46",
+      "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+      "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+      "size": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+    },
+    "linux": {
+      "platform": "linux",
+      "version": "6.0.42",
+      "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "size": 128892006,
+      "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+    }
+  },
+  "expected": {
+    "platform": "android",
+    "version": "6.0.54",
+    "filename": "Mouse-Home-6.0.54-Android.apk",
+    "url": "/downloads/Mouse-Home-6.0.54-Android.apk",
+    "size": 268952411,
+    "sha256": "3cbc315138acf33707fd6f40085e0da4f45266234707a9eae8e5a1e58d9a9652"
+  },
+  "source": {
+    "sha": "0318f22d660b846592a448e27193a409a1b71c9b",
+    "run": 46657507183,
+    "attempt": 1
+  },
+  "publisher": {
+    "sha": "22ca006ed47f192a21092d43af68b5d69247cf6d",
+    "run": 46659462999,
+    "attempt": 1,
+    "artifact": 15493708614
+  },
+  "signerSha256FromImmutableVerification": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+  "desktopBaselineFeedCommit": "8ea2da128da815ec9a4a9a0479e2d9256122f293",
+  "release": {
+    "id": 464842592,
+    "tag": "mouse-home-android-v6.0.54",
+    "publishedAt": "2026-12-01T13:47:49Z",
+    "verificationAssetDigestBound": true,
+    "feedCommit": "048ce903eb08d7442f7e515aae497e2559a936b1"
+  },
+  "catalogPolls": [
+    {
+      "attempt": 1,
+      "startedAt": "2026-12-01T14:01:15.629779Z",
+      "state": "exact"
+    }
+  ],
+  "cards": {
+    "ru": {
+      "href": "/downloads/Mouse-Home-6.0.54-Android.apk",
+      "download": "Mouse-Home-6.0.54-Android.apk",
+      "version": "6.0.54",
+      "size": 60822,
+      "sha256": "d882070e840a89986cbbe3eef28a35d0dcd3a0a7fa24529ff96b7b0b2dc26aad"
+    },
+    "en": {
+      "href": "/downloads/Mouse-Home-6.0.54-Android.apk",
+      "download": "Mouse-Home-6.0.54-Android.apk",
+      "version": "6.0.54",
+      "size": 56910,
+      "sha256": "4c900865ab95ff15a8e92cb432a6cfc1387f51baf0ee46a5e080c76e50e02e23"
+    }
+  },
+  "apk": {
+    "size": 268952411,
+    "sha256": "3cbc315138acf33707fd6f40085e0da4f45266234707a9eae8e5a1e58d9a9652",
+    "seconds": 18.469,
+    "fullGets": 1,
+    "headVerified": true,
+    "prefixAndSuffixRangesVerified": true,
+    "sameDomainNoRedirect": true
+  },
+  "desktopAfter": {
+    "macos": {
+      "platform": "macos",
+      "version": "6.0.52",
+      "filename": "Mouse-Browser-6.0.52-mac-arm64.dmg",
+      "url": "/downloads/Mouse-Browser-6.0.52-mac-arm64.dmg",
+      "size": 146938734,
+      "sha256": "56892cc67a6469a74a2146286fea9768fc22da4fc58820e2d2fa00ddaa48bca4"
+    },
+    "windows": {
+      "platform": "windows",
+      "version": "6.0.46",
+      "filename": "Mouse-Browser-6.0.46-Windows-x64.exe",
+      "url": "/downloads/Mouse-Browser-6.0.46-Windows-x64.exe",
+      "size": 114883735,
+      "sha256": "28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808"
+    },
+    "linux": {
+      "platform": "linux",
+      "version": "6.0.42",
+      "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "size": 128892006,
+      "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+    }
+  },
+  "desktopInstallerRequests": 0,
+  "publicationOperations": 0,
+  "actualSignedApkEmulatorVerified": true,
+  "finishedAt": "2026-12-01T14:02:05.306733Z",
+  "evidence": {
+    "SHA256SUMS.txt": {
+      "size": 272,
+      "sha256": "604a95de34daa928605958b9beed0327cc1320295ea29444cfaed8dc7bea5fde"
+    },
+    "catalog-after.json": {
+      "size": 1000,
+      "sha256": "4f48dc5f772a771e088c3b497cc865acf5fad03791d7cc5d09685bde827d238f"
+    },
+    "catalog-before.json": {
+      "size": 1000,
+      "sha256": "4f48dc5f772a771e088c3b497cc865acf5fad03791d7cc5d09685bde827d238f"
+    },
+    "catalog-matched.json": {
+      "size": 1233,
+      "sha256": "8c0914ae5f2033b2f40d38cef2112f54ab4a77c455ecb33ae258c3e7d733459f"
+    },
+    "catalog-poll-01.json": {
+      "size": 1000,
+      "sha256": "4f48dc5f772a771e088c3b497cc865acf5fad03791d7cc5d09685bde827d238f"
+    },
+    "desktop-parent-linux.json": {
+      "size": 945,
+      "sha256": "9050339d31fcfee0a4af3a40c08e75ce73932603e3c003ba13f0d273ee292306"
+    },
+    "desktop-parent-macos.json": {
+      "size": 503,
+      "sha256": "ae760c1bbf56b351381baf7e0c39c3dee9417ce2195043dae691cf3539d391d8"
+    },
+    "desktop-parent-windows.json": {
+      "size": 368,
+      "sha256": "41d342f51dbb1d3394580ca8fe3133b858bd5db4277da6b5635956b4e4e50aef"
+    },
+    "downloads-current.js": {
+      "size": 1032,
+      "sha256": "d69374143fad4f62cfd68b1587705830de470c9fa4d7c9ddd031dc3c1623d34f"
+    },
+    "en.html": {
+      "size": 56910,
+      "sha256": "4c900865ab95ff15a8e92cb432a6cfc1387f51baf0ee46a5e080c76e50e02e23"
+    },
+    "feed.json": {
+      "size": 1352,
+      "sha256": "015cca0f195d6d05ba574ee04b33e2e3751bfaad1eaf6a5cc91fa8af8fabc5c8"
+    },
+    "publisher-receipt.json": {
+      "size": 3883,
+      "sha256": "bf341ecf961889ec69d8b3c895783b13b2c154bae1cb2296f12d56de3a904725"
+    },
+    "release.json": {
+      "size": 10264,
+      "sha256": "759750d97cc0465c279291fc5248bd59c250adc7398c83bfc39c38fa4835470c"
+    },
+    "reviewed-pin.json": {
+      "size": 17567,
+      "sha256": "f5d93770b92692571c366cacd7629cb5d80774cba8c9f9124e73585b2ed9319c"
+    },
+    "ru.html": {
+      "size": 60822,
+      "sha256": "d882070e840a89986cbbe3eef28a35d0dcd3a0a7fa24529ff96b7b0b2dc26aad"
+    },
+    "tag.json": {
+      "size": 421,
+      "sha256": "f1120434ea96b121896659e47727bbcee2ab4d5a8f2bca41ce3162fd1b5f7447"
+    },
+    "verification.json": {
+      "size": 17408,
+      "sha256": "5f6d3e57b1b54551a065fb7cc9a83d1f14f30f5bdce0eebe50dab37b915fedee"
+    }
+  }
+}

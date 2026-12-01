@@ -1,0 +1,48 @@
+{
+  "schema": "mouse-home54-publication/v1",
+  "source": "0318f22d660b846592a448e27193a409a1b71c9b",
+  "publisher": "22ca006ed47f192a21092d43af68b5d69247cf6d",
+  "files": {
+    "verification.json": {
+      "size": 17408,
+      "sha256": "5f6d3e57b1b54551a065fb7cc9a83d1f14f30f5bdce0eebe50dab37b915fedee"
+    },
+    "Mouse-Home-6.0.54-Android.apk": {
+      "size": 268952411,
+      "sha256": "3cbc315138acf33707fd6f40085e0da4f45266234707a9eae8e5a1e58d9a9652"
+    },
+    "mouse-home54-evidence.zip": {
+      "size": 8677904,
+      "sha256": "bfd6120b9a9cf23d968c4b946abe26fd92b6d0f5ef6c7f2f0bd9730af0abbf3f"
+    },
+    "SHA256SUMS.txt": {
+      "size": 272,
+      "sha256": "604a95de34daa928605958b9beed0327cc1320295ea29444cfaed8dc7bea5fde"
+    }
+  },
+  "published": true,
+  "feedAdvanced": false,
+  "releaseId": 464842592,
+  "publicReadback": {
+    "Mouse-Home-6.0.54-Android.apk": {
+      "size": 268952411,
+      "sha256": "3cbc315138acf33707fd6f40085e0da4f45266234707a9eae8e5a1e58d9a9652",
+      "anonymousFullGet": true
+    },
+    "mouse-home54-evidence.zip": {
+      "size": 8677904,
+      "sha256": "bfd6120b9a9cf23d968c4b946abe26fd92b6d0f5ef6c7f2f0bd9730af0abbf3f",
+      "anonymousFullGet": true
+    },
+    "SHA256SUMS.txt": {
+      "size": 272,
+      "sha256": "604a95de34daa928605958b9beed0327cc1320295ea29444cfaed8dc7bea5fde",
+      "anonymousFullGet": true
+    },
+    "verification.json": {
+      "size": 17408,
+      "sha256": "5f6d3e57b1b54551a065fb7cc9a83d1f14f30f5bdce0eebe50dab37b915fedee",
+      "anonymousFullGet": true
+    }
+  }
+}

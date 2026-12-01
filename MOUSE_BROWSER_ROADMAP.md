@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Самостоятельный Android Home54 в реализации.** Дом Мауса53 опубликован для теста; каналы Mac52/Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Android Home54 опубликован на mouse.black; полная загрузка PASS.** Дом Мауса53 — тест Port; каналы Mac52/Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,11 +20,11 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## В работе54 — самостоятельный Android Home
+## Тестовый54 — самостоятельный Android Home
 
 [Задание54](docs/desktop/2026-12-01-mouse654-android-home.md): ежедневные сайты; адрес/поиск, окна, новая страница как наПК, Норка снизу с той же геометрией; один логотип. Светлая/тёмная/системная темы и инкогнито обязательны. Комнаты/окна/Дом — термины продукта. Пароли сайтов локально по MouseID, тот же пароль аккаунта или настоящая биометрия; отдельный новый master/recovery onboarding отменён. Старые desktop vault сохраняются. Sync и прямой Flash совместимы сПК; переносится фактический desktop matcher/list updates. PWA-модель заложена, магазин позже. Взаимный показ только с согласия владельцев; TURN/file/media relay запрещён.
 
-Android `desktop/home-android`: Kotlin/Compose/GeckoView, `black.mouse.home`6.0.54/code654/min26. Прежний Port/per-Mac signer сохранён; standalone — постоянный signer. Ветка`mouse/home-android54`; source19/1d4fd62/run46655139922: build/exact3 ABI PASS; Home6/restart/credentials3/Flash3/download PASS. Upload filename AX stale при верном PNG; source20 добавляет live-status fixture. Theme Window flags правильны, launcher tint требует телефона. Production frozen18. Сайт PR239/run46646094012 SUCCESS; publisher5f81af8/template24PASS. Подпись/публикация ещё не выполнены; physical=false. Flash foreground без process-death resume; показ Дома позже.
+Android `desktop/home-android`: Kotlin/Compose/GeckoView, `black.mouse.home`6.0.54/code654/min26. Port сохранён отдельно. Source0318f22/run46657507183 SUCCESS: build/exact3 ABI, Home6/restart/credentials3/files2/Flash3. Signed268952411B/SHA3cbc3151…a9652; release464842592. Publisher22ca006/run46659462999 прошёл signed smoke, завершился FAIL после feed048ce903 на raw-readback wait. Read-only reconciliation и [GET/HEAD/Range сайта](docs/desktop/evidence/mouse654-public-downloads.json) PASS; original FAIL сохранён. История/полные SHA — в задании54. Physical/fullAcceptance=false; биометрия и launcher tint требуют телефона. Flash foreground без process-death resume; показ Дома позже.
 
 ## Тестовый53 — Дом Мауса
 
