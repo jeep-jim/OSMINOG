@@ -31,3 +31,11 @@
 Сборка50 обязана пройти реальные Android/scrcpy/WebRTC gates, Mac UI и обновление опубликованного49→50 с сохранением тестового профиля. Публикация потребует точных source/run/artifact хэшей, независимого evidence reader, Mouse ID/Flash/STUN и полной публичной загрузки нового DMG. До получения этих результатов50 не опубликован и его работа не заявлена.
 
 `physicalPhoneVerified=false`, `fullAcceptance=false`: физический телефон владельца не доступен этому исполнителю. После публикации нужна проверка реального открытия TECNO; новое сообщение должно показывать точную стадию, если устройство не запускает передачу.
+
+### Предрелизная сверка
+
+Дополнительно воспроизведён отдельный Wi-Fi отказ: уже авторизованный транспорт с mDNS-именем не открывался, если discovery больше не возвращал его адрес для сохранения. Теперь только фиксированный `WIRELESS_ENDPOINT_UNAVAILABLE` позволяет продолжить явно выбранное действующее подключение без записи адреса. Несовпадение сохранённой личности, ошибка хранилища и отмена остаются отказами. Реальные adapter/loopback проверки покрывают пустой и ошибочный discovery, запрет push при mismatch/cancel. Это не объяснение USB-сбоя TECNO.
+
+Frontend watchdog больше не ждёт cleanup ACK от потенциально зависшего IPC. Регрессия удерживает одновременно `android-connect` и `capture-ended`, после срока ошибка и повтор всё равно доступны. Mac-window video монтируется перед compositor callback; Android canvas по-прежнему подтверждает кадр до открытия плитки.
+
+Первые browser-only проверки на Ubuntu24 не дошли до UI: Chromium отказал в создании sandbox, а прежний harness оставлял HTTPserver открытым после ошибки launch. Ошибка запуска теперь завершает проверку с failure receipt. Linux UI gate использует существующий `/opt/google/chrome/chrome-sandbox` по [официальной инструкции Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md), с обязательной проверкой setuid helper и включённым `chromiumSandbox:true`. Настройки защиты Ubuntu не изменяются. Пакет и обязательная Mac-проверка также сохраняют sandbox.

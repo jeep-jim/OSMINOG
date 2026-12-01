@@ -213,7 +213,17 @@ class AndroidPort extends EventEmitter {
       const list = await this._run(s, ['devices', '-l']);
       const selected = parseDevices(list.stdout).find(d => d.id === s.serial && d.authorized);
       if (!selected) throw fail('Разрешите этому Mac отладку на выбранном Android.', 'android-not-authorized');
-      if (selected.transport === 'wifi') { await this.wireless.rememberConnected(s.serial); this._assert(s); }
+      if (selected.transport === 'wifi') {
+        try { await this.wireless.rememberConnected(s.serial); }
+        catch (error) {
+          this._assert(s);
+          // The user selected an already authorized ADB transport. A missing
+          // discovery address prevents saving it, not using that transport.
+          // Identity, store and cancellation failures remain fatal.
+          if (error.code !== 'WIRELESS_ENDPOINT_UNAVAILABLE') throw error;
+        }
+        this._assert(s);
+      }
       this._stage(s, 'push');
       await this._run(s, ['push', tools.server, s.remote], {timeout: 20000});
       this._stage(s, 'forward');

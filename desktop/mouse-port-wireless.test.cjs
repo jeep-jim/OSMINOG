@@ -67,6 +67,19 @@ test('an already paired mDNS transport is remembered without enabling or reconne
   assert.equal(result.savedDevices[0].id, stableId('USB123'));
   assert.equal(f.state.commands.some(v => ['connect', 'disconnect', 'pair'].includes(v[0]) || v.includes('tcpip')), false);
 });
+test('missing mDNS metadata leaves saved addresses unchanged and preserves exact-service identity checks', async t => {
+  const f = await fixture(t), deviceId = 'adb-USB123-paired._adb-tls-connect._tcp';
+  f.state.devices.clear(); f.state.devices.set(deviceId, {serial: 'USB123', state: 'device', model: 'Pixel_9'});
+  f.state.mdns = ['adb-USB123-paired _adb-tls-connect._tcp 192.168.10.40:38882'];
+  await f.wireless.rememberConnected(deviceId);
+  const before = await fs.readFile(f.store, 'utf8'); f.state.mdns = []; f.state.commands.length = 0;
+  await assert.rejects(f.wireless.rememberConnected(deviceId), {code: 'WIRELESS_ENDPOINT_UNAVAILABLE'});
+  assert.equal(await fs.readFile(f.store, 'utf8'), before);
+  f.state.devices.get(deviceId).serial = 'DIFFERENT456';
+  await assert.rejects(f.wireless.rememberConnected(deviceId), {code: 'DEVICE_IDENTITY_MISMATCH'});
+  assert.equal(await fs.readFile(f.store, 'utf8'), before);
+  assert.equal(f.state.commands.some(v => ['connect', 'disconnect', 'pair'].includes(v[0]) || v.includes('tcpip')), false);
+});
 
 test('stale saved IP occupied by another authorized phone fails closed without changing saved identity', async t => {
   const f = await fixture(t), first = await f.wireless.prepareWireless('USB123');
@@ -122,7 +135,8 @@ test('a new capture cannot start before an already running stop finishes', async
   let endStop, discovery = 0;
   const a = new AndroidPort({resolveTools: async () => { discovery++; throw Error('stop gate reached'); }});
   a.stopPromise = new Promise(resolve => endStop = resolve);
-  const capture = a.connectDevice({deviceId: 'USB123', captureId: 'new'}); const rejected = assert.rejects(capture, /stop gate reached/);
+  const capture = a.connectDevice({deviceId: 'USB123', captureId: 'new'});
+  const rejected = assert.rejects(capture, error => error.code === 'android-preparing-failed' && error.failure.stage === 'preparing');
   await later(); assert.equal(discovery, 0); endStop(); await rejected; assert.equal(discovery, 1); await a.dispose();
 });
 test('replacement Wi-Fi attempt waits for canceled same-endpoint cleanup', async t => {

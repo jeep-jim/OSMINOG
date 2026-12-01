@@ -26,7 +26,7 @@ const fixtureScript = String.raw`
   const ownedH264 = Uint8Array.from(atob('AAAAAWdCwArZAgV5fARAAAADAEAAAAUjxImSAAAAAWjLg8sgAAABBgX//2bcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MTExIG1lPWhleCBzdWJtZT03IHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0xIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MiBsb29rYWhlYWRfdGhyZWFkcz0yIHNsaWNlZF90aHJlYWRzPTEgc2xpY2VzPTIgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0xMCBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmM9Y3JmIG1idHJlZT0wIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAABZYiEBK8RxwADccAATxZOTk5OTk5OuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvAAABZQUiIQErxHHAANxwABPFk5OTk5OTk666666666666666666666666666666668A='), value => value.charCodeAt(0));
   let count = 0, language = 'ru', captureMode = 'live', selectMode = 'live', pairingMode = 'live';
   let captureResolve = null, selectResolve = null, pairingResolve = null, sourceFailure = false, inputMode = 'live';
-  let directMode = 'live', pendingDirect = null;
+  let directMode = 'live', pendingDirect = null, endMode = 'live'; const pendingEnds = [];
   let androidDevices = [], savedDevices = [], wirelessMode = 'live', wirelessResolve = null;
   const pendingInputs = [];
   let state = {available: true, private: false, locked: false, sessions: [], pairing: {
@@ -109,7 +109,7 @@ const fixtureScript = String.raw`
         const deliver = () => {
           for (const packet of [{type: 'session', width: 120, height: 160}, {type: 'config', data: ownedH264}, {type: 'frame', data: ownedH264, keyFrame: true, pts: 0}].map((value, index) => ({...value, id: args.id, captureId: args.captureId, sequence: index + 1}))) for (const listener of videoListeners) listener(packet);
         };
-        if (action === 'android-connect' && directMode === 'waiting') pendingDirect = deliver;
+        if (action === 'android-connect' && ['waiting','blocked'].includes(directMode)) { pendingDirect = deliver; if (directMode === 'blocked') return new Promise(() => {}); }
         else setTimeout(deliver, 0);
         return {ok: true};
       }
@@ -143,6 +143,7 @@ const fixtureScript = String.raw`
       if (action === 'capture-ended') {
         const current = state.sessions.find(item => item.id === args.id && item.captureId === args.captureId);
         if (current) push({...state, sessions: state.sessions.map(item => item === current ? {...item, status: 'stopped', captureId: ''} : item)});
+        if (endMode === 'deferred') return new Promise(resolve => pendingEnds.push(resolve));
         return {ok: !!current};
       }
       if (action === 'disconnect') { push({...state, sessions: []}); return clone(state); }
@@ -169,6 +170,7 @@ const fixtureScript = String.raw`
     startLAN(input=false,captureId='lan-owned') { push({...state, lan: {available: true, status: 'ready', companion: {status: 'ready'}}, sessions: [{id: 'port-owned', captureId, adapter: 'android-lan', title: 'Owned Android LAN renderer', status: 'connecting', screenState:'streaming', phoneControl:{available:input,consent:input,enabled:input,locked:false,screenReady:true,needsScreenPermission:false}, capabilities: {video: true, input}, consents: {input}}]}); },
     updatePhone(patch) { push({...state,sessions:state.sessions.map(info=>({...info,...patch}))}); },
     setInputMode(value) { inputMode=value; }, resolveInput() { pendingInputs.shift()?.resolve({ok:true}); }, get pendingInputs() { return pendingInputs.length; },
+    setEndMode(value) { endMode = value; }, resolveEnds() { pendingEnds.splice(0).forEach(resolve => resolve({ok:true})); }, get pendingEnds() { return pendingEnds.length; },
     setDirectMode(value) { directMode = value; }, deliverDirect() { pendingDirect?.(); pendingDirect = null; }, get pendingDirect() { return !!pendingDirect; },
     setDevices(devices,saved=[]) { androidDevices=clone(devices);savedDevices=clone(saved); },
     setWirelessMode(value) { wirelessMode=value; },resolveWireless(){wirelessResolve?.();wirelessResolve=null;},get pendingWireless(){return!!wirelessResolve;},
@@ -291,8 +293,16 @@ const server = http.createServer((req, res) => {
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_EXECUTABLE || undefined, headless: true, chromiumSandbox: true});
-  const page = await browser.newPage({viewport: {width: 1440, height: 960}, deviceScaleFactor: 1});
+  let browser, page;
+  try {
+    browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_EXECUTABLE || undefined, headless: true, chromiumSandbox: true});
+    page = await browser.newPage({viewport: {width: 1440, height: 960}, deviceScaleFactor: 1});
+  }
+  catch (error) {
+    fs.writeFileSync(path.join(output, 'failure-launch.json'), JSON.stringify({pass:false,mode,stage:'browser-launch',message:error.message},null,2)+'\n');
+    await browser?.close().catch(() => {}); server.closeAllConnections?.();
+    await new Promise(resolve => server.close(resolve)); throw error;
+  }
   page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(15000);
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
@@ -357,12 +367,14 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.port-connection-feedback').isVisible(), false);
       await record('cancel-waiting-phone-discards-late-picture', {});
       await showPhone(); await page.clock.install();
-      await page.evaluate(() => fixture.setDirectMode('waiting')); await page.locator('.port-device-choice').click(); await page.waitForFunction(() => fixture.pendingDirect);
+      await page.evaluate(() => { fixture.setDirectMode('blocked'); fixture.setEndMode('deferred'); }); await page.locator('.port-device-choice').click(); await page.waitForFunction(() => fixture.pendingDirect);
       await page.clock.fastForward(50001);
       await page.waitForFunction(() => document.querySelector('.port-connection-feedback').dataset.phase === 'error' && !document.querySelector('.port-device-choice').disabled);
       assert.match(await page.locator('.port-connection-feedback p').textContent(), /не передал изображение вовремя/);
       assert.equal(await page.evaluate(() => fixture.activations.length), 0);
-      await record('bounded-first-picture-wait-restores-retry', {deadlineMs:50000});
+      assert.ok(await page.evaluate(() => fixture.pendingEnds > 0), 'hanging native cleanup cannot keep retry disabled');
+      await page.evaluate(() => { fixture.setEndMode('live'); fixture.resolveEnds(); });
+      await record('bounded-first-picture-wait-restores-retry', {deadlineMs:50000,hangingConnect:true,hangingCleanup:true});
       await page.clock.resume(); await fresh();
       await page.evaluate(() => fixture.push({...fixture.state, pairing:{available:true,status:'ready'}}));
       await page.locator('#port-button').click(); await page.locator('.port-no-cable').click();

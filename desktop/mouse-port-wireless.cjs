@@ -182,7 +182,17 @@ class WirelessDevices {
       const tls = discovered.find(v => v.transport === 'tls');
       const candidate = tls || discovered[0];
       const endpoint = candidate?.endpoint || localEndpoint(deviceId);
-      if (!endpoint) throw fail('Адрес сопряжённого Android не найден. Включите обнаружение устройств в локальной сети.');
+      if (!endpoint) {
+        // An existing authorized mDNS transport may outlive its discovery
+        // record. Never fabricate an address or overwrite a saved phone.
+        const known = this.records.find(value => value.service === currentService);
+        if (known && known.serial !== serial) {
+          const error = fail('Сопряжённый Android не совпадает с сохранённым устройством. Подключение остановлено.');
+          error.code = 'DEVICE_IDENTITY_MISMATCH'; throw error;
+        }
+        const error = fail('Адрес сопряжённого Android не найден. Включите обнаружение устройств в локальной сети.');
+        error.code = 'WIRELESS_ENDPOINT_UNAVAILABLE'; throw error;
+      }
       const existing = this.records.find(v => v.endpoint === endpoint);
       if (existing && existing.serial !== serial) { const error = fail('По сохранённому адресу находится другой Android. Подключение остановлено.'); error.code = 'DEVICE_IDENTITY_MISMATCH'; throw error; }
       return this._remember(op, {serial, name: device.name, endpoint, transport: candidate?.transport || 'legacy', service: candidate?.service});

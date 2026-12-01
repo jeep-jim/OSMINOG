@@ -30,8 +30,9 @@ async function fixture(t, options = {}) {
     }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const runner = {env: {}, spawn(exe, args) { commands.push({exe, args}); const c = child(); children.push(c); options.spawn?.(c); return c; }, async run(exe, args) {
+  const runner = {env: {}, spawn(exe, args) { commands.push({exe, args}); const c = child(); children.push(c); options.spawn?.(c); return c; }, async run(exe, args, runOptions = {}) {
     commands.push({exe, args});
+    const overridden = await options.onRun?.(args, runOptions); if (overridden) return overridden;
     if (args.includes('devices')) return {stdout: 'List of devices attached\nfixture-1 device model:Test_Phone transport_id:1\nforeign unauthorized\n', stderr: ''};
     if (args.includes('tcp:0')) return {stdout: String(server.address().port) + '\n', stderr: ''};
     return {stdout: 'Success\n', stderr: ''};
@@ -69,6 +70,63 @@ test('new connection intent wins while old tool discovery is pending', async () 
   const second = a.connectDevice({deviceId: 'two', captureId: 'b'}); const secondRejected = assert.rejects(second, error => error.code === 'android-device-failed' && error.failure.stage === 'device'); await later();
   pending[0]({adb: '/fixture', server: '/fixture', version: '5.0.1'}); await firstRejected;
   assert.equal(a.session, null); pending[1]({adb: '/fixture', server: '/fixture', version: '5.0.1'}); await secondRejected; await a.dispose();
+});
+test('an authorized user-selected mDNS transport starts even when its discovery address is unavailable', async t => {
+  for (const missing of ['empty', 'failed']) await t.test(missing, async t => {
+    const deviceId = 'adb-USB123-paired._adb-tls-connect._tcp';
+    const f = await fixture(t, {onRun(args) {
+      if (args.includes('devices')) return {stdout: `List of devices attached\n${deviceId} device model:Test_Phone\n`, stderr: ''};
+      if (args.includes('getprop')) return {stdout: 'USB123\n', stderr: ''};
+      if (args[0] === 'mdns') {
+        if (missing === 'failed') throw Error('discovery unavailable');
+        return {stdout: 'List of discovered mdns services\n', stderr: ''};
+      }
+    }});
+    const faults = []; f.android.on('fault', value => faults.push(value));
+    const [connected, [video]] = await Promise.all([
+      f.android.connectDevice({deviceId, captureId: 'mdns-current'}),
+      once(f.android, 'video', {signal: AbortSignal.timeout(2000)})
+    ]);
+    await later();
+    assert.equal(connected.deviceId, deviceId); assert.equal(video.type, 'session');
+    assert.equal(f.android.session.serial, deviceId); assert.equal(f.children.length, 1);
+    assert.ok(f.commands.some(c => c.args.includes('push') && c.args[1] === deviceId));
+    assert.deepEqual(f.received.filter(value => value[0] === 10).map(value => [...value]), [[10, 0]]);
+    assert.deepEqual(await f.android.wireless.savedDevices(), []); assert.deepEqual(faults, []);
+    assert.equal(f.commands.some(c => ['connect', 'disconnect', 'pair'].includes(c.args[0]) || c.args.includes('tcpip')), false);
+  });
+});
+test('deferred mDNS persistence never ignores a known phone identity mismatch', async t => {
+  const deviceId = 'adb-USB123-paired._adb-tls-connect._tcp';
+  let serial = 'USB123', discovered = true;
+  const f = await fixture(t, {onRun(args) {
+    if (args.includes('devices')) return {stdout: `List of devices attached\n${deviceId} device model:Test_Phone\n`, stderr: ''};
+    if (args.includes('getprop')) return {stdout: serial + '\n', stderr: ''};
+    if (args[0] === 'mdns') return {stdout: 'List of discovered mdns services\n' + (discovered ? 'adb-USB123-paired _adb-tls-connect._tcp 192.168.10.40:38882\n' : ''), stderr: ''};
+  }});
+  await f.android.wireless.rememberConnected(deviceId);
+  const before = JSON.stringify(f.android.wireless.records);
+  serial = 'DIFFERENT456'; discovered = false;
+  await assert.rejects(f.android.connectDevice({deviceId, captureId: 'wrong-phone'}),
+    error => error.code === 'android-device-failed' && error.failure.stage === 'device');
+  assert.equal(f.android.session, null); assert.equal(f.children.length, 0);
+  assert.equal(f.commands.some(c => c.args.includes('push') || c.args.includes('tcp:0')), false);
+  assert.equal(JSON.stringify(f.android.wireless.records), before);
+});
+test('cancellation during mDNS lookup cannot start a capture after persistence is deferred', async t => {
+  const deviceId = 'adb-USB123-paired._adb-tls-connect._tcp';
+  let release, started; const lookup = new Promise(resolve => started = resolve);
+  const f = await fixture(t, {async onRun(args) {
+    if (args.includes('devices')) return {stdout: `List of devices attached\n${deviceId} device model:Test_Phone\n`, stderr: ''};
+    if (args.includes('getprop')) return {stdout: 'USB123\n', stderr: ''};
+    if (args[0] === 'mdns') { started(); await new Promise(resolve => release = resolve); return {stdout: 'List of discovered mdns services\n', stderr: ''}; }
+  }});
+  const setup = f.android.connectDevice({deviceId, captureId: 'cancelled-mdns'});
+  const rejected = assert.rejects(setup, /отменено|изменился/);
+  await lookup; const stopped = f.android.stop('user'); release(); await rejected; await stopped;
+  assert.equal(f.android.session, null); assert.equal(f.children.length, 0);
+  assert.equal(f.commands.some(c => c.args.includes('push') || c.args.includes('tcp:0')), false);
+  assert.deepEqual(await f.android.wireless.savedDevices(), []);
 });
 test('server exit during setup publishes its first failure before cleanup and never replaces it with abort', async t => {
   const f = await fixture(t, {spawn(c) { queueMicrotask(() => c.emit('close', 1)); }}), events = [];

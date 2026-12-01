@@ -936,23 +936,26 @@
         const replaced = latest ? latest.captureId !== info.captureId : observed !== observation;
         if (destroyed || blocked() || !dialog.open || attempt.cancelled || intent !== lifecycle || replaced) { await call('capture-ended', {id: info.id, captureId: info.captureId, reason: 'cancelled'}).catch(() => {}); return; }
         if (!latest) state = {...state, sessions: [...state.sessions, info]};
-        const record = await sessions.start(info);
+        const record = await bounded(sessions.start(info));
         if (!record || sessions.get(info.id) !== record) throw Error(connectionError(null, state.sessions.find(item => item.id === info.id)));
-        if (destroyed || blocked() || !dialog.open || attempt.cancelled || intent !== lifecycle) { await sessions.stop(info.id, 'cancelled'); return; }
+        if (destroyed || blocked() || !dialog.open || attempt.cancelled || intent !== lifecycle) { void sessions.stop(info.id, 'cancelled').catch(() => {}); return; }
         if (info.adapter === 'android-direct') {
           await bounded(call('android-connect', captureArgs(info)));
-          if (destroyed || blocked() || !dialog.open || attempt.cancelled || intent !== lifecycle) { await sessions.stop(info.id, 'cancelled'); return; }
+          if (destroyed || blocked() || !dialog.open || attempt.cancelled || intent !== lifecycle) { void sessions.stop(info.id, 'cancelled').catch(() => {}); return; }
           if (sessions.get(info.id) !== record) throw Error(connectionError(null, state.sessions.find(item => item.id === info.id)));
         }
-        await bounded(waitForPicture(record, attempt));
-        await activate(info.id);
+        // Canvas output can arrive before mounting. A Mac <video> needs its
+        // visible grid pane for compositor frame callbacks.
+        if (info.adapter === 'android-direct') await bounded(waitForPicture(record, attempt));
+        await bounded(activate(info.id));
+        if (info.adapter !== 'android-direct') await bounded(waitForPicture(record, attempt));
         if (sessions.get(info.id) === record) {
-          if (attempt.cancelled || intent !== lifecycle || !dialog.open) await sessions.stop(info.id, 'cancelled');
+          if (attempt.cancelled || intent !== lifecycle || !dialog.open) void sessions.stop(info.id, 'cancelled').catch(() => {});
           else { attempt.committed = true; close(); }
         }
       } catch (error) {
         const message = connectionError(error, state.sessions.find(item => item.id === info?.id));
-        if (info?.id && sessions.get(info.id)?.captureId === info.captureId) await sessions.stop(info.id, Date.now() >= attempt.deadline ? 'startup-timeout' : 'capture-failed');
+        if (info?.id && sessions.get(info.id)?.captureId === info.captureId) void sessions.stop(info.id, Date.now() >= attempt.deadline ? 'startup-timeout' : 'capture-failed').catch(() => {});
         if (attempt.cancelled || destroyed || intent !== lifecycle) return;
         lastFailure = {id: info?.id || '', message}; report(message);
       } finally {
