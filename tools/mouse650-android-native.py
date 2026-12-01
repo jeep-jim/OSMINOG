@@ -627,7 +627,7 @@ def pair(device, peer, candidate=False):
     # adb shell arguments need shell quoting for the ampersands inside the URI.
     import shlex
     device.shell('am start -W -a android.intent.action.VIEW -d ' + shlex.quote(link[1]) + ' ' + PACKAGE)
-    # Published48 has the same reviewed Russian title/action;49 also has EN.
+    # Published 49 and 50 use the same reviewed English/Russian action resources.
     device.click_app_dialog('connect_confirm_title', 'connect')
     state = peer.state(lambda v: v.get('companion', {}).get('status') == 'verify')
     sas = state['companion']['sas']
@@ -635,10 +635,7 @@ def pair(device, peer, candidate=False):
     device.text(sas)
     device.dump('native-sas-match')
     peer.call('approve', sas=sas)
-    if candidate:
-        device.click_app('codes_match')
-    else:
-        device.click_text('Коды совпадают')
+    device.click_app('codes_match')
     state = peer.state(lambda v: v.get('companion', {}).get('status') == 'ready')
     identity = state['companion']['peerDeviceId']
     need(re.fullmatch('[a-f0-9]{32}', identity), 'Native session identity missing')
