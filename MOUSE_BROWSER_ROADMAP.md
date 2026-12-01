@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **В работе53: Дом Мауса для Android.** Опубликованы Mac52/Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Дом Мауса53 опубликован для теста владельцем.** Каналы: Mac52/Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,9 +20,9 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Текущее поручение53 — Дом Мауса
+## Тестовый53 — Дом Мауса
 
-[Задание53](docs/desktop/2026-12-01-mouse653-home-android.md): убрать прежние способы из UI Port, оставить подключение телефона и красивую демонстрацию справа. Android-приложение «Дом Мауса» RU/EN, QR, пошаговые разрешения и управление. Сохранить package/подпись Mac; APK скачивается по QR. Мобильный браузер — после теста владельца. Выключенный дисплей в обычном companion не обещается. Сборка/установка/нативные проверки/публикация53 ещё не подтверждены; TECNO не проверен. Только Mac+Android.
+[Задание53](docs/desktop/2026-12-01-mouse653-home-android.md): один экран Port; «Дом Мауса» RU/EN, QR, разрешения, управление. APK с сохранёнными package/подписью выдаёт Mac. Sourcef3960bda/run46591284247 SUCCESS: native14, отказ без изменения полей3/8, Home9/control7, RTC5/4, Mac/Android52→53/profile. Publisher42157dd6/run46592582262 SUCCESS; prerelease464377696. [Public receipt53](docs/desktop/evidence/mouse653-public-downloads.json):10 assets; DMG147195951B/SHA75a7dbd5…b7926, HEAD/Range/GET PASS. Main/feed/сайт и52/51/50/49 сохранены. На Mac требуется «Включить управление в Mouse». TECNO/opticalQR/browser-install/fullAcceptance=false; экран включён и разблокирован. Следующий шаг — тест владельца, затем мобильный браузер. Только Mac+Android; прежние отказы сохранены в задании.
 
 ## Опубликованный52
 
