@@ -82,7 +82,7 @@ final class FlashFiles implements AutoCloseable {
         Wire.need(total==Wire.integer(proposed.get("totalBytes")),"Incorrect total size");Wire.need(root.getUsableSpace()>total+1048576,"Insufficient phone staging space");
         r.manifest=Wire.obj("v",1,"transferId",proposed.get("transferId"),"files",canonicalFiles,"directories",canonicalDirs,"totalBytes",total);r.manifestHash=FileCrypto.hex(FileCrypto.sha(Wire.bytes(Wire.json(r.manifest))));Wire.need(r.manifestHash.equals(Wire.hash(input.get("manifestHash"))),"Manifest checksum changed");
         // Check existing names before accepting payload. No existing file is opened.
-        for(Piece p:r.pieces.values())Wire.need(findPath(tree,p.name)==null,"Destination already exists");
+        for(Piece p:r.pieces.values())Wire.need(findPath(tree,p.name)==null,"В папке уже есть файл с таким именем. Выберите другую папку.");
         for(String directory:r.directories)directory(tree,directory,false);
         if(!r.pieces.isEmpty())probePublication(tree);
         live();receive=r;List<Object> offsets=new ArrayList<>();for(Piece p:r.pieces.values())offsets.add(Wire.obj("id",p.id,"offset",0));return Wire.obj("receiveId",r.id,"folderName",display(treeRoot(tree)),"offsets",offsets);
@@ -127,7 +127,7 @@ final class FlashFiles implements AutoCloseable {
         try(Cursor c=resolver.query(children,new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE},null,null,null)){Wire.need(c!=null,"Folder provider unavailable");while(c.moveToNext()){String display=c.getString(1);if(display!=null&&display.equalsIgnoreCase(name)){Wire.need(found==null&&display.equals(name),"Ambiguous destination names");if(requireDir)Wire.need(DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2)),"File used as folder");found=DocumentsContract.buildDocumentUriUsingTree(tree,c.getString(0));}}}return found;}
     private Uri directory(Uri tree,String path,boolean create)throws Exception{Uri current=treeRoot(tree);if(path.isEmpty())return current;for(String name:relative(path).split("/")){live();Uri next=child(tree,current,name,true);if(next==null){if(!create)return null;next=DocumentsContract.createDocument(resolver,current,DocumentsContract.Document.MIME_TYPE_DIR,name);Wire.need(next!=null&&name.equals(display(next)),"Could not create exact destination folder");}current=next;}return current;}
     private Uri findPath(Uri tree,String path)throws Exception{int slash=path.lastIndexOf('/');Uri parent=directory(tree,slash<0?"":path.substring(0,slash),false);return parent==null?null:child(tree,parent,path.substring(slash+1),false);}
-    private Uri createFile(Uri tree,String path)throws Exception{int slash=path.lastIndexOf('/');String name=path.substring(slash+1);Uri parent=directory(tree,slash<0?"":path.substring(0,slash),true);Wire.need(child(tree,parent,name,false)==null,"Refusing to overwrite an existing file");Uri result=DocumentsContract.createDocument(resolver,parent,"application/octet-stream",name);Wire.need(result!=null,"Cannot create destination document");if(!name.equals(display(result))){try{DocumentsContract.deleteDocument(resolver,result);}catch(Exception ignored){}throw new IllegalArgumentException("Provider renamed destination; transfer refused");}return result;}
+    private Uri createFile(Uri tree,String path)throws Exception{int slash=path.lastIndexOf('/');String name=path.substring(slash+1);Uri parent=directory(tree,slash<0?"":path.substring(0,slash),true);Wire.need(child(tree,parent,name,false)==null,"В папке уже есть файл с таким именем. Выберите другую папку.");Uri result=DocumentsContract.createDocument(resolver,parent,"application/octet-stream",name);Wire.need(result!=null,"Cannot create destination document");if(!name.equals(display(result))){try{DocumentsContract.deleteDocument(resolver,result);}catch(Exception ignored){}throw new IllegalArgumentException("Provider renamed destination; transfer refused");}return result;}
     private void publicationFlags(Uri document)throws Exception{
         try(Cursor c=resolver.query(document,new String[]{DocumentsContract.Document.COLUMN_FLAGS},null,null,null)){
             int required=DocumentsContract.Document.FLAG_SUPPORTS_RENAME|DocumentsContract.Document.FLAG_SUPPORTS_DELETE;
@@ -135,7 +135,7 @@ final class FlashFiles implements AutoCloseable {
         }
     }
     private Uri renameOwned(Uri tree,Uri owned,String path)throws Exception{
-        Wire.need(findPath(tree,path)==null,"Refusing to overwrite an existing file");String name=path.substring(path.lastIndexOf('/')+1);
+        Wire.need(findPath(tree,path)==null,"В папке уже есть файл с таким именем. Выберите другую папку.");String name=path.substring(path.lastIndexOf('/')+1);
         Uri renamed=DocumentsContract.renameDocument(resolver,owned,name);Wire.need(renamed!=null,"Папка не подтвердила сохранение файла.");
         if(!name.equals(display(renamed))){try{DocumentsContract.deleteDocument(resolver,renamed);}catch(Exception ignored){}throw new IllegalArgumentException("Имя файла занято. Выберите другую папку.");}
         return renamed;

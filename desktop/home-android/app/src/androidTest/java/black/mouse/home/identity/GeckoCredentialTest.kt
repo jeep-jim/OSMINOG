@@ -35,6 +35,7 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Real Gecko forms, real HTTPS validation, real native save/select dialogs, real
@@ -73,12 +74,16 @@ class GeckoCredentialTest {
     private val saves = AtomicInteger()
     private val unlocks = AtomicInteger()
     private val errors = AtomicInteger()
+    private val status = AtomicReference("")
+    private val saveOriginMatches = AtomicBoolean(false)
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private fun main(action: () -> Unit) = instrumentation.runOnMainSync { action() }
     private fun eventually(message: String, condition: () -> Boolean) {
         val end = SystemClock.elapsedRealtime() + 30000
         while (!condition() && SystemClock.elapsedRealtime() < end) SystemClock.sleep(100)
-        assertTrue(message, condition())
+        val passed = condition()
+        if (!passed) failureEvidence()
+        assertTrue(message, passed)
     }
     @Before fun setup() = runBlocking {
         assertEquals("CI emulator API must be explicit", 35, Build.VERSION.SDK_INT)
@@ -100,7 +105,7 @@ class GeckoCredentialTest {
                     // Explicit fixture authentication exercises the real local KDF.
                     // Production account/biometric authentication code is unchanged.
                     unlocks.incrementAndGet(); vault.unlock(accountPassword); true
-                }, {}, { epoch })
+                }, { status.set(it) }, { epoch })
             runtime.autocompleteStorageDelegate = object : Autocomplete.StorageDelegate {
                 override fun onLoginFetch(domain: String) = requireNotNull(delegate.storageDelegate.onLoginFetch(domain)).also { result ->
                     fetches.incrementAndGet()
@@ -132,7 +137,11 @@ class GeckoCredentialTest {
             override fun onSecurityChange(s: GeckoSession, info: GeckoSession.ProgressDelegate.SecurityInformation) { secure.set(info.isSecure && !info.isException) }
         }
         session.promptDelegate = object : GeckoSession.PromptDelegate {
-            override fun onLoginSave(s: GeckoSession, request: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> { saves.incrementAndGet(); return delegate.onLoginSave(s, request) }
+            override fun onLoginSave(s: GeckoSession, request: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
+                saves.incrementAndGet()
+                saveOriginMatches.set(request.options.firstOrNull()?.value?.origin == runCatching { LocalPasswordVault.canonicalOrigin(currentUrl) }.getOrNull())
+                return delegate.onLoginSave(s, request)
+            }
             override fun onLoginSelect(s: GeckoSession, request: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSelectOption>): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> { selections.incrementAndGet(); return delegate.onLoginSelect(s, request) }
         }
         session.open(runtime); view.setSession(session); session.setActive(true)
@@ -150,8 +159,30 @@ class GeckoCredentialTest {
         device.pressBack() // dismiss the actual IME opened by the input tap
     }
     private fun clickText(text: String) {
-        val node = device.wait(Until.findObject(By.text(text)), 20000) ?: error("Required native/form action missing")
+        val node = device.wait(Until.findObject(By.text(text)), 20000) ?: run { failureEvidence(); error("Required native/form action missing") }
         node.click()
+    }
+    private fun clickNativeSave() {
+        eventually("Actual Gecko Save callback must reach the production delegate") { saves.get() > 0 }
+        val title = device.wait(Until.findObject(By.res("android:id/alertTitle").pkg(context.packageName)), 20000)
+        val positive = device.wait(Until.findObject(By.res("android:id/button1").pkg(context.packageName)), 20000)
+        if (title?.text != "Сохранить вход?" || positive?.text?.equals("Сохранить", ignoreCase = true) != true) {
+            failureEvidence(); error("Actual native Save dialog and its positive action are required")
+        }
+        // Android's Material dialog style capitalizes button captions; its
+        // native resource identity remains stable in both theme variants.
+        capture("credentials-save-prompt")
+        checkNotNull(positive).click()
+    }
+    private fun failureEvidence() {
+        runCatching { capture("credentials-failure-state") }
+        runCatching {
+            File(evidence, "credentials-failure-state.json").writeText(JSONObject().put("schema", "mouse-gecko-credential-diagnostic/v1")
+                .put("saves", saves.get()).put("selections", selections.get()).put("fetches", fetches.get())
+                .put("nonemptyMetadata", nonemptyMetadata.get()).put("metadataContainsSecret", metadataContainsSecret.get())
+                .put("saveOriginMatches", saveOriginMatches.get()).put("unlocks", unlocks.get()).put("errors", errors.get())
+                .put("secure", secure.get()).put("status", status.get()).toString(2))
+        }
     }
     private fun seed() = runBlocking {
         vault.unlock(accountPassword); vault.save(SiteLogin(origin = fixture.origin, formActionOrigin = fixture.origin, username = username, password = sitePassword)); vault.lock()
@@ -170,7 +201,7 @@ class GeckoCredentialTest {
         load("/login?tag=save"); enterLogin(); clickText("Submit fixture login")
         eventually("Actual HTTPS form submit must reach the owned fixture") { fixture.submissions.get() >= 1 }
         assertTrue("First submission must contain exactly the typed fixture login", fixture.lastSubmissionCorrect)
-        clickText("Сохранить")
+        clickNativeSave()
         eventually("Native Save must durably commit the local vault") { runBlocking { vault.initialize().unlocked && vault.list(fixture.origin).size == 1 } }
         assertTrue(saves.get() > 0); vault.lock()
         load("/login?tag=fill"); eventually("Runtime must receive saved metadata") { nonemptyMetadata.get() > 0 }

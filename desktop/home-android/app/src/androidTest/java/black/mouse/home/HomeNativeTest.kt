@@ -10,6 +10,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import androidx.test.uiautomator.StaleObjectException
 import black.mouse.home.vault.LocalPasswordVault
 import black.mouse.home.vault.SiteLogin
 import kotlinx.coroutines.runBlocking
@@ -18,6 +19,9 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Test
+import org.junit.Rule
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 import java.io.File
@@ -35,14 +39,44 @@ class HomeNativeTest {
     private val context = instrumentation.targetContext
     private val device = UiDevice.getInstance(instrumentation)
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+    @get:Rule val failureEvidence = object : TestWatcher() {
+        override fun failed(error: Throwable, description: Description) {
+            val name = "failed-${description.methodName}"
+            runCatching { screenshot(name) }
+            val record = JSONObject().put("failure", error.javaClass.simpleName)
+            val currentActivity = resumedActivity()
+            instrumentation.runOnMainSync {
+                currentActivity?.let { activity ->
+                    record.put("url", activity.home.current?.url).put("privateMode", activity.home.privateMode)
+                        .put("accountReady", activity.accountReady).put("startupLocked", activity.startupLocked)
+                        .put("engineReady", activity.controller.ready).put("startupError", activity.controller.startupError)
+                        .put("pageError", activity.controller.currentStatus.error)
+                }
+            }
+            File(evidence, "$name.json").writeText(record.toString())
+        }
+    }
 
     @Before fun openApplication() {
-        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // Preserve the real local profile, but do not inherit a prior failed
+        // case's open bottom sheet, focus, or transient private session.
+        val previous = resumedActivity()
+        context.startActivity(Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        eventually("A fresh real Home Activity must finish restoring its preserved profile") {
+            val current = resumedActivity()
+            current != null && current !== previous && current.accountReady && !current.startupLocked
+        }
         assertTrue("Native address control must be visible", device.wait(Until.hasObject(By.res("home_address")), 30000))
     }
     private fun node(tag: String, timeout: Long = 15000): UiObject2 =
         device.wait(Until.findObject(By.res(tag)), timeout) ?: error("Visible action missing: $tag")
-    private fun press(tag: String) { node(tag).click(); device.waitForIdle(1000) }
+    private fun press(tag: String) {
+        for (attempt in 0..2) {
+            try { node(tag).click(); device.waitForIdle(1000); return }
+            catch (error: StaleObjectException) { if (attempt == 2) throw error; SystemClock.sleep(100) }
+        }
+    }
     private fun screenshot(name: String) {
         device.waitForIdle(1000)
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
@@ -54,6 +88,7 @@ class HomeNativeTest {
         val editable = if (field.className == "android.widget.EditText") field
                        else field.findObject(By.clazz("android.widget.EditText")) ?: device.findObject(By.clazz("android.widget.EditText"))
         requireNotNull(editable) { "Address must expose an editable text field" }.text = url
+        device.waitForIdle(1000)
         device.pressEnter()
     }
     private fun waitText(value: String) {
@@ -81,6 +116,13 @@ class HomeNativeTest {
         screenshot("01-new-window")
         address(fixture.url("/one"))
         waitText("Mouse fixture first page")
+        eventually("HTML accessibility coordinates must match the actual native content position") {
+            runCatching {
+                val content = device.findObject(By.res("home_content"))?.visibleBounds
+                val web = device.findObject(By.clazz("android.webkit.WebView"))?.visibleBounds
+                content != null && web != null && content == web
+            }.getOrDefault(false)
+        }
         address(fixture.url("/two"))
         waitText("Mouse fixture second page")
         press("home_back")
@@ -171,9 +213,7 @@ class HomeNativeTest {
     @Test fun test04ThemesAreUsableAndSaved() {
         for (theme in listOf("light", "dark", "system")) {
             press("home_menu")
-            val settings = device.wait(Until.findObject(By.res("home_settings")), 3000)
-                ?: device.findObject(By.text("Settings")) ?: device.findObject(By.text("Настройки"))
-            requireNotNull(settings) { "Settings entry must be visible" }.click()
+            press("home_settings")
             press("theme_$theme")
             screenshot("09-theme-$theme")
             assertEquals(theme, context.getSharedPreferences("mouse-home-preferences", 0).getString("theme", null))

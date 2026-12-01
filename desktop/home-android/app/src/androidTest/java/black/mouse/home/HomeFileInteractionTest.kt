@@ -17,7 +17,10 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.FixMethodOrder
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 import java.io.BufferedInputStream
@@ -42,11 +45,24 @@ class HomeFileInteractionTest {
     private val providerRoot get() = File(target.filesDir, "flash-saf-fixture/web-fixture").apply { mkdirs() }
     private val evidence get() = File(target.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private val monitors = mutableListOf<Instrumentation.ActivityMonitor>()
+    private var selectionRequests = 0
     private lateinit var fixture: WebFileFixture
+
+    @get:Rule val failureEvidence = object : TestWatcher() {
+        override fun failed(error: Throwable, description: Description) {
+            runCatching {
+                val details = JSONObject().put("test", description.methodName).put("failure", error.toString())
+                    .put("safPickerRequests", selectionRequests)
+                if (::fixture.isInitialized) details.put("uploadRequests", fixture.uploadCount.get())
+                    .put("downloadRequests", fixture.downloadCount.get()).put("authenticatedDownloads", fixture.authenticatedDownloads.get())
+                capture("web-failure-${description.methodName}", details)
+            }
+        }
+    }
 
     @Before fun openFixture() { fixture = WebFileFixture() }
     @After fun closeFixture() {
-        monitors.forEach(instrumentation::removeMonitor); monitors.clear()
+        monitors.forEach { selectionRequests += it.hits; instrumentation.removeMonitor(it) }; monitors.clear()
         if (::fixture.isInitialized) fixture.close()
     }
     private fun openPage(path: String, title: String) {
@@ -72,6 +88,7 @@ class HomeFileInteractionTest {
         return instrumentation.addMonitor(filter, Instrumentation.ActivityResult(Activity.RESULT_OK, result), true).also { monitors.add(it) }
     }
     private fun removeSelection(monitor: Instrumentation.ActivityMonitor) {
+        selectionRequests += monitor.hits
         instrumentation.removeMonitor(monitor); monitors.remove(monitor)
         assertEquals("One explicit native SAF picker request", 1, monitor.hits)
     }

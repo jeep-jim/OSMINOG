@@ -47,13 +47,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import black.mouse.home.MainActivity
 import black.mouse.home.R
+import black.mouse.home.engine.HomeGeckoView
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
 import black.mouse.home.model.SavedSite
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.mozilla.geckoview.GeckoView
 
 enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY, ACCOUNT, PASSWORDS, SYNC, DOWNLOADS, SITE, CUSTOMIZE }
 
@@ -114,7 +114,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                         !controller.ready -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                         else -> {
                             val session = controller.activeSession
-                            AndroidView(factory = { context -> GeckoView(context).apply { importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS } },
+                            AndroidView(factory = { context -> HomeGeckoView(context).apply { importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS } },
                                 modifier = Modifier.fillMaxSize(),
                                 // setSession only attaches the view. A window.open session is
                                 // opened by Gecko after onNewSession returns; do not miss that frame.

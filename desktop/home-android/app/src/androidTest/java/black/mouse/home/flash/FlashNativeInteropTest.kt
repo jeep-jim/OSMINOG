@@ -153,9 +153,22 @@ class FlashNativeInteropTest {
         // ready/allowing the sender to read even the first payload block.
         val existing = File(root, "receive/Desktop/desktop.bin").apply { parentFile!!.mkdirs(); writeText("Existing owner data") }
         val refused = picker(destination); click("approve-receiver")
-        waitFor("An occupied filename stops the transfer before payload") { !state().getBoolean("running") && !desktop("state").getBoolean("running") }; drop(refused)
+        // The shared desktop protocol keeps a rejected destination recoverable:
+        // no receive capability or ready message exists, so another folder may
+        // be selected. Only an explicit owner stop must close both peers.
+        waitFor("An occupied filename is refused before payload") {
+            val phone = state()
+            phone.getBoolean("receiverReady") && phone.getString("error").contains("уже есть файл с таким именем")
+        }; drop(refused)
         assertEquals("Existing owner data", existing.readText()); assertEquals(0L, desktop("state").getLong("sent")); assertEquals(0L, state().getLong("received"))
-        assertFalse(state().getBoolean("complete")); existing.delete(); click("new-transfer")
+        assertEquals("The desktop must not read a payload block before destination acceptance", 0L, desktop("state").getJSONObject("native").getLong("readBytes"))
+        assertFalse(state().getBoolean("complete")); assertFalse(desktop("state").getBoolean("complete"))
+        capture("flash-existing-file-refused", JSONObject().put("android", state()).put("desktop", desktop("state"))
+            .put("existingSha256", digest(existing)).put("existingBytes", existing.length()))
+        click("pause")
+        waitFor("Owner stop closes both peers after the rejected destination") { !state().getBoolean("running") && !desktop("state").getBoolean("running") }
+        assertEquals("Existing owner data", existing.readText()); assertEquals(0L, desktop("state").getLong("sent")); assertEquals(0L, state().getLong("received"))
+        assertTrue(existing.delete()); click("new-transfer")
         waitFor("A new transfer can start after destination rejection") { state().getBoolean("ready") }; desktop("open"); receiveFromDesktop()
         val selection = picker(destination); click("approve-receiver")
         waitFor("Both endpoints acknowledge all persisted files", 120000) { state().getBoolean("complete") && desktop("state").getBoolean("complete") }; drop(selection)
