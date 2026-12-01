@@ -317,7 +317,7 @@ const server = http.createServer((req, res) => {
       const saved={id:'stale-owned-phone',name:'Owned offline phone',endpoint:'192.168.4.20:5555'};
       const locked={status:'paused',screenState:'locked',capabilities:{video:true,input:false},consents:{input:false},phoneControl:{available:true,consent:true,enabled:false,locked:true,screenReady:false,needsScreenPermission:false}};
       const inputCount=()=>page.evaluate(()=>fixture.calls.filter(call=>['lan-input','android-input','android-type','android-paste'].includes(call.action)).length);
-      const menu=async()=>{await page.locator('.port-media').hover();if(!await page.locator('.port-pane-menu').isVisible())await page.locator('.port-more').click();};
+      const menu=async()=>{if(!await page.locator('.port-pane-menu').isVisible()){await page.locator('.port-media').hover();await page.locator('.port-more').click();}};
       const update=async(patch,reason)=>{await page.evaluate(value=>fixture.updatePhone(value),patch);await page.waitForFunction(value=>document.querySelector('.port-control-help')?.dataset.reason===value,reason);};
       await fresh();await page.locator('#port-button').click();await page.evaluate(()=>fixture.startLAN(true));
       await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&!document.querySelector('#port-dialog').open);
@@ -330,7 +330,7 @@ const server = http.createServer((req, res) => {
       for(const [language,theme] of [['ru','light'],['ru','dark'],['en','dark']]){
         await page.evaluate(async value=>{await fixture.setLocale(value[0]);document.documentElement.dataset.theme=value[1];},[language,theme]);await menu();
         assert.equal(await page.locator('.port-input-consent').isVisible(),false,'unavailable companion control is an actionable route, not a dead checkbox');
-        assert.match(await page.locator('.port-pane-name').textContent(),language==='ru'?/приложение Port.*экран включён/:/Port app.*display on/);
+        assert.match(await page.locator('.port-pane-name').textContent(),language==='ru'?/приложение Port.*нужен включённый экран/:/Port app.*display must stay on/);
         assert.match(await page.locator('.port-control-help').textContent(),language==='ru'?/Включите и разблокируйте/:/Turn on and unlock/);
         assert.doesNotMatch(await page.locator('.port-control-help').textContent(),/Включите управление в приложении|enable control in the Port app/i);
         assert.equal(await page.locator('.port-pane-menu .port-control-connect').isEnabled(),true);
@@ -411,6 +411,7 @@ const server = http.createServer((req, res) => {
       await screenshot('port51-direct-painted-usb.png');
       await record('explicit-companion-to-direct-painted-frame-and-stale-pixel-cleanup',{painted,oldPixelsCleared:true,autoResumeKeptWizardOpen:true,generalMenuResumeKeptWizardOpen:true,closeResetIntent:true,generalMenuPreservedOptions:true,deviceTransport:'owned USB fixture',nativeUSBVerified:false});
 
+      await page.locator('.port-more').click();assert.equal(await page.locator('.port-pane-menu').isVisible(),false);
       const captureId=await page.evaluate(()=>fixture.state.sessions[0].captureId),lanBefore=await page.evaluate(()=>fixture.calls.filter(call=>call.action==='lan-input').length);
       const rect=await page.locator('.port-android-video').evaluate(node=>{const r=node.getBoundingClientRect(),s=Math.min(r.width/120,r.height/160);return{x:r.left+(r.width-120*s)/2,y:r.top+(r.height-160*s)/2,w:120*s,h:160*s};});
       const center={x:rect.x+rect.w*.5,y:rect.y+rect.h*.5};
