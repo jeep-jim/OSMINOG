@@ -170,7 +170,10 @@ test('exact split scrcpy permission denial stops control, keeps diagnostics priv
   });
 });
 test('ordinary diagnostics, embedded guidance and separate streams cannot fabricate a permission denial', async t => {
-  const f = await fixture(t), faults = [];
+  const decodedKeys = new EventEmitter(); let keyCount = 0;
+  const f = await fixture(t, {control(_socket, message) {
+    if (message[0] === 0 && ++keyCount === 2) decodedKeys.emit('pair');
+  }}), faults = [];
   f.android.on('fault', value => faults.push(value));
   await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'ordinary'}); await later();
   const c = f.children[0], split = 53;
@@ -185,11 +188,15 @@ test('ordinary diagnostics, embedded guidance and separate streams cannot fabric
   await later();
   assert.deepEqual(faults, []); assert.equal(f.android.session.captureId, 'ordinary');
   assert.equal(f.children[0].kills.length, 0);
-  f.android.input({captureId: 'ordinary', sequence: 1, kind: 'key', key: 'home'}); await later();
+  const bothKeys = once(decodedKeys, 'pair', {signal: AbortSignal.timeout(2000)});
+  f.android.input({captureId: 'ordinary', sequence: 1, kind: 'key', key: 'home'}); await bothKeys;
   assert.equal(f.received.filter(value => value[0] === 0).length, 2);
 });
 test('late permission diagnostics from a stopped server cannot stop the replacement capture', async t => {
-  const f = await fixture(t), faults = [];
+  const decodedKeys = new EventEmitter(); let keyCount = 0;
+  const f = await fixture(t, {control(_socket, message) {
+    if (message[0] === 0 && ++keyCount === 2) decodedKeys.emit('pair');
+  }}), faults = [];
   f.android.on('fault', value => faults.push(value));
   await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'old'}); await later();
   const old = f.children[0], split = 44;
@@ -200,7 +207,8 @@ test('late permission diagnostics from a stopped server cannot stop the replacem
   await later();
   assert.deepEqual(faults, []); assert.equal(f.android.session.captureId, 'replacement');
   assert.equal(f.children[1].kills.length, 0);
-  f.android.input({captureId: 'replacement', sequence: 1, kind: 'key', key: 'home'}); await later();
+  const bothKeys = once(decodedKeys, 'pair', {signal: AbortSignal.timeout(2000)});
+  f.android.input({captureId: 'replacement', sequence: 1, kind: 'key', key: 'home'}); await bothKeys;
   assert.equal(f.received.filter(value => value[0] === 0).length, 2);
 });
 test('permission denial during startup preserves the fixed control failure through cleanup', async t => {

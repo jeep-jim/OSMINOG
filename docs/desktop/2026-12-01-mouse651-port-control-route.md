@@ -54,3 +54,11 @@ Source `5651cbadf6b457db0d5aa267ccb4e3d09df9dff1`, run `46569116377`, UI job `14
 Read-only сверка native-adapter обнаружила оставшийся SHA baseline49 в `mouse651-android-native.py`, несовместимый с уже проверенным extractor50. Нужный опубликованный APK50:129674B, SHA256 `18b98b2b15b59527bdd37ee03b029d772a93a8ea7344e01a136d3675b17d0dc2`, version650/6.0.50, source `bf38a7553646c8643d8cd20c18dfea48fffb9772`. Исправлена точная константа и добавлена межкомпонентная проверка baseline; это исправление инфраструктуры проверки обновления, не диагноз TECNO. Первые targeted tests не обнаружили это расхождение, поэтому не означали native acceptance.
 
 После исправления baseline targeted native evidence suite:16/16 PASS, включая новый contract test фактического50 APK/ZIP/source/version и перехода650→651. Остальные651 baseline pins сверены без новых расхождений.
+
+### Четвёртый CI-проход
+
+Source `edd40a1440c2bbaf0273080dd1edc7440c86ea35`, run `46569722086` attempt1: early Mac15 UI job `142377547695` SUCCESS, все34 проверки (route5/ease7/direct7/repair8/control7), hashes/raw reports/визуальные RU/EN/compact проверены. Artifact `15448883998`:3095939B, SHA256 `f4686580287d2bd09aa99fd00ca90a6813212b7b166635700d3a312a8fc17bfd`.
+
+Mac26 job `142378012823` остановился в core tests до сборки/установки: новый stale-server test ждал лишь один event-loop turn после двух TCP-записей; в момент assert fixture получил одно из двух сообщений. Оба новых теста теперь ждут фактического декодирования двух key messages по событию с timeout2000мс; строгий count2 сохранён, sleep не добавлен, runtime не изменён. Targeted suite20/20 PASS.
+
+Native job `142378012857` не запустил эмулятор: sdkmanager сообщил `Error on ZipFile unknown archive` при подготовке Google APIs Intel x86_64 Atom System Image. Это отказ prerequisite, не native assertion; причина содержимого архива не установлена. Пакет companion и18 Java protocol tests этого run прошли. Назначен один следующий полный exact-source проход после test-fix; повторный такой SDK-отказ потребует отдельной диагностики, а не бесконечных перезапусков. Ни candidate, ни успешного native/Mac proof у этого run нет.
