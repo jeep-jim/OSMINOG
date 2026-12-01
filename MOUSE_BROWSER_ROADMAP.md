@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-02.12.2026 (KRAT). **Home55 в работе; Home54 опубликован.** Каналы Mac52/Windows46/Linux42 сохранены. ≤8000UTF-8байт.
+02.12.2026 (KRAT). **Home55 опубликован; Mac55 owner preview опубликован.** Каналы Mac52/Windows46/Linux42 сохранены. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание55](docs/desktop/2026-12-01-mouse655-home-feedback.md): компактный стеклянный UI, верх52dp, внизу только Норка, шторка от краёв, исходная голова Mouse, приветствие/язык до браузера; каталог72, реальные RU/EN. Флэш: pipeline, Service, durable checkpoint и новое согласие после process death. Port внутри Home; ПК предпочитает установленный совместимый Home. Взаимный добровольный показ видимых обычных страниц, без управления/скрытых комнат; directRTC до2fps. PWA store по решению владельца позже. Пароли сайтов — пароль MouseID или настоящая системная биометрия, без нового master onboarding; старые vault сохраняются.
 
-Обновление кнопкой Settings с55: feed/APK/прежняя подпись и системная установка. Source11 af33c044/Android46723091363: build/lint PASS; native FAIL popup AX и transient hierarchy при переходе к разрешению установки. Cutout/52dp/Норка и private BLUE→RED PASS. Source12: штатное уведомление нового Gecko поддерева и свежие read-only reads на Activity-переходах; прежние gates сохранены. Source8 actual655→656/UID/профиль PASS. Background32MiB/ACK/OS service stop и HomeRTC PASS;17 файлов/3.34MB: protocol3.648с/setup2.015с в AVD, не телефон. Mac b04f498c/run46718085795 целиком SUCCESS, exact bytes/52→55 профиль проверены. Signed Android54→55 и публикация55 ожидают; Windows/Linux и Mac feed52 неизменны.
+[Android55 опубликован](docs/desktop/evidence/mouse655-android-public-downloads.json): source6ebc2150/run46729571885 и publisher598e2d89/run46733434144 SUCCESS. Native38/actual button655→656/профиль, signed54→55 окна/закладка/theme/lang/cookie/localStorage PASS. Exact APK269916079B/SHA85c3a52f…/прежний signer;4 public files и website full GET проверены. Release main124dc211 изменил только Android feed. Флэш17файлов3.34MB: protocol4.037с,invite→full audit6.349с; background32MiB/ACK/OS stop/HomeRTC PASS в AVD, не телефон. С54 один over-install APK; далее кнопка Settings. [Mac55 owner preview](docs/desktop/evidence/mouse655-macos-public-downloads.json): sourceb04f498c/run46718085795, publisher7476ddc7/run46730090964 SUCCESS;52→55 профиль и10 публичных файлов проверены. Mac feed52/Windows/Linux сохранены. Full/physical acceptance=false.
 
 ## Опубликованные54 и53
 

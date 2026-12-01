@@ -1,0 +1,232 @@
+{
+  "schema": "mouse-macos55-public-delivery-review/v1",
+  "pass": true,
+  "source": "b04f498c6a5d221e632ba3e9c3e7192364cc4e4e",
+  "sourceRun": 46718085795,
+  "sourceAttempt": 1,
+  "publisher": "7476ddc7c9acf39578350b5d309b11db2e7226bc",
+  "publisherRun": 46730090964,
+  "publisherAttempt": 1,
+  "publisherWorkflow": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46730090964",
+  "receiptArtifact": {
+    "id": 15533785133,
+    "size": 5998461,
+    "sha256": "5a85261a799f94411e09abc353db835e61ce87955f8583fb8805e3f5d189ee60",
+    "receiptPath": "mouse655-macos-preview/receipt.json",
+    "receiptSha256": "a3da4e090024a12e3f6888067bb02d0f7e30b86157e6df1992966aa43c979cee"
+  },
+  "pin": {
+    "schema": 1,
+    "template": false,
+    "version": "6.0.55",
+    "source": "b04f498c6a5d221e632ba3e9c3e7192364cc4e4e",
+    "workflow": ".github/workflows/mouse-macos-home55.yml",
+    "runner": "macos-26",
+    "run": 46718085795,
+    "attempt": 1,
+    "job": 142903048204,
+    "artifact": 15525564780,
+    "archiveSize": 293891065,
+    "archiveSHA256": "c34ab5edbb2c61eb53b8763fb3f1744a552776c762da6dd0d0fc7c2c505ff853",
+    "files": {
+      "Mouse-Browser-6.0.55-mac-arm64.dmg": {
+        "size": 147203536,
+        "sha256": "27c4bc591df4b20ca4863a68ca191f2060052c8eb2a16719dfc8599893b5da3e"
+      },
+      "Mouse-Browser-6.0.55-mac-arm64.zip": {
+        "size": 147259933,
+        "sha256": "a24ae06918835ccf02fa5eef3ec65495b7033a80deac9d307718624c7b920cd3"
+      },
+      "SHA256SUMS.txt": {
+        "size": 202,
+        "sha256": "4205e67a305f899a3a69f194fd6e7b506e730902c41aeb2af187fa8edc070f32"
+      },
+      "mouse-build.json": {
+        "size": 38143,
+        "sha256": "28e1a5a62d4418b04621051048eb84d136c9124b3201b6e0ec87ee8c49359d1c"
+      }
+    },
+    "fullAcceptance": false,
+    "physicalPhoneVerified": false,
+    "nativeAndroidEmulatorVerified": true,
+    "nativeScrcpyEmulatorVerified": true,
+    "mainProcessWebRTCVerified": true,
+    "evidenceArtifacts": {
+      "android": {
+        "job": 142896878821,
+        "artifact": 15526572596,
+        "archiveSize": 2204292,
+        "archiveSHA256": "622a5ec1f358559bfceeb376691e9f384a02652f91a8cbe2eb110ef2f2172e55"
+      },
+      "mac": {
+        "job": 142903048204,
+        "artifact": 15527540841,
+        "archiveSize": 3852348,
+        "archiveSHA256": "6fa5432b81f0adbf744d3b9a97eb066e9eddcce52f2226d1319775fb203d5396"
+      }
+    },
+    "changes": [
+      "Общие изменения Флэша для пакетной обработки и восстановления подтверждённых частей передачи.",
+      "Общий код совместного просмотра Дома с отдельным согласием каждого владельца и остановкой при приватной границе.",
+      "USB-Порт предпочитает совместимый встроенный Порт Mouse Home55; прежний companion остаётся резервным путём при отсутствии Home.",
+      "Сохранены проверки обновления Mac52→55 и профиля, нативного legacy companion53, scrcpy и WebRTC."
+    ],
+    "homeUIVerified": true,
+    "controlUIVerified": true,
+    "publicationMode": "owner-prerelease-only",
+    "advanceChannel": false,
+    "websiteChanged": false,
+    "appModeHardwareScreenOffVerified": false
+  },
+  "pinSha256": "dfcbbbb71705fab6e08fe2059bb25c8068c06e68253786d130f3bc9514359910",
+  "release": {
+    "id": 465338565,
+    "html_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.55-arm64",
+    "tag_name": "quadro-macos-v6.0.55-arm64",
+    "target_commitish": "7476ddc7c9acf39578350b5d309b11db2e7226bc",
+    "draft": false,
+    "prerelease": true
+  },
+  "publicAssets": {
+    "Mouse-Browser-6.0.55-mac-arm64.dmg": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/Mouse-Browser-6.0.55-mac-arm64.dmg",
+      "bytes": 147203536,
+      "sha256": "27c4bc591df4b20ca4863a68ca191f2060052c8eb2a16719dfc8599893b5da3e",
+      "anonymousFullGet": true
+    },
+    "Mouse-Browser-6.0.55-mac-arm64.zip": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/Mouse-Browser-6.0.55-mac-arm64.zip",
+      "bytes": 147259933,
+      "sha256": "a24ae06918835ccf02fa5eef3ec65495b7033a80deac9d307718624c7b920cd3",
+      "anonymousFullGet": true
+    },
+    "Quadro-Browser-6.0.55-mac-arm64.dmg": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/Quadro-Browser-6.0.55-mac-arm64.dmg",
+      "bytes": 147203536,
+      "sha256": "27c4bc591df4b20ca4863a68ca191f2060052c8eb2a16719dfc8599893b5da3e",
+      "anonymousFullGet": true
+    },
+    "SHA256SUMS.txt": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/SHA256SUMS.txt",
+      "bytes": 869,
+      "sha256": "98babc1b91d8447f18ddd20d579be88adff0550e6b62738a04f8e629cdfb3385",
+      "anonymousFullGet": true
+    },
+    "source-SHA256SUMS.txt": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/source-SHA256SUMS.txt",
+      "bytes": 202,
+      "sha256": "4205e67a305f899a3a69f194fd6e7b506e730902c41aeb2af187fa8edc070f32",
+      "anonymousFullGet": true
+    },
+    "mouse-build.json": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/mouse-build.json",
+      "bytes": 38143,
+      "sha256": "28e1a5a62d4418b04621051048eb84d136c9124b3201b6e0ec87ee8c49359d1c",
+      "anonymousFullGet": true
+    },
+    "Mouse-Home-6.0.55-android-evidence.zip": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/Mouse-Home-6.0.55-android-evidence.zip",
+      "bytes": 2204292,
+      "sha256": "622a5ec1f358559bfceeb376691e9f384a02652f91a8cbe2eb110ef2f2172e55",
+      "anonymousFullGet": true
+    },
+    "Mouse-Home-6.0.55-mac-evidence.zip": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/Mouse-Home-6.0.55-mac-evidence.zip",
+      "bytes": 3852348,
+      "sha256": "6fa5432b81f0adbf744d3b9a97eb066e9eddcce52f2226d1319775fb203d5396",
+      "anonymousFullGet": true
+    },
+    "verification-evidence.json": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/verification-evidence.json",
+      "bytes": 97334,
+      "sha256": "4c249a1b19bb5d8f97c8a40c46257fe0756acdab69ea67ebfa511695ba7f0324",
+      "anonymousFullGet": true
+    },
+    "README-Mouse-Home-6.0.55.txt": {
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.55-arm64/README-Mouse-Home-6.0.55.txt",
+      "bytes": 4554,
+      "sha256": "fff8342537c54bb878093540a607cd4cf001f24fb6d6169916e84903daeb0a65",
+      "anonymousFullGet": true
+    }
+  },
+  "mainBefore": "048ce903eb08d7442f7e515aae497e2559a936b1",
+  "mainAfter": "048ce903eb08d7442f7e515aae497e2559a936b1",
+  "protectedRegistryBlobs": {
+    "platforms": "253ac99aef09d11d10e667664affc0f2136938b5",
+    "platforms/windows": "a0213542a1ad33e2ccb767cf86a8611ff888572b",
+    "platforms/linux": "3ca7ebf0a5d25e44e13448f401a4170323251acf",
+    "platforms/windows/mouse-x64/latest.json": "28dc1d531bae7932b003e39ba56dc2ac43b14361",
+    "platforms/linux/mouse-x64/latest.json": "a2785eb072ab4e564d063e5618c2f5fb8c516da6",
+    "registry.json": "559af7cf5589dbbd7ef5d700341a93ac7e7caea8",
+    "channels/README.md": "3c4c74f8622b6103a9b01cb4366ad09561773bc8",
+    "channels/android-vision/dev.json": "14738534250fb48813ecb0181a921aadc0d21505",
+    "channels/beta/android.json": "23f1f1e87465af819f01723835c617e3452c80cd",
+    "channels/beta/chrome-extension.json": "9c8a9bb86a3b4a91ff6b6a5ae357b8416f21a9b0",
+    "channels/beta/ios.json": "5aee0cb7d007f32b2e5cd918bd1bd9ce66cd8ea7",
+    "channels/beta/macos.json": "17a7d28ddf62db36ac922839307283b5e4a6f02b",
+    "channels/beta/web-pwa.json": "4b2b5843fe5a70b20b90947fa28e828ac50f4beb",
+    "channels/beta/windows.json": "e2ebf00ac4c0ec5b5a8e2ab666c22bed448d07ee",
+    "channels/desktop-light/dev.json": "38c0089fb7e9fee6ca56c3e3336dca43b4b62a1c",
+    "channels/dev/android.json": "dd1aa996d3e20ac039e5f3427da436b1c1018f21",
+    "channels/dev/chrome-extension.json": "941b594a104fb179234fbf174c13bd6448608359",
+    "channels/dev/ios.json": "5a51d2f0d01a1a6b5800f74c8706a7581748d8cb",
+    "channels/dev/macos.json": "396b9d5a73064b208ca25894b1cb4b809950e640",
+    "channels/dev/web-pwa.json": "a588522f90cf1df7b728b717ce03a226c8b2c0a6",
+    "channels/dev/windows.json": "11de1ab897532f79fb623593798aa750317637a5",
+    "channels/mouse/home-android.json": "c0cc17acc578322bbe08a42b2649904f513760bc",
+    "channels/mouse/macos-arm64.json": "532b83c13f1c6b9c9847d6198d157ce3c891d7a9",
+    "channels/stable/android.json": "2239d1545406089adca19909dc5a432c6eb5be06",
+    "channels/stable/chrome-extension.json": "029953ad55147faee2379f2f2922055f37d84819",
+    "channels/stable/ios.json": "993bd6a49e7c2e454260d1155088dd5836e1f75a",
+    "channels/stable/macos.json": "ced4e178b39cc19d7737849c9ff2da1a491c990d",
+    "channels/stable/web-pwa.json": "06c70d7a07196672c4a3eda90500c52d34eda7f1",
+    "channels/stable/windows.json": "93146fd0cdab7dddf9a8da18a144e51079995bea"
+  },
+  "allExistingMainFeedsAndReleasesPreserved": true,
+  "evidenceVerification": {
+    "nativeProtectedInputNoEffectVerified": true,
+    "nativeProtectedInputDenialCount": 3,
+    "nativeProtectedInputSnapshotCount": 8,
+    "nativeHomePermissionSnapshotsVerified": true,
+    "nativeAPK52To53SameSignerVerified": true,
+    "nativeHomeAndEncryptedHomeLauncherVerified": true,
+    "nativeCompanionInputReadbackVerified": true,
+    "nativeCompanionCheckCount": 14,
+    "nativeHomeSnapshotCount": 11,
+    "opticalQRScanVerified": false,
+    "browserSideloadVerified": false,
+    "appModeHardwareScreenOffVerified": false,
+    "physicalPhoneVerified": false,
+    "rawBoundReports": 167,
+    "crossJobNativeEvidenceVerified": true,
+    "nativeScrcpyRawPowerTouchUnicodeVerified": true,
+    "mainProcessWebRTCVerified": true,
+    "companionWebRTCSourceAndGroupsVerified": true,
+    "homeUIVerified": true,
+    "homeUICheckCount": 9,
+    "controlUIVerified": true,
+    "controlUICheckCount": 7,
+    "independentReadbackOracleVerified": true,
+    "retainedMac52To55NativeUpdateAndProfileVerified": true,
+    "actualAndroidEmulator": true,
+    "fullAcceptance": false
+  },
+  "scope": "owner-prerelease-only",
+  "channelActivated": false,
+  "websiteChanged": false,
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false,
+  "independentReview": {
+    "pass": true,
+    "source": "b04f498c6a5d221e632ba3e9c3e7192364cc4e4e",
+    "publisher": "7476ddc7c9acf39578350b5d309b11db2e7226bc",
+    "publisherRun": 46730090964,
+    "releaseId": 465338565,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.55-arm64",
+    "fullPublicAssetCount": 10,
+    "mainUnchanged": "048ce903eb08d7442f7e515aae497e2559a936b1",
+    "sourceMac52To55NativeProfileVerified": true,
+    "physicalPhoneVerified": false,
+    "fullAcceptance": false
+  }
+}
