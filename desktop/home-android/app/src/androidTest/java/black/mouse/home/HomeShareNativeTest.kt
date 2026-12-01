@@ -1,0 +1,314 @@
+package black.mouse.home
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Base64
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import black.mouse.home.flash.HomeShareProvider
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.Executors
+import kotlin.math.abs
+
+/** Real Gecko pixels and real Android visibility/privacy. This is a provider gate, not an RTC session. */
+@RunWith(AndroidJUnit4::class)
+class HomeShareNativeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private lateinit var activity: MainActivity
+    private lateinit var fixture: Pages
+    private val profile get() = onMain { activity.home.profileKey }
+    private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+
+    @Before fun openRealBrowser() {
+        device.wakeUp()
+        onMain { HomeShareProvider.stop(); HomeShareProvider.clearPeer() }
+        fixture = Pages()
+        context.startActivity(Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        eventually("The actual Home must restore an unlocked ordinary profile") {
+            val current = resumedActivity()
+            if (current != null && onMain { current.accountReady && !current.startupLocked && current.home.welcomeComplete }) {
+                activity = current; true
+            } else false
+        }
+    }
+
+    @After fun finishOnlyThisFixture() {
+        onMain {
+            HomeShareProvider.stop(); HomeShareProvider.clearPeer()
+            if (::activity.isInitialized && !activity.isDestroyed) {
+                activity.home.windows.filter { it.url.startsWith(fixture.origin) }.map { it.id }.forEach(activity.controller::close)
+                activity.finish()
+            }
+        }
+        if (::fixture.isInitialized) fixture.close()
+        device.wakeUp()
+    }
+
+    @Test fun capturesOnlyVisibleGeckoWindowAndDoesNotRecapturePeerOverlay() {
+        val redWindow = openPage("red", newWindow = true)
+        val grant = start()
+        val first = readyFrame(grant)
+        assertSolidPage(first, RED)
+        val blueWindow = openPage("blue", newWindow = true)
+        assertNotEquals(redWindow, blueWindow)
+        assertSolidPage(readyFrame(grant), BLUE)
+        onMain { activity.controller.select(redWindow) }
+        waitPage("red")
+        val selected = readyFrame(grant)
+        assertSolidPage(selected, RED)
+
+        val peer = encodedFrame(GREEN, 64, 96)
+        assertTrue(runBlocking { HomeShareProvider.preview(profile, peer) }.getBoolean("ok"))
+        assertTrue("A real native peer preview must be visible above Gecko", device.wait(Until.hasObject(By.res("home_peer_preview")), 10000))
+        assertSolidPage(readyFrame(grant), RED)
+        onMain {
+            val preview = requireNotNull(HomeShareProvider.previewFor(profile))
+            assertNearColor(preview.getPixel(32, 48), GREEN)
+        }
+        assertTrue(device.takeScreenshot(File(evidence, "home-share-visible-page-and-peer.png")))
+        File(evidence, "home-share-native-capture.json").writeText(JSONObject()
+            .put("fixture", true).put("providerOnly", true).put("realGeckoPixels", true)
+            .put("visibleWindowSequence", JSONArray(listOf("red", "blue", "red")))
+            .put("hiddenWindowExcluded", true).put("peerOverlayExcluded", true)
+            .put("width", selected.getInt("width")).put("height", selected.getInt("height"))
+            .put("maxFrameBytes", 131072).toString())
+    }
+
+    @Test fun panelFocusPrivateAndRevocationBlockCapture() {
+        openPage("red", newWindow = true)
+        val grantedProfile = profile
+        val grant = start()
+        assertSolidPage(readyFrame(grant), RED)
+        HomeNativeNavigation.action(device, "home_menu").click()
+        eventually("An actual native menu must hide the capture surface") { onMain { activity.visibleSharedBrowser() == null } }
+        assertFalse(frame(grant).getBoolean("ready"))
+        device.pressBack()
+        waitPage("red")
+        assertSolidPage(readyFrame(grant), RED)
+
+        device.pressHome()
+        eventually("Leaving Home must remove its real Android window focus") { onMain { !activity.window.decorView.hasWindowFocus() } }
+        assertFalse(frame(grant).getBoolean("ready"))
+        bringHomeForward()
+        waitPage("red")
+        assertSolidPage(readyFrame(grant), RED)
+
+        // Start capture, then revoke in the same main-loop turn, before any
+        // asynchronous Gecko capture/encode callback can publish its pixels.
+        val revokedCapture = runBlocking {
+            withContext(Dispatchers.Main) {
+                val pending = async(start = CoroutineStart.UNDISPATCHED) { HomeShareProvider.frame(grantedProfile, grant) }
+                HomeShareProvider.stop(grantedProfile)
+                pending.await()
+            }
+        }
+        assertFalse("Late Gecko capture callbacks must not outlive owner revocation", revokedCapture.getBoolean("ready"))
+        assertTrue(frame(grant).getBoolean("stopped"))
+
+        val secondGrant = start()
+        assertNotEquals("Each explicit owner start must issue a fresh local capability", grant, secondGrant)
+        assertSolidPage(readyFrame(secondGrant), RED)
+        onMain { activity.controller.open(fixture.url("blue"), newWindow = true, isPrivate = true) }
+        eventually("Entering a real private window must immediately revoke local capture") {
+            onMain { activity.home.privateMode && !HomeShareProvider.sharing }
+        }
+        val privateResult = frame(secondGrant)
+        assertFalse(privateResult.getBoolean("ready")); assertTrue(privateResult.getBoolean("stopped"))
+        val denied = runCatching { onMain { HomeShareProvider.start(grantedProfile) } }
+        assertTrue("A fresh capture grant must also be refused while private", denied.isFailure)
+        onMain { activity.controller.closePrivate() }
+        waitPage("red")
+        assertTrue("Returning to ordinary browsing must not revive old owner consent", frame(secondGrant).getBoolean("stopped"))
+
+        File(evidence, "home-share-native-permission.json").writeText(JSONObject()
+            .put("fixture", true).put("providerOnly", true).put("nativePanelPaused", true)
+            .put("realWindowFocusPaused", true).put("privateRevoked", true)
+            .put("lateCaptureRevoked", true).put("oldGrantNotRevived", true).toString())
+    }
+
+    @Test fun peerFramesHaveStrictBoundsAndLateDecodeCannotReviveClearedPreview() {
+        openPage("red", newWindow = true)
+        val grantedProfile = profile
+        val valid = encodedFrame(GREEN, 64, 96)
+        assertTrue(runBlocking { HomeShareProvider.preview(grantedProfile, valid) }.getBoolean("ok"))
+        onMain { assertNearColor(requireNotNull(HomeShareProvider.previewFor(grantedProfile)).getPixel(32, 48), GREEN) }
+        var refused = 0
+        fun reject(value: JSONObject) {
+            assertTrue("Untrusted peer geometry or bytes must be refused before presentation",
+                runCatching { runBlocking { HomeShareProvider.preview(grantedProfile, value) } }.isFailure)
+            refused++
+        }
+        fun copy() = JSONObject(valid.toString())
+        reject(copy().put("width", 641))
+        reject(copy().put("height", 961))
+        reject(copy().put("width", 64.5))
+        reject(copy().put("extra", true))
+        reject(copy().put("images", JSONArray((0 until 13).map { valid.getJSONArray("images").getJSONObject(0) })))
+        reject(copy().apply { getJSONArray("images").getJSONObject(0).put("x", 64) })
+        reject(copy().apply { getJSONArray("images").getJSONObject(0).put("width", 63) })
+        reject(copy().apply { getJSONArray("images").getJSONObject(0).put("data", "not-a-jpeg") })
+        reject(copy().apply { getJSONArray("images").getJSONObject(0).put("data", "A".repeat(174764)) })
+
+        val cleared = runBlocking {
+            withContext(Dispatchers.Main) {
+                val pending = async(start = CoroutineStart.UNDISPATCHED) { HomeShareProvider.preview(grantedProfile, valid) }
+                HomeShareProvider.clearPeer(grantedProfile)
+                pending.await()
+            }
+        }
+        assertFalse("A decoded frame queued before clear must not reappear afterwards", cleared.getBoolean("ok"))
+        onMain { assertNull(HomeShareProvider.previewFor(grantedProfile)) }
+        assertTrue(runBlocking { HomeShareProvider.preview(grantedProfile, valid) }.getBoolean("ok"))
+        assertTrue(runBlocking { HomeShareProvider.preview(grantedProfile, null) }.getBoolean("ok"))
+        onMain { assertNull(HomeShareProvider.previewFor(grantedProfile)) }
+        onMain { activity.controller.open(fixture.url("blue"), newWindow = true, isPrivate = true) }
+        eventually("Private entry must clear remote as well as local frames") { onMain { activity.home.privateMode } }
+        assertFalse(runBlocking { HomeShareProvider.preview(grantedProfile, valid) }.getBoolean("ok"))
+        onMain { assertNull(HomeShareProvider.previewFor(grantedProfile)); activity.controller.closePrivate() }
+        File(evidence, "home-share-native-preview-bounds.json").writeText(JSONObject()
+            .put("fixture", true).put("providerOnly", true).put("rejectedInputs", refused)
+            .put("actualJpegDecoded", true).put("lateDecodeRevoked", true)
+            .put("explicitPauseClearsPreview", true).put("privatePreviewRefused", true).toString())
+    }
+
+    private fun start(): String {
+        val token = onMain { HomeShareProvider.start(activity.home.profileKey).getString("grantId") }
+        eventually("Explicit sharing must bring the ordinary browser to the foreground") { onMain { activity.visibleSharedBrowser() != null } }
+        return token
+    }
+    private fun frame(grant: String) = runBlocking { HomeShareProvider.frame(profile, grant) }
+    private fun readyFrame(grant: String): JSONObject {
+        val deadline = SystemClock.elapsedRealtime() + 20000
+        do {
+            val result = frame(grant)
+            if (result.optBoolean("ready")) return result
+            assertFalse("Consent must remain valid while waiting for visible pixels", result.optBoolean("stopped"))
+            SystemClock.sleep(100)
+        } while (SystemClock.elapsedRealtime() < deadline)
+        error("Real Gecko never produced a visible Home frame")
+    }
+    private fun openPage(name: String, newWindow: Boolean): String {
+        onMain { activity.controller.open(fixture.url(name), newWindow = newWindow, isPrivate = false) }
+        waitPage(name)
+        return onMain { activity.home.activeWindowId }
+    }
+    private fun waitPage(name: String) {
+        eventually("The selected fixture page must finish a real Gecko load with a visible surface") {
+            onMain { activity.home.current?.url == fixture.url(name) && !activity.controller.currentStatus.loading &&
+                activity.controller.currentStatus.error == null && activity.visibleSharedBrowser() != null }
+        }
+        assertTrue("The selected document must be rendered, not merely remembered in window metadata",
+            device.wait(Until.hasObject(By.textContains("Mouse share $name")), 20000))
+        device.waitForIdle(500)
+    }
+    private fun bringHomeForward() {
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    }
+    private fun assertSolidPage(frame: JSONObject, expected: Int) {
+        assertTrue(frame.getBoolean("ready"))
+        assertTrue(frame.getInt("width") in 1..640); assertTrue(frame.getInt("height") in 1..960)
+        val tiles = frame.getJSONArray("images"); assertEquals(1, tiles.length())
+        val tile = tiles.getJSONObject(0)
+        assertEquals(0, tile.getInt("x")); assertEquals(0, tile.getInt("y"))
+        val bytes = Base64.decode(tile.getString("data"), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        assertTrue(bytes.size in 12..131072)
+        val bitmap = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+        try {
+            assertEquals(frame.getInt("width"), bitmap.width); assertEquals(frame.getInt("height"), bitmap.height)
+            for (x in intArrayOf(35, 65)) for (y in intArrayOf(45, 70))
+                assertNearColor(bitmap.getPixel(bitmap.width * x / 100, bitmap.height * y / 100), expected)
+        } finally { bitmap.recycle() }
+    }
+    private fun assertNearColor(actual: Int, expected: Int) {
+        val actualChannels = intArrayOf(Color.red(actual), Color.green(actual), Color.blue(actual))
+        val expectedChannels = intArrayOf(Color.red(expected), Color.green(expected), Color.blue(expected))
+        for (index in actualChannels.indices)
+            assertTrue("The JPEG pixel must belong to the selected page, not a hidden page or peer overlay",
+                abs(actualChannels[index] - expectedChannels[index]) <= 12)
+    }
+    private fun encodedFrame(color: Int, width: Int, height: Int): JSONObject {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
+        val bytes = ByteArrayOutputStream().use { output ->
+            try { assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG, 80, output)); output.toByteArray() }
+            finally { bitmap.recycle() }
+        }
+        return JSONObject().put("width", width).put("height", height).put("images", JSONArray().put(JSONObject()
+            .put("x", 0).put("y", 0).put("width", width).put("height", height)
+            .put("data", Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING))))
+    }
+    private fun eventually(message: String, condition: () -> Boolean) {
+        val until = SystemClock.elapsedRealtime() + 20000
+        while (!condition() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
+        assertTrue(message, condition())
+    }
+    private fun resumedActivity(): MainActivity? = onMain {
+        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().singleOrNull()
+    }
+    private fun <T> onMain(action: () -> T): T = if (Looper.myLooper() == Looper.getMainLooper()) action()
+        else runBlocking { withContext(Dispatchers.Main) { action() } }
+
+    private class Pages : AutoCloseable {
+        private val socket = ServerSocket(0)
+        private val workers = Executors.newCachedThreadPool { task -> Thread(task, "home-share-fixture").apply { isDaemon = true } }
+        val origin = "http://127.0.0.1:${socket.localPort}"
+        fun url(name: String) = "$origin/$name"
+        init {
+            workers.execute {
+                while (!socket.isClosed) try {
+                    val client = socket.accept()
+                    workers.execute { runCatching { reply(client) } }
+                } catch (_: java.io.IOException) { break }
+            }
+        }
+        private fun reply(client: Socket) = client.use { peer ->
+            peer.soTimeout = 4000
+            val input = peer.getInputStream().bufferedReader(Charsets.US_ASCII)
+            val name = input.readLine()?.split(' ')?.getOrNull(1)?.removePrefix("/") ?: return@use
+            var total = 0
+            while (total < 8192) { val line = input.readLine() ?: break; if (line.isEmpty()) break; total += line.length }
+            val color = if (name == "blue") "#1747a8" else "#b71c1c"
+            val body = ("<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+                "<title>Mouse share $name</title><style>html,body{margin:0;min-height:100vh;background:$color;color:white}" +
+                "h1{font:18px sans-serif;margin:0;padding:12px}</style></head><body><h1>Mouse share $name</h1></body></html>").toByteArray()
+            peer.getOutputStream().apply {
+                write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${body.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray(Charsets.US_ASCII))
+                write(body); flush()
+            }
+        }
+        override fun close() { socket.close(); workers.shutdownNow() }
+    }
+    companion object {
+        private val RED = Color.rgb(183, 28, 28)
+        private val BLUE = Color.rgb(23, 71, 168)
+        private val GREEN = Color.rgb(24, 166, 66)
+    }
+}

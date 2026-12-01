@@ -228,7 +228,7 @@ public final class PortAccessibility extends AccessibilityService {
             try{previous=previous==null?new GestureDescription.StrokeDescription(path,0,length,elapsed<duration):previous.continueStroke(path,0,length,elapsed<duration);dispatch(previous,false);}catch(Exception error){finish("unsupported");}
         }
         void dispatch(GestureDescription.StrokeDescription stroke,boolean release){dispatching=true;boolean accepted=dispatchGesture(new GestureDescription.Builder().addStroke(stroke).build(),new GestureResultCallback(){
-            @Override public void onCompleted(GestureDescription description){dispatching=false;if(done)return;if(release){finish(cancellation==null?"cancelled":cancellation);return;}if(elapsed>=duration){finish(cancellation==null?ticket.reason():cancellation);return;}next();}
+            @Override public void onCompleted(GestureDescription description){dispatching=false;if(done)return;if(release){finish(cancellation==null?"cancelled":cancellation);return;}if(browserGeneration!=0&&!PortBrowserAccess.isCurrent(browserGeneration))cancellation="screen-changed";if(elapsed>=duration){finish(cancellation==null?ticket.reason():cancellation);return;}next();}
             @Override public void onCancelled(GestureDescription description){dispatching=false;finish(cancellation==null?"cancelled":cancellation);}
         },ticket.service.main);if(!accepted){dispatching=false;finish(release?cancellation==null?"cancelled":cancellation:"unsupported");}}
         void cancel(String reason){if(done)return;cancellation=reason;if(!dispatching)release();}

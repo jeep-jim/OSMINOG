@@ -41,6 +41,127 @@ async function fixture(t, options = {}) {
   t.after(async () => { await android.dispose(); for (const socket of sockets) socket.destroy(); await new Promise(resolve => server.close(resolve)); });
   return {android, commands, children, received, sockets, server, get control() { return control; }};
 }
+const homePortComponent = 'black.mouse.home/black.mouse.home.port.PortActivity';
+// Structure emitted by AOSP ResolveInfo / ActivityInfo / ApplicationInfo.dump.
+// No camera, microphone or session-control runtime permission is pre-granted.
+const homePortResolve = `priority=0 preferredOrder=0 match=0x0 specificIndex=-1 isDefault=false
+ActivityInfo:
+  name=black.mouse.home.port.PortActivity
+  packageName=black.mouse.home
+  enabled=true exported=true directBootAware=false
+  taskAffinity=black.mouse.home targetActivity=null persistableMode=PERSIST_ROOT_ONLY
+  launchMode=1 flags=0x0 theme=0x7f100001
+  ApplicationInfo:
+    name=black.mouse.home.HomeApp
+    packageName=black.mouse.home
+    processName=black.mouse.home
+    uid=10234 flags=0x30c83e44
+    sourceDir=/data/app/fixture/base.apk
+    dataDir=/data/user/10/black.mouse.home
+    enabled=true minSdkVersion=26 targetSdkVersion=35 versionCode=655 targetSandboxVersion=1
+`;
+function companionProbe({packages = 'package:black.mouse.home\n', resolved = homePortResolve, user = '10\n', launch} = {}) {
+  return async args => {
+    if (args.includes('get-current-user')) return {stdout: user, stderr: ''};
+    if (args.includes('packages')) return {stdout: packages, stderr: ''};
+    if (args.includes('resolve-activity')) return {stdout: resolved, stderr: ''};
+    if (args.includes('am') && args.includes('start') && launch) return launch();
+  };
+}
+const portLaunches = commands => commands.filter(command => command.args.slice(2, 5).join(' ') === 'shell am start');
+test('USB Port launches integrated Home for the selected Android user without permission or install mutations', async t => {
+  const f = await fixture(t, {onRun: companionProbe()});
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'integrated-port'});
+  const mark = f.commands.length;
+  await f.android.companionBridge('integrated-port').launch();
+  assert.deepEqual(portLaunches(f.commands).map(command => command.args), [
+    ['-s', 'fixture-1', 'shell', 'am', 'start', '--user', '10', '-n', homePortComponent]
+  ]);
+  const commands = f.commands.slice(mark);
+  assert.ok(commands.some(command => command.args.includes('resolve-activity') && command.args.at(-1) === homePortComponent));
+  assert.equal(commands.some(command => command.args.some(arg => ['install', 'uninstall', 'grant', 'revoke', 'enable', 'disable', 'clear', 'settings', 'appops'].includes(arg))), false);
+  assert.equal(commands.some(command => command.args.some(arg => arg.startsWith('black.mouse.port'))), false);
+});
+test('legacy Port is a fallback only when the exact production Home package is absent', async t => {
+  for (const packages of ['', 'package:black.mouse.home.debug\npackage:black.mouse.home.tools\n']) await t.test(packages ? 'only similarly named apps' : 'no Home', async t => {
+    const f = await fixture(t, {onRun: companionProbe({packages})});
+    await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'legacy-port'});
+    await f.android.companionBridge('legacy-port').launch();
+    assert.equal(portLaunches(f.commands).length, 1);
+    assert.equal(portLaunches(f.commands)[0].args.at(-1), 'black.mouse.port/.MainActivity');
+    assert.equal(f.commands.some(command => command.args.includes('resolve-activity')), false);
+  });
+});
+test('an installed incompatible Home never silently falls back, grants permission or alters the app', async t => {
+  const cases = {
+    'old version': homePortResolve.replace('versionCode=655', 'versionCode=654'),
+    'missing version': homePortResolve.replace(' versionCode=655', ''),
+    'disabled application': homePortResolve.replace('enabled=true minSdkVersion', 'enabled=false minSdkVersion'),
+    'disabled activity': homePortResolve.replace('enabled=true exported', 'enabled=false exported'),
+    'nonexported activity': homePortResolve.replace('exported=true', 'exported=false'),
+    'caller permission': homePortResolve.replace('  taskAffinity=', '  permission=android.permission.MANAGE_USERS\n  taskAffinity='),
+    'application permission': homePortResolve.replace('    processName=', '    permission=private.permission\n    processName='),
+    'alias target': homePortResolve.replace('targetActivity=null', 'targetActivity=black.mouse.home.MainActivity'),
+    'wrong component': homePortResolve.replace('name=black.mouse.home.port.PortActivity', 'name=black.mouse.home.MainActivity'),
+    'wrong application': homePortResolve.replace('    packageName=black.mouse.home', '    packageName=black.mouse.home.debug'),
+    'ambiguous fields': homePortResolve.replace('  name=', '  packageName=black.mouse.home\n  name='),
+    'no resolved activity': 'No activity found\n',
+  };
+  for (const [name, resolved] of Object.entries(cases)) await t.test(name, async t => {
+    const f = await fixture(t, {onRun: companionProbe({resolved})});
+    await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'incompatible-port'});
+    const mark = f.commands.length;
+    await assert.rejects(f.android.companionBridge('incompatible-port').launch(), /Обновите Дом Мауса \(Home\).*6\.0\.55/);
+    assert.deepEqual(portLaunches(f.commands), []);
+    assert.equal(f.commands.slice(mark).some(command => command.args.some(arg => ['install', 'uninstall', 'grant', 'enable', 'settings'].includes(arg))), false);
+  });
+});
+test('Home discovery failures do not become absence or expose Android diagnostics', async t => {
+  for (const failure of ['bad-list', 'stderr', 'error']) await t.test(failure, async t => {
+    const probe = companionProbe();
+    const f = await fixture(t, {onRun: async args => {
+      if (!args.includes('packages')) return probe(args);
+      if (failure === 'error') throw Error('private fixture path and serial');
+      return failure === 'stderr' ? {stdout: '', stderr: 'private fixture path and serial'} : {stdout: 'Error: private fixture path and serial\n', stderr: ''};
+    }});
+    await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'failed-probe'});
+    await assert.rejects(f.android.companionBridge('failed-probe').launch(), error => /Дом Мауса \(Home\)/.test(error.message) && !/private|fixture/.test(error.message));
+    assert.deepEqual(portLaunches(f.commands), []);
+  });
+});
+test('session cancellation during Home detection prevents either companion from launching', async t => {
+  let entered, release;
+  const ready = new Promise(resolve => { entered = resolve; });
+  const blocked = new Promise(resolve => { release = resolve; });
+  const probe = companionProbe();
+  const f = await fixture(t, {onRun: async args => {
+    if (args.includes('resolve-activity')) { entered(); await blocked; }
+    return probe(args);
+  }});
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'cancelled-probe'});
+  const launch = f.android.companionBridge('cancelled-probe').launch();
+  const rejected = assert.rejects(launch, /Сеанс Android уже изменился/);
+  await ready; await f.android.stop('user'); release(); await rejected;
+  assert.deepEqual(portLaunches(f.commands), []);
+});
+test('Android user switching during Home detection cannot launch another profile', async t => {
+  let currentUserReads = 0;
+  const probe = companionProbe();
+  const f = await fixture(t, {onRun: args => {
+    if (args.includes('get-current-user')) return {stdout: ++currentUserReads === 1 ? '10\n' : '11\n', stderr: ''};
+    return probe(args);
+  }});
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'changed-user'});
+  await assert.rejects(f.android.companionBridge('changed-user').launch(), /Пользователь Android изменился/);
+  assert.deepEqual(portLaunches(f.commands), []);
+});
+test('Home launch denial preserves permissions and recommends Home without legacy fallback', async t => {
+  const f = await fixture(t, {onRun: companionProbe({launch: () => ({stdout: '', stderr: 'java.lang.SecurityException: private fixture data'})})});
+  await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'launch-denied'});
+  await assert.rejects(f.android.companionBridge('launch-denied').launch(), error => /Обновите Дом Мауса \(Home\)/.test(error.message) && !/private|fixture/.test(error.message));
+  assert.equal(portLaunches(f.commands).length, 1);
+  assert.equal(portLaunches(f.commands)[0].args.at(-1), homePortComponent);
+});
 test('loopback scrcpy fixture drives owned video/control, clipboard ACK and exact cleanup', async t => {
   const f = await fixture(t, {control(socket, data) {
     if (data[0] === 9) socket.write(Buffer.concat([Buffer.from([1]), data.subarray(1, 9)]));

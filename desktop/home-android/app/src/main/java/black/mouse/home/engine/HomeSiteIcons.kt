@@ -1,7 +1,6 @@
 package black.mouse.home.engine
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import black.mouse.home.model.HomeUrls
 import java.net.HttpURLConnection
 import java.net.URL
@@ -30,13 +29,7 @@ object HomeSiteIcons {
                 output.toByteArray()
             }
             if (bytes.isEmpty() || bytes.size > 262144) return null
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-            if (bounds.outWidth !in 1..2048 || bounds.outHeight !in 1..2048) return null
-            val options = BitmapFactory.Options().apply {
-                inSampleSize = (maxOf(bounds.outWidth, bounds.outHeight) / 96).coerceAtLeast(1)
-            }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+            HomeIconDecoder.decode(bytes)
         } catch (_: Exception) { null } finally { connection?.disconnect() }
     }
 }

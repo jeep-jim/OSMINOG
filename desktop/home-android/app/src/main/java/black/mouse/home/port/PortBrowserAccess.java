@@ -118,13 +118,14 @@ public final class PortBrowserAccess {
     /** Find one actual native web subtree; unknown or ambiguous native trees are denied. */
     static Scope forRoot(AccessibilityNodeInfo root) {
         Snapshot grant = snapshot();
-        if (grant == null || !grant.owns(root)) return null;
+        if (grant == null) return null;
         List<AccessibilityNodeInfo> queue = new ArrayList<>();
         List<Rect> nativeAreas = new ArrayList<>();
         AccessibilityNodeInfo found = null;
         queue.add(root);
         int at = 0;
         try {
+            if (!grant.owns(root)) return null;
             while (at < queue.size()) {
                 if (at >= 512 || queue.size() > 512) return null;
                 AccessibilityNodeInfo node = queue.get(at++);
@@ -152,6 +153,9 @@ public final class PortBrowserAccess {
             }
             if (found == null || !isCurrent(grant.generation)) return null;
             Scope result = new Scope(grant, found, nativeAreas); found = null; return result;
+        } catch (RuntimeException staleNode) {
+            // A changing/vanished accessibility tree cannot authorize input.
+            return null;
         } finally {
             if (found != null) found.recycle();
             for (AccessibilityNodeInfo node : queue) if (node != root) node.recycle();
@@ -161,11 +165,13 @@ public final class PortBrowserAccess {
     /** Native address, account, password and permission controls have no web ancestor. */
     static boolean allowsTextNode(AccessibilityNodeInfo node, long generation) {
         Snapshot grant = snapshot();
-        if (grant == null || grant.generation != generation || !grant.owns(node)) return false;
-        Rect bounds = new Rect(); node.getBoundsInScreen(bounds);
-        if (bounds.isEmpty() || !grant.bounds.contains(bounds)) return false;
-        AccessibilityNodeInfo cursor = AccessibilityNodeInfo.obtain(node);
+        if (grant == null || grant.generation != generation) return false;
+        AccessibilityNodeInfo cursor = null;
         try {
+            if (!grant.owns(node)) return false;
+            Rect bounds = new Rect(); node.getBoundsInScreen(bounds);
+            if (bounds.isEmpty() || !grant.bounds.contains(bounds)) return false;
+            cursor = AccessibilityNodeInfo.obtain(node);
             for (int depth = 0; depth < 64 && cursor != null; depth++) {
                 if (!grant.owns(cursor) || PortAccessibility.secure(cursor) || !cursor.isVisibleToUser()) return false;
                 if (web(cursor)) {
@@ -174,6 +180,8 @@ public final class PortBrowserAccess {
                 }
                 AccessibilityNodeInfo parent = cursor.getParent(); cursor.recycle(); cursor = parent;
             }
+            return false;
+        } catch (RuntimeException staleNode) {
             return false;
         } finally { if (cursor != null) cursor.recycle(); }
     }

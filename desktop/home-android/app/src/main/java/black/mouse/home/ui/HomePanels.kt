@@ -132,7 +132,8 @@ import org.mozilla.geckoview.GeckoSession
             MenuAction(Icons.Outlined.Sync, s.text("Синхронизация", "Sync"), "home_sync") { open(HomePanel.SYNC) }
         }
         MenuAction(Icons.Outlined.OpenInNew, s.text("Открывать ссылки в Mouse", "Open links in Mouse"), "set_default") { activity.makeDefault() }
-        Text("Mouse Home ${BuildConfig.VERSION_NAME}", Modifier.padding(vertical = 12.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        HorizontalDivider(Modifier.padding(vertical = 12.dp))
+        UpdateSection(activity)
     }
 }
 

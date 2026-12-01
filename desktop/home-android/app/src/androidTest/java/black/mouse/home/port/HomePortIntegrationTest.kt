@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -23,6 +24,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.net.ServerSocket
+import java.util.concurrent.Executors
 
 /** Actual integrated Activities, native owner consent and preserved browser state. */
 @RunWith(AndroidJUnit4::class)
@@ -47,7 +50,8 @@ class HomePortIntegrationTest {
     }
 
     @After fun finishPort() {
-        instrumentation.runOnMainSync { (resumed() as? PortActivity)?.finish() }
+        val activity = resumed()
+        instrumentation.runOnMainSync { (activity as? PortActivity)?.finish() }
         context.stopService(Intent(context, PortService::class.java))
         instrumentation.waitForIdleSync()
     }
@@ -128,6 +132,77 @@ class HomePortIntegrationTest {
             assertNull("Declining the link must not create a peer", service.active)
             assertFalse(service.connectingLan); assertNull(service.pendingLan)
             assertNull(service.capture); assertFalse(service.controlConsent)
+        }
+    }
+
+    @Test fun browserViewportGrantExcludesNativeChromeAndSensitiveWebFields() {
+        val previousUrl = browser.home.current?.url
+        val server = ServerSocket(0)
+        val workers = Executors.newCachedThreadPool()
+        workers.execute {
+            while (!server.isClosed) try {
+                val client = server.accept()
+                workers.execute {
+                    runCatching {
+                        client.use { socket ->
+                            socket.soTimeout = 5000
+                            val input = socket.getInputStream().bufferedReader()
+                            if (input.readLine() == null) return@use
+                            var length = 0
+                            while (length < 8192) { val line = input.readLine() ?: break; if (line.isEmpty()) break; length += line.length }
+                            val html = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Port viewport fixture</title><style>body{font:18px sans-serif;padding:16px}input{display:block;margin:16px 0;height:44px}</style><h1>Port viewport fixture</h1><input value="Ordinary Port fixture" aria-label="Ordinary Port fixture"><input type="password" value="fixture-only" aria-label="Protected Port fixture">""".toByteArray()
+                            socket.getOutputStream().apply {
+                                write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${html.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                                write(html); flush()
+                            }
+                        }
+                    }
+                }
+            } catch (_: java.io.IOException) { break }
+        }
+        try {
+            val url = "http://127.0.0.1:${server.localPort}/viewport"
+            instrumentation.runOnMainSync { browser.controller.open(url) }
+            assertTrue("The real Gecko page must render", device.wait(Until.hasObject(By.text("Port viewport fixture")), 25000))
+            waitFor("Ordinary focused browsing must grant only its actual viewport") { PortBrowserAccess.snapshot() != null }
+            val grant = requireNotNull(PortBrowserAccess.snapshot())
+            val root = requireNotNull(instrumentation.uiAutomation.rootInActiveWindow)
+            val nodes = mutableListOf(root)
+            try {
+                var at = 0
+                while (at < nodes.size && nodes.size < 512) {
+                    val node = nodes[at++]
+                    for (i in 0 until node.childCount) node.getChild(i)?.let(nodes::add)
+                }
+                val ordinary = nodes.single { it.isEditable && !it.isPassword && it.text?.toString() == "Ordinary Port fixture" }
+                val password = nodes.single { it.isEditable && it.isPassword }
+                val address = nodes.single { it.isEditable && it.viewIdResourceName == "home_address" }
+                assertTrue("An ordinary node inside the real web subtree is eligible", PortBrowserAccess.allowsTextNode(ordinary, grant.generation))
+                assertFalse("A password must stay protected", PortBrowserAccess.allowsTextNode(password, grant.generation))
+                assertFalse("Native address controls must stay protected", PortBrowserAccess.allowsTextNode(address, grant.generation))
+                val scope = requireNotNull(PortBrowserAccess.forRoot(root)) { "The real Home accessibility tree must expose one bounded web subtree" }
+                try {
+                    val fieldBounds = Rect(); ordinary.getBoundsInScreen(fieldBounds)
+                    assertTrue(scope.contains(fieldBounds))
+                    assertFalse("Native ancestors must not incorrectly block the whole web page", scope.nativeAreas.any { Rect.intersects(it, fieldBounds) })
+                    val addressBounds = Rect(); address.getBoundsInScreen(addressBounds)
+                    assertFalse(scope.contains(addressBounds))
+                    val burrow = HomeNativeNavigation.action(device, "home_burrow").visibleBounds
+                    assertTrue("The floating native Burrow must remain excluded from remote taps", scope.nativeAreas.any { Rect.intersects(it, burrow) })
+                } finally { scope.close() }
+                HomeNativeNavigation.action(device, "home_menu").click()
+                waitFor("Opening native controls must revoke the previous web input grant") { PortBrowserAccess.snapshot() == null }
+                assertFalse(PortBrowserAccess.allowsTextNode(ordinary, grant.generation))
+                device.pressBack()
+                instrumentation.runOnMainSync { browser.controller.newWindow(true) }
+                waitFor("Private browsing must not expose the web-input grant") { PortBrowserAccess.snapshot() == null }
+            } finally { nodes.forEach { it.recycle() } }
+        } finally {
+            instrumentation.runOnMainSync {
+                if (browser.home.privateMode) browser.controller.closePrivate()
+                previousUrl?.let { browser.controller.open(it) }
+            }
+            server.close(); workers.shutdownNow()
         }
     }
 }

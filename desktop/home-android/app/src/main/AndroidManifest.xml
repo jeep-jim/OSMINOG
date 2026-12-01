@@ -15,6 +15,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="application/vnd.android.package-archive" />
+        </intent>
+    </queries>
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
@@ -56,6 +63,11 @@
         <activity android:name="black.mouse.home.flash.FlashActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
         <service android:name=".flash.FlashService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name=".update.HomeUpdateService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <provider android:name=".update.HomeUpdateProvider" android:authorities="${applicationId}.updates"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/home_update_paths" />
+        </provider>
         <activity android:name=".port.PortActivity" android:exported="true" android:launchMode="singleTop"
             android:theme="@style/port_Theme" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
             <intent-filter>

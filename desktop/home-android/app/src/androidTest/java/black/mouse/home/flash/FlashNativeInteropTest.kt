@@ -2,15 +2,23 @@ package black.mouse.home.flash
 
 import android.app.Activity
 import android.app.Instrumentation
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
 import android.os.SystemClock
+import android.os.Build
 import android.provider.DocumentsContract
 import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import black.mouse.home.MainActivity
+import black.mouse.home.HomeNativeNavigation
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -38,30 +46,41 @@ class FlashNativeInteropTest {
     private val evidence get() = File(target.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private lateinit var activity: FlashActivity
     private lateinit var view: WebView
+    private var browserActivity: MainActivity? = null
     private val monitors = mutableListOf<Instrumentation.ActivityMonitor>()
+    private var connectionSetupMs = 0L
     private val source get() = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "source")
     private val destination get() = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "receive")
     private fun required(name: String) = args.getString(name)?.takeIf { it.isNotEmpty() } ?: error("Missing native Flash fixture argument: $name")
 
     @Before fun prepareFixture() {
         required("flashControl"); required("flashToken"); required("flashBroker"); required("flashStun")
+        if (Build.VERSION.SDK_INT >= 33) android.os.ParcelFileDescriptor.AutoCloseInputStream(
+            instrumentation.uiAutomation.executeShellCommand("pm grant ${target.packageName} android.permission.POST_NOTIFICATIONS")
+        ).use { it.readBytes() }
         root.deleteRecursively(); File(root, "source/empty").mkdirs(); File(root, "receive").mkdirs()
         val bytes = ByteArray(3 * 1048576 + 91) { ((it * 17 + 11) % 251).toByte() }
         File(root, "source/android.bin").writeBytes(bytes)
         File(root, "source/empty.dat").writeBytes(ByteArray(0))
         File(root, "source/notes.txt").writeText("Mouse Home → desktop\nПроверка Android.\n")
         desktop("open")
+        launchFlash()
+    }
+
+    private fun launchFlash(profileKey: String? = null) {
         val intent = Intent(target, FlashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("testBroker", required("flashBroker")).putExtra("testStun", required("flashStun")).putExtra("theme", "dark")
+        if (profileKey != null) intent.putExtra("profileKey", profileKey)
         activity = instrumentation.startActivitySync(intent) as FlashActivity
         // Binding the service is asynchronous; wait for its real view to be
         // attached instead of assuming onCreate owns a WebView immediately.
         val attachDeadline = SystemClock.elapsedRealtime() + 15000
-        while (!::view.isInitialized && SystemClock.elapsedRealtime() < attachDeadline) {
-            instrumentation.runOnMainSync { activity.window.decorView.findViewWithTag<WebView>("mouse_flash_native")?.let { view = it } }
-            if (!::view.isInitialized) SystemClock.sleep(50)
+        var attached: WebView? = null
+        while (attached == null && SystemClock.elapsedRealtime() < attachDeadline) {
+            instrumentation.runOnMainSync { attached = activity.window.decorView.findViewWithTag<WebView>("mouse_flash_native") }
+            if (attached == null) SystemClock.sleep(50)
         }
-        check(::view.isInitialized) { "Service-owned Flash WebView did not attach" }
+        view = checkNotNull(attached) { "Service-owned Flash WebView did not attach" }
         waitFor("Android packaged Flash initializes") { evaluate("({ready:!!document.getElementById('local-device')?.textContent})").optBoolean("ready") }
         val observation = testContext.assets.open("home54-flash-observe.js").bufferedReader().use { it.readText() }
         evaluate("(()=>{$observation;return {ok:true};})()")
@@ -71,6 +90,13 @@ class FlashNativeInteropTest {
     @After fun closeFixture() {
         monitors.forEach(instrumentation::removeMonitor); monitors.clear()
         if (::activity.isInitialized) instrumentation.runOnMainSync { activity.finish(); FlashService.stopForPrivacy(target) }
+        browserActivity?.let { home -> instrumentation.runOnMainSync {
+            if (!home.isDestroyed) {
+                if (home.home.privateMode) home.controller.closePrivate()
+                home.home.windows.filter { it.url.startsWith(required("flashControl") + "/home/") }.map { it.id }.forEach(home.controller::close)
+                home.finish()
+            }
+        } }
         instrumentation.waitForIdleSync()
     }
 
@@ -139,8 +165,10 @@ class FlashNativeInteropTest {
         desktop("choose"); waitFor("Desktop selects real source files and enables the visible invitation button") {
             val value = desktop("state"); value.getBoolean("sourceReady") && value.getBoolean("createReady")
         }
+        val connectionStarted = SystemClock.elapsedRealtime()
         desktop("create"); waitFor("Desktop creates encrypted invitation") { desktop("state").getString("invite").isNotBlank() }
         join(desktop("state").getString("invite")); authenticated()
+        connectionSetupMs = SystemClock.elapsedRealtime() - connectionStarted
         waitFor("Desktop host approval enabled") { desktop("state").getBoolean("hostReady") }; desktop("approve-host")
         waitFor("Android receives manifest without payload") { state().getBoolean("receiverReady") }
         assertEquals(0L, desktop("state").getLong("sent")); assertEquals(0L, state().getLong("received"))
@@ -154,6 +182,94 @@ class FlashNativeInteropTest {
         File(evidence, "$name.json").writeText(value.toString(2))
         assertTrue(UiDevice.getInstance(instrumentation).takeScreenshot(File(evidence, "$name.png")))
         desktop("capture", JSONObject().put("name", name))
+    }
+    private fun <T> onMain(block: () -> T): T {
+        val result = AtomicReference<Result<T>>()
+        instrumentation.runOnMainSync { result.set(runCatching(block)) }
+        return result.get().getOrThrow()
+    }
+    private fun homeColor(value: JSONObject, name: String, expected: IntArray): Boolean {
+        val image = value.getJSONObject("home").getJSONObject(name)
+        if (!image.optBoolean("present")) return false
+        val rgb = image.getJSONArray("rgb")
+        return (0..2).all { kotlin.math.abs(rgb.getInt(it) - expected[it]) <= 12 }
+    }
+
+    @Test fun directHomeSharingRequiresIndependentOwnerConsentAndStopsAtPrivateBoundary() {
+        val device = UiDevice.getInstance(instrumentation)
+        device.wakeUp()
+        instrumentation.runOnMainSync { activity.finish(); FlashService.stopForPrivacy(target) }
+        val fixture = desktop("home-open")
+        target.startActivity(Intent(target, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        waitFor("The real ordinary Home must be visible before a share can be offered") {
+            val current = onMain { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().singleOrNull() }
+            if (current != null && onMain { current.accountReady && !current.startupLocked && current.home.welcomeComplete && !current.home.privateMode }) {
+                browserActivity = current; true
+            } else false
+        }
+        val home = requireNotNull(browserActivity)
+        val page = fixture.getString("pageOrigin") + "/home/blue"
+        onMain { home.controller.open(page, newWindow = true, isPrivate = false) }
+        waitFor("A genuine Gecko page is loaded and visible") { onMain { home.home.current?.url == page && !home.controller.currentStatus.loading && home.visibleSharedBrowser() != null } }
+        assertTrue(device.wait(Until.hasObject(By.textContains("Live Home blue")), 20000))
+        launchFlash(onMain { home.home.profileKey })
+
+        desktop("home-create")
+        waitFor("Desktop creates a signed-purpose Home invitation") { desktop("state").getString("invite").isNotBlank() }
+        join(desktop("state").getString("invite")); authenticated()
+        assertTrue(state().getJSONObject("home").getBoolean("session"))
+        assertTrue(desktop("state").getJSONObject("home").getBoolean("session"))
+        click("home-accept")
+        waitFor("One acceptance cannot start either owner's Home capture") { !state().getJSONObject("home").getBoolean("acceptReady") }
+        assertEquals(0L, state().getLong("sent")); assertEquals(0L, desktop("state").getLong("sent"))
+        assertFalse(state().getJSONObject("home").getBoolean("startReady"))
+        desktop("home-accept")
+        waitFor("Both owners independently accept the authenticated Home session") {
+            state().getJSONObject("home").getBoolean("startReady") && desktop("state").getJSONObject("home").getBoolean("startReady")
+        }
+        assertEquals("Session acceptance never starts a camera or browser capture", 0L, state().getLong("sent"))
+        assertEquals(0L, desktop("state").getLong("sent"))
+        desktop("home-start")
+        waitFor("Real Electron visible-pane JPEGs reach and decode on Android over direct RTC") { homeColor(state(), "peer", intArrayOf(183, 28, 28)) }
+        assertEquals("The Android owner still has not chosen to share", 0L, state().getLong("sent"))
+        assertFalse(onMain { HomeShareProvider.sharing })
+
+        click("home-start")
+        assertTrue("Owner consent brings the actual browser forward with a visible stop control", device.wait(Until.hasObject(By.res("home_share_stop")), 15000))
+        waitFor("Real Gecko visible pixels reach and decode on the desktop over direct RTC") { homeColor(desktop("state"), "peer", intArrayOf(23, 71, 168)) }
+        assertTrue(device.wait(Until.hasObject(By.res("home_peer_preview")), 15000))
+        val phone = state(); val computer = desktop("state")
+        for (value in listOf(phone, computer)) {
+            assertTrue(value.getLong("sent") > 0); assertTrue(value.getLong("received") > 0)
+            assertTrue(value.getInt("maxFrame") <= 16384); assertEquals(1, value.getInt("openChannels"))
+            val pair = value.getJSONArray("direct").getJSONObject(0)
+            assertTrue(pair.getString("local") in setOf("host", "srflx", "prflx")); assertTrue(pair.getString("remote") in setOf("host", "srflx", "prflx"))
+        }
+        assertTrue(computer.getJSONObject("native").getInt("homeFrames") > 0)
+        val receipt = JSONObject().put("fixture", true).put("physicalPhone", false).put("nativeAndroidGecko", true)
+            .put("nativeDesktopWebContents", true).put("authenticatedDirectRtc", true)
+            .put("independentAcceptance", true).put("independentCaptureOptIn", true).put("verifiedBidirectionalPixels", true)
+            .put("android", phone).put("desktop", computer)
+        capture("flash-home-live", receipt)
+
+        desktop("home-stop")
+        waitFor("One owner's stop clears only that owner's incoming preview") { !state().getJSONObject("home").getJSONObject("peer").getBoolean("present") && onMain { HomeShareProvider.previewFor(home.home.profileKey) == null } }
+        assertTrue(onMain { HomeShareProvider.sharing }); assertTrue(homeColor(desktop("state"), "peer", intArrayOf(23, 71, 168)))
+        receipt.put("independentOwnerStop", true)
+        onMain { home.controller.open(fixture.getString("pageOrigin") + "/home/green", newWindow = true, isPrivate = true) }
+        waitFor("Entering an actual private Gecko window revokes the live sender and all peer previews") {
+            onMain { home.home.privateMode && !HomeShareProvider.sharing && HomeShareProvider.peerPreview == null }
+        }
+        waitFor("The remote authenticated RTC session closes and its actual canvas is cleared") {
+            val value = desktop("state")
+            if (value.getJSONObject("home").getJSONObject("peer").optBoolean("present")) assertTrue("A private green page must never appear remotely", homeColor(value, "peer", intArrayOf(23, 71, 168)))
+            !value.getBoolean("running") && !value.getJSONObject("home").getJSONObject("peer").getBoolean("present")
+        }
+        onMain { home.controller.closePrivate() }
+        assertFalse("Returning to the ordinary Home never resumes the previous consent", onMain { HomeShareProvider.sharing })
+        File(evidence, "flash-home-live.json").writeText(receipt.put("privateBoundaryClosedSession", true).put("privatePixelsExcluded", true)
+            .put("oldConsentNotRevived", true).put("desktopAfterPrivate", desktop("state")).toString(2))
     }
 
     @Test fun desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory() {
@@ -223,6 +339,68 @@ class FlashNativeInteropTest {
         assertFalse(state().getBoolean("complete")); assertFalse(desktop("state").getBoolean("complete"))
         assertFalse("An interrupted staged file is never published", File(root, "receive/Cancel/cancel.bin").exists())
         capture("flash-owner-cancelled", JSONObject().put("android", state()).put("desktop", desktop("state")))
+    }
+
+    @Test fun seventeenFilesRecordVerifiedBytesAndSeparateConnectionFromTransferTime() {
+        receiveFromDesktop("speed")
+        val selection = picker(destination)
+        val acceptedAt = SystemClock.elapsedRealtime()
+        click("approve-receiver")
+        waitFor("All 17 real files are saved and verified", 120000) { state().getBoolean("complete") && desktop("state").getBoolean("complete") }
+        val duration = SystemClock.elapsedRealtime() - acceptedAt
+        drop(selection)
+        val expected = desktop("source").getJSONArray("files")
+        assertEquals(17, expected.length())
+        var total = 0L
+        for (index in 0 until expected.length()) {
+            val entry = expected.getJSONObject(index)
+            val file = File(root, "receive/" + entry.getString("path"))
+            assertEquals(entry.getLong("size"), file.length())
+            assertEquals(entry.getString("sha256"), digest(file))
+            total += file.length()
+        }
+        assertEquals(3340000L, total)
+        capture("flash-seventeen-file-timing", JSONObject().put("nativeAndroidWebView", true).put("physicalPhone", false)
+            .put("fileCount", 17).put("verifiedBytes", total).put("connectionSetupMs", connectionSetupMs)
+            .put("acceptToVerifiedMs", duration).put("verifiedBytesPerSecond", if (duration > 0) total * 1000 / duration else 0)
+            .put("android", state()).put("desktop", desktop("state")))
+    }
+
+    @Test fun serviceFinishesRealTransferAfterActivityClosesWithScreenOff() {
+        receiveFromDesktop("cancel")
+        val expected = desktop("source").getJSONArray("files").getJSONObject(0)
+        val selection = picker(destination)
+        click("approve-receiver")
+        waitFor("Payload is flowing before the visible Activity closes") { state().getLong("received") >= 1048576 }
+        drop(selection)
+        val notifications = target.getSystemService(NotificationManager::class.java)
+        assertTrue("A real visible foreground notification owns the transfer", notifications.activeNotifications.any { it.id == 655 })
+        val before = state()
+        instrumentation.runOnMainSync { activity.finish() }
+        instrumentation.waitForIdleSync()
+        val device = UiDevice.getInstance(instrumentation)
+        try {
+            device.sleep()
+            assertFalse("The emulator screen is off during transfer", device.isScreenOn)
+            // The Activity's WebView may be destroyed after a successful
+            // finish. Observe the independent desktop and native SAF files.
+            val deadline = SystemClock.elapsedRealtime() + 120000
+            var complete = false
+            while (SystemClock.elapsedRealtime() < deadline) {
+                if (desktop("state").getBoolean("complete")) { complete = true; break }
+                SystemClock.sleep(100)
+            }
+            assertTrue("RTC, SAF publication and final ACK survive the closed screen", complete)
+            val file = File(root, "receive/" + expected.getString("path"))
+            assertEquals(expected.getLong("size"), file.length())
+            assertEquals(expected.getString("sha256"), digest(file))
+            val stopDeadline = SystemClock.elapsedRealtime() + 5000
+            while (notifications.activeNotifications.any { it.id == 655 } && SystemClock.elapsedRealtime() < stopDeadline) SystemClock.sleep(50)
+            assertFalse("The foreground notification is removed on verified completion", notifications.activeNotifications.any { it.id == 655 })
+            File(evidence, "flash-background-screen-off.json").writeText(JSONObject().put("activityClosed", true).put("screenOff", true)
+                .put("physicalPhone", false).put("verifiedBytes", file.length()).put("sha256", digest(file))
+                .put("beforeActivityClose", before).put("desktop", desktop("state")).toString(2))
+        } finally { device.wakeUp() }
     }
 
     companion object { private const val AUTHORITY = "black.mouse.home.test.flash.files" }

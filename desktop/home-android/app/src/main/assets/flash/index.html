@@ -7,18 +7,20 @@
   <title>Флэш</title>
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="home-share.css">
 </head>
 <body>
   <main>
 
     <section class="intro">
-      <h1>Передать файлы</h1>
+      <h1>Флэш</h1>
     </section>
     <div id="unavailable" class="notice" role="status" hidden>Flash готовится к подключению. Сервис приглашений пока недоступен.</div>
     <div id="error" class="error" role="alert" hidden></div>
-    <nav class="modes" aria-label="Действие с файлами">
+    <nav class="modes" aria-label="Действие Флэш">
       <button id="send-mode" type="button" aria-pressed="true">Отправить</button>
       <button id="receive-mode" type="button" aria-pressed="false">Получить</button>
+      <button id="home-mode" type="button" aria-pressed="false">Показать Дом</button>
     </nav>
     <section id="send-panel" class="card" aria-labelledby="source-title">
       <div class="section-title"><h2 id="source-title">Что отправить</h2><span id="limit" class="quiet">До 100 ГБ за передачу</span></div>
@@ -35,20 +37,27 @@
         <button id="create-invite" type="button" class="primary">Создать приглашение</button>
         <p id="account-guest-note" class="quiet">По приглашению можно отправить без Mouse ID.</p>
       </div>
-      <div id="invite-panel" class="invite" hidden>
+
+    </section>
+    <section id="receive-panel" class="card" aria-labelledby="receive-title" hidden>
+      <h2 id="receive-title">Приглашение</h2>
+      <label for="join-text">Вставьте приглашение целиком</label>
+      <textarea id="join-text" rows="4" maxlength="8192" spellcheck="false" autocomplete="off" placeholder="mouse-flash://join#…"></textarea>
+      <button id="join" type="button" class="primary">Подключиться</button>
+      <p class="quiet">Перед началом вы увидите, что предлагает собеседник: файлы или показ Дома.</p>
+    </section>
+    <section id="home-panel" class="card" hidden aria-labelledby="home-title">
+      <h2 id="home-title">Показать мой Дом</h2>
+      <p class="quiet">Пригласи собеседника. Каждый сам включает и останавливает показ своих открытых сайтов.</p>
+      <button id="create-home-invite" type="button" class="primary">Пригласить в показ</button>
+      <p class="quiet">Только просмотр. Комнаты и настройки открывает их хозяин. Приватные окна, пароли и настройки не показываются.</p>
+    </section>
+      <div id="invite-panel" class="card invite" hidden>
         <label for="invite-text">Приглашение для одного получателя</label>
         <textarea id="invite-text" readonly rows="3" spellcheck="false" aria-describedby="invite-help"></textarea>
         <div class="button-row"><button id="copy-invite" type="button" class="secondary">Скопировать приглашение</button><span id="copy-status" class="quiet" role="status"></span></div>
         <p id="invite-help" class="quiet">Отправьте приглашение только получателю.</p>
       </div>
-    </section>
-    <section id="receive-panel" class="card" aria-labelledby="receive-title" hidden>
-      <h2 id="receive-title">Приглашение от отправителя</h2>
-      <label for="join-text">Вставьте приглашение целиком</label>
-      <textarea id="join-text" rows="4" maxlength="8192" spellcheck="false" autocomplete="off" placeholder="mouse-flash://join#…"></textarea>
-      <button id="join" type="button" class="primary">Подключиться</button>
-      <p class="quiet">Перед получением вы увидите список файлов.</p>
-    </section>
     <section id="invitations-panel" class="card" hidden aria-labelledby="invitations-title">
       <h2 id="invitations-title">Входящие приглашения</h2><ul id="incoming-invitations" class="incoming-invitations"></ul>
     </section>
@@ -67,6 +76,16 @@
         <p class="quiet">Выберите папку для сохранения на устройстве.</p>
         <div class="button-row"><button id="approve-receiver" class="primary receive-button" type="button" disabled>Получить</button><button id="receive-elsewhere" class="secondary" type="button" disabled>В другую папку</button></div>
       </div>
+      <section id="home-session" hidden aria-label="Показ Дома">
+        <p class="quiet">Видны только открытые сайты. Каждый хозяин управляет своим показом.</p>
+        <button id="home-accept" class="primary" type="button" disabled>Принять сеанс показа</button>
+        <div class="home-preview-grid">
+          <figure class="home-preview"><figcaption>Мой Дом</figcaption><div class="home-preview-content"><canvas id="home-local-canvas" aria-label="Мой текущий показ" hidden></canvas><p id="home-local-empty">Ты пока не показываешь Дом</p></div></figure>
+          <figure class="home-preview"><figcaption>Дом собеседника</figcaption><div class="home-preview-content"><canvas id="home-peer-canvas" aria-label="Текущий показ собеседника" hidden></canvas><p id="home-peer-empty">Собеседник пока не показывает Дом</p></div></figure>
+        </div>
+        <div class="button-row"><button id="home-start" class="primary" type="button" disabled>Показать мой Дом</button><button id="home-stop" class="secondary" type="button" hidden>Остановить мой показ</button></div>
+        <p class="quiet">Показ приостанавливается, пока Дом скрыт или открыты его настройки.</p>
+      </section>
       <div id="progress-panel" hidden>
         <p id="progress-label" class="summary" role="status"></p><progress id="progress" max="1" value="0" aria-label="Сохранённые данные"></progress>
         <p id="progress-detail" class="quiet"></p>
@@ -82,6 +101,7 @@
   <script src="native.js"></script>
   <script src="crypto.js"></script>
   <script src="transfer.js"></script>
+  <script src="home-share.js"></script>
   <script src="flash.js"></script>
 </body>
 </html>

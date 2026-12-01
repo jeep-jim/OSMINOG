@@ -24,6 +24,7 @@ class FlashService : Service() {
         private set
     internal var foreground = false
         private set
+    private var shareHeld = false
     private var wakeLock: PowerManager.WakeLock? = null
     private var lastProgress = 0L
     private var transferred = 0L
@@ -57,7 +58,7 @@ class FlashService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_PAUSE -> runtime?.requestPause()
-            ACTION_ACTIVE -> if (runtime?.activeTransfer == true && !foreground) promote()
+            ACTION_ACTIVE -> if (runtime?.hasActiveSession == true && !foreground) promote()
         }
         if (runtime == null) stopSelf(startId)
         // System process death never silently starts another session. The user
@@ -66,6 +67,18 @@ class FlashService : Service() {
     }
 
     internal fun setTransferActive(active: Boolean): Boolean {
+        return updateForeground(active || shareHeld)
+    }
+
+    internal fun setShareActive(active: Boolean): Boolean {
+        shareHeld = active
+        val promoted = updateForeground(active || runtime?.activeTransfer == true)
+        if (active && !promoted) shareHeld = false
+        if (foreground) getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification())
+        return promoted
+    }
+
+    private fun updateForeground(active: Boolean): Boolean {
         if (active) {
             if (foreground) return true
             if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return false
@@ -108,6 +121,7 @@ class FlashService : Service() {
 
     internal fun runtimeStopped(session: FlashRuntime) {
         if (runtime === session) runtime = null
+        shareHeld = false
         demote()
         stopSelf()
     }
@@ -117,18 +131,19 @@ class FlashService : Service() {
             .putExtra("profileKey", runtime?.profileKey)
         val content = PendingIntent.getActivity(this, 55, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val pause = PendingIntent.getService(this, 56, Intent(this, FlashService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, CHANNEL)
+        val sharing = shareHeld && runtime?.activeTransfer != true
+        val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle("Флэш · передача файлов")
-            .setContentText("Можно пользоваться браузером или выключить экран")
+            .setContentTitle(if (sharing) "Маус · показ Дома" else "Флэш · передача файлов")
+            .setContentText(if (sharing) "Сеанс показа активен · можно остановить здесь" else "Можно пользоваться браузером или выключить экран")
             .setContentIntent(content)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setProgress(1000, if (total > 0) ((transferred.coerceIn(0, total) * 1000) / total).toInt() else 0, total == 0L)
-            .addAction(Notification.Action.Builder(null, "Приостановить", pause).build())
-            .build()
+            .addAction(Notification.Action.Builder(null, if (sharing) "Остановить показ" else "Приостановить", pause).build())
+        if (!sharing) builder.setProgress(1000, if (total > 0) ((transferred.coerceIn(0, total) * 1000) / total).toInt() else 0, total == 0L)
+        return builder.build()
     }
 
     private fun demote() {
@@ -146,15 +161,6 @@ class FlashService : Service() {
         runtime = null
         demote()
         stopSelf(startId)
-    }
-
-    override fun onTaskRemoved(rootIntent: Intent?) {
-        // Swiping the app away is an explicit user stop, not an invitation to
-        // keep a hidden transfer running. Confirmed data remains resumable.
-        runtime?.shutdown()
-        runtime = null
-        demote()
-        stopSelf()
     }
 
     override fun onDestroy() {

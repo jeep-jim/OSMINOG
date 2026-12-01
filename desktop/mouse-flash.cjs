@@ -3,7 +3,7 @@
 const path = require('node:path');
 const os = require('node:os');
 const {pathToFileURL} = require('node:url');
-const {randomBytes} = require('node:crypto');
+const {randomBytes,createHash} = require('node:crypto');
 const {FlashFiles, FREE_LIMIT, BLOCK_BYTES, validateManifest} = require('./mouse-flash-files.cjs');
 const {trustedFrame} = require('./trust.cjs');
 const CHANNEL = 'mouse:flash-native';
@@ -18,11 +18,12 @@ function stunOnly(values) {
   });
 }
 class FlashService {
-  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null}) {
+  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null, homeShare = null}) {
     this.e = electron; this.directory = directory; this.canOpen = canOpen;
     this.broker = broker; this.stunServers = stunOnly(stunServers); this.allowLoopback = allowLoopback;
     this.providedIdentity = identity; this.choosePaths = choosePaths; this.beforeLoad = beforeLoad; this.account = account;
     this.getDownloadDirectory = getDownloadDirectory; this.onDownload = onDownload;
+    this.homeShare = homeShare;
     this.contacts = new (require('./mouse-flash-contacts.cjs').FlashContacts)({directory});
     this.channel = CHANNEL + ':' + randomBytes(16).toString('hex');
     this.entry = pathToFileURL(path.join(__dirname, 'mouse/flash/index.html')).href;
@@ -98,7 +99,7 @@ class FlashService {
           show: false, backgroundColor: '#10151e', autoHideMenuBar: true, webPreferences});
       this.theme = ['light', 'dark'].includes(theme) ? theme : 'dark';
       const context = {window: win, files, identity, signal, signalIds: new Set(), sourceIds: new Set(), receiveIds: new Set(),
-        active: true, pending: 0, dialog: false, blocker: null, verifiedPeers: new Map(), provenPeers: new Map(), downloads: new Map()};
+        active: true, pending: 0, dialog: false, blocker: null, verifiedPeers: new Map(), provenPeers: new Map(), provenTranscripts: new Map(), downloads: new Map(), homeSession: null};
       this.window = win; this.context = context;
       context.accounts = new (require('./mouse-flash-accounts.cjs').FlashAccounts)({provider: this.account, identity, broker: this.broker,
         assertLive: () => this.assertLive(context), isListening: () => !win.parentWindow || win.visible,
@@ -122,6 +123,7 @@ class FlashService {
     if (context.blocker == null && this.e.powerSaveBlocker) context.blocker = this.e.powerSaveBlocker.start('prevent-app-suspension');
   }
   releaseAwake(context) {
+    if (context.homeSession && !context.homeSession.closed) return;
     if (context.blocker != null) { this.e.powerSaveBlocker.stop(context.blocker); context.blocker = null; }
   }
   downloadEvent(context, state, fileId, status) {
@@ -182,7 +184,8 @@ class FlashService {
   }
   async dispatch(context, action, payload) {
     if (action === 'config') return {device: context.identity.identity, broker: this.broker, stunServers: this.stunServers,
-      freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot()};
+      freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot(),homeShare:{version:1,capture:!!this.homeShare,nativePreview:false}};
+    if (action.startsWith('home-share-')) return this.homeAction(context, action, payload);
     if (action === 'account-devices') return context.accounts.lookup(payload.accountId);
     if (action === 'account-send') return context.accounts.send(payload);
     if (action === 'account-presence') return context.accounts.presence();
@@ -197,7 +200,7 @@ class FlashService {
     if (action === 'identity-sign') return context.identity.sign(payload.transcriptHash);
     if (action === 'identity-verify') {
       const result = require('./mouse-flash-identity.cjs').verify(payload);
-      if (result.ok) context.provenPeers.set(result.deviceId, payload.identity.publicKey);
+      if (result.ok) { context.provenPeers.set(result.deviceId, payload.identity.publicKey); context.provenTranscripts.set(result.deviceId,payload.transcriptHash); }
       return result;
     }
     if (action === 'copy-invite') {
@@ -207,8 +210,8 @@ class FlashService {
     if (action === 'signal') {
       need(context.signal, 'Flash invitation service is not configured');
       const opening = ['create', 'join'].includes(payload.operation);
-      if (opening) need(context.signalIds.size === 0 && !context.signalOpening && !context.transferring, 'Pause the previous Flash connection first');
-      if (opening) { context.signalOpening = true; context.verifiedPeers.clear(); context.provenPeers.clear(); }
+      if (opening) need(context.signalIds.size === 0 && !context.signalOpening && !context.transferring && (!context.homeSession || context.homeSession.closed), 'Pause the previous Flash connection first');
+      if (opening) { context.signalOpening = true; context.verifiedPeers.clear(); context.provenPeers.clear(); context.provenTranscripts.clear(); context.homeSession=null; }
       let result;
       try { result = await context.signal.call(payload); } finally { if (opening) context.signalOpening = false; }
       if (['create', 'join'].includes(payload.operation)) {
@@ -260,10 +263,47 @@ class FlashService {
     }
     return result;
   }
+  async homeAction(context, action, payload) {
+    const supported=['home-share-ready','home-share-start','home-share-frame','home-share-stop','home-share-end'];
+    need(supported.includes(action),'Unsupported Home sharing action');
+    const fields=['peerDeviceId','transcriptHash','sessionHash',...(action==='home-share-frame'?['grantId']:[])];
+    need(Object.keys(payload).sort().join(',')===fields.sort().join(','),'Некорректное действие показа Дома.');
+    need(/^[a-f0-9]{32}$/.test(payload.peerDeviceId)&&/^[a-f0-9]{64}$/.test(payload.transcriptHash)&&/^[a-f0-9]{64}$/.test(payload.sessionHash)&&
+      context.provenPeers.has(payload.peerDeviceId)&&context.provenTranscripts.get(payload.peerDeviceId)===payload.transcriptHash&&
+      createHash('sha256').update('MouseHomeShare:v1:'+payload.transcriptHash).digest('hex')===payload.sessionHash,'Устройство не подтвердило этот сеанс показа.');
+    const visible=()=>{
+      const host=context.window,parent=host.parentWindow||host;
+      return(host.parentWindow?host.visible===true:host.isVisible?.()===true)&&parent.isFocused?.()===true;
+    };
+    let home=context.homeSession;
+    if(action==='home-share-ready'){
+      need(visible()&&!context.dialog&&!context.transferring&&!context.sourceIds.size&&!context.receiveIds.size,'Подтверди показ в открытом окне Флэш.');
+      need(!home||!home.closed&&home.sessionHash===payload.sessionHash&&home.peerDeviceId===payload.peerDeviceId,'Создай новое приглашение показа Дома.');
+      if(!home)context.homeSession=home={peerDeviceId:payload.peerDeviceId,transcriptHash:payload.transcriptHash,sessionHash:payload.sessionHash,closed:false,lastFrame:-Infinity};
+      this.keepAwake(context);return{ok:true};
+    }
+    if(!home&&(action==='home-share-stop'||action==='home-share-end'))return{ok:true};
+    need(home&&home.sessionHash===payload.sessionHash&&home.peerDeviceId===payload.peerDeviceId&&home.transcriptHash===payload.transcriptHash,'Сеанс показа уже закрыт.');
+    if(action==='home-share-stop'||action==='home-share-end'){
+      this.homeShare?.stop();home.grantId=null;
+      if(action==='home-share-end'){home.closed=true;if(!context.transferring)this.releaseAwake(context);}
+      return{ok:true};
+    }
+    need(!home.closed,'Сеанс показа уже закрыт.');
+    if(action==='home-share-start'){
+      need(visible()&&this.homeShare&&!context.dialog,'Нажми «Показать мой Дом» в открытом Флэше.');
+      const result=this.homeShare.start();home.grantId=result.grantId;return result;
+    }
+    need(/^[a-f0-9]{32}$/.test(payload.grantId)&&payload.grantId===home.grantId,'Показ не разрешён владельцем.');
+    const now=Date.now();if(now-home.lastFrame<400)return{ready:false};home.lastFrame=now;
+    const result=await this.homeShare.frame(payload.grantId);
+    if(home.closed||home.grantId!==payload.grantId)return{ready:false,stopped:true};
+    return result;
+  }
   pause() {
     const context = this.context;
     if (!context) return this.stopping || Promise.resolve();
-    this.interruptDownloads(context);
+    this.interruptDownloads(context); this.homeShare?.stop(); if(context.homeSession)context.homeSession.closed=true;
     context.active = false; this.context = null; this.window = null;
     if (!context.window.isDestroyed()) context.window.destroy(); this.releaseAwake(context);
     this.stopping = Promise.allSettled([context.files.close(), context.signal?.dispose()])

@@ -29,8 +29,8 @@ final class FlashFiles implements AutoCloseable {
     static final int BLOCK=1048576;
     static final long LIMIT=100000000000L;
     final Context context;final ContentResolver resolver;final File root;
-    volatile boolean closed=false;String peer="";
-    Source source;Receive receive;
+    volatile boolean closed=false,pauseRequested=false;String peer="";
+    volatile Source source;volatile Receive receive;
     static final class SendFile {String id,name,hash;File file;long size;}
     static final class Source {String id,transferId,manifestHash,boundPeer;boolean bound;File directory;Map<String,Object> manifest;Map<String,SendFile> files=new LinkedHashMap<>();}
     static final class Piece {String id,name;long size,offset;File file;String complete;Uri published,pending;}
@@ -44,7 +44,7 @@ final class FlashFiles implements AutoCloseable {
         // offered for resume. Complete journals and user files are preserved.
         File[] entries=root.listFiles();if(entries!=null)for(File entry:entries)if(entry.getName().matches("[a-f0-9]{32}")&&!new File(entry,"state.json").exists()&&!new File(entry,"state.json.bak").exists())delete(entry);
     }
-    void live(){Wire.need(!closed,"File session closed");}
+    void live(){Wire.need(!closed&&!pauseRequested,"File session closed or paused");}
     void approvePeer(String value){live();peer=Wire.id(value);}
     synchronized Map<String,Object> select(List<Uri> uris)throws Exception{
         live();pauseActive();Wire.need(uris!=null&&!uris.isEmpty()&&uris.size()<=1000,"Выберите от 1 до 1000 файлов.");
@@ -146,9 +146,11 @@ final class FlashFiles implements AutoCloseable {
         }
         Wire.need(saved.size()==r.pieces.size(),"Saved file inventory changed");for(Object item:Wire.array(r.manifest.get("directories")))r.directories.add(relative((String)item));return r;
     }
-    synchronized Uri resumeTree(String transfer)throws Exception{Receive r=loadReceive(Wire.id(transfer));Wire.need(peer.equals(r.boundPeer),"Продолжить можно только с прежним устройством.");return r.tree;}
+    synchronized Uri resumeTree(String transfer)throws Exception{Map<String,Object> state=record(Wire.id(transfer));Wire.need(peer.equals(state.get("peerDeviceId")),"Продолжить можно только с прежним устройством.");return Uri.parse(Wire.string(state.get("tree"),8192));}
     private Map<String,Object> restoreDestination(Map<String,Object> input,Uri chosen)throws Exception{
-        String transfer=Wire.id(Wire.object(input.get("manifest")).get("transferId"));Receive r=loadReceive(transfer);
+        String transfer=Wire.id(Wire.object(input.get("manifest")).get("transferId"));Map<String,Object> stored=record(transfer);
+        Wire.need(peer.equals(stored.get("peerDeviceId"))&&Wire.hash(input.get("manifestHash")).equals(stored.get("manifestHash")),"Продолжить можно только с прежним устройством и тем же списком файлов.");
+        Receive r=loadReceive(transfer);
         Wire.need(peer.equals(r.boundPeer)&&r.manifestHash.equals(Wire.hash(input.get("manifestHash")))&&Wire.json(r.manifest).equals(Wire.json(Wire.object(input.get("manifest")))),"Продолжить можно только с прежним устройством и тем же списком файлов.");
         Wire.need(chosen==null||r.tree.equals(chosen),"Для продолжения выберите прежнюю папку.");
         for(Piece p:r.pieces.values()){
@@ -177,7 +179,9 @@ final class FlashFiles implements AutoCloseable {
         if(!"send".equals(role))for(Object item:Wire.array(state.get("pieces"))){Map<String,Object> p=Wire.object(item);if(p.get("complete")==null&&p.get("pending")!=null)try{Uri uri=Uri.parse((String)p.get("pending"));String name=display(uri);if(name.startsWith(".mouse-flash-")&&name.endsWith(".part"))DocumentsContract.deleteDocument(resolver,uri);}catch(Exception ignored){}}
         delete(new File(root,transfer));
     }
-    synchronized void pauseActive(){if(source!=null)source.bound=false;source=null;receive=null;}
+    synchronized void pauseActive(){if(source!=null)source.bound=false;source=null;receive=null;pauseRequested=false;}
+    void interruptActive(){pauseRequested=true;}
+    void interruptGrant(Map<String,Object> grant){Source s=source;Receive r=receive;if(s!=null&&s.id.equals(grant.get("sourceId"))||r!=null&&r.id.equals(grant.get("receiveId")))pauseRequested=true;}
     synchronized Map<String,Object> destination(Map<String,Object> input,Uri tree)throws Exception{live();Wire.need(source==null&&receive==null,"Close the previous file selection");
         Wire.need(peer.equals(Wire.id(input.get("peerDeviceId"))),"Fresh session approval required");
         if(Boolean.TRUE.equals(input.get("resume")))return restoreDestination(input,tree);
@@ -199,7 +203,8 @@ final class FlashFiles implements AutoCloseable {
         if(!r.pieces.isEmpty())probePublication(tree);
         live();r.directory=newTransfer(Wire.id(proposed.get("transferId")));for(Piece p:r.pieces.values())p.file=new File(r.directory,p.id+".part");saveReceive(r);receive=r;return received(r);
     }
-    synchronized Map<String,Object> call(String action,Map<String,Object> m)throws Exception{live();
+    synchronized Map<String,Object> call(String action,Map<String,Object> m)throws Exception{
+        if(action.equals("pause")){if(source!=null&&source.id.equals(m.get("sourceId"))){source.bound=false;source=null;}if(receive!=null&&receive.id.equals(m.get("receiveId")))receive=null;pauseRequested=false;return Wire.obj("ok",true);}live();
         if(action.equals("bind-peer")){Source s=source(m);Wire.need(peer.equals(Wire.id(m.get("peerDeviceId")))&&(s.boundPeer==null||s.boundPeer.equals(peer)),"Wrong approved peer");s.boundPeer=peer;saveSource(s);s.bound=true;return Wire.obj("ok",true);}
         if(action.equals("read-block")){Source s=source(m);SendFile p=s.files.get(m.get("fileId"));Wire.need(s.bound&&p!=null,"Unknown source grant");long offset=Wire.integer(m.get("offset")),requested=Wire.integer(m.get("length"));Wire.need(requested>0&&requested<=BLOCK&&offset+requested<=p.size,"Invalid source range");int length=(int)requested;byte[] data=new byte[length];try(RandomAccessFile f=new RandomAccessFile(p.file,"r")){Wire.need(f.length()==p.size,"Source changed");f.seek(offset);f.readFully(data);}live();return Wire.obj("data",Wire.b64(data),"sha256",FileCrypto.hex(FileCrypto.sha(data)));}
         if(action.equals("source-hash")){Source s=source(m);SendFile p=s.files.get(m.get("fileId"));Wire.need(s.bound&&p!=null,"Unknown source grant");Map<String,Object> hash=hash(p.file);Wire.need(p.size==Wire.integer(hash.get("size"))&&p.hash.equals(hash.get("sha256")),"Source changed");return hash;}
@@ -224,7 +229,7 @@ final class FlashFiles implements AutoCloseable {
                 // processes. A lost final ACK can be replayed with zero bytes.
                 r.finished=true;saveReceive(r);for(Piece p:r.pieces.values()){p.file.delete();new AtomicFile(new File(r.directory,p.id+".checkpoint")).delete();}receive=null;}
             return Wire.obj("ok",true);}
-        if(action.equals("pause")){if(source!=null&&source.id.equals(m.get("sourceId"))){source.bound=false;source=null;}if(receive!=null&&receive.id.equals(m.get("receiveId")))receive=null;return Wire.obj("ok",true);}throw new IllegalArgumentException("Unknown file operation");
+        throw new IllegalArgumentException("Unknown file operation");
     }
     private Source source(Map<String,Object> m){Wire.need(source!=null&&source.id.equals(m.get("sourceId")),"Unknown selected source");return source;}
     private Receive receive(Map<String,Object> m){Wire.need(receive!=null&&receive.id.equals(m.get("receiveId")),"Unknown selected destination");return receive;}

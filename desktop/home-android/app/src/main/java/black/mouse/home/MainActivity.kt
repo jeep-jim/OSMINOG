@@ -34,12 +34,14 @@ import black.mouse.home.engine.HomePrompts
 import black.mouse.home.engine.HomeUploadStore
 import black.mouse.home.flash.FlashActivity
 import black.mouse.home.flash.FlashService
+import black.mouse.home.flash.HomeShareProvider
 import black.mouse.home.identity.HomeAccountRepository
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.InstalledWebApp
 import black.mouse.home.port.PortBrowserAccess
 import black.mouse.home.ui.HomeScreen
+import black.mouse.home.update.HomeUpdater
 import black.mouse.home.sync.HomeConfigSync
 import black.mouse.home.sync.HomeWorkspaceAdapter
 import black.mouse.home.vault.LocalPasswordVault
@@ -80,6 +82,8 @@ class MainActivity : FragmentActivity() {
     var downloads by mutableStateOf<List<HomeDownload>>(emptyList())
         private set
     var notice by mutableStateOf<String?>(null)
+    var openUpdatesRequested by mutableStateOf(false)
+        private set
     private var browserPresentationAllowed = false
     private lateinit var loginDelegate: VaultLoginDelegate
     private data class PendingUpload(val session: GeckoSession, val prompt: GeckoSession.PromptDelegate.FilePrompt,
@@ -132,10 +136,15 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         home = HomeState(this)
+        HomeUpdater.state(this)
         account = HomeAccountRepository(this)
         controller = HomeController(this, home)
         controller.onPrivacyChanged = ::privacyChanged
-        controller.onDocumentChanged = ::cancelStaleUpload
+        controller.onDocumentChanged = {
+            PortBrowserAccess.clear(this)
+            cancelStaleUpload()
+            updateBrowserAccess()
+        }
         controller.onVisibleViewportChanged = ::updateBrowserAccess
         controller.onNotice = ::notify
         vault = LocalPasswordVault(this, home.profileKey)
@@ -155,11 +164,15 @@ class MainActivity : FragmentActivity() {
         controller.onDownload = ::requestDownload
         controller.onExternalLink = ::externalLink
         controller.onContextMenu = { _, element -> showContextMenu(element) }
+        HomeShareProvider.attach(this)
         setContent { HomeScreen(this) }
         lifecycleScope.launch { restoreHome() }
     }
     /** An expired historical certificate identifies recovery data; it never opens cookies/windows. */
     suspend fun restoreHome(retry: Boolean = false) {
+        HomeShareProvider.stop()
+        HomeShareProvider.clearPeer()
+        PortBrowserAccess.clear(this)
         accountReady = false; startupLocked = true; restorationError = null
         cancelStaleUpload()
         vault?.lock(); syncEngine?.pause(); syncEngine = null
@@ -210,6 +223,10 @@ class MainActivity : FragmentActivity() {
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (home.welcomeComplete && accountReady && !startupLocked) handleIntent(intent) }
     private fun handleIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra("openUpdates", false) == true) {
+            openUpdatesRequested = true
+            intent.removeExtra("openUpdates")
+        }
         val input = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.dataString?.takeIf { HomeUrls.origin(it) != null }
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.take(8192)
@@ -217,6 +234,7 @@ class MainActivity : FragmentActivity() {
         }
         if (input != null) { controller.open(input, newWindow = true, isPrivate = false); setIntent(Intent(Intent.ACTION_MAIN)) }
     }
+    fun consumeUpdatePanelRequest() { openUpdatesRequested = false }
     override fun onStop() {
         super.onStop()
         vault?.lock()
@@ -225,6 +243,8 @@ class MainActivity : FragmentActivity() {
     }
     override fun onResume() {
         super.onResume()
+        if (::home.isInitialized) HomeShareProvider.attach(this)
+        if (::home.isInitialized) HomeUpdater.refresh(this)
         if (::home.isInitialized && !home.privateMode) syncEngine?.resume()
     }
     override fun onPause() {
@@ -246,9 +266,10 @@ class MainActivity : FragmentActivity() {
         PortBrowserAccess.update(this, allowed, if (allowed) controller.browserBounds() else null)
     }
     fun visibleSharedBrowser(): black.mouse.home.engine.HomeGeckoView? =
-        if (browserPresentationAllowed && accountReady && !startupLocked && !home.privateMode && window.decorView.hasWindowFocus())
+        if (browserPresentationAllowed && accountReady && !startupLocked && home.welcomeComplete && !home.privateMode && window.decorView.hasWindowFocus())
             controller.visibleBrowserView() else null
     override fun onDestroy() {
+        HomeShareProvider.detach(this)
         PortBrowserAccess.clear(this)
         // A blocking HTTPS response from this Activity must not revive a signed-out replacement.
         if (::account.isInitialized) account.setPrivateMode(true)
@@ -262,9 +283,10 @@ class MainActivity : FragmentActivity() {
         super.onDestroy()
     }
     fun privacyChanged() {
+        PortBrowserAccess.clear(this)
         cancelStaleUpload()
         account.setPrivateMode(home.privateMode)
-        if (home.privateMode) { FlashService.stopForPrivacy(this); vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        if (home.privateMode) { HomeShareProvider.stop(); HomeShareProvider.clearPeer(); FlashService.stopForPrivacy(this); vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         else { syncEngine?.resume(); window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
     fun notify(message: String) { notice = message; Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
@@ -281,6 +303,8 @@ class MainActivity : FragmentActivity() {
         try {
             val result = if (id != null) account.signIn(id, password) else account.register(name.orEmpty(), password)
             val target = "account-${result.accountId}"
+            HomeShareProvider.stop()
+            HomeShareProvider.clearPeer()
             FlashService.stopForPrivacy(this)
             vault?.lock()
             syncEngine?.pause()
@@ -295,6 +319,8 @@ class MainActivity : FragmentActivity() {
         } finally { password.fill('\u0000') }
     }
     suspend fun signOut() {
+        HomeShareProvider.stop()
+        HomeShareProvider.clearPeer()
         FlashService.stopForPrivacy(this)
         syncEngine?.pause(); syncEngine = null; vault?.lock()
         account.logout()

@@ -25,6 +25,7 @@
  },100);
  observed.snapshot=()=>{
   const enabled=id=>!!el(id)&&!el(id).disabled,create=createState();
+  const sample=id=>{const canvas=el(id);if(!canvas||canvas.hidden||canvas.width<2||canvas.height<2)return{present:false};const color=canvas.getContext('2d').getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;return{present:true,width:canvas.width,height:canvas.height,rgb:Array.from(color).slice(0,3)};};
   let relay='';try{MouseFlashTransfer.directCandidatePair(new Map([
    ['pair',{id:'pair',type:'candidate-pair',state:'succeeded',nominated:true,localCandidateId:'local',remoteCandidateId:'remote'}],
    ['local',{id:'local',type:'local-candidate',candidateType:'relay'}],['remote',{id:'remote',type:'remote-candidate',candidateType:'host'}]
@@ -37,7 +38,8 @@
    complete:el('connection-panel').classList.contains('complete'),running:!el('pause').hidden,
    sent:observed.sent,received:observed.received,maxFrame:observed.maxFrame,maxBuffer:observed.maxBuffer,direct:observed.pairs.filter(Boolean),
    openChannels:observed.channels.filter(channel=>channel.readyState==='open').length,relayRejected:relay,
-   stunOnly:observed.pcs.every(pc=>pc.getConfiguration().iceServers.every(server=>(Array.isArray(server.urls)?server.urls:[server.urls]).every(url=>/^stuns?:/i.test(url))))};
+   stunOnly:observed.pcs.every(pc=>pc.getConfiguration().iceServers.every(server=>(Array.isArray(server.urls)?server.urls:[server.urls]).every(url=>/^stuns?:/i.test(url)))),
+   home:{session:!!el('home-session')&&!el('home-session').hidden,acceptReady:enabled('home-accept'),startReady:enabled('home-start'),localSharing:!!el('home-stop')&&!el('home-stop').hidden,local:sample('home-local-canvas'),peer:sample('home-peer-canvas')}};
  };
  observed.createInvitationOnce=()=>{
   const before=observed.snapshot();

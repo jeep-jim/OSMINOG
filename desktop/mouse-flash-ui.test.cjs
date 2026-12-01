@@ -22,7 +22,7 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
     if(action==='forget-transfer'){for(const role of ['send','receive'])history[role]=history[role].filter(item=>item.transferId!==payload.transferId);completed=completed.filter(item=>item.transferId!==payload.transferId);return{ok:true};}
     if(action==='account-incoming')return{invitations:[]};if(action==='account-devices')return{devices:[]};return{ok:true};
   },onAppearance(){}};
-  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseFlashCrypto:{},MouseFlashTransfer:{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,setTimeout:()=>1,clearTimeout(){}};
+  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseFlashCrypto:{},MouseHomeShare:require('./mouse/flash/home-share.js'),MouseFlashTransfer:{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,setTimeout:()=>1,clearTimeout(){}};
   vm.runInNewContext(source,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected};
 }
 test('file and folder controls remain separate; closing a session clears its draft through bounded native actions',async()=>{

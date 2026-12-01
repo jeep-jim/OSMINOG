@@ -2,6 +2,7 @@
 """Run real Android instrumentation and preserve visible Home55 acceptance evidence."""
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -167,7 +168,7 @@ def verify_flash(output, package):
                          package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=1000, check=False)
         (output / 'flash-instrumentation.txt').write_text(result.stdout)
         match = re.search(r'OK \((\d+) tests?\)', result.stdout)
-        assert result.returncode == 0 and match and int(match.group(1)) == 3, result.stdout[-5000:]
+        assert result.returncode == 0 and match and int(match.group(1)) >= 6, result.stdout[-5000:]
         assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', result.stdout)
         return int(match.group(1))
     finally:
@@ -213,7 +214,7 @@ def main():
 
     def welcome_tests():
         receipt['welcomeTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeWelcomeNativeTest',
-                                                   'welcome-instrumentation.txt', 2, minimum=True)
+                                                   'welcome-instrumentation.txt', 3, minimum=True)
 
     def home_tests():
         receipt['instrumentedTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeNativeTest',
@@ -262,14 +263,86 @@ def main():
     def flash_tests():
         receipt['flashNativeTests'] = verify_flash(args.output, package)
         receipt['directFlashVerified'] = True
+        shared = json.loads(command('adb', 'shell', 'cat', '/sdcard/Android/data/' + package +
+                                    '/files/home54-evidence/flash-home-live.json').stdout)
+        flags = ('fixture', 'nativeAndroidGecko', 'nativeDesktopWebContents', 'authenticatedDirectRtc',
+                 'independentAcceptance', 'independentCaptureOptIn', 'verifiedBidirectionalPixels',
+                 'independentOwnerStop', 'privateBoundaryClosedSession', 'privatePixelsExcluded', 'oldConsentNotRevived')
+        assert all(shared.get(key) is True for key in flags) and shared['physicalPhone'] is False
+        for side in ('android', 'desktop'):
+            peer = shared[side]
+            assert peer['sent'] > 0 and peer['received'] > 0 and 0 < peer['maxFrame'] <= 16384 and peer['openChannels'] == 1
+            assert peer['direct'] and peer['direct'][0]['local'] in ('host', 'srflx', 'prflx')
+            assert peer['direct'][0]['remote'] in ('host', 'srflx', 'prflx')
+            assert peer['home']['peer']['present'] is True
+        for side, color in (('android', [183, 28, 28]), ('desktop', [23, 71, 168])):
+            rgb = shared[side]['home']['peer']['rgb']
+            assert len(rgb) == 3 and all(type(actual) is int and abs(actual - wanted) <= 12 for actual, wanted in zip(rgb, color))
+        assert shared['desktop']['native']['homeFrames'] > 0
+        assert shared['desktopAfterPrivate']['running'] is False and shared['desktopAfterPrivate']['home']['peer']['present'] is False
+        receipt['homeShareRtcVerified'] = True
+
+    def home_share_tests():
+        receipt['homeShareProviderTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeShareNativeTest',
+                                                           'home-share-instrumentation.txt', 3)
+
+    def update_policy_tests():
+        receipt['updatePolicyTests'] = instrument_group(args.output, package, 'black.mouse.home.update.HomeUpdatePolicyNativeTest',
+                                                      'update-policy-instrumentation.txt', 3)
+
+    def update_button_tests():
+        file = Path(__file__).with_name('home55-updater-native.py')
+        spec = importlib.util.spec_from_file_location('home55_updater_native', file)
+        updater = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(updater)
+        proof = updater.verify_update(args.output, args.apks, command)
+        assert proof['passed'] is True and proof['actualSettingsUpdateVerified'] is True and proof['updatePreservesHome'] is True
+        receipt['updateButtonTests'] = 1
+        receipt['actualSettingsUpdateVerified'] = True
+        receipt['updatePreservesHome'] = True
+        receipt['updateFixtureOnly'] = True
+        receipt['updateFromCode'] = 655
+        receipt['updateToCode'] = 656
+        receipt['updateCandidateSha256'] = proof['candidate']['sha256']
 
     def port_tests():
         receipt['portIntegrationTests'] = instrument_group(args.output, package, 'black.mouse.home.port.HomePortIntegrationTest',
-                                                          'port-instrumentation.txt', 2, minimum=True)
+                                                          'port-instrumentation.txt', 3, minimum=True)
+
+    def icon_tests():
+        receipt['iconDecodeTests'] = instrument_group(args.output, package, 'black.mouse.home.engine.HomeSiteIconTest',
+                                                      'icon-instrumentation.txt', 3)
 
     def durability_tests():
         receipt['flashDurabilityTests'] = instrument_group(args.output, package, 'black.mouse.home.flash.FlashDurabilityTest',
                                                            'flash-durability-instrumentation.txt', 3, minimum=True)
+
+    def flash_process_restart():
+        classname = 'black.mouse.home.flash.FlashProcessRestartTest'
+        instrument_group(args.output, package, classname + '#prepareTransferCheckpoint',
+                         'flash-process-prepare-instrumentation.txt', 1)
+        evidence = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        prepared = json.loads(command('adb', 'shell', 'cat', evidence + 'flash-process-prepare.json').stdout)
+        assert prepared['fixture'] is True and prepared['pid'] > 0
+        command('adb', 'shell', 'am', 'force-stop', package)
+        stopped = command('adb', 'shell', 'pidof', package, check=False)
+        assert stopped.returncode in (0, 1) and not stopped.stdout.strip(), stopped.stdout
+        (args.output / 'flash-process-stop.json').write_text(json.dumps({
+            'processBefore': prepared['pid'], 'pidofExitCode': stopped.returncode,
+            'pidofOutput': stopped.stdout.strip(), 'forceStopSucceeded': True}) + '\n')
+        instrument_group(args.output, package, classname + '#resumeAfterProcessDeath',
+                         'flash-process-restore-instrumentation.txt', 1)
+        resumed = json.loads(command('adb', 'shell', 'cat', evidence + 'flash-process-restart.json').stdout)
+        assert resumed['fixture'] is True and resumed['processBefore'] == prepared['pid']
+        assert resumed['processAfter'] > 0 and resumed['processBefore'] != resumed['processAfter']
+        assert resumed['resumedOffset'] == prepared['checkpointBytes'] > 0
+        assert resumed['verifiedBytes'] == prepared['totalBytes'] > resumed['resumedOffset']
+        assert resumed['sha256'] == prepared['sha256'] and re.fullmatch(r'[a-f0-9]{64}', resumed['sha256'])
+        assert all(resumed[key] is True for key in ('freshSourceCapability', 'freshReceiveCapability', 'newPeerApprovalRequired'))
+        assert resumed['automaticReconnect'] is False
+        receipt['flashProcessRestartTests'] = 2
+        receipt['flashCheckpointSurvivesProcessDeath'] = True
+        receipt['flashResumeRequiresNewConsent'] = True
 
     try:
         command('adb', 'wait-for-device')
@@ -295,8 +368,15 @@ def main():
         gate('credentials', credential_tests)
         gate('web-files', web_file_tests)
         gate('port', port_tests)
+        gate('icons', icon_tests)
+        gate('home-share', home_share_tests)
+        gate('update-policy', update_policy_tests)
         gate('flash-durability', durability_tests)
+        gate('flash-process-restart', flash_process_restart)
         gate('flash', flash_tests)
+        # This final gate replaces the installed debug package with a same-source
+        # CI fixture656 through Android's real installer. All app tests run on655.
+        gate('update-button', update_button_tests)
         receipt['failedStages'] = failures
         assert not failures, 'Native gates failed: ' + ', '.join(failures)
         receipt['passed'] = True

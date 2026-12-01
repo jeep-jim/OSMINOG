@@ -26,6 +26,7 @@ import android.os.SystemClock;
 import android.telephony.PhoneStateListener;
 import android.telephony.TelephonyCallback;
 import android.telephony.TelephonyManager;
+import androidx.annotation.RequiresApi;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
@@ -220,11 +221,23 @@ public final class PortService extends Service {
     private void callState(int state){if(!ready()||!requestedCalls||!callConsent||!callsGranted())return;String label=state==TelephonyManager.CALL_STATE_RINGING?"ringing":state==TelephonyManager.CALL_STATE_OFFHOOK?"offhook":"idle";
         send(Wire.obj("type","call","state",label,"subscription","default","at",System.currentTimeMillis()));}
     @SuppressWarnings("deprecation") private void registerCalls(){try{telephony=getSystemService(TelephonyManager.class);if(telephony==null)return;
-        if(Build.VERSION.SDK_INT>=31){CallListener listener=new CallListener();telephony.registerTelephonyCallback(getMainExecutor(),listener);modernCalls=listener;}
+        if(Build.VERSION.SDK_INT>=31){modernCalls=Api31Calls.register(this,telephony);}
         else{oldCalls=new PhoneStateListener(){@Override public void onCallStateChanged(int state,String ignoredNumber){callState(state);}};telephony.listen(oldCalls,PhoneStateListener.LISTEN_CALL_STATE);}
     }catch(SecurityException|UnsupportedOperationException e){oldCalls=null;modernCalls=null;}}
-    @SuppressWarnings("deprecation") private void unregisterCalls(){if(telephony!=null){try{if(Build.VERSION.SDK_INT>=31&&modernCalls!=null)telephony.unregisterTelephonyCallback((TelephonyCallback)modernCalls);if(oldCalls!=null)telephony.listen(oldCalls,PhoneStateListener.LISTEN_NONE);}catch(Exception ignored){}}oldCalls=null;modernCalls=null;}
-    private final class CallListener extends TelephonyCallback implements TelephonyCallback.CallStateListener {public void onCallStateChanged(int state){callState(state);}}
+    @SuppressWarnings("deprecation") private void unregisterCalls(){if(telephony!=null){try{if(Build.VERSION.SDK_INT>=31&&modernCalls!=null)Api31Calls.unregister(telephony,modernCalls);if(oldCalls!=null)telephony.listen(oldCalls,PhoneStateListener.LISTEN_NONE);}catch(Exception ignored){}}oldCalls=null;modernCalls=null;}
+    /** Loaded only behind SDK 31 guards; older Android keeps PhoneStateListener. */
+    @RequiresApi(31)
+    private static final class Api31Calls {
+        static Object register(PortService owner,TelephonyManager telephony){
+            CallListener listener=new CallListener(owner);telephony.registerTelephonyCallback(owner.getMainExecutor(),listener);return listener;
+        }
+        static void unregister(TelephonyManager telephony,Object listener){telephony.unregisterTelephonyCallback((TelephonyCallback)listener);}
+        private static final class CallListener extends TelephonyCallback implements TelephonyCallback.CallStateListener {
+            private final PortService owner;
+            CallListener(PortService owner){this.owner=owner;}
+            @Override public void onCallStateChanged(int state){owner.callState(state);}
+        }
+    }
     void webReady(){Session s=active;if(s!=null)s.maybeReady();}
     void webSignal(Map<String,Object> value){Session s=active;if(s!=null&&s.ready)s.send(value);}
     @Override public void onDestroy(){cancelInput("stale-session");controlConsent=false;releaseWake();destroyed=true;current=null;connectingLan=false;main.removeCallbacks(permissionMonitor);try{unregisterReceiver(screenLock);}catch(IllegalArgumentException ignored){}Session s=active;if(s!=null)s.close(getString(R.string.port_app_closed),SessionEnd.SERVICE_DESTROYED);if(capture!=null){capture.close();capture=null;}try{if(server!=null)server.close();if(pendingLan!=null)pendingLan.close();}catch(IOException ignored){}network.shutdownNow();lanNetwork.shutdownNow();unregisterCalls();if(web!=null)web.destroy();observer=null;super.onDestroy();}

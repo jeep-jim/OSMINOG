@@ -3,6 +3,7 @@ const {contextBridge, ipcRenderer} = require('electron');
 const channel = process.argv.find(value => value.startsWith('--mouse-flash-channel='))?.slice('--mouse-flash-channel='.length);
 const actions = new Set(['config', 'choose-source', 'choose-folder', 'resume-source', 'choose-destination', 'read-block', 'source-hash', 'bind-peer', 'write-block', 'complete-file', 'finish', 'pause', 'list-resumable', 'list-completed', 'forget-transfer', 'list-contacts', 'remove-contact', 'identity-sign', 'identity-verify', 'signal', 'copy-invite']);
 for (const action of ['account-devices', 'account-send', 'account-presence', 'account-incoming', 'account-verify']) actions.add(action);
+for (const action of ['home-share-ready','home-share-start','home-share-frame','home-share-stop','home-share-end']) actions.add(action);
 if (process.isMainFrame) contextBridge.exposeInMainWorld('MouseFlashNative', Object.freeze({
   call(action, payload = {}) {
     if (!actions.has(action)) return Promise.reject(new Error('Unsupported Flash action'));

@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Android Home54 опубликован на mouse.black; полная загрузка PASS.** Дом Мауса53 — тест Port; каналы Mac52/Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Home55 в работе; Home54 опубликован.** Каналы Mac52/Windows46/Linux42 сохранены. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,15 +20,17 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Тестовый54 — самостоятельный Android Home
+## Тестовый55 — отзыв после телефона
 
-[Задание54](docs/desktop/2026-12-01-mouse654-android-home.md): ежедневные сайты; адрес/поиск, окна, новая страница как наПК, Норка снизу с той же геометрией; один логотип. Светлая/тёмная/системная темы и инкогнито обязательны. Комнаты/окна/Дом — термины продукта. Пароли сайтов локально по MouseID, тот же пароль аккаунта или настоящая биометрия; отдельный новый master/recovery onboarding отменён. Старые desktop vault сохраняются. Sync и прямой Flash совместимы сПК; переносится фактический desktop matcher/list updates. PWA-модель заложена, магазин позже. Взаимный показ только с согласия владельцев; TURN/file/media relay запрещён.
+[Задание55](docs/desktop/2026-12-01-mouse655-home-feedback.md): компактный стеклянный UI, верх52dp, внизу только Норка, шторка от краёв, исходная голова Mouse, приветствие/язык до браузера; каталог72, реальные RU/EN. Флэш: pipeline, Service, durable checkpoint и новое согласие после process death. Port внутри Home; ПК предпочитает установленный совместимый Home. Взаимный добровольный показ видимых обычных страниц, без управления/скрытых комнат; directRTC до2fps. PWA store по решению владельца позже. Пароли сайтов — пароль MouseID или настоящая системная биометрия, без нового master onboarding; старые vault сохраняются.
 
-Android `desktop/home-android`: Kotlin/Compose/GeckoView, `black.mouse.home`6.0.54/code654/min26. Port сохранён отдельно. Source0318f22/run46657507183 SUCCESS: build/exact3 ABI, Home6/restart/credentials3/files2/Flash3. Signed268952411B/SHA3cbc3151…a9652; release464842592. Publisher22ca006/run46659462999 прошёл signed smoke, завершился FAIL после feed048ce903 на raw-readback wait. Read-only reconciliation и [GET/HEAD/Range сайта](docs/desktop/evidence/mouse654-public-downloads.json) PASS; original FAIL сохранён. История/полные SHA — в задании54. Physical/fullAcceptance=false; биометрия и launcher tint требуют телефона. Flash foreground без process-death resume; показ Дома позже.
+Новое поручение: обновление кнопкой Settings уже с55 — проверка feed/APK/прежней подписи, системная установка с сохранением данных. Debug-only655→656 fixture не публикуется. Source9e46c18/run46687758189:76static/compile PASS, lint отказал API31Port; исправлено, native ещё ожидает сборки. Публикации55 пока нет. Mac55 с прежним профилем и native updater52→55; Windows/Linux не меняются.
 
-## Тестовый53 — Дом Мауса
+## Опубликованные54 и53
 
-[Задание53](docs/desktop/2026-12-01-mouse653-home-android.md): один экран Port; «Дом Мауса» RU/EN, QR, разрешения, управление. APK с сохранёнными package/подписью выдаёт Mac. Sourcef3960bda/run46591284247 SUCCESS: native14, отказ без изменения полей3/8, Home9/control7, RTC5/4, Mac/Android52→53/profile. Publisher42157dd6/run46592582262 SUCCESS; prerelease464377696. [Public receipt53](docs/desktop/evidence/mouse653-public-downloads.json):10 assets; DMG147195951B/SHA75a7dbd5…b7926, HEAD/Range/GET PASS. Main/feed/сайт и52/51/50/49 сохранены. На Mac требуется «Включить управление в Mouse». TECNO/opticalQR/browser-install/fullAcceptance=false; экран включён и разблокирован. Тест владельца ожидается после ограничения Android; самостоятельный Дом54 развивается параллельно. Только Mac+Android; прежние отказы сохранены в задании.
+[Home54](docs/desktop/2026-12-01-mouse654-android-home.md): самостоятельный Android Kotlin/Compose/GeckoView, black.mouse.home6.0.54/code654/min26. Source0318f22/run46657507183 build/native PASS. Publisher FAIL на raw-feed readback после публикации; [публичные байты проверены](docs/desktop/evidence/mouse654-public-downloads.json) read-only reconciliation. Полные SHA/проверки/прежние отказы в задании54. Physical/fullAcceptance=false.
+
+[Port53](docs/desktop/2026-12-01-mouse653-home-android.md): RU/EN, QR, явные разрешения и управление. Sourcef3960bda/run46591284247 и publisher42157dd6/run46592582262 SUCCESS, prerelease464377696. [Public receipt53](docs/desktop/evidence/mouse653-public-downloads.json) PASS. Main/feed52 сохранён; physical/fullAcceptance=false. Полные проверки/прежние отказы — в задании.
 
 ## Предыдущие52–49
 

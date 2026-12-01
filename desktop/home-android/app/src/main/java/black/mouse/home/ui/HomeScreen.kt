@@ -73,6 +73,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
 @Composable fun HomeScreen(activity: MainActivity) {
     val state = activity.home; val controller = activity.controller
     var panel by remember { mutableStateOf(HomePanel.NONE) }
+    LaunchedEffect(activity.openUpdatesRequested, activity.accountReady, activity.startupLocked, state.welcomeComplete) {
+        if (activity.openUpdatesRequested && activity.accountReady && !activity.startupLocked && state.welcomeComplete)
+            panel = HomePanel.SETTINGS
+    }
     SideEffect {
         activity.allowBrowserPresentation(panel == HomePanel.NONE && state.welcomeComplete && activity.accountReady &&
             !activity.startupLocked && !state.privateMode && state.current?.url != HomeUrls.START)
@@ -120,7 +124,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                     sheetMaxWidth = Dp.Unspecified,
                     shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .96f),
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .89f),
                     tonalElevation = 0.dp,
                     scrimColor = Color.Black.copy(alpha = .28f),
                     dragHandle = { Box(Modifier.padding(top = 8.dp, bottom = 4.dp).size(32.dp, 3.dp).background(MaterialTheme.colorScheme.outline, RoundedCornerShape(3.dp))) }) {
@@ -222,6 +226,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                             onReset = null, onRelease = { view -> c.detachView(view); view.releaseSession() })
                     }
                 }
+                HomeSharingOverlay(activity, Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp))
             }
         }
         if (!c.fullScreen && !WindowInsets.isImeVisible) {
@@ -248,7 +253,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
             }
         }
         Row(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(16.dp))
-            .background(Brush.verticalGradient(listOf(glass.copy(alpha = .95f), glass.copy(alpha = .85f))))
+            .background(Brush.verticalGradient(listOf(glass.copy(alpha = .83f), glass.copy(alpha = .74f))))
             .border(.7.dp, if (focused) MaterialTheme.colorScheme.primary.copy(alpha = .7f) else edge, RoundedCornerShape(16.dp)),
             verticalAlignment = Alignment.CenterVertically) {
             if (!focused) IconButton(onClick = { openPanel(HomePanel.SITE) }, Modifier.size(48.dp).testTag("home_site")) {

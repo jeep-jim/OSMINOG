@@ -87,13 +87,19 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         try {
             view.capturePixels().accept({ bitmap ->
                 capturePending = false
-                if (bitmap != null && !disposed && generation == imageGeneration && view.session === session &&
-                    sessions[window.id] === session && state.windows.any { it.id == window.id && it.url == window.url }) {
-                    val width = minOf(360, bitmap.width)
-                    val height = (bitmap.height.toLong() * width / bitmap.width).toInt().coerceAtLeast(1)
-                    previews[window.id] = Bitmap.createScaledBitmap(bitmap, width, height, true)
-                    previewOrder.remove(window.id); previewOrder.add(window.id)
-                    while (previewOrder.size > 16) previews.remove(previewOrder.removeAt(0))
+                if (bitmap != null) {
+                    var retained = false
+                    try {
+                        if (!disposed && generation == imageGeneration && view.session === session &&
+                            sessions[window.id] === session && state.windows.any { it.id == window.id && it.url == window.url }) {
+                            val width = minOf(360, bitmap.width)
+                            val height = (bitmap.height.toLong() * width / bitmap.width).toInt().coerceAtLeast(1)
+                            val preview = Bitmap.createScaledBitmap(bitmap, width, height, true)
+                            previews[window.id] = preview; retained = preview === bitmap
+                            previewOrder.remove(window.id); previewOrder.add(window.id)
+                            while (previewOrder.size > 16) previews.remove(previewOrder.removeAt(0))
+                        }
+                    } finally { if (!retained) bitmap.recycle() }
                 }
             }, { capturePending = false })
         } catch (_: Exception) { capturePending = false }
@@ -103,7 +109,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (disposed || state.privateMode) return
         val origin = HomeUrls.origin(url) ?: return
         val key = candidate ?: origin
-        if (!origin.startsWith("https://") || !attemptedIcons.add(key) || attemptedIcons.size > 256) return
+        if (!origin.startsWith("https://") || attemptedIcons.size >= 256 || !attemptedIcons.add(key)) return
         val generation = imageGeneration
         imagesScope.launch {
             val bitmap = withContext(Dispatchers.IO) { HomeSiteIcons.load(url, candidate) }

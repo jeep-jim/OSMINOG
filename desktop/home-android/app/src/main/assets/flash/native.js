@@ -34,4 +34,9 @@
   try{job.resolve(job.action==='read-block'?{...value,data:decode(value?.data)}:value);}catch(e){job.reject(e);}
  };
  globalThis.MouseFlashAppearance=theme=>{for(const fn of appearance)fn({theme});};
+ globalThis.MouseFlashBackground=enabled=>{
+  let status=document.getElementById('background-status');
+  if(!status){status=document.createElement('p');status.id='background-status';status.className='quiet background-status';status.setAttribute('role','status');document.getElementById('progress-panel')?.append(status);}
+  status.textContent=enabled?'Можно свернуть Флэш или выключить экран. Передача продолжится.':'Для передачи в фоне разрешите уведомления Дома Мауса.';
+ };
 })();

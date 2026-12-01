@@ -1,14 +1,20 @@
 /* Local Flash window. Invitations are parsed as data and are never navigated to. */
 (()=>{
   'use strict';
-  const N=globalThis.MouseFlashNative,C=globalThis.MouseFlashCrypto,T=globalThis.MouseFlashTransfer;
+  const N=globalThis.MouseFlashNative,C=globalThis.MouseFlashCrypto,T=globalThis.MouseFlashTransfer,H=globalThis.MouseHomeShare;
   const $=id=>document.getElementById(id),encoder=new TextEncoder();
   let config=null,source=null,resumable={send:[],receive:[]},session=null,mode='send',busy=false,sourceNeedsResume=false;
-  let accountTimer=null,accountStopped=false;const incomingInvites=new Map();
+  let accountTimer=null,accountStopped=false,warmPeer=null,warmTimer=null;const incomingInvites=new Map();
   const call=(action,payload={})=>N.call(action,payload);
   const size=n=>{if(n===0)return'0 Б';const units=['Б','КБ','МБ','ГБ','ТБ','ПБ'];let i=0;while(n>=1000&&i<units.length-1){n/=1000;i++;}return`${n.toLocaleString('ru-RU',{maximumFractionDigits:i?2:0})} ${units[i]}`;};
   const active=()=>session&&!session.stopped&&!session.completed;
   const approvedIdentity=()=>session?.accountBound||$('confirm-code').checked;
+  const isHome=()=>session?.purpose===H?.PURPOSE;
+  function closeWarmPeer(){clearTimeout(warmTimer);try{warmPeer?.close();}catch{}warmPeer=null;}
+  function prewarm(){
+    if(!config?.broker||warmPeer||active())return;
+    try{warmPeer=new RTCPeerConnection({iceServers:iceServers(config.stunServers),iceTransportPolicy:'all',iceCandidatePoolSize:1});warmTimer=setTimeout(closeWarmPeer,120000);}catch{closeWarmPeer();}
+  }
   function errorText(e){
     const text=String(e?.message||'').replace(/^Error invoking remote method '[^']+':\s*/,'').replace(/^Error:\s*/,'');
     if(/[А-Яа-яЁё]/.test(text))return text;
@@ -29,12 +35,18 @@
     const running=!!active(),available=!!config?.broker;
     $('choose-source').disabled=busy||running||!available;$('choose-folder').disabled=busy||running||!available;$('create-invite').disabled=busy||running||!source||!available;
     $('join').disabled=busy||running||!available||!$('join-text').value.trim();
-    $('send-mode').disabled=busy||running;$('receive-mode').disabled=busy||running;
+    $('send-mode').disabled=busy||running;$('receive-mode').disabled=busy||running;$('home-mode').disabled=busy||running||config?.homeShare?.version!==1;
+    $('create-home-invite').disabled=busy||running||!available||config?.homeShare?.version!==1;
     $('approve-host').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='host-approval';
     $('approve-receiver').disabled=busy||!session?.authenticated||!approvedIdentity()||session?.engine?.phase!=='receiver-approval';
     $('receive-elsewhere').disabled=$('approve-receiver').disabled||$('resume-receive').checked;
     $('approve-receiver').textContent=$('resume-receive').checked?'Продолжить':'Получить';
-    $('confirm-code').disabled=!session?.authenticated||!['host-approval','receiver-approval','waiting-manifest','receiving-manifest'].includes(session?.engine?.phase);
+    $('confirm-code').disabled=!session?.authenticated||!['host-approval','receiver-approval','waiting-manifest','receiving-manifest','home-approval'].includes(session?.engine?.phase);
+    $('home-accept').disabled=busy||!isHome()||!session?.authenticated||!approvedIdentity()||session?.engine?.accepted===true;
+    $('home-start').disabled=busy||!isHome()||session?.engine?.phase!=='home-ready'||session?.engine?.localSharing===true||config?.homeShare?.capture===false;
+    $('home-stop').hidden=!isHome()||!session?.engine?.localSharing;
+    $('home-start').hidden=isHome()&&session?.engine?.localSharing===true;
+    $('pause').textContent=isHome()?'Завершить показ':'Остановить';
     $('pause').hidden=!running;$('new-transfer').hidden=running;
     $('close-session').hidden=!source&&!session&&!$('join-text').value.trim();$('close-session').disabled=busy;
     for(const button of $('resumable-list').querySelectorAll('button'))button.disabled=busy||running||(button.dataset.action!=='delete'&&!available);
@@ -43,7 +55,7 @@
     for(const button of $('contacts-list').querySelectorAll('button'))button.disabled=busy||running||(button.dataset.action!=='delete'&&(!source||!config?.account));
   }
   async function run(fn){if(busy)return;busy=true;clearError();$('session-status').textContent='';controls();try{await fn();}catch(e){if(!/Выбор отменён/.test(String(e?.message)))showError(e);}finally{busy=false;controls();}}
-  function setMode(value){mode=value;$('send-panel').hidden=value!=='send';$('receive-panel').hidden=value!=='receive';$('send-mode').setAttribute('aria-pressed',String(value==='send'));$('receive-mode').setAttribute('aria-pressed',String(value==='receive'));}
+  function setMode(value){mode=value;for(const kind of ['send','receive','home']){$(kind+'-panel').hidden=value!==kind;$(kind+'-mode').setAttribute('aria-pressed',String(value===kind));}}
   function filesView(list,manifest){
     list.replaceChildren();
     for(const file of manifest.files.slice(0,12)){const li=document.createElement('li'),name=document.createElement('span'),amount=document.createElement('span');name.textContent=file.path;amount.textContent=size(file.size);li.append(name,amount);list.append(li);}
@@ -79,7 +91,7 @@
   }
   function renderIncoming(){
     $('incoming-invitations').replaceChildren();for(const [id,item]of incomingInvites)if(item.expiresAt<=Date.now())incomingInvites.delete(id);
-    for(const [id,item]of incomingInvites){const li=document.createElement('li'),heading=document.createElement('div'),text=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('span'),button=document.createElement('button');heading.className='peer-heading';name.textContent=item.peer.name;detail.textContent=`Mouse ID ${item.peer.accountId} · устройство ${item.peer.deviceId.slice(0,8)}`;text.append(name,detail);if(item.peer.avatar)heading.append(avatarImage(item.peer.avatar));heading.append(text);button.type='button';button.className='secondary';button.textContent='Посмотреть файлы';button.addEventListener('click',()=>run(async()=>{incomingInvites.delete(id);renderIncoming();await resetSession();await releaseSource();setMode('receive');session=new FlashSession('join');session.expectedPeer=item.peer;try{await session.startJoin(item.invite);}catch(e){await session.stop();throw e;}}));li.append(heading,button);$('incoming-invitations').append(li);}
+    for(const [id,item]of incomingInvites){const li=document.createElement('li'),heading=document.createElement('div'),text=document.createElement('span'),name=document.createElement('strong'),detail=document.createElement('span'),button=document.createElement('button');heading.className='peer-heading';name.textContent=item.peer.name;detail.textContent=`Mouse ID ${item.peer.accountId} · устройство ${item.peer.deviceId.slice(0,8)}`;text.append(name,detail);if(item.peer.avatar)heading.append(avatarImage(item.peer.avatar));heading.append(text);button.type='button';button.className='secondary';button.textContent='Открыть приглашение';button.addEventListener('click',()=>run(async()=>{incomingInvites.delete(id);renderIncoming();await resetSession();await releaseSource();setMode('receive');session=new FlashSession('join');session.expectedPeer=item.peer;try{await session.startJoin(item.invite);}catch(e){await session.stop();throw e;}}));li.append(heading,button);$('incoming-invitations').append(li);}
     $('invitations-panel').hidden=incomingInvites.size===0;controls();
   }
   async function pollAccount(){
@@ -91,8 +103,36 @@
     }catch{if(!accountStopped)$('account-service-status').textContent='Mouse ID временно недоступен. Активная передача продолжается.';}
     if(!accountStopped)accountTimer=setTimeout(pollAccount,4000);
   }
+  const previewJobs={local:{generation:0,busy:false},peer:{generation:0,busy:false}};
+  function encodedImage(bytes){let binary='';for(let at=0;at<bytes.length;at+=16384)binary+=String.fromCharCode(...bytes.subarray(at,at+16384));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+  function clearPreview(which,message){
+    previewJobs[which].generation++;const canvas=$('home-'+which+'-canvas');canvas.width=1;canvas.height=1;canvas.hidden=true;
+    const label=$('home-'+which+'-empty');label.textContent=message;label.hidden=false;
+  }
+  async function drawPreview(which,frame){
+    const job=previewJobs[which];if(job.busy)return;job.busy=true;const generation=job.generation;
+    try{
+      const buffer=document.createElement('canvas');buffer.width=frame.width;buffer.height=frame.height;
+      const context=buffer.getContext('2d',{alpha:false});context.fillStyle='#18191e';context.fillRect(0,0,buffer.width,buffer.height);
+      for(const tile of frame.images){
+        const image=await new Promise((resolve,reject)=>{
+          const picture=new Image(),timer=setTimeout(()=>{picture.src='';reject(Error('Снимок не открылся.'));},2000);
+          picture.onload=()=>{clearTimeout(timer);resolve(picture);};picture.onerror=()=>{clearTimeout(timer);reject(Error('Снимок не открылся.'));};
+          picture.src='data:image/jpeg;base64,'+encodedImage(tile.data).replace(/-/g,'+').replace(/_/g,'/');
+        });
+        if(generation!==job.generation)return;
+        if(image.naturalWidth!==tile.width||image.naturalHeight!==tile.height)throw Error('Размер снимка изменился.');
+        context.drawImage(image,tile.x,tile.y,tile.width,tile.height);
+      }
+      if(generation!==job.generation)return;
+      const canvas=$('home-'+which+'-canvas');canvas.width=buffer.width;canvas.height=buffer.height;canvas.getContext('2d',{alpha:false}).drawImage(buffer,0,0);canvas.hidden=false;$('home-'+which+'-empty').hidden=true;
+    }catch{if(generation===job.generation)clearPreview(which,'Снимок временно недоступен');}
+    finally{job.busy=false;}
+  }
   function connectionReset(){
-    for(const id of ['connection-panel','peer-panel','host-approval','incoming-panel','progress-panel','invite-panel'])$(id).hidden=true;
+    for(const id of ['connection-panel','peer-panel','host-approval','incoming-panel','progress-panel','invite-panel','home-session'])$(id).hidden=true;
+    clearPreview('local','Ты пока не показываешь Дом');clearPreview('peer','Собеседник пока не показывает Дом');
+    $('home-accept').hidden=false;
     $('confirm-code').checked=false;$('resume-receive').checked=false;$('copy-status').textContent='';$('sas').textContent='';$('invite-text').value='';$('progress').value=0;
     $('connection-panel').classList.remove('complete');
   }
@@ -124,8 +164,9 @@
     if(typeof sdp!=='string'||encoder.encode(sdp).length>60000||!/\r?\na=fingerprint:sha-256 /i.test(sdp)||/^a=candidate:.*\btyp relay\b/im.test(sdp))throw Error('Предложение прямого соединения не прошло проверку.');return sdp;
   }
   class FlashSession{
-    constructor(role){
+    constructor(role,purpose='files'){
       this.role=role;this.stopped=false;this.completed=false;this.authenticated=false;this.signal=null;this.box=null;this.pc=null;this.channel=null;this.engine=null;
+      this.purpose=purpose;this.setupStarted=performance.now();this.nativeStatusAt=-Infinity;this.nativeStatusBusy=false;this.speedAt=0;this.speedBytes=0;this.bytesPerSecond=0;
       this.after=0;this.outbound=Promise.resolve();this.peer=null;this.offer=null;this.answer=null;this.transcript=null;this.proofVerified=false;this.authSent=false;this.remoteAuth=null;this.invite=null;
       this.timers=new Set();this.waitCancels=new Set();
     }
@@ -138,23 +179,30 @@
       this.outbound=task;task.catch(()=>{});return task;
     }
     async startHost(){
-      this.status('Создаём приглашение…');this.manifestHash=source.manifestHash;
+      this.status('Создаём приглашение…');
+      if(this.purpose===H.PURPOSE){
+        if(config.homeShare?.version!==1)throw Error('Для показа Дома обновите Mouse на обоих устройствах.');
+        const nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
+        this.homeDescriptor=H.descriptor(nonce);this.manifestHash=await H.hashDescriptor(this.homeDescriptor);
+      }else this.manifestHash=source.manifestHash;
+      this.makePeer();
       this.signal=await this.signalCall('create');if(this.stopped){await this.closeSignal();this.check();}this.check();
       if(C.normalizeBrokerURL(this.signal.broker)!==C.normalizeBrokerURL(config.broker))throw Error('Сервис приглашений не совпадает с настройками Flash.');
       this.invite=C.createInvite({broker:this.signal.broker,roomId:this.signal.roomId,joinToken:this.signal.joinToken,expiresAt:this.signal.expiresAt});
       this.box=await C.createSignalBox({...this.invite,role:'host'});this.check();
-      this.makePeer();this.useChannel(this.pc.createDataChannel('mouse-flash-v1',{ordered:true,protocol:'mouse-flash-v1'}));
+      this.useChannel(this.pc.createDataChannel('mouse-flash-v1',{ordered:true,protocol:'mouse-flash-v1'}));
       await this.pc.setLocalDescription(await this.pc.createOffer());await this.gather();this.check();this.offer=validSDP(this.pc.localDescription.sdp);
-      await this.send({kind:'offer',sdp:this.offer,identity:config.device,manifestHash:this.manifestHash,account:config.account?.certificate||null});this.check();
+      await this.send({kind:'offer',sdp:this.offer,identity:config.device,manifestHash:this.manifestHash,account:config.account?.certificate||null,...(this.purpose===H.PURPOSE?{purpose:H.PURPOSE,home:this.homeDescriptor}:{})});this.check();
       $('invite-text').value=this.invite.text;$('invite-panel').hidden=false;this.status('Ждём получателя');this.poll();
     }
     async startJoin(text){
       this.invite=C.parseInvite(text);if(C.normalizeBrokerURL(this.invite.broker)!==C.normalizeBrokerURL(config.broker))throw Error('Это приглашение относится к другому сервису. Запросите новое приглашение Mouse Flash.');
+      this.makePeer();
       this.status('Подключаемся к отправителю…');this.signal=await this.signalCall('join',{broker:this.invite.broker,roomId:this.invite.roomId,joinToken:this.invite.joinToken});if(this.stopped){await this.closeSignal();this.check();}this.check();
-      this.box=await C.createSignalBox({...this.invite,role:'join'});this.check();this.makePeer();this.poll();
+      this.box=await C.createSignalBox({...this.invite,role:'join'});this.check();this.poll();
     }
     makePeer(){
-      this.pc=new RTCPeerConnection({iceServers:iceServers(config.stunServers),iceTransportPolicy:'all',iceCandidatePoolSize:0});
+      clearTimeout(warmTimer);this.pc=warmPeer||new RTCPeerConnection({iceServers:iceServers(config.stunServers),iceTransportPolicy:'all',iceCandidatePoolSize:1});warmPeer=null;
       this.pc.addEventListener('datachannel',event=>{
         if(this.role!=='join'||this.channel){event.channel.close();this.fail(Error('Получен неожиданный канал передачи.'));return;}this.useChannel(event.channel);
       });
@@ -210,12 +258,20 @@
     async onSignal(value){
       if(value?.kind==='offer'&&this.role==='join'&&!this.offer){
         this.peer=identity(value.identity);if(!/^[a-f0-9]{64}$/.test(value.manifestHash))throw Error('Приглашение не содержит проверку списка файлов.');
+        if(value.purpose!==undefined){
+          if(value.purpose!==H.PURPOSE||config.homeShare?.version!==1)throw Error('Для показа Дома обновите Mouse на обоих устройствах.');
+          this.homeDescriptor=H.validateDescriptor(value.home);
+          if(await H.hashDescriptor(this.homeDescriptor)!==value.manifestHash)throw Error('Назначение приглашения показа Дома не прошло проверку.');
+          this.purpose=H.PURPOSE;
+        }
         await this.checkPeerAccount(value.account);
         this.manifestHash=value.manifestHash;this.offer=validSDP(value.sdp);await this.pc.setRemoteDescription({type:'offer',sdp:this.offer});this.startConnectionDeadline();
         await this.pc.setLocalDescription(await this.pc.createAnswer());await this.gather();this.check();this.answer=validSDP(this.pc.localDescription.sdp);
-        await this.send({kind:'answer',sdp:this.answer,identity:config.device,account:config.account?.certificate||null});await this.makeProof();return;
+        await this.send({kind:'answer',sdp:this.answer,identity:config.device,account:config.account?.certificate||null,...(this.purpose===H.PURPOSE?{purpose:H.PURPOSE}:{})});await this.makeProof();return;
       }
       if(value?.kind==='answer'&&this.role==='host'&&!this.answer){
+        if(this.purpose===H.PURPOSE&&value.purpose!==H.PURPOSE)throw Error('У собеседника нет показа Дома. Обновите Mouse на обоих устройствах.');
+        if(this.purpose==='files'&&value.purpose!==undefined)throw Error('Назначение приглашения изменилось. Создайте новое соединение.');
         this.peer=identity(value.identity);await this.checkPeerAccount(value.account);this.answer=validSDP(value.sdp);await this.pc.setRemoteDescription({type:'answer',sdp:this.answer});this.startConnectionDeadline();await this.makeProof();return;
       }
       if(value?.kind==='proof'&&this.transcript&&!this.proofVerified){
@@ -235,6 +291,7 @@
       this.check();this.status('Проверяем устройства…');
       this.transcript=await C.transcriptCode({...this.invite,offer:this.offer,answer:this.answer,manifestHash:this.manifestHash,
         hostDeviceId:this.role==='host'?config.device.deviceId:this.peer.deviceId,joinDeviceId:this.role==='join'?config.device.deviceId:this.peer.deviceId});
+      if(this.purpose===H.PURPOSE)this.homeSessionHash=await H.sessionHash(this.transcript.transcriptHash);
       this.check();const proof=await call('identity-sign',{transcriptHash:this.transcript.transcriptHash});this.check();
       await this.send({kind:'proof',transcriptHash:this.transcript.transcriptHash,signature:proof.signature});
     }
@@ -259,15 +316,50 @@
       if(!this.remoteAuth||this.authenticated||this.stopped)return;
       this.authenticated=true;for(const timer of this.timers)clearTimeout(timer);this.timers.clear();for(const cancel of Array.from(this.waitCancels))cancel();
       this.channel.removeEventListener('message',this.authListener);
-      this.engine=new T.Transfer({role:this.role,channel:this.channel,callNative:call,source:this.role==='host'?source:null,peerDeviceId:this.peer.deviceId,manifestHash:this.manifestHash,onEvent:event=>this.onTransfer(event)});
+      const home=this.purpose===H.PURPOSE;
+      this.setupMs=Math.round(performance.now()-this.setupStarted);
+      this.engine=home?new H.Share({channel:this.channel,callNative:call,peerDeviceId:this.peer.deviceId,transcriptHash:this.transcript.transcriptHash,sessionHash:this.homeSessionHash,onEvent:event=>this.onHome(event)}):
+        new T.Transfer({role:this.role,channel:this.channel,callNative:call,source:this.role==='host'?source:null,peerDeviceId:this.peer.deviceId,manifestHash:this.manifestHash,onEvent:event=>this.onTransfer(event)});
       $('peer-panel').hidden=false;$('peer-name').textContent=this.peerAccount?.name||this.peer.name;$('sas').textContent=this.transcript.code;
       $('peer-account').textContent=this.peerAccount?`Mouse ID ${this.peerAccount.accountId} · устройство ${this.peer.deviceId.slice(0,8)}`:`Устройство ${this.peer.deviceId.slice(0,8)}`;
       $('peer-trust').textContent=this.peerAccount?'Mouse ID подтверждён':'Устройство без подтверждённого Mouse ID';
       $('peer-avatar').hidden=!this.peerAccount?.avatar;if(this.peerAccount?.avatar)$('peer-avatar').src=this.peerAccount.avatar;else $('peer-avatar').removeAttribute('src');
       $('confirm-code-label').hidden=this.accountBound;$('device-proof').textContent=this.accountBound?'Выбранное устройство подтверждено.':'Сверьте код на обоих устройствах.';
       $('invite-panel').hidden=true;$('invite-text').value='';
-      $('host-approval').hidden=this.role!=='host';$('confirm-code').checked=false;
-      this.status(this.role==='host'?(this.accountBound?'Подтвердите отправку выбранному устройству':'Сверьте код и подтвердите отправку'):'Ожидаем подтверждение отправителя');controls();
+      $('host-approval').hidden=home||this.role!=='host';$('confirm-code').checked=false;$('home-session').hidden=!home;
+      this.status(home?(this.accountBound?'Подтвердите сеанс показа Дома':'Сверьте код и подтвердите сеанс показа'):
+        this.role==='host'?(this.accountBound?'Подтвердите отправку выбранному устройству':'Сверьте код и подтвердите отправку'):'Ожидаем подтверждение отправителя');controls();
+    }
+    onHome(event){
+      if(session!==this)return;
+      if(event.type==='ready'){this.status('Соединение готово. Каждый сам включает показ своего Дома.');$('home-accept').hidden=true;}
+      if(event.type==='approval'){this.status(event.local?'Ждём согласия собеседника':'Подтвердите сеанс показа Дома');}
+      if(event.type==='local-share'){
+        if(!event.active)clearPreview('local','Твой показ остановлен');
+        else clearPreview('local','Открой сайт в своём Доме');
+      }
+      if(event.type==='local-frame')void drawPreview('local',event.frame);
+      if(event.type==='local-paused')clearPreview('local','Показ на паузе: открой сайт в Доме');
+      if(event.type==='remote-frame'){void drawPreview('peer',event.frame);this.peerPreview(event.frame);}
+      if(event.type==='remote-paused'){clearPreview('peer','Собеседник приостановил показ');this.peerPreview(null);}
+      if(event.type==='error'){void this.fail(Error(event.message));return;}
+      if(event.type==='ended'){
+        clearPreview('local','Показ завершён');clearPreview('peer','Показ завершён');
+        if(!this.stopped)void this.stop(event.message);return;
+      }
+      controls();
+    }
+    peerPreview(frame){
+      if(config.homeShare?.nativePreview!==true)return;
+      this.pendingPreview=frame;this.hasPendingPreview=true;if(this.previewBusy)return;
+      this.previewBusy=true;
+      (async()=>{
+        while(this.hasPendingPreview&&!this.stopped){
+          const next=this.pendingPreview;this.hasPendingPreview=false;this.pendingPreview=null;
+          const payload=next?{width:next.width,height:next.height,images:next.images.map(image=>({...image,data:encodedImage(image.data)}))}:null;
+          await call('home-share-preview',{peerDeviceId:this.peer.deviceId,transcriptHash:this.transcript.transcriptHash,sessionHash:this.homeSessionHash,frame:payload});
+        }
+      })().catch(()=>{}).finally(()=>{this.previewBusy=false;});
     }
     onTransfer(event){
       if(session!==this)return;
@@ -279,9 +371,16 @@
         $('resume-option').hidden=!canResume;$('resume-receive').checked=false;controls();
       }
       if(event.type==='progress'){
+        const now=performance.now();
+        if(!this.speedAt){this.speedAt=now;this.speedBytes=event.transferred;}
+        else if(now-this.speedAt>=500){this.bytesPerSecond=Math.max(0,(event.transferred-this.speedBytes)*1000/(now-this.speedAt));this.speedAt=now;this.speedBytes=event.transferred;}
+        if(config.nativeTransferStatus===true&&!this.nativeStatusBusy&&now-this.nativeStatusAt>=750){
+          this.nativeStatusAt=now;this.nativeStatusBusy=true;
+          call('transfer-status',{transferred:event.transferred,totalBytes:event.totalBytes}).catch(()=>{}).finally(()=>{this.nativeStatusBusy=false;});
+        }
         $('progress-panel').hidden=false;$('progress').value=event.totalBytes?event.transferred/event.totalBytes:(event.completedFiles===event.fileCount?1:0);
         $('progress-label').textContent=`${this.role==='host'?'Отправлено':'Получено'} ${size(event.transferred)} из ${size(event.totalBytes)}`;
-        $('progress-detail').textContent=`Проверено файлов: ${event.completedFiles.toLocaleString('ru-RU')} из ${event.fileCount.toLocaleString('ru-RU')}`;
+        $('progress-detail').textContent=`Проверено файлов: ${event.completedFiles.toLocaleString('ru-RU')} из ${event.fileCount.toLocaleString('ru-RU')}${this.bytesPerSecond?' · '+size(this.bytesPerSecond)+'/с':''}`;
       }
       if(event.type==='complete'){
         this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('connection-panel').classList.add('complete');$('progress-label').textContent=this.role==='host'?'Файлы успешно отправлены':'Файлы успешно получены';
@@ -296,18 +395,21 @@
     }
     async stop(message='Передача приостановлена. Для продолжения создайте новое приглашение.'){
       if(this.stopped)return;this.stopped=true;
+      this.pendingPreview=null;this.hasPendingPreview=false;
+      if(this.purpose===H.PURPOSE){clearPreview('local','Показ завершён');clearPreview('peer','Показ завершён');}
       for(const timer of this.timers)clearTimeout(timer);this.timers.clear();for(const cancel of Array.from(this.waitCancels))cancel();
       if(this.engine&&!this.engine.finished)await this.engine.pause(message);
-      else if(this.role==='host'&&source&&!this.completed){try{await call('pause',{sourceId:source.sourceId});}catch{}}
+      else if(this.purpose==='files'&&this.role==='host'&&source&&!this.completed){try{await call('pause',{sourceId:source.sourceId});}catch{}}
       try{this.channel?.close();this.pc?.close();}catch{}
       await this.closeSignal();this.box=null;this.invite=null;this.remoteAuth=null;
-      if(session===this){sourceNeedsResume=this.role==='host'&&!this.completed;$('invite-text').value='';$('invite-panel').hidden=true;$('confirm-code').checked=false;this.status(message);controls();await refreshResumable();}
+      if(session===this){sourceNeedsResume=this.purpose==='files'&&this.role==='host'&&!this.completed;$('invite-text').value='';$('invite-panel').hidden=true;$('confirm-code').checked=false;this.status(message);controls();await refreshResumable();}
     }
     async fail(e){if(this.stopped||this.completed)return;showError(e);await this.stop(errorText(e));}
   }
   async function resetSession(){if(session)await session.stop();session=null;connectionReset();clearError();controls();}
   async function releaseSource({discard=false}={}){const previous=source;source=null;sourceNeedsResume=false;if(previous){try{await call('pause',{sourceId:previous.sourceId});}catch{}if(discard)await call('forget-transfer',{transferId:previous.manifest.transferId,role:'send'});}renderSource();}
   async function closeSession(){
+    closeWarmPeer();
     await resetSession();await releaseSource({discard:true});$('join-text').value='';$('recipient-id').value='';$('device-choices').replaceChildren();$('device-search-status').textContent='';
     incomingInvites.clear();renderIncoming();await refreshResumable();$('session-status').textContent='Сессия закрыта';controls();
   }
@@ -317,11 +419,21 @@
     try{await session.startHost();if(peer){await call('account-send',{accountId:peer.accountId,deviceId:peer.deviceId,invite:session.invite.text});$('invite-panel').hidden=true;session.status(`Приглашение отправлено: ${peer.name}, Mouse ID ${peer.accountId}`);}}
     catch(e){await session.stop();throw e;}
   }
+  async function createHomeOutgoing(){
+    prewarm();await resetSession();await releaseSource();
+    session=new FlashSession('host',H.PURPOSE);
+    try{await session.startHost();}catch(error){await session.stop();throw error;}
+  }
   $('send-mode').addEventListener('click',()=>setMode('send'));
-  $('receive-mode').addEventListener('click',()=>setMode('receive'));
+  $('receive-mode').addEventListener('click',()=>{prewarm();setMode('receive');});
+  $('home-mode').addEventListener('click',()=>{prewarm();setMode('home');});
   $('join-text').addEventListener('input',controls);$('confirm-code').addEventListener('change',controls);$('resume-receive').addEventListener('change',controls);
-  for(const action of ['choose-source','choose-folder'])$(action).addEventListener('click',()=>run(async()=>{await resetSession();await releaseSource({discard:true});try{source=await call(action);sourceNeedsResume=false;renderSource();}finally{await refreshResumable();}}));
+  for(const action of ['choose-source','choose-folder'])$(action).addEventListener('click',()=>run(async()=>{prewarm();await resetSession();await releaseSource({discard:true});try{source=await call(action);sourceNeedsResume=false;renderSource();}finally{await refreshResumable();}}));
   $('create-invite').addEventListener('click',()=>run(()=>createOutgoing()));
+  $('create-home-invite').addEventListener('click',()=>run(createHomeOutgoing));
+  $('home-accept').addEventListener('click',()=>run(async()=>{if(!isHome()||!session?.authenticated||!approvedIdentity())throw Error('Сначала сверьте код с собеседником.');await session.engine.accept();}));
+  $('home-start').addEventListener('click',()=>run(async()=>{if(!isHome()||!session?.authenticated)throw Error('Сначала подтвердите соединение.');await session.engine.startSharing();}));
+  $('home-stop').addEventListener('click',()=>{if(isHome())session.engine?.stopSharing().catch(showError);});
   $('find-devices').addEventListener('click',()=>run(()=>findDevices($('recipient-id').value.trim())));
   $('own-devices').addEventListener('click',()=>run(async()=>{$('recipient-id').value=String(config.account.accountId);await findDevices(config.account.accountId);}));
   $('recipient-id').addEventListener('keydown',event=>{if(event.key==='Enter')$('find-devices').click();});
@@ -329,13 +441,14 @@
   $('copy-invite').addEventListener('click',()=>run(async()=>{const text=$('invite-text').value;if(!text)throw Error('Приглашение уже закрыто.');await call('copy-invite',{text});$('copy-status').textContent='Скопировано';}));
   $('approve-host').addEventListener('click',()=>run(async()=>{if(!session?.authenticated||!approvedIdentity())throw Error('Сначала сверьте код с собеседником.');await session.engine.approveHost();}));
   for(const id of ['approve-receiver','receive-elsewhere'])$(id).addEventListener('click',()=>run(async()=>{if(!session?.authenticated||!approvedIdentity())throw Error('Сначала сверьте код с собеседником.');await session.engine.approveReceiver({resume:$('resume-receive').checked,chooseDirectory:id==='receive-elsewhere'});}));
-  $('pause').addEventListener('click',()=>{if(session)session.stop().catch(showError);});
+  $('pause').addEventListener('click',()=>{if(session)session.stop(isHome()?'Показ Дома завершён.':undefined).catch(showError);});
   $('new-transfer').addEventListener('click',()=>run(async()=>{await resetSession();await releaseSource();await refreshResumable();}));
   $('close-session').addEventListener('click',()=>run(closeSession));
-  window.addEventListener('pagehide',()=>{accountStopped=true;clearTimeout(accountTimer);if(session&&!session.completed)session.stop().catch(()=>{});});
+  window.addEventListener('mouse-flash-native-pause',()=>{closeWarmPeer();if(session&&!session.completed)session.stop(isHome()?'Показ Дома остановлен.':'Передача приостановлена. Для продолжения создайте новое приглашение.').catch(()=>{});});
+  window.addEventListener('pagehide',()=>{closeWarmPeer();accountStopped=true;clearTimeout(accountTimer);if(session&&!session.completed)session.stop().catch(()=>{});});
   controls();
   (async()=>{
-    if(!N?.call||!C||!T)throw Error('Flash не удалось запустить. Откройте его снова из Mouse.');
+    if(!N?.call||!C||!T||!H)throw Error('Flash не удалось запустить. Откройте его снова из Mouse.');
     config=await call('config');config.device=identity(config.device);iceServers(config.stunServers);
     const appearance=value=>{if(['light','dark'].includes(value?.theme))document.documentElement.dataset.theme=value.theme;};
     appearance(config);N.onAppearance?.(appearance);document.documentElement.classList.toggle('panel',config.panel===true);
