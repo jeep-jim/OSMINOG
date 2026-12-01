@@ -139,6 +139,7 @@ class HomeUpdateNativeTest {
         assertEquals("6.0.56", candidate.versionName)
         assertTrue(candidate.size in 1048577L..536870911L)
         assertTrue(Regex("[a-f0-9]{64}").matches(candidate.sha256))
+        assertNotNull(visible("update_download"))
         capture("update-available")
         visible("update_download").click()
         eventually("The actual Settings download must finish SHA and APK verification", 240000) {

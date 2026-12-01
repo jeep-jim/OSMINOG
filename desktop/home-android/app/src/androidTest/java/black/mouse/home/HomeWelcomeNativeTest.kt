@@ -2,7 +2,11 @@ package black.mouse.home
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.SystemClock
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -13,6 +17,7 @@ import androidx.test.uiautomator.Until
 import black.mouse.home.model.HomeLanguages
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.FixMethodOrder
@@ -115,7 +120,20 @@ class HomeWelcomeNativeTest {
         val content = HomeNativeNavigation.action(device, "home_content").visibleBounds
         val burrow = HomeNativeNavigation.action(device, "home_burrow").visibleBounds
         val density = context.resources.displayMetrics.density
+        var safeInsets = Insets.NONE
+        var cutoutRects = emptyList<Rect>()
+        instrumentation.runOnMainSync {
+            val insets = requireNotNull(ViewCompat.getRootWindowInsets(activity.window.decorView))
+            safeInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            cutoutRects = insets.displayCutout?.boundingRects?.map { Rect(it) }.orEmpty()
+        }
         assertTrue("One toolbar must use at most 56dp including its outer padding", toolbar.height() <= 56f * density + 2)
+        assertTrue("The address row must start at the actual safe top inset without double padding",
+            toolbar.top >= safeInsets.top && toolbar.top <= safeInsets.top + 1)
+        assertTrue("The address row must avoid side cutouts and system bars",
+            toolbar.left >= safeInsets.left && toolbar.right <= device.displayWidth - safeInsets.right)
+        assertTrue("No part of the address row may overlap an actual display cutout",
+            cutoutRects.none { Rect.intersects(toolbar, it) })
         assertTrue("The address row must stay above the page", content.top >= toolbar.bottom)
         assertTrue("The Burrow must float inside the page instead of reserving a bottom toolbar", content.contains(burrow.centerX(), burrow.centerY()))
         assertTrue("Only the Burrow can occupy the bottom control area", burrow.width() <= 80f * density + 2)
@@ -139,6 +157,10 @@ class HomeWelcomeNativeTest {
         capture("compact-home-dark")
         File(evidence, "compact-geometry.json").writeText(JSONObject().put("density", density)
             .put("toolbarPx", toolbar.height()).put("toolbarDp", toolbar.height() / density)
+            .put("toolbarTop", toolbar.top).put("toolbarLeft", toolbar.left).put("toolbarRight", toolbar.right)
+            .put("safeInsets", JSONObject().put("top", safeInsets.top).put("left", safeInsets.left)
+                .put("right", safeInsets.right).put("bottom", safeInsets.bottom))
+            .put("displayCutoutRects", JSONArray(cutoutRects.map { JSONArray(listOf(it.left, it.top, it.right, it.bottom)) }))
             .put("contentTop", content.top).put("contentBottom", content.bottom)
             .put("burrowCenterInsideContent", true).put("sheetLeft", sheet.left).put("sheetRight", sheet.right)
             .put("screenWidth", device.displayWidth).put("sheetBottom", sheet.bottom).toString())

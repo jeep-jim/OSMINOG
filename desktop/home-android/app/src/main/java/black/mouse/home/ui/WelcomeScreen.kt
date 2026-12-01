@@ -33,7 +33,7 @@ import black.mouse.home.model.HomeLanguages
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize().testTag("welcome_screen").background(Brush.verticalGradient(
         listOf(colors.background, colors.primary.copy(alpha = .08f), colors.background)))) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp)
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().displayCutoutPadding().padding(horizontal = 28.dp)
             .verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(44.dp))
             Image(painterResource(R.drawable.mouse_head), null, Modifier.size(88.dp), colorFilter = ColorFilter.tint(colors.onBackground))

@@ -295,7 +295,7 @@ class HomeShareNativeTest {
             eventually("The private document must finish loading into its actual visible Gecko host") {
                 onMain {
                     val view = activity.controller.visibleBrowserView()
-                    activity.home.privateMode && activity.home.current?.url == fixture.url(name) &&
+                    activity.home.privateMode && activity.home.current?.url == fixture.url(name) && fixture.count(name) > 0 &&
                         !activity.controller.currentStatus.loading && activity.controller.currentStatus.error == null &&
                         view != null && view.isAttachedToWindow && view.isShown && view.width > 0 && view.height > 0 &&
                         view.session === activity.controller.activeSession && view.session?.settings?.usePrivateMode == true &&
@@ -391,7 +391,12 @@ class HomeShareNativeTest {
     }
     private fun eventually(message: String, condition: () -> Boolean) {
         val until = SystemClock.elapsedRealtime() + 20000
-        while (!condition() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
+        do {
+            // A later Gecko event may change the predicate again. A successful
+            // observation completes this wait; never assert a second sample.
+            if (condition()) return
+            SystemClock.sleep(100)
+        } while (SystemClock.elapsedRealtime() < until)
         assertTrue(message, condition())
     }
     private fun resumedActivity(): MainActivity? = onMain {

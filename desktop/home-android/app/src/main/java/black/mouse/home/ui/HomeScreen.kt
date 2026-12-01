@@ -106,7 +106,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
             if (!state.welcomeComplete) {
                 WelcomeScreen(activity, { activity.completeWelcome() }, { activity.completeWelcome(); panel = HomePanel.ACCOUNT })
             } else if (!activity.accountReady) {
-                Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().displayCutoutPadding(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else if (activity.startupLocked) {
                 LockedRestoration(activity,
                     retry = { scope.launch { activity.restoreHome(retry = true) } },
@@ -171,7 +171,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
 @Composable private fun LockedRestoration(activity: MainActivity, retry: () -> Unit, signIn: () -> Unit, guest: () -> Unit) {
     val state = activity.home
     var confirmGuest by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp).verticalScroll(rememberScrollState()).testTag("home_locked_restore"),
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().displayCutoutPadding().padding(28.dp).verticalScroll(rememberScrollState()).testTag("home_locked_restore"),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Outlined.Lock, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(20.dp))
@@ -198,7 +198,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     val start = s.current == null || s.current?.url == HomeUrls.START
     val backdrop = startBrush(s)
     Box(Modifier.fillMaxSize().background(if (start && !s.privateMode) backdrop else Brush.linearGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)))) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
             if (!c.fullScreen) {
                 AddressBar(activity, open)
                 if (c.currentStatus.loading) LinearProgressIndicator(progress = { c.currentStatus.progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
