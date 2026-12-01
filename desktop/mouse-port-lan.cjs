@@ -89,7 +89,7 @@ class PortLan extends EventEmitter {
       this.httpPort = await this.listenServer(this.http,address); this.guard(ticket);
       this.tcp.on('error',()=>this.fail('Не удалось открыть подключение по Wi-Fi.')); this.http.on('error',()=>this.fail('Страница подключения недоступна.'));
       this.value = {available:true,status:'awaiting',qrPayload:`http://${address}:${this.httpPort}/s/${this.token}#port=${this.tcpPort}`,expiresAt:this.now()+TTL,message:'Отсканируйте QR камерой телефона, скачайте Дом Мауса и откройте его. Если приложение уже установлено, сканируйте QR внутри него.',companion:this.companion.state()};
-      this.timer = setTimeout(()=>{ if (!this.claimed) this.fail('QR истёк. Нажмите «Новый QR».'); else this.closeInvite(); },TTL); this.timer.unref?.(); return this.publish();
+      this.timer = setTimeout(()=>{ if (!this.claimed) this.fail('QR истёк. Нажмите «Подключить телефон», чтобы получить новый.'); else this.closeInvite(); },TTL); this.timer.unref?.(); return this.publish();
     } catch (error) { if (ticket === this.generation) this.fail(error.message); throw error; }
     finally { if (output) await fs.unlink(output).catch(()=>{}); }
   }

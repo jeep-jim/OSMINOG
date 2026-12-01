@@ -16,7 +16,7 @@
   function base64(bytes){let value='';for(let at=0;at<bytes.length;at+=16384)value+=String.fromCharCode(...bytes.subarray(at,at+16384));return btoa(value).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');}
   function unbase64(value){need(typeof value==='string'&&/^[A-Za-z0-9_-]*$/.test(value)&&value.length<=1398102,'Invalid bridge bytes');const s=atob(value.replace(/-/g,'+').replace(/_/g,'/'));const result=Uint8Array.from(s,c=>c.charCodeAt(0));need(result.length<=1048576&&base64(result)===value,'Invalid bridge encoding');return result;}
   function create({post,RTC,Flash,crypto,now=()=>performance.now(),setTimer=setTimeout,clearTimer=clearTimeout}){
-    let epoch=0,rtcRevision=0,fileRevision=0,peerId='',pc=null,session=null,control=null,offer=null,source=null,transfer=null,fileChannel=null,clipboard=false,automaticLinks=false,serial=Promise.resolve(),signalingSerial=Promise.resolve(),closed=true,routeTimer=null;
+    let epoch=0,rtcRevision=0,fileRevision=0,peerId='',pc=null,session=null,control=null,offer=null,source=null,transfer=null,fileChannel=null,clipboard=false,automaticLinks=false,serial=Promise.resolve(),signalingSerial=Promise.resolve(),closed=true,routeTimer=null,probeTimer=null,rttMeasured=false;
     const pending=new Map(),pings=new Map(),seenText=new Set();let queuedMessages=0,queuedBytes=0;
     const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
     const emit=(name,value={})=>{if(!closed)post({type:'event',epoch,name,value});};
@@ -28,7 +28,7 @@
     }
     function reply(value){const item=pending.get(value?.id);if(!item)return;pending.delete(value.id);clearTimer(item.timer);if(item.generation!==epoch||closed){item.reject(new Error('Session ended'));return;}
       if(value.ok===true){let result=value.value;if(item.action==='read-block'){try{result={...result,data:unbase64(result.data)};}catch(e){item.reject(e);return;}}item.resolve(result);}else item.reject(new Error('Native operation declined'));}
-    function closeRTC(){rtcRevision++;fileRevision++;clearTimer(routeTimer);routeTimer=null;for(const item of pending.values()){clearTimer(item.timer);item.reject(new Error('RTC connection ended'));}pending.clear();
+    function closeRTC(){rtcRevision++;fileRevision++;clearTimer(routeTimer);routeTimer=null;clearTimer(probeTimer?.handle);probeTimer=null;rttMeasured=false;for(const item of pending.values()){clearTimer(item.timer);item.reject(new Error('RTC connection ended'));}pending.clear();
       const oldTransfer=transfer,oldSource=source;transfer=null;
       oldTransfer?.pause('Прямое соединение Port завершено.').catch(()=>{});if(!oldTransfer&&oldSource&&!closed)native('pause',{sourceId:oldSource.sourceId}).catch(()=>{});
       if(control)control.onmessage=control.onclose=control.onerror=control.onopen=null;if(pc)pc.onicecandidate=pc.ondatachannel=pc.onconnectionstatechange=null;
@@ -37,6 +37,30 @@
     function start(value){reset();need(ID.test(value.peerDeviceId)&&integer(value.epoch),'Invalid session');epoch=value.epoch;peerId=value.peerDeviceId;closed=false;clipboard=value.clipboard===true;automaticLinks=value.automaticLinks===true;}
     function settings(value){clipboard=value.clipboard===true;automaticLinks=value.automaticLinks===true;}
     function send(value){need(!closed&&control?.readyState==='open','Direct DataChannel unavailable');const text=JSON.stringify(value);need(encoder.encode(text).length<=73728&&control.bufferedAmount+encoder.encode(text).length<=1048576,'Control buffer limit');control.send(text);}
+    const currentControl=(channel,generation,revision)=>!closed&&epoch===generation&&rtcRevision===revision&&control===channel;
+    function scheduleProbe(channel,generation,revision,delay){
+      if(!currentControl(channel,generation,revision))return;
+      clearTimer(probeTimer?.handle);const ticket={handle:null};probeTimer=ticket;
+      ticket.handle=setTimer(()=>{
+        // An already queued callback from a closed peer must not clear the
+        // replacement peer timer, send through its channel or recreate work.
+        if(probeTimer!==ticket||!currentControl(channel,generation,revision))return;
+        probeTimer=null;probe(channel,generation,revision);
+      },delay);
+    }
+    function probe(channel,generation,revision){
+      if(!currentControl(channel,generation,revision)||channel.readyState!=='open')return;
+      const at=now();
+      for(const [key,start] of pings)if(at-start>=15000)pings.delete(key);
+      if(pings.size<4){
+        const key=id();pings.set(key,at);
+        try{send({v:1,type:'ping',id:key});}
+        catch{if(currentControl(channel,generation,revision)){emit('data-closed');closeRTC();}return;}
+      }
+      // RTT is measured only from our own matching pong. A lost initial probe
+      // cannot leave an otherwise live phone permanently without a sample.
+      scheduleProbe(channel,generation,revision,rttMeasured?5000:1000);
+    }
     function stopFile(reason){fileRevision++;const old=transfer,oldSource=source;transfer=null;if(old)old.pause(reason).catch(()=>{});else if(oldSource&&!closed)native('pause',{sourceId:oldSource.sourceId}).catch(()=>{});try{fileChannel?.close();}catch{}fileChannel=null;offer=null;source=null;}
     async function transferEvent(event,generation,fileGeneration){if(closed||generation!==epoch||fileGeneration!==fileRevision)return;
       if(event.type==='manifest'){need(offer&&offer.accepted&&event.manifest.transferId===offer.transferId&&event.manifestHash===offer.manifestHash&&event.manifest.files.length===offer.fileCount&&event.manifest.directories.length===offer.directoryCount&&event.manifest.totalBytes===offer.totalBytes,'Offer and manifest differ');await transfer.approveReceiver();}
@@ -49,23 +73,27 @@
     }
     async function receive(value){need(typeof value==='string'&&encoder.encode(value).length<=73728,'Unexpected binary or oversized control');const message=JSON.parse(value);need(object(message)&&message.v===1,'Invalid control version');
       if(message.type==='text'){safeText(message);need(!seenText.has(message.requestId),'Repeated text operation');seenText.add(message.requestId);if(seenText.size>256)seenText.delete(seenText.values().next().value);if(message.kind!=='clipboard'||clipboard)emit('text',message);return;}
-      if(message.type==='ping'||message.type==='pong'){keys(message,['v','type','id']);need(ID.test(message.id),'Invalid RTT identity');if(message.type==='ping')send({v:1,type:'pong',id:message.id});else if(pings.has(message.id)){const elapsed=now()-pings.get(message.id);pings.delete(message.id);emit('rtt',{milliseconds:Math.max(0,Math.round(elapsed)),kind:'data-channel'});}return;}
+      if(message.type==='ping'||message.type==='pong'){keys(message,['v','type','id']);need(ID.test(message.id),'Invalid RTT identity');if(message.type==='ping')send({v:1,type:'pong',id:message.id});else if(pings.has(message.id)){
+        const elapsed=now()-pings.get(message.id);pings.delete(message.id);
+        if(elapsed>=0&&elapsed<15000){const first=!rttMeasured,channel=control,generation=epoch,revision=rtcRevision;rttMeasured=true;emit('rtt',{milliseconds:Math.round(elapsed),kind:'data-channel'});if(first)scheduleProbe(channel,generation,revision,5000);}
+      }return;}
       if(message.type==='file-offer'){fileOffer(message);need(!offer&&!transfer&&!source,'A file transfer is already active');offer={...message,accepted:false};emit('file-offer',message);return;}
       if(message.type==='file-answer'){keys(message,['v','type','transferId','accepted']);need(source&&offer&&message.transferId===offer.transferId&&typeof message.accepted==='boolean'&&!offer.accepted,'Unexpected file answer');if(!message.accepted){await native('pause',{sourceId:source.sourceId});offer=source=null;return;}offer.accepted=true;attachFile(pc.createDataChannel('mouse-port-file-v1:'+offer.transferId,{ordered:true,protocol:'mouse-flash-v1'}),'host');return;}
       if(message.type==='file-cancel'){keys(message,['v','type','transferId']);need(ID.test(message.transferId),'Invalid cancelled transfer');if(offer?.transferId===message.transferId){stopFile('Peer cancelled this transfer');emit('file-error');}return;}
       throw new Error('Unknown data message');
     }
     function attachControl(channel){need(!control&&channel.label==='mouse-port-data-v1'&&reliable(channel),'Unexpected data channel');control=channel;channel.binaryType='arraybuffer';
-      channel.onmessage=e=>{const generation=epoch,revision=rtcRevision,size=typeof e.data==='string'?encoder.encode(e.data).length:0;if(!size||size>73728||queuedMessages>=16||queuedBytes+size>262144){emit('data-closed');closeRTC();return;}queuedMessages++;queuedBytes+=size;serial=serial.then(()=>{if(!closed&&generation===epoch&&revision===rtcRevision)return receive(e.data);}).catch(()=>{if(generation===epoch&&revision===rtcRevision){emit('data-closed');closeRTC();}}).finally(()=>{if(generation===epoch&&revision===rtcRevision&&!closed){queuedMessages--;queuedBytes-=size;}});};
-      channel.onopen=()=>{if(closed)return;clearTimer(routeTimer);routeTimer=null;emit('data-open');const ping=id();pings.set(ping,now());send({v:1,type:'ping',id:ping});};
-      channel.onclose=()=>{if(!closed&&control===channel){emit('data-closed');closeRTC();}};channel.onerror=()=>{if(!closed&&control===channel){emit('data-closed');closeRTC();}};
+      const generation=epoch,revision=rtcRevision,current=()=>currentControl(channel,generation,revision);let opened=false;
+      channel.onmessage=e=>{if(!current())return;const size=typeof e.data==='string'?encoder.encode(e.data).length:0;if(!size||size>73728||queuedMessages>=16||queuedBytes+size>262144){emit('data-closed');closeRTC();return;}queuedMessages++;queuedBytes+=size;serial=serial.then(()=>{if(current())return receive(e.data);}).catch(()=>{if(current()){emit('data-closed');closeRTC();}}).finally(()=>{if(current()){queuedMessages--;queuedBytes-=size;}});};
+      channel.onopen=()=>{if(!current()||opened)return;opened=true;clearTimer(routeTimer);routeTimer=null;emit('data-open');probe(channel,generation,revision);};
+      channel.onclose=()=>{if(current()){emit('data-closed');closeRTC();}};channel.onerror=()=>{if(current()){emit('data-closed');closeRTC();}};
     }
     async function signal(value){if(closed)return;need(object(value)&&value.type==='rtc'&&ID.test(value.session),'Invalid RTC session');const generation=epoch;
       if(value.kind==='offer'){keys(value,['type','session','kind','sdp']);need(!pc&&typeof value.sdp==='string'&&value.sdp.length<=65536,'Unexpected offer');session=value.session;pc=new RTC({iceServers:[],iceTransportPolicy:'all'});const owned=pc;
         pc.onicecandidate=e=>{if(e.candidate&&!closed&&epoch===generation&&pc===owned)signaling({kind:'candidate',candidate:e.candidate.toJSON()});};
-        pc.ondatachannel=e=>{try{if(e.channel.label==='mouse-port-data-v1')attachControl(e.channel);else attachFile(e.channel,'join');}catch{e.channel.close();emit('file-error');}};
+        pc.ondatachannel=e=>{if(closed||generation!==epoch||pc!==owned){e.channel.close();return;}try{if(e.channel.label==='mouse-port-data-v1')attachControl(e.channel);else attachFile(e.channel,'join');}catch{e.channel.close();emit('file-error');}};
         pc.onconnectionstatechange=()=>{if(!closed&&epoch===generation&&pc===owned&&['failed','closed'].includes(pc.connectionState)){emit('data-closed');closeRTC();}};
-        routeTimer=setTimer(()=>{if(!closed&&generation===epoch&&control?.readyState!=='open'){emit('data-closed');closeRTC();}},20000);
+        routeTimer=setTimer(()=>{if(!closed&&generation===epoch&&pc===owned&&control?.readyState!=='open'){emit('data-closed');closeRTC();}},20000);
         await pc.setRemoteDescription({type:'offer',sdp:value.sdp});need(!closed&&epoch===generation&&pc===owned,'Session changed');const answer=await pc.createAnswer();need(!closed&&epoch===generation&&pc===owned,'Session changed');await pc.setLocalDescription(answer);if(!closed&&epoch===generation&&pc===owned)signaling({kind:'answer',sdp:pc.localDescription.sdp});return;
       }
       need(pc&&value.session===session,'Wrong RTC session');

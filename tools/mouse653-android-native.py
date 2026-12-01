@@ -223,15 +223,29 @@ def installed_package_identity(text, expected_version, package=PACKAGE):
             'versionCode': expected_version, 'firstInstallTime': installed[0]}
 
 
+class NativeReadbackFailure(ValueError):
+    def __init__(self, category):
+        self.category = category
+        self.retryable = category in ('idle-timeout', 'no-active-window')
+        super().__init__('Independent native readback failed: ' + category)
+
+
 def readback_xml(output, request):
     def field(name):
         prefix = 'INSTRUMENTATION_RESULT: ' + name + '='
         values = [line[len(prefix):] for line in output.splitlines() if line.startswith(prefix)]
         need(len(values) == 1, 'Missing or ambiguous native readback result: ' + name)
         return values[0]
-    codes = [line.strip() for line in output.splitlines() if line.startswith('INSTRUMENTATION_CODE:')]
-    need(codes == ['INSTRUMENTATION_CODE: -1'], 'Independent native readback did not finish successfully')
     need(field('mouseReadbackRequest') == request, 'Independent native readback belongs to another request')
+    codes = [line.strip() for line in output.splitlines() if line.startswith('INSTRUMENTATION_CODE:')]
+    errors = [line for line in output.splitlines() if line.startswith('INSTRUMENTATION_RESULT: mouseReadbackErrorCategory=')]
+    if codes == ['INSTRUMENTATION_CODE: 0']:
+        category = field('mouseReadbackErrorCategory')
+        need(category in ('idle-timeout', 'no-active-window', 'observer-failure'), 'Unknown independent native readback failure category')
+        need(not any(line.startswith('INSTRUMENTATION_RESULT: mouseReadbackXml=') for line in output.splitlines()),
+             'Failed independent native readback must not supply XML')
+        raise NativeReadbackFailure(category)
+    need(codes == ['INSTRUMENTATION_CODE: -1'] and not errors, 'Independent native readback did not finish successfully')
     encoded = field('mouseReadbackXml')
     need(0 < len(encoded) <= 6 * 1024 * 1024, 'Native readback exceeds bounds')
     data = base64.b64decode(encoded, validate=True)
@@ -394,6 +408,7 @@ class Device:
         self.serial, self.output, self.index = serial, output, 0
         self.accessibility_navigation = []
         self.session_pids = []
+        self.readback_diagnostics = []
 
     def adb(self, *arguments, binary=False, timeout=30):
         result = subprocess.run(['adb', '-s', self.serial, *arguments], capture_output=True, timeout=timeout)
@@ -403,14 +418,33 @@ class Device:
     def shell(self, *args, **kwargs):
         return self.adb('shell', *args, **kwargs)
 
-    def dump(self, label=None):
+    def dump(self, label=None, recover_transition=False):
         # The standard uiautomator shell dump suppresses other Accessibility
         # services on API35. A separate self-targeting instrumentation observer
         # uses FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES for independent OS
         # reads while the actual Port service and native target keep running.
-        request = os.urandom(16).hex()
-        result = self.shell('am', 'instrument', '-w', '-r', '-e', 'request', request, ORACLE_COMPONENT)
-        data, tree = readback_xml(result, request)
+        # A first observation immediately after opening Android Settings can
+        # meet an unsettled window. Re-read only that transition; never replay
+        # a tap or turn a failed/mismatched hierarchy into positive evidence.
+        deadline = time.monotonic() + (18 if recover_transition else 30)
+        for attempt in range(1, (3 if recover_transition else 1) + 1):
+            remaining = deadline - time.monotonic()
+            need(remaining > 0, 'Independent native readback deadline exceeded')
+            request = os.urandom(16).hex()
+            result = self.shell('am', 'instrument', '-w', '-r', '-e', 'request', request, ORACLE_COMPONENT,
+                                timeout=remaining)
+            try:
+                data, tree = readback_xml(result, request)
+                need(time.monotonic() < deadline, 'Independent native readback deadline exceeded')
+                break
+            except NativeReadbackFailure as error:
+                retry = recover_transition and error.retryable and attempt < 3 and deadline - time.monotonic() > .25
+                self.readback_diagnostics.append({'scope': 'accessibility-transition' if recover_transition else 'readback',
+                                                  'attempt': attempt, 'category': error.category, 'retried': retry})
+                self.readback_diagnostics = self.readback_diagnostics[-200:]
+                if not retry:
+                    raise
+                time.sleep(.25)
         if label:
             self.index += 1
             prefix = f'{self.index:02d}-{label}'
@@ -610,7 +644,7 @@ class Device:
         # the main grant bar overlaps the old reset swipe's starting point.
         # That blind gesture opened the grant disclosure during run46585710570
         # while the heading lookup was still waiting underneath the dialog.
-        current = self.dump()
+        current = self.dump(recover_transition=True)
         if (not any(accessibility_service_heading(node, labels) for node in current)
                 and accessibility_service_row(current, labels) is None):
             self.find(lambda n: accessibility_service_heading(n, labels)
@@ -1003,6 +1037,7 @@ def main():
         raise
     finally:
         receipt['accessibilityNavigation'] = device.accessibility_navigation
+        receipt['nativeReadbackDiagnostics'] = device.readback_diagnostics
         if peer:
             receipt['inputResults'] = peer.input_results
             (output / 'native-input-results.json').write_text(json.dumps(peer.input_results, ensure_ascii=False, indent=2) + '\n')

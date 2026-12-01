@@ -1,4 +1,5 @@
 import ast
+import base64
 import hashlib
 import importlib.util
 import json
@@ -146,6 +147,92 @@ class NativeHomeOnboardingTests(unittest.TestCase):
         observed = device.wait_launcher('com.android.launcher3/.Launcher')
         self.assertEqual(observed['resolvedComponent'], 'com.android.launcher3/.Launcher')
         self.assertEqual(observed['resumed'][0]['component'], 'com.android.launcher3/com.android.launcher3.Launcher')
+
+
+class NativeReadbackTransitionTests(unittest.TestCase):
+    def response(self, request, category=None, xml=b'<hierarchy><node text="owned-current-view"/></hierarchy>'):
+        result = 'INSTRUMENTATION_RESULT: mouseReadbackRequest=' + request + '\n'
+        if category:
+            return result + 'INSTRUMENTATION_RESULT: mouseReadbackErrorCategory=' + category + '\nINSTRUMENTATION_CODE: 0\n'
+        return result + 'INSTRUMENTATION_RESULT: mouseReadbackXml=' + base64.b64encode(xml).decode() + '\nINSTRUMENTATION_CODE: -1\n'
+
+    def observer(self, responses, elapsed=1):
+        device = NATIVE.Device('emulator-5554', Path('/owned-unused'))
+        calls, clock = [], [0.0]
+        def shell(*args, **kwargs):
+            self.assertEqual(args[:6], ('am', 'instrument', '-w', '-r', '-e', 'request'))
+            self.assertEqual(args[7], NATIVE.ORACLE_COMPONENT)
+            self.assertRegex(args[6], r'^[a-f0-9]{32}$')
+            self.assertGreater(kwargs['timeout'], 0)
+            calls.append((args[6], kwargs['timeout']))
+            clock[0] += elapsed
+            return responses[min(len(calls) - 1, len(responses) - 1)](args[6])
+        device.shell = shell
+        device.tap = mock.Mock(side_effect=AssertionError('A readback retry must not tap a permission or UI'))
+        return device, calls, clock
+
+    def run_dump(self, device, clock, recover=True):
+        with mock.patch.object(NATIVE.time, 'monotonic', side_effect=lambda: clock[0]), \
+             mock.patch.object(NATIVE.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)):
+            return device.dump(recover_transition=recover)
+
+    def test_only_fresh_successful_xml_can_finish_a_bounded_transition_retry(self):
+        device, calls, clock = self.observer([
+            lambda request: self.response(request, 'idle-timeout'),
+            lambda request: self.response(request, 'no-active-window'), self.response])
+        nodes = self.run_dump(device, clock)
+        self.assertEqual([node.get('text') for node in nodes], ['owned-current-view'])
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len({request for request, _ in calls}), 3)
+        self.assertTrue(all(0 < timeout <= 18 for _, timeout in calls))
+        self.assertLess(clock[0], 18)
+        self.assertEqual([event['category'] for event in device.readback_diagnostics], ['idle-timeout', 'no-active-window'])
+        self.assertTrue(all(event['retried'] for event in device.readback_diagnostics))
+        device.tap.assert_not_called()
+
+    def test_retry_stops_at_three_observations_or_the_overall_deadline(self):
+        for elapsed, expected in ((1, 3), (17.9, 1)):
+            with self.subTest(elapsed=elapsed):
+                device, calls, clock = self.observer([lambda request: self.response(request, 'idle-timeout')], elapsed)
+                with self.assertRaises(NATIVE.NativeReadbackFailure):
+                    self.run_dump(device, clock)
+                self.assertEqual(len(calls), expected)
+                self.assertFalse(device.readback_diagnostics[-1]['retried'])
+                self.assertLessEqual(clock[0], 18)
+                device.tap.assert_not_called()
+        device, calls, clock = self.observer([self.response], elapsed=19)
+        with self.assertRaisesRegex(ValueError, 'deadline exceeded'):
+            self.run_dump(device, clock)
+        self.assertEqual(len(calls), 1)
+
+    def test_stale_unknown_malformed_or_contradictory_result_is_never_retried(self):
+        bad = [
+            lambda request: self.response('not-the-fresh-request', 'idle-timeout'),
+            lambda request: self.response(request, 'unknown-private-payload'),
+            lambda request: self.response(request, 'observer-failure'),
+            lambda request: self.response(request, 'idle-timeout').replace('INSTRUMENTATION_CODE: 0', 'INSTRUMENTATION_CODE: -1'),
+            lambda request: self.response(request, 'idle-timeout') + 'INSTRUMENTATION_RESULT: mouseReadbackErrorCategory=no-active-window\n',
+            lambda request: self.response(request, 'idle-timeout') + 'INSTRUMENTATION_RESULT: mouseReadbackXml=ZmFrZQ==\n',
+            lambda request: self.response(request, xml=b'<not-a-hierarchy/>'),
+            lambda request: self.response(request).replace('INSTRUMENTATION_CODE: -1', 'INSTRUMENTATION_CODE: -1\nINSTRUMENTATION_CODE: -1'),
+        ]
+        for response in bad:
+            with self.subTest(response=response):
+                device, calls, clock = self.observer([response])
+                with self.assertRaises(ValueError) as error:
+                    self.run_dump(device, clock)
+                self.assertNotIn('unknown-private-payload', str(error.exception))
+                self.assertEqual(len(calls), 1)
+                self.assertFalse(any(event['retried'] for event in device.readback_diagnostics))
+                device.tap.assert_not_called()
+
+    def test_ordinary_readback_does_not_retry_transition_failures(self):
+        device, calls, clock = self.observer([lambda request: self.response(request, 'no-active-window')])
+        with self.assertRaises(NATIVE.NativeReadbackFailure):
+            self.run_dump(device, clock, recover=False)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(device.readback_diagnostics, [{'scope': 'readback', 'attempt': 1, 'category': 'no-active-window', 'retried': False}])
+        device.tap.assert_not_called()
 
 
 class NativeLifecycleDiagnosticsTests(unittest.TestCase):
@@ -323,7 +410,7 @@ class NativeAccessibilityNavigationTests(unittest.TestCase):
             if args == ('settings', 'get', 'secure', 'enabled_accessibility_services'):
                 return 'null' if state[0] == 'revoked' else NATIVE.COMPONENT
             return ''
-        def dump(label=None):
+        def dump(label=None, recover_transition=False):
             if label:
                 snapshots.append(label)
             if state[0] == 'confirmation':
@@ -363,7 +450,7 @@ class NativeAccessibilityNavigationTests(unittest.TestCase):
             if args == ('settings', 'get', 'secure', 'enabled_accessibility_services'):
                 return NATIVE.COMPONENT if state[0] == 'granted' else 'null'
             return ''
-        def dump(label=None):
+        def dump(label=None, recover_transition=False):
             if label:
                 snapshots.append(label)
             return [allow] if state[0] == 'confirmation' else self.details(checked=state[0] == 'granted')
