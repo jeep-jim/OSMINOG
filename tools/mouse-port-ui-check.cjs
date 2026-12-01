@@ -15,7 +15,7 @@ const {chromium} = require(playwrightModule);
 const root = path.resolve(__dirname, '../desktop/mouse');
 const output = path.resolve(process.env.MOUSE_PORT_UI_OUTPUT || 'mouse-port-ui-evidence');
 const mode = process.env.MOUSE_PORT_UI_MODE || 'all';
-assert.ok(['all', 'followup', 'cancel', 'design', 'integration', 'repair', 'control', 'direct'].includes(mode), 'Unknown Port UI mode');
+assert.ok(['all', 'followup', 'cancel', 'design', 'integration', 'repair', 'control', 'direct', 'ease'].includes(mode), 'Unknown Port UI mode');
 fs.mkdirSync(output, {recursive: true});
 
 const fixtureScript = String.raw`
@@ -26,6 +26,7 @@ const fixtureScript = String.raw`
   const ownedH264 = Uint8Array.from(atob('AAAAAWdCwArZAgV5fARAAAADAEAAAAUjxImSAAAAAWjLg8sgAAABBgX//2bcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MTExIG1lPWhleCBzdWJtZT03IHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0xIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MiBsb29rYWhlYWRfdGhyZWFkcz0yIHNsaWNlZF90aHJlYWRzPTEgc2xpY2VzPTIgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj0xMCBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmM9Y3JmIG1idHJlZT0wIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAABZYiEBK8RxwADccAATxZOTk5OTk5OuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvAAABZQUiIQErxHHAANxwABPFk5OTk5OTk666666666666666666666666666666668A='), value => value.charCodeAt(0));
   let count = 0, language = 'ru', captureMode = 'live', selectMode = 'live', pairingMode = 'live';
   let captureResolve = null, selectResolve = null, pairingResolve = null, sourceFailure = false, inputMode = 'live';
+  let directMode = 'live', pendingDirect = null;
   let androidDevices = [], savedDevices = [], wirelessMode = 'live', wirelessResolve = null;
   const pendingInputs = [];
   let state = {available: true, private: false, locked: false, sessions: [], pairing: {
@@ -102,9 +103,14 @@ const fixtureScript = String.raw`
       if (action === 'consent') { push({...state,sessions:state.sessions.map(info=>info.id===args.id?{...info,consents:{...info.consents,[args.name]:args.enabled}}:info)}); return clone(state); }
       if (action === 'lan-resume') return {ok:true,message:'Approve screen sharing on the phone.'};
       if (action === 'lan-video-ready' || action === 'android-connect') {
-        setTimeout(() => {
+        const failDirect = () => push({...state, sessions: state.sessions.map(info => info.id === args.id ? {...info, status: 'error', captureId: '', connectionStage: 'push', message: 'Не удалось подготовить экран телефона. Проверьте отладку по USB и повторите подключение.', failure: {stage: 'push', code: 'android-push-failed', message: 'Не удалось подготовить экран телефона. Проверьте отладку по USB и повторите подключение.'}} : info)});
+        if (action === 'android-connect' && directMode === 'rejected') { failDirect(); throw Error("Error invoking remote method 'mouse:port': Error: Transport closed"); }
+        if (action === 'android-connect' && directMode === 'ended') { setTimeout(failDirect, 0); return {ok: true}; }
+        const deliver = () => {
           for (const packet of [{type: 'session', width: 120, height: 160}, {type: 'config', data: ownedH264}, {type: 'frame', data: ownedH264, keyFrame: true, pts: 0}].map((value, index) => ({...value, id: args.id, captureId: args.captureId, sequence: index + 1}))) for (const listener of videoListeners) listener(packet);
-        }, 0);
+        };
+        if (action === 'android-connect' && directMode === 'waiting') pendingDirect = deliver;
+        else setTimeout(deliver, 0);
         return {ok: true};
       }
 
@@ -163,6 +169,7 @@ const fixtureScript = String.raw`
     startLAN(input=false,captureId='lan-owned') { push({...state, lan: {available: true, status: 'ready', companion: {status: 'ready'}}, sessions: [{id: 'port-owned', captureId, adapter: 'android-lan', title: 'Owned Android LAN renderer', status: 'connecting', screenState:'streaming', phoneControl:{available:input,consent:input,enabled:input,locked:false,screenReady:true,needsScreenPermission:false}, capabilities: {video: true, input}, consents: {input}}]}); },
     updatePhone(patch) { push({...state,sessions:state.sessions.map(info=>({...info,...patch}))}); },
     setInputMode(value) { inputMode=value; }, resolveInput() { pendingInputs.shift()?.resolve({ok:true}); }, get pendingInputs() { return pendingInputs.length; },
+    setDirectMode(value) { directMode = value; }, deliverDirect() { pendingDirect?.(); pendingDirect = null; }, get pendingDirect() { return !!pendingDirect; },
     setDevices(devices,saved=[]) { androidDevices=clone(devices);savedDevices=clone(saved); },
     setWirelessMode(value) { wirelessMode=value; },resolveWireless(){wirelessResolve?.();wirelessResolve=null;},get pendingWireless(){return!!wirelessResolve;},
     setSourceFailure(value) { sourceFailure = value; },
@@ -293,6 +300,83 @@ const server = http.createServer((req, res) => {
   async function screenshot(name) { await page.screenshot({path: path.join(output, name)}); }
   async function record(name, details) { reports.push({name, pass: true, ...details}); console.log('PORT_UI_PASS ' + name); }
   try {
+    if (mode === 'ease') {
+      const phone = {id:'owned-tecno',name:'TECNO KL4',authorized:true,state:'device',transport:'usb'};
+      const showPhone = async () => { await fresh(); await page.evaluate(device => fixture.setDevices([device]), phone); await page.locator('#port-button').click(); await page.locator('.port-device-choice').waitFor(); };
+      await showPhone();
+      assert.match(await page.locator('.port-device-open').textContent(), /Открыть телефон/);
+      assert.equal(await page.locator('.port-picture-settings').evaluate(node => node.open), false);
+      assert.equal(await page.locator('.port-no-device-help').isVisible(), false);
+      assert.equal(await page.locator('.port-direct-intro').isVisible(), false);
+      assert.equal(await page.locator('.port-connect-progress').isVisible(), false);
+      assert.equal(await page.evaluate(() => fixture.calls.some(call => call.action === 'sources')), false);
+      for (const [language, theme] of [['ru','light'], ['ru','dark'], ['en','dark']]) {
+        await page.evaluate(async value => { await fixture.setLocale(value[0]); document.documentElement.dataset.theme=value[1]; }, [language,theme]);
+        const bounds = await page.locator('#port-dialog').evaluate(node => ({w:node.clientWidth,s:node.scrollWidth,h:node.getBoundingClientRect().height}));
+        assert.ok(bounds.s <= bounds.w + 1 && bounds.h < 760, 'approved phone fits without a setup wall');
+        await screenshot('port50-ready-' + language + '-' + theme + '.png');
+      }
+      await page.setViewportSize({width:460,height:820});
+      assert.equal(await page.locator('#port-dialog').evaluate(node => node.scrollWidth <= node.clientWidth + 1), true);
+      await screenshot('port50-ready-narrow.png'); await page.setViewportSize({width:1440,height:960});
+      await page.evaluate(() => fixture.setLocale('ru'));
+      await record('approved-phone-explicit-open-and-compact-settings-both-themes', {});
+      await page.evaluate(() => fixture.setDirectMode('waiting'));
+      await page.locator('.port-device-choice').click(); await page.waitForFunction(() => fixture.pendingDirect);
+      assert.equal(await page.locator('#port-dialog').evaluate(node => node.open), true);
+      assert.equal(await page.evaluate(() => fixture.activations.length), 0);
+      assert.equal(await page.locator('.port-connection-feedback').getAttribute('data-phase'), 'connecting');
+      await screenshot('port50-waiting-first-frame.png');
+      await page.evaluate(() => fixture.deliverDirect());
+      await page.waitForFunction(() => fixture.ui.sessions.get('port-owned')?.status === 'live' && !document.querySelector('#port-dialog').open);
+      assert.equal(await page.evaluate(() => fixture.activations.length), 1);
+      await record('dialog-waits-for-painted-frame-before-grid-activation', {});
+      for (const failure of ['ended','rejected']) {
+        await showPhone(); await page.evaluate(value => fixture.setDirectMode(value), failure);
+        await page.locator('.port-device-choice').click();
+        await page.waitForFunction(() => document.querySelector('.port-connection-feedback').dataset.phase === 'error' && !document.querySelector('.port-device-choice').disabled);
+        assert.equal(await page.locator('#port-dialog').evaluate(node => node.open), true);
+        const message = await page.locator('.port-connection-feedback p').textContent();
+        assert.match(message, /Не удалось подготовить экран телефона/);
+        assert.equal(await page.locator('.port-dialog-status').textContent(), message);
+        assert.doesNotMatch(message, /Error invoking|подключается|Transport closed/);
+        assert.match(await page.locator('.port-device-open').textContent(), /Попробовать снова/);
+        assert.equal(await page.evaluate(() => fixture.activations.length), 0);
+        await screenshot('port50-error-' + failure + '.png');
+        await page.evaluate(() => fixture.setDirectMode('live')); await page.locator('.port-device-choice').click();
+        await page.waitForFunction(() => fixture.ui.sessions.get('port-owned')?.status === 'live' && !document.querySelector('#port-dialog').open);
+        assert.equal(await page.evaluate(() => fixture.calls.filter(call => call.action === 'android-select').length), 2);
+        await record(failure === 'ended' ? 'terminal-push-survives-successful-connect-reply-and-retry' : 'native-error-survives-cleanup-and-retry', {});
+      }
+      await showPhone(); await page.evaluate(() => fixture.setDirectMode('waiting')); await page.locator('.port-device-choice').click(); await page.waitForFunction(() => fixture.pendingDirect);
+      await page.locator('[data-port-action=cancel-connect]').click(); await page.evaluate(() => fixture.deliverDirect());
+      await page.waitForFunction(() => !document.querySelector('.port-device-choice').disabled);
+      assert.equal(await page.evaluate(() => fixture.activations.length), 0);
+      assert.equal(await page.locator('#port-dialog').evaluate(node => node.open), true);
+      assert.equal(await page.locator('.port-connection-feedback').isVisible(), false);
+      await record('cancel-waiting-phone-discards-late-picture', {});
+      await showPhone(); await page.clock.install();
+      await page.evaluate(() => fixture.setDirectMode('waiting')); await page.locator('.port-device-choice').click(); await page.waitForFunction(() => fixture.pendingDirect);
+      await page.clock.fastForward(50001);
+      await page.waitForFunction(() => document.querySelector('.port-connection-feedback').dataset.phase === 'error' && !document.querySelector('.port-device-choice').disabled);
+      assert.match(await page.locator('.port-connection-feedback p').textContent(), /не передал изображение вовремя/);
+      assert.equal(await page.evaluate(() => fixture.activations.length), 0);
+      await record('bounded-first-picture-wait-restores-retry', {deadlineMs:50000});
+      await page.clock.resume(); await fresh();
+      await page.evaluate(() => fixture.push({...fixture.state, pairing:{available:true,status:'ready'}}));
+      await page.locator('#port-button').click(); await page.locator('.port-no-cable').click();
+      await page.locator('.port-pairing .port-qr canvas').waitFor();
+      assert.equal(await page.locator('.port-wireless-guide').isVisible(), true);
+      assert.equal(await page.locator('.port-companion-method').evaluate(node => node.open), false);
+      assert.equal(await page.evaluate(() => fixture.captures.length), 0);
+      assert.equal(await page.evaluate(() => fixture.calls.some(call => call.action === 'lan-start')), false);
+      assert.match(await page.locator('.port-wireless-guide').textContent(), /Беспроводная отладка/);
+      await screenshot('port50-no-cable-guide.png');
+      await record('no-cable-button-opens-guided-debugging-QR-without-companion', {});
+      await page.evaluate(() => fixture.cleanup()); assert.deepEqual(errors, []);
+      const summary = {pass:true,mode:'ease',browser:browser.version(),sandbox:true,physicalPhoneVerified:false,macOSTCCVerified:false,scope:'shipped renderer with owned IPC failures and actual WebCodecs H264 frames',reports,pageErrors:errors,hashes:Object.fromEntries(['port-ui.js','port-android.js','port.css'].map(name => [name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+      fs.writeFileSync(path.join(output,'summary-ease.json'), JSON.stringify(summary,null,2)+'\n'); console.log('PORT_UI_EASE_PASS ' + reports.length); return;
+    }
     if (mode === 'direct') {
       const directCalls=()=>page.evaluate(()=>fixture.calls.filter(call=>['android-input','android-type','android-paste'].includes(call.action)));
       const usb={id:'owned-usb',name:'Owned Pixel',authorized:true,state:'device',transport:'usb'};
@@ -373,7 +457,7 @@ const server = http.createServer((req, res) => {
       const awaitCount = count => page.waitForFunction(value => fixture.calls.filter(call => call.action === 'lan-input').length >= value, count);
       const update = patch => page.evaluate(value => fixture.updatePhone(value), patch);
       await fresh(); await page.evaluate(() => fixture.push({...fixture.state,lan:{available:true,status:'idle'}}));
-      await page.locator('#port-button').click(); await page.locator('.port-advanced>summary').click(); await page.locator('[data-port-action=lan-start]').click();
+      await page.locator('#port-button').click(); await page.locator('.port-advanced>summary').click(); await page.locator('.port-companion-method>summary').click(); await page.locator('[data-port-action=lan-start]').click();
       await page.locator('.port-lan-qr canvas').waitFor();
       assert.equal(await page.locator('.port-preview').isVisible(),true);
       assert.equal(await page.locator('.port-connect-progress li[data-phase=active]').getAttribute('data-port-step'),'qr');
@@ -495,6 +579,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.port-direct').isVisible(), true);
       assert.equal(await page.evaluate(() => fixture.calls.some(call => call.action === 'android-devices')), true);
       await page.locator('.port-advanced>summary').click();
+      await page.locator('.port-companion-method>summary').click();
       await page.locator('.port-wireless').waitFor();
       await page.locator('[data-port-action=lan-start]').click();
       await page.locator('.port-lan-qr canvas').waitFor();
