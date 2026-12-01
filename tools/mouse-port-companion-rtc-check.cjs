@@ -7,24 +7,57 @@ const {startStunService}=require('./mouse-flash-stun-service.cjs');
 const runtime=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');
 const root=path.resolve(__dirname,'..'),assets=path.join(root,'desktop/port-companion/android/app/src/main/assets');
 const output=path.resolve(process.env.MOUSE_PORT_COMPANION_OUTPUT||'mouse-port-companion-rtc-evidence');
+// Passive diagnostics for this owned browser fixture only. Emit no text, file
+// content, raw packet or ping ID. Correlation numbers link observed native send
+// calls and message events; they are never fed back into the shipped peers.
+function createControlTrace({clock=()=>performance.now()}={}){
+ const rows=[],ids=new Map(),attached=new WeakSet(),limits={rows:128,correlations:32};let droppedRows=0,droppedCorrelations=0;
+ const increment=value=>Math.min(2147483647,value+1);
+ function record(peer,channel,event,data){
+  let message=null,correlation=null;
+  if(event==='send'||event==='receive'){
+   if(typeof data!=='string'||data.length>256)return;
+   let value;try{value=JSON.parse(data);}catch{return;}
+   if(!value||Object.keys(value).sort().join(',')!=='id,type,v'||value.v!==1||!['ping','pong'].includes(value.type)||typeof value.id!=='string'||!/^[a-f0-9]{32}$/.test(value.id))return;
+   message=value.type;correlation=ids.get(value.id);
+   if(correlation===undefined){if(ids.size<limits.correlations){correlation=ids.size+1;ids.set(value.id,correlation);}else{correlation=null;droppedCorrelations=increment(droppedCorrelations);}}
+  }
+  if(rows.length>=limits.rows){droppedRows=increment(droppedRows);return;}
+  const at=clock(),readyState=['connecting','open','closing','closed'].includes(channel.readyState)?channel.readyState:'unknown';
+  rows.push({peer,event,atMs:Number.isFinite(at)?Math.round(at*1000)/1000:null,readyState,...(message?{message,correlation}:{})});
+ }
+ function attach(channel,peer){
+  if(channel?.label!=='mouse-port-data-v1'||!Number.isSafeInteger(peer)||peer<0||peer>=16||attached.has(channel))return false;
+  attached.add(channel);record(peer,channel,'attach');
+  const send=channel.send;
+  channel.send=function(...args){const result=Reflect.apply(send,this,args);if(this===channel)record(peer,channel,'send',args[0]);return result;};
+  channel.addEventListener('open',()=>record(peer,channel,'open'));
+  channel.addEventListener('message',event=>record(peer,channel,'receive',event.data));
+  return true;
+ }
+ return{attach,snapshot:()=>({scope:'owned-fixture-control-metadata-only',limits:{...limits},correlations:ids.size,droppedRows,droppedCorrelations,rows:rows.map(row=>({...row}))})};
+}
 // The runner can suppress host candidates even with loopback enabled. Supply
 // the same bounded, owned UDP Binding service used by the native Flash test.
 // This test-only network adapter delegates all RTC operations to Chromium;
 // shipped transport bytes/configuration and the native permission fixture stay distinct.
-function installRTCFixture(stunURL){
+function installRTCFixture(stunURL,createTrace){
  if(!/^stun:127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(stunURL))throw Error('Owned loopback STUN address required');
- const Native=globalThis.RTCPeerConnection,pcs=[],events=[],configs=[];
+ const Native=globalThis.RTCPeerConnection,pcs=[],events=[],configs=[],peerIds=new WeakMap(),controlTrace=createTrace();
  globalThis.RTCPeerConnection=class extends Native{
   constructor(config){
    if(!config||config.iceServers?.length!==0||config.iceTransportPolicy!=='all')throw Error('Unexpected shipped Port RTC configuration');
-   super({...config,iceServers:[{urls:stunURL}]});const id=pcs.length;pcs.push(this);configs.push(structuredClone(config));
+   super({...config,iceServers:[{urls:stunURL}]});const id=pcs.length;pcs.push(this);peerIds.set(this,id);configs.push(structuredClone(config));
+   this.addEventListener('datachannel',event=>controlTrace.attach(event.channel,id));
    for(const name of ['icecandidate','icecandidateerror','icegatheringstatechange','iceconnectionstatechange','connectionstatechange','signalingstatechange']){
     this.addEventListener(name,event=>{if(events.length<256)events.push({id,name,at:performance.now(),
      candidate:event.candidate?.toJSON()||null,error:event.errorCode?{code:event.errorCode,text:String(event.errorText||'').slice(0,500),url:event.url||''}:null,
      connection:this.connectionState,ice:this.iceConnectionState,gathering:this.iceGatheringState,signaling:this.signalingState});});
    }
   }
+  createDataChannel(...args){const channel=super.createDataChannel(...args);controlTrace.attach(channel,peerIds.get(this));return channel;}
  };
+ globalThis.readRTCControlTrace=()=>controlTrace.snapshot();
  globalThis.readRTCFixture=async()=>({events:events.slice(),pcs:await Promise.all(pcs.map(async(pc,id)=>({id,
   requestedConfig:configs[id],effectiveConfig:pc.getConfiguration(),connection:pc.connectionState,ice:pc.iceConnectionState,gathering:pc.iceGatheringState,signaling:pc.signalingState,
   localDescription:!!pc.localDescription,remoteDescription:!!pc.remoteDescription,
@@ -123,7 +156,7 @@ window.sendFromPhone=async()=>{phoneSource=Uint8Array.from({length:1048576+123},
 `;
 const server=http.createServer((req,res)=>{const file=new URL(req.url,'http://127.0.0.1').pathname;
  if(file==='/'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><meta charset="utf-8"><script src="fixture.js"></script><script src="transfer.js"></script><script src="peer.js"></script><script src="port-data.js"></script>');return;}
- const files={'/fixture.js':null,'/transfer.js':path.join(root,'desktop/mouse/flash/transfer.js'),'/peer.js':path.join(assets,'peer.js'),'/port-data.js':path.join(root,'desktop/mouse/port-data.js')};if(!(file in files)){res.writeHead(404).end();return;}res.setHeader('Content-Type','text/javascript');res.end(file==='/fixture.js'?'('+installRTCFixture.toString()+')('+JSON.stringify(stun.urls[0])+');'+fixture:fs.readFileSync(files[file]));});
+ const files={'/fixture.js':null,'/transfer.js':path.join(root,'desktop/mouse/flash/transfer.js'),'/peer.js':path.join(assets,'peer.js'),'/port-data.js':path.join(root,'desktop/mouse/port-data.js')};if(!(file in files)){res.writeHead(404).end();return;}res.setHeader('Content-Type','text/javascript');res.end(file==='/fixture.js'?'('+installRTCFixture.toString()+')('+JSON.stringify(stun.urls[0])+','+createControlTrace.toString()+');'+fixture:fs.readFileSync(files[file]));});
 if(require.main===module)(async()=>{const{chromium}=require(runtime);fs.mkdirSync(output,{recursive:true});stun=await startStunService({hosts:['127.0.0.1'],port:0});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true,chromiumSandbox:true,args:['--allow-loopback-in-peer-connection'],executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined}),page=await browser.newPage(),errors=[],groups=[];let discovery=null,connectedLedger=null,lastObservedLedger=null;const routeReadiness={};
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
  const record=name=>{groups.push({name,pass:true});console.log('PORT_COMPANION_RTC_PASS '+name);};
@@ -136,11 +169,11 @@ if(require.main===module)(async()=>{const{chromium}=require(runtime);fs.mkdirSyn
   await page.evaluate(()=>{PortRTC.settings({clipboard:true});manager.sendText('port:test','clipboard','Synthetic approved clipboard');});await page.waitForFunction(()=>report.events.some(e=>e.name==='text'));record('clipboard-consent-fence-through-actual-DataChannel');
   await page.evaluate(()=>sendFromMac());await page.waitForFunction(()=>report.events.some(e=>e.name==='file-offer'));assert.equal(await page.evaluate(()=>report.native.includes('write-block')),false);await page.evaluate(()=>acceptOnPhone());await page.waitForFunction(()=>report.completed&&report.events.some(e=>e.name==='file-complete'),{timeout:30000});const received=await page.evaluate(()=>report.received);const expected=Buffer.from(Array.from({length:1048576+777},(_,i)=>i%251));assert.equal(received.bytes,expected.length);assert.equal(received.sha256,crypto.createHash('sha256').update(expected).digest('hex'));record('Mac-to-phone-reviewed-Flash-wire-multiple-blocks-SHA-and-receipt');
   await page.evaluate(()=>sendFromPhone());await page.waitForFunction(()=>manager.get('port:test').offer?.incoming);await page.evaluate(()=>manager.answerFile('port:test',true));await page.waitForFunction(()=>manager.get('port:test').transfer?.phase==='receiver-approval');await page.evaluate(()=>manager.receiveFiles('port:test'));await page.waitForFunction(()=>report.macComplete,{timeout:30000});const returned=await page.evaluate(()=>report.macFile),back=Buffer.from(Array.from({length:1048576+123},(_,i)=>(i*7)%251));assert.equal(returned.bytes,back.length);assert.equal(returned.sha256,crypto.createHash('sha256').update(back).digest('hex'));record('phone-to-Mac-reviewed-Flash-wire-SHA-and-receipt');
-  const report=await page.evaluate(()=>({events:report.events.map(e=>e.name),signals:report.signals,native:report.native,errors:report.errors,stats:null,payloads:{macToPhone:report.received,phoneToMac:report.macFile}}));assert.deepEqual(report.errors,[]);assert.deepEqual(errors,[]);const completed=await waitForDirectRoutes(()=>page.evaluate(()=>readRTCFixture()),{deadline:performance.now()+5000,onSample:ledger=>{lastObservedLedger=ledger;}}),completedLedger=completed.ledger;routeReadiness.completedSamples=completed.samples;await page.evaluate(()=>PortRTC.reset());await page.waitForFunction(()=>macRecord.control.readyState==='closed');record('native-disconnect-closes-real-RTC-and-file-capabilities');
+  const report=await page.evaluate(()=>({events:report.events.map(e=>e.name),signals:report.signals,native:report.native,errors:report.errors,stats:null,controlTrace:readRTCControlTrace(),payloads:{macToPhone:report.received,phoneToMac:report.macFile}}));assert.deepEqual(report.errors,[]);assert.deepEqual(errors,[]);const completed=await waitForDirectRoutes(()=>page.evaluate(()=>readRTCFixture()),{deadline:performance.now()+5000,onSample:ledger=>{lastObservedLedger=ledger;}}),completedLedger=completed.ledger;routeReadiness.completedSamples=completed.samples;await page.evaluate(()=>PortRTC.reset());await page.waitForFunction(()=>macRecord.control.readyState==='closed');record('native-disconnect-closes-real-RTC-and-file-capabilities');
   const files=['desktop/port-companion/android/app/src/main/assets/peer.js','desktop/mouse/flash/transfer.js','desktop/mouse/port-data.js'];const summary={schema:1,at:new Date().toISOString(),pass:true,groups,chromium:await browser.version(),sandbox:true,loopbackCandidatesEnabledForLocalFixture:true,actualRTCPeerConnections:true,ownedInMemoryNativeFixture:true,physicalAndroid:false,androidWebView:false,SAF:false,realOSPermissions:false,discovery,routeReadiness,rtc:{connected:connectedLedger,completed:completedLedger},source:files.map(file=>({file,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex')})),report};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');
- }catch(error){const diagnostics=await captureFailureSnapshot(()=>page.evaluate(()=>({report,phone:PortRTC?._test.state(),mac:{status:macRecord?.status,message:macRecord?.message,connection:macRecord?.pc?.connectionState,ice:macRecord?.pc?.iceConnectionState,gathering:macRecord?.pc?.iceGatheringState,signaling:macRecord?.pc?.signalingState,local:!!macRecord?.pc?.localDescription,remote:!!macRecord?.pc?.remoteDescription},channel:macRecord?.control?.readyState})),lastObservedLedger,{deadline:performance.now()+1000});
+ }catch(error){const diagnostics=await captureFailureSnapshot(()=>page.evaluate(()=>({report,controlTrace:readRTCControlTrace(),phone:PortRTC?._test.state(),mac:{status:macRecord?.status,message:macRecord?.message,connection:macRecord?.pc?.connectionState,ice:macRecord?.pc?.iceConnectionState,gathering:macRecord?.pc?.iceGatheringState,signaling:macRecord?.pc?.signalingState,local:!!macRecord?.pc?.localDescription,remote:!!macRecord?.pc?.remoteDescription},channel:macRecord?.control?.readyState})),lastObservedLedger,{deadline:performance.now()+1000});
   // Never repeat getStats while reporting a failed or timed-out read. Preserve
   // only an actually observed ledger and explicitly identify it as historical.
   fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({error:error.message,pageErrors:errors,discovery,stun:stun.stats(),connectedLedger,...diagnostics},null,2)+'\n');throw error;}
  finally{try{await browser.close();}finally{try{await stun.close();}finally{await new Promise(resolve=>server.close(resolve));}}}})().catch(async e=>{console.error(e);process.exitCode=1;await stun?.close();server.close();});
-module.exports={directRoutes,waitForDirectRoutes,readBeforeDeadline,captureFailureSnapshot};
+module.exports={directRoutes,waitForDirectRoutes,readBeforeDeadline,captureFailureSnapshot,createControlTrace};

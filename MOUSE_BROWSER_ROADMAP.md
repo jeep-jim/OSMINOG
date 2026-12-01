@@ -22,7 +22,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Текущая задача52 — неподвижная настройка Port
 
-[Задание52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md): пользователь не может настроить телефон из-за прыжков окна. В51 подтверждено: periodicADB временно добавляет84px busy-placeholder, auto-centeredдиалог смещается; перерисовка сбрасывает USB-help и DOM-кнопки. Исправляем геометрию, раскрытие, фокус и прокрутку, сохраняя обнаружение. Ветка mouse/port52-stable-setup; новые behavioral/native/package проверки и выпуск52 ещё не выполнены.
+[Задание52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md): убран меняющий высоту busy-placeholder, сохраняются раскрытие/фокус/прокрутка. Source872bddd8/run46576321834: UI38 на обоихMac,11циклов/0px; native16/10 PASS. Whole FAILURE: телефонный RTT не пришёл, причина неизвестна. Добавляется пассивный trace без изменения продукта/deadlines/gates. Новый полный CI и публикация52 ожидаются.
 
 ## Опубликованный51 — управление Android
 

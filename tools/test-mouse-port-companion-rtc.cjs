@@ -1,6 +1,42 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const{directRoutes,waitForDirectRoutes,readBeforeDeadline,captureFailureSnapshot}=require('./mouse-port-companion-rtc-check.cjs');
+const{directRoutes,waitForDirectRoutes,readBeforeDeadline,captureFailureSnapshot,createControlTrace}=require('./mouse-port-companion-rtc-check.cjs');
+
+function traceChannel(label='mouse-port-data-v1'){
+ const channel=new EventTarget();Object.assign(channel,{label,readyState:'open',sent:[],send(...args){this.sent.push(args);return 'original-send-result';}});
+ return channel;
+}
+function traceMessage(channel,data){const event=new Event('message');Object.defineProperty(event,'data',{value:data});channel.dispatchEvent(event);}
+test('control trace correlates actual callbacks without sending, replacing handlers or retaining raw IDs',()=>{
+ let at=10;const trace=createControlTrace({clock:()=>at++}),mac=traceChannel(),phone=traceChannel(),originalHandler=()=>{};
+ mac.onmessage=originalHandler;assert.equal(trace.attach(mac,0),true);assert.equal(trace.attach(mac,0),false);trace.attach(phone,1);
+ mac.dispatchEvent(new Event('open'));phone.dispatchEvent(new Event('open'));
+ assert.deepEqual(mac.sent,[]);assert.deepEqual(phone.sent,[]);
+ const id='abc123'.repeat(5)+'ab',ping=JSON.stringify({v:1,type:'ping',id}),pong=JSON.stringify({v:1,type:'pong',id});
+ assert.equal(mac.send(ping),'original-send-result');traceMessage(phone,ping);phone.send(pong);traceMessage(mac,pong);
+ assert.deepEqual(mac.sent,[[ping]]);assert.deepEqual(phone.sent,[[pong]]);assert.equal(mac.onmessage,originalHandler);
+ const snapshot=trace.snapshot(),messages=snapshot.rows.filter(row=>row.message);
+ assert.deepEqual(messages.map(row=>[row.peer,row.event,row.message,row.correlation]),[[0,'send','ping',1],[1,'receive','ping',1],[1,'send','pong',1],[0,'receive','pong',1]]);
+ assert.ok(messages.every(row=>row.readyState==='open'&&Number.isFinite(row.atMs)));
+ assert.equal(JSON.stringify(snapshot).includes(id),false);snapshot.rows[0].event='changed';assert.equal(trace.snapshot().rows[0].event,'attach');
+});
+test('control trace ignores content and file channels and bounds both rows and correlation memory',()=>{
+ const trace=createControlTrace(),control=traceChannel(),file=traceChannel('mouse-port-file-v1:owned'),fileSend=file.send;
+ assert.equal(trace.attach(file,0),false);assert.equal(file.send,fileSend);trace.attach(control,0);
+ const privateText='owned text must never enter diagnostic ledger';
+ for(const data of [JSON.stringify({v:1,type:'text',text:privateText}),JSON.stringify({v:1,type:'ping',id:'a'.repeat(32),text:privateText}),new Uint8Array([1,2,3]),privateText,'x'.repeat(300)]){
+  control.send(data);traceMessage(control,data);
+ }
+ assert.equal(trace.snapshot().rows.length,1);
+ for(let i=0;i<200;i++){const message=JSON.stringify({v:1,type:'ping',id:i.toString(16).padStart(32,'0')});control.send(message);traceMessage(control,message);}
+ const snapshot=trace.snapshot();assert.equal(snapshot.rows.length,128);assert.equal(snapshot.correlations,32);assert.ok(snapshot.droppedRows>0);assert.ok(snapshot.droppedCorrelations>0);
+ assert.equal(JSON.stringify(snapshot).includes(privateText),false);
+});
+test('trace preserves an original native send exception without logging a successful send',()=>{
+ const trace=createControlTrace(),channel=traceChannel(),failure=new Error('owned native send failure');channel.send=function(){throw failure;};trace.attach(channel,0);
+ assert.throws(()=>channel.send(JSON.stringify({v:1,type:'ping',id:'a'.repeat(32)})),error=>error===failure);
+ assert.deepEqual(trace.snapshot().rows.map(row=>row.event),['attach']);
+});
 
 function ledger(){return{events:[],pcs:[0,1].map(id=>({id,connection:'connected',requestedConfig:{iceServers:[],iceTransportPolicy:'all'},stats:[
  {id:'pair'+id,type:'candidate-pair',state:'succeeded',nominated:true,localCandidateId:'local'+id,remoteCandidateId:'remote'+id,currentRoundTripTime:.015},

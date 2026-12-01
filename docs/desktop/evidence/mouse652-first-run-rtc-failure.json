@@ -1,0 +1,75 @@
+{
+  "error": "page.waitForFunction: Timeout 4999.989874999999ms exceeded.",
+  "pageErrors": [],
+  "discovery": null,
+  "stun": {
+    "received": 2,
+    "answered": 2,
+    "dropped": 0,
+    "inFlight": 0,
+    "peers": 1,
+    "closed": false
+  },
+  "connectedLedger": null,
+  "failure": {
+    "report": {
+      "events": [
+        {
+          "type": "event",
+          "epoch": 1,
+          "name": "data-open",
+          "value": {}
+        }
+      ],
+      "signals": 3,
+      "native": [],
+      "received": null,
+      "completed": false,
+      "macAccepted": [],
+      "macChanges": [
+        {
+          "connected": true,
+          "rttMs": null,
+          "local": "srflx",
+          "remote": "srflx"
+        },
+        {
+          "connected": true,
+          "rttMs": 12.3,
+          "local": "srflx",
+          "remote": "srflx"
+        },
+        {
+          "connected": true,
+          "rttMs": 3,
+          "local": "srflx",
+          "remote": "srflx"
+        }
+      ],
+      "errors": []
+    },
+    "phone": {
+      "epoch": 1,
+      "closed": false,
+      "peerId": "11111111111111111111111111111111",
+      "session": "01822867605fa8232f200c19e544aca5",
+      "hasOffer": false,
+      "clipboard": false,
+      "pending": 0
+    },
+    "mac": {
+      "status": "connected",
+      "message": "",
+      "connection": "connected",
+      "ice": "connected",
+      "gathering": "complete",
+      "signaling": "stable",
+      "local": true,
+      "remote": true
+    },
+    "channel": "open",
+    "rtc": null,
+    "rtcIsLastObserved": true
+  },
+  "diagnosticUnavailable": null
+}
