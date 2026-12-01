@@ -2,11 +2,13 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {EventEmitter} = require('node:events');
 const {PortService} = require('./mouse-port.cjs');
-function fixture(t, {companion} = {}) {
+const {AndroidPort} = require('./mouse-port-android.cjs');
+const later = () => new Promise(resolve => setImmediate(resolve));
+function fixture(t, {companion, android: suppliedAndroid} = {}) {
   let privateMode = false, count = 0, time = 1000, clipboard = 'Mac text';
   const sent = [], input = [], clips = [], stops = [], timers = new Map(), ai = [], links = [], wireless = [], displays = [];
-  const android = new EventEmitter();
-  Object.assign(android, {
+  const android = suppliedAndroid || new EventEmitter();
+  if (!suppliedAndroid) Object.assign(android, {
     session: null,
     async devices() { return {devices: [{id: 'phone', name: 'Phone', authorized: true, state: 'device'}, {id: 'blocked', name: 'Phone 2', authorized: false, state: 'unauthorized'}], version: '5.0.1'}; },
     async connectDevice(value) { this.session = {...value}; return value; },
@@ -31,8 +33,9 @@ function fixture(t, {companion} = {}) {
   async function select(allowInput = true) { await service.command('android-devices'); return service.command('android-select', {deviceId: 'phone', quality: 'balanced', allowInput}); }
   async function live(allowInput = true) {
     const result = await select(allowInput), args = {id: result.session.id, captureId: result.captureId};
-    await service.command('android-connect', args); android.emit('video', {captureId: args.captureId, type: 'frame', sequence: 1, keyFrame: true, pts: 0, data: Buffer.from([1])});
-    await service.command('capture-started', {...args, width: 360, height: 640}); return args;
+    const connection = service.command('android-connect', args);
+    android.emit('video', {captureId: args.captureId, type: 'frame', sequence: 1, keyFrame: true, pts: 0, data: Buffer.from([1])});
+    await service.command('capture-started', {...args, width: 360, height: 640}); await connection; return args;
   }
   return {service, android, sent, input, clips, stops, timers, ai, links, wireless, displays, select, live, get clipboard() { return clipboard; }, private(value) { privateMode = value; service.invalidate('private'); }, advance(ms) { time += ms; }};
 }
@@ -40,10 +43,16 @@ test('direct selection does not launch ADB or grant macOS display capture; live 
   const f = fixture(t), selected = await f.select(), args = {id: selected.session.id, captureId: selected.captureId};
   assert.equal(f.android.session, null); assert.equal(f.service.activeGrant(), null); assert.equal(selected.session.status, 'connecting');
   await assert.rejects(f.service.command('capture-started', {...args, width: 1, height: 1}));
-  await f.service.command('android-connect', args); await assert.rejects(f.service.command('capture-started', {...args, width: 1, height: 1}));
+  let connected = false;
+  const connection = f.service.command('android-connect', args).then(value => { connected = true; return value; });
+  await later(); assert.equal(connected, false); assert.equal(f.service.session.connectionStage, 'first-frame');
+  await assert.rejects(f.service.command('capture-started', {...args, width: 1, height: 1}));
   f.android.emit('video', {captureId: args.captureId, type: 'frame', sequence: 1, data: Buffer.from([1])});
   assert.equal(f.sent.at(-1)[0], 'mouse:port-video'); assert.equal(f.sent.at(-1)[1].id, args.id);
-  await f.service.command('capture-started', {...args, width: 360, height: 640}); assert.equal(f.service.snapshot().sessions[0].status, 'live');
+  await later(); assert.equal(connected, false, 'receiving a packet does not prove the renderer painted it');
+  await f.service.command('capture-started', {...args, width: 360, height: 640});
+  assert.deepEqual(await connection, {connected: true, firstFrame: true});
+  assert.equal(f.service.snapshot().sessions[0].status, 'live'); assert.equal(f.service.session.connectionStage, 'ready');
 });
 test('unauthorized, expired and unlisted devices are rejected before connecting', async t => {
   const f = fixture(t); await f.service.command('android-devices');
@@ -76,6 +85,98 @@ test('stale frames and capture ACKs cannot revive a disconnected adapter', async
   await assert.rejects(f.service.command('capture-started', {...args, width: 1, height: 1}));
 });
 
+function backendFixture(t, operation) {
+  const commands = [];
+  const runner = {env: {}, spawn() { assert.fail('This owned regression must stop before starting a phone process.'); },
+    async run(_executable, args, options) {
+      commands.push([...args]);
+      if (args.includes('devices')) return {stdout: 'List of devices attached\nphone device model:Owned_Phone\n', stderr: ''};
+      return await operation(args, options) || {stdout: '', stderr: ''};
+    }};
+  const android = new AndroidPort({runner, resolveTools: async () => ({adb: '/owned/adb', server: '/owned/server.jar', version: '5.0.1'})});
+  return {...fixture(t, {android}), commands};
+}
+
+test('real adapter setup faults survive cleanup and publish one terminal error without private diagnostics', async t => {
+  for (const stage of ['push', 'forward']) await t.test(stage, async t => {
+    const f = backendFixture(t, args => {
+      if (args.includes(stage)) throw Error('owned secret serial/path/stderr must not leave this process');
+    });
+    const selected = await f.select(), args = {id: selected.session.id, captureId: selected.captureId};
+    const states = []; f.service.on('change', state => states.push(state.sessions[0]));
+    await assert.rejects(f.service.command('android-connect', args), error => error.code === 'android-' + stage + '-failed' && error.failure.stage === stage);
+    await f.android.stopPromise;
+    const terminal = states.filter(value => ['error', 'stopped'].includes(value.status));
+    assert.equal(terminal.length, 1); assert.equal(terminal[0].status, 'error');
+    assert.equal(f.service.session.captureId, ''); assert.equal(f.service.session.failure.stage, stage);
+    assert.equal(f.service.session.message, f.service.session.failure.message);
+    assert.equal(JSON.stringify(states).includes('owned secret'), false);
+    assert.ok(f.commands.some(value => value.includes('rm')), 'the failed owned setup is still cleaned up');
+  });
+});
+
+test('first-frame deadline settles the public request even when real ADB setup ignores abort', async t => {
+  let finishPush;
+  const f = backendFixture(t, args => args.includes('push') ? new Promise(resolve => { finishPush = resolve; }) : null);
+  const selected = await f.select(), args = {id: selected.session.id, captureId: selected.captureId};
+  const rejected = assert.rejects(f.service.command('android-connect', args), error => error.code === 'android-startup-timeout' && error.failure.stage === 'push');
+  await later(); assert.equal(typeof finishPush, 'function'); assert.equal(f.service.session.connectionStage, 'push');
+  const deadline = [...f.timers.values()].find(value => value.delay === 45000); assert.ok(deadline); deadline.fn();
+  await rejected;
+  const terminal = structuredClone(f.service.session); assert.equal(terminal.status, 'error');
+  finishPush({stdout: '', stderr: ''}); await later(); await f.android.stopPromise;
+  assert.deepEqual(f.service.session, terminal);
+  assert.equal(f.commands.some(value => value.includes('tcp:0')), false, 'late setup cannot allocate the next transport');
+});
+
+test('replacement cancels a pending real setup and its late rejection cannot overwrite the new capture', async t => {
+  let rejectPush;
+  const f = backendFixture(t, args => args.includes('push') ? new Promise((_resolve, reject) => { rejectPush = reject; }) : null);
+  const first = await f.select(), args = {id: first.session.id, captureId: first.captureId};
+  const cancelled = assert.rejects(f.service.command('android-connect', args), error => error.code === 'android-cancelled');
+  await later(); assert.equal(typeof rejectPush, 'function');
+  const second = await f.select(); await cancelled;
+  rejectPush(Error('late first-phone failure')); await later(); await f.android.stopPromise;
+  assert.equal(f.service.session.captureId, second.captureId); assert.equal(f.service.session.status, 'connecting');
+  assert.equal(f.service.session.failure, null); assert.equal(f.service.session.message, '');
+  assert.equal(f.android.session, null);
+});
+
+test('a connected socket without a rendered frame times out and late frame ACK cannot revive it', async t => {
+  const f = fixture(t), selected = await f.select(), args = {id: selected.session.id, captureId: selected.captureId};
+  const rejected = assert.rejects(f.service.command('android-connect', args), error => error.code === 'android-startup-timeout');
+  await later(); assert.equal(f.service.session.connectionStage, 'first-frame');
+  const deadline = [...f.timers.values()].find(value => value.delay === 45000); deadline.fn(); await rejected;
+  const terminal = structuredClone(f.service.session), count = f.sent.length;
+  f.android.emit('video', {captureId: args.captureId, type: 'frame', sequence: 1, data: Buffer.from([1])});
+  await assert.rejects(f.service.command('capture-started', {...args, width: 360, height: 640}));
+  assert.deepEqual(f.service.session, terminal); assert.equal(f.sent.length, count);
+});
+
+test('a painted frame before control setup completes is acknowledged without premature live or connect success', async t => {
+  const f = fixture(t); let finishSetup, connected = false;
+  f.android.connectDevice = value => new Promise(resolve => { f.android.session = {...value}; finishSetup = resolve; });
+  const selected = await f.select(), args = {id: selected.session.id, captureId: selected.captureId};
+  const connection = f.service.command('android-connect', args).then(value => { connected = true; return value; });
+  f.android.emit('video', {captureId: args.captureId, type: 'frame', sequence: 1, data: Buffer.from([1])});
+  assert.deepEqual(await f.service.command('capture-started', {...args, width: 360, height: 640}), {ok: true});
+  await later(); assert.equal(connected, false); assert.equal(f.service.session.status, 'connecting'); assert.equal(f.timers.size, 1);
+  finishSetup({}); assert.deepEqual(await connection, {connected: true, firstFrame: true});
+  assert.equal(f.service.session.status, 'live'); assert.equal(f.timers.size, 0);
+});
+
+test('renderer startup and decoder failures retain a terminal reason while explicit cancellation stays stopped', async t => {
+  for (const reason of ['startup-timeout', 'decoder-failed', 'video-channel-failed', 'cancelled']) await t.test(reason, async t => {
+    const f = fixture(t), selected = await f.select(), args = {id: selected.session.id, captureId: selected.captureId};
+    const cancelled = reason === 'cancelled';
+    const rejected = assert.rejects(f.service.command('android-connect', args), error => error.code === (cancelled ? 'android-cancelled' : 'android-' + reason));
+    await later(); await f.service.command('capture-ended', {...args, reason}); await rejected;
+    assert.equal(f.service.session.status, cancelled ? 'stopped' : 'error');
+    if (cancelled) assert.equal(f.service.session.failure, null);
+    else assert.equal(f.service.session.failure.code, 'android-' + reason);
+  });
+});
+
 test('display-off uses its own control and remains a request rather than hardware proof', async t => {
   const f = fixture(t), args = await f.live();
   assert.equal(f.android.session.screenOff, true);
@@ -94,8 +195,10 @@ test('view-only capture keeps the physical display on even when screen-off is re
   const f = fixture(t); await f.service.command('android-devices');
   const selected = await f.service.command('android-select', {deviceId: 'phone', allowInput: false, screenOff: true});
   const args = {id: selected.session.id, captureId: selected.captureId};
-  await f.service.command('android-connect', args);
+  const connection = f.service.command('android-connect', args);
   assert.equal(f.android.session.screenOff, false);
+  f.android.emit('video', {captureId: args.captureId, type: 'frame', sequence: 1, data: Buffer.from([1])});
+  await f.service.command('capture-started', {...args, width: 360, height: 640}); await connection;
 });
 
 test('typed Unicode uses phone input only and cannot read or synchronize the Mac clipboard', async t => {

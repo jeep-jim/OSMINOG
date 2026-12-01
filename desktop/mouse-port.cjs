@@ -5,7 +5,7 @@
 const {EventEmitter} = require('node:events');
 const {randomUUID} = require('node:crypto');
 const path = require('node:path');
-const {AndroidPort, QUALITY, safeURL} = require('./mouse-port-android.cjs');
+const {AndroidPort, QUALITY, safeURL, connectionFailure, connectionError, CONNECTION_STAGES} = require('./mouse-port-android.cjs');
 const {PortCompanion} = require('./mouse-port-companion.cjs');
 const {PortFiles} = require('./mouse-port-files.cjs');
 const {installCompanion} = require('./mouse-port-install.cjs');
@@ -61,6 +61,7 @@ class PortService extends EventEmitter {
     this.devices = new Map();
     this.devicesAt = 0;
     this.androidGrant = null;
+    this.androidStartup = null;
     this.androidSetupBusy = false;
     this.iphone = iphone || null;
     this.videoRtc = null;
@@ -123,7 +124,35 @@ class PortService extends EventEmitter {
     this.deadline = null;
   }
 
-  invalidate(reason = 'stopped') {
+  settleAndroidStartup(error, value) {
+    const pending = this.androidStartup;
+    if (!pending) return;
+    this.androidStartup = null;
+    error ? pending.reject(error) : pending.resolve(value);
+  }
+
+  failAndroid(error, code, stage = this.session?.connectionStage || 'preparing') {
+    const failure = connectionFailure(error?.failure?.stage || stage, code || error?.failure?.code || error?.code);
+    return this.invalidate('android-error', {failure});
+  }
+
+  finishAndroidStartup() {
+    const grant = this.androidGrant, pending = this.androidStartup, record = this.session;
+    if (!pending || pending.grant !== grant || !this.allowed() || grant.epoch !== this.epoch ||
+        record?.adapter !== 'android-direct' || record.captureId !== grant.captureId ||
+        !grant.transportReady || !grant.rendered) return false;
+    this.clearDeadline();
+    record.status = 'live'; record.connectionStage = 'ready'; record.failure = null; record.message = '';
+    record.stats.width = grant.rendered.width; record.stats.height = grant.rendered.height;
+    this.publish();
+    if (this.androidStartup !== pending || this.androidGrant !== grant) return false;
+    this.settleAndroidStartup(null, {connected: true, firstFrame: true});
+    return true;
+  }
+
+  invalidate(reason = 'stopped', {failure = null} = {}) {
+    this.settleAndroidStartup(failure ? connectionError(failure.stage, {failure})
+      : Object.assign(Error('Подключение Android отменено.'), {code: 'android-cancelled'}));
     this.epoch++;
     for (const complete of [...this.pendingDisplays]) complete(null);
     this.grant = null;
@@ -137,7 +166,7 @@ class PortService extends EventEmitter {
     this.sourcesAt = 0;
     this.clearDeadline();
     if (this.session) {
-      this.session.status = 'stopped';
+      this.session.status = failure ? 'error' : 'stopped';
       this.session.captureId = '';
       this.session.sourceName = '';
       this.session.stats = {fps: null, width: null, height: null, rttMs: null};
@@ -151,7 +180,9 @@ class PortService extends EventEmitter {
       this.session.companion = {status: 'stopped', sas: null, message: ''};
       this.session.requestedConsents = {notifications: false, calls: false};
       this.session.capabilities.notifications = false; this.session.capabilities.files = false;
-      this.session.message = reason === 'locked' ? 'Трансляция остановлена при блокировке Mac.' : '';
+      this.session.connectionStage = failure?.stage || null;
+      this.session.failure = failure && {...failure};
+      this.session.message = failure?.message || (reason === 'locked' ? 'Трансляция остановлена при блокировке Mac.' : '');
     }
     void this.android?.stop(reason).catch(() => {});
     this.pairing?.stop(reason);
@@ -210,6 +241,7 @@ class PortService extends EventEmitter {
     if (!source || this.now() - this.sourcesAt > SOURCE_TTL) throw Error('Список окон изменился. Обновите его и выберите окно снова.');
     // Replace a previous capture only on an explicit selection. Reparenting a
     // pane, hiding it or switching desks never calls this method.
+    this.settleAndroidStartup(Object.assign(Error('Подключение Android отменено.'), {code: 'android-cancelled'}));
     this.epoch++;
     this.androidGrant = null;
     if (this.videoRtc) { const rtc = this.videoRtc; this.videoRtc = null; void rtc.close(); }
@@ -222,7 +254,7 @@ class PortService extends EventEmitter {
     const record = this.ensureSession();
     const captureId = this.uuid();
     this.grant = {source, captureId, epoch: this.epoch, expiresAt: this.now() + GRANT_TTL, consumed: false};
-    Object.assign(record, {captureId, sourceName: source.name, status: 'connecting', message: '', adapter: 'mac-window',
+    Object.assign(record, {captureId, sourceName: source.name, status: 'connecting', message: '', failure: null, connectionStage: null, adapter: 'mac-window',
       capabilities: {...CAPABILITIES}, consents: {input: false, clipboard: false, notifications: false, calls: false, autoLinks: false}, deviceId: null,
       companion: {status: 'stopped', sas: null, message: ''}, events: [], notificationCount: 0, call: null, data: {connected: false, rttMs: null},
       stats: {fps: null, width: null, height: null, rttMs: null}});
@@ -304,10 +336,17 @@ class PortService extends EventEmitter {
     const grantReady = this.session?.adapter === 'android-lan'
       ? this.lanGrant?.epoch === this.epoch && this.lanGrant?.frameSeen === true
       : this.session?.adapter === 'android-direct'
-      ? this.androidGrant?.epoch === this.epoch && this.androidGrant?.frameSeen === true
+      ? this.androidGrant?.epoch === this.epoch && this.androidGrant?.started === true && this.androidGrant?.frameSeen === true
       : this.grant?.granted && this.grant.epoch === this.epoch;
     if (!this.currentCapture(args) || !grantReady ||
         !dimension(args.width) || !dimension(args.height)) throw Error('Сеанс трансляции уже изменился.');
+    if (this.session.adapter === 'android-direct' && this.session.status !== 'live') {
+      // ACK the renderer independently of android-connect. A frame can arrive
+      // before the adapter finishes opening its control socket.
+      this.androidGrant.rendered = {width: args.width, height: args.height};
+      this.finishAndroidStartup();
+      return {ok: true};
+    }
     this.clearDeadline();
     this.session.status = 'live';
     this.session.stats.width = args.width;
@@ -325,6 +364,10 @@ class PortService extends EventEmitter {
       this.pauseLan('paused',message);
       try { this.lan.companion.screenPause(); } catch {}
       return {ok:true};
+    }
+    if (this.session.adapter === 'android-direct') {
+      const code = {'decoder-failed': 'android-decoder-failed', 'video-channel-failed': 'android-video-channel-failed', 'startup-timeout': 'android-startup-timeout'}[args.reason];
+      if (code) { this.failAndroid(null, code); return {ok: true}; }
     }
     this.invalidate('ended');
     if (args.reason === 'decoder-failed') { this.session.status = 'error'; this.session.message = 'Не удалось декодировать видео телефона. Подключите телефон снова.'; this.publish(); }
@@ -460,8 +503,13 @@ class PortService extends EventEmitter {
         if (this.contents.isDestroyed() || this.contents.getURL() !== this.entry) return void this.invalidate('renderer-gone');
         if (this.videoRtc) {
           try { this.videoRtc.sendVideo({id: record.id, ...value}); }
-          catch (error) { this.invalidate('video-channel-error'); this.session.status = 'error'; this.session.message = error.message; this.publish(); }
+          catch (error) { this.failAndroid(error, 'android-video-channel-failed', 'video'); }
         } else this.contents.send('mouse:port-video', {id: record.id, ...value});
+      });
+      this.android.on('stage', value => {
+        if (this.session?.adapter !== 'android-direct' || this.session.captureId !== value.captureId ||
+            this.session.status !== 'connecting' || !CONNECTION_STAGES.includes(value.stage)) return;
+        this.session.connectionStage = value.stage; this.publish();
       });
       this.android.on('device', value => {
         if (this.session?.captureId !== value.captureId) return;
@@ -477,12 +525,12 @@ class PortService extends EventEmitter {
       });
       this.android.on('ended', value => {
         if (this.session?.captureId !== value.captureId) return;
+        if (value.failure || ['error', 'connect-failed'].includes(value.reason)) return void this.failAndroid(value);
         this.invalidate(value.reason);
       });
       this.android.on('fault', value => {
         if (!this.session || this.session.captureId !== value.captureId) return;
-        this.invalidate('android-error');
-        this.session.status = 'error'; this.session.message = String(value.message).slice(0, 500); this.publish();
+        this.failAndroid(value);
       });
     }
     return this.android;
@@ -540,28 +588,45 @@ class PortService extends EventEmitter {
   async androidRtcOffer(args) {
     const record = this.androidCapture(args, {live: false}), grant = this.androidGrant;
     if (!grant || grant.epoch !== this.epoch || grant.started || this.videoRtc) throw Error('Видеоканал этого подключения уже подготовлен.');
-    const rtc = new ScrcpyWebRTC({id: record.id, captureId: record.captureId,
-      command: (action, input) => this.command(action, input),
-      isAllowed: () => this.allowed() && this.currentCapture(args) && this.videoRtc === rtc});
+    let rtc, fault = null;
+    try {
+      rtc = new ScrcpyWebRTC({id: record.id, captureId: record.captureId,
+        command: (action, input) => this.command(action, input),
+        isAllowed: () => this.allowed() && this.currentCapture(args) && this.videoRtc === rtc});
+    } catch (error) {
+      this.failAndroid(error, 'android-video-channel-failed', 'video');
+      throw connectionError('video', {code: 'android-video-channel-failed'});
+    }
     this.videoRtc = rtc;
-    rtc.on('fault', value => {
+    rtc.on('fault', () => {
       if (this.videoRtc !== rtc || !this.currentCapture(args)) return;
-      this.invalidate('video-channel-error'); this.session.status = 'error'; this.session.message = value.message; this.publish();
+      fault = connectionError('video', {code: 'android-video-channel-failed'});
+      this.failAndroid(null, 'android-video-channel-failed', 'video');
     });
     try {
       const offer = await rtc.offer();
       if (this.videoRtc !== rtc || !this.currentCapture(args) || !this.allowed()) throw Error('Подключение Android отменено.');
       record.videoTransport = 'webrtc-datachannel'; this.publish(); return offer;
     } catch (error) {
-      if (this.videoRtc === rtc) this.invalidate('video-channel-error');
-      void rtc.close(); throw error;
+      const current = this.videoRtc === rtc && this.currentCapture(args);
+      if (current) this.failAndroid(error, 'android-video-channel-failed', 'video');
+      void rtc.close();
+      if (fault) throw fault;
+      if (!current) throw Object.assign(Error('Подключение Android отменено.'), {code: 'android-cancelled'});
+      throw connectionError('video', {code: 'android-video-channel-failed'});
     }
   }
 
-  androidRtcAnswer(args) {
+  async androidRtcAnswer(args) {
     this.androidCapture(args, {live: false});
     if (!this.videoRtc || this.videoRtc.captureId !== args.captureId) throw Error('Видеоканал Android уже изменился.');
-    return this.videoRtc.answer(args.description);
+    const rtc = this.videoRtc;
+    try { return await rtc.answer(args.description); }
+    catch (error) {
+      if (this.videoRtc !== rtc || !this.currentCapture(args)) throw Object.assign(Error('Подключение Android отменено.'), {code: 'android-cancelled'});
+      this.failAndroid(error, 'android-video-channel-failed', 'video');
+      throw connectionError('video', {code: 'android-video-channel-failed'});
+    }
   }
 
   selectAndroid(args) {
@@ -571,15 +636,15 @@ class PortService extends EventEmitter {
     this.invalidate('replaced');
     const record = this.ensureSession(), captureId = this.uuid(), ticket = this.epoch;
     Object.assign(record, {captureId, adapter: 'android-direct', deviceId: device.id, sourceName: device.name, title: device.name,
-      status: 'connecting', message: '', quality, capabilities: {...ANDROID_CAPABILITIES, ai: typeof this.sendToAI === 'function'},
+      status: 'connecting', message: '', failure: null, connectionStage: 'preparing', quality, capabilities: {...ANDROID_CAPABILITIES, ai: typeof this.sendToAI === 'function'},
       videoTransport: 'local-ipc',
       screenOff: args.allowInput && args.screenOff !== false, phoneDisplay: {requestedOff: args.allowInput && args.screenOff !== false, verified: false},
       consents: {input: args.allowInput, clipboard: false, notifications: false, calls: false, autoLinks: false}, events: [], notificationCount: 0,
       stats: {fps: null, width: null, height: null, rttMs: null}});
-    this.androidGrant = {captureId, epoch: ticket, started: false, frameSeen: false};
+    this.androidGrant = {captureId, epoch: ticket, started: false, frameSeen: false, transportReady: false, rendered: null};
     this.deadline = this.setTimer(() => {
       if (ticket !== this.epoch || this.session?.captureId !== captureId || this.session.status !== 'connecting') return;
-      this.invalidate('timeout'); this.session.status = 'error'; this.session.message = 'Android не передал видео вовремя. Проверьте разрешение отладки и подключение.'; this.publish();
+      this.failAndroid(null, 'android-startup-timeout');
     }, ANDROID_CONNECT_TTL);
     this.deadline?.unref?.(); this.publish();
     return {session: structuredClone(record), captureId};
@@ -595,16 +660,26 @@ class PortService extends EventEmitter {
     const record = this.androidCapture(args, {live: false}), grant = this.androidGrant;
     if (!grant || grant.epoch !== this.epoch || grant.started) throw Error('Подключение Android уже изменилось.');
     grant.started = true;
-    try {
-      if (this.videoRtc) await this.videoRtc.waitReady();
-      if (!this.currentCapture(args) || this.androidGrant !== grant || !this.allowed()) throw Error('Подключение Android отменено.');
-      await this.androidAdapter().connectDevice({deviceId: record.deviceId, captureId: record.captureId, quality: record.quality, screenOff: record.screenOff});
-      if (!this.currentCapture(args) || this.androidGrant !== grant || !this.allowed()) throw Error('Подключение Android отменено.');
-      return {connected: true};
-    } catch (error) {
-      if (this.currentCapture(args)) { this.invalidate('android-error'); this.session.status = 'error'; this.session.message = String(error.message).slice(0, 500); this.publish(); }
-      throw error;
-    }
+    // The public request is settled by the owned first-frame deadline, failure,
+    // cancellation or finishAndroidStartup, even if an OS operation hangs.
+    const completion = new Promise((resolve, reject) => { this.androidStartup = {grant, resolve, reject}; });
+    void (async () => {
+      try {
+        if (this.videoRtc) {
+          try { await this.videoRtc.waitReady(); }
+          catch { throw connectionError('video', {code: 'android-video-channel-failed'}); }
+        }
+        if (!this.currentCapture(args) || this.androidGrant !== grant || !this.allowed()) return;
+        await this.androidAdapter().connectDevice({deviceId: record.deviceId, captureId: record.captureId, quality: record.quality, screenOff: record.screenOff});
+        if (!this.currentCapture(args) || this.androidGrant !== grant || !this.allowed()) return;
+        grant.transportReady = true;
+        record.connectionStage = 'first-frame';
+        if (!this.finishAndroidStartup()) this.publish();
+      } catch (error) {
+        if (this.currentCapture(args) && this.androidGrant === grant) this.failAndroid(error);
+      }
+    })();
+    return completion;
   }
 
   consent(args) {

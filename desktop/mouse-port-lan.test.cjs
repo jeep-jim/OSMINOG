@@ -28,7 +28,7 @@ test('pre-configuration, out-of-order, substituted chunks and excessive payload 
 async function fixture(t) {
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-port-lan-')),resources=path.join(root,'resources'),dir=path.join(resources,'port-tools');await fs.mkdir(dir,{recursive:true});
   const unsigned=Buffer.from('Owned APK transport fixture, not installable.');await fs.writeFile(path.join(dir,'companion-unsigned.apk'),unsigned);
-  await fs.writeFile(path.join(dir,'companion-build.json'),JSON.stringify({schema:1,packageName:'black.mouse.port',versionCode:649,versionName:'6.0.49',apk:{file:'companion-unsigned.apk',bytes:unsigned.length,sha256:sha(unsigned)}}));
+  await fs.writeFile(path.join(dir,'companion-build.json'),JSON.stringify({schema:1,packageName:'black.mouse.port',versionCode:650,versionName:'6.0.50',apk:{file:'companion-unsigned.apk',bytes:unsigned.length,sha256:sha(unsigned)}}));
   let allowed=true;const signed=Buffer.concat([unsigned,Buffer.from('owned signer fixture')]);
   // Use owned loopback listeners and a synthetic LAN advertisement. This
   // executes real HTTP/TCP/crypto; it does not claim Wi-Fi or a physical phone.

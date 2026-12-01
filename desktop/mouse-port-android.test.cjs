@@ -30,7 +30,7 @@ async function fixture(t, options = {}) {
     }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const runner = {env: {}, spawn(exe, args) { commands.push({exe, args}); const c = child(); children.push(c); return c; }, async run(exe, args) {
+  const runner = {env: {}, spawn(exe, args) { commands.push({exe, args}); const c = child(); children.push(c); options.spawn?.(c); return c; }, async run(exe, args) {
     commands.push({exe, args});
     if (args.includes('devices')) return {stdout: 'List of devices attached\nfixture-1 device model:Test_Phone transport_id:1\nforeign unauthorized\n', stderr: ''};
     if (args.includes('tcp:0')) return {stdout: String(server.address().port) + '\n', stderr: ''};
@@ -66,9 +66,21 @@ test('new connection intent wins while old tool discovery is pending', async () 
   const pending = [], runner = {env: {}, async run() { throw Error('Fixture stops before ADB'); }};
   const a = new AndroidPort({runner, resolveTools: () => new Promise(resolve => pending.push(resolve))});
   const first = a.connectDevice({deviceId: 'one', captureId: 'a'}); const firstRejected = assert.rejects(first, /отменено/); await later();
-  const second = a.connectDevice({deviceId: 'two', captureId: 'b'}); const secondRejected = assert.rejects(second, /Fixture stops/); await later();
+  const second = a.connectDevice({deviceId: 'two', captureId: 'b'}); const secondRejected = assert.rejects(second, error => error.code === 'android-device-failed' && error.failure.stage === 'device'); await later();
   pending[0]({adb: '/fixture', server: '/fixture', version: '5.0.1'}); await firstRejected;
   assert.equal(a.session, null); pending[1]({adb: '/fixture', server: '/fixture', version: '5.0.1'}); await secondRejected; await a.dispose();
+});
+test('server exit during setup publishes its first failure before cleanup and never replaces it with abort', async t => {
+  const f = await fixture(t, {spawn(c) { queueMicrotask(() => c.emit('close', 1)); }}), events = [];
+  f.android.on('fault', value => events.push({type: 'fault', value}));
+  f.android.on('ended', value => events.push({type: 'ended', value}));
+  await assert.rejects(f.android.connectDevice({deviceId: 'fixture-1', captureId: 'server-failure'}),
+    error => error.code === 'android-server-closed' && error.failure.stage === 'server');
+  await f.android.stopPromise;
+  assert.deepEqual(events.map(value => value.type), ['fault', 'ended']);
+  assert.equal(events[0].value.failure.code, 'android-server-closed');
+  assert.deepEqual(events[1].value.failure, events[0].value.failure);
+  assert.equal(f.android.session, null);
 });
 test('late generation frame ACK and clipboard requests cannot control another capture', async t => {
   const f = await fixture(t); await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'new'}); await later();

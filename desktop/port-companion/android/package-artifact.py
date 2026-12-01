@@ -21,7 +21,7 @@ def metadata_diagnostics(badging):
 def validate_badging(badging):
     lines = [line.strip() for line in badging.splitlines()]
     packages = [line for line in lines if line.startswith('package:')]
-    if len(packages) != 1 or not re.match(r"package:\s+name='black\.mouse\.port'\s+versionCode='649'\s+versionName='6\.0\.49'(?:\s|$)", packages[0]):
+    if len(packages) != 1 or not re.match(r"package:\s+name='black\.mouse\.port'\s+versionCode='650'\s+versionName='6\.0\.50'(?:\s|$)", packages[0]):
         raise ValueError('Package identity/version mismatch')
     for key in ('name', 'versionCode', 'versionName'):
         if len(re.findall(r"(?:^|\s)" + key + r"='[^']*'", packages[0])) != 1:
@@ -37,7 +37,7 @@ def validate_badging(badging):
         raise ValueError('SDK contract mismatch: require exactly one minimum 26 and target 35 record')
     if 'application-debuggable' in badging:
         raise ValueError('Release APK must not be debuggable')
-    return {'packageName': 'black.mouse.port', 'versionCode': 649, 'versionName': '6.0.49',
+    return {'packageName': 'black.mouse.port', 'versionCode': 650, 'versionName': '6.0.50',
             'minSdkVersion': 26, 'targetSdkVersion': 35, 'minSdkLabel': minimum[0].split(':', 1)[0].strip(), 'debuggable': False}
 
 
@@ -79,7 +79,7 @@ def main():
     target = args.output / 'companion-unsigned.apk'
     if args.apk.resolve() != target.resolve():
         shutil.copyfile(args.apk, target)
-    descriptor = {'schema': 1, 'packageName': 'black.mouse.port', 'versionCode': 649, 'versionName': '6.0.49',
+    descriptor = {'schema': 1, 'packageName': 'black.mouse.port', 'versionCode': 650, 'versionName': '6.0.50',
                   'apk': {'file': target.name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()},
                   'source': {'commit': args.source, 'workflowRun': args.run}}
     (args.output / 'companion-build.json').write_text(json.dumps(descriptor, indent=2) + '\n')

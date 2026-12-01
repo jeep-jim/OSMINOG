@@ -8,8 +8,8 @@ android {
         applicationId 'black.mouse.port'
         minSdk 26
         targetSdk 35
-        versionCode 649
-        versionName '6.0.49'
+        versionCode 650
+        versionName '6.0.50'
     }
     buildTypes {
         release {

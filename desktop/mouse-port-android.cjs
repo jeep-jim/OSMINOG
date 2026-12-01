@@ -16,7 +16,38 @@ const SERVER_BYTES = 733930;
 const MAX_PENDING_FRAMES = 12, MAX_PENDING_BYTES = 16 * 1024 * 1024;
 const SERIAL = /^[A-Za-z0-9_.:=+\[\]%-]{1,200}$/;
 const QUALITY = Object.freeze({economy: {maxSize: 1024, bitRate: 2_000_000, maxFps: 30}, balanced: {maxSize: 1600, bitRate: 6_000_000, maxFps: 60}, detail: {maxSize: 2560, bitRate: 12_000_000, maxFps: 60}});
-function fail(message) { return Error(message); }
+const CONNECTION_STAGES = Object.freeze(['preparing', 'device', 'push', 'forward', 'server', 'video', 'control', 'first-frame', 'ready']);
+const CONNECTION_MESSAGES = Object.freeze({
+  'android-preparing-failed': 'Не удалось подготовить подключение Android. Повторите подключение.',
+  'android-device-failed': 'Не удалось проверить Android. Разблокируйте телефон, разрешите отладку и повторите подключение.',
+  'android-push-failed': 'Не удалось подготовить показ экрана на телефоне. Проверьте USB или Wi-Fi и повторите подключение.',
+  'android-forward-failed': 'Не удалось запустить показ экрана телефона. Проверьте подключение и повторите попытку.',
+  'android-server-failed': 'Не удалось запустить показ экрана телефона. Проверьте подключение и повторите попытку.',
+  'android-video-failed': 'Не удалось получить видео Android. Проверьте подключение телефона и повторите попытку.',
+  'android-control-failed': 'Не удалось открыть канал управления Android. Повторите подключение телефона.',
+  'android-first-frame-failed': 'Android не передал изображение. Разблокируйте телефон и повторите подключение.',
+  'android-startup-timeout': 'Android не передал изображение вовремя. Проверьте разрешение отладки и подключите телефон снова.',
+  'android-decoder-failed': 'Не удалось показать видео Android. Повторите подключение телефона.',
+  'android-video-channel-failed': 'Не удалось открыть видеоканал в Mouse. Повторите подключение телефона.',
+  'android-adb-unavailable': 'Не найден поддерживаемый ADB. Переустановите полный пакет Mouse для Mac.',
+  'android-server-unavailable': 'Не найден проверенный сервер scrcpy. Переустановите полный пакет Mouse для Mac.',
+  'android-not-authorized': 'Разблокируйте Android и разрешите отладку для этого Mac, затем подключите телефон снова.',
+  'android-adb-timeout': 'Телефон не ответил на команду ADB вовремя. Проверьте USB или Wi-Fi и повторите подключение.',
+  'android-server-closed': 'Показ экрана на Android завершился. Разблокируйте телефон и повторите подключение.'
+});
+function fail(message, code) { const error = Error(message); if (code) error.code = code; return error; }
+// Only fixed, bounded product messages cross the renderer boundary. Node/ADB
+// errors may contain paths, serial numbers or diagnostics from the phone.
+function connectionFailure(stage = 'preparing', code) {
+  if (!CONNECTION_STAGES.includes(stage)) stage = 'preparing';
+  if (stage === 'ready') stage = 'video';
+  if (!Object.hasOwn(CONNECTION_MESSAGES, code)) code = 'android-' + stage + '-failed';
+  return {stage, code, message: CONNECTION_MESSAGES[code]};
+}
+function connectionError(stage, error) {
+  const failure = connectionFailure(error?.failure?.stage || stage, error?.failure?.code || error?.code);
+  return Object.assign(Error(failure.message), {code: failure.code, failure});
+}
 function shellQuote(value) { return "'" + String(value).replace(/'/g, "'\\''") + "'"; }
 function safeURL(value) { const u = new URL(value); if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password || u.href.length > 8192) throw fail('Недопустимая ссылка.'); return u.href; }
 function parseDevices(output) {
@@ -72,7 +103,7 @@ class AdbRunner {
           else finish(null, {stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8')});
         });
         signal?.addEventListener('abort', cancel, {once: true});
-        timer = this.setTimer(() => kill(fail('Android не ответил вовремя.')), timeout);
+        timer = this.setTimer(() => kill(fail('Android не ответил вовремя.', 'android-adb-timeout')), timeout);
         if (signal?.aborted) cancel();
       } catch { kill(fail('Не удалось запустить ADB.')); }
     });
@@ -90,7 +121,7 @@ async function findTools({resourcesPath = process.resourcesPath, runner = new Ad
       if (/^Android Debug Bridge version 1\.0\.41\s*$/m.test(value.stdout)) { adb = candidate; break; }
     } catch {}
   }
-  if (!adb) throw fail('Не найден поддерживаемый ADB. Переустановите полный пакет Mouse для Mac.');
+  if (!adb) throw fail('Не найден поддерживаемый ADB. Переустановите полный пакет Mouse для Mac.', 'android-adb-unavailable');
   const servers = [resourcesPath && path.join(resourcesPath, 'port-tools/scrcpy-server.jar'), '/opt/homebrew/share/scrcpy/scrcpy-server', '/usr/local/share/scrcpy/scrcpy-server'].filter(Boolean);
   let server;
   for (const candidate of servers) {
@@ -101,7 +132,7 @@ async function findTools({resourcesPath = process.resourcesPath, runner = new Ad
       if (data.length === SERVER_BYTES && createHash('sha256').update(data).digest('hex') === SERVER_SHA) { server = candidate; break; }
     } catch {}
   }
-  if (!server) throw fail('Не найден проверенный сервер scrcpy 5.0.1. Переустановите полный пакет Mouse.');
+  if (!server) throw fail('Не найден проверенный сервер scrcpy 5.0.1. Переустановите полный пакет Mouse.', 'android-server-unavailable');
   return {adb, server, version: P.VERSION};
 }
 
@@ -132,6 +163,7 @@ class AndroidPort extends EventEmitter {
   forget(savedId) { return this._wirelessAction('forget', savedId); }
   _current(s) { return !this.disposed && this.session === s && !s.abort.signal.aborted; }
   _assert(s) { if (!this._current(s)) throw fail('Сеанс Android уже изменился.'); }
+  _stage(s, stage) { this._assert(s); s.stage = stage; this.emit('stage', {captureId: s.captureId, stage}); }
   async _run(s, args, options) { this._assert(s); const out = await this.runner.run(s.tools.adb, ['-s', s.serial, ...args], {...options, signal: s.abort.signal}); this._assert(s); return out; }
   async _removeForward(s, port) {
     if (!s.forwards.delete(port)) return;
@@ -152,7 +184,7 @@ class AndroidPort extends EventEmitter {
     const sequence = ++s.sequence;
     const size = value.data?.length || 0;
     s.pending.set(sequence, size); s.pendingBytes += size;
-    if (s.pendingBytes > MAX_PENDING_BYTES || s.pending.size > 64) return void this._fail(s, fail('Отображение Android не успевает принимать видео.'));
+    if (s.pendingBytes > MAX_PENDING_BYTES || s.pending.size > 64) return void this._fail(s, fail('Отображение Android не успевает принимать видео.'), 'video');
     if (s.pending.size >= MAX_PENDING_FRAMES || s.pendingBytes >= MAX_PENDING_BYTES / 2) s.video?.pause();
     this.emit('video', {captureId: s.captureId, sequence, ...value});
   }
@@ -162,22 +194,33 @@ class AndroidPort extends EventEmitter {
     const generation = this.generation + 1;
     await this.stop('replaced');
     if (this.disposed || generation !== this.generation) throw fail('Подключение Android отменено.');
-    const tools = await this.resolveTools();
+    this.emit('stage', {captureId, stage: 'preparing'});
+    let tools;
+    try { tools = await this.resolveTools(); }
+    catch (error) {
+      if (this.disposed || generation !== this.generation) throw fail('Подключение Android отменено.');
+      throw connectionError('preparing', error);
+    }
     if (this.disposed || generation !== this.generation) throw fail('Подключение Android отменено.');
     const s = {serial: deviceId, captureId, quality, tools, abort: new AbortController(), generation,
       scid: (this.random(4).readUInt32BE(0) & 0x7fffffff).toString(16).padStart(8, '0'),
       port: null, forwards: new Set(), child: null, childClosed: false, video: null, control: null, sequence: 0, pending: new Map(), pendingBytes: 0,
-      width: 0, height: 0, touch: null, keys: new Map(), screenOffRequested: false, inputSequence: 0, clipboardSequence: 0n, clipboardWaits: new Map(), clipboardRead: null, started: this.now(), stopped: false};
+      width: 0, height: 0, touch: null, keys: new Map(), screenOffRequested: false, inputSequence: 0, clipboardSequence: 0n, clipboardWaits: new Map(), clipboardRead: null, started: this.now(), stopped: false, stage: 'device', failure: null};
     this.session = s;
     s.remote = '/data/local/tmp/mouse-port-' + s.scid + '.jar';
     try {
+      this._stage(s, 'device');
       const list = await this._run(s, ['devices', '-l']);
       const selected = parseDevices(list.stdout).find(d => d.id === s.serial && d.authorized);
-      if (!selected) throw fail('Разрешите этому Mac отладку на выбранном Android.');
+      if (!selected) throw fail('Разрешите этому Mac отладку на выбранном Android.', 'android-not-authorized');
       if (selected.transport === 'wifi') { await this.wireless.rememberConnected(s.serial); this._assert(s); }
+      this._stage(s, 'push');
       await this._run(s, ['push', tools.server, s.remote], {timeout: 20000});
+      this._stage(s, 'forward');
       s.port = await this._forward(s, 'localabstract:scrcpy_' + s.scid); this._assert(s);
+      this._stage(s, 'server');
       this._startServer(s);
+      this._stage(s, 'video');
       const video = await this._openVideo(s); this._assert(s); s.video = video.socket;
       const reader = new P.VideoReader(); s.reader = reader;
       reader.on('device', value => { if (this._current(s)) this.emit('device', {captureId, name: value.name}); });
@@ -187,9 +230,10 @@ class AndroidPort extends EventEmitter {
         this._emitVideo(s, {type: 'session', width: s.width, height: s.height});
       });
       reader.on('packet', value => this._emitVideo(s, value));
-      video.socket.on('data', value => { try { reader.push(value); } catch (e) { void this._fail(s, e); } });
-      this._watchSocket(s, video.socket);
+      video.socket.on('data', value => { try { reader.push(value); } catch (e) { void this._fail(s, e, 'video'); } });
+      this._watchSocket(s, video.socket, 'video');
       reader.push(video.initial);
+      this._stage(s, 'control');
       s.control = await this._openControl(s); this._assert(s);
       const controlReader = new P.DeviceReader(); s.controlReader = controlReader;
       controlReader.on('clipboard', ({text}) => {
@@ -200,14 +244,21 @@ class AndroidPort extends EventEmitter {
         const waiter = s.clipboardWaits.get(sequence); if (!this._current(s) || !waiter) return;
         s.clipboardWaits.delete(sequence); this.clearTimer(waiter.timer); waiter.resolve({acknowledged: true});
       });
-      s.control.on('data', value => { try { controlReader.push(value); } catch (e) { void this._fail(s, e); } });
-      this._watchSocket(s, s.control);
+      s.control.on('data', value => { try { controlReader.push(value); } catch (e) { void this._fail(s, e, 'control'); } });
+      this._watchSocket(s, s.control, 'control');
       s.control.resume();
       if (screenOff) this.displayPower({captureId, off: true});
       video.socket.resume();
+      this._stage(s, 'first-frame');
       this.emit('connected', {captureId, deviceId, quality, screenOff, version: P.VERSION});
       return {deviceId, captureId, quality, screenOff, version: P.VERSION};
-    } catch (error) { if (this.session === s) await this.stop('connect-failed'); throw error; }
+    } catch (error) {
+      // Fault is published before cleanup's ended event. Retain the first
+      // failure if an async socket/child error already invalidated this setup.
+      if (this._current(s)) await this._fail(s, error);
+      if (s.failure) throw connectionError(s.failure.stage, {failure: s.failure});
+      throw error;
+    }
   }
   _startServer(s) {
     const q = QUALITY[s.quality];
@@ -220,16 +271,16 @@ class AndroidPort extends EventEmitter {
     // Keep neither typed text nor server diagnostics in product logs. Drain a
     // bounded amount; unexpected unbounded output fails this owned process.
     let output = 0;
-    const data = value => { output += value.length; if (output > 65536) void this._fail(s, fail('Сервер Android вернул слишком большой ответ.')); };
+    const data = value => { output += value.length; if (output > 65536) void this._fail(s, fail('Сервер Android вернул слишком большой ответ.'), 'server'); };
     child.stdout.on('data', data); child.stderr.on('data', data);
-    child.stdout.on('error', () => void this._fail(s, fail('Канал сервера Android прерван.')));
-    child.stderr.on('error', () => void this._fail(s, fail('Канал сервера Android прерван.')));
-    child.once('error', () => void this._fail(s, fail('Не удалось запустить сервер Android.')));
-    child.once('close', () => { s.childClosed = true; if (this._current(s)) void this._fail(s, fail('Подключение Android завершено.')); });
+    child.stdout.on('error', () => void this._fail(s, fail('Канал сервера Android прерван.'), 'server'));
+    child.stderr.on('error', () => void this._fail(s, fail('Канал сервера Android прерван.'), 'server'));
+    child.once('error', () => void this._fail(s, fail('Не удалось запустить сервер Android.'), 'server'));
+    child.once('close', () => { s.childClosed = true; if (this._current(s)) void this._fail(s, fail('Подключение Android завершено.', 'android-server-closed'), 'server'); });
   }
-  _watchSocket(s, socket) {
-    socket.on('error', () => void this._fail(s, fail('Канал Android прерван.')));
-    socket.on('close', () => { if (this._current(s)) void this._fail(s, fail('Android отключён.')); });
+  _watchSocket(s, socket, stage) {
+    socket.on('error', () => void this._fail(s, fail('Канал Android прерван.'), stage));
+    socket.on('close', () => { if (this._current(s)) void this._fail(s, fail('Android отключён.'), stage); });
   }
   _socket(s, firstByte = false) {
     return new Promise((resolve, reject) => {
@@ -381,10 +432,11 @@ class AndroidPort extends EventEmitter {
     if (!/^Success\s*$/m.test(output)) throw fail('Android не подтвердил установку компаньона. Проверьте разрешение установки на телефоне.');
     return {installed: true};
   }
-  async _fail(s, error) {
+  async _fail(s, error, stage = s.stage) {
     if (!this._current(s)) return;
+    s.failure = connectionError(stage, error).failure;
     const stopping = this.stop('error');
-    this.emit('fault', {captureId: s.captureId, message: error.message});
+    this.emit('fault', {captureId: s.captureId, ...s.failure, failure: {...s.failure}});
     await stopping;
   }
   stop(reason = 'user') {
@@ -422,10 +474,10 @@ class AndroidPort extends EventEmitter {
     const cleanup = [];
     for (const port of [...s.forwards]) cleanup.push(this._removeForward(s, port).catch(() => {}));
     if (s.remote) cleanup.push(this.runner.run(s.tools.adb, ['-s', s.serial, 'shell', 'rm', '-f', s.remote], {timeout: 3000}).catch(() => {}));
-    this.emit('ended', {captureId: s.captureId, reason});
+    this.emit('ended', {captureId: s.captureId, reason, failure: s.failure && {...s.failure}});
     await Promise.all(cleanup); return true;
   }
   async dispose() { if (this.disposed) return; this.disposed = true; this.wireless.dispose(); await this.stop('disposed'); this.removeAllListeners(); }
 }
 
-module.exports = {AndroidPort, AdbRunner, findTools, parseDevices, safeURL, shellQuote, QUALITY, SERVER_SHA, SERVER_BYTES};
+module.exports = {AndroidPort, AdbRunner, findTools, parseDevices, safeURL, shellQuote, connectionFailure, connectionError, CONNECTION_STAGES, QUALITY, SERVER_SHA, SERVER_BYTES};

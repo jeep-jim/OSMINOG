@@ -9,7 +9,7 @@ async function fixture(t) {
   const unsigned = Buffer.from('Owned unsigned fixture; not an installable Android package.');
   const apk = path.join(tools, 'companion-unsigned.apk'), manifest = path.join(tools, 'companion-build.json');
   await fs.writeFile(apk, unsigned);
-  const metadata = {schema: 1, packageName: 'black.mouse.port', versionCode: 649, versionName: '6.0.49', apk: {file: 'companion-unsigned.apk', bytes: unsigned.length, sha256: sha(unsigned)}, source: {commit: 'a'.repeat(40), workflowRun: 1}};
+  const metadata = {schema: 1, packageName: 'black.mouse.port', versionCode: 650, versionName: '6.0.50', apk: {file: 'companion-unsigned.apk', bytes: unsigned.length, sha256: sha(unsigned)}, source: {commit: 'a'.repeat(40), workflowRun: 1}};
   await fs.writeFile(manifest, JSON.stringify(metadata));
   let allowed = true; const signedCalls = [], installed = [], abort = new AbortController();
   const options = {resourcesPath: resource, directory, captureId: 'owned-capture', signal: abort.signal, isAllowed: () => allowed,

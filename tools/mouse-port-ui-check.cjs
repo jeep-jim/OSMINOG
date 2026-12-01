@@ -293,6 +293,7 @@ const server = http.createServer((req, res) => {
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_EXECUTABLE || undefined, headless: true, chromiumSandbox: true});
   const page = await browser.newPage({viewport: {width: 1440, height: 960}, deviceScaleFactor: 1});
+  page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(15000);
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
   async function fresh() { await page.goto(origin + '/fixture.html'); await page.waitForFunction(() => window.fixture); }

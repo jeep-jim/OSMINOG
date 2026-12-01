@@ -21,7 +21,7 @@
     }
     function failed(record, error) {
       if (!current(record)) return;
-      stop(record); void Promise.resolve(native('capture-ended', {...record.args, reason: 'decoder-failed'})).catch(() => {});
+      stop(record); void Promise.resolve(native('capture-ended', {...record.args, reason: 'video-channel-failed'})).catch(() => {});
     }
     function wait(record, predicate, timeout = 12000, timeoutMessage = 'Не удалось открыть локальный видеоканал Порта.') {
       return new Promise((resolve, reject) => {
