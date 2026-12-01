@@ -31,6 +31,7 @@ import androidx.lifecycle.lifecycleScope
 import black.mouse.home.engine.HomeController
 import black.mouse.home.engine.HomePermissions
 import black.mouse.home.engine.HomePrompts
+import black.mouse.home.engine.HomeUploadStore
 import black.mouse.home.flash.FlashActivity
 import black.mouse.home.identity.HomeAccountRepository
 import black.mouse.home.model.HomeState
@@ -79,8 +80,12 @@ class MainActivity : FragmentActivity() {
     var notice by mutableStateOf<String?>(null)
     private lateinit var loginDelegate: VaultLoginDelegate
     private data class PendingUpload(val session: GeckoSession, val prompt: GeckoSession.PromptDelegate.FilePrompt,
-        val output: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>, val origin: String?, val epoch: Long)
+        val output: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>, val origin: String?, val epoch: Long,
+        val profileKey: String, val privateMode: Boolean, val privateSessionId: String?)
     private var pendingFile: PendingUpload? = null
+    private var preparingUpload: PendingUpload? = null
+    private var uploadPreparation: HomeUploadStore.Preparation? = null
+    private var uploadJob: Job? = null
     private var pendingAndroid: Pair<() -> Boolean, GeckoSession.PermissionDelegate.Callback>? = null
     private var pendingDownload: WebResponse? = null
     private var pendingDownloadName = ""
@@ -95,15 +100,14 @@ class MainActivity : FragmentActivity() {
     private val chooseFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val pending = pendingFile; pendingFile = null
         if (pending != null) {
-            val (session, prompt, output, origin, epoch) = pending
+            val prompt = pending.prompt; val output = pending.output
             if (!prompt.isComplete) {
                 val uris = mutableListOf<Uri>()
                 if (result.resultCode == RESULT_OK) {
                     result.data?.clipData?.let { clip -> for (i in 0 until clip.itemCount) uris.add(clip.getItemAt(i).uri) }
                     result.data?.data?.let { if (it !in uris) uris.add(it) }
                 }
-                if (uris.isNotEmpty() && controller.activeSession === session && controller.documentEpoch == epoch && HomeUrls.origin(home.current?.url.orEmpty()) == origin)
-                    output.complete(prompt.confirm(this, uris.toTypedArray()))
+                if (uris.isNotEmpty() && validUpload(pending)) prepareUpload(pending, uris)
                 else output.complete(prompt.dismiss())
             }
         }
@@ -112,10 +116,9 @@ class MainActivity : FragmentActivity() {
         val response = pendingDownload; pendingDownload = null
         val uri = result.data?.data
         if (response != null) {
-            if (result.resultCode != RESULT_OK || uri == null || pendingDownloadProfile != home.profileKey || pendingDownloadPrivate != home.privateMode ||
+            if (result.resultCode != RESULT_OK || uri == null || uri.scheme != "content" || !accountReady || startupLocked || pendingDownloadProfile != home.profileKey || pendingDownloadPrivate != home.privateMode ||
                 (pendingDownloadPrivate && pendingDownloadSession != controller.privateSessionId)) {
                 response.body?.close()
-                if (result.resultCode == RESULT_OK && uri != null) runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }
             } else writeDownload(response, uri, pendingDownloadName, pendingDownloadProfile, pendingDownloadPrivate, pendingDownloadSession)
         }
     }
@@ -129,6 +132,7 @@ class MainActivity : FragmentActivity() {
         account = HomeAccountRepository(this)
         controller = HomeController(this, home)
         controller.onPrivacyChanged = ::privacyChanged
+        controller.onDocumentChanged = ::cancelStaleUpload
         controller.onNotice = ::notify
         vault = LocalPasswordVault(this, home.profileKey)
         loginDelegate = VaultLoginDelegate(this, lifecycleScope, { requireNotNull(vault) }, { controller.activeSession },
@@ -153,6 +157,7 @@ class MainActivity : FragmentActivity() {
     /** An expired historical certificate identifies recovery data; it never opens cookies/windows. */
     suspend fun restoreHome(retry: Boolean = false) {
         accountReady = false; startupLocked = true; restorationError = null
+        cancelStaleUpload()
         vault?.lock(); syncEngine?.pause(); syncEngine = null
         try {
             val restored = if (retry) account.refresh() else account.initialize()
@@ -217,7 +222,8 @@ class MainActivity : FragmentActivity() {
         // A blocking HTTPS response from this Activity must not revive a signed-out replacement.
         if (::account.isInitialized) account.setPrivateMode(true)
         pendingDownload?.body?.close(); pendingDownload = null
-        pendingFile?.let { (_, prompt, result) -> if (!prompt.isComplete) result.complete(prompt.dismiss()) }
+        uploadPreparation?.cancel(); uploadJob?.cancel()
+        pendingFile?.let { if (!it.prompt.isComplete) it.output.complete(it.prompt.dismiss()) }
         pendingAndroid?.second?.reject(); pendingAndroid = null
         jobs.values.forEach { it.cancel() }
         vault?.lock()
@@ -225,6 +231,7 @@ class MainActivity : FragmentActivity() {
         super.onDestroy()
     }
     fun privacyChanged() {
+        cancelStaleUpload()
         account.setPrivateMode(home.privateMode)
         if (home.privateMode) { vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         else { syncEngine?.resume(); window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
@@ -357,7 +364,7 @@ class MainActivity : FragmentActivity() {
         } catch (_: Exception) { notify(home.text("У этого приложения некорректный адрес установки", "This app has an invalid installation address")) }
     }
     private fun selectUpload(session: GeckoSession, prompt: GeckoSession.PromptDelegate.FilePrompt, result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>) {
-        if (pendingFile != null || prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.FOLDER) { result.complete(prompt.dismiss()); return }
+        if (!accountReady || startupLocked || pendingFile != null || preparingUpload != null || prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.FOLDER) { result.complete(prompt.dismiss()); return }
         val types = prompt.mimeTypes.orEmpty().mapNotNull { raw ->
             if (raw.startsWith('.')) MimeTypeMap.getSingleton().getMimeTypeFromExtension(raw.removePrefix("."))
             else raw.takeIf { Regex("[a-zA-Z0-9.+-]+/[a-zA-Z0-9.*+-]+").matches(it) }
@@ -365,11 +372,55 @@ class MainActivity : FragmentActivity() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(if (types.size == 1) types[0] else "*/*")
             .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.MULTIPLE)
         if (types.size > 1) intent.putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
-        pendingFile = PendingUpload(session, prompt, result, HomeUrls.origin(home.current?.url.orEmpty()), controller.documentEpoch)
+        pendingFile = PendingUpload(session, prompt, result, HomeUrls.origin(home.current?.url.orEmpty()), controller.documentEpoch,
+            home.profileKey, home.privateMode, if (home.privateMode) controller.privateSessionId else null)
         try { chooseFile.launch(intent) } catch (_: Exception) { pendingFile = null; result.complete(prompt.dismiss()) }
     }
+    private fun validUpload(pending: PendingUpload) = !isFinishing && !isDestroyed && accountReady && !startupLocked &&
+        controller.activeSession === pending.session && controller.documentEpoch == pending.epoch &&
+        home.profileKey == pending.profileKey && home.privateMode == pending.privateMode &&
+        (!pending.privateMode || controller.privateSessionId == pending.privateSessionId) &&
+        HomeUrls.origin(home.current?.url.orEmpty()) == pending.origin
+    private fun cancelStaleUpload() {
+        preparingUpload?.let { if (!validUpload(it)) { uploadPreparation?.cancel(); uploadJob?.cancel() } }
+    }
+    private fun prepareUpload(pending: PendingUpload, selected: List<Uri>) {
+        val store = (application as HomeApplication).uploads
+        val preparation = HomeUploadStore.Preparation()
+        preparingUpload = pending
+        uploadPreparation = preparation
+        uploadJob = lifecycleScope.launch {
+            var prepared: HomeUploadStore.PreparedFiles? = null
+            try {
+                val batch = store.prepare(selected, pending.privateMode, preparation)
+                prepared = batch
+                if (!pending.prompt.isComplete) {
+                    if (validUpload(pending)) {
+                        val response = pending.prompt.confirm(this@MainActivity, batch.uris)
+                        store.retain(pending.session, batch)
+                        prepared = null // Gecko may read the selected File much later.
+                        pending.output.complete(response)
+                    } else pending.output.complete(pending.prompt.dismiss())
+                }
+            } catch (cancelled: CancellationException) {
+                if (!pending.prompt.isComplete) pending.output.complete(pending.prompt.dismiss())
+                throw cancelled
+            } catch (error: Exception) {
+                if (!pending.prompt.isComplete) pending.output.complete(pending.prompt.dismiss())
+                if (validUpload(pending)) notify(if (error is HomeUploadStore.SelectionTooLarge)
+                    home.text("Для выбранных файлов не хватает временного места или их общий размер превышает 2 ГБ.", "The selected files exceed the available temporary space or the 2 GB selection limit.")
+                    else home.text("Не удалось прочитать выбранные файлы. Выбери их снова.", "The selected files could not be read. Please choose them again."))
+            } finally {
+                prepared?.let(store::discard)
+                preparation.cancel()
+                if (uploadPreparation === preparation) {
+                    preparingUpload = null; uploadPreparation = null; uploadJob = null
+                }
+            }
+        }
+    }
     private fun requestDownload(session: GeckoSession, response: WebResponse) {
-        if (pendingDownload != null || controller.activeSession !== session || response.body == null) { response.body?.close(); return }
+        if (!accountReady || startupLocked || pendingDownload != null || controller.activeSession !== session || response.body == null) { response.body?.close(); return }
         val disposition = response.headers.entries.firstOrNull { it.key.equals("content-disposition", true) }?.value
         val mime = response.headers.entries.firstOrNull { it.key.equals("content-type", true) }?.value?.substringBefore(';') ?: "application/octet-stream"
         val name = URLUtil.guessFileName(response.uri, disposition, mime).replace(Regex("[\\\\/\\u0000-\\u001f]"), "_").take(180).ifBlank { "download" }
@@ -380,6 +431,7 @@ class MainActivity : FragmentActivity() {
         catch (_: Exception) { response.body?.close(); pendingDownload = null; notify(home.text("Не удалось выбрать место сохранения", "Could not choose a save location")) }
     }
     private fun writeDownload(response: WebResponse, uri: Uri, name: String, profileKey: String, privateMode: Boolean, privateSessionId: String?) {
+        if (uri.scheme != "content") { response.body?.close(); return }
         val key = UUID.randomUUID().toString(); val index = downloads.size
         downloads = downloads + HomeDownload(name, uri = uri, profileKey = profileKey, privateMode = privateMode, privateSessionId = privateSessionId)
         jobs[key] = lifecycleScope.launch {

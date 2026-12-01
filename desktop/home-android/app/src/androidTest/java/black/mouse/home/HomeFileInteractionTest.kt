@@ -9,7 +9,10 @@ import android.os.SystemClock
 import android.provider.DocumentsContract
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.json.JSONObject
@@ -28,6 +31,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.URLDecoder
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -79,6 +83,21 @@ class HomeFileInteractionTest {
         val item = device.wait(Until.findObject(By.res(tag)), 15000) ?: error("Native Home control missing: $tag")
         item.click()
     }
+    private fun resumedActivity(): MainActivity? = ActivityLifecycleMonitorRegistry.getInstance()
+        .getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().singleOrNull()
+    private fun closeWindow(id: String) {
+        clickTag("home_windows")
+        val tag = "close_window_$id"
+        for (attempt in 0 until 12) {
+            if (device.hasObject(By.res(tag))) break
+            val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
+                ?: error("Visible window list must be scrollable to the owning window")
+            list.scroll(Direction.DOWN, 0.8f)
+            device.waitForIdle(1000)
+        }
+        clickTag(tag)
+        device.pressBack()
+    }
     private fun selectedDocument(action: String, file: File, write: Boolean): Instrumentation.ActivityMonitor {
         val uri = DocumentsContract.buildDocumentUri(AUTHORITY, "web-fixture/${file.name}")
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or if (write) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0
@@ -106,14 +125,25 @@ class HomeFileInteractionTest {
     }
 
     @Test fun test01WebFileInputUploadsTheSelectedSAFBytes() {
-        val source = File(providerRoot, "mouse-home-web-upload-654.bin")
+        val source = File(providerRoot, "mouse-home-файл-654.bin")
         val expected = ByteArray(1024 * 1024 + 37) { ((it * 19 + 23) % 251).toByte() }
         source.writeBytes(expected)
         openPage("/upload-page", "Mouse file upload fixture")
+        val uploadRoot = File(target.cacheDir, "web-uploads")
+        val priorCopies = uploadRoot.walkTopDown().filter { it.isFile }.map { it.canonicalPath }.toSet()
+        var owningWindow = ""
+        instrumentation.runOnMainSync { owningWindow = requireNotNull(resumedActivity()).home.activeWindowId }
         val selection = selectedDocument(Intent.ACTION_OPEN_DOCUMENT, source, false)
         clickText("Choose fixture file")
         assertTrue("Gecko receives the selected document's filename", device.wait(Until.hasObject(By.textContains("Selected ${source.name}")), 20000))
         removeSelection(selection)
+        val staged = requireNotNull(uploadRoot.walkTopDown().filter {
+            it.isFile && it.name == source.name && it.canonicalPath !in priorCopies
+        }.singleOrNull()) { "One private copy must back the selected SAF document" }
+        // A File input remains usable when the owner submits later, after the picker closes.
+        SystemClock.sleep(1200)
+        assertTrue("Selected files must outlive their picker prompt", staged.isFile)
+        assertArrayEquals(expected, staged.readBytes())
         clickText("Send selected file")
         eventually("The server must receive the actual uploaded file") { fixture.uploaded.get() != null && fixture.uploadCount.get() == 1 }
         assertArrayEquals(expected, fixture.uploaded.get())
@@ -123,6 +153,10 @@ class HomeFileInteractionTest {
         capture("web-file-input-saf-upload", JSONObject().put("bytes", expected.size).put("sha256", hash(expected))
             .put("serverSha256", hash(requireNotNull(fixture.uploaded.get()))).put("requests", fixture.uploadCount.get())
             .put("selection", "explicit SAF document via instrumentation activity result"))
+        closeWindow(owningWindow)
+        eventually("Closing the owning window must delete its upload copy") { !staged.exists() }
+        assertTrue("The original selected document must remain on the device", source.isFile)
+        assertArrayEquals(expected, source.readBytes())
     }
 
     @Test fun test02CookieAuthenticatedDownloadUsesTheOriginalResponse() {
@@ -202,10 +236,10 @@ class HomeFileInteractionTest {
                     <script>
                     const file=document.getElementById('file');
                     file.addEventListener('change',()=>document.getElementById('selected').textContent='Selected '+file.files[0].name);
-                    async function upload(){const f=file.files[0];const response=await fetch('/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Fixture-Name':f.name},body:await f.arrayBuffer()});document.getElementById('result').textContent=response.ok?'Upload finished':'Upload rejected';}
+                    async function upload(){const f=file.files[0];const response=await fetch('/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Fixture-Name':encodeURIComponent(f.name)},body:await f.arrayBuffer()});document.getElementById('result').textContent=response.ok?'Upload finished':'Upload rejected';}
                     </script>
                 """.trimIndent()).toByteArray(Charsets.UTF_8)
-                "/upload" -> { check(request[0] == "POST"); uploaded.set(body(input, headers)); uploadedName.set(headers["x-fixture-name"]); uploadCount.incrementAndGet(); "ok".toByteArray() }
+                "/upload" -> { check(request[0] == "POST"); uploaded.set(body(input, headers)); uploadedName.set(URLDecoder.decode(headers["x-fixture-name"].orEmpty(), "UTF-8")); uploadCount.incrementAndGet(); "ok".toByteArray() }
                 "/download-page" -> {
                     extra = "Set-Cookie: mouse_file_auth=$cookie; HttpOnly; SameSite=Lax; Path=/\r\n"
                     page("Mouse file download fixture", "<a href='/protected-download' download='mouse-home-web-download-654.bin'>Download fixture file</a>").toByteArray(Charsets.UTF_8)

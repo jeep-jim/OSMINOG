@@ -27,6 +27,7 @@ data class PageStatus(val back: Boolean = false, val forward: Boolean = false, v
 class HomeController(private val activity: Activity, val state: HomeState) {
     val runtime = (activity.application as HomeApplication).runtime
     val filter = (activity.application as HomeApplication).filters
+    private val uploads = (activity.application as HomeApplication).uploads
     val sessions = linkedMapOf<String, GeckoSession>()
     val status = mutableStateMapOf<String, PageStatus>()
     val manifests = mutableStateMapOf<String, JSONObject>()
@@ -49,6 +50,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     var onContextMenu: ((GeckoSession, GeckoSession.ContentDelegate.ContextElement) -> Unit)? = null
     var onExternalLink: ((String) -> Unit)? = null
     var onPrivacyChanged: (() -> Unit)? = null
+    var onDocumentChanged: (() -> Unit)? = null
     var onNotice: ((String) -> Unit)? = null
     val currentStatus get() = status[state.activeWindowId] ?: PageStatus()
     init { filter.setProfile(state.profileKey) }
@@ -96,7 +98,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         state.updateWindow(id) { it.copy(url = url, title = "") }
         manifests.remove(id)
         status[id] = PageStatus(loading = url != HomeUrls.START)
-        if (url == HomeUrls.START) { sessions.remove(id)?.close(); activeSession = null; fullScreen = false; return }
+        if (url == HomeUrls.START) { sessions.remove(id)?.let(::closeSession); activeSession = null; fullScreen = false; return }
         if (!ready) return
         val w = state.current ?: return
         val session = sessions[id] ?: create(w, true)
@@ -109,11 +111,11 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         state.selectRoom(id); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun close(id: String) {
-        sessions.remove(id)?.close(); status.remove(id); manifests.remove(id)
+        sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id)
         state.closeWindow(id); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun closePrivate() {
-        state.windows.filter { it.privateMode }.map { it.id }.forEach { id -> sessions.remove(id)?.close(); status.remove(id); manifests.remove(id) }
+        state.windows.filter { it.privateMode }.map { it.id }.forEach { id -> sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id) }
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
         state.endPrivate(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
@@ -122,7 +124,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (disposed) return
         val closing = sessions.values.toList()
         sessions.clear(); activeSession = null; status.clear(); manifests.clear()
-        closing.forEach { it.close() }
+        closing.forEach(::closeSession)
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
         state.switchProfile(key); filter.setProfile(state.profileKey); filter.setEnabled(state.blockAds); documentEpoch++; onPrivacyChanged?.invoke(); activate()
@@ -143,7 +145,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         disposed = true
         val closing = sessions.values.toList()
         state.persist(); sessions.clear(); activeSession = null
-        closing.forEach { it.close() }
+        closing.forEach(::closeSession)
         runtime.storageController.clearDataForSessionContext(privateContext)
     }
     private fun create(w: HomeWindow, openNow: Boolean): GeckoSession {
@@ -188,7 +190,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             }
         }
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
-            override fun onPageStart(s: GeckoSession, url: String) { if (!owns(s)) return; if (state.activeWindowId == w.id) documentEpoch++; update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) } }
+            override fun onPageStart(s: GeckoSession, url: String) { if (!owns(s)) return; if (state.activeWindowId == w.id) { documentEpoch++; onDocumentChanged?.invoke() }; update(w.id) { it.copy(loading = true, progress = 0, error = null, secure = false) } }
             override fun onProgressChange(s: GeckoSession, progress: Int) { if (owns(s)) update(w.id) { it.copy(progress = progress) } }
             override fun onPageStop(s: GeckoSession, success: Boolean) {
                 if (!owns(s)) return
@@ -214,9 +216,13 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         return session
     }
     private fun broken(id: String) {
-        sessions.remove(id)
+        sessions.remove(id)?.let(uploads::release)
         update(id) { it.copy(loading = false, error = state.text("Окно было выгружено. Нажми «Повторить».", "This window was unloaded. Tap Retry.")) }
         if (state.activeWindowId == id) { activeSession = null; fullScreen = false }
+    }
+    private fun closeSession(session: GeckoSession) {
+        session.close()
+        uploads.release(session)
     }
     fun retry() {
         if (sessions[state.activeWindowId] == null) activate() else reload()

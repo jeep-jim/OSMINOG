@@ -215,10 +215,12 @@ class HomePermissions(
         val allow = GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW
         if (!active(session)) return GeckoResult.fromValue(deny)
         if (perm.permission == GeckoSession.PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE) return GeckoResult.fromValue(allow)
+        // Autoplay is an engine policy query, not microphone consent. Silent media is
+        // allowed; sound waits for the owner's ordinary play gesture without a modal.
+        if (perm.permission == GeckoSession.PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE) return GeckoResult.fromValue(deny)
         val label = when (perm.permission) {
             GeckoSession.PermissionDelegate.PERMISSION_GEOLOCATION -> state.text("доступ к местоположению", "location access")
             GeckoSession.PermissionDelegate.PERMISSION_DESKTOP_NOTIFICATION -> return GeckoResult.fromValue(deny)
-            GeckoSession.PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> state.text("воспроизведение со звуком", "audio playback")
             GeckoSession.PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> state.text("воспроизведение защищённых аудио и видео", "protected audio and video playback")
             GeckoSession.PermissionDelegate.PERMISSION_PERSISTENT_STORAGE -> state.text("хранение данных сайта на устройстве", "persistent storage on this device")
             GeckoSession.PermissionDelegate.PERMISSION_STORAGE_ACCESS -> state.text("использование данных для входа на этот сайт", "site data access for sign-in")
