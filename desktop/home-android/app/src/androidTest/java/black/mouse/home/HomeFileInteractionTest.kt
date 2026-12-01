@@ -231,7 +231,7 @@ class HomeFileInteractionTest {
                 "/upload-page" -> page("Mouse file upload fixture", """
                     <input id="file" type="file" accept="application/octet-stream" hidden>
                     <button onclick="document.getElementById('file').click()">Choose fixture file</button>
-                    <p id="selected">No file selected</p>
+                    <p id="selected" role="status" aria-live="polite">No file selected</p>
                     <button onclick="upload()">Send selected file</button><p id="result" role="status" aria-live="polite">Waiting for upload</p>
                     <script>
                     const file=document.getElementById('file');
