@@ -133,12 +133,15 @@ class SeoPage(HTMLParser):
         self.in_head = self.in_title = self.in_heading = False
         self.title = self.heading = ''
         self.descriptions, self.canonical, self.alternates = [], [], {}
+        self.home_downloads = []
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == 'html': self.html = attrs
         if tag == 'head': self.in_head = True
         if tag == 'title' and self.in_head: self.in_title = True
         if tag == 'h1': self.in_heading = True
+        if tag == 'a' and attrs.get('data-home-download') == 'android':
+            self.home_downloads.append(attrs)
         if not self.in_head: return
         if tag == 'meta' and attrs.get('name', '').lower() == 'description':
             self.descriptions.append(attrs.get('content', '').strip())
@@ -156,15 +159,23 @@ class SeoPage(HTMLParser):
     def handle_data(self, data):
         if self.in_title: self.title += data
         if self.in_heading: self.heading += data
+def verify_home_link(page):
+    if 'android' in expected_download_catalog:
+        item = expected_download_catalog['android']
+        assert len(page.home_downloads) == 1, 'Exactly one Android download card required'
+        link = page.home_downloads[0]
+        assert link.get('href') == item['url'] and link.get('download') == item['filename'], 'Android card must download the exact same-domain APK'
 homepage = SeoPage()
 homepage.feed(body.decode('utf-8'))
 assert homepage.canonical == [origin + '/ru/'], 'Homepage canonical must stay on Mouse'
+verify_home_link(homepage)
 for language, direction in (('ru', 'ltr'), ('en', 'ltr'), ('ar', 'rtl')):
     path = '/' + language + '/'
     page_body = read_public(path)
     assert page_body == (built_site / language / 'index.html').read_bytes(), 'Wrong localized HTML served'
     page = SeoPage()
     page.feed(page_body.decode('utf-8'))
+    verify_home_link(page)
     assert page.html.get('lang') == language and page.html.get('dir') == direction
     assert page.title.strip() and page.heading.strip(), 'Localized title and heading must exist without JavaScript'
     assert len(page.descriptions) == 1 and page.descriptions[0], 'Localized description missing'
@@ -182,18 +193,26 @@ if catalog_script.is_file():
     assert read_public('/downloads-current.js') == catalog_script.read_bytes(), 'Wrong download refresh script served'
 print('MOUSE_DOWNLOAD_CATALOG_VERIFIED platforms=3 version=' + download_manifest['version'])
 
-def verify_download_headers(response):
+def verify_download_headers(response, item):
     assert response.headers.get('Location') is None, 'Download must not redirect'
     headers = '\n'.join(name + ': ' + value for name, value in response.headers.items()).lower()
     # Reject repository/upstream URLs in every response header.
     assert not re.search(r'(?:https?:)?//[^\s]*(?:github\.com|githubusercontent\.com)', headers), 'Upstream URL in download headers'
+    if item['filename'].endswith('-Android.apk'):
+        assert response.headers.get_content_type() in ('application/vnd.android.package-archive', 'application/octet-stream'), 'APK must have a binary Android download MIME type'
+        assert response.headers.get('Content-Encoding', 'identity').lower() == 'identity', 'APK bytes must not be transformed'
+        # Android uses nginx's existing current/ static route. That route may
+        # omit Content-Disposition and inherits no-cache; the verified HTML
+        # anchor supplies the download filename. Desktop alias policy is intact.
+        disposition = response.headers.get('Content-Disposition')
+        assert disposition is None or re.match(r'^attachment(?:\s*;|\s*$)', disposition, re.I), 'Unexpected Android download disposition'
 for item in installers:
     path = '/downloads/' + item['filename']
     assert path.encode() in body, 'Download link missing from public page'
     url = 'https://mouse.black' + path
     with direct.open(urllib.request.Request(url, method='HEAD'), timeout=30) as response:
         assert response.status == 200 and response.url == url
-        verify_download_headers(response)
+        verify_download_headers(response, item)
         assert int(response.headers['Content-Length']) == item['size']
     # Verify the bytes actually served by Mouse, not only the advertised size.
     digest = hashlib.sha256()
@@ -201,7 +220,7 @@ for item in installers:
     prefix = b''
     with direct.open(url, timeout=30) as response:
         assert response.status == 200 and response.url == url
-        verify_download_headers(response)
+        verify_download_headers(response, item)
         assert int(response.headers['Content-Length']) == item['size']
         while True:
             block = response.read(min(1024 * 1024, item['size'] - received + 1))
@@ -217,8 +236,8 @@ for item in installers:
     request = urllib.request.Request(url, headers={'Range': 'bytes=0-15'})
     with direct.open(request, timeout=30) as response:
         assert response.status == 206 and response.url == url
-        verify_download_headers(response)
+        verify_download_headers(response, item)
         assert response.headers['Content-Range'] == 'bytes 0-15/' + str(item['size'])
         assert response.read(17) == prefix, 'Range response must contain the verified installer bytes'
     print('MOUSE_DIRECT_DOWNLOAD_VERIFIED ' + item['filename'] + ' sha256=' + item['sha256'])
-print('MOUSE_PAGES_LIVE_VERIFIED sitemap_languages=72 sampled_languages=3 downloads_sha256=3')
+print('MOUSE_PAGES_LIVE_VERIFIED sitemap_languages=72 sampled_languages=3 downloads_sha256=' + str(len(installers)))

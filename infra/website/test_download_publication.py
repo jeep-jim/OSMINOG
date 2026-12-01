@@ -26,8 +26,9 @@ source = DEPLOY.read_text().split("<<'PY'\n", 1)[1].rsplit('\nPY', 1)[0]
 with patch.object(sys, 'argv', ['deploy', '--isolated-test']):
     DEPLOY_NS = {}
     exec(source.split("if mode == '--validate-downloads':", 1)[0], DEPLOY_NS)
-install_definition = source.split('def install_release(root):', 1)[1].split('\nown_root =', 1)[0]
-exec('def install_release(root):' + install_definition, DEPLOY_NS)
+deploy_ast = ast.parse(source)
+install_definition = next(node for node in deploy_ast.body if isinstance(node, ast.FunctionDef) and node.name == 'install_release')
+exec(compile(ast.Module(body=[install_definition], type_ignores=[]), str(DEPLOY), 'exec'), DEPLOY_NS)
 bootstrap_blocks = re.findall(r"<<'PY'\n(.*?)\nPY", BOOTSTRAP.read_text(), re.S)
 BOOTSTRAP_PARSE = bootstrap_blocks[1].split('\nreserve =', 1)[0]
 verify_ast = ast.parse(VERIFY.read_text())
@@ -46,6 +47,12 @@ def mixed():
     return {'version': '6.0.37', 'files': [item('6.0.37', 'mac-arm64.dmg'), item('6.0.36', 'Windows-x64.exe'), item('6.0.35', 'Linux-x64.AppImage')]}
 
 
+def home_item(content):
+    name = 'Mouse-Home-6.0.54-Android.apk'
+    return {'filename': name, 'url': 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.54/' + name,
+            'size': len(content), 'sha256': hashlib.sha256(content).hexdigest()}
+
+
 def catalog(manifest):
     platforms = [('mac-arm64.dmg', 'macos'), ('Windows-x64.exe', 'windows'), ('Linux-x64.AppImage', 'linux')]
     files = []
@@ -53,7 +60,13 @@ def catalog(manifest):
         suffix, platform = next((suffix, platform) for suffix, platform in platforms if entry['filename'].endswith('-' + suffix))
         version = entry['filename'][len('Mouse-Browser-'):-(len(suffix) + 1)]
         files.append({'platform': platform, 'version': version, 'filename': entry['filename'], 'url': '/downloads/' + entry['filename'], 'size': entry['size'], 'sha256': entry['sha256']})
-    return {'schema': 1, 'version': manifest['version'], 'files': files}
+    result = {'schema': 1, 'version': manifest['version'], 'files': files}
+    if 'android' in manifest:
+        entry = manifest['android']
+        version = entry['filename'][len('Mouse-Home-'):-len('-Android.apk')]
+        result['android'] = {'platform': 'android', 'version': version, 'filename': entry['filename'],
+                             'url': '/downloads/' + entry['filename'], 'size': entry['size'], 'sha256': entry['sha256']}
+    return result
 
 
 class ManifestAndPublication(unittest.TestCase):
@@ -176,10 +189,13 @@ class Response(io.BytesIO):
 
 
 class PublicGate(unittest.TestCase):
-    def run_gate(self, *, wrong_catalog=False, upstream_header=False):
+    def run_gate(self, *, wrong_catalog=False, upstream_header=False, android=False, android_mime='application/vnd.android.package-archive'):
         with tempfile.TemporaryDirectory(prefix='mouse-live-gate-') as directory:
             root = Path(directory); site = root / 'site'; site.mkdir()
             manifest = mixed()
+            content = b'installer bytes used only in isolated regression'
+            if android:
+                manifest['android'] = home_item(content)
             private_path = root / 'manifest.json'; private_path.write_text(json.dumps(manifest))
             public = catalog(manifest)
             if wrong_catalog: public['files'][0]['sha256'] = '0' * 64
@@ -189,6 +205,9 @@ class PublicGate(unittest.TestCase):
             links = ''.join('<link rel="alternate" hreflang="' + ('tl' if code == 'fil' else code) + '" href="https://mouse.black/' + code + '/">' for code in languages)
             links += '<link rel="alternate" hreflang="x-default" href="https://mouse.black/">'
             downloads = ''.join('<a href="/downloads/' + entry['filename'] + '">Download</a>' for entry in manifest['files'])
+            if android:
+                name = manifest['android']['filename']
+                downloads += '<a data-home-download="android" href="/downloads/' + name + '" download="' + name + '">Mouse Home · Android</a>'
             def html(language):
                 direction = 'rtl' if language == 'ar' else 'ltr'
                 return '<html lang="' + language + '" dir="' + direction + '"><head><title>Mouse</title><meta name="description" content="Mouse Browser"><link rel="canonical" href="https://mouse.black/' + language + '/">' + links + '</head><body><h1>Mouse Browser</h1>' + downloads + '</body></html>'
@@ -200,7 +219,6 @@ class PublicGate(unittest.TestCase):
             identity = 'b' * 40
             marker = {'release': hashlib.sha256(('mouse.black/site/' + identity).encode()).hexdigest(), 'domain': 'mouse.black'}
             (site / 'release.json').write_text(json.dumps(marker))
-            content = b'installer bytes used only in isolated regression'
             counts = {'head': 0, 'full': 0, 'range': 0}
             class Opener:
                 def open(self, request, timeout):
@@ -210,13 +228,18 @@ class PublicGate(unittest.TestCase):
                     path = urlsplit(url).path
                     if path.startswith('/downloads/'):
                         headers = {'Content_Length': len(content), 'Content_Type': 'application/octet-stream'}
+                        if path.endswith('-Android.apk'):
+                            # The generic nginx static route has no attachment
+                            # header and inherits the site's no-cache policy.
+                            headers.update(Content_Type=android_mime, Cache_Control='no-cache')
                         if upstream_header: headers['Location'] = 'https://github.com/jeep-jim/OSMINOG-Releases'
                         if not isinstance(request, str) and request.get_method() == 'HEAD':
                             counts['head'] += 1
                             return Response(url, 200, **headers)
                         if not isinstance(request, str) and request.get_header('Range'):
                             counts['range'] += 1
-                            return Response(url, 206, content[:16], Content_Range='bytes 0-15/' + str(len(content)), Content_Length=16)
+                            headers.update(Content_Range='bytes 0-15/' + str(len(content)), Content_Length=16)
+                            return Response(url, 206, content[:16], **headers)
                         counts['full'] += 1
                         return Response(url, 200, content, **headers)
                     file = site / (path.lstrip('/') + ('index.html' if path.endswith('/') else ''))
@@ -224,7 +247,8 @@ class PublicGate(unittest.TestCase):
             output = io.StringIO()
             with patch.object(sys, 'argv', [str(VERIFY), '--site', str(site), '--release', identity, '--downloads', str(private_path)]), patch('urllib.request.build_opener', return_value=Opener()), redirect_stdout(output):
                 runpy.run_path(str(VERIFY), run_name='__main__')
-            self.assertEqual(counts, {'head': 3, 'full': 3, 'range': 3})
+            count = 4 if android else 3
+            self.assertEqual(counts, {'head': count, 'full': count, 'range': count})
             self.assertIn('MOUSE_DOWNLOAD_CATALOG_VERIFIED platforms=3 version=6.0.37', output.getvalue())
             self.assertIn('MOUSE_PAGES_LIVE_VERIFIED', output.getvalue())
 
@@ -238,6 +262,14 @@ class PublicGate(unittest.TestCase):
     def test_upstream_download_redirect_is_rejected(self):
         with self.assertRaisesRegex(AssertionError, 'must not redirect'):
             self.run_gate(upstream_header=True)
+
+    def test_android_static_route_without_attachment_still_verifies_all_bytes(self):
+        self.run_gate(android=True)
+        self.run_gate(android=True, android_mime='application/octet-stream')
+
+    def test_android_html_response_is_rejected(self):
+        with self.assertRaisesRegex(AssertionError, 'MIME type'):
+            self.run_gate(android=True, android_mime='text/html')
 
 
 if __name__ == '__main__':
