@@ -31,6 +31,24 @@ def validate_badging(report):
     assert len(launch) == 1 and re.match(r"launchable-activity:\s+name='black\.mouse\.home\.MainActivity'(?:\s|$)", launch[0]), 'Wrong launcher activity'
 
 
+def validate_native_abis(names, report):
+    """Every advertised native architecture must carry the actual Gecko engine."""
+    expected = {'arm64-v8a', 'armeabi-v7a', 'x86_64'}
+    native_paths = [path for path in names if path.startswith('lib/') and path.endswith('.so')]
+    assert all(re.fullmatch(r'lib/[^/]+/[^/]+\.so', path) for path in native_paths), 'Invalid native library path'
+    native = {path.split('/')[1] for path in native_paths}
+    engine = {path.split('/')[1] for path in native_paths if path.endswith('/libxul.so')}
+    records = [line.strip() for line in report.splitlines() if line.strip().startswith('native-code:')]
+    assert len(records) == 1, 'Exactly one native-code record required'
+    assert re.fullmatch(r"native-code:\s*(?:'[a-z0-9_-]+'\s*)+", records[0]), 'Malformed native-code record'
+    values = re.findall(r"'([a-z0-9_-]+)'", records[0])
+    assert len(values) == len(set(values)), 'Ambiguous native-code record'
+    advertised = set(values)
+    assert native == engine == advertised == expected, (
+        f'Native ABI mismatch: libraries={sorted(native)}, Gecko={sorted(engine)}, advertised={sorted(advertised)}')
+    return sorted(engine)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', type=Path, required=True)
@@ -44,7 +62,7 @@ def main():
     assert 1024 * 1024 < size < 512 * 1024 * 1024, f'Unexpected Android download size: {size} bytes'
     aapt = args.sdk / 'build-tools/36.0.0/aapt2'
     report = subprocess.check_output([str(aapt), 'dump', 'badging', str(apk)], text=True)
-    diagnostic_prefixes = ('package:', 'sdkVersion:', 'minSdkVersion:', 'targetSdkVersion:', 'application-debuggable', 'launchable-activity:')
+    diagnostic_prefixes = ('package:', 'sdkVersion:', 'minSdkVersion:', 'targetSdkVersion:', 'application-debuggable', 'launchable-activity:', 'native-code:')
     diagnostics = [line.strip()[:300] for line in report.splitlines() if line.strip().startswith(diagnostic_prefixes)]
     print(json.dumps({'apkManifest': diagnostics[:12], 'badgingSha256': hashlib.sha256(report.encode()).hexdigest()}), flush=True)
     validate_badging(report)
@@ -57,8 +75,7 @@ def main():
         assert len(names) == len(set(names))
         for path in ('AndroidManifest.xml', 'classes.dex', *required):
             assert path in names, path
-        abis = sorted({path.split('/')[1] for path in names if path.startswith('lib/') and path.endswith('/libxul.so')})
-        assert 'arm64-v8a' in abis and 'x86_64' in abis, abis
+        abis = validate_native_abis(names, report)
         filters = {path: hashlib.sha256(archive.read(path)).hexdigest() for path in required}
         assert not any(path.endswith(('.jks', '.keystore', '.p12')) for path in names)
     args.output.mkdir(parents=True, exist_ok=True)
