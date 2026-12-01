@@ -85,7 +85,7 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: python3 -B tools/mouse654-android-native.py --apks "$RUNNER_TEMP/mouse-home54-apks" --output "$RUNNER_TEMP/mouse-home54-native"
       - uses: actions/upload-artifact@v4
         if: always()

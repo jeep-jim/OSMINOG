@@ -12,11 +12,68 @@ import subprocess
 import tempfile
 import time
 import urllib.parse
+import xml.etree.ElementTree as ET
 
 
 def command(*arguments, timeout=120, check=True):
     return subprocess.run(arguments, check=check, timeout=timeout, text=True,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+
+def prepare_emulator(output):
+    """Require a responsive owned AVD before interpreting app test results."""
+    assert command('adb', 'shell', 'getprop', 'sys.boot_completed').stdout.strip() == '1'
+    command('adb', 'shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
+    command('adb', 'shell', 'wm', 'dismiss-keyguard')
+    (output / 'boot-logcat.txt').write_text(command('adb', 'logcat', '-d', '-b', 'all', timeout=30).stdout)
+    (output / 'boot-last-anr.txt').write_text(command('adb', 'shell', 'dumpsys', 'activity', 'lastanr', timeout=30).stdout)
+    home = command('adb', 'shell', 'cmd', 'package', 'resolve-activity', '--brief',
+                   '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME').stdout
+    assert re.search(r'^com\.android\.launcher3/[^\s]+$', home, re.M), home
+    recovered = False
+    healthy = 0
+    for index in range(4):
+        command('adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse54-boot.xml', timeout=30)
+        xml = command('adb', 'shell', 'cat', '/sdcard/mouse54-boot.xml').stdout
+        (output / f'boot-window-{index}.xml').write_text(xml)
+        nodes = list(ET.fromstring(xml).iter('node'))
+        titles = [n.get('text') for n in nodes if n.get('resource-id') == 'android:id/alertTitle']
+        close = [n for n in nodes if n.get('resource-id') == 'android:id/aerr_close']
+        if titles:
+            # The API35 launcher can ANR during first boot. Preserve evidence,
+            # close that exact observed boot dialog once, never an app failure.
+            assert titles == ["Quickstep isn't responding"] and len(close) == 1 and not recovered, titles
+            capture = subprocess.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=30)
+            assert capture.startswith(b'\x89PNG\r\n\x1a\n')
+            (output / 'boot-launcher-anr.png').write_bytes(capture)
+            bounds = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', close[0].get('bounds', ''))
+            assert bounds
+            x1, y1, x2, y2 = map(int, bounds.groups())
+            command('adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+            command('adb', 'shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN',
+                    '-c', 'android.intent.category.HOME', timeout=45)
+            recovered = True
+            healthy = 0
+        else:
+            assert not close and not any(n.get('package') == 'android' for n in nodes), 'Unexpected system dialog before tests'
+            assert any(n.get('package') == 'com.android.launcher3' for n in nodes), 'Launcher is not visibly ready'
+            healthy += 1
+            if healthy == 2:
+                (output / 'emulator-ready.json').write_text(json.dumps({'responsiveDumps': 2, 'bootLauncherRecovered': recovered}) + '\n')
+                return
+        time.sleep(1)
+    raise AssertionError('Emulator did not become responsive before app testing')
+
+
+def instrument_group(output, package, class_name, file_name, expected, minimum=False):
+    result = command('adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class', class_name,
+                     package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=1000, check=False)
+    (output / file_name).write_text(result.stdout)
+    match = re.search(r'OK \((\d+) tests?\)', result.stdout)
+    count = int(match.group(1)) if match else 0
+    assert result.returncode == 0 and (count >= expected if minimum else count == expected), result.stdout[-5000:]
+    assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', result.stdout)
+    return count
 
 
 def verify_flash(output, package):
@@ -83,28 +140,24 @@ def main():
                'run': os.environ.get('GITHUB_RUN_ID'), 'attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
                'physicalPhoneVerified': False, 'passed': False,
                'apkSha256': hashlib.sha256(application[0].read_bytes()).hexdigest()}
-    try:
-        command('adb', 'wait-for-device')
-        assert command('adb', 'shell', 'getprop', 'ro.kernel.qemu').stdout.strip() == '1', 'Native fixture requires an ephemeral emulator'
-        assert command('adb', 'shell', 'getprop', 'ro.build.version.sdk').stdout.strip() == '35'
-        command('adb', 'shell', 'settings', 'put', 'global', 'window_animation_scale', '0')
-        command('adb', 'shell', 'settings', 'put', 'global', 'transition_animation_scale', '0')
-        command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')
-        # Use the Pixel 6 AVD's own display geometry; post-boot overrides can
-        # clip SystemUI even while application insets are correct.
-        (args.output / 'device-display.txt').write_text(
-            command('adb', 'shell', 'wm', 'size').stdout + command('adb', 'shell', 'wm', 'density').stdout)
-        command('adb', 'install', '-r', '-t', str(application[0]))
-        command('adb', 'install', '-r', '-t', str(tests[0]))
-        command('adb', 'logcat', '-c')
-        result = command('adb', 'shell', 'am', 'instrument', '-w', '-r',
-                         '-e', 'class', 'black.mouse.home.HomeNativeTest',
-                         package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=1000, check=False)
-        (args.output / 'instrumentation.txt').write_text(result.stdout)
-        match = re.search(r'OK \((\d+) tests?\)', result.stdout)
-        assert result.returncode == 0 and match and int(match.group(1)) >= 6, result.stdout[-3000:]
-        assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', result.stdout)
-        receipt['instrumentedTests'] = int(match.group(1))
+    failures = []
+    def gate(name, operation):
+        try:
+            operation()
+            return True
+        except Exception as error:
+            failures.append(name)
+            # Keep independent classes running for complete diagnostics. A
+            # single failed gate still makes the entire native job fail.
+            (args.output / (name + '-failure.txt')).write_text(type(error).__name__ + ': ' + str(error)[-5000:] + '\n')
+            print('Native gate failed:', name, flush=True)
+            return False
+
+    def home_tests():
+        receipt['instrumentedTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeNativeTest',
+                                                       'instrumentation.txt', 6, minimum=True)
+
+    def process_restart():
         (args.output / 'screens').mkdir(exist_ok=True)
         command('adb', 'pull', '/sdcard/Android/data/' + package + '/files/home54-evidence', str(args.output / 'screens'))
         expectations = list((args.output / 'screens').rglob('restart-expectation.json'))
@@ -131,28 +184,48 @@ def main():
         receipt['normalWorkspaceSurvivesProcessDeath'] = True
         receipt['themeSurvivesProcessDeath'] = True
         receipt['processRestartVisible'] = True
+
+    def credential_tests():
         command('adb', 'shell', 'dpm', 'set-device-owner',
                 package + '/black.mouse.home.identity.CredentialFixtureAdmin')
-        credentials = command('adb', 'shell', 'am', 'instrument', '-w', '-r',
-                              '-e', 'class', 'black.mouse.home.identity.GeckoCredentialTest',
-                              package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=700, check=False)
-        (args.output / 'credential-instrumentation.txt').write_text(credentials.stdout)
-        credential_match = re.search(r'OK \((\d+) tests?\)', credentials.stdout)
-        assert credentials.returncode == 0 and credential_match and int(credential_match.group(1)) == 3, credentials.stdout[-5000:]
-        assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', credentials.stdout)
-        receipt['credentialTests'] = 3
+        receipt['credentialTests'] = instrument_group(args.output, package, 'black.mouse.home.identity.GeckoCredentialTest',
+                                                      'credential-instrumentation.txt', 3)
         receipt['credentialSaveFillVerified'] = True
-        web_files = command('adb', 'shell', 'am', 'instrument', '-w', '-r',
-                            '-e', 'class', 'black.mouse.home.HomeFileInteractionTest',
-                            package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=700, check=False)
-        (args.output / 'web-file-instrumentation.txt').write_text(web_files.stdout)
-        web_file_match = re.search(r'OK \((\d+) tests?\)', web_files.stdout)
-        assert web_files.returncode == 0 and web_file_match and int(web_file_match.group(1)) == 2, web_files.stdout[-5000:]
-        assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', web_files.stdout)
-        receipt['webFileTests'] = 2
+
+    def web_file_tests():
+        receipt['webFileTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeFileInteractionTest',
+                                                  'web-file-instrumentation.txt', 2)
         receipt['webFileInteractionsVerified'] = True
+
+    def flash_tests():
         receipt['flashNativeTests'] = verify_flash(args.output, package)
         receipt['directFlashVerified'] = True
+
+    try:
+        command('adb', 'wait-for-device')
+        assert command('adb', 'shell', 'getprop', 'ro.kernel.qemu').stdout.strip() == '1', 'Native fixture requires an ephemeral emulator'
+        assert command('adb', 'shell', 'getprop', 'ro.build.version.sdk').stdout.strip() == '35'
+        command('adb', 'shell', 'settings', 'put', 'global', 'window_animation_scale', '0')
+        command('adb', 'shell', 'settings', 'put', 'global', 'transition_animation_scale', '0')
+        command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')
+        # Use the Pixel 6 AVD's own display geometry; post-boot overrides can
+        # clip SystemUI even while application insets are correct.
+        (args.output / 'device-display.txt').write_text(
+            command('adb', 'shell', 'wm', 'size').stdout + command('adb', 'shell', 'wm', 'density').stdout)
+        prepare_emulator(args.output)
+        command('adb', 'install', '-r', '-t', str(application[0]))
+        command('adb', 'install', '-r', '-t', str(tests[0]))
+        command('adb', 'logcat', '-c')
+        launch = command('adb', 'shell', 'am', 'start', '-W', '-n', package + '/black.mouse.home.MainActivity')
+        (args.output / 'initial-launch.txt').write_text(launch.stdout)
+        assert 'Status: ok' in launch.stdout, launch.stdout
+        if gate('home', home_tests):
+            gate('process-restart', process_restart)
+        gate('credentials', credential_tests)
+        gate('web-files', web_file_tests)
+        gate('flash', flash_tests)
+        receipt['failedStages'] = failures
+        assert not failures, 'Native gates failed: ' + ', '.join(failures)
         receipt['passed'] = True
     finally:
         (args.output / 'screens').mkdir(exist_ok=True)
