@@ -64,6 +64,7 @@ class HomeNativeTest {
         val previous = resumedActivity()
         context.startActivity(Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
         eventually("A fresh real Home Activity must finish restoring its preserved profile") {
             val current = resumedActivity()
             current != null && current !== previous && current.accountReady && !current.startupLocked
@@ -132,6 +133,7 @@ class HomeNativeTest {
         waitText("Mouse fixture second page")
         press("home_back")
         waitText("Mouse fixture first page")
+        press("home_menu")
         press("home_forward")
         waitText("Mouse fixture second page")
         val before = fixture.count("/two")

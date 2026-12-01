@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package black.mouse.home.ui
 
 import android.content.Intent
@@ -13,11 +13,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +44,24 @@ import org.mozilla.geckoview.GeckoSession
     val s = activity.home; val c = activity.controller
     var find by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { c.back(); open(HomePanel.NONE) }, enabled = c.currentStatus.back, modifier = Modifier.testTag("menu_back")) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, s.text("Назад", "Back"), Modifier.size(22.dp))
+            }
+            IconButton(onClick = { c.forward(); open(HomePanel.NONE) }, enabled = c.currentStatus.forward, modifier = Modifier.testTag("home_forward")) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowForward, s.text("Вперёд", "Forward"), Modifier.size(22.dp))
+            }
+            IconButton(onClick = { c.reload(); open(HomePanel.NONE) }, modifier = Modifier.testTag("menu_reload")) {
+                Icon(Icons.Outlined.Refresh, s.text("Обновить", "Reload"), Modifier.size(22.dp))
+            }
+            IconButton(onClick = { c.open(HomeUrls.START); open(HomePanel.NONE) }, modifier = Modifier.testTag("home_start")) {
+                Icon(Icons.Outlined.Home, s.text("Домой", "Home"), Modifier.size(22.dp))
+            }
+            IconButton(onClick = { activity.shareCurrent(); open(HomePanel.NONE) }, enabled = HomeUrls.origin(s.current?.url.orEmpty()) != null, modifier = Modifier.testTag("menu_share")) {
+                Icon(Icons.Outlined.Share, s.text("Поделиться страницей", "Share page"), Modifier.size(21.dp))
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = { c.newWindow(false); open(HomePanel.NONE) }, Modifier.weight(1f).testTag("new_window")) {
                 Icon(Icons.Outlined.Add, null, Modifier.size(19.dp)); Spacer(Modifier.width(5.dp)); Text(s.text("Новое окно", "New window"), fontSize = 13.sp)
             }
@@ -53,7 +73,9 @@ import org.mozilla.geckoview.GeckoSession
         MenuAction(Icons.Outlined.BookmarkBorder, s.text("Избранное", "Bookmarks"), "home_bookmarks") { open(HomePanel.BOOKMARKS) }
         if (!s.privateMode) {
             MenuAction(Icons.Outlined.History, s.text("История", "History"), "home_history") { open(HomePanel.HISTORY) }
-            MenuAction(Icons.Outlined.Bolt, s.text("Флэш — передать или принять", "Flash — send or receive"), "home_flash") { open(HomePanel.NONE); activity.openFlash() }
+            MenuAction(Icons.Outlined.Bolt, s.text("Флэш", "Flash"), "home_flash") { open(HomePanel.NONE); activity.openFlash() }
+            MenuAction(Icons.Outlined.Devices, s.text("Порт — подключить телефон", "Port — connect your phone"), "home_port") { open(HomePanel.NONE); activity.openPort() }
+            MenuAction(Icons.Outlined.Apps, s.text("Приложения", "Apps"), "home_apps") { open(HomePanel.APPS) }
             MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
         }
         MenuAction(Icons.Outlined.Download, s.text("Загрузки", "Downloads"), "home_downloads") { open(HomePanel.DOWNLOADS) }
@@ -75,20 +97,29 @@ import org.mozilla.geckoview.GeckoSession
     val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
         SectionLabel(s.text("Оформление", "Appearance"))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("light" to s.text("Светлая", "Light"), "dark" to s.text("Тёмная", "Dark"), "system" to s.text("Система", "System")).forEach { (key, label) ->
                 FilterChip(selected = s.theme == key, onClick = { s.chooseTheme(key) }, label = { Text(label, fontSize = 13.sp) }, modifier = Modifier.testTag("theme_$key"))
             }
         }
         SectionLabel(s.text("Язык", "Language"))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = s.language == "ru", onClick = { s.chooseLanguage("ru") }, label = { Text("Русский") })
             FilterChip(selected = s.language == "en", onClick = { s.chooseLanguage("en") }, label = { Text("English") })
         }
         SectionLabel(s.text("Поиск", "Search"))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("google" to "Google", "yandex" to s.text("Яндекс", "Yandex"), "duckduckgo" to "DuckDuckGo", "bing" to "Bing").forEach { (key, label) ->
-                FilterChip(selected = s.searchEngine == key, onClick = { s.searchEngine = key; s.changed() }, label = { Text(label) })
+        var searchMenu by remember { mutableStateOf(false) }
+        val engines = listOf("google" to "Google", "yandex" to s.text("Яндекс", "Yandex"), "duckduckgo" to "DuckDuckGo", "bing" to "Bing")
+        Box(Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { searchMenu = true }, modifier = Modifier.fillMaxWidth().testTag("search_engine"), shape = RoundedCornerShape(12.dp)) {
+                Icon(Icons.Outlined.Search, null, Modifier.size(19.dp)); Spacer(Modifier.width(10.dp))
+                Text(engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google", Modifier.weight(1f))
+                Icon(Icons.Outlined.ExpandMore, null, Modifier.size(20.dp))
+            }
+            DropdownMenu(expanded = searchMenu, onDismissRequest = { searchMenu = false }) {
+                engines.forEach { (key, label) -> DropdownMenuItem(text = { Text(label) },
+                    leadingIcon = { if (s.searchEngine == key) Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)) },
+                    onClick = { s.searchEngine = key; s.changed(); searchMenu = false }) }
             }
         }
         SectionLabel(s.text("Защита сайтов", "Site protection"))
@@ -267,7 +298,7 @@ import org.mozilla.geckoview.GeckoSession
 }
 
 @Composable private fun MenuAction(icon: ImageVector, label: String, tag: String, click: () -> Unit) {
-    Row(Modifier.fillMaxWidth().testTag(tag).clickable(onClick = click).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().testTag(tag).clip(RoundedCornerShape(10.dp)).clickable(onClick = click).heightIn(min = 48.dp).padding(horizontal = 2.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(22.dp)); Spacer(Modifier.width(14.dp)); Text(label, Modifier.weight(1f), fontSize = 15.sp)
     }
 }

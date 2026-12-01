@@ -8,28 +8,25 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
-// The desktop browser.css palette, not a separate mobile brand.
-private val Light = lightColorScheme(primary = Color(0xFF2854CA), onPrimary = Color.White,
-    primaryContainer = Color(0xFFE4EBFA), onPrimaryContainer = Color(0xFF172033),
-    secondary = Color(0xFF709D89), secondaryContainer = Color(0xFFE2ECE7), onSecondaryContainer = Color(0xFF243C31), background = Color(0xFFF3F5F9), surface = Color.White,
-    surfaceVariant = Color(0xFFE9EDF5), onBackground = Color(0xFF172033), onSurface = Color(0xFF172033),
-    onSurfaceVariant = Color(0xFF4D5D75), outline = Color(0xFFC7CFDF))
-private val Dark = darkColorScheme(primary = Color(0xFFADC6FF), onPrimary = Color(0xFF12223F),
-    primaryContainer = Color(0xFF233552), onPrimaryContainer = Color(0xFFD4D4D4),
-    secondary = Color(0xFF9BCAB5), secondaryContainer = Color(0xFF253C38), onSecondaryContainer = Color(0xFFC0DFD0), background = Color(0xFF10151E), surface = Color(0xFF19212E),
-    surfaceVariant = Color(0xFF263348), onBackground = Color(0xFFD4D4D4), onSurface = Color(0xFFD4D4D4),
-    onSurfaceVariant = Color(0xFFB2BFD3), outline = Color(0xFF43536B))
+// Neutral chrome matches Mouse on desktop; one accent across every control.
+private val Light = lightColorScheme(primary = Color(0xFF595475), onPrimary = Color.White,
+    primaryContainer = Color(0xFFE9E6F2), onPrimaryContainer = Color(0xFF302C43),
+    secondary = Color(0xFF655F75), secondaryContainer = Color(0xFFECE9F2), onSecondaryContainer = Color(0xFF34303E),
+    background = Color(0xFFF5F5F7), surface = Color(0xFFFAFAFC), surfaceVariant = Color(0xFFEEEFF3),
+    onBackground = Color(0xFF202126), onSurface = Color(0xFF202126), onSurfaceVariant = Color(0xFF626570),
+    outline = Color(0xFFD2D4DC), outlineVariant = Color(0xFFE2E3E8))
+private val Dark = darkColorScheme(primary = Color(0xFFD0C9EB), onPrimary = Color(0xFF302B43),
+    primaryContainer = Color(0xFF353047), onPrimaryContainer = Color(0xFFEEEAFC),
+    secondary = Color(0xFFC6C1D6), secondaryContainer = Color(0xFF33313D), onSecondaryContainer = Color(0xFFE8E5F0),
+    background = Color(0xFF111217), surface = Color(0xFF1D1E25), surfaceVariant = Color(0xFF282A33),
+    onBackground = Color(0xFFF0F0F4), onSurface = Color(0xFFF0F0F4), onSurfaceVariant = Color(0xFFB5B6C1),
+    outline = Color(0xFF4B4D5A), outlineVariant = Color(0xFF353740))
 
 @Composable fun MouseHomeTheme(theme: String, content: @Composable () -> Unit) {
     val dark = theme == "dark" || (theme == "system" && isSystemInDarkTheme())
@@ -38,7 +35,7 @@ private val Dark = darkColorScheme(primary = Color(0xFFADC6FF), onPrimary = Colo
 
 /** Exact desktop mouse/burrow.svg geometry, including its flared feet. */
 @Composable fun BurrowIcon(modifier: Modifier = Modifier) {
-    val rim = MaterialTheme.colorScheme.outline
+    val rim = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .7f)
     Canvas(modifier.size(36.dp, 25.dp)) {
         val sx = size.width / 36f; val sy = size.height / 32f
         val p = Path().apply {
@@ -53,24 +50,5 @@ private val Dark = darkColorScheme(primary = Color(0xFFADC6FF), onPrimary = Colo
         }
         drawPath(p, Brush.verticalGradient(0f to Color(0xFF030406), .6f to Color(0xFF14171C), 1f to Color(0xFF4D535D)))
         drawPath(p, rim, style = Stroke(.8.dp.toPx()))
-    }
-}
-
-/** Exact expanded desktop tray path M0 400…1000 400, scaled to a native sheet. */
-object BurrowSheetShape : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val x = size.width / 1000f; val y = size.height / 400f
-        val p = Path().apply {
-            moveTo(0f, 400f * y)
-            cubicTo(25f * x, 400f * y, 36f * x, 385f * y, 36f * x, 362f * y)
-            lineTo(36f * x, 72f * y)
-            cubicTo(36f * x, 28f * y, 68f * x, 0f, 112f * x, 0f)
-            lineTo(888f * x, 0f)
-            cubicTo(932f * x, 0f, 964f * x, 28f * y, 964f * x, 72f * y)
-            lineTo(964f * x, 362f * y)
-            cubicTo(964f * x, 385f * y, 975f * x, 400f * y, 1000f * x, 400f * y)
-            close()
-        }
-        return Outline.Generic(p)
     }
 }

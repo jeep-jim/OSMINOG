@@ -341,8 +341,20 @@ if mode == '--verify':
     print('MOUSE_WEBSITE_ARCHIVE_VERIFIED commit=' + release)
     raise SystemExit(0)
 
-def install_release(root):
+def install_release(root, android=None, installer_root=None):
     require(not root.is_symlink() and root.is_dir(), 'unsafe website root')
+    android_path = None
+    android_source = None
+    if android is not None:
+        _, suffix = installer_identity(android['filename'])
+        require(suffix == 'Android.apk', 'release download must be the catalog APK')
+        require(installer_root is not None and not installer_root.is_symlink()
+                and installer_root.is_dir(), 'unsafe release installer directory')
+        android_path = 'downloads/' + android['filename']
+        require(not any(name.startswith('downloads/') for name in payload),
+                'static archive cannot supply release downloads')
+        android_source = installer_root / android['filename']
+        require(verified_installer(android_source, android), 'release APK is not fully verified')
     releases = root / 'releases'
     require(not releases.is_symlink(), 'releases is a symlink')
     if not releases.exists():
@@ -354,6 +366,7 @@ def install_release(root):
     if target.exists():
         require(target.is_dir(), 'release is not a directory')
         existing = {}
+        android_seen = False
         for path in target.rglob('*'):
             require(not path.is_symlink(), 'existing release has a symlink')
             if path.is_dir():
@@ -361,9 +374,19 @@ def install_release(root):
             info = path.stat()
             require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o111,
                     'existing release is not static')
+            name = path.relative_to(target).as_posix()
+            if name == android_path:
+                # APKs are verified streams outside the bounded static archive.
+                # Do not load a hundreds-of-MiB installer into the site payload.
+                require(verified_installer(path, android), 'existing release APK is missing')
+                require(path.samefile(android_source), 'existing release APK is not the verified hardlink')
+                android_seen = True
+                continue
+            require(name in payload, 'existing immutable release differs')
             require(info.st_size <= MAX_FILE, 'existing release file size')
-            existing[path.relative_to(target).as_posix()] = path.read_bytes()
+            existing[name] = path.read_bytes()
         require(existing == payload, 'existing immutable release differs')
+        require(android is None or android_seen, 'existing immutable release APK is missing')
     else:
         staging = Path(tempfile.mkdtemp(prefix='.incoming-' + release[:12] + '-', dir=releases))
         try:
@@ -372,6 +395,15 @@ def install_release(root):
                 path.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
                 path.write_bytes(data)
                 path.chmod(0o644)
+            if android is not None:
+                # The existing nginx generic route is rooted at current/. Link
+                # only this release's verified APK; never expose the installer
+                # directory or change the established desktop aliases.
+                (staging / 'downloads').mkdir(mode=0o755)
+                apk = staging / android_path
+                os.link(android_source, apk)
+                require(verified_installer(apk, android) and apk.samefile(android_source),
+                        'release APK hardlink verification failed')
             # Only public static release directories receive traversal permissions.
             for path in staging.rglob('*'):
                 if path.is_dir():
@@ -405,7 +437,8 @@ require(catalog == public_downloads(downloads), 'public download catalog differs
 for item in installer_items(downloads):
     require(verified_installer(DOWNLOADS_ROOT / item['filename'], item),
             'required installer is not fully staged: ' + item['filename'])
-staged = install_release(own_root)
+android = downloads.get('android')
+staged = install_release(own_root, android, DOWNLOADS_ROOT if android is not None else None)
 print('MOUSE_WEBSITE_STAGED commit=' + release + ' path=' + str(staged))
 public_root = Path('/var/www/mouse.black')
 require(not public_root.is_symlink(), 'public webroot is a symlink')
@@ -414,20 +447,20 @@ if not public_root.is_dir() or not os.access(public_root, os.W_OK | os.X_OK) or 
     print('deployment_status=ADMIN_SETUP_REQUIRED')
     print('Static release is staged. Dedicated webroot, Nginx host and trusted HTTPS require administrator setup.')
 else:
-    public_downloads = public_root / 'downloads'
-    require(not public_downloads.is_symlink(), 'public downloads directory is a symlink')
-    if not public_downloads.exists():
-        public_downloads.mkdir(mode=0o755)
-        public_downloads.chmod(0o755)
-    require(public_downloads.is_dir(), 'public downloads path is not a directory')
+    public_download_root = public_root / 'downloads'
+    require(not public_download_root.is_symlink(), 'public downloads directory is a symlink')
+    if not public_download_root.exists():
+        public_download_root.mkdir(mode=0o755)
+        public_download_root.chmod(0o755)
+    require(public_download_root.is_dir(), 'public downloads path is not a directory')
     for item in installer_items(downloads):
-        target = public_downloads / item['filename']
+        target = public_download_root / item['filename']
         if not verified_installer(target, item):
             with (DOWNLOADS_ROOT / item['filename']).open('rb') as source:
                 install_installer(source, target, item)
         print('MOUSE_DOWNLOAD_PUBLISHED ' + item['filename'] + ' sha256=' + item['sha256'])
     # Installers must exist on this host before the page links become visible.
-    install_release(public_root)
+    install_release(public_root, android, public_download_root if android is not None else None)
     print('deployment_status=CONTENT_PUBLISHED')
     print('Static current symlink updated; public HTTPS must be verified separately.')
 PY

@@ -70,8 +70,10 @@ public final class Wire {
     public static String b64(byte[] bytes) { return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); }
     public static byte[] un64(Object value, int min, int max) {
         String s=string(value, (max*4+2)/3); need(s.matches("[A-Za-z0-9_-]+"), "Invalid base64url");
+        int remainder=s.length()%4,last="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".indexOf(s.charAt(s.length()-1));
+        need(remainder!=1&&(remainder!=2||(last&15)==0)&&(remainder!=3||(last&3)==0),"Noncanonical base64url");
         byte[] out; try { out=Base64.getUrlDecoder().decode(s); } catch (IllegalArgumentException e) { throw new IllegalArgumentException("Invalid base64url"); }
-        need(out.length>=min && out.length<=max && b64(out).equals(s), "Noncanonical base64url"); return out;
+        need(out.length>=min && out.length<=max, "Noncanonical base64url"); return out;
     }
     public static Map<String,Object> parse(String value, int max) {
         need(bytes(value).length<=max,"JSON too large"); Parser p=new Parser(value); Object result=p.value(0); p.space();

@@ -33,10 +33,12 @@ import black.mouse.home.engine.HomePermissions
 import black.mouse.home.engine.HomePrompts
 import black.mouse.home.engine.HomeUploadStore
 import black.mouse.home.flash.FlashActivity
+import black.mouse.home.flash.FlashService
 import black.mouse.home.identity.HomeAccountRepository
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.InstalledWebApp
+import black.mouse.home.port.PortBrowserAccess
 import black.mouse.home.ui.HomeScreen
 import black.mouse.home.sync.HomeConfigSync
 import black.mouse.home.sync.HomeWorkspaceAdapter
@@ -78,6 +80,7 @@ class MainActivity : FragmentActivity() {
     var downloads by mutableStateOf<List<HomeDownload>>(emptyList())
         private set
     var notice by mutableStateOf<String?>(null)
+    private var browserPresentationAllowed = false
     private lateinit var loginDelegate: VaultLoginDelegate
     private data class PendingUpload(val session: GeckoSession, val prompt: GeckoSession.PromptDelegate.FilePrompt,
         val output: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>, val origin: String?, val epoch: Long,
@@ -133,6 +136,7 @@ class MainActivity : FragmentActivity() {
         controller = HomeController(this, home)
         controller.onPrivacyChanged = ::privacyChanged
         controller.onDocumentChanged = ::cancelStaleUpload
+        controller.onVisibleViewportChanged = ::updateBrowserAccess
         controller.onNotice = ::notify
         vault = LocalPasswordVault(this, home.profileKey)
         loginDelegate = VaultLoginDelegate(this, lifecycleScope, { requireNotNull(vault) }, { controller.activeSession },
@@ -196,10 +200,15 @@ class MainActivity : FragmentActivity() {
     }
     private fun finishRestoration() {
         startupLocked = false; restorationError = null; accountReady = true
-        controller.start()
-        handleIntent(intent)
+        if (home.welcomeComplete) { controller.start(); handleIntent(intent) }
     }
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (accountReady && !startupLocked) handleIntent(intent) }
+    fun completeWelcome() {
+        try {
+            home.completeWelcome()
+            if (accountReady && !startupLocked) { controller.start(); handleIntent(intent) }
+        } catch (_: Exception) { notify(home.text("Не удалось сохранить выбор. Проверь свободное место.", "Could not save your choice. Check available storage.")) }
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (home.welcomeComplete && accountReady && !startupLocked) handleIntent(intent) }
     private fun handleIntent(intent: Intent?) {
         val input = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.dataString?.takeIf { HomeUrls.origin(it) != null }
@@ -218,7 +227,29 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         if (::home.isInitialized && !home.privateMode) syncEngine?.resume()
     }
+    override fun onPause() {
+        PortBrowserAccess.clear(this)
+        super.onPause()
+    }
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) updateBrowserAccess() else PortBrowserAccess.clear(this)
+    }
+    fun allowBrowserPresentation(allowed: Boolean) {
+        browserPresentationAllowed = allowed
+        updateBrowserAccess()
+    }
+    private fun updateBrowserAccess() {
+        if (!::controller.isInitialized || !::home.isInitialized) return
+        val allowed = browserPresentationAllowed && accountReady && !startupLocked && home.welcomeComplete && !home.privateMode &&
+            home.current?.url?.let { HomeUrls.origin(it) != null } == true && window.decorView.hasWindowFocus()
+        PortBrowserAccess.update(this, allowed, if (allowed) controller.browserBounds() else null)
+    }
+    fun visibleSharedBrowser(): black.mouse.home.engine.HomeGeckoView? =
+        if (browserPresentationAllowed && accountReady && !startupLocked && !home.privateMode && window.decorView.hasWindowFocus())
+            controller.visibleBrowserView() else null
     override fun onDestroy() {
+        PortBrowserAccess.clear(this)
         // A blocking HTTPS response from this Activity must not revive a signed-out replacement.
         if (::account.isInitialized) account.setPrivateMode(true)
         pendingDownload?.body?.close(); pendingDownload = null
@@ -233,7 +264,7 @@ class MainActivity : FragmentActivity() {
     fun privacyChanged() {
         cancelStaleUpload()
         account.setPrivateMode(home.privateMode)
-        if (home.privateMode) { vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        if (home.privateMode) { FlashService.stopForPrivacy(this); vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         else { syncEngine?.resume(); window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
     fun notify(message: String) { notice = message; Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
@@ -250,6 +281,7 @@ class MainActivity : FragmentActivity() {
         try {
             val result = if (id != null) account.signIn(id, password) else account.register(name.orEmpty(), password)
             val target = "account-${result.accountId}"
+            FlashService.stopForPrivacy(this)
             vault?.lock()
             syncEngine?.pause()
             controller.switchProfile(target)
@@ -263,6 +295,7 @@ class MainActivity : FragmentActivity() {
         } finally { password.fill('\u0000') }
     }
     suspend fun signOut() {
+        FlashService.stopForPrivacy(this)
         syncEngine?.pause(); syncEngine = null; vault?.lock()
         account.logout()
         controller.switchProfile(home.newGuest())
@@ -325,7 +358,11 @@ class MainActivity : FragmentActivity() {
     fun openFlash() {
         if (home.privateMode) return
         val dark = isDarkTheme(home.theme)
-        startActivity(Intent(this, FlashActivity::class.java).putExtra("theme", if (dark) "dark" else "light"))
+        startActivity(Intent(this, FlashActivity::class.java).putExtra("theme", if (dark) "dark" else "light").putExtra("profileKey", home.profileKey))
+    }
+    fun openPort() {
+        if (home.privateMode || !accountReady || startupLocked) return
+        startActivity(Intent(this, black.mouse.home.port.PortActivity::class.java))
     }
     fun shareCurrent() {
         val url = home.current?.url?.takeIf { HomeUrls.origin(it) != null } ?: return

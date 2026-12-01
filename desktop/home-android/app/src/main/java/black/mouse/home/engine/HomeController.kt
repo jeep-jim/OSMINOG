@@ -1,6 +1,8 @@
 package black.mouse.home.engine
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Rect
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -19,6 +21,12 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 data class PageStatus(val back: Boolean = false, val forward: Boolean = false, val progress: Int = 0,
@@ -31,6 +39,16 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     val sessions = linkedMapOf<String, GeckoSession>()
     val status = mutableStateMapOf<String, PageStatus>()
     val manifests = mutableStateMapOf<String, JSONObject>()
+    val previews = mutableStateMapOf<String, Bitmap>()
+    val icons = mutableStateMapOf<String, Bitmap>()
+    private val siteIcons = mutableStateMapOf<String, Bitmap>()
+    private val attemptedIcons = mutableSetOf<String>()
+    private val previewOrder = mutableListOf<String>()
+    private val imagesScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var imageGeneration = 0
+    private var currentView: HomeGeckoView? = null
+    private var capturePending = false
+    var onVisibleViewportChanged: (() -> Unit)? = null
     var activeSession by mutableStateOf<GeckoSession?>(null)
         private set
     var ready by mutableStateOf(false)
@@ -54,6 +72,48 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     var onNotice: ((String) -> Unit)? = null
     val currentStatus get() = status[state.activeWindowId] ?: PageStatus()
     init { filter.setProfile(state.profileKey) }
+
+    fun attachView(view: HomeGeckoView) { currentView = view; view.onViewportChanged = { onVisibleViewportChanged?.invoke() } }
+    fun detachView(view: HomeGeckoView) { view.onViewportChanged = null; if (currentView === view) { currentView = null; onVisibleViewportChanged?.invoke() } }
+    fun visibleBrowserView(): HomeGeckoView? = currentView?.takeIf { it.isShown && it.session === activeSession }
+    fun browserBounds(): Rect? = visibleBrowserView()?.let { view -> Rect().takeIf { view.getGlobalVisibleRect(it) && !it.isEmpty } }
+    fun captureCurrentPreview() { currentView?.let(::capturePreview) }
+    fun capturePreview(view: HomeGeckoView) {
+        val window = state.current ?: return
+        val session = activeSession ?: return
+        if (disposed || capturePending || view.session !== session || view.width <= 0 || view.height <= 0) return
+        val generation = imageGeneration
+        capturePending = true
+        try {
+            view.capturePixels().accept({ bitmap ->
+                capturePending = false
+                if (bitmap != null && !disposed && generation == imageGeneration && view.session === session &&
+                    sessions[window.id] === session && state.windows.any { it.id == window.id && it.url == window.url }) {
+                    val width = minOf(360, bitmap.width)
+                    val height = (bitmap.height.toLong() * width / bitmap.width).toInt().coerceAtLeast(1)
+                    previews[window.id] = Bitmap.createScaledBitmap(bitmap, width, height, true)
+                    previewOrder.remove(window.id); previewOrder.add(window.id)
+                    while (previewOrder.size > 16) previews.remove(previewOrder.removeAt(0))
+                }
+            }, { capturePending = false })
+        } catch (_: Exception) { capturePending = false }
+    }
+    fun iconForUrl(url: String): Bitmap? = HomeUrls.origin(url)?.let(siteIcons::get)
+    fun requestIcon(url: String, candidate: String? = null) {
+        if (disposed || state.privateMode) return
+        val origin = HomeUrls.origin(url) ?: return
+        val key = candidate ?: origin
+        if (!origin.startsWith("https://") || !attemptedIcons.add(key) || attemptedIcons.size > 256) return
+        val generation = imageGeneration
+        imagesScope.launch {
+            val bitmap = withContext(Dispatchers.IO) { HomeSiteIcons.load(url, candidate) }
+            if (bitmap != null && !disposed && generation == imageGeneration) {
+                siteIcons[origin] = bitmap
+                state.windows.filter { !it.privateMode && HomeUrls.origin(it.url) == origin }.forEach { icons[it.id] = bitmap }
+            }
+        }
+    }
+    private fun forgetImages(id: String) { previews.remove(id); icons.remove(id); previewOrder.remove(id) }
 
     fun start() {
         if (disposed || ready || starting) return
@@ -96,6 +156,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         documentEpoch++; onPrivacyChanged?.invoke()
         val id = state.activeWindowId
         state.updateWindow(id) { it.copy(url = url, title = "") }
+        forgetImages(id)
         manifests.remove(id)
         status[id] = PageStatus(loading = url != HomeUrls.START)
         if (url == HomeUrls.START) { sessions.remove(id)?.let(::closeSession); activeSession = null; fullScreen = false; return }
@@ -111,11 +172,11 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         state.selectRoom(id); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun close(id: String) {
-        sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id)
+        sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id); forgetImages(id)
         state.closeWindow(id); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun closePrivate() {
-        state.windows.filter { it.privateMode }.map { it.id }.forEach { id -> sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id) }
+        state.windows.filter { it.privateMode }.map { it.id }.forEach { id -> sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id); forgetImages(id) }
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
         state.endPrivate(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
@@ -124,6 +185,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         if (disposed) return
         val closing = sessions.values.toList()
         sessions.clear(); activeSession = null; status.clear(); manifests.clear()
+        imageGeneration++; previews.clear(); icons.clear(); siteIcons.clear(); attemptedIcons.clear(); previewOrder.clear()
         closing.forEach(::closeSession)
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
@@ -143,6 +205,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun dispose() {
         disposed = true
+        imageGeneration++; imagesScope.cancel(); previews.clear(); icons.clear(); siteIcons.clear(); currentView = null
         val closing = sessions.values.toList()
         state.persist(); sessions.clear(); activeSession = null
         closing.forEach(::closeSession)
@@ -195,7 +258,11 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onPageStop(s: GeckoSession, success: Boolean) {
                 if (!owns(s)) return
                 update(w.id) { it.copy(loading = false, progress = 100) }
-                if (success) state.windows.firstOrNull { it.id == w.id }?.let { state.rememberVisit(it) }
+                if (success) state.windows.firstOrNull { it.id == w.id }?.let {
+                    state.rememberVisit(it)
+                    if (!it.privateMode) requestIcon(it.url)
+                    if (s === activeSession) currentView?.postDelayed({ if (!disposed && s === activeSession) captureCurrentPreview() }, 350)
+                }
             }
             override fun onSecurityChange(s: GeckoSession, securityInfo: GeckoSession.ProgressDelegate.SecurityInformation) { if (owns(s)) update(w.id) { it.copy(secure = securityInfo.isSecure && !securityInfo.isException) } }
         }
@@ -208,7 +275,18 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 if (owns(s) && callback != null) callback(s, response) else response.body?.close()
             }
             override fun onContextMenu(s: GeckoSession, screenX: Int, screenY: Int, element: GeckoSession.ContentDelegate.ContextElement) { if (owns(s) && s === activeSession) onContextMenu?.invoke(s, element) }
-            override fun onWebAppManifest(s: GeckoSession, manifest: JSONObject) { if (owns(s) && !w.privateMode) manifests[w.id] = manifest }
+            override fun onWebAppManifest(s: GeckoSession, manifest: JSONObject) {
+                if (owns(s) && !w.privateMode) {
+                    manifests[w.id] = manifest
+                    val page = state.windows.firstOrNull { it.id == w.id }?.url ?: return
+                    val declared = manifest.optJSONArray("icons")
+                    for (i in 0 until minOf(declared?.length() ?: 0, 8)) {
+                        val src = declared!!.optJSONObject(i)?.optString("src") ?: continue
+                        val candidate = runCatching { java.net.URI(page).resolve(src).toString() }.getOrNull() ?: continue
+                        if (HomeUrls.origin(candidate) == HomeUrls.origin(page)) { requestIcon(page, candidate); break }
+                    }
+                }
+            }
             override fun onCrash(s: GeckoSession) { if (owns(s)) broken(w.id) }
             override fun onKill(s: GeckoSession) { if (owns(s)) broken(w.id) }
         }

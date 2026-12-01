@@ -9,7 +9,7 @@
     },
     "transfer.js": {
       "source": "desktop/mouse/flash/transfer.js",
-      "sha256": "dcda9bbfea8e77652e7b1ac09058faa8c304a5bf57bba34e12213760128929ab"
+      "sha256": "dd5ead8d534e44e8c4cf38efb70a56516e37998d7019cf96f4aabb595248e189"
     },
     "crypto.js": {
       "source": "desktop/mouse-flash-crypto.js",

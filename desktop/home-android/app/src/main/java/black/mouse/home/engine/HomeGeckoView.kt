@@ -12,6 +12,7 @@ import org.mozilla.geckoview.GeckoView
  * so waiting for it leaves HTML controls at the window origin under our toolbar.
  */
 class HomeGeckoView(context: Context) : GeckoView(context) {
+    var onViewportChanged: (() -> Unit)? = null
     private val location = IntArray(2)
     private val region = Region()
     private var lastX = Int.MIN_VALUE
@@ -31,6 +32,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
                 lastSession = current
                 lastX = location[0]; lastY = location[1]
                 lastWidth = width; lastHeight = height
+                onViewportChanged?.invoke()
             }
         }
         true

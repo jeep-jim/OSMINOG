@@ -54,7 +54,14 @@ class FlashNativeInteropTest {
         val intent = Intent(target, FlashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("testBroker", required("flashBroker")).putExtra("testStun", required("flashStun")).putExtra("theme", "dark")
         activity = instrumentation.startActivitySync(intent) as FlashActivity
-        instrumentation.runOnMainSync { view = activity.window.decorView.findViewWithTag("mouse_flash_native") }
+        // Binding the service is asynchronous; wait for its real view to be
+        // attached instead of assuming onCreate owns a WebView immediately.
+        val attachDeadline = SystemClock.elapsedRealtime() + 15000
+        while (!::view.isInitialized && SystemClock.elapsedRealtime() < attachDeadline) {
+            instrumentation.runOnMainSync { activity.window.decorView.findViewWithTag<WebView>("mouse_flash_native")?.let { view = it } }
+            if (!::view.isInitialized) SystemClock.sleep(50)
+        }
+        check(::view.isInitialized) { "Service-owned Flash WebView did not attach" }
         waitFor("Android packaged Flash initializes") { evaluate("({ready:!!document.getElementById('local-device')?.textContent})").optBoolean("ready") }
         val observation = testContext.assets.open("home54-flash-observe.js").bufferedReader().use { it.readText() }
         evaluate("(()=>{$observation;return {ok:true};})()")
@@ -63,7 +70,7 @@ class FlashNativeInteropTest {
 
     @After fun closeFixture() {
         monitors.forEach(instrumentation::removeMonitor); monitors.clear()
-        if (::activity.isInitialized) instrumentation.runOnMainSync { activity.finish() }
+        if (::activity.isInitialized) instrumentation.runOnMainSync { activity.finish(); FlashService.stopForPrivacy(target) }
         instrumentation.waitForIdleSync()
     }
 

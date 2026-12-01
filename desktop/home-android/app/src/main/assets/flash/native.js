@@ -8,8 +8,14 @@
  }
  function decode(value){
   if(typeof value!=='string'||value.length>1398102||!/^[A-Za-z0-9_-]*$/.test(value))throw Error('Недопустимый блок файла.');
-  const result=Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-  if(result.length>BLOCK||encode(result)!==value)throw Error('Неполный блок файла.');
+  const remainder=value.length%4,last='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'.indexOf(value.at(-1));
+  if(remainder===1||(remainder===2&&(last&15)!==0)||(remainder===3&&(last&3)!==0))throw Error('Неполный блок файла.');
+  const binary=atob(value.replace(/-/g,'+').replace(/_/g,'/')),result=new Uint8Array(binary.length);
+  // Uint8Array.from(string, callback) creates an iterator and calls JS once
+  // per byte. A bounded indexed copy avoids that cost and a second full-size
+  // re-encode; canonical padding bits were checked above.
+  for(let i=0;i<binary.length;i++)result[i]=binary.charCodeAt(i);
+  if(result.length>BLOCK)throw Error('Неполный блок файла.');
   return result;
  }
  globalThis.MouseFlashNative=Object.freeze({

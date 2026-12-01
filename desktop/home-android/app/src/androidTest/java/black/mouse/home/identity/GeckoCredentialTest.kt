@@ -13,6 +13,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import black.mouse.home.HomeApplication
+import black.mouse.home.HomeNativeNavigation
 import black.mouse.home.MainActivity
 import black.mouse.home.vault.LocalPasswordVault
 import black.mouse.home.vault.SiteLogin
@@ -93,6 +94,7 @@ class GeckoCredentialTest {
         assertTrue("Install an actual OS trust root, never a TLS exception", dpm.installCaCert(admin, fixture.ca.encoded)); caInstalled = true
         assertTrue(dpm.hasCaCertInstalled(admin, fixture.ca.encoded))
         activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)) as MainActivity
+        HomeNativeNavigation.completeWelcomeIfShown(device)
         eventually("Normal app must finish native startup") { activity.accountReady }
         vault = LocalPasswordVault(context, profile); vault.initializeFromVerifiedAccountPassword(accountPassword); vault.lock()
         main {

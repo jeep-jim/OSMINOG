@@ -72,6 +72,7 @@ class HomeFileInteractionTest {
     private fun openPage(path: String, title: String) {
         target.startActivity(Intent(target, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
             .setData(Uri.parse(fixture.url(path))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
         assertTrue("Native address control must appear", device.wait(Until.hasObject(By.res("home_address")), 30000))
         assertTrue("Actual Gecko fixture must render", device.wait(Until.hasObject(By.textContains(title)), 30000))
     }

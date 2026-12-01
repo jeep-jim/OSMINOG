@@ -27,7 +27,9 @@ class HomeState(private val context: Context) {
         private set
     var theme by mutableStateOf(prefs.getString("theme", "system") ?: "system")
         private set
-    var language by mutableStateOf(prefs.getString("language", null) ?: if (java.util.Locale.getDefault().language == "ru") "ru" else "en")
+    var language by mutableStateOf(HomeLanguages.initial(prefs.getString("language", null)))
+        private set
+    var welcomeComplete by mutableStateOf(prefs.getBoolean("welcomeComplete", false))
         private set
     var searchEngine by mutableStateOf("google")
     var background by mutableStateOf("dusk")
@@ -61,8 +63,13 @@ class HomeState(private val context: Context) {
         theme = value; prefs.edit().putString("theme", value).apply(); changed()
     }
     fun chooseLanguage(value: String) {
-        require(value in setOf("ru", "en"))
+        require(value in HomeLanguages.translated)
         language = value; prefs.edit().putString("language", value).apply(); changed()
+    }
+    fun completeWelcome() {
+        // Global, independent of account/profile. Updating or signing out never resets onboarding.
+        check(prefs.edit().putString("language", language).putBoolean("welcomeComplete", true).commit())
+        welcomeComplete = true
     }
     fun switchProfile(key: String) {
         require(Regex("^(account-[0-9]+|guest-[a-f0-9-]{36})$").matches(key))
@@ -143,6 +150,7 @@ class HomeState(private val context: Context) {
         require(app.startUrl.startsWith("https://") && HomeUrls.origin(app.startUrl) == HomeUrls.origin(app.scope) && HomeUrls.safeToRemember(app.startUrl) && HomeUrls.safeToRemember(app.scope))
         webApps.removeAll { it.id == app.id }; webApps.add(app); changed()
     }
+    fun removeWebApp(id: String) { webApps.removeAll { it.id == id }; changed() }
     fun changed() { revision++; persist() }
     private fun store() = AtomicFile(File(context.filesDir, "home/$profileKey.json").also { it.parentFile?.mkdirs() })
     fun persist() {
