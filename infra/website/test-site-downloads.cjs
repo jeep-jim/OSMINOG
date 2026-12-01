@@ -20,6 +20,13 @@ const manifest = (versions = ['6.0.36', '6.0.36', '6.0.36']) => ({
 });
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
+const withHome = (version = '6.0.54') => {
+  const value = manifest(['6.0.52', '6.0.46', '6.0.42']);
+  const filename = `Mouse-Home-${version}-Android.apk`;
+  return { ...value, android: { platform: 'android', version, filename,
+    url: '/downloads/' + filename, size: 123456, sha256: '4'.repeat(64) } };
+};
+
 function browser(initial = manifest(), options = {}) {
   const downloaded = [], scripts = [], timers = new Map(), intervals = [];
   let nextTimer = 0;
@@ -33,6 +40,7 @@ function browser(initial = manifest(), options = {}) {
     addEventListener(name, callback) { this.listeners.set(name, [...(this.listeners.get(name) || []), callback]); }
     setAttribute(name, value) { this.attrs[name] = String(value); }
     getAttribute(name) { return this.attrs[name] ?? null; }
+    hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attrs, name); }
     removeAttribute(name) { delete this.attrs[name]; }
     querySelector(selector) { return this.children?.[selector] || null; }
     querySelectorAll(selector) { return this.groups?.[selector] || []; }
@@ -68,6 +76,9 @@ function browser(initial = manifest(), options = {}) {
     messages[key + 'Meta'] = platform + ' installer';
     return [platform, anchor];
   }));
+  const homeAnchor = initial.android ? new Element({ href: initial.android.url,
+    download: initial.android.filename, 'data-home-download': 'android' }) : null;
+  const homeVersion = new Element();
   const themeLabel = new Element(), theme = new Element(), language = new Element(), headline = new Element();
   theme.children = { '.theme-label': themeLabel };
   const details = { open: false };
@@ -92,10 +103,14 @@ function browser(initial = manifest(), options = {}) {
     querySelector(selector) {
       if (selector === '[data-i18n="releaseLabel"]') return footer;
       if (selector === '.install-details') return details;
+      if (selector === '[data-home-download="android"]') return homeAnchor;
+      if (selector === '[data-home-version]') return homeAnchor ? homeVersion : null;
       const match = /^\.download\[data-platform="(\w+)"\]$/.exec(selector);
       return match ? anchors.get(match[1]) : null;
     },
     querySelectorAll(selector) {
+      if (selector.includes(',')) return [...new Set(selector.split(',').flatMap(part => this.querySelectorAll(part.trim())))];
+      if (selector === '.download[data-home-download="android"]') return homeAnchor ? [homeAnchor] : [];
       if (selector === '[data-i18n]') return [footer, ...[...anchors.values()].map(a => a.children['.download-meta'])];
       if (selector === '[data-i18n-aria]' || selector === '.download[data-platform]') return [...anchors.values()];
       return [];
@@ -120,7 +135,7 @@ function browser(initial = manifest(), options = {}) {
   if (options.manifestHooks) window.MouseManifest = { refreshLanguage() {}, ...options.manifestHooks };
   vm.runInContext(source, context);
   for (const callback of documentListeners.get('DOMContentLoaded') || []) callback();
-  return { anchors, footer, scripts, downloaded, document, window, intervals,
+  return { anchors, homeAnchor, homeVersion, footer, scripts, downloaded, document, window, intervals,
     guide, guideClose, installTitle, installFilename, installRetry, installPanels,
     focus() { windowListeners.get('focus')(); },
     async respond(value) { const script = scripts.at(-1); window.MOUSE_DOWNLOADS_CURRENT = value; script.onload(); await settle(); },
@@ -142,6 +157,28 @@ test('a primary click discovers a new Mac release before downloading, preserving
   assert.match(page.anchors.get('windows').attrs.href, /6\.0\.36/);
   assert.equal(page.footer.textContent, 'macOS 6.0.37 · Windows 6.0.36 · Linux 6.0.36');
   assert.equal(page.anchors.get('macos').attrs['aria-busy'], undefined);
+});
+
+test('Android refresh downloads its new APK while the desktop catalog keeps three independent versions', async () => {
+  const page = browser(withHome());
+  assert.equal(page.homeAnchor.click().defaultPrevented, true);
+  await page.respond(withHome('6.0.55'));
+  assert.deepEqual(page.downloaded, ['/downloads/Mouse-Home-6.0.55-Android.apk']);
+  assert.equal(page.homeVersion.textContent, 'v6.0.55');
+  assert.match(page.anchors.get('macos').attrs.href, /6\.0\.52/);
+  assert.match(page.anchors.get('windows').attrs.href, /6\.0\.46/);
+  assert.match(page.anchors.get('linux').attrs.href, /6\.0\.42/);
+});
+
+test('missing, stale, mutated or off-domain Android records preserve the last verified APK', async () => {
+  const altered = withHome(); altered.android.sha256 = '8'.repeat(64);
+  const external = withHome('6.0.55'); external.android.url = 'https://example.test/other.apk';
+  const missing = withHome(); delete missing.android;
+  for (const next of [withHome('6.0.53'), altered, external, missing]) {
+    const page = browser(withHome());
+    page.homeAnchor.click(); await page.respond(next);
+    assert.deepEqual(page.downloaded, ['/downloads/Mouse-Home-6.0.54-Android.apk']);
+  }
 });
 
 test('timeout falls back once to the existing direct download and does not disable future clicks', async () => {

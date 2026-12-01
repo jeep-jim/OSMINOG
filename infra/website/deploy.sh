@@ -64,11 +64,12 @@ MAX_FILES = 200
 DISK_RESERVE = 500 * 1024 * 1024
 DOWNLOADS_ROOT = Path('/opt/osminog/website/downloads')
 VERSION_PATTERN = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
-INSTALLER_PATTERN = r'Mouse-Browser-(' + VERSION_PATTERN + r')-(mac-arm64\.dmg|Windows-x64\.exe|Linux-x64\.AppImage)'
+INSTALLER_PATTERN = r'Mouse-(Browser|Home)-(' + VERSION_PATTERN + r')-(mac-arm64\.dmg|Windows-x64\.exe|Linux-x64\.AppImage|Android\.apk)'
 PLATFORMS = {
     'mac-arm64.dmg': ('macos', 'quadro-macos-v{}-arm64'),
     'Windows-x64.exe': ('windows', 'mouse-windows-v{}-x64'),
     'Linux-x64.AppImage': ('linux', 'mouse-linux-v{}-x64'),
+    'Android.apk': ('android', 'mouse-home-android-v{}'),
 }
 EXTENSIONS = {'.html', '.css', '.js', '.mjs', '.svg', '.png', '.jpg', '.jpeg',
               '.webp', '.gif', '.avif', '.ico', '.woff', '.woff2', '.ttf', '.otf',
@@ -84,13 +85,23 @@ def public_marker(source_commit):
     identity = hashlib.sha256(('mouse.black/site/' + source_commit).encode()).hexdigest()
     return {'release': identity, 'domain': 'mouse.black'}
 
+def installer_items(manifest):
+    return manifest['files'] + ([manifest['android']] if 'android' in manifest else [])
+
+def installer_identity(name):
+    match = re.fullmatch(INSTALLER_PATTERN, name) if isinstance(name, str) else None
+    require(match is not None, 'installer filename')
+    product, version, suffix = match.groups()
+    require((product == 'Home') == (suffix == 'Android.apk'), 'installer product mismatch')
+    return version, suffix
+
 def parse_downloads(data):
     require(len(data) <= 16384, 'download manifest size')
     try:
         manifest = json.loads(data)
     except (ValueError, UnicodeError):
         raise SystemExit('MOUSE_WEBSITE_REJECTED: invalid download manifest')
-    require(isinstance(manifest, dict) and set(manifest) == {'version', 'files'},
+    require(isinstance(manifest, dict) and set(manifest) in ({'version', 'files'}, {'version', 'files', 'android'}),
             'download manifest fields')
     version = manifest['version']
     require(isinstance(version, str) and re.fullmatch(VERSION_PATTERN, version),
@@ -99,34 +110,41 @@ def parse_downloads(data):
             'three installers required')
     seen = set()
     versions = []
-    for item in manifest['files']:
+    for position, item in enumerate(installer_items(manifest)):
         require(isinstance(item, dict) and set(item) == {'filename', 'url', 'size', 'sha256'},
                 'installer fields')
         name = item['filename']
-        match = re.fullmatch(INSTALLER_PATTERN, name) if isinstance(name, str) else None
-        require(match is not None, 'installer filename')
-        file_version, suffix = match.groups()
+        file_version, suffix = installer_identity(name)
+        require((position == 3) == (suffix == 'Android.apk'), 'Android must use its independent catalog record')
         require(suffix not in seen, 'duplicate installer platform')
         seen.add(suffix)
-        versions.append(tuple(map(int, file_version.split('.'))))
+        if suffix != 'Android.apk':
+            versions.append(tuple(map(int, file_version.split('.'))))
         tag = PLATFORMS[suffix][1].format(file_version)
         expected_url = 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/' + tag + '/' + name
         require(item['url'] == expected_url, 'installer source')
         require(type(item['size']) is int and 0 < item['size'] <= 512 * 1024 * 1024, 'installer size')
         require(isinstance(item['sha256'], str) and re.fullmatch(r'[0-9a-f]{64}', item['sha256']),
                 'installer checksum')
-    require(seen == set(PLATFORMS), 'three distinct installer platforms required')
+    expected = set(PLATFORMS) if 'android' in manifest else set(PLATFORMS) - {'Android.apk'}
+    require(seen == expected, 'three distinct desktop platforms and optional Android required')
     require(tuple(map(int, version.split('.'))) == max(versions), 'download version must be the newest installer version')
     return manifest
 
 def public_downloads(manifest):
     files = []
     for item in manifest['files']:
-        file_version, suffix = re.fullmatch(INSTALLER_PATTERN, item['filename']).groups()
+        file_version, suffix = installer_identity(item['filename'])
         files.append({'platform': PLATFORMS[suffix][0], 'version': file_version,
                       'filename': item['filename'], 'url': '/downloads/' + item['filename'],
                       'size': item['size'], 'sha256': item['sha256']})
-    return {'schema': 1, 'version': manifest['version'], 'files': files}
+    result = {'schema': 1, 'version': manifest['version'], 'files': files}
+    if 'android' in manifest:
+        item = manifest['android']
+        version, _ = installer_identity(item['filename'])
+        result['android'] = {'platform': 'android', 'version': version, 'filename': item['filename'],
+                             'url': '/downloads/' + item['filename'], 'size': item['size'], 'sha256': item['sha256']}
+    return result
 
 def download_root():
     require(not DOWNLOADS_ROOT.is_symlink(), 'downloads directory is a symlink')
@@ -197,7 +215,7 @@ if mode == '--downloads-manifest':
         data = source.read(16385)
     require(hashlib.sha256(data).hexdigest() == sys.argv[2], 'download manifest checksum')
     manifest = parse_downloads(data)
-    for item in manifest['files']:
+    for item in installer_items(manifest):
         verified_installer(download_root() / item['filename'], item)
     target = download_root() / 'manifest.json'
     require(not target.is_symlink(), 'download manifest is a symlink')
@@ -215,7 +233,7 @@ if mode == '--downloads-manifest':
     raise SystemExit(0)
 if mode in ('--downloads-check', '--receive-download'):
     manifest = load_downloads()
-    matches = [item for item in manifest['files'] if item['filename'] == sys.argv[2]]
+    matches = [item for item in installer_items(manifest) if item['filename'] == sys.argv[2]]
     require(len(matches) == 1, 'installer not in manifest')
     item = matches[0]
     target = DOWNLOADS_ROOT / item['filename']
@@ -384,7 +402,7 @@ try:
 except (ValueError, UnicodeError):
     raise SystemExit('MOUSE_WEBSITE_REJECTED: public download catalog missing or invalid')
 require(catalog == public_downloads(downloads), 'public download catalog differs from verified installers')
-for item in downloads['files']:
+for item in installer_items(downloads):
     require(verified_installer(DOWNLOADS_ROOT / item['filename'], item),
             'required installer is not fully staged: ' + item['filename'])
 staged = install_release(own_root)
@@ -402,7 +420,7 @@ else:
         public_downloads.mkdir(mode=0o755)
         public_downloads.chmod(0o755)
     require(public_downloads.is_dir(), 'public downloads path is not a directory')
-    for item in downloads['files']:
+    for item in installer_items(downloads):
         target = public_downloads / item['filename']
         if not verified_installer(target, item):
             with (DOWNLOADS_ROOT / item['filename']).open('rb') as source:
