@@ -9,9 +9,9 @@ permissions:
   actions: read
 concurrency:
   group: mouse-home55-macos-${{ github.ref }}
-  # A newer commit replaces an already failed run waiting for a Mac runner.
-  # Every required gate still runs for the current source on this branch.
-  cancel-in-progress: true
+  # Preserve a complete native run while Android fixture readiness is refined.
+  # Each publication still requires one successful exact source/run/attempt.
+  cancel-in-progress: false
 jobs:
   port-ui:
     name: Home55 connection flow before native build

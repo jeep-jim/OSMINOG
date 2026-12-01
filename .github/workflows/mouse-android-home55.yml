@@ -31,6 +31,8 @@ jobs:
         run: node --test tools/home54-filter.test.cjs tools/home54-flash.test.cjs tools/home54-flash-signal.test.cjs tools/home55-port-integration.test.cjs desktop/mouse-home-share.test.cjs desktop/mouse-flash-transfer.test.cjs desktop/mouse-flash-ui.test.cjs desktop/mouse-port-android.test.cjs desktop/mouse-password-account.test.cjs desktop/mouse-password-vault.test.cjs desktop/mouse-password-manager.test.cjs desktop/mouse-account-client.test.cjs
       - name: Verify strict native updater UI selectors and preservation readback
         run: python3 -B tools/test_home55_updater_native.py -q
+      - name: Verify bounded native AVD boot readiness and refusals
+        run: python3 -B tools/test_home55_boot_native.py -q
       - name: Compile, unit test and lint the actual app
         working-directory: desktop/home-android
         run: gradle --no-daemon --stacktrace --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease

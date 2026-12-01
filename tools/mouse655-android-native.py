@@ -21,6 +21,49 @@ def command(*arguments, timeout=120, check=True):
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
 
+def wait_for_launcher_home(output, deadline, boot_read):
+    """Observe the SDK image's automatic first-boot handoff; never complete setup."""
+    attempts = []
+    evidence = output / 'boot-home-readiness.json'
+
+    def persist():
+        evidence.write_text(json.dumps(attempts, indent=2) + '\n')
+
+    def read(*arguments):
+        remaining = deadline - time.monotonic()
+        assert remaining > 0, 'Launcher HOME readiness deadline exceeded'
+        return boot_read(*arguments, timeout=min(10, remaining))
+
+    while True:
+        home = read('adb', 'shell', 'cmd', 'package', 'resolve-activity', '--brief',
+                    '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME')
+        attempt = {'attempt': len(attempts) + 1, 'resolveHome': home,
+                   'remainingSeconds': max(0, round(deadline - time.monotonic(), 3)), 'provisioning': {}}
+        attempts.append(attempt)
+        persist()
+        components = [line.strip() for line in home.splitlines()
+                      if re.fullmatch(r'[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+', line.strip())]
+        launcher = len(components) == 1 and re.fullmatch(r'com\.android\.launcher3/[^\s]+', components[0])
+        setup = components == ['com.android.sdksetup/.DefaultActivity']
+        attempt['state'] = 'launcher' if launcher else 'sdk_setup' if setup else 'unexpected'
+        persist()
+        for name, arguments in (
+                ('sys.boot_completed', ('getprop', 'sys.boot_completed')),
+                ('device_provisioned', ('settings', 'get', 'global', 'device_provisioned')),
+                ('user_setup_complete', ('settings', 'get', 'secure', 'user_setup_complete'))):
+            attempt['provisioning'][name] = read('adb', 'shell', *arguments)
+            persist()
+        assert launcher or setup, 'Unexpected resolved HOME before app tests: ' + home
+        remaining = deadline - time.monotonic()
+        assert remaining > 0, 'Launcher HOME readiness deadline exceeded'
+        if launcher:
+            return components[0]
+        # Source6 observed this exact SDKSetup component six seconds after boot.
+        # Give its own asynchronous setup time to finish within the original budget.
+        # Do not write provisioned settings, start a replacement HOME or accept dialogs.
+        time.sleep(min(1, remaining))
+
+
 def prepare_emulator(output):
     """Require a responsive owned AVD before interpreting app test results."""
     deadline = time.monotonic() + 120
@@ -57,10 +100,7 @@ def prepare_emulator(output):
     command('adb', 'shell', 'wm', 'dismiss-keyguard')
     (output / 'boot-logcat.txt').write_text(boot_read('adb', 'logcat', '-d', '-b', 'all'))
     (output / 'boot-last-anr.txt').write_text(boot_read('adb', 'shell', 'dumpsys', 'activity', 'lastanr'))
-    home = boot_read('adb', 'shell', 'cmd', 'package', 'resolve-activity', '--brief',
-                    '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME')
-    homes = re.findall(r'^com\.android\.launcher3/[^\s]+$', home, re.M)
-    assert len(homes) == 1, home
+    home = wait_for_launcher_home(output, deadline, boot_read)
     recovered = False
     healthy = 0
     for index in range(40):
@@ -108,7 +148,7 @@ def prepare_emulator(output):
             assert x2 > x1 and y2 > y1
             command('adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
             restarted = command('adb', 'shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN',
-                                '-c', 'android.intent.category.HOME', '-n', homes[0], timeout=45).stdout
+                                '-c', 'android.intent.category.HOME', '-n', home, timeout=45).stdout
             (output / 'boot-home-restart.txt').write_text(restarted)
             assert 'Status: ok' in restarted and 'Error:' not in restarted, restarted
             recovered = True
