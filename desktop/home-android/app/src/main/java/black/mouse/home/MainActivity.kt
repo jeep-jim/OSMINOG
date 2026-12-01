@@ -302,7 +302,7 @@ class MainActivity : FragmentActivity() {
             val base = java.net.URI(url)
             val start = base.resolve(manifest.optString("start_url", url)).toString()
             val scope = base.resolve(manifest.optString("scope", "./")).toString()
-            require(start.startsWith("https://") && HomeUrls.origin(start) == HomeUrls.origin(url) && HomeUrls.origin(scope) == HomeUrls.origin(url) && start.startsWith(scope))
+            require(start.startsWith("https://") && HomeUrls.origin(start) == HomeUrls.origin(url) && HomeUrls.origin(scope) == HomeUrls.origin(url) && start.startsWith(scope) && HomeUrls.safeToRemember(start) && HomeUrls.safeToRemember(scope))
             val name = manifest.optString("short_name", manifest.optString("name", HomeUrls.host(start))).take(100)
             val id = UUID.nameUUIDFromBytes((HomeUrls.origin(start) + manifest.optString("id", start)).toByteArray()).toString()
             val app = InstalledWebApp(id, name, start, scope)

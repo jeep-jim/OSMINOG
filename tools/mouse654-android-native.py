@@ -85,13 +85,15 @@ def main():
                'apkSha256': hashlib.sha256(application[0].read_bytes()).hexdigest()}
     try:
         command('adb', 'wait-for-device')
+        assert command('adb', 'shell', 'getprop', 'ro.kernel.qemu').stdout.strip() == '1', 'Native fixture requires an ephemeral emulator'
+        assert command('adb', 'shell', 'getprop', 'ro.build.version.sdk').stdout.strip() == '35'
         command('adb', 'shell', 'settings', 'put', 'global', 'window_animation_scale', '0')
         command('adb', 'shell', 'settings', 'put', 'global', 'transition_animation_scale', '0')
         command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')
         command('adb', 'shell', 'wm', 'size', '1080x2400')
         command('adb', 'shell', 'wm', 'density', '420')
-        command('adb', 'install', '-r', str(application[0]))
-        command('adb', 'install', '-r', str(tests[0]))
+        command('adb', 'install', '-r', '-t', str(application[0]))
+        command('adb', 'install', '-r', '-t', str(tests[0]))
         command('adb', 'logcat', '-c')
         result = command('adb', 'shell', 'am', 'instrument', '-w', '-r',
                          '-e', 'class', 'black.mouse.home.HomeNativeTest',

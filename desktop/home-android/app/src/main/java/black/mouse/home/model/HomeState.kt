@@ -140,7 +140,7 @@ class HomeState(private val context: Context) {
     fun removeBookmark(id: String) { bookmarks.removeAll { it.id == id }; changed() }
     fun clearHistory() { history.clear(); changed() }
     fun saveWebApp(app: InstalledWebApp) {
-        require(app.startUrl.startsWith("https://") && HomeUrls.origin(app.startUrl) == HomeUrls.origin(app.scope))
+        require(app.startUrl.startsWith("https://") && HomeUrls.origin(app.startUrl) == HomeUrls.origin(app.scope) && HomeUrls.safeToRemember(app.startUrl) && HomeUrls.safeToRemember(app.scope))
         webApps.removeAll { it.id == app.id }; webApps.add(app); changed()
     }
     fun changed() { revision++; persist() }
@@ -189,7 +189,7 @@ class HomeState(private val context: Context) {
             val apps = data.optJSONArray("webApps") ?: JSONArray()
             for (i in 0 until minOf(apps.length(), 200)) {
                 val a = apps.getJSONObject(i); val start = a.getString("startUrl"); val scope = a.getString("scope")
-                if (start.startsWith("https://") && HomeUrls.origin(start) == HomeUrls.origin(scope))
+                if (start.startsWith("https://") && HomeUrls.origin(start) == HomeUrls.origin(scope) && HomeUrls.safeToRemember(start) && HomeUrls.safeToRemember(scope))
                     webApps.add(InstalledWebApp(a.getString("id"), a.getString("name").take(100), start, scope))
             }
             activeRoomId = data.optString("activeRoom"); activeWindowId = data.optString("activeWindow")

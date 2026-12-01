@@ -259,7 +259,7 @@ import org.mozilla.geckoview.GeckoSession
 
 @Composable private fun FindPageDialog(activity: MainActivity, done: () -> Unit) {
     val s = activity.home; val session = activity.controller.activeSession; var query by remember { mutableStateOf("") }; var result by remember { mutableStateOf("") }
-    fun find(backward: Boolean) { session?.finder?.find(query, if (backward) GeckoSession.FINDER_FIND_BACKWARDS else GeckoSession.FINDER_FIND_FORWARD)?.accept({ r -> result = if (r.found) "${r.current}/${r.total}" else s.text("Не найдено", "No matches") }, { result = "" }) }
+    fun find(backward: Boolean) { session?.finder?.find(query, if (backward) GeckoSession.FINDER_FIND_BACKWARDS else GeckoSession.FINDER_FIND_FORWARD)?.accept({ r -> result = when { r == null -> ""; r.found -> "${r.current}/${r.total}"; else -> s.text("Не найдено", "No matches") } }, { result = "" }) }
     DisposableEffect(session) { onDispose { session?.finder?.clear() } }
     AlertDialog(onDismissRequest = done, title = { Text(s.text("Найти на странице", "Find in page")) }, text = { Column { OutlinedTextField(query, { query = it; if (it.isNotEmpty()) find(false) }, label = { Text(s.text("Текст", "Text")) }, singleLine = true); Text(result, Modifier.padding(top = 10.dp), fontSize = 13.sp) } },
         confirmButton = { TextButton(onClick = { find(false) }, enabled = query.isNotEmpty()) { Text(s.text("Далее", "Next")) } }, dismissButton = { Row { TextButton(onClick = { find(true) }, enabled = query.isNotEmpty()) { Text(s.text("Назад", "Previous")) }; TextButton(onClick = done) { Text(s.text("Готово", "Done")) } } })

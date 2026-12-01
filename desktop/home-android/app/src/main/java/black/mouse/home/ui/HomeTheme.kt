@@ -21,11 +21,13 @@ import androidx.compose.ui.unit.dp
 
 // The desktop browser.css palette, not a separate mobile brand.
 private val Light = lightColorScheme(primary = Color(0xFF2854CA), onPrimary = Color.White,
-    secondary = Color(0xFF709D89), background = Color(0xFFF3F5F9), surface = Color.White,
+    primaryContainer = Color(0xFFE4EBFA), onPrimaryContainer = Color(0xFF172033),
+    secondary = Color(0xFF709D89), secondaryContainer = Color(0xFFE2ECE7), onSecondaryContainer = Color(0xFF243C31), background = Color(0xFFF3F5F9), surface = Color.White,
     surfaceVariant = Color(0xFFE9EDF5), onBackground = Color(0xFF172033), onSurface = Color(0xFF172033),
     onSurfaceVariant = Color(0xFF4D5D75), outline = Color(0xFFC7CFDF))
 private val Dark = darkColorScheme(primary = Color(0xFFADC6FF), onPrimary = Color(0xFF12223F),
-    secondary = Color(0xFF9BCAB5), background = Color(0xFF10151E), surface = Color(0xFF19212E),
+    primaryContainer = Color(0xFF233552), onPrimaryContainer = Color(0xFFD4D4D4),
+    secondary = Color(0xFF9BCAB5), secondaryContainer = Color(0xFF253C38), onSecondaryContainer = Color(0xFFC0DFD0), background = Color(0xFF10151E), surface = Color(0xFF19212E),
     surfaceVariant = Color(0xFF263348), onBackground = Color(0xFFD4D4D4), onSurface = Color(0xFFD4D4D4),
     onSurfaceVariant = Color(0xFFB2BFD3), outline = Color(0xFF43536B))
 
