@@ -28,7 +28,7 @@ test('pre-configuration, out-of-order, substituted chunks and excessive payload 
 async function fixture(t) {
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-port-lan-')),resources=path.join(root,'resources'),dir=path.join(resources,'port-tools');await fs.mkdir(dir,{recursive:true});
   const unsigned=Buffer.from('Owned APK transport fixture, not installable.');await fs.writeFile(path.join(dir,'companion-unsigned.apk'),unsigned);
-  await fs.writeFile(path.join(dir,'companion-build.json'),JSON.stringify({schema:1,packageName:'black.mouse.port',versionCode:652,versionName:'6.0.52',apk:{file:'companion-unsigned.apk',bytes:unsigned.length,sha256:sha(unsigned)}}));
+  await fs.writeFile(path.join(dir,'companion-build.json'),JSON.stringify({schema:1,packageName:'black.mouse.port',versionCode:653,versionName:'6.0.53',apk:{file:'companion-unsigned.apk',bytes:unsigned.length,sha256:sha(unsigned)}}));
   let allowed=true;const signed=Buffer.concat([unsigned,Buffer.from('owned signer fixture')]);
   // Use owned loopback listeners and a synthetic LAN advertisement. This
   // executes real HTTP/TCP/crypto; it does not claim Wi-Fi or a physical phone.
@@ -39,9 +39,9 @@ async function fixture(t) {
   t.after(async()=>{lan.dispose();await fs.rm(root,{recursive:true,force:true});});return {lan,root,signed,revoke(){allowed=false;}};
 }
 test('real HTTP install page serves only token/Host-bound exact APK bytes and expires on stop',async t=>{
-  const f=await fixture(t);await f.lan.start();const url=f.lan.state().qrPayload.replace('192.168.4.2','127.0.0.1'),headers={Host:`192.168.4.2:${f.lan.httpPort}`};
-  const page=await request(url,headers);assert.equal(page.status,200);assert.equal(page.headers['referrer-policy'],'no-referrer');assert.match(page.bytes.toString(),/mouse-port:\/\/connect/);
-  const apk=await request(url+'/Port.apk',headers);assert.deepEqual(apk.bytes,f.signed);
+  const f=await fixture(t);await f.lan.start();const url=f.lan.state().qrPayload.replace('192.168.4.2','127.0.0.1').split('#')[0],headers={Host:`192.168.4.2:${f.lan.httpPort}`};
+  const page=await request(url,headers);assert.equal(page.status,200);assert.equal(new URL(f.lan.state().qrPayload).hash,'#port='+f.lan.tcpPort);assert.equal(page.headers['referrer-policy'],'no-referrer');assert.match(page.bytes.toString(),/mouse-port:\/\/connect/);
+  const apk=await request(url+'/Port.apk',headers);assert.deepEqual(apk.bytes,f.signed);assert.equal(apk.headers['content-disposition'],'attachment; filename="Mouse-Home-6.0.53.apk"');
   assert.equal((await request(url.replace(/\/s\/.+$/,'/s/'+'f'.repeat(64)),headers)).status,404);
   assert.equal((await request(url,{Host:'untrusted.example'})).status,404);
   assert.deepEqual(await fs.readdir(path.join(f.root,'identity','install')),[]);

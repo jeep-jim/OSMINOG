@@ -10,6 +10,23 @@ public final class LanEndpoint {
     public final String host, token;
     public final int port;
     private LanEndpoint(String host,int port,String token){this.host=host;this.port=port;this.token=token;}
+    /** The same QR opens an install page in a camera app and pairs in Mouse Home.
+     * The TCP port lives in a fragment: browsers never send it to the HTTP page.
+     * No URL is fetched, followed or opened by this parser. */
+    public static LanEndpoint parseQr(String value) throws Exception {
+        Wire.need(value!=null&&value.length()<=512,"Invalid Port QR");
+        if(value.startsWith("mouse-port:"))return parse(value);
+        URI uri=new URI(value);
+        Wire.need("http".equals(uri.getScheme())&&privateIPv4(uri.getHost())
+                &&uri.getRawUserInfo()==null&&uri.getRawQuery()==null
+                &&uri.getPort()>=1024&&uri.getPort()<=65535
+                &&uri.getRawAuthority().equals(uri.getHost()+":"+uri.getPort())
+                &&uri.getRawPath()!=null&&uri.getRawPath().matches("/s/[a-f0-9]{64}")
+                &&uri.getRawFragment()!=null&&uri.getRawFragment().matches("port=[1-9][0-9]{3,4}"),"Invalid Port QR");
+        int port=Integer.parseInt(uri.getRawFragment().substring(5));
+        Wire.need(port>=1024&&port<=65535,"Invalid Port port");
+        return new LanEndpoint(uri.getHost(),port,uri.getRawPath().substring(3));
+    }
     public static LanEndpoint parse(String value) throws Exception {
         Wire.need(value!=null&&value.length()<=512,"Invalid Port link");
         URI uri=new URI(value);

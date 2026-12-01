@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Mac52 опубликован: исправлены прыжки настройки Port.** Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **В работе53: Дом Мауса для Android.** Опубликованы Mac52/Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,23 +20,21 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Опубликованный52 — неподвижная настройка Port
+## Текущее поручение53 — Дом Мауса
 
-[Задание52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md): убран меняющий высоту busy-placeholder; сохраняются раскрытие, фокус, параметры и прокрутка. Изменения телефонов продолжают отображаться, late-response не возвращает удалённый телефон.
+[Задание53](docs/desktop/2026-12-01-mouse653-home-android.md): убрать прежние способы из UI Port, оставить подключение телефона и красивую демонстрацию справа. Android-приложение «Дом Мауса» RU/EN, QR, пошаговые разрешения и управление. Сохранить package/подпись Mac; APK скачивается по QR. Мобильный браузер — после теста владельца. Выключенный дисплей в обычном companion не обещается. Сборка/установка/нативные проверки/публикация53 ещё не подтверждены; TECNO не проверен. Только Mac+Android.
 
-Sourceca1a125d/run46578026737 SUCCESS: UI38 на обоихMac,11циклов/0px; native16/10, RTC4/5, actual51→52/profile. Первый872/run46576321834 упал на phoneRTT после UI38 PASS; пассивный trace не меняет продукт/deadlines/gates, причина прежнего timeout не установлена.
+## Опубликованный52
 
-Publisher0b5b79a2/run46579603227 SUCCESS; release464303008/feed8ea2da12. [Full public receipt52](docs/desktop/evidence/mouse652-public-downloads.json):146938734B/SHA25656892cc6…aa48bca4, HEAD200/Range206/GET200, завершён12:02:21KRAT. СтарыеMac51/50/49 и Windows46/Linux42 сохранены. physicalPhoneVerified/fullAcceptance/freshPublisherInstallVerified=false; управление при Off проверено API35-эмулятором, физическийTECNO ещё не проверен.
+[Задание52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md): неподвижная настройка Port; фокус/прокрутка/раскрытие сохранены. Sourceca1a125d/run46578026737 SUCCESS; UI38/11циклов/0px, native16/10, RTC4/5, actual51→52/profile. Publisherrun46579603227 SUCCESS; release464303008. [Full public receipt52](docs/desktop/evidence/mouse652-public-downloads.json):146938734B/SHA25656892cc6…aa48bca4; HEAD/Range/GET PASS. Старые пакеты сохранены. Предыдущий RTC timeout и physicalPhone/fullAcceptance/freshPublisherInstall=false описаны в задании.
 
 ## Опубликованный51 — управление Android
 
 [Задание51](docs/desktop/2026-12-01-mouse651-port-control-route.md): «Подключить управление» ведёт кscrcpy; companion явно требует включённый экран, исправлены диагностика/доступ кQR при stale saved phone. Sourcef5654127/run46570426243 SUCCESS; publishere0ae38d1/run46573148370 SUCCESS, release464266736/feed0167930d. [Full public receipt51](docs/desktop/evidence/mouse651-public-downloads.json). Причина отказа физическогоUSB/TECNO не установлена; прежние отказы и ограничения сохранены.
 
-## Опубликованный50
+## Предыдущий50
 
-[Задание50](docs/desktop/2026-12-01-mouse650-port-connection.md): startup error, «Открыть телефон», retry/cancel и Wireless debugging QR. Причина USB-сбоя владельца не установлена.
-
-Sourcebf38a755/run46550455084 SUCCESS, actual49→50/profile. Publishere6dd8857/run46552395019: release464151999/feed1280d2d3 опубликованы, overall FAILURE из-за GitHubAPI403 вpublic verifier. [Отдельный полный аудит](docs/desktop/evidence/mouse650-public-downloads.json) PASS08:39:08KRAT. Исходный failure сохранён, publisher не повторялся; позднее замечание владельца обработано в51.
+[Задание50](docs/desktop/2026-12-01-mouse650-port-connection.md), [доставка](docs/desktop/evidence/mouse650-public-downloads.json). Исходный publisher failure сохранён; полная выдача проверена отдельно.
 
 ## Опубликованный49 — только Mac
 

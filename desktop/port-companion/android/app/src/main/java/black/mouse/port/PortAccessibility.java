@@ -50,7 +50,7 @@ public final class PortAccessibility extends AccessibilityService {
             text(ticket,input,result);
         }catch(Exception error){result.accept("unsupported");}
     }
-    private static boolean protectedPackage(CharSequence value){String name=value==null?"":value.toString();return name.equals("black.mouse.port")||name.equals("com.android.settings")||name.equals("com.android.systemui")||name.equals("com.android.permissioncontroller")||name.equals("com.google.android.permissioncontroller")||name.equals("com.android.packageinstaller")||name.equals("com.google.android.packageinstaller");}
+    private boolean protectedPackage(CharSequence value){String name=value==null?"":value.toString();return name.equals(getPackageName())||name.equals("black.mouse.port")||name.equals("com.android.settings")||name.equals("com.android.systemui")||name.equals("com.android.permissioncontroller")||name.equals("com.google.android.permissioncontroller")||name.equals("com.android.packageinstaller")||name.equals("com.google.android.packageinstaller");}
     private static boolean secure(AccessibilityNodeInfo node){
         if(node.isPassword()||Build.VERSION.SDK_INT>=34&&node.isAccessibilityDataSensitive())return true;
         int type=node.getInputType(),kind=type&InputType.TYPE_MASK_CLASS,variation=type&InputType.TYPE_MASK_VARIATION;

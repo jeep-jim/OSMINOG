@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Requested only after the user opens the visible QR scanner. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <!-- Android's connectedDevice foreground-service prerequisite; this app
          never changes Wi-Fi settings or requests ADB permission grants. -->
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
@@ -29,6 +33,8 @@
                 <data android:scheme="mouse-port" android:host="connect" />
             </intent-filter>
         </activity>
+        <activity android:name=".QrScannerActivity" android:exported="false"
+            android:screenOrientation="portrait" />
         <service android:name=".PortService" android:exported="false"
             android:foregroundServiceType="connectedDevice|mediaProjection" />
         <service android:name=".PortAccessibility" android:exported="true"
