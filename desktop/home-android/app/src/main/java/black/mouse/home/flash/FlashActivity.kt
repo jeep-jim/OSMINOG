@@ -95,7 +95,7 @@ class FlashActivity : Activity() {
     }
     @SuppressLint("SetJavaScriptEnabled")
     private fun createWebView(): WebView {
-        val view = WebView(this); view.id = 0x4d465348
+        val view = WebView(this); view.id = View.generateViewId(); view.tag = "mouse_flash_native"
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         view.setBackgroundColor(Color.parseColor(if (theme == "light") "#f5f5f6" else "#10151e"))
         view.settings.apply {

@@ -54,7 +54,7 @@ class FlashNativeInteropTest {
         val intent = Intent(target, FlashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("testBroker", required("flashBroker")).putExtra("testStun", required("flashStun")).putExtra("theme", "dark")
         activity = instrumentation.startActivitySync(intent) as FlashActivity
-        instrumentation.runOnMainSync { view = activity.findViewById(0x4d465348) }
+        instrumentation.runOnMainSync { view = activity.window.decorView.findViewWithTag("mouse_flash_native") }
         waitFor("Android packaged Flash initializes") { evaluate("({ready:!!document.getElementById('local-device')?.textContent})").optBoolean("ready") }
         val observation = testContext.assets.open("home54-flash-observe.js").bufferedReader().use { it.readText() }
         evaluate("(()=>{$observation;return {ok:true};})()")
