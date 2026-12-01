@@ -29,14 +29,41 @@ def prepare_emulator(output):
     (output / 'boot-last-anr.txt').write_text(command('adb', 'shell', 'dumpsys', 'activity', 'lastanr', timeout=30).stdout)
     home = command('adb', 'shell', 'cmd', 'package', 'resolve-activity', '--brief',
                    '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME').stdout
-    assert re.search(r'^com\.android\.launcher3/[^\s]+$', home, re.M), home
+    homes = re.findall(r'^com\.android\.launcher3/[^\s]+$', home, re.M)
+    assert len(homes) == 1, home
     recovered = False
     healthy = 0
-    for index in range(4):
-        command('adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse54-boot.xml', timeout=30)
-        xml = command('adb', 'shell', 'cat', '/sdcard/mouse54-boot.xml').stdout
+    deadline = time.monotonic() + 120
+    for index in range(40):
+        if time.monotonic() >= deadline:
+            break
+        remote = f'/sdcard/mouse54-boot-{index}.xml'
+        command('adb', 'shell', 'rm', '-f', remote)
+        try:
+            dump = command('adb', 'shell', 'uiautomator', 'dump', remote,
+                           timeout=min(30, max(1, int(deadline - time.monotonic()))), check=False)
+            (output / f'boot-dump-{index}.txt').write_text(dump.stdout)
+        except subprocess.TimeoutExpired:
+            (output / f'boot-dump-{index}.txt').write_text('Fresh boot hierarchy dump timed out.\n')
+            healthy = 0
+            continue
+        result = command('adb', 'shell', 'cat', remote, check=False)
+        if result.returncode != 0:
+            healthy = 0
+            time.sleep(1)
+            continue
+        xml = result.stdout
         (output / f'boot-window-{index}.xml').write_text(xml)
-        nodes = list(ET.fromstring(xml).iter('node'))
+        try:
+            nodes = list(ET.fromstring(xml).iter('node'))
+        except ET.ParseError:
+            healthy = 0
+            time.sleep(1)
+            continue
+        if not nodes:
+            healthy = 0
+            time.sleep(1)
+            continue
         titles = [n.get('text') for n in nodes if n.get('resource-id') == 'android:id/alertTitle']
         close = [n for n in nodes if n.get('resource-id') == 'android:id/aerr_close']
         if titles:
@@ -49,9 +76,12 @@ def prepare_emulator(output):
             bounds = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', close[0].get('bounds', ''))
             assert bounds
             x1, y1, x2, y2 = map(int, bounds.groups())
+            assert x2 > x1 and y2 > y1
             command('adb', 'shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
-            command('adb', 'shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN',
-                    '-c', 'android.intent.category.HOME', timeout=45)
+            restarted = command('adb', 'shell', 'am', 'start', '-W', '-a', 'android.intent.action.MAIN',
+                                '-c', 'android.intent.category.HOME', '-n', homes[0], timeout=45).stdout
+            (output / 'boot-home-restart.txt').write_text(restarted)
+            assert 'Status: ok' in restarted and 'Error:' not in restarted, restarted
             recovered = True
             healthy = 0
         else:
