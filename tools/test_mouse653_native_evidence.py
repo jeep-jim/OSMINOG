@@ -346,6 +346,43 @@ class NativeAccessibilityNavigationTests(unittest.TestCase):
         self.assertEqual(device.accessibility_navigation[0]['navigationTaps'], 0)
         self.assertIn(('am', 'start', '-W', '-a', 'android.settings.ACCESSIBILITY_SETTINGS'), commands)
         self.assertIn(('settings', 'get', 'secure', 'enabled_accessibility_services'), commands)
+        self.assertFalse(any(command[:2] == ('input', 'swipe') for command in commands))
+
+    def test_resumed_revoked_page_regrants_without_blind_navigation_swipe(self):
+        # run46585710570 reached a real regrant disclosure accidentally when
+        # the initial scroll gesture started over the visible main grant bar.
+        # Re-entering the reviewed service page must first read that page,
+        # then tap only its main switch and actual OS Allow disclosure.
+        device = NATIVE.Device('emulator-5554', Path('/owned-unused'))
+        state, taps, snapshots, commands = ['revoked'], [], [], []
+        allow = ET.fromstring('<node package="com.android.settings" resource-id="android:id/accessibility_permission_enable_allow_button" class="android.widget.Button" enabled="true" visible-to-user="true" clickable="true" text="Allow" bounds="[96,834][623,918]"/>')
+        def shell(*args, **kwargs):
+            commands.append(args)
+            if args[:2] == ('input', 'swipe'):
+                self.fail('Blind swipe could toggle the resumed service grant')
+            if args == ('settings', 'get', 'secure', 'enabled_accessibility_services'):
+                return NATIVE.COMPONENT if state[0] == 'granted' else 'null'
+            return ''
+        def dump(label=None):
+            if label:
+                snapshots.append(label)
+            return [allow] if state[0] == 'confirmation' else self.details(checked=state[0] == 'granted')
+        def tap(node):
+            resource = node.get('resource-id')
+            taps.append(resource)
+            if state[0] == 'revoked' and resource == 'android:id/switch_widget':
+                state[0] = 'confirmation'
+            elif state[0] == 'confirmation' and node is allow:
+                state[0] = 'granted'
+            else:
+                self.fail('Unexpected native regrant tap: ' + str(resource))
+        device.shell, device.dump, device.tap = shell, dump, tap
+        with mock.patch.object(NATIVE, 'companion_labels', return_value={self.label}):
+            device.accessibility(True)
+        self.assertEqual(taps, ['android:id/switch_widget', 'android:id/accessibility_permission_enable_allow_button'])
+        self.assertEqual(snapshots, ['accessibility-allow-disclosure', 'accessibility-granted'])
+        self.assertEqual(device.accessibility_navigation[0]['navigationTaps'], 0)
+        self.assertIn(('settings', 'get', 'secure', 'enabled_accessibility_services'), commands)
 
     def test_slow_readback_cannot_tap_or_accept_after_deadline(self):
         _, taps, switch, error, _ = self.run_navigation([self.listing()], dump_seconds=11)

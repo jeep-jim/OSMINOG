@@ -605,9 +605,17 @@ class Device:
         else:
             self.shell('am', 'start', '-W', '-a', 'android.settings.ACCESSIBILITY_SETTINGS')
         labels = companion_labels('port_accessibility_name')
-        self.find(lambda n: accessibility_service_heading(n, labels)
-                  or (n.get('package') == 'com.android.settings' and n.get('text') in labels and n.get('enabled') == 'true'),
-                  30, scroll=True)
+        # Public Settings can resume the exact service page after revocation.
+        # Inspect it before any generic list scrolling: on this API35 page
+        # the main grant bar overlaps the old reset swipe's starting point.
+        # That blind gesture opened the grant disclosure during run46585710570
+        # while the heading lookup was still waiting underneath the dialog.
+        current = self.dump()
+        if (not any(accessibility_service_heading(node, labels) for node in current)
+                and accessibility_service_row(current, labels) is None):
+            self.find(lambda n: accessibility_service_heading(n, labels)
+                      or (n.get('package') == 'com.android.settings' and n.get('text') in labels and n.get('enabled') == 'true'),
+                      30, scroll=True)
         switch = self.accessibility_service_switch(labels)
         if (switch.get('checked') == 'true') != allowed:
             self.tap(switch)
@@ -855,6 +863,7 @@ def main():
         device.projection()
         peer.state(lambda v: v.get('control', {}).get('enabled') is True and v.get('frames', 0) > 0, 40)
         receipt['checks']['homeExplicitConsentThenSystemProjection'] = True
+        device.dump('home-streaming-and-control-ready')
         launcher = device.launcher_component()
         device.click_app('home_open_apps', scroll=True)
         receipt['homePrimaryLauncher'] = device.wait_launcher(launcher)
