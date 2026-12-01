@@ -173,7 +173,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 return GeckoResult.fromValue(AllowOrDeny.DENY)
             }
             override fun onNewSession(s: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
-                if (!owns(s) || HomeUrls.origin(uri) == null || state.windows.size >= 1000) return null
+                if (!owns(s) || (uri != "about:blank" && HomeUrls.origin(uri) == null) || state.windows.size >= 1000) return null
                 val next = state.newWindow(w.privateMode, uri)
                 documentEpoch++; onPrivacyChanged?.invoke()
                 val openedByGecko = create(next, false)

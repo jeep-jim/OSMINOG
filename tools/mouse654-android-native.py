@@ -90,8 +90,10 @@ def main():
         command('adb', 'shell', 'settings', 'put', 'global', 'window_animation_scale', '0')
         command('adb', 'shell', 'settings', 'put', 'global', 'transition_animation_scale', '0')
         command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')
-        command('adb', 'shell', 'wm', 'size', '1080x2400')
-        command('adb', 'shell', 'wm', 'density', '420')
+        # Use the Pixel 6 AVD's own display geometry; post-boot overrides can
+        # clip SystemUI even while application insets are correct.
+        (args.output / 'device-display.txt').write_text(
+            command('adb', 'shell', 'wm', 'size').stdout + command('adb', 'shell', 'wm', 'density').stdout)
         command('adb', 'install', '-r', '-t', str(application[0]))
         command('adb', 'install', '-r', '-t', str(tests[0]))
         command('adb', 'logcat', '-c')

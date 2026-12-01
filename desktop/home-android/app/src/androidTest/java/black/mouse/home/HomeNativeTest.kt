@@ -91,6 +91,18 @@ class HomeNativeTest {
         press("home_reload")
         eventually("Reload must perform an actual document request") { fixture.count("/two") > before }
         screenshot("02-real-web-page")
+        address(fixture.url("/popup"))
+        waitText("Mouse popup opener")
+        val windowsBefore = requireNotNull(resumedActivity()).home.windows.size
+        requireNotNull(device.wait(Until.findObject(By.text("Open test window")), 15000)).click()
+        waitText("Mouse popup document")
+        assertEquals("A real user-gesture popup must create its own native window", windowsBefore + 1, requireNotNull(resumedActivity()).home.windows.size)
+        requireNotNull(device.wait(Until.findObject(By.text("Continue popup")), 15000)).click()
+        waitText("Mouse fixture second page")
+        eventually("The blank popup must continue into an ordinary web page") {
+            resumedActivity()?.home?.current?.url == fixture.url("/two")
+        }
+        screenshot("02b-empty-popup-to-real-page")
         press("home_burrow")
         screenshot("03-bottom-norka")
         device.pressBack()
@@ -236,7 +248,14 @@ class HomeNativeTest {
         private val counts = ConcurrentHashMap<String, Int>()
         val probes = ConcurrentHashMap<String, String>()
         @Volatile var privateMarker = ""
-        init { pool.execute { while (!server.isClosed) try { val peer = server.accept(); pool.execute { reply(peer) } } catch (_: Exception) { break } } }
+        init { pool.execute { while (!server.isClosed) try {
+            val peer = server.accept()
+            pool.execute {
+                // Browsing can preconnect and then abandon an idle socket, or
+                // cancel a response during navigation. Close those peers normally.
+                try { reply(peer) } catch (_: java.io.IOException) { /* peer.use already closes it. */ }
+            }
+        } catch (_: java.io.IOException) { break } } }
         fun url(path: String) = "http://127.0.0.1:${server.localPort}$path"
         fun count(path: String) = counts[path] ?: 0
         fun clearCounts() { counts.clear() }
@@ -262,6 +281,7 @@ class HomeNativeTest {
             val content = script ?: when {
                 path == "/one" -> page("Mouse fixture first page", "<a href='/two'>Second page</a>")
                 path == "/two" -> page("Mouse fixture second page", "<a href='/one'>First page</a>")
+                path == "/popup" -> page("Mouse popup opener", "<button onclick=\"const child=window.open('about:blank','_blank');if(child){child.document.write('<!doctype html><meta name=viewport content=width=device-width><title>Mouse popup document</title><h1>Mouse popup document</h1><a href=${url("/two")}>Continue popup</a>');child.document.close();}\">Open test window</button>")
                 path == "/filter" -> page("Mouse filter fixture", "<p id='allowed'>Waiting for control script</p><script src='/allowed.js'></script><script src='/ads/custom_ads.js'></script><video muted autoplay src='/ads/advert.mp4'></video>")
                 path.startsWith("/private/") -> page("Mouse private fixture", "<script>document.cookie='mouse_private=$privateMarker; Path=/';localStorage.setItem('mouse_private','$privateMarker');fetch('/probe?phase=private&value='+localStorage.getItem('mouse_private'));</script>")
                 path == "/check-normal" -> page("Mouse normal fixture", "<script>fetch('/probe?phase=normal&value='+localStorage.getItem('mouse_private'));</script>")

@@ -107,12 +107,12 @@ import org.mozilla.geckoview.GeckoSession
 
 @Composable internal fun AccountPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle(); val scope = rememberCoroutineScope()
-    var register by remember { mutableStateOf(false) }; var id by remember { mutableStateOf("") }; var name by remember { mutableStateOf("") }
+    var register by remember { mutableStateOf(false) }; var id by remember { mutableStateOf(account.accountId?.toString().orEmpty()) }; var name by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }; var error by remember { mutableStateOf("") }; var working by remember { mutableStateOf(false) }; var logout by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); onDispose { password = ""; if (!s.privateMode) activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } }
     if (s.privateMode) { Text(s.text("Mouse ID доступен в обычном окне", "Mouse ID is available in a normal window")); return }
     Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
-        if (account.phase == "authenticated") {
+        if (account.phase == "authenticated" && !activity.startupLocked) {
             Text(account.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 10.dp))
             Text("Mouse ID ${account.accountId}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             account.recoveryCode?.let { code ->
@@ -143,7 +143,8 @@ import org.mozilla.geckoview.GeckoSession
             }
             TextButton(onClick = { register = !register; error = ""; password = "" }, enabled = !working) { Text(if (register) s.text("У меня уже есть Mouse ID", "I already have a Mouse ID") else s.text("Создать Mouse ID", "Create Mouse ID")) }
         }
-        if (error.isNotBlank()) Text(error, Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+        val shownError = error.ifBlank { account.error }
+        if (shownError.isNotBlank()) Text(shownError, Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
     }
     if (logout) AlertDialog(onDismissRequest = { logout = false }, title = { Text(s.text("Выйти из Mouse ID?", "Sign out of Mouse ID?")) }, text = { Text(s.text("На этом устройстве откроется новый гостевой Дом. Данные твоего Mouse ID останутся на устройстве и появятся после следующего входа.", "A new guest Home will open. Your Mouse ID data stays on this device and returns after you sign in again.")) }, confirmButton = { TextButton(onClick = { logout = false; working = true; scope.launch { try { activity.signOut(); open(HomePanel.NONE) } catch (e: Exception) { error = HomeAccountRepository.userMessage(e) } finally { working = false } } }) { Text(s.text("Выйти", "Sign out")) } }, dismissButton = { TextButton(onClick = { logout = false }) { Text(s.text("Отмена", "Cancel")) } })
 }

@@ -116,7 +116,9 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                             val session = controller.activeSession
                             AndroidView(factory = { context -> GeckoView(context).apply { importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS } },
                                 modifier = Modifier.fillMaxSize(),
-                                update = { view -> if (view.session !== session) { view.releaseSession(); if (session?.isOpen == true) view.setSession(session) } },
+                                // setSession only attaches the view. A window.open session is
+                                // opened by Gecko after onNewSession returns; do not miss that frame.
+                                update = { view -> if (view.session !== session) { view.releaseSession(); if (session != null) view.setSession(session) } },
                                 onReset = null, onRelease = { view -> view.releaseSession() })
                         }
                     }
