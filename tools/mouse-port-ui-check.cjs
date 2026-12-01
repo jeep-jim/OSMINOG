@@ -410,7 +410,7 @@ const server = http.createServer((req, res) => {
       await page.evaluate(()=>fixture.setLocale('ru'));
       await record('primary-direct-USB-approval-screen-off-default-and-localized-layout', {physicalPhoneVerified:false});
       await page.locator('.port-device-wireless').click();
-      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live');
+      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&!document.querySelector('#port-dialog').open);
       assert.equal(await page.locator('#port-dialog').evaluate(node=>node.open),false);
       assert.deepEqual(await page.evaluate(()=>fixture.calls.find(call=>call.action==='android-wireless-setup').args),{deviceId:'owned-usb'});
       assert.deepEqual(await page.evaluate(()=>fixture.calls.find(call=>call.action==='android-select').args),{deviceId:'192.168.4.7:5555',quality:'balanced',allowInput:true,screenOff:true});
@@ -450,7 +450,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.evaluate(()=>fixture.ui.sessions.get('port-owned').directQueue.length),0);
       await record('bounded-direct-input-coalesces-moves-and-revocation-drops-pending-work', {queueLimit:32});
       await page.evaluate(()=>fixture.ui.disconnect('port-owned'));await page.locator('#port-button').click();await page.locator('.port-saved-connect').waitFor();
-      await page.locator('.port-saved-connect').click();await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live');
+      await page.locator('.port-saved-connect').click();await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&!document.querySelector('#port-dialog').open);
       assert.deepEqual(await page.evaluate(()=>fixture.calls.find(call=>call.action==='android-reconnect').args),{deviceId:'saved-owned-pixel'});
       await page.evaluate(()=>fixture.ui.disconnect('port-owned'));await page.locator('#port-button').click();await page.locator('.port-forget').click();await page.waitForFunction(()=>document.querySelector('.port-saved').hidden);
       assert.deepEqual(await page.evaluate(()=>fixture.calls.find(call=>call.action==='android-forget').args),{deviceId:'saved-owned-pixel'});
