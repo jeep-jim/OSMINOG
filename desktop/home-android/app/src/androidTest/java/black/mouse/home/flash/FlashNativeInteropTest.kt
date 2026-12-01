@@ -149,6 +149,14 @@ class FlashNativeInteropTest {
 
     @Test fun desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory() {
         receiveFromDesktop()
+        // The real receiver must refuse an existing user file before sending
+        // ready/allowing the sender to read even the first payload block.
+        val existing = File(root, "receive/Desktop/desktop.bin").apply { parentFile!!.mkdirs(); writeText("Existing owner data") }
+        val refused = picker(destination); click("approve-receiver")
+        waitFor("An occupied filename stops the transfer before payload") { !state().getBoolean("running") && !desktop("state").getBoolean("running") }; drop(refused)
+        assertEquals("Existing owner data", existing.readText()); assertEquals(0L, desktop("state").getLong("sent")); assertEquals(0L, state().getLong("received"))
+        assertFalse(state().getBoolean("complete")); existing.delete(); click("new-transfer")
+        waitFor("A new transfer can start after destination rejection") { state().getBoolean("ready") }; desktop("open"); receiveFromDesktop()
         val selection = picker(destination); click("approve-receiver")
         waitFor("Both endpoints acknowledge all persisted files", 120000) { state().getBoolean("complete") && desktop("state").getBoolean("complete") }; drop(selection)
         val files = desktop("source").getJSONArray("files")

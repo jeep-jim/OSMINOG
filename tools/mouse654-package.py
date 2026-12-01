@@ -20,7 +20,7 @@ def main():
     apk = root / 'desktop/home-android/app/build/outputs/apk/release/app-release-unsigned.apk'
     assert apk.is_file() and not apk.is_symlink()
     assert 1024 * 1024 < apk.stat().st_size < 512 * 1024 * 1024
-    aapt = args.sdk / 'build-tools/35.0.0/aapt2'
+    aapt = args.sdk / 'build-tools/36.0.0/aapt2'
     report = subprocess.check_output([str(aapt), 'dump', 'badging', str(apk)], text=True)
     for item in ("name='black.mouse.home'", "versionCode='654'", "versionName='6.0.54'", "sdkVersion:'26'"):
         assert item in report, item

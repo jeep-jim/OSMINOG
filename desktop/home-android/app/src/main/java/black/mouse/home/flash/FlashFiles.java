@@ -83,21 +83,29 @@ final class FlashFiles implements AutoCloseable {
         r.manifest=Wire.obj("v",1,"transferId",proposed.get("transferId"),"files",canonicalFiles,"directories",canonicalDirs,"totalBytes",total);r.manifestHash=FileCrypto.hex(FileCrypto.sha(Wire.bytes(Wire.json(r.manifest))));Wire.need(r.manifestHash.equals(Wire.hash(input.get("manifestHash"))),"Manifest checksum changed");
         // Check existing names before accepting payload. No existing file is opened.
         for(Piece p:r.pieces.values())Wire.need(findPath(tree,p.name)==null,"Destination already exists");
+        for(String directory:r.directories)directory(tree,directory,false);
+        if(!r.pieces.isEmpty())probePublication(tree);
         live();receive=r;List<Object> offsets=new ArrayList<>();for(Piece p:r.pieces.values())offsets.add(Wire.obj("id",p.id,"offset",0));return Wire.obj("receiveId",r.id,"folderName",display(treeRoot(tree)),"offsets",offsets);
     }
     synchronized Map<String,Object> call(String action,Map<String,Object> m)throws Exception{live();
         if(action.equals("bind-peer")){Source s=source(m);Wire.need(peer.equals(Wire.id(m.get("peerDeviceId")))&&(s.boundPeer==null||s.boundPeer.equals(peer)),"Wrong approved peer");s.bound=true;s.boundPeer=peer;return Wire.obj("ok",true);}
-        if(action.equals("read-block")){Source s=source(m);SendFile p=s.files.get(m.get("fileId"));Wire.need(s.bound&&p!=null,"Unknown source grant");long offset=Wire.integer(m.get("offset"));int length=(int)Wire.integer(m.get("length"));Wire.need(length>0&&length<=BLOCK&&offset+length<=p.size,"Invalid source range");byte[] data=new byte[length];try(RandomAccessFile f=new RandomAccessFile(p.file,"r")){Wire.need(f.length()==p.size,"Source changed");f.seek(offset);f.readFully(data);}live();return Wire.obj("data",Wire.b64(data),"sha256",FileCrypto.hex(FileCrypto.sha(data)));}
+        if(action.equals("read-block")){Source s=source(m);SendFile p=s.files.get(m.get("fileId"));Wire.need(s.bound&&p!=null,"Unknown source grant");long offset=Wire.integer(m.get("offset")),requested=Wire.integer(m.get("length"));Wire.need(requested>0&&requested<=BLOCK&&offset+requested<=p.size,"Invalid source range");int length=(int)requested;byte[] data=new byte[length];try(RandomAccessFile f=new RandomAccessFile(p.file,"r")){Wire.need(f.length()==p.size,"Source changed");f.seek(offset);f.readFully(data);}live();return Wire.obj("data",Wire.b64(data),"sha256",FileCrypto.hex(FileCrypto.sha(data)));}
         if(action.equals("source-hash")){Source s=source(m);SendFile p=s.files.get(m.get("fileId"));Wire.need(s.bound&&p!=null,"Unknown source grant");Map<String,Object> hash=hash(p.file);Wire.need(p.size==Wire.integer(hash.get("size"))&&p.hash.equals(hash.get("sha256")),"Source changed");return hash;}
         if(action.equals("write-block")){Receive r=receive(m);Piece p=piece(r,m);long offset=Wire.integer(m.get("offset"));byte[] data=Wire.un64(m.get("data"),1,BLOCK);Wire.need(p.complete==null&&p.offset==offset&&offset%BLOCK==0&&data.length==Math.min(BLOCK,p.size-offset),"Invalid write order");Wire.need(FileCrypto.hex(FileCrypto.sha(data)).equals(Wire.hash(m.get("sha256"))),"Block checksum mismatch");try(RandomAccessFile f=new RandomAccessFile(p.file,"rw")){Wire.need(f.length()==offset,"Staging file changed");f.seek(offset);f.write(data);f.getFD().sync();}live();p.offset+=data.length;return Wire.obj("id",p.id,"offset",p.offset);}
         if(action.equals("complete-file")){Receive r=receive(m);Piece p=piece(r,m);Wire.need(p.complete==null&&p.offset==p.size,"Incomplete file");String expected=Wire.hash(m.get("sha256"));if(p.size==0)try(FileOutputStream out=new FileOutputStream(p.file)){out.getFD().sync();}
             Map<String,Object> h=hash(p.file);Wire.need(Wire.integer(h.get("size"))==p.size&&expected.equals(h.get("sha256")),"Final checksum mismatch");
-            Uri destination=createFile(r.tree,p.name);try(ParcelFileDescriptor descriptor=resolver.openFileDescriptor(destination,"w");FileInputStream in=new FileInputStream(p.file)){
-                Wire.need(descriptor!=null,"Destination unavailable");try(FileOutputStream out=new FileOutputStream(descriptor.getFileDescriptor())){byte[] b=new byte[65536];for(int n;(n=in.read(b))!=-1;){live();out.write(b,0,n);}out.getFD().sync();}
-            }catch(Exception e){try{DocumentsContract.deleteDocument(resolver,destination);}catch(Exception ignored){}throw e;}
-            try(InputStream in=resolver.openInputStream(destination)){Map<String,Object> actual=hash(in);Wire.need(Wire.integer(actual.get("size"))==p.size&&expected.equals(actual.get("sha256")),"Published document readback mismatch");}
-            catch(Exception e){try{DocumentsContract.deleteDocument(resolver,destination);}catch(Exception ignored){}throw e;}
-            live();p.published=destination;p.complete=expected;return Wire.obj("id",p.id,"ok",true);}
+            // Native copying never writes into the final filename. A process
+            // death during provider I/O leaves an explicitly named .part.
+            int slash=p.name.lastIndexOf('/');String temporary=(slash<0?"":p.name.substring(0,slash+1))+".mouse-flash-"+r.id+"-"+p.id+".part";
+            Uri owned=createFile(r.tree,temporary);
+            try{
+                publicationFlags(owned);
+                try(ParcelFileDescriptor descriptor=resolver.openFileDescriptor(owned,"w");FileInputStream in=new FileInputStream(p.file)){
+                    Wire.need(descriptor!=null,"Destination unavailable");try(FileOutputStream out=new FileOutputStream(descriptor.getFileDescriptor())){byte[] b=new byte[65536];for(int n;(n=in.read(b))!=-1;){live();out.write(b,0,n);}out.getFD().sync();}
+                }
+                verifyPublished(owned,p.size,expected);live();owned=renameOwned(r.tree,owned,p.name);verifyPublished(owned,p.size,expected);live();
+                p.published=owned;p.complete=expected;return Wire.obj("id",p.id,"ok",true);
+            }catch(Exception e){try{DocumentsContract.deleteDocument(resolver,owned);}catch(Exception ignored){}throw e;}}
         if(action.equals("finish")){if(m.get("sourceId")!=null){Source s=source(m);Wire.need(s.bound,"Source not approved");for(SendFile f:s.files.values())f.file.delete();source=null;}
             else{Receive r=receive(m);List<Object> hashes=new ArrayList<>();for(Piece p:r.pieces.values()){Wire.need(p.complete!=null,"Unverified file");hashes.add(Wire.obj("id",p.id,"size",p.size,"sha256",p.complete));}for(String d:r.directories)directory(r.tree,d,true);
                 // Durable final receipt precedes the wire finish-ok. It contains
@@ -120,6 +128,29 @@ final class FlashFiles implements AutoCloseable {
     private Uri directory(Uri tree,String path,boolean create)throws Exception{Uri current=treeRoot(tree);if(path.isEmpty())return current;for(String name:relative(path).split("/")){live();Uri next=child(tree,current,name,true);if(next==null){if(!create)return null;next=DocumentsContract.createDocument(resolver,current,DocumentsContract.Document.MIME_TYPE_DIR,name);Wire.need(next!=null&&name.equals(display(next)),"Could not create exact destination folder");}current=next;}return current;}
     private Uri findPath(Uri tree,String path)throws Exception{int slash=path.lastIndexOf('/');Uri parent=directory(tree,slash<0?"":path.substring(0,slash),false);return parent==null?null:child(tree,parent,path.substring(slash+1),false);}
     private Uri createFile(Uri tree,String path)throws Exception{int slash=path.lastIndexOf('/');String name=path.substring(slash+1);Uri parent=directory(tree,slash<0?"":path.substring(0,slash),true);Wire.need(child(tree,parent,name,false)==null,"Refusing to overwrite an existing file");Uri result=DocumentsContract.createDocument(resolver,parent,"application/octet-stream",name);Wire.need(result!=null,"Cannot create destination document");if(!name.equals(display(result))){try{DocumentsContract.deleteDocument(resolver,result);}catch(Exception ignored){}throw new IllegalArgumentException("Provider renamed destination; transfer refused");}return result;}
+    private void publicationFlags(Uri document)throws Exception{
+        try(Cursor c=resolver.query(document,new String[]{DocumentsContract.Document.COLUMN_FLAGS},null,null,null)){
+            int required=DocumentsContract.Document.FLAG_SUPPORTS_RENAME|DocumentsContract.Document.FLAG_SUPPORTS_DELETE;
+            Wire.need(c!=null&&c.moveToFirst()&&(c.getInt(0)&required)==required,"Эта папка не поддерживает безопасное завершение передачи. Выберите другую папку на устройстве.");
+        }
+    }
+    private Uri renameOwned(Uri tree,Uri owned,String path)throws Exception{
+        Wire.need(findPath(tree,path)==null,"Refusing to overwrite an existing file");String name=path.substring(path.lastIndexOf('/')+1);
+        Uri renamed=DocumentsContract.renameDocument(resolver,owned,name);Wire.need(renamed!=null,"Папка не подтвердила сохранение файла.");
+        if(!name.equals(display(renamed))){try{DocumentsContract.deleteDocument(resolver,renamed);}catch(Exception ignored){}throw new IllegalArgumentException("Имя файла занято. Выберите другую папку.");}
+        return renamed;
+    }
+    private void verifyPublished(Uri document,long size,String expected)throws Exception{
+        try(InputStream in=resolver.openInputStream(document)){Map<String,Object> actual=hash(in);Wire.need(Wire.integer(actual.get("size"))==size&&expected.equals(actual.get("sha256")),"Published document readback mismatch");}
+    }
+    private void probePublication(Uri tree)throws Exception{
+        String prefix=".mouse-flash-check-"+FileCrypto.randomId();Uri owned=createFile(tree,prefix+".part");
+        try{
+            publicationFlags(owned);
+            try(ParcelFileDescriptor descriptor=resolver.openFileDescriptor(owned,"w")){Wire.need(descriptor!=null,"Папка недоступна.");try(FileOutputStream out=new FileOutputStream(descriptor.getFileDescriptor())){out.getFD().sync();}}
+            owned=renameOwned(tree,owned,prefix+".ready");verifyPublished(owned,0,FileCrypto.hex(FileCrypto.sha(new byte[0])));
+        }finally{Wire.need(DocumentsContract.deleteDocument(resolver,owned),"Папка не позволяет убрать временный файл. Выберите другую папку.");}
+    }
     synchronized void cancelTransfer(){if(source!=null){for(SendFile f:source.files.values())f.file.delete();source=null;}if(receive!=null){for(Piece p:receive.pieces.values()){p.file.delete();if(p.published!=null&&p.complete==null)try{DocumentsContract.deleteDocument(resolver,p.published);}catch(Exception ignored){}}receive=null;}}
     @Override public void close(){closed=true;cancelTransfer();delete(root);}
     private static void delete(File value){if(!java.nio.file.Files.isSymbolicLink(value.toPath())){File[] files=value.listFiles();if(files!=null)for(File f:files)delete(f);}value.delete();}

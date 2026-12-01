@@ -20,6 +20,13 @@ const manifest = (versions = ['6.0.36', '6.0.36', '6.0.36']) => ({
 });
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
+const withHome = (version = '6.0.54') => {
+  const value = manifest(['6.0.52', '6.0.46', '6.0.42']);
+  const filename = `Mouse-Home-${version}-Android.apk`;
+  return { ...value, android: { platform: 'android', version, filename,
+    url: '/downloads/' + filename, size: 123456, sha256: '4'.repeat(64) } };
+};
+
 function browser(initial = manifest(), options = {}) {
   const downloaded = [], scripts = [], timers = new Map(), intervals = [];
   let nextTimer = 0;
@@ -150,6 +157,28 @@ test('a primary click discovers a new Mac release before downloading, preserving
   assert.match(page.anchors.get('windows').attrs.href, /6\.0\.36/);
   assert.equal(page.footer.textContent, 'macOS 6.0.37 · Windows 6.0.36 · Linux 6.0.36');
   assert.equal(page.anchors.get('macos').attrs['aria-busy'], undefined);
+});
+
+test('Android refresh downloads its new APK while the desktop catalog keeps three independent versions', async () => {
+  const page = browser(withHome());
+  assert.equal(page.homeAnchor.click().defaultPrevented, true);
+  await page.respond(withHome('6.0.55'));
+  assert.deepEqual(page.downloaded, ['/downloads/Mouse-Home-6.0.55-Android.apk']);
+  assert.equal(page.homeVersion.textContent, 'v6.0.55');
+  assert.match(page.anchors.get('macos').attrs.href, /6\.0\.52/);
+  assert.match(page.anchors.get('windows').attrs.href, /6\.0\.46/);
+  assert.match(page.anchors.get('linux').attrs.href, /6\.0\.42/);
+});
+
+test('missing, stale, mutated or off-domain Android records preserve the last verified APK', async () => {
+  const altered = withHome(); altered.android.sha256 = '8'.repeat(64);
+  const external = withHome('6.0.55'); external.android.url = 'https://example.test/other.apk';
+  const missing = withHome(); delete missing.android;
+  for (const next of [withHome('6.0.53'), altered, external, missing]) {
+    const page = browser(withHome());
+    page.homeAnchor.click(); await page.respond(next);
+    assert.deepEqual(page.downloaded, ['/downloads/Mouse-Home-6.0.54-Android.apk']);
+  }
 });
 
 test('timeout falls back once to the existing direct download and does not disable future clicks', async () => {

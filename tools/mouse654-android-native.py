@@ -6,7 +6,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
+import signal
 import subprocess
+import tempfile
 import time
 import urllib.parse
 
@@ -18,8 +21,8 @@ def command(*arguments, timeout=120, check=True):
 
 def verify_flash(output, package):
     root = Path(__file__).resolve().parents[1]
-    fixture_root = output / 'desktop-flash'
-    fixture_root.mkdir(parents=True, exist_ok=True)
+    temporary = tempfile.TemporaryDirectory(prefix='mouse54-native-flash-')
+    fixture_root = Path(temporary.name)
     descriptor = fixture_root / 'fixture.json'
     env = {**os.environ, 'NODE_PATH': str(root / 'desktop/node_modules'),
            'MOUSE_HOME54_FLASH_ROOT': str(fixture_root.resolve()),
@@ -27,7 +30,7 @@ def verify_flash(output, package):
     log = (output / 'desktop-flash.txt').open('w')
     process = subprocess.Popen(['xvfb-run', '-a', str(root / 'desktop/node_modules/electron/dist/electron'),
                                 str(root / 'tools/home54-flash-desktop-fixture.cjs')],
-                               cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT)
+                               cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     try:
         deadline = time.monotonic() + 90
         while not descriptor.exists() and time.monotonic() < deadline:
@@ -53,12 +56,16 @@ def verify_flash(output, package):
         assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', result.stdout)
         return int(match.group(1))
     finally:
-        process.terminate()
+        try: os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError: pass
         try: process.wait(timeout=15)
-        except subprocess.TimeoutExpired: process.kill(); process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL); process.wait(timeout=5)
         log.close()
-        # Only synthetic transfer evidence is public; rendezvous fixture secrets are ephemeral.
-        descriptor.unlink(missing_ok=True)
+        if (fixture_root / 'evidence').is_dir():
+            shutil.copytree(fixture_root / 'evidence', output / 'desktop-flash', dirs_exist_ok=True)
+        # Source payloads, local fixture keys and rendezvous tokens are temporary.
+        temporary.cleanup()
 
 
 def main():

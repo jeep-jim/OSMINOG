@@ -31,7 +31,7 @@ class FlashTestDocumentsProvider : DocumentsProvider() {
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME -> file.name
                 DocumentsContract.Document.COLUMN_MIME_TYPE -> if (file.isDirectory) DocumentsContract.Document.MIME_TYPE_DIR else "application/octet-stream"
                 DocumentsContract.Document.COLUMN_SIZE -> file.length()
-                DocumentsContract.Document.COLUMN_FLAGS -> if (file.isDirectory) DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE else DocumentsContract.Document.FLAG_SUPPORTS_WRITE or DocumentsContract.Document.FLAG_SUPPORTS_DELETE
+                DocumentsContract.Document.COLUMN_FLAGS -> if (file.isDirectory) DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE else DocumentsContract.Document.FLAG_SUPPORTS_WRITE or DocumentsContract.Document.FLAG_SUPPORTS_DELETE or DocumentsContract.Document.FLAG_SUPPORTS_RENAME
                 DocumentsContract.Document.COLUMN_LAST_MODIFIED -> file.lastModified()
                 else -> null
             })
@@ -60,4 +60,10 @@ class FlashTestDocumentsProvider : DocumentsProvider() {
         return id
     }
     override fun deleteDocument(documentId: String) { if (!document(documentId).delete()) throw FileNotFoundException() }
+    override fun renameDocument(documentId: String, displayName: String): String {
+        if (displayName.isEmpty() || displayName.contains('/') || displayName == "." || displayName == "..") throw FileNotFoundException()
+        val file = document(documentId); val id = documentId.substringBeforeLast('/') + "/" + displayName; val renamed = document(id)
+        if (renamed.exists() || !file.renameTo(renamed)) throw FileNotFoundException("Refusing unsafe rename")
+        return id
+    }
 }

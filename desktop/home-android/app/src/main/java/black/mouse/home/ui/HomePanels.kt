@@ -201,9 +201,10 @@ import org.mozilla.geckoview.GeckoSession
 
 @Composable internal fun DownloadsPanel(activity: MainActivity) {
     val s = activity.home
-    if (activity.downloads.isEmpty()) Text(s.text("Скачанные файлы появятся здесь во время работы. Файлы сохраняются в выбранную тобой папку устройства.", "Downloads appear here during this session. Files are saved in the device folder you choose."), Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val visible = activity.downloads.filter { it.profileKey == s.profileKey && it.privateMode == s.privateMode && (!it.privateMode || it.privateSessionId == activity.controller.privateSessionId) }
+    if (visible.isEmpty()) Text(s.text("Скачанные файлы появятся здесь во время работы. Файлы сохраняются в выбранную тобой папку устройства.", "Downloads appear here during this session. Files are saved in the device folder you choose."), Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
     else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
-        items(activity.downloads) { item ->
+        items(visible) { item ->
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (item.complete) Icons.Outlined.CheckCircle else Icons.Outlined.Download, null); Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -230,7 +231,13 @@ import org.mozilla.geckoview.GeckoSession
             Text(if (c.currentStatus.secure) s.text("Защищённое соединение", "Secure connection") else s.text("Соединение не защищено", "Connection is not secure"), fontSize = 13.sp)
         }
         Spacer(Modifier.height(14.dp))
-        if (!s.privateMode) ToggleRow(s.text("Защита от рекламы на этом сайте", "Ad protection on this site"), !excluded, "site_filter") { enabled -> excluded = !enabled; c.filter.setSiteExcluded(url, excluded); c.reload() }
+        if (!s.privateMode) ToggleRow(s.text("Защита от рекламы на этом сайте", "Ad protection on this site"), !excluded, "site_filter") { enabled ->
+            excluded = !enabled
+            c.filter.setSiteExcluded(url, excluded).accept({ if (s.current?.url == url) c.reload() }, {
+                excluded = c.filter.isSiteExcluded(url)
+                activity.notify(s.text("Настройку защиты не удалось применить. Попробуй ещё раз.", "Could not apply the protection setting. Try again."))
+            })
+        }
         else Text(s.text("Настройки защиты сайта можно менять в обычном окне.", "Site protection settings can be changed in a normal window."), fontSize = 13.sp)
         Text(if (!c.filter.isEnabled) s.text("Общая защита выключена в настройках.", "Global protection is disabled in Settings.") else c.filter.status(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") { s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; done() }

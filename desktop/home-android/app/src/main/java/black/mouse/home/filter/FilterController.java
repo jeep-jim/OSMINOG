@@ -9,6 +9,8 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -24,6 +26,8 @@ public final class FilterController {
     private final Handler main=new Handler(Looper.getMainLooper());
     private WebExtension.Port port;
     private GeckoResult<Void> installing;
+    private final Map<Long,GeckoResult<Void>> policies=new HashMap<>();
+    private long revision=0;
     private boolean ready=false;
     private String state="Подготавливаем защиту";
     public FilterController(Context context){this.context=context.getApplicationContext();setProfile("guest");}
@@ -38,11 +42,12 @@ public final class FilterController {
     public String status(){return state;}
     public void setEnabled(boolean value){if(!prefs.edit().putBoolean("enabled",value).commit())throw new IllegalStateException("Не удалось сохранить настройку защиты");if(ready)state=value?"Защита включена":"Защита отключена";publish();}
     public boolean isSiteExcluded(String url){String host=host(url);return !host.isEmpty()&&hosts().contains(host);}
-    public void setSiteExcluded(String url,boolean value){
+    public GeckoResult<Void> setSiteExcluded(String url,boolean value){
         String host=host(url);if(host.isEmpty())throw new IllegalArgumentException("Откройте сайт HTTP или HTTPS");
         Set<String> next=hosts();if(value)next.add(host);else next.remove(host);
         if(next.size()>500)throw new IllegalStateException("Достигнут предел исключений");
-        if(!prefs.edit().putStringSet("hosts",next).commit())throw new IllegalStateException("Не удалось сохранить исключение");publish();
+        if(!prefs.edit().putStringSet("hosts",next).commit())throw new IllegalStateException("Не удалось сохранить исключение");
+        GeckoResult<Void> result=new GeckoResult<>();publish(result);return result;
     }
     public GeckoResult<Void> install(GeckoRuntime runtime){
         if(ready)return GeckoResult.fromValue(null);if(installing!=null)return installing;
@@ -58,11 +63,11 @@ public final class FilterController {
                             if(source!=port||!(value instanceof JSONObject))return;
                             String type=((JSONObject)value).optString("type");
                             if("hello".equals(type))publish();
-                            else if("ready".equals(type)||"updated".equals(type)){ready=true;state=isEnabled()?"Защита включена":"Защита отключена";if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.complete(null);}}
-                            else if("failed".equals(type)){state="Защита не запустилась";if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.completeExceptionally(new IllegalStateException(state));}}
+                            else if("ready".equals(type)||"updated".equals(type)){ready=true;state=isEnabled()?"Защита включена":"Защита отключена";GeckoResult<Void> applied=policies.remove(((JSONObject)value).optLong("revision",-1));if(applied!=null)applied.complete(null);if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.complete(null);}}
+                            else if("failed".equals(type)){state="Защита не запустилась";failPolicies();if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.completeExceptionally(new IllegalStateException(state));}}
                             else if("update-failed".equals(type))state="Работают сохранённые фильтры";
                         }
-                        @Override public void onDisconnect(WebExtension.Port source){if(source==port)port=null;}
+                        @Override public void onDisconnect(WebExtension.Port source){if(source==port){port=null;failPolicies();}}
                     });publish();
                 }
             },"mouse_filters");
@@ -70,7 +75,19 @@ public final class FilterController {
         return result;
     }
     private Set<String> hosts(){return new HashSet<>(prefs.getStringSet("hosts",new HashSet<>()));}
-    private void publish(){main.post(()->{if(port==null)return;try{port.postMessage(new JSONObject().put("type","settings").put("enabled",isEnabled()).put("hosts",new JSONArray(hosts())));}catch(Exception ignored){}});}
+    private void failPolicies(){java.util.List<GeckoResult<Void>> waiting=new java.util.ArrayList<>(policies.values());policies.clear();for(GeckoResult<Void> pending:waiting)pending.completeExceptionally(new IllegalStateException("Не удалось применить настройку защиты. Попробуйте снова."));}
+    private void publish(){publish(null);}
+    private void publish(GeckoResult<Void> completion){
+        Runnable send=()->{
+            if(port==null){if(completion!=null)completion.completeExceptionally(new IllegalStateException("Защита сайтов ещё не подключена"));return;}
+            long serial=++revision;
+            try{
+                if(completion!=null){policies.put(serial,completion);main.postDelayed(()->{GeckoResult<Void> pending=policies.remove(serial);if(pending!=null)pending.completeExceptionally(new IllegalStateException("Настройка защиты не подтверждена. Попробуйте снова."));},10000);}
+                port.postMessage(new JSONObject().put("type","settings").put("revision",serial).put("enabled",isEnabled()).put("hosts",new JSONArray(hosts())));
+            }catch(Exception error){if(completion!=null&&policies.remove(serial)!=null)completion.completeExceptionally(error);}
+        };
+        if(Looper.myLooper()==Looper.getMainLooper())send.run();else main.post(send);
+    }
     static String host(String value){
         try{URI uri=new URI(value);if(!("http".equalsIgnoreCase(uri.getScheme())||"https".equalsIgnoreCase(uri.getScheme()))||uri.getUserInfo()!=null)return "";
             String host=uri.getHost();if(host==null||host.isEmpty())return "";return IDN.toASCII(host.toLowerCase(java.util.Locale.ROOT).replaceFirst("\\.$","")).toLowerCase(java.util.Locale.ROOT);

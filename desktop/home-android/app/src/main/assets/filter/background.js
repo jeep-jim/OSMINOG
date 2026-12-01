@@ -52,11 +52,11 @@
   try{
    port=browser.runtime.connectNative('mouse_filters');
    port.onMessage.addListener(async value=>{
-    if(value?.type==='settings'&&typeof value.enabled==='boolean'&&Array.isArray(value.hosts)&&value.hosts.length<=500&&value.hosts.every(x=>typeof x==='string'&&MouseFilterAdapter.host('https://'+x)===x)){
+    if(value?.type==='settings'&&Number.isSafeInteger(value.revision)&&value.revision>0&&typeof value.enabled==='boolean'&&Array.isArray(value.hosts)&&value.hosts.length<=500&&value.hosts.every(x=>typeof x==='string'&&MouseFilterAdapter.host('https://'+x)===x)){
      settings={enabled:value.enabled,hosts:new Set(value.hosts)};
      try{
       if(!ready){if(!loading)loading=load().finally(()=>{loading=null;});await loading;}
-      send({type:'ready',rules:engine.count});void update();
+      send({type:'ready',revision:value.revision,rules:engine.count});void update();
      }catch{send({type:'failed'});}
     }else if(value?.type==='update')void update();
    });

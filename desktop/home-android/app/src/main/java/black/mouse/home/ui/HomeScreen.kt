@@ -88,7 +88,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                         Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(8.dp))
                             Text(state.text("Инкогнито", "Incognito"), Modifier.testTag("home_incognito_label").weight(1f), fontSize = 12.sp)
-                            Text(state.text("Закрыть", "Close"), Modifier.testTag("close_private").clickable { controller.closePrivate() }.padding(6.dp), fontSize = 12.sp)
+                            Text(state.text("Закрыть", "Close"), Modifier.testTag("close_private_inline").clickable { controller.closePrivate() }.padding(6.dp), fontSize = 12.sp)
                         }
                     }
                     if (controller.currentStatus.loading) LinearProgressIndicator(progress = { controller.currentStatus.progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
@@ -295,7 +295,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(18.dp))
             }
         }
-        item { TextButton(onClick = { naming = true }, enabled = s.rooms.size < 5, modifier = Modifier.testTag("new_room")) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(8.dp)); Text(s.text("Новая комната", "New room")) } }
+        item { TextButton(onClick = { naming = true }, enabled = s.rooms.size < 5 && s.windows.size < 1000, modifier = Modifier.testTag("new_room")) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.width(8.dp)); Text(s.text("Новая комната", "New room")) } }
     }
     if (naming) TextEntryDialog(s.text("Новая комната", "New room"), s.text("Название", "Name"), "", { naming = false }) { name -> s.addRoom(name); activity.controller.activate(); naming = false; open(HomePanel.WINDOWS) }
 }

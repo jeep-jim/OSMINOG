@@ -53,7 +53,8 @@ import org.mozilla.geckoview.WebResponse
 import java.util.UUID
 import kotlin.coroutines.resume
 
-data class HomeDownload(val name: String, val written: Long = 0, val complete: Boolean = false, val error: String? = null, val uri: Uri? = null)
+data class HomeDownload(val name: String, val written: Long = 0, val complete: Boolean = false, val error: String? = null, val uri: Uri? = null,
+    val profileKey: String = "", val privateMode: Boolean = false, val privateSessionId: String? = null)
 
 class MainActivity : FragmentActivity() {
     lateinit var home: HomeState
@@ -79,6 +80,8 @@ class MainActivity : FragmentActivity() {
     private var pendingDownload: WebResponse? = null
     private var pendingDownloadName = ""
     private var pendingDownloadProfile = ""
+    private var pendingDownloadPrivate = false
+    private var pendingDownloadSession: String? = null
     private val jobs = mutableMapOf<String, Job>()
     private val androidPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         pendingAndroid?.let { (valid, callback) -> if (valid() && grants.isNotEmpty() && grants.values.all { it }) callback.grant() else callback.reject() }
@@ -104,8 +107,11 @@ class MainActivity : FragmentActivity() {
         val response = pendingDownload; pendingDownload = null
         val uri = result.data?.data
         if (response != null) {
-            if (result.resultCode != RESULT_OK || uri == null || pendingDownloadProfile != home.profileKey) response.body?.close()
-            else writeDownload(response, uri, pendingDownloadName)
+            if (result.resultCode != RESULT_OK || uri == null || pendingDownloadProfile != home.profileKey || pendingDownloadPrivate != home.privateMode ||
+                (pendingDownloadPrivate && pendingDownloadSession != controller.privateSessionId)) {
+                response.body?.close()
+                if (result.resultCode == RESULT_OK && uri != null) runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }
+            } else writeDownload(response, uri, pendingDownloadName, pendingDownloadProfile, pendingDownloadPrivate, pendingDownloadSession)
         }
     }
 
@@ -118,6 +124,7 @@ class MainActivity : FragmentActivity() {
         account = HomeAccountRepository(this)
         controller = HomeController(this, home)
         controller.onPrivacyChanged = ::privacyChanged
+        controller.onNotice = ::notify
         vault = LocalPasswordVault(this, home.profileKey)
         loginDelegate = VaultLoginDelegate(this, lifecycleScope, { requireNotNull(vault) }, { controller.activeSession },
             { home.current?.url.orEmpty() }, { home.privateMode }, { unlockPasswords() }, { notify(it) }, { controller.documentEpoch })
@@ -329,14 +336,15 @@ class MainActivity : FragmentActivity() {
         val disposition = response.headers.entries.firstOrNull { it.key.equals("content-disposition", true) }?.value
         val mime = response.headers.entries.firstOrNull { it.key.equals("content-type", true) }?.value?.substringBefore(';') ?: "application/octet-stream"
         val name = URLUtil.guessFileName(response.uri, disposition, mime).replace(Regex("[\\\\/\\u0000-\\u001f]"), "_").take(180).ifBlank { "download" }
-        pendingDownload = response; pendingDownloadName = name; pendingDownloadProfile = home.profileKey
+        pendingDownload = response; pendingDownloadName = name; pendingDownloadProfile = home.profileKey; pendingDownloadPrivate = home.privateMode
+        pendingDownloadSession = if (home.privateMode) controller.privateSessionId else null
         response.setReadTimeoutMillis(120_000)
         try { createDownload.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name)) }
         catch (_: Exception) { response.body?.close(); pendingDownload = null; notify(home.text("Не удалось выбрать место сохранения", "Could not choose a save location")) }
     }
-    private fun writeDownload(response: WebResponse, uri: Uri, name: String) {
+    private fun writeDownload(response: WebResponse, uri: Uri, name: String, profileKey: String, privateMode: Boolean, privateSessionId: String?) {
         val key = UUID.randomUUID().toString(); val index = downloads.size
-        downloads = downloads + HomeDownload(name, uri = uri)
+        downloads = downloads + HomeDownload(name, uri = uri, profileKey = profileKey, privateMode = privateMode, privateSessionId = privateSessionId)
         jobs[key] = lifecycleScope.launch {
             try {
                 val count = withContext(Dispatchers.IO) {
@@ -355,7 +363,7 @@ class MainActivity : FragmentActivity() {
                     } }; total
                 }
                 downloads = downloads.mapIndexed { i, d -> if (i == index) d.copy(written = count, complete = true) else d }
-                notify(home.text("Сохранено: $name", "Saved: $name"))
+                if (home.profileKey == profileKey && home.privateMode == privateMode && (!privateMode || privateSessionId == controller.privateSessionId)) notify(home.text("Сохранено: $name", "Saved: $name"))
             } catch (_: Exception) {
                 response.body?.close()
                 runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }

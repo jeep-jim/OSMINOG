@@ -44,3 +44,27 @@ test('bundled production filters compile and preserve media request handling',()
  assert.equal(full.shouldBlock({url:'https://doubleclick.net/ad.mp4',resourceType:'media',initiatorOrigin:'https://video.example/'}),true);
  assert.equal(full.shouldBlock({url:'https://doubleclick.net/',resourceType:'mainFrame'}),false);
 });
+
+function backgroundFixture(fetchLists){
+ const sent=[],callbacks={},event=()=>({addListener:()=>{}}),port={postMessage:value=>sent.push(value),onMessage:{addListener:fn=>{callbacks.message=fn;}},onDisconnect:event()};
+ const browser={storage:{local:{get:async()=>({checkedAt:Date.now()}),set:async()=>{}}},runtime:{getURL:name=>'moz-extension://fixture/'+name,connectNative:()=>port},
+  webNavigation:{onBeforeNavigate:event(),onCommitted:event(),onHistoryStateUpdated:event()},tabs:{onRemoved:event()},webRequest:{onBeforeRequest:event()},alarms:{create:()=>{},onAlarm:event()}};
+ const runtime=vm.createContext({MouseFilter:mobile,MouseFilterAdapter:adapter,browser,crypto:crypto.webcrypto,TextEncoder,TextDecoder,URL,AbortController,setTimeout,clearTimeout,fetch:fetchLists});
+ vm.runInContext(fs.readFileSync(path.join(dir,'background.js'),'utf8'),runtime);
+ return {sent,settings:revision=>callbacks.message({type:'settings',revision,enabled:true,hosts:[]})};
+}
+const fixtureList='[Adblock Plus 2.0]\n'+Array.from({length:60},(_,i)=>'||ad'+i+'.example^').join('\n');
+test('policy acknowledgements wait for complete lists even when settings arrive concurrently',async()=>{
+ let release;const gate=new Promise(resolve=>{release=resolve;});
+ const b=backgroundFixture(async()=>{await gate;return{ok:true,text:async()=>fixtureList};});
+ const first=b.settings(1),second=b.settings(2);await Promise.resolve();
+ assert.equal(b.sent.filter(value=>value.type==='ready').length,0);
+ release();await Promise.all([first,second]);
+ assert.deepEqual(b.sent.filter(value=>value.type==='ready').map(value=>value.revision).sort(),[1,2]);
+ assert.ok(b.sent.filter(value=>value.type==='ready').every(value=>value.rules>=60));
+});
+test('failed initial lists cannot turn into a false-ready state on a repeated native setting',async()=>{
+ let broken=true;const b=backgroundFixture(async()=>{if(broken)throw Error('Bundled list unavailable');return{ok:true,text:async()=>fixtureList};});
+ await b.settings(1);await b.settings(2);assert.equal(b.sent.filter(value=>value.type==='ready').length,0);assert.equal(b.sent.filter(value=>value.type==='failed').length,2);
+ broken=false;await b.settings(3);assert.deepEqual(b.sent.filter(value=>value.type==='ready').map(value=>value.revision),[3]);
+});

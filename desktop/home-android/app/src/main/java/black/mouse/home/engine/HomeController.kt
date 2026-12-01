@@ -41,12 +41,14 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     var documentEpoch: Long = 0
         private set
     private var privateContext = "private-${UUID.randomUUID()}"
+    val privateSessionId: String get() = privateContext
     var promptDelegate: GeckoSession.PromptDelegate? = null
     var permissionDelegate: GeckoSession.PermissionDelegate? = null
     var onDownload: ((GeckoSession, WebResponse) -> Unit)? = null
     var onContextMenu: ((GeckoSession, GeckoSession.ContentDelegate.ContextElement) -> Unit)? = null
     var onExternalLink: ((String) -> Unit)? = null
     var onPrivacyChanged: (() -> Unit)? = null
+    var onNotice: ((String) -> Unit)? = null
     val currentStatus get() = status[state.activeWindowId] ?: PageStatus()
     init { filter.setProfile(state.profileKey) }
 
@@ -70,28 +72,35 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun activate() {
         sessions.values.forEach { it.setActive(false) }
         val w = state.current
-        if (!ready || w == null || w.url == HomeUrls.START) { activeSession = null; return }
+        if (!ready || w == null || w.url == HomeUrls.START) { activeSession = null; fullScreen = false; return }
         val session = sessions[w.id] ?: create(w, true).also { it.loadUri(w.url) }
+        if (activeSession !== session) fullScreen = false
         session.setActive(true); activeSession = session
     }
     fun open(input: String, newWindow: Boolean = false, isPrivate: Boolean = state.privateMode) {
         val url = HomeUrls.address(input, state.searchEngine)
         if (url == null) { status[state.activeWindowId] = currentStatus.copy(error = state.text("Этот адрес нельзя открыть", "This address cannot be opened")); return }
-        if (newWindow || state.current == null) state.newWindow(isPrivate)
+        if (newWindow || state.current == null) {
+            if (!canAddWindow()) return
+            state.newWindow(isPrivate)
+        }
         documentEpoch++; onPrivacyChanged?.invoke()
         val id = state.activeWindowId
         state.updateWindow(id) { it.copy(url = url, title = "") }
         manifests.remove(id)
         status[id] = PageStatus(loading = url != HomeUrls.START)
-        if (url == HomeUrls.START) { sessions.remove(id)?.close(); activeSession = null; return }
+        if (url == HomeUrls.START) { sessions.remove(id)?.close(); activeSession = null; fullScreen = false; return }
         if (!ready) return
         val w = state.current ?: return
         val session = sessions[id] ?: create(w, true)
         session.loadUri(url); activate()
     }
-    fun newWindow(privateMode: Boolean = state.privateMode) { state.newWindow(privateMode); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
+    fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; state.newWindow(privateMode); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
     fun select(id: String) { state.selectWindow(id); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
-    fun selectRoom(id: String) { state.selectRoom(id); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
+    fun selectRoom(id: String) {
+        if (state.windows.none { !it.privateMode && it.roomId == id } && !canAddWindow()) return
+        state.selectRoom(id); documentEpoch++; onPrivacyChanged?.invoke(); activate()
+    }
     fun close(id: String) {
         sessions.remove(id)?.close(); status.remove(id); manifests.remove(id)
         state.closeWindow(id); documentEpoch++; onPrivacyChanged?.invoke(); activate()
@@ -153,7 +162,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 val next = state.newWindow(w.privateMode, uri)
                 documentEpoch++; onPrivacyChanged?.invoke()
                 val openedByGecko = create(next, false)
-                activeSession = openedByGecko
+                sessions.values.filter { it !== openedByGecko && it.isOpen }.forEach { it.setActive(false) }
+                activeSession = openedByGecko; fullScreen = false
                 return GeckoResult.fromValue(openedByGecko)
             }
             override fun onLoadError(s: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
@@ -189,10 +199,15 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     private fun broken(id: String) {
         sessions.remove(id)
         update(id) { it.copy(loading = false, error = state.text("Окно было выгружено. Нажми «Повторить».", "This window was unloaded. Tap Retry.")) }
-        if (state.activeWindowId == id) activeSession = null
+        if (state.activeWindowId == id) { activeSession = null; fullScreen = false }
     }
     fun retry() {
         if (sessions[state.activeWindowId] == null) activate() else reload()
     }
     private fun update(id: String, f: (PageStatus) -> PageStatus) { status[id] = f(status[id] ?: PageStatus()) }
+    private fun canAddWindow(): Boolean {
+        if (state.windows.size < 1000) return true
+        onNotice?.invoke(state.text("Открыто слишком много окон. Закрой несколько окон и попробуй снова.", "Too many open windows. Close some windows and try again."))
+        return false
+    }
 }
