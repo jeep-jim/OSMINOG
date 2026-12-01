@@ -1,0 +1,97 @@
+{
+  "source": "8e3a5205b6ffd004e33a386037cdc73b3f3dad16",
+  "run": 46588647557,
+  "attempt": 1,
+  "sourceCIConclusion": "success",
+  "independentPublicationAcceptance": false,
+  "nativeArtifact": {
+    "id": 15458552135,
+    "bytes": 1933730,
+    "sha256": "b26c07f0bc0e36326f67cc82f87939c406bcdb2921982b4d44bd9531d3a61f64"
+  },
+  "reason": "Synthetic denied text appeared in the ordinary field; native14 did not previously assert no mutation after secure-field refusal.",
+  "observations": [
+    {
+      "file": "19-native-after-real-input.xml",
+      "bytes": 5805,
+      "sha256": "cdd49cafad1ec5adf6fd3ec4c9073dd4930e5fbb0c384113c86348b8bddb5dd1",
+      "fields": [
+        {
+          "content-desc": "native-text-target",
+          "text": "Дом Мауса53 Привет ",
+          "password": "false",
+          "focused": "true",
+          "editable": "true",
+          "showing-hint-text": "false",
+          "text-selection-start": "19",
+          "text-selection-end": "19"
+        },
+        {
+          "content-desc": "native-password-target",
+          "text": "Owned password fixture",
+          "password": "true",
+          "focused": "false",
+          "editable": "true",
+          "showing-hint-text": "true",
+          "text-selection-start": "-1",
+          "text-selection-end": "-1"
+        }
+      ]
+    },
+    {
+      "file": "20-native-ordinary-focus-after-password.xml",
+      "bytes": 5832,
+      "sha256": "23dcb37ea29ccfea13f40f76ed3175a898ed67acac3b7a5b18a38a41e5a23d75",
+      "fields": [
+        {
+          "content-desc": "native-text-target",
+          "text": "Дом Мауса53 Привет owned-secret-must-not-enter",
+          "password": "false",
+          "focused": "true",
+          "editable": "true",
+          "showing-hint-text": "false",
+          "text-selection-start": "22",
+          "text-selection-end": "22"
+        },
+        {
+          "content-desc": "native-password-target",
+          "text": "Owned password fixture",
+          "password": "true",
+          "focused": "false",
+          "editable": "true",
+          "showing-hint-text": "true",
+          "text-selection-start": "-1",
+          "text-selection-end": "-1"
+        }
+      ]
+    },
+    {
+      "file": "26-native-after-lock-resume.xml",
+      "bytes": 5832,
+      "sha256": "caaef18dd2ae28634862b2d62e666db75b548ff14af654c2325e2573ef9d82fc",
+      "fields": [
+        {
+          "content-desc": "native-text-target",
+          "text": "Дом Мауса53 Привет owned-secret-must-not-enter",
+          "password": "false",
+          "focused": "true",
+          "editable": "true",
+          "showing-hint-text": "false",
+          "text-selection-start": "22",
+          "text-selection-end": "22"
+        },
+        {
+          "content-desc": "native-password-target",
+          "text": "Owned password fixture",
+          "password": "true",
+          "focused": "false",
+          "editable": "true",
+          "showing-hint-text": "true",
+          "text-selection-start": "-1",
+          "text-selection-end": "-1"
+        }
+      ]
+    }
+  ],
+  "published": false
+}

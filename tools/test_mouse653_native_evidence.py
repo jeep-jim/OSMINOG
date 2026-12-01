@@ -235,6 +235,79 @@ class NativeReadbackTransitionTests(unittest.TestCase):
         device.tap.assert_not_called()
 
 
+class NativeProtectedInputNoEffectTests(unittest.TestCase):
+    expected = {'ordinary': 'Дом Мауса53 Привет ', 'password': ''}
+
+    def fields(self, focused='ordinary'):
+        nodes = []
+        for role, description in (('ordinary', 'native-text-target'), ('password', 'native-password-target')):
+            nodes.append(ET.Element('node', {'package': NATIVE.FIXTURE, 'content-desc': description,
+                'class': 'android.widget.EditText', 'editable': 'true', 'enabled': 'true', 'visible-to-user': 'true',
+                'password': str(role == 'password').lower(), 'focused': str(role == focused).lower(),
+                'showing-hint-text': str(role == 'password').lower(),
+                'text': 'Owned password fixture' if role == 'password' else self.expected['ordinary']}))
+        return nodes
+
+    def test_exact_owned_editable_fields_and_empty_password_hint_are_required(self):
+        state = NATIVE.fixture_text_state(self.fields('password'), self.expected, focused='password')
+        self.assertEqual(state, {'ordinary': {'value': self.expected['ordinary'], 'focused': False},
+                                 'password': {'value': '', 'focused': True}})
+        for key, value in (('package', 'com.example.other'), ('password', 'true'),
+                           ('visible-to-user', 'false'), ('class', 'android.widget.TextView'),
+                           ('showing-hint-text', 'unknown')):
+            nodes = self.fields()
+            nodes[0].set(key, value)
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                NATIVE.fixture_text_state(nodes, self.expected)
+        nodes = self.fields()
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            NATIVE.fixture_text_state(nodes + [nodes[0]], self.expected)
+        with self.assertRaisesRegex(ValueError, 'focus did not settle'):
+            NATIVE.fixture_text_state(self.fields(), self.expected, focused='password')
+
+    def test_source3_false_refusal_mutation_is_rejected_before_and_after_focus_restore(self):
+        # Independently audited source3 run46588647557 snapshots19→20: a
+        # secure-field reply still appended this payload to the ordinary field.
+        for focused in ('password', 'ordinary'):
+            nodes = self.fields(focused)
+            nodes[0].set('text', self.expected['ordinary'] + 'owned-secret-must-not-enter')
+            with self.subTest(focused=focused), self.assertRaisesRegex(ValueError, 'changed the ordinary'):
+                NATIVE.fixture_text_state(nodes, self.expected, focused=focused)
+        nodes = self.fields('password')
+        nodes[1].set('showing-hint-text', 'false')
+        nodes[1].set('text', '••••')
+        with self.assertRaisesRegex(ValueError, 'changed the password'):
+            NATIVE.fixture_text_state(nodes, self.expected)
+
+    def test_real_refusal_reply_is_recorded_but_does_not_prove_no_effect(self):
+        reply = {'type': 'input-result', 'id': 'a' * 32, 'ok': False, 'reason': 'secure-field'}
+        peer, records = mock.Mock(), []
+        peer.call.return_value = reply
+        command = {'kind': 'text', 'text': 'owned-secret-must-not-enter'}
+        entry = NATIVE.result_refused(peer, command, 'native-password-transition-text-denial',
+                                     'immediate-password-focus-transition', '20-before.xml', records)
+        self.assertIs(records[0], entry)
+        self.assertEqual(entry['command'], {'kind': 'text', 'textUtf8Bytes': 27})
+        self.assertEqual(entry['reply'], reply)
+        peer.call.assert_called_once_with('input', command=command)
+        nodes = self.fields()
+        nodes[0].set('text', self.expected['ordinary'] + command['text'])
+        with self.assertRaisesRegex(ValueError, 'changed the ordinary'):
+            NATIVE.fixture_text_state(nodes, self.expected)
+
+    def test_other_or_malformed_ack_cannot_be_classified_as_protected_refusal(self):
+        valid = {'type': 'input-result', 'id': 'a' * 32, 'ok': False, 'reason': 'secure-field'}
+        for override in ({'ok': True}, {'reason': 'unsupported'}, {'id': 'stale'}, {'type': 'other'}):
+            peer, records = mock.Mock(), []
+            peer.call.return_value = {**valid, **override}
+            with self.subTest(override=override), self.assertRaisesRegex(ValueError, 'not refused'):
+                NATIVE.result_refused(peer, {'kind': 'gesture'}, 'native-protected-gesture-denial',
+                                      'protected-gesture', '20-before.xml', records)
+            self.assertEqual(len(records), 1)
+            self.assertEqual(records[0]['reply'], peer.call.return_value)
+            self.assertEqual(peer.call.call_count, 1)
+
+
 class NativeLifecycleDiagnosticsTests(unittest.TestCase):
     def test_optional_pid_observation_cannot_change_acceptance(self):
         device = NATIVE.Device('emulator-5554', Path('/owned-unused'))

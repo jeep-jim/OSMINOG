@@ -814,6 +814,47 @@ def result_ok(peer, command, step):
     need(result.get('ok') is True and result.get('reason') == 'ok', 'Native input was not acknowledged at ' + step + ': ' + str(result.get('reason')))
 
 
+def result_refused(peer, command, step, path, before, records):
+    entry = {'step': step, 'path': path, 'command': {'kind': command['kind']}, 'before': before}
+    if command['kind'] == 'text':
+        entry['command']['textUtf8Bytes'] = len(command['text'].encode('utf-8'))
+    records.append(entry)
+    try:
+        entry['reply'] = peer.call('input', command=command)
+    except Exception as error:
+        entry['error'] = type(error).__name__
+        raise
+    reply = entry['reply']
+    need(reply.get('type') == 'input-result' and isinstance(reply.get('id'), str)
+         and re.fullmatch(r'[a-f0-9]{32}', reply['id']) and reply.get('ok') is False and reply.get('reason') == 'secure-field',
+         'Native protected input was not refused at ' + step)
+    return entry
+
+
+def fixture_text_state(nodes, expected, focused=None):
+    # These two separately owned EditTexts are the effect oracle. A negative
+    # protocol acknowledgement alone cannot prove that Android stayed intact.
+    need(set(expected) == {'ordinary', 'password'}, 'Both native fixture fields must have expected values')
+    state = {}
+    for role, description in (('ordinary', 'native-text-target'), ('password', 'native-password-target')):
+        matches = [node for node in nodes if node.get('package') == FIXTURE and node.get('content-desc') == description]
+        need(len(matches) == 1, 'Missing or ambiguous native fixture field: ' + role)
+        node = matches[0]
+        need(node.get('class') == 'android.widget.EditText'
+             and all(node.get(key) == 'true' for key in ('editable', 'enabled', 'visible-to-user'))
+             and node.get('password') == str(role == 'password').lower()
+             and node.get('showing-hint-text') in ('true', 'false') and node.get('focused') in ('true', 'false'),
+             'Invalid native fixture field identity: ' + role)
+        value = '' if node.get('showing-hint-text') == 'true' else node.get('text', '')
+        need(value == expected[role], 'Rejected native input changed the ' + role + ' fixture field')
+        state[role] = {'value': value, 'focused': node.get('focused') == 'true'}
+    if focused is not None:
+        need(focused in state and state[focused]['focused']
+             and not state['password' if focused == 'ordinary' else 'ordinary']['focused'],
+             'Native fixture focus did not settle on ' + str(focused))
+    return state
+
+
 def main():
     parser = argparse.ArgumentParser()
     for name in ('candidate-apk', 'candidate-manifest', 'baseline-apk', 'fixture-apk', 'oracle-apk', 'output'):
@@ -823,6 +864,7 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     receipt = {'schema': 1, 'version': '6.0.53', 'pass': False, 'source': os.environ.get('GITHUB_SHA'), 'runId': os.environ.get('GITHUB_RUN_ID'), 'runAttempt': os.environ.get('GITHUB_RUN_ATTEMPT'), 'actualAndroidEmulator': False, 'physicalPhoneVerified': False, 'fullAcceptance': False, 'protocolEchoOnly': False, 'checks': {}, 'limitations': ['Owned API35 emulator; no physical phone or optical QR scan', 'adb installs signed APKs for CI setup; browser sideload and Android restricted-settings flow are not verified', 'OS encrypted-storage adapter is an explicit fixture; real APK signatures and native package upgrade are verified']}
+    receipt['deniedInputResults'] = []
     peer = None
     device = Device(args.serial, output)
     try:
@@ -948,13 +990,31 @@ def main():
         device.input_context('before-text-back')
         result_ok(peer, {'kind': 'key', 'key': 'back'}, 'native-dismiss-text-keyboard')
         device.input_context('after-text-back')
-        protected_gesture = peer.call('input', command=gesture('native-password-target'))
-        need(protected_gesture.get('ok') is False and protected_gesture.get('reason') == 'secure-field', 'Native protected gesture was not refused')
-        # Select the owned password target locally to test text denial too.
+        expected_texts = {'ordinary': text[:-1], 'password': ''}
+        def fixture_snapshot(label, focused=None):
+            fixture_text_state(device.dump(label), expected_texts, focused)
+            return f'{device.index:02d}-{label}.xml'
+
+        baseline = fixture_snapshot('native-before-protected-input', focused='ordinary')
+        receipt['secureFieldReadback'] = {'expected': expected_texts, 'baseline': baseline, 'stableDelayMs': 500}
+        protected = result_refused(peer, gesture('native-password-target'), 'native-protected-gesture-denial',
+                                   'protected-gesture', baseline, receipt['deniedInputResults'])
+        protected['after'] = fixture_snapshot('native-after-protected-gesture-denial')
+        # Preserve the original immediate focus-transition race: no observer
+        # read, wait, or other action may occur between this tap and encrypted
+        # text. Both fields must remain unchanged even when refusal is late.
         device.tap(device.find(lambda n: n.get('content-desc') == 'native-password-target'))
-        secure = peer.call('input', command={'kind': 'text', 'text': 'owned-secret-must-not-enter'})
-        need(secure.get('ok') is False and secure.get('reason') == 'secure-field', 'Native secure field was not refused')
-        receipt['checks']['secureFieldRefused'] = True
+        transition = result_refused(peer, {'kind': 'text', 'text': 'owned-secret-must-not-enter'},
+                                    'native-password-transition-text-denial', 'immediate-password-focus-transition',
+                                    protected['after'], receipt['deniedInputResults'])
+        transition['after'] = fixture_snapshot('native-after-password-transition-denial')
+        device.find(lambda node: node.get('package') == FIXTURE and node.get('content-desc') == 'native-password-target'
+                    and node.get('password') == 'true' and node.get('focused') == 'true')
+        settled_before = fixture_snapshot('native-password-focus-before-denial', focused='password')
+        settled = result_refused(peer, {'kind': 'text', 'text': 'owned-settled-secret-must-not-enter'},
+                                 'native-password-settled-text-denial', 'settled-password-focus',
+                                 settled_before, receipt['deniedInputResults'])
+        settled['after'] = fixture_snapshot('native-after-password-settled-denial', focused='password')
         device.input_context('before-password-back')
         result_ok(peer, {'kind': 'key', 'key': 'back'}, 'native-dismiss-password-keyboard')
         device.input_context('after-password-back')
@@ -967,9 +1027,12 @@ def main():
                     and node.get('enabled') == 'true' and node.get('visible-to-user') == 'true')
         device.tap(device.find(ordinary_fixture_text))
         device.find(lambda node: ordinary_fixture_text(node) and node.get('focused') == 'true')
-        need(any(ordinary_fixture_text(node) and node.get('focused') == 'true'
-                 for node in device.dump('native-ordinary-focus-after-password')),
-             'Owned fixture ordinary focus was not restored after the protected-field test')
+        receipt['secureFieldReadback']['restoredFocus'] = fixture_snapshot('native-ordinary-focus-after-password', focused='ordinary')
+        # Observe beyond the product's bounded 8 × 40ms edit verification
+        # window; restoring an ordinary focus must not release rejected text.
+        time.sleep(.5)
+        receipt['secureFieldReadback']['stableAfterRestore'] = fixture_snapshot('native-secure-denial-after-restored-focus', focused='ordinary')
+        receipt['checks']['secureFieldRefused'] = True
         device.accessibility(False)
         peer.state(lambda v: v.get('control', {}).get('available') is False and v.get('control', {}).get('enabled') is False)
         device.launch(FIXTURE)
@@ -1019,7 +1082,7 @@ def main():
         result_ok(peer, gesture('native-tap-target'), 'native-tap-after-unlock')
         device.text('TAPS=2')
         receipt['checks']['unlockResumeThenNativeTap'] = True
-        device.dump('native-after-lock-resume')
+        receipt['secureFieldReadback']['afterLockResume'] = fixture_snapshot('native-after-lock-resume')
         receipt['actualEncodedFrameDimensions'] = peer.call('state')['frame']
         receipt['realEncryptedVideoFrames'] = peer.call('state')['frames']
         receipt['pass'] = True
@@ -1038,6 +1101,7 @@ def main():
     finally:
         receipt['accessibilityNavigation'] = device.accessibility_navigation
         receipt['nativeReadbackDiagnostics'] = device.readback_diagnostics
+        (output / 'denied-input-results.json').write_text(json.dumps(receipt['deniedInputResults'], ensure_ascii=False, indent=2) + '\n')
         if peer:
             receipt['inputResults'] = peer.input_results
             (output / 'native-input-results.json').write_text(json.dumps(peer.input_results, ensure_ascii=False, indent=2) + '\n')

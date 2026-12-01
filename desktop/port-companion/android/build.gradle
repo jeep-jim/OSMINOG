@@ -14,6 +14,7 @@ tasks.register('compileProtocolTest', JavaCompile) {
             'app/src/main/java/black/mouse/port/ScreenEpoch.java',
             'app/src/main/java/black/mouse/port/InputProtocol.java',
             'app/src/main/java/black/mouse/port/TextEdits.java',
+            'app/src/main/java/black/mouse/port/FocusedInput.java',
             'protocol-test/black/mouse/port/InputTest.java',
             'protocol-test/black/mouse/port/LanIntegrationPeer.java',
             'protocol-test/black/mouse/port/ProtocolTest.java')
