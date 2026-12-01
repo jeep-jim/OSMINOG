@@ -8,9 +8,9 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: mouse-home55-macos-${{ github.ref }}
-  # Preserve a complete native run while Android fixture readiness is refined.
-  # Each publication still requires one successful exact source/run/attempt.
+  group: mouse-home55-macos-${{ github.ref }}-${{ github.sha }}
+  # Keep each frozen source run independent while Android evidence is refined.
+  # Publication still requires one successful exact source/run/attempt.
   cancel-in-progress: false
 jobs:
   port-ui:

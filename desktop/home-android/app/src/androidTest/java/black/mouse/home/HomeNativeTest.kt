@@ -307,6 +307,11 @@ class HomeNativeTest {
                 ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("dumpsys activity service com.android.systemui/.SystemUIService")).use { input ->
                     File(evidence, "09-theme-dark-systemui.txt").outputStream().use { output -> input.copyTo(output) }
                 }
+                // Launcher owns Taskbar on the API35 image; its final tint overrides
+                // are not included in the SystemUI light-bar controller dump.
+                ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("dumpsys activity service com.android.launcher3/com.android.quickstep.TouchInteractionService")).use { input ->
+                    File(evidence, "09-theme-dark-launcher.txt").outputStream().use { output -> input.copyTo(output) }
+                }
             }
             captureSystemBarAppearance(theme)
             assertEquals(theme, context.getSharedPreferences("mouse-home-preferences", 0).getString("theme", null))

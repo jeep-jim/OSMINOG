@@ -129,6 +129,43 @@ def preserved_home(data, preferences, expected, sentinel):
             'themePreserved': True, 'languagePreserved': True, 'welcomePreserved': True, 'sentinelPreserved': True}
 
 
+def fresh_hierarchy(command, output, name, deadline, recover_transition=False):
+    """Read a fresh hierarchy; replacement recovery never replays a UI action."""
+    remote = '/sdcard/mouse55-update-window.xml'
+    records = []
+
+    def read(*arguments, maximum=10, check=False):
+        remaining = deadline - time.monotonic()
+        assert remaining > 0, 'Native hierarchy readback deadline exceeded'
+        return command('adb', 'shell', *arguments, timeout=min(maximum, remaining), check=check)
+
+    for attempt in range(1, (3 if recover_transition else 1) + 1):
+        # A failed dump must never leave a previous installer screen available.
+        read('rm', '-f', remote, check=True)
+        dumped = read('uiautomator', 'dump', remote, maximum=35)
+        result = read('cat', remote)
+        row = {'attempt': attempt, 'dumpExitCode': dumped.returncode, 'dumpOutput': dumped.stdout,
+               'readExitCode': result.returncode, 'readOutput': result.stdout, 'retried': False}
+        records.append(row)
+        record_path = output / (name + '-readback.json')
+        record_path.write_text(json.dumps(records, ensure_ascii=False, indent=2) + '\n')
+        assert time.monotonic() < deadline, 'Native hierarchy readback deadline exceeded'
+        if dumped.returncode == 0 and result.returncode == 0:
+            tree = ET.fromstring(result.stdout)
+            assert tree.tag == 'hierarchy', 'Native readback is not a UI hierarchy'
+            return result.stdout, tree
+        missing = result.returncode != 0 and remote in result.stdout and re.search(
+            r'No such file or directory\s*$', result.stdout) is not None
+        unsettled = re.search(r'could not get idle state|no active window|\bnull root node\b', dumped.stdout, re.I) is not None
+        retry = recover_transition and attempt < 3 and (unsettled or (dumped.returncode == 0 and missing))
+        retry = retry and deadline - time.monotonic() > .25
+        row['retried'] = retry
+        record_path.write_text(json.dumps(records, ensure_ascii=False, indent=2) + '\n')
+        assert retry, 'Fresh native hierarchy unavailable: ' + dumped.stdout + result.stdout
+        time.sleep(.25)
+    raise AssertionError('Fresh native hierarchy did not become available')
+
+
 def verify_update(output, apks, command):
     """Never install the candidate with adb, pm, a test hook, or a silent session."""
     fixtures = list(apks.rglob('update-fixture.json'))
@@ -199,12 +236,12 @@ def verify_update(output, apks, command):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
-    def hierarchy(name, capture=False):
-        remote = '/sdcard/mouse55-update-window.xml'
-        command('adb', 'shell', 'rm', '-f', remote)
-        command('adb', 'shell', 'uiautomator', 'dump', remote, timeout=35)
-        raw = command('adb', 'shell', 'cat', remote).stdout
-        tree = ET.fromstring(raw)
+    hierarchy_index = 0
+    def hierarchy(name, capture=False, deadline=None, recover_transition=False):
+        nonlocal hierarchy_index
+        hierarchy_index += 1
+        raw, tree = fresh_hierarchy(command, output, f'update-hierarchy-{hierarchy_index}',
+            deadline if deadline is not None else time.monotonic() + 60, recover_transition)
         (output / (name + '.xml')).write_text(raw)
         if capture:
             image = subprocess.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=30)
@@ -212,10 +249,11 @@ def verify_update(output, apks, command):
             (output / (name + '.png')).write_bytes(image)
         return tree
 
-    def wait_for(name, predicate, timeout=60):
+    def wait_for(name, predicate, timeout=60, recover_transition=False):
+        assert not recover_transition or name == 'update-restored-home', 'Unreviewed updater readback transition'
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            tree = hierarchy('update-current-window')
+            tree = hierarchy('update-current-window', deadline=deadline, recover_transition=recover_transition)
             value = predicate(tree)
             if value is not None:
                 # Preserve the exact hierarchy used to choose the action.
@@ -331,7 +369,10 @@ def verify_update(output, apks, command):
         proof.update(packageReplacedBySystemInstaller=True, installedApkSHA256=fixture['candidate']['sha256'],
                      installedApkSize=fixture['candidate']['size'], uidPreserved=True)
         command('adb', 'shell', 'am', 'start', '-W', '-n', PACKAGE + '/black.mouse.home.MainActivity')
-        wait_for('update-restored-home', lambda root: home_action(root, 'home_address'), timeout=60)
+        # Source7 installed the exact APK and retained UID, then a fresh dump
+        # was unavailable during relaunch. Its later final hierarchy showed
+        # Home. Re-read only this transition within the original60s deadline.
+        wait_for('update-restored-home', lambda root: home_action(root, 'home_address'), timeout=60, recover_transition=True)
         visible = hierarchy('update-restored-home', capture=True)
         assert all(node.get('resource-id') != 'welcome_screen' for node in visible.iter('node'))
         process_after = pid()

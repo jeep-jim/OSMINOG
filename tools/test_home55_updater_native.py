@@ -3,8 +3,12 @@
 import copy
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 
@@ -116,6 +120,69 @@ class NativeUpdaterHostTests(unittest.TestCase):
                 native.preserved_home(data, changed, expected, b'owned')
         with self.assertRaises(AssertionError):
             native.preserved_home(data, prefs, expected, b'other')
+
+
+class NativeHierarchyReadbackTests(unittest.TestCase):
+    def observe(self, directory, responses, recover=True, deadline=60, delay=.1):
+        now = [0.0]
+        replies = iter(responses)
+        self.commands = []
+        def command(*args, timeout, check=False):
+            self.assertGreater(timeout, 0)
+            self.assertLessEqual(timeout, deadline - now[0])
+            self.commands.append(args)
+            now[0] += min(timeout, delay)
+            self.assertEqual(args[:2], ('adb', 'shell'))
+            self.assertIn(args[2], ('rm', 'uiautomator', 'cat'))
+            if args[2] == 'rm':
+                self.assertEqual(args[3:], ('-f', '/sdcard/mouse55-update-window.xml'))
+                self.assertTrue(check)
+                return subprocess.CompletedProcess(args, 0, '')
+            code, text = next(replies)
+            return subprocess.CompletedProcess(args, code, text)
+        with patch.object(native.time, 'monotonic', side_effect=lambda: now[0]), \
+                patch.object(native.time, 'sleep', side_effect=lambda seconds: now.__setitem__(0, now[0] + seconds)):
+            return native.fresh_hierarchy(command, Path(directory), 'owned', deadline, recover)
+
+    def test_relaunch_read_retries_missing_fresh_file_without_replaying_any_action(self):
+        valid = '<hierarchy><node package="black.mouse.home.debug" resource-id="home_address"/></hierarchy>'
+        missing = 'cat: /sdcard/mouse55-update-window.xml: No such file or directory\n'
+        with tempfile.TemporaryDirectory() as directory:
+            raw, tree = self.observe(directory, [(0, 'ERROR: null root node'), (1, missing),
+                                                  (0, 'UI hierarchy dumped'), (0, valid)])
+            self.assertEqual(raw, valid)
+            self.assertEqual(tree.tag, 'hierarchy')
+            records = json.loads((Path(directory) / 'owned-readback.json').read_text())
+            self.assertEqual([row['retried'] for row in records], [True, False])
+            self.assertEqual(records[0]['readOutput'], missing)
+            self.assertEqual([cmd[2] for cmd in self.commands], ['rm', 'uiautomator', 'cat'] * 2)
+
+    def test_only_replacement_transition_may_retry_and_other_errors_fail(self):
+        cases = [(False, 0, '', 1, 'cat: /sdcard/mouse55-update-window.xml: No such file or directory'),
+                 (True, 1, 'adb: device offline', 1, 'adb: device offline'),
+                 (True, 0, '', 1, 'cat: /sdcard/mouse55-update-window.xml: Permission denied')]
+        for recover, dump_code, dumped, read_code, read in cases:
+            with self.subTest(read=read), tempfile.TemporaryDirectory() as directory:
+                with self.assertRaisesRegex(AssertionError, 'Fresh native hierarchy unavailable'):
+                    self.observe(directory, [(dump_code, dumped), (read_code, read)], recover=recover)
+                self.assertEqual(len(self.commands), 3)
+
+    def test_malformed_or_wrong_root_xml_is_not_retried(self):
+        for raw in ('<broken', '<unexpected/>'):
+            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as directory:
+                with self.assertRaises((ET.ParseError, AssertionError)):
+                    self.observe(directory, [(0, 'UI hierarchy dumped'), (0, raw)])
+                self.assertEqual(len(self.commands), 3)
+
+    def test_retries_and_late_success_cannot_extend_the_existing_deadline(self):
+        missing = 'cat: /sdcard/mouse55-update-window.xml: No such file or directory'
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(AssertionError, 'Fresh native hierarchy unavailable'):
+                self.observe(directory, [(0, ''), (1, missing)] * 3)
+            self.assertEqual(len(self.commands), 9)
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(AssertionError, 'readback deadline exceeded'):
+                self.observe(directory, [(0, ''), (0, '<hierarchy/>')], deadline=.3, delay=.1)
 
 
 if __name__ == '__main__':

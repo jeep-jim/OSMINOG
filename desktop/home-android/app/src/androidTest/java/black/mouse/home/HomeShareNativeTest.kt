@@ -141,6 +141,12 @@ class HomeShareNativeTest {
         val secondGrant = start()
         assertNotEquals("Each explicit owner start must issue a fresh local capability", grant, secondGrant)
         assertSolidPage(readyFrame(secondGrant), RED)
+        val transition = JSONObject().put("fixture", true).put("providerOnly", true)
+        fun recordTransition(step: String) {
+            transition.put(step, browserHostRecord())
+            File(evidence, "home-share-private-transition.json").writeText(transition.toString())
+        }
+        recordTransition("normalBefore")
         onMain { activity.controller.open(fixture.url("blue"), newWindow = true, isPrivate = true) }
         eventually("Entering a real private window must immediately revoke local capture") {
             onMain { activity.home.privateMode && !HomeShareProvider.sharing }
@@ -149,9 +155,25 @@ class HomeShareNativeTest {
         assertFalse(privateResult.getBoolean("ready")); assertTrue(privateResult.getBoolean("stopped"))
         val denied = runCatching { onMain { HomeShareProvider.start(grantedProfile) } }
         assertTrue("A fresh capture grant must also be refused while private", denied.isFailure)
+        recordTransition("privateRequested")
+        // Keep the immediate refusal assertions above. Also prove that the private
+        // document has actually reached its own native host before closing it;
+        // model-only entry/exit can otherwise occur within one Compose frame.
+        waitPrivatePage("blue")
+        assertTrue("The visible private document must come from the actual HTTP fixture", fixture.count("blue") > 0)
+        assertNull("A fully rendered private page must still expose no sharing surface", onMain { activity.visibleSharedBrowser() })
+        val renderedPrivate = frame(secondGrant)
+        assertFalse(renderedPrivate.getBoolean("ready")); assertTrue(renderedPrivate.getBoolean("stopped"))
+        recordTransition("privateVisible")
+        assertTrue(device.takeScreenshot(File(evidence, "home-share-private-visible.png")))
+        device.dumpWindowHierarchy(File(evidence, "home-share-private-visible.xml"))
         onMain { activity.controller.closePrivate() }
+        recordTransition("normalRequested")
         waitPage("red")
         assertTrue("Returning to ordinary browsing must not revive old owner consent", frame(secondGrant).getBoolean("stopped"))
+        recordTransition("normalVisible")
+        assertTrue(device.takeScreenshot(File(evidence, "home-share-private-return.png")))
+        device.dumpWindowHierarchy(File(evidence, "home-share-private-return.xml"))
 
         File(evidence, "home-share-native-permission.json").writeText(JSONObject()
             .put("fixture", true).put("providerOnly", true).put("nativePanelPaused", true)
@@ -268,12 +290,50 @@ class HomeShareNativeTest {
         }
         device.waitForIdle(500)
     }
-    private fun capturePageFailure(name: String) {
-        fun browser(view: View): HomeGeckoView? {
-            if (view is HomeGeckoView) return view
-            if (view is ViewGroup) for (i in 0 until view.childCount) browser(view.getChildAt(i))?.let { return it }
-            return null
+    private fun waitPrivatePage(name: String) {
+        try {
+            eventually("The private document must finish loading into its actual visible Gecko host") {
+                onMain {
+                    val view = activity.controller.visibleBrowserView()
+                    activity.home.privateMode && activity.home.current?.url == fixture.url(name) &&
+                        !activity.controller.currentStatus.loading && activity.controller.currentStatus.error == null &&
+                        view != null && view.isAttachedToWindow && view.isShown && view.width > 0 && view.height > 0 &&
+                        view.session === activity.controller.activeSession && view.session?.settings?.usePrivateMode == true &&
+                        activity.window.decorView.hasWindowFocus()
+                }
+            }
+            assertTrue("The actual private document must expose its rendered fixture text before exit",
+                device.wait(Until.hasObject(By.textContains("Mouse share $name")), 20000))
+        } catch (failure: AssertionError) {
+            runCatching { capturePageFailure(name) }
+            throw failure
         }
+        device.waitForIdle(500)
+    }
+    private fun browser(view: View): HomeGeckoView? {
+        if (view is HomeGeckoView) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount) browser(view.getChildAt(i))?.let { return it }
+        return null
+    }
+    private fun browserHostRecord(): JSONObject = onMain {
+        val view = browser(activity.window.decorView)
+        val session = view?.session
+        JSONObject().put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+            .put("viewIdentity", view?.let(System::identityHashCode) ?: JSONObject.NULL)
+            .put("parentIdentity", view?.parent?.let(System::identityHashCode) ?: JSONObject.NULL)
+            .put("sessionIdentity", session?.let(System::identityHashCode) ?: JSONObject.NULL)
+            .put("activeSessionIdentity", activity.controller.activeSession?.let(System::identityHashCode) ?: JSONObject.NULL)
+            .put("modelPrivate", activity.home.privateMode).put("sessionPrivate", session?.settings?.usePrivateMode ?: JSONObject.NULL)
+            .put("viewAttached", view?.isAttachedToWindow == true).put("viewShown", view?.isShown == true)
+            .put("viewMatchesActiveSession", session != null && session === activity.controller.activeSession)
+            .put("accessibilityProviderPresent", view?.accessibilityNodeProvider != null)
+            .put("accessibilityViewMatches", view != null && session?.accessibility?.view === view)
+            .put("importantForAccessibility", view?.importantForAccessibility ?: -1)
+            .put("windowFocused", activity.window.decorView.hasWindowFocus())
+            .put("visibleShareSurface", activity.visibleSharedBrowser() != null)
+            .put("redRequests", fixture.count("red")).put("blueRequests", fixture.count("blue"))
+    }
+    private fun capturePageFailure(name: String) {
         val record = onMain {
             val view = browser(activity.window.decorView)
             val status = activity.controller.currentStatus
@@ -287,6 +347,7 @@ class HomeShareNativeTest {
                 .put("geckoSessionMatches", view?.session != null && view.session === activity.controller.activeSession)
                 .put("geckoWidth", view?.width ?: 0).put("geckoHeight", view?.height ?: 0)
                 .put("visibleShareSurface", activity.visibleSharedBrowser() != null)
+                .put("host", browserHostRecord())
         }
         File(evidence, "home-share-page-failed-$name.json").writeText(record.toString())
         assertTrue(device.takeScreenshot(File(evidence, "home-share-page-failed-$name.png")))
