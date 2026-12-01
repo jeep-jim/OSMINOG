@@ -102,16 +102,14 @@ class GeckoCredentialTest {
                     unlocks.incrementAndGet(); vault.unlock(accountPassword); true
                 }, {}, { epoch })
             runtime.autocompleteStorageDelegate = object : Autocomplete.StorageDelegate {
-                override fun onLoginFetch(domain: String): GeckoResult<Array<Autocomplete.LoginEntry>> {
+                override fun onLoginFetch(domain: String) = requireNotNull(delegate.storageDelegate.onLoginFetch(domain)).also { result ->
                     fetches.incrementAndGet()
-                    val result = delegate.storageDelegate.onLoginFetch(domain)
                     result.accept({ entries ->
                         if (!entries.isNullOrEmpty()) nonemptyMetadata.incrementAndGet()
                         if (entries?.any { it.password.isNotEmpty() } == true) metadataContainsSecret.set(true)
                     }, { errors.incrementAndGet() })
-                    return result
                 }
-                override fun onLoginFetch(): GeckoResult<Array<Autocomplete.LoginEntry>> = delegate.storageDelegate.onLoginFetch()
+                override fun onLoginFetch() = requireNotNull(delegate.storageDelegate.onLoginFetch())
                 override fun onLoginSave(login: Autocomplete.LoginEntry) = delegate.storageDelegate.onLoginSave(login)
             }
             view = GeckoView(activity).apply { setAutofillEnabled(false) }
