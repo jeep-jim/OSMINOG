@@ -69,7 +69,7 @@ class HomeWorkspaceAdapter(private val state: HomeState) {
         localBookmarks.forEach { b -> if (state.bookmarks.none { it.id == b.id }) state.bookmarks.add(b) }
         state.syncEnvelope = remote
         state.blockAds = remote.getJSONObject("settings").getBoolean("blockAds")
-        state.setTheme(remote.getJSONObject("preferences").getString("theme")); state.setLanguage(remote.getJSONObject("preferences").getString("locale"))
+        state.chooseTheme(remote.getJSONObject("preferences").getString("theme")); state.chooseLanguage(remote.getJSONObject("preferences").getString("locale"))
         remote.optJSONObject("search")?.let { state.searchEngine = it.getString("engine") }
         remote.optJSONObject("start")?.let { state.background = it.getString("background"); state.showRecent = it.getBoolean("showRecent") }
         state.changed()

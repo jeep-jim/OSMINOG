@@ -103,6 +103,7 @@ def main():
         assert result.returncode == 0 and match and int(match.group(1)) >= 6, result.stdout[-3000:]
         assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', result.stdout)
         receipt['instrumentedTests'] = int(match.group(1))
+        (args.output / 'screens').mkdir(exist_ok=True)
         command('adb', 'pull', '/sdcard/Android/data/' + package + '/files/home54-evidence', str(args.output / 'screens'))
         expectations = list((args.output / 'screens').rglob('restart-expectation.json'))
         assert len(expectations) == 1
@@ -128,10 +129,31 @@ def main():
         receipt['normalWorkspaceSurvivesProcessDeath'] = True
         receipt['themeSurvivesProcessDeath'] = True
         receipt['processRestartVisible'] = True
+        command('adb', 'shell', 'dpm', 'set-device-owner',
+                package + '/black.mouse.home.identity.CredentialFixtureAdmin')
+        credentials = command('adb', 'shell', 'am', 'instrument', '-w', '-r',
+                              '-e', 'class', 'black.mouse.home.identity.GeckoCredentialTest',
+                              package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=700, check=False)
+        (args.output / 'credential-instrumentation.txt').write_text(credentials.stdout)
+        credential_match = re.search(r'OK \((\d+) tests?\)', credentials.stdout)
+        assert credentials.returncode == 0 and credential_match and int(credential_match.group(1)) == 3, credentials.stdout[-5000:]
+        assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', credentials.stdout)
+        receipt['credentialTests'] = 3
+        receipt['credentialSaveFillVerified'] = True
+        web_files = command('adb', 'shell', 'am', 'instrument', '-w', '-r',
+                            '-e', 'class', 'black.mouse.home.HomeFileInteractionTest',
+                            package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=700, check=False)
+        (args.output / 'web-file-instrumentation.txt').write_text(web_files.stdout)
+        web_file_match = re.search(r'OK \((\d+) tests?\)', web_files.stdout)
+        assert web_files.returncode == 0 and web_file_match and int(web_file_match.group(1)) == 2, web_files.stdout[-5000:]
+        assert not re.search(r'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|INSTRUMENTATION_ABORTED', web_files.stdout)
+        receipt['webFileTests'] = 2
+        receipt['webFileInteractionsVerified'] = True
         receipt['flashNativeTests'] = verify_flash(args.output, package)
         receipt['directFlashVerified'] = True
         receipt['passed'] = True
     finally:
+        (args.output / 'screens').mkdir(exist_ok=True)
         command('adb', 'pull', '/sdcard/Android/data/' + package + '/files/home54-evidence',
                 str(args.output / 'screens'), check=False)
         command('adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse54-final.xml', check=False)

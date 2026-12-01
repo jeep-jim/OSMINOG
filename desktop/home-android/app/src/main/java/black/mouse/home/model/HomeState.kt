@@ -56,11 +56,11 @@ class HomeState(private val context: Context) {
     fun text(ru: String, en: String) = if (this.ru) ru else en
     init { prefs.edit().putString("profile", profileKey).apply(); read() }
 
-    fun setTheme(value: String) {
+    fun chooseTheme(value: String) {
         require(value in setOf("light", "dark", "system"))
         theme = value; prefs.edit().putString("theme", value).apply(); changed()
     }
-    fun setLanguage(value: String) {
+    fun chooseLanguage(value: String) {
         require(value in setOf("ru", "en"))
         language = value; prefs.edit().putString("language", value).apply(); changed()
     }

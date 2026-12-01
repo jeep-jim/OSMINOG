@@ -28,8 +28,8 @@ class VaultLoginDelegate(
         if (activity.isFinishing || activity.isDestroyed || isPrivate() || session == null || session !== getCurrentSession() || session.settings.usePrivateMode) null
         else LocalPasswordVault.canonicalOrigin(getCurrentUrl()).takeIf { it.startsWith("https://") }
     } catch (_: Exception) { null }
-    private fun valid(session: GeckoSession?, origin: String, vault: LocalPasswordVault, ticket: Long): Boolean =
-        getDocumentEpoch() == ticket && context(session) == origin && getVault() === vault
+    private fun valid(session: GeckoSession?, origin: String, vault: LocalPasswordVault, ticket: Long, documentStable: Boolean = true): Boolean =
+        (!documentStable || getDocumentEpoch() == ticket) && context(session) == origin && getVault() === vault
     val storageDelegate = object : Autocomplete.StorageDelegate {
         override fun onLoginFetch(domain: String): GeckoResult<Array<Autocomplete.LoginEntry>> {
             val result = GeckoResult<Array<Autocomplete.LoginEntry>>()
@@ -57,11 +57,20 @@ class VaultLoginDelegate(
             try {
                 val login = SiteLogin(entry.guid?.takeIf { it.matches(Regex("[a-f0-9-]{36}")) } ?: UUID.randomUUID().toString(), entry.origin, entry.formActionOrigin?.ifBlank { null }, entry.httpRealm, entry.username, entry.password)
                 LocalPasswordVault.validate(login)
+                if (vault.state.value.unlocked) {
+                    val match = vault.list(origin).firstOrNull { it.username == login.username && it.formActionOrigin == login.formActionOrigin && it.httpRealm == login.httpRealm }
+                    if (match != null && vault.readForOrigin(match.id, origin).password == login.password) {
+                        result.complete(request.dismiss()); answered = true; return@launch
+                    }
+                }
                 val accepted = confirm("Сохранить вход?", "$origin\n${entry.username}\nТолько на этом устройстве", "Сохранить")
-                if (!accepted || !valid(session, origin, vault, ticket)) { result.complete(request.dismiss()); answered = true; return@launch }
-                if (!ensureUnlocked() || !valid(session, origin, vault, ticket)) { result.complete(request.dismiss()); answered = true; return@launch }
+                // Submission commonly navigates to a same-origin signed-in page.
+                // Saving its explicit captured candidate is safe across that navigation;
+                // filling below still requires the exact unchanged document epoch.
+                if (!accepted || !valid(session, origin, vault, ticket, false)) { result.complete(request.dismiss()); answered = true; return@launch }
+                if (!ensureUnlocked() || !valid(session, origin, vault, ticket, false)) { result.complete(request.dismiss()); answered = true; return@launch }
                 vault.save(login)
-                if (!valid(session, origin, vault, ticket)) { result.complete(request.dismiss()); answered = true; return@launch }
+                if (!valid(session, origin, vault, ticket, false)) { result.complete(request.dismiss()); answered = true; return@launch }
                 // Confirm only after the durable encrypted write. Runtime storage callback is a no-op.
                 result.complete(request.confirm(Autocomplete.LoginSaveOption(login.toGecko()))); answered = true
                 onStatus("Вход сохранён на устройстве")
@@ -77,7 +86,14 @@ class VaultLoginDelegate(
         scope.launch {
             var answered = false
             try {
-                val offered = request.options.map { it.value }.filter { it.origin == origin && it.guid != null }.mapNotNull { it.guid }.toSet()
+                // Gecko may offer related-site/subdomain credentials. Require its
+                // actual form-origin match as well as our selected top-level origin;
+                // otherwise a cross-origin frame could ask for the parent's login.
+                val exactOptions = request.options.filter {
+                    it.hint and Autocomplete.SelectOption.Hint.MATCHING_ORIGIN != 0 &&
+                        it.hint and Autocomplete.SelectOption.Hint.INSECURE_FORM == 0
+                }
+                val offered = exactOptions.map { it.value }.filter { it.origin == origin && it.guid != null }.mapNotNull { it.guid }.toSet()
                 val rows = vault.metadataForOrigin(origin).filter { it.id in offered }
                 if (rows.isEmpty()) { result.complete(request.dismiss()); answered = true; return@launch }
                 val index = choose("Вход на $origin", rows.map { it.username.ifBlank { "Без логина" } })
@@ -86,7 +102,7 @@ class VaultLoginDelegate(
                 val selected = vault.readForOrigin(rows[index].id, origin)
                 // A cross-origin frame cannot request credentials for the top-level origin:
                 // it must also have received that exact origin in Gecko's matching options.
-                val option = request.options.map { it.value }.firstOrNull { it.guid == selected.id && it.origin == origin && it.formActionOrigin == selected.formActionOrigin && it.httpRealm == selected.httpRealm }
+                val option = exactOptions.map { it.value }.firstOrNull { it.guid == selected.id && it.origin == origin && it.formActionOrigin == selected.formActionOrigin && it.httpRealm == selected.httpRealm }
                 if (option == null || !valid(session, origin, vault, ticket)) { result.complete(request.dismiss()); answered = true; return@launch }
                 result.complete(request.confirm(Autocomplete.LoginSelectOption(selected.toGecko()))); answered = true
             } catch (_: Exception) { onStatus("Заполнение отменено. Разблокируйте пароли и выберите поле ещё раз.") }

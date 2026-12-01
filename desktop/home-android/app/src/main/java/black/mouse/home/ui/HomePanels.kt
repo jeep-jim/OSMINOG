@@ -77,13 +77,13 @@ import org.mozilla.geckoview.GeckoSession
         SectionLabel(s.text("Оформление", "Appearance"))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             listOf("light" to s.text("Светлая", "Light"), "dark" to s.text("Тёмная", "Dark"), "system" to s.text("Система", "System")).forEach { (key, label) ->
-                FilterChip(selected = s.theme == key, onClick = { s.setTheme(key) }, label = { Text(label, fontSize = 13.sp) }, modifier = Modifier.testTag("theme_$key"))
+                FilterChip(selected = s.theme == key, onClick = { s.chooseTheme(key) }, label = { Text(label, fontSize = 13.sp) }, modifier = Modifier.testTag("theme_$key"))
             }
         }
         SectionLabel(s.text("Язык", "Language"))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = s.language == "ru", onClick = { s.setLanguage("ru") }, label = { Text("Русский") })
-            FilterChip(selected = s.language == "en", onClick = { s.setLanguage("en") }, label = { Text("English") })
+            FilterChip(selected = s.language == "ru", onClick = { s.chooseLanguage("ru") }, label = { Text("Русский") })
+            FilterChip(selected = s.language == "en", onClick = { s.chooseLanguage("en") }, label = { Text("English") })
         }
         SectionLabel(s.text("Поиск", "Search"))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
