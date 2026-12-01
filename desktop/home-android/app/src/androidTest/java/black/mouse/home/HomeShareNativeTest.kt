@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Base64
+import android.view.View
+import android.view.ViewGroup
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -15,6 +17,8 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import black.mouse.home.flash.HomeShareProvider
+import black.mouse.home.flash.FlashImageResource
+import black.mouse.home.engine.HomeGeckoView
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -32,6 +36,7 @@ import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.Executors
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 
 /** Real Gecko pixels and real Android visibility/privacy. This is a provider gate, not an RTC session. */
@@ -158,6 +163,33 @@ class HomeShareNativeTest {
         openPage("red", newWindow = true)
         val grantedProfile = profile
         val valid = encodedFrame(GREEN, 64, 96)
+        val jpeg = Base64.decode(valid.getJSONArray("images").getJSONObject(0).getString("data"), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        val dataUrl = "data:image/jpeg;base64," + Base64.encodeToString(jpeg, Base64.NO_WRAP)
+        for (address in listOf(dataUrl, dataUrl.trimEnd('='))) {
+            val response = FlashImageResource.response(address, "GET", false)
+            assertEquals("The packaged WebView must receive real decoded Home JPEG subresources", 200, response.statusCode)
+            assertEquals("image/jpeg", response.mimeType)
+            assertArrayEquals(jpeg, response.data.use { it.readBytes() })
+        }
+        var subresourcesRejected = 0
+        fun rejectedResource(address: String, method: String = "GET", mainFrame: Boolean = false) {
+            val response = FlashImageResource.response(address, method, mainFrame)
+            assertEquals("An image allowance must never grant navigation, another scheme or unbounded decoding", 403, response.statusCode)
+            assertEquals(0, response.data.use { it.readBytes() }.size)
+            subresourcesRejected++
+        }
+        rejectedResource(dataUrl, mainFrame = true)
+        rejectedResource(dataUrl, method = "POST")
+        rejectedResource(dataUrl.replace("image/jpeg", "text/html"))
+        rejectedResource(dataUrl.replace("image/jpeg", "image/svg+xml"))
+        rejectedResource("https://untrusted.invalid/image.jpg")
+        rejectedResource("data:image/jpeg;base64," + "A".repeat(174765))
+        rejectedResource("data:image/jpeg;base64,AAAA")
+        rejectedResource(dataUrl + "\n")
+        val oversized = jpeg.clone()
+        val sof = (0 until oversized.size - 9).first { (oversized[it].toInt() and 255) == 255 && (oversized[it + 1].toInt() and 255) in setOf(192, 193, 194) }
+        oversized[sof + 7] = 0x27; oversized[sof + 8] = 0x10
+        rejectedResource("data:image/jpeg;base64," + Base64.encodeToString(oversized, Base64.NO_WRAP))
         assertTrue(runBlocking { HomeShareProvider.preview(grantedProfile, valid) }.getBoolean("ok"))
         onMain { assertNearColor(requireNotNull(HomeShareProvider.previewFor(grantedProfile)).getPixel(32, 48), GREEN) }
         var refused = 0
@@ -196,7 +228,8 @@ class HomeShareNativeTest {
         File(evidence, "home-share-native-preview-bounds.json").writeText(JSONObject()
             .put("fixture", true).put("providerOnly", true).put("rejectedInputs", refused)
             .put("actualJpegDecoded", true).put("lateDecodeRevoked", true)
-            .put("explicitPauseClearsPreview", true).put("privatePreviewRefused", true).toString())
+            .put("explicitPauseClearsPreview", true).put("privatePreviewRefused", true)
+            .put("jpegSubresourceAllowed", true).put("jpegNavigationDenied", true).put("rejectedSubresources", subresourcesRejected).toString())
     }
 
     private fun start(): String {
@@ -221,13 +254,43 @@ class HomeShareNativeTest {
         return onMain { activity.home.activeWindowId }
     }
     private fun waitPage(name: String) {
-        eventually("The selected fixture page must finish a real Gecko load with a visible surface") {
-            onMain { activity.home.current?.url == fixture.url(name) && !activity.controller.currentStatus.loading &&
-                activity.controller.currentStatus.error == null && activity.visibleSharedBrowser() != null }
+        try {
+            eventually("The selected fixture page must finish a real Gecko load with a visible surface") {
+                onMain { activity.home.current?.url == fixture.url(name) && !activity.controller.currentStatus.loading &&
+                    activity.controller.currentStatus.error == null && activity.visibleSharedBrowser() != null }
+            }
+            assertTrue("The selected document must be rendered, not merely remembered in window metadata",
+                device.wait(Until.hasObject(By.textContains("Mouse share $name")), 20000))
+        } catch (failure: AssertionError) {
+            // Preserve the actual failing surface before @After releases its session.
+            runCatching { capturePageFailure(name) }
+            throw failure
         }
-        assertTrue("The selected document must be rendered, not merely remembered in window metadata",
-            device.wait(Until.hasObject(By.textContains("Mouse share $name")), 20000))
         device.waitForIdle(500)
+    }
+    private fun capturePageFailure(name: String) {
+        fun browser(view: View): HomeGeckoView? {
+            if (view is HomeGeckoView) return view
+            if (view is ViewGroup) for (i in 0 until view.childCount) browser(view.getChildAt(i))?.let { return it }
+            return null
+        }
+        val record = onMain {
+            val view = browser(activity.window.decorView)
+            val status = activity.controller.currentStatus
+            JSONObject().put("fixture", true).put("expectedPage", name).put("serverRequests", fixture.count(name))
+                .put("url", activity.home.current?.url).put("loading", status.loading).put("progress", status.progress)
+                .put("pageError", status.error ?: JSONObject.NULL).put("engineReady", activity.controller.ready)
+                .put("accountReady", activity.accountReady).put("startupLocked", activity.startupLocked)
+                .put("privateMode", activity.home.privateMode).put("resumedActivityMatches", resumedActivity() === activity)
+                .put("windowFocused", activity.window.decorView.hasWindowFocus()).put("geckoViewPresent", view != null)
+                .put("geckoViewAttached", view?.isAttachedToWindow == true).put("geckoViewShown", view?.isShown == true)
+                .put("geckoSessionMatches", view?.session != null && view.session === activity.controller.activeSession)
+                .put("geckoWidth", view?.width ?: 0).put("geckoHeight", view?.height ?: 0)
+                .put("visibleShareSurface", activity.visibleSharedBrowser() != null)
+        }
+        File(evidence, "home-share-page-failed-$name.json").writeText(record.toString())
+        assertTrue(device.takeScreenshot(File(evidence, "home-share-page-failed-$name.png")))
+        device.dumpWindowHierarchy(File(evidence, "home-share-page-failed-$name.xml"))
     }
     private fun bringHomeForward() {
         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -279,8 +342,10 @@ class HomeShareNativeTest {
     private class Pages : AutoCloseable {
         private val socket = ServerSocket(0)
         private val workers = Executors.newCachedThreadPool { task -> Thread(task, "home-share-fixture").apply { isDaemon = true } }
+        private val requests = ConcurrentHashMap<String, Int>()
         val origin = "http://127.0.0.1:${socket.localPort}"
         fun url(name: String) = "$origin/$name"
+        fun count(name: String) = requests[name] ?: 0
         init {
             workers.execute {
                 while (!socket.isClosed) try {
@@ -293,6 +358,7 @@ class HomeShareNativeTest {
             peer.soTimeout = 4000
             val input = peer.getInputStream().bufferedReader(Charsets.US_ASCII)
             val name = input.readLine()?.split(' ')?.getOrNull(1)?.removePrefix("/") ?: return@use
+            requests.compute(name) { _, count -> (count ?: 0) + 1 }
             var total = 0
             while (total < 8192) { val line = input.readLine() ?: break; if (line.isEmpty()) break; total += line.length }
             val color = if (name == "blue") "#1747a8" else "#b71c1c"

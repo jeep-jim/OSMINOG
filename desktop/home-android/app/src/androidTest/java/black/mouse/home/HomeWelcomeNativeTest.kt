@@ -122,7 +122,10 @@ class HomeWelcomeNativeTest {
         assertTrue("The Burrow must preserve a 48dp touch target", burrow.height() >= 48f * density - 2)
         capture("compact-home-light")
         click("home_burrow")
-        val sheet = HomeNativeNavigation.action(device, "home_sheet_surface").visibleBounds
+        // Material3's outer Surface semantics are measured before its slide translation
+        // (native4: [0,0..650] although painted at y1750). The content node reports the
+        // actual screen position, including the same full-width sides and bottom edge.
+        val sheet = HomeNativeNavigation.action(device, "home_sheet").visibleBounds
         assertTrue("The Burrow sheet must reach the left screen edge", sheet.left <= 1)
         assertTrue("The Burrow sheet must reach the right screen edge", sheet.right >= device.displayWidth - 1)
         assertTrue("The Burrow sheet must reach the bottom content edge", sheet.bottom >= content.bottom)

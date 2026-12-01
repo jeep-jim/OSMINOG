@@ -3,8 +3,8 @@
   "files": {
     "flash.js": {
       "source": "desktop/mouse/flash/flash.js",
-      "sha256": "5a485a6abff42090589187ba1c8ebc1c15d7d04bacf72a5c4e29ff99f653a675",
-      "packagedSha256": "85426ed1b9288fc73d81b385845541f048a19d260558c9f67af96a75396244c3",
+      "sha256": "7617c66c07697e902cfbd1b3ead41291cc606e670316bb535efcd88c9af863b3",
+      "packagedSha256": "71a3fe7dc4b0af1b869b7f39a8613a5c8c8a83b7589c5d8e435ed82a7d5ba6c3",
       "adaptation": "SAF destination sentence only"
     },
     "transfer.js": {

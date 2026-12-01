@@ -127,7 +127,7 @@ object HomeShareProvider {
         require((raw is Int || raw is Long) && (raw as Number).toLong() in min.toLong()..max.toLong()) { "Размер кадра Дома превышает ограничение." }
         return (raw as Number).toInt()
     }
-    private fun jpegSize(bytes: ByteArray): Pair<Int, Int> {
+    internal fun jpegSize(bytes: ByteArray): Pair<Int, Int> {
         fun byte(index: Int) = bytes[index].toInt() and 255
         require(bytes.size in 12..131072 && byte(0) == 255 && byte(1) == 216 && byte(bytes.size - 2) == 255 && byte(bytes.size - 1) == 217)
         var offset = 2

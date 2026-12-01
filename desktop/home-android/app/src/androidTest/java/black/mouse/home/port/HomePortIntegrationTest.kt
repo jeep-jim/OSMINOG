@@ -6,8 +6,12 @@ import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
 import android.os.SystemClock
+import android.os.Build
 import android.provider.Settings
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.EditText
+import android.widget.FrameLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -23,6 +27,8 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.net.ServerSocket
 import java.util.concurrent.Executors
@@ -68,6 +74,35 @@ class HomePortIntegrationTest {
         val deadline = SystemClock.elapsedRealtime() + 20000
         while (!condition() && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(100)
         assertTrue(message, condition())
+    }
+
+    /** No field contents are written: only native identity, geometry and policy flags. */
+    private fun boundaryEvidence(grant: PortBrowserAccess.Snapshot, target: AccessibilityNodeInfo, nodes: List<AccessibilityNodeInfo>) {
+        fun row(node: AccessibilityNodeInfo): JSONObject {
+            val bounds = Rect(); node.getBoundsInScreen(bounds)
+            return JSONObject().put("class", node.className?.toString()).put("package", node.packageName?.toString())
+                .put("windowId", node.windowId).put("bounds", bounds.flattenToString()).put("visible", node.isVisibleToUser)
+                .put("password", node.isPassword).put("inputType", node.inputType).put("editable", node.isEditable)
+                .put("sensitive", Build.VERSION.SDK_INT >= 34 && node.isAccessibilityDataSensitive)
+                .put("owned", grant.owns(node)).put("actualWebRoot", grant.isWebRoot(node))
+        }
+        val parents = JSONArray()
+        var cursor: AccessibilityNodeInfo? = AccessibilityNodeInfo.obtain(target)
+        try {
+            var depth = 0
+            while (cursor != null && depth++ < 64) {
+                val current = requireNotNull(cursor)
+                parents.put(row(current))
+                val parent = current.parent; current.recycle(); cursor = parent
+            }
+        } finally { cursor?.recycle() }
+        val evidence = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+        val data = JSONObject().put("fixture", true).put("grantWindowId", grant.windowId).put("generation", grant.generation)
+            .put("stillCurrent", PortBrowserAccess.isCurrent(grant.generation)).put("grantBounds", grant.bounds.flattenToString())
+            .put("ordinaryAncestors", parents).put("nativeTree", JSONArray().apply { nodes.forEach { put(row(it)) } })
+        File(evidence, "port-browser-boundary.json").writeText(data.toString(2))
+        assertTrue(device.takeScreenshot(File(evidence, "port-browser-boundary.png")))
+        device.dumpWindowHierarchy(File(evidence, "port-browser-boundary.xml"))
     }
 
     private fun openPort(): PortActivity {
@@ -164,6 +199,7 @@ class HomePortIntegrationTest {
             val url = "http://127.0.0.1:${server.localPort}/viewport"
             instrumentation.runOnMainSync { browser.controller.open(url) }
             assertTrue("The real Gecko page must render", device.wait(Until.hasObject(By.text("Port viewport fixture")), 25000))
+            waitFor("The ordinary page must finish loading before inspecting its stable accessibility host") { !browser.controller.currentStatus.loading }
             waitFor("Ordinary focused browsing must grant only its actual viewport") { PortBrowserAccess.snapshot() != null }
             val grant = requireNotNull(PortBrowserAccess.snapshot())
             val root = requireNotNull(instrumentation.uiAutomation.rootInActiveWindow)
@@ -177,9 +213,10 @@ class HomePortIntegrationTest {
                 val ordinary = nodes.single { it.isEditable && !it.isPassword && it.text?.toString() == "Ordinary Port fixture" }
                 val password = nodes.single { it.isEditable && it.isPassword }
                 val address = nodes.single { it.isEditable && it.viewIdResourceName == "home_address" }
-                assertTrue("An ordinary node inside the real web subtree is eligible", PortBrowserAccess.allowsTextNode(ordinary, grant.generation))
-                assertFalse("A password must stay protected", PortBrowserAccess.allowsTextNode(password, grant.generation))
-                assertFalse("Native address controls must stay protected", PortBrowserAccess.allowsTextNode(address, grant.generation))
+                boundaryEvidence(grant, ordinary, nodes)
+                assertTrue("An ordinary node inside the exact real web host is eligible", PortBrowserAccess.allowsTextNode(ordinary, grant.generation, root))
+                assertFalse("A password must stay protected", PortBrowserAccess.allowsTextNode(password, grant.generation, root))
+                assertFalse("Native address controls must stay protected", PortBrowserAccess.allowsTextNode(address, grant.generation, root))
                 val scope = requireNotNull(PortBrowserAccess.forRoot(root)) { "The real Home accessibility tree must expose one bounded web subtree" }
                 try {
                     val fieldBounds = Rect(); ordinary.getBoundsInScreen(fieldBounds)
@@ -190,6 +227,37 @@ class HomePortIntegrationTest {
                     val burrow = HomeNativeNavigation.action(device, "home_burrow").visibleBounds
                     assertTrue("The floating native Burrow must remain excluded from remote taps", scope.nativeAreas.any { Rect.intersects(it, burrow) })
                 } finally { scope.close() }
+                // A native editable control is denied even when its rectangle
+                // lies entirely inside the granted browser viewport.
+                lateinit var overlay: EditText
+                instrumentation.runOnMainSync {
+                    overlay = EditText(browser)
+                    overlay.setText("Native Port overlay fixture")
+                    overlay.isFocusable = false
+                    overlay.showSoftInputOnFocus = false
+                    (browser.window.decorView as ViewGroup).addView(overlay, FrameLayout.LayoutParams(300, 100).apply {
+                        leftMargin = grant.bounds.left + 24; topMargin = grant.bounds.centerY()
+                    })
+                }
+                try {
+                    assertTrue(device.wait(Until.hasObject(By.text("Native Port overlay fixture")), 10000))
+                    val overlayRoot = requireNotNull(instrumentation.uiAutomation.rootInActiveWindow)
+                    val overlayNodes = mutableListOf(overlayRoot)
+                    try {
+                        var index = 0
+                        while (index < overlayNodes.size && overlayNodes.size < 512) {
+                            val node = overlayNodes[index++]
+                            for (i in 0 until node.childCount) node.getChild(i)?.let(overlayNodes::add)
+                        }
+                        val native = overlayNodes.single { it.isEditable && it.text?.toString() == "Native Port overlay fixture" }
+                        val nativeBounds = Rect(); native.getBoundsInScreen(nativeBounds)
+                        assertTrue("The negative native control really overlaps the allowed viewport", grant.bounds.contains(nativeBounds))
+                        assertFalse("Native inputs cannot impersonate browser DOM inputs", PortBrowserAccess.allowsTextNode(native, grant.generation, overlayRoot))
+                        val overlayScope = requireNotNull(PortBrowserAccess.forRoot(overlayRoot))
+                        try { assertTrue("Remote gestures must exclude the actual native overlay", overlayScope.nativeAreas.any { Rect.intersects(it, nativeBounds) }) }
+                        finally { overlayScope.close() }
+                    } finally { overlayNodes.forEach { it.recycle() } }
+                } finally { instrumentation.runOnMainSync { (overlay.parent as? ViewGroup)?.removeView(overlay) } }
                 HomeNativeNavigation.action(device, "home_menu").click()
                 waitFor("Opening native controls must revoke the previous web input grant") { PortBrowserAccess.snapshot() == null }
                 assertFalse(PortBrowserAccess.allowsTextNode(ordinary, grant.generation))

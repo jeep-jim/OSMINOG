@@ -215,15 +215,20 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                     !c.ready -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     else -> {
                         val session = c.activeSession
-                        AndroidView(factory = { context -> HomeGeckoView(context).apply {
-                            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-                            c.attachView(this)
-                        } }, modifier = Modifier.fillMaxSize(),
-                            update = { view ->
-                                c.attachView(view)
-                                if (view.session !== session) { view.releaseSession(); if (session != null) view.setSession(session) }
-                            },
-                            onReset = null, onRelease = { view -> c.detachView(view); view.releaseSession() })
+                        // A popup/tab switch replaces Gecko's whole virtual accessibility tree.
+                        // Give that tree a new AndroidView host so Compose and accessibility
+                        // clients observe the replacement. The session and its page/form state live on.
+                        key(session) {
+                            AndroidView(factory = { context -> HomeGeckoView(context).apply {
+                                importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                                c.attachView(this)
+                            } }, modifier = Modifier.fillMaxSize(),
+                                update = { view ->
+                                    c.attachView(view)
+                                    if (view.session !== session) { view.releaseSession(); if (session != null) view.setSession(session) }
+                                },
+                                onReset = null, onRelease = { view -> c.detachView(view); view.releaseSession() })
+                        }
                     }
                 }
                 HomeSharingOverlay(activity, Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp))

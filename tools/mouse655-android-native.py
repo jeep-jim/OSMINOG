@@ -119,6 +119,14 @@ def prepare_emulator(output):
             healthy += 1
             if healthy == 2:
                 (output / 'emulator-ready.json').write_text(json.dumps({'responsiveDumps': 2, 'bootLauncherRecovered': recovered}) + '\n')
+                # Preserve the emulator's own SystemUI/cutout geometry before
+                # installing Home, so clipped status icons cannot be attributed
+                # to application chrome without an independent baseline.
+                image = subprocess.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=30)
+                assert image.startswith(b'\x89PNG\r\n\x1a\n')
+                (output / 'boot-before-app.png').write_bytes(image)
+                (output / 'boot-display-windows.txt').write_text(
+                    command('adb', 'shell', 'dumpsys', 'window', 'displays', timeout=30).stdout)
                 return
         time.sleep(1)
     raise AssertionError('Emulator did not become responsive before app testing')
@@ -388,6 +396,8 @@ def main():
         (args.output / 'final-window.xml').write_text(command('adb', 'shell', 'cat', '/sdcard/mouse54-final.xml', check=False).stdout)
         capture = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
         if capture.stdout.startswith(b'\x89PNG\r\n\x1a\n'): (args.output / 'final-window.png').write_bytes(capture.stdout)
+        (args.output / 'final-display-windows.txt').write_text(
+            command('adb', 'shell', 'dumpsys', 'window', 'displays', timeout=30, check=False).stdout)
         log = command('adb', 'logcat', '-d', '-s', 'AndroidRuntime:E', 'Gecko:E', timeout=30, check=False).stdout
         (args.output / 'runtime-errors.txt').write_text(log)
         (args.output / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')

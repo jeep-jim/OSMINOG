@@ -58,7 +58,10 @@ class NativeUpdaterHostTests(unittest.TestCase):
     def test_version_and_uid_readback_cannot_accept_a_downgrade_or_ambiguous_dump(self):
         raw = 'Packages:\n  userId=10251\n  versionCode=656 minSdk=26 targetSdk=35\n  versionName=6.0.56\n'
         self.assertEqual(native.package_identity(raw, 656), {'versionCode': 656, 'version': '6.0.56', 'uid': 10251})
-        for changed in (raw.replace('656', '655'), raw.replace('6.0.56', '6.0.55'), raw.replace('10251', '0'), raw + raw):
+        self.assertEqual(native.package_identity(raw.replace('userId=', 'appId='), 656),
+                         {'versionCode': 656, 'version': '6.0.56', 'uid': 10251})
+        for changed in (raw.replace('656', '655'), raw.replace('6.0.56', '6.0.55'), raw.replace('10251', '0'), raw + raw,
+                        raw + '  appId=10251\n', raw + '  userId=10251\n', raw.replace('userId=', 'uid=')):
             with self.assertRaises(AssertionError):
                 native.package_identity(changed, 656)
 

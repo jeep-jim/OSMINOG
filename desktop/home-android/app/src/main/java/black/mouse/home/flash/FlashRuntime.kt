@@ -63,6 +63,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         private set
     @Volatile var activeTransfer = false
         private set
+    @Volatile private var finishedCapability: Pair<String, String>? = null
     private data class HomeSession(val peerDeviceId: String, val transcriptHash: String, val sessionHash: String)
     @Volatile private var homeSession: HomeSession? = null
     val hasActiveSession: Boolean get() = activeTransfer || homeSession != null
@@ -134,6 +135,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
             }
             override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse {
                 val u = request.url
+                if (u.scheme == "data") return FlashImageResource.response(u.toString(), request.method, request.isForMainFrame)
                 val name = u.path?.removePrefix("/")
                 if (request.method == "GET" && u.scheme == "https" && u.host == "flash.mouse.invalid" && u.port == -1 && u.userInfo == null && u.query == null && name in ASSETS) try {
                     val mime = when { name!!.endsWith(".html") -> "text/html"; name.endsWith(".css") -> "text/css"; else -> "text/javascript" }
@@ -180,10 +182,16 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         if (action == "bind-peer") approvePeer(Wire.id(p["peerDeviceId"]))
         val result = files.call(action, p)
         if (action == "bind-peer") setTransferring(true)
+        if (action == "finish") {
+            val kind = if (p.containsKey("sourceId")) "sourceId" else "receiveId"
+            // The durable journal is not the RTC acknowledgement. Retain the
+            // service until JS has sent finish-ok and the peer closes its channel.
+            finishedCapability = kind to Wire.id(p[kind])
+        }
         if (action == "finish") currentPeer?.let { id -> verified[id]?.let { peer ->
             if (proven[id] == peer.getString("publicKey")) accounts.remember(JSONObject(peer.toString()).apply { remove("publicKey") })
         } }
-        if (action == "finish" || action == "pause") setTransferring(false)
+        if (action == "pause") setTransferring(false)
         return result
     }
 
@@ -195,7 +203,8 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                 return JSONObject().put("device", repository.identity.identity()).put("broker", signal.origin())
                     .put("stunServers", JSONArray().put(JSONObject().put("urls", stun))).put("freeLimitBytes", FlashFiles.LIMIT)
                     .put("blockBytes", FlashFiles.BLOCK).put("panel", true).put("theme", theme).put("account", account ?: JSONObject.NULL)
-                    .put("nativeTransferStatus", true).put("homeShare", JSONObject().put("version", 1).put("capture", true).put("nativePreview", true))
+                    .put("nativeTransferStatus", true).put("nativeTransferLifecycle", true)
+                    .put("homeShare", JSONObject().put("version", 1).put("capture", true).put("nativePreview", true))
             }
             "identity-sign" -> return JSONObject().put("signature", repository.identity.sign(p.getString("transcriptHash"))).put("deviceId", repository.identity.deviceId)
             "identity-verify" -> {
@@ -252,6 +261,18 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                 require(done in 0..FlashFiles.LIMIT && total in done..FlashFiles.LIMIT)
                 if (activeTransfer) withContext(Dispatchers.Main) { owner.progress(done, total) }
                 return JSONObject().put("ok", true)
+            }
+            "transfer-session-closed" -> {
+                val keys = p.keys().asSequence().toSet()
+                require(keys == setOf("sourceId") || keys == setOf("receiveId"))
+                val kind = keys.single()
+                val capability = kind to Wire.id(p.getString(kind))
+                return withContext(Dispatchers.Main) {
+                    checkProfile()
+                    check(activeTransfer && finishedCapability == capability) { "Эта передача ещё не завершена." }
+                    setTransferring(false)
+                    JSONObject().put("ok", true)
+                }
             }
             "home-share-ready" -> {
                 val approved = homeSession(p, emptySet(), requireActive = false)
@@ -330,6 +351,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
     }
     private suspend fun setTransferring(active: Boolean) = withContext(Dispatchers.Main) {
         activeTransfer = active
+        finishedCapability = null
         owner.setTransferActive(active)
         updateScreenLock()
         if (!disposed) content.evaluateJavascript("globalThis.MouseFlashBackground?.(${backgroundActive});", null)
@@ -382,6 +404,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
     }
     fun requestPause() {
         if (!disposed) {
+            if (finishedCapability != null) { shutdown(); return }
             if (activeTransfer) files.interruptActive()
             HomeShareProvider.stop(profileKey)
             HomeShareProvider.clearPeer(profileKey)
@@ -392,6 +415,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         if (disposed) return
         disposed = true
         activeTransfer = false
+        finishedCapability = null
         HomeShareProvider.stop(profileKey); HomeShareProvider.clearPeer(profileKey); homeSession = null
         proven.clear(); provenTranscripts.clear(); verified.clear()
         files.stopWrites()

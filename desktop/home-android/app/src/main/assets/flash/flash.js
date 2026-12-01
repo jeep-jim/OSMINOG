@@ -207,7 +207,8 @@
         if(this.role!=='join'||this.channel){event.channel.close();this.fail(Error('Получен неожиданный канал передачи.'));return;}this.useChannel(event.channel);
       });
       this.pc.addEventListener('connectionstatechange',()=>{
-        if(this.stopped||this.completed)return;
+        if(this.completed){if(['failed','closed'].includes(this.pc.connectionState))this.releaseNativeTransfer();return;}
+        if(this.stopped)return;
         if(['failed','disconnected','closed'].includes(this.pc.connectionState))this.fail(Error('Прямое соединение прервано. Для продолжения создайте новое приглашение.'));
       });
     }
@@ -224,9 +225,20 @@
       };
       channel.addEventListener('message',this.authListener);
       channel.addEventListener('open',()=>this.maybeAuthenticate().catch(e=>this.fail(e)));
-      channel.addEventListener('close',()=>{if(!this.stopped&&!this.completed)this.fail(Error('Канал передачи закрыт. Для продолжения нужно новое приглашение.'));});
+      channel.addEventListener('close',()=>{if(this.completed)this.releaseNativeTransfer();else if(!this.stopped)this.fail(Error('Канал передачи закрыт. Для продолжения нужно новое приглашение.'));});
       channel.addEventListener('error',()=>{if(!this.stopped&&!this.completed)this.fail(Error('Ошибка прямого соединения.'));});
       if(channel.readyState==='open')this.maybeAuthenticate().catch(e=>this.fail(e));
+    }
+    releaseNativeTransfer(){
+      if(config.nativeTransferLifecycle!==true||this.purpose!=='files'||!this.completed)return;
+      if(this.nativeTransferRelease)return this.nativeTransferRelease;
+      const grant=this.role==='host'?{sourceId:this.engine?.source?.sourceId}:{receiveId:this.engine?.receive?.receiveId};
+      if(!Object.values(grant)[0])return;
+      // Receiver finish-ok must reach the sender before an unbound Android
+      // service destroys its WebView. The sender closes only after accepting it.
+      this.nativeTransferRelease=call('transfer-session-closed',grant).catch(error=>{this.nativeTransferRelease=null;throw error;});
+      this.nativeTransferRelease.catch(()=>{});
+      return this.nativeTransferRelease;
     }
     async gather(){
       if(this.pc.iceGatheringState==='complete')return;
@@ -386,7 +398,9 @@
         this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('connection-panel').classList.add('complete');$('progress-label').textContent=this.role==='host'?'Файлы успешно отправлены':'Файлы успешно получены';
         $('progress-detail').textContent=this.role==='host'?'Получатель сохранил и проверил файлы.':'Открыть файлы можно в выбранной папке.';
         this.status('Передача завершена');this.closeSignal();
-        if(this.role==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}}refreshResumable();refreshContacts();controls();
+        if(this.role==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}this.releaseNativeTransfer();}
+        else if(this.channel?.readyState==='closed')this.releaseNativeTransfer();
+        refreshResumable();refreshContacts();controls();
       }
       if(event.type==='paused'||event.type==='error')this.fail(Error(event.message));
     }
@@ -394,13 +408,14 @@
       if(this.signal){const id=this.signal.signalId;this.signal=null;try{await call('signal',{operation:'close',signalId:id});}catch{}}
     }
     async stop(message='Передача приостановлена. Для продолжения создайте новое приглашение.'){
-      if(this.stopped)return;this.stopped=true;
+      if(this.stopped){if(this.completed)await this.releaseNativeTransfer();return;}this.stopped=true;
       this.pendingPreview=null;this.hasPendingPreview=false;
       if(this.purpose===H.PURPOSE){clearPreview('local','Показ завершён');clearPreview('peer','Показ завершён');}
       for(const timer of this.timers)clearTimeout(timer);this.timers.clear();for(const cancel of Array.from(this.waitCancels))cancel();
       if(this.engine&&!this.engine.finished)await this.engine.pause(message);
       else if(this.purpose==='files'&&this.role==='host'&&source&&!this.completed){try{await call('pause',{sourceId:source.sourceId});}catch{}}
       try{this.channel?.close();this.pc?.close();}catch{}
+      if(this.completed)await this.releaseNativeTransfer();
       await this.closeSignal();this.box=null;this.invite=null;this.remoteAuth=null;
       if(session===this){sourceNeedsResume=this.purpose==='files'&&this.role==='host'&&!this.completed;$('invite-text').value='';$('invite-panel').hidden=true;$('confirm-code').checked=false;this.status(message);controls();await refreshResumable();}
     }

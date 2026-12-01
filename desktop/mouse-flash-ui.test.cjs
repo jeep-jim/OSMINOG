@@ -4,7 +4,7 @@ const createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const source=fs.readFileSync(path.join(__dirname,'mouse/flash/flash.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'mouse/flash/index.html'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function settled(){for(let i=0;i<4;i++)await tick();}
-async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[]}={}){
+async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,releaseGate=null}={}){
   const document=createDOM(),make=document.createElement,calls=[],events=new Map();
   function decorate(element){
     element.classList={contains:name=>element.className.split(/\s+/).includes(name),add:name=>{if(!element.classList.contains(name))element.className+=' '+name;},remove:name=>{element.className=element.className.split(/\s+/).filter(item=>item!==name).join(' ');},toggle:(name,value)=>value?element.classList.add(name):element.classList.remove(name)};
@@ -15,15 +15,19 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
   const selected={sourceId:'synthetic-source',manifest:{v:1,transferId:'b'.repeat(32),files:[{id:'c'.repeat(32),path:'photo.png',size:4}],directories:[],totalBytes:4},manifestHash:'d'.repeat(64)};
   const N={call:async(action,payload={})=>{
     calls.push({action,payload});
-    if(action==='config')return{device:{deviceId:'a'.repeat(32),name:'Synthetic desktop',publicKey:'cHVibGlj'},broker:'https://mouse.black',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,panel:true,theme:'light',account};
+    if(action==='config')return{device:{deviceId:'a'.repeat(32),name:'Synthetic desktop',publicKey:'cHVibGlj'},broker:'https://mouse.black',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,panel:true,theme:'light',account,nativeTransferLifecycle};
     if(action==='list-resumable')return history;if(action==='list-completed')return completed;if(action==='list-contacts')return contacts;
     if(action==='choose-source'||action==='choose-folder')return selected;
+    if(action==='transfer-session-closed'){if(releaseGate)await releaseGate;return{ok:true};}
     if(action==='remove-contact'){contacts=contacts.filter(item=>item.accountId!==payload.accountId);return{ok:true};}
     if(action==='forget-transfer'){for(const role of ['send','receive'])history[role]=history[role].filter(item=>item.transferId!==payload.transferId);completed=completed.filter(item=>item.transferId!==payload.transferId);return{ok:true};}
     if(action==='account-incoming')return{invitations:[]};if(action==='account-devices')return{devices:[]};return{ok:true};
   },onAppearance(){}};
-  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseFlashCrypto:{},MouseHomeShare:require('./mouse/flash/home-share.js'),MouseFlashTransfer:{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,setTimeout:()=>1,clearTimeout(){}};
-  vm.runInNewContext(source,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected};
+  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseFlashCrypto:{},MouseHomeShare:require('./mouse/flash/home-share.js'),MouseFlashTransfer:{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,performance,setTimeout:()=>1,clearTimeout(){}};
+  // Fixture-only access to the real renderer class; the shipped renderer has no test entry point.
+  const inspectable=source.replace('  controls();\n  (async()=>{','  globalThis.makeFixtureSession=role=>(session=new FlashSession(role));\n  controls();\n  (async()=>{');
+  assert.notEqual(inspectable,source);
+  vm.runInNewContext(inspectable,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected,session:context.makeFixtureSession};
 }
 test('file and folder controls remain separate; closing a session clears its draft through bounded native actions',async()=>{
   const f=await fixture();await f.click('choose-source');assert.equal(f.$('source-summary').hidden,false);assert.match(f.$('source-files').textContent,/photo\.png/);assert.equal(f.$('close-session').hidden,false);
@@ -45,4 +49,34 @@ test('paused and completed transfer rows offer record deletion without resuming 
   for(let i=0;i<3;i++){f.$('resumable-list').querySelector('.remove-entry').click();await settled();}
   assert.equal(f.$('resumable-panel').hidden,true);assert.deepEqual(f.calls.filter(call=>call.action==='forget-transfer').map(call=>call.payload.role),['send','receive','complete']);
   assert.equal(f.calls.some(call=>['resume-source','signal','choose-destination'].includes(call.action)),false);
+});
+test('a native receiver retains its service after durable completion until the sender closes after finish-ok',async()=>{
+  const f=await fixture({nativeTransferLifecycle:true}),session=f.session('join'),listeners=new Map(),grant='7'.repeat(32);
+  const channel={label:'mouse-flash-v1',protocol:'mouse-flash-v1',ordered:true,maxRetransmits:null,maxPacketLifeTime:null,readyState:'connecting',
+    addEventListener(type,fn){listeners.set(type,fn);},close(){this.readyState='closed';listeners.get('close')?.();}};
+  session.useChannel(channel);session.engine={receive:{receiveId:grant},phase:'complete',finished:true};
+  session.onTransfer({type:'complete',folderName:'Fixture'});await settled();
+  assert.equal(f.calls.some(call=>call.action==='transfer-session-closed'),false,'Journal commit is earlier than the wire finish-ok acknowledgement');
+  channel.close();await settled();
+  const released=f.calls.filter(call=>call.action==='transfer-session-closed');assert.equal(released.length,1);assert.equal(released[0].payload.receiveId,grant);
+  channel.close();await settled();assert.equal(f.calls.filter(call=>call.action==='transfer-session-closed').length,1);
+});
+test('a native sender releases only its completed source capability; legacy desktop receives no new bridge operation',async()=>{
+  for(const nativeTransferLifecycle of [true,false]){
+    const f=await fixture({nativeTransferLifecycle}),session=f.session('host'),grant='8'.repeat(32);let closed=false;
+    session.engine={source:{sourceId:grant},phase:'complete',finished:true};session.pc={close(){closed=true;}};
+    session.releaseNativeTransfer();assert.equal(f.calls.some(call=>call.action==='transfer-session-closed'),false,'An unfinished source cannot release the runtime');
+    session.onTransfer({type:'complete'});await settled();assert.equal(closed,true);
+    const released=f.calls.filter(call=>call.action==='transfer-session-closed');assert.equal(released.length,nativeTransferLifecycle?1:0);
+    if(nativeTransferLifecycle)assert.equal(released[0].payload.sourceId,grant);
+  }
+});
+test('opening a subsequent session waits for the completed native capability to be released',async()=>{
+  let release;const gate=new Promise(resolve=>{release=resolve;}),f=await fixture({nativeTransferLifecycle:true,releaseGate:gate});
+  const session=f.session('host');session.engine={source:{sourceId:'9'.repeat(32)},phase:'complete',finished:true};session.pc={close(){}};
+  session.onTransfer({type:'complete'});await settled();
+  let closed=false;const stop=session.stop().then(()=>{closed=true;});await settled();
+  assert.equal(closed,false,'resetSession must not open a new native signal while the old completed transfer still holds the service');
+  assert.equal(f.calls.filter(call=>call.action==='transfer-session-closed').length,1,'The channel event and explicit close share one native release');
+  release();await stop;assert.equal(closed,true);
 });

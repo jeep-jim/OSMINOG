@@ -61,9 +61,13 @@ public final class PortAccessibility extends AccessibilityService {
     }
     private boolean sensitiveFocus(){AccessibilityNodeInfo focused=findFocus(AccessibilityNodeInfo.FOCUS_INPUT);if(focused==null)return false;try{
         if(secure(focused))return true;
-        if(ownPackage(focused.getPackageName())){PortBrowserAccess.Snapshot grant=PortBrowserAccess.snapshot();return grant==null||!PortBrowserAccess.allowsTextNode(focused,grant.generation);}
+        if(ownPackage(focused.getPackageName())){PortBrowserAccess.Snapshot grant=PortBrowserAccess.snapshot();return grant==null||!browserTextAllowed(focused,grant.generation);}
         return protectedPackage(focused.getPackageName());
     }finally{focused.recycle();}}
+    private boolean browserTextAllowed(AccessibilityNodeInfo node,long generation){
+        AccessibilityNodeInfo root=getRootInActiveWindow();if(root==null)return false;
+        try{return PortBrowserAccess.allowsTextNode(node,generation,root);}finally{root.recycle();}
+    }
     private List<Rect> protectedAreas(AccessibilityNodeInfo root,PortBrowserAccess.Scope browser){
         List<Rect> areas=new ArrayList<>();if(browser!=null)areas.addAll(browser.nativeAreas);
         List<AccessibilityNodeInfo> queue=new ArrayList<>();queue.add(root);int at=0;
@@ -108,7 +112,7 @@ public final class PortAccessibility extends AccessibilityService {
                 return root!=null&&root.getWindowId()==node.getWindowId()&&node.refresh();
             }finally{focused.recycle();if(root!=null)root.recycle();}
         }
-        @Override public boolean protectedField(){return secure(node)||(ownPackage(node.getPackageName())?!PortBrowserAccess.allowsTextNode(node,browserGeneration):protectedPackage(node.getPackageName()));}
+        @Override public boolean protectedField(){return secure(node)||(ownPackage(node.getPackageName())?!browserTextAllowed(node,browserGeneration):protectedPackage(node.getPackageName()));}
         @Override public boolean focused(){return node.isFocused();}
         @Override public boolean editable(){return node.isEditable();}
         @Override public boolean enabled(){return node.isEnabled();}

@@ -82,7 +82,9 @@ def installer_confirmation(root, label):
 def package_identity(raw, code):
     versions = re.findall(r'^\s*versionCode=(\d+)(?:\s|$)', raw, re.M)
     names = re.findall(r'^\s*versionName=(\S+)\s*$', raw, re.M)
-    uids = re.findall(r'^\s*userId=(\d+)\s*$', raw, re.M)
+    # Android15 renamed the package dump field to appId. Accept exactly one
+    # documented spelling; repeated or mixed records remain ambiguous.
+    uids = re.findall(r'^\s*(?:userId|appId)=(\d+)\s*$', raw, re.M)
     assert versions == [str(code)] and names == [f'6.0.{code - 600}'], 'Installed package version differs'
     assert len(uids) == 1 and int(uids[0]) > 0, 'Exact installed UID missing'
     return {'versionCode': code, 'version': names[0], 'uid': int(uids[0])}

@@ -145,10 +145,15 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun activate() {
         if (disposed) return
-        sessions.values.forEach { it.setActive(false) }
         val w = state.current
-        if (!ready || w == null || w.url == HomeUrls.START) { activeSession = null; fullScreen = false; return }
+        if (!ready || w == null || w.url == HomeUrls.START) {
+            sessions.values.forEach { it.setActive(false) }
+            activeSession = null; fullScreen = false; return
+        }
         val session = sessions[w.id] ?: create(w, true).also { it.loadUri(w.url) }
+        // Only hidden sessions become inactive. Do not suspend the selected
+        // document immediately after loadUri, before its native host attaches.
+        sessions.values.filter { it !== session }.forEach { it.setActive(false) }
         if (activeSession !== session) fullScreen = false
         session.setActive(true); activeSession = session
     }
@@ -249,6 +254,9 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 documentEpoch++; onPrivacyChanged?.invoke()
                 val openedByGecko = create(next, false)
                 sessions.values.filter { it !== openedByGecko && it.isOpen }.forEach { it.setActive(false) }
+                // Gecko opens this new session after the delegate returns. The
+                // visibility request is queued; never open or load it ourselves.
+                openedByGecko.setActive(true)
                 activeSession = openedByGecko; fullScreen = false
                 return GeckoResult.fromValue(openedByGecko)
             }

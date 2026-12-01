@@ -120,7 +120,7 @@ jobs:
           node --test tools/mouse649-scrcpy-native.test.cjs
           python3 -m unittest discover -s tools -p test_mouse653_native_evidence.py -v
           python3 - <<'PY'
-          import hashlib, json, os
+          import hashlib, json, os, time
           from pathlib import Path
           import urllib.parse, urllib.request
           manifest = json.loads(Path('desktop/port-vendor/toolchain.json').read_text())
@@ -137,7 +137,11 @@ jobs:
                       raise ValueError('Unapproved scrcpy download redirect')
                   return super().redirect_request(request, response, code, message, headers, new_url)
           opener = urllib.request.build_opener(PinnedRedirects())
-          with opener.open(expected_url, timeout=45) as response:
+          # A cached GitHub redirect can contain an expired release-assets JWT.
+          # Request a fresh redirect; the immutable payload size/SHA remain mandatory.
+          request_url = expected_url + '?mouse_ci=' + str(time.time_ns())
+          request = urllib.request.Request(request_url, headers={'Cache-Control': 'no-cache', 'Pragma': 'no-cache'})
+          with opener.open(request, timeout=45) as response:
               data = response.read(expected_bytes + 1)
           if len(data) != expected_bytes or hashlib.sha256(data).hexdigest() != expected_sha:
               raise ValueError('Downloaded scrcpy server does not match the exact reviewed bytes')

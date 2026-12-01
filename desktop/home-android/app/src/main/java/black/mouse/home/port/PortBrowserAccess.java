@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
+import black.mouse.home.MainActivity;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,16 +35,32 @@ public final class PortBrowserAccess {
             clear(activity);
             return;
         }
-        AccessibilityNodeInfo node = decor.createAccessibilityNodeInfo();
+        // Bind to the actual attached Gecko host, not a class-name/rectangle
+        // heuristic. Gecko's virtual root may report clipped/rounded bounds,
+        // while its framework source identity is the host View's identity.
+        View host = ((MainActivity) activity).visibleSharedBrowser();
+        Rect hostBounds = new Rect();
+        if (host == null || !host.isAttachedToWindow() || host.getRootView() != decor
+                || !host.getGlobalVisibleRect(hostBounds) || !hostBounds.equals(screenBounds)) {
+            clear(activity);
+            return;
+        }
+        AccessibilityNodeInfo node = host.createAccessibilityNodeInfo();
         if (node == null) { clear(activity); return; }
-        int windowId;
-        try { windowId = node.getWindowId(); } finally { node.recycle(); }
-        if (windowId < 0) { clear(activity); return; }
-        Snapshot previous = current;
-        if (previous != null && previous.owner.get() == activity && previous.windowId == windowId
-                && previous.bounds.equals(screenBounds)) return;
-        current = new Snapshot(activity, screenBounds, windowId, ++nextGeneration);
-        cancelPending();
+        try {
+            int windowId = node.getWindowId();
+            if (windowId < 0 || !activity.getPackageName().contentEquals(node.getPackageName() == null ? "" : node.getPackageName())) {
+                clear(activity);
+                return;
+            }
+            Snapshot previous = current;
+            if (previous != null && previous.owner.get() == activity && previous.host.get() == host
+                    && previous.windowId == windowId && previous.bounds.equals(screenBounds)
+                    && previous.webIdentity.equals(node)) return;
+            current = new Snapshot(activity, host, screenBounds, node, ++nextGeneration);
+            if (previous != null) previous.release();
+            cancelPending();
+        } finally { node.recycle(); }
     }
 
     /** Revocation is owner-specific, so a destroyed old Activity cannot revoke a new one. */
@@ -52,6 +69,7 @@ public final class PortBrowserAccess {
         if (previous != null && previous.owner.get() == activity) {
             current = null;
             ++nextGeneration;
+            previous.release();
             cancelPending();
         }
     }
@@ -70,7 +88,11 @@ public final class PortBrowserAccess {
     static Snapshot snapshot() {
         Snapshot value = current;
         Activity owner = value == null ? null : value.owner.get();
-        return owner != null && usable(owner) ? value : null;
+        View host = value == null ? null : value.host.get();
+        Rect visible = new Rect();
+        return owner != null && usable(owner) && host != null && host.isAttachedToWindow() && host.isShown()
+                && host.getRootView() == owner.getWindow().getDecorView()
+                && host.getGlobalVisibleRect(visible) && value.bounds.equals(visible) ? value : null;
     }
 
     static boolean isCurrent(long generation) {
@@ -80,21 +102,27 @@ public final class PortBrowserAccess {
 
     static final class Snapshot {
         final WeakReference<Activity> owner;
+        final WeakReference<View> host;
+        final AccessibilityNodeInfo webIdentity;
         final String packageName;
         final Rect bounds;
         final int windowId;
         final long generation;
-        Snapshot(Activity activity, Rect bounds, int windowId, long generation) {
+        Snapshot(Activity activity, View host, Rect bounds, AccessibilityNodeInfo identity, long generation) {
             owner = new WeakReference<>(activity);
+            this.host = new WeakReference<>(host);
+            webIdentity = AccessibilityNodeInfo.obtain(identity);
             packageName = activity.getPackageName();
             this.bounds = new Rect(bounds);
-            this.windowId = windowId;
+            this.windowId = identity.getWindowId();
             this.generation = generation;
         }
         boolean owns(AccessibilityNodeInfo node) {
             return node != null && node.getWindowId() == windowId
                 && packageName.contentEquals(node.getPackageName() == null ? "" : node.getPackageName());
         }
+        boolean isWebRoot(AccessibilityNodeInfo node) { return owns(node) && webIdentity.equals(node); }
+        void release() { webIdentity.recycle(); }
     }
 
     static final class Scope implements AutoCloseable {
@@ -131,12 +159,18 @@ public final class PortBrowserAccess {
                 AccessibilityNodeInfo node = queue.get(at++);
                 Rect bounds = new Rect(); node.getBoundsInScreen(bounds);
                 if (!node.isVisibleToUser()) continue;
-                if (web(node)) {
-                    if (grant.owns(node) && grant.bounds.equals(bounds) && !PortAccessibility.secure(node)) {
+                if (grant.isWebRoot(node)) {
+                    if (Rect.intersects(grant.bounds, bounds) && !PortAccessibility.secure(node)) {
                         if (found != null) return null;
                         found = AccessibilityNodeInfo.obtain(node);
                     } else if (Rect.intersects(grant.bounds, bounds)) nativeAreas.add(bounds);
                     // DOM nodes are checked separately; do not consume the native-tree budget with the page.
+                    continue;
+                }
+                if (web(node)) {
+                    // Another WebView, including one with matching bounds or a
+                    // matching class name, cannot impersonate the granted host.
+                    if (Rect.intersects(grant.bounds, bounds)) nativeAreas.add(bounds);
                     continue;
                 }
                 if (PortAccessibility.secure(node) || !grant.owns(node)
@@ -174,9 +208,9 @@ public final class PortBrowserAccess {
             cursor = AccessibilityNodeInfo.obtain(node);
             for (int depth = 0; depth < 64 && cursor != null; depth++) {
                 if (!grant.owns(cursor) || PortAccessibility.secure(cursor) || !cursor.isVisibleToUser()) return false;
-                if (web(cursor)) {
+                if (grant.isWebRoot(cursor)) {
                     cursor.getBoundsInScreen(bounds);
-                    return grant.bounds.equals(bounds) && isCurrent(generation);
+                    return Rect.intersects(grant.bounds, bounds) && isCurrent(generation);
                 }
                 AccessibilityNodeInfo parent = cursor.getParent(); cursor.recycle(); cursor = parent;
             }
@@ -184,5 +218,17 @@ public final class PortBrowserAccess {
         } catch (RuntimeException staleNode) {
             return false;
         } finally { if (cursor != null) cursor.recycle(); }
+    }
+
+    /** Text actions also reject native overlays covering an otherwise ordinary DOM field. */
+    static boolean allowsTextNode(AccessibilityNodeInfo node, long generation, AccessibilityNodeInfo windowRoot) {
+        if (!allowsTextNode(node, generation)) return false;
+        try (Scope scope = forRoot(windowRoot)) {
+            if (scope == null || scope.grant.generation != generation) return false;
+            Rect bounds = new Rect(); node.getBoundsInScreen(bounds);
+            if (!scope.contains(bounds)) return false;
+            for (Rect nativeArea : scope.nativeAreas) if (Rect.intersects(nativeArea, bounds)) return false;
+            return isCurrent(generation);
+        } catch (RuntimeException staleNode) { return false; }
     }
 }

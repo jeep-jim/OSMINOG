@@ -386,12 +386,24 @@ class FlashNativeInteropTest {
             // finish. Observe the independent desktop and native SAF files.
             val deadline = SystemClock.elapsedRealtime() + 120000
             var complete = false
+            var finalDesktop = JSONObject()
             while (SystemClock.elapsedRealtime() < deadline) {
-                if (desktop("state").getBoolean("complete")) { complete = true; break }
+                finalDesktop = desktop("state")
+                if (finalDesktop.getBoolean("complete")) { complete = true; break }
                 SystemClock.sleep(100)
             }
-            assertTrue("RTC, SAF publication and final ACK survive the closed screen", complete)
             val file = File(root, "receive/" + expected.getString("path"))
+            // Save the terminal peer/native observations even if the assertion
+            // fails. A missing ACK must be distinguishable from missing payload.
+            File(evidence, "flash-background-observation.json").writeText(JSONObject()
+                .put("activityClosed", activity.isDestroyed).put("screenOff", !device.isScreenOn)
+                .put("desktopComplete", complete).put("desktop", finalDesktop)
+                .put("foregroundNotification", notifications.activeNotifications.any { it.id == 655 })
+                .put("publishedFile", file.isFile).put("publishedBytes", if (file.isFile) file.length() else 0)
+                .put("expectedBytes", expected.getLong("size"))
+                .put("publishedSha256", if (file.isFile && file.length() == expected.getLong("size")) digest(file) else JSONObject.NULL)
+                .put("beforeActivityClose", before).toString(2))
+            assertTrue("RTC, SAF publication and final ACK survive the closed screen", complete)
             assertEquals(expected.getLong("size"), file.length())
             assertEquals(expected.getString("sha256"), digest(file))
             val stopDeadline = SystemClock.elapsedRealtime() + 5000

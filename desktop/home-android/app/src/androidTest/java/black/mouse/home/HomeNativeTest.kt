@@ -48,10 +48,15 @@ class HomeNativeTest {
             val currentActivity = resumedActivity()
             instrumentation.runOnMainSync {
                 currentActivity?.let { activity ->
+                    val browser = activity.controller.visibleBrowserView()
                     record.put("url", activity.home.current?.url).put("privateMode", activity.home.privateMode)
                         .put("accountReady", activity.accountReady).put("startupLocked", activity.startupLocked)
                         .put("engineReady", activity.controller.ready).put("startupError", activity.controller.startupError)
                         .put("pageError", activity.controller.currentStatus.error)
+                        .put("activeSessionOpen", activity.controller.activeSession?.isOpen == true)
+                        .put("visibleBrowserView", browser != null)
+                        .put("accessibilityProviderPresent", browser?.accessibilityNodeProvider != null)
+                        .put("windowFocused", activity.window.decorView.hasWindowFocus())
                 }
             }
             File(evidence, "$name.json").writeText(record.toString())
