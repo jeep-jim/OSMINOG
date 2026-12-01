@@ -30,8 +30,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import black.mouse.home.MainActivity
 import black.mouse.home.R
@@ -135,6 +139,17 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                     shape = if (chosen == HomePanel.ROOMS) BurrowSheetShape else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                     containerColor = MaterialTheme.colorScheme.surface,
                     dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 8.dp).size(32.dp, 3.dp).background(MaterialTheme.colorScheme.outline, RoundedCornerShape(3.dp))) }) {
+                    val sheetView = LocalView.current
+                    val lightSystemBars = MaterialTheme.colorScheme.surface.luminance() > .5f
+                    SideEffect {
+                        // Material3 keeps this dialog window across in-place theme changes.
+                        val sheetWindow = generateSequence(sheetView) { it.parent as? View }
+                            .filterIsInstance<DialogWindowProvider>().firstOrNull()?.window
+                        if (sheetWindow != null) WindowCompat.getInsetsController(sheetWindow, sheetWindow.decorView).apply {
+                            isAppearanceLightStatusBars = lightSystemBars
+                            isAppearanceLightNavigationBars = lightSystemBars
+                        }
+                    }
                     Column(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }.heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .84f).padding(horizontal = if (chosen == HomePanel.ROOMS) 28.dp else 20.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(panelTitle(chosen, state), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
