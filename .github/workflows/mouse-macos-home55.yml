@@ -17,7 +17,8 @@ jobs:
     name: Home55 connection flow before native build
     # This early static Chromium check also runs on the actual Mac below.
     # Keep the preflight off the constrained macOS acquisition queue.
-    runs-on: ubuntu-24.04
+    # Use supported Ubuntu22 while keeping the browser sandbox enabled.
+    runs-on: ubuntu-22.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
