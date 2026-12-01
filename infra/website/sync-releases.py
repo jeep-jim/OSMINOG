@@ -105,7 +105,10 @@ def compose(files):
     ordered = [files[key] for key in ('macos', 'windows', 'linux')]
     versions = [re.fullmatch(r'Mouse-Browser-([0-9]+\.[0-9]+\.[0-9]+)-.+', item['filename']).group(1)
                 for item in ordered]
-    return validate_manifest({'version': max(versions, key=version_tuple), 'files': ordered})
+    result = {'version': max(versions, key=version_tuple), 'files': ordered}
+    if 'android' in files:
+        result['android'] = files['android']
+    return validate_manifest(result)
 
 
 @contextmanager
@@ -190,11 +193,19 @@ def synchronize(*, force=False, require_feeds=False):
     last = read_json(state_path, 65536) if state_path.is_file() and not state_path.is_symlink() else {}
     needs_publication = force or prior_site.name != wanted or last.get('verifiedDeployment') != wanted
     if needs_publication:
-        for platform in ('macos', 'windows', 'linux'):
+        for platform in tuple(selected):
             item = selected[platform]
             try:
                 download_verified(item, downloads / item['filename'])
             except (OSError, ValueError, RuntimeError, http.client.HTTPException) as error:
+                if platform not in previous:
+                    # First Android publication cannot expose an unverified APK
+                    # or prevent the established desktop channels from advancing.
+                    del selected[platform]
+                    report = 'UNAVAILABLE ' + platform + ' download verification failed: ' + str(error)
+                    reports.append(report)
+                    print(report, flush=True)
+                    continue
                 if item == previous[platform]:
                     raise
                 # A delayed or incomplete platform must not stop the other two.

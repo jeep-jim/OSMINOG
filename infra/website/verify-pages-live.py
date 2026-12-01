@@ -16,7 +16,7 @@ def read_download_manifest(path):
     data = path.read_bytes()
     assert len(data) <= 16384, 'Download manifest too large'
     manifest = json.loads(data)
-    assert isinstance(manifest, dict) and set(manifest) == {'version', 'files'}, 'Invalid download manifest fields'
+    assert isinstance(manifest, dict) and set(manifest) in ({'version', 'files'}, {'version', 'files', 'android'}), 'Invalid download manifest fields'
     version_pattern = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
     filename_pattern = r'Mouse-Browser-(' + version_pattern + r')-(mac-arm64\.dmg|Windows-x64\.exe|Linux-x64\.AppImage)'
     platforms = {
@@ -46,10 +46,22 @@ def read_download_manifest(path):
                              'size': item['size'], 'sha256': item['sha256']})
     assert seen == set(platforms), 'Three distinct installer platforms required'
     assert tuple(map(int, version.split('.'))) == max(versions), 'Download version must equal the newest installer version'
-    return manifest, {'schema': 1, 'version': version, 'files': public_files}
+    public = {'schema': 1, 'version': version, 'files': public_files}
+    if 'android' in manifest:
+        item = manifest['android']
+        assert isinstance(item, dict) and set(item) == {'filename', 'url', 'size', 'sha256'}, 'Invalid Android installer'
+        match = re.fullmatch(r'Mouse-Home-(' + version_pattern + r')-Android\.apk', item['filename'])
+        assert match is not None, 'Invalid Android filename'
+        home_version = match.group(1)
+        assert item['url'] == 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v' + home_version + '/' + item['filename']
+        assert type(item['size']) is int and 0 < item['size'] <= 512 * 1024 * 1024
+        assert re.fullmatch('[0-9a-f]{64}', item['sha256'])
+        public['android'] = {'platform': 'android', 'version': home_version, 'filename': item['filename'],
+                             'url': '/downloads/' + item['filename'], 'size': item['size'], 'sha256': item['sha256']}
+    return manifest, public
 
 download_manifest, expected_download_catalog = read_download_manifest(args.downloads)
-installers = download_manifest['files']
+installers = download_manifest['files'] + ([download_manifest['android']] if 'android' in download_manifest else [])
 origin = 'https://mouse.black'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, response, code, message, headers, new_url):

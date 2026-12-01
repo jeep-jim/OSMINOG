@@ -235,7 +235,7 @@ class Verifier:
 
     def load_downloads(self):
         manifest = self.downloads if self.downloads is not None else json.loads(Path(__file__).with_name("downloads.json").read_text(encoding="utf-8"))
-        if not isinstance(manifest, dict) or set(manifest) != {"version", "files"} or not isinstance(manifest["files"], list) or len(manifest["files"]) != 3:
+        if not isinstance(manifest, dict) or set(manifest) not in ({"version", "files"}, {"version", "files", "android"}) or not isinstance(manifest["files"], list) or len(manifest["files"]) != 3:
             raise ValueError("Expected one private manifest containing exactly three platform installers")
         found = {}
         for item in manifest["files"]:
@@ -251,6 +251,18 @@ class Verifier:
             found[platform] = {"platform": platform, "version": match.group(1), "filename": item["filename"],
                                "url": "/downloads/" + item["filename"], "size": item["size"], "sha256": item["sha256"]}
         expected = {"schema": 1, "version": manifest["version"], "files": [found[platform] for platform in PLATFORMS]}
+        if 'android' in manifest:
+            item = manifest['android']
+            if not isinstance(item, dict) or set(item) != {'filename', 'url', 'size', 'sha256'}:
+                raise ValueError('Invalid Android manifest fields')
+            match = re.fullmatch(r'Mouse-Home-([0-9]+\.[0-9]+\.[0-9]+)-Android\.apk', item['filename'])
+            if match is None or type(item['size']) is not int or not 0 < item['size'] <= 512 * 1024 * 1024 or not re.fullmatch(r'[0-9a-f]{64}', item['sha256']):
+                raise ValueError('Invalid Android installer identity')
+            version = match.group(1)
+            if item['url'] != 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v' + version + '/' + item['filename']:
+                raise ValueError('Invalid Android installer origin')
+            expected['android'] = {'platform': 'android', 'version': version, 'filename': item['filename'],
+                                    'url': '/downloads/' + item['filename'], 'size': item['size'], 'sha256': item['sha256']}
         newest = max((item["version"] for item in expected["files"]), key=lambda version: tuple(map(int, version.split("."))))
         self.check(expected["version"] == newest, "Top-level download version is not the newest platform version")
         public = json.loads((self.directory / "downloads.json").read_text(encoding="utf-8"))
@@ -428,9 +440,14 @@ class Verifier:
             url = node.attrs["href"] or ""
             if url.startswith("/downloads/"):
                 actual_downloads.append(url)
-                expected_file = next((item for item in downloads["files"] if item["url"] == url), None)
+                all_installers = downloads["files"] + ([downloads["android"]] if "android" in downloads else [])
+                expected_file = next((item for item in all_installers if item["url"] == url), None)
+                platform_matches = expected_file is not None and (
+                    node.attrs.get("data-platform") == expected_file["platform"] or
+                    expected_file["platform"] == "android" and "data-home-download" in node.attrs
+                )
                 self.check(expected_file is not None and node.attrs.get("download") == expected_file["filename"] and
-                           node.attrs.get("data-platform") == expected_file["platform"], f"{source}: platform/download filename differs from its URL")
+                           platform_matches, f"{source}: platform/download filename differs from its URL")
                 continue
             if url.startswith("#"):
                 self.check(url == "#" or unquote(url[1:]) in ids, f"{source}: broken fragment link: {url}")
@@ -451,7 +468,8 @@ class Verifier:
             if "hreflang" in node.attrs:
                 self.check(ORIGIN + url in expected_alternates.values(), f"{source}: language link has no generated page: {url}")
                 self.check(expected_alternates.get(node.attrs["hreflang"]) == ORIGIN + url, f"{source}: language link and hreflang disagree")
-        self.check(len(actual_downloads) == 3 and set(actual_downloads) == {item["url"] for item in downloads["files"]}, f"{source}: exactly three same-domain installer links must match the manifest")
+        all_installers = downloads["files"] + ([downloads["android"]] if "android" in downloads else [])
+        self.check(len(actual_downloads) == len(all_installers) and set(actual_downloads) == {item["url"] for item in all_installers}, f"{source}: same-domain installer links must exactly match the manifest")
         self.structured_data(document, source, canonical, code, downloads)
 
     def sitemap_and_robots(self, codes: list[str]):
