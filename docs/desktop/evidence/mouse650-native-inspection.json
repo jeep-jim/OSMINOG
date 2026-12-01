@@ -1,0 +1,131 @@
+{
+  "pass": true,
+  "scope": "Independent downloaded Android evidence verification; owned API35 emulator",
+  "source": "bf38a7553646c8643d8cd20c18dfea48fffb9772",
+  "runId": 46550455084,
+  "runAttempt": 1,
+  "androidBuildJobId": 142312143398,
+  "nativeJobId": 142312905469,
+  "artifact": {
+    "id": 15439793912,
+    "name": "mouse50-native-android-1",
+    "bytes": 811813,
+    "sha256": "df8bee526091f99f0444fcf6ef8ab2e55edd07aae2e037c7ba2651b22c7c17cb",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15439793912"
+  },
+  "manifestVerified": {
+    "nativeRaw": 58,
+    "scrcpyRaw": 50,
+    "nativeSource": 12,
+    "scrcpySource": 9,
+    "peerSnapshotEqual": true,
+    "inputJournalEqual": true,
+    "sessionJournalEqual": true,
+    "immutableEmulatorSnapshot": true
+  },
+  "scrcpy": {
+    "checksPassed": 16,
+    "checksRequired": 16,
+    "video": {
+      "sessions": [
+        {
+          "width": 720,
+          "height": 1280,
+          "elapsedMs": 10763
+        }
+      ],
+      "configs": 1,
+      "frames": 273,
+      "keyFrames": 1,
+      "bytes": 260629,
+      "sha256": "83c85b0000ee4ba5cb77e6efa6991a7d72d57cf15e7ffec46133072088ce7907"
+    },
+    "power": {
+      "02-before-connect.SurfaceFlinger.displays.txt": "On",
+      "03-connected-display-off.SurfaceFlinger.displays.txt": "Off",
+      "05-after-tap-still-off.SurfaceFlinger.displays.txt": "Off",
+      "08-live-drag-still-off.SurfaceFlinger.displays.txt": "Off",
+      "11-after-unicode-still-off.SurfaceFlinger.displays.txt": "Off",
+      "13-after-key-still-off.SurfaceFlinger.displays.txt": "Off",
+      "15-toggle-display-on.SurfaceFlinger.displays.txt": "On",
+      "16-toggle-display-off.SurfaceFlinger.displays.txt": "Off",
+      "17-after-stop-display-restored.SurfaceFlinger.displays.txt": "On"
+    },
+    "touchReadback": {
+      "held": "PRESSED=1 MOVES=0 X=328 Y=100",
+      "movedBeforeUp": "PRESSED=1 MOVES=1 X=414 Y=100",
+      "released": "PRESSED=0 MOVES=1 X=414 Y=100"
+    },
+    "textReadback": {
+      "typed": "Mouse49 Привет 🐭🙂!",
+      "afterBackspace": "Mouse49 Привет 🐭🙂"
+    },
+    "cleanupForwardsVerified": true
+  },
+  "companion": {
+    "checksPassed": 10,
+    "checksRequired": 10,
+    "baselinePackage": {
+      "package": "black.mouse.port",
+      "user": 0,
+      "uid": "10211",
+      "versionCode": 649,
+      "firstInstallTime": "2026-12-01 01:09:54"
+    },
+    "upgradedPackage": {
+      "package": "black.mouse.port",
+      "user": 0,
+      "uid": "10211",
+      "versionCode": 650,
+      "firstInstallTime": "2026-12-01 01:09:54"
+    },
+    "packageDataInodes": {
+      "baseline": {
+        "user": 0,
+        "ceDataInode": "368642",
+        "deDataInode": "57940"
+      },
+      "upgraded": {
+        "user": 0,
+        "ceDataInode": "368642",
+        "deDataInode": "57940"
+      }
+    },
+    "sameSignerVerified": true,
+    "readbackOracleSha256": "11db7db4a07fc251b29e8dacbcd10e3ce3af64f380c81b2818e350a04bda807e",
+    "lockFrames": 532,
+    "resumeFrames": 540,
+    "freshResumeFrames": 8,
+    "realEncryptedVideoFrames": 589,
+    "historyRows": 44,
+    "lockHistoryIndex": 37,
+    "resumeHistoryIndex": 41,
+    "resumeRequiredNewSystemPermission": false,
+    "finalNativeTapReadback": "TAPS=2",
+    "positiveInputReplies": 10
+  },
+  "physicalPhoneVerified": false,
+  "physicalTecnoVerified": false,
+  "wholeRunSuccessNotClaimedByThisInspection": true,
+  "derivation": {
+    "originalReport": {
+      "name": "android-inspection.json",
+      "bytes": 3513,
+      "sha256": "70d1e77858f7ed52d169dfdd7c4b84d907537240fd12e28eeab9ad4201c141d7",
+      "kind": "independent offline inspection; not a member of the CI artifact"
+    },
+    "inputArtifactURL": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15439793912",
+    "transformations": [
+      {
+        "operation": "replace local filesystem references with the immutable source artifact page",
+        "removedJSONPointers": [
+          "/artifact/zip",
+          "/artifact/directory"
+        ],
+        "addedJSONPointer": "/artifact/url",
+        "replacement": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15439793912"
+      }
+    ],
+    "verificationFindingsUnchanged": true
+  }
+}

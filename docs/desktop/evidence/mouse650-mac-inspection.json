@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "pass": true,
+  "scope": "Independent inspection of the successful source Mac CI artifact and package-bound reports; no physical phone test or new publisher installation claimed",
+  "source": "bf38a7553646c8643d8cd20c18dfea48fffb9772",
+  "sourceURL": "https://github.com/jeep-jim/OSMINOG/commit/bf38a7553646c8643d8cd20c18dfea48fffb9772",
+  "runId": 46550455084,
+  "runAttempt": 1,
+  "runURL": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/attempts/1",
+  "runConclusion": "success",
+  "jobId": 142312905537,
+  "jobURL": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/job/142312905537",
+  "jobConclusion": "success",
+  "runner": "macos-26",
+  "jobStartedAt": "2026-12-01T01:07:15Z",
+  "jobCompletedAt": "2026-12-01T01:12:33Z",
+  "artifact": {
+    "id": 15441147459,
+    "name": "mouse50-arm64-verification-1",
+    "bytes": 3469422,
+    "sha256": "c911930b12782e886b34ac9c95f562aa83ff3455a2dbe5c6b0dd32c1b254acf9",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15441147459",
+    "restAndDownloadedBytesVerified": true
+  },
+  "candidate": {
+    "artifactId": 15440738548,
+    "artifactURL": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15440738548",
+    "name": "Mouse-Browser-6.0.50-mac-arm64.dmg",
+    "size": 146946395,
+    "sha256": "cc5469cb07f8e5cc22ab18d7e382c2c5a89803e041ab41d0db1511ff3cc6da43"
+  },
+  "sourceVerification": {
+    "file": "mouse650-source-verification.json",
+    "bytes": 34061,
+    "sha256": "390ebea4fed32d28a9443f7e04bd2cba6e9620d1c3ac72fab499b7e752054330",
+    "unchangedCopyOf": "independent-verification.json",
+    "rawBoundReports": 140,
+    "exactSourceFilesVerified": 32
+  },
+  "packagedBuild": {
+    "file": "mouse650-build.json",
+    "bytes": 31888,
+    "sha256": "0a456e5874210cbb2be18f98c1536a0efa6e36b2aaf3fc09d188e3c946aae0e8",
+    "unchangedArtifactMember": "mouse-build.json",
+    "artifactURL": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15440738548"
+  },
+  "ui": {
+    "ease": {
+      "pass": true,
+      "checksPassed": 7,
+      "checksRequired": 7,
+      "sandbox": true,
+      "pageErrors": [],
+      "sourceHashesVerified": 3,
+      "report": "mouse50-port-ui/summary-ease.json"
+    },
+    "direct": {
+      "pass": true,
+      "checksPassed": 7,
+      "checksRequired": 7,
+      "sandbox": true,
+      "pageErrors": [],
+      "sourceHashesVerified": 3,
+      "report": "mouse50-port-ui/summary-direct.json"
+    },
+    "repair": {
+      "pass": true,
+      "checksPassed": 8,
+      "checksRequired": 8,
+      "sandbox": true,
+      "pageErrors": [],
+      "sourceHashesVerified": 3,
+      "report": "mouse50-port-ui/summary-repair.json"
+    },
+    "control": {
+      "pass": true,
+      "checksPassed": 7,
+      "checksRequired": 7,
+      "sandbox": true,
+      "pageErrors": [],
+      "sourceHashesVerified": 3,
+      "report": "mouse50-port-ui/summary-control.json"
+    }
+  },
+  "uiChecksPassed": 29,
+  "scrcpyWebRTC": {
+    "pass": true,
+    "checksPassed": 4,
+    "checksRequired": 4,
+    "sourceHashesVerified": 9,
+    "mainProcessPeer": true,
+    "actualRTCPeerConnections": true,
+    "sandbox": true,
+    "H264Reencoded": false,
+    "videoViaLegacyIPC": 0,
+    "actualAndroidEmulator": false,
+    "physicalPhoneVerified": false,
+    "report": "mouse50-scrcpy-rtc/summary.json"
+  },
+  "companionWebRTC": {
+    "pass": true,
+    "groupsPassed": 5,
+    "groupsRequired": 5,
+    "sourceHashesVerified": 3,
+    "actualRTCPeerConnections": true,
+    "sandbox": true,
+    "ownedInMemoryNativeFixture": true,
+    "physicalAndroid": false,
+    "realOSPermissions": false,
+    "report": "mouse50-port-rtc/summary.json"
+  },
+  "nativeAndroidGuard": {
+    "pass": true,
+    "jobId": 142312905469,
+    "conclusion": "success",
+    "artifactURL": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15439793912",
+    "crossJobNativeEvidenceVerified": true,
+    "report": "mouse50-native-job-wait.json"
+  },
+  "nativeUpdate": {
+    "from": "6.0.49",
+    "to": "6.0.50",
+    "pass": true,
+    "baseline": {
+      "name": "Mouse-Browser-6.0.49-mac-arm64.dmg",
+      "tag": "quadro-macos-v6.0.49-arm64",
+      "size": 146941297,
+      "sha256": "d943af5a4d4a9f2cf3c277e81433a42c234bf2d2701bcbac7b93e8b1b1ea544b",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.49-arm64/Mouse-Browser-6.0.49-mac-arm64.dmg",
+      "source": "2655fa436040da62b4a1fde501c3be131b3040c9",
+      "updaterBlobSHA": "91ab363f926774825caf8055b2d3d81bf0d51264"
+    },
+    "candidate": {
+      "name": "Mouse-Browser-6.0.50-mac-arm64.dmg",
+      "size": 146946395,
+      "sha256": "cc5469cb07f8e5cc22ab18d7e382c2c5a89803e041ab41d0db1511ff3cc6da43"
+    },
+    "actualNativeButtons": true,
+    "trustedCGEventClicks": 4,
+    "startupReady": true,
+    "rawProfileReadbackVerified": true,
+    "preserved": {
+      "cookiePreserved": true,
+      "localStoragePreserved": true,
+      "bookmarkPreserved": true,
+      "tabPreserved": true,
+      "preferencesPreserved": true
+    },
+    "ownerSentinelPreserved": true,
+    "fourDistinctNativeProcessesVerified": true,
+    "keychainRestored": true,
+    "cleanupVerified": true,
+    "publicChannelDownloadVerified": false,
+    "transportScope": "Owned loopback fixture for CI updater transport; public delivery is verified separately by the publisher",
+    "reports": [
+      "mouse-637-update-button.json",
+      "mouse-637-update-button-native.json",
+      "mouse-637-update-button-profile-write.json",
+      "mouse-637-update-button-profile-read.json"
+    ]
+  },
+  "separatePackageUpgrade": {
+    "pass": true,
+    "from": "6.0.49",
+    "to": "6.0.50",
+    "closedProfileUnchanged": true,
+    "differentProcesses": true,
+    "preserved": {
+      "cookiePreserved": true,
+      "localStoragePreserved": true,
+      "bookmarkPreserved": true,
+      "tabPreserved": true,
+      "preferencesPreserved": true
+    },
+    "cleanupVerified": true,
+    "report": "mouse-637-upgrade.json"
+  },
+  "rawReports": {
+    "mouse50-port-ui/summary-ease.json": {
+      "bytes": 1344,
+      "sha256": "fe3ff12aa1aedf9874fe7b04ffd123c97ee089e4eeffcc88f2bbe908dfd4b71e"
+    },
+    "mouse50-port-ui/summary-direct.json": {
+      "bytes": 1546,
+      "sha256": "d7829c5a2406cdcdd99cdadf54b01859665617dc4bf5afd23f0f125f2652348d"
+    },
+    "mouse50-port-ui/summary-repair.json": {
+      "bytes": 1768,
+      "sha256": "01ea13c55000a634e7357ccf9a6db0dc217b586a1945f30f6475187245a0c20c"
+    },
+    "mouse50-port-ui/summary-control.json": {
+      "bytes": 2017,
+      "sha256": "814c274a42422d4ed5cf744e4abb7d5cd04c460ae3b2bb8e00f915de577ce157"
+    },
+    "mouse50-scrcpy-rtc/summary.json": {
+      "bytes": 3069,
+      "sha256": "fbba3be5ef5f11709a9207d691e08129ebce00feff64c674a59bd67ba1ba3cc1"
+    },
+    "mouse50-port-rtc/summary.json": {
+      "bytes": 39616,
+      "sha256": "4f4c1bc86f11c1ac55bdad031653af212435ad776a4f71f39d372b93e84b6ea4"
+    },
+    "mouse50-native-job-wait.json": {
+      "bytes": 582,
+      "sha256": "dcfd15df553503977f8b77fdbfce31641f4b92b04213940f62353bf94ee5c2e1"
+    },
+    "mouse-637-update-button.json": {
+      "bytes": 57285,
+      "sha256": "822b0fb7d35a20ed95b147cb6d0b007cdeddf747e2756bc7a6ce36788cf949d2"
+    },
+    "mouse-637-upgrade.json": {
+      "bytes": 5191,
+      "sha256": "eb2c2cb80650d40790ffa3b3aa598d3c1ff160126c378149ccce3ee8a4b41760"
+    },
+    "mouse-637-update-button-native.json": {
+      "bytes": 41816,
+      "sha256": "ce0c13c2f5e1235e7802271c94ecd71381508651abf28174cc5c72d0effda606"
+    },
+    "mouse-637-update-button-profile-write.json": {
+      "bytes": 1526,
+      "sha256": "efc7810a5a4952be5fd79a8d181c5e7e553a5e46eaa7f570f3425753e5fd4f01"
+    },
+    "mouse-637-update-button-profile-read.json": {
+      "bytes": 1525,
+      "sha256": "ffa8e78946c72c813c1a20ba30a196d3ec488c7d8f2ca48a337e46db268425e8"
+    }
+  },
+  "derivation": {
+    "method": "Selected fields and counted successful checks from the immutable artifact reports listed in rawReports; original report bytes are not rewritten",
+    "originalReportsArtifactURL": "https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15441147459",
+    "localFilesystemPathsIncluded": false
+  },
+  "fullAcceptance": false,
+  "physicalPhoneVerified": false,
+  "physicalTecnoVerified": false,
+  "freshPublisherInstallVerified": false
+}

@@ -1,5 +1,11 @@
 # Mouse 6.0.50 — понятное подключение телефона и честный результат запуска
 
+## Результат для владельца
+
+Mac ARM646.0.50 опубликован в существующий канал обновлений; полная выдача установщика с mouse.black проверена01.12.2026 в08:39:08 KRAT. В Mouse: «Настройки» → «Обновления» → «Проверить обновления», затем «Скачать» → «Установить и перезапустить». После обновления: Port → Android → TECNO KL4 → «Открыть телефон». Когда разрешённый телефон найден, повторные инструкции по USB/режиму разработчика скрыты. Если запуск не удался, остаются понятное сообщение и «Попробовать снова».
+
+[Скачать проверенный DMG6.0.50](https://mouse.black/downloads/Mouse-Browser-6.0.50-mac-arm64.dmg). Физический TECNO владельца не проверен; первоначальная причина его USB-сбоя не установлена. Принятые source/native/UI/обновление/public проверки перечислены ниже, ограничения сохранены.
+
 ## Поручение и наблюдение
 
 1 декабря 2026 года (Asia/Krasnoyarsk) владелец потребовал довести подключение Port: даже он, участвующий в разработке Mouse, не смог открыть телефон. На предоставленном скриншоте49 Mouse показывает TECNO KL4 как разрешённое USB-устройство, его сеанс — «Трансляция остановлена», а общий статус — «Выбранное окно подключается…».
@@ -24,13 +30,39 @@
 
 Сохраняются scrcpy5.0.1, физический display-power, действительное локальное WebRTC/H.264, ввод/Unicode, обычная плитка, изоляция профилей/private и согласия. iPhone остаётся отдельным системным приложением Apple: [архитектура и ограничения](2026-12-01-mouse-port-ios-architecture.md). Звук/звонки/уведомления не объявляются завершёнными этим исправлением.
 
-## Проверка и выпуск — в работе
+## Проверка исходной сборки — выполнена
 
 Новые сценарии shipped UI: компактный найденный телефон RU/EN и обе темы; ожидание нарисованного первого кадра; terminal push при успешном ответе connect; сохранение native error после cleanup; действительный повтор; отмена с поздним кадром; ограниченное ожидание; начало беспроводного сопряжения без компаньона.
 
-Сборка50 обязана пройти реальные Android/scrcpy/WebRTC gates, Mac UI и обновление опубликованного49→50 с сохранением тестового профиля. Публикация потребует точных source/run/artifact хэшей, независимого evidence reader, Mouse ID/Flash/STUN и полной публичной загрузки нового DMG. До получения этих результатов50 не опубликован и его работа не заявлена.
+Принят source `bf38a7553646c8643d8cd20c18dfea48fffb9772`, [run46550455084 attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/attempts/1), completed/success. Все четыре jobs успешны: ранний Mac UI142312143263, Android build142312143398, native Android142312905469 и основной Mac142312905537. UI: ease7/direct7/repair8/control7; companion RTC5, настоящий main-process→Chromium scrcpy RTC4. Переход установленного Mac49→50 выполнен кнопками обновления с повторным чтением тестового профиля. Это реальный native update с закреплённым кандидатом; публичный канал проверяется отдельным этапом публикации.
 
-`physicalPhoneVerified=false`, `fullAcceptance=false`: физический телефон владельца не доступен этому исполнителю. После публикации нужна проверка реального открытия TECNO; новое сообщение должно показывать точную стадию, если устройство не запускает передачу.
+Android emulator: scrcpy16/16,273 H.264 кадров720×1280; дисплей Off во время tap/held drag/Unicode/backspace, On после завершения. Companion10/10: фактическое обновление649→650 с тем же UID, сертификатом и данными; после возобновления8 новых кадров (532→540) до ввода, итоговый UI `TAPS=2`. Эти результаты не заменяют испытание TECNO.
+
+Независимый reader повторно сверил140 сырых отчётов,32 исходных файла и совпадение111 Android evidence-файлов между отдельными native и Mac artifacts. [Неизменённый build manifest](evidence/mouse650-build.json), [независимая проверка](evidence/mouse650-source-verification.json), [Android readback](evidence/mouse650-native-inspection.json), [Mac readback](evidence/mouse650-mac-inspection.json).
+
+| Artifact | Размер ZIP, байт | SHA256 |
+|---|---:|---|
+| [15440738548, mouse-arm64-candidate](https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15440738548) |293368503|`42d22b3ae4005014975350e9928dff4065f0f07f8fccd9f2267e64c21add4442`|
+| [15441147459, mouse50-arm64-verification-1](https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15441147459) |3469422|`c911930b12782e886b34ac9c95f562aa83ff3455a2dbe5c6b0dd32c1b254acf9`|
+| [15439793912, mouse50-native-android-1](https://github.com/jeep-jim/OSMINOG/actions/runs/46550455084/artifacts/15439793912) |811813|`df8bee526091f99f0444fcf6ef8ab2e55edd07aae2e037c7ba2651b22c7c17cb`|
+
+DMG:146946395байт, SHA256 `cc5469cb07f8e5cc22ab18d7e382c2c5a89803e041ab41d0db1511ff3cc6da43`. ZIP:146996361байт, SHA256 `400ee942342594e3e6f481ef25e131bcd0c8aeb01679e0b530438586a059312a`. Build manifest31888байт, SHA256 `0a456e5874210cbb2be18f98c1536a0efa6e36b2aaf3fc09d188e3c946aae0e8`. Mac arm64, ad-hoc подпись, без Developer ID/нотариализации; прежний preview-статус сохраняется.
+
+## Публикация и отдельная проверка доставки
+
+Publisher `e6dd885794b3fdbdc10dd1045b124204eff86302`, reviewed pin SHA256 `eff4dcc20160f42e038f452dda617170697f9c87393a753ad8939e1e3bcbaf88`. [Feature preflight46552268830](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46552268830) прошёл; затем Releases/main передвинут с точным lease `ad5a2399027135194085c60608bb0384c7e76054`. [Run46552395019 attempt1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46552395019) выполнил readiness и публикацию, но overall conclusion=failure: последующая проверка сайта получила HTTP403 от GitHub Release API. Этот запуск не обозначается успешным целиком и не повторяется после создания релиза.
+
+[Релиз464151999](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.50-arm64) опубликован01.12.2026 в08:21:39 KRAT (01:21:39 UTC). Полная анонимная загрузка DMG из GitHub совпала с source size/SHA. Feed commit `1280d2d3cd09691bdf3400c3bdef9f4f79ae5709` изменил только `channels/mouse/macos-arm64.json`; current blob `13dc04e941084fce1a153261adb74f84cfefd9e0`, SHA256 `55423b93be96a055e8c29652cbf155c93f8e80e407dcf15067813b29d5b65096`. Старый release49 и его assets, Windows46/Linux42 и остальные feeds сохранены. [Исходный publication receipt](evidence/mouse650-online-publication.json), [Mouse ID/Flash/STUN](evidence/mouse650-public-services.json), [точная привязка public probe](evidence/mouse650-public-services-source.json).
+
+Первый публичный verifier дождался каталога50 с Last-Modified01:26:30 UTC, затем в01:26:58 UTC остановился на HTTP403 при чтении `api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.50-arm64`. Причина этого HTTP403 не установлена; подтверждения полного DMG с mouse.black этот шаг не дал. [Неизменённый failed receipt](evidence/mouse650-public-downloads-first-attempt.json). Архив [15441543509](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46552395019/artifacts/15441543509):4236913байт, SHA256 `21c0de4046431280df06b0576dcb8db3e265c78f6a0f1c14b34b50e1684ad275`; успешный publication member117795байт, SHA256 `4716987c75d1b228677cc3ef82bc42a1617495b116138c6b600162c5d5fe8995`. Его evidence повторно совпал с независимым source reader и обоими исходными native/Mac ZIP.
+
+Полная доставка завершена отдельным **локальным read-only аудитом**, не повторным publisher job. В этой среде анонимный GitHub API ответил200. [Воспроизводимый audit script](evidence/mouse650-independent-public-audit.py) проверил реальный REST origin run/attempt/jobs/artifact, точные ZIP/member/pin hashes и вызвал неизменённый `verify_public` из publisher e6dd. SHA256 исходного checker `e60c434852ef4502f2e305670cb2090793d9431940e7cb32fcf6ac14631fa13e`; script `f5856c5df03d22539f1b61ecc07c0cb9339ecef48faaae767624c19852587c5c`. GitHub environment не подделывался; local auditContext и архивный originContext разделены. Все HTTP-запросы этого аудита, включая metadata, анонимные. Историческая полная загрузка из GitHub отнесена к исходному run46552395019; повторно этот DMG из GitHub не скачивался.
+
+[Полный public receipt](evidence/mouse650-public-downloads.json): `ok=true`, `siteVerified=true`, завершён01:39:08.844380 UTC (08:39:08 KRAT). /, /ru/, /en/ и downloads-current.js согласованы с каталогом50 и тремя feeds; каталог одинаков до/после загрузки. DMG с `mouse.black` прошёл прямые HEAD200/Range206/полный GET200,146946395байт и полный SHA256 `cc5469cb07f8e5cc22ab18d7e382c2c5a89803e041ab41d0db1511ff3cc6da43`; streaming занял11.17с. NoRedirect и проверка response URL/Location сохранены. Windows46/Linux42 записи/feeds совпали с прежними; их установщики не запрашивались. Полный public receipt51055байт, SHA256 `6a0ab046167cd874298bff869230a30bd98a065ff2f0d71c8284ac2fb442c40d`; [сохранённый REST origin](evidence/mouse650-publication-origin-api.json)28813байт, SHA256 `38eba9285cb4ad1d0e2b97673cffd7670e59f8fdf10870a0b0b1ed63b7d91c53`. Оба файла сохранены побайтно из локального аудита; историческое имя origin-файла в receipt — `local-origin-api.json`.
+
+[Независимая финальная сверка](evidence/mouse650-independent-publication.json) дополнительно связывает исходный artifact со временем завершённого job, attempt и repository IDs. Исходный publisher run остаётся failure, source run — success, отдельный локальный public audit — PASS. Новый CI workflow для аудита не запускался; повторной публикации, изменений сервера/таймера/доступов не было.
+
+`physicalPhoneVerified=false`, `fullAcceptance=false`: физический телефон владельца не доступен этому исполнителю. Следующий шаг — открыть TECNO в6.0.50; если устройство не запускает передачу, сохранить новое сообщение со стадией ошибки. `freshPublisherInstallVerified=false`: повторная установка уже опубликованного пакета на отдельный Mac этим локальным аудитом не выполнялась; actual native49→50/profile относится к исходному Mac CI.
 
 ### Предрелизная сверка
 
@@ -50,4 +82,4 @@ Source `004e3db20b3439e3e08d36c56864ef28d290d101`, [run46545925248 attempt1](htt
 
 Ограниченный attempt2 завершился отказом уже Android build142307570315: Maven Central явно вернул HTTP429 на POM Kotlin2.1.0, httpmime4.5.6 и другие зависимости AGP8.9.2; native/Mac skipped. Повторы без изменения причины прекращены. Для CI выбран [документированный Google Cloud mirror Maven Central](https://docs.cloud.google.com/docs/buildpacks/java#google-cloud-hosted-maven-central-mirror). Два проблемных POM отдельно скачаны с mirror и исходного Maven Central; в обоих случаях HTTP200, размеры и SHA256 совпали: [узкая проверка файлов](evidence/mouse650-dependency-mirror-review.json). Это не аудит всех транзитивных зависимостей и не успешная native-проверка.
 
-CI init-script меняет только стандартный HTTPS URL Maven Central в двух settings-контейнерах репозиториев. Google Android repository, Gradle Plugin Portal, AGP8.9.2, версии приложения и native gates сохраняются. Скрипт передаётся явно двум существующим командам Gradle в workflow50. `cache-read-only` отключается только для ветки `mouse/port50-easy-connect`, чтобы успешные загрузки сохранялись; [официальный setup-gradle v4](https://github.com/gradle/actions/blob/v4/setup-gradle/action.yml) по умолчанию не пишет кэш из этой ветки. Дальнейшая полная сборка должна проверить этот путь фактически.
+CI init-script меняет только стандартный HTTPS URL Maven Central в двух settings-контейнерах репозиториев. Google Android repository, Gradle Plugin Portal, AGP8.9.2, версии приложения и native gates сохраняются. Скрипт передаётся явно двум существующим командам Gradle в workflow50. `cache-read-only` отключается только для ветки `mouse/port50-easy-connect`, чтобы успешные загрузки сохранялись; [официальный setup-gradle v4](https://github.com/gradle/actions/blob/v4/setup-gradle/action.yml) по умолчанию не пишет кэш из этой ветки. Итоговый run46550455084 действительно применил init-script, скачал зависимости через mirror и записал кэш в обоих Android jobs; все обязательные native/Mac gates, binder и candidate завершились успешно. Предыдущие неудачные artifacts не использованы для выпуска.

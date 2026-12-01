@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "pass": true,
+  "scope": "Independent read-only review of local public audit and supplemental exact origin artifact/job binding",
+  "reviewedAt": "2026-12-01T01:41:14.714765Z",
+  "reviewer": "port_code_audit",
+  "checks": {
+    "rawReportAndScriptHashLink": true,
+    "rawOriginAPIHashLink": true,
+    "unchangedCheckerAtPublisherCommit": true,
+    "unchangedPinAtPublisherCommit": true,
+    "originRunExactFailedAttempt": true,
+    "originJobExactAttempt": true,
+    "artifactExactArchiveAndRun": true,
+    "artifactInsideExactFailedJob": true,
+    "artifactRepositoryIDsExact": true,
+    "originSuccessAndFailureStepsRetained": true,
+    "original403HistoryUnchanged": true,
+    "separateLocalAuditNoSyntheticGitHubEnvironment": true,
+    "successfulAnonymousPublicAudit": true,
+    "exactPublicDMGBytesAndSHA": true,
+    "exactHeadAndRange": true,
+    "rootRuEnPagesAndCurrentScript": true,
+    "catalogStableDuringPublicDownload": true,
+    "exactMacFeedBeforeAndAfter": true,
+    "otherFeedsAndRegistryPreserved": true,
+    "historicalUpstreamAttribution": true,
+    "scopeLimitsUnchanged": true
+  },
+  "evidence": {
+    "verify-local-publication.py": {
+      "file": "verify-local-publication.py",
+      "bytes": 12090,
+      "sha256": "f5856c5df03d22539f1b61ecc07c0cb9339ecef48faaae767624c19852587c5c"
+    },
+    "local-public-downloads.json": {
+      "file": "local-public-downloads.json",
+      "bytes": 51055,
+      "sha256": "6a0ab046167cd874298bff869230a30bd98a065ff2f0d71c8284ac2fb442c40d"
+    },
+    "local-origin-api.json": {
+      "file": "local-origin-api.json",
+      "bytes": 28813,
+      "sha256": "38eba9285cb4ad1d0e2b97673cffd7670e59f8fdf10870a0b0b1ed63b7d91c53"
+    },
+    "publisher-receipt-1.zip": {
+      "file": "publisher-receipt-1.zip",
+      "bytes": 4236913,
+      "sha256": "21c0de4046431280df06b0576dcb8db3e265c78f6a0f1c14b34b50e1684ad275"
+    },
+    "publisherReceipt": {
+      "member": "mouse650-owner-update/receipt.json",
+      "bytes": 117795,
+      "sha256": "4716987c75d1b228677cc3ef82bc42a1617495b116138c6b600162c5d5fe8995"
+    },
+    "originalFailedPublicReceipt": {
+      "member": "mouse650-owner-update/public-downloads.json",
+      "bytes": 8971,
+      "sha256": "d0d6c81817322acb19b556d20bb0222a91c79bca99e1b1975d990d386c6378ff"
+    },
+    "publicChecker": {
+      "file": "mouse650-public-downloads.py",
+      "bytes": 33528,
+      "sha256": "e60c434852ef4502f2e305670cb2090793d9431940e7cb32fcf6ac14631fa13e",
+      "repositoryPath": "tools/mouse650-public-downloads.py",
+      "commit": "e6dd885794b3fdbdc10dd1045b124204eff86302"
+    },
+    "sourcePin": {
+      "file": "mouse650-owner-update-pin.json",
+      "bytes": 2580,
+      "sha256": "eff4dcc20160f42e038f452dda617170697f9c87393a753ad8939e1e3bcbaf88",
+      "repositoryPath": "tools/mouse650-owner-update-pin.json",
+      "commit": "e6dd885794b3fdbdc10dd1045b124204eff86302"
+    }
+  },
+  "origin": {
+    "publisher": "e6dd885794b3fdbdc10dd1045b124204eff86302",
+    "run": 46552395019,
+    "attempt": 1,
+    "job": 142318935341,
+    "workflowConclusion": "failure",
+    "jobRunAttempt": 1,
+    "jobStartedAt": "2026-12-01T01:19:38Z",
+    "artifactCreatedAt": "2026-12-01T01:27:00Z",
+    "artifactUpdatedAt": "2026-12-01T01:27:00Z",
+    "jobCompletedAt": "2026-12-01T01:27:03Z",
+    "repositoryId": 1352249842,
+    "headRepositoryId": 1352249842,
+    "publisherStepConclusion": "success",
+    "originalPublicStepConclusion": "failure",
+    "originalPublicFailure": {
+      "type": "Unavailable",
+      "message": "HTTP 403 at https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.50-arm64"
+    }
+  },
+  "publicAudit": {
+    "finishedAt": "2026-12-01T01:39:08.844380Z",
+    "status": "verified",
+    "scope": "independent-local-public-delivery-audit",
+    "dmg": {
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.50-mac-arm64.dmg",
+      "status": 200,
+      "bytes": 146946395,
+      "sha256": "cc5469cb07f8e5cc22ab18d7e382c2c5a89803e041ab41d0db1511ff3cc6da43",
+      "elapsedSeconds": 11.17
+    },
+    "channelCommit": "1280d2d3cd09691bdf3400c3bdef9f4f79ae5709",
+    "releaseURL": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/quadro-macos-v6.0.50-arm64",
+    "windowsVersion": "6.0.46",
+    "linuxVersion": "6.0.42"
+  },
+  "reviewActions": {
+    "newNetworkRequests": 0,
+    "installerDownloads": 0,
+    "externalMutations": 0,
+    "originalEvidenceModified": false
+  },
+  "limitations": {
+    "fullAcceptance": false,
+    "physicalPhoneVerified": false,
+    "freshPublisherInstallVerified": false,
+    "originalWorkflowStillFailed": true
+  }
+}
