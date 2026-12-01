@@ -215,6 +215,8 @@ class HomeNativeTest {
             press("home_menu")
             press("home_settings")
             press("theme_$theme")
+            assertTrue("Chosen theme must be reflected by the actual visible control",
+                device.wait(Until.hasObject(By.res("theme_$theme").checked(true)), 15000))
             screenshot("09-theme-$theme")
             assertEquals(theme, context.getSharedPreferences("mouse-home-preferences", 0).getString("theme", null))
             device.pressBack()
@@ -270,7 +272,16 @@ class HomeNativeTest {
         val prefs = context.getSharedPreferences("mouse-home-preferences", 0)
         val profile = requireNotNull(prefs.getString("profile", null))
         val file = File(context.filesDir, "home/$profile.json")
-        eventually("Current normal URL must be persisted before process death") { file.isFile && file.readText().contains(url) }
+        eventually("Current normal URL must be persisted in the active window before process death") {
+            runCatching {
+                val saved = JSONObject(file.readText())
+                val windows = saved.getJSONArray("windows")
+                (0 until windows.length()).any { index ->
+                    val window = windows.getJSONObject(index)
+                    window.getString("id") == saved.getString("activeWindow") && window.getString("url") == url
+                }
+            }.getOrDefault(false)
+        }
         val snapshot = JSONObject(file.readText())
         assertTrue(snapshot.getJSONArray("windows").length() >= 2)
         File(evidence, "restart-expectation.json").writeText(JSONObject()

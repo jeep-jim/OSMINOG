@@ -232,7 +232,7 @@ class HomeFileInteractionTest {
                     <input id="file" type="file" accept="application/octet-stream" hidden>
                     <button onclick="document.getElementById('file').click()">Choose fixture file</button>
                     <p id="selected">No file selected</p>
-                    <button onclick="upload()">Send selected file</button><p id="result"></p>
+                    <button onclick="upload()">Send selected file</button><p id="result" role="status" aria-live="polite">Waiting for upload</p>
                     <script>
                     const file=document.getElementById('file');
                     file.addEventListener('change',()=>document.getElementById('selected').textContent='Selected '+file.files[0].name);
