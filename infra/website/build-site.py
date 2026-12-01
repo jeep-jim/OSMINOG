@@ -66,7 +66,7 @@ def version_key(value):
 
 def public_downloads(downloads):
     """Derive a small public manifest without carrying any upstream addresses."""
-    assert isinstance(downloads, dict) and set(downloads) == {'version', 'files'}, 'Invalid download manifest'
+    assert isinstance(downloads, dict) and set(downloads) in ({'version', 'files'}, {'version', 'files', 'android'}), 'Invalid download manifest'
     assert isinstance(downloads['files'], list) and len(downloads['files']) == 3, 'Three installers required'
     files = {}
     for item in downloads['files']:
@@ -87,7 +87,20 @@ def public_downloads(downloads):
     assert set(files) == set(PLATFORMS), 'Missing installer platform'
     latest = max((item['version'] for item in files.values()), key=version_key)
     assert downloads['version'] == latest, 'Top-level version must be the latest platform version'
-    return {'schema': 1, 'version': latest, 'files': [files[platform] for platform in PLATFORMS]}
+    result = {'schema': 1, 'version': latest, 'files': [files[platform] for platform in PLATFORMS]}
+    if 'android' in downloads:
+        item = downloads['android']
+        assert isinstance(item, dict) and set(item) == {'filename', 'url', 'size', 'sha256'}, 'Invalid Android installer'
+        match = re.fullmatch(r'Mouse-Home-(' + VERSION + r')-Android\.apk', item['filename'])
+        assert match is not None, 'Invalid Android filename'
+        version = match.group(1)
+        version_key(version)
+        assert item['url'] == 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v' + version + '/' + item['filename'], 'Invalid Android source'
+        assert type(item['size']) is int and 0 < item['size'] <= 512 * 1024 * 1024, 'Invalid Android size'
+        assert isinstance(item['sha256'], str) and re.fullmatch('[0-9a-f]{64}', item['sha256']), 'Invalid Android checksum'
+        result['android'] = {'platform': 'android', 'version': version, 'filename': item['filename'],
+                             'url': '/downloads/' + item['filename'], 'size': item['size'], 'sha256': item['sha256']}
+    return result
 
 
 def localized_downloads(catalog, public):
@@ -96,6 +109,8 @@ def localized_downloads(catalog, public):
     shared_version = len({item['version'] for item in public['files']}) == 1
     versions = ' · '.join(PLATFORMS[item['platform']]['label'] + ' ' + item['version'] for item in public['files'])
     for messages in result['messages'].values():
+        if 'android' in public:
+            messages['mobileComingSoon'] = ''
         messages['releaseTemplate'] = messages.get('releaseTemplate', messages['releaseLabel'])
         assert '{version}' in messages['releaseTemplate'], 'Release label must be a localized version template'
         messages['releaseLabel'] = (messages['releaseTemplate'].replace('{version}', public['version'])
@@ -237,6 +252,18 @@ def render(source, language, catalog, downloads):
                     '" data-theme="dark" data-static-language="' + code + '">', result, count=1)
     result = result.replace('<!-- SEO_METADATA -->', metadata(language, catalog, downloads))
     result = result.replace('class="wordmark" href="/"', 'class="wordmark" href="/' + code.lower() + '/"')
+    home = public_downloads(downloads).get('android')
+    home_html = ''
+    if home:
+        label = 'Дом Мауса · Android' if code == 'ru' else 'Mouse Home · Android'
+        aria = ('Скачать ' if code == 'ru' else 'Download ') + label + ' ' + home['version']
+        home_html = ('<div class="download-option home-android-download"><a class="download" data-home-download="android" href="' +
+                     home['url'] + '" download="' + home['filename'] + '" aria-label="' + escape(aria, quote=True) +
+                     '"><svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+                     '<span class="download-copy"><span class="download-name">' + label +
+                     '</span><span class="download-meta">APK · Android 8+</span></span></a><div class="download-fineprint"><span data-home-version dir="ltr">v' +
+                     home['version'] + '</span></div></div>')
+    result = result.replace('<!-- HOME_ANDROID_DOWNLOAD -->', home_html)
     for item in public_downloads(downloads)['files']:
         # Rewrite only the corresponding platform anchor, keeping icons/layout intact.
         pattern = r'<a\b[^>]*\bdata-platform="' + item['platform'] + r'"[^>]*>'

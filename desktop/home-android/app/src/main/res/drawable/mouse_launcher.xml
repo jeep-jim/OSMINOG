@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><solid android:color="#FFFFFF"/><corners android:radius="20dp"/></shape></item>
+    <item android:top="12dp" android:bottom="12dp" android:left="14dp" android:right="14dp" android:drawable="@drawable/mouse_original" android:gravity="center"/>
+</layer-list>

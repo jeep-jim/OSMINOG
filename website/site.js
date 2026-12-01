@@ -126,7 +126,19 @@
     }
     const files = Object.keys(platformInfo).map((platform) => found.get(platform));
     const newest = files.reduce((latest, item) => compareVersions(item.version, latest) > 0 ? item.version : latest, files[0].version);
-    return value.version === newest ? { schema: 1, version: newest, files } : null;
+    if (value.version !== newest) return null;
+    const result = { schema: 1, version: newest, files };
+    if (Object.prototype.hasOwnProperty.call(value, 'android')) {
+      const item = value.android;
+      if (!item || item.platform !== 'android' || !versionParts(item.version)) return null;
+      const filename = 'Mouse-Home-' + item.version + '-Android.apk';
+      if (item.filename !== filename || item.url !== '/downloads/' + filename ||
+          !Number.isSafeInteger(item.size) || item.size <= 0 || item.size > 512 * 1024 * 1024 ||
+          typeof item.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(item.sha256)) return null;
+      result.android = { platform: 'android', version: item.version, filename,
+        url: item.url, size: item.size, sha256: item.sha256 };
+    }
+    return result;
   };
   let currentDownloads = validDownloads(window.MOUSE_DOWNLOADS_CURRENT);
   const applyDownloadLabels = () => {
@@ -145,6 +157,14 @@
       const meta = anchor.querySelector('.download-meta');
       const base = text(info.key + 'MetaBase');
       if (meta && base) meta.textContent = base + (shared ? '' : ' · ' + item.version);
+    }
+    const home = currentDownloads.android;
+    const homeAnchor = document.querySelector('[data-home-download="android"]');
+    if (home && homeAnchor) {
+      homeAnchor.setAttribute('href', home.url);
+      homeAnchor.setAttribute('download', home.filename);
+      const version = document.querySelector('[data-home-version]');
+      if (version) version.textContent = 'v' + home.version;
     }
     const footer = document.querySelector('[data-i18n="releaseLabel"]');
     if (footer) {
@@ -165,6 +185,14 @@
         const order = compareVersions(item.version, previous.version);
         // Old responses and changed bytes under an immutable version never replace a working link.
         if (order < 0 || (order === 0 && (item.filename !== previous.filename || item.size !== previous.size || item.sha256 !== previous.sha256))) return false;
+      }
+      if (currentDownloads.android) {
+        const previous = currentDownloads.android;
+        if (!next.android) next.android = previous;
+        else {
+          const order = compareVersions(next.android.version, previous.version);
+          if (order < 0 || (order === 0 && (next.android.sha256 !== previous.sha256 || next.android.size !== previous.size))) return false;
+        }
       }
     }
     currentDownloads = next;
@@ -277,14 +305,14 @@
     // Failure is bounded: the already verified direct anchor remains usable.
     const replaying = new WeakSet();
     const waiting = new WeakSet();
-    document.querySelectorAll('.download[data-platform]').forEach((anchor) => {
+    document.querySelectorAll('.download[data-platform], .download[data-home-download="android"]').forEach((anchor) => {
       anchor.addEventListener('click', async (event) => {
         if (replaying.has(anchor) || event.defaultPrevented || (event.button != null && event.button !== 0) ||
             event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         event.preventDefault();
         if (waiting.has(anchor)) return;
         // Installation help accompanies the download; it never becomes a gate.
-        try { window.MouseManifest?.openGuide(anchor.getAttribute('data-platform')); } catch (_) { /* Keep the direct download usable. */ }
+        try { if (anchor.hasAttribute('data-platform')) window.MouseManifest?.openGuide(anchor.getAttribute('data-platform')); } catch (_) { /* Keep the direct download usable. */ }
         waiting.add(anchor);
         anchor.setAttribute('aria-busy', 'true');
         try {

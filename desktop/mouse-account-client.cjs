@@ -36,8 +36,8 @@ function nativeJSON({origin,pathname,method,body,bearer,signal,allowLoopback=fal
  });
 }
 class MouseAccountClient{
- constructor({directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain=null,canUse=()=>true,onState=()=>{},onActivate=async()=>{},beforeLogout=async()=>true,onLogout=async()=>{},allowLoopback=false,transport=nativeJSON,now=Date.now}){
-  Object.assign(this,{directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain,canUse,onState,onActivate,beforeLogout,onLogout,allowLoopback,transport,now});
+ constructor({directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain=null,canUse=()=>true,onState=()=>{},onActivate=async()=>{},onPasswordAuthenticated=async()=>{},beforeLogout=async()=>true,onLogout=async()=>{},allowLoopback=false,transport=nativeJSON,now=Date.now}){
+  Object.assign(this,{directory,origin,serverPublicKey,getIdentity,protect,unprotect,keychain,canUse,onState,onActivate,onPasswordAuthenticated,beforeLogout,onLogout,allowLoopback,transport,now});
   this.filename=path.join(directory,'session.json');this.registrationFile=path.join(directory,'registration.json');this.signoutFile=path.join(directory,'signed-out.json');this.rejectedFile=path.join(directory,'session-rejected.json');this.tokens=null;this.record=null;this.phase='guest';this.touchIdEnabled=false;this.touchIdFailed=false;this.recoveryKey=null;this.recoveryPending=false;this.activationRegistration=false;this.epoch=0;this.logoutSerial=0;this.storageQueue=Promise.resolve();this.loggingOut=null;this.busy=false;this.refreshing=null;this.requests=new Set();this.sync={phase:'idle',lastSyncedAt:null,error:''};this.sessionIssue='';this.restoreError=null;this.initializationError=null;this.startupAttempted=false;this.ready=this.initialize().catch(error=>{this.initializationError=error;throw error;});this.ready.catch(()=>{});
  }
  configured(){try{return !!this.origin&&!!proof.publicKey(this.serverPublicKey);}catch{return false;}}
@@ -181,6 +181,28 @@ class MouseAccountClient{
   await this.refresh();if(serial!==this.logoutSerial||epoch!==this.epoch||this.record?.account?.id!==id)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
   return this.state();
  }
+ // A native-only reauthentication for local-vault binding. It does not activate
+ // another profile, disclose tokens, or call the general post-login hook.
+ async verifyPassword(password,{expectedAccountId,guard=()=>{}}={}){
+  await this.ready;guard();
+  if(!this.canUse()||!this.configured())throw failure('ACCOUNT_PRIVATE','Mouse ID недоступен в этом режиме.');
+  const id=accountId(expectedAccountId);
+  if(this.record?.account?.id!==id||!this.tokens)throw failure('AUTH_REQUIRED',messages.AUTH_REQUIRED,401);
+  if(this.busy||this.loggingOut)throw failure('ACCOUNT_BUSY','Дождитесь предыдущего действия Mouse ID.');
+  const normalized=typeof password==='string'?password.normalize('NFC'):'';
+  if([...normalized].length<15||[...normalized].length>128||normalized.includes('\0'))throw failure('INVALID_PASSWORD',messages.INVALID_PASSWORD);
+  const epoch=this.epoch,serial=this.logoutSerial;
+  const current=()=>{guard();if(epoch!==this.epoch||serial!==this.logoutSerial||this.record?.account?.id!==id||!this.canUse())throw failure('ACCOUNT_CANCELLED','Действие отменено.');};
+  this.busy=true;this.emit();
+  try{
+   const signed=await this.challenge('login',{id});current();
+   const request={challengeId:signed.challengeId,signature:signed.signature,password:normalized};let value;
+   try{value=await this.raw('POST','/login',request);}finally{delete request.password;}
+   try{current();}catch(error){await this.raw('POST','/logout',{},value.accessToken).catch(()=>{});throw error;}
+   await this.accept(value,{identity:signed.identity,expectedId:id,serial,preserveRecovery:true});current();
+   return{accountId:id};
+  }finally{this.busy=false;this.emit();}
+ }
  async operation(action,payload={},localProfile={}){
   if(action==='cancel'){this.epoch++;return this.state();}
   if(action==='logout')return this.logout();
@@ -219,6 +241,10 @@ class MouseAccountClient{
    // A registration that completed while its panel closed remains pending
    // acknowledgement; its new ID/recovery key are not silently abandoned.
    await this.accept(value,{identity:signed.identity,expectedId:id,recovery:registration||recovery,registration,clearSignoutIntent:true,serial});
+   // No account password is persisted. The local vault consumes it while this
+   // verified login is still in memory, before profile activation can relaunch.
+   await this.onPasswordAuthenticated({accountId:this.record.account.id,password,registration,recovery});
+   if(serial!==this.logoutSerial||!this.canUse()||epoch!==this.epoch&&!registration&&!recovery)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
    if(!this.recoveryPending)await this.onActivate(this.record.account.id,{registration:false});
    return{state:this.state(),...(this.recoveryKey?{recoveryKey:this.recoveryKey}:{})};
   }finally{this.busy=false;this.emit();}

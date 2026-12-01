@@ -85,6 +85,10 @@ if(ownsProfile)app.whenReady().then(async()=>{
   accountClient=new (require('./mouse-account-client.cjs').MouseAccountClient)({directory:profileContext.control,origin:accountConfig.origin,serverPublicKey:accountConfig.serverPublicKey,getIdentity:getDeviceIdentity,keychain:accountKeychain,allowLoopback:!!test,
    protect:value=>{const {safeStorage}=require('electron');if(!safeStorage.isEncryptionAvailable())throw Error('Защищённое хранилище Mouse ID недоступно.');return safeStorage.encryptString(value);},unprotect:value=>require('electron').safeStorage.decryptString(value),canUse:canAccount,
    onState:state=>{if(welcomeWindow&&!welcomeWindow.isDestroyed())welcomeWindow.webContents.send('mouse:account-state',state);onboardingService?.emit();if(!privateMode?.current&&!privateMode?.busy&&win&&!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send('mouse:account-state',state);},
+   onPasswordAuthenticated:async({accountId,password})=>{
+    if(!isMac)return;
+    await require('./mouse-password-account.cjs').initializeAccountVault({account:accountClient,accountId,password,directory:profileContext.directoryFor(accountId),safeStorage:require('electron').safeStorage,isAllowed:canAccount,report:log});
+   },
    beforeLogout:async()=>{
     if(!win)return;
     await prepareDocuments();await flashService?.pause();accountProfileLocked=true;portService?.invalidate('profile-lock');portBridge?.clear();passwordManager?.cancel('profile-lock');win?.hide();
@@ -223,9 +227,10 @@ if(ownsProfile)app.whenReady().then(async()=>{
  if(isMac){
   const passwordAccess=()=>!privateMode?.current&&!privateMode?.busy&&!exitController?.isClosing()&&!accountProfileLocked;
   localAuth=new (require('./mouse-local-auth.cjs').LocalAuth)({namespace:app.getPath('userData'),isAllowed:passwordAccess});
-  passwordVault=new (require('./mouse-password-vault.cjs').PasswordVault)({file:path.join(app.getPath('userData'),'mouse-credentials.enc'),namespace:app.getPath('userData'),safeStorage:require('electron').safeStorage,localAuth,isAllowed:passwordAccess,onChange:()=>void passwordManager?.changed()});
+  passwordVault=new (require('./mouse-password-vault.cjs').PasswordVault)({file:path.join(app.getPath('userData'),'mouse-credentials.enc'),namespace:app.getPath('userData'),accountId:profileContext.active,safeStorage:require('electron').safeStorage,localAuth,isAllowed:passwordAccess,onChange:()=>void passwordManager?.changed()});
   try{await passwordVault.init();}catch{log('MOUSE_PASSWORD_VAULT_UNAVAILABLE');}
-  passwordManager=new (require('./mouse-password-manager.cjs').PasswordManager)({vault:passwordVault,win,browser,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,clipboard:require('electron').clipboard,isPrivate:()=>!passwordAccess()});
+  passwordManager=new (require('./mouse-password-manager.cjs').PasswordManager)({vault:passwordVault,win,browser,ipcMain,trusted,powerMonitor:require('electron').powerMonitor,clipboard:require('electron').clipboard,isPrivate:()=>!passwordAccess(),
+   bindAccount:(args,guard)=>require('./mouse-password-account.cjs').bindAccountVault({vault:passwordVault,account:accountClient,accountId:profileContext.active,password:args.password,auth:args.auth,guard})});
   void passwordManager.changed();app.once('will-quit',()=>{passwordManager.dispose();localAuth.dispose();});
  }
 browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=>adBlock.enabled;

@@ -1,0 +1,245 @@
+package black.mouse.home
+
+import android.content.Intent
+import android.os.SystemClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import black.mouse.home.vault.LocalPasswordVault
+import black.mouse.home.vault.SiteLogin
+import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+
+/** Actual Gecko navigation/network requests and actual Android Keystore, no production auth bypass. */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class HomeNativeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+
+    @Before fun openApplication() {
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue("Native address control must be visible", device.wait(Until.hasObject(By.res("home_address")), 30000))
+    }
+    private fun node(tag: String, timeout: Long = 15000): UiObject2 =
+        device.wait(Until.findObject(By.res(tag)), timeout) ?: error("Visible action missing: $tag")
+    private fun press(tag: String) { node(tag).click(); device.waitForIdle(1000) }
+    private fun screenshot(name: String) {
+        device.waitForIdle(1000)
+        assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
+        device.dumpWindowHierarchy(File(evidence, "$name.xml"))
+    }
+    private fun address(url: String) {
+        val field = node("home_address")
+        field.click()
+        val editable = if (field.className == "android.widget.EditText") field
+                       else field.findObject(By.clazz("android.widget.EditText")) ?: device.findObject(By.clazz("android.widget.EditText"))
+        requireNotNull(editable) { "Address must expose an editable text field" }.text = url
+        device.pressEnter()
+    }
+    private fun waitText(value: String) {
+        assertTrue("Rendered page text not visible: $value", device.wait(Until.hasObject(By.textContains(value)), 25000))
+    }
+    private fun newWindow() {
+        press("home_windows")
+        press("new_window")
+    }
+    private fun eventually(message: String, condition: () -> Boolean) {
+        val until = SystemClock.elapsedRealtime() + 20000
+        while (!condition() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
+        assertTrue(message, condition())
+    }
+
+    @Test fun test01DailyNavigationAndNorka() {
+        screenshot("01-new-window")
+        address(fixture.url("/one"))
+        waitText("Mouse fixture first page")
+        address(fixture.url("/two"))
+        waitText("Mouse fixture second page")
+        press("home_back")
+        waitText("Mouse fixture first page")
+        press("home_forward")
+        waitText("Mouse fixture second page")
+        val before = fixture.count("/two")
+        press("home_reload")
+        eventually("Reload must perform an actual document request") { fixture.count("/two") > before }
+        screenshot("02-real-web-page")
+        press("home_burrow")
+        screenshot("03-bottom-norka")
+        device.pressBack()
+        newWindow()
+        screenshot("04-second-window-start")
+        press("home_windows")
+        screenshot("05-window-overview")
+        device.pressBack()
+    }
+
+    @Test fun test02RealFilterCancellation() {
+        fixture.clearCounts()
+        address(fixture.url("/filter"))
+        waitText("Allowed script ran")
+        eventually("Allowed control resource must reach the actual server") { fixture.count("/allowed.js") > 0 }
+        SystemClock.sleep(800)
+        assertEquals("Bundled EasyList /ads/custom_ads.js\$script must cancel the network request", 0, fixture.count("/ads/custom_ads.js"))
+        assertEquals("Bundled media rule must cancel the media request", 0, fixture.count("/ads/advert.mp4"))
+        screenshot("06-real-network-filter")
+    }
+
+    @Test fun test03PrivateSessionIsolation() {
+        press("home_menu")
+        press("new_private_window")
+        val marker = "private-marker-" + UUID.randomUUID().toString()
+        fixture.privateMarker = marker
+        address(fixture.url("/private/$marker"))
+        waitText("Mouse private fixture")
+        eventually("Private storage probe must run") { fixture.probes["private"]?.contains(marker) == true }
+        screenshot("07-private-session")
+        press("home_windows")
+        press("close_private")
+        address(fixture.url("/check-normal"))
+        waitText("Mouse normal fixture")
+        eventually("Normal storage probe must run") { fixture.probes.containsKey("normal") }
+        assertFalse("Private cookies/localStorage must not enter the normal context", fixture.probes.getValue("normal").contains(marker))
+        val snapshots = File(context.filesDir, "home").listFiles().orEmpty().filter { it.extension == "json" }
+        assertTrue("Normal workspace must be persisted", snapshots.isNotEmpty())
+        for (file in snapshots) assertFalse("Private URL must not enter a saved workspace", file.readText().contains(marker))
+        screenshot("08-after-private-close")
+    }
+
+    @Test fun test04ThemesAreUsableAndSaved() {
+        for (theme in listOf("light", "dark", "system")) {
+            press("home_menu")
+            val settings = device.wait(Until.findObject(By.res("home_settings")), 3000)
+                ?: device.findObject(By.text("Settings")) ?: device.findObject(By.text("Настройки"))
+            requireNotNull(settings) { "Settings entry must be visible" }.click()
+            press("theme_$theme")
+            screenshot("09-theme-$theme")
+            assertEquals(theme, context.getSharedPreferences("mouse-home-preferences", 0).getString("theme", null))
+            device.pressBack()
+        }
+    }
+
+    @Test fun test05LocalVaultWrongPasswordOriginAndRewrap() = runBlocking {
+        val suffix = (System.currentTimeMillis() % 1000000000000000L).toString()
+        val vault = LocalPasswordVault(context, "account-$suffix")
+        val second = LocalPasswordVault(context, "account-${suffix.toLong() + 1}")
+        val password = "fixture-account-password-only-654".toCharArray()
+        val replacement = "fixture-account-replacement-654".toCharArray()
+        val wrong = "fixture-wrong-password-only-654".toCharArray()
+        val login = SiteLogin(origin = "https://one.example", formActionOrigin = "https://one.example", username = "fixture", password = "fixture-site-secret-only")
+        try {
+            vault.initializeFromVerifiedAccountPassword(password)
+            vault.save(login)
+            val id = vault.list("https://one.example").single().id
+            assertEquals("Metadata must not expose the site secret", "", vault.list().single().password)
+            vault.lock()
+            var rejected = false
+            try { vault.unlock(wrong) } catch (_: Exception) { rejected = true }
+            assertTrue("Wrong password must be denied", rejected)
+            assertFalse(vault.state.value.unlocked)
+            vault.unlock(password)
+            assertEquals(login.password, vault.readForOrigin(id, "https://one.example").password)
+            rejected = false
+            try { vault.readForOrigin(id, "https://other.example") } catch (_: Exception) { rejected = true }
+            assertTrue("A different origin must not get the login", rejected)
+            second.initializeFromVerifiedAccountPassword(password)
+            assertTrue("Mouse ID vaults must remain separate", second.list().isEmpty())
+            vault.changeAccountPassword(password, replacement)
+            vault.lock()
+            rejected = false
+            try { vault.unlock(password) } catch (_: Exception) { rejected = true }
+            assertTrue("Old account password must no longer unwrap the vault", rejected)
+            vault.unlock(replacement)
+            assertEquals("Changing the account password must preserve the saved login", login.password,
+                vault.readForOrigin(id, "https://one.example").password)
+            val forbidden = listOf(String(password), String(replacement), login.password)
+            context.filesDir.walkTopDown().filter { it.isFile && it.length() < 32 * 1024 * 1024 }.forEach { file ->
+                val text = file.readBytes().toString(Charsets.ISO_8859_1)
+                forbidden.forEach { assertFalse("Secret must not be stored in plaintext", text.contains(it)) }
+            }
+        } finally { vault.lock(); second.lock(); password.fill('\u0000'); replacement.fill('\u0000'); wrong.fill('\u0000') }
+    }
+
+    @Test fun test06NormalWorkspacePreparedForProcessRestart() {
+        val marker = "restart-marker-" + UUID.randomUUID().toString()
+        val url = fixture.url("/restart/$marker")
+        address(url)
+        waitText("Mouse process restart fixture")
+        val prefs = context.getSharedPreferences("mouse-home-preferences", 0)
+        val profile = requireNotNull(prefs.getString("profile", null))
+        val file = File(context.filesDir, "home/$profile.json")
+        eventually("Current normal URL must be persisted before process death") { file.isFile && file.readText().contains(url) }
+        val snapshot = JSONObject(file.readText())
+        assertTrue(snapshot.getJSONArray("windows").length() >= 2)
+        File(evidence, "restart-expectation.json").writeText(JSONObject()
+            .put("profile", profile).put("url", url)
+            .put("activeWindow", snapshot.getString("activeWindow"))
+            .put("windows", snapshot.getJSONArray("windows"))
+            .put("theme", prefs.getString("theme", null)).toString())
+        screenshot("10-before-process-restart")
+    }
+
+    companion object { private val fixture = Fixture() }
+    private class Fixture {
+        private val server = ServerSocket(0)
+        private val pool = Executors.newCachedThreadPool()
+        private val counts = ConcurrentHashMap<String, Int>()
+        val probes = ConcurrentHashMap<String, String>()
+        @Volatile var privateMarker = ""
+        init { pool.execute { while (!server.isClosed) try { val peer = server.accept(); pool.execute { reply(peer) } } catch (_: Exception) { break } } }
+        fun url(path: String) = "http://127.0.0.1:${server.localPort}$path"
+        fun count(path: String) = counts[path] ?: 0
+        fun clearCounts() { counts.clear() }
+        private fun reply(peer: Socket) = peer.use { socket ->
+            socket.soTimeout = 5000
+            val input = socket.getInputStream().bufferedReader(Charsets.US_ASCII)
+            val request = input.readLine() ?: return@use
+            val target = request.split(' ').getOrNull(1) ?: return@use
+            val headers = StringBuilder()
+            while (headers.length < 8192) { val line = input.readLine() ?: break; if (line.isEmpty()) break; headers.append(line).append('\n') }
+            val path = target.substringBefore('?')
+            counts.merge(path, 1, Int::plus)
+            if (path == "/probe") {
+                val query = target.substringAfter('?', "")
+                val phase = if (query.contains("phase=private")) "private" else "normal"
+                probes[phase] = query + " " + headers
+            }
+            val script = when {
+                path == "/allowed.js" -> "document.getElementById('allowed').textContent='Allowed script ran';"
+                path == "/ads/custom_ads.js" -> "document.body.dataset.ad='unexpected';"
+                else -> null
+            }
+            val content = script ?: when {
+                path == "/one" -> page("Mouse fixture first page", "<a href='/two'>Second page</a>")
+                path == "/two" -> page("Mouse fixture second page", "<a href='/one'>First page</a>")
+                path == "/filter" -> page("Mouse filter fixture", "<p id='allowed'>Waiting for control script</p><script src='/allowed.js'></script><script src='/ads/custom_ads.js'></script><video muted autoplay src='/ads/advert.mp4'></video>")
+                path.startsWith("/private/") -> page("Mouse private fixture", "<script>document.cookie='mouse_private=$privateMarker; Path=/';localStorage.setItem('mouse_private','$privateMarker');fetch('/probe?phase=private&value='+localStorage.getItem('mouse_private'));</script>")
+                path == "/check-normal" -> page("Mouse normal fixture", "<script>fetch('/probe?phase=normal&value='+localStorage.getItem('mouse_private'));</script>")
+                path.startsWith("/restart/") -> page("Mouse process restart fixture", "<p>Normal windows must survive a full process restart.</p>")
+                else -> "ok"
+            }
+            val data = content.toByteArray(Charsets.UTF_8)
+            val type = if (script != null) "application/javascript" else "text/html; charset=utf-8"
+            val out = socket.getOutputStream()
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${data.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray(Charsets.US_ASCII)); out.write(data); out.flush()
+        }
+        private fun page(title: String, body: String) = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>$title</title></head><body style='font:22px sans-serif;padding:18px'><h1>$title</h1>$body</body></html>"
+    }
+}

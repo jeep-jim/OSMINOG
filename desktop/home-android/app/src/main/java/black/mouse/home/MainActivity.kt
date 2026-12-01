@@ -1,0 +1,381 @@
+package black.mouse.home
+
+import android.app.AlertDialog
+import android.app.role.RoleManager
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.text.InputType
+import android.view.WindowManager
+import android.webkit.MimeTypeMap
+import android.webkit.URLUtil
+import android.widget.EditText
+import android.widget.Toast
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
+import black.mouse.home.engine.HomeController
+import black.mouse.home.engine.HomePermissions
+import black.mouse.home.engine.HomePrompts
+import black.mouse.home.flash.FlashActivity
+import black.mouse.home.identity.HomeAccountRepository
+import black.mouse.home.model.HomeState
+import black.mouse.home.model.HomeUrls
+import black.mouse.home.model.InstalledWebApp
+import black.mouse.home.ui.HomeScreen
+import black.mouse.home.sync.HomeConfigSync
+import black.mouse.home.sync.HomeWorkspaceAdapter
+import black.mouse.home.vault.LocalPasswordVault
+import black.mouse.home.vault.VaultLoginDelegate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import org.mozilla.geckoview.Autocomplete
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.WebResponse
+import java.util.UUID
+import kotlin.coroutines.resume
+
+data class HomeDownload(val name: String, val written: Long = 0, val complete: Boolean = false, val error: String? = null, val uri: Uri? = null)
+
+class MainActivity : FragmentActivity() {
+    lateinit var home: HomeState
+        private set
+    lateinit var controller: HomeController
+        private set
+    lateinit var account: HomeAccountRepository
+        private set
+    var vault by mutableStateOf<LocalPasswordVault?>(null)
+        private set
+    var accountReady by mutableStateOf(false)
+        private set
+    var syncEngine by mutableStateOf<HomeConfigSync?>(null)
+        private set
+    var downloads by mutableStateOf<List<HomeDownload>>(emptyList())
+        private set
+    var notice by mutableStateOf<String?>(null)
+    private lateinit var loginDelegate: VaultLoginDelegate
+    private data class PendingUpload(val session: GeckoSession, val prompt: GeckoSession.PromptDelegate.FilePrompt,
+        val output: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>, val origin: String?, val epoch: Long)
+    private var pendingFile: PendingUpload? = null
+    private var pendingAndroid: Pair<() -> Boolean, GeckoSession.PermissionDelegate.Callback>? = null
+    private var pendingDownload: WebResponse? = null
+    private var pendingDownloadName = ""
+    private var pendingDownloadProfile = ""
+    private val jobs = mutableMapOf<String, Job>()
+    private val androidPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        pendingAndroid?.let { (valid, callback) -> if (valid() && grants.isNotEmpty() && grants.values.all { it }) callback.grant() else callback.reject() }
+        pendingAndroid = null
+    }
+    private val chooseFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val pending = pendingFile; pendingFile = null
+        if (pending != null) {
+            val (session, prompt, output, origin, epoch) = pending
+            if (!prompt.isComplete) {
+                val uris = mutableListOf<Uri>()
+                if (result.resultCode == RESULT_OK) {
+                    result.data?.clipData?.let { clip -> for (i in 0 until clip.itemCount) uris.add(clip.getItemAt(i).uri) }
+                    result.data?.data?.let { if (it !in uris) uris.add(it) }
+                }
+                if (uris.isNotEmpty() && controller.activeSession === session && controller.documentEpoch == epoch && HomeUrls.origin(home.current?.url.orEmpty()) == origin)
+                    output.complete(prompt.confirm(this, uris.toTypedArray()))
+                else output.complete(prompt.dismiss())
+            }
+        }
+    }
+    private val createDownload = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val response = pendingDownload; pendingDownload = null
+        val uri = result.data?.data
+        if (response != null) {
+            if (result.resultCode != RESULT_OK || uri == null || pendingDownloadProfile != home.profileKey) response.body?.close()
+            else writeDownload(response, uri, pendingDownloadName)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val selectedTheme = getSharedPreferences("mouse-home-preferences", Context.MODE_PRIVATE).getString("theme", "system") ?: "system"
+        setTheme(if (isDarkTheme(selectedTheme)) R.style.HomeThemeDark else R.style.HomeTheme)
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        home = HomeState(this)
+        account = HomeAccountRepository(this)
+        controller = HomeController(this, home)
+        controller.onPrivacyChanged = ::privacyChanged
+        vault = LocalPasswordVault(this, home.profileKey)
+        loginDelegate = VaultLoginDelegate(this, lifecycleScope, { requireNotNull(vault) }, { controller.activeSession },
+            { home.current?.url.orEmpty() }, { home.privateMode }, { unlockPasswords() }, { notify(it) }, { controller.documentEpoch })
+        controller.runtime.autocompleteStorageDelegate = loginDelegate.storageDelegate
+        val credentialPrompts = object : GeckoSession.PromptDelegate {
+            override fun onLoginSave(s: GeckoSession, p: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>) = loginDelegate.onLoginSave(s, p)
+            override fun onLoginSelect(s: GeckoSession, p: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSelectOption>) = loginDelegate.onLoginSelect(s, p)
+        }
+        controller.promptDelegate = HomePrompts(this, home, controller, ::selectUpload) { credentialPrompts }
+        controller.permissionDelegate = HomePermissions(this, home, controller) { permissions, valid, callback ->
+            if (pendingAndroid != null) callback.reject()
+            else if (permissions.all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }) callback.grant()
+            else { pendingAndroid = valid to callback; androidPermission.launch(permissions) }
+        }
+        controller.onDownload = ::requestDownload
+        controller.onExternalLink = ::externalLink
+        controller.onContextMenu = { _, element -> showContextMenu(element) }
+        setContent { HomeScreen(this) }
+        lifecycleScope.launch {
+            runCatching {
+                val restored = account.initialize()
+                val target = if (restored.phase == "authenticated" && restored.accountId != null) "account-${restored.accountId}"
+                    else if (home.profileKey.startsWith("guest-")) home.profileKey else home.newGuest()
+                if (target != home.profileKey) controller.switchProfile(target)
+                vault = LocalPasswordVault(this@MainActivity, target)
+                vault?.initialize()
+                if (restored.phase == "authenticated" && target.startsWith("account-")) syncEngine = HomeConfigSync(this@MainActivity, account, target)
+            }.onFailure {
+                syncEngine = null
+                if (!home.profileKey.startsWith("guest-")) controller.switchProfile(home.newGuest())
+                vault = LocalPasswordVault(this@MainActivity, home.profileKey)
+                notify(home.text("Сохранённые данные защищены. Войди в Mouse ID повторно.", "Saved data is protected. Sign in to Mouse ID again."))
+            }
+            accountReady = true
+            controller.start()
+            handleIntent(intent)
+        }
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (accountReady) handleIntent(intent) }
+    private fun handleIntent(intent: Intent?) {
+        val input = when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.dataString?.takeIf { HomeUrls.origin(it) != null }
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)?.take(8192)
+            else -> null
+        }
+        if (input != null) { controller.open(input, newWindow = true, isPrivate = false); setIntent(Intent(Intent.ACTION_MAIN)) }
+    }
+    override fun onStop() {
+        super.onStop()
+        vault?.lock()
+        syncEngine?.pause()
+        home.persist()
+    }
+    override fun onResume() {
+        super.onResume()
+        if (::home.isInitialized && !home.privateMode) syncEngine?.resume()
+    }
+    override fun onDestroy() {
+        pendingDownload?.body?.close(); pendingDownload = null
+        pendingFile?.let { (_, prompt, result) -> if (!prompt.isComplete) result.complete(prompt.dismiss()) }
+        pendingAndroid?.second?.reject(); pendingAndroid = null
+        jobs.values.forEach { it.cancel() }
+        vault?.lock()
+        if (::controller.isInitialized) controller.dispose()
+        super.onDestroy()
+    }
+    fun privacyChanged() {
+        account.setPrivateMode(home.privateMode)
+        if (home.privateMode) { vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        else { syncEngine?.resume(); window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+    fun notify(message: String) { notice = message; Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
+    private fun isDarkTheme(selected: String) = selected == "dark" || (selected == "system" && resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+    fun applyAppearance() {
+        val dark = isDarkTheme(home.theme)
+        setTheme(if (dark) R.style.HomeThemeDark else R.style.HomeTheme)
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
+    suspend fun authenticate(id: Long?, name: String?, password: CharArray) {
+        try {
+            val result = if (id != null) account.signIn(id, password) else account.register(name.orEmpty(), password)
+            val target = "account-${result.accountId}"
+            vault?.lock()
+            syncEngine?.pause()
+            controller.switchProfile(target)
+            val next = LocalPasswordVault(this, target); vault = next
+            syncEngine = HomeConfigSync(this, account, target)
+            next.initialize()
+            try { next.initializeFromVerifiedAccountPassword(password) }
+            catch (_: Exception) { notify(home.text("Вход выполнен. Для старых сохранённых паролей потребуется прежний пароль Mouse ID.", "Signed in. Existing saved passwords still require your previous Mouse ID password.")) }
+        } finally { password.fill('\u0000') }
+    }
+    suspend fun signOut() {
+        syncEngine?.pause(); syncEngine = null; vault?.lock()
+        account.logout()
+        controller.switchProfile(home.newGuest())
+        vault = LocalPasswordVault(this, home.profileKey).also { it.initialize() }
+        privacyChanged()
+    }
+    suspend fun synchronize(apply: Boolean = false, announce: Boolean = true) {
+        val sync = syncEngine ?: return
+        if (home.privateMode) return
+        try {
+            val result = sync.sync(HomeWorkspaceAdapter(home).export(), apply)
+            if (sync !== syncEngine || home.privateMode) return
+            if (apply) {
+                HomeWorkspaceAdapter(home).apply(result.merged)
+                controller.switchProfile(home.profileKey)
+                controller.applyTheme()
+            }
+            if (announce) notify(if (result.pendingRemote) home.text("Есть изменения с других устройств. Примени их в настройках синхронизации.", "Changes from another device are ready. Apply them in Sync settings.")
+                else home.text("Дом синхронизирован", "Home is synced"))
+        } catch (_: Exception) {
+            if (announce) notify(home.text("Синхронизация сейчас недоступна. Данные на устройстве сохранены.", "Sync is unavailable. Your local data is preserved."))
+        }
+    }
+    suspend fun unlockPasswords(): Boolean {
+        if (home.privateMode) return false
+        val current = vault ?: return false
+        try {
+            current.initialize()
+            if (current.state.value.unlocked) return true
+            if (!current.state.value.configured && home.profileKey.startsWith("guest-")) {
+                if (!current.biometricAvailable()) { notify(home.text("Для сохранения паролей войди в Mouse ID или настрой отпечаток на устройстве.", "Sign in to Mouse ID or set up device biometrics to save passwords.")); return false }
+                current.initializeGuestWithBiometrics(this); return current === vault && !home.privateMode && current.state.value.unlocked
+            }
+            if (current.state.value.biometricEnabled) {
+                try { current.unlockWithBiometrics(this); return current === vault && !home.privateMode && current.state.value.unlocked }
+                catch (_: Exception) { if (!current.state.value.passwordBased) return false }
+            }
+            val password = askPassword(home.text("Пароль Mouse ID", "Mouse ID password")) ?: return false
+            try {
+                if (!current.state.value.configured) {
+                    val accountId = account.state.value.accountId ?: return false
+                    account.signIn(accountId, password)
+                    current.initializeFromVerifiedAccountPassword(password)
+                } else current.unlock(password)
+            } finally { password.fill('\u0000') }
+            return current === vault && current.state.value.unlocked && !home.privateMode
+        } catch (_: Exception) { notify(home.text("Не удалось разблокировать пароли. Проверь пароль Mouse ID.", "Could not unlock saved passwords. Check your Mouse ID password.")); return false }
+    }
+    private suspend fun askPassword(title: String): CharArray? = suspendCancellableCoroutine { continuation ->
+        val field = EditText(this).apply { setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO }
+        val dialog = AlertDialog.Builder(this).setTitle(title).setMessage(home.text("Тот же пароль, который ты используешь для входа в Mouse.", "Use the same password as your Mouse sign-in."))
+            .setView(field).setPositiveButton(home.text("Разблокировать", "Unlock")) { _, _ -> val chars = field.text.toString().toCharArray(); field.text.clear(); if (continuation.isActive) continuation.resume(chars) else chars.fill('\u0000') }
+            .setNegativeButton(home.text("Отмена", "Cancel")) { _, _ -> field.text.clear(); if (continuation.isActive) continuation.resume(null) }
+            .setOnCancelListener { field.text.clear(); if (continuation.isActive) continuation.resume(null) }.create()
+        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        continuation.invokeOnCancellation { field.text.clear(); dialog.dismiss() }; dialog.show()
+    }
+    fun openFlash() {
+        if (home.privateMode) return
+        val dark = isDarkTheme(home.theme)
+        startActivity(Intent(this, FlashActivity::class.java).putExtra("theme", if (dark) "dark" else "light"))
+    }
+    fun shareCurrent() {
+        val url = home.current?.url?.takeIf { HomeUrls.origin(it) != null } ?: return
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url), home.text("Поделиться", "Share")))
+    }
+    fun makeDefault() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val roles = getSystemService(RoleManager::class.java)
+            if (roles.isRoleAvailable(RoleManager.ROLE_BROWSER) && !roles.isRoleHeld(RoleManager.ROLE_BROWSER)) startActivity(roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
+            else notify(home.text("Mouse уже открывает ссылки по умолчанию", "Mouse already opens links by default"))
+        } else startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+    }
+    fun installCurrentApp() {
+        if (home.privateMode) return
+        val url = home.current?.url ?: return
+        val manifest = controller.manifests[home.activeWindowId] ?: return
+        try {
+            val base = java.net.URI(url)
+            val start = base.resolve(manifest.optString("start_url", url)).toString()
+            val scope = base.resolve(manifest.optString("scope", "./")).toString()
+            require(start.startsWith("https://") && HomeUrls.origin(start) == HomeUrls.origin(url) && HomeUrls.origin(scope) == HomeUrls.origin(url) && start.startsWith(scope))
+            val name = manifest.optString("short_name", manifest.optString("name", HomeUrls.host(start))).take(100)
+            val id = UUID.nameUUIDFromBytes((HomeUrls.origin(start) + manifest.optString("id", start)).toByteArray()).toString()
+            val app = InstalledWebApp(id, name, start, scope)
+            AlertDialog.Builder(this).setTitle(home.text("Добавить приложение", "Add web app")).setMessage("$name\n${HomeUrls.origin(start)}")
+                .setPositiveButton(home.text("Добавить в Дом", "Add to Home")) { _, _ ->
+                    home.saveWebApp(app); home.bookmark(start, name)
+                    val manager = getSystemService(ShortcutManager::class.java)
+                    if (manager.isRequestPinShortcutSupported) {
+                        val shortcut = ShortcutInfo.Builder(this, "pwa-$id").setShortLabel(name).setIcon(Icon.createWithResource(this, R.drawable.mouse_launcher))
+                            .setIntent(Intent(this, MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse(start))).build()
+                        manager.requestPinShortcut(shortcut, null)
+                    }
+                    notify(home.text("Приложение добавлено в Дом", "Web app added to Home"))
+                }.setNegativeButton(home.text("Отмена", "Cancel"), null).show()
+        } catch (_: Exception) { notify(home.text("У этого приложения некорректный адрес установки", "This app has an invalid installation address")) }
+    }
+    private fun selectUpload(session: GeckoSession, prompt: GeckoSession.PromptDelegate.FilePrompt, result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>) {
+        if (pendingFile != null || prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.FOLDER) { result.complete(prompt.dismiss()); return }
+        val types = prompt.mimeTypes.orEmpty().mapNotNull { raw ->
+            if (raw.startsWith('.')) MimeTypeMap.getSingleton().getMimeTypeFromExtension(raw.removePrefix("."))
+            else raw.takeIf { Regex("[a-zA-Z0-9.+-]+/[a-zA-Z0-9.*+-]+").matches(it) }
+        }.distinct()
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(if (types.size == 1) types[0] else "*/*")
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.MULTIPLE)
+        if (types.size > 1) intent.putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
+        pendingFile = PendingUpload(session, prompt, result, HomeUrls.origin(home.current?.url.orEmpty()), controller.documentEpoch)
+        try { chooseFile.launch(intent) } catch (_: Exception) { pendingFile = null; result.complete(prompt.dismiss()) }
+    }
+    private fun requestDownload(session: GeckoSession, response: WebResponse) {
+        if (pendingDownload != null || controller.activeSession !== session || response.body == null) { response.body?.close(); return }
+        val disposition = response.headers.entries.firstOrNull { it.key.equals("content-disposition", true) }?.value
+        val mime = response.headers.entries.firstOrNull { it.key.equals("content-type", true) }?.value?.substringBefore(';') ?: "application/octet-stream"
+        val name = URLUtil.guessFileName(response.uri, disposition, mime).replace(Regex("[\\\\/\\u0000-\\u001f]"), "_").take(180).ifBlank { "download" }
+        pendingDownload = response; pendingDownloadName = name; pendingDownloadProfile = home.profileKey
+        response.setReadTimeoutMillis(120_000)
+        try { createDownload.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name)) }
+        catch (_: Exception) { response.body?.close(); pendingDownload = null; notify(home.text("Не удалось выбрать место сохранения", "Could not choose a save location")) }
+    }
+    private fun writeDownload(response: WebResponse, uri: Uri, name: String) {
+        val key = UUID.randomUUID().toString(); val index = downloads.size
+        downloads = downloads + HomeDownload(name, uri = uri)
+        jobs[key] = lifecycleScope.launch {
+            try {
+                val count = withContext(Dispatchers.IO) {
+                    var total = 0L; var lastReport = 0L
+                    requireNotNull(response.body).use { input -> requireNotNull(contentResolver.openOutputStream(uri, "wt")).use { output ->
+                        val bytes = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(bytes); if (n < 0) break
+                            output.write(bytes, 0, n); total += n
+                            if (System.currentTimeMillis() - lastReport > 500) {
+                                lastReport = System.currentTimeMillis()
+                                withContext(Dispatchers.Main) { downloads = downloads.mapIndexed { i, d -> if (i == index) d.copy(written = total) else d } }
+                            }
+                        }
+                        output.flush()
+                    } }; total
+                }
+                downloads = downloads.mapIndexed { i, d -> if (i == index) d.copy(written = count, complete = true) else d }
+                notify(home.text("Сохранено: $name", "Saved: $name"))
+            } catch (_: Exception) {
+                response.body?.close()
+                runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }
+                downloads = downloads.mapIndexed { i, d -> if (i == index) d.copy(error = home.text("Загрузка прервана", "Download interrupted")) else d }
+            } finally { jobs.remove(key) }
+        }
+    }
+    private fun externalLink(uri: String) {
+        AlertDialog.Builder(this).setTitle(home.text("Открыть приложение?", "Open another app?")).setMessage(uri.take(240))
+            .setPositiveButton(home.text("Открыть", "Open")) { _, _ -> try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) } catch (_: Exception) { notify(home.text("Подходящее приложение не найдено", "No matching app found")) } }
+            .setNegativeButton(home.text("Отмена", "Cancel"), null).show()
+    }
+    private fun showContextMenu(element: GeckoSession.ContentDelegate.ContextElement) {
+        val url = element.linkUri ?: element.srcUri ?: return
+        if (HomeUrls.origin(url) == null) return
+        val choices = arrayOf(home.text("Открыть в новом окне", "Open in new window"), home.text("Скопировать ссылку", "Copy link"), home.text("Поделиться", "Share"))
+        AlertDialog.Builder(this).setTitle(HomeUrls.host(url)).setItems(choices) { _, index -> when (index) {
+            0 -> controller.open(url, true)
+            1 -> (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("URL", url))
+            2 -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url), home.text("Поделиться", "Share")))
+        } }.show()
+    }
+}

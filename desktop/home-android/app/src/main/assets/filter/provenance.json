@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "source": "desktop/mouse-adblock-rules.cjs",
+  "sourceSha256": "06e87d5cde404c5f583431fc5c17d27c4a965a964e7bf08f04de06cafb3a4e19",
+  "versions": {
+    "esbuild": "0.28.2",
+    "tldts": "7.5.5",
+    "tldts-core": "7.5.6"
+  },
+  "matcherSha256": "4b85b72d02d6395a004d6dc9ec978a6ce673422bc9f15f8c416da3b7f019e232",
+  "files": {
+    "easylist.txt": "bca770b29edb08af4f6680431cc20823bdf13446e8f43b4c24b2c9bb381e6c25",
+    "ruadlist.txt": "7e23435e9380b15159e4a165ce5b4c472090919187f7a8b1b307979c10c9bddb",
+    "CC-BY-3.0.txt": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+    "CC-BY-SA-3.0.txt": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f",
+    "README.md": "74182b747552609735ef72ba54649a03eb366486388518bb37ef36a6ecf6a031"
+  }
+}

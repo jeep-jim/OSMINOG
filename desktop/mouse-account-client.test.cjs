@@ -54,6 +54,42 @@ async function create(client, extra = {}) {
   return client.operation('register', {name: 'Антон', password: PASSWORD, ...extra}, {avatar: null});
 }
 
+test('verified password hook runs before profile activation and never receives an unverified login', async t => {
+  const f = await environment(t), events = [];
+  const first = f.client('vault-hook', {
+    onPasswordAuthenticated: async value => { assert.equal(value.password, PASSWORD); assert.equal(value.accountId, 2); events.push('password'); },
+    onActivate: async () => { assert.equal(events.at(-1), 'password'); events.push('activate'); }
+  });
+  await create(first); assert.deepEqual(events, ['password']); await first.operation('ack-recovery'); assert.deepEqual(events, ['password', 'activate']);
+  events.length = 0;
+  await assert.rejects(first.operation('login', {accountId: 2, password: 'Incorrect real account fixture password'})); assert.deepEqual(events, []);
+  await first.operation('login', {accountId: 2, password: PASSWORD}); assert.deepEqual(events, ['password', 'activate']);
+  const bytes = await fs.readFile(first.filename); assert.equal(bytes.includes(Buffer.from(PASSWORD)), false);
+});
+
+test('native vault reauthentication preserves account recovery and never activates or invokes the login hook', async t => {
+  const f = await environment(t); let hooks = 0, activated = 0;
+  const client = f.client('vault-verify', {onPasswordAuthenticated: async () => { hooks++; }, onActivate: async () => { activated++; }});
+  await create(client); const recoveryKey = client.state().recoveryKey;
+  const result = await client.verifyPassword(PASSWORD, {expectedAccountId: 2});
+  assert.deepEqual(result, {accountId: 2}); assert.equal(hooks, 1); assert.equal(activated, 0);
+  assert.equal(client.state().recoveryKey, recoveryKey); assert.equal(client.state().recoveryPending, true);
+  const before = await fs.readFile(client.filename);
+  await assert.rejects(client.verifyPassword('Wrong password for vault verification', {expectedAccountId: 2}));
+  await assert.rejects(client.verifyPassword(PASSWORD, {expectedAccountId: 3}), code('AUTH_REQUIRED'));
+  await assert.rejects(client.verifyPassword(PASSWORD, {expectedAccountId: 2, guard: () => { throw Error('profile no longer active'); }}), /profile no longer active/);
+  assert.deepEqual(await fs.readFile(client.filename), before); assert.equal(hooks, 1); assert.equal(activated, 0);
+});
+
+test('cancel while a verified password hook is pending prevents later profile activation', async t => {
+  const f = await environment(t); const first = f.client('vault-cancel-register'); await create(first); await first.operation('ack-recovery');
+  let entered, release, activated = 0;
+  const started = new Promise(resolve => { entered = resolve; }), pending = new Promise(resolve => { release = resolve; });
+  const second = f.client('vault-cancel-login', {onPasswordAuthenticated: async () => { entered(); await pending; }, onActivate: async () => { activated++; }});
+  const work = second.operation('login', {accountId: 2, password: PASSWORD}); await started;
+  await second.operation('cancel'); release(); await assert.rejects(work, code('ACCOUNT_CANCELLED')); assert.equal(activated, 0);
+});
+
 async function denyDirectoryWrites(directory, t) {
   // Exercise actual OS denial, not a mocked storage error. chmod(0500) does not
   // deny directory writes/deletion on Windows, so restrict only this test's

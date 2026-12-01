@@ -88,7 +88,7 @@ jobs:
           grep -q '^MOUSE_WEBSITE_AUTOMATION_LIVE https://mouse.black$' "$RUNNER_TEMP/mouse-website-sync.txt"
           {
             printf '## Mouse website continuous releases\n\nRenderer source: `%s`\n\n' "$GITHUB_SHA"
-            printf 'Own-user synchronization checks the official published macOS, Windows and Linux feeds independently, every 60 seconds after the previous check completes. New files must match published release metadata and their complete SHA256 before an atomic site switch.\n\n'
+            printf 'Own-user synchronization checks the official published macOS, Windows, Linux and optional Android Home feeds independently, every 60 seconds after the previous check completes. New files must match published release metadata and their complete SHA256 before an atomic site switch.\n\n'
             printf 'Observed a real subsequent timer execution. No root, DNS, other-project credentials or browser-release workflow changes are involved.\n\n'
             printf '### Publication and automatic-check evidence\n\n```text\n'
             cat "$RUNNER_TEMP/mouse-website-sync.txt"
@@ -127,7 +127,7 @@ jobs:
           python3 infra/website/build-site.py --output "$RUNNER_TEMP/mouse-website-expected" --downloads "$RUNNER_TEMP/mouse-current-downloads.json"
           python3 infra/website/verify-seo.py "$RUNNER_TEMP/mouse-website-expected" --downloads "$RUNNER_TEMP/mouse-current-downloads.json"
           python3 infra/website/verify-pages-live.py --site "$RUNNER_TEMP/mouse-website-expected" --release "$identity" --downloads "$RUNNER_TEMP/mouse-current-downloads.json" | tee "$RUNNER_TEMP/mouse-website-live.txt"
-          printf '\n**Verified live:** exact renderer and current per-platform catalog, same-domain HTTPS, 72-language SEO, and all three complete installer hashes/HEAD/Range responses. Open pages refresh only from mouse.black.\n' >> "$GITHUB_STEP_SUMMARY"
+          printf '\n**Verified live:** exact renderer and current per-platform catalog, same-domain HTTPS, 72-language SEO, and every published installer hash/HEAD/Range response. Open pages refresh only from mouse.black.\n' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

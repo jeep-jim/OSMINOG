@@ -1,0 +1,18 @@
+<resources>
+    <style name="HomeTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">#2854CA</item>
+        <item name="android:windowBackground">#F3F5F9</item>
+    </style>
+    <style name="HomeThemeDark" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">#ADC6FF</item>
+        <item name="android:windowBackground">#10151E</item>
+    </style>
+</resources>

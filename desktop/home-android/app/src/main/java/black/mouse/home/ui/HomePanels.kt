@@ -1,0 +1,272 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+package black.mouse.home.ui
+
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import black.mouse.home.BuildConfig
+import black.mouse.home.MainActivity
+import black.mouse.home.identity.HomeAccountRepository
+import black.mouse.home.model.HomeUrls
+import black.mouse.home.vault.SiteLogin
+import kotlinx.coroutines.launch
+import org.mozilla.geckoview.GeckoSession
+
+@Composable internal fun MenuPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
+    val s = activity.home; val c = activity.controller
+    var find by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilledTonalButton(onClick = { c.newWindow(false); open(HomePanel.NONE) }, Modifier.weight(1f).testTag("new_window")) {
+                Icon(Icons.Outlined.Add, null, Modifier.size(19.dp)); Spacer(Modifier.width(5.dp)); Text(s.text("Новое окно", "New window"), fontSize = 13.sp)
+            }
+            FilledTonalButton(onClick = { c.newWindow(true); open(HomePanel.NONE) }, Modifier.weight(1f).testTag("new_private_window")) {
+                Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(19.dp)); Spacer(Modifier.width(5.dp)); Text(s.text("Инкогнито", "Incognito"), fontSize = 13.sp)
+            }
+        }
+        MenuAction(Icons.Outlined.Settings, s.text("Настройки", "Settings"), "home_settings") { open(HomePanel.SETTINGS) }
+        MenuAction(Icons.Outlined.BookmarkBorder, s.text("Избранное", "Bookmarks"), "home_bookmarks") { open(HomePanel.BOOKMARKS) }
+        if (!s.privateMode) {
+            MenuAction(Icons.Outlined.History, s.text("История", "History"), "home_history") { open(HomePanel.HISTORY) }
+            MenuAction(Icons.Outlined.Bolt, s.text("Флэш — передать или принять", "Flash — send or receive"), "home_flash") { open(HomePanel.NONE); activity.openFlash() }
+            MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
+        }
+        MenuAction(Icons.Outlined.Download, s.text("Загрузки", "Downloads"), "home_downloads") { open(HomePanel.DOWNLOADS) }
+        if (HomeUrls.origin(s.current?.url.orEmpty()) != null) {
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") {
+                s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; open(HomePanel.NONE)
+            }
+            MenuAction(Icons.Outlined.Share, s.text("Поделиться страницей", "Share page"), "share_page") { open(HomePanel.NONE); activity.shareCurrent() }
+            MenuAction(Icons.Outlined.FindInPage, s.text("Найти на странице", "Find in page"), "find_page") { find = true }
+            ToggleRow(s.text("Версия для компьютера", "Desktop version"), s.current?.desktopMode == true, "desktop_site") { c.desktopMode(it); open(HomePanel.NONE) }
+            if (!s.privateMode && c.manifests.containsKey(s.activeWindowId)) MenuAction(Icons.Outlined.AddToHomeScreen, s.text("Добавить приложение", "Add web app"), "install_web_app") { open(HomePanel.NONE); activity.installCurrentApp() }
+        }
+    }
+    if (find) FindPageDialog(activity) { find = false; open(HomePanel.NONE) }
+}
+
+@Composable internal fun SettingsPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
+    val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
+        SectionLabel(s.text("Оформление", "Appearance"))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            listOf("light" to s.text("Светлая", "Light"), "dark" to s.text("Тёмная", "Dark"), "system" to s.text("Система", "System")).forEach { (key, label) ->
+                FilterChip(selected = s.theme == key, onClick = { s.setTheme(key) }, label = { Text(label, fontSize = 13.sp) }, modifier = Modifier.testTag("theme_$key"))
+            }
+        }
+        SectionLabel(s.text("Язык", "Language"))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = s.language == "ru", onClick = { s.setLanguage("ru") }, label = { Text("Русский") })
+            FilterChip(selected = s.language == "en", onClick = { s.setLanguage("en") }, label = { Text("English") })
+        }
+        SectionLabel(s.text("Поиск", "Search"))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("google" to "Google", "yandex" to s.text("Яндекс", "Yandex"), "duckduckgo" to "DuckDuckGo", "bing" to "Bing").forEach { (key, label) ->
+                FilterChip(selected = s.searchEngine == key, onClick = { s.searchEngine = key; s.changed() }, label = { Text(label) })
+            }
+        }
+        SectionLabel(s.text("Защита сайтов", "Site protection"))
+        ToggleRow(s.text("Блокировать рекламу и трекеры", "Block ads and trackers"), s.blockAds, "filter_enabled", enabled = !s.privateMode) { s.blockAds = it; s.changed(); activity.controller.filter.setEnabled(it) }
+        Text(s.text("Те же списки правил, что в Mouse на компьютере. Исключение для текущего сайта — в сведениях о странице.", "The same filter lists as Mouse on your computer. Site exceptions are available in page information."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        HorizontalDivider(Modifier.padding(vertical = 12.dp))
+        if (!s.privateMode) {
+            MenuAction(Icons.Outlined.AccountCircle, if (account.phase == "authenticated") "Mouse ID ${account.accountId}" else s.text("Войти в Mouse ID", "Sign in to Mouse ID"), "home_account") { open(HomePanel.ACCOUNT) }
+            MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
+            MenuAction(Icons.Outlined.Sync, s.text("Синхронизация", "Sync"), "home_sync") { open(HomePanel.SYNC) }
+        }
+        MenuAction(Icons.Outlined.OpenInNew, s.text("Открывать ссылки в Mouse", "Open links in Mouse"), "set_default") { activity.makeDefault() }
+        Text("Mouse Home ${BuildConfig.VERSION_NAME}", Modifier.padding(vertical = 12.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable internal fun AccountPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
+    val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle(); val scope = rememberCoroutineScope()
+    var register by remember { mutableStateOf(false) }; var id by remember { mutableStateOf("") }; var name by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }; var error by remember { mutableStateOf("") }; var working by remember { mutableStateOf(false) }; var logout by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); onDispose { password = ""; if (!s.privateMode) activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } }
+    if (s.privateMode) { Text(s.text("Mouse ID доступен в обычном окне", "Mouse ID is available in a normal window")); return }
+    Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
+        if (account.phase == "authenticated") {
+            Text(account.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 10.dp))
+            Text("Mouse ID ${account.accountId}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            account.recoveryCode?.let { code ->
+                Spacer(Modifier.height(14.dp))
+                Text(s.text("Код восстановления", "Recovery code"), fontWeight = FontWeight.SemiBold)
+                Text(s.text("Сохрани его в безопасном месте. Он нужен, если забудешь пароль Mouse ID.", "Keep it somewhere safe. You will need it if you forget your Mouse ID password."), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+                Text(code, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(15.dp), fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                TextButton(onClick = { scope.launch { runCatching { activity.account.acknowledgeRecovery() }.onFailure { error = HomeAccountRepository.userMessage(it) } } }) { Text(s.text("Я сохранил код", "I saved the code")) }
+            }
+            MenuAction(Icons.Outlined.Sync, s.text("Синхронизация устройств", "Device sync"), "home_sync") { open(HomePanel.SYNC) }
+            MenuAction(Icons.Outlined.Key, s.text("Пароли на этом устройстве", "Passwords on this device"), "home_passwords") { open(HomePanel.PASSWORDS) }
+            TextButton(onClick = { logout = true }, enabled = !working, modifier = Modifier.testTag("account_logout")) { Text(s.text("Выйти из Mouse ID", "Sign out of Mouse ID")) }
+        } else {
+            Text(s.text("Один Mouse ID для твоего Дома на телефоне и компьютере.", "One Mouse ID for your Home on phone and computer."), Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (register) OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth().testTag("account_name"), singleLine = true, label = { Text(s.text("Имя", "Name")) })
+            else OutlinedTextField(id, { id = it.filter(Char::isDigit).take(16) }, Modifier.fillMaxWidth().testTag("account_id"), singleLine = true, label = { Text("Mouse ID") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(password, { password = it.take(128) }, Modifier.fillMaxWidth().testTag("account_password"), singleLine = true, label = { Text(s.text("Пароль Mouse ID", "Mouse ID password")) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+            if (register) Text(s.text("Личная фраза от 15 до 128 символов. Этот же пароль защищает сохранённые логины на устройстве.", "Use a personal phrase of 15–128 characters. The same password protects saved logins on this device."), Modifier.padding(top = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick = {
+                val chars = password.toCharArray(); password = ""; error = ""; working = true
+                val number = id.toLongOrNull(); val registering = register
+                scope.launch { try { activity.authenticate(if (registering) null else number, if (registering) name else null, chars) }
+                    catch (e: Exception) { error = HomeAccountRepository.userMessage(e) }
+                    finally { chars.fill('\u0000'); working = false } }
+            }, enabled = !working && !account.busy && password.isNotBlank() && (if (register) name.isNotBlank() else id.toLongOrNull()?.let { it > 0 } == true), modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("account_submit")) {
+                if (working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(if (register) s.text("Создать Mouse ID", "Create Mouse ID") else s.text("Войти", "Sign in"))
+            }
+            TextButton(onClick = { register = !register; error = ""; password = "" }, enabled = !working) { Text(if (register) s.text("У меня уже есть Mouse ID", "I already have a Mouse ID") else s.text("Создать Mouse ID", "Create Mouse ID")) }
+        }
+        if (error.isNotBlank()) Text(error, Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+    }
+    if (logout) AlertDialog(onDismissRequest = { logout = false }, title = { Text(s.text("Выйти из Mouse ID?", "Sign out of Mouse ID?")) }, text = { Text(s.text("На этом устройстве откроется новый гостевой Дом. Данные твоего Mouse ID останутся на устройстве и появятся после следующего входа.", "A new guest Home will open. Your Mouse ID data stays on this device and returns after you sign in again.")) }, confirmButton = { TextButton(onClick = { logout = false; working = true; scope.launch { try { activity.signOut(); open(HomePanel.NONE) } catch (e: Exception) { error = HomeAccountRepository.userMessage(e) } finally { working = false } } }) { Text(s.text("Выйти", "Sign out")) } }, dismissButton = { TextButton(onClick = { logout = false }) { Text(s.text("Отмена", "Cancel")) } })
+}
+
+@Composable internal fun PasswordsPanel(activity: MainActivity) {
+    val s = activity.home; val vault = activity.vault ?: return; val state by vault.state.collectAsStateWithLifecycle(); val scope = rememberCoroutineScope()
+    var rows by remember(vault) { mutableStateOf<List<SiteLogin>>(emptyList()) }; var refresh by remember { mutableStateOf(0) }
+    var error by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }; var remove by remember { mutableStateOf<SiteLogin?>(null) }; var revealed by remember { mutableStateOf<SiteLogin?>(null) }
+    LaunchedEffect(vault, state.unlocked, state.count, refresh) { rows = if (state.unlocked && !s.privateMode) runCatching { vault.list() }.getOrDefault(emptyList()) else emptyList(); if (!state.unlocked) revealed = null }
+    DisposableEffect(Unit) { onDispose { revealed = null; rows = emptyList() } }
+    if (s.privateMode) { Text(s.text("Пароли недоступны в инкогнито", "Saved passwords are unavailable in incognito")); return }
+    Column(Modifier.fillMaxWidth().heightIn(max = 540.dp)) {
+        Text(s.text("Сохраняются только на этом устройстве. Используй тот же пароль Mouse ID или системный отпечаток.", "Saved only on this device. Unlock with your Mouse ID password or device biometrics."), Modifier.padding(vertical = 12.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!state.unlocked) {
+            Button(onClick = { busy = true; scope.launch { try { activity.unlockPasswords() } finally { busy = false } } }, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("vault_unlock")) { Icon(Icons.Outlined.LockOpen, null); Spacer(Modifier.width(8.dp)); Text(s.text("Открыть сохранённые пароли", "Unlock saved passwords")) }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(s.text("Сохранено: ${state.count}", "Saved: ${state.count}"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                TextButton(onClick = { vault.lock() }, Modifier.testTag("vault_lock")) { Text(s.text("Закрыть", "Lock")) }
+            }
+            if (!state.biometricEnabled && vault.biometricAvailable()) TextButton(onClick = { busy = true; scope.launch { try { vault.enableBiometrics(activity) } catch (_: Exception) { error = s.text("Не удалось включить отпечаток. Пароль Mouse ID продолжает работать.", "Could not enable biometrics. Your Mouse ID password still works.") } finally { busy = false } } }, enabled = !busy, modifier = Modifier.testTag("vault_biometric")) { Icon(Icons.Outlined.Fingerprint, null); Spacer(Modifier.width(8.dp)); Text(s.text("Разблокировать отпечатком", "Enable biometric unlock")) }
+            if (rows.isEmpty()) Text(s.text("Войди на сайт. Дом предложит сохранить логин и пароль после твоего подтверждения.", "Sign in on a website. Home will ask whether to save your login and password."), Modifier.padding(vertical = 14.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LazyColumn(Modifier.weight(1f, fill = false)) {
+                items(rows, key = { it.id }) { row ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).clickable { scope.launch { if (activity.unlockPasswords() && activity.vault === vault && !s.privateMode) revealed = runCatching { vault.readForOrigin(row.id, row.origin) }.getOrNull() } }) {
+                            Text(HomeUrls.host(row.origin), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(row.username, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        IconButton(onClick = { remove = row }) { Icon(Icons.Outlined.DeleteOutline, s.text("Удалить пароль", "Delete password"), Modifier.size(20.dp)) }
+                    }
+                }
+            }
+        }
+        if (error.isNotBlank()) Text(error, Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+    }
+    revealed?.let { row -> AlertDialog(onDismissRequest = { revealed = null }, properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn), title = { Text(HomeUrls.host(row.origin)) }, text = { Column { Text(row.username); Spacer(Modifier.height(16.dp)); Text(row.password, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) } }, confirmButton = { TextButton(onClick = { revealed = null }) { Text(s.text("Закрыть", "Close")) } }) }
+    remove?.let { row -> AlertDialog(onDismissRequest = { remove = null }, title = { Text(s.text("Удалить сохранённый пароль?", "Delete saved password?")) }, text = { Text("${HomeUrls.host(row.origin)}\n${row.username}") }, confirmButton = { TextButton(onClick = { remove = null; scope.launch { try { vault.remove(row.id); refresh++ } catch (_: Exception) { error = s.text("Сначала разблокируй пароли", "Unlock passwords first") } } }) { Text(s.text("Удалить", "Delete")) } }, dismissButton = { TextButton(onClick = { remove = null }) { Text(s.text("Отмена", "Cancel")) } }) }
+}
+
+@Composable internal fun SyncPanel(activity: MainActivity) {
+    val s = activity.home; val sync = activity.syncEngine; val scope = rememberCoroutineScope(); var apply by remember { mutableStateOf(false) }
+    if (sync == null || s.privateMode) { Text(s.text("Войди в Mouse ID в обычном окне, чтобы синхронизировать Дом.", "Sign in to Mouse ID in a normal window to sync Home."), Modifier.padding(vertical = 16.dp)); return }
+    val state by sync.state.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Text(s.text("Комнаты, окна, избранное и оформление доступны на твоих устройствах с тем же Mouse ID.", "Rooms, windows, bookmarks and appearance are shared across your devices with the same Mouse ID."), Modifier.padding(vertical = 12.dp))
+        Text(s.text("Пароли, история и данные сайтов остаются на устройстве. Окна инкогнито не синхронизируются.", "Passwords, history and site data stay on this device. Incognito windows are not synced."), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        state.lastSyncedAt?.let { time -> Text(s.text("Последняя синхронизация: ", "Last synced: ") + java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(time)), Modifier.padding(top = 16.dp), fontSize = 12.sp) }
+        if (state.error.isNotBlank()) Text(state.error, Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+        Button(onClick = { scope.launch { activity.synchronize() } }, enabled = state.phase != "syncing", modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("sync_now")) { if (state.phase == "syncing") CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(s.text("Синхронизировать", "Sync now")) }
+        if (state.pendingRemote) OutlinedButton(onClick = { apply = true }, Modifier.fillMaxWidth().testTag("sync_apply")) { Text(s.text("Применить изменения с устройств", "Apply device changes")) }
+    }
+    if (apply) AlertDialog(onDismissRequest = { apply = false }, title = { Text(s.text("Применить изменения?", "Apply changes?")) }, text = { Text(s.text("Окна будут открыты заново. Сначала сохрани текст в незавершённых формах на сайтах.", "Your windows will reload. Save text in any unfinished website forms first.")) }, confirmButton = { TextButton(onClick = { apply = false; scope.launch { activity.synchronize(apply = true) } }) { Text(s.text("Применить", "Apply")) } }, dismissButton = { TextButton(onClick = { apply = false }) { Text(s.text("Отмена", "Cancel")) } })
+}
+
+@Composable internal fun DownloadsPanel(activity: MainActivity) {
+    val s = activity.home
+    if (activity.downloads.isEmpty()) Text(s.text("Скачанные файлы появятся здесь во время работы. Файлы сохраняются в выбранную тобой папку устройства.", "Downloads appear here during this session. Files are saved in the device folder you choose."), Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
+        items(activity.downloads) { item ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (item.complete) Icons.Outlined.CheckCircle else Icons.Outlined.Download, null); Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(item.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(item.error ?: if (item.complete) s.text("Сохранено на устройстве", "Saved on device") else "${item.written / 1024} KB", fontSize = 12.sp, color = if (item.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (item.complete && item.uri != null) IconButton(onClick = {
+                    try { activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(item.uri, activity.contentResolver.getType(item.uri) ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+                    catch (_: Exception) { activity.notify(s.text("Файл сохранён. Открой его через приложение «Файлы».", "File saved. Open it from your Files app.")) }
+                }) { Icon(Icons.Outlined.OpenInNew, s.text("Открыть файл", "Open file")) }
+            }
+        }
+    }
+}
+
+@Composable internal fun SitePanel(activity: MainActivity, done: () -> Unit) {
+    val s = activity.home; val c = activity.controller; val url = s.current?.url.orEmpty(); val origin = HomeUrls.origin(url)
+    var excluded by remember(url) { mutableStateOf(c.filter.isSiteExcluded(url)) }
+    if (origin == null) { Text(s.text("Открой сайт через строку поиска и адреса сверху.", "Open a website using the address and search field above."), Modifier.padding(vertical = 16.dp)); return }
+    Column(Modifier.fillMaxWidth()) {
+        Text(origin, Modifier.padding(vertical = 10.dp), fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (c.currentStatus.secure) Icons.Outlined.Lock else Icons.Outlined.Info, null, Modifier.size(19.dp)); Spacer(Modifier.width(8.dp))
+            Text(if (c.currentStatus.secure) s.text("Защищённое соединение", "Secure connection") else s.text("Соединение не защищено", "Connection is not secure"), fontSize = 13.sp)
+        }
+        Spacer(Modifier.height(14.dp))
+        if (!s.privateMode) ToggleRow(s.text("Защита от рекламы на этом сайте", "Ad protection on this site"), !excluded, "site_filter") { enabled -> excluded = !enabled; c.filter.setSiteExcluded(url, excluded); c.reload() }
+        else Text(s.text("Настройки защиты сайта можно менять в обычном окне.", "Site protection settings can be changed in a normal window."), fontSize = 13.sp)
+        Text(if (!c.filter.isEnabled) s.text("Общая защита выключена в настройках.", "Global protection is disabled in Settings.") else c.filter.status(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") { s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; done() }
+    }
+}
+
+@Composable internal fun CustomizePanel(activity: MainActivity) {
+    val s = activity.home
+    Column(Modifier.fillMaxWidth()) {
+        SectionLabel(s.text("Фон нового окна", "New window background"))
+        listOf("dusk" to s.text("Сумерки", "Dusk"), "sea" to s.text("Море", "Sea"), "aurora" to s.text("Сияние", "Aurora"), "plain" to s.text("Цвет темы", "Theme color")).forEach { (key, label) ->
+            Row(Modifier.fillMaxWidth().clickable { s.background = key; s.changed() }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = s.background == key, onClick = { s.background = key; s.changed() }); Text(label)
+            }
+        }
+        ToggleRow(s.text("Недавно посещённые сайты", "Recently visited websites"), s.showRecent, "start_recent") { s.showRecent = it; s.changed() }
+    }
+}
+
+@Composable private fun FindPageDialog(activity: MainActivity, done: () -> Unit) {
+    val s = activity.home; val session = activity.controller.activeSession; var query by remember { mutableStateOf("") }; var result by remember { mutableStateOf("") }
+    fun find(backward: Boolean) { session?.finder?.find(query, if (backward) GeckoSession.FINDER_FIND_BACKWARDS else GeckoSession.FINDER_FIND_FORWARD)?.accept({ r -> result = if (r.found) "${r.current}/${r.total}" else s.text("Не найдено", "No matches") }, { result = "" }) }
+    DisposableEffect(session) { onDispose { session?.finder?.clear() } }
+    AlertDialog(onDismissRequest = done, title = { Text(s.text("Найти на странице", "Find in page")) }, text = { Column { OutlinedTextField(query, { query = it; if (it.isNotEmpty()) find(false) }, label = { Text(s.text("Текст", "Text")) }, singleLine = true); Text(result, Modifier.padding(top = 10.dp), fontSize = 13.sp) } },
+        confirmButton = { TextButton(onClick = { find(false) }, enabled = query.isNotEmpty()) { Text(s.text("Далее", "Next")) } }, dismissButton = { Row { TextButton(onClick = { find(true) }, enabled = query.isNotEmpty()) { Text(s.text("Назад", "Previous")) }; TextButton(onClick = done) { Text(s.text("Готово", "Done")) } } })
+}
+
+@Composable private fun MenuAction(icon: ImageVector, label: String, tag: String, click: () -> Unit) {
+    Row(Modifier.fillMaxWidth().testTag(tag).clickable(onClick = click).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(22.dp)); Spacer(Modifier.width(14.dp)); Text(label, Modifier.weight(1f), fontSize = 15.sp)
+    }
+}
+@Composable private fun ToggleRow(label: String, checked: Boolean, tag: String, enabled: Boolean = true, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f).padding(end = 12.dp), fontSize = 14.sp)
+        Switch(checked = checked, onCheckedChange = change, enabled = enabled, modifier = Modifier.testTag(tag))
+    }
+}
+@Composable private fun SectionLabel(text: String) { Text(text, Modifier.padding(top = 14.dp, bottom = 6.dp), fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }

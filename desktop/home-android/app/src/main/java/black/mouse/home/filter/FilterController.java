@@ -1,0 +1,79 @@
+package black.mouse.home.filter;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import java.net.IDN;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HashSet;
+import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.mozilla.geckoview.GeckoResult;
+import org.mozilla.geckoview.GeckoRuntime;
+import org.mozilla.geckoview.WebExtension;
+
+/** Native policy owner; no native bridge is exposed to site content. */
+public final class FilterController {
+    private static final String ID="mouse-filter@mouse.black";
+    private final Context context;
+    private volatile SharedPreferences prefs;
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private WebExtension.Port port;
+    private GeckoResult<Void> installing;
+    private boolean ready=false;
+    private String state="Подготавливаем защиту";
+    public FilterController(Context context){this.context=context.getApplicationContext();setProfile("guest");}
+    /** Account switch changes policy only. The extension never persists page URLs. */
+    public void setProfile(String profileKey){
+        if(profileKey==null||profileKey.isEmpty()||profileKey.length()>256||profileKey.indexOf('\0')>=0)throw new IllegalArgumentException("Invalid filter profile");
+        try{byte[] hash=MessageDigest.getInstance("SHA-256").digest(profileKey.getBytes(StandardCharsets.UTF_8));StringBuilder name=new StringBuilder("mouse-filter-policy-");for(byte value:hash)name.append(String.format(java.util.Locale.ROOT,"%02x",value&255));prefs=context.getSharedPreferences(name.toString(),Context.MODE_PRIVATE);}
+        catch(java.security.NoSuchAlgorithmException impossible){throw new IllegalStateException(impossible);}
+        if(ready)state=isEnabled()?"Защита включена":"Защита отключена";publish();
+    }
+    public boolean isEnabled(){return prefs.getBoolean("enabled",true);}
+    public String status(){return state;}
+    public void setEnabled(boolean value){if(!prefs.edit().putBoolean("enabled",value).commit())throw new IllegalStateException("Не удалось сохранить настройку защиты");if(ready)state=value?"Защита включена":"Защита отключена";publish();}
+    public boolean isSiteExcluded(String url){String host=host(url);return !host.isEmpty()&&hosts().contains(host);}
+    public void setSiteExcluded(String url,boolean value){
+        String host=host(url);if(host.isEmpty())throw new IllegalArgumentException("Откройте сайт HTTP или HTTPS");
+        Set<String> next=hosts();if(value)next.add(host);else next.remove(host);
+        if(next.size()>500)throw new IllegalStateException("Достигнут предел исключений");
+        if(!prefs.edit().putStringSet("hosts",next).commit())throw new IllegalStateException("Не удалось сохранить исключение");publish();
+    }
+    public GeckoResult<Void> install(GeckoRuntime runtime){
+        if(ready)return GeckoResult.fromValue(null);if(installing!=null)return installing;
+        installing=new GeckoResult<>();final GeckoResult<Void> result=installing;
+        main.postDelayed(()->{if(!ready&&installing==result){state="Защита не запустилась";installing=null;result.completeExceptionally(new IllegalStateException("Не удалось запустить защиту сайтов"));}},30000);
+        runtime.getWebExtensionController().ensureBuiltIn("resource://android/assets/filter/",ID)
+        .then(extension->runtime.getWebExtensionController().setAllowedInPrivateBrowsing(extension,true)).accept(extension->{
+            extension.setMessageDelegate(new WebExtension.MessageDelegate(){
+                @Override public void onConnect(WebExtension.Port candidate){
+                    if(candidate.sender.session!=null||!ID.equals(candidate.sender.webExtension.id)){candidate.disconnect();return;}
+                    port=candidate;candidate.setDelegate(new WebExtension.PortDelegate(){
+                        @Override public void onPortMessage(Object value,WebExtension.Port source){
+                            if(source!=port||!(value instanceof JSONObject))return;
+                            String type=((JSONObject)value).optString("type");
+                            if("hello".equals(type))publish();
+                            else if("ready".equals(type)||"updated".equals(type)){ready=true;state=isEnabled()?"Защита включена":"Защита отключена";if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.complete(null);}}
+                            else if("failed".equals(type)){state="Защита не запустилась";if(installing!=null){GeckoResult<Void> pending=installing;installing=null;pending.completeExceptionally(new IllegalStateException(state));}}
+                            else if("update-failed".equals(type))state="Работают сохранённые фильтры";
+                        }
+                        @Override public void onDisconnect(WebExtension.Port source){if(source==port)port=null;}
+                    });publish();
+                }
+            },"mouse_filters");
+        },error->{if(installing==result){installing=null;state="Защита не запустилась";result.completeExceptionally(error);}});
+        return result;
+    }
+    private Set<String> hosts(){return new HashSet<>(prefs.getStringSet("hosts",new HashSet<>()));}
+    private void publish(){main.post(()->{if(port==null)return;try{port.postMessage(new JSONObject().put("type","settings").put("enabled",isEnabled()).put("hosts",new JSONArray(hosts())));}catch(Exception ignored){}});}
+    static String host(String value){
+        try{URI uri=new URI(value);if(!("http".equalsIgnoreCase(uri.getScheme())||"https".equalsIgnoreCase(uri.getScheme()))||uri.getUserInfo()!=null)return "";
+            String host=uri.getHost();if(host==null||host.isEmpty())return "";return IDN.toASCII(host.toLowerCase(java.util.Locale.ROOT).replaceFirst("\\.$","")).toLowerCase(java.util.Locale.ROOT);
+        }catch(Exception ignored){return "";}
+    }
+}

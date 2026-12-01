@@ -8,8 +8,8 @@ const token=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(value);
 function cancelled(){const error=Error('Страница или доступ к паролям изменились. Повторите действие.');error.code='MOUSE_PASSWORD_CANCELLED';return error;}
 
 class PasswordManager{
- constructor({vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,isPrivate=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
-  Object.assign(this,{vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,isPrivate,now,setTimer,clearTimer});
+ constructor({vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,bindAccount=null,isPrivate=()=>false,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout}){
+  Object.assign(this,{vault,win,browser,ipcMain,trusted,powerMonitor,clipboard,bindAccount,isPrivate,now,setTimer,clearTimer});
   this.disposed=false;this.systemLocked=false;this.suspended=false;this.generation=0;this.pages=new Map();this.pending=new Map();this.usernames=new Map();this.fills=new Map();this.handlers=new Map();this.cachedState=null;this.lastRecovery='';this.clipboardHash='';this.clipboardTimer=null;this.clipboardQueue=Promise.resolve();
   for(const channel of CHANNELS){const handler=(event,payload)=>{try{this.receive(channel,event,payload);}catch{}};this.handlers.set(channel,handler);ipcMain.on(channel,handler);}
   ipcMain.handle('mouse:passwords',(event,action,args={})=>{trusted(event);return this.call(action,args);});
@@ -22,7 +22,7 @@ class PasswordManager{
  emitContext(){const context=this.context();this.emit({kind:'form',origin:context.origin,hasPassword:context.hasForm});}
  async changed(){
   const epoch=this.generation;let state;try{state=await this.vault.status();this.guard(epoch);}catch{return;}
-  this.cachedState=state;for(const record of this.pages.values())this.policy(record);this.emit({kind:'state',state:{...state,context:this.context()}});
+  this.cachedState=state;for(const record of this.pages.values())this.policy(record);this.emit({kind:'state',state:{...state,accountLoginRequired:!!this.bindAccount&&!state.accountId,context:this.context()}});
  }
  track(wc,tab){
   if(this.disposed||!wc||this.pages.has(wc.id)||tab?.managedExtension)return;
@@ -103,8 +103,12 @@ class PasswordManager{
   if(action==='state'&&!this.allowed())return{available:false,private:true,configured:false,unlocked:false};
   this.guard();if(typeof action!=='string'||!args||typeof args!=='object'||Array.isArray(args)||Buffer.byteLength(JSON.stringify(args))>40000)throw Error('Некорректный запрос к паролям.');
   const epoch=this.generation;let result;
-  if(action==='state')result={...await this.vault.status(),context:this.context()};
-  else if(action==='configure')result=await this.vault.configure({password:args.password});
+  if(action==='state'){const state=await this.vault.status();result={...state,accountLoginRequired:!!this.bindAccount&&!state.accountId,context:this.context()};}
+  else if(action==='configure'||action==='bind-account'){
+   if(this.bindAccount)result=await this.bindAccount({password:args.password,auth:args.auth},()=>this.guard(epoch));
+   else if(action==='configure')result=await this.vault.configure({password:args.password});
+   else throw Error('Войдите в Mouse ID.');
+  }
   else if(action==='unlock')result=await this.vault.unlock(args);
   else if(action==='lock'){this.cancel('user');return this.vault.status();}
   else if(action==='settings')result=await this.vault.setSettings(args);

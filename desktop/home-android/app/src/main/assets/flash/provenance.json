@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "files": {
+    "flash.js": {
+      "source": "desktop/mouse/flash/flash.js",
+      "sha256": "0e24f13cdb626b1f53eedf61534586620ace43a3b5a78220236959726543db42",
+      "packagedSha256": "5a33d53e076437d097a6b2f1ed8a241f337a7a907c936bc846585b079c7036c1",
+      "adaptation": "SAF destination sentence only"
+    },
+    "transfer.js": {
+      "source": "desktop/mouse/flash/transfer.js",
+      "sha256": "dcda9bbfea8e77652e7b1ac09058faa8c304a5bf57bba34e12213760128929ab"
+    },
+    "crypto.js": {
+      "source": "desktop/mouse-flash-crypto.js",
+      "sha256": "ba59b54a0714752d619077f8decd38d7adb59aad87c3349c77ad897f45035868"
+    },
+    "base.css": {
+      "source": "desktop/mouse/flash/flash.css",
+      "sha256": "ea586a34c513906c70dd82d0e3561b60c9e1699a1790cb8c8e0153bdbd09e776"
+    }
+  }
+}

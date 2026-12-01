@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "desktops": {
+    "active": "desk-3",
+    "items": [
+      {
+        "id": "desk-1",
+        "name": "Стол 1",
+        "layout": {
+          "tree": {
+            "id": "p1"
+          },
+          "slots": {
+            "p1": "11111111-2222-4333-8444-555555555555"
+          },
+          "active": "p1",
+          "tabOrder": [
+            "11111111-2222-4333-8444-555555555555"
+          ],
+          "aiOpen": true,
+          "aiWidth": 360,
+          "aiId": "66666666-7777-4888-8999-000000000000",
+          "aiSessions": {
+            "https://mouse.black/": "66666666-7777-4888-8999-000000000000"
+          },
+          "mode": "",
+          "aiPreviewRatio": 0.5
+        }
+      },
+      {
+        "id": "desk-2",
+        "name": "Стол 2",
+        "layout": {
+          "tree": {
+            "id": "p1"
+          },
+          "slots": {},
+          "active": "p1",
+          "tabOrder": [],
+          "aiOpen": false,
+          "aiWidth": 360,
+          "aiId": "",
+          "aiSessions": {},
+          "mode": "",
+          "aiPreviewRatio": 0.5
+        }
+      },
+      {
+        "id": "desk-3",
+        "name": "Стол 3",
+        "layout": {
+          "tree": {
+            "id": "p1"
+          },
+          "slots": {},
+          "active": "p1",
+          "tabOrder": [],
+          "aiOpen": false,
+          "aiWidth": 360,
+          "aiId": "",
+          "aiSessions": {},
+          "mode": "",
+          "aiPreviewRatio": 0.5
+        }
+      },
+      {
+        "id": "desk-4",
+        "name": "Стол 4",
+        "layout": {
+          "tree": {
+            "id": "p1"
+          },
+          "slots": {},
+          "active": "p1",
+          "tabOrder": [],
+          "aiOpen": false,
+          "aiWidth": 360,
+          "aiId": "",
+          "aiSessions": {},
+          "mode": "",
+          "aiPreviewRatio": 0.5
+        }
+      },
+      {
+        "id": "desk-5",
+        "name": "Стол 5",
+        "layout": {
+          "tree": {
+            "id": "p1"
+          },
+          "slots": {},
+          "active": "p1",
+          "tabOrder": [],
+          "aiOpen": false,
+          "aiWidth": 360,
+          "aiId": "",
+          "aiSessions": {},
+          "mode": "",
+          "aiPreviewRatio": 0.5
+        }
+      }
+    ],
+    "members": {
+      "11111111-2222-4333-8444-555555555555": "desk-1",
+      "66666666-7777-4888-8999-000000000000": "desk-1"
+    }
+  },
+  "tabs": [
+    {
+      "id": "11111111-2222-4333-8444-555555555555",
+      "url": "https://example.test/docs",
+      "lane": "main"
+    },
+    {
+      "id": "66666666-7777-4888-8999-000000000000",
+      "url": "https://mouse.black/",
+      "lane": "side"
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": "bookmark-base",
+      "url": "https://example.test/docs",
+      "title": "Documentation",
+      "at": 1796126400000
+    }
+  ],
+  "preferences": {
+    "theme": "light",
+    "locale": "ru",
+    "libraryWidth": 380,
+    "settingsWidth": 760,
+    "aiSites": [],
+    "flashWidth": 420
+  },
+  "appearance": {
+    "paneMode": "rounded",
+    "whiteTone": 55
+  },
+  "settings": {
+    "showBrandName": true,
+    "showFavicons": true,
+    "desktopGestures": true,
+    "downloadBounce": true,
+    "downloadBadge": true,
+    "blockAds": false,
+    "syncWebsiteTheme": true
+  },
+  "start": {
+    "background": "dusk",
+    "showRecent": true
+  },
+  "search": {
+    "engine": "google"
+  },
+  "zoom": 1
+}

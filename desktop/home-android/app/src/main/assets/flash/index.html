@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Флэш</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <main>
+
+    <section class="intro">
+      <h1>Передать файлы</h1>
+    </section>
+    <div id="unavailable" class="notice" role="status" hidden>Flash готовится к подключению. Сервис приглашений пока недоступен.</div>
+    <div id="error" class="error" role="alert" hidden></div>
+    <nav class="modes" aria-label="Действие с файлами">
+      <button id="send-mode" type="button" aria-pressed="true">Отправить</button>
+      <button id="receive-mode" type="button" aria-pressed="false">Получить</button>
+    </nav>
+    <section id="send-panel" class="card" aria-labelledby="source-title">
+      <div class="section-title"><h2 id="source-title">Что отправить</h2><span id="limit" class="quiet">До 100 ГБ за передачу</span></div>
+      <div class="file-picker"><button id="choose-source" type="button" class="select-files"><span class="plus" aria-hidden="true">+</span><span>Выбрать файлы</span></button><button id="choose-folder" type="button" class="secondary">Выбрать папку</button></div>
+      <div id="source-summary" hidden>
+        <p id="source-total" class="summary"></p><ul id="source-files" class="file-list"></ul>
+        <div id="account-route" class="account-route" hidden>
+          <label for="recipient-id">Mouse ID получателя</label>
+          <div class="recipient-row"><input id="recipient-id" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="16" autocomplete="off" placeholder="Например, 1"><button id="find-devices" type="button" class="secondary">Найти</button></div>
+          <button id="own-devices" type="button" class="secondary">Мои устройства</button>
+          <div id="contacts-panel" hidden><h3>Контакты</h3><ul id="contacts-list" class="contacts-list"></ul></div>
+          <p id="device-search-status" class="quiet" role="status"></p><ul id="device-choices" class="device-choices"></ul>
+        </div>
+        <button id="create-invite" type="button" class="primary">Создать приглашение</button>
+        <p id="account-guest-note" class="quiet">По приглашению можно отправить без Mouse ID.</p>
+      </div>
+      <div id="invite-panel" class="invite" hidden>
+        <label for="invite-text">Приглашение для одного получателя</label>
+        <textarea id="invite-text" readonly rows="3" spellcheck="false" aria-describedby="invite-help"></textarea>
+        <div class="button-row"><button id="copy-invite" type="button" class="secondary">Скопировать приглашение</button><span id="copy-status" class="quiet" role="status"></span></div>
+        <p id="invite-help" class="quiet">Отправьте приглашение только получателю.</p>
+      </div>
+    </section>
+    <section id="receive-panel" class="card" aria-labelledby="receive-title" hidden>
+      <h2 id="receive-title">Приглашение от отправителя</h2>
+      <label for="join-text">Вставьте приглашение целиком</label>
+      <textarea id="join-text" rows="4" maxlength="8192" spellcheck="false" autocomplete="off" placeholder="mouse-flash://join#…"></textarea>
+      <button id="join" type="button" class="primary">Подключиться</button>
+      <p class="quiet">Перед получением вы увидите список файлов.</p>
+    </section>
+    <section id="invitations-panel" class="card" hidden aria-labelledby="invitations-title">
+      <h2 id="invitations-title">Входящие приглашения</h2><ul id="incoming-invitations" class="incoming-invitations"></ul>
+    </section>
+    <section id="connection-panel" class="card connection" aria-labelledby="connection-title" hidden>
+      <div class="section-title"><h2 id="connection-title">Соединение</h2><span id="connection-status" class="status" role="status">Подключаемся…</span></div>
+      <div id="peer-panel" hidden>
+        <div class="peer-heading"><img id="peer-avatar" class="account-avatar" alt="" hidden><div><p class="peer-name" id="peer-name"></p><p id="peer-account" class="quiet"></p></div></div>
+        <p id="peer-trust" class="quiet">Имя задано владельцем устройства. Это не подтверждённый аккаунт.</p>
+        <div class="verification"><span class="quiet">Сверьте этот код с собеседником</span><output id="sas" class="sas"></output><span id="device-proof" class="quiet"></span></div>
+        <label id="confirm-code-label" class="check"><input id="confirm-code" type="checkbox"><span>Код совпадает на обоих устройствах</span></label>
+      </div>
+      <div id="host-approval" hidden><button id="approve-host" class="primary" type="button" disabled>Подтвердить отправку</button></div>
+      <div id="incoming-panel" hidden>
+        <h3>Вам предлагают получить</h3><p id="incoming-total" class="summary"></p><ul id="incoming-files" class="file-list"></ul>
+        <label id="resume-option" class="check" hidden><input id="resume-receive" type="checkbox"><span>Продолжить сохранённую передачу</span></label>
+        <p class="quiet">Выберите папку для сохранения на устройстве.</p>
+        <div class="button-row"><button id="approve-receiver" class="primary receive-button" type="button" disabled>Получить</button><button id="receive-elsewhere" class="secondary" type="button" disabled>В другую папку</button></div>
+      </div>
+      <div id="progress-panel" hidden>
+        <p id="progress-label" class="summary" role="status"></p><progress id="progress" max="1" value="0" aria-label="Сохранённые данные"></progress>
+        <p id="progress-detail" class="quiet"></p>
+      </div>
+      <div class="button-row"><button id="pause" type="button" class="secondary">Остановить</button><button id="new-transfer" type="button" class="secondary" hidden>Новая передача</button></div>
+    </section>
+    <div class="session-actions"><button id="close-session" type="button" class="secondary" hidden>Закрыть сессию</button><span id="session-status" class="quiet" role="status"></span></div>
+    <section id="resumable-panel" class="card" aria-labelledby="resumable-title" hidden>
+      <h2 id="resumable-title">Передачи</h2><ul id="resumable-list" class="resume-list"></ul>
+    </section>
+    <footer><span id="local-device"></span><span id="account-service-status" role="status"></span></footer>
+  </main>
+  <script src="native.js"></script>
+  <script src="crypto.js"></script>
+  <script src="transfer.js"></script>
+  <script src="flash.js"></script>
+</body>
+</html>

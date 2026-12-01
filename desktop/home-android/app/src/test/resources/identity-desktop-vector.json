@@ -1,0 +1,42 @@
+{
+  "edSeed": "ERERERERERERERERERERERERERERERERERERERERERE=",
+  "xSeed": "ExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM=",
+  "peerSeed": "FxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxc=",
+  "edPublic": "MCowBQYDK2VwAyEA0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=",
+  "xPublic": "MCowBQYDK2VuAyEAGX/CxWfcA+4qrfDthmgdrCTap26DylVYdd075zduUwY=",
+  "peerPublic": "MCowBQYDK2VuAyEA8T/vPvqVmKKiP8dWv2iP6LvX9s+VKLuu87REJojwqzE=",
+  "deviceId": "503d8ee46d581c649966569ae095e270",
+  "challenge": {
+    "v": 2,
+    "challengeId": "HR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0",
+    "action": "register",
+    "registryId": "Hx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8",
+    "issuerKeyId": "5be15c77c6362794730029dfa22c6b36d051c35acba839b014e30b060b209bb8",
+    "identity": {
+      "deviceId": "503d8ee46d581c649966569ae095e270",
+      "name": "Fixture / Android Я",
+      "publicKey": "MCowBQYDK2VwAyEA0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc="
+    },
+    "encryptionKey": "MCowBQYDK2VuAyEAGX/CxWfcA+4qrfDthmgdrCTap26DylVYdd075zduUwY=",
+    "accountId": null,
+    "registrationId": "JSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSU",
+    "profile": {
+      "name": "Мышка / Café 🐭",
+      "avatarHash": null
+    },
+    "issuedAt": 1796126400000,
+    "expiresAt": 1796126700000,
+    "transcriptHash": "da7f95c4acf728cb74116b0020b104ef1e0aebbeed5e2ff7304e00d301225063"
+  },
+  "message": "MouseFlashIdentity:v1:da7f95c4acf728cb74116b0020b104ef1e0aebbeed5e2ff7304e00d301225063",
+  "signature": "H3Vzvd6kczXea9LCxtVl8t4YOls43xkXQFRhUgVOBHd3VDm17qBIhjknyzn4htZIsvuEFISr8AdsuU1BzoFcCQ==",
+  "shared": "bAJ8KvYejFOQnoZftQu3qK16snW8evcHtVB6qGekRnA=",
+  "salt": "ksHAGAgrQ0CBtviZ0K/5Ri0gi52X+IWV4X4AHmmVEfo=",
+  "wrapping": "95m6txhF5FzcqkfgpUheDTGjms5y6JtK7bmznPu4WoQ=",
+  "context": "{\"v\":1,\"recipientDeviceId\":\"503d8ee46d581c649966569ae095e270\",\"recipientEncryptionKey\":\"MCowBQYDK2VuAyEA8T/vPvqVmKKiP8dWv2iP6LvX9s+VKLuu87REJojwqzE=\",\"ephemeralKey\":\"MCowBQYDK2VuAyEAGX/CxWfcA+4qrfDthmgdrCTap26DylVYdd075zduUwY=\"}",
+  "plain": "{\"kind\":\"fixture\",\"title\":\"Норка / Room\",\"nested\":{\"url\":\"https://mouse.black/a?x=1\"}}",
+  "box": {
+    "nonce": "KSkpKSkpKSkpKSkp",
+    "ciphertext": "mbO5s4ylJB61CjaOO0OPSUwN6ed9n+Aed1mQvWPBoj+KIMUu3nHGN4H6wzxBwYn8XH+HRIOANbC21497bg1tgr0A/lmKyEI3P2zQ5HtdKiMXP+hWwVlDj1NT4FP3Uz3GEqLspxingz11TyQ="
+  }
+}

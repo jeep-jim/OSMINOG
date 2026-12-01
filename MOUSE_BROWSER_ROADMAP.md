@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Дом Мауса53 опубликован для теста владельцем.** Каналы: Mac52/Windows46/Linux42. ≤8000UTF-8байт.
+01.12.2026 (KRAT). **Самостоятельный Android Home54 в реализации.** Дом Мауса53 опубликован для теста; каналы Mac52/Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,27 +20,19 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
+## В работе54 — самостоятельный Android Home
+
+[Задание54](docs/desktop/2026-12-01-mouse654-android-home.md): ежедневные сайты; адрес/поиск, окна, новая страница как наПК, Норка снизу с той же геометрией; один логотип. Светлая/тёмная/системная темы и инкогнито обязательны. Комнаты/окна/Дом — термины продукта. Пароли сайтов локально по MouseID, тот же пароль аккаунта или настоящая биометрия; отдельный новый master/recovery onboarding отменён. Старые desktop vault сохраняются. Sync и прямой Flash совместимы сПК; переносится фактический desktop matcher/list updates. PWA-модель заложена, магазин позже. Взаимный показ только с согласия владельцев; TURN/file/media relay запрещён.
+
+Новый `desktop/home-android`, Kotlin/Compose/GeckoView, `black.mouse.home`6.0.54/code654/min26; прежний `black.mouse.port` и его per-Mac signer сохранены. Самостоятельная подпись — существующий собственный Android signing bundle. Ветка`mouse/home-android54` от4de05678; freshmain e3197608. UI/identity/vault/sync/filter/Flash и отдельная Android-кнопка сайта реализуются; CI, signed APK и публикация пока не пройдены. Проверки сайта77PASS, desktop vault/account63PASS; это не native Android acceptance. Физический телефон ещё не проверен.
+
 ## Тестовый53 — Дом Мауса
 
-[Задание53](docs/desktop/2026-12-01-mouse653-home-android.md): один экран Port; «Дом Мауса» RU/EN, QR, разрешения, управление. APK с сохранёнными package/подписью выдаёт Mac. Sourcef3960bda/run46591284247 SUCCESS: native14, отказ без изменения полей3/8, Home9/control7, RTC5/4, Mac/Android52→53/profile. Publisher42157dd6/run46592582262 SUCCESS; prerelease464377696. [Public receipt53](docs/desktop/evidence/mouse653-public-downloads.json):10 assets; DMG147195951B/SHA75a7dbd5…b7926, HEAD/Range/GET PASS. Main/feed/сайт и52/51/50/49 сохранены. На Mac требуется «Включить управление в Mouse». TECNO/opticalQR/browser-install/fullAcceptance=false; экран включён и разблокирован. Следующий шаг — тест владельца, затем мобильный браузер. Только Mac+Android; прежние отказы сохранены в задании.
+[Задание53](docs/desktop/2026-12-01-mouse653-home-android.md): один экран Port; «Дом Мауса» RU/EN, QR, разрешения, управление. APK с сохранёнными package/подписью выдаёт Mac. Sourcef3960bda/run46591284247 SUCCESS: native14, отказ без изменения полей3/8, Home9/control7, RTC5/4, Mac/Android52→53/profile. Publisher42157dd6/run46592582262 SUCCESS; prerelease464377696. [Public receipt53](docs/desktop/evidence/mouse653-public-downloads.json):10 assets; DMG147195951B/SHA75a7dbd5…b7926, HEAD/Range/GET PASS. Main/feed/сайт и52/51/50/49 сохранены. На Mac требуется «Включить управление в Mouse». TECNO/opticalQR/browser-install/fullAcceptance=false; экран включён и разблокирован. Тест владельца ожидается после ограничения Android; самостоятельный Дом54 развивается параллельно. Только Mac+Android; прежние отказы сохранены в задании.
 
-## Опубликованный52
+## Предыдущие52–49
 
-[Задание52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md): неподвижная настройка Port; фокус/прокрутка/раскрытие сохранены. Sourceca1a125d/run46578026737 SUCCESS; UI38/11циклов/0px, native16/10, RTC4/5, actual51→52/profile. Publisherrun46579603227 SUCCESS; release464303008. [Full public receipt52](docs/desktop/evidence/mouse652-public-downloads.json):146938734B/SHA25656892cc6…aa48bca4; HEAD/Range/GET PASS. Старые пакеты сохранены. Предыдущий RTC timeout и physicalPhone/fullAcceptance/freshPublisherInstall=false описаны в задании.
-
-## Опубликованный51 — управление Android
-
-[Задание51](docs/desktop/2026-12-01-mouse651-port-control-route.md): «Подключить управление» ведёт кscrcpy; companion явно требует включённый экран, исправлены диагностика/доступ кQR при stale saved phone. Sourcef5654127/run46570426243 SUCCESS; publishere0ae38d1/run46573148370 SUCCESS, release464266736/feed0167930d. [Full public receipt51](docs/desktop/evidence/mouse651-public-downloads.json). Причина отказа физическогоUSB/TECNO не установлена; прежние отказы и ограничения сохранены.
-
-## Предыдущий50
-
-[Задание50](docs/desktop/2026-12-01-mouse650-port-connection.md), [доставка](docs/desktop/evidence/mouse650-public-downloads.json). Исходный publisher failure сохранён; полная выдача проверена отдельно.
-
-## Опубликованный49 — только Mac
-
-[Задание49](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy5.0.1, USB/Wi-Fi, встроенная плитка, ввод/гашение, WebRTC без перекодирования H.264. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md): системный iPhone Mirroring; межприложенческого ввода через ReplayKit нет.
-
-[Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md). Пакеты49/50 и прежние physical/fullAcceptance=false сохранены.
+[52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md), [51](docs/desktop/2026-12-01-mouse651-port-control-route.md), [50](docs/desktop/2026-12-01-mouse650-port-connection.md), [49](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy/companion/Port. Exact source/run, прежние отказы, public receipts и физические ограничения сохранены в заданиях. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md). [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Предыдущие выпуски
 

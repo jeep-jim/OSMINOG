@@ -42,6 +42,7 @@ const MESSAGES = Object.freeze({
   MOUSE_PASSWORD_NOT_FOUND: 'Сохранённый пароль не найден.',
   MOUSE_PASSWORD_DISABLED: 'Эта функция отключена в настройках хранилища.',
   MOUSE_PASSWORD_SYSTEM: 'Системное подтверждение недоступно. Используйте главный пароль хранилища.',
+  MOUSE_PASSWORD_ACCOUNT: 'Используйте пароль своего Mouse ID. Прежние записи можно связать с ним после подтверждения старого доступа.',
   MOUSE_PASSWORD_LEGACY: 'Не удалось открыть прежние импортированные пароли. Разблокируйте системную связку ключей; исходный файл не изменён.'
 });
 function fail(code) { return Object.assign(new Error(MESSAGES[code] || MESSAGES.MOUSE_PASSWORD_IO), {code: Object.hasOwn(MESSAGES, code) ? code : 'MOUSE_PASSWORD_IO'}); }
@@ -125,9 +126,11 @@ function openBox(key, box, aad) {
   } finally { iv.fill(0); tag.fill(0); encrypted.fill(0); first?.fill(0); }
 }
 function wrapAAD(doc, purpose) { return JSON.stringify(['MousePasswordVault', 1, doc.profile, doc.id, purpose]); }
-function payloadAAD(doc) { return JSON.stringify(['MousePasswordVaultPayload', 1, doc.profile, doc.id, doc.master, doc.recovery, doc.system]); }
-function validateEnvelope(doc, profile) {
-  if (!shape(doc, ['schema', 'id', 'profile', 'master', 'recovery', 'system', 'payload']) || doc.schema !== 1
+function payloadAAD(doc) { return JSON.stringify(['MousePasswordVaultPayload', 1, doc.profile, doc.id, doc.master, doc.recovery, doc.system, ...(doc.accountId === undefined ? [] : [doc.accountId])]); }
+function validAccountId(value) { return Number.isSafeInteger(value) && value >= 1 && value <= 999999999999999; }
+function validateEnvelope(doc, profile, accountId) {
+  if (!shape(doc, ['schema', 'id', 'profile', 'master', 'recovery', 'system', 'payload', ...(doc?.accountId === undefined ? [] : ['accountId'])]) || doc.schema !== 1
+    || doc.accountId !== undefined && (!validAccountId(doc.accountId) || doc.accountId !== accountId)
     || !UUID.test(doc.id) || doc.profile !== profile
     || !shape(doc.master, ['kdf', 'N', 'r', 'p', 'salt', 'box']) || doc.master.kdf !== 'scrypt'
     || doc.master.N !== SCRYPT.N || doc.master.r !== SCRYPT.r || doc.master.p !== SCRYPT.p
@@ -156,14 +159,15 @@ function encodeData(doc, key, value) {
 }
 
 class PasswordVault {
-  #file; #safeStorage; #profile; #fs; #auth; #isAllowed; #now; #setTimer; #clearTimer; #onChange;
+  #file; #safeStorage; #profile; #fs; #auth; #isAllowed; #now; #setTimer; #clearTimer; #onChange; #accountId; #accountBound = false;
   #generation = 0; #pending = 0; #queue = Promise.resolve(); #key = null; #vaultId = null; #grant = null; #timer = null; #expiresAt = 0;
   #initialized = false; #configured = false; #legacy = false; #disposed = false; #count = 0; #ack = false;
   #settings = {...DEFAULT_SETTINGS}; #system = null; #systemStatus = {available: false, touchIdAvailable: false, reason: 'MOUSE_LOCAL_AUTH_UNAVAILABLE'};
-  constructor({file, legacyFile, safeStorage, localAuth, namespace = path.dirname(file || ''), isAllowed = () => true,
+  constructor({file, legacyFile, safeStorage, localAuth, namespace = path.dirname(file || ''), accountId = null, isAllowed = () => true,
     onChange = () => {}, now = Date.now, fsImpl = fs, setTimer = setTimeout, clearTimer = clearTimeout} = {}) {
     if (typeof file !== 'string' || !path.isAbsolute(file) || file.includes('\0') || !namespace || typeof namespace !== 'string'
-      || legacyFile && path.resolve(legacyFile) !== path.resolve(file)) throw fail('MOUSE_PASSWORD_INPUT');
+      || legacyFile && path.resolve(legacyFile) !== path.resolve(file) || accountId !== null && !validAccountId(accountId)) throw fail('MOUSE_PASSWORD_INPUT');
+    this.#accountId = accountId;
     this.#file = path.resolve(file); this.#profile = hash(namespace); this.#safeStorage = safeStorage;
     this.#fs = fsImpl; this.#isAllowed = isAllowed; this.#now = now; this.#onChange = onChange; this.#setTimer = setTimer; this.#clearTimer = clearTimer;
     this.#auth = localAuth || new LocalAuth({namespace, isAllowed});
@@ -195,6 +199,8 @@ class PasswordVault {
     if (this.#key && (this.#now() >= this.#expiresAt || !this.#isAllowed())) this.lock('expired');
     const available = !this.#disposed && this.#isAllowed();
     return {available, configured: this.#configured, legacy: this.#legacy, unlocked: available && !!this.#key,
+      accountId: this.#accountId, accountBound: this.#accountBound,
+      migrationRequired: this.#accountId !== null && (this.#configured || this.#legacy) && !this.#accountBound,
       count: available && this.#key ? this.#count : 0, recoveryAcknowledged: this.#ack,
       settings: {...this.#settings}, expiresAt: available && this.#key ? this.#expiresAt : null,
       systemAvailable: available && this.#systemStatus.available === true,
@@ -212,6 +218,7 @@ class PasswordVault {
       const read = await this.#read(); this.#guard(ticket);
       read.legacyBytes?.fill(0);
       this.#configured = read.kind === 'vault'; this.#legacy = read.kind === 'legacy'; this.#system = read.doc?.system || null;
+      this.#accountBound = this.#accountId !== null && read.doc?.accountId === this.#accountId;
       this.#systemStatus = await this.#auth.status(); this.#guard(ticket);
       this.#initialized = true; return this.state();
     });
@@ -226,6 +233,7 @@ class PasswordVault {
     const copy = Buffer.from(key);
     this.#key?.fill(0); this.#key = copy; this.#vaultId = doc.id; this.#grant = null;
     this.#configured = true; this.#legacy = false; this.#initialized = true; this.#system = doc.system;
+    this.#accountBound = this.#accountId !== null && doc.accountId === this.#accountId;
     this.#count = data.entries.length; this.#settings = {...data.settings}; this.#ack = data.recoveryAcknowledged;
     this.#expiresAt = this.#now() + data.settings.autoLockMinutes * 60000;
     if (this.#timer !== null) this.#clearTimer(this.#timer);
@@ -243,7 +251,7 @@ class PasswordVault {
       if (content.subarray(0, LEGACY_MAGIC.length).equals(LEGACY_MAGIC)) return {kind: 'legacy', hash: digest, legacyBytes: Buffer.from(content.subarray(LEGACY_MAGIC.length))};
       if (!content.subarray(0, MAGIC.length).equals(MAGIC)) throw fail('MOUSE_PASSWORD_FORMAT');
       let doc; try { doc = JSON.parse(content.subarray(MAGIC.length).toString('utf8')); } catch { throw fail('MOUSE_PASSWORD_FORMAT'); }
-      return {kind: 'vault', hash: digest, doc: validateEnvelope(doc, this.#profile)};
+      return {kind: 'vault', hash: digest, doc: validateEnvelope(doc, this.#profile, this.#accountId)};
     } catch (error) { if (error.code === 'ENOENT') return {kind: 'missing', hash: null}; throw normalized(error); }
     finally { bytes?.fill(0); await handle?.close().catch(() => {}); }
   }
@@ -289,7 +297,8 @@ class PasswordVault {
       } else {
         if (auth?.method !== undefined && !['master', 'password'].includes(auth.method)) throw fail('MOUSE_PASSWORD_INPUT');
         salt = b64(read.doc.master.salt, 32);
-        wrapping = await masterKey(auth?.password, salt); this.#guard(ticket);
+        const password = read.doc.accountId !== undefined && typeof auth?.password === 'string' ? auth.password.normalize('NFC') : auth?.password;
+        wrapping = await masterKey(password, salt); this.#guard(ticket);
       }
       try { key = openBox(wrapping, read.doc.master.box, wrapAAD(read.doc, 'master')); }
       catch { throw fail('MOUSE_PASSWORD_AUTH'); }
@@ -309,13 +318,14 @@ class PasswordVault {
       return recoveryCode;
     } finally { secret.fill(0); salt.fill(0); wrapping?.fill(0); }
   }
-  async #newEnvelope(password, data, ticket, id = randomUUID()) {
+  async #newEnvelope(password, data, ticket, id = randomUUID(), accountId = null) {
     const salt = randomBytes(32), key = randomBytes(32); let wrapping;
     try {
       wrapping = await masterKey(password, salt); this.#guard(ticket);
       const doc = {schema: 1, id, profile: this.#profile, master: null, recovery: null, system: null, payload: null};
       doc.master = {kdf: 'scrypt', N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p, salt: salt.toString('base64'), box: seal(wrapping, key, wrapAAD(doc, 'master'))};
-      data.recoveryAcknowledged = false;
+      if (accountId !== null) doc.accountId = accountId;
+      data.recoveryAcknowledged = accountId !== null;
       const recoveryCode = this.#newRecovery(doc, key); encodeData(doc, key, data);
       return {doc, key, recoveryCode};
     } catch (error) { key.fill(0); throw error; }
@@ -323,6 +333,7 @@ class PasswordVault {
   }
   configure({password} = {}) {
     return this.#run(async ticket => {
+      if (this.#accountId !== null) throw fail('MOUSE_PASSWORD_ACCOUNT');
       const read = await this.#read(); this.#guard(ticket);
       let rows = [], created;
       try {
@@ -343,6 +354,53 @@ class PasswordVault {
         this.#adopt(created.doc, created.key, data); this.#notify();
         return {state: this.state(), recoveryCode: created.recoveryCode};
       } finally { read.legacyBytes?.fill(0); clearSecrets(rows); created?.key.fill(0); }
+    });
+  }
+  /** Native callers supply a freshly server-verified Mouse ID password.
+   * An existing vault still requires its old password or genuine OS auth.
+   * The account binding is authenticated as part of the encrypted payload. */
+  configureAccount({accountId, password, auth} = {}) {
+    return this.#run(async ticket => {
+      if (!validAccountId(accountId) || accountId !== this.#accountId) throw fail('MOUSE_PASSWORD_ACCOUNT');
+      const normalizedPassword = typeof password === 'string' ? password.normalize('NFC') : password;
+      passwordBytes(normalizedPassword).fill(0);
+      const read = await this.#read(); this.#guard(ticket);
+      let unlocked, rows = [], data, created, salt, wrapping, previousSystem;
+      try {
+        if (read.kind === 'vault') {
+          unlocked = await this.#authenticated(read, auth || {password: normalizedPassword}, ticket); this.#guard(ticket);
+          data = unlocked.data;
+          if (read.doc.accountId === accountId && auth === undefined) {
+            this.#adopt(read.doc, unlocked.key, data); this.#notify(); return {state: this.state()};
+          }
+          // Preserve the data key, IDs, entries and settings. Re-encrypting the
+          // payload authenticates the new wrapper and account binding together.
+          salt = randomBytes(32); wrapping = await masterKey(normalizedPassword, salt); this.#guard(ticket);
+          previousSystem = read.doc.system;
+          read.doc.accountId = accountId; read.doc.system = null;
+          read.doc.master = {kdf: 'scrypt', N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p, salt: salt.toString('base64'), box: seal(wrapping, unlocked.key, wrapAAD(read.doc, 'master'))};
+          data.recoveryAcknowledged = true; encodeData(read.doc, unlocked.key, data);
+          await this.#write(read.doc, read.hash, ticket); this.#guard(ticket); this.#adopt(read.doc, unlocked.key, data);
+        } else {
+          if (read.kind === 'legacy') {
+            try {
+              if (!this.#safeStorage?.isEncryptionAvailable?.()) throw Error();
+              const old = JSON.parse(this.#safeStorage.decryptString(read.legacyBytes));
+              if (old?.schema !== 1) throw Error();
+              rows = old.entries; validateRows(rows, true); for (const row of rows) row.updatedAt = row.createdAt;
+            } catch { throw fail('MOUSE_PASSWORD_LEGACY'); }
+          }
+          data = {schema: 1, settings: {...DEFAULT_SETTINGS}, recoveryAcknowledged: true, entries: rows};
+          created = await this.#newEnvelope(normalizedPassword, data, ticket, randomUUID(), accountId); this.#guard(ticket);
+          await this.#write(created.doc, read.hash, ticket); this.#guard(ticket); this.#adopt(created.doc, created.key, data);
+        }
+        this.#notify();
+        if (previousSystem) { try { await this.#auth.remove(previousSystem.keyId); } catch {} }
+        this.#guard(ticket); return {state: this.state()};
+      } finally {
+        read.legacyBytes?.fill(0); clearSecrets(data?.entries); clearSecrets(rows);
+        unlocked?.key.fill(0); unlocked?.wrapping.fill(0); created?.key.fill(0); salt?.fill(0); wrapping?.fill(0);
+      }
     });
   }
   unlock(auth = {}) {
@@ -505,6 +563,7 @@ class PasswordVault {
     return this.#run(async ticket => {
       const read = await this.#read(); this.#guard(ticket);
       if (read.kind !== 'vault') { read.legacyBytes?.fill(0); throw fail('MOUSE_PASSWORD_UNCONFIGURED'); }
+      if (read.doc.accountId !== undefined) throw fail('MOUSE_PASSWORD_ACCOUNT');
       let unlocked, data, recoveryWrapping, recoverySalt, previousKey, created;
       try {
         if (auth.recoveryCode !== undefined) {
@@ -524,6 +583,7 @@ class PasswordVault {
     return this.#run(async ticket => {
       const read = await this.#read(); this.#guard(ticket); let unlocked, key;
       try {
+        if (read.doc?.accountId !== undefined) throw fail('MOUSE_PASSWORD_ACCOUNT');
         unlocked = await this.#authenticated(read, auth, ticket); this.#guard(ticket); key = randomBytes(32);
         read.doc.master.box = seal(unlocked.wrapping, key, wrapAAD(read.doc, 'master'));
         const recoveryCode = this.#newRecovery(read.doc, key); unlocked.data.recoveryAcknowledged = false;
