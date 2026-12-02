@@ -1,3 +1,4 @@
+# Read-only diagnosis for published Windows56 release466708374 and Mac56 release466642216.
 name: Mouse56 website — read-only synchronization diagnosis
 on:
   push:
