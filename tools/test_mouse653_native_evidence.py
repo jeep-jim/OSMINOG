@@ -84,6 +84,33 @@ class NativeEvidenceTests(unittest.TestCase):
                 NATIVE.native_evidence(root)
             self.assertFalse((root / 'emulator-running.log').exists())
 
+    def test_passive_network_snapshot_uses_existing_peer_response_and_enters_hashed_inventory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            value = {'schema': 1, 'pid': 71, 'scope': 'owned-emulator-peer-listeners',
+                     'servers': [{'kind': 'tcp', 'connections': 0}], 'sockets': [], 'events': []}
+            peer = mock.Mock(network_diagnostics=value)
+            peer.proc.pid = 71
+            receipt = NATIVE.save_peer_network_diagnostics(peer, root, False)
+            peer.call.assert_not_called()
+            self.assertEqual(receipt, {'file': 'native-peer-network.json', 'peerPid': 71, 'finalStateReadSucceeded': False})
+            self.assertEqual(json.loads((root / receipt['file']).read_text()), value)
+            (root / 'emulator.log').write_bytes(b'owned emulator log')
+            evidence = next(item for item in NATIVE.native_evidence(root) if item['file'] == receipt['file'])
+            self.assertEqual(evidence['sha256'], NATIVE.sha(root / receipt['file']))
+
+    def test_network_diagnostic_wrong_process_and_excessive_storage_are_not_persisted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            original = {'schema': 1, 'pid': 71, 'scope': 'owned-emulator-peer-listeners', 'servers': [], 'sockets': [], 'events': []}
+            for changed in ({'pid': 72}, {'scope': 'other'}, {'events': [{}] * 129},
+                            {'sockets': [{}] * 33}, {'servers': [{}] * 17}, {'oversize': 'x' * 131072}):
+                peer = mock.Mock(network_diagnostics={**original, **changed}); peer.proc.pid = 71
+                with self.assertRaises(ValueError):
+                    NATIVE.save_peer_network_diagnostics(peer, root, True)
+                self.assertFalse((root / 'native-peer-network.json').exists())
+                peer.call.assert_not_called()
+
 
 class NativeHomeOnboardingTests(unittest.TestCase):
     def test_reviewed_pair_link_decodes_html_entities_and_rejects_ambiguity(self):

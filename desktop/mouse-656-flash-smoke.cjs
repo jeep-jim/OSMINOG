@@ -106,12 +106,36 @@ function clickTargetReadback(selector,hitTest){
 }
 function nativeClickPoint(dom,native,inset=16){
  const finite=value=>Number.isFinite(value),rect=r=>r&&['x','y','width','height'].every(key=>finite(r[key]))&&r.width>0&&r.height>0;
- if(!dom?.ready||!dom.viewport||!finite(dom.viewport.width)||!finite(dom.viewport.height)||!dom.target?.connected||dom.target.disabled||!dom.documentFocused||dom.hidden||!native?.owned||!native.visible||!native.surfaceVisible||!native.surfaceAttached||!native.focused||!native.contentsFocused||native.minimized||!rect(native.contentBounds)||!rect(native.surfaceBounds)||!finite(native.zoom)||native.zoom<=0||!finite(dom.x)||!finite(dom.y))return{ready:false,reason:'owned target/focus unavailable'};
+ if(!dom?.ready||!dom.viewport||!finite(dom.viewport.width)||!finite(dom.viewport.height)||!dom.target?.connected||dom.target.disabled||!dom.documentFocused||dom.hidden||!native?.owned||native.appActive===false||!native.visible||!native.surfaceVisible||!native.surfaceAttached||!native.focused||!native.contentsFocused||native.minimized||!rect(native.contentBounds)||!rect(native.surfaceBounds)||!finite(native.zoom)||native.zoom<=0||!finite(dom.x)||!finite(dom.y))return{ready:false,reason:'owned target/focus unavailable'};
  const surface=native.surfaceBounds,content=native.contentBounds,point={x:Math.round(content.x+surface.x+dom.x*native.zoom),y:Math.round(content.y+surface.y+dom.y*native.zoom)};
  const inside=(r,p,padding)=>p.x>=r.x+padding&&p.y>=r.y+padding&&p.x<r.x+r.width-padding&&p.y<r.y+r.height-padding;
  if(Math.abs(dom.viewport.width*native.zoom-surface.width)>1||Math.abs(dom.viewport.height*native.zoom-surface.height)>1)return{ready:false,point,reason:'native/DOM viewport differs'};
  if(!inside({x:content.x+surface.x,y:content.y+surface.y,width:surface.width,height:surface.height},point,inset)||!inside(content,point,inset))return{ready:false,point,reason:'target reaches native content edge'};
  return{ready:true,point,inset};
+}
+async function focusOwnedWindow({app,window,contents,ownedWindows,platform,until}){
+ const ownedWindowFocused=ownedWindows.some(value=>value&&!value.isDestroyed()&&value.isFocused()),appActive=platform==='darwin'?app.isActive():null;
+ const requestedActivation=platform==='darwin'?!appActive:!ownedWindowFocused;
+ // Re-activating the already active application can queue its ordinary
+ // activate/show-main handler after the peer window has reported focus.
+ if(requestedActivation){app.focus({steal:true});if(platform==='darwin')await until(()=>app.isActive(),'656 application activation');}
+ window.show();window.focus();contents.focus();
+ await until(()=>window.isFocused()&&contents.isFocused()&&(platform!=='darwin'||app.isActive()),'656 native focus');
+ return{ownedWindowFocused,appActive,requestedActivation};
+}
+function stableClickPreparation(first,second,inset=16){
+ const shape=native=>JSON.stringify([native?.appActive,native?.windowBounds,native?.contentBounds,native?.surfaceBounds,native?.offset,native?.zoom,native?.surfaceKind]);
+ const target=value=>JSON.stringify([value.dom.x,value.dom.y,value.dom.viewport,value.dom.scroll,value.dom.target]);
+ if(!Number.isFinite(first?.dom?.animationFrame)||!Number.isFinite(second?.dom?.animationFrame)||second.dom.animationFrame<=first.dom.animationFrame)return false;
+ for(const value of [first,second])if(!nativeClickPoint(value.dom,value.beforeNative,inset).ready||!nativeClickPoint(value.dom,value.native,inset).ready||shape(value.beforeNative)!==shape(value.native))return false;
+ return shape(first.native)===shape(second.native)&&target(first)===target(second);
+}
+function observeOwnedFocus({app,windows,platform,events,now=Date.now}){
+ const owned=[...new Set(windows.filter(value=>value&&!value.isDestroyed()))],listeners=[];
+ const record=(type,window=null)=>{if(events.length>=32)return;events.push({type,at:now(),windowId:window?.id??null,appActive:platform==='darwin'?app.isActive():null,windows:owned.map(value=>({id:value.id,destroyed:value.isDestroyed(),focused:!value.isDestroyed()&&value.isFocused(),visible:!value.isDestroyed()&&value.isVisible()}))});};
+ const activate=()=>record('app-activate');app.on('activate',activate);listeners.push([app,'activate',activate]);
+ for(const window of owned)for(const type of ['focus','blur']){const callback=()=>record('window-'+type,window);window.on(type,callback);listeners.push([window,type,callback]);}
+ record('before-preparation');return()=>{for(const [emitter,type,callback]of listeners)emitter.removeListener(type,callback);};
 }
 function observeClickTarget(selector,ticket){
  const expected=document.querySelector(selector),capture=event=>{
@@ -139,14 +163,18 @@ async function run(ctx){
  const execute=(contents,source)=>bounded(contents.executeJavaScript(source),12000,'656 renderer readback');
  const hostJS=source=>execute(flashService.window.webContents,source),peerJS=source=>execute(peer.window.webContents,source);
  const shellReady=async()=>{try{return await fixture.js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest');}catch{return false;}};
- async function focus(window,contents){app.focus({steal:true});window.show();window.focus();contents.focus();await fixture.until(()=>window.isFocused()&&contents.isFocused(),'656 native focus');}
+ const ownedWindows=()=>[win,peer?.window?.parentWindow||peer?.window].filter(Boolean);
+ async function focus(window,contents,deadline=Math.min(fixture.deadline,performance.now()+10000)){
+  const until=(predicate,label)=>{const left=deadline-performance.now();if(left<=0)throw Error('656 focus preparation deadline exhausted');return fixture.until(()=>performance.now()<deadline&&predicate(),label,left);};
+  return focusOwnedWindow({app,window,contents,ownedWindows:ownedWindows(),platform:process.platform,until});
+ }
  async function click(selector,{service=null}={}){
   const window=service?.window?.parentWindow||service?.window||win,contents=service?.window?.webContents||win.webContents,ticket=randomBytes(8).toString('hex');
-  const row={selector,action:'click',pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',webContentsId:contents.id,windowId:window.id,surface:service===flashService?'main-flash':service===peer?'peer-flash':'main-shell',startedAt:Date.now(),events:[],pointerEvents:[],nativeMouseEvents:[]};facts.nativeInputs.push(row);
+  const row={selector,action:'click',pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',webContentsId:contents.id,windowId:window.id,surface:service===flashService?'main-flash':service===peer?'peer-flash':'main-shell',startedAt:Date.now(),events:[],pointerEvents:[],nativeMouseEvents:[],focusEvents:[]};facts.nativeInputs.push(row);
   const issue=error=>({name:String(error?.name||'Error').slice(0,80),message:String(error?.message||error).slice(0,300)}),remaining=()=>Math.max(0,fixture.deadline-performance.now());
   function nativeState(){
    try{const contentBounds=window.getContentBounds(),offset=service?.window?.view?.getBounds()||{x:0,y:0},owned=service?service.window?.webContents===contents&&(service.window.parentWindow||service.window)===window:window===win&&win.webContents===contents;
-    return{at:Date.now(),owned:!!owned&&!window.isDestroyed()&&!contents.isDestroyed(),visible:window.isVisible(),surfaceKind:service?.window?.view?'native-view':'window-content',surfaceVisible:service?.window?.view?service.window.view.getVisible():window.isVisible(),surfaceAttached:service?.window?.view?window.contentView.children.includes(service.window.view):owned,focused:window.isFocused(),contentsFocused:contents.isFocused(),minimized:window.isMinimized(),windowBounds:window.getBounds(),contentBounds,offset,surfaceBounds:{x:offset.x,y:offset.y,width:offset.width??contentBounds.width,height:offset.height??contentBounds.height},zoom:contents.getZoomFactor()};
+    return{at:Date.now(),appActive:process.platform==='darwin'?app.isActive():null,owned:!!owned&&!window.isDestroyed()&&!contents.isDestroyed(),visible:window.isVisible(),surfaceKind:service?.window?.view?'native-view':'window-content',surfaceVisible:service?.window?.view?service.window.view.getVisible():window.isVisible(),surfaceAttached:service?.window?.view?window.contentView.children.includes(service.window.view):owned,focused:window.isFocused(),contentsFocused:contents.isFocused(),minimized:window.isMinimized(),windowBounds:window.getBounds(),contentBounds,offset,surfaceBounds:{x:offset.x,y:offset.y,width:offset.width??contentBounds.width,height:offset.height??contentBounds.height},zoom:contents.getZoomFactor()};
    }catch(error){return{error:issue(error)};}
   }
   const script='('+clickTargetReadback.toString()+')('+JSON.stringify(selector)+',('+nativeHitTarget.toString()+'))';
@@ -171,17 +199,20 @@ async function run(ctx){
    }catch(error){return{error:issue(error)};}
   }
   const observe=(event,...args)=>{const message=[event,...args].map(value=>typeof value==='string'?value:value?.message).find(value=>value?.startsWith('MOUSE_656_INPUT ')||value?.startsWith('MOUSE_656_POINTER '));if(!message)return;try{const value=JSON.parse(message.slice(message.indexOf(' ')+1));if(value.ticket===ticket){const target=message.startsWith('MOUSE_656_INPUT ')?row.events:row.pointerEvents;if(target.length<32)target.push(value);}}catch{}};
-  const mouseListeners=[];
+  const mouseListeners=[],stopFocusObservation=observeOwnedFocus({app,windows:ownedWindows(),platform:process.platform,events:row.focusEvents});
   contents.on('console-message',observe);
   for(const observed of [...new Set([win.webContents,flashService.window?.webContents,peer?.window?.webContents].filter(value=>value&&!value.isDestroyed()))]){
    const listener=(_event,input)=>{if(row.nativeMouseEvents.length<32)row.nativeMouseEvents.push({webContentsId:observed.id,at:Date.now(),type:String(input?.type||'').slice(0,40),x:input?.x??null,y:input?.y??null,button:input?.button??null,clickCount:input?.clickCount??null});};observed.on('before-mouse-event',listener);mouseListeners.push([observed,listener]);
   }
   try{
-   await focus(window,contents);
-   await execute(contents,`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'center',inline:'nearest'});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`);
-   await execute(contents,'('+observeClickTarget.toString()+')('+JSON.stringify(selector)+','+JSON.stringify(ticket)+')');
    const prepareDeadline=Math.min(fixture.deadline,performance.now()+10000);
-   async function prepare(){return fixture.until(async()=>{const native=nativeState(),dom=await read(Math.max(1,prepareDeadline-performance.now())),current=nativeState(),point=nativeClickPoint(dom,current,service?16:0);row.pre={dom,native:current,point,beforeNative:native};return point.ready&&performance.now()<prepareDeadline;},'656 owned focused inset target '+selector,Math.max(0,prepareDeadline-performance.now()));}
+   const prepareRead=source=>{const left=Math.min(remaining(),prepareDeadline-performance.now());if(left<=0)throw Error('656 input preparation deadline exhausted');return bounded(contents.executeJavaScript(source),left,'656 input frame preparation');};
+   row.activation=await focus(window,contents,prepareDeadline);
+   await prepareRead(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'center',inline:'nearest'});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`);
+   await prepareRead('('+observeClickTarget.toString()+')('+JSON.stringify(selector)+','+JSON.stringify(ticket)+')');
+   const frameScript='new Promise(resolve=>requestAnimationFrame(animationFrame=>resolve({...('+script+'),animationFrame})))';
+   async function frameRead(){const beforeNative=nativeState(),dom=await prepareRead(frameScript);return{beforeNative,dom,native:nativeState()};}
+   async function prepare(){return fixture.until(async()=>{const first=await frameRead(),second=await frameRead(),point=nativeClickPoint(second.dom,second.native,service?16:0),stable=stableClickPreparation(first,second,service?16:0);row.pre={...second,point};row.preparation={first,second,stable};return stable&&point.ready&&performance.now()<prepareDeadline;},'656 stable owned focused inset target '+selector,Math.max(0,prepareDeadline-performance.now()));}
    await prepare();if(selector==='#confirm-code'&&service===peer)row.presentationBefore=row.pre;row.preCapture=await cropTarget('before',Math.min(4500,prepareDeadline-performance.now()));if(row.preCapture)await prepare();
    const prepared=row.pre;Object.assign(row,{point:prepared.point.point,clientPoint:{x:prepared.dom.x,y:prepared.dom.y},contentBounds:prepared.native.contentBounds,offset:prepared.native.offset,zoom:prepared.native.zoom,at:Date.now()});
    row.posted=await native.testClick(row.point.x,row.point.y);assert.equal(row.posted,true);
@@ -189,6 +220,7 @@ async function run(ctx){
    row.observedAt=Date.now();row.after=await after();return row;
   }catch(error){row.error=issue(error);row.after=await after();row.failureCapture=await cropTarget('failure');try{await save();}catch(saved){row.diagnosticSaveError=issue(saved);}throw error;}
   finally{
+   stopFocusObservation();
    for(const [observed,listener]of mouseListeners)observed.removeListener('before-mouse-event',listener);
    try{if(!contents.isDestroyed()&&remaining()>0)await bounded(contents.executeJavaScript('globalThis.__mouse656ClickObservers?.get('+JSON.stringify(ticket)+')?.()'),Math.min(500,remaining()),'656 remove passive pointer observer');}catch{}
    contents.removeListener('console-message',observe);
@@ -370,4 +402,4 @@ async function run(ctx){
  console.log(MARKER);console.log('MOUSE_SMOKE_EXIT_REQUESTED '+JSON.stringify({pid:process.pid,code:0,mode:'--mouse-656-flash-smoke'}));app.exit(0);
 }
 module.exports=run;module.exports.hiddenPaneState=hiddenPaneState;module.exports.assertUnissuedCaptureGrant=assertUnissuedCaptureGrant;module.exports.constants={VERSION,REPORT,MARKER};
-Object.assign(module.exports,{appendPixelObservation,pixelObservationBudget,shellPixelGeometry,pagePixelGeometry,nativePixelGeometry,sourceGeometryConsistent,peerPixelObservation,clickTargetReadback,nativeClickPoint,observeClickTarget});
+Object.assign(module.exports,{appendPixelObservation,pixelObservationBudget,shellPixelGeometry,pagePixelGeometry,nativePixelGeometry,sourceGeometryConsistent,peerPixelObservation,clickTargetReadback,nativeClickPoint,focusOwnedWindow,stableClickPreparation,observeOwnedFocus,observeClickTarget});

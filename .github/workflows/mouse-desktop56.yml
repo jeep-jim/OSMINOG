@@ -139,7 +139,7 @@ jobs:
         python3 tools/mouse653-baseline-apk.py "$RUNNER_TEMP/mouse52-android.zip" "$RUNNER_TEMP/mouse52-android"
     - name: Prepare the independently pinned scrcpy server
       run: |
-        node --test tools/mouse649-scrcpy-native.test.cjs
+        node --test tools/mouse649-scrcpy-native.test.cjs tools/mouse649-android-peer.test.cjs
         python3 -m unittest discover -s tools -p test_mouse653_native_evidence.py -v
         python3 - <<'PY'
         import hashlib, json, os, time
@@ -260,7 +260,7 @@ jobs:
     - name: Core contracts and desktop56 retained regression tests
       run: |-
         npm test
-        node ../tools/mouse-unit-tests.cjs mouse-port*.test.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs mouse-656-flash-smoke.test.cjs mouse-passwords-ui.test.cjs
+        node ../tools/mouse-unit-tests.cjs mouse-port*.test.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs mouse-656-flash-smoke.test.cjs mouse-passwords-ui.test.cjs
         python3 -m unittest discover -s ../tools -p test_mouse655_macos_upgrade.py -v
         node --test ../tools/mouse655-macos-update-button.test.cjs
 

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {hiddenPaneState,assertUnissuedCaptureGrant,appendPixelObservation,pixelObservationBudget,sourceGeometryConsistent,peerPixelObservation,clickTargetReadback,nativeClickPoint,observeClickTarget}=require('./mouse-656-flash-smoke.cjs');
+const {hiddenPaneState,assertUnissuedCaptureGrant,appendPixelObservation,pixelObservationBudget,sourceGeometryConsistent,peerPixelObservation,clickTargetReadback,nativeClickPoint,focusOwnedWindow,stableClickPreparation,observeOwnedFocus,observeClickTarget}=require('./mouse-656-flash-smoke.cjs');
 function fixture({clipped=false,laidOut=false}={}){
  const view={getBounds:()=>({x:0,y:0,width:1000,height:800}),getVisible:()=>false,webContents:{id:23,isDestroyed:()=>false}};
  const clip=clipped?{children:[view],getBounds:()=>({x:30,y:74,width:500,height:560}),getVisible:()=>false}:null;
@@ -87,4 +87,39 @@ test('serialized target and passive event diagnostics exclude input values and p
  assert.equal(messages.filter(message=>message.startsWith('MOUSE_656_INPUT ')).length,1);assert.equal(messages.filter(message=>message.startsWith('MOUSE_656_POINTER ')).length,4);
  const click=JSON.parse(messages.at(-1).slice('MOUSE_656_INPUT '.length));assert.equal(click.type,'click');assert.equal(click.trusted,true);assert.equal(click.matches,true);assert.doesNotMatch(messages.join(''),/secret invitation|"value"/);
  vm.runInContext('globalThis.__mouse656ClickObservers.get("owned-ticket")()',context);assert.equal(listeners.size,0);
+});
+function focusFixture(active=true){
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{EventEmitter}=require('node:events'),app=new EventEmitter(),windows=[],pending=[],events=[];let requests=0;
+ function make(id){const window=new EventEmitter();Object.assign(window,{id,visible:true,focused:false,contentFocused:false,isDestroyed:()=>false,isMinimized:()=>false,isVisible(){return this.visible;},restore(){this.visible=true;},show(){this.visible=true;this.focus();},focus(){for(const other of windows)if(other!==this&&other.focused){other.focused=false;other.contentFocused=false;other.emit('blur');}if(!this.focused){this.focused=true;this.emit('focus');}events.push('focus-'+id);},isFocused(){return this.focused;}});window.webContents={focus(){window.contentFocused=true;},isFocused:()=>window.focused&&window.contentFocused};windows.push(window);return window;}
+ const win=make(1),peer=make(2);win.focus();app.isActive=()=>active;app.focus=()=>{requests++;pending.push(()=>{active=true;events.push('activate');app.emit('activate');});};
+ const until=async predicate=>{if(predicate())return true;assert.ok(pending.length,'Only the controlled pending activation can satisfy this wait');pending.shift()();assert.equal(predicate(),true);return true;};
+ const source=fs.readFileSync(path.join(__dirname,'mouse-main.cjs'),'utf8'),start=source.indexOf('function show(){'),end=source.indexOf('\nfunction trusted(',start),registration=source.split('\n').find(line=>line==="app.on('second-instance',show);app.on('activate',show);");assert.ok(start>=0&&end>start&&registration);
+ vm.runInNewContext(source.slice(start,end)+'\n'+registration,{app,win,welcomeWindow:null,accountProfileLocked:false});
+ return{app,win,peer,windows,pending,events,until,requests:()=>requests,options:{app,window:peer,contents:peer.webContents,ownedWindows:windows,platform:'darwin',until}};
+}
+test('actual main activate handler can revoke first-true peer focus; active-app preparation does not enqueue that redundant activation',async()=>{
+ const old=focusFixture();
+ // Exact Source9 helper sequence, whose deferred-notification reproduction
+ // is distinct from an unproven explanation of the native Source9 failure.
+ async function previousFocus(window,contents){old.app.focus({steal:true});window.show();window.focus();contents.focus();await old.until(()=>window.isFocused()&&contents.isFocused(),'656 native focus');}
+ await previousFocus(old.peer,old.peer.webContents);assert.equal(old.peer.isFocused(),true);assert.equal(old.pending.length,1);old.pending.shift()();assert.equal(old.win.isFocused(),true);assert.equal(old.peer.isFocused(),false);
+ const current=focusFixture(),result=await focusOwnedWindow(current.options);assert.equal(result.appActive,true);assert.equal(result.requestedActivation,false);assert.equal(current.requests(),0);assert.equal(current.pending.length,0);assert.equal(current.peer.isFocused(),true);assert.equal(current.peer.webContents.isFocused(),true);
+ const inactive=focusFixture(false),activated=await focusOwnedWindow(inactive.options);assert.equal(activated.requestedActivation,true);assert.equal(inactive.requests(),1);assert.equal(inactive.pending.length,0);assert.ok(inactive.events.indexOf('activate')<inactive.events.indexOf('focus-2'));assert.equal(inactive.peer.isFocused(),true);
+ const windows=focusFixture();windows.app.isActive=()=>assert.fail('Mac-only app.isActive must not be called on Windows');assert.equal((await focusOwnedWindow({...windows.options,platform:'win32'})).requestedActivation,false);assert.equal(windows.requests(),0);assert.equal(windows.peer.isFocused(),true);
+});
+function clickFrame(animationFrame){const value=clickGeometry();value.dom.y=318;value.dom.animationFrame=animationFrame;value.native.appActive=true;return{dom:value.dom,beforeNative:structuredClone(value.native),native:value.native};}
+test('click preparation needs two later renderer frames with unchanged native geometry and continuous active focus',()=>{
+ const before=clickFrame(16),after=clickFrame(32);assert.equal(stableClickPreparation(before,after),true);
+ for(const mutate of [v=>{v.dom.animationFrame=16;},v=>{delete v.dom.animationFrame;},v=>{v.native.appActive=false;},v=>{v.beforeNative.appActive=false;},v=>{v.native.focused=false;},v=>{v.beforeNative.contentsFocused=false;},v=>{v.dom.documentFocused=false;},v=>{v.native.contentBounds.x++;},v=>{v.dom.x++;},v=>{v.dom.target.disabled=true;},v=>{v.native.surfaceAttached=false;}]){const changed=clickFrame(32);mutate(changed);assert.equal(stableClickPreparation(before,changed),false);}
+});
+test('actual frame observation and preparation cannot accept a late pair or extend the preparation deadline',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'mouse-656-flash-smoke.cjs'),'utf8');
+ const expression=source.split('\n').find(line=>line.trim().startsWith('const frameScript='));assert.ok(expression);const frames=[],context={script:'({ready:true,secretFree:true})',requestAnimationFrame:callback=>frames.push(callback)};vm.createContext(context);vm.runInContext(expression+'\nglobalThis.observeFrame=()=>eval(frameScript);',context);
+ const frame=context.observeFrame();assert.equal(frames.length,1);frames.shift()(72);const observed=await frame;assert.equal(observed.animationFrame,72);assert.equal(observed.ready,true);
+ const start=source.indexOf('   async function prepare(){'),end=source.indexOf('\n   await prepare();',start);assert.ok(start>=0&&end>start);
+ let clock=0,samples=0;const row={},checkContext={row,service:{},selector:'#receive-mode',prepareDeadline:100,performance:{now:()=>clock},nativeClickPoint,stableClickPreparation,frameRead:async()=>{samples++;clock=samples===1?40:101;return clickFrame(samples*16);},fixture:{until:async(check,_label,remaining)=>{assert.equal(remaining,100);assert.equal(await check(),false,'A stable pair after the absolute deadline must be refused');throw Error('original preparation deadline exhausted');}}};vm.createContext(checkContext);vm.runInContext(source.slice(start,end)+'\nglobalThis.prepareNow=prepare;',checkContext);await assert.rejects(checkContext.prepareNow(),/original preparation deadline/);assert.equal(samples,2);assert.equal(row.preparation.stable,true);
+});
+test('passive owned-focus trace is bounded, contains no window titles, and removes only its own listeners',()=>{
+ const f=focusFixture(),events=[],baseline=f.app.listenerCount('activate');f.win.title='private-title-must-not-be-read';const stop=observeOwnedFocus({app:f.app,windows:f.windows,platform:'darwin',events,now:()=>100});
+ for(let i=0;i<40;i++){f.peer.focus();f.app.emit('activate');}assert.equal(events.length,32);assert.ok(events.some(value=>value.type==='app-activate'));assert.ok(events.some(value=>value.type==='window-blur'));assert.ok(events.every(value=>value.appActive===true&&value.windows.length===2));assert.doesNotMatch(JSON.stringify(events),/private-title|title/);stop();assert.equal(f.app.listenerCount('activate'),baseline);assert.equal(f.win.listenerCount('focus'),0);assert.equal(f.peer.listenerCount('blur'),0);
 });

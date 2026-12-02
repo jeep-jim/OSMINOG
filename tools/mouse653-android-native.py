@@ -724,6 +724,7 @@ class Device:
 class Peer:
     def __init__(self, config, output):
         self.events, self.latest, self.next_id = queue.Queue(), {}, 0
+        self.network_diagnostics = None
         self.input_results = []
         self.state_history, self.last_diagnostic_state, self.started = [], None, time.monotonic()
         self.log = (output / 'peer-stderr.log').open('w')
@@ -771,6 +772,7 @@ class Peer:
         need(value.get('ok') is True, value.get('error', 'Native peer operation failed'))
         if method == 'state':
             self.remember_state(value['result'])
+            self.network_diagnostics = value['result'].get('networkDiagnostics')
         return value['result']
 
     def state(self, predicate, timeout=20):
@@ -791,6 +793,25 @@ class Peer:
                 self.proc.terminate()
                 self.proc.wait(timeout=5)
             self.log.close()
+
+
+def save_peer_network_diagnostics(peer, output, fresh):
+    # The existing state RPC already returns this passive listener snapshot.
+    # Keep its actual peer PID and bounded bytes; never issue another RPC or
+    # change the pairing wait to obtain diagnostics after an assertion failed.
+    value = peer.network_diagnostics
+    need(isinstance(value, dict) and value.get('schema') == 1
+         and value.get('pid') == peer.proc.pid
+         and value.get('scope') == 'owned-emulator-peer-listeners',
+         'Owned peer network diagnostic identity missing')
+    for name, limit in (('servers', 16), ('sockets', 32), ('events', 128)):
+        need(isinstance(value.get(name), list) and len(value[name]) <= limit,
+             'Owned peer network diagnostic bounds differ')
+    raw = (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+    need(len(raw) <= 131072, 'Owned peer network diagnostic bytes exceeded')
+    filename = 'native-peer-network.json'
+    (output / filename).write_bytes(raw)
+    return {'file': filename, 'peerPid': peer.proc.pid, 'finalStateReadSucceeded': fresh is True}
 
 
 def pair(device, peer, candidate=False):
@@ -1141,6 +1162,10 @@ def main():
             receipt['peerStateHistory'] = list(peer.state_history)
             (output / 'native-peer-states.json').write_text(json.dumps({
                 key: receipt[key] for key in ('finalPeerState', 'finalPeerStateRead', 'peerStateHistory')}, indent=2) + '\n')
+            try:
+                receipt['peerNetworkDiagnostics'] = save_peer_network_diagnostics(peer, output, receipt['finalPeerStateRead'])
+            except Exception as error:
+                receipt['peerNetworkDiagnosticErrorClass'] = type(error).__name__
             try:
                 receipt['nativeSessionDiagnostics'] = device.session_diagnostics()
             except Exception as error:

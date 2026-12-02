@@ -8,7 +8,7 @@ if(typeof location!=='undefined'&&/^https?:$/.test(location.protocol)&&typeof we
  webFrame.insertCSS(MouseScrollbarCSS,{cssOrigin:'user'});
 }
 if(process.isMainFrame){
- if(process.platform==='darwin'&&typeof MousePasswordPage!=='undefined'&&!process.argv?.includes('--mouse-private-page')){
+ if((process.platform==='darwin'||process.platform==='win32')&&typeof MousePasswordPage!=='undefined'&&!process.argv?.includes('--mouse-private-page')){
   let passwords=null;const beginPasswords=()=>{if(!passwords)passwords=MousePasswordPage.listen({document,window,send:(channel,value)=>ipcRenderer.send(channel,value),subscribe:receive=>{
    const policy=(_event,value)=>receive('policy',value),fill=(_event,value)=>receive('fill',value);ipcRenderer.on('mouse:password-policy',policy);ipcRenderer.on('mouse:password-fill',fill);return()=>{ipcRenderer.removeListener('mouse:password-policy',policy);ipcRenderer.removeListener('mouse:password-fill',fill);};
   }});};
