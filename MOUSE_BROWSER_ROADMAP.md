@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-01.12.2026 (KRAT). **Mac52 опубликован: исправлены прыжки настройки Port.** Windows46/Linux42. ≤8000UTF-8байт.
+03.12.2026 (KRAT). **Mac56: публичная выдача подтверждена**, Windows46/Linux42. Release466642216; publisher46929162594; public PASS [46933781040](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46933781040), 00:34:51. [Подробности/ограничения](docs/website/2026-11-22-mouse-black-launch.md). ≤8000UTF-8байт.
 
 ## Постоянные решения
 
