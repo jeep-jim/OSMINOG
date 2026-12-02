@@ -100,6 +100,27 @@ function peerPixelObservation(points,expectedSize){
  if(readable&&state.lastReceivedFrame&&canvas.width===expectedSize.width&&canvas.height===expectedSize.height)observed={width:canvas.width,height:canvas.height,metadata:state.lastReceivedFrame,receivedFrames:state.receivedFrames,receivedBinaryBytes:state.receivedBinaryBytes,points:diagnostic.points,png};
  return{diagnostic,png,observed};
 }
+function clickTargetReadback(selector,hitTest){
+ const element=document.querySelector(selector),rect=element=>{if(!element)return null;const r=element.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},hit=hitTest(element,{}),label=selector==='#confirm-code'?element?.closest('label'):element;
+ return{at:Date.now(),ready:hit.ready===true,x:hit.x??null,y:hit.y??null,reason:String(hit.reason||'').slice(0,100),viewport:{width:innerWidth,height:innerHeight},documentFocused:document.hasFocus(),visibilityState:document.visibilityState,hidden:document.hidden,scroll:{x:scrollX,y:scrollY},activeElement:{id:String(document.activeElement?.id||'').slice(0,100),tag:String(document.activeElement?.tagName||'').slice(0,30)},target:element?{id:element.id,tag:element.tagName,type:element.type||'',connected:element.isConnected,disabled:!!element.disabled,checked:element.type==='checkbox'?element.checked:null,bounds:rect(element),contextId:label?.id||'',contextBounds:rect(label)}:null};
+}
+function nativeClickPoint(dom,native,inset=16){
+ const finite=value=>Number.isFinite(value),rect=r=>r&&['x','y','width','height'].every(key=>finite(r[key]))&&r.width>0&&r.height>0;
+ if(!dom?.ready||!dom.viewport||!finite(dom.viewport.width)||!finite(dom.viewport.height)||!dom.target?.connected||dom.target.disabled||!dom.documentFocused||dom.hidden||!native?.owned||!native.visible||!native.surfaceVisible||!native.surfaceAttached||!native.focused||!native.contentsFocused||native.minimized||!rect(native.contentBounds)||!rect(native.surfaceBounds)||!finite(native.zoom)||native.zoom<=0||!finite(dom.x)||!finite(dom.y))return{ready:false,reason:'owned target/focus unavailable'};
+ const surface=native.surfaceBounds,content=native.contentBounds,point={x:Math.round(content.x+surface.x+dom.x*native.zoom),y:Math.round(content.y+surface.y+dom.y*native.zoom)};
+ const inside=(r,p,padding)=>p.x>=r.x+padding&&p.y>=r.y+padding&&p.x<r.x+r.width-padding&&p.y<r.y+r.height-padding;
+ if(Math.abs(dom.viewport.width*native.zoom-surface.width)>1||Math.abs(dom.viewport.height*native.zoom-surface.height)>1)return{ready:false,point,reason:'native/DOM viewport differs'};
+ if(!inside({x:content.x+surface.x,y:content.y+surface.y,width:surface.width,height:surface.height},point,inset)||!inside(content,point,inset))return{ready:false,point,reason:'target reaches native content edge'};
+ return{ready:true,point,inset};
+}
+function observeClickTarget(selector,ticket){
+ const expected=document.querySelector(selector),capture=event=>{
+  const value={ticket,selector,type:event.type,trusted:event.isTrusted,matches:!!expected&&(event.target===expected||expected.contains(event.target)),at:Date.now(),x:event.clientX,y:event.clientY,button:event.button,target:{id:String(event.target?.id||'').slice(0,100),tag:String(event.target?.tagName||'').slice(0,30)}};
+  console.info((event.type==='click'?'MOUSE_656_INPUT ':'MOUSE_656_POINTER ')+JSON.stringify(value));
+ };
+ const types=['pointerdown','pointerup','mousedown','mouseup','click'];for(const type of types)document.addEventListener(type,capture,{capture:true,...(type==='click'?{once:true}:{})});
+ (globalThis.__mouse656ClickObservers||=new Map()).set(ticket,()=>{for(const type of types)document.removeEventListener(type,capture,true);globalThis.__mouse656ClickObservers.delete(ticket);});
+}
 async function run(ctx){
  const electron=require('electron'),{screen,nativeImage,safeStorage}=electron;
  const {createFixture,pageHTML,bounded,sleep,sha256,fixtureWindowBounds,closeFixtureServer}=require('./mouse-631-smoke-helpers.cjs');
@@ -120,23 +141,58 @@ async function run(ctx){
  const shellReady=async()=>{try{return await fixture.js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest');}catch{return false;}};
  async function focus(window,contents){app.focus({steal:true});window.show();window.focus();contents.focus();await fixture.until(()=>window.isFocused()&&contents.isFocused(),'656 native focus');}
  async function click(selector,{service=null}={}){
-  const window=service?.window?.parentWindow||service?.window||win,contents=service?.window?.webContents||win.webContents;
-  await focus(window,contents);
-  await execute(contents,`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'nearest'});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`);
-  let hit;await fixture.until(async()=>{hit=await execute(contents,`(${nativeHitTarget.toString()})(document.querySelector(${JSON.stringify(selector)}),{})`);return hit.ready;},'656 native hit '+selector);
-  const offset=service?.window?.view?.getBounds()||{x:0,y:0},contentBounds=window.getContentBounds(),zoom=contents.getZoomFactor(),ticket=randomBytes(8).toString('hex');
-  const point={x:Math.round(contentBounds.x+offset.x+hit.x*zoom),y:Math.round(contentBounds.y+offset.y+hit.y*zoom)};
-  const row={selector,action:'click',pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',webContentsId:contents.id,windowId:window.id,surface:service===flashService?'main-flash':service===peer?'peer-flash':'main-shell',point,clientPoint:{x:hit.x,y:hit.y},contentBounds,offset,zoom,at:Date.now(),events:[]};facts.nativeInputs.push(row);
-  const observe=(event,...args)=>{const message=[event,...args].map(value=>typeof value==='string'?value:value?.message).find(value=>value?.startsWith('MOUSE_656_INPUT '));if(!message)return;try{const value=JSON.parse(message.slice('MOUSE_656_INPUT '.length));if(value.ticket===ticket)row.events.push(value);}catch{}};
+  const window=service?.window?.parentWindow||service?.window||win,contents=service?.window?.webContents||win.webContents,ticket=randomBytes(8).toString('hex');
+  const row={selector,action:'click',pid:process.pid,source:process.platform==='win32'?'User32':'CGEvent',webContentsId:contents.id,windowId:window.id,surface:service===flashService?'main-flash':service===peer?'peer-flash':'main-shell',startedAt:Date.now(),events:[],pointerEvents:[],nativeMouseEvents:[]};facts.nativeInputs.push(row);
+  const issue=error=>({name:String(error?.name||'Error').slice(0,80),message:String(error?.message||error).slice(0,300)}),remaining=()=>Math.max(0,fixture.deadline-performance.now());
+  function nativeState(){
+   try{const contentBounds=window.getContentBounds(),offset=service?.window?.view?.getBounds()||{x:0,y:0},owned=service?service.window?.webContents===contents&&(service.window.parentWindow||service.window)===window:window===win&&win.webContents===contents;
+    return{at:Date.now(),owned:!!owned&&!window.isDestroyed()&&!contents.isDestroyed(),visible:window.isVisible(),surfaceKind:service?.window?.view?'native-view':'window-content',surfaceVisible:service?.window?.view?service.window.view.getVisible():window.isVisible(),surfaceAttached:service?.window?.view?window.contentView.children.includes(service.window.view):owned,focused:window.isFocused(),contentsFocused:contents.isFocused(),minimized:window.isMinimized(),windowBounds:window.getBounds(),contentBounds,offset,surfaceBounds:{x:offset.x,y:offset.y,width:offset.width??contentBounds.width,height:offset.height??contentBounds.height},zoom:contents.getZoomFactor()};
+   }catch(error){return{error:issue(error)};}
+  }
+  const script='('+clickTargetReadback.toString()+')('+JSON.stringify(selector)+',('+nativeHitTarget.toString()+'))';
+  const read=cap=>{const ms=Math.min(cap,remaining());if(ms<=0)return Promise.reject(Error('656 input observation deadline exhausted'));return bounded(contents.executeJavaScript(script),ms,'656 input target observation');};
+  async function after(cap=500){const value={beforeNative:nativeState()};try{value.dom=await read(cap);}catch(error){value.error=issue(error);}value.native=nativeState();return value;}
+  async function cropTarget(phase,cap=4500){
+   // Only this owned checkbox/label is captured. The invitation textarea,
+   // SAS and session material elsewhere in the peer window are excluded.
+   if(selector!=='#confirm-code'||service!==peer)return null;
+   const observed=phase==='failure'?row.after:row.pre,state=observed?.native,dom=observed?.dom,context=dom?.target?.contextBounds;
+   const captureEnd=Math.min(fixture.deadline,performance.now()+Math.max(0,cap)),captureRemaining=()=>Math.max(0,captureEnd-performance.now());
+   if(!state||!context||dom.target.contextId!=='confirm-code-label'||!nativeClickPoint(dom,state,0).ready||captureRemaining()<=0)return{skipped:'no bounded current visible checkbox target'};
+   try{
+    const left=Math.max(0,context.x),top=Math.max(0,context.y),width=Math.min(640/state.zoom,context.x+context.width-left,dom.viewport.width-left),height=Math.min(180/state.zoom,context.y+context.height-top,dom.viewport.height-top);assert.ok(width>0&&height>0);
+    const display=screen.getDisplayMatching(window.getBounds()),target={x:state.contentBounds.x+state.surfaceBounds.x+left*state.zoom,y:state.contentBounds.y+state.surfaceBounds.y+top*state.zoom,width:width*state.zoom,height:height*state.zoom};
+    const frame=await bounded(globalCapture.acquire(display),Math.min(4500,captureRemaining()),'656 owned checkbox OS pixels');assert.equal(frame.kind,'screen');assert.ok(frame.backend);
+    const fresh=await after(Math.min(500,captureRemaining())),captureGeometry=value=>JSON.stringify([value?.dom?.target?.bounds,value?.dom?.target?.contextBounds,value?.dom?.viewport,value?.native?.contentBounds,value?.native?.surfaceBounds,value?.native?.windowBounds,value?.native?.zoom]);
+    if(!nativeClickPoint(fresh.dom,fresh.native,0).ready||fresh.dom.target.contextId!=='confirm-code-label'||captureGeometry(fresh)!==captureGeometry(observed))return{skipped:'checkbox/native geometry changed during diagnostic capture'};
+    const full=Buffer.from(frame.base.slice(frame.base.indexOf(',')+1),'base64'),screenPixelSize={width:full.readUInt32BE(16),height:full.readUInt32BE(20)},geometry=screenCropGeometry(display.bounds,target,screenPixelSize),png=nativeImage.createFromBuffer(full).crop(geometry.cropPixels).toPNG({scaleFactor:1}),filename='mouse-656-flash-input-'+facts.nativeInputs.length+'-'+phase+'.png';
+    assert.ok(captureRemaining()>0,'656 target PNG stays within observation budget');await bounded(fs.writeFile(filename,png),Math.min(3000,captureRemaining()),'656 target PNG');
+    return{filename,sha256:sha256(png),pixelSize:{width:png.readUInt32BE(16),height:png.readUInt32BE(20)},source:'globalCapture.acquire(display), owned checkbox label crop only',kind:frame.kind,backend:frame.backend,pid:process.pid,at:Date.now(),displayBounds:display.bounds,screenPixelSize,target,cropPixels:geometry.cropPixels};
+   }catch(error){return{error:issue(error)};}
+  }
+  const observe=(event,...args)=>{const message=[event,...args].map(value=>typeof value==='string'?value:value?.message).find(value=>value?.startsWith('MOUSE_656_INPUT ')||value?.startsWith('MOUSE_656_POINTER '));if(!message)return;try{const value=JSON.parse(message.slice(message.indexOf(' ')+1));if(value.ticket===ticket){const target=message.startsWith('MOUSE_656_INPUT ')?row.events:row.pointerEvents;if(target.length<32)target.push(value);}}catch{}};
+  const mouseListeners=[];
   contents.on('console-message',observe);
+  for(const observed of [...new Set([win.webContents,flashService.window?.webContents,peer?.window?.webContents].filter(value=>value&&!value.isDestroyed()))]){
+   const listener=(_event,input)=>{if(row.nativeMouseEvents.length<32)row.nativeMouseEvents.push({webContentsId:observed.id,at:Date.now(),type:String(input?.type||'').slice(0,40),x:input?.x??null,y:input?.y??null,button:input?.button??null,clickCount:input?.clickCount??null});};observed.on('before-mouse-event',listener);mouseListeners.push([observed,listener]);
+  }
   try{
-   // A passive capture listener retains the trusted event even when a real
-   // privacy click destroys this renderer context immediately afterwards.
-   await execute(contents,`(()=>{const selector=${JSON.stringify(selector)},expected=document.querySelector(selector),ticket=${JSON.stringify(ticket)};document.addEventListener('click',event=>console.info('MOUSE_656_INPUT '+JSON.stringify({ticket,selector,type:'click',trusted:event.isTrusted,matches:!!expected&&(event.target===expected||expected.contains(event.target)),at:Date.now(),x:event.clientX,y:event.clientY})),{capture:true,once:true});})()`);
-   row.posted=await native.testClick(point.x,point.y);assert.equal(row.posted,true);
+   await focus(window,contents);
+   await execute(contents,`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'center',inline:'nearest'});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`);
+   await execute(contents,'('+observeClickTarget.toString()+')('+JSON.stringify(selector)+','+JSON.stringify(ticket)+')');
+   const prepareDeadline=Math.min(fixture.deadline,performance.now()+10000);
+   async function prepare(){return fixture.until(async()=>{const native=nativeState(),dom=await read(Math.max(1,prepareDeadline-performance.now())),current=nativeState(),point=nativeClickPoint(dom,current,service?16:0);row.pre={dom,native:current,point,beforeNative:native};return point.ready&&performance.now()<prepareDeadline;},'656 owned focused inset target '+selector,Math.max(0,prepareDeadline-performance.now()));}
+   await prepare();if(selector==='#confirm-code'&&service===peer)row.presentationBefore=row.pre;row.preCapture=await cropTarget('before',Math.min(4500,prepareDeadline-performance.now()));if(row.preCapture)await prepare();
+   const prepared=row.pre;Object.assign(row,{point:prepared.point.point,clientPoint:{x:prepared.dom.x,y:prepared.dom.y},contentBounds:prepared.native.contentBounds,offset:prepared.native.offset,zoom:prepared.native.zoom,at:Date.now()});
+   row.posted=await native.testClick(row.point.x,row.point.y);assert.equal(row.posted,true);
    await fixture.until(()=>row.events.some(event=>event.type==='click'&&event.trusted&&event.matches),'656 trusted click '+selector);
-   row.observedAt=Date.now();return row;
-  }finally{contents.removeListener('console-message',observe);}
+   row.observedAt=Date.now();row.after=await after();return row;
+  }catch(error){row.error=issue(error);row.after=await after();row.failureCapture=await cropTarget('failure');try{await save();}catch(saved){row.diagnosticSaveError=issue(saved);}throw error;}
+  finally{
+   for(const [observed,listener]of mouseListeners)observed.removeListener('before-mouse-event',listener);
+   try{if(!contents.isDestroyed()&&remaining()>0)await bounded(contents.executeJavaScript('globalThis.__mouse656ClickObservers?.get('+JSON.stringify(ticket)+')?.()'),Math.min(500,remaining()),'656 remove passive pointer observer');}catch{}
+   contents.removeListener('console-message',observe);
+  }
  }
  async function installRTC(window){
   const preferences=window.webContents.getLastWebPreferences();assert.equal(preferences.sandbox,true);assert.equal(preferences.nodeIntegration,false);assert.equal(preferences.contextIsolation,true);
@@ -314,4 +370,4 @@ async function run(ctx){
  console.log(MARKER);console.log('MOUSE_SMOKE_EXIT_REQUESTED '+JSON.stringify({pid:process.pid,code:0,mode:'--mouse-656-flash-smoke'}));app.exit(0);
 }
 module.exports=run;module.exports.hiddenPaneState=hiddenPaneState;module.exports.assertUnissuedCaptureGrant=assertUnissuedCaptureGrant;module.exports.constants={VERSION,REPORT,MARKER};
-Object.assign(module.exports,{appendPixelObservation,pixelObservationBudget,shellPixelGeometry,pagePixelGeometry,nativePixelGeometry,sourceGeometryConsistent,peerPixelObservation});
+Object.assign(module.exports,{appendPixelObservation,pixelObservationBudget,shellPixelGeometry,pagePixelGeometry,nativePixelGeometry,sourceGeometryConsistent,peerPixelObservation,clickTargetReadback,nativeClickPoint,observeClickTarget});

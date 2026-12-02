@@ -427,7 +427,7 @@ class Device:
         # its camera disclosure can meet an unsettled window. Re-read only
         # those explicit transitions; never replay
         # a tap or turn a failed/mismatched hierarchy into positive evidence.
-        need(transition_scope in ('accessibility-transition', 'camera-permission-transition'),
+        need(transition_scope in ('accessibility-transition', 'camera-permission-transition', 'accessibility-enable-disclosure-transition'),
              'Unreviewed native readback transition')
         read_deadline = time.monotonic() + (18 if recover_transition else 30)
         deadline = read_deadline if deadline is None else min(deadline, read_deadline)
@@ -456,7 +456,10 @@ class Device:
             (self.output / (prefix + '.png')).write_bytes(self.adb('exec-out', 'screencap', '-p', binary=True))
         return list(tree.iter('node'))
 
-    def find(self, predicate, seconds=15, scroll=False):
+    def find(self, predicate, seconds=15, scroll=False, *, transition_scope=None):
+        need(transition_scope in (None, 'accessibility-enable-disclosure-transition'),
+             'Unreviewed native target observation transition')
+        need(not transition_scope or not scroll, 'Disclosure observation must not replay scrolling')
         if scroll:
             # Each independent UI lookup starts at the top; later targets may
             # be above the previous consent switch in the real ScrollView.
@@ -464,7 +467,11 @@ class Device:
                 self.shell('input', 'swipe', '360', '400', '360', '1100', '200')
         end = time.monotonic() + seconds
         while time.monotonic() < end:
-            for node in self.dump():
+            nodes = (self.dump(recover_transition=True, transition_scope=transition_scope, deadline=end)
+                     if transition_scope else self.dump())
+            if transition_scope:
+                need(time.monotonic() < end, 'Native disclosure observation deadline exceeded')
+            for node in nodes:
                 if predicate(node):
                     return node
             if scroll:
@@ -673,7 +680,12 @@ class Device:
             # Disable has a separate AlertDialog requiring a real Stop tap.
             resources = {'android:id/accessibility_permission_enable_allow_button',
                          'com.android.settings:id/permission_enable_allow_button'} if allowed else {'android:id/button1'}
-            accept = self.find(lambda n: n.get('package') == 'com.android.settings' and n.get('resource-id') in resources and n.get('enabled') == 'true', 15)
+            # Source8 run46835146620 observed no-active-window immediately
+            # after this exact enable tap; its independent failure XML/PNG
+            # already showed the real Allow disclosure. Reobserve only this
+            # transition within the existing15s lookup, never replay the tap.
+            options = {'transition_scope': 'accessibility-enable-disclosure-transition'} if allowed else {}
+            accept = self.find(lambda n: n.get('package') == 'com.android.settings' and n.get('resource-id') in resources and n.get('enabled') == 'true', 15, **options)
             self.dump('accessibility-' + ('allow' if allowed else 'stop') + '-disclosure')
             self.tap(accept)
         end = time.monotonic() + 12

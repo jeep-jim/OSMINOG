@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {hiddenPaneState,assertUnissuedCaptureGrant,appendPixelObservation,pixelObservationBudget,sourceGeometryConsistent,peerPixelObservation}=require('./mouse-656-flash-smoke.cjs');
+const {hiddenPaneState,assertUnissuedCaptureGrant,appendPixelObservation,pixelObservationBudget,sourceGeometryConsistent,peerPixelObservation,clickTargetReadback,nativeClickPoint,observeClickTarget}=require('./mouse-656-flash-smoke.cjs');
 function fixture({clipped=false,laidOut=false}={}){
  const view={getBounds:()=>({x:0,y:0,width:1000,height:800}),getVisible:()=>false,webContents:{id:23,isDestroyed:()=>false}};
  const clip=clipped?{children:[view],getBounds:()=>({x:30,y:74,width:500,height:560}),getVisible:()=>false}:null;
@@ -64,4 +64,27 @@ test('passive peer diagnostics retain wrong-size and hidden canvas states with b
  let result=observe();assert.equal(result.observed,null);assert.equal(result.diagnostic.peerCanvas.width,400);assert.equal(result.diagnostic.points.length,20);assert.equal(result.diagnostic.connections.length,8);assert.equal(result.diagnostic.channels.length,8);assert.ok(result.png);assert.doesNotMatch(JSON.stringify(result.diagnostic),/not diagnostic|sdp|localDescription/);
  canvas.hidden=true;result=observe();assert.equal(result.observed,null);assert.equal(result.png,null);assert.equal(result.diagnostic.peerCanvas.hidden,true);assert.equal(result.diagnostic.receivedFrames,1);
  canvas.hidden=false;canvas.width=10000;result=observe();assert.equal(result.observed,null);assert.equal(result.png,null);assert.equal(result.diagnostic.points.length,0);
+});
+function clickGeometry(){
+ return{dom:{ready:true,x:109,y:629,target:{connected:true,disabled:false},documentFocused:true,hidden:false,viewport:{width:1016,height:637}},native:{owned:true,visible:true,surfaceVisible:true,surfaceAttached:true,focused:true,contentsFocused:true,minimized:false,contentBounds:{x:4,y:67,width:1016,height:637},surfaceBounds:{x:0,y:0,width:1016,height:637},zoom:1}};
+}
+test('scrollable Flash input requires an owned focused target inset from the native content edge',()=>{
+ const f=clickGeometry();assert.equal(nativeClickPoint(f.dom,f.native).ready,false,'Source8 peer point only8px from content bottom cannot be posted');f.dom.y=318;assert.deepEqual(nativeClickPoint(f.dom,f.native),{ready:true,point:{x:113,y:385},inset:16});
+ for(const mutate of [g=>{g.native.owned=false;},g=>{g.native.surfaceVisible=false;},g=>{g.native.surfaceAttached=false;},g=>{g.native.focused=false;},g=>{g.native.contentsFocused=false;},g=>{g.native.minimized=true;},g=>{g.dom.documentFocused=false;},g=>{g.dom.target.connected=false;},g=>{g.dom.target.disabled=true;},g=>{g.dom.hidden=true;},g=>{g.dom.viewport.width--;g.dom.viewport.width--;},g=>{g.dom.x=3;},g=>{g.dom.viewport=null;}]){const g=clickGeometry();g.dom.y=318;mutate(g);assert.equal(nativeClickPoint(g.dom,g.native).ready,false);}
+ // The actual fixed main-shell footer center is14px above its bottom. That
+ // existing hit path cannot be moved by scrolling the Flash document.
+ const footer=clickGeometry();footer.dom.y=655;footer.dom.viewport.height=669;footer.native.contentBounds={x:4,y:35,width:1016,height:669};footer.native.surfaceBounds.height=669;
+ assert.equal(nativeClickPoint(footer.dom,footer.native,0).ready,true);assert.equal(nativeClickPoint(footer.dom,footer.native,16).ready,false);
+});
+test('serialized target and passive event diagnostics exclude input values and preserve the required trusted click',()=>{
+ const vm=require('node:vm'),listeners=new Map(),messages=[],bounds={x:100,y:300,width:18,height:18},label={id:'confirm-code-label',getBoundingClientRect:()=>({x:100,y:300,width:600,height:24})};
+ const element={id:'confirm-code',tagName:'INPUT',type:'checkbox',isConnected:true,disabled:false,checked:false,value:'secret invitation must never be read',getBoundingClientRect:()=>bounds,closest:()=>label,contains:target=>target===element};
+ const document={querySelector:()=>element,hasFocus:()=>true,visibilityState:'visible',hidden:false,activeElement:element,addEventListener:(type,listener)=>listeners.set(type,listener),removeEventListener:(type,listener)=>{assert.equal(listeners.get(type),listener);listeners.delete(type);}};
+ const context={document,innerWidth:1016,innerHeight:637,scrollX:0,scrollY:100,console:{info:message=>messages.push(message)}};vm.createContext(context);
+ const value=vm.runInContext('('+clickTargetReadback.toString()+')("#confirm-code",()=>({ready:true,x:109,y:309}))',context);assert.equal(value.target.contextId,'confirm-code-label');assert.doesNotMatch(JSON.stringify(value),/secret invitation|"value"/);
+ vm.runInContext('('+observeClickTarget.toString()+')("#confirm-code","owned-ticket")',context);
+ for(const type of ['pointerdown','pointerup','mousedown','mouseup','click'])listeners.get(type)({type,isTrusted:true,target:element,clientX:109,clientY:309,button:0});
+ assert.equal(messages.filter(message=>message.startsWith('MOUSE_656_INPUT ')).length,1);assert.equal(messages.filter(message=>message.startsWith('MOUSE_656_POINTER ')).length,4);
+ const click=JSON.parse(messages.at(-1).slice('MOUSE_656_INPUT '.length));assert.equal(click.type,'click');assert.equal(click.trusted,true);assert.equal(click.matches,true);assert.doesNotMatch(messages.join(''),/secret invitation|"value"/);
+ vm.runInContext('globalThis.__mouse656ClickObservers.get("owned-ticket")()',context);assert.equal(listeners.size,0);
 });

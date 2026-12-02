@@ -21,6 +21,123 @@ def load(name):
 
 
 class Desktop56Refusals(unittest.TestCase):
+    def test_current_windows_window_uses_actual_basewindow_title_and_owned_executable(self):
+        driver = load('mouse656-windows-verify.py')
+        # Source8 mouse-637-update-button-native.json observed this package's
+        # HWND title "Mouse", PID 9052 and 1456 x 868 bounds. This test exercises
+        # the predicate with synthetic process lookup, not a native acceptance.
+        window = {'handle': 852560, 'pid': 9052, 'title': 'Mouse', 'minimized': False,
+                  'visible': True, 'bounds': [-8, 0, 1456, 868]}
+        main = Path(__file__).resolve().parent.parent / 'desktop/mouse-main.cjs'
+        self.assertIn("win=mainWindow({title:'Mouse',", main.read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as temporary:
+            executable, foreign = Path(temporary) / 'Mouse Browser.exe', Path(temporary) / 'foreign.exe'
+            executable.write_bytes(b'synthetic installed EXE')
+            foreign.write_bytes(b'foreign EXE')
+            with patch.object(driver, 'process_image', return_value=str(executable)):
+                self.assertTrue(driver.current_mouse_window(window, executable, previous_pid=2404))
+                self.assertTrue(driver.current_mouse_window(window, executable, expected_pid=9052, minimum_size=(800, 600)))
+                for change in ({'title': 'Mouse Browser'}, {'title': 'Mouse settings'}, {'title': ''},
+                               {'minimized': True}, {'visible': False}, {'pid': 2404}):
+                    with self.subTest(change=change):
+                        self.assertFalse(driver.current_mouse_window({**window, **change}, executable, previous_pid=2404))
+                self.assertFalse(driver.current_mouse_window(window, executable, expected_pid=2404))
+                self.assertFalse(driver.current_mouse_window({**window, 'bounds': [0, 0, 799, 600]}, executable,
+                                                            expected_pid=9052, minimum_size=(800, 600)))
+            for image in (str(foreign), None):
+                with patch.object(driver, 'process_image', return_value=image):
+                    self.assertFalse(driver.current_mouse_window(window, executable, previous_pid=2404))
+
+    def test_update_failure_evidence_is_bounded_fresh_and_only_from_exact_plan(self):
+        driver = load('mouse656-windows-verify.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            profile, stage = root / 'profile', root / 'mouse-update-install-fixture'
+            profile.mkdir(); stage.mkdir()
+            executable = root / 'Mouse Browser.exe'
+            executable.write_bytes(b'synthetic installed EXE')
+            startup = profile / 'mouse-startup.log'
+            startup.write_bytes(b'old unrelated startup history\n')
+            baseline = driver.diagnostic_stat(startup)
+            with startup.open('ab') as stream:
+                stream.write(b'new launch diagnostic\n')
+            (profile / 'Cookies').write_bytes(b'private contents must never be read')
+            receipt = profile / 'mouse-windows-update-receipt.json'
+            receipt.write_text('{"version":"6.0.56"}', encoding='utf-8')
+            oversized = b'x' * 70000 + b'\nlast helper step\n'
+            (stage / 'helper.trace.log').write_bytes(oversized)
+            (stage / 'result.log').write_text('Installer completed', encoding='utf-8')
+            plan = {'stage': str(stage), 'receipt': str(receipt), 'result': str(stage / 'result.log'),
+                    'executable': str(executable), 'pid': 2404}
+            env = {'MOUSE_TEST_PROFILE': str(profile), 'TEMP': str(root),
+                   'MOUSE_656_SOURCE_SHA': 'a' * 40, 'MOUSE_656_SOURCE_RUN': '123', 'MOUSE_656_SOURCE_ATTEMPT': '1',
+                   'GITHUB_SHA': 'b' * 40, 'GITHUB_RUN_ID': '456', 'GITHUB_RUN_ATTEMPT': '2'}
+            with patch.object(driver, 'native_windows', return_value=[]) as windows:
+                driver.update_failure_diagnostics(executable, env, root, object(), plan, {'pid': 2404},
+                                                  {'startedAtMs': 1, 'originalExitedAtMs': 2}, baseline,
+                                                  RuntimeError('original timeout'))
+                self.assertEqual(windows.call_args.kwargs, {'executable': executable, 'include_hidden': True, 'limit': 32})
+            file = root / 'mouse-windows-update-roundtrip-failure.json'
+            proof = json.loads(file.read_text(encoding='utf-8'))
+            self.assertFalse(proof['ok'])
+            self.assertTrue(proof['planPidMatchesOriginal'])
+            self.assertEqual(proof['source'], {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'})
+            self.assertEqual(proof['execution']['runId'], '456')
+            fresh = proof['files']['startupAfterLaunch']
+            self.assertEqual(fresh['text'], 'new launch diagnostic\n')
+            self.assertEqual(fresh['offset'], baseline['size'])
+            self.assertGreaterEqual(fresh['readFinishedAtMs'], fresh['readStartedAtMs'])
+            trace = proof['files']['helper.trace.log']
+            self.assertEqual(trace['readBytes'], 65536)
+            self.assertTrue(trace['truncated'])
+            self.assertEqual(trace['capturedSha256'], hashlib.sha256(oversized[-65536:]).hexdigest())
+            self.assertFalse(proof['files']['READY']['exists'])
+            self.assertNotIn('private contents', file.read_text(encoding='utf-8'))
+            self.assertNotIn('old unrelated startup history', file.read_text(encoding='utf-8'))
+            (stage / 'READY').mkdir()
+            self.assertIn('error', driver.diagnostic_file(stage / 'READY'))
+            startup.write_bytes(b'short')
+            self.assertIn('error', driver.diagnostic_file(startup, baseline=baseline))
+            with patch.object(driver, 'native_windows', return_value=[]):
+                driver.update_failure_diagnostics(executable, env, root, object(),
+                                                  {**plan, 'receipt': str(profile / 'Cookies')}, {'pid': 2404}, {}, baseline,
+                                                  RuntimeError('original timeout'))
+            rejected = json.loads(file.read_text(encoding='utf-8'))
+            self.assertIn('fileObservationError', rejected)
+            self.assertEqual(rejected['files'], {})
+
+    def test_update_timeout_keeps_original_failure_and_does_not_acknowledge_or_retry(self):
+        driver = load('mouse656-windows-verify.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            profile, stage = root / 'profile', root / 'mouse-update-install-fixture'
+            profile.mkdir(); stage.mkdir()
+            executable = root / 'Mouse Browser.exe'
+            executable.write_bytes(b'synthetic installed EXE')
+            receipt = profile / 'mouse-windows-update-receipt.json'
+            receipt.write_text('{"version":"6.0.56"}', encoding='utf-8')
+            plan = {'stage': str(stage), 'receipt': str(receipt), 'result': str(stage / 'result.log'),
+                    'executable': str(executable), 'pid': 2404}
+            (root / 'mouse-windows-smoke-update.json').write_text(json.dumps({'update': {
+                'plan': plan, 'downloadButton': True, 'installButton': True}}), encoding='utf-8')
+            process = {'pid': 2404, 'exitCode': 0, 'startedAtMs': 100, 'finishedAtMs': 200,
+                       'output': 'MOUSE_WINDOWS_UPDATE_BUTTON_INSTALL_STARTED\n'}
+            with patch.object(driver, 'user32', return_value=object()), \
+                    patch.object(driver, 'run_logged', return_value=process) as run, \
+                    patch.object(driver.time, 'monotonic', side_effect=[0, 241]), \
+                    patch.object(driver, 'native_windows', return_value=[]), \
+                    patch.object(driver, 'close_native_window') as close:
+                with self.assertRaisesRegex(RuntimeError, 'Actual updater did not acknowledge'):
+                    driver.update_roundtrip(executable, {'MOUSE_TEST_PROFILE': str(profile), 'TEMP': str(root)}, root)
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(run.call_args.args[-1], 240)
+            close.assert_not_called()
+            self.assertFalse((stage / 'READY').exists())
+            self.assertEqual(receipt.read_text(encoding='utf-8'), '{"version":"6.0.56"}')
+            proof = json.loads((root / 'mouse-windows-update-roundtrip-failure.json').read_text(encoding='utf-8'))
+            self.assertEqual(proof['originalProcess']['pid'], 2404)
+            self.assertEqual(proof['error']['message'], 'Actual updater did not acknowledge a visible relaunched installed application')
+
     def test_current_windows_display_binds_exact56_helper_and_two_native_processes(self):
         driver = load('mouse656-windows-verify.py')
         reader = load('mouse656-display-evidence.py')

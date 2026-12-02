@@ -17,6 +17,8 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
+import stat
 import struct
 import subprocess
 import sys
@@ -496,31 +498,44 @@ def native_input(action: str, values: list[str]) -> None:
     print("MOUSE_WINDOWS_INPUT_OK", flush=True)
 
 
-def native_windows(api, pid: int | None) -> list[dict]:
+def native_windows(api, pid: int | None, *, executable: Path | None = None,
+                   include_hidden: bool = False, limit: int | None = None) -> list[dict]:
     windows = []
+    images = {}
     callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
     @callback_type
     def collect(handle, _unused):
         owner = wintypes.DWORD()
         api.GetWindowThreadProcessId(handle, ctypes.byref(owner))
-        if (pid is not None and owner.value != pid) or not api.IsWindowVisible(handle):
+        visible = bool(api.IsWindowVisible(handle))
+        if (pid is not None and owner.value != pid) or (not visible and not include_hidden):
             return True
-        length = api.GetWindowTextLengthW(handle)
+        # Failure diagnostics read titles only for this exact installed EXE.
+        # They never persist a desktop-wide process or window inventory.
+        if executable is not None:
+            if owner.value not in images:
+                images[owner.value] = process_image(owner.value)
+            if not same_executable_path(images[owner.value], executable):
+                return True
+        length = min(api.GetWindowTextLengthW(handle), 512)
         title = ctypes.create_unicode_buffer(length + 1)
         api.GetWindowTextW(handle, title, length + 1)
         rectangle = wintypes.RECT()
         if api.GetWindowRect(handle, ctypes.byref(rectangle)):
-            windows.append({"handle": int(handle), "pid": owner.value, "title": title.value,
-                            "minimized": bool(api.IsIconic(handle)),
-                            "bounds": [rectangle.left, rectangle.top,
-                                       rectangle.right - rectangle.left,
-                                       rectangle.bottom - rectangle.top]})
-        return True
+            item = {"handle": int(handle), "pid": owner.value, "title": title.value,
+                    "minimized": bool(api.IsIconic(handle)),
+                    "bounds": [rectangle.left, rectangle.top,
+                               rectangle.right - rectangle.left,
+                               rectangle.bottom - rectangle.top]}
+            if executable is not None:
+                item.update(visible=visible, executable=images[owner.value])
+            windows.append(item)
+        return limit is None or len(windows) < limit
 
     api.EnumWindows.argtypes = [callback_type, wintypes.LPARAM]
     api.EnumWindows.restype = wintypes.BOOL
-    if not api.EnumWindows(collect, 0):
+    if not api.EnumWindows(collect, 0) and not (limit is not None and len(windows) >= limit):
         raise RuntimeError("Cannot enumerate real Windows application windows")
     return windows
 
@@ -591,6 +606,121 @@ def same_executable_path(actual: str | None, expected: Path) -> bool:
         return os.path.normcase(str(Path(actual).resolve(strict=True))) == os.path.normcase(str(expected.resolve(strict=True)))
     except (OSError, ValueError):
         return False
+
+
+def current_mouse_window(item: dict, executable: Path, *, previous_pid: int | None = None,
+                         expected_pid: int | None = None, minimum_size: tuple | None = None) -> bool:
+    # BaseWindow's native title is the installed product name, "Mouse".
+    # The executable/profile retain their historical "Mouse Browser" paths.
+    if (item.get("title") != "Mouse" or item.get("minimized") is not False
+            or item.get("visible", True) is not True or item.get("pid") == previous_pid
+            or (expected_pid is not None and item.get("pid") != expected_pid)):
+        return False
+    if minimum_size is not None and (item["bounds"][2] < minimum_size[0] or item["bounds"][3] < minimum_size[1]):
+        return False
+    return same_executable_path(process_image(item["pid"]), executable)
+
+
+def diagnostic_stat(file: Path) -> dict:
+    """Metadata only; no prior profile log content is read before this launch."""
+    result = {"path": str(file), "observedAtMs": time.time() * 1000}
+    try:
+        value = file.lstat()
+        result.update(exists=True, size=value.st_size, mtimeNs=value.st_mtime_ns,
+                      device=value.st_dev, inode=value.st_ino)
+        if (not stat.S_ISREG(value.st_mode) or value.st_nlink != 1
+                or getattr(value, "st_file_attributes", 0) & 0x400):
+            result["error"] = "Not an ordinary single-link diagnostic file"
+    except FileNotFoundError:
+        result["exists"] = False
+    except OSError as error:
+        result["error"] = type(error).__name__ + ": " + str(error)[:320]
+    return result
+
+
+def diagnostic_file(file: Path, *, baseline: dict | None = None) -> dict:
+    """At most 64 KiB from one exact file, never history before the baseline."""
+    result = diagnostic_stat(file)
+    if not result.get("exists") or result.get("error"):
+        return result
+    offset = 0
+    if baseline is not None:
+        result["baseline"] = baseline
+        if baseline.get("error"):
+            result["error"] = "The pre-launch baseline could not be observed"
+            return result
+        if baseline.get("exists"):
+            if ((result["device"], result["inode"]) != (baseline["device"], baseline["inode"])
+                    or result["size"] < baseline["size"]):
+                result["error"] = "Diagnostic log was replaced or truncated after the launch baseline"
+                return result
+            offset = baseline["size"]
+    start = max(offset, result["size"] - 65536)
+    result.update(readStartedAtMs=time.time() * 1000, offset=start, baselineOffset=offset,
+                  truncated=start != offset)
+    try:
+        flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+        with os.fdopen(os.open(file, flags), "rb") as handle:
+            opened = os.fstat(handle.fileno())
+            if ((opened.st_dev, opened.st_ino) != (result["device"], result["inode"])
+                    or not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                    or getattr(opened, "st_file_attributes", 0) & 0x400):
+                raise ValueError("Diagnostic file identity changed before read")
+            handle.seek(start)
+            raw = handle.read(min(65536, result["size"] - start))
+        result.update(readBytes=len(raw), capturedSha256=hashlib.sha256(raw).hexdigest(),
+                      text=raw.decode("utf-8-sig", errors="replace"))
+    except (OSError, ValueError) as error:
+        result["error"] = type(error).__name__ + ": " + str(error)[:320]
+    result["readFinishedAtMs"] = time.time() * 1000
+    return result
+
+
+def update_failure_diagnostics(executable: Path, env: dict, output: Path, api, plan: dict,
+                               process: dict, launch: dict, baseline: dict, error: Exception) -> None:
+    """Read-only evidence after failure; it cannot acknowledge or relaunch an update."""
+    def identity(prefix):
+        keys = ("SOURCE_SHA", "SOURCE_RUN", "SOURCE_ATTEMPT") if prefix == "MOUSE_656_" else ("SHA", "RUN_ID", "RUN_ATTEMPT")
+        return dict(zip(("sha", "runId", "attempt"), (env.get(prefix + key) for key in keys)))
+    proof = {"schema": 1, "ok": False, "version": VERSION, "diagnosticOnly": True,
+             "source": identity("MOUSE_656_"), "execution": identity("GITHUB_"),
+             "driverSha256": sha256(Path(__file__)), "recordedAtMs": time.time() * 1000,
+             "error": {"type": type(error).__name__, "message": str(error)[:1024]},
+             "launch": launch, "originalProcess": process, "reportedPlan": plan,
+             "planPidMatchesOriginal": plan.get("pid") == process.get("pid"),
+             "expectedExecutable": str(executable), "files": {}}
+    try:
+        profile = Path(env["MOUSE_TEST_PROFILE"])
+        stage = Path(plan["stage"])
+        temp_roots = [Path(value).resolve(strict=True) for value in
+                      {env.get("TEMP"), env.get("TMP"), tempfile.gettempdir()} if value]
+        stage_stat = stage.lstat()
+        if (not re.fullmatch(r"mouse-update-install-[\w-]+", stage.name)
+                or stage.parent.resolve(strict=True) not in temp_roots
+                or not stat.S_ISDIR(stage_stat.st_mode) or stage.is_symlink()
+                or getattr(stage_stat, "st_file_attributes", 0) & 0x400
+                or not same_executable_path(plan.get("executable"), executable)
+                or Path(plan["result"]) != stage / "result.log"
+                or Path(plan["receipt"]) != profile / "mouse-windows-update-receipt.json"):
+            raise ValueError("Reported updater paths do not match the exact owned stage/profile/executable")
+        for name in ("plan.json", "result.log", "helper.ready", "READY", "cancel",
+                     "helper.trace.log", "helper.stdout.log", "helper.stderr.log"):
+            proof["files"][name] = diagnostic_file(stage / name)
+        proof["files"]["receipt"] = diagnostic_file(profile / "mouse-windows-update-receipt.json")
+        proof["files"]["startupAfterLaunch"] = diagnostic_file(profile / "mouse-startup.log", baseline=baseline)
+    except (OSError, ValueError, KeyError) as path_error:
+        proof["fileObservationError"] = type(path_error).__name__ + ": " + str(path_error)[:320]
+    proof["windowsReadStartedAtMs"] = time.time() * 1000
+    try:
+        proof["windows"] = native_windows(api, None, executable=executable, include_hidden=True, limit=32)
+        proof["windowsLimit"] = 32
+        proof["windowsMayBeTruncated"] = len(proof["windows"]) == 32
+        proof["windowScope"] = "Top-level visible or hidden HWNDs of the exact installed executable; no windowless process inventory"
+    except Exception as window_error:
+        proof["windowObservationError"] = type(window_error).__name__ + ": " + str(window_error)[:320]
+    proof["windowsReadFinishedAtMs"] = time.time() * 1000
+    (output / "mouse-windows-update-roundtrip-failure.json").write_text(
+        json.dumps(proof, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def close_native_window(api, window: dict) -> None:
@@ -701,8 +831,7 @@ def normal_launch(executable: Path, env: dict, output: Path) -> dict:
                 if process.poll() is not None:
                     raise RuntimeError("Ordinary launch exited before showing a ready native window")
                 candidates = [item for item in native_windows(api, process.pid)
-                              if item["title"] == "Mouse Browser" and not item["minimized"]
-                              and item["bounds"][2] >= 800 and item["bounds"][3] >= 600]
+                              if current_mouse_window(item, executable, expected_pid=process.pid, minimum_size=(800, 600))]
                 if candidates and startup.is_file() and f"MOUSE_READY {VERSION}" in startup.read_text(encoding="utf-8", errors="replace"):
                     window = candidates[0]
                     break
@@ -737,8 +866,11 @@ def normal_launch(executable: Path, env: dict, output: Path) -> dict:
 
 def update_roundtrip(executable: Path, env: dict, output: Path) -> dict:
     api = user32()
+    baseline = diagnostic_stat(Path(env["MOUSE_TEST_PROFILE"]) / "mouse-startup.log")
+    launch = {"startedAtMs": time.time() * 1000}
     result = run_logged([str(executable), "--mouse-windows-update-smoke"], env,
                         output / "mouse-windows-update-button.log", 240)
+    launch["originalExitedAtMs"] = time.time() * 1000
     verify_markers(result.pop("output"), ["MOUSE_WINDOWS_UPDATE_BUTTON_INSTALL_STARTED"])
     source = json.loads((output / "mouse-windows-smoke-update.json").read_text(encoding="utf-8"))
     update = source.get("update", {})
@@ -757,9 +889,7 @@ def update_roundtrip(executable: Path, env: dict, output: Path) -> dict:
             if status and status != "Installer completed":
                 raise RuntimeError("Native updater helper failed: " + status)
             candidates = [item for item in native_windows(api, None)
-                          if item["title"] == "Mouse Browser" and item["pid"] != plan["pid"]
-                          and not item["minimized"]
-                          and same_executable_path(process_image(item["pid"]), executable)]
+                          if current_mouse_window(item, executable, previous_pid=plan["pid"])]
             if candidates:
                 window = candidates[0]
             if (window and status == "Installer completed" and ready.is_file()
@@ -775,6 +905,14 @@ def update_roundtrip(executable: Path, env: dict, output: Path) -> dict:
                 "downloadButton": True, "installButton": True, "receiptAcknowledged": True,
                 "helperResult": status, "newWindow": window, "profileRetestedAfterward": False,
                 "executableSha256": sha256(executable)}
+    except Exception as error:
+        try:
+            update_failure_diagnostics(executable, env, output, api, plan, result, launch, baseline, error)
+        except Exception as diagnostic_error:
+            # Evidence collection must never turn an updater failure into success
+            # or replace its original exception with an observation error.
+            print("MOUSE_WINDOWS_UPDATE_DIAGNOSTIC_FAILED " + type(diagnostic_error).__name__, flush=True)
+        raise
     finally:
         # This is the exact visible process launched from the tested installer
         # destination, never a broad process-name kill.

@@ -240,6 +240,63 @@ class NativeReadbackTransitionTests(unittest.TestCase):
         self.assertEqual(device.readback_diagnostics, [{'scope': 'readback', 'attempt': 1, 'category': 'no-active-window', 'retried': False}])
         device.tap.assert_not_called()
 
+    def run_disclosure_find(self, device, clock, scope='accessibility-enable-disclosure-transition'):
+        with mock.patch.object(NATIVE.time, 'monotonic', side_effect=lambda: clock[0]), \
+             mock.patch.object(NATIVE.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)):
+            return device.find(lambda node: node.get('resource-id') == 'android:id/accessibility_permission_enable_allow_button'
+                               and node.get('package') == 'com.android.settings' and node.get('enabled') == 'true',
+                               15, transition_scope=scope)
+
+    def test_enable_disclosure_observes_fresh_allow_after_transient_window_gap_without_another_tap(self):
+        xml = b'<hierarchy><node package="com.android.settings" resource-id="android:id/accessibility_permission_enable_allow_button" enabled="true" bounds="[96,834][623,918]"/></hierarchy>'
+        device, calls, clock = self.observer([
+            lambda request: self.response(request, 'no-active-window'),
+            lambda request: self.response(request, 'idle-timeout'),
+            lambda request: self.response(request, xml=xml)])
+        allow = self.run_disclosure_find(device, clock)
+        self.assertEqual(allow.get('bounds'), '[96,834][623,918]')
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len({request for request, _ in calls}), 3)
+        self.assertTrue(all(0 < timeout <= 15 for _, timeout in calls))
+        self.assertLess(clock[0], 15)
+        self.assertTrue(all(row['scope'] == 'accessibility-enable-disclosure-transition' and row['retried']
+                            for row in device.readback_diagnostics))
+        device.tap.assert_not_called()
+
+    def test_disclosure_transition_keeps_three_observation_limit_and_original15s_deadline(self):
+        for elapsed, expected in ((1, 3), (14.9, 1)):
+            device, calls, clock = self.observer([lambda request: self.response(request, 'no-active-window')], elapsed)
+            with self.assertRaises(NATIVE.NativeReadbackFailure):
+                self.run_disclosure_find(device, clock)
+            self.assertEqual(len(calls), expected)
+            self.assertTrue(all(0 < timeout <= 15 for _, timeout in calls))
+            self.assertFalse(device.readback_diagnostics[-1]['retried'])
+            device.tap.assert_not_called()
+        device, calls, clock = self.observer([self.response], elapsed=15.01)
+        with self.assertRaisesRegex(ValueError, 'deadline exceeded'):
+            self.run_disclosure_find(device, clock)
+        self.assertEqual(len(calls), 1)
+        device.tap.assert_not_called()
+
+    def test_enable_disclosure_never_retries_unknown_observer_stale_nonce_or_invalid_xml(self):
+        for response in [lambda request: self.response(request, 'observer-failure'),
+                         lambda request: self.response(request, 'unknown'),
+                         lambda request: self.response('stale-nonce', 'no-active-window'),
+                         lambda request: self.response(request, xml=b'<broken/>')]:
+            device, calls, clock = self.observer([response])
+            with self.assertRaises(ValueError):
+                self.run_disclosure_find(device, clock)
+            self.assertEqual(len(calls), 1)
+            self.assertFalse(any(row['retried'] for row in device.readback_diagnostics))
+            device.tap.assert_not_called()
+        device, calls, clock = self.observer([lambda request: self.response(request, 'no-active-window')])
+        with self.assertRaises(NATIVE.NativeReadbackFailure):
+            self.run_disclosure_find(device, clock, scope=None)
+        self.assertEqual(len(calls), 1, 'Default find still rejects the first failed independent read')
+        with self.assertRaisesRegex(ValueError, 'Unreviewed'):
+            self.run_disclosure_find(device, clock, scope='another-transition')
+        self.assertEqual(len(calls), 1)
+
     def camera_xml(self, app='Mouse Home'):
         root = ET.Element('hierarchy')
         root.extend(NativeHomeOnboardingTests().camera_nodes(app=app,
@@ -592,7 +649,7 @@ class NativeAccessibilityNavigationTests(unittest.TestCase):
         # Re-entering the reviewed service page must first read that page,
         # then tap only its main switch and actual OS Allow disclosure.
         device = NATIVE.Device('emulator-5554', Path('/owned-unused'))
-        state, taps, snapshots, commands = ['revoked'], [], [], []
+        state, taps, snapshots, commands, observations = ['revoked'], [], [], [], []
         allow = ET.fromstring('<node package="com.android.settings" resource-id="android:id/accessibility_permission_enable_allow_button" class="android.widget.Button" enabled="true" visible-to-user="true" clickable="true" text="Allow" bounds="[96,834][623,918]"/>')
         def shell(*args, **kwargs):
             commands.append(args)
@@ -601,7 +658,8 @@ class NativeAccessibilityNavigationTests(unittest.TestCase):
             if args == ('settings', 'get', 'secure', 'enabled_accessibility_services'):
                 return NATIVE.COMPONENT if state[0] == 'granted' else 'null'
             return ''
-        def dump(label=None, recover_transition=False):
+        def dump(label=None, recover_transition=False, **options):
+            observations.append({'state': state[0], 'recover': recover_transition, **options})
             if label:
                 snapshots.append(label)
             return [allow] if state[0] == 'confirmation' else self.details(checked=state[0] == 'granted')
@@ -619,6 +677,11 @@ class NativeAccessibilityNavigationTests(unittest.TestCase):
             device.accessibility(True)
         self.assertEqual(taps, ['android:id/switch_widget', 'android:id/accessibility_permission_enable_allow_button'])
         self.assertEqual(snapshots, ['accessibility-allow-disclosure', 'accessibility-granted'])
+        enable_reads = [row for row in observations if row.get('transition_scope') == 'accessibility-enable-disclosure-transition']
+        self.assertEqual(len(enable_reads), 1)
+        self.assertEqual(enable_reads[0]['state'], 'confirmation')
+        self.assertTrue(enable_reads[0]['recover'])
+        self.assertIn('deadline', enable_reads[0])
         self.assertEqual(device.accessibility_navigation[0]['navigationTaps'], 0)
         self.assertIn(('settings', 'get', 'secure', 'enabled_accessibility_services'), commands)
 
