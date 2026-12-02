@@ -106,7 +106,8 @@ test('v2 signs all three ZIP sections, preserves input/alignment, and contains a
   const unsignedCentral = f.input.readUInt32LE(f.input.length - Buffer.byteLength('EOCD comment is signed') - 6);
   assert.deepEqual(bytes.subarray(0, p.start), f.input.subarray(0, unsignedCentral));
   const keyFile = path.join(f.identityDirectory, IDENTITY_FILE), saved = await fs.readFile(keyFile);
-  assert.equal((await fs.stat(keyFile)).mode & 0o777, 0o600);
+  if (process.platform === 'win32') { const handle = await fs.open(keyFile, 'r'); try { assert.equal((await require('./mouse-windows-private.cjs').file(handle, keyFile)).private, true); } finally { await handle.close(); } }
+  else assert.equal((await fs.stat(keyFile)).mode & 0o777, 0o600);
   const plain = JSON.parse(f.safeStorage.decryptString(saved.subarray(saved.indexOf(10) + 1)));
   assert.ok(!saved.includes(Buffer.from(plain.privateKey))); assert.ok(!saved.includes(Buffer.from('PRIVATE KEY'))); plain.privateKey = '';
 });

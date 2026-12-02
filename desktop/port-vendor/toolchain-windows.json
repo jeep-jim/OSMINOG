@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "platform": "win32",
+  "arch": "x64",
+  "resourceDirectory": "port-tools",
+  "adb": {
+    "version": "37.0.1",
+    "protocolVersion": "1.0.41",
+    "url": "https://dl.google.com/android/repository/platform-tools_r37.0.1-win.zip",
+    "sha256": "45f4d63113e895ebde0c90f194099a4676b6ac653bd28d54314a9e022bbc1a99",
+    "format": "zip",
+    "extract": [
+      {
+        "path": "platform-tools/adb.exe",
+        "target": "adb.exe",
+        "mode": "0755",
+        "peMachine": 332
+      },
+      {
+        "path": "platform-tools/AdbWinApi.dll",
+        "target": "AdbWinApi.dll",
+        "mode": "0755",
+        "peMachine": 332
+      },
+      {
+        "path": "platform-tools/AdbWinUsbApi.dll",
+        "target": "AdbWinUsbApi.dll",
+        "mode": "0755",
+        "peMachine": 332
+      },
+      {
+        "path": "platform-tools/NOTICE.txt",
+        "target": "ADB-NOTICE.txt",
+        "mode": "0644"
+      },
+      {
+        "path": "platform-tools/source.properties",
+        "target": "ADB-source.properties",
+        "mode": "0644"
+      }
+    ],
+    "pinSource": {
+      "url": "https://github.com/Genymobile/scrcpy/blob/v5.0.1/app/deps/adb_windows.sh",
+      "gitBlob": "d7e69a13fa03902050a04fd5502e23273dfd3a23"
+    },
+    "license": "Preserve the complete NOTICE.txt from the official platform-tools archive."
+  },
+  "scrcpy": {
+    "version": "5.0.1",
+    "server": {
+      "url": "https://github.com/Genymobile/scrcpy/releases/download/v5.0.1/scrcpy-server-v5.0.1",
+      "sha256": "764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536",
+      "bytes": 733930,
+      "target": "scrcpy-server.jar",
+      "mode": "0644"
+    },
+    "releaseAssetId": 620992900,
+    "license": "Apache-2.0",
+    "licenseFile": "scrcpy-LICENSE.txt",
+    "source": "https://github.com/Genymobile/scrcpy/tree/v5.0.1",
+    "protocol": {
+      "videoStreamerBlob": "e793f67b54489be65c692b04af3db40e619f4f50",
+      "desktopConnectionBlob": "db75aec671ab0531bfa63762587cd2337f1b8c4b",
+      "controlMessageBlob": "b75b6e75c92a9e2c36b7aed0a752d6279cef980f"
+    }
+  },
+  "buildRequirements": [
+    "Download over HTTPS with no unchecked redirects to user-controlled URLs; verify exact SHA-256 before extraction/use.",
+    "Extract only the listed regular files; reject traversal, links and duplicate paths.",
+    "Before packaging run bundled adb version and require 1.0.41 plus Version 37.0.1; record native architectures and full source artifact hashes.",
+    "Keep official ADB notices and the complete scrcpy Apache-2.0 license beside the bundled files.",
+    "Verify each bundled PE executable/DLL machine against its pin. Google supplies x86 ADB for Windows x64; keep the DLLs from the same verified archive.",
+    "No automatic SDK installation or background tool download on the user's Windows computer."
+  ]
+}

@@ -99,14 +99,20 @@ function fixture(t, {platform = 'darwin', destroyedGetter = false} = {}) {
     setPrivate: value => { privateMode = value; }, setClosing: value => { closing = value; }};
 }
 
-test('Port is Mac-only and pairing alone never claims a live stream or capture capability', async t => {
+test('Port is available on Mac and Windows and pairing alone never claims a live stream or capture capability', async t => {
   const f = fixture(t);
   assert.deepEqual(f.service.snapshot().sessions, []);
   await f.service.command('pairing-start');
   assert.equal(f.pairing.starts, 1);
   assert.deepEqual(f.service.snapshot().sessions, []);
   assert.equal(f.requests.length, 0);
-  for (const platform of ['linux', 'win32']) {
+  const windows = fixture(t, {platform: 'win32'});
+  assert.equal(windows.service.snapshot().available, true);
+  await windows.service.command('pairing-start');
+  assert.equal(windows.pairing.starts, 1);
+  assert.deepEqual(windows.service.snapshot().sessions, []);
+  assert.equal(windows.requests.length, 0, 'Pairing cannot grant Windows capture');
+  for (const platform of ['linux']) {
     const other = fixture(t, {platform});
     assert.equal(other.service.snapshot().available, false);
     await assert.rejects(other.service.command('sources'), /доступен/);

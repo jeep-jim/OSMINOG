@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 test('Windows Mouse NSIS identity, runtime, version and profile preservation',()=>{
  const win=require('./mouse-windows-build.cjs'),mac=require('./mouse-build.cjs');
  assert.equal(win.productName,'Mouse Browser');assert.equal(win.extraMetadata.main,'mouse-main.cjs');
- assert.equal(win.extraMetadata.version,'6.0.46');assert.equal(win.appId,'black.mouse.browser.windows');
+ assert.equal(win.extraMetadata.version,'6.0.56');assert.equal(win.appId,'black.mouse.browser.windows');
  assert.notEqual(win.appId,mac.appId);assert.deepEqual(win.win.target,[{target:'nsis',arch:['x64']}]);
  assert.equal(win.nsis.deleteAppDataOnUninstall,false);assert.equal(win.nsis.perMachine,false);
  assert.equal(win.nsis.allowToChangeInstallationDirectory,true);assert.equal(win.publish,null);
@@ -11,10 +11,12 @@ test('Windows Mouse NSIS identity, runtime, version and profile preservation',()
  assert.ok(win.files.includes('icons/mouse-browser.ico'));assert.equal(win.nsis.createDesktopShortcut,true);
  assert.equal(win.mac,undefined);assert.equal(win.dmg,undefined);
  assert.ok(!win.files.includes('mouse-native-menu.node'));assert.ok(win.files.includes('mouse-platform.node'));
- assert.deepEqual(win.extraResources,[]);assert.deepEqual(win.asarUnpack,['mouse-platform.node']);
- // This owner-approved release advances Mac only; Windows46 remains sealed.
- assert.equal(mac.extraMetadata.version,'6.0.47');assert.notEqual(mac.extraMetadata.version,win.extraMetadata.version);
+ assert.deepEqual(win.extraResources,[{from:'port-vendor/runtime',to:'port-tools',filter:['**/*']}]);assert.deepEqual(win.asarUnpack,['mouse-platform.node']);
+ // The owner's next release explicitly restores Windows parity, preserving
+ // both existing installation/profile identities and independent feeds.
+ assert.equal(mac.extraMetadata.version,'6.0.56');assert.equal(mac.extraMetadata.version,win.extraMetadata.version);
  assert.ok(!win.files.includes('mouse-account-keychain.node'));
+ assert.ok(!win.files.includes('mouse-local-auth.node'));assert.ok(!win.files.includes('mouse-screen-capture.node'));
 });
 test('Windows ICO contains complete PNG images with matching shell directory sizes',()=>{
  const data=require('./mouse-windows-icon.cjs').ico();assert.equal(data.readUInt16LE(0),0);

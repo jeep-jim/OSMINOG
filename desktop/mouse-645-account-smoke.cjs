@@ -9,7 +9,7 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 
-const versionFor = platform => platform === 'darwin' ? '6.0.47' : '6.0.46';
+const versionFor = platform => ['darwin','win32'].includes(platform) ? '6.0.56' : null;
 const VERSION = versionFor(process.platform);
 const FLAG = '--mouse-645-account-smoke';
 const STAGE_FILE = 'mouse-645-account-stage.json';
@@ -684,7 +684,7 @@ async function recordInteractiveStartupGuard({app, profileContext, accountState,
   const {pathToFileURL} = require('node:url');
   const {readPrivateJSON, writePrivateJSON} = require('./mouse-profile-context.cjs');
   const staged = await readPrivateJSON(path.join(profileContext.base, STAGE_FILE), 8192);
-  assert.equal(process.platform, 'darwin');
+  assert.ok(['darwin', 'win32'].includes(process.platform));
   assert.ok(staged?.index === 12 && staged.device === 1 && staged.fixtureOnly === true);
   const output = path.resolve(process.env.MOUSE_645_ACCOUNT_OUTPUT || '');
   assert.equal(output, staged.output); assert.ok(path.isAbsolute(staged.output));
@@ -745,7 +745,7 @@ async function recordInteractiveStartupGuard({app, profileContext, accountState,
   await until(async () => gate.isVisible() && gate.isFocused() && gate.webContents.isFocused()
     && await js('globalThis.MouseWelcome?.isOpen()===true&&document.visibilityState==="visible"&&document.hasFocus()'), 'visible welcome-only renderer');
   await js('(' + require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString() + ')()');
-  const nativeInput = require('./mouse-native-menu.node'), ledger = [], originalGuest = onboarding.onGuest;
+  const nativeInput = process.platform === 'win32' ? require('./mouse-windows-input.cjs').createWindowsInput() : require('./mouse-native-menu.node'), ledger = [], originalGuest = onboarding.onGuest;
   let release, reject, entered = null;
   const permit = new Promise((resolve, fail) => { release = resolve; reject = fail; }); permit.catch(() => {});
   // Hold only the CI transition after the real renderer event until its exact
@@ -875,7 +875,7 @@ async function smoke(ctx) {
     try { facts.nativePresentationFailure = nativePresentation(); }
     catch (cause) { facts.nativePresentationError = String(cause.message || cause).slice(0, 300); }
     try {
-      const sensitive = accountService.recoveryPending || await js('!!document.querySelector("#mouse-recovery-key")?.textContent || [...document.querySelectorAll("[data-account-secret]")].some(input=>!!input.value)');
+      const sensitive = accountService.recoveryPending || await js('!!document.querySelector("#mouse-recovery-key")?.textContent || [...document.querySelectorAll("[data-account-secret], #mouse-password-dialog input[type=password], #mouse-password-dialog .password-revealed")].some(input=>!!(input.value || input.textContent))');
       if (sensitive) facts.failureCaptureSuppressed = 'sensitive-account-ui';
       else { const capture = await captureWriterFailure({failed: true, index: spec.index, globalCapture, win, screen, nativeImage, output});
         if (capture) facts.failureCapture = capture; }
@@ -1320,6 +1320,7 @@ async function smoke(ctx) {
       if (spec.index === 1) facts.profileControls = await profileControls();
       facts.written = await writeWorkspace(spec.index === 1 ? 'A' : 'B');
       facts.sync = await sync();
+      if(spec.index===1){facts.vault656=await require('./mouse-656-vault-smoke.cjs')({...ctx,nativeInput,accountPassword:PASSWORDS.A,output,runId:staged.runId,profileBase:base,accountDirectory:app.getPath('userData')});await save();}
       if (spec.index === 1) {
         const previous = facts.written.workspace;
         libraryService.library.bookmark(staged.browserOrigin + '/bookmark/A-final', FIXTURES.A.name + ' final bookmark');
@@ -1334,6 +1335,7 @@ async function smoke(ctx) {
     } else if (spec.index === 2) {
       facts.cleanGuest = await freshGuest(); facts.legacy = await legacyPreserved();
       facts.dirtyGuest = await dirtyGuest();
+      facts.vault656Boundary=await require('./mouse-656-vault-smoke.cjs').profileBoundary({...ctx,nativeInput,output,runId:staged.runId,profileBase:base,accountDirectory:app.getPath('userData')});await save();
       await register('B');
     } else if ([4, 6, 12].includes(spec.index)) {
       facts.cleanGuest = await freshGuest(); facts.legacy = await legacyPreserved();

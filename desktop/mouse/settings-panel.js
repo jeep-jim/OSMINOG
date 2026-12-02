@@ -111,14 +111,14 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
     </section>
     <section class="settings-card" data-settings-section="passwords" data-pages="imports" data-keywords="password credential пароль пароли логин copy" hidden>
      ${heading('key','amber','Ваши пароли')}
-     <div id="settings-local-passwords" hidden><p class="hint">Логины и пароли сайтов хранятся только на этом Mac. Заполнение и просмотр защищены главным паролем или доступным системным подтверждением.</p><button type="button" data-settings-action="passwords">Открыть хранилище и защиту</button></div>
+     <div id="settings-local-passwords" hidden><p class="hint">Логины и пароли сайтов хранятся только на этом компьютере. Заполнение и просмотр защищены главным паролем или доступным системным подтверждением.</p><button type="button" data-settings-action="passwords">Открыть хранилище и защиту</button></div>
      <details id="settings-passwords" class="settings-details"><summary>Сохранённые пароли</summary><input id="settings-password-query" type="search" placeholder="Сайт или логин" autocomplete="off" aria-label="Найти сохранённый пароль"><div id="settings-password-list"></div><button type="button" id="settings-password-more" hidden>Показать ещё</button></details>
     </section>
     <section class="settings-card" data-settings-section="adblock-subscriptions" data-pages="privacy" data-keywords="adblock subscriptions easylist ruadlist фильтры списки обновление подписки url реклама" hidden></section>
     <section class="settings-card" data-settings-section="adblock-exclusions" data-pages="privacy" data-keywords="adblock exception allowlist сайт исключения домен адрес url www реклама" hidden></section>
     <section class="settings-card" data-settings-section="private-browsing" data-pages="privacy" data-keywords="private incognito history bookmarks инкогнито приватность история закладки" hidden>
      ${heading('privacy','slate','История и приватный режим')}
-     <div class="dialog-actions" data-vault-entry hidden><button type="button" data-settings-action="passwords">Пароли и защита на этом Mac</button></div>
+     <div class="dialog-actions" data-vault-entry hidden><button type="button" data-settings-action="passwords">Пароли и защита на этом компьютере</button></div>
      <div class="dialog-actions"><button type="button" data-settings-action="privacy">Открыть инкогнито</button><button type="button" data-settings-action="history">История</button><button type="button" data-settings-action="bookmarks">Закладки</button></div>
      <p class="hint">В истории можно найти и удалить выбранные записи. Данные обычного профиля не переносятся в инкогнито.</p>
     </section>

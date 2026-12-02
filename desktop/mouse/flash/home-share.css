@@ -1,4 +1,4 @@
-.modes{display:flex;gap:4px}.modes button{flex:1;min-width:0;padding:10px 6px;font-size:13px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px}.modes button{min-width:0;min-height:40px;padding:10px 6px;font-size:13px;white-space:nowrap}
 .home-preview-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0}
 .home-preview{min-width:0;margin:0;border:1px solid var(--line,#d7d8dd);border-radius:12px;overflow:hidden;background:var(--card,rgba(255,255,255,.7))}
 .home-preview figcaption{padding:8px 10px;font-size:11px;font-weight:600;border-bottom:1px solid var(--line,#d7d8dd)}

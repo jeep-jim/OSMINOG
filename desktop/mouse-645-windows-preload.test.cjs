@@ -12,7 +12,7 @@ function expose(platform){
  return{native,invoked};
 }
 test('Mouse 645 offers matching native Mouse ID, profile and Flash APIs to Mac and Windows',async()=>{
- const names=['profile','account','onAccount','flashPanel','openFlash'];
+ const names=['profile','account','onAccount','flashPanel','openFlash','settingsOverlay','passwords','onPasswords','onboarding','onOnboarding','portBridge','port','onPort','onPortVideo','onPortEvent','portDropFiles'];
  for(const platform of ['darwin','win32']){
   const {native,invoked}=expose(platform);assert.equal(native.platform,platform);
   for(const name of names)assert.equal(typeof native[name],'function',platform+' missing '+name);

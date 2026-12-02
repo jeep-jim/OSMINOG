@@ -5,7 +5,7 @@ function loadSource(name,overrides={},globals={}){
  const module={exports:{}},run=vm.runInThisContext('(function(require,module,exports,URL,process,console,structuredClone){\n'+fs.readFileSync(path.join(__dirname,name),'utf8')+'\n})',{filename:name});
  run(id=>Object.hasOwn(overrides,id)?overrides[id]:require(id),module,module.exports,URL,globals.process||process,globals.console||console,structuredClone);return module.exports;
 }
-async function installedRemovalFixture(mutateIdentity=()=>{},{platform='linux',version=platform==='darwin'?'6.0.47':'6.0.46'}={}){
+async function installedRemovalFixture(mutateIdentity=()=>{},{platform='linux',version=['darwin','win32'].includes(platform)?'6.0.56':'6.0.46'}={}){
  // Run the actual HTTP producer and unchanged pageHTML script. The document
  // shim applies its declared cookie Path at the URL the producer really opens.
  const helpers=loadSource('mouse-631-smoke-helpers.cjs',{'electron':{},'./mouse-628-ui-smoke.cjs':{},'./mouse-smoke-frames.cjs':{}}),files=new Map(),opened=[],cookies=new Map();
@@ -54,7 +54,7 @@ test('removal keeps every canonical AI website and allows the user ordinary webs
  const value=readback();value.aiOptions.splice(-1,0,'http://127.0.0.1:41000/owned-chat');C.assertReadback(value);
 });
 test('removal fixture routes expose the actual pageHTML cookie in both identity snapshots',async()=>{
- for(const [platform,version]of [['darwin','6.0.47'],['linux','6.0.46']]){
+ for(const [platform,version]of [['darwin','6.0.56'],['win32','6.0.56'],['linux','6.0.46']]){
   const {result,opened}=await installedRemovalFixture(undefined,{platform,version});assert.equal(result.ok,true);assert.equal(opened.length,2);assert.equal(result.platform,platform);assert.equal(result.version,version);
   for(const phase of ['before','after'])for(const page of result.pages[phase]){
    assert.equal(page.cookie,'mouse631_'+page.index+'='+page.identity,'Actual page cookie must be visible at the requested fixture route');
@@ -63,7 +63,7 @@ test('removal fixture routes expose the actual pageHTML cookie in both identity 
  }
 });
 test('the removal producer rejects a package version from the other platform instead of borrowing the test host version',async()=>{
- for(const [platform,version,expected]of [['darwin','6.0.46','6.0.47'],['linux','6.0.47','6.0.46']]){
+ for(const [platform,version,expected]of [['darwin','6.0.47','6.0.56'],['win32','6.0.46','6.0.56'],['linux','6.0.56','6.0.46']]){
   await assert.rejects(installedRemovalFixture(undefined,{platform,version}),error=>error instanceof assert.AssertionError&&error.actual===version&&error.expected===expected);
  }
 });

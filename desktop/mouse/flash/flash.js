@@ -339,19 +339,19 @@
       $('confirm-code-label').hidden=this.accountBound;$('device-proof').textContent=this.accountBound?'Выбранное устройство подтверждено.':'Сверьте код на обоих устройствах.';
       $('invite-panel').hidden=true;$('invite-text').value='';
       $('host-approval').hidden=home||this.role!=='host';$('confirm-code').checked=false;$('home-session').hidden=!home;
-      this.status(home?(this.accountBound?'Подтвердите сеанс показа Дома':'Сверьте код и подтвердите сеанс показа'):
+      this.status(home?(this.accountBound?'Подтвердите сеанс показа':'Сверьте код и подтвердите сеанс показа'):
         this.role==='host'?(this.accountBound?'Подтвердите отправку выбранному устройству':'Сверьте код и подтвердите отправку'):'Ожидаем подтверждение отправителя');controls();
     }
     onHome(event){
       if(session!==this)return;
-      if(event.type==='ready'){this.status('Соединение готово. Каждый сам включает показ своего Дома.');$('home-accept').hidden=true;}
-      if(event.type==='approval'){this.status(event.local?'Ждём согласия собеседника':'Подтвердите сеанс показа Дома');}
+      if(event.type==='ready'){this.status('Соединение готово. Показ включается отдельно у каждого.');$('home-accept').hidden=true;}
+      if(event.type==='approval'){this.status(event.local?'Ждём согласия собеседника':'Подтвердите сеанс показа');}
       if(event.type==='local-share'){
         if(!event.active)clearPreview('local','Твой показ остановлен');
-        else clearPreview('local','Открой сайт в своём Доме');
+        else clearPreview('local','Вернись к текущему столу');
       }
       if(event.type==='local-frame')void drawPreview('local',event.frame);
-      if(event.type==='local-paused')clearPreview('local','Показ на паузе: открой сайт в Доме');
+      if(event.type==='local-paused')clearPreview('local','Показ на паузе: вернись к столу');
       if(event.type==='remote-frame'){void drawPreview('peer',event.frame);this.peerPreview(event.frame);}
       if(event.type==='remote-paused'){clearPreview('peer','Собеседник приостановил показ');this.peerPreview(null);}
       if(event.type==='error'){void this.fail(Error(event.message));return;}

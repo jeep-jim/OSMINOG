@@ -4,7 +4,7 @@ const createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const source=fs.readFileSync(path.join(__dirname,'mouse/flash/flash.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'mouse/flash/index.html'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function settled(){for(let i=0;i<4;i++)await tick();}
-async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,releaseGate=null}={}){
+async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,releaseGate=null,homeShare={version:1,capture:true}}={}){
   const document=createDOM(),make=document.createElement,calls=[],events=new Map();
   function decorate(element){
     element.classList={contains:name=>element.className.split(/\s+/).includes(name),add:name=>{if(!element.classList.contains(name))element.className+=' '+name;},remove:name=>{element.className=element.className.split(/\s+/).filter(item=>item!==name).join(' ');},toggle:(name,value)=>value?element.classList.add(name):element.classList.remove(name)};
@@ -15,7 +15,7 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
   const selected={sourceId:'synthetic-source',manifest:{v:1,transferId:'b'.repeat(32),files:[{id:'c'.repeat(32),path:'photo.png',size:4}],directories:[],totalBytes:4},manifestHash:'d'.repeat(64)};
   const N={call:async(action,payload={})=>{
     calls.push({action,payload});
-    if(action==='config')return{device:{deviceId:'a'.repeat(32),name:'Synthetic desktop',publicKey:'cHVibGlj'},broker:'https://mouse.black',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,panel:true,theme:'light',account,nativeTransferLifecycle};
+    if(action==='config')return{device:{deviceId:'a'.repeat(32),name:'Synthetic desktop',publicKey:'cHVibGlj'},broker:'https://mouse.black',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,panel:true,theme:'light',account,nativeTransferLifecycle,homeShare};
     if(action==='list-resumable')return history;if(action==='list-completed')return completed;if(action==='list-contacts')return contacts;
     if(action==='choose-source'||action==='choose-folder')return selected;
     if(action==='transfer-session-closed'){if(releaseGate)await releaseGate;return{ok:true};}
@@ -29,6 +29,21 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
   assert.notEqual(inspectable,source);
   vm.runInNewContext(inspectable,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected,session:context.makeFixtureSession};
 }
+test('three Flash actions open their own panels without connecting or starting capture',async()=>{
+  const f=await fixture();
+  assert.deepEqual(['send','receive','home'].map(mode=>f.$(mode+'-mode').textContent),['Отправить','Принять','Показать']);
+  for(const mode of ['receive','home','send']){
+    assert.equal(f.$(mode+'-mode').disabled,false);await f.click(mode+'-mode');
+    for(const kind of ['send','receive','home']){
+      assert.equal(f.$(kind+'-panel').hidden,kind!==mode);
+      assert.equal(f.$(kind+'-mode').getAttribute('aria-pressed'),String(kind===mode));
+    }
+  }
+  assert.equal(f.$('home-start').disabled,true);
+  assert.equal(f.calls.some(call=>['signal','home-share-ready','home-share-start','home-share-frame'].includes(call.action)),false);
+  const unsupported=await fixture({homeShare:null});assert.equal(unsupported.$('home-mode').disabled,true);
+  assert.equal(unsupported.$('receive-mode').disabled,false);
+});
 test('file and folder controls remain separate; closing a session clears its draft through bounded native actions',async()=>{
   const f=await fixture();await f.click('choose-source');assert.equal(f.$('source-summary').hidden,false);assert.match(f.$('source-files').textContent,/photo\.png/);assert.equal(f.$('close-session').hidden,false);
   f.$('join-text').value='synthetic unsent invitation';f.$('recipient-id').value='42';await f.click('close-session');

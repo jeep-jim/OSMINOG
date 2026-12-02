@@ -243,6 +243,7 @@ class PasswordVault {
     let handle, bytes;
     try {
       handle = await this.#fs.open(this.#file, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+      if (process.platform === 'win32') await require('./mouse-windows-private.cjs').file(handle, this.#file, {files: this.#fs});
       const stat = await handle.stat(); if (!stat.isFile() || stat.size > MAX_BYTES || stat.size < 1) throw fail('MOUSE_PASSWORD_FORMAT');
       bytes = Buffer.alloc(stat.size + 1); let used = 0;
       while (used < bytes.length) { const result = await handle.read(bytes, used, bytes.length - used, null); if (!result.bytesRead) break; used += result.bytesRead; }
@@ -264,15 +265,22 @@ class PasswordVault {
       await this.#fs.mkdir(path.dirname(this.#file), {recursive: true, mode: 0o700}); this.#guard(ticket); extraGuard();
       temporary = this.#file + '.' + randomUUID() + '.tmp';
       handle = await this.#fs.open(temporary, 'wx', 0o600); this.#guard(ticket); extraGuard();
+      if (process.platform === 'win32') await require('./mouse-windows-private.cjs').file(handle, temporary, {protect: true, files: this.#fs});
       await handle.writeFile(bytes); this.#guard(ticket); extraGuard();
       await handle.sync(); this.#guard(ticket); extraGuard(); await handle.close(); handle = null;
       const current = await this.#read(); current.legacyBytes?.fill(0); this.#guard(ticket); extraGuard();
       if (current.hash !== expected) throw fail('MOUSE_PASSWORD_CONFLICT');
       await this.#fs.rename(temporary, this.#file); temporary = null;
-      // The file is complete before the atomic rename; sync its directory too.
-      let directory;
-      try { directory = await this.#fs.open(path.dirname(this.#file), constants.O_RDONLY); await directory.sync(); }
-      finally { await directory?.close().catch(() => {}); }
+      // Flush file contents before atomic publication. Node cannot fsync a
+      // Windows directory; verify its ordinary path without pretending it can.
+      if (process.platform === 'win32') {
+        const directory = await this.#fs.lstat(path.dirname(this.#file));
+        if (!directory.isDirectory() || directory.isSymbolicLink()) throw fail('MOUSE_PASSWORD_FORMAT');
+      } else {
+        let directory;
+        try { directory = await this.#fs.open(path.dirname(this.#file), constants.O_RDONLY); await directory.sync(); }
+        finally { await directory?.close().catch(() => {}); }
+      }
       this.#guard(ticket); extraGuard(); this.#grant = null;
     } finally { bytes.fill(0); await handle?.close().catch(() => {}); if (temporary) await this.#fs.unlink(temporary).catch(() => {}); }
   }

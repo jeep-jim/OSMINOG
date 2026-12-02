@@ -11,9 +11,9 @@ globalThis.createMouseFlashSidebar=({N,model:m,onSidebar,restore,status})=>{
  function send(action,payload){const next=pending.catch(()=>{}).then(()=>N.flashPanel(action,payload));pending=next;return next;}
  function sync(){
   const label=tr('Флэш','Flash');d.setAttribute('aria-label',label);$('#flash-sidebar-title').textContent=label;
-  $('#flash-sidebar-caption').textContent=tr('Между двумя устройствами','Between two devices');
+  $('#flash-sidebar-caption').textContent=tr('Файлы и показ текущего стола','Files and your current desk');
   $('#flash-sidebar-close').setAttribute('aria-label',tr('Скрыть Флэш','Hide Flash'));$('#flash-sidebar-retry').textContent=tr('Повторить','Retry');
-  if(button){button.title=tr('Флэш — передать файлы','Flash — send files');button.setAttribute('aria-label',button.title);button.setAttribute('aria-expanded',String(opened));button.disabled=!!m.privateMode;}
+  if(button){button.title=tr('Флэш — отправить, принять, показать','Flash — send, receive, share');button.setAttribute('aria-label',button.title);button.setAttribute('aria-expanded',String(opened));button.disabled=!!m.privateMode;}
   if(m.privateMode&&opened)close(false);
  }
  function geometry(visible=true,exclusions=[]){

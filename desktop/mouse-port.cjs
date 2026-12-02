@@ -72,13 +72,13 @@ class PortService extends EventEmitter {
   }
 
   available() {
-    return this.platform === 'darwin' && !this.disposed && !this.win.isDestroyed() && !this.isClosing();
+    return ['darwin', 'win32'].includes(this.platform) && !this.disposed && !this.win.isDestroyed() && !this.isClosing();
   }
 
   allowed() { return this.available() && !this.isPrivate() && !this.locked && !this.suspended; }
 
   assertAllowed() {
-    if (!this.allowed()) throw Error('Порт доступен на Mac в обычном режиме при разблокированном экране.');
+    if (!this.allowed()) throw Error('Порт доступен на Mac и Windows в обычном режиме при разблокированном экране.');
   }
 
   snapshot() {
@@ -183,7 +183,7 @@ class PortService extends EventEmitter {
       this.session.capabilities.notifications = false; this.session.capabilities.files = false;
       this.session.connectionStage = failure?.stage || null;
       this.session.failure = failure && {...failure};
-      this.session.message = failure?.message || (reason === 'locked' ? 'Трансляция остановлена при блокировке Mac.' : '');
+      this.session.message = failure?.message || (reason === 'locked' ? 'Трансляция остановлена при блокировке компьютера.' : '');
     }
     void this.android?.stop(reason).catch(() => {});
     this.pairing?.stop(reason);
@@ -215,6 +215,7 @@ class PortService extends EventEmitter {
       if (ticket !== this.epoch || !this.allowed()) throw Error('Выбор окна отменён.');
       try { list = await this.e.desktopCapturer.getSources({types:['window'],thumbnailSize:{width:0,height:0},fetchWindowIcons:false}); }
       catch {
+        if (this.platform === 'win32') throw Error('Windows не вернула список окон. Откройте нужное окно и повторите выбор. Прямое подключение Android работает отдельно.');
         const permission = this.e.systemPreferences?.getMediaAccessStatus?.('screen');
         throw Error(permission === 'granted'
           ? 'macOS не вернула список окон, хотя доступ разрешён. Повторите запрос. Если доступ выдан только что, сохраните работу и перезапустите Mouse. Подключение Android по QR не требует этого доступа.'
@@ -419,7 +420,7 @@ class PortService extends EventEmitter {
       const grant = this.lanGrant, record = this.session;
       if (record?.adapter === 'android-lan' && record.status === 'paused') return;
       if (!grant || !grant.ready || grant.epoch !== this.epoch || record?.captureId !== grant.captureId || record.adapter !== 'android-lan') return void this.lan.fail('Получено видео до готовности окна. Подключите телефон снова.');
-      if (grant.pending.size >= 32 || grant.bytes + packet.data.length > 8388608) return void this.lan.fail('Mac не успевает показывать экран. Подключите телефон снова.');
+      if (grant.pending.size >= 32 || grant.bytes + packet.data.length > 8388608) return void this.lan.fail('Компьютер не успевает показывать экран. Подключите телефон снова.');
       if (packet.type === 'frame') grant.frameSeen = true;
       this.sendLanVideo(packet);
     });

@@ -63,13 +63,44 @@
   };
 
   function createMousePortUI({N, show, activate = async () => {}, hide, status = () => {}, locale = () => 'ru', mediaDevices = root.navigator?.mediaDevices, document: doc = root.document} = {}) {
-    if (typeof N?.port !== 'function' || N.platform && N.platform !== 'darwin') {
+    if (typeof N?.port !== 'function' || N.platform && !['darwin', 'win32'].includes(N.platform)) {
       const unavailableButton = doc?.querySelector?.('#port-button');
       if (unavailableButton) unavailableButton.hidden = true;
       const noop = () => {};
       return {open: async () => false, close: noop, sync: async () => null, mount: noop, destroy: async () => {}, disconnect: async () => false, sessions: null};
     }
-    const c = () => COPY[(typeof locale === 'function' ? locale() : locale) === 'en' ? 'en' : 'ru'];
+    const windows = N.platform === 'win32';
+    const windowsCopy = {
+      ru: {
+        directSetupHint: 'Для мыши, клавиатуры и погашенного дисплея выберите телефон ниже. Подойдёт USB или беспроводная отладка.',
+        wirelessStep1: 'Подключите компьютер и телефон к одной сети Wi-Fi.', homeNetwork: 'Телефон и компьютер должны быть в одной сети Wi-Fi.',
+        pairingUnavailableHint: 'Для этого способа нужен ADB из полного пакета Mouse. Окно уже подключённого телефона можно выбрать ниже.',
+        methodAndroid: 'Первое подключение: соедините телефон и компьютер кабелем USB, включите отладку по USB и подтвердите этот компьютер на телефоне. Затем выберите «Подключить по Wi-Fi».',
+        wirelessHint: 'После подтверждения подключения кабель можно убрать. Компьютер и телефон должны быть в одной сети.',
+        typingHint: 'Для текста на любых языках Mouse использует вставку через буфер телефона. Буфер компьютера автоматически не читается.',
+        directStepAllowHint: 'Подтвердите этот компьютер на телефоне', pasteNeedsConsent: 'Разрешите обмен буфером в настройках Порта, чтобы вставить текст с компьютера.',
+        sources: 'Показать окно компьютера', permission: 'Windows не предоставила выбранное окно. Откройте его и повторите выбор.',
+        receiverOnly: 'Android можно подключить напрямую с управлением. Выбранное окно компьютера доступно в режиме просмотра.',
+        privacy: 'Захватывается только выбранное окно.', unavailable: 'Порт доступен на поддерживаемых Mac и Windows.',
+        windowMethod: 'Захват окна компьютера', windowHint: 'Выберите отдельное окно приложения. Прямое подключение Android работает отдельно.',
+        captureRestart: 'Windows не вернула список окон. Откройте нужное окно и обновите список. Подключение Android доступно отдельно.', source: 'Окно компьютера'
+      },
+      en: {
+        directSetupHint: 'For mouse, keyboard and a dark phone display, choose your phone below. Use USB or Wireless debugging.',
+        wirelessStep1: 'Connect your computer and phone to the same Wi-Fi network.', homeNetwork: 'Keep your phone and computer on the same Wi-Fi network.',
+        pairingUnavailableHint: 'This method needs ADB from the full Mouse package. You can still choose an already connected phone window below.',
+        methodAndroid: 'First connection: connect your phone and computer with USB, enable USB debugging and approve this computer on your phone. Then choose Connect over Wi-Fi.',
+        wirelessHint: 'Once connected, unplug the cable. Keep your computer and phone on the same network.',
+        typingHint: 'To type in any language, Mouse pastes through the phone clipboard. Your computer clipboard is not read automatically.',
+        directStepAllow: 'Approve your computer', pasteNeedsConsent: 'Allow clipboard sharing in Port settings to paste text from your computer.',
+        sources: 'Display a computer window', permission: 'Windows did not provide the selected window. Open it and choose it again.',
+        receiverOnly: 'Android supports a direct connection with control. A selected computer window is view only.',
+        privacy: 'Only the selected window is captured.', unavailable: 'Port is available on supported Mac and Windows computers.',
+        windowMethod: 'Computer window capture', windowHint: 'Choose a separate application window. A direct Android connection works independently.',
+        captureRestart: 'Windows did not return its window list. Open the window and refresh the list. Direct Android connection is available separately.', source: 'Computer window'
+      }
+    };
+    const c = () => { const language = (typeof locale === 'function' ? locale() : locale) === 'en' ? 'en' : 'ru'; return windows ? {...COPY[language], ...windowsCopy[language]} : COPY[language]; };
     const make = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
     const button = doc.querySelector('#port-button');
     const dialog = make('dialog', 'port-dialog');
@@ -904,6 +935,8 @@
       if (destroyed) return;
       for (const node of dialog.querySelectorAll('[data-port-copy]')) node.textContent = c()[node.dataset.portCopy] || '';
       $('.port-close').title = c().close; $('.port-close').setAttribute('aria-label', c().close);
+      $('.port-platform').textContent = windows ? 'Windows' : 'macOS';
+      $('#port-method-iphone').hidden = windows;
       $('.port-connect').setAttribute('aria-label', c().title);
       $('.port-preview').setAttribute('aria-label', c().example);
       $('.port-methods').setAttribute('aria-label', c().previewPhone);
@@ -1109,6 +1142,7 @@
     }
 
     function chooseMethod(next) {
+      if (!['android', 'iphone'].includes(next) || windows && next === 'iphone') return;
       method = next; if(method!=='android')directSetup=false; render();
       if (method === 'android') { void safe(checkPairing); void safe(refreshDevices); }
       else { void safe(() => stateCommand('pairing-stop')); if ($('.port-window-method').open) void safe(refreshSources); }
@@ -1209,7 +1243,7 @@
     dialog.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); return; }
       if (event.target.matches?.('[data-port-method]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-        event.preventDefault(); chooseMethod(event.key === 'Home' ? 'android' : event.key === 'End' ? 'iphone' : method === 'android' ? 'iphone' : 'android'); $(`[data-port-method="${method}"]`).focus();
+        event.preventDefault(); chooseMethod(windows ? 'android' : event.key === 'Home' ? 'android' : event.key === 'End' ? 'iphone' : method === 'android' ? 'iphone' : 'android'); $(`[data-port-method="${method}"]`).focus();
       }
     });
     unsubscribe = N.onPort?.(value => { if (!destroyed) void sync(value); });

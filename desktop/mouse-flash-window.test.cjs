@@ -262,7 +262,7 @@ test('Home capture requires exact signed transcript, explicit visible owner acti
   const transcriptHash='4'.repeat(64),sessionHash=crypto.createHash('sha256').update('MouseHomeShare:v1:'+transcriptHash).digest('hex');
   const auth={peerDeviceId:identity.deviceId,transcriptHash,sessionHash},calls=[];let visible=true;
   const homeShare={start(){calls.push('start');return{ok:true,grantId:'5'.repeat(32)};},stop(){calls.push('stop');},async frame(grant){calls.push(grant);return{ready:true};}};
-  const f=await setup(t,{homeShare});await f.service.open();f.service.window.isVisible=()=>visible;f.service.window.isFocused=()=>visible;
+  const f=await setup(t,{homeShare,showHome:()=>{calls.push('show-home');visible=false;}});await f.service.open();f.service.window.isVisible=()=>visible;f.service.window.isFocused=()=>visible;
   await assert.rejects(f.service.handle(f.event(),'home-share-ready',auth),/не подтвердило/);
   const signature=crypto.sign(null,Buffer.from('MouseFlashIdentity:v1:'+transcriptHash),keys.privateKey).toString('base64');
   await f.service.handle(f.event(),'identity-verify',{identity,transcriptHash,signature});
@@ -270,7 +270,8 @@ test('Home capture requires exact signed transcript, explicit visible owner acti
     await assert.rejects(f.service.handle(f.event(),'home-share-ready',bad));
   await f.service.handle(f.event(),'home-share-ready',auth);assert.deepEqual(calls,[],'Accepting the session never starts local capture');
   visible=false;await assert.rejects(f.service.handle(f.event(),'home-share-start',auth),/открытом Флэше/);assert.deepEqual(calls,[]);
-  visible=true;const permission=await f.service.handle(f.event(),'home-share-start',auth);assert.equal(calls[0],'start');
+  visible=true;const permission=await f.service.handle(f.event(),'home-share-start',auth);assert.deepEqual(calls,['start','show-home']);
+  assert.equal(visible,false,'The native show-home callback runs only after explicit authenticated start');
   visible=false;assert.equal((await f.service.handle(f.event(),'home-share-frame',{...auth,grantId:permission.grantId})).ready,true,'The source browser can remain foreground while Flash is hidden');
   await assert.rejects(f.service.handle(f.event(),'home-share-frame',{...auth,grantId:'6'.repeat(32)}),/не разрешён/);
   await f.service.handle(f.event(),'home-share-stop',auth);assert.equal(calls.at(-1),'stop');
@@ -278,4 +279,24 @@ test('Home capture requires exact signed transcript, explicit visible owner acti
   await f.service.handle(f.event(),'home-share-end',auth);visible=true;
   await assert.rejects(f.service.handle(f.event(),'home-share-start',auth),/закрыт/);
   await assert.rejects(f.service.handle(f.event(),'home-share-ready',auth),/новое приглашение/);
+});
+
+test('a failed desk reveal or privacy change during reveal revokes the newly granted capture',async t=>{
+  for(const boundary of ['failed-reveal','private-during-reveal']){
+    const crypto=require('node:crypto'),keys=crypto.generateKeyPairSync('ed25519'),der=keys.publicKey.export({format:'der',type:'spki'});
+    const identity={deviceId:crypto.createHash('sha256').update(der).digest('hex').slice(0,32),publicKey:der.toString('base64'),name:'Owned Home peer'};
+    const transcriptHash='7'.repeat(64),auth={peerDeviceId:identity.deviceId,transcriptHash,
+      sessionHash:crypto.createHash('sha256').update('MouseHomeShare:v1:'+transcriptHash).digest('hex')};
+    let active=false,f;
+    const homeShare={start(){active=true;return{ok:true,grantId:'5'.repeat(32)};},stop(){active=false;}};
+    f=await setup(t,{homeShare,showHome:async()=>{if(boundary==='failed-reveal')throw Error('Owned reveal failed');f.setAllowed(false);}});
+    await f.service.open();f.service.window.isVisible=()=>true;f.service.window.isFocused=()=>true;
+    const signature=crypto.sign(null,Buffer.from('MouseFlashIdentity:v1:'+transcriptHash),keys.privateKey).toString('base64');
+    await f.service.handle(f.event(),'identity-verify',{identity,transcriptHash,signature});
+    await f.service.handle(f.event(),'home-share-ready',auth);
+    await assert.rejects(f.service.handle(f.event(),'home-share-start',auth),boundary==='failed-reveal'?/Owned reveal failed/:/unavailable/);
+    assert.equal(active,false);assert.equal(f.service.context.homeSession.grantId,null);
+    f.setAllowed(true);
+    await assert.rejects(f.service.handle(f.event(),'home-share-frame',{...auth,grantId:'5'.repeat(32)}),/не разрешён/);
+  }
 });

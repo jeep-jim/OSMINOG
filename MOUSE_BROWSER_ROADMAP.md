@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-02.12.2026 (KRAT). **Home55 опубликован; Mac55 owner preview опубликован.** Каналы Mac52/Windows46/Linux42 сохранены. ≤8000UTF-8байт.
+02.12.2026 (KRAT). **В работе desktop56: Mac/Windows parity и updater.** Home55/Mac55 preview опубликованы; пока feeds Mac52/Windows46/Linux42. ≤8000UTF-8байт.
 
 ## Постоянные решения
 
@@ -20,17 +20,19 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
+## Desktop56 — текущее поручение
+
+[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Поручение02.12 заменяет «только Mac»47. Windows Port/onboarding/vault/settings overlay, без смены AppID/профиля. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Сборки/публикация56 пока не подтверждены.**
+
 ## Тестовый55 — отзыв после телефона
 
 [Задание55](docs/desktop/2026-12-01-mouse655-home-feedback.md): компактный стеклянный UI, верх52dp, внизу только Норка, шторка от краёв, исходная голова Mouse, приветствие/язык до браузера; каталог72, реальные RU/EN. Флэш: pipeline, Service, durable checkpoint и новое согласие после process death. Port внутри Home; ПК предпочитает установленный совместимый Home. Взаимный добровольный показ видимых обычных страниц, без управления/скрытых комнат; directRTC до2fps. PWA store по решению владельца позже. Пароли сайтов — пароль MouseID или настоящая системная биометрия, без нового master onboarding; старые vault сохраняются.
 
 [Android55 опубликован](docs/desktop/evidence/mouse655-android-public-downloads.json): source6ebc2150/run46729571885 и publisher598e2d89/run46733434144 SUCCESS. Native38/actual button655→656/профиль, signed54→55 окна/закладка/theme/lang/cookie/localStorage PASS. Exact APK269916079B/SHA85c3a52f…/прежний signer;4 public files и website full GET проверены. Release main124dc211 изменил только Android feed. Флэш17файлов3.34MB: protocol4.037с,invite→full audit6.349с; background32MiB/ACK/OS stop/HomeRTC PASS в AVD, не телефон. С54 один over-install APK; далее кнопка Settings. [Mac55 owner preview](docs/desktop/evidence/mouse655-macos-public-downloads.json): sourceb04f498c/run46718085795, publisher7476ddc7/run46730090964 SUCCESS;52→55 профиль и10 публичных файлов проверены. Mac feed52/Windows/Linux сохранены. Full/physical acceptance=false.
 
-## Опубликованные54 и53
+## Предыдущие Home54/Port53
 
-[Home54](docs/desktop/2026-12-01-mouse654-android-home.md): самостоятельный Android Kotlin/Compose/GeckoView, black.mouse.home6.0.54/code654/min26. Source0318f22/run46657507183 build/native PASS. Publisher FAIL на raw-feed readback после публикации; [публичные байты проверены](docs/desktop/evidence/mouse654-public-downloads.json) read-only reconciliation. Полные SHA/проверки/прежние отказы в задании54. Physical/fullAcceptance=false.
-
-[Port53](docs/desktop/2026-12-01-mouse653-home-android.md): RU/EN, QR, явные разрешения и управление. Sourcef3960bda/run46591284247 и publisher42157dd6/run46592582262 SUCCESS, prerelease464377696. [Public receipt53](docs/desktop/evidence/mouse653-public-downloads.json) PASS. Main/feed52 сохранён; physical/fullAcceptance=false. Полные проверки/прежние отказы — в задании.
+[Home54](docs/desktop/2026-12-01-mouse654-android-home.md) и [Port53](docs/desktop/2026-12-01-mouse653-home-android.md): SHA/runs, публичные receipts, отказы и пределы в заданиях. Пакеты сохраняются.
 
 ## Предыдущие52–49
 

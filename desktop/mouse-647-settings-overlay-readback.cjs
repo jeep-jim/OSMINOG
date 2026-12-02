@@ -1,11 +1,12 @@
 'use strict';
 
-// Passive Mac47 installed-test readback of Electron's documented View stack. The
+// Passive installed-test readback of Electron's documented View stack. The
 // renderer's overlay class alone cannot establish native paint/input order.
 const rect=value=>value?{x:value.x,y:value.y,width:value.width,height:value.height}:null;
 function readSettingsOverlay({app,win},children=win.contentView.children){
- if(process.platform!=='darwin'||app?.getVersion?.()!=='6.0.47')return null;
- const proof={schema:1,platform:'darwin',version:'6.0.47'};
+ const version=app?.getVersion?.();
+ if(!(process.platform==='darwin'&&version==='6.0.47')&&!(['darwin','win32'].includes(process.platform)&&version==='6.0.56'))return null;
+ const proof={schema:1,platform:process.platform,version};
  try{
   const root=win.contentView,shell=win.mouseShellView,contents=win.webContents,surfaceContents=shell?.webContents,frame=contents.mainFrame;
   Object.assign(proof,{windowId:win.id,windowDestroyed:win.isDestroyed(),windowVisible:win.isVisible(),shellWebContentsId:contents.id,
@@ -19,7 +20,7 @@ function readSettingsOverlay({app,win},children=win.contentView.children){
  return proof;
 }
 function settingsOverlayFront(proof,active){
- if(active!==true||!proof||proof.schema!==1||proof.platform!=='darwin'||proof.version!=='6.0.47'||proof.readError)return false;
+ if(active!==true||!proof||proof.schema!==1||(!(proof.platform==='darwin'&&proof.version==='6.0.47')&&!(['darwin','win32'].includes(proof.platform)&&proof.version==='6.0.56'))||proof.readError)return false;
  if(proof.windowDestroyed!==false||proof.windowVisible!==true||proof.contentsDestroyed!==false||proof.surfaceDestroyed!==false||proof.sameContents!==true||proof.rootVisible!==true||proof.shellVisible!==true)return false;
  if(!Number.isSafeInteger(proof.windowId)||proof.windowId<1||!Number.isSafeInteger(proof.shellWebContentsId)||proof.shellWebContentsId<1||proof.surfaceWebContentsId!==proof.shellWebContentsId)return false;
  if(!Number.isSafeInteger(proof.childCount)||proof.childCount<1||proof.shellIndex!==proof.childCount-1)return false;

@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict');
 function zoomPresentation(version,kind,theme='light'){
  assert.ok(kind==='popover'||kind==='settings','Known live zoom control');
- if(version==='6.0.47'&&kind==='settings'){
+ if(['6.0.47','6.0.56'].includes(version)&&kind==='settings'){
   assert.ok(theme==='light'||theme==='dark');
   return{kind,dimmed:true,overlay:true,opacity:.5,theme,expectedRGB:theme==='dark'?[118,20,78]:[245,148,205]};
  }

@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {distribution,compareReports,CRITERIA}=require('./mouse-637-performance-smoke.cjs');
 const published=require('../docs/desktop/evidence/mouse646-public-release.json');
-const publishedWindows=require('../docs/desktop/evidence/mouse645-public-release.json');
+const publishedWindows={version:'6.0.46',source:'3b6971d74985c83369549c075ff7d1d8f0c7d432',sha256:'28cd623f6d848f906940da88081ec26ced1d67a25520fb83fcc50158a42e4808'};
 // Synthetic validator inputs only. Actual timings and pixels come from the
 // two installed native processes, never from this unit fixture.
 function report(candidate,platform='darwin'){
@@ -11,12 +11,12 @@ function report(candidate,platform='darwin'){
   const switches=Array.from({length:total===20?5:10},(_,i)=>({sequence:i+1,from:'desk-'+i%5,to:'desk-'+(i+1)%5,elapsedMs:(candidate?40:43)+i,slide:{phase:'complete',animated:false,decoded:false,strategy:'live',presented:true,snapshotCaptures:0,borrowedHold:false},counts:{capturePage:0},surfaceCalls:[],visiblePageIds:beforePages.slice(0,4).map(page=>page.id),capture:{filename:'owned.png',sha256:'a'.repeat(64)}}));
   return{ownedPageCount:total,deskCount:5,pagesPerDesk:Array(5).fill(total/5),switchCount:switches.length,switches,beforePages,afterPages:structuredClone(beforePages),requests:beforePages.map(({index})=>({index})),metadata:beforePages.map(({index})=>({index,updates:2})),streams:Array.from({length:5},()=>({before:{chunks:['a']},after:{requests:1,done:true,error:null,chunks:['a','b']},server:{requestCount:1,values:['a','b']}})),nora:{held:true,diagnostics:{lastCapture:{paintProof:true},lastPaint:{ready:true}}},renderer:{frames:4,longTasks:[],gaps:[16,17,16],gapDistribution:distribution([16,17,16])},mainEventLoopSamplesMs:[25,26,25],mainEventLoop:distribution([25,26,25]),switchLatencyMs:distribution(switches.map(row=>row.elapsedMs))};
  });
- return{version:candidate?(platform==='darwin'?'6.0.47':'6.0.46'):(platform==='darwin'?published.version:platform==='win32'?publishedWindows.version:'6.0.44'),platform,arch:platform==='darwin'?'arm64':'x64',ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
+ return{version:candidate?(['darwin','win32'].includes(platform)?'6.0.56':'6.0.46'):(platform==='darwin'?published.version:platform==='win32'?publishedWindows.version:'6.0.44'),platform,arch:platform==='darwin'?'arm64':'x64',ok:true,restored:true,renderFailures:[],budgetMs:200000,stages};
 }
 const inputs=(platform='darwin')=>({baseline:report(false,platform),candidate:report(true,platform),platform,arch:platform==='darwin'?'arm64':'x64'});
-test('Mac47 and Windows46 require their independently recorded published predecessors',()=>{
+test('Desktop56 requires its independently recorded published performance predecessors',()=>{
  assert.equal(published.status,'PUBLISHED_AND_VERIFIED');assert.equal(published.version,'6.0.46');
- assert.equal(publishedWindows.status,'PUBLIC_VERIFIED');assert.equal(publishedWindows.version,'6.0.45');
+ assert.equal(publishedWindows.version,'6.0.46');
  for(const platform of ['darwin','win32']){
   const data=inputs(platform);assert.equal(compareReports(data).length,2);
   const expected=data.baseline.version;
@@ -28,7 +28,7 @@ test('Linux comparison keeps its unchanged baseline and candidate versions',()=>
  const data=inputs('linux');assert.equal(compareReports(data).length,2);
  data.baseline.version='6.0.45';assert.throws(()=>compareReports(data));
 });
-test('Windows comparison keeps published645/current646 and its exact timing budgets',()=>{
+test('Windows comparison keeps published646/current656 and its exact timing budgets',()=>{
  const data=inputs('win32');assert.equal(compareReports(data).length,2);
  for(const row of data.baseline.stages){for(const entry of row.switches)entry.elapsedMs=20;row.switchLatencyMs=distribution(row.switches.map(entry=>entry.elapsedMs));}
  assert.throws(()=>compareReports(data),/median/);

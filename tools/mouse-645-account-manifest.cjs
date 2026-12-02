@@ -7,7 +7,7 @@ const sha = value => createHash('sha256').update(value).digest('hex');
 function bind(directory, platform, arch) {
   assert.ok((platform === 'darwin' && arch === 'arm64') || (platform === 'win32' && arch === 'x64'));
   const file = 'mouse-645-account-acceptance.json', raw = fs.readFileSync(path.join(directory, file)), accepted = JSON.parse(raw);
-  assert.equal(accepted.schema, 1); assert.equal(accepted.version, (platform === 'darwin' ? '6.0.47' : '6.0.46')); assert.equal(accepted.status, 'PASS');
+  assert.equal(accepted.schema, 1); assert.equal(accepted.version, '6.0.56'); assert.equal(accepted.status, 'PASS');
   assert.equal(accepted.platform, platform); assert.equal(accepted.arch, arch); assert.equal(accepted.fixtureOnly, true);
   assert.equal(accepted.physicalUserDeviceVerified, false); assert.equal(accepted.logicalDevices, 2);
   assert.equal(accepted.installedProcesses, 14); assert.deepEqual(accepted.checks, CHECKS);

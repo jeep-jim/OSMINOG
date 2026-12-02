@@ -1,8 +1,9 @@
 'use strict';
 
-// The Mac shell must participate in the same documented View stack as its
+// The Mac and Windows shell participates in the documented View stack of its
 // live pages. Reordering Cocoa NSViews alone does not reorder Chromium's
-// hosted ui::Layers. The caller keeps BrowserWindow on the other platforms.
+// hosted ui::Layers. The Windows compositor uses the same explicit stack;
+// the caller keeps BrowserWindow on unsupported desktop platforms.
 function createMainWindow({BaseWindow,WebContentsView},options){
  const {webPreferences,...windowOptions}=options;
  const win=new BaseWindow(windowOptions);

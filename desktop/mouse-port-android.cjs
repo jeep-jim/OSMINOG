@@ -142,7 +142,7 @@ class AdbRunner {
           if (done) return;
           if (code !== 0 || termSignal) {
             const signatureMismatch = /INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures?.*do not match/i.test(Buffer.concat([...out, ...err]).toString('utf8'));
-            finish(fail(signatureMismatch ? 'Компаньон подписан другим Mac. Автоматическая замена и удаление данных отключены.' : 'Команда ADB не выполнена. Проверьте подключение и разрешение на телефоне.'));
+            finish(fail(signatureMismatch ? 'Компаньон подписан другим компьютером. Автоматическая замена и удаление данных отключены.' : 'Команда ADB не выполнена. Проверьте подключение и разрешение на телефоне.'));
           }
           else finish(null, {stdout: Buffer.concat(out).toString('utf8'), stderr: Buffer.concat(err).toString('utf8')});
         });
@@ -154,19 +154,20 @@ class AdbRunner {
   }
 }
 
-async function findTools({resourcesPath = process.resourcesPath, runner = new AdbRunner(), home = homedir(), files = fs} = {}) {
-  const roots = [resourcesPath && path.join(resourcesPath, 'port-tools'), '/opt/homebrew/bin', '/usr/local/bin', path.join(home, 'Library/Android/sdk/platform-tools')].filter(Boolean);
+async function findTools({resourcesPath = process.resourcesPath, runner = new AdbRunner(), home = homedir(), files = fs, platform = process.platform} = {}) {
+  const paths = platform === 'win32' ? path.win32 : path;
+  const roots = [resourcesPath && paths.join(resourcesPath, 'port-tools'), ...(platform === 'win32' ? [paths.join(home, 'AppData', 'Local', 'Android', 'Sdk', 'platform-tools')] : ['/opt/homebrew/bin', '/usr/local/bin', paths.join(home, 'Library/Android/sdk/platform-tools')])].filter(Boolean);
   let adb;
   for (const root of roots) {
-    const candidate = path.join(root, 'adb');
+    const candidate = paths.join(root, platform === 'win32' ? 'adb.exe' : 'adb');
     try {
-      await files.access(candidate, constants.X_OK);
+      await files.access(candidate, platform === 'win32' ? constants.F_OK : constants.X_OK);
       const value = await runner.run(candidate, ['version'], {timeout: 5000, maxBytes: 8192});
       if (/^Android Debug Bridge version 1\.0\.41\s*$/m.test(value.stdout)) { adb = candidate; break; }
     } catch {}
   }
-  if (!adb) throw fail('Не найден поддерживаемый ADB. Переустановите полный пакет Mouse для Mac.', 'android-adb-unavailable');
-  const servers = [resourcesPath && path.join(resourcesPath, 'port-tools/scrcpy-server.jar'), '/opt/homebrew/share/scrcpy/scrcpy-server', '/usr/local/share/scrcpy/scrcpy-server'].filter(Boolean);
+  if (!adb) throw fail('Не найден поддерживаемый ADB. Переустановите полный пакет Mouse.', 'android-adb-unavailable');
+  const servers = [resourcesPath && paths.join(resourcesPath, 'port-tools', 'scrcpy-server.jar'), ...(platform === 'win32' ? [] : ['/opt/homebrew/share/scrcpy/scrcpy-server', '/usr/local/share/scrcpy/scrcpy-server'])].filter(Boolean);
   let server;
   for (const candidate of servers) {
     try {

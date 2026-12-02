@@ -24,7 +24,7 @@ const MESSAGES = Object.freeze({
   MOUSE_PORT_SIGN_HASH: 'Файл приложения Port не совпадает с манифестом этой сборки.',
   MOUSE_PORT_SIGN_APK: 'Формат приложения Port не поддерживается или повреждён.',
   MOUSE_PORT_SIGN_ALREADY_SIGNED: 'Для локальной подписи нужен исходный неподписанный APK Port.',
-  MOUSE_PORT_SIGN_KEYCHAIN: 'Не удалось открыть защищённое хранилище Mac. Локальный ключ Port не заменён.',
+  MOUSE_PORT_SIGN_KEYCHAIN: 'Не удалось открыть защищённое хранилище компьютера. Локальный ключ Port не заменён.',
   MOUSE_PORT_SIGN_IDENTITY: 'Не удалось проверить сохранённый ключ Port. Новый ключ автоматически не создаётся.',
   MOUSE_PORT_SIGN_VERIFY: 'Проверка локальной подписи Port не пройдена.',
   MOUSE_PORT_SIGN_IO: 'Не удалось прочитать или сохранить локальное приложение Port.'
@@ -194,8 +194,9 @@ async function readBounded(file, maximum, fsImpl, guard, {privateFile = false, m
   let handle, bytes;
   try {
     handle = await fsImpl.open(file, fileConstants.O_RDONLY | (fileConstants.O_NOFOLLOW || 0)); guard();
+    if (privateFile && process.platform === 'win32') { await require('./mouse-windows-private.cjs').file(handle, file, {files: fsImpl}); guard(); }
     const stat = await handle.stat(); guard();
-    if (!stat.isFile() || stat.size < 1 || stat.size > maximum || privateFile && (stat.mode & 0o077)) throw fail(privateFile ? 'MOUSE_PORT_SIGN_IDENTITY' : 'MOUSE_PORT_SIGN_APK');
+    if (!stat.isFile() || stat.size < 1 || stat.size > maximum || privateFile && process.platform !== 'win32' && (stat.mode & 0o077)) throw fail(privateFile ? 'MOUSE_PORT_SIGN_IDENTITY' : 'MOUSE_PORT_SIGN_APK');
     bytes = Buffer.alloc(stat.size + 1); let used = 0;
     while (used < bytes.length) { const result = await handle.read(bytes, used, bytes.length - used, null); guard(); if (!result.bytesRead) break; used += result.bytesRead; }
     if (used !== stat.size) throw fail(privateFile ? 'MOUSE_PORT_SIGN_IDENTITY' : 'MOUSE_PORT_SIGN_APK');
@@ -204,14 +205,20 @@ async function readBounded(file, maximum, fsImpl, guard, {privateFile = false, m
   finally { bytes?.fill(0); await handle?.close().catch(() => {}); }
 }
 async function syncDirectory(directory, fsImpl) {
+  if (process.platform === 'win32') {
+    const stat = await fsImpl.lstat(directory);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) throw fail('MOUSE_PORT_SIGN_IO');
+    return; // Windows publication uses the file sync before rename/link.
+  }
   const handle = await fsImpl.open(directory, fileConstants.O_RDONLY);
   try { await handle.sync(); } finally { await handle.close(); }
 }
-async function atomicWrite(file, bytes, fsImpl, guard, {createOnly = false} = {}) {
+async function atomicWrite(file, bytes, fsImpl, guard, {createOnly = false, privateFile = false} = {}) {
   let handle, temporary;
   try {
     guard(); await fsImpl.mkdir(path.dirname(file), {recursive: true, mode: 0o700}); guard();
     temporary = file + '.' + crypto.randomUUID() + '.tmp'; handle = await fsImpl.open(temporary, 'wx', 0o600); guard();
+    if (privateFile && process.platform === 'win32') { await require('./mouse-windows-private.cjs').file(handle, temporary, {protect: true, files: fsImpl}); guard(); }
     await handle.writeFile(bytes); guard(); await handle.sync(); guard(); await handle.close(); handle = null; guard();
     if (createOnly) await fsImpl.link(temporary, file); else { await fsImpl.rename(temporary, file); temporary = null; }
     await syncDirectory(path.dirname(file), fsImpl); guard();
@@ -219,15 +226,16 @@ async function atomicWrite(file, bytes, fsImpl, guard, {createOnly = false} = {}
 }
 function requireSafeStorage(safeStorage, platform) {
   try {
-    if (platform !== 'darwin' || safeStorage?.isEncryptionAvailable?.() !== true || safeStorage.getSelectedStorageBackend?.() === 'basic_text'
+    if (!['darwin', 'win32'].includes(platform) || safeStorage?.isEncryptionAvailable?.() !== true || safeStorage.getSelectedStorageBackend?.() === 'basic_text'
       || typeof safeStorage.encryptString !== 'function' || typeof safeStorage.decryptString !== 'function') throw Error();
   } catch { throw fail('MOUSE_PORT_SIGN_KEYCHAIN'); }
 }
 async function loadIdentity({identityDirectory, safeStorage, platform, fsImpl, guard, now}) {
   requireSafeStorage(safeStorage, platform); guard();
-  await fsImpl.mkdir(identityDirectory, {recursive: true, mode: 0o700}); guard();
+  const createdDirectory = await fsImpl.mkdir(identityDirectory, {recursive: true, mode: 0o700}); guard();
   const directory = await fsImpl.lstat(identityDirectory); guard();
   if (!directory.isDirectory() || directory.isSymbolicLink()) throw fail('MOUSE_PORT_SIGN_IDENTITY');
+  if (process.platform === 'win32') { await require('./mouse-windows-private.cjs').directory(identityDirectory, {protect: !!createdDirectory, files: fsImpl}); guard(); }
   const file = path.join(identityDirectory, IDENTITY_FILE);
   const read = async () => {
     let bytes;
@@ -253,7 +261,7 @@ async function loadIdentity({identityDirectory, safeStorage, platform, fsImpl, g
     guard(); if (!Buffer.isBuffer(encrypted) || !encrypted.length || encrypted.length + IDENTITY_MAGIC.length > MAX_IDENTITY_BYTES) throw fail('MOUSE_PORT_SIGN_KEYCHAIN');
     encoded = Buffer.concat([IDENTITY_MAGIC, encrypted]);
     let created = true;
-    try { await atomicWrite(file, encoded, fsImpl, guard, {createOnly: true}); }
+    try { await atomicWrite(file, encoded, fsImpl, guard, {createOnly: true, privateFile: true}); }
     catch (error) { if (error.code !== 'EEXIST') throw error; created = false; }
     guard(); const saved = await read(); guard(); if (!saved) throw fail('MOUSE_PORT_SIGN_IDENTITY');
     return {...saved, created};

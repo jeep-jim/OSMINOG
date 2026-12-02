@@ -140,6 +140,8 @@ napi_value openRead(napi_env env,napi_callback_info info){
 napi_value primaryDown(napi_env env,napi_callback_info){return boolean(env,(GetAsyncKeyState(VK_LBUTTON)&0x8000)!=0);}
 }
 
+void installMousePrivateStorage(napi_env env,napi_value exports);
+
 napi_value init(napi_env env,napi_value exports){
  HMODULE ntdll=GetModuleHandleW(L"ntdll.dll");ntCreate=reinterpret_cast<NtCreate>(GetProcAddress(ntdll,"NtCreateFile"));ntError=reinterpret_cast<NtError>(GetProcAddress(ntdll,"RtlNtStatusToDosError"));
  if(!ntCreate||!ntError)return fail(env,"Required Windows filesystem APIs unavailable");
@@ -155,6 +157,6 @@ napi_value init(napi_env env,napi_value exports){
   {"stopUpdateHelper",nullptr,mouseStopUpdateHelper,nullptr,nullptr,nullptr,napi_default,nullptr},
   {"releaseUpdateHelper",nullptr,mouseReleaseUpdateHelper,nullptr,nullptr,nullptr,napi_default,nullptr}
  };
- napi_define_properties(env,exports,sizeof(properties)/sizeof(properties[0]),properties);installMouseInputLanguage(env,exports);return exports;
+ napi_define_properties(env,exports,sizeof(properties)/sizeof(properties[0]),properties);installMouseInputLanguage(env,exports);installMousePrivateStorage(env,exports);return exports;
 }
 NAPI_MODULE(NODE_GYP_MODULE_NAME,init)

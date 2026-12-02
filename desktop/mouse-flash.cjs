@@ -18,12 +18,12 @@ function stunOnly(values) {
   });
 }
 class FlashService {
-  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null, homeShare = null}) {
+  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null, homeShare = null, showHome = null}) {
     this.e = electron; this.directory = directory; this.canOpen = canOpen;
     this.broker = broker; this.stunServers = stunOnly(stunServers); this.allowLoopback = allowLoopback;
     this.providedIdentity = identity; this.choosePaths = choosePaths; this.beforeLoad = beforeLoad; this.account = account;
     this.getDownloadDirectory = getDownloadDirectory; this.onDownload = onDownload;
-    this.homeShare = homeShare;
+    this.homeShare = homeShare; this.showHome = showHome;
     this.contacts = new (require('./mouse-flash-contacts.cjs').FlashContacts)({directory});
     this.channel = CHANNEL + ':' + randomBytes(16).toString('hex');
     this.entry = pathToFileURL(path.join(__dirname, 'mouse/flash/index.html')).href;
@@ -291,8 +291,16 @@ class FlashService {
     }
     need(!home.closed,'Сеанс показа уже закрыт.');
     if(action==='home-share-start'){
-      need(visible()&&this.homeShare&&!context.dialog,'Нажми «Показать мой Дом» в открытом Флэше.');
-      const result=this.homeShare.start();home.grantId=result.grantId;return result;
+      need(visible()&&this.homeShare&&!context.dialog,'Нажми «Показать мой стол» в открытом Флэше.');
+      const result=this.homeShare.start();home.grantId=result.grantId;
+      try{
+        // The owner's explicit action reveals the existing desk. Hiding Flash
+        // keeps its authenticated renderer and RTC session alive.
+        if(this.showHome)await this.showHome();
+        this.assertLive(context);
+        need(context.homeSession===home&&!home.closed&&home.grantId===result.grantId,'Показ уже остановлен.');
+        return result;
+      }catch(error){this.homeShare.stop();home.grantId=null;throw error;}
     }
     need(/^[a-f0-9]{32}$/.test(payload.grantId)&&payload.grantId===home.grantId,'Показ не разрешён владельцем.');
     const now=Date.now();if(now-home.lastFrame<400)return{ready:false};home.lastFrame=now;

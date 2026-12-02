@@ -12,7 +12,7 @@ if(process.platform==='win32'&&process.arch==='x64'){
  const root=path.join(__dirname,'mouse-native/native-win');
  cp.execFileSync(process.execPath,[gyp,'rebuild','--directory',root,'--arch=x64','--target='+process.versions.node],{stdio:'inherit',cwd:__dirname});
  fs.copyFileSync(path.join(root,'build/Release/mouse_platform.node'),path.join(__dirname,'mouse-platform.node'));
- const native=require('./mouse-platform.node');for(const name of ['openRoot','holdDirectory','openRead','primaryDown','paneCorners','paneCornersState','launchUpdateHelper','updateHelperStatus','stopUpdateHelper','releaseUpdateHelper','inputLanguageState','selectInputLanguage','testInputLanguageKey'])if(typeof native[name]!=='function')throw Error('Missing Windows native export: '+name);
+ const native=require('./mouse-platform.node');for(const name of ['openRoot','holdDirectory','openRead','privateFile','privateDirectory','primaryDown','paneCorners','paneCornersState','launchUpdateHelper','updateHelperStatus','stopUpdateHelper','releaseUpdateHelper','inputLanguageState','selectInputLanguage','testInputLanguageKey'])if(typeof native[name]!=='function')throw Error('Missing Windows native export: '+name);
  console.log('MOUSE_WINDOWS_NATIVE_X64_BUILT');
  return;
 }
