@@ -34,7 +34,7 @@ module.exports=async function welcome({app,gate,onboarding,profileContext}){
  const previous=onboarding.onContinue;
  onboarding.onContinue=async value=>{entered=value;await permit;return previous(value);};
  try{
-  if(!before.languageChosen){await click('[data-language="ru"]');await until(()=>onboarding.state().languageChosen,'persisted language');await click('[data-ob="language-next"]');}
+  if(!before.languageChosen){await click('[data-language="ru"]');await click('[data-ob="language-next"]');await until(async()=>onboarding.state().languageChosen&&onboarding.state().locale==='ru'&&await js('!document.querySelector("[data-page=account]").hidden'),'persisted language and account page');}
   await click('[data-ob="dismiss"]');await until(()=>entered?.reason==='dismiss','ordinary welcome close');
   report.nonGateWebContents=webContents.getAllWebContents().filter(w=>w.id!==gate.webContents.id).length;
   assert.equal(report.nonGateWebContents,0,'No protected page exists before the actual native welcome action');

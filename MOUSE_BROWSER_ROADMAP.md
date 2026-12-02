@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-02.12.2026 (KRAT). **В работе desktop56: Mac/Windows parity и updater.** Home55/Mac55 preview опубликованы; пока feeds Mac52/Windows46/Linux42. ≤8000UTF-8байт.
+02.12.2026 (KRAT). **Desktop56 в работе.** Feeds: Mac52/Windows46/Linux42; Home55 опубликован.
 
 ## Постоянные решения
 
@@ -14,7 +14,7 @@
 
 Сетка до12 окон плюс AI-окно; пять рабочих столов; локальное автосохранение текста/скриншотов; управление фильтрами; Flash с прямой передачей бесплатно до100GB. Capture opt-in/default off, пауза private/lock. Оплата/entitlements и18 столов не реализованы. Клиент не назначает себе платный тариф. Сайт/цены этим поручением не менять.
 
-Mouse ID необязателен: пароль, отдельный код восстановления, подписанный аккаунт/устройство, pinned issuer, OS-encrypted storage. ID1 зарезервирован; не регистрировать автоматически. Mouse ID пароль не сохранять; локальный vault сайтов — по заданию47. Mac ad-hoc без DeveloperID/notarization и TouchID entitlement; Windows unsigned preview. Защиту ОС/sandbox не отключать.
+Mouse ID необязателен: пароль, отдельный код восстановления, подписанный аккаунт/устройство, pinned issuer, OS-encrypted storage. ID1 зарезервирован; не регистрировать автоматически. Mouse ID пароль не сохранять; vault сайтов использует его же, без нового ключа. Mac ad-hoc без DeveloperID/notarization и TouchID entitlement; Windows unsigned preview. Защиту ОС/sandbox не отключать.
 
 Sync до2MiB: столы, сетки, обычные URL, закладки, тема и разрешённые настройки. Исключены файлы/captures/history/downloads/cookies/пароли/auth callbacks. Проверка credentials до окна; аккаунтам отдельные профили, logout открывает чистого гостя. Локальные данные сохраняются отдельно. Remote state применяется явно/при перезапуске с сохранением живых форм.
 
@@ -22,7 +22,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Desktop56 — текущее поручение
 
-[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Поручение02.12 заменяет «только Mac»47. Windows Port/onboarding/vault/settings overlay, без смены AppID/профиля. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Сборки/публикация56 пока не подтверждены.**
+[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Поручение02.12 заменяет «только Mac»47. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Приёмка/публикация56 не завершены.**
 
 ## Тестовый55 — отзыв после телефона
 

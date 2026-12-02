@@ -8,6 +8,20 @@ const {createHash} = require('node:crypto');
 const {envelope} = require('./testfixtures/mouse-645-account-evidence.cjs');
 const S = require('../tools/mouse-645-account-verify.cjs');
 const smoke = require('./mouse-645-account-smoke.cjs');
+test('synthetic Mac account evidence keeps its POSIX welcome URL under a Windows host URL default', () => {
+  const filename = path.join(__dirname, '../tools/mouse-645-account-verify.cjs');
+  const nativeRequire = require('node:module').createRequire(filename), url = require('node:url');
+  const loaded = {exports: {}}, calls = [];
+  const windowsDefaultRequire = name => name === 'node:url' ? {...url, pathToFileURL(file, options) {
+    calls.push(options);
+    return url.pathToFileURL(file, {windows: true, ...options});
+  }} : nativeRequire(name);
+  new Function('require', 'module', 'exports', '__dirname', '__filename', fs.readFileSync(filename, 'utf8').replace(/^#![^\n]*\n/, ''))(
+    windowsDefaultRequire, loaded, loaded.exports, path.dirname(filename), filename);
+  const fixture = envelope({platform: 'darwin'});
+  assert.equal(loaded.exports.verify(fixture.read).status, 'PASS');
+  assert.deepEqual(calls, [{windows: false}]);
+});
 test('native recovery clipboard validation awaits real text and completes owned cleanup',async()=>{
  const key='synthetic-recovery-code';let release,readCount=0,cleared=false,settled=false;
  const read=new Promise(resolve=>release=resolve),clipboard={readText:()=>++readCount===1?read:Promise.resolve(key),clear:async()=>{await new Promise(setImmediate);cleared=true;}};

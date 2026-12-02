@@ -487,7 +487,7 @@ function verify(read) {
     && guardObserved.entrySha256 === sha(read(reportName(12, '-guard-entry'))), 'startup guard was not externally observed');
   parseObserved(guardObserved.raw, guard.pid, executable);
   if (platform === 'darwin') {
-    const expectedWelcome = require('node:url').pathToFileURL(paths.join(paths.dirname(paths.dirname(executable)), 'Resources', 'app.asar', 'mouse', 'welcome.html')).href;
+    const expectedWelcome = require('node:url').pathToFileURL(paths.join(paths.dirname(paths.dirname(executable)), 'Resources', 'app.asar', 'mouse', 'welcome.html'), {windows: false}).href;
     need(guard.mode === 'explicit-native-guest' && guard.selectedAccountId === 2
       && guard.guestGeneration === reports[11].guestGeneration && guard.guestDirectory === reports[11].guestDirectory
       && guard.windowCount === 1 && guard.nonGateWebContents === 0 && guard.gateSessionPersistent === false

@@ -107,11 +107,11 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
      <p class="hint">Выберите файл экспорта из другого браузера. Исходные данные остаются на месте.</p>
      <div class="dialog-actions"><button type="button" id="settings-import-bookmarks">Импорт закладок</button><button type="button" id="settings-import-passwords">Импорт паролей CSV</button></div>
      <p id="settings-import-state" class="hint"></p>
-     <details class="settings-details"><summary>Форматы и хранение данных</summary><p class="hint">Закладки: HTML или Chromium JSON. Пароли сохраняются локально в защищённом хранилище. На Mac сначала создайте или разблокируйте его; затем выберите CSV-файл для импорта.</p></details>
+     <details class="settings-details"><summary>Форматы и хранение данных</summary><p class="hint" id="settings-import-password-help">Закладки: HTML или Chromium JSON. Пароли: CSV. Войдите в Mouse ID и откройте сохранённые пароли тем же паролем Mouse ID. Импортированные записи останутся только на этом устройстве.</p></details>
     </section>
     <section class="settings-card" data-settings-section="passwords" data-pages="imports" data-keywords="password credential пароль пароли логин copy" hidden>
      ${heading('key','amber','Ваши пароли')}
-     <div id="settings-local-passwords" hidden><p class="hint">Логины и пароли сайтов хранятся только на этом компьютере. Заполнение и просмотр защищены главным паролем или доступным системным подтверждением.</p><button type="button" data-settings-action="passwords">Открыть хранилище и защиту</button></div>
+     <div id="settings-local-passwords" hidden><p class="hint">Пароли сайтов хранятся только на этом устройстве. Их открывает тот же пароль, который вы указали при регистрации Mouse ID.</p><button id="settings-password-manager" type="button" data-settings-action="passwords">Управлять паролями</button></div>
      <details id="settings-passwords" class="settings-details"><summary>Сохранённые пароли</summary><input id="settings-password-query" type="search" placeholder="Сайт или логин" autocomplete="off" aria-label="Найти сохранённый пароль"><div id="settings-password-list"></div><button type="button" id="settings-password-more" hidden>Показать ещё</button></details>
     </section>
     <section class="settings-card" data-settings-section="adblock-subscriptions" data-pages="privacy" data-keywords="adblock subscriptions easylist ruadlist фильтры списки обновление подписки url реклама" hidden></section>
@@ -209,7 +209,10 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   finally{if(ticket===profileSerial){profileBusy=false;renderProfile();if(action==='set'&&!profileEditing)focusProfile();}}
  }
  function sync(){
-  $('#settings-local-passwords').hidden=typeof N.passwords!=='function';for(const entry of d.querySelectorAll('[data-vault-entry]'))entry.hidden=typeof N.passwords!=='function'||m.privateMode;$('#settings-passwords').hidden=typeof N.passwords==='function';
+  $('#settings-local-passwords').hidden=typeof N.passwords!=='function'||m.privateMode;for(const entry of d.querySelectorAll('[data-vault-entry]'))entry.hidden=typeof N.passwords!=='function'||m.privateMode;$('#settings-passwords').hidden=typeof N.passwords==='function';
+  $('#settings-local-passwords').querySelector('p').textContent=profileText('Пароли сайтов хранятся только на этом устройстве. Их открывает тот же пароль, который вы указали при регистрации Mouse ID.','Website passwords stay on this device. Unlock them with the same password you chose when creating your Mouse ID.');
+  $('#settings-import-password-help').textContent=profileText('Закладки: HTML или Chromium JSON. Пароли: CSV. Войдите в Mouse ID и откройте сохранённые пароли тем же паролем Mouse ID. Импортированные записи останутся только на этом устройстве.','Bookmarks: HTML or Chromium JSON. Passwords: CSV. Sign in to Mouse ID and unlock saved passwords with that same Mouse ID password. Imported entries stay on this device.');
+  for(const button of d.querySelectorAll('[data-settings-action="passwords"]')){button.textContent=profileText('Управлять паролями','Manage passwords');button.disabled=!!m.privateMode;}
 
   if(m.privateMode&&selectedPage==='account')selectPage('overview');
   $('#settings-dark').checked=m.theme==='dark';$('#settings-language').value=m.locale;
@@ -273,6 +276,12 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   if(!result.total){const p=document.createElement('p');p.className='hint';p.textContent='Сохранённых паролей пока нет.';list.append(p);}
  }
  async function open(){if(opened)return close();opened=true;message('');if(selectedPage==='account'&&!m.privateMode)filter();else selectPage('overview');sync();if(!d.open)d.show();onSidebar(true);document.querySelector('#settings-button')?.setAttribute('aria-expanded','true');$('#settings-search').focus({preventScroll:true});await Promise.allSettled([N.zoom('state').then(zoomState),N.update('state').then(updateState),archiveState(),importState(),refreshAdBlockState(),adBlockExceptionsUI?.refresh(),adBlockSubscriptionsUI?.refresh(),refreshProfile()]);}
+ async function openAccount(mode){
+  if(m.privateMode||!accountUI||!['login','register'].includes(mode))return false;
+  if(!opened)await open();if(!opened||m.privateMode)return false;
+  selectedPage='account';$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;
+  await accountUI.open({mode});return opened&&!m.privateMode;
+ }
  function close(){opened=false;serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
  d.querySelector('[data-close-dialog]').onclick=close;d.addEventListener('close',()=>{if(opened)close();});
  d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','screenshot','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
@@ -292,5 +301,5 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  $('#settings-profile-editor').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!profileBusy)closeProfileEditor(true);}else if(e.key==='Enter'&&e.target===$('#settings-profile-name-input')){e.preventDefault();void editProfile('set',{name:e.target.value});}};
  $('#settings-profile-flash').onclick=()=>run(async()=>{if(m.privateMode||!profileState?.flashAvailable)return;if(typeof N.flashPanel==='function'){close();return action('flash');}if(typeof N.openFlash==='function'){await N.openFlash();close();}});
  N.onZoom(zoomState);N.onUpdate(updateState);N.onSettings?.(sync);N.onAdBlockState?.(s=>{adBlockSerial++;adBlockState(s);});N.onLibrary(()=>{if(opened)void run(archiveState);});
- return{open,close,sync,isOpen:()=>opened,filter,account:accountUI};
+ return{open,close,openAccount,selectPage,sync,isOpen:()=>opened,filter,account:accountUI};
 };

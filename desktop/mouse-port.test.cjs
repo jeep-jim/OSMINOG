@@ -8,7 +8,7 @@ const {EventEmitter} = require('node:events');
 const {trustedFrame} = require('./trust.cjs');
 const {PortService, SOURCE_TTL, GRANT_TTL, FIRST_FRAME_TTL} = require('./mouse-port.cjs');
 
-const ENTRY = 'file:///owned/Mouse.app/Contents/Resources/app.asar/mouse/index.html';
+const ENTRY = require('node:url').pathToFileURL(require('node:path').resolve('owned-Mouse', 'resources', 'app.asar', 'mouse', 'index.html')).href;
 const SOURCE_ID = 'window:101:0';
 const deferred = () => {
   let resolve, reject;

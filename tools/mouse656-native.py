@@ -35,6 +35,13 @@ def need(value, message):
         raise ValueError('Desktop56 native: ' + message)
 
 
+def configure_utf8_stdio():
+    # GitHub captures UTF-8 logs, while Windows Python may default to cp1252.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
+
+
 def load(name, source_tree=None):
     file = Path(__file__).with_name(name) if source_tree is None else Path(source_tree) / 'tools' / name
     spec = importlib.util.spec_from_file_location(name.replace('-', '_'), file)
@@ -255,6 +262,7 @@ def run(options):
     need(candidate['name'] == filename and 50 * 1024**2 < candidate['size'] <= 512 * 1024**2, 'exact native56 package required')
     root = Path(tempfile.mkdtemp(prefix='mouse656-native-', dir=os.environ.get('RUNNER_TEMP'))).resolve()
     env = {**os.environ, 'CI': 'true', 'PYTHONDONTWRITEBYTECODE': '1',
+           'PYTHONUTF8': '1', 'PYTHONIOENCODING': 'utf-8',
            'MOUSE_656_SOURCE_SHA': options.source, 'MOUSE_656_SOURCE_RUN': str(options.run), 'MOUSE_656_SOURCE_ATTEMPT': str(options.attempt)}
     for key in ('GH_TOKEN', 'GITHUB_TOKEN', 'NODE_OPTIONS', 'ELECTRON_RUN_AS_NODE', 'MOUSE_TEST_PROFILE', 'MOUSE_656_NATIVE_WELCOME'):
         env.pop(key, None)
@@ -326,6 +334,7 @@ def run(options):
 
 
 def main(argv=None):
+    configure_utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--package', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)

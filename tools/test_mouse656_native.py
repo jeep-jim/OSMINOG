@@ -1,6 +1,8 @@
 """Refusal/invariant tests only. These never claim native installation success."""
 import copy
+import hashlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
@@ -17,6 +19,91 @@ def load(name):
 
 
 class Desktop56Refusals(unittest.TestCase):
+    def test_native_diagnostics_preserve_unicode_on_legacy_windows_streams(self):
+        helper = load('mouse656-native.py')
+        stdout_bytes, stderr_bytes = io.BytesIO(), io.BytesIO()
+        stdout = io.TextIOWrapper(stdout_bytes, encoding='cp1252')
+        stderr = io.TextIOWrapper(stderr_bytes, encoding='cp1252')
+        text = 'Проверка Мышь 🐭\n'
+        with patch.object(sys, 'stdout', stdout), patch.object(sys, 'stderr', stderr):
+            helper.configure_utf8_stdio()
+            print(text, end='', flush=True)
+            print(text, end='', file=sys.stderr, flush=True)
+        self.assertEqual(stdout_bytes.getvalue(), text.encode('utf-8'))
+        self.assertEqual(stderr_bytes.getvalue(), text.encode('utf-8'))
+
+    def test_standalone_android_scrcpy_reads_the_exact_separate_source_tree(self):
+        helper = load('mouse656-bind.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, evidence = root / 'source', root / 'android/scrcpy'
+            evidence.mkdir(parents=True)
+            for name in helper.SCRCPY_NATIVE_SOURCES:
+                file = source / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text('Synthetic source fixture: ' + name)
+            pin = {**helper.SCRCPY_SERVER_PIN, 'url': 'https://example.invalid/fixture-server'}
+            (source / 'desktop/port-vendor/toolchain.json').write_text(json.dumps({'scrcpy': {'version': '5.0.1', 'server': pin}}))
+            def identity(file):
+                return {'bytes': file.stat().st_size, 'sha256': helper.digest(file)}
+            names = ['first-config.h264', 'first-keyframe.h264', 'native-fixture-package.txt', 'adb-commands.json',
+                     '02-before-connect.SurfaceFlinger.displays.txt', '03-connected-display-off.SurfaceFlinger.displays.txt',
+                     '04-off-native-tap.xml', '07-native-moved-before-up.xml', '10-off-native-unicode.xml',
+                     '12-off-native-backspace.xml', '17-after-stop-display-restored.SurfaceFlinger.displays.txt',
+                     '18-stopped-input-no-native-effect.xml']
+            for name in names:
+                (evidence / name).write_text('Synthetic native-readback fixture: ' + name)
+            power = {'id': 'owned-display', 'mode': 2, 'token': 'On'}
+            proof = {'pass': True, 'actualAndroidEmulator': True, 'physicalPhoneVerified': False,
+                     'protocolEchoOnly': False, 'videoDecoded': False, 'renderedInMouse': False,
+                     'source': 'a' * 40, 'runId': '123', 'runAttempt': '1',
+                     'checks': {name: True for name in helper.SCRCPY_NATIVE_CHECKS},
+                     'sourceFiles': {name: identity(source / name) for name in helper.SCRCPY_NATIVE_SOURCES},
+                     'server': helper.SCRCPY_SERVER_PIN, 'installedFixtureSha256': 'b' * 64,
+                     'fixtureApk': {'sha256': 'b' * 64, 'bytes': 100},
+                     'initialPower': power, 'restoredPower': power,
+                     'screenOffBeforeInput': {**power, 'mode': 0, 'token': 'Off'},
+                     'touchReadback': {'down': {'pressed': 1, 'moves': 0, 'x': 20},
+                                      'movedBeforeUp': {'pressed': 1, 'moves': 2, 'x': 80}, 'released': {'pressed': 0}},
+                     'textReadback': {'typed': 'Mouse49 Привет 🐭🙂!', 'afterBackspace': 'Mouse49 Привет 🐭🙂'},
+                     'video': {'configs': 1, 'frames': 1, 'keyFrames': 1, 'bytes': 100, 'sessions': ['owned']},
+                     'forwardsAfterPortStop': [], 'forwardsBeforePort': [],
+                     'forwardsAfterHarness': [], 'forwardsBefore': [], 'productForwards': ['owned'],
+                     'evidence': {name: identity(evidence / name) for name in names}}
+            report = evidence / 'mouse649-scrcpy-native.json'
+            report.write_text(json.dumps(proof))
+            self.assertEqual(helper.scrcpy_native_proof(evidence.parent, 'a' * 40, '123', '1', source), proof)
+            self.assertFalse((evidence.parent / 'port-vendor').exists())
+            with self.assertRaisesRegex(ValueError, 'source/run/attempt'):
+                helper.scrcpy_native_proof(evidence.parent, 'a' * 40, '123', '2', source)
+            (source / 'desktop/mouse-port-android.cjs').write_text('Changed source')
+            with self.assertRaisesRegex(ValueError, 'verifier/product source'):
+                helper.scrcpy_native_proof(evidence.parent, 'a' * 40, '123', '1', source)
+
+    def test_desktop_port_bytes_are_required_independently_of_receipts(self):
+        helper = load('mouse656-bind.py')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, tools = root / 'source', root / 'tools'
+            (source / 'desktop/port-vendor').mkdir(parents=True)
+            tools.mkdir()
+            server, apk = b'Synthetic server bytes', b'Synthetic companion bytes'
+            def identity(data):
+                return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+            pin = {**identity(server), 'url': 'https://example.invalid/fixture-server'}
+            for name in ('toolchain.json', 'toolchain-windows.json'):
+                (source / 'desktop/port-vendor' / name).write_text(json.dumps({'scrcpy': {'version': '5.0.1', 'server': pin}}))
+            (tools / 'scrcpy-server.jar').write_bytes(server)
+            (tools / 'companion-unsigned.apk').write_bytes(apk)
+            with patch.object(helper, 'SCRCPY_SERVER_PIN', identity(server)):
+                for target in ('darwin', 'win32'):
+                    helper.verify_port_payloads(tools, source, target, {'apk': identity(apk)}, {'scrcpy': pin})
+                    for name, data in (('scrcpy-server.jar', server), ('companion-unsigned.apk', apk)):
+                        (tools / name).write_bytes(data + b'changed')
+                        with self.subTest(target=target, file=name), self.assertRaises(ValueError):
+                            helper.verify_port_payloads(tools, source, target, {'apk': identity(apk)}, {'scrcpy': pin})
+                        (tools / name).write_bytes(data)
+
     def test_only_exact_reviewed_predecessors_are_eligible(self):
         module = load('mouse656-upgrade.py')
         expected = {'darwin': {'6.0.52', '6.0.55'}, 'win32': {'6.0.46'}}

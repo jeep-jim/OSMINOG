@@ -62,8 +62,8 @@ function knownPaths(home, resourcesPath = process.resourcesPath, platform = proc
     return [...(typeof resourcesPath === 'string' && paths.isAbsolute(resourcesPath) ? [paths.join(resourcesPath, 'port-tools', 'adb.exe')] : []),
       ...(typeof home === 'string' && paths.isAbsolute(home) ? [paths.join(home, 'AppData', 'Local', 'Android', 'Sdk', 'platform-tools', 'adb.exe')] : [])];
   }
-  return [...(typeof resourcesPath === 'string' && path.isAbsolute(resourcesPath) ? [path.join(resourcesPath, 'port-tools/adb')] : []), '/opt/homebrew/bin/adb', '/usr/local/bin/adb',
-    ...(typeof home === 'string' && path.isAbsolute(home) ? [path.join(home, 'Library/Android/sdk/platform-tools/adb')] : [])];
+  return [...(typeof resourcesPath === 'string' && path.posix.isAbsolute(resourcesPath) ? [path.posix.join(resourcesPath, 'port-tools/adb')] : []), '/opt/homebrew/bin/adb', '/usr/local/bin/adb',
+    ...(typeof home === 'string' && path.posix.isAbsolute(home) ? [path.posix.join(home, 'Library/Android/sdk/platform-tools/adb')] : [])];
 }
 function supportedVersion(output) {
   const match = /^Android Debug Bridge version (\d+)\.(\d+)\.(\d+)\s*$/m.exec(output);

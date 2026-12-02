@@ -35,9 +35,10 @@ async function bindAccountVault({vault, account, accountId, password, auth, guar
   current(account, accountId, guard);
   if (vault.state().accountId !== accountId || typeof password !== 'string') throw Error('Профиль паролей изменился.');
   if (auth !== undefined && (!auth || typeof auth !== 'object' || Array.isArray(auth)
-    || Object.keys(auth).some(k => !['method', 'password'].includes(k))
+    || Object.keys(auth).some(k => !['method', 'password', 'recoveryCode'].includes(k))
     || auth.method !== undefined && !['system', 'password', 'master'].includes(auth.method)
-    || auth.method === 'system' && auth.password !== undefined)) throw Error('Некорректное подтверждение прежнего доступа.');
+    || auth.method === 'system' && auth.password !== undefined
+    || Object.hasOwn(auth, 'recoveryCode') && (typeof auth.recoveryCode !== 'string' || auth.method !== undefined || auth.password !== undefined))) throw Error('Некорректное подтверждение прежнего доступа.');
   await account.verifyPassword(password, {expectedAccountId: accountId, guard}); current(account, accountId, guard);
   const result = await vault.configureAccount({accountId, password, auth}); current(account, accountId, guard);
   return result;

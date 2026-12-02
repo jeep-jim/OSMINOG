@@ -365,7 +365,8 @@ class PasswordVault {
     });
   }
   /** Native callers supply a freshly server-verified Mouse ID password.
-   * An existing vault still requires its old password or genuine OS auth.
+   * An existing vault still requires its old password, existing recovery code
+   * or genuine OS auth. Recovery never creates another password or code.
    * The account binding is authenticated as part of the encrypted payload. */
   configureAccount({accountId, password, auth} = {}) {
     return this.#run(async ticket => {
@@ -373,10 +374,21 @@ class PasswordVault {
       const normalizedPassword = typeof password === 'string' ? password.normalize('NFC') : password;
       passwordBytes(normalizedPassword).fill(0);
       const read = await this.#read(); this.#guard(ticket);
-      let unlocked, rows = [], data, created, salt, wrapping, previousSystem;
+      let unlocked, rows = [], data, created, salt, wrapping, previousSystem, recoverySalt, recoveryWrapping;
       try {
+        if (auth?.recoveryCode !== undefined && (read.kind !== 'vault' || auth.method !== undefined || auth.password !== undefined)) throw fail('MOUSE_PASSWORD_RECOVERY');
         if (read.kind === 'vault') {
-          unlocked = await this.#authenticated(read, auth || {password: normalizedPassword}, ticket); this.#guard(ticket);
+          if (auth?.recoveryCode !== undefined) {
+            recoverySalt = b64(read.doc.recovery.salt, 32); recoveryWrapping = recoveryKey(auth.recoveryCode, recoverySalt, this.#profile);
+            let recoveredKey;
+            try {
+              try { recoveredKey = openBox(recoveryWrapping, read.doc.recovery.box, wrapAAD(read.doc, 'recovery')); }
+              catch { throw fail('MOUSE_PASSWORD_RECOVERY'); }
+              if (recoveredKey.length !== 32) throw fail('MOUSE_PASSWORD_RECOVERY');
+              unlocked = {key: recoveredKey, data: decodeData(read.doc, recoveredKey)};
+            } catch (error) { recoveredKey?.fill(0); throw error; }
+          } else unlocked = await this.#authenticated(read, auth || {password: normalizedPassword}, ticket);
+          this.#guard(ticket);
           data = unlocked.data;
           if (read.doc.accountId === accountId && auth === undefined) {
             this.#adopt(read.doc, unlocked.key, data); this.#notify(); return {state: this.state()};
@@ -407,7 +419,7 @@ class PasswordVault {
         this.#guard(ticket); return {state: this.state()};
       } finally {
         read.legacyBytes?.fill(0); clearSecrets(data?.entries); clearSecrets(rows);
-        unlocked?.key.fill(0); unlocked?.wrapping.fill(0); created?.key.fill(0); salt?.fill(0); wrapping?.fill(0);
+        unlocked?.key.fill(0); unlocked?.wrapping?.fill(0); created?.key.fill(0); salt?.fill(0); wrapping?.fill(0); recoverySalt?.fill(0); recoveryWrapping?.fill(0);
       }
     });
   }

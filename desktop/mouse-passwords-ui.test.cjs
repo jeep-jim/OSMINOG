@@ -1,0 +1,137 @@
+'use strict';
+// Execute the shipped renderer controller. This scoped DOM fixture tests
+// requests and lifecycle only; real Settings/native clicks stay in installed CI.
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'mouse/passwords-ui.js'),'utf8');
+const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};};
+const flush=async()=>{for(let i=0;i<8;i++)await new Promise(setImmediate);};
+const clone=value=>JSON.parse(JSON.stringify(value));
+function documentFixture(){
+ const doc=require('./testfixtures/mouse-account-dom.cjs')(),prototype=Object.getPrototypeOf(doc.body);
+ const descendants=node=>node.children.flatMap(child=>[child,...descendants(child)]);
+ function simple(node,selector){
+  if(node.nodeType!==1)return false;
+  const negatives=[...selector.matchAll(/:not\(([^)]+)\)/g)].map(row=>row[1]);selector=selector.replace(/:not\([^)]+\)/g,'');if(negatives.some(row=>simple(node,row)))return false;
+  const ordinal=/:nth-child\((\d+)\)/.exec(selector);if(ordinal){const children=node.parentElement?.children.filter(child=>child.nodeType===1)||[];if(children.indexOf(node)!==Number(ordinal[1])-1)return false;selector=selector.replace(/:nth-child\(\d+\)/g,'');}
+  const plain=selector.replace(/\[[^\]]*\]/g,''),tag=/^[a-z][\w-]*/i.exec(plain);if(tag&&node.tagName!==tag[0].toUpperCase())return false;
+  for(const match of plain.matchAll(/([.#])([\w-]+)/g))if(match[1]==='#'?node.id!==match[2]:!node.className.split(/\s+/).includes(match[2]))return false;
+  for(const match of selector.matchAll(/\[([\w-]+)(?:=["']?([^\]"']*)["']?)?\]/g))if(match[2]===undefined?!node.hasAttribute(match[1]):node.getAttribute(match[1])!==match[2])return false;
+  return true;
+ }
+ function matches(node,selector){return selector.split(',').some(part=>{
+  const adjacent=part.trim().split(/\s+\+\s+/);if(adjacent.length===2){const siblings=node.parentElement?.children.filter(child=>child.nodeType===1)||[],index=siblings.indexOf(node);return simple(node,adjacent[1])&&index>0&&matches(siblings[index-1],adjacent[0]);}
+  const pieces=part.trim().split(/\s+(?![^[]*\])/);if(!simple(node,pieces.pop()))return false;
+  for(const piece of pieces.reverse()){let parent=node.parentElement;while(parent&&!simple(parent,piece))parent=parent.parentElement;if(!parent)return false;node=parent;}return true;
+ });}
+ prototype.querySelectorAll=function(selector){return descendants(this).filter(node=>matches(node,selector));};
+ prototype.querySelector=function(selector){return this.querySelectorAll(selector)[0]||null;};
+ prototype.closest=function(selector){for(let node=this;node;node=node.parentElement)if(matches(node,selector))return node;return null;};
+ prototype.after=function(...nodes){const parent=this.parentElement;assert.ok(parent);const index=parent.children.indexOf(this);for(const node of nodes)node.remove?.();parent.children.splice(index+1,0,...nodes);for(const node of nodes)node.parentElement=parent;};
+ prototype.remove=function(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(node=>node!==this);this.parentElement=null;};
+ prototype.showModal=function(){this.open=true;};
+ prototype.reset=function(){for(const input of this.querySelectorAll('input'))input.value='';};
+ prototype.reportValidity=function(){return this.querySelectorAll('input[required]').every(input=>input.disabled||input.value.length>0);};
+ Object.defineProperty(prototype,'elements',{get(){return Object.fromEntries(this.querySelectorAll('[name]').map(node=>[node.getAttribute('name'),node]));}});
+ const entry=doc.createElement('button');entry.id='settings-password-manager';doc.body.append(entry);return doc;
+}
+const GUEST={available:true,private:false,accountId:null,accountLoginRequired:true,accountBound:false,configured:false,unlocked:false,recoveryAcknowledged:false,count:0,settings:{offerSave:true,fill:true,autoLockMinutes:5},context:{hasForm:true,origin:'https://login.example'}};
+const ACCOUNT={...GUEST,accountId:234,accountLoginRequired:false,accountBound:true,configured:true,unlocked:true,recoveryAcknowledged:true};
+async function fixture(initial=ACCOUNT){
+ const document=documentFixture(),calls=[],accounts=[],management=[],shown=[],messages=[],timers=new Set();let state=clone(initial),listener,unsubscribed=false,nextState,nextShow;
+ const N={async passwords(action,args){calls.push({action,args:args===undefined?undefined:clone(args)});
+  if(action==='state'){if(nextState){const promise=nextState;nextState=null;return promise;}return clone(state);}
+  if(action==='list')return{items:[],offset:0,total:0};
+  if(action==='bind-account'){state={...state,accountBound:true,migrationRequired:false,configured:true,unlocked:true,recoveryAcknowledged:true};return{state:clone(state)};}
+  if(action==='unlock'){state.unlocked=true;return clone(state);}if(action==='save')return{action:'saved'};if(action==='dismiss')return{dismissed:true};
+  throw Error('Unexpected renderer action: '+action);
+ },onPasswords(callback){listener=callback;return()=>{unsubscribed=true;};}};
+ const context=vm.createContext({document,FormData:class{constructor(form){this.rows=form.querySelectorAll('[name]').filter(node=>!node.disabled).map(node=>[node.getAttribute('name'),node.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}},
+  setTimeout(callback){const timer={callback};timers.add(timer);return timer;},clearTimeout(timer){timers.delete(timer);}});
+ vm.runInContext(source,context,{filename:'mouse/passwords-ui.js'});
+ const ui=context.createMousePasswordsUI({N,document,locale:()=> 'ru',status:value=>messages.push(value),onAccount:async mode=>accounts.push(mode),onManage:async()=>management.push('settings'),
+  show:async dialog=>{shown.push(dialog.id);if(nextShow){const promise=nextShow;nextShow=null;await promise;}dialog.showModal();}});
+ const $=selector=>document.querySelector(selector);
+ await flush();
+ return{ui,N,document,calls,accounts,management,shown,messages,timers,$,
+  state(value){state=clone(value);},emit(value){listener(value);},holdState(promise){nextState=promise;},holdShow(promise){nextShow=promise;},get unsubscribed(){return unsubscribed;},
+  async click(selector){const target=$(selector);assert.ok(target,selector);assert.equal(target.disabled,false,'enabled: '+selector);const event={target,preventDefault(){}};target.onclick?.(event);for(let node=target;node;node=node.parentElement)node.dispatch?.('click',event);await flush();},
+  async submit(selector){const form=$(selector);assert.ok(form,selector);form.onsubmit({target:form,preventDefault(){}});await flush();},
+  close(){ui.destroy();}};
+}
+const offer=(id='owned-offer',accountLoginRequired=false)=>({kind:'save',id,origin:'https://login.example',username:'owned-user',expiresAt:120000,accountLoginRequired});
+
+test('guest offer explains local storage and routes Create/Login without save or separate setup',async()=>{
+ for(const [selector,mode]of [['#password-save-register','register'],['#password-save-login','login']]){
+  const f=await fixture(GUEST);try{
+   f.emit(offer('guest',true));await flush();assert.equal(f.$('#password-save-prompt').open,true);
+   assert.match(f.$('#password-save-explanation').textContent,/только на этом устройстве/);assert.match(f.$('#password-save-explanation').textContent,/паролем Mouse ID/);
+   assert.equal(f.$('#password-save-now').hidden,true);assert.equal(f.$('#password-setup-form').hidden,true);
+   assert.equal(f.$('#password-save-prompt').querySelectorAll('input').length,0);assert.equal(f.$('#password-save-site').textContent,'https://login.example · owned-user');
+   await f.click(selector);assert.deepEqual(f.accounts,[mode]);assert.equal(f.$('#password-save-prompt').open,false);
+   assert.deepEqual(f.calls.filter(row=>row.action!=='state').map(row=>row.action),['dismiss']);
+   assert.ok(f.calls.every(row=>!['save','configure','bind-account','recover','change-password','rotate-recovery'].includes(row.action)));
+  }finally{f.close();}
+ }
+});
+test('authenticated offer saves only after the explicit action and sends only the opaque candidate ID',async()=>{
+ const f=await fixture();try{
+  f.emit(offer());await flush();assert.equal(f.$('#password-save-prompt').open,true);assert.equal(f.$('#password-save-register').hidden,true);assert.equal(f.$('#password-save-login').hidden,true);
+  assert.equal(f.calls.some(row=>row.action==='save'),false);await f.click('#password-save-now');
+  assert.deepEqual(f.calls.filter(row=>row.action==='save'),[{action:'save',args:{id:'owned-offer'}}]);assert.equal(f.$('#password-save-prompt').open,false);assert.deepEqual(f.accounts,[]);
+  assert.ok(f.calls.every(row=>!['configure','bind-account','change-password','recover'].includes(row.action)));
+ }finally{f.close();}
+});
+test('a locked Mouse ID vault opens management in Settings without auto-saving or changing credentials',async()=>{
+ const f=await fixture({...ACCOUNT,unlocked:false});try{
+  f.emit(offer());await flush();assert.match(f.$('#password-save-now').textContent,/настройках/);await f.click('#password-save-now');
+  assert.deepEqual(f.management,['settings']);assert.equal(f.calls.some(row=>['save','configure','bind-account'].includes(row.action)),false);assert.equal(f.$('#password-save-prompt').open,false);
+ }finally{f.close();}
+});
+test('a pending guest dismissal cannot route Create/Login after a private lock or account replacement',async()=>{
+ for(const boundary of ['private','account']){
+  const f=await fixture(GUEST),gate=deferred();try{
+   f.emit(offer('guest',true));await flush();const native=f.N.passwords.bind(f.N);
+   f.N.passwords=async(action,args)=>{const result=await native(action,args);if(action==='dismiss')await gate.promise;return result;};
+   await f.click('#password-save-register');
+   if(boundary==='private')f.emit({kind:'locked',reason:'private'});else{f.state(ACCOUNT);f.emit({kind:'state',state:clone(ACCOUNT)});}
+   gate.resolve();await flush();assert.deepEqual(f.accounts,[],boundary);assert.equal(f.$('#password-save-prompt').open,false);
+  }finally{f.close();}
+ }
+});
+test('late offer state and show completions cannot reopen after private mode, account change or disposal',async()=>{
+ for(const phase of ['state','show'])for(const boundary of ['private','account','dispose']){
+  const f=await fixture(),gate=deferred();try{
+   phase==='state'?f.holdState(gate.promise):f.holdShow(gate.promise);const prompt=f.$('#password-save-prompt');f.emit(offer());await flush();
+   if(boundary==='dispose')f.ui.destroy();else{const next=boundary==='private'?{...ACCOUNT,private:true,unlocked:false}:{...ACCOUNT,accountId:235};f.state(next);f.emit({kind:'state',state:next});}
+   gate.resolve(phase==='state'?clone(ACCOUNT):undefined);await flush();assert.equal(prompt.open,false,phase+' / '+boundary);assert.equal(f.calls.some(row=>row.action==='save'),false);
+   if(boundary==='dispose')assert.equal(f.unsubscribed,true);
+  }finally{f.close();}
+ }
+});
+test('management opening cannot revive a disposed or private dialog after awaited state/show work',async()=>{
+ for(const phase of ['state','show'])for(const boundary of ['private','dispose']){
+  const f=await fixture(),gate=deferred();try{
+   phase==='state'?f.holdState(gate.promise):f.holdShow(gate.promise);const dialog=f.$('#mouse-password-dialog'),pending=f.ui.open();await flush();
+   if(boundary==='dispose')f.ui.destroy();else{const next={...ACCOUNT,private:true,unlocked:false};f.state(next);f.emit({kind:'state',state:next});}
+   gate.resolve(phase==='state'?clone(ACCOUNT):undefined);await pending;await flush();assert.equal(dialog.open,false,phase+' / '+boundary);
+  }finally{f.close();}
+ }
+});
+test('existing recovery submits only the current Mouse ID password and old code, then clears both fields',async()=>{
+ const f=await fixture({...ACCOUNT,accountBound:false,migrationRequired:true,unlocked:false});try{
+  await f.ui.open();assert.equal(f.$('#password-account-binding').hidden,false);await f.click('[data-pw="bind-recovery"]');assert.equal(f.$('#password-recover').hidden,false);
+  assert.equal(f.$('#password-recover-form').querySelectorAll('input').length,2);
+  assert.match(f.$('#password-recover-form label:nth-child(2) span').textContent,/Текущий пароль Mouse ID/);
+  f.$('#password-recover-form input[name="code"]').value='OWNED-EXISTING-RECOVERY';f.$('#password-recover-form input[name="password"]').value='Owned current Mouse ID password';
+  await f.submit('#password-recover-form');assert.deepEqual(f.calls.filter(row=>row.action==='bind-account'),[{action:'bind-account',args:{password:'Owned current Mouse ID password',auth:{recoveryCode:'OWNED-EXISTING-RECOVERY'}}}]);
+  for(const node of f.$('#password-recover-form').querySelectorAll('input'))assert.equal(node.value,'');
+  assert.ok(f.calls.every(row=>!['recover','configure','change-password','rotate-recovery','ack-recovery'].includes(row.action)));assert.equal(f.$('#password-recover').hidden,true);
+ }finally{f.close();}
+});
+test('private lock clears displayed credentials and prevents a late offer from the previous context',async()=>{
+ const f=await fixture();try{
+  await f.ui.open();f.$('#password-unlock-form input').value='Owned pending Mouse ID input';const revealed=f.document.createElement('input');revealed.className='password-revealed';revealed.value='Owned revealed site password';f.$('#password-entries').append(revealed);
+  f.emit({kind:'locked',reason:'private'});assert.equal(f.$('#mouse-password-dialog').open,false);assert.equal(f.$('#password-entries').querySelectorAll('.password-revealed').length,0);assert.equal(f.$('#password-unlock-form input').value,'');
+  f.state({...ACCOUNT,private:true,unlocked:false});f.emit(offer('late'));await flush();assert.equal(f.$('#password-save-prompt').open,false);assert.equal(f.calls.some(row=>row.action==='save'),false);
+ }finally{f.close();}
+});

@@ -42,6 +42,20 @@ test('new account vault uses Mouse ID password immediately with no second recove
   await assert.rejects(vault.rotateRecovery({password: MOUSE}), code('MOUSE_PASSWORD_ACCOUNT'));
 });
 
+test('the authenticated registration hook creates only a Mouse ID-bound vault and a guest hook writes nothing', async t => {
+  const f = await fixture(t);
+  await assert.rejects(initializeAccountVault({account: {snapshot: () => null}, accountId: null, password: MOUSE,
+    directory: f.directory}), code('MOUSE_PASSWORD_ACCOUNT'));
+  assert.deepEqual(await fs.readdir(f.directory), []);
+  const initialized = await initializeAccountVault({account: f.account, accountId: 234, password: MOUSE, directory: f.directory});
+  assert.deepEqual(initialized, {configured: true, accountBound: true});
+  const reopened = f.make(234); await reopened.init();
+  assert.equal(reopened.state().accountBound, true); assert.equal(reopened.state().unlocked, false);
+  await reopened.unlock({password: MOUSE});
+  assert.equal(reopened.state().recoveryAcknowledged, true);
+  assert.deepEqual(await fs.readdir(f.directory), ['mouse-credentials.enc']);
+});
+
 test('legacy migration preserves IDs, settings and entries and fails without old access', async t => {
   const f = await fixture(t); const legacy = f.make(null); await legacy.init();
   const setup = await legacy.configure({password: OLD}); await legacy.acknowledgeRecovery({recoveryCode: setup.recoveryCode});
@@ -56,6 +70,54 @@ test('legacy migration preserves IDs, settings and entries and fails without old
   bound.lock(); await assert.rejects(bound.unlock({password: OLD}), code('MOUSE_PASSWORD_AUTH'));
   await bound.unlock({password: MOUSE}); await bound.authorize({id: saved.item.id, purpose: 'reveal', password: MOUSE}); assert.equal(await bound.reveal(saved.item.id), SITE.password);
   assert.deepEqual(await fs.readdir(f.directory), ['mouse-credentials.enc']);
+});
+
+test('existing recovery binds legacy entries to the verified Mouse ID password without a new code or data key', async t => {
+  const f = await fixture(t), legacy = f.make(null); await legacy.init();
+  const setup = await legacy.configure({password: OLD}); await legacy.acknowledgeRecovery({recoveryCode: setup.recoveryCode});
+  const saved = await legacy.upsert(SITE); await legacy.setSettings({autoLockMinutes: 15}); legacy.lock();
+  const before = await fs.readFile(f.file), envelope = bytes => JSON.parse(bytes.subarray(bytes.indexOf(10) + 1));
+  const original = envelope(before), bound = f.make(234); await bound.init(); let verified = 0;
+  const account = {...f.account, async verifyPassword(password, options) { verified++; return f.account.verifyPassword(password, options); }};
+  const result = await bindAccountVault({vault: bound, account, accountId: 234, password: MOUSE, auth: {recoveryCode: setup.recoveryCode}});
+  assert.equal(verified, 1); assert.equal(result.recoveryCode, undefined); assert.equal(result.state.accountBound, true);
+  assert.equal(result.state.migrationRequired, false); assert.equal(result.state.settings.autoLockMinutes, 15);
+  const current = envelope(await fs.readFile(f.file)); assert.equal(current.id, original.id);
+  // The old recovery wrapper still decrypts the same data key; no recovery
+  // generation or entry-ID replacement is part of an account rewrap.
+  assert.deepEqual(current.recovery, original.recovery); assert.equal(current.accountId, 234);
+  assert.equal((await bound.list()).items[0].id, saved.item.id); bound.lock();
+  await assert.rejects(bound.unlock({password: OLD}), code('MOUSE_PASSWORD_AUTH'));
+  await bound.unlock({password: MOUSE}); await bound.authorize({id: saved.item.id, purpose: 'reveal', password: MOUSE});
+  assert.equal(await bound.reveal(saved.item.id), SITE.password);
+  for (const secret of [MOUSE, SITE.password, setup.recoveryCode]) assert.equal((await fs.readFile(f.file)).includes(Buffer.from(secret)), false);
+});
+
+test('recovery binding refuses wrong code, account password, guest, mixed authority and changed profile without mutation', async t => {
+  const f = await fixture(t), legacy = f.make(null); await legacy.init();
+  const setup = await legacy.configure({password: OLD}); await legacy.acknowledgeRecovery({recoveryCode: setup.recoveryCode});
+  await legacy.upsert(SITE); legacy.lock(); const before = await fs.readFile(f.file), bound = f.make(234); await bound.init();
+  const auth = {recoveryCode: setup.recoveryCode}, bind = overrides => bindAccountVault({vault: bound, account: f.account, accountId: 234, password: MOUSE, auth, ...overrides});
+  const wrongCode = setup.recoveryCode.replace(/[A-F0-9]$/, value => value === 'A' ? 'B' : 'A');
+  await assert.rejects(bind({auth: {recoveryCode: wrongCode}}), code('MOUSE_PASSWORD_RECOVERY'));
+  assert.deepEqual(await fs.readFile(f.file), before);
+  await assert.rejects(bind({account: {...f.account, async verifyPassword() { throw Object.assign(Error('Wrong Mouse ID password'), {code: 'INVALID_PASSWORD'}); }}}), code('INVALID_PASSWORD'));
+  assert.deepEqual(await fs.readFile(f.file), before);
+  await assert.rejects(bind({account: {snapshot: () => null}, accountId: null}), code('MOUSE_PASSWORD_ACCOUNT'));
+  await assert.rejects(bind({accountId: 235}), code('MOUSE_PASSWORD_ACCOUNT'));
+  for (const mixed of [{...auth, password: OLD}, {...auth, method: 'system'}, {...auth, extra: true}]) await assert.rejects(bind({auth: mixed}), /Некорректное/);
+  let active = true;
+  await assert.rejects(bind({account: {...f.account, async verifyPassword() { active = false; }}, guard: () => { if (!active) throw Error('profile changed'); }}), /profile changed/);
+  assert.deepEqual(await fs.readFile(f.file), before); assert.equal(bound.state().unlocked, false);
+});
+
+test('an existing-recovery request cannot create an empty vault or use a guest setup path', async t => {
+  const f = await fixture(t), bound = f.make(234); await bound.init();
+  const auth = {recoveryCode: 'MOUSE47-' + Array(8).fill('A'.repeat(8)).join('-')};
+  await assert.rejects(bindAccountVault({vault: bound, account: f.account, accountId: 234, password: MOUSE, auth}), code('MOUSE_PASSWORD_RECOVERY'));
+  const guest = f.make(null); await guest.init();
+  await assert.rejects(bindAccountVault({vault: guest, account: {snapshot: () => null}, accountId: null, password: MOUSE}), code('MOUSE_PASSWORD_ACCOUNT'));
+  assert.deepEqual(await fs.readdir(f.directory), []);
 });
 
 test('account binding and profile namespace reject cross-account reuse and metadata tampering', async t => {

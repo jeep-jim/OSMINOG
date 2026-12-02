@@ -52,6 +52,19 @@ test('only an owned main frame with the current native nonce can offer a login; 
  const offer=f.events.find(e=>e.value.kind==='save').value;assert.equal(offer.origin,'https://login.example');assert.ok(!JSON.stringify(f.events).includes('NEVER-EMIT-THIS'));assert.equal(f.writes.length,0);
  await f.manager.call('save',{id:offer.id});assert.equal(f.writes.length,1);assert.equal(f.writes[0].password,'NEVER-EMIT-THIS');assert.equal(f.manager.pending.size,0);f.dispose();
 });
+test('a guest receives only an account-required offer and cannot retain or save the site password',async()=>{
+ const f=fixture(),state={...f.vault.state,accountId:null,configured:false,unlocked:false};
+ f.vault.state=()=>state;f.vault.status=async()=>({...state});
+ f.manager.bindAccount=(args,guard)=>require('./mouse-password-account.cjs').bindAccountVault({vault:f.vault,account:{snapshot:()=>null},accountId:null,...args,guard});
+ await f.manager.changed();f.send('submit',{username:'guest-user',password:'GUEST-SECRET-NOT-RETAINED'});
+ const offer=f.events.find(row=>row.value.kind==='save').value;
+ assert.equal(offer.accountLoginRequired,true);assert.equal(offer.origin,'https://login.example');
+ assert.equal(f.manager.pending.size,0);assert.equal(f.timers.size,0);assert.equal(f.writes.length,0);
+ assert.equal(JSON.stringify(f.events).includes('GUEST-SECRET-NOT-RETAINED'),false);
+ await assert.rejects(f.manager.call('save',{id:offer.id}),{code:'MOUSE_PASSWORD_ACCOUNT'});
+ await assert.rejects(f.manager.call('configure',{password:'A separate password must not create a vault'}),{code:'MOUSE_PASSWORD_ACCOUNT'});
+ assert.equal(f.writes.length,0);f.dispose();
+});
 test('candidate TTL, no-save preference, private mode and OS lock revoke pending values',async()=>{
  const f=fixture();await f.manager.changed();f.send('submit',{username:'u',password:'p'});const id=[...f.manager.pending.keys()][0];f.advance(120001);await assert.rejects(f.manager.call('save',{id}),/истекло/);
  f.vault.state.settings.offerSave=false;await f.manager.changed();f.send('submit',{username:'new',password:'new'});assert.equal(f.manager.pending.size,1);

@@ -156,7 +156,7 @@ def verify_identity(file, identity, message):
             and digest(file) == identity.get('sha256'), message)
 
 
-def scrcpy_native_proof(root, source, run_id, run_attempt):
+def scrcpy_native_proof(root, source, run_id, run_attempt, source_tree):
     directory = root / 'scrcpy'
     require(directory.is_dir() and not directory.is_symlink(), 'Native scrcpy evidence directory missing')
     proof = read(directory / 'mouse649-scrcpy-native.json')
@@ -172,12 +172,11 @@ def scrcpy_native_proof(root, source, run_id, run_attempt):
     require(set(proof.get('sourceFiles', {})) == SCRCPY_NATIVE_SOURCES, 'Native scrcpy source fingerprint set differs')
     for name, identity in proof['sourceFiles'].items():
         verify_identity(source_tree / name, identity, 'Native scrcpy verifier/product source differs: ' + name)
-    toolchain = read(root / 'port-vendor/toolchain.json')
+    toolchain = read(source_tree / 'desktop/port-vendor/toolchain.json')
     pin = toolchain['scrcpy']['server']
     require(toolchain['scrcpy']['version'] == '5.0.1' and {
         'sha256': pin['sha256'], 'bytes': pin['bytes']} == SCRCPY_SERVER_PIN
         and proof.get('server') == SCRCPY_SERVER_PIN, 'Native scrcpy server pin differs from reviewed and packaged toolchain')
-    verify_identity(root / 'port-vendor/runtime/scrcpy-server.jar', proof['server'], 'Packaged scrcpy server differs from native-tested server')
     require(proof.get('installedFixtureSha256') == proof.get('fixtureApk', {}).get('sha256')
             and type(proof.get('fixtureApk', {}).get('bytes')) is int and proof['fixtureApk']['bytes'] > 0,
             'Exact installed native target binding missing')
@@ -222,6 +221,21 @@ def scrcpy_native_proof(root, source, run_id, run_attempt):
         require(not relative.is_absolute() and '..' not in relative.parts, 'Unsafe native scrcpy evidence path')
         verify_identity(directory / relative, identity, 'Native scrcpy raw evidence differs: ' + name)
     return proof
+
+
+def verify_port_payloads(directory, source_tree, target, companion, tool_receipt):
+    """Re-read the exact prepared bytes retained beside each desktop proof."""
+    name = 'toolchain-windows.json' if target == 'win32' else 'toolchain.json'
+    toolchain = read(source_tree / 'desktop/port-vendor' / name)
+    pin = toolchain['scrcpy']['server']
+    require(toolchain['scrcpy']['version'] == '5.0.1' and {
+        'sha256': pin['sha256'], 'bytes': pin['bytes']} == SCRCPY_SERVER_PIN
+        and tool_receipt.get('scrcpy') == pin,
+        'Desktop scrcpy receipt differs from immutable native-tested server pin')
+    verify_identity(directory / 'scrcpy-server.jar', SCRCPY_SERVER_PIN,
+                    'Prepared desktop scrcpy bytes differ from native-tested server')
+    verify_identity(directory / 'companion-unsigned.apk', companion.get('apk'),
+                    'Prepared desktop companion bytes differ from native-tested APK')
 
 
 def scrcpy_rtc_proof(root, source, run_id, run_attempt, source_tree):
@@ -356,6 +370,7 @@ def verify_desktop(directory, source_tree, package, source, run, attempt, *, cre
     require(tool_receipt.get('schema') == 1 and tool_receipt.get('source') == source
             and tool_receipt.get('platform') == target and tool_receipt.get('arch') == arch
             and tool_receipt.get('companion') == companion, 'Exact packaged Port tool/source/companion receipt differs')
+    verify_port_payloads(directory / 'mouse56-port-tools', source_tree, target, companion, tool_receipt)
     receipts = {'native': helper.identity(directory / 'mouse56-native/summary.json'),
                 'fileRTC': helper.identity(directory / 'mouse56-file-rtc/mouse-flash-rtc.json'),
                 'companion': companion, 'toolReceipt': tool_receipt}
@@ -406,7 +421,7 @@ def bind_desktop(directory, source_tree, package, source, run, attempt, runtime)
     directory, runtime, package = map(Path, (directory, runtime, package))
     destination = directory / 'mouse56-port-tools'
     destination.mkdir(parents=True, exist_ok=True)
-    for name in ('companion-build.json', 'build-receipt.json'):
+    for name in ('companion-build.json', 'build-receipt.json', 'companion-unsigned.apk', 'scrcpy-server.jar'):
         shutil.copyfile(runtime / name, destination / name)
     result = verify_desktop(directory, source_tree, package, source, run, attempt, creating=True)
     (directory / 'mouse56-source.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')

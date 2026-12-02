@@ -379,7 +379,7 @@ function verify(read) {
       'Vault proof comes from another installed native account stage');
   }
   vaultReader.assertProof(vault, {read, decodePNG: require('./mouse656-flash-native.cjs').decodePNG});
-  vaultReader.assertBoundary(boundary);
+  vaultReader.assertBoundary(boundary, {read, decodePNG: require('./mouse656-flash-native.cjs').decodePNG});
   const finalEdit = reports[1].logoutEdit;
   need(finalEdit?.syncInvokedAfterEdit === false && finalEdit.previous.theme === 'dark'
     && finalEdit.editedAt <= reports[1].completedAt, 'last-moment native settings change was not exercised');

@@ -59,7 +59,13 @@ test('configure commits encrypted state before recovery disclosure, requires rea
   const created = await f.configure(false);
   assert.match(created.recoveryCode, /^MOUSE47-(?:[A-F0-9]{8}-){7}[A-F0-9]{8}$/);
   assert.equal(created.state.configured, true); assert.equal(created.state.unlocked, true); assert.equal(created.state.recoveryAcknowledged, false);
-  assert.equal((await fs.stat(f.file)).mode & 0o777, 0o600);
+  if (process.platform === 'win32') {
+    const handle = await fs.open(f.file, 'r');
+    try {
+      const acl = await require('./mouse-windows-private.cjs').file(handle, f.file);
+      assert.equal(acl.private, true); assert.equal(acl.protected, true); assert.equal(acl.links, 1);
+    } finally { await handle.close(); }
+  } else assert.equal((await fs.stat(f.file)).mode & 0o777, 0o600);
   await assert.rejects(f.vault.upsert(SITE), code('MOUSE_PASSWORD_ACK_REQUIRED'));
   await assert.rejects(f.vault.acknowledgeRecovery({recoveryCode: created.recoveryCode.replace(/[A-F0-9]$/, value => value === 'A' ? 'B' : 'A')}), code('MOUSE_PASSWORD_RECOVERY'));
   await f.vault.acknowledgeRecovery({recoveryCode: created.recoveryCode}); const row = await f.save();

@@ -111,7 +111,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  container.addEventListener('keydown',event=>{if(event.key==='Escape'&&!busy&&['login','register','recover'].includes(mode)){event.preventDefault();event.stopPropagation();select('guest');}});
  N.onAccount?.(value=>{if(opened&&!m.privateMode)apply(value);});
  function sync(){if(m.privateMode){close({discard:true});return;}render();}
- async function open(){if(m.privateMode){close({discard:true});return;}opened=true;state=null;recoveryPending=false;clearSecrets();notice(tr('Проверяем Mouse ID…','Checking Mouse ID…'));render();await refresh();}
+ async function open({mode:requested}={}){if(m.privateMode){close({discard:true});return;}opened=true;state=null;recoveryPending=false;if(['login','register'].includes(requested))mode=requested;clearSecrets();notice(tr('Проверяем Mouse ID…','Checking Mouse ID…'));render();await refresh();}
  function close({discard=false}={}){if(discard||m.privateMode)cancelPending();opened=false;serial++;busy=false;pendingAction='';recoveryPending=false;state=null;clearSecrets();if(discard||m.privateMode){mode='guest';clearForms();}container.hidden=true;notice();}
  return{open,close,sync,refresh,isOpen:()=>opened};
 };
