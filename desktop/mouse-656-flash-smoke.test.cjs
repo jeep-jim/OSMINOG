@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {hiddenPaneState,assertUnissuedCaptureGrant}=require('./mouse-656-flash-smoke.cjs');
+const {hiddenPaneState,assertUnissuedCaptureGrant,appendPixelObservation,pixelObservationBudget,sourceGeometryConsistent,peerPixelObservation}=require('./mouse-656-flash-smoke.cjs');
 function fixture({clipped=false,laidOut=false}={}){
  const view={getBounds:()=>({x:0,y:0,width:1000,height:800}),getVisible:()=>false,webContents:{id:23,isDestroyed:()=>false}};
  const clip=clipped?{children:[view],getBounds:()=>({x:30,y:74,width:500,height:560}),getVisible:()=>false}:null;
@@ -22,4 +22,46 @@ test('receiving-only acceptance requires an absent grant, not an issued, stopped
  for(const grantId of [undefined,null,false,0,'','5'.repeat(32)])assert.throws(()=>assertUnissuedCaptureGrant({grantId}));
  assert.throws(()=>assertUnissuedCaptureGrant(Object.create({grantId:'5'.repeat(32)})));
  for(const home of [undefined,null,false])assert.throws(()=>assertUnissuedCaptureGrant(home));
+});
+function geometryFixture(rectangles){
+ const panes=rectangles.map((bounds,index)=>({tabId:'page'+index,index,desk:'desk',webContentsId:index+2,zoom:1,bounds:{...bounds},clip:{...bounds},actualBounds:{...bounds},visible:true,parentVisible:true,cachedVisible:true,attached:true,childAttached:true,destroyed:false}));
+ return{window:{visible:true,focused:true,minimized:false,zoom:1},browser:{desktopId:'desk',held:false,privateMode:false,disposed:false},homeShare:{active:true,allowed:true,snapshotEligible:true,snapshotPanes:panes.map(p=>({tabId:p.tabId,webContentsId:p.webContentsId,bounds:p.bounds,clip:p.clip}))},panes};
+}
+const fullRects=[{x:0,y:74,width:505,height:561},{x:511,y:74,width:505,height:561}],shortRects=[{x:0,y:74,width:295,height:561},{x:301,y:74,width:295,height:561}];
+const shellFixture=rectangles=>({ready:true,flashOpen:false,privateMode:false,indicatorVisible:true,desktopId:'desk',panes:rectangles.map((bounds,index)=>({tabId:'page'+index,bounds}))});
+const pageFixtures=rectangles=>rectangles.map(r=>({viewport:{width:r.width,height:r.height},regions:['a','b'].map(part=>({part,bounds:{x:40,y:78,width:180,height:34},rgb:[40,55,65]}))}));
+test('shipped Flash close and scheduled native IPC can expose closed flags before source geometry agrees',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),createDOM=require('./testfixtures/mouse-account-dom.cjs'),document=createDOM();
+ document.body.innerHTML='<main id="workspace"><div class="pane" data-pane="p1"><div class="page-slot"></div></div><div class="pane" data-pane="p2"><div class="page-slot"></div></div></main><button id="flash-button"></button>';
+ const $=selector=>document.querySelector(selector),m={theme:'dark',locale:'ru',privateMode:false,flashOpen:false,appearance:{paneMode:'square'},slots:{p1:'page0',p2:'page1'}},rects=()=>m.flashOpen?shortRects:fullRects;
+ document.querySelectorAll('.pane').forEach((pane,index)=>{pane.querySelector('.page-slot').getBoundingClientRect=()=>({...rects()[index]});});$('#workspace').getBoundingClientRect=()=>({x:0,y:40,width:1016,height:595});
+ const frames=new Map(),timers=new Map(),scheduled=[],events=[];let serial=0,delay=false,apply,native=structuredClone(shortRects);
+ const context={document,m,$,progressUI:null,snapPaneLayout(){},chromeControls:null,MouseAppearance:require('./mouse/appearance.js'),MouseDesktopSlide:{trace:event=>events.push(event)},getComputedStyle:()=>({getPropertyValue:()=> '#c7cfdf'}),paneTabId:id=>m.slots[id],tab:()=>({internal:false}),desktopUI:{holdsNative:false,bounds:()=>null},overlays:{active:()=>false},addressTools:{bounds:()=>null},browsing:{bounds:()=>null},feedback:{bounds:()=>null},zoomUI:{bounds:()=>null},toneUI:{bounds:()=>null},inputLanguageUI:{bounds:()=>null},settingsOverlay:{enabled:true,sync:async()=>{}},requestAnimationFrame:fn=>{frames.set(++serial,fn);return serial;},cancelAnimationFrame:id=>frames.delete(id),setTimeout:fn=>{timers.set(++serial,fn);return serial;},clearTimeout:id=>timers.delete(id)};
+ context.N={flashPanel:async()=>({}),browser(action,payload){assert.equal(action,'layout');const requested=payload.panels.map(({x,y,width,height})=>({x,y,width,height}));if(!delay){native=JSON.parse(JSON.stringify(requested));return Promise.resolve();}return new Promise(resolve=>{apply=()=>{native=JSON.parse(JSON.stringify(requested));resolve();};});}};
+ context.safe=fn=>{const pending=Promise.resolve().then(fn);scheduled.push(pending);return pending;};vm.createContext(context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/flash-sidebar.js'),'utf8'),context);const browserSource=fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8'),begin=browserSource.indexOf(' let frame=0,layoutTimeout=0;function requestLayout()'),end=browserSource.indexOf('\n\n function restorePane()',begin);assert.ok(begin>=0&&end>begin);vm.runInContext(browserSource.slice(begin,end)+';globalThis.schedule=requestLayout;',context);
+ context.flashUI=context.createMouseFlashSidebar({N:context.N,model:m,onSidebar:value=>{m.flashOpen=value;context.schedule();},restore:context.schedule,status:message=>assert.fail(message)});
+ const flush=async()=>{const callback=frames.values().next().value;assert.ok(callback);callback(16);await Promise.resolve();},ready=()=>{const current=geometryFixture(native);return sourceGeometryConsistent(current,shellFixture(rects()),pageFixtures(native),current);};
+ await context.flashUI.open();await flush();await Promise.all(scheduled.splice(0));assert.deepEqual(native,shortRects);
+ events.length=0;delay=true;context.flashUI.close(false);assert.equal(m.flashOpen,false);assert.equal(ready(),false,'Closed flags cannot freeze the stale native source');
+ await flush();assert.equal(events.includes('layout.native.ack'),false);assert.equal(ready(),false,'A pending native request is not an applied viewport');
+ apply();await Promise.all(scheduled);assert.equal(events.includes('layout.native.ack'),true);assert.deepEqual(native,fullRects);assert.equal(ready(),true);
+});
+test('source oracle refuses unknown, changing, hidden, held, wrong-desk, wrong-viewport and clipped geometry',()=>{
+ const fresh=()=>({before:geometryFixture(fullRects),shell:shellFixture(fullRects),pages:pageFixtures(fullRects),after:geometryFixture(fullRects)}),check=f=>sourceGeometryConsistent(f.before,f.shell,f.pages,f.after);assert.equal(check(fresh()),true);
+ for(const mutate of [f=>{f.after={};},f=>{f.shell={};},f=>{f.before.panes[0].bounds.width--;},f=>{f.after.panes[0].visible=false;},f=>{f.after.panes[0].attached=false;},f=>{f.after.panes[0].zoom=2;},f=>{f.after.browser.held=true;},f=>{f.after.homeShare.snapshotEligible=false;},f=>{f.after.homeShare.snapshotPanes[0].webContentsId=100;},f=>{f.after.window.focused=false;},f=>{f.after.panes[0].desk='other';},f=>{f.pages[0].viewport.width=295;},f=>{f.after.panes[0].clip.height--;},f=>{f.shell.panes[1].tabId='page0';},f=>{f.pages[0].regions=[];}]){const f=fresh();mutate(f);assert.equal(check(f),false);}
+});
+test('settling and pixel observations consume one monotonic20s deadline with no reset or late allowance',()=>{
+ let clock=100;const budget=pixelObservationBudget({now:()=>clock});assert.equal(budget.remaining(),20000);clock+=17500;assert.equal(budget.remaining(),2500);clock+=2500;assert.equal(budget.remaining(),0);clock+=1;assert.equal(budget.remaining(),0);
+ const clipped=pixelObservationBudget({now:()=>clock,deadline:clock+300});clock+=301;assert.equal(clipped.remaining(),0);
+ const diagnostic={observations:0,samples:[]};for(let i=0;i<100;i++)appendPixelObservation(diagnostic,{index:i});assert.equal(diagnostic.observations,100);assert.equal(diagnostic.samples.length,16);assert.deepEqual(diagnostic.samples.map(row=>row.index),[0,1,2,3,...Array.from({length:12},(_,i)=>i+88)]);
+});
+test('passive peer diagnostics retain wrong-size and hidden canvas states with bounded probes and no transport secrets',()=>{
+ const vm=require('node:vm'),rgba=[40,55,65,255],canvas={hidden:false,width:400,height:300,getContext:()=>({getImageData:()=>({data:rgba})}),toDataURL:()=> 'data:image/png;base64,AA=='},local={hidden:true,width:1,height:1};
+ const state={sentBinaryBytes:0,receivedBinaryBytes:400,sentFrames:0,receivedFrames:1,lastReceivedFrame:{width:400,height:300,byteLength:400,images:[{x:0,y:0,width:400,height:300,byteLength:400,secret:'not diagnostic'}],sdp:'not diagnostic'},pcs:Array.from({length:20},()=>({connectionState:'connected',iceConnectionState:'connected',signalingState:'stable',localDescription:{sdp:'not diagnostic'}})),channels:Array.from({length:20},()=>({readyState:'open',bufferedAmount:0,label:'not diagnostic'}))};
+ const context={__mouse656RTC:state,document:{hidden:false,visibilityState:'visible',hasFocus:()=>true,getElementById:id=>id==='home-peer-canvas'?canvas:local}};
+ const observe=()=>vm.runInNewContext('('+peerPixelObservation.toString()+')('+JSON.stringify(Array.from({length:40},()=>({x:30,y:40,expectedRGB:[40,55,65],tolerance:18})))+',{width:640,height:353})',context);
+ let result=observe();assert.equal(result.observed,null);assert.equal(result.diagnostic.peerCanvas.width,400);assert.equal(result.diagnostic.points.length,20);assert.equal(result.diagnostic.connections.length,8);assert.equal(result.diagnostic.channels.length,8);assert.ok(result.png);assert.doesNotMatch(JSON.stringify(result.diagnostic),/not diagnostic|sdp|localDescription/);
+ canvas.hidden=true;result=observe();assert.equal(result.observed,null);assert.equal(result.png,null);assert.equal(result.diagnostic.peerCanvas.hidden,true);assert.equal(result.diagnostic.receivedFrames,1);
+ canvas.hidden=false;canvas.width=10000;result=observe();assert.equal(result.observed,null);assert.equal(result.png,null);assert.equal(result.diagnostic.points.length,0);
 });

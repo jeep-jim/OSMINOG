@@ -51,6 +51,55 @@ function hiddenPaneState(record,{browser,win,bank,desk}){
  if(row.bounds)assert.deepEqual(row.actualBounds,row.bounds,'A previously laid-out hidden pane keeps its recorded native geometry');
  return row;
 }
+function appendPixelObservation(diagnostic,row){
+ diagnostic.observations++;diagnostic.samples.push(row);
+ if(diagnostic.samples.length>16)diagnostic.samples.splice(4,diagnostic.samples.length-16);
+}
+function pixelObservationBudget({now=()=>performance.now(),deadline=Infinity,timeoutMs=20000}={}){
+ const started=now(),end=Math.min(deadline,started+timeoutMs);
+ return{started,end,remaining:()=>Math.max(0,end-now()),elapsed:()=>now()-started};
+}
+function shellPixelGeometry(ids){
+ const rect=r=>({x:r.x,y:r.y,width:r.width,height:r.height}),test=globalThis.MouseTest,m=test?.model;
+ if(!m)return{ready:false};
+ return{ready:true,at:Date.now(),hidden:document.hidden,visibilityState:document.visibilityState,focused:document.hasFocus(),desktopId:m.desktopId,flashOpen:m.flashOpen,privateMode:m.privateMode,desktopSliding:!!m.desktopSliding,switching:!!m.switching,holdsNative:test.desktopUI?.holdsNative===true,
+  indicatorVisible:!document.getElementById('home-share-indicator').hidden,modal:!!document.querySelector('dialog[open]:not([data-nonmodal]):not(#desktop-tray)'),
+  panes:[...document.querySelectorAll('.pane')].map(pane=>({tabId:test.paneTabId(pane.dataset.pane),bounds:rect(pane.querySelector('.page-slot').getBoundingClientRect())})).filter(pane=>ids.includes(pane.tabId)).slice(0,2)};
+}
+function pagePixelGeometry(){
+ return{at:Date.now(),viewport:{width:innerWidth,height:innerHeight},hidden:document.hidden,visibilityState:document.visibilityState,focused:document.hasFocus(),regions:['a','b'].map(part=>{const element=document.querySelector('#region-'+part),r=element.getBoundingClientRect();return{part,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},rgb:getComputedStyle(element).backgroundColor.match(/\d+/g).map(Number)};})};
+}
+function nativePixelGeometry({browser,win,homeShare,records}){
+ const rectangle=r=>r?{x:r.x,y:r.y,width:r.width,height:r.height}:null,bank=browser.mouseDesktops.bank,context=homeShare.context(),snapshot=homeShare.snapshot();
+ return{at:Date.now(),window:{visible:win.isVisible(),focused:win.isFocused(),minimized:win.isMinimized(),contentBounds:win.getContentBounds(),zoom:win.webContents.getZoomFactor()},browser:{privateMode:!!browser.privateMode,disposed:!!browser.disposed,held:!!browser.mouseSurfaceHold,desktopId:bank.active,layoutCalls:browser.mouseLayoutCalls||0},
+  homeShare:{active:homeShare.state().active,pending:homeShare.pending,allowed:context?.allowed===true,snapshotEligible:!!snapshot,snapshotPanes:snapshot?.panes.map(p=>({tabId:p.id,webContentsId:p.wc.id,bounds:rectangle(p.bounds),clip:rectangle(p.clip)})).slice(0,12)||[]},
+  panes:records.slice(0,2).map(record=>{const page=record.page,view=page.view.getBounds(),parent=page.clipView?.getBounds()||null,root=page.clipView||page.view;return{tabId:page.id,index:record.index,desk:bank.members[page.id],webContentsId:page.view.webContents.id,zoom:page.view.webContents.getZoomFactor(),bounds:rectangle(page.bounds),clip:rectangle(page.captureGeometry?.clip),viewBounds:view,parentBounds:parent,actualBounds:{x:view.x+(parent?.x||0),y:view.y+(parent?.y||0),width:view.width,height:view.height},visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??true,cachedVisible:page.visible===true,attached:win.contentView.children.includes(root),childAttached:!page.clipView||page.clipView.children.includes(page.view),destroyed:page.view.webContents.isDestroyed()};})};
+}
+function sourceGeometryConsistent(before,shell,pages,after){
+ const rect=r=>r&&['x','y','width','height'].every(key=>Number.isFinite(r[key])&&Math.abs(r[key])<=32768)&&r.width>0&&r.height>0,equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ if(!before||!after?.window||!after.browser||!after.homeShare||!Array.isArray(after.homeShare.snapshotPanes)||!shell?.ready||shell.flashOpen!==false||shell.privateMode!==false||shell.desktopSliding||shell.switching||shell.holdsNative||shell.modal||!shell.indicatorVisible||!Array.isArray(pages)||pages.length!==2||shell.panes?.length!==2)return false;
+ if(after.window.zoom!==1||!after.window.visible||!after.window.focused||after.window.minimized||after.browser.held||after.browser.privateMode||after.browser.disposed||shell.desktopId!==after.browser.desktopId||!after.homeShare.active||!after.homeShare.allowed||!after.homeShare.snapshotEligible||after.homeShare.snapshotPanes.length!==2||before.panes?.length!==2||after.panes?.length!==2)return false;
+ if(new Set(after.panes.map(p=>p.tabId)).size!==2||new Set(shell.panes.map(p=>p.tabId)).size!==2)return false;
+ return after.panes.every((pane,index)=>{
+  const dom=shell.panes.find(p=>p.tabId===pane.tabId),snapshot=after.homeShare.snapshotPanes.find(p=>p.tabId===pane.tabId),page=pages[index];
+  if(!rect(dom?.bounds)||!rect(pane.bounds)||!rect(pane.clip)||!page?.viewport||page.regions?.length!==2)return false;
+  const r=dom.bounds,expected={x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.x+r.width)-Math.round(r.x),height:Math.round(r.y+r.height)-Math.round(r.y)};
+  return pane.zoom===1&&equal(before.panes[index],pane)&&equal(pane.bounds,expected)&&equal(pane.actualBounds,expected)&&equal(pane.clip,expected)&&equal(snapshot?.bounds,expected)&&equal(snapshot?.clip,expected)&&snapshot?.webContentsId===pane.webContentsId&&pane.desk===after.browser.desktopId&&pane.visible&&pane.parentVisible&&pane.cachedVisible&&pane.attached&&pane.childAttached&&!pane.destroyed&&page.viewport.width===expected.width&&page.viewport.height===expected.height&&page.regions.every(region=>rect(region.bounds)&&Array.isArray(region.rgb)&&region.rgb.length===3&&region.rgb.every(value=>Number.isFinite(value)&&value>=0&&value<=255));
+ });
+}
+function peerPixelObservation(points,expectedSize){
+ const state=globalThis.__mouse656RTC,canvas=document.getElementById('home-peer-canvas'),local=document.getElementById('home-local-canvas'),number=value=>Number.isFinite(value)?value:null;
+ const metadata=value=>value?{width:number(value.width),height:number(value.height),byteLength:number(value.byteLength),images:Array.isArray(value.images)?value.images.slice(0,12).map(image=>({x:number(image.x),y:number(image.y),width:number(image.width),height:number(image.height),byteLength:number(image.byteLength)})):[]}:null;
+ const diagnostic={at:Date.now(),hidden:document.hidden,visibilityState:document.visibilityState,focused:document.hasFocus(),sentBinaryBytes:number(state.sentBinaryBytes),receivedBinaryBytes:number(state.receivedBinaryBytes),sentFrames:number(state.sentFrames),receivedFrames:number(state.receivedFrames),lastSentFrame:metadata(state.lastSentFrame),lastReceivedFrame:metadata(state.lastReceivedFrame),peerCanvas:{hidden:canvas.hidden,width:canvas.width,height:canvas.height},localCanvas:{hidden:local.hidden,width:local.width,height:local.height},
+  connections:state.pcs.slice(0,8).map(pc=>({connectionState:pc.connectionState,iceConnectionState:pc.iceConnectionState,signalingState:pc.signalingState})),channels:state.channels.slice(0,8).map(channel=>({state:channel.readyState,bufferedAmount:channel.bufferedAmount})),points:[]};
+ let png=null,observed=null;
+ const readable=!canvas.hidden&&canvas.width>0&&canvas.height>0&&canvas.width<=640&&canvas.height<=960;
+ if(readable){const context=canvas.getContext('2d');diagnostic.points=points.slice(0,20).map(point=>({...point,actualRGBA:point.x>=0&&point.y>=0&&point.x<canvas.width&&point.y<canvas.height?[...context.getImageData(point.x,point.y,1,1).data]:null}));png=canvas.toDataURL('image/png');if(png.length>3500000)png=null;}
+ // Received metadata remains evidence only. The expected geometry and RGB
+ // probes always come from the independently observed actual source panes.
+ if(readable&&state.lastReceivedFrame&&canvas.width===expectedSize.width&&canvas.height===expectedSize.height)observed={width:canvas.width,height:canvas.height,metadata:state.lastReceivedFrame,receivedFrames:state.receivedFrames,receivedBinaryBytes:state.receivedBinaryBytes,points:diagnostic.points,png};
+ return{diagnostic,png,observed};
+}
 async function run(ctx){
  const electron=require('electron'),{screen,nativeImage,safeStorage}=electron;
  const {createFixture,pageHTML,bounded,sleep,sha256,fixtureWindowBounds,closeFixtureServer}=require('./mouse-631-smoke-helpers.cjs');
@@ -122,24 +171,66 @@ async function run(ctx){
  async function states(){return{host:await hostJS('('+rtcReadback.toString()+')()'),peer:await peerJS('('+rtcReadback.toString()+')()')};}
  async function assertNoFrames(){const value=await states();for(const side of ['host','peer']){assert.equal(value[side].sentBinaryBytes,0);assert.equal(value[side].receivedBinaryBytes,0);assert.equal(value[side].sentFrames,0);assert.equal(value[side].peerCanvas.hidden,true);assert.equal(value[side].localCanvas.hidden,true);}assert.equal(flashService.homeShare.state().active,false);if(peer.context.homeSession!==null)assertUnissuedCaptureGrant(peer.context.homeSession);return value;}
  async function remotePixels(records,label){
-  const source=[];
-  for(const record of records){const nativeState=fixture.nativeState(record),clip={...record.page.captureGeometry.clip},regions=await fixture.pageJS(record,'["a","b"].map(part=>{const e=document.querySelector("#region-"+part),r=e.getBoundingClientRect();return{part,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},rgb:getComputedStyle(e).backgroundColor.match(/\\d+/g).map(Number)};})');source.push({...nativeState,clip,regions});}
+  // Layout settling and decoded pixels share the original single 20 s budget.
+  // This only observes existing native/layout work; it never requests layout,
+  // focuses a window, captures another source frame or retries an action.
+  const budget=pixelObservationBudget({deadline:fixture.deadline}),diagnostic={schema:1,label,timeoutMs:20000,startedAt:Date.now(),observations:0,samples:[],latest:{},ok:false};
+  (facts.pixelObservations||=[]).push(diagnostic);
+  let lastCanvas,observed,source,expectedSize,tiles,points;
+  const issue=error=>({name:String(error?.name||'Error').slice(0,80),message:String(error?.message||error).slice(0,300)});
+  const nativeRead=()=>{try{return nativePixelGeometry({browser,win,homeShare:flashService.homeShare,records});}catch(error){return{error:issue(error)};}};
+  const read=(contents,script,cap=12000)=>{const remaining=Math.min(cap,budget.remaining());if(remaining<=0)return Promise.reject(Error('656 pixel observation deadline exhausted'));return bounded(contents.executeJavaScript(script),remaining,'656 passive pixel readback');};
+  const shellScript='('+shellPixelGeometry.toString()+')('+JSON.stringify(records.map(record=>record.id))+')',pageScript='('+pagePixelGeometry.toString()+')()';
+  async function sourceRead(){
+   const before=nativeRead();diagnostic.latest.native=before;
+   const result=await Promise.allSettled([read(win.webContents,shellScript),...records.map(record=>read(record.page.view.webContents,pageScript))]);
+   const shell=result[0].status==='fulfilled'?result[0].value:{error:issue(result[0].reason)},pages=result.slice(1).map(item=>item.status==='fulfilled'?item.value:{error:issue(item.reason)}),after=nativeRead();
+   Object.assign(diagnostic.latest,{shell,pages,native:after});
+   const consistent=!before.error&&!after.error&&sourceGeometryConsistent(before,shell,pages,after);
+   appendPixelObservation(diagnostic,{phase:'source-geometry',elapsedMs:budget.elapsed(),before,shell,pages,after,consistent});
+   for(const item of result)if(item.status==='rejected')throw item.reason;
+   return consistent&&budget.remaining()>0?{native:after,pages}:false;
+  }
+  async function extraReadback(){
+   const work=[['host',flashService.window.webContents,'('+peerPixelObservation.toString()+')([],{}).diagnostic'],['shell',win.webContents,shellScript],...records.map((record,index)=>['page'+index,record.page.view.webContents,pageScript])];
+   // Each optional renderer is independent and bounded inside the same budget.
+   // A suspended hidden host cannot erase the synchronous native observation.
+   await Promise.all(work.map(async([key,contents,script])=>{try{diagnostic.latest[key]={observedAt:Date.now(),value:await read(contents,script,500)};}catch(error){diagnostic.latest[key]={observedAt:Date.now(),error:issue(error)};}}));
+  }
+  try{
+   const settled=await fixture.until(sourceRead,'656 shell/native source geometry '+label,budget.remaining());
+   source=records.map((record,index)=>{const nativeState=fixture.nativeState(record),accepted=settled.native.panes[index];assert.deepEqual(nativeState.bounds,accepted.bounds);assert.deepEqual(record.page.captureGeometry.clip,accepted.clip);return{...nativeState,clip:{...accepted.clip},regions:settled.pages[index].regions};});
   const left=Math.min(...source.map(row=>row.clip.x)),top=Math.min(...source.map(row=>row.clip.y)),width=Math.max(...source.map(row=>row.clip.x+row.clip.width))-left,height=Math.max(...source.map(row=>row.clip.y+row.clip.height))-top;
-  const scale=Math.min(1,640/width,960/height),expectedSize={width:Math.max(1,Math.floor(width*scale)),height:Math.max(1,Math.floor(height*scale))},points=[];
-  const tiles=source.map(row=>{const x=Math.floor((row.clip.x-left)*scale),y=Math.floor((row.clip.y-top)*scale),right=Math.min(expectedSize.width,Math.max(x+1,Math.floor((row.clip.x+row.clip.width-left)*scale))),bottom=Math.min(expectedSize.height,Math.max(y+1,Math.floor((row.clip.y+row.clip.height-top)*scale)));return{x,y,width:right-x,height:bottom-y};});
+  const scale=Math.min(1,640/width,960/height),size={width:Math.max(1,Math.floor(width*scale)),height:Math.max(1,Math.floor(height*scale))};points=[];expectedSize=size;
+  tiles=source.map(row=>{const x=Math.floor((row.clip.x-left)*scale),y=Math.floor((row.clip.y-top)*scale),right=Math.min(expectedSize.width,Math.max(x+1,Math.floor((row.clip.x+row.clip.width-left)*scale))),bottom=Math.min(expectedSize.height,Math.max(y+1,Math.floor((row.clip.y+row.clip.height-top)*scale)));return{x,y,width:right-x,height:bottom-y};});
   for(let index=0;index<source.length;index++)for(const region of source[index].regions)for(const offset of [{x:0,y:0},{x:-4,y:0},{x:4,y:0},{x:0,y:-3},{x:0,y:3}]){
    const row=source[index],tile=tiles[index],local={x:region.bounds.x+region.bounds.width/2+offset.x,y:region.bounds.y+region.bounds.height/2+offset.y};
    points.push({tabId:row.tabId,index:row.index,webContentsId:row.webContentsId,desk:row.desk,region:region.part,expectedRGB:region.rgb,tolerance:18,x:tile.x+Math.floor((local.x-(row.clip.x-row.bounds.x))*tile.width/row.clip.width),y:tile.y+Math.floor((local.y-(row.clip.y-row.bounds.y))*tile.height/row.clip.height)});
   }
-  let observed;
-  await fixture.until(async()=>{
-   observed=await peerJS(`(()=>{const c=document.getElementById('home-peer-canvas'),s=__mouse656RTC,m=s.lastReceivedFrame;if(c.hidden||!m)return null;const points=${JSON.stringify(points)};if(c.width!==${expectedSize.width}||c.height!==${expectedSize.height})return null;return{width:c.width,height:c.height,metadata:m,receivedFrames:s.receivedFrames,receivedBinaryBytes:s.receivedBinaryBytes,points:points.map(p=>({...p,actualRGBA:[...c.getContext('2d').getImageData(p.x,p.y,1,1).data]})),png:c.toDataURL('image/png')};})()`);
-   return observed&&observed.metadata.images.length===2&&observed.points.every(p=>p.actualRGBA[3]===255&&p.actualRGBA.slice(0,3).every((value,index)=>Math.abs(value-p.expectedRGB[index])<=p.tolerance));
-  },'656 actual peer decoded two-pane pixels '+label,20000);
-  assert.deepEqual({width:observed.width,height:observed.height},expectedSize);
-  assert.deepEqual(observed.metadata.images.map(({x,y,width,height})=>({x,y,width,height})),tiles,'The peer receives only the two actual visible native clips');
-  const filename='mouse-656-flash-peer-'+label+'.png',png=Buffer.from(observed.png.slice(observed.png.indexOf(',')+1),'base64');delete observed.png;await fs.writeFile(filename,png);
-  const row={filename,sha256:sha256(png),pixelSize:expectedSize,source:'decoded production peer canvas after direct RTC',pid:process.pid,peerWebContentsId:peer.window.webContents.id,sourcePanes:source,expectedTiles:tiles,...observed};facts.captures.push(row);return row;
+
+   diagnostic.oracle={source,expectedSize,tiles,points};let nextExtra=0;
+   await fixture.until(async()=>{
+    diagnostic.latest.native=nativeRead();
+    const extra=budget.elapsed()>=nextExtra?extraReadback():null;if(extra)nextExtra=budget.elapsed()+500;
+    let sample;
+    try{sample=await read(peer.window.webContents,'('+peerPixelObservation.toString()+')('+JSON.stringify(points)+','+JSON.stringify(expectedSize)+')');}
+    finally{if(extra)await extra;diagnostic.latest.native=nativeRead();}
+    diagnostic.latest.peer=sample.diagnostic;appendPixelObservation(diagnostic,{phase:'peer-pixels',elapsedMs:budget.elapsed(),peer:sample.diagnostic,native:diagnostic.latest.native});
+    if(sample.png)lastCanvas={data:sample.png,pixelSize:{width:sample.diagnostic.peerCanvas.width,height:sample.diagnostic.peerCanvas.height},observedAt:sample.diagnostic.at,receivedFrames:sample.diagnostic.receivedFrames};
+    observed=sample.observed;
+    return budget.remaining()>0&&observed&&observed.png&&observed.metadata.images.length===2&&observed.points.length===20&&observed.points.every(p=>p.actualRGBA?.[3]===255&&p.actualRGBA.slice(0,3).every((value,index)=>Math.abs(value-p.expectedRGB[index])<=p.tolerance));
+   },'656 actual peer decoded two-pane pixels '+label,budget.remaining());
+   assert.deepEqual({width:observed.width,height:observed.height},expectedSize);
+   assert.deepEqual(observed.metadata.images.map(({x,y,width,height})=>({x,y,width,height})),tiles,'The peer receives only the two actual visible native clips');
+   const filename='mouse-656-flash-peer-'+label+'.png',png=Buffer.from(observed.png.slice(observed.png.indexOf(',')+1),'base64');delete observed.png;await fs.writeFile(filename,png);
+   const row={filename,sha256:sha256(png),pixelSize:expectedSize,source:'decoded production peer canvas after direct RTC',pid:process.pid,peerWebContentsId:peer.window.webContents.id,sourcePanes:source,expectedTiles:tiles,...observed};facts.captures.push(row);diagnostic.ok=true;return row;
+  }catch(error){diagnostic.error=issue(error);throw error;}
+  finally{
+   diagnostic.elapsedMs=budget.elapsed();diagnostic.finalNative=nativeRead();
+   if(lastCanvas){const filename='mouse-656-flash-diagnostic-'+label+'-peer.png',png=Buffer.from(lastCanvas.data.slice(lastCanvas.data.indexOf(',')+1),'base64');diagnostic.lastCanvas={filename,sha256:sha256(png),pixelSize:lastCanvas.pixelSize,observedAt:lastCanvas.observedAt,receivedFrames:lastCanvas.receivedFrames};await bounded(fs.writeFile(filename,png),3000,'656 diagnostic canvas');}
+   // Persist before stop/dispose/fixture cleanup changes the observed state.
+   await save();
+  }
  }
  async function idlePeer(label){
   await fixture.until(async()=>{const value=await peerJS('('+rtcReadback.toString()+')()');return value.peerCanvas.hidden;},'656 peer clears '+label,12000);
@@ -223,3 +314,4 @@ async function run(ctx){
  console.log(MARKER);console.log('MOUSE_SMOKE_EXIT_REQUESTED '+JSON.stringify({pid:process.pid,code:0,mode:'--mouse-656-flash-smoke'}));app.exit(0);
 }
 module.exports=run;module.exports.hiddenPaneState=hiddenPaneState;module.exports.assertUnissuedCaptureGrant=assertUnissuedCaptureGrant;module.exports.constants={VERSION,REPORT,MARKER};
+Object.assign(module.exports,{appendPixelObservation,pixelObservationBudget,shellPixelGeometry,pagePixelGeometry,nativePixelGeometry,sourceGeometryConsistent,peerPixelObservation});
