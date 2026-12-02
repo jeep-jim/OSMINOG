@@ -140,7 +140,7 @@ def digest(file):
 
 def read(file):
     require(file.is_file() and not file.is_symlink() and 0 < file.stat().st_size < 16 * 1024 * 1024, 'Invalid evidence: ' + str(file))
-    return json.loads(file.read_text())
+    return json.loads(file.read_text(encoding='utf-8', errors='strict'))
 
 
 def load(name):

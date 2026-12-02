@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Приёмка/публикация56 не завершены.**
 
-**Порядок владельца02.12: сначала Mac, затем Windows.** Source13 `38ad546d`, [run46870412387](https://github.com/jeep-jim/OSMINOG/actions/runs/46870412387): common/Android PASS; Mac CANCELLED до runner; Windows отказал на чтении UTF-8 Node JSON через cp1252. Source14 задаёт строгий UTF-8 двум readers. Нужны новый полный source run и раздельные publisher gates; успешный Source12 Mac не заменяет текущий пакет.
+**Сначала Mac, затем Windows (02.12).** Source14 `8d8c0421`/run46909520628: Mac/common PASS; Windows native PASS, binder cp1252 отказ. Source15 исправляет UTF-8 JSON reader. Mac publisher46915272837:52/55→56 PASS; UI645 close-click не подтверждён. Причина неизвестна. Повтор того же DMG добавляет пассивную диагностику; gates сохранены.
 
 ## Тестовый55 — отзыв после телефона
 

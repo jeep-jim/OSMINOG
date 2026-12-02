@@ -100,6 +100,30 @@ def synthetic_retained_markers():
 
 
 class Desktop56Refusals(unittest.TestCase):
+    def test_source_binder_reads_exact_utf8_json_under_legacy_windows_default(self):
+        helper = load('mouse656-bind.py')
+        value = {'version': '6.0.56', 'platform': 'win32',
+                 'installed': {'path': 'D:\\Проверка\\Установленная копия\\Mouse Browser.exe'},
+                 'label': 'Русский · 日本語 · 🐭'}
+        original = (json.dumps(value, ensure_ascii=False) + '\n').encode('utf-8')
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / 'summary.json'
+            file.write_bytes(original)
+            # pathlib uses io.text_encoding for implicit file encodings. Keep
+            # explicit encodings while reproducing the Windows cp1252 default.
+            with patch.object(io, 'text_encoding', side_effect=lambda encoding, *_args: encoding or 'cp1252'):
+                self.assertEqual(helper.read(file), value)
+                self.assertEqual(file.read_bytes(), original)
+                for data, error in ((b'{"path":"\xff"}', UnicodeDecodeError),
+                                    (b'{"path":}', json.JSONDecodeError), (b'', ValueError)):
+                    file.write_bytes(data)
+                    with self.subTest(data=data), self.assertRaises(error):
+                        helper.read(file)
+                    self.assertEqual(file.read_bytes(), data)
+                file.unlink()
+                with self.assertRaisesRegex(ValueError, 'Invalid evidence'):
+                    helper.read(file)
+
     def test_node_json_capture_preserves_unicode_and_refuses_invalid_output_with_cp1252_default(self):
         """Real child I/O at the reader boundary; these fixtures are not native proof."""
         native = load('mouse656-native.py')
