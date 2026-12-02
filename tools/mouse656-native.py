@@ -125,6 +125,87 @@ def run_command(argv, cwd, env, logfile, budget, marker=None):
             'log': logfile.name, 'logSha256': digest(logfile), 'requiredMarker': marker}
 
 
+def verify_retained_markers(log, process, phase, raw, target, arch):
+    # These two retained producers print a JSON payload on their terminal line.
+    # Every other marker still requires the original exact, bare whole line.
+    structured = {
+        'MOUSE_625_SEARCH_ENGINE_NORMAL_PRIVATE_PASS': ('mouse-625-search-verification.json', 'search'),
+        'MOUSE_627_NATIVE_METADATA_WORKLOAD_PRESERVES_LIVE_PAGES_PASS': ('mouse-627-performance.json', 'metadataWorkload'),
+    }
+
+    def object_json(value):
+        def unique(pairs):
+            result = dict(pairs)
+            need(len(result) == len(pairs), 'duplicate structured marker/report JSON key')
+            return result
+        value = json.loads(value, object_pairs_hook=unique,
+                           parse_constant=lambda _value: need(False, 'nonfinite structured marker/report JSON'))
+        need(type(value) is dict, 'structured marker/report must be a JSON object')
+        canonical(value)  # Also rejects exponent overflow (for example 1e999).
+        return value
+
+    def canonical(value):
+        # Preserve JSON type distinctions: Python considers True == 1.
+        return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)
+
+    lines = log.splitlines()
+    for marker in process.get('requiredMarkers', []):
+        if marker not in structured:
+            need(marker in lines, 'retained process marker missing: ' + str(marker))
+            continue
+        need(phase == 'write' and target == 'win32' and arch == 'x64'
+             and process.get('log') == 'mouse-windows-smoke-write.log', 'structured marker outside its retained write process')
+        found = [line for line in lines if line == marker or line.startswith(marker + ' ')]
+        need(len(found) == 1 and found[0].startswith(marker + ' {') and found[0].endswith('}'),
+             'one complete anchored structured marker required: ' + marker)
+        payload = object_json(found[0][len(marker) + 1:])
+        report_name, check_name = structured[marker]
+        report = object_json(raw(report_name))
+        write_report = object_json(raw('mouse-windows-smoke-write.json'))
+        write_checks = write_report.get('checks')
+        need(write_report.get('ok') is True and write_report.get('version') == VERSION
+             and write_report.get('platform') == target and write_report.get('arch') == arch
+             and write_report.get('mode') == 'write' and type(process.get('pid')) is int and process['pid'] > 0
+             and type(write_report.get('pid')) is int and write_report['pid'] == process['pid']
+             and type(write_checks) is dict and type(write_checks.get(check_name)) is dict
+             and write_checks[check_name].get('ok') is True,
+             'structured marker is not bound to its successful installed write process')
+        need(report.get('stateRestored') is True and 'error' not in report and 'cleanupError' not in report,
+             'structured workload did not restore its state')
+        if check_name == 'search':
+            checks = {'cleanGoogleDefault', 'normalPersistsReload', 'privateRAMOnly', 'pickerKeyboardSelection',
+                      'addressAndHomeMatch', 'noExternalSearchNavigation'}
+            need(set(payload) == checks and all(value is True for value in payload.values())
+                 and report.get('version') == '6.0.25' and canonical(payload) == canonical(report.get('search')),
+                 'structured search marker differs from all six retained search checks')
+            continue
+        need(canonical(payload) == canonical(report), 'structured metadata marker differs from its complete raw report')
+        need(report.get('version') == VERSION and report.get('platform') == target and report.get('arch') == arch
+             and type(report.get('panes')) is int and report['panes'] == 8 and report.get('livePagesPreserved') is True,
+             'structured metadata workload identity or page preservation differs')
+        measurements, controlled = report.get('measurements'), report.get('controlled')
+        names = {'controlled-immediate', 'controlled-batched', 'unchanged-metadata', 'renderer-immediate', 'renderer-batched'}
+        need(type(measurements) is dict and set(measurements) == names and type(controlled) is dict,
+             'structured metadata workload measurements missing')
+        for name, value in measurements.items():
+            need(type(value) is dict and value.get('label') == name
+                 and type(value.get('stateBuilds')) is int and value['stateBuilds'] >= 0,
+                 'structured metadata measurement identity differs')
+        immediate, batched, unchanged = (measurements[name] for name in
+                                         ('controlled-immediate', 'controlled-batched', 'unchanged-metadata'))
+        need(type(immediate.get('events')) is int and immediate['events'] == 64
+             and type(batched.get('events')) is int and batched['events'] == 64
+             and type(immediate.get('synchronousBuilds')) is int and immediate['synchronousBuilds'] == 64
+             and type(batched.get('synchronousBuilds')) is int and batched['synchronousBuilds'] == 0
+             and type(unchanged.get('synchronousBuilds')) is int and unchanged['synchronousBuilds'] == 0
+             and canonical(controlled) == canonical({'events': 64, 'immediateStateBuilds': immediate['stateBuilds'],
+                 'batchedStateBuilds': batched['stateBuilds'], 'synchronousBuildsBefore': 64, 'synchronousBuildsAfter': 0}),
+             'structured metadata controlled-work assertions differ')
+        for name in ('renderer-immediate', 'renderer-batched'):
+            need(type(measurements[name].get('titleEvents')) is int and measurements[name]['titleEvents'] > 0,
+                 'structured metadata workload did not observe real title events')
+
+
 def verify_retained(directory, target, arch, candidate, executable_hash, source_tree):
     directory = Path(directory)
     def raw(name):
@@ -169,7 +250,7 @@ def verify_retained(directory, target, arch, candidate, executable_hash, source_
                     log = raw(value['log']).decode('utf-8')
                     if value.get('logSha256'):
                         need(hashlib.sha256(log.encode()).hexdigest() == value['logSha256'], 'retained process log differs')
-                    need(all(marker in log.splitlines() for marker in value.get('requiredMarkers', [])), 'retained process marker missing')
+                    verify_retained_markers(log, value, phase, raw, target, arch)
         for report in ('mouse-636-retained-owner-feedback.json', 'mouse-633-owner-feedback.json',
                        'mouse-631-native.json', 'mouse-636-owner-feedback.json', 'mouse-637-features.json',
                        'mouse-windows-smoke-write.json', 'mouse-windows-smoke-read.json'):

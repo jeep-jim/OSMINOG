@@ -62,7 +62,126 @@ def synthetic_scrcpy_fixture(helper, source, evidence):
     return proof
 
 
+def synthetic_retained_markers():
+    """The two existing producer formats; synthetic data is not native proof."""
+    search_marker = 'MOUSE_625_SEARCH_ENGINE_NORMAL_PRIVATE_PASS'
+    metadata_marker = 'MOUSE_627_NATIVE_METADATA_WORKLOAD_PRESERVES_LIVE_PAGES_PASS'
+    checks = {key: True for key in ('cleanGoogleDefault', 'normalPersistsReload', 'privateRAMOnly',
+                                  'pickerKeyboardSelection', 'addressAndHomeMatch', 'noExternalSearchNavigation')}
+    search = {'version': '6.0.25', 'search': checks, 'stateRestored': True, 'captured': [], 'keyboard': []}
+    measurements = {}
+    for name, builds in (('controlled-immediate', 64), ('controlled-batched', 1), ('unchanged-metadata', 0),
+                         ('renderer-immediate', 96), ('renderer-batched', 6)):
+        measurement = {'label': name, 'stateBuilds': builds, 'stateBuildMs': 1.25, 'layoutCalls': 0,
+                       'elapsedMs': 125.5, 'frames': {'count': 7, 'p95Ms': 15.7, 'maxMs': 16.0},
+                       'mainMemoryBefore': {'rss': 1024}, 'mainMemoryAfter': {'rss': 2048}}
+        if name.startswith('controlled-'):
+            measurement.update(events=64, synchronousMs=1.0, synchronousBuilds=64 if builds == 64 else 0)
+        elif name == 'unchanged-metadata':
+            measurement.update(events=320, synchronousBuilds=0)
+        else:
+            measurement.update(requestedTitleChanges=96, titleEvents=96)
+        measurements[name] = measurement
+    metadata = {'version': '6.0.56', 'platform': 'win32', 'arch': 'x64', 'electron': '44.5.0', 'panes': 8,
+                'scope': 'Eight live native WebContentsView panes, same installed app with only page-event batching toggled',
+                'measurements': measurements, 'stateRestored': True, 'livePagesPreserved': True,
+                'controlled': {'events': 64, 'immediateStateBuilds': 64, 'batchedStateBuilds': 1,
+                               'synchronousBuildsBefore': 64, 'synchronousBuildsAfter': 0}, 'notes': []}
+    process = {'pid': 1404, 'exitCode': 0, 'log': 'mouse-windows-smoke-write.log',
+               'requiredMarkers': [search_marker, metadata_marker, 'MOUSE_WINDOWS_X64_SMOKE_PASS']}
+    reports = {'mouse-625-search-verification.json': search, 'mouse-627-performance.json': metadata,
+               'mouse-windows-smoke-write.json': {'ok': True, 'version': '6.0.56', 'platform': 'win32',
+                   'arch': 'x64', 'mode': 'write', 'pid': 1404,
+                   'checks': {'search': {'ok': True}, 'metadataWorkload': {'ok': True}}}}
+    lines = [search_marker + ' ' + json.dumps(checks), metadata_marker + ' ' + json.dumps(metadata),
+             'MOUSE_WINDOWS_X64_SMOKE_PASS']
+    return process, reports, lines
+
+
 class Desktop56Refusals(unittest.TestCase):
+    def test_retained_known_json_markers_bind_exact_reports_and_keep_ordinary_whole_lines(self):
+        helper = load('mouse656-native.py')
+        process, reports, lines = synthetic_retained_markers()
+        raw = lambda name: json.dumps(reports[name]).encode('utf-8')
+        for separator in ('\n', '\r\n'):
+            helper.verify_retained_markers(separator.join(lines), process, 'write', raw, 'win32', 'x64')
+        for ordinary in ('MOUSE_WINDOWS_X64_SMOKE_PASS {}', 'prefix MOUSE_WINDOWS_X64_SMOKE_PASS',
+                         'MOUSE_WINDOWS_X64_SMOKE_PASS_SUFFIX', '"MOUSE_WINDOWS_X64_SMOKE_PASS"'):
+            with self.subTest(ordinary=ordinary), self.assertRaises(ValueError):
+                helper.verify_retained_markers('\n'.join(lines[:2] + [ordinary]), process, 'write', raw, 'win32', 'x64')
+
+    def test_retained_structured_markers_refuse_missing_duplicate_or_non_json_lines(self):
+        helper = load('mouse656-native.py')
+        process, reports, original = synthetic_retained_markers()
+        raw = lambda name: json.dumps(reports[name]).encode('utf-8')
+        for index, marker in enumerate(process['requiredMarkers'][:2]):
+            mutations = ['', marker, 'prefix ' + original[index], ' ' + original[index], original[index] + ' trailing',
+                         original[index] + '\n' + original[index], marker + ' {', marker + ' null', marker + ' []',
+                         marker + ' "object"', marker + ' {"x":NaN}', marker + ' {"x":Infinity}',
+                         marker + ' {"x":1e999}', marker + ' {"x":true,"x":false}', marker + '\t{}']
+            for value in mutations:
+                lines = list(original); lines[index] = value
+                with self.subTest(marker=marker, value=value), self.assertRaises(ValueError):
+                    helper.verify_retained_markers('\n'.join(lines), process, 'write', raw, 'win32', 'x64')
+
+    def test_retained_structured_markers_refuse_foreign_process_or_report_binding(self):
+        helper = load('mouse656-native.py')
+        process, reports, lines = synthetic_retained_markers()
+        raw = lambda name: json.dumps(reports[name]).encode('utf-8')
+        for phase, target, arch, filename in [('read', 'win32', 'x64', process['log']),
+                                             ('write', 'darwin', 'x64', process['log']),
+                                             ('write', 'win32', 'arm64', process['log']),
+                                             ('write', 'win32', 'x64', 'foreign.log')]:
+            with self.subTest(scope=(phase, target, arch, filename)), self.assertRaises(ValueError):
+                helper.verify_retained_markers('\n'.join(lines), {**process, 'log': filename}, phase, raw, target, arch)
+        for field, value in [('pid', 1405), ('pid', True), ('version', '6.0.55'), ('platform', 'darwin'),
+                             ('arch', 'arm64'), ('mode', 'read'), ('ok', False), ('checks', {})]:
+            changed = copy.deepcopy(reports); changed['mouse-windows-smoke-write.json'][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                helper.verify_retained_markers('\n'.join(lines), process, 'write',
+                    lambda name: json.dumps(changed[name]).encode(), 'win32', 'x64')
+        for filename, field, value in [('mouse-625-search-verification.json', 'version', '6.0.56'),
+                                      ('mouse-625-search-verification.json', 'stateRestored', False),
+                                      ('mouse-627-performance.json', 'panes', 7),
+                                      ('mouse-627-performance.json', 'error', 'failed')]:
+            changed = copy.deepcopy(reports); changed[filename][field] = value
+            with self.subTest(filename=filename, field=field), self.assertRaises(ValueError):
+                helper.verify_retained_markers('\n'.join(lines), process, 'write',
+                    lambda name: json.dumps(changed[name]).encode(), 'win32', 'x64')
+
+    def test_retained_json_payload_and_report_cannot_agree_on_failed_workload(self):
+        helper = load('mouse656-native.py')
+        mutations = [
+            ('search', ('search', 'privateRAMOnly'), False),
+            ('search', ('search', 'privateRAMOnly'), 1),
+            ('search', ('search', 'privateRAMOnly'), None),
+            ('search', ('search', 'unexpected'), True),
+            ('metadata', ('version',), '6.0.55'), ('metadata', ('platform',), 'darwin'),
+            ('metadata', ('arch',), 'arm64'), ('metadata', ('stateRestored',), False),
+            ('metadata', ('livePagesPreserved',), False), ('metadata', ('panes',), 7),
+            ('metadata', ('error',), 'failed'), ('metadata', ('cleanupError',), 'failed'),
+            ('metadata', ('controlled', 'events'), 63),
+            ('metadata', ('measurements', 'controlled-immediate', 'synchronousBuilds'), 0),
+            ('metadata', ('measurements', 'controlled-batched', 'synchronousBuilds'), 1),
+            ('metadata', ('measurements', 'unchanged-metadata', 'synchronousBuilds'), 1),
+            ('metadata', ('measurements', 'renderer-immediate', 'titleEvents'), 0),
+            ('metadata', ('measurements', 'renderer-batched', 'label'), 'foreign'),
+            ('metadata', ('measurements', 'renderer-batched'), None),
+        ]
+        for kind, keys, value in mutations:
+            process, reports, lines = synthetic_retained_markers()
+            filename = 'mouse-625-search-verification.json' if kind == 'search' else 'mouse-627-performance.json'
+            parent = reports[filename]
+            for key in keys[:-1]: parent = parent[key]
+            if value is None: del parent[keys[-1]]
+            else: parent[keys[-1]] = value
+            index = 0 if kind == 'search' else 1
+            payload = reports[filename]['search'] if kind == 'search' else reports[filename]
+            lines[index] = process['requiredMarkers'][index] + ' ' + json.dumps(payload)
+            with self.subTest(kind=kind, keys=keys, value=value), self.assertRaises(ValueError):
+                helper.verify_retained_markers('\n'.join(lines), process, 'write',
+                    lambda name: json.dumps(reports[name]).encode(), 'win32', 'x64')
+
     def test_current_windows_window_uses_actual_basewindow_title_and_owned_executable(self):
         driver = load('mouse656-windows-verify.py')
         # Source8 mouse-637-update-button-native.json observed this package's
