@@ -13,6 +13,20 @@ from pathlib import Path
 PIN = 'MCowBQYDK2VwAyEAO8rQW1FjIamh9U92KeX5nofRoxyyFtr8SgzUs9K4GxA='
 
 
+def error_details(error):
+    """Keep bounded causes for these fixed, anonymous public probe requests."""
+    cause = error.reason if isinstance(error, urllib.error.URLError) else error
+    details = {'type': type(cause).__name__, 'message': str(cause)[:320]}
+    for name in ('errno', 'verify_code'):
+        value = getattr(cause, name, None)
+        if isinstance(value, int):
+            details[name] = value
+    verify_message = getattr(cause, 'verify_message', None)
+    if isinstance(verify_message, str):
+        details['verify_message'] = verify_message[:320]
+    return {'error': type(error).__name__, 'cause': details}
+
+
 def stun():
     result = {'host': 'mouse.black', 'port': 3478, 'transport': 'udp', 'ok': False}
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:
@@ -41,7 +55,7 @@ def stun():
                 result.update(ok=True, responseBytes=len(response), attempts=attempt + 1)
                 return result
             except (OSError, AssertionError, struct.error) as error:
-                result['error'] = type(error).__name__
+                result.update(error_details(error))
     return result
 
 
@@ -52,7 +66,7 @@ def get(endpoint):
     except urllib.error.HTTPError as error:
         response = error
     except (OSError, urllib.error.URLError) as error:
-        return {'ok': False, 'error': type(error).__name__}, None
+        return {'ok': False, **error_details(error)}, None
     with response:
         raw = response.read(8193)
         status = response.status

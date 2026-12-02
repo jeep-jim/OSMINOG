@@ -22,21 +22,23 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Desktop56 — текущее поручение
 
-[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Поручение02.12 заменяет «только Mac»47. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Приёмка/публикация56 не завершены.**
+[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Приёмка/публикация56 не завершены.**
+
+Source6 `36d84f03`, [run46828387254](https://github.com/jeep-jim/OSMINOG/actions/runs/46828387254) FAILURE: public HTTPS/STUN отказал, desktop пропущен; Android native/reader PASS. Отдельная read-only inventory46125260211/4 получила HTTPS200, причина прежнего сбоя неизвестна. Source7 добавляет bounded cause diagnostics; далее полный native run. Парольные import guards исправлены, поздние Windows vault/Flash/ACL gates ещё не приняты.
 
 ## Тестовый55 — отзыв после телефона
 
 [Задание55](docs/desktop/2026-12-01-mouse655-home-feedback.md): компактный стеклянный UI, верх52dp, внизу только Норка, шторка от краёв, исходная голова Mouse, приветствие/язык до браузера; каталог72, реальные RU/EN. Флэш: pipeline, Service, durable checkpoint и новое согласие после process death. Port внутри Home; ПК предпочитает установленный совместимый Home. Взаимный добровольный показ видимых обычных страниц, без управления/скрытых комнат; directRTC до2fps. PWA store по решению владельца позже. Пароли сайтов — пароль MouseID или настоящая системная биометрия, без нового master onboarding; старые vault сохраняются.
 
-[Android55 опубликован](docs/desktop/evidence/mouse655-android-public-downloads.json): source6ebc2150/run46729571885 и publisher598e2d89/run46733434144 SUCCESS. Native38/actual button655→656/профиль, signed54→55 окна/закладка/theme/lang/cookie/localStorage PASS. Exact APK269916079B/SHA85c3a52f…/прежний signer;4 public files и website full GET проверены. Release main124dc211 изменил только Android feed. Флэш17файлов3.34MB: protocol4.037с,invite→full audit6.349с; background32MiB/ACK/OS stop/HomeRTC PASS в AVD, не телефон. С54 один over-install APK; далее кнопка Settings. [Mac55 owner preview](docs/desktop/evidence/mouse655-macos-public-downloads.json): sourceb04f498c/run46718085795, publisher7476ddc7/run46730090964 SUCCESS;52→55 профиль и10 публичных файлов проверены. Mac feed52/Windows/Linux сохранены. Full/physical acceptance=false.
+[Android55 опубликован](docs/desktop/evidence/mouse655-android-public-downloads.json): source6ebc2150/run46729571885, publisher598e2d89/run46733434144 SUCCESS. Native/update/profile и public full GET PASS; прежний signer, только Android feed. Flash17файлов3.34MB: protocol4.037с,invite→audit6.349с в AVD, не телефон. С54 один over-install APK; далее Settings. [Mac55 preview](docs/desktop/evidence/mouse655-macos-public-downloads.json): sourceb04f498c/run46718085795, publisher7476ddc7/run46730090964 SUCCESS;52→55 профиль и public GET PASS. Feed52/Windows/Linux сохранены; full/physical acceptance=false.
 
 ## Предыдущие Home54/Port53
 
-[Home54](docs/desktop/2026-12-01-mouse654-android-home.md) и [Port53](docs/desktop/2026-12-01-mouse653-home-android.md): SHA/runs, публичные receipts, отказы и пределы в заданиях. Пакеты сохраняются.
+[Home54](docs/desktop/2026-12-01-mouse654-android-home.md) и [Port53](docs/desktop/2026-12-01-mouse653-home-android.md): доказательства и ограничения в заданиях; пакеты сохраняются.
 
 ## Предыдущие52–49
 
-[52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md), [51](docs/desktop/2026-12-01-mouse651-port-control-route.md), [50](docs/desktop/2026-12-01-mouse650-port-connection.md), [49](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy/companion/Port. Exact source/run, прежние отказы, public receipts и физические ограничения сохранены в заданиях. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md). [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
+[52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md), [51](docs/desktop/2026-12-01-mouse651-port-control-route.md), [50](docs/desktop/2026-12-01-mouse650-port-connection.md), [49](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy/companion/Port. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md). [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Предыдущие выпуски
 
