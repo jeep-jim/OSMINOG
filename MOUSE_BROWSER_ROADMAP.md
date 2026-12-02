@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-03.12.2026 (KRAT). **Mac56: публичная выдача подтверждена**, Windows46/Linux42. Release466642216; publisher46929162594; public PASS [46933781040](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46933781040), 00:34:51. [Подробности/ограничения](docs/website/2026-11-22-mouse-black-launch.md). ≤8000UTF-8байт.
+03.12.2026 KRAT: **Mac/Windows56, Linux42 — public PASS**: Mac [46933781040](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46933781040) 00:34:51; Windows [46948256643](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/46948256643) 02:11:08 (publisher46934390137 website timeout). [Детали](docs/website/2026-11-22-mouse-black-launch.md).
 
 ## Постоянные решения
 
