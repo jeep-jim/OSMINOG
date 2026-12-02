@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "version": "6.0.56",
+  "scope": "windows",
+  "publishedPlatforms": [
+    "windows"
+  ],
+  "publisher": "4a2124bff14e0545bd1dd94a50027cc014919a80",
+  "publisherRun": 46934390137,
+  "publisherAttempt": 1,
+  "receiptSHA256": "db019e411ddf1b1a29e5c5d893fc06e1fdd43c5e6cb3a0b556e44ea2836c03fa",
+  "pass": true,
+  "attempts": [],
+  "pages": [
+    {
+      "url": "https://mouse.black/",
+      "sha256": "ea735eb367b42573a3f21df885dd55762e7228b46e072e76d74d4397481b7f4e",
+      "visibleDownloadsVerified": true
+    },
+    {
+      "url": "https://mouse.black/ru/",
+      "sha256": "ea735eb367b42573a3f21df885dd55762e7228b46e072e76d74d4397481b7f4e",
+      "visibleDownloadsVerified": true
+    },
+    {
+      "url": "https://mouse.black/en/",
+      "sha256": "f8bd6bcef14dd9d978cc7d78cab7fce0d227cb43db07e5aff5dbfaefc41073ca",
+      "visibleDownloadsVerified": true
+    }
+  ],
+  "websiteInstallers": {
+    "windows": {
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.56-Windows-x64.exe",
+      "size": 123386906,
+      "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a",
+      "anonymousFullGet": true,
+      "sameOriginNoRedirect": true,
+      "headVerified": true,
+      "rangeVerified": true,
+      "elapsedSeconds": 10.273
+    }
+  },
+  "publicFeedsVerified": true,
+  "catalogVerified": true,
+  "visibleLinksVerified": true,
+  "downloadScriptVerified": true,
+  "selectedInstallersVerified": true,
+  "metadataRecheckedAfterFullDownloads": true,
+  "otherPlatformsPreserved": true
+}

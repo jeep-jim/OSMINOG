@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "pass": true,
+  "kind": "independent current anonymous GitHub release installer full GET",
+  "release": 466708374,
+  "publisher": "4a2124bff14e0545bd1dd94a50027cc014919a80",
+  "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.56-x64/Mouse-Browser-6.0.56-Windows-x64.exe",
+  "size": 123386906,
+  "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a",
+  "startedAtUTC": "2026-12-02T19:04:38.539516+00:00",
+  "verifiedAtUTC": "2026-12-02T19:04:46.699041+00:00",
+  "seconds": 8.16,
+  "note": "GitHub release download, not mouse.black website verification; original CI receipt unchanged."
+}

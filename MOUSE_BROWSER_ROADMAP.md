@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-03.12.2026 (KRAT). **Mac56 опубликован; Windows56 ожидает сайт.** Feeds: Mac56/Windows56/Linux42; Home55 опубликован.
+03.12.2026 (KRAT). **Mac56 и Windows56 опубликованы, сайт проверен.** Feeds: Mac56/Windows56/Linux42; Home55 опубликован.
 
 ## Постоянные решения
 
@@ -22,9 +22,9 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Desktop56 — текущее поручение
 
-[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Mac опубликован; Windows ожидает сайт.**
+[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Оба56 опубликованы и проверены на сайте.**
 
-**Mac опубликован первым.** Source8d8c0421/run46909520628; publisher142f7818/run46929162594 и отдельный websitebb9f58fb/run46933781040 PASS. WindowsSourcec258f519/run46920857398: оба runners/common PASS. Windows4a2124bf/run46934390137: native/publish PASS; сайт пока46. Android/Linux сохранены; физический телефон не проверен.
+**Mac опубликован первым.** Source8d8c0421/run46909520628; publisher142f7818/run46929162594 и отдельный websitebb9f58fb/run46933781040 PASS. WindowsSourcec258f519/run46920857398: оба runners/common PASS. Windows4a2124bf/run46934390137: native/publish PASS; отдельный websitebf2b88d6/run46948256643 PASS. Android/Linux сохранены; физический телефон не проверен.
 
 ## Тестовый55 — отзыв после телефона
 

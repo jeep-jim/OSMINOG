@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "purpose": "Mouse website read-only diagnostics",
+  "uid": 1000,
+  "observedAt": "2026-12-02T19:04:37.322931+00:00",
+  "last-check.json": {
+    "bytes": 324,
+    "mtime": "2026-12-02T19:02:28.968363+00:00",
+    "data": {
+      "schema": 1,
+      "source": "d009687a8455ae505c0fa3ef5200a5bc70d4b4ec",
+      "checkedAt": "2026-12-02T19:02:28.967853+00:00",
+      "result": "current",
+      "reports": [
+        "CURRENT macos 6.0.56",
+        "UPDATE windows 6.0.56",
+        "CURRENT linux 6.0.42",
+        "CURRENT android 6.0.55",
+        "RETAIN windows download verification failed: installer download exceeded time limit"
+      ]
+    }
+  },
+  "state.json": {
+    "bytes": 1544,
+    "mtime": "2026-12-02T19:02:28.968102+00:00",
+    "data": {
+      "schema": 1,
+      "source": "d009687a8455ae505c0fa3ef5200a5bc70d4b4ec",
+      "checkedAt": "2026-12-02T19:02:28.967853+00:00",
+      "result": "current",
+      "verifiedDeployment": "861b658e44a40f99ec90674a8d9efe9362faf205",
+      "reports": [
+        "CURRENT macos 6.0.56",
+        "UPDATE windows 6.0.56",
+        "CURRENT linux 6.0.42",
+        "CURRENT android 6.0.55",
+        "RETAIN windows download verification failed: installer download exceeded time limit"
+      ]
+    }
+  },
+  "automationCurrent": {
+    "link": "/opt/osminog/website/automation/current",
+    "target": "bundles/d009687a8455ae505c0fa3ef5200a5bc70d4b4ec",
+    "source": {
+      "bytes": 5045,
+      "mtime": "2026-12-01T12:26:54.523218+00:00",
+      "data": {
+        "schema": 1,
+        "source": "d009687a8455ae505c0fa3ef5200a5bc70d4b4ec",
+        "verifierFiles": {
+          "infra/website/sync-releases.py": "3ace752ede8789f70fee13dba7b6e49c65fef0d082b92b3e32de73cea89f441c",
+          "infra/website/release_catalog.py": "70564333c2004db455e39d0cdd318a42fa350067a21a9adf2df46122b0dd4e4c",
+          "infra/website/deploy.sh": "63fd256194453386f9e868a484ba4f2112769af3f08929d19599d4a592959575"
+        }
+      }
+    }
+  },
+  "stagingCurrent": {
+    "link": "/opt/osminog/website/current",
+    "target": "releases/861b658e44a40f99ec90674a8d9efe9362faf205"
+  },
+  "publicCurrent": {
+    "link": "/var/www/mouse.black/current",
+    "target": "releases/861b658e44a40f99ec90674a8d9efe9362faf205"
+  },
+  "mouse-website-sync.service": {
+    "argv": [
+      "/usr/bin/systemctl",
+      "--user",
+      "show",
+      "--no-pager",
+      "--property=Id,LoadState,ActiveState,SubState,Result,ExecMainPID,ExecMainCode,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp,ActiveEnterTimestamp,InactiveEnterTimestamp,NextElapseUSecRealtime,NextElapseUSecMonotonic,LastTriggerUSec",
+      "mouse-website-sync.service"
+    ],
+    "returncode": 0,
+    "boundedStop": null,
+    "output": "Id=mouse-website-sync.service\nLoadState=loaded\nActiveState=activating\nSubState=start\nActiveEnterTimestamp=\nInactiveEnterTimestamp=Wed 2026-12-02 19:02:28 UTC\nResult=success\nExecMainStartTimestamp=Wed 2026-12-02 19:03:29 UTC\nExecMainExitTimestamp=\nExecMainPID=762306\nExecMainCode=0\nExecMainStatus=0\n"
+  },
+  "mouse-website-sync.timer": {
+    "argv": [
+      "/usr/bin/systemctl",
+      "--user",
+      "show",
+      "--no-pager",
+      "--property=Id,LoadState,ActiveState,SubState,Result,ExecMainPID,ExecMainCode,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp,ActiveEnterTimestamp,InactiveEnterTimestamp,NextElapseUSecRealtime,NextElapseUSecMonotonic,LastTriggerUSec",
+      "mouse-website-sync.timer"
+    ],
+    "returncode": 0,
+    "boundedStop": null,
+    "output": "Id=mouse-website-sync.timer\nLoadState=loaded\nActiveState=active\nSubState=running\nActiveEnterTimestamp=Sun 2026-11-22 10:28:19 UTC\nInactiveEnterTimestamp=\nNextElapseUSecRealtime=\nNextElapseUSecMonotonic=infinity\nLastTriggerUSec=Wed 2026-12-02 19:03:29 UTC\nResult=success\n"
+  },
+  "journal": {
+    "argv": [
+      "/usr/bin/journalctl",
+      "--user",
+      "-u",
+      "mouse-website-sync.service",
+      "--since",
+      "2026-12-02 18:15:00 UTC",
+      "--lines=100",
+      "--no-pager",
+      "--output=short-iso"
+    ],
+    "returncode": 0,
+    "boundedStop": null,
+    "output": "Hint: You are currently not seeing messages from the system.\n      Users in groups 'adm', 'systemd-journal' can see all messages.\n      Pass -q to turn off this notice.\n-- No entries --\n"
+  },
+  "ownDownloadsDiskBytes": {
+    "total": 102916472832,
+    "used": 62590996480,
+    "free": 40308699136
+  }
+}
