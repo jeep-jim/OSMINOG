@@ -11,6 +11,7 @@ const {FlashService} = require('../desktop/mouse-flash.cjs');
 const {loadIdentity} = require('../desktop/mouse-flash-identity.cjs');
 const {createFlashBroker} = require('./mouse-flash-broker.cjs');
 const {startStunService} = require('./mouse-flash-stun-service.cjs');
+const {readRouteSnapshot, waitForDirectRoute} = require('./mouse-flash-rtc-route.cjs');
 const root = path.resolve(process.env.MOUSE_FLASH_SMOKE_ROOT || path.join(os.tmpdir(), 'mouse-flash-rtc-' + crypto.randomBytes(6).toString('hex')));
 const evidence = path.resolve(process.env.MOUSE_FLASH_EVIDENCE || path.join(root, 'evidence'));
 app.setPath('userData', path.join(root, 'electron-profile'));
@@ -24,6 +25,7 @@ let broker, stun, origin, host, join, savedFolder, totalBytes, manifest, sourceI
 const receipt = {schema: 1, platform: process.platform, architecture: process.arch, electron: process.versions.electron,
   realRTCDataChannel: true, sandbox: true, nodeIntegration: false, contextIsolation: true, noRelay: true,
   fixture: '48 MiB + 173 bytes, a text file, an empty file and empty directory; not a terabyte test', checks: []};
+const routeDiagnostics = [];
 const check = (name, detail = {}) => { receipt.checks.push({name, ...detail}); console.log('PASS ' + name); };
 function bounded(promise, label, milliseconds = 15000) {
   let timer; const expiry = new Promise((_resolve, reject) => { timer = setTimeout(() => reject(new Error(label + ' timed out')), milliseconds); });
@@ -92,7 +94,14 @@ async function connect(resume) {
   assert.ok(a.length >= 16); assert.equal(a, b);
   assert.equal(host.testCounts.readBytes, 0); assert.equal(join.testCounts.committedBytes, 0);
   assert.equal(await run(join, "document.getElementById('incoming-panel').hidden"), true);
-  const stats = await run(host, `(async()=>{const result=[];for(const pc of __flashRTC.pcs){const stats=await pc.getStats();for(const item of stats.values())if(item.type==='candidate-pair'&&item.state==='succeeded'&&item.nominated){result.push({local:stats.get(item.localCandidateId)?.candidateType,remote:stats.get(item.remoteCandidateId)?.candidateType,state:pc.connectionState});}}return result;})()`);
+  let stats;
+  try {
+    const observation = await waitForDirectRoute({read: () => run(host, '(' + readRouteSnapshot.toString() + ')()')});
+    stats = observation.routes; routeDiagnostics.push({resume, ...observation.diagnostic});
+  } catch (error) {
+    if (error.diagnostic) routeDiagnostics.push({resume, ...error.diagnostic});
+    throw error;
+  }
   assert.ok(stats.length > 0); assert.ok(stats.every(item => item.state === 'connected' && item.local && item.remote && item.local !== 'relay' && item.remote !== 'relay'));
   check(resume ? 'fresh handshake after reopening both device stores' : 'actual RTC handshake, matching code, device proofs, direct candidate pair', {candidateTypes: stats});
   await checked(host, 'confirm-code'); await click(host, 'approve-host');
@@ -186,12 +195,14 @@ async function main() {
   await waitFor('received history row disappears after deletion',()=>run(join,"!document.querySelector('#resumable-list .remove-entry')&&document.getElementById('error').hidden"));
   for(const file of manifest.files)assert.equal(await sha(path.join(savedFolder,...file.path.split('/'))),await sha(path.join(root,'source',...file.path.split('/'))));
   check('native Downloads events, green success, explicit session close and history deletion preserve received files',{completedFiles:completedDownloads.length,success});
+  await fs.writeFile(path.join(evidence, 'mouse-flash-rtc-route-diagnostics.json'), JSON.stringify({schema: 1, observations: routeDiagnostics}, null, 2) + '\n');
   receipt.status = 'PASS'; await fs.writeFile(path.join(evidence, 'mouse-flash-rtc.json'), JSON.stringify(receipt, null, 2) + '\n');
   console.log('MOUSE_FLASH_REAL_RTC_PASS');
 }
 app.whenReady().then(main).then(async () => { await host?.dispose(); await join?.dispose(); await broker?.close(); await stun?.close(); app.exit(0); }).catch(async error => {
   console.error('MOUSE_FLASH_REAL_RTC_FAIL ' + error.stack);
   await fs.mkdir(evidence, {recursive: true}).catch(() => {});
+  await bounded(fs.writeFile(path.join(evidence, 'mouse-flash-rtc-route-diagnostics.json'), JSON.stringify({schema: 1, observations: routeDiagnostics}, null, 2) + '\n'), 'Route failure diagnostics', 3000).catch(() => {});
   for (const [name, service] of [['host', host], ['join', join]]) {
     if (service?.window && !service.window.isDestroyed()) {
       // Invitations contain secrets, so failure screenshots mask their fields before capture.

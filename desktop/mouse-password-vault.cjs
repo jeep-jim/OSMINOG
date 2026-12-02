@@ -23,12 +23,12 @@ const queues = new Map();
 let kdfQueue = Promise.resolve();
 const scryptAsync = promisify(scrypt);
 const MESSAGES = Object.freeze({
-  MOUSE_PASSWORD_INPUT: 'Проверьте данные хранилища. Главный пароль должен содержать от 15 до 128 символов.',
-  MOUSE_PASSWORD_UNCONFIGURED: 'Сначала настройте главный пароль локального хранилища.',
+  MOUSE_PASSWORD_INPUT: 'Проверьте введённые данные хранилища.',
+  MOUSE_PASSWORD_UNCONFIGURED: 'Хранилище ещё не подготовлено. Откройте раздел «Пароли» в настройках.',
   MOUSE_PASSWORD_EXISTS: 'Хранилище уже настроено. Используйте разблокировку или восстановление.',
   MOUSE_PASSWORD_LOCKED: 'Хранилище заблокировано. Откройте менеджер паролей и разблокируйте его.',
   MOUSE_PASSWORD_AUTH_REQUIRED: 'Для этого пароля нужно новое подтверждение доступа.',
-  MOUSE_PASSWORD_AUTH: 'Неверный главный пароль или повреждённое хранилище. Данные не изменены.',
+  MOUSE_PASSWORD_AUTH: 'Неверный пароль или повреждённое хранилище. Данные не изменены.',
   MOUSE_PASSWORD_RECOVERY: 'Код восстановления не подходит. Данные не изменены.',
   MOUSE_PASSWORD_ACK_REQUIRED: 'Сохраните код восстановления и подтвердите это в менеджере паролей.',
   MOUSE_PASSWORD_BLOCKED: 'Хранилище недоступно в приватном режиме, при блокировке или смене профиля.',
@@ -41,7 +41,8 @@ const MESSAGES = Object.freeze({
   MOUSE_PASSWORD_BUSY: 'Дождитесь завершения текущих операций хранилища.',
   MOUSE_PASSWORD_NOT_FOUND: 'Сохранённый пароль не найден.',
   MOUSE_PASSWORD_DISABLED: 'Эта функция отключена в настройках хранилища.',
-  MOUSE_PASSWORD_SYSTEM: 'Системное подтверждение недоступно. Используйте главный пароль хранилища.',
+  MOUSE_PASSWORD_SYSTEM: 'Системное подтверждение недоступно. Подтвердите доступ паролем.',
+  MOUSE_PASSWORD_ACCOUNT_REQUIRED: 'Для сохранения и импорта паролей создайте Mouse ID или войдите в него. Пароли сайтов останутся только на этом устройстве.',
   MOUSE_PASSWORD_ACCOUNT: 'Используйте пароль своего Mouse ID. Прежние записи можно связать с ним после подтверждения старого доступа.',
   MOUSE_PASSWORD_LEGACY: 'Не удалось открыть прежние импортированные пароли. Разблокируйте системную связку ключей; исходный файл не изменён.'
 });
@@ -636,20 +637,39 @@ class PasswordVault {
       }
     });
   }
-  facade() {
+  facade({requireAccount = false} = {}) {
     const vault = this;
+    // The current desktop importer must not use an unlocked legacy/guest vault
+    // as authority. Only the verified account-binding path can set accountBound;
+    // the default adapter remains available to the isolated legacy engine.
+    const accountGuard = (externalGuard = () => {}) => () => {
+      this.#guard(this.#generation);
+      if (requireAccount && this.#accountId === null) throw fail('MOUSE_PASSWORD_ACCOUNT_REQUIRED');
+      if (requireAccount && !this.#accountBound) throw fail('MOUSE_PASSWORD_ACCOUNT');
+      externalGuard();
+    };
+    const guard = accountGuard();
     const availability = () => {
-      const state = this.state(); const available = state.available && state.unlocked && state.recoveryAcknowledged;
-      return {available, reason: available ? '' : !state.configured ? MESSAGES.MOUSE_PASSWORD_UNCONFIGURED : !state.unlocked ? MESSAGES.MOUSE_PASSWORD_LOCKED : MESSAGES.MOUSE_PASSWORD_ACK_REQUIRED};
+      const state = this.state();
+      const reasonCode = !state.available ? 'MOUSE_PASSWORD_BLOCKED'
+        : requireAccount && state.accountId === null ? 'MOUSE_PASSWORD_ACCOUNT_REQUIRED'
+        : requireAccount && !state.accountBound ? 'MOUSE_PASSWORD_ACCOUNT'
+        : !state.configured ? 'MOUSE_PASSWORD_UNCONFIGURED'
+        : !state.unlocked ? 'MOUSE_PASSWORD_LOCKED'
+        : !state.recoveryAcknowledged ? 'MOUSE_PASSWORD_ACK_REQUIRED' : '';
+      return {available: !reasonCode, reason: reasonCode ? MESSAGES[reasonCode] : '',
+        ...(requireAccount ? {reasonCode, accountLoginRequired: state.accountId === null, accountBindingRequired: state.accountId !== null && !state.accountBound} : {})};
     };
     return Object.freeze({
       get queue() { return vault.#queue; },
       flush: () => this.flush(),
       availability,
-      requireEncryption: () => this.#unlocked(this.#generation, true),
+      requireEncryption: () => { guard(); this.#unlocked(this.#generation, true); },
       status: async () => ({...await this.status(), ...availability()}),
-      list: options => this.list(options), merge: (rows, guard) => this.merge(rows, guard),
-      withPassword: (id, work, guard) => this.withPassword(id, work, guard), remove: (id, guard) => this.remove(id, guard)
+      list: async options => { guard(); const value = await this.list(options); guard(); return value; },
+      merge: async (rows, externalGuard) => { guard(); return this.merge(rows, accountGuard(externalGuard)); },
+      withPassword: async (id, work, externalGuard) => { guard(); return this.withPassword(id, work, accountGuard(externalGuard)); },
+      remove: async (id, externalGuard) => { guard(); return this.remove(id, accountGuard(externalGuard)); }
     });
   }
   async flush() { await this.#queue; }

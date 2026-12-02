@@ -43,7 +43,9 @@ class Desktop56Refusals(unittest.TestCase):
                 pid = 102 if phase == 'verify' else 101
                 marker = 'MOUSE_656_WINDOWS_DISPLAY_' + ('PERSISTENCE_PASS' if phase == 'verify' else 'PREPARED')
                 log.write_text(marker + '\n', encoding='utf-8')
-                stamp = datetime.now(timezone.utc).isoformat()
+                # Bind the synthetic receipt to the same explicit clock as
+                # its mocked process; platform clock precision is not native evidence.
+                stamp = datetime.fromtimestamp(1004 if phase == 'verify' else 1001, timezone.utc).isoformat()
                 if phase == 'prepare':
                     receipt = {'schema': 1, 'version': '6.0.56', 'platform': 'win32', 'scope': 'session',
                                'source': 'User32 advertised display modes', 'minimum': {'width': 1440, 'height': 900},
@@ -57,7 +59,8 @@ class Desktop56Refusals(unittest.TestCase):
                 report.write_text(json.dumps(receipt), encoding='utf-8')
                 return {'pid': pid, 'exitCode': 0, 'startedAtMs': pid, 'finishedAtMs': pid + .5,
                         'elapsedMs': 1, 'log': log.name, 'output': marker + '\n'}
-            with patch.object(driver, 'run_logged', side_effect=run):
+            with patch.object(driver, 'run_logged', side_effect=run), \
+                    patch.object(driver.time, 'time', side_effect=[1000.0, 1002.0, 1003.0, 1005.0]):
                 record = driver.prepare_current_display({'CI': 'true'}, root)
             self.assertEqual(len(calls), 2)
             self.assertNotIn('-Verify', calls[0])
@@ -73,7 +76,10 @@ class Desktop56Refusals(unittest.TestCase):
                 lambda r, p: r['persistence'].update(pid=999),
                 lambda r, p: p['verify'].update(exitCode=1),
                 lambda r, p: r.update(startedAt='2000-01-01T00:00:00Z'),
-                lambda r, p: r['persistence'].update(checkedAt=r['startedAt']),
+                # Fast mocked calls can share one Windows wall-clock tick.
+                # Place the forged observation strictly outside its own process.
+                lambda r, p: r['persistence'].update(checkedAt=datetime.fromtimestamp(
+                    (p['verify']['utcStartedAtMs'] - 1000) / 1000, timezone.utc).isoformat()),
                 lambda r, p: p['verify'].update(startedAtMs=100),
                 lambda r, p: r.update(processExitVerified=False),
                 lambda r, p: r.update(advertisedModes=[]),

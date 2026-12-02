@@ -267,6 +267,7 @@ jobs:
         python3 -m unittest discover -s ../tools -p test_mouse656_native.py -v
         node --test ../tools/mouse656-update-button.test.cjs
         node --test ../tools/mouse656-flash-native.test.cjs
+        node --test ../tools/mouse-flash-rtc-route.test.cjs
     - run: npm run prepare:runtime
     - run: node mouse-native-build.cjs
     - run: node mouse-icon.cjs
@@ -529,6 +530,8 @@ jobs:
         node --test ../tools/mouse656-update-button.test.cjs
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         node --test ../tools/mouse656-flash-native.test.cjs
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        node --test ../tools/mouse-flash-rtc-route.test.cjs
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Build desktop56 Windows x64 NSIS
       run: |-
