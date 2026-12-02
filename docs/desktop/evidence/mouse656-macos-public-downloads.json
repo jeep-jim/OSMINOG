@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "version": "6.0.56",
+  "scope": "macos",
+  "publishedPlatforms": [
+    "macos"
+  ],
+  "publisher": "142f7818529d37ce06d75cb6d41cf2ffbee9ea82",
+  "publisherRun": 46929162594,
+  "publisherAttempt": 1,
+  "receiptSHA256": "bb896643dc89f2b42ab15a076453c2ed8cd49fa1006888980d39e0c3c3b3cd93",
+  "pass": true,
+  "attempts": [],
+  "pages": [
+    {
+      "url": "https://mouse.black/",
+      "sha256": "c73606730812cc45228d023afc28fb564aa2250762116fd679b3ee29cf1e8447",
+      "visibleDownloadsVerified": true
+    },
+    {
+      "url": "https://mouse.black/ru/",
+      "sha256": "c73606730812cc45228d023afc28fb564aa2250762116fd679b3ee29cf1e8447",
+      "visibleDownloadsVerified": true
+    },
+    {
+      "url": "https://mouse.black/en/",
+      "sha256": "dbfe7e17b2cfb56fc33e20063f2313fdb6c961a44a70db302dc1f5249616151a",
+      "visibleDownloadsVerified": true
+    }
+  ],
+  "websiteInstallers": {
+    "macos": {
+      "url": "https://mouse.black/downloads/Mouse-Browser-6.0.56-mac-arm64.dmg",
+      "size": 147255147,
+      "sha256": "a9ca158c41d76f1169616505ffa7eb05ac2f142dd7577af86b13ca26fb215633",
+      "anonymousFullGet": true,
+      "sameOriginNoRedirect": true,
+      "headVerified": true,
+      "rangeVerified": true,
+      "elapsedSeconds": 11.78
+    }
+  },
+  "publicFeedsVerified": true,
+  "catalogVerified": true,
+  "visibleLinksVerified": true,
+  "downloadScriptVerified": true,
+  "selectedInstallersVerified": true,
+  "metadataRecheckedAfterFullDownloads": true,
+  "otherPlatformsPreserved": true
+}

@@ -1,0 +1,39 @@
+{
+  "publisher": "142f7818529d37ce06d75cb6d41cf2ffbee9ea82",
+  "source": "8d8c0421ff6ca612912556c731fb9bf75b5d973b",
+  "sourceRun": 46909520628,
+  "sourceAttempt": 1,
+  "releaseId": 466642216,
+  "feedBlob": "8177e84ddfb84bc7c5a9d612c9aeddfcb4c1f2c1",
+  "package": {
+    "size": 147255147,
+    "sha256": "a9ca158c41d76f1169616505ffa7eb05ac2f142dd7577af86b13ca26fb215633"
+  },
+  "releaseSnapshotSHA256": "791f737a8ab149a7a695304273208a9fa26459e703882903b0db59993c8a1c25",
+  "publicationReceiptSHA256": "bb896643dc89f2b42ab15a076453c2ed8cd49fa1006888980d39e0c3c3b3cd93",
+  "publication": {
+    "run": 46929162594,
+    "attempt": 1,
+    "job": 143643044708,
+    "artifact": {
+      "id": 15634553772,
+      "name": "mouse56-publication-1",
+      "size": 313757,
+      "sha256": "83a7d62cbbc56448716655b38613f246d4dd85001165e4942f801550da8af52c"
+    }
+  },
+  "website": {
+    "verifier": "bb9f58fbff294f34a6c3aa4baac8784af6a99308",
+    "workflow": ".github/workflows/verify-mouse656-macos-public.yml",
+    "branch": "mouse/verify56-macos-public",
+    "run": 46933781040,
+    "attempt": 1,
+    "job": 143649673566,
+    "artifact": {
+      "id": 15637062142,
+      "name": "mouse56-website-1",
+      "size": 52469,
+      "sha256": "090d9ad45560d16cb46342dfdb997ce17cf9dc8d6bea0fc4e6f64345b57546b2"
+    }
+  }
+}
