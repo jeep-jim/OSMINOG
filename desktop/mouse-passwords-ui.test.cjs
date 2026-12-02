@@ -149,3 +149,98 @@ test('private lock clears displayed credentials and prevents a late offer from t
   f.state({...ACCOUNT,private:true,unlocked:false});f.emit(offer('late'));await flush();assert.equal(f.$('#password-save-prompt').open,false);assert.equal(f.calls.some(row=>row.action==='save'),false);
  }finally{f.close();}
 });
+
+async function listFixture(){
+ const f=await fixture(),requests=[],queued=[];
+ const item={id:'owned-entry',origin:ACCOUNT.context.origin,username:'owned-user'};
+ let items=[item],total=1;
+ const native=f.N.passwords.bind(f.N);
+ f.N.passwords=(action,args)=>{
+  if(action!=='list')return native(action,args);
+  requests.push(clone(args));return queued.length?queued.shift().promise:Promise.resolve({items:clone(items),offset:args.offset,total});
+ };
+ f.document.hasFocus=()=>true;
+ await f.ui.open();await flush();
+ return Object.assign(f,{item,requests,
+  nextList(){const gate=deferred();queued.push(gate);return gate;},
+  results(next,nextTotal=next.length){items=next;total=nextTotal;},
+  query(value){const input=f.$('#password-search');input.value=value;input.oninput();},
+  async fireSearch(){assert.equal(f.timers.size,1);const [timer]=f.timers;f.timers.delete(timer);timer.callback();await flush();},
+  readiness(expected=item.username,index=1){return vm.runInNewContext('('+require('./mouse-656-vault-smoke.cjs').vaultListReadiness.toString()+')('+JSON.stringify(expected)+','+index+')',{document:f.document});}
+ });
+}
+function pending(f,expected){
+ assert.equal(f.$('#password-entries').getAttribute('aria-busy'),String(expected));assert.equal(f.$('#password-search-status').hidden,!expected);
+ if(expected){assert.ok(f.$('#password-entries').querySelectorAll('button').every(button=>button.disabled));assert.equal(f.$('[data-pw="more"]').disabled,true);}
+}
+test('search marks old results unavailable immediately, then exposes only the settled current row to the actual native reader',async()=>{
+ const f=await listFixture();try{
+  f.$('#password-search').value=f.item.username;assert.equal(f.readiness().ready,true);
+  const oldFill=f.$('#password-entries .password-actions button');
+  const gate=f.nextList();f.query(f.item.username);pending(f,true);assert.equal(f.readiness().ready,false);assert.equal(oldFill.disabled,true);
+  await f.fireSearch();pending(f,true);assert.equal(f.$('#password-entries .password-actions button'),oldFill);assert.equal(f.readiness().ready,false);
+  gate.resolve({items:[f.item],offset:0,total:1});await flush();pending(f,false);
+  assert.notEqual(f.$('#password-entries .password-actions button'),oldFill);assert.equal(f.readiness().ready,true);assert.equal(JSON.stringify(f.readiness()).includes(f.item.username),false);
+  assert.ok(f.$('#password-entries').querySelectorAll('button').every(button=>!button.disabled));
+  oldFill.disabled=false;oldFill.onclick();await flush();assert.equal(f.$('#password-auth').hidden,true,'a detached old row cannot start authentication');
+ }finally{f.close();}
+});
+test('overlapping searches issue the latest query while the previous read is unresolved and ignore its late success or failure',async()=>{
+ for(const oldFails of [false,true]){
+  const f=await listFixture();try{
+   const old=f.nextList();f.query('older-query');await f.fireSearch();
+   const next=f.nextList();f.query('newest-query');await f.fireSearch();assert.deepEqual(f.requests.slice(-2).map(row=>row.query),['older-query','newest-query']);pending(f,true);
+   const latest={...f.item,id:'latest-entry',username:'newest-query'};
+   if(oldFails){next.resolve({items:[latest],offset:0,total:1});await flush();old.reject(Error('Obsolete list error'));await flush();}
+   else{old.resolve({items:[{...f.item,username:'older-query'}],offset:0,total:1});await flush();pending(f,true);assert.notEqual(f.$('#password-entries .password-entry span').textContent,'older-query');next.resolve({items:[latest],offset:0,total:1});await flush();}
+   pending(f,false);assert.equal(f.readiness('newest-query').ready,true);assert.notEqual(f.$('#password-notice').dataset.error,'true');
+  }finally{f.close();}
+ }
+});
+test('close, lock, private mode and disposal revoke debounced or in-flight list work without reviving results',async()=>{
+ for(const phase of ['debounce','request'])for(const boundary of ['close','lock','private','dispose']){
+  const f=await listFixture();try{
+   const gate=f.nextList(),box=f.$('#password-entries'),loading=f.$('#password-search-status'),dialog=f.$('#mouse-password-dialog');
+   f.query('cancelled-query');const [timer]=f.timers;if(phase==='request')await f.fireSearch();pending(f,true);
+   if(boundary==='dispose')f.ui.destroy();else if(boundary==='close')f.ui.close();else f.emit({kind:'locked',reason:boundary==='private'?'private':'manual'});
+   const requests=f.requests.length;assert.equal(box.getAttribute('aria-busy'),'false');assert.equal(loading.hidden,true);assert.equal(box.querySelectorAll('.password-entry').length,0);
+   if(phase==='debounce'){timer.callback();await flush();assert.equal(f.requests.length,requests,'a cancelled timer cannot read results');}
+   else{gate.resolve({items:[{...f.item,username:'cancelled-query'}],offset:0,total:1});await flush();}
+   assert.equal(box.getAttribute('aria-busy'),'false');assert.equal(box.querySelectorAll('.password-entry').length,0);if(boundary!=='lock')assert.equal(dialog.open,false);
+  }finally{f.close();}
+ }
+});
+test('state refresh owns loading through its list response and re-derives every result action after a global command',async()=>{
+ const f=await listFixture();try{
+  const stale=f.nextList();f.query(f.item.username);await f.fireSearch();
+  const state=deferred(),fresh=f.nextList();f.holdState(state.promise);
+  const native=f.N.passwords.bind(f.N);f.N.passwords=(action,args)=>action==='settings'?Promise.resolve({state:clone(ACCOUNT)}):native(action,args);
+  const control=f.$('#password-save-enabled');control.checked=false;control.onchange({target:control});await flush();pending(f,true);
+  stale.resolve({items:[{...f.item,username:'obsolete-result'}],offset:0,total:1});await flush();pending(f,true);
+  state.resolve(clone(ACCOUNT));await flush();pending(f,true);assert.equal(f.requests.at(-1).query,f.item.username);
+  fresh.resolve({items:[f.item],offset:0,total:1});await flush();pending(f,false);assert.equal(f.readiness().ready,true);
+  assert.ok(f.$('#password-entries').querySelectorAll('button').every(button=>!button.disabled),'no disabled snapshot survives from the old query');
+ }finally{f.close();}
+});
+test('late cancelled list completion cannot remove the busy state of a new authentication action',async()=>{
+ const f=await listFixture();try{
+  const stale=f.nextList();f.query('old-query');await f.fireSearch();f.ui.close();await f.ui.open();await flush();
+  await f.click('#password-entries .password-actions button:nth-child(2)');assert.equal(f.$('#password-auth').hidden,false);
+  const authorization=deferred(),native=f.N.passwords.bind(f.N);
+  f.N.passwords=(action,args)=>action==='authorize'?authorization.promise:action==='reveal'?Promise.resolve({password:'Owned local test value'}):native(action,args);
+  f.$('#password-auth-form input').value='Owned current Mouse ID password';await f.submit('#password-auth-form');
+  const submit=f.$('#password-auth-form button[type="submit"]');assert.equal(submit.disabled,true);
+  stale.resolve({items:[{...f.item,username:'old-query'}],offset:0,total:1});await flush();assert.equal(submit.disabled,true);assert.equal(f.$('#password-auth').hidden,false);assert.equal(f.$('#password-entries .password-entry span').textContent,f.item.username);
+  authorization.resolve({authorized:true});await flush();assert.equal(f.$('#password-auth').hidden,true);assert.equal(f.$('.password-revealed').value,'Owned local test value');
+ }finally{f.close();}
+});
+test('failed and superseded queries cannot reuse the prior pagination offset or leave old actions available',async()=>{
+ const f=await listFixture();try{
+  f.results([f.item],2);f.ui.sync();await flush();assert.equal(f.$('[data-pw="more"]').hidden,false);
+  const append=f.nextList();await f.click('[data-pw="more"]');pending(f,true);assert.equal(f.requests.at(-1).offset,1);
+  const search=f.nextList();f.query('new-query');await f.fireSearch();pending(f,true);assert.equal(f.requests.at(-1).offset,0);assert.equal(f.$('[data-pw="more"]').hidden,true);
+  append.resolve({items:[{...f.item,id:'old-page-two'}],offset:1,total:2});await flush();pending(f,true);
+  search.reject(Error('Owned current search failure'));await flush();pending(f,false);assert.equal(f.$('#password-entries').querySelectorAll('.password-entry').length,0);assert.equal(f.$('[data-pw="more"]').hidden,true);assert.equal(f.$('[data-pw="more"]').disabled,true);assert.equal(f.readiness('new-query').ready,false);
+  const recovered=f.nextList();f.query(f.item.username);await f.fireSearch();assert.equal(f.requests.at(-1).offset,0);recovered.resolve({items:[f.item],offset:0,total:1});await flush();assert.equal(f.readiness().ready,true);assert.equal(f.$('#password-notice').dataset.error,'false');
+ }finally{f.close();}
+});

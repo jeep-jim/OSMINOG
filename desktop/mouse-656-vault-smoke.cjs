@@ -26,6 +26,7 @@ function assertProof(proof,{read,decodePNG}={}){
  assert.equal(proof.binding.systemAuthenticationExercised,false);assertNativeInputs(proof);assert.ok(proof.nativeInputs.length>=20);
  for(const selector of ['#settings-button','.settings-nav-item[data-settings-page="imports"]','#settings-password-manager','#owned656-submit','#password-save-now','[data-pw="lock"]','#password-unlock-form button[type="submit"]','#password-auth-form button[type="submit"]','#private-button'])assert.ok(proof.nativeInputs.some(row=>row.selector===selector),'Required native vault action '+selector);
  assert.ok(proof.fieldInputs.length>=9);for(const row of proof.fieldInputs){assert.equal(row.completed,true);assert.equal(row.cleanupAcknowledged,true);assert.equal(row.budgetMs,12000);assert.ok(row.elapsedMs<12000&&row.observed.matchesExpected===true&&row.observed.focused===true&&row.observed.documentFocused===true);assert.ok(!row.error&&!row.cleanupError);}
+ assert.deepEqual(proof.resultReadiness?.map(row=>row.action),[1,2]);for(const row of proof.resultReadiness){assert.ok(row.startedAt>=proof.startedAt&&row.completedAt>=row.startedAt&&row.completedAt<=proof.completedAt&&row.completedAt-row.startedAt<10000);assert.ok(row.samples.length>=1&&row.samples.length<=16);const last=row.samples.at(-1);assert.equal(last.ready,true);assert.equal(last.ariaBusy,'false');assert.equal(last.loadingVisible,false);assert.equal(last.authVisible,false);assert.equal(last.entryCount,1);for(const key of ['dialogOpen','listVisible','queryMatches','entryMatches','targetAttached','targetEnabled'])assert.equal(last[key],true);for(const sample of row.samples)assert.ok(sample.at>=row.startedAt&&sample.at<=row.completedAt);}
  assertCapture(proof.capture,{read,decodePNG});
  rejectSecretFields(proof);return true;
 }
@@ -40,6 +41,17 @@ function assertBoundary(proof,{read,decodePNG}={}){
 function ui(){
  const d=document.querySelector('#mouse-password-dialog');
  return{open:d.open,modal:d.matches(':modal'),entries:d.querySelectorAll('.password-entry').length,setupHidden:document.querySelector('#password-setup').hidden,noExtraPasswordField:!d.querySelector('[name="confirm"],input[autocomplete="new-password"]'),noRecoveryCode:!document.querySelector('#password-recovery-code'),noFooterKey:!document.querySelector('#passwords-button,#statusbar [data-action="passwords"]'),settingsOpen:document.querySelector('#settings-dialog').open,unlockHidden:document.querySelector('#password-unlock').hidden,authHidden:document.querySelector('#password-auth').hidden,noticeError:document.querySelector('#password-notice').dataset.error==='true',reveals:d.querySelectorAll('.password-revealed').length,unlockLabel:document.querySelector('#password-unlock-form label span').textContent,authLabel:document.querySelector('#password-auth-form label span').textContent,secretFieldsEmpty:[...d.querySelectorAll('input[type="password"],.password-revealed')].every(input=>!input.value)};
+}
+// A readback of the real, user-visible search lifecycle. Keep field contents
+// inside the renderer: only comparisons and control state enter evidence.
+function vaultListReadiness(expectedUsername,index){
+ const dialog=document.querySelector('#mouse-password-dialog'),box=document.querySelector('#password-entries'),search=document.querySelector('#password-search'),loading=document.querySelector('#password-search-status'),section=document.querySelector('#password-list-section'),auth=document.querySelector('#password-auth');
+ const entries=box?.querySelectorAll('.password-entry')||[],entry=entries.length===1?entries[0]:null,target=entry?.querySelector('.password-actions button:nth-child('+index+')');
+ const state={at:Date.now(),dialogOpen:dialog?.open===true,ariaBusy:box?.getAttribute('aria-busy')??null,loadingVisible:!!loading&&!loading.hidden,listVisible:!!section&&!section.hidden,
+  queryMatches:search?.value===expectedUsername,entryCount:entries.length,entryMatches:entry?.querySelector('span')?.textContent===expectedUsername,
+  targetAttached:target?.isConnected===true,targetEnabled:!!target&&!target.disabled,authVisible:!!auth&&!auth.hidden,documentFocused:document.hasFocus()};
+ state.ready=state.dialogOpen&&state.listVisible&&state.ariaBusy==='false'&&!state.loadingVisible&&state.queryMatches&&state.entryCount===1&&state.entryMatches&&state.targetAttached&&state.targetEnabled&&!state.authVisible;
+ return state;
 }
 function formHTML(page){return page.replace('</body>',`<style>#owned656-login{position:fixed;left:20px;right:20px;top:180px;background:#f3f0e8;color:#17242d;padding:12px;display:grid;gap:12px;z-index:5}#owned656-login label{display:grid;gap:5px}#owned656-login input,#owned656-login button{box-sizing:border-box;width:100%;height:36px;font:14px system-ui}</style><form id="owned656-login" action="/owned656-login" method="post"><strong>Owned Mouse56 sign-in fixture</strong><label>Username<input id="owned656-user" name="username" autocomplete="username"></label><label>Password<input id="owned656-password" name="password" type="password" autocomplete="current-password"></label><button id="owned656-submit" type="submit">Sign in</button></form><script>globalThis.owned656Submits=[];document.querySelector('#owned656-login').addEventListener('submit',event=>{event.preventDefault();owned656Submits.push({trusted:event.isTrusted,at:Date.now()});});</script></body>`);}
 
@@ -89,7 +101,12 @@ async function run(ctx){
  let server,error,syncSuspended=false,originalWorkspace;const username='owned56-'+randomUUID(),secret='Owned site 56 '+randomUUID();
  const status=()=>passwordVault.status(),pageJS=(page,code)=>bounded(page.view.webContents.executeJavaScript(code),10000,'656 owned login');
  async function authenticate(){await text('#password-auth-form [name="password"]',accountPassword);await click('#password-auth-form button[type="submit"]');}
- async function choose(index){await open();await text('#password-search',username);await until(()=>js('document.querySelectorAll("#password-entries .password-entry").length===1'),'one owned vault entry');assert.equal(await js('document.querySelector("#password-entries .password-entry span").textContent==='+JSON.stringify(username)),true);await click('#password-entries .password-entry .password-actions button:nth-child('+index+')');await until(()=>js('!document.querySelector("#password-auth").hidden'),'fresh per-action authentication');assert.match((await js('('+ui.toString()+')()')).authLabel,/Mouse ID/);}
+ async function choose(index){
+  await open();await text('#password-search',username);
+  const observation={action:index,startedAt:Date.now(),samples:[]};(proof.resultReadiness??=[]).push(observation);
+  await until(async()=>{const state=await js('('+vaultListReadiness.toString()+')('+JSON.stringify(username)+','+index+')');if(observation.samples.length===16)observation.samples.shift();observation.samples.push(state);return state.ready&&Date.now()-observation.startedAt<10000;},'settled owned vault result');observation.completedAt=Date.now();
+  await click('#password-entries .password-entry .password-actions button:nth-child('+index+')');await until(()=>js('!document.querySelector("#password-auth").hidden'),'fresh per-action authentication');assert.match((await js('('+ui.toString()+')()')).authLabel,/Mouse ID/);
+ }
  async function capture(){
   await open();await js('document.querySelector(".password-content").scrollTop=0;new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');assert.equal((await js('('+ui.toString()+')()')).secretFieldsEmpty,true);assert.equal((await js('('+ui.toString()+')()')).reveals,0);
   proof.capture=await captureSurface(ctx,c,{filename:'mouse-645-account-01-vault.png',selectors:['#mouse-password-dialog header','.password-list-heading'],backgroundSelector:'#mouse-password-dialog'});await save();
@@ -180,4 +197,4 @@ async function profileBoundary(ctx){
  }
  if(error)throw Error('Installed guest profile vault boundary failed; sanitized raw receipt '+BOUNDARY);return proof;
 }
-module.exports=run;module.exports.profileBoundary=profileBoundary;module.exports.assertProof=assertProof;module.exports.assertBoundary=assertBoundary;module.exports.constants={REPORT,BOUNDARY};
+module.exports=run;module.exports.profileBoundary=profileBoundary;module.exports.assertProof=assertProof;module.exports.assertBoundary=assertBoundary;module.exports.vaultListReadiness=vaultListReadiness;module.exports.constants={REPORT,BOUNDARY};

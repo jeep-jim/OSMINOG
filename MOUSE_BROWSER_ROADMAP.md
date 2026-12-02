@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Приёмка/публикация56 не завершены.**
 
-Source9 `89b6683b`, [run46841820391](https://github.com/jeep-jim/OSMINOG/actions/runs/46841820391): public/Port/companion PASS; Mac/Android-native/Windows FAIL. Mac vault и Windows updater/обычный запуск PASS. Source10: TCP diagnostics, Flash focus, Windows password preload. Полная Windows vault/Flash/ACL приёмка впереди; нужен новый run.
+Source10 `968c1a1f`, [run46848620170](https://github.com/jeep-jim/OSMINOG/actions/runs/46848620170): public/Port/companion/Android-native PASS; Mac/Windows vault FAIL на Fill click. Windows updater/обычный запуск PASS. Source11: явная готовность поиска,15/15 UI tests PASS. Полная native vault/Flash/ACL приёмка впереди.
 
 ## Тестовый55 — отзыв после телефона
 
