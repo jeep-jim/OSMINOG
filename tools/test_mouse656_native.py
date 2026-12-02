@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -99,6 +100,78 @@ def synthetic_retained_markers():
 
 
 class Desktop56Refusals(unittest.TestCase):
+    def test_node_json_capture_preserves_unicode_and_refuses_invalid_output_with_cp1252_default(self):
+        """Real child I/O at the reader boundary; these fixtures are not native proof."""
+        native = load('mouse656-native.py')
+        source = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
+        execution = {'sha': 'b' * 40, 'runId': '456', 'attempt': '2'}
+        executable = {'path': 'C:\\Проверка\\Установленная копия\\Mouse Browser.exe', 'sha256': 'c' * 64}
+        summary = {'source': source, 'execution': execution, 'platform': 'win32', 'arch': 'x64',
+                   'installed': executable}
+        computed = {'version': '6.0.56', 'platform': 'win32', 'arch': 'x64', 'source': source,
+                    'execution': execution, 'executable': executable, 'status': 'PASS'}
+        child = """const fs = require('node:fs'), path = require('node:path');
+const output = process.argv.includes('--output') ? process.argv[process.argv.indexOf('--output') + 1] : process.argv[2];
+process.stdout.write(fs.readFileSync(path.join(output, 'stdout.bin')));
+process.stderr.write(fs.readFileSync(path.join(output, 'stderr.bin')));
+process.exitCode = Number(fs.readFileSync(path.join(output, 'exit-code.txt'), 'utf8'));
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'tools').mkdir()
+            output = root / 'Проверка'
+            output.mkdir()
+            for script in ('mouse656-retained-verify.cjs', 'mouse656-flash-native.cjs', 'mouse656-parity-native.cjs'):
+                (root / 'tools' / script).write_text(child, encoding='utf-8')
+            for name in ('mouse-645-acceptance.json', 'mouse-643-polish-acceptance.json', 'mouse-644-sync-acceptance.json'):
+                native.write(output / name, {})
+            for name in ('mouse-645-processes.json', 'mouse-643-polish-processes.json', 'mouse-644-sync-processes.json'):
+                native.write(output / name, {'executableSha256': executable['sha256']})
+            for name in ('mouse-656-flash-acceptance.json', 'parity.json'):
+                native.write(output / name, computed)
+            for name in ('mouse-656-flash-process.json', 'mouse-656-parity-process.json'):
+                native.write(output / name, {'executable': executable})
+
+            def streams(stdout=None, stderr=None, code=0):
+                (output / 'stdout.bin').write_bytes(stdout if stdout is not None else
+                    (json.dumps(computed, ensure_ascii=False) + '\n').encode('utf-8'))
+                (output / 'stderr.bin').write_bytes(stderr if stderr is not None else 'Проверка завершена\n'.encode('utf-8'))
+                (output / 'exit-code.txt').write_text(str(code), encoding='ascii')
+
+            # Only earlier retained validators are isolated. Both paths execute
+            # a real Node child and use the unchanged Python parsing/binding code.
+            reader = SimpleNamespace(verify=lambda *_args, **_kwargs: {})
+            def invoke(kind):
+                if kind == 'retained':
+                    with patch.object(native, 'load', return_value=reader):
+                        return native.verify_retained(output, 'darwin', 'arm64', {}, executable['sha256'], root)
+                return native.verify_feature(root, output, kind, summary)
+
+            with patch.object(native.subprocess, '_text_encoding', return_value='cp1252'):
+                for kind in ('retained', 'flash', 'parity'):
+                    with self.subTest(kind=kind):
+                        streams()
+                        self.assertEqual(invoke(kind), computed)
+                        for stdout, stderr in ((b'{"path":"\xff"}\n', None), (None, b'\xff')):
+                            streams(stdout=stdout, stderr=stderr)
+                            with self.assertRaises(UnicodeDecodeError):
+                                invoke(kind)
+                        streams(stdout=b'not-json\n')
+                        with self.assertRaises((json.JSONDecodeError, StopIteration)):
+                            invoke(kind)
+                        streams(code=7)
+                        with self.assertRaises(native.subprocess.CalledProcessError) as error:
+                            invoke(kind)
+                        self.assertEqual(error.exception.returncode, 7)
+                        self.assertEqual(error.exception.stderr, 'Проверка завершена\n')
+                streams()
+                for kind, name in (('flash', 'mouse-656-flash-acceptance.json'), ('parity', 'parity.json')):
+                    changed = copy.deepcopy(computed)
+                    changed['executable']['path'] += '-подмена'
+                    native.write(output / name, changed)
+                    with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, 'nested computed verdict differs'):
+                        invoke(kind)
+
     def test_retained_known_json_markers_bind_exact_reports_and_keep_ordinary_whole_lines(self):
         helper = load('mouse656-native.py')
         process, reports, lines = synthetic_retained_markers()
@@ -638,7 +711,8 @@ class Desktop56Refusals(unittest.TestCase):
             process.write_text(json.dumps({'executable': 'C:\\owned\\Mouse Browser.exe', 'executableSha256': 'c' * 64}))
             def invoke(value):
                 accepted.write_text(json.dumps(value))
-                result = type('Result', (), {'stdout': json.dumps(value) + '\nMOUSE_656_PARITY_ACCEPTANCE_PASS\n'})()
+                result = native.subprocess.CompletedProcess([], 0,
+                    stdout=(json.dumps(value) + '\nMOUSE_656_PARITY_ACCEPTANCE_PASS\n').encode('utf-8'), stderr=b'')
                 with patch.object(native.subprocess, 'run', return_value=result):
                     return native.verify_feature(Path(__file__).resolve().parent.parent, root, 'parity', summary)
             self.assertEqual(invoke(computed), computed)

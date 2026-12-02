@@ -206,6 +206,16 @@ def verify_retained_markers(log, process, phase, raw, target, arch):
                  'structured metadata workload did not observe real title events')
 
 
+def run_utf8_reader(argv, timeout):
+    # Decode in this process: Windows text-reader threads can swallow decoding
+    # failures and return None. Node's JSON and diagnostics are always UTF-8.
+    result = subprocess.run(argv, capture_output=True, timeout=timeout)
+    result.stdout = result.stdout.decode('utf-8', errors='strict')
+    result.stderr = result.stderr.decode('utf-8', errors='strict')
+    result.check_returncode()
+    return result
+
+
 def verify_retained(directory, target, arch, candidate, executable_hash, source_tree):
     directory = Path(directory)
     def raw(name):
@@ -229,8 +239,8 @@ def verify_retained(directory, target, arch, candidate, executable_hash, source_
             need(all(saved.get(key) == value for key, value in proven.items()), 'independent retained verdict differs: ' + name)
     node = shutil.which('node')
     need(node, 'Node22 required to re-read native account and artifact bindings')
-    result = subprocess.run([node, str(Path(source_tree) / 'tools/mouse656-retained-verify.cjs'), str(directory), target, arch],
-                            check=True, capture_output=True, text=True, timeout=120)
+    result = run_utf8_reader([node, str(Path(source_tree) / 'tools/mouse656-retained-verify.cjs'), str(directory), target, arch],
+                            timeout=120)
     bound = json.loads(result.stdout)
     for name in ('mouse-645-processes.json', 'mouse-643-polish-processes.json', 'mouse-644-sync-processes.json'):
         need(read(directory / name).get('executableSha256') == executable_hash, 'retained native executable differs')
@@ -277,8 +287,8 @@ def verify_feature(source_tree, directory, kind, summary):
     directory, source_tree = Path(directory), Path(source_tree)
     target, arch, executable = summary['platform'], summary['arch'], summary['installed']
     script = {'flash': 'mouse656-flash-native.cjs', 'parity': 'mouse656-parity-native.cjs'}[kind]
-    checked = subprocess.run(['node', str(source_tree / 'tools' / script), '--verify-only', '--output', str(directory)],
-                             check=True, capture_output=True, text=True, timeout=180)
+    checked = run_utf8_reader(['node', str(source_tree / 'tools' / script), '--verify-only', '--output', str(directory)],
+                             timeout=180)
     computed = json.loads(next(line for line in checked.stdout.splitlines() if line.startswith('{')))
     accepted_name = 'mouse-656-flash-acceptance.json' if kind == 'flash' else 'parity.json'
     need(computed == read(directory / accepted_name), 'nested computed verdict differs from stored acceptance')

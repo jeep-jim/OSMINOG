@@ -24,7 +24,7 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Приёмка/публикация56 не завершены.**
 
-Source12 `d670cbb7`, [run46863179766](https://github.com/jeep-jim/OSMINOG/actions/runs/46863179766): Mac/package/binder, public/Port/companion/Android PASS. Windows vault/guest/Flash/parity PASS, но outer reader отверг два штатных JSON-маркера; modern SKIPPED. Source13 строго сверяет эти payload с raw reports и write PID, прочие markers прежние; Python19/19 PASS. Полный новый run обязателен.
+**Порядок владельца02.12: сначала Mac, затем Windows.** Source13 `38ad546d`, [run46870412387](https://github.com/jeep-jim/OSMINOG/actions/runs/46870412387): common/Android PASS; Mac CANCELLED до runner; Windows отказал на чтении UTF-8 Node JSON через cp1252. Source14 задаёт строгий UTF-8 двум readers. Нужны новый полный source run и раздельные publisher gates; успешный Source12 Mac не заменяет текущий пакет.
 
 ## Тестовый55 — отзыв после телефона
 
