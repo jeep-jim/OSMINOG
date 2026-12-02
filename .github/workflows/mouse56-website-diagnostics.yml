@@ -1,0 +1,47 @@
+name: Mouse56 website — read-only synchronization diagnosis
+on:
+  push:
+    branches: [mouse/diagnose56-website]
+    paths:
+      - .github/workflows/mouse56-website-diagnostics.yml
+      - tools/mouse56-website-diagnostics-readonly.py
+permissions:
+  contents: read
+concurrency:
+  group: mouse56-website-readonly-diagnosis
+  cancel-in-progress: false
+jobs:
+  diagnose:
+    if: github.repository == 'jeep-jim/OSMINOG' && github.ref == 'refs/heads/mouse/diagnose56-website'
+    environment: osminog-reg
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read only the existing Mouse user's website synchronization state
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.OSMINOG_REG_SSH_KEY }}
+          SSH_USER: ${{ vars.OSMINOG_REG_SSH_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "${SSH_USER:-osminog}" = osminog
+          test -n "$SSH_PRIVATE_KEY"
+          key=$(mktemp); hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$key"
+          unset SSH_PRIVATE_KEY
+          ssh-keygen -y -f "$key" >/dev/null
+          printf '%s\n' '151.248.113.177 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwiP6mOUcqHc5+Xvih7YY0Ikc7TyNsIoLoFTVx1JcSV' > "$hosts"
+          ssh_args=(-i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" -o ServerAliveInterval=15 -o ServerAliveCountMax=2)
+          timeout 120 ssh "${ssh_args[@]}" osminog@151.248.113.177 'PYTHONDONTWRITEBYTECODE=1 python3 -B -' < tools/mouse56-website-diagnostics-readonly.py | tee "$RUNNER_TEMP/mouse56-website-diagnostics.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse56-website-readonly-diagnosis
+          path: ${{ runner.temp }}/mouse56-website-diagnostics.json
+          if-no-files-found: error
+          retention-days: 14
