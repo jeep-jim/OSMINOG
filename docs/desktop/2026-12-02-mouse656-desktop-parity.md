@@ -75,3 +75,13 @@ Windows main Node:2710 проверок,2691 PASS,0 FAIL,19 SKIP; Python-сер�
 Root выполнил38/38 focused routing/hidden-pane/Flash-reader проверок PASS. Source1–3 не опубликованы; следующий snapshot требует полного нового CI и свежей повторной установки перед публикацией.
 
 Source4 содержит отдельный `mouse656-windows-display.ps1` версии56, сохраняя исторический helper46. Driver и независимый reader связывают отчёт с точными байтами helper, двумя реальными завершившимися процессами, журналами, временем и фактическим advertised mode/DPI/bounds. PowerShell включён в обязательные source fingerprints. Root повторил11/11 Python refusal/invariant checks, включая14 отрицательных display mutations; это проверка контракта, не локальный Windows native PASS. Новые Flash fixture и password UI regressions добавлены в явные Mac/Windows CI lists.
+
+## Source4: полученные кадры и точный receive-only grant
+
+Source4 `2e8882d18a916bb060bbe124a00d1f869ed22eae`, [run46823540559](https://github.com/jeep-jim/OSMINOG/actions/runs/46823540559), attempt1: Mac job143263430309 — FAILURE; public/Port UI/companion/Android native — SUCCESS. При подготовке Source5 Windows143263430319 продолжает установленную проверку; его результат ещё неизвестен, он не отменён.
+
+Root скачал Android artifact15576197873,2218400B (SHA256 `930e658504aea0b947ea4f097c847fb948058998cfe2d69e6b41aa409141e594`) и независимо получил `ok:true` точным source4 reader. Это прежний companion53 и scrcpy/API35 emulator, без утверждения о физическом телефоне и без Android55 публикации.
+
+Mac вновь прошёл account/vault acceptance. Новый Flash helper прошёл прежнюю hidden-pane проверку, получил реальный peer PNG двух видимых окон и OS снимок текущего стола; `facts.sharing` подтверждает сохранение того же стола, скрытую панель Флэш и видимую остановку. Следующая строка ошибочно требовала `peer.context.homeSession.grantId === null`. В production `home-share-ready` создаёт receive-only сеанс без этого поля; явный start выдаёт grant, stop записывает null. Source5 проверяет точное отсутствие невыданного grant, отклоняя собственное поле undefined/null/false/0/empty/string и унаследованный grant. Строгое null после owner stop и все guards кадров/согласия/приватности сохраняются.
+
+Source5 меняет только helper и два regression test файла. Производственный Flash runtime, таймауты и пиксельные проверки не менялись. Реальный signed-transcript service regression проверяет ready→запрет скрытого start→явный start→stop. Root повторил27/27 targeted tests PASS; независимый review подтвердил контракт. Source4 не допускается к публикации; требуется новый полный установленный результат.

@@ -7,6 +7,7 @@ const os=require('node:os');
 const vm=require('node:vm');
 const {EventEmitter}=require('node:events');
 const {FlashService,stunOnly}=require('./mouse-flash.cjs');
+const {assertUnissuedCaptureGrant}=require('./mouse-656-flash-smoke.cjs');
 const gate=()=>{let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve};};
 function electronFixture(){
   const handlers=new Map(),windows=[],views=[],sessions=[],clipboard=[];
@@ -269,12 +270,16 @@ test('Home capture requires exact signed transcript, explicit visible owner acti
   for(const bad of [{...auth,sessionHash:'8'.repeat(64)},{...auth,transcriptHash:'9'.repeat(64)},{...auth,paneId:'hidden'}])
     await assert.rejects(f.service.handle(f.event(),'home-share-ready',bad));
   await f.service.handle(f.event(),'home-share-ready',auth);assert.deepEqual(calls,[],'Accepting the session never starts local capture');
+  assertUnissuedCaptureGrant(f.service.context.homeSession);
   visible=false;await assert.rejects(f.service.handle(f.event(),'home-share-start',auth),/открытом Флэше/);assert.deepEqual(calls,[]);
+  assertUnissuedCaptureGrant(f.service.context.homeSession);
   visible=true;const permission=await f.service.handle(f.event(),'home-share-start',auth);assert.deepEqual(calls,['start','show-home']);
+  assert.equal(f.service.context.homeSession.grantId,permission.grantId);assert.throws(()=>assertUnissuedCaptureGrant(f.service.context.homeSession));
   assert.equal(visible,false,'The native show-home callback runs only after explicit authenticated start');
   visible=false;assert.equal((await f.service.handle(f.event(),'home-share-frame',{...auth,grantId:permission.grantId})).ready,true,'The source browser can remain foreground while Flash is hidden');
   await assert.rejects(f.service.handle(f.event(),'home-share-frame',{...auth,grantId:'6'.repeat(32)}),/не разрешён/);
   await f.service.handle(f.event(),'home-share-stop',auth);assert.equal(calls.at(-1),'stop');
+  assert.equal(f.service.context.homeSession.grantId,null);assert.throws(()=>assertUnissuedCaptureGrant(f.service.context.homeSession));
   await assert.rejects(f.service.handle(f.event(),'home-share-frame',{...auth,grantId:permission.grantId}),/не разрешён/);
   await f.service.handle(f.event(),'home-share-end',auth);visible=true;
   await assert.rejects(f.service.handle(f.event(),'home-share-start',auth),/закрыт/);

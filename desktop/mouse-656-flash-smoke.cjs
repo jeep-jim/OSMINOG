@@ -35,6 +35,11 @@ function rtcReadback(){
   peerCanvas:{hidden:document.getElementById('home-peer-canvas').hidden,width:document.getElementById('home-peer-canvas').width,height:document.getElementById('home-peer-canvas').height},localCanvas:{hidden:document.getElementById('home-local-canvas').hidden},
   homeStartDisabled:document.getElementById('home-start').disabled,homeStartHidden:document.getElementById('home-start').hidden,homeAcceptHidden:document.getElementById('home-accept').hidden};
 }
+function assertUnissuedCaptureGrant(home){
+ assert.ok(home&&typeof home==='object','A receiving-only peer has an accepted Home session');
+ assert.equal(Object.hasOwn(home,'grantId'),false,'A receiving-only peer has never been issued a capture grant');
+ assert.equal(home.grantId,undefined,'No inherited or malformed capture grant is allowed');
+}
 function hiddenPaneState(record,{browser,win,bank,desk}){
  const page=browser.get(record.id);assert.equal(page,record.page,'Hidden fixture keeps its exact native page');assert.equal(page.id,record.id);
  assert.equal(bank.members[page.id],desk,'Hidden fixture stays on its other desk');assert.notEqual(desk,bank.active,'Hidden fixture cannot belong to the shared desk');assert.equal(page.view.webContents.isDestroyed(),false);
@@ -115,7 +120,7 @@ async function run(ctx){
   facts.captures.push(selected.row);await save();assert.equal(selected.row.match.accepted,true,'Actual OS pixels show all three production Flash actions');
  }
  async function states(){return{host:await hostJS('('+rtcReadback.toString()+')()'),peer:await peerJS('('+rtcReadback.toString()+')()')};}
- async function assertNoFrames(){const value=await states();for(const side of ['host','peer']){assert.equal(value[side].sentBinaryBytes,0);assert.equal(value[side].receivedBinaryBytes,0);assert.equal(value[side].sentFrames,0);assert.equal(value[side].peerCanvas.hidden,true);assert.equal(value[side].localCanvas.hidden,true);}assert.equal(flashService.homeShare.state().active,false);assert.equal(peer.context.homeSession?.grantId??null,null);return value;}
+ async function assertNoFrames(){const value=await states();for(const side of ['host','peer']){assert.equal(value[side].sentBinaryBytes,0);assert.equal(value[side].receivedBinaryBytes,0);assert.equal(value[side].sentFrames,0);assert.equal(value[side].peerCanvas.hidden,true);assert.equal(value[side].localCanvas.hidden,true);}assert.equal(flashService.homeShare.state().active,false);if(peer.context.homeSession!==null)assertUnissuedCaptureGrant(peer.context.homeSession);return value;}
  async function remotePixels(records,label){
   const source=[];
   for(const record of records){const nativeState=fixture.nativeState(record),clip={...record.page.captureGeometry.clip},regions=await fixture.pageJS(record,'["a","b"].map(part=>{const e=document.querySelector("#region-"+part),r=e.getBoundingClientRect();return{part,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},rgb:getComputedStyle(e).backgroundColor.match(/\\d+/g).map(Number)};})');source.push({...nativeState,clip,regions});}
@@ -191,7 +196,7 @@ async function run(ctx){
    assert.equal(flashService.context,context);assert.equal(flashService.window.webContents.id,wc);assert.equal(flashService.homeShare.state().active,true);assert.equal(fixture.bank.active,desk);assert.deepEqual(fixture.bank.items.map(row=>row.id),facts.sourceDesk.desktopIds);facts.sourceDesk.hiddenNative=hiddenPaneState(hidden,{browser,win,bank:fixture.bank,desk:otherDesk});
    const shot=await remotePixels(records,'two-panes');facts.sharing={sameContext:true,sameWebContentsId:wc,flashHidden:true,indicatorVisible:true,deskId:desk,hiddenPaneExcluded:true,remoteCapture:shot.filename};
    facts.captures.push(await fixture.captureContent('mouse-656-flash-current-desk.png',records));
-   const transport=await states();assert.equal(transport.peer.localCanvas.hidden,true);assert.equal(transport.peer.sentBinaryBytes,0);assert.equal(peer.context.homeSession.grantId,null);assert.ok(transport.host.sentFrames>=1&&transport.peer.receivedFrames>=1);assert.ok(transport.host.maxBinaryMessageBytes<=16384&&transport.peer.maxBinaryMessageBytes<=16384);facts.transport=transport;
+   const transport=await states();assert.equal(transport.peer.localCanvas.hidden,true);assert.equal(transport.peer.sentBinaryBytes,0);assertUnissuedCaptureGrant(peer.context.homeSession);assert.ok(transport.host.sentFrames>=1&&transport.peer.receivedFrames>=1);assert.ok(transport.host.maxBinaryMessageBytes<=16384&&transport.peer.maxBinaryMessageBytes<=16384);facts.transport=transport;
   });
   await stage('reopen-and-stop-with-real-native-controls',async()=>{
    const wc=flashService.window.webContents.id;await click('#home-share-indicator .home-share-open');await fixture.until(()=>flashService.window.visible,'656 indicator reopens Flash');assert.equal(flashService.window.webContents.id,wc);await click('#home-stop',{service:flashService});await fixture.until(()=>!flashService.homeShare.state().active,'656 native stop revokes');facts.stopped=await idlePeer('owner stop');
@@ -217,4 +222,4 @@ async function run(ctx){
  if(error){console.error('MOUSE_656_FLASH_NATIVE_FAIL '+facts.stage+': '+facts.error?.message);app.exit(1);return;}
  console.log(MARKER);console.log('MOUSE_SMOKE_EXIT_REQUESTED '+JSON.stringify({pid:process.pid,code:0,mode:'--mouse-656-flash-smoke'}));app.exit(0);
 }
-module.exports=run;module.exports.hiddenPaneState=hiddenPaneState;module.exports.constants={VERSION,REPORT,MARKER};
+module.exports=run;module.exports.hiddenPaneState=hiddenPaneState;module.exports.assertUnissuedCaptureGrant=assertUnissuedCaptureGrant;module.exports.constants={VERSION,REPORT,MARKER};
