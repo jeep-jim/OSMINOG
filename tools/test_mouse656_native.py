@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -29,8 +30,9 @@ class Desktop56Refusals(unittest.TestCase):
             helper.configure_utf8_stdio()
             print(text, end='', flush=True)
             print(text, end='', file=sys.stderr, flush=True)
-        self.assertEqual(stdout_bytes.getvalue(), text.encode('utf-8'))
-        self.assertEqual(stderr_bytes.getvalue(), text.encode('utf-8'))
+        expected = text.replace('\n', os.linesep).encode('utf-8')
+        self.assertEqual(stdout_bytes.getvalue(), expected)
+        self.assertEqual(stderr_bytes.getvalue(), expected)
 
     def test_standalone_android_scrcpy_reads_the_exact_separate_source_tree(self):
         helper = load('mouse656-bind.py')

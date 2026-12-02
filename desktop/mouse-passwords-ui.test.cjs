@@ -87,6 +87,20 @@ test('a locked Mouse ID vault opens management in Settings without auto-saving o
   assert.deepEqual(f.management,['settings']);assert.equal(f.calls.some(row=>['save','configure','bind-account'].includes(row.action)),false);assert.equal(f.$('#password-save-prompt').open,false);
  }finally{f.close();}
 });
+test('a real PasswordManager state-read notification lets the same locked account or guest open management',async()=>{
+ for(const initial of [{...ACCOUNT,unlocked:false},GUEST]){
+  const f=await fixture(initial),{EventEmitter}=require('node:events'),{PasswordManager}=require('./mouse-password-manager.cjs');
+  const ipc=new EventEmitter();ipc.handle=()=>{};ipc.removeHandler=()=>{};
+  const win=new EventEmitter();win.isDestroyed=()=>false;win.webContents={isDestroyed:()=>false,send(channel,event){assert.equal(channel,'mouse:password-event');f.emit(event);}};
+  const native=new PasswordManager({vault:{status:async()=>clone(initial),lock(){}},win,browser:{disposed:false},ipcMain:ipc,trusted(){},bindAccount:async()=>{throw Error('State read must never bind credentials');}});
+  const request=f.N.passwords.bind(f.N);f.N.passwords=(action,args)=>action==='state'?native.call(action,args):request(action,args);
+  try{
+   await f.ui.open();await flush();assert.equal(f.$('#mouse-password-dialog').open,true);
+   assert.equal(f.$('#password-setup-form').hidden,!initial.accountId);assert.equal(f.$('#password-unlock').hidden,!initial.accountId);
+   assert.equal(f.$('#password-account-required').hidden,!!initial.accountId);assert.equal(f.shown.filter(id=>id==='mouse-password-dialog').length,1);
+  }finally{f.close();native.dispose();}
+ }
+});
 test('a pending guest dismissal cannot route Create/Login after a private lock or account replacement',async()=>{
  for(const boundary of ['private','account']){
   const f=await fixture(GUEST),gate=deferred();try{
@@ -108,11 +122,11 @@ test('late offer state and show completions cannot reopen after private mode, ac
   }finally{f.close();}
  }
 });
-test('management opening cannot revive a disposed or private dialog after awaited state/show work',async()=>{
- for(const phase of ['state','show'])for(const boundary of ['private','dispose']){
+test('management opening cannot survive a real lock, private mode, account replacement or disposal during awaited state/show work',async()=>{
+ for(const phase of ['state','show'])for(const boundary of ['private','account','lock','dispose']){
   const f=await fixture(),gate=deferred();try{
    phase==='state'?f.holdState(gate.promise):f.holdShow(gate.promise);const dialog=f.$('#mouse-password-dialog'),pending=f.ui.open();await flush();
-   if(boundary==='dispose')f.ui.destroy();else{const next={...ACCOUNT,private:true,unlocked:false};f.state(next);f.emit({kind:'state',state:next});}
+   if(boundary==='dispose')f.ui.destroy();else{const next=boundary==='private'?{...ACCOUNT,private:true,unlocked:false}:boundary==='account'?{...ACCOUNT,accountId:235}:{...ACCOUNT,unlocked:false};f.state(next);f.emit({kind:'state',state:next});}
    gate.resolve(phase==='state'?clone(ACCOUNT):undefined);await pending;await flush();assert.equal(dialog.open,false,phase+' / '+boundary);
   }finally{f.close();}
  }

@@ -174,9 +174,11 @@ globalThis.createMousePasswordsUI=({N,show,locale=()=> 'ru',status=()=>{},onAcco
    epoch++;cancelSearch();auth=null;offer=null;recoveryCode='';closePrompt();clearDisplayed();state={...state,unlocked:false};$('#password-entries').replaceChildren();
    if(['private','screen-lock','sleep','dispose','profile'].includes(event.reason))close();render();
   }else if(event.kind==='state'){
-   const changedAccount=state&&state.accountId!==event.state?.accountId;state={...state,...event.state};
+   const wasUnlocked=state?.unlocked===true,changedAccount=state&&state.accountId!==event.state?.accountId;state={...state,...event.state};
    if(changedAccount||state.private){offer=null;closePrompt();close();}
-   if(state.unlocked!==true){epoch++;cancelSearch();auth=null;recoveryCode='';clearDisplayed();$('#password-entries').replaceChildren();}render();
+   // Reading state also publishes it. The same locked account is not a new
+   // revocation: it must still be possible to open its unlock form.
+   if(wasUnlocked&&state.unlocked!==true){epoch++;cancelSearch();auth=null;recoveryCode='';clearDisplayed();$('#password-entries').replaceChildren();}render();
   }else if(event.kind==='form'){state={...state,context:{origin:event.origin,hasForm:event.hasPassword}};render();}
  });
  translations();render();void refresh().catch(()=>{});
