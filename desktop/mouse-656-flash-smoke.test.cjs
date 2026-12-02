@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {hiddenPaneState,assertUnissuedCaptureGrant,appendPixelObservation,pixelObservationBudget,sourceGeometryConsistent,peerPixelObservation,clickTargetReadback,nativeClickPoint,focusOwnedWindow,stableClickPreparation,observeOwnedFocus,observeClickTarget}=require('./mouse-656-flash-smoke.cjs');
+const {hiddenPaneState,assertUnissuedCaptureGrant,appendPixelObservation,pixelObservationBudget,sourceGeometryConsistent,peerPixelObservation,clickTargetReadback,nativeClickPoint,focusOwnedWindow,stableClickPreparation,observeOwnedFocus,observeClickTarget,recordClickConsole,indicatorLayoutReady}=require('./mouse-656-flash-smoke.cjs');
 function fixture({clipped=false,laidOut=false}={}){
  const view={getBounds:()=>({x:0,y:0,width:1000,height:800}),getVisible:()=>false,webContents:{id:23,isDestroyed:()=>false}};
  const clip=clipped?{children:[view],getBounds:()=>({x:30,y:74,width:500,height:560}),getVisible:()=>false}:null;
@@ -30,6 +30,25 @@ function geometryFixture(rectangles){
 const fullRects=[{x:0,y:74,width:505,height:561},{x:511,y:74,width:505,height:561}],shortRects=[{x:0,y:74,width:295,height:561},{x:301,y:74,width:295,height:561}];
 const shellFixture=rectangles=>({ready:true,flashOpen:false,privateMode:false,indicatorVisible:true,desktopId:'desk',panes:rectangles.map((bounds,index)=>({tabId:'page'+index,bounds}))});
 const pageFixtures=rectangles=>rectangles.map(r=>({viewport:{width:r.width,height:r.height},regions:['a','b'].map(part=>({part,bounds:{x:40,y:78,width:180,height:34},rgb:[40,55,65]}))}));
+function indicatorCase(width=1016){
+ const height=669,rectangles=[{x:0,y:74,width:width/2-3,height:561},{x:width/2+3,y:74,width:width/2-3,height:561}],native=geometryFixture(rectangles);native.window.contentBounds={x:4,y:35,width,height};native.windowBounds={x:4,y:35,width,height};
+ const dom={ready:true,viewport:{width,height},fit:'label',footer:{x:0,y:641,width,height:28},holder:{x:248,y:642,width:80,height:26},panes:rectangles.map((bounds,index)=>({tabId:'page'+index,bounds})),
+  blockers:[{id:'footer-left',bounds:{x:8,y:644,width:232,height:22}},{id:'footer-right',bounds:{x:width-345,y:644,width:337,height:22}},{id:'desktops-button',bounds:{x:width/2-18,y:646,width:36,height:23}}],
+  buttons:[{action:'open',visible:true,disabled:false,centerHit:true,overflow:false,label:'Показываю стол. Открыть Флэш',bounds:{x:249,y:643,width:47,height:24}},{action:'stop',visible:true,disabled:false,centerHit:true,overflow:false,label:'Остановить мой показ',bounds:{x:297,y:643,width:30,height:24}}]};
+ return{before:structuredClone(native),dom,after:structuredClone(native)};
+}
+test('indicator geometry rejects the actual Source11 center overlap and stale native resize state',()=>{
+ const ready=f=>indicatorLayoutReady(f.before,f.dom,f.after);for(const width of [800,1000,1016,1440])assert.equal(ready(indicatorCase(width)),true);
+ for(const mutate of [f=>{f.dom.holder={x:469.9375,y:640,width:137.78125,height:28};},f=>{f.dom.holder.y=620;},f=>{delete f.after.browser;},f=>{f.after.browser.privateMode=undefined;},f=>{f.before.panes[0].actualBounds.width--;},f=>{f.dom.panes[0].bounds.width--;},f=>{f.dom.viewport.width--;},f=>{f.dom.buttons[1].centerHit=false;},f=>{f.dom.buttons[1].visible=false;},f=>{f.dom.footer.height=30;},f=>{f.after.windowBounds.width--;},f=>{f.dom.blockers.pop();}]){const f=indicatorCase();mutate(f);assert.equal(ready(f),false);}
+ const crowded=indicatorCase(800);crowded.dom.fit='stop';crowded.dom.holder.width=26;crowded.dom.buttons[0].visible=false;crowded.dom.buttons[1].bounds={x:249,y:643,width:24,height:24};assert.equal(ready(crowded),true,'Crowded footer keeps the visible explicit stop');crowded.dom.buttons[1].disabled=true;assert.equal(ready(crowded),false);
+});
+test('console input observation stamps the real main receipt and does not trust a renderer clock or receivedAt field',()=>{
+ const row={events:[],pointerEvents:[]},message=(ticket,at,extra={})=>'MOUSE_656_INPUT '+JSON.stringify({ticket,selector:'#owned',type:'click',trusted:true,matches:true,at,...extra});
+ recordClickConsole(row,'ticket',100,[{message:message('other',50000)}]);assert.equal(row.events.length,0);
+ recordClickConsole(row,'ticket',101,[{},3,message('ticket',50000,{receivedAt:-1,rendererAt:-2})]);assert.equal(row.events.length,1);assert.equal(row.events[0].rendererAt,50000);assert.equal(row.events[0].receivedAt,101);assert.equal(Object.hasOwn(row.events[0],'at'),false);assert.equal(row.events[0].trusted,true);
+ for(let i=0;i<50;i++)recordClickConsole(row,'ticket',102+i,[{message:message('ticket',-50000)}]);assert.equal(row.events.length,32);
+ recordClickConsole(row,'ticket',200,[{message:'MOUSE_656_POINTER '+JSON.stringify({ticket:'ticket',type:'pointerup',at:99})}]);assert.equal(row.pointerEvents[0].rendererAt,99);assert.equal(row.pointerEvents[0].receivedAt,200);
+});
 test('shipped Flash close and scheduled native IPC can expose closed flags before source geometry agrees',async()=>{
  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),createDOM=require('./testfixtures/mouse-account-dom.cjs'),document=createDOM();
  document.body.innerHTML='<main id="workspace"><div class="pane" data-pane="p1"><div class="page-slot"></div></div><div class="pane" data-pane="p2"><div class="page-slot"></div></div></main><button id="flash-button"></button>';

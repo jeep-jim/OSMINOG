@@ -20,6 +20,48 @@ def load(name):
     return module
 
 
+def synthetic_scrcpy_fixture(helper, source, evidence):
+    """Small consistent files for readers; never evidence of native execution."""
+    evidence.mkdir(parents=True)
+    for name in helper.SCRCPY_NATIVE_SOURCES:
+        file = source / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text('Synthetic source fixture: ' + name, encoding='utf-8')
+    pin = {**helper.SCRCPY_SERVER_PIN, 'url': 'https://example.invalid/fixture-server'}
+    (source / 'desktop/port-vendor/toolchain.json').write_text(
+        json.dumps({'scrcpy': {'version': '5.0.1', 'server': pin}}), encoding='utf-8')
+
+    def identity(file):
+        return {'bytes': file.stat().st_size, 'sha256': helper.digest(file)}
+
+    names = ['first-config.h264', 'first-keyframe.h264', 'native-fixture-package.txt', 'adb-commands.json',
+             '02-before-connect.SurfaceFlinger.displays.txt', '03-connected-display-off.SurfaceFlinger.displays.txt',
+             '04-off-native-tap.xml', '07-native-moved-before-up.xml', '10-off-native-unicode.xml',
+             '12-off-native-backspace.xml', '17-after-stop-display-restored.SurfaceFlinger.displays.txt',
+             '18-stopped-input-no-native-effect.xml']
+    for name in names:
+        (evidence / name).write_text('Synthetic native-readback fixture: ' + name, encoding='utf-8')
+    power = {'id': 'owned-display', 'mode': 2, 'token': 'On'}
+    proof = {'pass': True, 'actualAndroidEmulator': True, 'physicalPhoneVerified': False,
+             'protocolEchoOnly': False, 'videoDecoded': False, 'renderedInMouse': False,
+             'source': 'a' * 40, 'runId': '123', 'runAttempt': '1',
+             'checks': {name: True for name in sorted(helper.SCRCPY_NATIVE_CHECKS)},
+             'sourceFiles': {name: identity(source / name) for name in helper.SCRCPY_NATIVE_SOURCES},
+             'server': helper.SCRCPY_SERVER_PIN, 'installedFixtureSha256': 'b' * 64,
+             'fixtureApk': {'sha256': 'b' * 64, 'bytes': 100},
+             'initialPower': power, 'restoredPower': power,
+             'screenOffBeforeInput': {**power, 'mode': 0, 'token': 'Off'},
+             'touchReadback': {'down': {'pressed': 1, 'moves': 0, 'x': 20},
+                              'movedBeforeUp': {'pressed': 1, 'moves': 2, 'x': 80}, 'released': {'pressed': 0}},
+             'textReadback': {'typed': 'Mouse49 Привет 🐭🙂!', 'afterBackspace': 'Mouse49 Привет 🐭🙂'},
+             'video': {'configs': 1, 'frames': 1, 'keyFrames': 1, 'bytes': 100, 'sessions': ['owned']},
+             'forwardsAfterPortStop': [], 'forwardsBeforePort': [],
+             'forwardsAfterHarness': [], 'forwardsBefore': [], 'productForwards': ['owned'],
+             'evidence': {name: identity(evidence / name) for name in names}}
+    (evidence / 'mouse649-scrcpy-native.json').write_text(json.dumps(proof), encoding='utf-8')
+    return proof
+
+
 class Desktop56Refusals(unittest.TestCase):
     def test_current_windows_window_uses_actual_basewindow_title_and_owned_executable(self):
         driver = load('mouse656-windows-verify.py')
@@ -231,41 +273,7 @@ class Desktop56Refusals(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source, evidence = root / 'source', root / 'android/scrcpy'
-            evidence.mkdir(parents=True)
-            for name in helper.SCRCPY_NATIVE_SOURCES:
-                file = source / name
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_text('Synthetic source fixture: ' + name)
-            pin = {**helper.SCRCPY_SERVER_PIN, 'url': 'https://example.invalid/fixture-server'}
-            (source / 'desktop/port-vendor/toolchain.json').write_text(json.dumps({'scrcpy': {'version': '5.0.1', 'server': pin}}))
-            def identity(file):
-                return {'bytes': file.stat().st_size, 'sha256': helper.digest(file)}
-            names = ['first-config.h264', 'first-keyframe.h264', 'native-fixture-package.txt', 'adb-commands.json',
-                     '02-before-connect.SurfaceFlinger.displays.txt', '03-connected-display-off.SurfaceFlinger.displays.txt',
-                     '04-off-native-tap.xml', '07-native-moved-before-up.xml', '10-off-native-unicode.xml',
-                     '12-off-native-backspace.xml', '17-after-stop-display-restored.SurfaceFlinger.displays.txt',
-                     '18-stopped-input-no-native-effect.xml']
-            for name in names:
-                (evidence / name).write_text('Synthetic native-readback fixture: ' + name)
-            power = {'id': 'owned-display', 'mode': 2, 'token': 'On'}
-            proof = {'pass': True, 'actualAndroidEmulator': True, 'physicalPhoneVerified': False,
-                     'protocolEchoOnly': False, 'videoDecoded': False, 'renderedInMouse': False,
-                     'source': 'a' * 40, 'runId': '123', 'runAttempt': '1',
-                     'checks': {name: True for name in helper.SCRCPY_NATIVE_CHECKS},
-                     'sourceFiles': {name: identity(source / name) for name in helper.SCRCPY_NATIVE_SOURCES},
-                     'server': helper.SCRCPY_SERVER_PIN, 'installedFixtureSha256': 'b' * 64,
-                     'fixtureApk': {'sha256': 'b' * 64, 'bytes': 100},
-                     'initialPower': power, 'restoredPower': power,
-                     'screenOffBeforeInput': {**power, 'mode': 0, 'token': 'Off'},
-                     'touchReadback': {'down': {'pressed': 1, 'moves': 0, 'x': 20},
-                                      'movedBeforeUp': {'pressed': 1, 'moves': 2, 'x': 80}, 'released': {'pressed': 0}},
-                     'textReadback': {'typed': 'Mouse49 Привет 🐭🙂!', 'afterBackspace': 'Mouse49 Привет 🐭🙂'},
-                     'video': {'configs': 1, 'frames': 1, 'keyFrames': 1, 'bytes': 100, 'sessions': ['owned']},
-                     'forwardsAfterPortStop': [], 'forwardsBeforePort': [],
-                     'forwardsAfterHarness': [], 'forwardsBefore': [], 'productForwards': ['owned'],
-                     'evidence': {name: identity(evidence / name) for name in names}}
-            report = evidence / 'mouse649-scrcpy-native.json'
-            report.write_text(json.dumps(proof))
+            proof = synthetic_scrcpy_fixture(helper, source, evidence)
             self.assertEqual(helper.scrcpy_native_proof(evidence.parent, 'a' * 40, '123', '1', source), proof)
             self.assertFalse((evidence.parent / 'port-vendor').exists())
             with self.assertRaisesRegex(ValueError, 'source/run/attempt'):
@@ -273,6 +281,134 @@ class Desktop56Refusals(unittest.TestCase):
             (source / 'desktop/mouse-port-android.cjs').write_text('Changed source')
             with self.assertRaisesRegex(ValueError, 'verifier/product source'):
                 helper.scrcpy_native_proof(evidence.parent, 'a' * 40, '123', '1', source)
+
+    def test_android_checks_survive_real_desktop_json_roundtrip_without_relaxing_binding(self):
+        helper, native_reader = load('mouse656-bind.py'), load('mouse656-native.py')
+        checks = ['independentReadbackOracleInstalled', 'apk52To53SameSignerAndPackageIdentity',
+                  'controlInitiallyOff', 'actualDispatchGestureChangedNativeView', 'actualHeldDownAndDragBeforeUp',
+                  'actualNativeUnicodeAndBackspace', 'secureFieldRefused', 'revokedNativeGrantRejectsWithoutEffect',
+                  'lockedNativeDeviceRejectsInput', 'unlockResumeThenNativeTap', 'homeFirstLaunchAndCameraDenialRecovery',
+                  'homePrimaryOpensActualAccessibilityGrant', 'homeExplicitConsentThenSystemProjection',
+                  'homePrimaryAndEncryptedHomeOpenLauncher']
+        server, apk = b'Synthetic pinned server', b'Synthetic companion APK'
+
+        def identity(data):
+            return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+
+        def dump(file, value):
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(json.dumps(value), encoding='utf-8')
+
+        # Only the immutable server pin is substituted for small fixture bytes.
+        # Both Android readers, the actual binder/writer and strict re-reader run.
+        with tempfile.TemporaryDirectory() as temporary, patch.object(helper, 'SCRCPY_SERVER_PIN', identity(server)):
+            root = Path(temporary)
+            source, evidence, runtime = root / 'source', root / 'proof', root / 'runtime'
+            android = evidence / 'mouse56-native-android'
+            synthetic_scrcpy_fixture(helper, source, android / 'scrcpy')
+            for name in helper.READBACK_ORACLE_SOURCES | helper.SCRCPY_RTC_SOURCES:
+                file = source / name
+                if not file.exists():
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_text('Synthetic source fixture: ' + name, encoding='utf-8')
+            for name in ('port-ui.js', 'port-android.js', 'port.css'):
+                file = source / 'desktop/mouse' / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text('Synthetic shipped UI: ' + name, encoding='utf-8')
+            source_identity = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
+            companion = {'versionName': '6.0.53', 'versionCode': 653, 'apk': identity(apk),
+                         'source': {'commit': 'a' * 40, 'workflowRun': '123'}}
+            locked = {'control': {'locked': True, 'enabled': False, 'screenReady': False},
+                      'screen': {'state': 'locked'}, 'frames': 1}
+            resumed = {'control': {'locked': False, 'enabled': True, 'screenReady': True, 'needsScreenPermission': False},
+                       'screen': {'state': 'streaming', 'needsPermission': False}, 'frames': 2}
+            states = {'finalPeerStateRead': True, 'finalPeerState': resumed,
+                      'peerStateHistory': [{'state': locked}, {'state': resumed}]}
+            dump(android / 'native-peer-states.json', states)
+            raw_names = ['readback-oracle.apk', 'readback-oracle-package.txt', 'readback-oracle-instrumentation.txt',
+                         'emulator-running.log', 'baseline-installed-package.txt', 'baseline-package.txt', 'upgraded-package.txt']
+            for name in raw_names:
+                (android / name).write_bytes(('Synthetic observation: ' + name).encode('utf-8'))
+            hashes = {name: helper.digest(source / name) for name in helper.READBACK_ORACLE_SOURCES}
+            oracle_file = android / 'readback-oracle.apk'
+            native = {'pass': True, 'actualAndroidEmulator': True, 'physicalPhoneVerified': False, 'protocolEchoOnly': False,
+                      'source': 'a' * 40, 'runId': '123', 'runAttempt': '1', 'candidate': companion,
+                      'checks': {name: True for name in checks}, 'lockObservation': locked, 'resumeObservation': resumed,
+                      **states, 'sourceFiles': hashes,
+                      'readbackOracle': {'package': 'black.mouse.port.readback', 'targetPackage': 'black.mouse.port.readback',
+                                         'file': oracle_file.name, 'dontSuppressAccessibilityServices': True,
+                                         'apkSha256': helper.digest(oracle_file), 'installedApkSha256': helper.digest(oracle_file),
+                                         'apkBytes': oracle_file.stat().st_size, 'sourceFiles': hashes},
+                      'evidence': [{'file': name, **identity((android / name).read_bytes())}
+                                   for name in raw_names + ['native-peer-states.json']]}
+            dump(android / 'summary.json', native)
+            package = root / 'Mouse-Browser-6.0.56-mac-arm64.dmg'
+            package.write_bytes(b'Synthetic DMG')
+            package.with_suffix('.zip').write_bytes(b'Synthetic app ZIP')
+            dump(evidence / 'mouse56-native/summary.json', {'platform': 'darwin', 'arch': 'arm64', 'status': 'PASS',
+                 'source': source_identity, 'execution': source_identity, 'package': native_reader.identity(package)})
+            dump(evidence / 'mouse56-audit.json', {'metadata': {'vulnerabilities': {'high': 0, 'critical': 0}}})
+            connection = {'sentBinaryBytes': 100, 'maxMessageBytes': 16384, 'maxBufferedBytes': 1048576}
+            dump(evidence / 'mouse56-file-rtc/mouse-flash-rtc.json', {
+                'status': 'PASS', 'platform': 'darwin', 'architecture': 'arm64', 'realRTCDataChannel': True,
+                'sandbox': True, 'contextIsolation': True, 'noRelay': True, 'nodeIntegration': False,
+                'payloadBytes': 50 * 1024**2, 'durableBeforeResume': 4 * 1024**2, 'payloadBytesAfterResume': 46 * 1024**2,
+                'firstConnection': connection, 'resumedConnection': connection, 'checks': [{'name': name} for name in (
+                    'resume transmits only missing payload, final hashes match, rendezvous offline',
+                    'one-time session closes and completed checkpoints are removed',
+                    'native Downloads events, green success, explicit session close and history deletion preserve received files')]})
+            (evidence / 'mouse56-file-rtc.log').write_text('MOUSE_FLASH_REAL_RTC_PASS\n', encoding='utf-8')
+            for name in ('flash-receiving.png', 'flash-complete.png'):
+                (evidence / 'mouse56-file-rtc' / name).write_bytes(b'\x89PNG\r\n\x1a\nSynthetic PNG fixture')
+            ui = {'pass': True, 'sandbox': True, 'physicalPhoneVerified': False, 'pageErrors': [],
+                  'hashes': {name: helper.digest(source / 'desktop/mouse' / name)
+                             for name in ('port-ui.js', 'port-android.js', 'port.css')}}
+            dump(evidence / 'mouse56-port-ui/home-report.json', {**ui, 'mode': 'home',
+                 'reports': [{'name': name, 'pass': True} for name in sorted(helper.HOME_CHECKS)]})
+            dump(evidence / 'mouse56-port-ui/summary-control.json', {**ui, 'mode': 'control'})
+            dump(evidence / 'mouse56-port-rtc/summary.json', {'pass': True, 'actualRTCPeerConnections': True,
+                 'sandbox': True, 'physicalAndroid': False, 'androidWebView': False, 'SAF': False, 'realOSPermissions': False})
+            dump(evidence / 'mouse56-scrcpy-rtc/summary.json', {'pass': True, 'mainProcessPeer': True,
+                 'actualRTCPeerConnections': True, 'sandbox': True, 'H264Reencoded': False, 'videoViaLegacyIPC': 0,
+                 'physicalPhoneVerified': False, 'actualAndroidEmulator': False, 'physicalAndroid': False,
+                 'source': 'a' * 40, 'runId': '123', 'runAttempt': '1',
+                 'hashes': {name: helper.digest(source / name) for name in helper.SCRCPY_RTC_SOURCES},
+                 'reports': [{'name': name, 'pass': True} for name in sorted(helper.SCRCPY_RTC_CHECKS)]})
+            pin = helper.read(source / 'desktop/port-vendor/toolchain.json')['scrcpy']['server']
+            dump(runtime / 'companion-build.json', companion)
+            dump(runtime / 'build-receipt.json', {'schema': 1, 'source': 'a' * 40, 'platform': 'darwin', 'arch': 'arm64',
+                 'companion': companion, 'scrcpy': pin})
+            (runtime / 'scrcpy-server.jar').write_bytes(server)
+            (runtime / 'companion-unsigned.apk').write_bytes(apk)
+            args = (evidence, source, package, 'a' * 40, '123', '1')
+            with patch.object(sys, 'stdout', io.StringIO()):
+                bound = helper.bind_desktop(*args, runtime)
+            stored = helper.read(evidence / 'mouse56-source.json')
+            verified = helper.verify_desktop(*args)
+            self.assertEqual(verified, stored)
+            self.assertEqual(bound, stored)
+            self.assertIs(type(verified['receipts']['android']['nativeChecks']), list)
+            self.assertEqual(verified['receipts']['android']['nativeChecks'], checks)
+            for label, mutate in (
+                    ('missing', lambda value: value.pop()),
+                    ('reordered', lambda value: value.reverse()),
+                    ('false', lambda value: value.__setitem__(0, False))):
+                changed = copy.deepcopy(stored)
+                mutate(changed['receipts']['android']['nativeChecks'])
+                dump(evidence / 'mouse56-source.json', changed)
+                with self.subTest(binding=label), self.assertRaisesRegex(ValueError, 'Independent source proof binding differs'):
+                    helper.verify_desktop(*args)
+            dump(evidence / 'mouse56-source.json', stored)
+            for label, mutate in (
+                    ('missing', lambda value: value.pop(checks[0])),
+                    ('false', lambda value: value.__setitem__(checks[0], False))):
+                changed = copy.deepcopy(native)
+                mutate(changed['checks'])
+                dump(android / 'summary.json', changed)
+                with self.subTest(native=label), self.assertRaisesRegex(ValueError, 'Native Android behavioral gate missing'):
+                    helper.verify_desktop(*args)
+            dump(android / 'summary.json', native)
+            self.assertEqual(helper.verify_desktop(*args), stored)
 
     def test_desktop_port_bytes_are_required_independently_of_receipts(self):
         helper = load('mouse656-bind.py')

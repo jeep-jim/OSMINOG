@@ -20,13 +20,28 @@ function assertCapture(capture,{read,decodePNG}={}){
  assert.ok(capture?.filename&&/^[a-f0-9]{64}$/.test(capture.sha256));assert.equal(capture.source,'globalCapture.acquire(display)');assert.equal(capture.kind,'screen');assert.equal(capture.match.accepted,true);
  if(read){assert.equal(typeof decodePNG,'function','An independent PNG decoder is required');const bytes=read(capture.filename),reference=read(capture.reference.filename);assert.equal(sha(bytes),capture.sha256);assert.equal(sha(reference),capture.reference.sha256);const image=decodePNG(bytes),ref=decodePNG(reference),match=require('./mouse-smoke-frames.cjs').nativeStaticFrameMatch({reference:ref,candidate:image,viewport:capture.viewport,mapping:capture.mapping,regions:capture.regions,background:capture.background});assert.equal(match.accepted,true,'Independent native vault PNG pixels differ');const full=read(capture.displayFilename);assert.equal(sha(full),capture.displaySha256);}
 }
+function assertResultReadiness(proof){
+ assert.ok(Number.isSafeInteger(proof.startedAt)&&Number.isSafeInteger(proof.completedAt));
+ assert.deepEqual(proof.resultReadiness?.map(row=>row.action),[1,2]);
+ for(const row of proof.resultReadiness){
+  assert.ok(Number.isSafeInteger(row.startedAt)&&Number.isSafeInteger(row.completedAt));
+  assert.ok(row.startedAt>=proof.startedAt&&row.completedAt>=row.startedAt&&row.completedAt<=proof.completedAt&&row.completedAt-row.startedAt<10000);assert.ok(row.samples.length>=1&&row.samples.length<=16);
+  const last=row.samples.at(-1);assert.equal(last.ready,true);assert.equal(last.ariaBusy,'false');assert.equal(last.loadingVisible,false);assert.equal(last.authVisible,false);assert.equal(last.entryCount,1);
+  for(const key of ['dialogOpen','listVisible','queryMatches','entryMatches','targetAttached','targetEnabled'])assert.equal(last[key],true);
+  let previous=row.startedAt;
+  for(const sample of row.samples){
+   for(const key of ['requestedAt','receivedAt','rendererAt'])assert.ok(Number.isSafeInteger(sample[key]),'Readiness clock field '+key);
+   assert.ok(sample.requestedAt>=previous&&sample.receivedAt>=sample.requestedAt&&sample.receivedAt<=row.completedAt);previous=sample.receivedAt;
+  }
+ }
+}
 function assertProof(proof,{read,decodePNG}={}){
  assert.equal(proof.schema,1);assert.equal(proof.version,'6.0.56');assert.equal(proof.completed,true);assert.equal(proof.accountId,2);assert.equal(proof.packaged,true);assert.equal(proof.physicalUserDeviceVerified,false);assert.ok(['darwin','win32'].includes(proof.platform));
  for(const [part,keys]of Object.entries({binding:['configured','accountBound','sameMouseIdCredential','noExtraMasterSetup','noRecoveryCode','managementInSettings','noFooterKey'],website:['trustedSubmit','explicitSave','encryptedAtRest','wrongPasswordRejected','filledExact','noAutomaticSubmit','revealedAfterFreshAuth','revealCleared'],privateGuard:['enteredViaNative','blocked','iconHidden','lockedAfterReturn'],preservation:['workspaceRestored','sameAccount','ownedPagesClosed','realSyncRestored']}))for(const key of keys)assert.equal(proof[part]?.[key],true,part+'.'+key);
  assert.equal(proof.binding.systemAuthenticationExercised,false);assertNativeInputs(proof);assert.ok(proof.nativeInputs.length>=20);
  for(const selector of ['#settings-button','.settings-nav-item[data-settings-page="imports"]','#settings-password-manager','#owned656-submit','#password-save-now','[data-pw="lock"]','#password-unlock-form button[type="submit"]','#password-auth-form button[type="submit"]','#private-button'])assert.ok(proof.nativeInputs.some(row=>row.selector===selector),'Required native vault action '+selector);
  assert.ok(proof.fieldInputs.length>=9);for(const row of proof.fieldInputs){assert.equal(row.completed,true);assert.equal(row.cleanupAcknowledged,true);assert.equal(row.budgetMs,12000);assert.ok(row.elapsedMs<12000&&row.observed.matchesExpected===true&&row.observed.focused===true&&row.observed.documentFocused===true);assert.ok(!row.error&&!row.cleanupError);}
- assert.deepEqual(proof.resultReadiness?.map(row=>row.action),[1,2]);for(const row of proof.resultReadiness){assert.ok(row.startedAt>=proof.startedAt&&row.completedAt>=row.startedAt&&row.completedAt<=proof.completedAt&&row.completedAt-row.startedAt<10000);assert.ok(row.samples.length>=1&&row.samples.length<=16);const last=row.samples.at(-1);assert.equal(last.ready,true);assert.equal(last.ariaBusy,'false');assert.equal(last.loadingVisible,false);assert.equal(last.authVisible,false);assert.equal(last.entryCount,1);for(const key of ['dialogOpen','listVisible','queryMatches','entryMatches','targetAttached','targetEnabled'])assert.equal(last[key],true);for(const sample of row.samples)assert.ok(sample.at>=row.startedAt&&sample.at<=row.completedAt);}
+ assertResultReadiness(proof);
  assertCapture(proof.capture,{read,decodePNG});
  rejectSecretFields(proof);return true;
 }
@@ -52,6 +67,26 @@ function vaultListReadiness(expectedUsername,index){
   targetAttached:target?.isConnected===true,targetEnabled:!!target&&!target.disabled,authVisible:!!auth&&!auth.hidden,documentFocused:document.hasFocus()};
  state.ready=state.dialogOpen&&state.listVisible&&state.ariaBusy==='false'&&!state.loadingVisible&&state.queryMatches&&state.entryCount===1&&state.entryMatches&&state.targetAttached&&state.targetEnabled&&!state.authVisible;
  return state;
+}
+async function waitForVaultList(read,until,expectedUsername,index,proof,now=Date.now){
+ const observation={action:index,startedAt:now(),samples:[]};(proof.resultReadiness??=[]).push(observation);
+ await until(async()=>{
+  const requestedAt=now(),{at:rendererAt,...state}=await read('('+vaultListReadiness.toString()+')('+JSON.stringify(expectedUsername)+','+index+')'),receivedAt=now();
+  // Only the main-process clock brackets the IPC request/reply. The renderer
+  // timestamp is retained as diagnostic data, never compared across processes.
+  const sample={...state,requestedAt,receivedAt,rendererAt};if(observation.samples.length===16)observation.samples.shift();observation.samples.push(sample);
+  return sample.ready&&now()-observation.startedAt<10000;
+ },'settled owned vault result');
+ observation.completedAt=now();assert.ok(observation.completedAt>=observation.startedAt&&observation.completedAt-observation.startedAt<10000);return observation;
+}
+async function validateAndSaveVaultProof(proof,save){
+ const object=!!proof&&typeof proof==='object'&&!Array.isArray(proof);
+ let invalid=false,unsafe=!object,type='Error';
+ try{rejectSecretFields(proof);assertProof(proof);}catch(error){invalid=true;type=error instanceof assert.AssertionError?'AssertionError':'Error';}
+ if(invalid&&object){proof.completed=false;proof.failure={stage:'final-validation',type};}
+ try{rejectSecretFields(proof);}catch{unsafe=true;}
+ await save(unsafe?{schema:1,version:'6.0.56',completed:false,failure:{stage:'final-validation',type:'UnsafeReceipt'}}:proof);
+ if(invalid||unsafe)throw Error('Installed account-bound vault receipt validation failed; sanitized raw receipt '+REPORT);
 }
 function formHTML(page){return page.replace('</body>',`<style>#owned656-login{position:fixed;left:20px;right:20px;top:180px;background:#f3f0e8;color:#17242d;padding:12px;display:grid;gap:12px;z-index:5}#owned656-login label{display:grid;gap:5px}#owned656-login input,#owned656-login button{box-sizing:border-box;width:100%;height:36px;font:14px system-ui}</style><form id="owned656-login" action="/owned656-login" method="post"><strong>Owned Mouse56 sign-in fixture</strong><label>Username<input id="owned656-user" name="username" autocomplete="username"></label><label>Password<input id="owned656-password" name="password" type="password" autocomplete="current-password"></label><button id="owned656-submit" type="submit">Sign in</button></form><script>globalThis.owned656Submits=[];document.querySelector('#owned656-login').addEventListener('submit',event=>{event.preventDefault();owned656Submits.push({trusted:event.isTrusted,at:Date.now()});});</script></body>`);}
 
@@ -96,15 +131,14 @@ async function run(ctx){
  assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.56');assert.equal(process.env.CI,'true');assert.ok(['darwin','win32'].includes(process.platform));assert.equal(accountService.snapshot()?.accountId,2);assert.equal(profileContext.active,2);assert.equal(path.resolve(accountDirectory),path.resolve(profileContext.directoryFor(2)));assert.equal(path.resolve(app.getPath('userData')),path.resolve(accountDirectory));assert.equal(path.resolve(process.env.MOUSE_TEST_PROFILE),path.resolve(profileBase));assert.ok(path.relative(profileBase,accountDirectory)&&!path.relative(profileBase,accountDirectory).startsWith('..'));assert.equal(typeof accountPassword,'string');
  const proof={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,pid:process.pid,runId,accountId:2,packaged:true,physicalUserDeviceVerified:false,startedAt:Date.now(),completed:false,binding:{},website:{},privateGuard:{},preservation:{},nativeInputs:[],fieldInputs:[]};
  const c=await controls(ctx,proof,150000),{js,until,click,text,open,close,bounded,sleep}=c;
- const save=()=>fs.writeFile(path.join(output,REPORT),JSON.stringify(proof,null,2)+'\n',{mode:0o600});
+ const save=(receipt=proof)=>{rejectSecretFields(receipt);return fs.writeFile(path.join(output,REPORT),JSON.stringify(receipt,null,2)+'\n',{mode:0o600});};
  const bank=browser.mouseDesktops.bank,savedBank=bank.snapshot(),preferences=await js('MouseTest.prefs()'),beforePages=new Map([...browser.tabs.values()].map(page=>[page.id,{page,wc:page.view.webContents,url:page.view.webContents.getURL(),epoch:page.navigationEpoch||0}])),bounds=win.getBounds(),owned=[];
  let server,error,syncSuspended=false,originalWorkspace;const username='owned56-'+randomUUID(),secret='Owned site 56 '+randomUUID();
  const status=()=>passwordVault.status(),pageJS=(page,code)=>bounded(page.view.webContents.executeJavaScript(code),10000,'656 owned login');
  async function authenticate(){await text('#password-auth-form [name="password"]',accountPassword);await click('#password-auth-form button[type="submit"]');}
  async function choose(index){
   await open();await text('#password-search',username);
-  const observation={action:index,startedAt:Date.now(),samples:[]};(proof.resultReadiness??=[]).push(observation);
-  await until(async()=>{const state=await js('('+vaultListReadiness.toString()+')('+JSON.stringify(username)+','+index+')');if(observation.samples.length===16)observation.samples.shift();observation.samples.push(state);return state.ready&&Date.now()-observation.startedAt<10000;},'settled owned vault result');observation.completedAt=Date.now();
+  await waitForVaultList(js,until,username,index,proof);
   await click('#password-entries .password-entry .password-actions button:nth-child('+index+')');await until(()=>js('!document.querySelector("#password-auth").hidden'),'fresh per-action authentication');assert.match((await js('('+ui.toString()+')()')).authLabel,/Mouse ID/);
  }
  async function capture(){
@@ -152,7 +186,7 @@ async function run(ctx){
    if(server)await bounded(closeFixtureServer(server),3000,'vault fixture server');}
   catch(cleanup){error??=cleanup;proof.cleanupFailure={type:cleanup.name||'Error'};}
   finally{if(syncSuspended)accountSync.start();}
-  proof.completedAt=Date.now();proof.elapsedMs=proof.completedAt-proof.startedAt;proof.completed=!error;if(!error)assertProof(proof);await save();
+  proof.completedAt=Date.now();proof.elapsedMs=proof.completedAt-proof.startedAt;proof.completed=!error;if(!error)await validateAndSaveVaultProof(proof,save);else await save();
  }
  if(error)throw Error('Installed account-bound vault UI failed; sanitized raw receipt '+REPORT);return proof;
 }
@@ -197,4 +231,4 @@ async function profileBoundary(ctx){
  }
  if(error)throw Error('Installed guest profile vault boundary failed; sanitized raw receipt '+BOUNDARY);return proof;
 }
-module.exports=run;module.exports.profileBoundary=profileBoundary;module.exports.assertProof=assertProof;module.exports.assertBoundary=assertBoundary;module.exports.vaultListReadiness=vaultListReadiness;module.exports.constants={REPORT,BOUNDARY};
+module.exports=run;module.exports.profileBoundary=profileBoundary;module.exports.assertProof=assertProof;module.exports.assertBoundary=assertBoundary;module.exports.vaultListReadiness=vaultListReadiness;module.exports.assertResultReadiness=assertResultReadiness;module.exports.waitForVaultList=waitForVaultList;module.exports.validateAndSaveVaultProof=validateAndSaveVaultProof;module.exports.constants={REPORT,BOUNDARY};

@@ -310,7 +310,7 @@ def verify_android(native_dir, source_tree, source, run, attempt):
             'scope': 'retained companion53 and scrcpy Android emulator; not Android Home55 publication',
             'companion': companion, 'summarySHA256': digest(native_dir / 'summary.json'),
             'scrcpySummarySHA256': digest(native_dir / 'scrcpy/mouse649-scrcpy-native.json'),
-            'nativeChecks': native_checks, 'scrcpyChecks': list(scrcpy['checks']),
+            'nativeChecks': list(native_checks), 'scrcpyChecks': list(scrcpy['checks']),
             'physicalPhoneVerified': False}
 
 

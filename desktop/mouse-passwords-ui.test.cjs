@@ -244,3 +244,70 @@ test('failed and superseded queries cannot reuse the prior pagination offset or 
   const recovered=f.nextList();f.query(f.item.username);await f.fireSearch();assert.equal(f.requests.at(-1).offset,0);recovered.resolve({items:[f.item],offset:0,total:1});await flush();assert.equal(f.readiness().ready,true);assert.equal(f.$('#password-notice').dataset.error,'false');
  }finally{f.close();}
 });
+
+async function observedVaultReadiness(){
+ const f=await listFixture(),{waitForVaultList}=require('./mouse-656-vault-smoke.cjs');let clock=1796206853561;
+ const proof={startedAt:clock};
+ try{
+  for(const index of [1,2]){
+   const gate=f.nextList();f.query(f.item.username);
+   const read=async code=>{const result=vm.runInNewContext(code,{document:f.document,Date:{now:()=>clock+14+index}});clock++;return result;};
+   const until=async check=>{
+    assert.equal(await check(),false,'the real debounce state is pending');await f.fireSearch();
+    assert.equal(await check(),false,'the unresolved real list response is pending');gate.resolve({items:[f.item],offset:0,total:1});await flush();
+    assert.equal(await check(),true,'the current, enabled result is ready');
+   };
+   await waitForVaultList(read,until,f.item.username,index,proof,()=>clock);clock+=20;
+  }
+  proof.completedAt=clock;return proof;
+ }finally{f.close();}
+}
+test('actual vault list observations keep renderer clock skew diagnostic and bracket replies with one main clock',async()=>{
+ const {assertResultReadiness}=require('./mouse-656-vault-smoke.cjs'),proof=await observedVaultReadiness();
+ assert.doesNotThrow(()=>assertResultReadiness(proof));
+ assert.deepEqual(proof.resultReadiness.map(row=>row.samples.at(-1).rendererAt-row.completedAt),[14,15]);
+ for(const row of proof.resultReadiness){assert.deepEqual(row.samples.map(sample=>sample.ready),[false,false,true]);for(const sample of row.samples){assert.ok(sample.requestedAt>=row.startedAt&&sample.receivedAt>=sample.requestedAt&&sample.receivedAt<=row.completedAt);assert.equal(Object.hasOwn(sample,'at'),false);}}
+ assert.equal(JSON.stringify(proof).includes('owned-user'),false);
+});
+test('vault readiness refuses out-of-bracket, reordered, unready and expired observations without clock tolerance',async()=>{
+ const {assertResultReadiness}=require('./mouse-656-vault-smoke.cjs'),baseline=await observedVaultReadiness();
+ const mutations=[
+  p=>{p.resultReadiness[0].samples[0].requestedAt=p.resultReadiness[0].startedAt-1;},
+  p=>{p.resultReadiness[0].samples.at(-1).receivedAt=p.resultReadiness[0].completedAt+1;},
+  p=>{p.resultReadiness[0].samples[0].receivedAt=p.resultReadiness[0].samples[0].requestedAt-1;},
+  p=>{p.resultReadiness[0].samples[1].requestedAt=p.resultReadiness[0].samples[0].receivedAt-1;},
+  p=>{delete p.resultReadiness[0].samples[0].rendererAt;},
+  p=>{p.resultReadiness[0].samples.at(-1).ready=false;},
+  p=>{p.resultReadiness[0].samples.at(-1).targetEnabled=false;},
+  p=>{p.resultReadiness[0].completedAt=p.resultReadiness[0].startedAt+10000;p.completedAt=p.resultReadiness[0].completedAt+1;},
+  p=>{p.resultReadiness.pop();}
+ ];
+ for(const mutate of mutations){const proof=clone(baseline);mutate(proof);assert.throws(()=>assertResultReadiness(proof));}
+});
+test('a ready renderer reply at the existing ten-second deadline cannot advance to a native vault action',async()=>{
+ const {waitForVaultList}=require('./mouse-656-vault-smoke.cjs');
+ for(const elapsed of [9999,10000]){
+  const f=await listFixture();let clock=1000;const proof={startedAt:clock};
+  try{
+   f.$('#password-search').value=f.item.username;
+   const read=async code=>{const state=vm.runInNewContext(code,{document:f.document,Date:{now:()=>clock+15}});clock=1000+elapsed;return state;};
+   const until=async check=>{const ready=await check();if(elapsed===10000){assert.equal(ready,false);throw Error('Owned observation deadline');}assert.equal(ready,true);clock=11000;};
+   await assert.rejects(waitForVaultList(read,until,f.item.username,1,proof,()=>clock));
+   assert.equal(f.calls.some(row=>row.action==='authorize'),false);
+  }finally{f.close();}
+ }
+});
+test('final vault validation persists safe failure evidence and excludes secret-bearing or malformed receipts',async()=>{
+ const {validateAndSaveVaultProof}=require('./mouse-656-vault-smoke.cjs'),dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'mouse-vault-final-')),file=path.join(dir,'receipt.json');
+ const save=receipt=>fs.promises.writeFile(file,JSON.stringify(receipt));
+ try{
+  const safe={schema:1,version:'invalid-owned-version',completed:true,stage:'private-mode-boundary',resultReadiness:(await observedVaultReadiness()).resultReadiness,preservation:{workspaceRestored:true}};
+  await assert.rejects(validateAndSaveVaultProof(safe,save),/receipt validation failed; sanitized raw receipt/);
+  const stored=JSON.parse(fs.readFileSync(file,'utf8'));assert.equal(stored.completed,false);assert.deepEqual(stored.failure,{stage:'final-validation',type:'AssertionError'});assert.deepEqual(stored.resultReadiness,safe.resultReadiness);assert.equal(stored.preservation.workspaceRestored,true);assert.equal(Object.hasOwn(stored.failure,'message'),false);
+  for(const key of ['password','accountPassword','masterPassword','recoveryCode','credential','expected','value']){
+   const marker='Owned forbidden bytes '+key,proof={schema:1,completed:true,nested:{[key]:marker}};
+   await assert.rejects(validateAndSaveVaultProof(proof,save),/sanitized raw receipt/);const raw=fs.readFileSync(file,'utf8');assert.equal(raw.includes(marker),false);assert.deepEqual(JSON.parse(raw),{schema:1,version:'6.0.56',completed:false,failure:{stage:'final-validation',type:'UnsafeReceipt'}});
+  }
+  await assert.rejects(validateAndSaveVaultProof(null,save),/sanitized raw receipt/);assert.equal(JSON.parse(fs.readFileSync(file,'utf8')).failure.type,'UnsafeReceipt');
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
