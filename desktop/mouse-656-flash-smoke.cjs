@@ -35,6 +35,17 @@ function rtcReadback(){
   peerCanvas:{hidden:document.getElementById('home-peer-canvas').hidden,width:document.getElementById('home-peer-canvas').width,height:document.getElementById('home-peer-canvas').height},localCanvas:{hidden:document.getElementById('home-local-canvas').hidden},
   homeStartDisabled:document.getElementById('home-start').disabled,homeStartHidden:document.getElementById('home-start').hidden,homeAcceptHidden:document.getElementById('home-accept').hidden};
 }
+function hiddenPaneState(record,{browser,win,bank,desk}){
+ const page=browser.get(record.id);assert.equal(page,record.page,'Hidden fixture keeps its exact native page');assert.equal(page.id,record.id);
+ assert.equal(bank.members[page.id],desk,'Hidden fixture stays on its other desk');assert.notEqual(desk,bank.active,'Hidden fixture cannot belong to the shared desk');assert.equal(page.view.webContents.isDestroyed(),false);
+ const root=page.clipView||page.view,view=page.view.getBounds(),parent=page.clipView?.getBounds()||null;
+ const row={tabId:page.id,index:record.index,desk:bank.members[page.id],webContentsId:page.view.webContents.id,visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??null,cachedVisible:page.visible,attached:win.contentView.children.includes(root),childAttached:!page.clipView||page.clipView.children.includes(page.view),bounds:page.bounds?{...page.bounds}:null,viewBounds:view,parentBounds:parent,actualBounds:{x:view.x+(parent?.x||0),y:view.y+(parent?.y||0),width:view.width,height:view.height}};
+ // BrowserWorkspace.make creates an attached hidden view at its initial size.
+ // A page never assigned a pane has no declared layout geometry to compare.
+ assert.equal(row.visible,false,'Other-desk native page is hidden');assert.equal(row.cachedVisible,false,'Other-desk logical page is hidden');if(parent)assert.equal(row.parentVisible,false,'Other-desk native clip is hidden');assert.equal(row.attached,true,'Hidden fixture retains its native root');assert.equal(row.childAttached,true,'Hidden fixture retains its native child');
+ if(row.bounds)assert.deepEqual(row.actualBounds,row.bounds,'A previously laid-out hidden pane keeps its recorded native geometry');
+ return row;
+}
 async function run(ctx){
  const electron=require('electron'),{screen,nativeImage,safeStorage}=electron;
  const {createFixture,pageHTML,bounded,sleep,sha256,fixtureWindowBounds,closeFixtureServer}=require('./mouse-631-smoke-helpers.cjs');
@@ -177,7 +188,7 @@ async function run(ctx){
   await stage('explicit-start-reveals-same-desk-and-transmits-real-panes',async()=>{
    const context=flashService.context,wc=flashService.window.webContents.id;
    await click('#home-start',{service:flashService});await fixture.until(async()=>!flashService.window.visible&&!await fixture.js('MouseTest.model.flashOpen')&&await fixture.js('!document.getElementById("home-share-indicator").hidden'),'656 current desk revealed');
-   assert.equal(flashService.context,context);assert.equal(flashService.window.webContents.id,wc);assert.equal(flashService.homeShare.state().active,true);assert.equal(fixture.bank.active,desk);assert.deepEqual(fixture.bank.items.map(row=>row.id),facts.sourceDesk.desktopIds);assert.equal(fixture.nativeState(hidden).visible,false);
+   assert.equal(flashService.context,context);assert.equal(flashService.window.webContents.id,wc);assert.equal(flashService.homeShare.state().active,true);assert.equal(fixture.bank.active,desk);assert.deepEqual(fixture.bank.items.map(row=>row.id),facts.sourceDesk.desktopIds);facts.sourceDesk.hiddenNative=hiddenPaneState(hidden,{browser,win,bank:fixture.bank,desk:otherDesk});
    const shot=await remotePixels(records,'two-panes');facts.sharing={sameContext:true,sameWebContentsId:wc,flashHidden:true,indicatorVisible:true,deskId:desk,hiddenPaneExcluded:true,remoteCapture:shot.filename};
    facts.captures.push(await fixture.captureContent('mouse-656-flash-current-desk.png',records));
    const transport=await states();assert.equal(transport.peer.localCanvas.hidden,true);assert.equal(transport.peer.sentBinaryBytes,0);assert.equal(peer.context.homeSession.grantId,null);assert.ok(transport.host.sentFrames>=1&&transport.peer.receivedFrames>=1);assert.ok(transport.host.maxBinaryMessageBytes<=16384&&transport.peer.maxBinaryMessageBytes<=16384);facts.transport=transport;
@@ -206,4 +217,4 @@ async function run(ctx){
  if(error){console.error('MOUSE_656_FLASH_NATIVE_FAIL '+facts.stage+': '+facts.error?.message);app.exit(1);return;}
  console.log(MARKER);console.log('MOUSE_SMOKE_EXIT_REQUESTED '+JSON.stringify({pid:process.pid,code:0,mode:'--mouse-656-flash-smoke'}));app.exit(0);
 }
-module.exports=run;module.exports.constants={VERSION,REPORT,MARKER};
+module.exports=run;module.exports.hiddenPaneState=hiddenPaneState;module.exports.constants={VERSION,REPORT,MARKER};

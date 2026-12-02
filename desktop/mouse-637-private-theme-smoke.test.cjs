@@ -5,7 +5,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const source=fs.readFileSync(require.resolve('./mouse-611-smoke.cjs'),'utf8');
 
 function fixture(options={}){
- const version=options.version||'6.0.46',tone=Object.hasOwn(options,'tone')?options.tone:55;
+ const version=options.version||'6.0.56',tone=Object.hasOwn(options,'tone')?options.tone:55;
  const traces={themes:[],captures:[],messages:[],readbacks:0},root={dataset:{private:'true'}},home={};
  const model={theme:'dark',state:{tabs:[{id:'private-start'}]},appearance:{whiteTone:tone}};
  const byte=Number.isFinite(tone)?Math.round(160+95*tone/100):212;
@@ -28,7 +28,7 @@ function fixture(options={}){
    if(element===mascot)return{filter:value('filter','none')};
    assert.equal(element,home);traces.readbacks++;
    return{backgroundColor:value('background',model.theme==='light'?'rgb(237, 238, 240)':'rgb(23, 24, 34)'),
-    color:value('text',model.theme==='light'?'rgb(25, 25, 35)':version==='6.0.46'?`rgb(${byte}, ${byte}, ${byte})`:'rgb(245, 241, 255)')};
+    color:value('text',model.theme==='light'?'rgb(25, 25, 35)':['6.0.46','6.0.47','6.0.56'].includes(version)?`rgb(${byte}, ${byte}, ${byte})`:'rgb(245, 241, 255)')};
   }
  });
  const loaded={exports:{}};
@@ -41,8 +41,8 @@ function fixture(options={}){
 }
 
 test('actual637 private fixture accepts exact D4 default and both white-tone endpoints through its DOM readback',async()=>{
- for(const [tone,primary,text]of [[55,'#D4D4D4','rgb(212, 212, 212)'],[0,'#A0A0A0','rgb(160, 160, 160)'],[100,'#FFFFFF','rgb(255, 255, 255)']]){
-  const f=fixture({tone,primary,text:theme=>theme==='dark'?text:'rgb(25, 25, 35)'});await f.run();
+ for(const version of ['6.0.46','6.0.47','6.0.56'])for(const [tone,primary,text]of [[55,'#D4D4D4','rgb(212, 212, 212)'],[0,'#A0A0A0','rgb(160, 160, 160)'],[100,'#FFFFFF','rgb(255, 255, 255)']]){
+  const f=fixture({version,tone,primary,text:theme=>theme==='dark'?text:'rgb(25, 25, 35)'});await f.run();
   assert.deepEqual(f.traces.themes,['light','dark','light','dark']);assert.equal(f.model.theme,'dark');assert.equal(f.traces.readbacks,3);
   assert.deepEqual(f.traces.captures,['mouse-611-private-light.png','mouse-611-private-dark.png','mouse-611-private-light.png']);
   assert.deepEqual(f.traces.messages,['MOUSE_611_PRIVATE_THEME_ASSETS_AND_LIVE_SWITCH_PASS']);

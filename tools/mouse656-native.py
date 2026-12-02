@@ -86,7 +86,7 @@ def fingerprints(source_tree):
                  'desktop/mouse-645-account-smoke.cjs', 'desktop/mouse-645-smoke.cjs', 'desktop/package-lock.json'):
         files.add(source_tree / name)
     return {file.relative_to(source_tree).as_posix(): digest(file) for file in sorted(files)
-            if file.is_file() and file.suffix in ('.py', '.cjs', '.swift', '.json')}
+            if file.is_file() and file.suffix in ('.py', '.cjs', '.swift', '.json', '.ps1')}
 
 
 def inventory(directory):
@@ -160,6 +160,8 @@ def verify_retained(directory, target, arch, candidate, executable_hash, source_
              and wrapper.get('installerBytes') == candidate['size'] and wrapper.get('installerSha256') == candidate['sha256']
              and set(wrapper.get('checks', {})) == WINDOWS_CHECKS, 'complete retained Windows installation gates missing')
         need(wrapper['checks']['installation'].get('executableSha256') == executable_hash, 'Windows install executable binding differs')
+        load('mouse656-display-evidence.py', source_tree).verify(
+            directory, wrapper['checks']['displayPreparation'], Path(source_tree) / 'tools/mouse656-windows-display.ps1')
         for phase, value in wrapper['checks'].items():
             if isinstance(value, dict) and 'exitCode' in value:
                 need(value['exitCode'] == 0, 'retained Windows process failed: ' + phase)

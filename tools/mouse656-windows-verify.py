@@ -853,29 +853,38 @@ def prepare_current_display(env: dict, output: Path) -> dict:
     Both PowerShell invocations retain the workflow's existing overall budget;
     no legacy/native scenario deadline or supported display mode is changed.
     """
-    helper = Path(__file__).with_name("mouse-637-windows-display.ps1").resolve()
-    report = output / "mouse-637-display.json"
+    helper = Path(__file__).with_name("mouse656-windows-display.ps1").resolve()
+    report = output / "mouse-656-display.json"
     if not helper.is_file() or report.exists():
         raise RuntimeError("Current Windows display requires its exact source helper and a fresh receipt")
+    helper_identity = {"name": helper.name, "size": helper.stat().st_size, "sha256": sha256(helper)}
     command = ["pwsh", "-NoProfile", "-File", str(helper), "-OutputPath", str(report)]
     processes = {}
-    for phase, marker in (("prepare", "MOUSE_637_WINDOWS_DISPLAY_PREPARED"),
-                          ("verify", "MOUSE_637_WINDOWS_DISPLAY_PERSISTENCE_PASS")):
+    for phase, marker in (("prepare", "MOUSE_656_WINDOWS_DISPLAY_PREPARED"),
+                          ("verify", "MOUSE_656_WINDOWS_DISPLAY_PERSISTENCE_PASS")):
         args = command if phase == "prepare" else command + ["-Verify"]
-        log = output / ("mouse-637-display-" + phase + ".log")
+        log = output / ("mouse-656-display-" + phase + ".log")
+        utc_started = time.time() * 1000
         process = run_logged(args, env, log, None)
+        process.update(utcStartedAtMs=utc_started, utcFinishedAtMs=time.time() * 1000)
         verify_markers(process.pop("output"), [marker])
         process.update(requiredMarkers=[marker], logSha256=sha256(log))
         processes[phase] = process
         receipt = json.loads(report.read_text(encoding="utf-8-sig"))
         if (receipt.get("ok") is not True or receipt.get("version") != VERSION
-                or receipt.get("platform") != "win32" or receipt.get("pid") != processes["prepare"]["pid"]):
+                or receipt.get("platform") != "win32" or receipt.get("pid") != processes["prepare"]["pid"]
+                or receipt.get("helper") != helper_identity):
             raise RuntimeError("Current Windows display preparation receipt is not from the actual process")
         if phase == "verify" and (receipt.get("processExitVerified") is not True
                 or receipt.get("persistence", {}).get("pid") != process["pid"]
                 or process["pid"] == processes["prepare"]["pid"]):
             raise RuntimeError("Current Windows display was not verified by a distinct exited process")
-    return {"ok": True, "report": report.name, "reportSha256": sha256(report), **processes}
+    result = {"ok": True, "helper": helper_identity, "report": report.name, "reportSha256": sha256(report), **processes}
+    spec = importlib.util.spec_from_file_location('mouse656_display_evidence', Path(__file__).with_name('mouse656-display-evidence.py'))
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    reader.verify(output, result, helper)
+    return result
 
 
 def main(argv=None) -> int:

@@ -260,7 +260,7 @@ jobs:
     - name: Core contracts and desktop56 retained regression tests
       run: |-
         npm test
-        node ../tools/mouse-unit-tests.cjs mouse-port*.test.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs
+        node ../tools/mouse-unit-tests.cjs mouse-port*.test.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs mouse-656-flash-smoke.test.cjs mouse-passwords-ui.test.cjs
         python3 -m unittest discover -s ../tools -p test_mouse655_macos_upgrade.py -v
         node --test ../tools/mouse655-macos-update-button.test.cjs
 
@@ -509,7 +509,7 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         python -m unittest discover -s ../tools -p 'test_mouse645*.py' -v
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        node ../tools/mouse-unit-tests.cjs mouse-account-client.test.cjs mouse-account-keychain.test.cjs mouse-account-ui.test.cjs mouse-profile-context.test.cjs mouse-config-sync.test.cjs mouse-flash-accounts.test.cjs mouse-flash-crypto.test.cjs mouse-flash-files.test.cjs mouse-flash-identity.test.cjs mouse-flash-sidebar.test.cjs mouse-flash-signaling.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs
+        node ../tools/mouse-unit-tests.cjs mouse-account-client.test.cjs mouse-account-keychain.test.cjs mouse-account-ui.test.cjs mouse-profile-context.test.cjs mouse-config-sync.test.cjs mouse-flash-accounts.test.cjs mouse-flash-crypto.test.cjs mouse-flash-files.test.cjs mouse-flash-identity.test.cjs mouse-flash-sidebar.test.cjs mouse-flash-signaling.test.cjs mouse-flash-transfer.test.cjs mouse-flash-window.test.cjs mouse-656-flash-smoke.test.cjs mouse-passwords-ui.test.cjs
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         python ../tools/test_mouse637_upgrade.py
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

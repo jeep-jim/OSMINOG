@@ -15,7 +15,7 @@ function splitSelectors(text){
 function expandIs(selector){
  const match=selector.match(/:is\(([^()]*)\)/);return match?splitSelectors(match[1]).flatMap(part=>expandIs(selector.replace(match[0],part))):[selector];
 }
-function cssScene({theme='dark',version='6.0.46',platform='darwin',overlay=version==='6.0.47'&&platform==='darwin',withoutSidebar=false,withoutGlass=false,changeCSS=(name,css)=>css}={}){
+function cssScene({theme='dark',version='6.0.46',platform='darwin',overlay=(version==='6.0.47'&&platform==='darwin')||(version==='6.0.56'&&['darwin','win32'].includes(platform)),withoutSidebar=false,withoutGlass=false,changeCSS=(name,css)=>css}={}){
  const html={tag:'html',id:'',classes:[],attrs:{'data-theme':theme,'data-platform':platform}},body={tag:'body',id:'',classes:overlay?['settings-overlay-open','sidebar-dimmed']:[],attrs:{},parent:html};
  body.classList={contains:name=>body.classes.includes(name)};
  const workspace={tag:'main',id:'workspace',classes:[],attrs:{},parent:body},settings={tag:'dialog',id:'settings-dialog',classes:[],attrs:{open:''},parent:workspace},toolbar={tag:'header',id:'',classes:['toolbar'],attrs:{},parent:body};
@@ -102,13 +102,14 @@ test('the surface reader rejects absent or malformed installed identities',()=>{
 });
 
 test('Mac47 loaded settings keeps its legible surface with exact theme half-opacity and no blur',()=>{
- for(const theme of ['light','dark']){
-  const scene=cssScene({version:'6.0.47',theme}),value=scene.readback();scene.check();
-  assert.equal(value.platform,'darwin');assert.equal(value.overlay,true);assert.equal(value.settings.backdropFilter,'none');
+ for(const [platform,version]of [['darwin','6.0.47'],['darwin','6.0.56'],['win32','6.0.56']])for(const theme of ['light','dark']){
+  const scene=cssScene({version,platform,theme}),value=scene.readback();scene.check();
+  assert.equal(value.platform,platform);assert.equal(value.overlay,true);assert.equal(value.settings.backdropFilter,'none');
   assert.equal(value.mask.backgroundColor,theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)');
   for(const change of [v=>v.overlay=false,v=>v.settings.backdropFilter='blur(28px)',v=>v.mask.backdropFilter='blur(6px)',v=>v.mask.backgroundColor='rgba(0, 0, 0, 0.14)',v=>v.mask.backgroundColor=theme==='light'?'rgba(0, 0, 0, 0.5)':'rgba(255, 255, 255, 0.5)',v=>v.settings.backgroundColor='rgba(21, 29, 42, 1)',v=>v.settings.backgroundColor=v.toolbar.backgroundColor]){
    const changed=structuredClone(value);change(changed);assert.throws(()=>assertSettingsSurface(changed),{code:'ERR_ASSERTION'});
   }
+  assert.throws(()=>cssScene({version,platform,theme,overlay:false}).check(),{code:'ERR_ASSERTION'});
  }
  assert.throws(()=>cssScene({version:'6.0.47',overlay:false}).check(),{code:'ERR_ASSERTION'});
  for(const platform of ['win32','linux']){

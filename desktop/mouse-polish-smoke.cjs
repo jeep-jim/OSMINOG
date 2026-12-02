@@ -9,12 +9,12 @@ function settingsSurfaceReadback(){
 }
 function assertSettingsSurface(value){
  assert.equal(typeof value.version,'string','The installed version is read from MouseNative');
- if(['6.0.46','6.0.47'].includes(value.version)){
-  if(value.platform==='darwin'&&value.version==='6.0.47'){
-   assert.ok(value.theme==='light'||value.theme==='dark');assert.equal(value.overlay,true,'Mac47 Settings uses the elevated overlay');
-   assert.equal(value.settings.backdropFilter,'none','Mac47 Settings has no backdrop blur');
-   assert.equal(value.mask.backdropFilter,'none','Mac47 Settings does not blur the window');
-   assert.equal(value.mask.backgroundColor,value.theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)','Mac47 Settings uses the exact half-opacity theme shade');
+ if(['6.0.46','6.0.47','6.0.56'].includes(value.version)){
+  if((value.platform==='darwin'&&value.version==='6.0.47')||(['darwin','win32'].includes(value.platform)&&value.version==='6.0.56')){
+   assert.ok(value.theme==='light'||value.theme==='dark');assert.equal(value.overlay,true,'Desktop Settings uses the elevated overlay');
+   assert.equal(value.settings.backdropFilter,'none','Desktop Settings has no backdrop blur');
+   assert.equal(value.mask.backdropFilter,'none','Desktop Settings does not blur the window');
+   assert.equal(value.mask.backgroundColor,value.theme==='light'?'rgba(255, 255, 255, 0.5)':'rgba(0, 0, 0, 0.5)','Desktop Settings uses the exact half-opacity theme shade');
   }else{
    const match=value.settings.backdropFilter.match(/blur\(([0-9.]+)px\)/);
    assert.ok(match&&Number(match[1])>=16,'640 Settings has the actual glass backdrop blur');

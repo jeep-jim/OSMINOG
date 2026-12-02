@@ -22,12 +22,12 @@ test('the retained SVG initialization stays available to the existing Linux rele
 });
 
 test('the retained tab-box oracle requires the actual current Mac or Windows identity',()=>{
- for(const platform of ['darwin','win32'])assert.equal(usesTabBox({platform,version:'6.0.46'}),true);
- for(const identity of [{platform:'darwin',version:'6.0.42'},{platform:'win32',version:'6.0.42'},{platform:'linux',version:'6.0.46'},{platform:'darwin',version:'6.0.460'},null,{}])assert.equal(usesTabBox(identity),false);
+ for(const platform of ['darwin','win32'])for(const version of ['6.0.46','6.0.47','6.0.56'])assert.equal(usesTabBox({platform,version}),true);
+ for(const identity of [{platform:'darwin',version:'6.0.42'},{platform:'win32',version:'6.0.42'},{platform:'linux',version:'6.0.46'},{platform:'linux',version:'6.0.56'},{platform:'darwin',version:'6.0.460'},{platform:'darwin',version:'6.0.560'},{platform:'win32',version:'6.0.56-beta'},null,{}])assert.equal(usesTabBox(identity),false);
 });
 
 function proof(){return{
- paintOwner:'tab-box',platform:'darwin',version:'6.0.46',platformAttribute:'darwin',paneMode:'rounded',viewport:800,tab:'selected',
+ paintOwner:'tab-box',platform:'darwin',version:'6.0.56',platformAttribute:'darwin',paneMode:'rounded',viewport:800,tab:'selected',
  bounds:{x:320,y:4,width:180,height:32,right:500,bottom:36},barBounds:{x:0,y:0,width:800,height:40,right:800,bottom:40},
  fill:'rgb(255, 255, 255)',expectedFill:'rgb(255, 255, 255)',ink:'rgb(27, 38, 56)',expectedInk:'rgb(27, 38, 56)',flowAbsent:true,
  corners:[9,9,9,9],allTabCorners:[[9,9,9,9],[9,9,9,9]],toolbarBorderWidth:0,rimDisplay:'none',rimContent:'none',scroll:580,client:580,burrow:[36,23],plus:14,hit:true

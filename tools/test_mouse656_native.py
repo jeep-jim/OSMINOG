@@ -1,5 +1,6 @@
 """Refusal/invariant tests only. These never claim native installation success."""
 import copy
+from datetime import datetime, timezone
 import hashlib
 import importlib.util
 import io
@@ -20,6 +21,74 @@ def load(name):
 
 
 class Desktop56Refusals(unittest.TestCase):
+    def test_current_windows_display_binds_exact56_helper_and_two_native_processes(self):
+        driver = load('mouse656-windows-verify.py')
+        reader = load('mouse656-display-evidence.py')
+        helper = Path(__file__).with_name('mouse656-windows-display.ps1')
+        native = load('mouse656-native.py')
+        self.assertEqual(native.fingerprints(helper.parent.parent)['tools/' + helper.name], reader.sha(helper))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            report = root / 'mouse-656-display.json'
+            calls = []
+            selected = {'width': 1440, 'height': 900, 'bitDepth': 32, 'frequency': 60, 'flags': 0, 'orientation': 0}
+            actual = {'device': 'owned-test-display', 'mode': selected, 'awareness': 2,
+                      'scaleFactor': 1, 'dpi': 96, 'monitorScalePercent': 100,
+                      'bounds': {'width': 1440, 'height': 900}, 'logicalBounds': {'width': 1440, 'height': 900}}
+            def run(args, env, log, timeout):
+                calls.append(args)
+                self.assertIsNone(timeout)
+                self.assertEqual(Path(args[3]), helper.resolve())
+                phase = 'verify' if '-Verify' in args else 'prepare'
+                pid = 102 if phase == 'verify' else 101
+                marker = 'MOUSE_656_WINDOWS_DISPLAY_' + ('PERSISTENCE_PASS' if phase == 'verify' else 'PREPARED')
+                log.write_text(marker + '\n', encoding='utf-8')
+                stamp = datetime.now(timezone.utc).isoformat()
+                if phase == 'prepare':
+                    receipt = {'schema': 1, 'version': '6.0.56', 'platform': 'win32', 'scope': 'session',
+                               'source': 'User32 advertised display modes', 'minimum': {'width': 1440, 'height': 900},
+                               'helper': {'name': helper.name, 'size': helper.stat().st_size, 'sha256': reader.sha(helper)},
+                               'pid': pid, 'startedAt': stamp, 'ok': True, 'device': actual['device'],
+                               'before': actual, 'selected': selected, 'advertisedModes': [selected], 'after': actual,
+                               'changed': False}
+                else:
+                    receipt = json.loads(report.read_text())
+                    receipt.update(processExitVerified=True, persistence={'pid': pid, 'checkedAt': stamp, 'actual': actual})
+                report.write_text(json.dumps(receipt), encoding='utf-8')
+                return {'pid': pid, 'exitCode': 0, 'startedAtMs': pid, 'finishedAtMs': pid + .5,
+                        'elapsedMs': 1, 'log': log.name, 'output': marker + '\n'}
+            with patch.object(driver, 'run_logged', side_effect=run):
+                record = driver.prepare_current_display({'CI': 'true'}, root)
+            self.assertEqual(len(calls), 2)
+            self.assertNotIn('-Verify', calls[0])
+            self.assertIn('-Verify', calls[1])
+            receipt = reader.verify(root, record, helper)
+            self.assertEqual(receipt['version'], '6.0.56')
+            self.assertFalse((root / 'mouse-637-display.json').exists())
+            mutations = [
+                lambda r, p: r.update(version='6.0.46'),
+                lambda r, p: r['helper'].update(sha256='0' * 64),
+                lambda r, p: p['helper'].update(sha256='0' * 64),
+                lambda r, p: r.update(pid=999),
+                lambda r, p: r['persistence'].update(pid=999),
+                lambda r, p: p['verify'].update(exitCode=1),
+                lambda r, p: r.update(startedAt='2000-01-01T00:00:00Z'),
+                lambda r, p: r['persistence'].update(checkedAt=r['startedAt']),
+                lambda r, p: p['verify'].update(startedAtMs=100),
+                lambda r, p: r.update(processExitVerified=False),
+                lambda r, p: r.update(advertisedModes=[]),
+                lambda r, p: r['persistence']['actual']['logicalBounds'].update(width=1024),
+                lambda r, p: r['persistence']['actual'].update(awareness=0),
+                lambda r, p: r.update(changed=True, configuration={'test': 0, 'applied': 0, 'flags': 1, 'registryUpdated': True}),
+            ]
+            for index, mutate in enumerate(mutations):
+                raw, bound = copy.deepcopy(receipt), copy.deepcopy(record)
+                mutate(raw, bound)
+                report.write_text(json.dumps(raw), encoding='utf-8')
+                bound['reportSha256'] = reader.sha(report)
+                with self.subTest(mutation=index), self.assertRaises(ValueError):
+                    reader.verify(root, bound, helper)
+
     def test_native_diagnostics_preserve_unicode_on_legacy_windows_streams(self):
         helper = load('mouse656-native.py')
         stdout_bytes, stderr_bytes = io.BytesIO(), io.BytesIO()

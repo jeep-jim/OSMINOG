@@ -4,7 +4,8 @@ const {newStartTabReady}=require('./mouse-614-badge-smoke.cjs');
 const {nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(f,label){for(let i=0;i<120;i++){if(await f())return;await sleep(50);}throw Error('Mouse615 timeout: '+label);}
-const searchRemovedForVersion=version=>['6.0.36','6.0.46','6.0.47'].includes(version);
+const searchRemovedForVersion=version=>['6.0.36','6.0.46','6.0.47','6.0.56'].includes(version);
+const hasFlashForVersion=version=>['6.0.46','6.0.47','6.0.56'].includes(version);
 function createPointerTools({js,sendInputEvent,wait=sleep}){
  const point=async selector=>{
   const hit=await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(e)e.scrollIntoView({block:'nearest',inline:'nearest'});return (${nativeHitTarget.toString()})(e);})()`);
@@ -22,7 +23,7 @@ function createPointerTools({js,sendInputEvent,wait=sleep}){
  return{move,click};
 }
 module.exports=async({win,browser})=>{
- const version=await win.webContents.executeJavaScript('MouseNative.version'),tileSearchRemoved=searchRemovedForVersion(version),hasFlash=['6.0.46','6.0.47'].includes(version);
+ const version=await win.webContents.executeJavaScript('MouseNative.version'),tileSearchRemoved=searchRemovedForVersion(version),hasFlash=hasFlashForVersion(version);
  const js=s=>win.webContents.executeJavaScript(s),bounds=win.getBounds(),theme=await js('MouseTest.model.theme'),beforeIds=new Set(browser.state().tabs.map(t=>t.id)),footerCases=[];
  const {move,click}=createPointerTools({js,sendInputEvent:event=>win.webContents.sendInputEvent(event)});
  try{
@@ -68,4 +69,5 @@ module.exports=async({win,browser})=>{
  }
 };
 module.exports.searchRemovedForVersion=searchRemovedForVersion;
+module.exports.hasFlashForVersion=hasFlashForVersion;
 module.exports.createPointerTools=createPointerTools;
