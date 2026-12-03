@@ -45,3 +45,5 @@ Flash: явные grants, encrypted signaling, STUN/directRTC без TURN/file r
 Sync ≤2MiB: сетки/столы/обычные URL/закладки/тема/настройки; без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Credentials до окна, отдельные account profiles; logout — чистый гость. Живые формы сохранять, remote state применять явно/при перезапуске.
 
 [Android57](docs/desktop/2026-12-03-mouse657-android-layout.md): опубликован, source/native/signed55→57 PASS; исходный publisher FAIL сохранён, reconciliation/website PASS. [Public proof](docs/desktop/evidence/mouse657-android-public-downloads.json). Windows56, Linux42 и прежняя история — в [desktop/AGENTS.md](desktop/AGENTS.md)/Git; [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md).
+
+Контроль сайта 03.12 19:15 KRAT: Mac58/Windows56/Linux42 PASS на 18:50; прямой DNS недоступен. [Журнал](docs/website/2026-11-22-mouse-black-launch.md).
