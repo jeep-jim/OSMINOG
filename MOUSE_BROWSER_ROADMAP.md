@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-03.12.2026 KRAT: **только Android57, интерфейс по макету.** Опубликованы Mac56/Windows56/Linux42/Home55;57 ещё не опубликован.
+03.12.2026 KRAT: **Android57 опубликован, native/55→57/public/website PASS.** Полная загрузка подтверждена13:19:43KRAT; Mac56/Windows56/Linux42 сохранены.
 
 ## Постоянные решения
 
@@ -20,23 +20,23 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Android57 — текущее поручение
+## Android57 — опубликован
 
-[Задание57](docs/desktop/2026-12-03-mouse657-android-layout.md): сверху Mouse ID/Флэш/Дом/Порт/Тема, пять комнат, сетка3×4, поиск/очки внизу; MingCute3.1.0. Только Android. Дом — обзор без потери живой формы; поиск из обзора открывает новое окно. Сохранить ID/имена комнат, private boundaries, signer/package/профиль. Branch `mouse/android57-layout`, base22c3bb33; maina5287a10 сверён. Код/тесты/Android57 CI подготовлены; installed/native/public57 пока не подтверждены. Следом exact-source CI, проверка APK, signed55→57 и публичные байты.
+[Задание57](docs/desktop/2026-12-03-mouse657-android-layout.md): центральный макет/MingCute, пять действий, комнаты, сетка3×4, нижний поиск/очки; живые формы сохранены. Source `e4151647`/47038417475 build/native PASS. Publisher `6b0fd3f8`/47044576806: signed/fresh/55→57 PASS, release467312038/feed62f1f0ba; runFAIL на raw-readback. Read-only `507183ad`/47049015479: reconciliation/website PASS. [Public proof57](docs/desktop/evidence/mouse657-android-public-downloads.json):269949425B/SHA256dafd6ed5…03e3d2; прежние failures сохранены. Продуктовая ветка `mouse/android57-layout`, кодe4151647; main обновляется только документами. physical/fullAcceptance=false.
 
 ## Desktop56 — опубликован
 
-[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Flash/Port/desktop parity завершены. Mac первым: source8d8c0421/run46909520628; publisher142f7818/run46929162594; websitebb9f58fb/run46933781040 PASS. Windows sourcec258f519/run46920857398: оба runners/common PASS; publisher4a2124bf/run46934390137 native/publish PASS; websitebf2b88d6/run46948256643 PASS. Физический телефон не проверен.
+[Задание56](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/2026-12-02-mouse656-desktop-parity.md): Flash/Port/desktop parity завершены. Mac первым: source8d8c0421/run46909520628; publisher142f7818/run46929162594; websitebb9f58fb/run46933781040 PASS. Windows sourcec258f519/run46920857398: оба runners/common PASS; publisher4a2124bf/run46934390137 native/publish PASS, website timeout; отдельный websitebf2b88d6/run46948256643 PASS. Физический телефон не проверен.
 
-## Тестовый55 — отзыв после телефона
+## Предыдущий55
 
-[Задание55](docs/desktop/2026-12-01-mouse655-home-feedback.md): компактный стеклянный UI, верх52dp, внизу только Норка, шторка от краёв, исходная голова Mouse, приветствие/язык до браузера; каталог72, реальные RU/EN. Флэш: pipeline, Service, durable checkpoint и новое согласие после process death. Port внутри Home; ПК предпочитает установленный совместимый Home. Взаимный добровольный показ видимых обычных страниц, без управления/скрытых комнат; directRTC до2fps. PWA store по решению владельца позже. Пароли сайтов — пароль MouseID или настоящая системная биометрия, без нового master onboarding; старые vault сохраняются.
+[Задание55](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/2026-12-01-mouse655-home-feedback.md): приветствие/72 языка, RU/EN; Flash Service/checkpoint и новое согласие после process death; встроенный Port. Добровольный показ обычных страниц без управления/скрытых комнат, directRTC до2fps. PWA store позже. Vault — пароль MouseID или настоящая биометрия; прежние данные сохраняются. Компоновку55 заменяет57.
 
-[Android55 опубликован](docs/desktop/evidence/mouse655-android-public-downloads.json): source6ebc2150/run46729571885, publisher598e2d89/run46733434144 SUCCESS. Native/update/profile и public full GET PASS; прежний signer, только Android feed. Flash17файлов3.34MB: protocol4.037с,invite→audit6.349с в AVD, не телефон. С54 один over-install APK; далее Settings. [Mac55 preview](docs/desktop/evidence/mouse655-macos-public-downloads.json): sourceb04f498c/run46718085795, publisher7476ddc7/run46730090964 SUCCESS;52→55 профиль и public GET PASS. Feed52/Windows/Linux сохранены; full/physical acceptance=false.
+[Android55](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/evidence/mouse655-android-public-downloads.json): source6ebc2150/run46729571885, publisher598e2d89/run46733434144 PASS; прежний signer, native/update/profile и полные публичные байты проверены. [Mac55 preview](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/evidence/mouse655-macos-public-downloads.json): sourceb04f498c/run46718085795, publisher7476ddc7/run46730090964 PASS. Это тесты AVD/CI, physical/fullAcceptance=false; прежние пакеты сохраняются.
 
 ## Предыдущие Home54/Port53
 
-[Home54](docs/desktop/2026-12-01-mouse654-android-home.md) и [Port53](docs/desktop/2026-12-01-mouse653-home-android.md): доказательства и ограничения в заданиях; пакеты сохраняются.
+[Home54](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/2026-12-01-mouse654-android-home.md) и [Port53](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/2026-12-01-mouse653-home-android.md): доказательства и ограничения в заданиях; пакеты сохраняются.
 
 ## Предыдущие52–49
 
