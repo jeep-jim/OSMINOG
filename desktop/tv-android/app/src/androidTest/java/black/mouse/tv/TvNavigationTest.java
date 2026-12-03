@@ -2,16 +2,23 @@ package black.mouse.tv;
 
 import static org.junit.Assert.*;
 
+import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Point;
 import android.graphics.Rect;
+import android.hardware.input.InputManager;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.View;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
@@ -27,7 +34,10 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import org.junit.After;
 import org.junit.Before;
@@ -42,6 +52,8 @@ public final class TvNavigationTest {
     private UiDevice device;
     private String packageName;
     private FixtureServer fixture;
+    private Instrumentation.ActivityMonitor activityMonitor;
+    private Activity observedActivity;
 
     @Before public void prepare() throws Exception {
         instrumentation = InstrumentationRegistry.getInstrumentation();
@@ -53,11 +65,15 @@ public final class TvNavigationTest {
         target.getSharedPreferences("mouse_tv_filter", Context.MODE_PRIVATE).edit().clear().commit();
         fixture = new FixtureServer(instrumentation.getContext());
         fixture.start();
+        activityMonitor = instrumentation.addMonitor("black.mouse.tv.MainActivity", null, false);
         launch(null, true);
+        observedActivity = activityMonitor.waitForActivityWithTimeout(15000);
+        assertNotNull("Actual launcher Activity started", observedActivity);
         awaitReady();
     }
 
     @After public void finish() throws Exception {
+        if (activityMonitor != null) instrumentation.removeMonitor(activityMonitor);
         if (fixture != null) fixture.close();
     }
 
@@ -100,7 +116,9 @@ public final class TvNavigationTest {
         device.pressDPadDown(); assertFocused("filter_toggle"); device.pressDPadCenter();
         String offLabel = required("filter_toggle").getText();
         assertTrue(offLabel.contains("off") || offLabel.contains("отключена"));
-        device.pressBack(); screenshot("home-light"); device.pressBack();
+        device.pressBack();
+        assertTrue(device.wait(Until.gone(By.res(packageName, "settings_panel")), 5000));
+        device.waitForIdle(); screenshot("home-light"); device.pressBack();
         assertTrue(device.wait(Until.gone(By.res(packageName, "tv_root")), 5000));
         launch(null, false); awaitReady();
         openSettingsFromHome();
@@ -149,13 +167,19 @@ public final class TvNavigationTest {
         assertEquals(1, fixture.hidClicks.get());
         UiObject2 mouseTarget = device.wait(Until.findObject(By.text("MOUSE_TARGET")), 5000);
         assertNotNull(mouseTarget);
-        point = mouseTarget.getVisibleCenter();
-        sendMouse(MotionEvent.ACTION_HOVER_MOVE, point.x, point.y, 0);
-        sendMouse(MotionEvent.ACTION_DOWN, point.x, point.y, MotionEvent.BUTTON_PRIMARY);
-        sendMouse(MotionEvent.ACTION_UP, point.x, point.y, 0);
-        pageText("MOUSE_CLICKED");
-        await(() -> fixture.mouseClicks.get() > 0, "Physical mouse clicked real page");
-        assertEquals("Native mouse click must not be duplicated", 1, fixture.mouseClicks.get());
+        // Use Android's own virtual-device utility to produce the complete
+        // mouse stream, including actionButton. There is no public SDK setter
+        // for actionButton and no hidden API/policy change is used here.
+        try (KernelMouse mouse = new KernelMouse()) {
+            mouse.moveInto(mouseTarget.getVisibleBounds());
+            screenshot("pointer-before-native-click");
+            mouse.click();
+            try {
+                pageText("MOUSE_CLICKED");
+                await(() -> fixture.mouseClicks.get() > 0, "Physical mouse clicked real page");
+                assertEquals("Native mouse click must not be duplicated", 1, fixture.mouseClicks.get());
+            } finally { screenshot("pointer-native-click-result"); }
+        }
         screenshot("pointer-physical-and-dpad");
         device.pressBack(); assertFocused("tv_address");
         assertFalse(required("tv_pointer").getText().contains("✓"));
@@ -244,6 +268,111 @@ public final class TvNavigationTest {
         try { assertTrue("Android must accept real mouse input", instrumentation.getUiAutomation().injectInputEvent(event, true)); }
         finally { event.recycle(); }
         device.waitForIdle();
+    }
+
+    /** API31 public shell API + AOSP uinput; the production app has no test hooks. */
+    private final class KernelMouse implements AutoCloseable {
+        private static final String NAME = "Mouse TV native test pointer";
+        private final InputManager inputManager = (InputManager) target.getSystemService(Context.INPUT_SERVICE);
+        private final CountDownLatch registered = new CountDownLatch(1);
+        private final AtomicInteger deviceId = new AtomicInteger(-1), moves = new AtomicInteger();
+        private final AtomicReference<Point> lastPoint = new AtomicReference<>();
+        private final AtomicReference<View> observedView = new AtomicReference<>();
+        private ParcelFileDescriptor[] pipes;
+        private OutputStream commands;
+        private InputStream responses;
+        private final InputManager.InputDeviceListener inputListener = new InputManager.InputDeviceListener() {
+            @Override public void onInputDeviceAdded(int id) { checkDevice(id); }
+            @Override public void onInputDeviceChanged(int id) { checkDevice(id); }
+            @Override public void onInputDeviceRemoved(int id) {}
+        };
+
+        KernelMouse() throws Exception {
+            if (Build.VERSION.SDK_INT < 31) throw new AssertionError("Native acceptance requires Android API31 uinput shell API");
+            inputManager.registerInputDeviceListener(inputListener, new Handler(Looper.getMainLooper()));
+            try {
+                instrumentation.runOnMainSync(() -> {
+                    View view = observedActivity.findViewById(black.mouse.tv.R.id.web_content);
+                    assertNotNull("Observe actual WebView input", view);
+                    observedView.set(view);
+                    // Pure observation: returning false keeps the same native
+                    // WebView/Mouse TV event handler and resulting page action.
+                    view.setOnHoverListener((v, event) -> { observe(v, event); return false; });
+                    view.setOnGenericMotionListener((v, event) -> { observe(v, event); return false; });
+                });
+                pipes = instrumentation.getUiAutomation().executeShellCommandRw("uinput -");
+                responses = new ParcelFileDescriptor.AutoCloseInputStream(pipes[0]);
+                commands = new ParcelFileDescriptor.AutoCloseOutputStream(pipes[1]);
+                Thread drain = new Thread(() -> {
+                    try { byte[] bytes = new byte[1024]; while (responses.read(bytes) >= 0) { /* Drain tool output. */ } }
+                    catch (Exception closed) { /* EOF closes the virtual device. */ }
+                }, "mouse-tv-uinput-output"); drain.setDaemon(true); drain.start();
+                send("{\"id\":1,\"command\":\"register\",\"name\":\"" + NAME
+                        + "\",\"vid\":4660,\"pid\":22136,\"bus\":\"usb\",\"configuration\":["
+                        + "{\"type\":100,\"data\":[1,2]},"
+                        + "{\"type\":101,\"data\":[272]},"
+                        + "{\"type\":102,\"data\":[0,1]}]}");
+                assertTrue("Android input stack must register the real virtual mouse", registered.await(15, TimeUnit.SECONDS));
+            } catch (Throwable failed) { close(); throw failed; }
+        }
+
+        private void checkDevice(int id) {
+            InputDevice candidate = InputDevice.getDevice(id);
+            if (candidate != null && NAME.equals(candidate.getName()) && candidate.getVendorId() == 4660
+                    && candidate.getProductId() == 22136 && candidate.supportsSource(InputDevice.SOURCE_MOUSE)) {
+                deviceId.set(id); registered.countDown();
+            }
+        }
+
+        private void observe(View view, MotionEvent event) {
+            if (event.getDeviceId() != deviceId.get() || !event.isFromSource(InputDevice.SOURCE_MOUSE)) return;
+            int[] origin = new int[2]; view.getLocationOnScreen(origin);
+            lastPoint.set(new Point(origin[0] + Math.round(event.getX()), origin[1] + Math.round(event.getY())));
+            moves.incrementAndGet();
+        }
+
+        void moveInto(Rect button) throws Exception {
+            Rect inside = new Rect(button);
+            inside.inset(Math.min(20, button.width() / 4), Math.min(20, button.height() / 4));
+            move(1, 1);
+            await(() -> lastPoint.get() != null, "Receive actual uinput mouse hover in WebView");
+            for (int i = 0; i < 70; i++) {
+                Point current = lastPoint.get();
+                if (inside.contains(current.x, current.y)) return;
+                int dx = Math.max(-35, Math.min(35, Math.round((button.centerX() - current.x) / 3f)));
+                int dy = Math.max(-35, Math.min(35, Math.round((button.centerY() - current.y) / 3f)));
+                int before = moves.get();
+                move(dx, dy);
+                long deadline = SystemClock.uptimeMillis() + 400;
+                while (moves.get() == before && SystemClock.uptimeMillis() < deadline) Thread.sleep(10);
+                assertTrue("Real relative movement must deliver a new mouse event", moves.get() > before);
+            }
+            fail("Mouse pointer did not reach actual button bounds");
+        }
+
+        private void move(int dx, int dy) throws Exception {
+            send("{\"id\":1,\"command\":\"inject\",\"events\":[2,0," + dx + ",2,1," + dy + ",0,0,0]}");
+        }
+
+        void click() throws Exception {
+            send("{\"id\":1,\"command\":\"inject\",\"events\":[1,272,1,0,0,0]}");
+            send("{\"id\":1,\"command\":\"delay\",\"duration\":50}");
+            send("{\"id\":1,\"command\":\"inject\",\"events\":[1,272,0,0,0,0]}");
+        }
+
+        private void send(String json) throws Exception {
+            commands.write((json + "\n").getBytes(StandardCharsets.UTF_8)); commands.flush();
+        }
+
+        @Override public void close() throws Exception {
+            inputManager.unregisterInputDeviceListener(inputListener);
+            instrumentation.runOnMainSync(() -> {
+                View view = observedView.get();
+                if (view != null) { view.setOnHoverListener(null); view.setOnGenericMotionListener(null); }
+            });
+            if (commands != null) commands.close();
+            if (responses != null) responses.close();
+        }
     }
 
     private static final class FixtureServer implements AutoCloseable {

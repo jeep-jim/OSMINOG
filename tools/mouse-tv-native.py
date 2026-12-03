@@ -43,6 +43,8 @@ def main():
     try:
         props = command('adb', 'shell', 'getprop').decode()
         (args.output / 'device-properties.txt').write_text(props)
+        (args.output / 'uinput-environment.txt').write_bytes(
+            command('adb', 'shell', 'ls', '-l', '/system/bin/uinput', '/dev/uinput', check=False))
         assert '[ro.build.characteristics]: [tv]' in props or 'android.hardware.type.television' in command('adb', 'shell', 'pm', 'list', 'features').decode(), 'Real Android TV image required'
         receipt['androidTvImage'] = True
         # TV launcher boot/first-run animations must settle before app input.
