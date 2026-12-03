@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { directionalIndex, isOwnRegistration } = require('../../website/tv/vidaa/check.js');
+const { start, directionalIndex, isOwnRegistration } = require('../../website/tv/vidaa/check.js');
 
 const origin = 'https://mouse.example';
 const scope = origin + '/tv/vidaa/';
@@ -105,4 +105,84 @@ test('diagnostic manifest stays in its own scope and names a test rather than a 
     assert.equal(icon.sizes, width + 'x' + height);
     assert.ok(width === 192 || width === 512);
   }
+});
+
+function diagnosticDocument() {
+  const nodes = new Map();
+  const documentEvents = new Map();
+  const windowEvents = new Map();
+  const store = new Map();
+  function node(id) {
+    if (nodes.has(id)) return nodes.get(id);
+    const attributes = new Map();
+    const handlers = new Map();
+    const result = {
+      id, textContent: '', disabled: false, paused: true, ended: false,
+      setAttribute(name, value) { attributes.set(name, String(value)); },
+      removeAttribute(name) { attributes.delete(name); },
+      hasAttribute(name) { return attributes.has(name); },
+      addEventListener(type, callback) { handlers.set(type, callback); },
+      click() { handlers.get('click')({}); }
+    };
+    if (['policy-notice', 'report-panel', 'video-panel', 'install-button'].includes(id)) attributes.set('hidden', '');
+    nodes.set(id, result);
+    return result;
+  }
+  const doc = {
+    readyState: 'loading', documentElement: node('html'),
+    getElementById: node, querySelectorAll() { return []; },
+    addEventListener(type, callback) { documentEvents.set(type, callback); }
+  };
+  const win = {
+    document: doc, location: { protocol: 'https:', host: 'mouse.example', pathname: '/tv/vidaa/', search: '?lang=en' },
+    navigator: { language: 'en', userAgent: 'Diagnostic unit fixture' },
+    isSecureContext: true, matchMedia() { return { matches: false }; },
+    localStorage: { getItem(key) { return store.has(key) ? store.get(key) : null; }, setItem(key, value) { store.set(key, value); }, removeItem(key) { store.delete(key); } },
+    addEventListener(type, callback) { windowEvents.set(type, callback); }
+  };
+  start(win);
+  return {
+    node, nodes,
+    violation(event) { documentEvents.get('securitypolicyviolation')(event); },
+    ready() { doc.readyState = 'interactive'; documentEvents.get('DOMContentLoaded')(); },
+    report() { if (node('report-panel').hasAttribute('hidden')) node('report-button').click(); return JSON.parse(node('report-output').textContent); }
+  };
+}
+
+test('an early manifest CSP violation survives DOM startup and own request/media blocks remain explicit after API failures', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../../website/tv/vidaa/index.html'), 'utf8');
+  assert.ok(html.indexOf('src="/tv/vidaa/check.js"') < html.indexOf('rel="manifest"'));
+  assert.ok(html.indexOf('src="/tv/vidaa/check.js"') < html.indexOf('</head>'));
+  const page = diagnosticDocument();
+  assert.equal(page.nodes.has('start-button'), false, 'UI must wait until the document is ready');
+  page.violation({ effectiveDirective: 'manifest-src', blockedURI: scope + 'manifest.json', disposition: 'enforce' });
+  page.ready();
+  assert.match(page.node('status-install').textContent, /Manifest blocked by site policy; TV installation support not assessed/);
+  assert.equal(page.node('policy-notice').hasAttribute('hidden'), false);
+  page.violation({ effectiveDirective: 'connect-src', blockedURI: scope + 'probe.txt?check=42', disposition: 'enforce' });
+  page.node('start-button').click(); // API is absent in this fixture; that must not hide the known policy restriction.
+  assert.match(page.node('status-worker').textContent, /Request blocked by site policy; TV support not assessed/);
+  page.violation({ effectiveDirective: 'media-src', blockedURI: scope + 'sample.mp4', disposition: 'enforce' });
+  assert.match(page.node('status-video').textContent, /Video blocked by site policy; TV support not assessed/);
+  page.violation({ effectiveDirective: 'media-src', blockedURI: scope + 'sample.mp4', disposition: 'enforce' });
+  const report = page.report();
+  assert.equal(report.policyBlocks.length, 3, 'repeated events must not grow the report');
+  assert.deepEqual(report.policyBlocks.map(item => item.blockedPath), ['/tv/vidaa/manifest.json', '/tv/vidaa/probe.txt', '/tv/vidaa/sample.mp4']);
+  assert.equal(report.physicalTVModelVerified, false);
+  assert.equal(report.arbitrarySiteAdBlockingTested, false);
+  assert.equal(report.automaticReportUpload, false);
+});
+
+test('report-only, foreign and unrelated CSP violations cannot fabricate an own-asset block; missing enforcement stays uncertain', () => {
+  const page = diagnosticDocument();
+  page.violation({ effectiveDirective: 'media-src', blockedURI: scope + 'sample.mp4', disposition: 'report' });
+  page.violation({ effectiveDirective: 'connect-src', blockedURI: 'https://other.example/tv/vidaa/probe.txt', disposition: 'enforce' });
+  page.violation({ effectiveDirective: 'connect-src', blockedURI: origin + '/different.txt', disposition: 'enforce' });
+  page.violation({ effectiveDirective: 'script-src', blockedURI: scope + 'manifest.json', disposition: 'enforce' });
+  page.violation({ violatedDirective: "default-src 'none'", blockedURI: scope + 'manifest.json' });
+  page.ready();
+  assert.equal(page.node('policy-notice').hasAttribute('hidden'), true);
+  assert.doesNotMatch(page.node('status-install').textContent, /blocked by site policy/);
+  const report = page.report();
+  assert.deepEqual(report.policyBlocks, [{ blockedPath: '/tv/vidaa/manifest.json', directive: 'default-src', capability: 'install', disposition: 'unknown' }]);
 });

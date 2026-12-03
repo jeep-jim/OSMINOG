@@ -103,6 +103,7 @@ with direct.open(origin + '/release.json', timeout=20) as response:
     assert json.load(response) == expected_marker, 'Wrong release marker'
 print('MOUSE_WEBSITE_HTTPS_VERIFIED mouse.black')
 
+tv_policy_headers = []
 def read_public(path, expected_types=None):
     url = origin + path
     with direct.open(url, timeout=20) as response:
@@ -113,6 +114,8 @@ def read_public(path, expected_types=None):
             assert response.headers.get_content_type() == 'text/html', 'Page must be served as HTML'
         if expected_types is not None:
             assert response.headers.get_content_type() in expected_types, 'Wrong MIME type for ' + path
+        if path == '/tv/vidaa/':
+            tv_policy_headers.extend(response.headers.get_all('Content-Security-Policy', []))
         data = response.read(2 * 1024 * 1024 + 1)
         assert len(data) <= 2 * 1024 * 1024, 'Unexpected SEO response size'
     assert b'github.com' not in data.lower() and b'githubusercontent.com' not in data.lower()
@@ -209,6 +212,8 @@ if tv_probe.is_dir():
         assert asset.suffix in probe_types, 'Unexpected TV compatibility asset'
         assert read_public(public_path, probe_types[asset.suffix]) == asset.read_bytes(), 'Wrong TV compatibility asset: ' + relative
     print('MOUSE_TV_COMPATIBILITY_ASSETS_VERIFIED files=' + str(len(probe_files)) + ' physicalTvVerified=false')
+    print('MOUSE_TV_HTTP_POLICY_OBSERVED ' + json.dumps({'contentSecurityPolicy': tv_policy_headers,
+          'runtimeCapabilitiesVerified': False}, separators=(',', ':')))
 catalog = read_public('/downloads.json')
 assert catalog == (built_site / 'downloads.json').read_bytes(), 'Wrong public download catalog served'
 assert json.loads(catalog) == expected_download_catalog, 'Public download catalog does not match independently verified installers'

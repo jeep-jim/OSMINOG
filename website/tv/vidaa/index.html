@@ -8,6 +8,7 @@
   <meta name="description" content="Mouse TV: проверка возможностей браузера телевизора VIDAA. Диагностика, не готовый браузер с блокировкой рекламы.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; worker-src 'self'; child-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Mouse TV · VIDAA</title>
+  <script src="/tv/vidaa/check.js"></script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/tv/vidaa/manifest.json">
   <link rel="stylesheet" href="/tv/vidaa/check.css">
@@ -30,6 +31,7 @@
         <p class="eyebrow" data-i18n="eyebrow">Возможности твоего телевизора</p>
         <h1 id="page-title" data-i18n="title">Проверим VIDAA вместе.</h1>
         <p class="intro-copy" data-i18n="intro">Это проверка совместимости. Mouse TV для VIDAA с блокировкой рекламы пока не выпущен.</p>
+        <p id="policy-notice" class="panel-note" role="status" data-i18n="policyNotice" hidden>Часть проверок заблокирована политикой безопасности сайта. Возможности телевизора по ним ещё не оценены.</p>
       </section>
 
       <div class="layout">
@@ -88,6 +90,5 @@
       <noscript><p class="noscript">Для проверки нужен JavaScript. JavaScript is required to run this compatibility check.</p></noscript>
     </main>
   </div>
-  <script src="/tv/vidaa/check.js"></script>
 </body>
 </html>

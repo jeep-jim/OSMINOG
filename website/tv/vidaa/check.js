@@ -77,7 +77,11 @@
       fullscreenWaiting: 'Нажми «Полный экран»', fullscreenRunning: 'Ждём вход в полный экран…', fullscreenPassed: 'Вход в полный экран подтверждён', fullscreenUnavailable: 'Команда полного экрана недоступна в этом браузере', fullscreenFailed: 'Вход в полный экран не подтверждён',
       installWaiting: 'Приглашение к установке не получено; смотри меню браузера', installAvailable: 'Браузер предложил установку этого теста', installAccepted: 'Установка запрошена; открытие плитки проверь вручную', installDismissed: 'Приглашение закрыто пользователем', installObserved: 'Получено событие установки; проверь открытие плитки', installFailed: 'Приглашение не удалось открыть; проверь меню браузера', standalone: 'Сейчас открыт отдельный режим; плитку проверь вручную',
       cleanupDone: 'Данные теста очищены. Закрой эту страницу. Если добавлял плитку, удали её через меню телевизора.',
-      cleanupPartial: 'Часть очистки не подтверждена. Подробности в отчёте; данные других приложений не изменялись.'
+      cleanupPartial: 'Часть очистки не подтверждена. Подробности в отчёте; данные других приложений не изменялись.',
+      policyNotice: 'Часть проверок заблокирована политикой безопасности сайта. Возможности телевизора по ним ещё не оценены.',
+      workerPolicyBlocked: 'Запрос заблокирован политикой сайта; поддержка на ТВ не оценена',
+      videoPolicyBlocked: 'Видео заблокировано политикой сайта; поддержка на ТВ не оценена',
+      installPolicyBlocked: 'Манифест заблокирован политикой сайта; установка на ТВ не оценена'
     },
     en: {
       eyebrow: 'Your TV’s browser capabilities', title: 'Let’s check VIDAA together.',
@@ -110,11 +114,48 @@
       fullscreenWaiting: 'Press Full screen', fullscreenRunning: 'Waiting to enter full screen…', fullscreenPassed: 'Entering full screen was confirmed', fullscreenUnavailable: 'Full-screen command is unavailable in this browser', fullscreenFailed: 'Entering full screen was not confirmed',
       installWaiting: 'No installation prompt received; check the browser menu', installAvailable: 'Browser offered to install this test', installAccepted: 'Installation requested; check the home tile manually', installDismissed: 'Installation prompt dismissed', installObserved: 'Installation event received; check the home tile', installFailed: 'Could not open installation prompt; check the browser menu', standalone: 'Currently in a separate display mode; check the home tile manually',
       cleanupDone: 'Test data cleared. Close this page. If you added a home tile, remove it through your TV’s menu.',
-      cleanupPartial: 'Some cleanup could not be confirmed. See the report; other apps’ data was left untouched.'
+      cleanupPartial: 'Some cleanup could not be confirmed. See the report; other apps’ data was left untouched.',
+      policyNotice: 'Some checks are blocked by the site’s security policy. The TV’s support for them has not been assessed.',
+      workerPolicyBlocked: 'Request blocked by site policy; TV support not assessed',
+      videoPolicyBlocked: 'Video blocked by site policy; TV support not assessed',
+      installPolicyBlocked: 'Manifest blocked by site policy; TV installation support not assessed'
     }
   };
 
   function start(win) {
+    var doc = win.document;
+    var origin = win.location.protocol + '//' + win.location.host;
+    var policyBlocks = [];
+    var applyPolicyBlock = null;
+    var assets = [
+      { path: BASE + 'probe.txt', directive: 'connect-src', row: 'worker' },
+      { path: BASE + 'sample.mp4', directive: 'media-src', row: 'video' },
+      { path: BASE + 'manifest.json', directive: 'manifest-src', row: 'install' }
+    ];
+    /* This listener is installed in <head>, before the manifest can fail. */
+    doc.addEventListener('securitypolicyviolation', function (event) {
+      if (event.disposition === 'report') return;
+      var directive = String(event.effectiveDirective || event.violatedDirective || '').split(/[\s;]/)[0];
+      var blockedURL = String(event.blockedURI || '').split(/[?#]/)[0];
+      for (var i = 0; i < assets.length; i += 1) {
+        var asset = assets[i];
+        if (blockedURL !== origin + asset.path || (directive !== asset.directive && directive !== 'default-src')) continue;
+        var disposition = event.disposition || 'unknown';
+        for (var j = 0; j < policyBlocks.length; j += 1) {
+          if (policyBlocks[j].blockedPath === asset.path && policyBlocks[j].disposition === disposition) return;
+        }
+        var block = { blockedPath: asset.path, directive: directive, capability: asset.row, disposition: disposition };
+        policyBlocks.push(block);
+        if (applyPolicyBlock) applyPolicyBlock(block);
+        return;
+      }
+    });
+    function ready() { applyPolicyBlock = startUI(win, policyBlocks); }
+    if (doc.readyState === 'loading' || !doc.getElementById('start-button')) doc.addEventListener('DOMContentLoaded', ready);
+    else ready();
+  }
+
+  function startUI(win, policyBlocks) {
     var doc = win.document;
     if (!doc.getElementById('start-button')) return;
     var nav = win.navigator;
@@ -125,6 +166,7 @@
     var language = explicitLanguage ? explicitLanguage[1].toLowerCase() : /^ru/i.test(nav.language || nav.userLanguage || '') ? 'ru' : 'en';
     var theme = 'dark';
     var states = {};
+    var blockedRows = {};
     var deferredInstall = null;
     var reportOpen = false;
     var cleanupKey = '';
@@ -145,6 +187,7 @@
       arbitrarySiteAdBlockingTested: false,
       homeTileLaunchVerified: false,
       automaticReportUpload: false,
+      policyBlocks: policyBlocks,
       environment: {
         userAgent: nav.userAgent || '',
         browserLanguage: nav.language || nav.userLanguage || '',
@@ -178,6 +221,7 @@
       if (reportOpen) el('report-output').textContent = JSON.stringify(report, null, 2);
     }
     function status(id, key, tone, values) {
+      if (blockedRows[id]) { key = id + 'PolicyBlocked'; tone = 'attention'; values = {}; }
       states[id] = { key: key, tone: tone || 'waiting', values: values || {} };
       el('status-' + id).textContent = text(key, values);
       el('row-' + id).setAttribute('data-state', tone || 'waiting');
@@ -531,7 +575,19 @@
       } catch (error) { finishCleanup(false, safeError(error)); }
     });
 
+    function applyPolicyBlock(block) {
+      /* Old browsers may omit disposition; record that event without inferring enforcement. */
+      if (block.disposition === 'enforce') {
+        blockedRows[block.capability] = true;
+        show(el('policy-notice'), true);
+        status(block.capability, block.capability + 'PolicyBlocked', 'attention');
+      }
+      drawReport();
+    }
+
+    for (var pb = 0; pb < policyBlocks.length; pb += 1) applyPolicyBlock(policyBlocks[pb]);
     translate();
+    return applyPolicyBlock;
   }
 
   return { start: start, directionalIndex: directionalIndex, isOwnRegistration: isOwnRegistration };
