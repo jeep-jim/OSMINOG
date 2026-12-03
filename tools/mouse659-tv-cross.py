@@ -49,6 +49,10 @@ class Device:
     def adb(self, *args, timeout=60, check=True, input_bytes=None):
         return run(["adb", "-s", self.serial, *args], timeout=timeout, check=check, input_bytes=input_bytes)
 
+    def power_snapshot(self, timeout):
+        return subprocess.run(["adb", "-s", self.serial, "shell", "dumpsys", "power"],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+
     def remote_dir(self, nonce):
         assert re.fullmatch(r"[a-f0-9]{32}", nonce), "Exact fixture nonce required"
         return f"files/tv-cross/{nonce}"
@@ -124,6 +128,59 @@ def wait_state(device, nonce, phases, process, timeout):
     raise TimeoutError("Timed out waiting for installed phase: " + ",".join(phases))
 
 
+def is_phone_asleep(power):
+    # AOSP API35 PowerManagerService.dumpInternal exposes these global fields.
+    # Dozing, a pending transition, or an app-side noninteractive flag is not
+    # sufficient evidence that the independent host observed final sleep.
+    power = power.replace("\r\n", "\n")
+    fields = {"mWakefulness": "Asleep", "mWakefulnessChanging": "false",
+              "mHalInteractiveModeEnabled": "false"}
+    if len(re.findall(r"(?m)^POWER MANAGER \(dumpsys power\)[ \t]*$", power)) != 1:
+        return False
+    if len(re.findall(r"(?m)^Power Manager State:[ \t]*$", power)) != 1:
+        return False
+    sections = re.findall(r"(?ms)^Power Manager State:[ \t]*\r?\n(.*?)^Settings and Configuration:[ \t]*\r?$", power)
+    return (len(sections) == 1
+            and all(re.findall(r"(?m)^[ \t]+" + re.escape(key) + r"=([^\r\n]+?)[ \t]*$", sections[0]) == [value]
+                    for key, value in fields.items()))
+
+
+def wait_phone_asleep(device, output, process, timeout=15):
+    """Preserve every actual host readback, then await a strict final state."""
+    assert 0 < timeout <= 15
+    started = time.monotonic()
+    deadline = started + timeout
+    folder = output / "power-polls"
+    folder.mkdir()
+    samples = 0
+    while time.monotonic() < deadline:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        try:
+            result = device.power_snapshot(timeout=min(3, remaining))
+            raw, complete = result.stdout, result.returncode == 0
+        except subprocess.TimeoutExpired as error:
+            raw, complete = error.stdout or b"", False
+        samples += 1
+        sample = folder / f"{samples:03d}.txt"
+        sample.write_bytes(raw)
+        # Keep the last readback even on failure. No assertion may discard the
+        # raw evidence needed to distinguish state transition from bad output.
+        (output / "phone-screen-off-power.txt").write_bytes(raw)
+        assert len(raw) <= 4 * 1024**2, "Unexpectedly large host power dump"
+        observed_at = time.monotonic()
+        if complete and observed_at <= deadline and is_phone_asleep(raw.decode(errors="replace")):
+            return {"samples": samples, "elapsedMillis": int((observed_at - started) * 1000),
+                    "finalSample": sample.relative_to(output).as_posix()}
+        if process.poll() is not None:
+            raise RuntimeError("Installed phone test ended before independent final-sleep readback")
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            time.sleep(min(.25, remaining))
+    raise TimeoutError("ADB power readback did not confirm final Asleep, completed transition and noninteractive HAL within 15 seconds")
+
+
 def put_private(device, remote, value, temporary, json_value=False):
     path = temporary / (secrets.token_hex(8) + ".private")
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -163,11 +220,27 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     assert re.fullmatch(r"[a-f0-9]{40}", args.source)
+    harness_source = os.environ.get("GITHUB_SHA", "")
+    assert re.fullmatch(r"[a-f0-9]{40}", harness_source), "Exact harness source required"
+    harness_root = Path(__file__).resolve().parents[1]
+    assert run(["git", "-C", harness_root, "rev-parse", "HEAD"]).decode().strip() == harness_source, "Executed harness checkout differs from its workflow source"
+    product_root = Path(os.environ["MOUSE_TV_PRODUCT_ROOT"]).resolve()
+    assert run(["git", "-C", product_root, "rev-parse", "HEAD"]).decode().strip() == args.source, "Artifact fetcher checkout differs from the APK source"
+    provenance = {}
+    for field, root, source, relative in (
+            ("workflowSha256", harness_root, harness_source, ".github/workflows/mouse-tv-cross59.yml"),
+            ("runnerSha256", harness_root, harness_source, "tools/mouse659-tv-cross.py"),
+            ("fetcherSha256", product_root, args.source, "tools/mouse659-tv-cross-fetch.py")):
+        path = root / relative
+        assert path.is_file() and not path.is_symlink(), "An actual checked-out executable file is required"
+        assert path.read_bytes() == run(["git", "-C", root, "show", source + ":" + relative]), "Executed host file differs from its pinned commit"
+        provenance[field] = digest(path)
     assert args.phone_serial != args.tv_serial
     args.output.mkdir(parents=True, exist_ok=True)
     nonce = secrets.token_hex(16)
     phone, tv = Device(args.phone_serial, PHONE_PACKAGE), Device(args.tv_serial, TV_PACKAGE)
-    receipt = {"schema": "mouse659-tv101-cross/v1", "source": args.source, "run": os.environ.get("GITHUB_RUN_ID"),
+    receipt = {"schema": "mouse659-tv101-cross/v1", "source": args.source, "harnessSource": harness_source,
+               **provenance, "run": os.environ.get("GITHUB_RUN_ID"),
                "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"), "passed": False, "physicalPhoneVerified": False,
                "physicalTvVerified": False, "twoInstalledApps": False, "testTransport": "two AVDs via explicit host TCP forward"}
     if args.artifact_receipt:
@@ -211,9 +284,7 @@ def main():
             phone_stream = phone_log.open("wb"); streams.append(phone_stream); phone_process = phone.start_test(PHONE_TEST, nonce, phone_stream); processes.append(phone_process)
             phone_off = wait_state(phone, nonce, {"screen-off"}, phone_process, 180)
             assert phone_off.get("proof", {}).get("phoneDisplayOff") is True and phone_off["proof"]["phonePowerInteractive"] is False
-            power = phone.adb("shell", "dumpsys", "power").decode()
-            assert re.search(r"mWakefulness=Asleep|mInteractive=false", power), "ADB power readback must independently confirm phone display off"
-            (args.output / "phone-screen-off-power.txt").write_text(power)
+            receipt["phonePowerReadback"] = wait_phone_asleep(phone, args.output, phone_process)
             receipt["phoneDisplayOffVerified"] = True
             put_private(tv, tv.remote_dir(nonce) + "/phone-off.marker", nonce, temporary)
             continued = wait_state(tv, nonce, {"continued"}, tv_process, 45)

@@ -1,30 +1,16 @@
-name: Mouse59 and TV1.0.1 — two installed apps and phone screen off
+name: Mouse59 frozen apps — independent phone screen-off acceptance
 on:
   push:
-    branches: [mouse/port59-tv-only]
+    branches: [mouse/tv-cross59-harness]
     paths:
-      - desktop/**
-      - tools/mouse659-tv-cross*.py
+      - tools/mouse659-tv-cross.py
       - .github/workflows/mouse-tv-cross59.yml
-  workflow_dispatch:
-    inputs:
-      source_sha:
-        description: Exact source SHA shared by both successful APK builds
-        required: true
-        type: string
-      phone_run:
-        description: Mouse Android59 workflow run with successful source build
-        required: true
-        type: string
-      tv_run:
-        description: Mouse TV1.0.1 workflow run with successful source build
-        required: true
-        type: string
+  workflow_dispatch: {}
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: mouse59-tv-cross-${{ inputs.source_sha || github.sha }}
+  group: mouse59-tv-cross-harness-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   cross:
@@ -32,13 +18,20 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 55
     env:
-      SOURCE_SHA: ${{ inputs.source_sha || github.sha }}
-      PHONE_RUN: ${{ inputs.phone_run }}
-      TV_RUN: ${{ inputs.tv_run }}
+      SOURCE_SHA: cc2efb02238df2defbcd6026e08217778c69f17d
+      PHONE_RUN: '47138006097'
+      TV_RUN: '47138006087'
+      MOUSE_TV_PRODUCT_ROOT: ${{ github.workspace }}/product
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_sha || github.sha }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check out the immutable product and original artifact fetcher
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: product
           persist-credentials: false
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
@@ -47,13 +40,11 @@ jobs:
       - name: Expose the installed Android platform tools
         run: echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Fetch only exact successful source-build artifacts
+        working-directory: product
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          args=(--source "$SOURCE_SHA" --output "$RUNNER_TEMP/mouse-cross-apks")
-          if [ -n "$PHONE_RUN" ]; then args+=(--phone-run "$PHONE_RUN"); fi
-          if [ -n "$TV_RUN" ]; then args+=(--tv-run "$TV_RUN"); fi
-          python3 -B tools/mouse659-tv-cross-fetch.py "${args[@]}"
+          python3 -B tools/mouse659-tv-cross-fetch.py --source "$SOURCE_SHA" --phone-run "$PHONE_RUN" --tv-run "$TV_RUN" --output "$RUNNER_TEMP/mouse-cross-apks"
       - name: Enable two emulator instances
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
