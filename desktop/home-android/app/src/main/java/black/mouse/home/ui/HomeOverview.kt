@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package black.mouse.home.ui
 
+import android.view.accessibility.AccessibilityEvent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,6 +10,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +59,9 @@ import black.mouse.home.R
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.isActive
 
 /** Owner's center reference: five tools, rooms, twelve window slots, bottom search. */
 @Composable internal fun HomeHeader(activity: MainActivity, overview: Boolean, open: (HomePanel) -> Unit) {
@@ -155,6 +161,30 @@ import black.mouse.home.model.HomeWindow
 
 @Composable internal fun HomeOverview(activity: MainActivity, onAdd: () -> Unit, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
+    val gridState = rememberLazyGridState()
+    val host = LocalView.current
+    LaunchedEffect(gridState, host) {
+        var announcedPosition: Pair<Int, Int>? = null
+        snapshotFlow { Triple(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset, gridState.isScrollInProgress) }
+            .filter { !it.third }
+            .collect { (index, offset, _) ->
+                val position = index to offset
+                if (announcedPosition != null && announcedPosition != position) {
+                    // The lazy grid can paint its new rows while Android services retain
+                    // the previous virtual children. Announce the actual settled subtree,
+                    // after placement, without altering nodes, focus or the scroll itself.
+                    host.post {
+                        if (isActive && host.isAttachedToWindow && host.isShown && host.hasWindowFocus() &&
+                            !gridState.isScrollInProgress && gridState.firstVisibleItemIndex == index &&
+                            gridState.firstVisibleItemScrollOffset == offset) {
+                            host.parent?.notifySubtreeAccessibilityStateChanged(
+                                host, host, AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE)
+                        }
+                    }
+                }
+                announcedPosition = position
+            }
+    }
     // A new/empty document is represented by the add slot, never a fake website tile.
     val windows = s.visibleWindows.filter { it.url != HomeUrls.START }
     val slots = maxOf(12, ((windows.size + 1 + 2) / 3) * 3)
@@ -167,7 +197,7 @@ import black.mouse.home.model.HomeWindow
         val gap = 10.dp
         val tileWidth = (maxWidth - gap * 2) / 3
         val tileHeight = ((maxHeight - gap * 3) / 4).coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * 1.50f)
-        LazyVerticalGrid(columns = GridCells.Fixed(3), modifier = Modifier.fillMaxSize(),
+        LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState, modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
             items(slots, key = { index -> if (index == 0) "add" else windows.getOrNull(index - 1)?.id ?: "empty_$index" }) { index ->
                 val window = windows.getOrNull(index - 1)

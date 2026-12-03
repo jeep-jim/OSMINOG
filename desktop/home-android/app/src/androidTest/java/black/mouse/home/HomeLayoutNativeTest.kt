@@ -1,8 +1,10 @@
 package black.mouse.home
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
+import android.view.accessibility.AccessibilityManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -93,13 +95,20 @@ class HomeLayoutNativeTest {
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
     }
+    private fun accessibilityDiagnostics(record: JSONObject): JSONObject {
+        val manager = context.getSystemService(AccessibilityManager::class.java)
+        return record.put("accessibilityEnabled", manager?.isEnabled ?: JSONObject.NULL)
+            .put("enabledAccessibilityServiceCount", manager?.getEnabledAccessibilityServiceList(
+                AccessibilityServiceInfo.FEEDBACK_ALL_MASK)?.size ?: JSONObject.NULL)
+            .put("touchExplorationEnabled", manager?.isTouchExplorationEnabled ?: JSONObject.NULL)
+    }
     private fun captureFailure(name: String, failure: Throwable) {
         // Capture before fixture cleanup changes the selected profile or Android configuration.
         runCatching {
             val record = onMain {
                 val live = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                     .filterIsInstance<MainActivity>().singleOrNull()
-                JSONObject().put("fixture", true).put("beforeCleanup", true)
+                accessibilityDiagnostics(JSONObject()).put("fixture", true).put("beforeCleanup", true)
                     .put("failure", failure.javaClass.name).put("message", failure.message)
                     .put("resumedHome", live != null)
                     .put("trackedActivityDestroyed", if (::activity.isInitialized) activity.isDestroyed else JSONObject.NULL)
@@ -193,7 +202,8 @@ class HomeLayoutNativeTest {
         assertTrue("Incognito must preserve a 48dp touch target", glasses.width() >= 48f * density - 2 && glasses.height() >= 48f * density - 2)
         val search = node("home_address").visibleBounds
         assertTrue("The editable search must be to the right of the glasses", search.left >= glasses.right && address.contains(search))
-        return JSONObject().put("header", bounds(header)).put("rooms", bounds(rooms)).put("grid", bounds(grid))
+        return onMain { accessibilityDiagnostics(JSONObject()) }
+            .put("header", bounds(header)).put("rooms", bounds(rooms)).put("grid", bounds(grid))
             .put("address", bounds(address)).put("glasses", bounds(glasses)).put("density", density)
             .put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight)
             .put("headerControls", JSONArray(actions.map { (tag, rect) -> JSONObject().put("tag", tag).put("bounds", bounds(rect)) }))

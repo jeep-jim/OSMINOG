@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import android.os.SystemClock
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -127,6 +129,20 @@ class HomeUpdateNativeTest {
         assertEquals("en", persisted.getString("language"))
         assertTrue(prefs.getBoolean("welcomeComplete", false))
 
+        // The retained address editor can still own focus after fixture windows
+        // are added. Use its real close control before opening the top menu;
+        // the reference UI deliberately hides that header while Android IME is up.
+        device.waitForIdle(1000)
+        device.findObject(By.res("home_close_search"))?.click()
+        eventually("Closing the visible search must dismiss IME and expose the actual Settings entry") {
+            var imeDismissed = false
+            instrumentation.runOnMainSync {
+                imeDismissed = ViewCompat.getRootWindowInsets(activity.window.decorView)
+                    ?.isVisible(WindowInsetsCompat.Type.ime()) == false
+            }
+            imeDismissed && !device.hasObject(By.res("home_address").focused(true)) &&
+                device.hasObject(By.res("home_menu"))
+        }
         HomeNativeNavigation.action(device, "home_menu").click()
         HomeNativeNavigation.action(device, "home_settings").click()
         visible("update_check").click()

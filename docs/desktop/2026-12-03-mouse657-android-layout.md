@@ -38,7 +38,7 @@ Only the Android feed may advance. The existing Windows/Mac/Linux feeds and old 
 
 ## Current checkpoint
 
-The actual57 APK compiles and the installed reference layout passes, but the first full native run fails two groups. **No signed57 release or public57 download has been verified.** The next step is a new exact-source run with the corrections below; publication stays closed.
+The actual57 APK compiles; the reference layout, live forms, rooms/private transitions, popup and process restart now pass. The fourth run still fails the narrow-grid accessibility lookup and updater preparation. **No signed57 release or public57 download has been verified.** A new exact-source run must verify the corrections below; publication stays closed.
 
 ### First source attempt: retained Flash provenance
 
@@ -69,3 +69,17 @@ The retained-form test passed its Home and room round trips but could not locate
 The popup failure shows the new Gecko host painted and bound to its session but unfocused, while the bottom address editor unexpectedly owns focus and the IME. The new host now receives a single posted focus handoff after layout, guarded by exact active session/view, attached/visible/window-focus state and absence of the overview. Existing-page address editing does not execute this handoff. The popup accessibility assertion remains enabled. The focus contract was read in the exact Gecko161.0.20261118180411 source JAR from Mozilla:898711 bytes, SHA-256 `1bce143ea2e4283993369f7876ab694f063fdf7be744d6099d0070fac9c4b072`.
 
 The narrow fixture's unconditional cleanup Back could close an empty Home, then mask the original failure with a configuration timeout and use a disposed Activity for profile restoration. It now explicitly finishes the Activity before changing size/density/font, verifies actual device settings, and launches a real new Activity. Cleanup restores exact original settings, profile and windows through the live Activity, retaining any primary failure. The three layout tests and successful proof schemas stay unchanged.
+
+### Fourth source attempt: transitions pass; narrow accessibility and updater preparation
+
+Source `4e31cb64bbd86dbb47a3124d0d4249469a19c7da`, run [47028706851/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47028706851): build143987955395 passed. Native143990252284 passed the reference and retained-form/room/private layout tests, all6 ordinary Home tests including the real popup, and normal-window/theme process restart. Credentials, web files, Port, icons, sharing, update policy and all Flash groups also passed. Overall native still failed `layout` and `update-button`, so this source cannot publish.
+
+Unsigned artifact15682334733:268497868 bytes, SHA-256 `1c98b800cd86f7757b3cf6134813cc6694a5b8d6e56afaa80a6e845a075bdf7b`; APK269931869 bytes, SHA-256 `15f3a148259ac3214495576a274e1672e191c4df343f0062ddb0513883575666`. Native artifact15684110454:8624105 bytes, SHA-256 `9517b19694859a3a7b90d2a97f97257ef47d8906d3f9f57d3f9c3f0c29ebcf1c`; all178 members checked.
+
+The new pre-cleanup narrow evidence establishes actual720×1280 pixels,320dpi,font1.3 and the correct retained profile. Its PNG shows the last complete row at y790..1016 (226px high), but XML still lists the initial slots0..8 and no slot11. Four rows require `4×226 + 3×20 = 964px`; the viewport is688px and the actual scroll is276px, exactly matching the PNG. This is an outdated accessibility traversal after a successful physical scroll, not an unreachable row.
+
+The exact Compose BOM2026.09.00 selects UI1.12.1. Its official source JAR SHA-256 is `8ddde80690da97cd840c6f8f59c608701f9e42c245f12f0eabc1434db57e0273`. `onLayoutChange` invalidates the provider's geometry, while the notification enablement predicate deliberately excludes a UiAutomator-only consumer with no enabled accessibility services. This is a source-supported compatibility mechanism; the next evidence records the actual enabled-service count, manager and touch-exploration state. No TalkBack failure is claimed.
+
+The grid now announces a real subtree change through the public View parent API once after scrolling settles at a different position. The callback is guarded by the current coroutine, attached/visible/focused host and unchanged settled position. It changes neither geometry nor scroll nor focus. The same strict native slot/bounds and independent PNG/XML checks remain; the test does not clear its accessibility cache or manufacture nodes.
+
+Updater preparation was still in `idle`: its failure PNG/XML shows a focused retained address editor, native keyboard, visible close-search control and intentionally hidden header. The fixture now clicks that actual close control, then requires IME=false, unfocused address and the visible menu before continuing its unchanged Settings/check/download/system-install route. Candidate657→658 identity, signature and preservation gates remain enabled.
