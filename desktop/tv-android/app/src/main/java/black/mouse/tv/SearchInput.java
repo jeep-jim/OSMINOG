@@ -3,7 +3,7 @@ package black.mouse.tv;
 import java.net.IDN;
 import java.net.URI;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.Locale;
 
 /** Resolves ordinary search text without accepting executable or local schemes. */
@@ -51,6 +51,15 @@ public final class SearchInput {
                     throw new IllegalArgumentException("Invalid host");
                 }
                 String ascii = IDN.toASCII(authority, IDN.USE_STD3_ASCII_RULES);
+                String original = Normalizer.normalize(authority, Normalizer.Form.NFC);
+                String roundTrip = Normalizer.normalize(IDN.toUnicode(ascii), Normalizer.Form.NFC);
+                // Android's java.net.IDN uses legacy IDNA mappings. A lossy
+                // mapping such as faß.de -> fass.de navigates a different site.
+                // Accept only a reversible host; explicit ASCII punycode can
+                // still be entered and is passed to WebView unchanged.
+                if (!original.equalsIgnoreCase(roundTrip)) {
+                    throw new IllegalArgumentException("Host cannot be normalized without changing its identity");
+                }
                 uri = new URI(scheme.toLowerCase(Locale.ROOT) + "://" + ascii
                         + (uri.getRawPath() == null ? "" : uri.getRawPath())
                         + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery())

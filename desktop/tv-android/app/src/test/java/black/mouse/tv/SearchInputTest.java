@@ -22,4 +22,13 @@ public final class SearchInputTest {
             catch (IllegalArgumentException expected) { /* refused */ }
         }
     }
+    @Test public void lossyIdnaMappingsCannotNavigateToAnotherSite() {
+        for (String value : new String[]{"https://faß.de/watch", "faß.de", "https://ab\u200dc.com/"}) {
+            try { SearchInput.resolve(value); fail("Lossy host accepted: " + value); }
+            catch (IllegalArgumentException expected) { /* no navigation */ }
+        }
+        assertEquals("https://fass.de/", SearchInput.resolve("https://fass.de/"));
+        assertEquals("https://xn--fa-hia.de/", SearchInput.resolve("https://xn--fa-hia.de/"));
+        assertEquals(SearchInput.resolve("https://éxample.com/"), SearchInput.resolve("https://e\u0301xample.com/"));
+    }
 }

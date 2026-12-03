@@ -23,7 +23,7 @@ public class RuleMatcherTest {
     private static final String AD = "https://ads.example.test/banner.png";
 
     private static PublicSuffixes suffixes() throws IOException {
-        return PublicSuffixes.read(new StringReader(Files.readString(asset("public-suffixes.txt"), StandardCharsets.UTF_8)));
+        return PublicSuffixes.read(new StringReader(new String(Files.readAllBytes(asset("public-suffixes.txt")), StandardCharsets.UTF_8)));
     }
 
     private static RuleMatcher matcher(String... lists) throws IOException {
@@ -204,6 +204,17 @@ public class RuleMatcherTest {
         equal("unknown", RequestTypes.infer(Map.of("Accept", "application/json")));
     }
 
+    @Test public void lossyLegacyIdnNormalizationCannotShareASiteExemption() throws Exception {
+        equal("xn--bcher-kva.example", RuleMatcher.normalizedHost("https://bücher.example/path"));
+        equal("xn--fa-hia.de", RuleMatcher.normalizedHost("https://xn--fa-hia.de/"));
+        equal("", RuleMatcher.normalizedHost("https://faß.de/"));
+        FilterPolicy policy = new FilterPolicy(matcher("||ads.example.test^"), true, Set.of("fass.de"));
+        yes(policy.isSiteExempt("https://fass.de/"));
+        no(policy.isSiteExempt("https://faß.de/"));
+        no(policy.isSiteExempt("https://xn--fa-hia.de/"));
+        yes(policy.shouldBlock(AD, "https://faß.de/", "image", false));
+    }
+
     @Test public void immutableMatcherAndSettingsRemainSafeAcrossRequestWorkers() throws Exception {
         RuleMatcher engine = matcher("||ads.example.test^\n@@||ads.example.test/allowed/\npublisher.example##.ad-box");
         FilterPolicy policy = new FilterPolicy(engine, true, Collections.emptySet());
@@ -236,8 +247,8 @@ public class RuleMatcherTest {
     @Test public void actualBundledRulesBlockLocalFixtureAndHonorRealListException() throws Exception {
         long start = System.nanoTime();
         RuleMatcher engine = RuleMatcher.compile(suffixes(), Arrays.asList(
-                Files.readString(asset("easylist.txt"), StandardCharsets.UTF_8),
-                Files.readString(asset("ruadlist.txt"), StandardCharsets.UTF_8)));
+                new String(Files.readAllBytes(asset("easylist.txt")), StandardCharsets.UTF_8),
+                new String(Files.readAllBytes(asset("ruadlist.txt")), StandardCharsets.UTF_8)));
         yes(engine.blockingRuleCount > 10000);
         String page = "http://127.0.0.1:8123/test.html";
         String blocked = "http://127.0.0.1:8123/ads/!rotator/mouse-tv-test.png";

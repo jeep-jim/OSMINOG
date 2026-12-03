@@ -85,6 +85,9 @@ or invalid page context must be an empty string; do not reuse a previous site's
 exemption during navigation. Invalid/opaque, credential-bearing, overlong and
 non-HTTP(S) request URLs are allowed. Host normalization uses Java IDN and strict
 DNS syntax rather than claiming complete WHATWG URL equivalence.
+Lossy Unicode IDN round-trips are rejected so Java's older IDN mapping cannot
+merge a modern Unicode hostname with a different site's exemption; ordinary
+ASCII punycode hostnames are supported.
 
 WebView supplies no trustworthy full frame-initiator chain to this adapter.
 Domain/party conditions therefore use the top page and can differ for cross-site

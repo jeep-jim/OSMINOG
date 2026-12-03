@@ -3,6 +3,7 @@ package black.mouse.tv.filter;
 import java.net.IDN;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.Locale;
 
 /** Strict HTTP(S) URL view. Invalid, opaque and credential-bearing URLs fail open. */
@@ -85,7 +86,13 @@ final class FilterUrl {
         try {
             String host = raw.toLowerCase(Locale.ROOT);
             if (host.endsWith(".")) host = host.substring(0, host.length() - 1);
-            host = IDN.toASCII(host, IDN.USE_STD3_ASCII_RULES).toLowerCase(Locale.ROOT);
+            String original = Normalizer.normalize(host, Normalizer.Form.NFC);
+            host = IDN.toASCII(original, IDN.USE_STD3_ASCII_RULES).toLowerCase(Locale.ROOT);
+            // Java's IDNA2003 can map distinct modern browser hosts (e.g. ß -> ss)
+            // together. Do not let a site's exemption cross such a mapping.
+            boolean nonAscii = false;
+            for (int i = 0; i < original.length(); i++) if (original.charAt(i) > 127) { nonAscii = true; break; }
+            if (nonAscii && !original.equals(Normalizer.normalize(IDN.toUnicode(host).toLowerCase(Locale.ROOT), Normalizer.Form.NFC))) return "";
             if (host.isEmpty() || host.length() > 253) return "";
             String[] labels = host.split("\\.", -1);
             for (String label : labels) {
