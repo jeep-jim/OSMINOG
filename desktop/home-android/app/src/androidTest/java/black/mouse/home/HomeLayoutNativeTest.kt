@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -112,6 +113,68 @@ class HomeLayoutNativeTest {
         val rendered = committed.await(5, TimeUnit.SECONDS)
         if (!rendered) onMain { if (observer.isAlive) observer.unregisterFrameCommitCallback(callback) }
         assertTrue("The actual foreground frame must commit before its device screenshot", rendered)
+    }
+    private fun assertFreshPrivateOverview(ordinaryWindowId: String) {
+        instrumentation.waitForIdleSync()
+        awaitCommittedFrame()
+        val rows = mutableListOf<JSONObject>()
+        val errors = JSONArray()
+        val started = SystemClock.elapsedRealtime()
+        val observation = JSONObject().put("schema", "mouse-home58-private-boundary/v1")
+            .put("fixture", true).put("physicalPhoneVerified", false).put("frameCommitted", true)
+            .put("cacheCleared", false).put("ordinaryWindowId", ordinaryWindowId).put("startedElapsedMs", started)
+        var visited = 0
+        fun inspect(node: AccessibilityNodeInfo, depth: Int) {
+            try {
+                // Read this one committed boundary. An incomplete tree is a
+                // failure, never an excuse to retry until a normal tile goes away.
+                check(++visited <= 512 && depth <= 64 && SystemClock.elapsedRealtime() - started <= 10000) {
+                    "native-tree-limit"
+                }
+                if (!node.refresh()) { errors.put("native-node-refresh-failed"); return }
+                val nativeBounds = Rect().also(node::getBoundsInScreen)
+                val row = JSONObject().put("package", node.packageName?.toString() ?: "")
+                    .put("tag", node.viewIdResourceName ?: "").put("class", node.className?.toString() ?: "")
+                    .put("text", node.text?.toString() ?: "").put("description", node.contentDescription?.toString() ?: "")
+                    .put("visible", node.isVisibleToUser).put("enabled", node.isEnabled)
+                    .put("bounds", bounds(nativeBounds))
+                rows.add(row)
+                if (depth == 0) {
+                    val window = node.window
+                    try {
+                        observation.put("root", row).put("windowType", window?.type ?: JSONObject.NULL)
+                            .put("windowActive", window?.isActive == true)
+                    } finally { window?.recycle() }
+                }
+                repeat(node.childCount) { index ->
+                    val child = node.getChild(index)
+                    if (child == null) errors.put("native-child-missing") else inspect(child, depth + 1)
+                }
+            } finally { node.recycle() }
+        }
+        try {
+            val root = instrumentation.uiAutomation.rootInActiveWindow
+            if (root == null) errors.put("active-root-missing") else inspect(root, 0)
+        } catch (error: Exception) {
+            errors.put(error.javaClass.simpleName + ":" + error.message)
+        }
+        observation.put("nodes", JSONArray(rows)).put("errors", errors)
+            .put("finishedElapsedMs", SystemClock.elapsedRealtime())
+        File(evidence, "home58-private-boundary.json").writeText(observation.toString(2))
+        assertEquals("The committed private boundary requires a complete refreshed native tree: $errors", 0, errors.length())
+        val root = observation.getJSONObject("root")
+        assertEquals(context.packageName, root.getString("package"))
+        assertTrue("The private overview must own the visible active application window",
+            root.getBoolean("visible") && observation.getBoolean("windowActive") &&
+                observation.getInt("windowType") == AccessibilityWindowInfo.TYPE_APPLICATION)
+        val appRows = rows.filter { it.getString("package") == context.packageName }
+        val caption = onMain { activity.home.text("Окна инкогнито", "Incognito windows") }
+        assertTrue("The committed native UI must show the private workspace caption",
+            appRows.any { it.getBoolean("visible") && it.getString("text") == caption })
+        assertTrue("The committed private overview must expose its actual grid",
+            appRows.any { it.getBoolean("visible") && it.getString("tag") == "home_grid" })
+        assertFalse("A normal page tile must not exist in the refreshed private subtree",
+            appRows.any { it.getString("tag") == "home_grid_window_$ordinaryWindowId" })
     }
     private fun assertGridTargetsInsideViewport() {
         val grid = node("home_grid")
@@ -344,6 +407,7 @@ class HomeLayoutNativeTest {
             click("home_private_toggle")
             eventually("Purple glasses must switch to a private workspace") { onMain { activity.home.privateMode } }
             assertEquals("Entering incognito must not mutate ordinary rooms or windows", ordinary, windows())
+            assertFreshPrivateOverview(window.id)
             assertFalse("A normal page tile must not leak into the private grid", device.hasObject(By.res("home_grid_window_${window.id}")))
             val privateId = onMain { requireNotNull(activity.home.current).id }
             click("home_private_toggle")

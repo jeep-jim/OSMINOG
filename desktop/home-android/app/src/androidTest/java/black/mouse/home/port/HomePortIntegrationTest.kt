@@ -2,6 +2,7 @@ package black.mouse.home.port
 
 import android.Manifest
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
@@ -38,6 +39,7 @@ import org.json.JSONObject
 import java.io.File
 import java.net.ServerSocket
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /** Actual integrated Activities, native owner consent and preserved browser state. */
 @RunWith(AndroidJUnit4::class)
@@ -46,6 +48,7 @@ class HomePortIntegrationTest {
     private val context = instrumentation.targetContext
     private val device = UiDevice.getInstance(instrumentation)
     private lateinit var browser: MainActivity
+    private var launcherResolution = JSONObject()
 
     @Before fun openBrowser() {
         context.stopService(Intent(context, PortService::class.java))
@@ -186,6 +189,7 @@ class HomePortIntegrationTest {
         val name = "port-mouse-launcher-observation-failure"
         val data = JSONObject().put("schema", "mouse-home58-port-launcher-observation/v1").put("fixture", true)
             .put("physicalPhoneVerified", false).put("stage", stage).put("expectedPackage", expected)
+            .put("homeResolution", launcherResolution)
             .put("activeWindow", observed).put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight)
         val errors = JSONArray()
         File(directory, "$name.json").writeText(data.toString(2))
@@ -218,11 +222,53 @@ class HomePortIntegrationTest {
         assertTrue("$stage must show the resolved package $expected in the visible active application window: $observed", ready)
     }
 
+    private fun resolvedHomePackage(): String {
+        // Resolve the independent system HOME intent, not the package of the
+        // observed window. The instrumentation PackageManager disagreed with
+        // the actual HOME resolver on API 35; retain both readbacks as evidence.
+        val command = "cmd package resolve-activity --brief --user current -a android.intent.action.MAIN -c android.intent.category.HOME"
+        launcherResolution = JSONObject().put("command", command)
+            .put("instrumentationPackage", instrumentation.context.packageName)
+            .put("targetPackage", context.packageName)
+        runCatching { device.launcherPackageName }
+            .onSuccess { launcherResolution.put("packageManagerPackage", it) }
+            .onFailure { launcherResolution.put("packageManagerError", it.javaClass.simpleName) }
+        val executor = Executors.newSingleThreadExecutor { action ->
+            Thread(action, "mouse-home-resolution").apply { isDaemon = true }
+        }
+        val request = executor.submit<String> { device.executeShellCommand(command) }
+        try {
+            val raw = request.get(10, TimeUnit.SECONDS)
+            launcherResolution.put("raw", raw)
+            val lines = raw.lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
+            val componentLines = lines.filter { '/' in it }
+            val name = componentLines.singleOrNull()
+            val component = name?.let(ComponentName::unflattenFromString)
+            val packagePattern = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
+            val classPattern = Regex("[A-Za-z_][A-Za-z0-9_$]*(\\.[A-Za-z_][A-Za-z0-9_$]*)+")
+            val metadataPattern = Regex("priority=-?\\d+ preferredOrder=-?\\d+ match=0x[0-9a-fA-F]+ specificIndex=-?\\d+ isDefault=(true|false)")
+            check(component != null && packagePattern.matches(component.packageName) &&
+                classPattern.matches(component.className) && lines.size <= 2 &&
+                lines.all { it == name || metadataPattern.matches(it) }) {
+                "The system HOME resolver must return exactly one valid component: $raw"
+            }
+            launcherResolution.put("component", component.flattenToString()).put("package", component.packageName)
+            return component.packageName
+        } catch (error: Exception) {
+            launcherResolution.put("error", error.javaClass.simpleName).put("message", error.message ?: "")
+            launcherObservationFailure("home-resolution", "unresolved", activeWindowObservation())
+            throw AssertionError("The independent system HOME package could not be resolved", error)
+        } finally {
+            request.cancel(true)
+            executor.shutdownNow()
+        }
+    }
+
     private fun launcherEvidence() {
         assertEquals("Mouse", context.applicationInfo.loadLabel(context.packageManager).toString())
-        // The test manifest declares HOME package visibility. A package node
-        // alone is insufficient: Launcher3 also owns the separate taskbar.
-        val launcher = device.launcherPackageName
+        // A package node alone is insufficient: Launcher3 also owns the
+        // separate taskbar. The foreground must match independent resolution.
+        val launcher = resolvedHomePackage()
         device.pressHome()
         awaitNativeForeground(launcher, "after-home")
         val selector = By.pkg(launcher).text("Mouse")
@@ -248,6 +294,7 @@ class HomePortIntegrationTest {
         File(directory, "port-mouse-launcher.json").writeText(JSONObject()
             .put("schema", "mouse-home58-port-launcher/v1").put("fixture", true).put("physicalPhoneVerified", false)
             .put("versionCode", BuildConfig.VERSION_CODE).put("package", context.packageName).put("applicationLabel", "Mouse")
+            .put("homeResolution", launcherResolution)
             .put("launcherPackage", launcher).put("iconBounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
             .put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight).put("launchedPackage", launched).toString(2))
     }
