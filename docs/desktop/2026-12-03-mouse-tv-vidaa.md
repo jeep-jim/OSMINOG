@@ -89,7 +89,7 @@ Service worker регистрируется только кнопкой, с то
 - Первый локальный Python-прогон выявил прежнее строгое ограничение 73 HTML-страниц. Теперь разрешены ровно прежние 73 landing-страницы и одна именованная диагностика; её `noindex`, same-origin assets, отсутствие ложного download и запрет неизвестных страниц проверяются отдельно. Sitemap остаётся 72 URL. Старые gates не отключены.
 - Независимое ревью исправило D-pad-прокрутку отчёта, таймаут повторного fullscreen и обратные ссылки на `/#downloads`.
 
-Точные source SHA, CI/deploy receipts и наблюдения в браузере будут добавлены после публикации. Локальные тесты и доступность URL сами по себе не изменяют статусы физической приёмки выше. Проверка чужого origin, реальная фильтрация, DRM и массовая установка остаются отдельными будущими gates.
+Точные source SHA, CI/deploy receipts и наблюдения в браузере приведены ниже. Локальные тесты и доступность URL сами по себе не изменяют статусы физической приёмки выше. Проверка чужого origin, реальная фильтрация, DRM и массовая установка остаются отдельными будущими gates.
 
 ## Первая публикация и обнаруженный HTTP CSP blocker
 
@@ -107,7 +107,22 @@ Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'
 
 После обнаружения добавлен ранний обработчик `securitypolicyviolation`, до загрузки manifest. Только подтверждённые enforced-нарушения для трёх собственных ресурсов показывают отдельную причину «заблокировано политикой сайта; поддержка ТВ не оценена» и записываются в `policyBlocks`. Report-only/чужие события игнорируются; неизвестный disposition не считается доказанным запретом. Live verifier дополнительно записывает реальные CSP headers с `runtimeCapabilitiesVerified=false`.
 
-Повторные локальные проверки: **102 Python + 37 Node PASS**; в том числе 7 тестов подготовщика политики и 8 диагностики. Source/CI второго изменения и браузерный readback будут закреплены после публикации.
+Повторные локальные проверки: **102 Python + 37 Node PASS**; в том числе 7 тестов подготовщика политики и 8 диагностики.
+
+### Публикация диагностики запретов и проверка интерфейса
+
+Source **`e239d4666b9d2522183fb9bad169485f7bac414c`**, website [run 47121590887](https://github.com/jeep-jim/OSMINOG/actions/runs/47121590887) — **SUCCESS**. Deployment `73de936741e7e132a14e56cbf7a4fee96cbae6d3`. Artifact `15731306685`, 3 174 байта, SHA256 `01b4feace0dc8e4dca9b5ecaf3e5ea9d42860be09d7f0cdf7b57ffa384b4b3a9` скачан, полностью проверен и распакован. В receipt присутствуют прежние точные пять installer hashes, девять diagnostic assets/MIME, 72 языка sitemap и фактический HTTP CSP. `runtimeCapabilitiesVerified=false` сохранён.
+
+CUA Chrome156/Linux после этой публикации:
+
+- Нажатие Down с исходного фокуса выбирает «Начать проверку»; Enter запускает её. Отчёт фиксирует `↓`, `OK`, но не приписывает события физическому пульту.
+- Движение и нажатие мыши получены. Датчик движения пульта не подтверждён.
+- Смена тёмной/светлой темы и RU/EN работает; URL переключается между `?lang=ru` и `?lang=en`. После перезагрузки светлая тема сохраняется, счётчик открытий увеличивается с 2 до 3.
+- Ранний обработчик действительно получает enforced `media-src` и `manifest-src`; после «Начать проверку» — `connect-src`. Все три строки показывают запрет политикой сайта, а не несовместимость ТВ.
+- В отчёте worker имеет собственные scope/controller, но `ownRequestIntercepted=false`; видео `greatestTime=0`, `timeProgressionObserved=false`; install prompt и установка не наблюдались. Fullscreen в этом прогоне не проверялся.
+- `physicalTVModelVerified=false`, `arbitrarySiteAdBlockingTested=false`, `homeTileLaunchVerified=false`, `automaticReportUpload=false`.
+
+Этот прогон подтверждает UI и корректную диагностику текущего серверного запрета. Он не доказывает выполнение заблокированных операций после будущего изменения CSP и не заменяет проверку на Hisense. [Структурированные наблюдения desktop](evidence/mouse-tv-vidaa-desktop-observations.json).
 
 ## Подготовленная узкая настройка HTTP policy — НЕ ПРИМЕНЕНА
 
@@ -119,9 +134,34 @@ python3 infra/website/prepare-tv-policy.py \
   --output /path/to/new-mouse.black-vidaa-candidate.conf
 ```
 
-Отдельный workflow `mouse-tv-vidaa-policy-review.yml` предназначен только для чтения `/etc/nginx/conf.d/mouse.black.conf` существующим пользователем `osminog` и подготовки candidate на CI runner. Он не пишет файлы на сервере, не запускает root/sudo, не reload-ит nginx; в artifact сохраняет только diff и hashes/receipt, не полную конфигурацию. Его фактический результат будет записан после запуска.
+Отдельный workflow `mouse-tv-vidaa-policy-review.yml` предназначен только для чтения `/etc/nginx/conf.d/mouse.black.conf` существующим пользователем `osminog` и подготовки candidate на CI runner. Он не пишет файлы на сервере, не запускает root/sudo, не reload-ит nginx; в artifact сохраняет только diff и hashes/receipt, не полную конфигурацию.
+
+История отказов подготовщика сохранена:
+
+1. Source `e239d4666b9d2522183fb9bad169485f7bac414c`, [run 47121590840](https://github.com/jeep-jim/OSMINOG/actions/runs/47121590840), job `144306780038`: **FAILURE**, локальные 7/7 PASS, SSH-чтение выполнено, конфигурация не совпала с исходным bootstrap-only шаблоном. Candidate не принят, artifact пропущен.
+2. Source `a8bcf04f1371beb9f45dcd3245fa1eb400a4e9be`, [run 47123015762](https://github.com/jeep-jim/OSMINOG/actions/runs/47123015762), job `144311759244`: **FAILURE**, 9/9 PASS. Допуск точного ранее проверенного download-metrics варианта не объяснил действующую конфигурацию; отказ не отключён.
+3. Source `d7287da1d7f2bebe21345d6c05941a3b63624434`, [run 47123374935](https://github.com/jeep-jim/OSMINOG/actions/runs/47123374935), job `144313049843`: **FAILURE** того же transform, но добавленная безопасная диагностика вывела только имена директив и hashes, без аргументов конфигурации. Фактический source SHA256 — `dc44dda90944a804d7e5e12eefb54f884018cd6df514b6b3374df044cd9d9870`, точное совпадение с [записанной активацией сервисов Mouse 6.0.45](2026-11-28-mouse645-https-activation.md). Download-metrics marker отсутствует; до трёх server blocks присутствуют две `limit_req_zone` и одна `limit_conn_zone`.
+
+Во всех трёх случаях системный конфигурационный файл только читался; ни nginx, ни его политика не менялись.
+
+### Фактический candidate проверен, применение ожидает разрешения
+
+Source **`48e42034efa0ff12af3e029e7ee6c21b24b4b6ba`** распознаёт точный service-вариант из `infra/mouse-services/configure-https.py`, сохраняя его лимиты и маршруты целиком. Чистая функция прежнего установщика используется только в тестовом fixture; CLI подготовщика не импортирует и не выполняет административный модуль. Сгенерированный fixture размером 3 569 байт имеет тот же полный SHA256, что реально прочитанный vhost. Комбинации непроверенных вариантов, неизвестные маршруты и изменённые лимиты отклоняются. **11/11** целевых тестов PASS.
+
+Read-only [run 47123908403](https://github.com/jeep-jim/OSMINOG/actions/runs/47123908403) — **SUCCESS**. Artifact `15729164019`, 1 008 байт, SHA256 `2d95d7acec1605f1825312eea86c2a5d815c4fe4afbc2383dc689cb1ce4b3fee` скачан и полностью проверен. [Точный diff](evidence/mouse-tv-policy.diff) добавляет 9 строк, ничего не удаляет. [Receipt](evidence/mouse-tv-policy-review.json) фиксирует:
+
+- Исходный vhost SHA256: `dc44dda90944a804d7e5e12eefb54f884018cd6df514b6b3374df044cd9d9870`.
+- Candidate SHA256: `d7b7e10c34cb78d9717aacb8ef852d6fe71e94a2b751c2f4c38a3b15a6c9fdc4`.
+- Удалённый пользователь `osminog`; прочитан ровно `/etc/nginx/conf.d/mouse.black.conf`; `remoteFilesWritten=[]`.
+- `configurationApplied=false`, `nginxReloaded=false`, `effectiveNginxValidationPerformed=false`.
+
+Отдельная штатная публикация source `a8bcf04f1371beb9f45dcd3245fa1eb400a4e9be`, [website run 47123015627](https://github.com/jeep-jim/OSMINOG/actions/runs/47123015627) — **SUCCESS**. Deployment `daa0e9266c31d7fa9559f7e94d2f04f1ca9a9672`. Artifact `15730534715`, 3 171 байт, SHA256 `eeae49cc7b079825b7d7120a74307747fb89b6e56542b87f76a7f87846e6dadb` скачан и проверен. Эта публикация и подготовка candidate не применяют системный HTTP policy.
+
+Финальный website [run 47123908044](https://github.com/jeep-jim/OSMINOG/actions/runs/47123908044) для source `48e42034efa0ff12af3e029e7ee6c21b24b4b6ba` — **SUCCESS**, validate job `144314950585`, website job `144315521816`. **106 Python + 37 Node PASS**; deployment `b94790c0476bfc51bed57a9f13a8be9a1a608723`. Artifact `15732321705`, 3 171 байт, SHA256 `d29276c56d31d65c3615fb394253a644f33362eb5bbb775d02e64dac22d70e40` скачан, полностью проверен и распакован. Каталог всех пяти установщиков полностью совпадает с предыдущим по содержимому JSON; full-download hashes, HEAD/Range, девять diagnostic assets/MIME и следующий timer подтверждены. Фактический CSP всё ещё прежний. [Постоянная копия deployment receipts](evidence/mouse-tv-vidaa-deployment.json).
 
 Действующий `AGENTS.md` ограничивает постоянную работу пользователем `osminog` и закрывает прежние разовые административные исключения. Поэтому применение системной конфигурации требует нового конкретного разрешения владельца/администратора. Перед применением нужно сверить текущий source SHA256, посмотреть diff, проверить candidate в полной конфигурации nginx, подготовить возврат прежнего собственного файла и только затем выполнить разрешённое обновление. Политика сервера пока **не менялась**; доступы, DNS и другие проекты не затрагивались.
+
+Административный канал не считается существующим только по наличию исторического скрипта. Read-only просмотр записи активации 28.11 и связанных Mouse workflows подтверждает завершённость того исключения; текущие собственные workflows работают только как `osminog`. Прежняя административная транзакция закреплена на другом исходном hash и не является установщиком этого CSP. Само новое согласие не создаёт технический доступ: для применения нужен администратор или отдельно согласованный собственный административный канал. Старый межпроектный механизм не восстанавливался.
 
 ## Первичные источники
 

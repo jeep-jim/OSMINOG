@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "sourceCommit": "48e42034efa0ff12af3e029e7ee6c21b24b4b6ba",
+  "sourceSha256": "dc44dda90944a804d7e5e12eefb54f884018cd6df514b6b3374df044cd9d9870",
+  "candidateSha256": "d7b7e10c34cb78d9717aacb8ef852d6fe71e94a2b751c2f4c38a3b15a6c9fdc4",
+  "changeRequired": true,
+  "remoteUser": "osminog",
+  "remoteFilesRead": [
+    "/etc/nginx/conf.d/mouse.black.conf"
+  ],
+  "remoteFilesWritten": [],
+  "configurationApplied": false,
+  "nginxReloaded": false,
+  "effectiveNginxValidationPerformed": false
+}

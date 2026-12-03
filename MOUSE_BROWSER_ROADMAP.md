@@ -32,7 +32,7 @@ Flash: явные grants, encrypted signaling, STUN/directRTC без TURN/file r
 
 [Android TV1](docs/desktop/2026-12-03-mouse-tv.md): `black.mouse.tv`1.0.0, Android8+, source7b6d5cb4, native/signed5/5, release/feed/site PASS; publisher upload FAIL сохранён, reconciliation SUCCESS.
 
-[VIDAA](docs/desktop/2026-12-03-mouse-tv-vidaa.md): 55E7NQ/U7. Выбор ОС и `/tv/vidaa/` опубликованы. CSP блокирует видео/PWA; admin-патч готов, не применён. Store/SDK, PWA и физический ТВ/аэропульт не приняты; fullAcceptance=false.
+[VIDAA](docs/desktop/2026-12-03-mouse-tv-vidaa.md): 55E7NQ/U7, source48e42034. Выбор ОС/диагностика опубликованы. CSP-патч сверён, ждёт admin-разрешения. Store/SDK, PWA, ТВ/аэропульт не приняты; fullAcceptance=false.
 
 ## Следующие задачи — PENDING, после58
 

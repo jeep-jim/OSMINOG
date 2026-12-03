@@ -1,0 +1,12 @@
+--- mouse.black.conf
++++ mouse.black.vidaa-candidate.conf
+@@ -79,0 +80,9 @@
++    # BEGIN Mouse TV VIDAA compatibility policy v1
++    location ^~ /tv/vidaa/ {
++        try_files $uri $uri/ =404;
++        add_header Cache-Control "no-cache" always;
++        add_header X-Content-Type-Options nosniff always;
++        add_header Referrer-Policy no-referrer always;
++        add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://mouse.black/tv/vidaa/probe.txt; media-src https://mouse.black/tv/vidaa/sample.mp4; manifest-src https://mouse.black/tv/vidaa/manifest.json; worker-src https://mouse.black/tv/vidaa/sw.js; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
++    }
++    # END Mouse TV VIDAA compatibility policy v1
