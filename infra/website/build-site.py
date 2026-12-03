@@ -274,12 +274,23 @@ def render(source, language, catalog, downloads):
     if television:
         aria_template = catalog['messages'][code]['macLabel'].replace('Mac', 'Android TV / Google TV') + ' · Mouse TV {version}'
         aria = aria_template.replace('{version}', television['version'])
-        television_html = ('<div class="download-option mouse-tv-download"><a class="download" data-tv-download="androidTv" href="' +
+        tv_language = 'ru' if code == 'ru' else 'en'
+        platform_label = 'Выбрать платформу' if code == 'ru' else 'Choose platform'
+        compatibility_label = 'Проверка совместимости' if code == 'ru' else 'Compatibility check'
+        television_icon = '<svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 22h8M12 18v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+        television_html = ('<div class="download-option mouse-tv-download"><details class="tv-platform-picker">' +
+                           '<summary class="download">' + television_icon +
+                           '<span class="download-copy"><span class="download-name">Mouse TV</span><span class="download-meta">' +
+                           platform_label + '</span></span></summary><div class="tv-platform-options">' +
+                           '<div class="tv-platform-android"><a class="download" data-tv-download="androidTv" href="' +
                            television['url'] + '" download="' + television['filename'] + '" aria-label="' + escape(aria, quote=True) +
                            '" data-tv-aria-template="' + escape(aria_template, quote=True) +
-                           '"><svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 22h8M12 18v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+                           '">' + television_icon +
                            '<span class="download-copy"><span class="download-name">Mouse TV</span><span class="download-meta">Android TV / Google TV · APK</span></span></a>' +
-                           '<div class="download-fineprint"><span data-tv-version dir="ltr">v' + television['version'] + '</span></div></div>')
+                           '<div class="download-fineprint"><span data-tv-version dir="ltr">v' + television['version'] + '</span></div></div>' +
+                           '<a class="download" data-tv-platform="vidaa" href="/tv/vidaa/?lang=' + tv_language + '">' + television_icon +
+                           '<span class="download-copy"><span class="download-name">VIDAA</span><span class="download-meta">' +
+                           compatibility_label + '</span></span></a></div></details></div>')
     result = result.replace('<!-- MOUSE_TV_DOWNLOAD -->', television_html)
     for item in public['files']:
         # Rewrite only the corresponding platform anchor, keeping icons/layout intact.
@@ -322,7 +333,7 @@ def build(output, downloads=None, catalog=None):
     source = (SOURCE / 'index.html').read_text()
     files = []
     for path in sorted(SOURCE.rglob('*')):
-        if not path.is_file() or path.name in {'index.html', 'i18n.js', 'seo-i18n.json', 'showcase-i18n.json', 'features-i18n.json', 'manifest-i18n.json', 'workspace-demo-i18n.json'}:
+        if not path.is_file() or (path.parent == SOURCE and path.name in {'index.html', 'i18n.js', 'seo-i18n.json', 'showcase-i18n.json', 'features-i18n.json', 'manifest-i18n.json', 'workspace-demo-i18n.json'}):
             continue
         assert not path.is_symlink(), 'No symlink assets'
         relative = path.relative_to(SOURCE)
@@ -357,7 +368,8 @@ def build(output, downloads=None, catalog=None):
     files.extend(['sitemap.xml', 'robots.txt'])
     # Keep build bookkeeping outside the public package.
     state.write_text(json.dumps(files))
-    print(f'MOUSE_SEO_BUILD languages={len(catalog["languages"])} html=73 files={len(files)}')
+    html_count = sum(relative.endswith('.html') for relative in files)
+    print(f'MOUSE_SEO_BUILD languages={len(catalog["languages"])} html={html_count} files={len(files)}')
 
 
 if __name__ == '__main__':

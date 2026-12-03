@@ -103,7 +103,7 @@ with direct.open(origin + '/release.json', timeout=20) as response:
     assert json.load(response) == expected_marker, 'Wrong release marker'
 print('MOUSE_WEBSITE_HTTPS_VERIFIED mouse.black')
 
-def read_public(path):
+def read_public(path, expected_types=None):
     url = origin + path
     with direct.open(url, timeout=20) as response:
         assert response.status == 200 and response.url == url, 'Canonical SEO URL must return 200 directly'
@@ -111,6 +111,8 @@ def read_public(path):
         assert not re.search(r'\b(?:noindex|none)\b', robot_directives), 'SEO URL must remain indexable'
         if path.endswith('/'):
             assert response.headers.get_content_type() == 'text/html', 'Page must be served as HTML'
+        if expected_types is not None:
+            assert response.headers.get_content_type() in expected_types, 'Wrong MIME type for ' + path
         data = response.read(2 * 1024 * 1024 + 1)
         assert len(data) <= 2 * 1024 * 1024, 'Unexpected SEO response size'
     assert b'github.com' not in data.lower() and b'githubusercontent.com' not in data.lower()
@@ -193,6 +195,20 @@ for language, direction in (('ru', 'ltr'), ('en', 'ltr'), ('ar', 'rtl')):
     assert set(page.alternates.values()) - {origin + '/'} == set(locations), 'Hreflang and sitemap differ'
     print('MOUSE_SEO_HTML_VERIFIED ' + language)
 print('MOUSE_SEO_DISCOVERY_VERIFIED sitemap=72 hreflang=73')
+tv_probe = built_site / 'tv/vidaa'
+if tv_probe.is_dir():
+    probe_types = {'.html': {'text/html'}, '.css': {'text/css'},
+                   '.js': {'application/javascript', 'text/javascript'},
+                   '.json': {'application/json', 'application/manifest+json'},
+                   '.png': {'image/png'}, '.txt': {'text/plain'}, '.mp4': {'video/mp4'}}
+    probe_files = sorted(path for path in tv_probe.rglob('*') if path.is_file())
+    assert 5 <= len(probe_files) <= 16 and (tv_probe / 'index.html') in probe_files, 'Incomplete TV compatibility page'
+    for asset in probe_files:
+        relative = asset.relative_to(built_site).as_posix()
+        public_path = '/tv/vidaa/' if asset == tv_probe / 'index.html' else '/' + relative
+        assert asset.suffix in probe_types, 'Unexpected TV compatibility asset'
+        assert read_public(public_path, probe_types[asset.suffix]) == asset.read_bytes(), 'Wrong TV compatibility asset: ' + relative
+    print('MOUSE_TV_COMPATIBILITY_ASSETS_VERIFIED files=' + str(len(probe_files)) + ' physicalTvVerified=false')
 catalog = read_public('/downloads.json')
 assert catalog == (built_site / 'downloads.json').read_bytes(), 'Wrong public download catalog served'
 assert json.loads(catalog) == expected_download_catalog, 'Public download catalog does not match independently verified installers'

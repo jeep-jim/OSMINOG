@@ -28,9 +28,11 @@ Mac58 открывает Wi-Fi/USB/«Через Mouse». Wi-Fi ADB требуе�
 
 Flash: явные grants, encrypted signaling, STUN/directRTC без TURN/file relay, streaming/resume, лимит100000000000B; приём требует hard links. Некоторые NAT/firewall не соединятся. В58 bounded polling/codec/stage timings при прежних wire/window4/fsync/hash/resume. Ускорение пользовательского3МБ файла не измерено; WAN-гарантии нет. Скрытие панели не завершает сессию; private/account guard сохраняется.
 
-## Mouse TV1 — опубликован
+## Mouse TV
 
-[Задание/доказательства](docs/desktop/2026-12-03-mouse-tv.md): `black.mouse.tv`1.0.0, Android TV/Google TV (Android8+), поиск, RU/EN, темы, фильтры, HID-курсор. Source7b6d5cb4/47092555674 native5/5; signed5/5, release/feed/site PASS. Publisher5acf7bf4/47093653354 FAIL только upload отчёта; read-only435b9f95/47097509480 SUCCESS. Hisense/аэропульт физически не проверены; fullAcceptance=false.
+[Android TV1](docs/desktop/2026-12-03-mouse-tv.md): `black.mouse.tv`1.0.0, Android8+, source7b6d5cb4, native/signed5/5, release/feed/site PASS. Publisher upload FAIL сохранён; read-only reconciliation SUCCESS.
+
+[VIDAA](docs/desktop/2026-12-03-mouse-tv-vidaa.md): Hisense55E7NQ — U7. Выбор платформы и `/tv/vidaa/` реализованы; Store/SDK и PWA ещё не приняты. Физический ТВ/аэропульт не проверены; fullAcceptance=false.
 
 ## Следующие задачи — PENDING, после58
 

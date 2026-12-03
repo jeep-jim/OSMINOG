@@ -49,7 +49,33 @@ class RendererTests(unittest.TestCase):
                 builder.build(directory, downloads=manifest, catalog=self.catalog)
                 result = seo.Verifier(directory, downloads=manifest, catalog=self.catalog).run()
         self.assertEqual(result, 0)
-        self.assertEqual(len(list(directory.rglob('*.html'))), 73)
+        self.assertEqual(len(list(directory.rglob('*.html'))), 74)
+        self.assertEqual(len(list(directory.glob('*/index.html'))), 72)
+        self.assertTrue((directory / 'tv/vidaa/index.html').is_file())
+
+    def test_diagnostic_exception_retains_noindex_same_origin_and_exact_page_inventory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'site'
+            self.render(output, self.baseline)
+            path = output / 'tv/vidaa/index.html'
+            original = path.read_text()
+            for changed, expected in (
+                (original.replace('content="noindex"', 'content="index"'), 'explicitly noindex'),
+                (original.replace('</body>', '<script src="https://invalid.example/probe.js"></script></body>'), 'same-origin'),
+                (original.replace('href="/#downloads"', 'href="/#downloads" download="fake.apk"', 1), 'impersonate an installer'),
+            ):
+                with self.subTest(expected=expected):
+                    path.write_text(changed)
+                    verifier = seo.Verifier(output, downloads=self.baseline, catalog=self.catalog)
+                    with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                        self.assertEqual(verifier.run(), 1)
+                    self.assertTrue(any(expected in error for error in verifier.errors))
+            path.write_text(original)
+            (output / 'unreviewed.html').write_text(original)
+            verifier = seo.Verifier(output, downloads=self.baseline, catalog=self.catalog)
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(verifier.run(), 1)
+            self.assertTrue(any('unreviewed.html' in error for error in verifier.errors))
 
     def test_complete_upgrade_replaces_every_published_version(self):
         manifest = self.candidate(['6.0.37'] * 3)

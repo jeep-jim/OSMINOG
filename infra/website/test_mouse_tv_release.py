@@ -137,14 +137,39 @@ class MouseTvReleaseTests(unittest.TestCase):
                     html = page.read_text()
                     document = seo.Document(html)
                     links = [node for node in document.tags('a') if node.attrs.get('data-tv-download') == 'androidTv']
+                    pickers = [node for node in document.tags('details') if node.attrs.get('class') == 'tv-platform-picker']
+                    vidaa_links = [node for node in document.tags('a') if node.attrs.get('data-tv-platform') == 'vidaa']
                     self.assertEqual(len(links), int(present), page)
+                    self.assertEqual(len(pickers), int(present), page)
+                    self.assertEqual(len(vidaa_links), int(present), page)
                     self.assertIn('platform-icon android-icon', html)
                     if present:
+                        language = document.tags('html')[0].attrs['lang']
+                        russian = language == 'ru'
+                        summary = next(node for node in document.tags('summary') if node.parent is pickers[0])
+                        self.assertIn('Mouse TV', summary.text())
+                        self.assertIn('Выбрать платформу' if russian else 'Choose platform', summary.text())
+                        self.assertNotIn('open', pickers[0].attrs)
+                        self.assertNotIn('href', summary.attrs)
+                        self.assertIn(pickers[0], list(links[0].ancestors()))
+                        self.assertIn(pickers[0], list(vidaa_links[0].ancestors()))
+                        self.assertEqual(links[0].attrs['class'], 'download')
                         self.assertEqual(links[0].attrs['href'], public['androidTv']['url'])
                         self.assertEqual(links[0].attrs['download'], public['androidTv']['filename'])
                         self.assertIn('Android TV / Google TV', links[0].text())
+                        self.assertIn('Mouse TV', links[0].text())
                         self.assertIn('Mouse TV 1.0.0', links[0].attrs['aria-label'])
+                        self.assertIn('Mouse TV {version}', links[0].attrs['data-tv-aria-template'])
                         self.assertNotIn('VIDAA', links[0].text())
+                        versions = [node for node in document.tags('span') if 'data-tv-version' in node.attrs]
+                        self.assertEqual(len(versions), 1)
+                        self.assertEqual(versions[0].text(), 'v' + public['androidTv']['version'])
+                        self.assertIs(versions[0].parent.parent, links[0].parent)
+                        self.assertEqual(vidaa_links[0].attrs['href'], '/tv/vidaa/?lang=' + ('ru' if russian else 'en'))
+                        self.assertIn('VIDAA', vidaa_links[0].text())
+                        self.assertIn('Проверка совместимости' if russian else 'Compatibility check', vidaa_links[0].text())
+                        self.assertNotIn('download', vidaa_links[0].attrs)
+                        self.assertNotIn('APK', vidaa_links[0].text())
                     else:
                         self.assertNotIn('Mouse-TV-', html)
 

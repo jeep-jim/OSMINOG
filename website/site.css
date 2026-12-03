@@ -101,6 +101,18 @@ h1 { margin: 0; font-family: var(--display-font); font-size: clamp(10px, 3.25vw,
 .download-copy { display: grid; gap: 6px; text-align: start; min-width: 0; }
 .download-name { font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .download-meta { font-size: 14px; line-height: 1.2; opacity: .64; }
+.tv-platform-picker > summary { cursor: pointer; list-style: none; }
+.tv-platform-picker > summary::-webkit-details-marker { display: none; }
+.tv-platform-picker > summary::after { content: ""; width: 8px; height: 8px; flex: 0 0 8px; margin-inline-start: auto; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .22s; }
+.tv-platform-picker[open] > summary::after { transform: rotate(225deg); }
+.mouse-tv-download .tv-platform-picker .download { flex-direction: row; justify-content: flex-start; min-height: 80px; gap: 14px; padding: 17px 16px; }
+.mouse-tv-download .tv-platform-picker .download-copy { text-align: start; gap: 6px; }
+.mouse-tv-download .tv-platform-picker .download-name { font-size: 16px; }
+.mouse-tv-download .tv-platform-picker .download-meta { font-size: 14px; line-height: 1.4; }
+.tv-platform-options { display: grid; gap: 10px; padding-block-start: 12px; }
+.tv-platform-options .download { border-radius: 12px; }
+.tv-platform-options .download:hover, .tv-platform-options .download:active { transform: none; }
+.tv-platform-picker > summary:focus-visible, .tv-platform-options .download:focus-visible { outline-offset: 3px; }
 .platform-icon { width: 27px; height: 27px; flex: 0 0 27px; }
 .apple-icon { width: 29px; height: 29px; }
 .linux-icon { width: 30px; height: 30px; }
