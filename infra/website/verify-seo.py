@@ -515,32 +515,6 @@ class Verifier:
         self.check(allow_root, "robots.txt: expected Allow: / for public crawlers")
         self.check(directives == [ORIGIN + "/sitemap.xml"], "robots.txt: expected one absolute sitemap URL")
 
-    def compatibility_page(self):
-        source = "tv/vidaa/index.html"
-        path = self.directory / source
-        if not path.is_file():
-            return  # The exact page inventory reports the missing diagnostic.
-        document = Document(path.read_text(encoding="utf-8"))
-        self.check(not document.duplicate_attrs, f"{source}: duplicate HTML attributes")
-        self.check(len(document.tags("html")) == 1 and len(document.tags("head")) == 1,
-                   f"{source}: expected a complete HTML document")
-        self.check(not document.tags("base"), f"{source}: base URL must not override same-origin assets")
-        robots = [node.attrs.get("content", "").lower() for node in document.tags("meta")
-                  if (node.attrs.get("name") or "").lower() == "robots"]
-        self.check(robots == ["noindex"], f"{source}: diagnostic must remain explicitly noindex")
-        headings = document.tags("h1")
-        self.check(len(headings) == 1 and bool(normalized(headings[0].text())),
-                   f"{source}: diagnostic heading missing")
-        self.check(not any("download" in node.attrs for node in document.tags("a")),
-                   f"{source}: diagnostic must not impersonate an installer")
-        for node in document.elements:
-            for attribute in ("href", "src", "poster"):
-                if node.attrs.get(attribute):
-                    self.asset(node.attrs[attribute], source)
-        manifests = [node for node in document.tags("link") if node.attrs.get("rel") == "manifest"]
-        self.check(len(manifests) == 1 and manifests[0].attrs.get("href") == "/tv/vidaa/manifest.json",
-                   f"{source}: diagnostic manifest must stay in its own directory")
-
     def run(self):
         if not self.directory.is_dir():
             raise ValueError("Expected the generated static website directory")
@@ -549,12 +523,9 @@ class Verifier:
         codes = [language["code"] for language in languages]
         version = self.public_downloads["version"]
         expected_paths = {"index.html", *(code.lower() + "/index.html" for code in codes)}
-        diagnostic_paths = {"tv/vidaa/index.html"}
-        complete_paths = expected_paths | diagnostic_paths
         actual_paths = {path.relative_to(self.directory).as_posix() for path in self.directory.rglob("*.html")}
-        self.check(actual_paths == complete_paths, f"Expected73 landing pages and one VIDAA diagnostic; missing={sorted(complete_paths - actual_paths)}, extra={sorted(actual_paths - complete_paths)}")
+        self.check(actual_paths == expected_paths, f"Expected73 HTML pages; missing={sorted(expected_paths - actual_paths)}, extra={sorted(actual_paths - expected_paths)}")
         self.scan_public_files()
-        self.compatibility_page()
         for source in sorted(actual_paths & expected_paths):
             code = "ru" if source == "index.html" else next(code for code in codes if source.startswith(code.lower() + "/"))
             self.page(self.directory / source, code, languages, messages, self.public_downloads)
@@ -566,7 +537,7 @@ class Verifier:
             if len(self.errors) > 60:
                 print(f"- ... {len(self.errors) - 60} more errors", file=sys.stderr)
             return 1
-        print(f"MOUSE_SEO_VERIFIED pages=73 languages=72 sitemap_urls=72 version={version} diagnostics=1")
+        print(f"MOUSE_SEO_VERIFIED pages=73 languages=72 sitemap_urls=72 version={version}")
         return 0
 
 

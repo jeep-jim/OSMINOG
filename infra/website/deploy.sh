@@ -74,7 +74,7 @@ PLATFORMS = {
 OPTIONAL_PLATFORMS = ('android', 'androidTv')
 EXTENSIONS = {'.html', '.css', '.js', '.mjs', '.svg', '.png', '.jpg', '.jpeg',
               '.webp', '.gif', '.avif', '.ico', '.woff', '.woff2', '.ttf', '.otf',
-              '.txt', '.json', '.xml', '.webmanifest', '.mp4'}
+              '.txt', '.json', '.xml', '.webmanifest'}
 TEXT_EXTENSIONS = {'.html', '.css', '.js', '.mjs', '.svg', '.txt', '.json', '.xml', '.webmanifest'}
 mode = sys.argv[1]
 

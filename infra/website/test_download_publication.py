@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -256,6 +257,8 @@ class PublicGate(unittest.TestCase):
                         counts['full'] += 1
                         return Response(url, 200, content, **headers)
                     file = site / (path.lstrip('/') + ('index.html' if path.endswith('/') else ''))
+                    if not file.is_file():
+                        raise HTTPError(url, 404, 'Not Found', Message(), io.BytesIO())
                     return Response(url, 200, file.read_bytes(), Content_Type='text/html' if path.endswith('/') else 'application/json')
             output = io.StringIO()
             with patch.object(sys, 'argv', [str(VERIFY), '--site', str(site), '--release', identity, '--downloads', str(private_path)]), patch('urllib.request.build_opener', return_value=Opener()), redirect_stdout(output):
