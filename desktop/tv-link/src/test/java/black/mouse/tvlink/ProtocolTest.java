@@ -22,7 +22,7 @@ public final class ProtocolTest {
     interface Attempt {void run() throws Exception;}
     static void check(boolean value,String label){if(!value)throw new AssertionError(label);checks++;}
     static void rejects(Attempt action,String label)throws Exception{try{action.run();}catch(Exception expected){checks++;return;}throw new AssertionError(label);}
-    public static void main(String[] args)throws Exception{jsonAndCipher();endpoints();sockets();System.out.println("TV_LINK_PROTOCOL_PASS checks="+checks);}
+    public static void main(String[] args)throws Exception{jsonAndCipher();endpoints();sockets();replacementNotifications();System.out.println("TV_LINK_PROTOCOL_PASS checks="+checks);}
 
     static void jsonAndCipher()throws Exception{
         Map<String,Object> payload=Wire.obj("type","auth","label","Mouse Москва");ByteArrayOutputStream out=new ByteArrayOutputStream();Wire.write(out,payload);
@@ -126,6 +126,38 @@ public final class ProtocolTest {
         }
     }
     static CompletableFuture<TvClient> connectAsync(TvEndpoint endpoint,java.util.function.BooleanSupplier cancelled){return CompletableFuture.supplyAsync(()->{try{return TvClient.connect(endpoint,"Mouse fixture",event->{},cancelled);}catch(Exception error){throw new java.util.concurrent.CompletionException(error);}});}
+    static void replacementNotifications()throws Exception{
+        MemoryPairs store=new MemoryPairs();LinkedBlockingQueue<String> notices=new LinkedBlockingQueue<>();
+        try(TvServer server=new TvServer(Wire.randomId(),"Replacement fixture",store,new TvServer.Listener(){
+            public void onApproval(TvServer.Approval request){throw new AssertionError("Remembered fixture needs no approval");}
+            public void onConnection(String label,boolean connected){notices.add(label+":"+connected);}
+            public void onCommand(Map<String,Object> command,java.util.function.BooleanSupplier valid,java.util.function.Consumer<Map<String,Object>> reply){reply.accept(Wire.obj("status","executed"));}
+        })){
+            TvEndpoint endpoint=fixtureAddress(server.createPairing(localHost()).endpoint);store.save(endpoint.pairId,endpoint.key,"fixture");server.cancelPairing();
+            try(TvClient first=TvClient.connect(endpoint,"A",event->{})){
+                check("A:true".equals(notices.poll(3,TimeUnit.SECONDS)),"first controller readiness announced");
+                java.lang.reflect.Field active=TvServer.class.getDeclaredField("active");active.setAccessible(true);Object old=active.get(server);
+                java.lang.reflect.Field cipher=old.getClass().getDeclaredField("cipher");cipher.setAccessible(true);
+                java.lang.reflect.Field ended=old.getClass().getDeclaredField("ended");ended.setAccessible(true);
+                CompletableFuture<Void> closing;TvClient second;
+                // Hold the old cipher's final cleanup, not the receiver lock.
+                // The replacement is ready before this old socket finishes close.
+                synchronized(cipher.get(old)){
+                    closing=CompletableFuture.runAsync(server::disconnect);
+                    long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(3);while(!((AtomicBoolean)ended.get(old)).get()&&System.nanoTime()<until)Thread.sleep(5);
+                    check(((AtomicBoolean)ended.get(old)).get(),"old controller close has begun");
+                    second=TvClient.connect(endpoint,"B",event->{});
+                    String notice;do{notice=notices.poll(3,TimeUnit.SECONDS);check(notice!=null,"replacement emits readiness");}while(!notice.equals("B:true"));
+                }
+                try(TvClient replacement=second){
+                    closing.get(3,TimeUnit.SECONDS);
+                    check(notices.poll(150,TimeUnit.MILLISECONDS)==null,"old delayed cleanup emits no stale disconnect after new readiness");
+                    check(replacement.command(Wire.randomId(),"state",Wire.obj()).get("status").equals("executed"),"replacement remains authorized");
+                }
+                check("B:false".equals(notices.poll(3,TimeUnit.SECONDS)),"current controller disconnect announced once");
+            }
+        }
+    }
     static final class RawPeer implements AutoCloseable {
         final Socket socket;final SecureChannel cipher;
         RawPeer(TvEndpoint endpoint)throws Exception{socket=new Socket(endpoint.host,endpoint.port);socket.setSoTimeout(3000);byte[] nonce=Wire.randomBytes(32);Wire.write(socket.getOutputStream(),Wire.obj("v",1,"type","hello","pairId",endpoint.pairId,"nonce",Wire.b64(nonce)));Map<String,Object> hello=Wire.read(socket.getInputStream());cipher=new SecureChannel(true,endpoint.pairId,Wire.un64(endpoint.key,32,32),nonce,Wire.un64(hello.get("nonce"),32,32));}

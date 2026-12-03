@@ -3,7 +3,7 @@ const W = require('./mouse-tv-wire.cjs');
 const {device} = require('./mouse-tv-client.cjs');
 const KEY = 'mouseTvPairingV1';
 class MouseTvPairing {
-  constructor({store,safeStorage,isAllowed=()=>true}) { Object.assign(this,{store,safeStorage,isAllowed}); this.current=null;this.mode='session'; }
+  constructor({store,safeStorage,isAllowed=()=>true,allowLoopback=false}) { Object.assign(this,{store,safeStorage,isAllowed,allowLoopback}); this.current=null;this.mode='session'; }
   protected(){try{return this.safeStorage?.isEncryptionAvailable()===true;}catch{return false;}}
   async load(){
     W.need(this.isAllowed(),'unavailable');
@@ -15,12 +15,12 @@ class MouseTvPairing {
       W.exact(record,['v','ciphertext']);W.need(record.v===1&&typeof record.ciphertext==='string'&&record.ciphertext.length<=16384);
       const encrypted=Buffer.from(record.ciphertext,'base64');W.need(encrypted.toString('base64')===record.ciphertext&&encrypted.length>0);
       const plaintext=this.safeStorage.decryptString(encrypted),value=W.json(Buffer.from(plaintext));W.exact(value,['endpoint','device']);
-      const pair=W.endpoint(W.pairingURI(value.endpoint)),tv=device(value.device);W.need(this.isAllowed(),'unavailable');
+      const pair=W.endpoint(W.pairingURI(value.endpoint),{allowLoopback:this.allowLoopback}),tv=device(value.device);W.need(this.isAllowed(),'unavailable');
       this.current={endpoint:pair,device:tv};this.mode='protected';return structuredClone(this.current);
     }catch{this.mode='unavailable';throw Object.assign(Error('pairing-storage-unavailable'),{code:'pairing-storage-unavailable'});}
   }
   async save(pair,tv){
-    W.need(this.isAllowed(),'unavailable');const value={endpoint:W.endpoint(W.pairingURI(pair)),device:device(tv)};
+    W.need(this.isAllowed(),'unavailable');const value={endpoint:W.endpoint(W.pairingURI(pair),{allowLoopback:this.allowLoopback}),device:device(tv)};
     this.current=value;
     if(!this.protected()){this.mode='session';return false;}
     try{

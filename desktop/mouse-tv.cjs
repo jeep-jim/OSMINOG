@@ -4,9 +4,9 @@ const {MouseTvPairing} = require('./mouse-tv-pairing.cjs');
 const {resolveTV} = require('./mouse-tv-discovery.cjs');
 const W = require('./mouse-tv-wire.cjs');
 class MouseTvService {
-  constructor({electron,win,entry,trusted,store,isAllowed=()=>true,client,pairing,resolve=resolveTV,platform=process.platform}){
-    Object.assign(this,{e:electron,win,entry,trusted,isAllowed,resolve,platform});
-    this.client=client||new MouseTvClient();this.pairing=pairing||new MouseTvPairing({store,safeStorage:electron.safeStorage,isAllowed:()=>this.allowed()});
+  constructor({electron,win,entry,trusted,store,isAllowed=()=>true,client,pairing,resolve=resolveTV,platform=process.platform,allowLoopback=false}){
+    Object.assign(this,{e:electron,win,entry,trusted,isAllowed,resolve,platform,allowLoopback});
+    this.client=client||new MouseTvClient({allowLoopback});this.pairing=pairing||new MouseTvPairing({store,safeStorage:electron.safeStorage,isAllowed:()=>this.allowed(),allowLoopback});
     this.generation=0;this.closed=false;this.locked=false;this.suspended=false;this.resolving=false;this.discovery=null;this.error=null;
     this.onState=()=>this.publish();this.client.on('state',this.onState);
     this.ready=this.pairing.load().catch(()=>null).then(()=>this.publish());
@@ -24,7 +24,7 @@ class MouseTvService {
   async connect(uri){
     this.assert();await this.ready;this.assert();
     let pair,expectedDevice=null;
-    if(typeof uri==='string'&&uri.length)pair=W.endpoint(uri);
+    if(typeof uri==='string'&&uri.length)pair=W.endpoint(uri,{allowLoopback:this.allowLoopback});
     else{const saved=await this.pairing.load();this.assert();W.need(saved,'pairing-required');pair=saved.endpoint;expectedDevice=saved.device;}
     this.disconnect('replace');const generation=this.generation;this.error=null;
     try{

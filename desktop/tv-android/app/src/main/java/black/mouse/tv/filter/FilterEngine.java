@@ -28,6 +28,10 @@ import java.util.Map;
  */
 public final class FilterEngine {
     private static final int MAX_ASSET_BYTES = 8 * 1024 * 1024;
+    // The packaged lists and compiled matcher are immutable for this process.
+    // Recreating TV Activities must not retain/compile another large rule graph.
+    // Only the matcher is shared; each adapter reloads its persisted policy.
+    private static RuleMatcher processMatcher;
     private final SharedPreferences preferences;
     private final FilterPolicy policy;
     private final RuleMatcher matcher;
@@ -35,7 +39,14 @@ public final class FilterEngine {
     public FilterEngine(Context context) throws IOException {
         Context app = context.getApplicationContext();
         if (app == null) app = context;
-        AssetManager assets = app.getAssets();
+        matcher = bundledMatcher(app.getAssets());
+        preferences = app.getSharedPreferences("mouse_tv_filter", Context.MODE_PRIVATE);
+        policy = new FilterPolicy(matcher, preferences.getBoolean("enabled", true),
+                preferences.getStringSet("exempt_hosts", Collections.emptySet()));
+    }
+
+    private static synchronized RuleMatcher bundledMatcher(AssetManager assets) throws IOException {
+        if (processMatcher != null) return processMatcher;
         try {
             JSONObject provenance = new JSONObject(decode(readAsset(assets, "provenance.json", 64 * 1024)));
             if (provenance.getInt("schema") != 1) throw new IOException("Unknown filter asset schema");
@@ -45,14 +56,13 @@ public final class FilterEngine {
             validateList(easylist);
             validateList(ruadlist);
             PublicSuffixes suffixes = PublicSuffixes.read(new StringReader(verifiedAsset(assets, files, "public-suffixes.txt")));
-            matcher = RuleMatcher.compile(suffixes, Arrays.asList(easylist, ruadlist));
-            if (matcher.blockingRuleCount < 10) throw new IOException("No usable bundled blocking rules");
+            RuleMatcher loaded = RuleMatcher.compile(suffixes, Arrays.asList(easylist, ruadlist));
+            if (loaded.blockingRuleCount < 10) throw new IOException("No usable bundled blocking rules");
+            processMatcher = loaded;
+            return loaded;
         } catch (JSONException | IllegalArgumentException e) {
             throw new IOException("Invalid bundled filter assets", e);
         }
-        preferences = app.getSharedPreferences("mouse_tv_filter", Context.MODE_PRIVATE);
-        policy = new FilterPolicy(matcher, preferences.getBoolean("enabled", true),
-                preferences.getStringSet("exempt_hosts", Collections.emptySet()));
     }
 
     public boolean shouldBlock(String requestUrl, String pageUrl, String resourceType) {

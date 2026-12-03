@@ -83,6 +83,7 @@ public final class TvNavigationTest {
     }
 
     @After public void finish() throws Exception {
+        if (observedActivity != null && !observedActivity.isFinishing()) instrumentation.runOnMainSync(observedActivity::finish);
         if (activityMonitor != null) instrumentation.removeMonitor(activityMonitor);
         if (fixture != null) fixture.close();
     }
@@ -126,6 +127,10 @@ public final class TvNavigationTest {
         device.pressDPadDown(); assertFocused("filter_toggle"); device.pressDPadCenter();
         String offLabel = required("filter_toggle").getText();
         assertTrue(offLabel.contains("off") || offLabel.contains("отключена"));
+        black.mouse.tv.filter.FilterEngine a=new black.mouse.tv.filter.FilterEngine(target),b=new black.mouse.tv.filter.FilterEngine(target);
+        java.lang.reflect.Field compiled=black.mouse.tv.filter.FilterEngine.class.getDeclaredField("matcher");compiled.setAccessible(true);
+        assertSame("Activity adapters reuse the verified immutable rule graph",compiled.get(a),compiled.get(b));
+        assertFalse("A fresh policy reloads the user's saved filter setting",b.isEnabled());
         device.pressBack();
         assertTrue(device.wait(Until.gone(By.res(packageName, "settings_panel")), 5000));
         device.waitForIdle(); screenshot("home-light"); device.pressBack();

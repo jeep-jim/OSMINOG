@@ -147,7 +147,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
     await startupGate.showStartupGate({electron:require('electron'),account:accountClient,onboarding:onboardingService,onWindow:value=>{welcomeWindow=value;},onReady:async gate=>{
      if(test&&process.argv.includes('--mouse-645-account-smoke')&&initial.blocked)await require(isMac&&app.getVersion()==='6.0.58'?'./mouse-658-account-smoke.cjs':'./mouse-645-account-smoke.cjs').recordStartupGuard({app,profileContext,accountState:accountClient.state(),gate,onboarding:onboardingService});
      if(test&&process.argv.includes('--mouse-647-welcome-smoke'))await require('./mouse-647-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
-     if(test&&!initial.blocked)await require(isMac&&app.getVersion()==='6.0.58'?'./mouse-658-welcome-smoke.cjs':'./mouse-656-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
+     if(test&&!initial.blocked)await require(isMac&&app.getVersion()==='6.0.59'?'./mouse-659-welcome-smoke.cjs':isMac&&app.getVersion()==='6.0.58'?'./mouse-658-welcome-smoke.cjs':'./mouse-656-welcome-smoke.cjs')({app,gate,onboarding:onboardingService,profileContext});
     }});
    }
   }
@@ -269,6 +269,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  // no phone capture, Accessibility, ADB or internal phone tab is installed.
  if(isMac||isWindows){
   tvService=new (require('./mouse-tv.cjs').MouseTvService)({electron:require('electron'),win,entry,trusted,store,
+   allowLoopback:!!test&&process.argv.some(flag=>['--mouse-659-tv-smoke','--mouse-659-tv-read'].includes(flag)),
    isAllowed:()=>!privateMode?.current&&!privateMode?.busy&&!accountProfileLocked&&!exitController?.isClosing()}).install(ipcMain);
   app.once('will-quit',()=>tvService.dispose());
  }
@@ -347,6 +348,7 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  await win.webContents.executeJavaScript("new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{const s=document.documentElement.dataset.mouseReady;if(s==='true'){clearInterval(t);resolve()}else if(s==='error'||++n>300){clearInterval(t);reject(Error('Mouse UI failed to start'))}},100)})");
  log('MOUSE_READY '+app.getVersion());
  if(accountClient){accountSync=new (require('./mouse-config-sync.cjs').MouseConfigSync)({store,account:accountClient,canSync:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&profileContext.active===accountClient.snapshot()?.accountId,beforeRead:async()=>{await browser.save();await libraryService.flush();await desktopService.flush();},onState:state=>accountClient.setSync(state)});accountSync.start();if(!test)void accountClient.restore().then(()=>accountSync.tick());app.once('will-quit',()=>{accountClient.dispose();void accountSync.stop();});}
+ if(test&&isMac&&app.getVersion()==='6.0.59'&&process.argv.some(flag=>['--mouse-659-tv-smoke','--mouse-659-tv-read'].includes(flag)))await require('./mouse-659-tv-smoke.cjs')({app,win,browser,store,privateMode,tvService,desktopService});
  if(test&&(isMac||isWindows)&&process.argv.includes('--mouse-647-welcome-smoke'))await require('./mouse-647-welcome-smoke.cjs').normal({app,win,onboarding:onboardingService,profileContext,account:accountClient});
  if(test&&isWindows&&process.argv.some(flag=>['--mouse-656-parity-smoke','--mouse-656-parity-read'].includes(flag)))await require('./mouse-656-parity-smoke.cjs')({app,win,browser,store,profileContext});
  if(test&&(isMac||isWindows)&&process.argv.includes('--mouse-656-flash-smoke'))await require('./mouse-656-flash-smoke.cjs')({app,win,browser,store,privateMode,flashService,globalCapture});

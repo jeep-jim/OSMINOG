@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Two installed AVD apps: real phone UI -> real TV decoder -> phone display off.
+
+The AVD host TCP forward is a CI transport only, not a product ADB dependency.
+Pairing keys stay in temporary files and are removed before evidence is exported.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import tempfile
+import time
+from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
+
+PHONE_PACKAGE = "black.mouse.home.debug"
+TV_PACKAGE = "black.mouse.tv.debug"
+PHONE_TEST = "black.mouse.home.tv.TvCrossDeviceTest#actualPhoneUiPairsSendsMediaSleepsAndControlsActualTvAfterWake"
+TV_TEST = "black.mouse.tv.TvCrossReceiverTest#actualPhoneScreenOffLeavesActualTvDecoderRunning"
+
+
+def digest(path):
+    with Path(path).open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def redact(value):
+    return re.sub(r"mouse-tv://pair[^\s\"'<>]*", "[TV pairing secret redacted]", value)
+
+
+def run(argv, timeout=60, check=True):
+    process = subprocess.run([str(value) for value in argv], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+    if check and process.returncode:
+        raise RuntimeError("Command failed: " + " ".join(str(x) for x in argv[:4]) + "\n" + redact(process.stdout.decode(errors="replace"))[-2000:])
+    return process.stdout
+
+
+class Device:
+    def __init__(self, serial, package):
+        assert re.fullmatch(r"emulator-[0-9]+", serial)
+        self.serial, self.package = serial, package
+
+    def adb(self, *args, timeout=60, check=True):
+        return run(["adb", "-s", self.serial, *args], timeout=timeout, check=check)
+
+    def remote_dir(self, nonce):
+        return f"/sdcard/Android/data/{self.package}/files/tv-cross/{nonce}"
+
+    def read_json(self, path):
+        data = self.adb("exec-out", "cat", path, check=False)
+        try:
+            value = json.loads(data)
+            return value if isinstance(value, dict) else None
+        except (ValueError, UnicodeError):
+            return None
+
+    def install(self, app, test, temporary):
+        result = {}
+        for name, package, path in (("app", self.package, app), ("test", self.package + ".test", test)):
+            assert path.is_file() and path.stat().st_size > 10000
+            installed = self.adb("install", "-r", "-t", path, timeout=240).decode()
+            assert "Success" in installed
+            location = self.adb("shell", "pm", "path", package).decode().strip()
+            assert re.fullmatch(r"package:/data/app/[^\s]+/base\.apk", location), "One installed base APK required"
+            copied = temporary / (self.package + "-" + name + ".apk")
+            self.adb("pull", location.removeprefix("package:"), copied, timeout=180)
+            assert digest(copied) == digest(path), "Installed APK bytes differ from the pinned candidate"
+            result[name + "Sha256"] = digest(path)
+            copied.unlink()
+        return result
+
+    def start_test(self, selector, nonce, log):
+        return subprocess.Popen(["adb", "-s", self.serial, "shell", "am", "instrument", "-w", "-r", "-e", "class", selector,
+                                 "-e", "mouseTvCross", "1", "-e", "crossNonce", nonce,
+                                 self.package + ".test/androidx.test.runner.AndroidJUnitRunner"], stdout=log, stderr=subprocess.STDOUT)
+
+
+def wait_state(device, nonce, phases, process, timeout):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        state = device.read_json(device.remote_dir(nonce) + "/state.json")
+        if state and state.get("nonce") == nonce and state.get("phase") in phases:
+            return state
+        if process.poll() is not None:
+            raise RuntimeError("Installed test ended before required phase: " + ",".join(phases))
+        time.sleep(.4)
+    raise TimeoutError("Timed out waiting for installed phase: " + ",".join(phases))
+
+
+def put_private(device, remote, value, temporary, json_value=False):
+    path = temporary / (secrets.token_hex(8) + ".private")
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w") as stream:
+        stream.write(json.dumps(value) if json_value else value)
+    try:
+        device.adb("shell", "mkdir", "-p", str(Path(remote).parent))
+        device.adb("push", path, remote)
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def check_instrumentation(path, expected):
+    text = redact(path.read_text(errors="replace"))
+    assert not any(x in text for x in ("FAILURES!!!", "INSTRUMENTATION_FAILED", "Process crashed", "shortMsg=")), "Installed instrumentation failed"
+    assert re.findall(r"OK \((\d+) tests?\)", text) == ["1"], "Exactly one explicit cross-device test must finish"
+    status, passed = {}, []
+    for line in text.splitlines():
+        if line.startswith("INSTRUMENTATION_STATUS: ") and "=" in line:
+            key, value = line[len("INSTRUMENTATION_STATUS: "):].split("=", 1)
+            status[key] = value
+        elif line.startswith("INSTRUMENTATION_STATUS_CODE: "):
+            if line.strip() == "INSTRUMENTATION_STATUS_CODE: 0":
+                passed.append(status.get("class", "") + "#" + status.get("test", ""))
+            status = {}
+    assert passed == [expected], "Missing, skipped or substituted cross-device test"
+    return text
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phone-apks", required=True, type=Path)
+    parser.add_argument("--tv-apks", required=True, type=Path)
+    parser.add_argument("--phone-serial", default="emulator-5554")
+    parser.add_argument("--tv-serial", default="emulator-5556")
+    parser.add_argument("--source", required=True)
+    parser.add_argument("--artifact-receipt", type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    assert re.fullmatch(r"[a-f0-9]{40}", args.source)
+    assert args.phone_serial != args.tv_serial
+    args.output.mkdir(parents=True, exist_ok=True)
+    nonce = secrets.token_hex(16)
+    phone, tv = Device(args.phone_serial, PHONE_PACKAGE), Device(args.tv_serial, TV_PACKAGE)
+    receipt = {"schema": "mouse659-tv101-cross/v1", "source": args.source, "run": os.environ.get("GITHUB_RUN_ID"),
+               "attempt": os.environ.get("GITHUB_RUN_ATTEMPT"), "passed": False, "physicalPhoneVerified": False,
+               "physicalTvVerified": False, "twoInstalledApps": False, "testTransport": "two AVDs via explicit host TCP forward"}
+    if args.artifact_receipt:
+        provenance = json.loads(args.artifact_receipt.read_text())
+        assert provenance["source"] == args.source
+        receipt["artifacts"] = provenance
+    processes, streams, forward = [], [], None
+    with tempfile.TemporaryDirectory(prefix="mouse-cross-private-") as work:
+        temporary = Path(work)
+        phone_log, tv_log = temporary / "phone-instrumentation.txt", temporary / "tv-instrumentation.txt"
+        try:
+            for device in (phone, tv):
+                device.adb("wait-for-device", timeout=180)
+                properties = device.adb("shell", "getprop").decode()
+                assert "[sys.boot_completed]: [1]" in properties, "AVD must finish booting"
+                (args.output / (device.package + "-device-properties.txt")).write_text(properties)
+                for setting in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+                    device.adb("shell", "settings", "put", "global", setting, "0")
+                device.adb("shell", "settings", "put", "system", "screen_off_timeout", "600000")
+                device.adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+                device.adb("shell", "wm", "dismiss-keyguard", check=False)
+            assert "android.hardware.type.television" in tv.adb("shell", "pm", "list", "features").decode(), "Actual TV image required"
+            receipt["phone"] = phone.install(args.phone_apks / "app-debug.apk", args.phone_apks / "app-debug-androidTest.apk", temporary)
+            receipt["tv"] = tv.install(args.tv_apks / "app-debug.apk", args.tv_apks / "app-debug-androidTest.apk", temporary)
+            receipt["twoInstalledApps"] = True
+            tv_stream = tv_log.open("wb"); streams.append(tv_stream); tv_process = tv.start_test(TV_TEST, nonce, tv_stream); processes.append(tv_process)
+            wait_state(tv, nonce, {"pairing"}, tv_process, 90)
+            secret = tv.read_json(tv.remote_dir(nonce) + "/pairing-private.json")
+            assert secret and secret.get("nonce") == nonce
+            parsed = urlsplit(secret["pairingUri"]); query = parse_qs(parsed.query, strict_parsing=True)
+            assert parsed.scheme == "mouse-tv" and parsed.netloc == "pair" and set(query) == {"v", "host", "port", "id", "key"}
+            assert all(len(value) == 1 for value in query.values())
+            assert re.fullmatch(r"[a-f0-9]{32}", query["id"][0]) and re.fullmatch(r"[A-Za-z0-9_-]{43}", query["key"][0])
+            target_port = int(query["port"][0]); assert 1 <= target_port <= 65535
+            forward = int(tv.adb("forward", "tcp:0", "tcp:" + str(target_port)).decode().strip())
+            query["host"], query["port"] = ["10.0.2.2"], [str(forward)]
+            pairing = urlunsplit((parsed.scheme, parsed.netloc, "", urlencode({key: value[0] for key, value in query.items()}), ""))
+            config = {"nonce": nonce, "pairingUri": pairing, "mediaUrl": secret["mediaUrl"]}
+            put_private(phone, phone.remote_dir(nonce) + "/config-private.json", config, temporary, True)
+            del secret, config, pairing, query
+            phone_stream = phone_log.open("wb"); streams.append(phone_stream); phone_process = phone.start_test(PHONE_TEST, nonce, phone_stream); processes.append(phone_process)
+            phone_off = wait_state(phone, nonce, {"screen-off"}, phone_process, 180)
+            assert phone_off.get("proof", {}).get("phoneDisplayOff") is True and phone_off["proof"]["phonePowerInteractive"] is False
+            power = phone.adb("shell", "dumpsys", "power").decode()
+            assert re.search(r"mWakefulness=Asleep|mInteractive=false", power), "ADB power readback must independently confirm phone display off"
+            (args.output / "phone-screen-off-power.txt").write_text(power)
+            receipt["phoneDisplayOffVerified"] = True
+            put_private(tv, tv.remote_dir(nonce) + "/phone-off.marker", nonce, temporary)
+            continued = wait_state(tv, nonce, {"continued"}, tv_process, 45)
+            proof = continued["proof"]
+            assert proof["continuedAfterPhoneScreenOff"] is True and proof["actualVideoRequests"] > 0
+            assert proof["afterSeconds"] - proof["beforeSeconds"] > .7
+            receipt["tvPlaybackWhilePhoneOff"] = proof
+            put_private(phone, phone.remote_dir(nonce) + "/tv-continued.marker", nonce, temporary)
+            complete_phone = wait_state(phone, nonce, {"complete"}, phone_process, 120)
+            for name in ("phoneDisplayOff", "reconnectedAfterWake", "actualTvPauseObserved", "actualTvPlayObserved"):
+                assert complete_phone["proof"][name] is True
+            receipt["phoneAfterWake"] = complete_phone["proof"]
+            assert phone_process.wait(timeout=30) == 0
+            put_private(tv, tv.remote_dir(nonce) + "/finish.marker", nonce, temporary)
+            wait_state(tv, nonce, {"complete"}, tv_process, 30)
+            assert tv_process.wait(timeout=30) == 0
+            for stream in streams: stream.flush()
+            (args.output / "phone-instrumentation.txt").write_text(check_instrumentation(phone_log, PHONE_TEST))
+            (args.output / "tv-instrumentation.txt").write_text(check_instrumentation(tv_log, TV_TEST))
+            for device, names in ((phone, ("phone-after-wake.png", "phone-after-wake.xml")), (tv, ("tv-after-phone-screen-off.png", "tv-after-phone-screen-off.xml"))):
+                for name in names:
+                    device.adb("pull", device.remote_dir(nonce) + "/" + name, args.output / name)
+            receipt["tests"] = [PHONE_TEST, TV_TEST]
+            receipt["passed"] = True
+        except Exception as error:
+            receipt["failure"] = redact(str(error))[:2000]
+            raise
+        finally:
+            for process in processes:
+                if process.poll() is None:
+                    process.terminate()
+                    try: process.wait(timeout=5)
+                    except subprocess.TimeoutExpired: process.kill()
+            for stream in streams: stream.close()
+            for device in (phone, tv):
+                try:
+                    device.adb("shell", "am", "force-stop", device.package, timeout=15, check=False)
+                    device.adb("shell", "rm", "-rf", device.remote_dir(nonce), timeout=15, check=False)
+                except (subprocess.TimeoutExpired, OSError):
+                    pass
+            if forward is not None:
+                try: tv.adb("forward", "--remove", "tcp:" + str(forward), timeout=15, check=False)
+                except (subprocess.TimeoutExpired, OSError): pass
+            for original, name in ((phone_log, "phone-instrumentation.txt"), (tv_log, "tv-instrumentation.txt")):
+                if original.is_file(): (args.output / name).write_text(redact(original.read_text(errors="replace")))
+            (args.output / "cross.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps(receipt, indent=2))
+
+
+if __name__ == "__main__":
+    main()

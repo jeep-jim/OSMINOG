@@ -22,6 +22,8 @@ test('strict wire JSON rejects duplicate names, trailing input, malformed UTF-8 
  for(const input of ['{"v":1,"v":1}','{"data":{"a":1,"a":2}}','{} {}','[1,]','{"a":1,}','{"a":9007199254740992}','{"a":1e999}','['.repeat(18)+'0'+']'.repeat(18)])assert.throws(()=>W.json(Buffer.from(input)),input);
  assert.throws(()=>W.json(Buffer.from([0x7b,0x22,0x61,0x22,0x3a,0x22,0xc0,0xaf,0x22,0x7d])));
  assert.deepEqual(W.json(Buffer.from('{"name":"Телевизор","v":1}')),{name:'Телевизор',v:1});
+ for(const token of ['-1','-0','1.5','1e0','1E2','0.0','"\\ud800"','"\\udc00"','"\\ud800a"'])assert.throws(()=>W.json(Buffer.from(token)),token);
+ assert.equal(W.json(Buffer.from('"\\ud83d\\udcfa"')),'📺');
 });
 test('pairing links accept only private IPv4 and an exact canonical TV credential schema',()=>{
  const pair={host:'192.168.1.4',port:45678,pairId:vectors.pairId,key:vectors.key},uri=W.pairingURI(pair);

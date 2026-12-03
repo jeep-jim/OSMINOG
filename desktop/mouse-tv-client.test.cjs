@@ -38,7 +38,7 @@ test('actual TCP client authenticates, waits for TV approval, encrypts commands 
 });
 test('controller validates actions locally and prevents parallel state polls',async t=>{
  const peer=await receiver(t,{respond:false}),client=new MouseTvClient({allowLoopback:true,commandMs:30});t.after(()=>client.dispose());await client.connect(peer.pair);
- for(const [action,args]of [['key',{key:'POWER'}],['openUrl',{url:'file:///secret',fullscreen:true}],['text',{text:'secret'}],['state',{extra:true}]])assert.throws(()=>client.command(action,args));
+ for(const [action,args]of [['key',{key:'POWER'}],['openUrl',{url:'file:///secret',fullscreen:true}],['loadMedia',{url:'https://example.test/video.mp4',mime:'video/mp4; codecs=h264'}],['text',{text:'secret'}],['state',{extra:true}]])assert.throws(()=>client.command(action,args));
  const poll=client.command('state');assert.throws(()=>client.command('state'),{code:'remote-busy'});await assert.rejects(poll,{code:'command-timeout'});
  assert.equal(peer.commands.length,1);assert.equal(peer.commands[0].action,'state');
 });

@@ -98,6 +98,18 @@ with FFmpeg lavfi (solid colour and silent audio), not third-party movie content
 These tests are acceptance requirements, not a claim that a particular physical TV
 or phone has already passed. Android TV/Google TV and VIDAA remain separate platforms.
 
+`mouse-tv-cross59.yml` is a separate, explicitly dispatched acceptance job for two
+installed apps. Both source-build artifacts must come from the same exact source
+SHA and successful named build jobs. The phone API35 AVD uses the real Mouse Port
+screen to pair, send the owned video URL, sleep its actual display, wake/reconnect,
+pause and play. The TV API31 AVD uses real Mouse TV local approval and its actual
+WebView decoder. The host independently reads phone power state and requires the
+TV's `currentTime` to advance while that phone stays asleep. The host TCP forward
+is only CI plumbing; production uses the authenticated LAN socket. The receipt
+binds all four installed APK hashes and retains `physicalPhoneVerified=false` and
+`physicalTvVerified=false`. QR keys are removed from ephemeral files before
+evidence export; no pairing UI screenshot is captured.
+
 The launcher geometry comes from `desktop/mouse/mouse-head.json`; the banner is
 reproducible with `generate-banner.py` and Pillow. The test-only MP4 is a generated
 three-second solid-colour frame with silent audio (FFmpeg lavfi), not third-party

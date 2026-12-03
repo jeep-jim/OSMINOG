@@ -12,6 +12,7 @@ module.exports = {
     '!mouse/port-*.js', '!mouse/port*.css', '!mouse/port-vendor/**/*',
     'mouse-tv*.cjs', '!mouse-tv*.test.cjs',
     'mouse-658-*.cjs', '!mouse-658-*.test.cjs',
+    'mouse-659-*.cjs', '!mouse-659-*.test.cjs',
   ],
   afterPack: async context => {
     await require('./mouse-macos-brand.cjs').localizeMacName(context);
@@ -23,6 +24,7 @@ module.exports = {
       ...base.mac.extendInfo,
       NSScreenCaptureUsageDescription: 'Снимок выбранного экрана. Локально, без записи звука.',
       NSLocalNetworkUsageDescription: 'Для подключения к Mouse TV и прямого обмена данными с устройствами, которые вы разрешили.',
+      NSBonjourServices: ['_mousetv._tcp'],
     },
   },
 };

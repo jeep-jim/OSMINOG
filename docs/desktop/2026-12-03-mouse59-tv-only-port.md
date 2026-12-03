@@ -38,3 +38,12 @@ The owner's Hisense55E7NQ runs VIDAAU7 according to the parallel TV conversation
 ## Current status
 
 Implementation is in the isolated `mouse/port59-tv-only` source branch, based on published58 source `f2a89f32f223e5033ab30336d608344054eedc31`, importing native TV from `7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf`. The other TV chat's worktrees and public website main are not overwritten. No59 artifacts are yet accepted or published. Final run identities and limitations will be appended after verification.
+
+## Source checkpoint 2 — verified results, 2026-12-03
+
+Source `9728fda3ee5a7edf67dd318f063a664f00a8bbdb`:
+
+- Android [run 47125534646](https://github.com/jeep-jim/OSMINOG/actions/runs/47125534646), attempt 1: source build and installed Android native gates succeeded. The phone native TV tests used a real encrypted TCP receiver fixture; this is not a physical TV test.
+- TV [run 47125534914](https://github.com/jeep-jim/OSMINOG/actions/runs/47125534914), attempt 1: APK build succeeded, installed TV run failed after the retained five navigation tests. Raw logcat records heap exhaustion before the sixth test. The next source shares the immutable filter matcher within the TV process, while retaining separate preference/policy adapters.
+- The earlier Android [run 47123527940](https://github.com/jeep-jim/OSMINOG/actions/runs/47123527940) failed compilation on two `PaddingValues` integer arguments; checkpoint 2 fixes them with explicit dp.
+- Checkpoint 3 adds the Mac installed UI/secure-pairing/restart proof, the immutable published Mac58→59 replacement and real Update-button gate, and a separate two-AVD phone/TV playback test. These new gates have not yet been accepted or published at this checkpoint.

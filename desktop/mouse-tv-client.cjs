@@ -20,7 +20,7 @@ function commandFields(action, fields = {}) {
   if(action === 'openUrl') { W.exact(fields,['url','fullscreen']); W.need(typeof fields.fullscreen === 'boolean'); return {url:W.url(fields.url),fullscreen:fields.fullscreen}; }
   if(action === 'loadMedia') {
     W.need(Object.keys(fields).every(key => ['url','mime','title'].includes(key)) && Object.hasOwn(fields,'url'));
-    W.need(fields.mime === undefined || text(fields.mime,128)); W.need(fields.title === undefined || text(fields.title,256));
+    W.need(fields.mime === undefined || text(fields.mime,128) && (fields.mime === '' || /^[A-Za-z0-9.+-]+\/[A-Za-z0-9.+-]+$/.test(fields.mime))); W.need(fields.title === undefined || text(fields.title,256));
     return {...fields,url:W.url(fields.url)};
   }
   if(action === 'key') { W.exact(fields,['key']); W.need(KEYS.has(fields.key),'unsupported-command'); return fields; }

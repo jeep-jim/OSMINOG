@@ -20,7 +20,15 @@ function json(input) {
     need(text[at] === '"'); const start = at++;
     while (at < text.length) {
       const char = text[at++];
-      if (char === '"') return JSON.parse(text.slice(start, at));
+      if (char === '"') {
+        const parsed = JSON.parse(text.slice(start, at));
+        for (let i = 0; i < parsed.length; i++) {
+          const unit = parsed.charCodeAt(i);
+          if (unit >= 0xd800 && unit <= 0xdbff) { const low = parsed.charCodeAt(++i); need(low >= 0xdc00 && low <= 0xdfff); }
+          else need(unit < 0xdc00 || unit > 0xdfff);
+        }
+        return parsed;
+      }
       if (char === '\\') at++;
     }
     need(false);
@@ -42,8 +50,8 @@ function json(input) {
       while (true) { out.push(value(depth + 1)); ws(); const next = text[at++]; if (next === ']') return out; need(next === ','); }
     }
     for (const [token, result] of [['true', true], ['false', false], ['null', null]]) if (text.startsWith(token, at)) { at += token.length; return result; }
-    const token = text.slice(at).match(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/); need(token);
-    at += token[0].length; const result = Number(token[0]); need(Number.isFinite(result) && (!Number.isInteger(result) || Number.isSafeInteger(result))); return result;
+    const token = text.slice(at).match(/^(?:0|[1-9]\d*)/); need(token);
+    at += token[0].length; const result = Number(token[0]); need(Number.isSafeInteger(result)); return result;
   }
   const result = value(0); ws(); need(at === text.length); return result;
 }

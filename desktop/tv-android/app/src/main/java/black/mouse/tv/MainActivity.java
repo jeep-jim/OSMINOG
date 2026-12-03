@@ -1027,6 +1027,7 @@ public final class MainActivity extends Activity {
         portMain.removeCallbacksAndMessages(null);if(portController!=null)portController.close();
         if (fullscreenView != null) hideFullscreen();
         if (browser != null) { content.removeView(browser); browser.destroy(); browser = null; }
+        filters = null;
         super.onDestroy();
     }
 

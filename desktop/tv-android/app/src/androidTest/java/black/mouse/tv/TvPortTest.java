@@ -73,6 +73,10 @@ public final class TvPortTest {
         client.command(Wire.randomId(),"key",Wire.obj("key","back"));assertEquals(View.VISIBLE,visibility(R.id.tv_toolbar));
         client.command(Wire.randomId(),"key",Wire.obj("key","home"));required("home_search");
         client.command(Wire.randomId(),"key",Wire.obj("key","back"));assertFalse("Remote Back does not exit Mouse TV home",activity.isFinishing());
+        required("home_connect").click();required("tv_pair_forget").click();
+        Map<String,Object> blocked=client.command(Wire.randomId(),"key",Wire.obj("key","home"));
+        assertEquals("error",blocked.get("status"));assertEquals("local-approval-pending",blocked.get("code"));
+        UiObject2 cancel=device.wait(Until.findObject(By.res("android","button2")),5000);assertNotNull("Local revoke dialog remains visible",cancel);cancel.click();device.pressBack();
         screenshot("port-local-approval-and-dpad");
     }
 

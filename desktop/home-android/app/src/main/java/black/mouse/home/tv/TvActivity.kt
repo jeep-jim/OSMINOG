@@ -119,8 +119,8 @@ class TvActivity : FragmentActivity() {
         sendPending = newIntent.getBooleanExtra("sendOnConnect", false) && mediaUrl.isNotBlank()
         newIntent.removeExtra("sendOnConnect")
         directMedia = selectedDlna != null
-        if (sendPending && connected && !busy) { sendPending = false; sendUrl() }
-        else if (sendPending && !busy && !connected) saved.firstOrNull()?.let(::connectSaved)
+        if (sendPending && connected) drainPendingLink()
+        else if (sendPending && !busy) saved.firstOrNull()?.let(::connectSaved)
     }
 
     override fun onStart() {
@@ -228,7 +228,7 @@ class TvActivity : FragmentActivity() {
                         if (!busy) send("state", emptyMap(), silent = true)
                     }
                 }
-                if (sendPending) { sendPending = false; sendUrl() }
+                drainPendingLink()
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
                 if (epoch.get() == ticket && visible) {
@@ -271,12 +271,17 @@ class TvActivity : FragmentActivity() {
 
     private fun sendUrl() {
         val url = validUrl() ?: run { message = text("Введи ссылку http или https.", "Enter an http or https link."); return }
+        if (busy) { sendPending = true; return }
         val device = selectedDlna
-        if (device != null) { dlnaAction { dlna.loadMedia(device, URI(url)).get() }; return }
+        if (device != null) { sendPending = false; dlnaAction { dlna.loadMedia(device, URI(url)).get() }; return }
         if (!connected) { sendPending = true; message = text("Сначала подключи телевизор. Затем ссылка откроется на нём.", "Connect a TV first. The link will then open there."); return }
         sendPending = false
         if (directMedia) send("loadMedia", mapOf("url" to url))
         else send("openUrl", mapOf("url" to url, "fullscreen" to true))
+    }
+
+    private fun drainPendingLink() {
+        if (sendPending && visible && connected && !busy) { sendPending = false; sendUrl() }
     }
 
     private fun send(action: String, fields: Map<String, Any>, silent: Boolean = false) {
@@ -294,7 +299,7 @@ class TvActivity : FragmentActivity() {
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
                 if (epoch.get() == ticket && visible) { connected = false; message = text("ТВ не ответил. Подключись снова; повторную команду отправишь сам.", "The TV did not respond. Reconnect and send the command again.") }
-            } finally { if (epoch.get() == ticket) { if (silent) pollInFlight = false else busy = false } }
+            } finally { if (epoch.get() == ticket) { if (silent) pollInFlight = false else busy = false; drainPendingLink() } }
         }
     }
 
@@ -355,7 +360,7 @@ class TvActivity : FragmentActivity() {
                     else text("Ответ ТВ: ", "TV response: ") + result.transportState
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { if (visible && epoch.get() == ticket) message = text("ТВ не смог открыть видео или выполнить команду. Нужна прямая ссылка на поддерживаемый видеофайл, доступный самому телевизору.", "The TV could not open the video or perform the command. Use a direct supported video URL that the TV can access itself.") }
-            finally { if (epoch.get() == ticket) busy = false }
+            finally { if (epoch.get() == ticket) { busy = false; drainPendingLink() } }
         }
     }
 

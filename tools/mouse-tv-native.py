@@ -21,10 +21,14 @@ EXPECTED_TESTS = {
 }
 
 
+def redacted(value):
+    return re.sub(r'mouse-tv://[^\s\"<>]+', '[REDACTED_MOUSE_TV_PAIRING]', value)
+
+
 def command(*args, timeout=60, check=True):
     result = subprocess.run([str(a) for a in args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
     if check and result.returncode:
-        raise RuntimeError('Command failed: ' + ' '.join(str(a) for a in args[:3]) + '\n' + result.stdout.decode(errors='replace')[-2000:])
+        raise RuntimeError('Command failed: ' + ' '.join(str(a) for a in args[:3]) + '\n' + redacted(result.stdout.decode(errors='replace'))[-2000:])
     return result.stdout
 
 
@@ -66,7 +70,7 @@ def main():
         component = command('adb', 'shell', 'cmd', 'package', 'resolve-activity', '--brief', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LEANBACK_LAUNCHER', package).decode()
         (args.output / 'leanback-resolution.txt').write_text(component)
         assert package + '/' in component, 'App is absent from the TV launcher'
-        output = command('adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class', 'black.mouse.tv.TvNavigationTest,black.mouse.tv.TvPortTest', package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=900).decode()
+        output = redacted(command('adb', 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class', 'black.mouse.tv.TvNavigationTest,black.mouse.tv.TvPortTest', package + '.test/androidx.test.runner.AndroidJUnitRunner', timeout=900).decode())
         (args.output / 'instrumentation.txt').write_text(output)
         assert not any(value in output for value in ('FAILURES!!!', 'INSTRUMENTATION_FAILED', 'Process crashed', 'shortMsg=')), output[-3000:]
         completed = re.findall(r'OK \((\d+) tests?\)', output)
@@ -92,10 +96,17 @@ def main():
         receipt['passed'] = True
     finally:
         command('adb', 'pull', '/sdcard/Android/data/' + package + '/files/tv-evidence', args.output / 'screenshots', check=False)
-        command('adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse-tv-final.xml', check=False)
-        command('adb', 'pull', '/sdcard/mouse-tv-final.xml', args.output / 'final-window.xml', check=False)
-        (args.output / 'final-screen.png').write_bytes(command('adb', 'exec-out', 'screencap', '-p', check=False))
-        (args.output / 'logcat.txt').write_bytes(command('adb', 'logcat', '-d', '-t', '3000', check=False))
+        if receipt['passed']:
+            command('adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse-tv-final.xml', check=False)
+            window = command('adb', 'shell', 'cat', '/sdcard/mouse-tv-final.xml', check=False).decode(errors='replace')
+            if 'tv_pair_uri' not in window and 'mouse-tv://' not in window:
+                (args.output / 'final-window.xml').write_text(window)
+                (args.output / 'final-screen.png').write_bytes(command('adb', 'exec-out', 'screencap', '-p', check=False))
+            else:
+                receipt['finalCaptureOmitted'] = 'Pairing surface visible; no pairing secrets exported'
+        else:
+            receipt['finalCaptureOmitted'] = 'Failure may leave a pairing surface visible'
+        (args.output / 'logcat.txt').write_text(redacted(command('adb', 'logcat', '-d', '-t', '3000', check=False).decode(errors='replace')))
         (args.output / 'native.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps(receipt, indent=2))
 

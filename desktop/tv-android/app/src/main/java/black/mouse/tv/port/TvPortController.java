@@ -41,7 +41,7 @@ public final class TvPortController implements AutoCloseable {
     private final Handler main=new Handler(Looper.getMainLooper());
     private final TvPairStore store;private final NsdManager nsd;
     private TvServer server;private NsdManager.RegistrationListener registration;
-    private AlertDialog pairingDialog,approvalDialog;private TextView connectionStatus;
+    private AlertDialog pairingDialog,approvalDialog,forgetDialog;private TextView connectionStatus;
     private Runnable expiry;private boolean visible,closed;private String connection="";
     private long generation;private TvServer.Approval currentApproval;
     public TvPortController(Activity activity,Host host){this.activity=activity;this.host=host;russian=activity.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("ru");store=new TvPairStore(activity);nsd=(NsdManager)activity.getSystemService(Context.NSD_SERVICE);}
@@ -62,7 +62,7 @@ public final class TvPortController implements AutoCloseable {
                 @Override public void onCommand(Map<String,Object> command,BooleanSupplier valid,Consumer<Map<String,Object>> reply){main.post(()->{
                     if(!visible||closed||generation!=receiverGeneration||!valid.getAsBoolean()){reply.accept(Wire.obj("status","error","code","controller-disconnected","state",host.state()));return;}
                     // A known remote cannot press the local trust/revoke dialogs.
-                    if(approvalDialog!=null&&approvalDialog.isShowing()){reply.accept(Wire.obj("status","error","code","local-approval-pending","state",host.state()));return;}
+                    if(localTrustDialogVisible()){reply.accept(Wire.obj("status","error","code","local-approval-pending","state",host.state()));return;}
                     host.command(command,valid,reply);
                 });}
             });server.publishState(host.state());register();
@@ -94,10 +94,11 @@ public final class TvPortController implements AutoCloseable {
         }else connectionStatus.setText(say("Подключи ТВ к домашней сети и снова открой этот экран.","Connect the TV to your local network and reopen this screen."));
         LinearLayout actions=new LinearLayout(activity);actions.setGravity(Gravity.CENTER);
         Button disconnect=new Button(activity);disconnect.setId(R.id.tv_pair_disconnect);disconnect.setText(say("Отключить пульт","Disconnect remote"));disconnect.setOnClickListener(v->{if(server!=null)server.disconnect();});actions.addView(disconnect);
-        Button forget=new Button(activity);forget.setId(R.id.tv_pair_forget);forget.setText(say("Забыть устройства","Forget devices"));forget.setOnClickListener(v->new AlertDialog.Builder(activity).setTitle(say("Забыть все пульты?","Forget all remotes?"))
+        Button forget=new Button(activity);forget.setId(R.id.tv_pair_forget);forget.setText(say("Забыть устройства","Forget devices"));forget.setOnClickListener(v->{
+            if(forgetDialog!=null)forgetDialog.dismiss();forgetDialog=new AlertDialog.Builder(activity).setTitle(say("Забыть все пульты?","Forget all remotes?"))
                 .setMessage(say("Просмотр продолжится. Для управления понадобится новый QR.","Playback continues. A new QR will be needed to control this TV."))
-                .setPositiveButton(say("Забыть","Forget"),(dialog,which)->{try{if(server!=null)server.revokeAll();else store.clear();connectionStatus.setText(say("Устройства забыты","Devices forgotten"));}catch(Exception error){connectionStatus.setText(say("Не удалось удалить подключение","Could not remove pairing"));}})
-                .setNegativeButton(say("Отмена","Cancel"),null).show());actions.addView(forget);body.addView(actions);
+                .setPositiveButton(say("Забыть","Forget"),(dialog,which)->{try{if(server!=null)server.revokeAll();else store.clear();if(connectionStatus!=null)connectionStatus.setText(say("Устройства забыты","Devices forgotten"));}catch(Exception error){if(connectionStatus!=null)connectionStatus.setText(say("Не удалось удалить подключение","Could not remove pairing"));}})
+                .setNegativeButton(say("Отмена","Cancel"),null).create();forgetDialog.setOnDismissListener(dialog->forgetDialog=null);forgetDialog.show();forgetDialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();});actions.addView(forget);body.addView(actions);
         pairingDialog=new AlertDialog.Builder(activity).setTitle(say("Подключить телефон или Mac","Connect a phone or Mac")).setView(body).setNegativeButton(say("Закрыть","Close"),null).create();
         pairingDialog.setOnDismissListener(dialog->{if(expiry!=null){main.removeCallbacks(expiry);expiry=null;}if(server!=null)server.cancelPairing();pairingDialog=null;connectionStatus=null;});pairingDialog.show();
     }
@@ -122,7 +123,8 @@ public final class TvPortController implements AutoCloseable {
     private String localAddress(){
         try{ConnectivityManager manager=(ConnectivityManager)activity.getSystemService(Context.CONNECTIVITY_SERVICE);LinkProperties links=manager.getLinkProperties(manager.getActiveNetwork());if(links==null)return null;for(LinkAddress address:links.getLinkAddresses())if(address.getAddress() instanceof Inet4Address&&TvEndpoint.privateIPv4(address.getAddress().getHostAddress()))return address.getAddress().getHostAddress();}catch(RuntimeException ignored){}return null;
     }
-    private void dismissPairing(){if(pairingDialog!=null)pairingDialog.dismiss();}
+    private boolean localTrustDialogVisible(){return (approvalDialog!=null&&approvalDialog.isShowing())||(forgetDialog!=null&&forgetDialog.isShowing());}
+    private void dismissPairing(){if(forgetDialog!=null){forgetDialog.dismiss();forgetDialog=null;}if(pairingDialog!=null)pairingDialog.dismiss();}
     public void stop(){
         visible=false;generation++;dismissPairing();if(approvalDialog!=null){approvalDialog.cancel();approvalDialog=null;}currentApproval=null;
         if(expiry!=null){main.removeCallbacks(expiry);expiry=null;}

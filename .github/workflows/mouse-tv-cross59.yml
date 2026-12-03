@@ -1,0 +1,92 @@
+name: Mouse59 and TV1.0.1 — two installed apps and phone screen off
+on:
+  push:
+    branches: [mouse/port59-tv-only]
+    paths:
+      - desktop/**
+      - tools/mouse659-tv-cross*.py
+      - .github/workflows/mouse-tv-cross59.yml
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact source SHA shared by both successful APK builds
+        required: true
+        type: string
+      phone_run:
+        description: Mouse Android59 workflow run with successful source build
+        required: true
+        type: string
+      tv_run:
+        description: Mouse TV1.0.1 workflow run with successful source build
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mouse59-tv-cross-${{ inputs.source_sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  cross:
+    name: Actual phone UI, actual TV MP4 and phone display off
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    env:
+      SOURCE_SHA: ${{ inputs.source_sha || github.sha }}
+      PHONE_RUN: ${{ inputs.phone_run }}
+      TV_RUN: ${{ inputs.tv_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: Fetch only exact successful source-build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--source "$SOURCE_SHA" --output "$RUNNER_TEMP/mouse-cross-apks")
+          if [ -n "$PHONE_RUN" ]; then args+=(--phone-run "$PHONE_RUN"); fi
+          if [ -n "$TV_RUN" ]; then args+=(--tv-run "$TV_RUN"); fi
+          python3 -B tools/mouse659-tv-cross-fetch.py "${args[@]}"
+      - name: Enable two emulator instances
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install the pinned phone and TV system images
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" "system-images;android-31;android-tv;x86"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force -n mouse_cross_phone -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force -n mouse_cross_tv -k "system-images;android-31;android-tv;x86" -d tv_1080p
+      - name: Boot separate phone and TV AVDs
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd mouse_cross_phone -port 5554 -memory 1536 -cores 2 -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/mouse-cross-phone-emulator.txt" 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd mouse_cross_tv -port 5556 -memory 1536 -cores 2 -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/mouse-cross-tv-emulator.txt" 2>&1 &
+          python3 - <<'PY'
+          import subprocess, time
+          for serial in ('emulator-5554', 'emulator-5556'):
+              deadline = time.monotonic() + 360
+              while time.monotonic() < deadline:
+                  result = subprocess.run(['adb', '-s', serial, 'shell', 'getprop', 'sys.boot_completed'], capture_output=True, timeout=15)
+                  if result.returncode == 0 and result.stdout.strip() == b'1':
+                      break
+                  time.sleep(2)
+              else:
+                  raise SystemExit('AVD boot failed: ' + serial)
+          PY
+      - name: Exercise the two actual installed applications
+        run: python3 -B tools/mouse659-tv-cross.py --phone-apks "$RUNNER_TEMP/mouse-cross-apks/phone" --tv-apks "$RUNNER_TEMP/mouse-cross-apks/tv" --source "$SOURCE_SHA" --artifact-receipt "$RUNNER_TEMP/mouse-cross-apks/artifacts.json" --output "$RUNNER_TEMP/mouse-cross-result"
+      - name: Stop both CI AVDs
+        if: always()
+        run: |
+          adb -s emulator-5554 emu kill || true
+          adb -s emulator-5556 emu kill || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse659-tv101-cross-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse-cross-result/
+          if-no-files-found: warn
+          retention-days: 14

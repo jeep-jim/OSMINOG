@@ -50,6 +50,9 @@ public final class TvServer implements AutoCloseable {
     private final AtomicBoolean closed=new AtomicBoolean();
     private volatile Pairing pending;
     private volatile Session candidate,active;
+    // Guarded by this. Connection callbacks must describe the last announced
+    // controller, even when an older socket finishes closing after replacement.
+    private Session announced;
     private volatile Map<String,Object> state=TvProtocol.idleState();
 
     public TvServer(String deviceId,String name,PairStore store,Listener listener) throws IOException {
@@ -122,7 +125,10 @@ public final class TvServer implements AutoCloseable {
                 synchronized(TvServer.this){Wire.need(!closed.get()&&!ended.get(),"Receiver closed");Session old=active;active=this;ready=true;if(old!=null&&old!=this)old.close();}
                 socket.setSoTimeout(0);sendNow(Wire.obj("type","ready","device",device(),"capabilities",TvProtocol.CAPABILITIES,"state",state));
                 // Never let an asynchronous UI state frame precede READY.
-                readyPublished=true;send(Wire.obj("type","state","state",state));listener.onConnection(label,true);
+                synchronized(TvServer.this){
+                    Wire.need(!closed.get()&&!ended.get()&&active==this,"Controller replaced before readiness");
+                    readyPublished=true;announced=this;listener.onConnection(label,true);send(Wire.obj("type","state","state",state));
+                }
                 Map<String,Object> envelope=firstAfterApproval==null?Wire.read(socket.getInputStream()):firstAfterApproval.get();
                 while(!ended.get()&&envelope!=null){
                     Map<String,Object> message=cipher.open(envelope);String type=Wire.string(message.get("type"),24);
@@ -153,10 +159,13 @@ public final class TvServer implements AutoCloseable {
         }
         void send(Map<String,Object> payload){if(ended.get())return;try{outbound.execute(()->{try{sendNow(payload);}catch(Exception error){close();}});}catch(RuntimeException full){close();}}
         @Override public void close(){
-            if(!ended.compareAndSet(false,true))return;boolean wasReady=readyPublished;ready=false;readyPublished=false;
+            if(!ended.compareAndSet(false,true))return;
+            synchronized(TvServer.this){
+                ready=false;readyPublished=false;
+                if(candidate==this)candidate=null;if(active==this)active=null;
+                if(announced==this){announced=null;listener.onConnection(label,false);}
+            }
             Approval waiting=approval;if(waiting!=null){waiting.reject();listener.onApprovalEnded(waiting);}try{socket.close();}catch(IOException ignored){}outbound.shutdownNow();if(cipher!=null)cipher.close();sessions.remove(this);
-            synchronized(TvServer.this){if(candidate==this)candidate=null;if(active==this)active=null;}
-            if(wasReady)listener.onConnection(label,false);
         }
     }
 }
