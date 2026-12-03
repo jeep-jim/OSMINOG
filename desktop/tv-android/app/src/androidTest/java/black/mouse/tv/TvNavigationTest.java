@@ -15,10 +15,18 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
+import android.view.ActionMode;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.KeyboardShortcutGroup;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.MotionEvent;
+import android.view.SearchEvent;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.accessibility.AccessibilityEvent;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
@@ -27,12 +35,14 @@ import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -171,14 +181,19 @@ public final class TvNavigationTest {
         // mouse stream, including actionButton. There is no public SDK setter
         // for actionButton and no hidden API/policy change is used here.
         try (KernelMouse mouse = new KernelMouse()) {
-            mouse.moveInto(mouseTarget.getVisibleBounds());
-            screenshot("pointer-before-native-click");
-            mouse.click();
             try {
+                mouse.moveInto(mouseTarget.getVisibleBounds());
+                screenshot("pointer-before-native-click");
+                mouse.click();
                 pageText("MOUSE_CLICKED");
                 await(() -> fixture.mouseClicks.get() > 0, "Physical mouse clicked real page");
                 assertEquals("Native mouse click must not be duplicated", 1, fixture.mouseClicks.get());
-            } finally { screenshot("pointer-native-click-result"); }
+            } finally {
+                // Keep the real device alive while recording failures, including
+                // a failure to receive its first motion event.
+                try { mouse.writeDiagnostics(); }
+                finally { screenshot("pointer-native-click-result"); }
+            }
         }
         screenshot("pointer-physical-and-dpad");
         device.pressBack(); assertFocused("tv_address");
@@ -277,7 +292,10 @@ public final class TvNavigationTest {
         private final CountDownLatch registered = new CountDownLatch(1);
         private final AtomicInteger deviceId = new AtomicInteger(-1), moves = new AtomicInteger();
         private final AtomicReference<Point> lastPoint = new AtomicReference<>();
-        private final AtomicReference<View> observedView = new AtomicReference<>();
+        private final StringBuilder trace = new StringBuilder();
+        private final ByteArrayOutputStream toolOutput = new ByteArrayOutputStream();
+        private Window observedWindow;
+        private Window.Callback originalCallback, observerCallback;
         private ParcelFileDescriptor[] pipes;
         private OutputStream commands;
         private InputStream responses;
@@ -294,17 +312,26 @@ public final class TvNavigationTest {
                 instrumentation.runOnMainSync(() -> {
                     View view = observedActivity.findViewById(black.mouse.tv.R.id.web_content);
                     assertNotNull("Observe actual WebView input", view);
-                    observedView.set(view);
-                    // Pure observation: returning false keeps the same native
-                    // WebView/Mouse TV event handler and resulting page action.
-                    view.setOnHoverListener((v, event) -> { observe(v, event); return false; });
-                    view.setOnGenericMotionListener((v, event) -> { observe(v, event); return false; });
+                    Rect bounds = new Rect(); view.getGlobalVisibleRect(bounds);
+                    record("WebView=" + bounds + " windowFocus=" + observedActivity.hasWindowFocus());
+                    observedWindow = observedActivity.getWindow();
+                    originalCallback = observedWindow.getCallback();
+                    observerCallback = new MotionObserver(originalCallback);
+                    // Observe the entire window: a newly attached hardware
+                    // cursor can start over the toolbar, outside the WebView.
+                    // Every callback is forwarded once, unchanged.
+                    observedWindow.setCallback(observerCallback);
                 });
                 pipes = instrumentation.getUiAutomation().executeShellCommandRw("uinput -");
                 responses = new ParcelFileDescriptor.AutoCloseInputStream(pipes[0]);
                 commands = new ParcelFileDescriptor.AutoCloseOutputStream(pipes[1]);
                 Thread drain = new Thread(() -> {
-                    try { byte[] bytes = new byte[1024]; while (responses.read(bytes) >= 0) { /* Drain tool output. */ } }
+                    try {
+                        byte[] bytes = new byte[1024]; int n;
+                        while ((n = responses.read(bytes)) >= 0) {
+                            synchronized (toolOutput) { toolOutput.write(bytes, 0, Math.min(n, Math.max(0, 8192 - toolOutput.size()))); }
+                        }
+                    }
                     catch (Exception closed) { /* EOF closes the virtual device. */ }
                 }, "mouse-tv-uinput-output"); drain.setDaemon(true); drain.start();
                 send("{\"id\":1,\"command\":\"register\",\"name\":\"" + NAME
@@ -320,22 +347,37 @@ public final class TvNavigationTest {
             InputDevice candidate = InputDevice.getDevice(id);
             if (candidate != null && NAME.equals(candidate.getName()) && candidate.getVendorId() == 4660
                     && candidate.getProductId() == 22136 && candidate.supportsSource(InputDevice.SOURCE_MOUSE)) {
+                record("Registered device=" + id + " sources=" + candidate.getSources());
                 deviceId.set(id); registered.countDown();
             }
         }
 
-        private void observe(View view, MotionEvent event) {
+        private void observe(MotionEvent event) {
+            record("Motion device=" + event.getDeviceId() + " source=" + event.getSource()
+                    + " action=" + event.getActionMasked() + " actionButton=" + event.getActionButton()
+                    + " raw=" + event.getRawX() + "," + event.getRawY());
             if (event.getDeviceId() != deviceId.get() || !event.isFromSource(InputDevice.SOURCE_MOUSE)) return;
-            int[] origin = new int[2]; view.getLocationOnScreen(origin);
-            lastPoint.set(new Point(origin[0] + Math.round(event.getX()), origin[1] + Math.round(event.getY())));
+            // Window-level raw coordinates and UiAutomator bounds share display
+            // pixels. Do not add a WebView origin to these coordinates.
+            lastPoint.set(new Point(Math.round(event.getRawX()), Math.round(event.getRawY())));
             moves.incrementAndGet();
         }
 
         void moveInto(Rect button) throws Exception {
             Rect inside = new Rect(button);
             inside.inset(Math.min(20, button.width() / 4), Math.min(20, button.height() / 4));
-            move(1, 1);
-            await(() -> lastPoint.get() != null, "Receive actual uinput mouse hover in WebView");
+            record("Target=" + button);
+            // Move the actual system cursor, including when it starts at a
+            // display edge. Synthetic hover from the earlier assertion does
+            // not position Android's hardware PointerController.
+            int[][] bootstrap = {{16, 16}, {-32, -32}, {32, 32}};
+            for (int[] delta : bootstrap) {
+                if (lastPoint.get() != null) break;
+                move(delta[0], delta[1]);
+                long deadline = SystemClock.uptimeMillis() + 1500;
+                while (lastPoint.get() == null && SystemClock.uptimeMillis() < deadline) Thread.sleep(10);
+            }
+            assertNotNull("Receive actual uinput mouse motion in the Activity window", lastPoint.get());
             for (int i = 0; i < 70; i++) {
                 Point current = lastPoint.get();
                 if (inside.contains(current.x, current.y)) return;
@@ -361,17 +403,65 @@ public final class TvNavigationTest {
         }
 
         private void send(String json) throws Exception {
+            record("Command=" + json);
             commands.write((json + "\n").getBytes(StandardCharsets.UTF_8)); commands.flush();
+        }
+
+        private void record(String line) {
+            synchronized (trace) { if (trace.length() < 50000) trace.append(SystemClock.uptimeMillis()).append(' ').append(line).append('\n'); }
+        }
+
+        void writeDiagnostics() throws Exception {
+            File dir = new File(target.getExternalFilesDir(null), "tv-evidence");
+            assertTrue(dir.isDirectory() || dir.mkdirs());
+            String events, output;
+            synchronized (trace) { events = trace.toString(); }
+            synchronized (toolOutput) { output = toolOutput.toString("UTF-8"); }
+            String report = "device=" + deviceId.get() + " lastPoint=" + lastPoint.get() + " events=" + moves.get()
+                    + "\n" + events + "\nuinput output:\n" + output + "\ndumpsys input:\n"
+                    + device.executeShellCommand("dumpsys input");
+            try (OutputStream out = new FileOutputStream(new File(dir, "pointer-input-state.txt"))) {
+                out.write(report.getBytes(StandardCharsets.UTF_8));
+            }
         }
 
         @Override public void close() throws Exception {
             inputManager.unregisterInputDeviceListener(inputListener);
             instrumentation.runOnMainSync(() -> {
-                View view = observedView.get();
-                if (view != null) { view.setOnHoverListener(null); view.setOnGenericMotionListener(null); }
+                if (observedWindow != null && observedWindow.getCallback() == observerCallback) observedWindow.setCallback(originalCallback);
             });
             if (commands != null) commands.close();
             if (responses != null) responses.close();
+        }
+
+        private final class MotionObserver implements Window.Callback {
+            private final Window.Callback delegate;
+            MotionObserver(Window.Callback delegate) { this.delegate = delegate; }
+            @Override public boolean dispatchGenericMotionEvent(MotionEvent event) { observe(event); return delegate.dispatchGenericMotionEvent(event); }
+            @Override public boolean dispatchTouchEvent(MotionEvent event) { observe(event); return delegate.dispatchTouchEvent(event); }
+            @Override public boolean dispatchKeyEvent(KeyEvent event) { return delegate.dispatchKeyEvent(event); }
+            @Override public boolean dispatchKeyShortcutEvent(KeyEvent event) { return delegate.dispatchKeyShortcutEvent(event); }
+            @Override public boolean dispatchTrackballEvent(MotionEvent event) { return delegate.dispatchTrackballEvent(event); }
+            @Override public boolean dispatchPopulateAccessibilityEvent(AccessibilityEvent event) { return delegate.dispatchPopulateAccessibilityEvent(event); }
+            @Override public View onCreatePanelView(int featureId) { return delegate.onCreatePanelView(featureId); }
+            @Override public boolean onCreatePanelMenu(int featureId, Menu menu) { return delegate.onCreatePanelMenu(featureId, menu); }
+            @Override public boolean onPreparePanel(int featureId, View view, Menu menu) { return delegate.onPreparePanel(featureId, view, menu); }
+            @Override public boolean onMenuOpened(int featureId, Menu menu) { return delegate.onMenuOpened(featureId, menu); }
+            @Override public boolean onMenuItemSelected(int featureId, MenuItem item) { return delegate.onMenuItemSelected(featureId, item); }
+            @Override public void onWindowAttributesChanged(WindowManager.LayoutParams attrs) { delegate.onWindowAttributesChanged(attrs); }
+            @Override public void onContentChanged() { delegate.onContentChanged(); }
+            @Override public void onWindowFocusChanged(boolean hasFocus) { delegate.onWindowFocusChanged(hasFocus); }
+            @Override public void onAttachedToWindow() { delegate.onAttachedToWindow(); }
+            @Override public void onDetachedFromWindow() { delegate.onDetachedFromWindow(); }
+            @Override public void onPanelClosed(int featureId, Menu menu) { delegate.onPanelClosed(featureId, menu); }
+            @Override public boolean onSearchRequested() { return delegate.onSearchRequested(); }
+            @Override public boolean onSearchRequested(SearchEvent event) { return delegate.onSearchRequested(event); }
+            @Override public ActionMode onWindowStartingActionMode(ActionMode.Callback callback) { return delegate.onWindowStartingActionMode(callback); }
+            @Override public ActionMode onWindowStartingActionMode(ActionMode.Callback callback, int type) { return delegate.onWindowStartingActionMode(callback, type); }
+            @Override public void onActionModeStarted(ActionMode mode) { delegate.onActionModeStarted(mode); }
+            @Override public void onActionModeFinished(ActionMode mode) { delegate.onActionModeFinished(mode); }
+            @Override public void onProvideKeyboardShortcuts(List<KeyboardShortcutGroup> data, Menu menu, int deviceId) { delegate.onProvideKeyboardShortcuts(data, menu, deviceId); }
+            @Override public void onPointerCaptureChanged(boolean hasCapture) { delegate.onPointerCaptureChanged(hasCapture); }
         }
     }
 
