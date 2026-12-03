@@ -427,7 +427,7 @@ class Device:
         # its camera disclosure can meet an unsettled window. Re-read only
         # those explicit transitions; never replay
         # a tap or turn a failed/mismatched hierarchy into positive evidence.
-        need(transition_scope in ('accessibility-transition', 'camera-permission-transition', 'accessibility-enable-disclosure-transition'),
+        need(transition_scope in ('accessibility-transition', 'camera-permission-transition', 'accessibility-enable-disclosure-transition', 'pairing-confirmation-transition'),
              'Unreviewed native readback transition')
         read_deadline = time.monotonic() + (18 if recover_transition else 30)
         deadline = read_deadline if deadline is None else min(deadline, read_deadline)
@@ -505,18 +505,25 @@ class Device:
                            and all(n.get(key) == 'true' for key in ('enabled', 'visible-to-user', 'clickable')),
                            **kwargs))
 
-    def click_app_dialog(self, title, action, seconds=15, baseline=False, button='positive'):
+    def click_app_dialog(self, title, action, seconds=15, baseline=False, button='positive', *, transition_scope=None):
         titles, labels = companion_labels(title, baseline=baseline), companion_labels(action, baseline=baseline)
         need(button in ('positive', 'negative'), 'Unreviewed native dialog action')
+        need(transition_scope is None or transition_scope == 'pairing-confirmation-transition'
+             and title == 'connect_confirm_title' and action == 'connect' and button == 'positive',
+             'Unreviewed native app confirmation transition')
         resource = 'android:id/button1' if button == 'positive' else 'android:id/button2'
         end = time.monotonic() + seconds
         while time.monotonic() < end:
-            target = app_dialog_positive(self.dump(), titles, labels, resource)
+            target = app_dialog_positive(self.dump(recover_transition=transition_scope is not None,
+                transition_scope=transition_scope or 'accessibility-transition', deadline=end), titles, labels, resource)
             if target is not None:
                 # Preserve the actual disclosure and recheck that same dialog
                 # immediately before the native consent tap.
-                target = app_dialog_positive(self.dump('app-' + action + '-disclosure'), titles, labels, resource)
+                # This final recheck is not retried; any changed disclosure
+                # still refuses consent within the original caller deadline.
+                target = app_dialog_positive(self.dump('app-' + action + '-disclosure', deadline=end), titles, labels, resource)
                 need(target is not None, 'Native app confirmation changed before consent')
+                need(time.monotonic() < end, 'Native app confirmation observation deadline exceeded')
                 self.tap(target)
                 return
             time.sleep(.25)
@@ -833,7 +840,12 @@ def pair(device, peer, candidate=False):
     import shlex
     device.shell('am start -W -a android.intent.action.VIEW -d ' + shlex.quote(link) + ' ' + PACKAGE)
     # Baseline labels are exact published52 values; candidate uses Home resources.
-    device.click_app_dialog('connect_confirm_title', 'connect', baseline=not candidate)
+    # Source58 run47068444878 observed no-active-window on the first read
+    # after this one deep-link launch. Its subsequent independent snapshot
+    # showed the exact published52 Connect disclosure. Observe that transition
+    # with fresh request nonces; never repeat the launch or the consent tap.
+    device.click_app_dialog('connect_confirm_title', 'connect', baseline=not candidate,
+                            transition_scope='pairing-confirmation-transition')
     state = peer.state(lambda v: v.get('companion', {}).get('status') == 'verify')
     sas = state['companion']['sas']
     need(len(sas) == 6, 'Real SAS missing')

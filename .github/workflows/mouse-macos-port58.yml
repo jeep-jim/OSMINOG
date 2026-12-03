@@ -267,7 +267,7 @@ jobs:
       run: |-
         npm test
         node --test mouse658-build.test.cjs
-        node ../tools/mouse-unit-tests.cjs mouse-port*.test.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs mouse-656-flash-smoke.test.cjs mouse-passwords-ui.test.cjs
+        node ../tools/mouse-unit-tests.cjs mouse-port*.test.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs mouse-656-flash-smoke.test.cjs mouse-639-adblock-smoke.test.cjs mouse-passwords-ui.test.cjs
         python3 -m unittest discover -s ../tools -p test_mouse655_macos_upgrade.py -v
         node --test ../tools/mouse655-macos-update-button.test.cjs
 

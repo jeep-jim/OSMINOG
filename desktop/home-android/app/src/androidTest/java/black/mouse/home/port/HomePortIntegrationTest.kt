@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.view.ViewGroup
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -161,17 +162,77 @@ class HomePortIntegrationTest {
         device.dumpWindowHierarchy(File(directory, "$name.xml"))
     }
 
+    private fun activeWindowObservation(): JSONObject {
+        val root = instrumentation.uiAutomation.rootInActiveWindow
+            ?: return JSONObject().put("rootAvailable", false)
+        try {
+            val refreshed = root.refresh()
+            val bounds = Rect(); root.getBoundsInScreen(bounds)
+            val window = root.window
+            try {
+                return JSONObject().put("rootAvailable", true).put("refreshed", refreshed)
+                    .put("package", root.packageName?.toString() ?: JSONObject.NULL)
+                    .put("class", root.className?.toString() ?: JSONObject.NULL)
+                    .put("visible", root.isVisibleToUser)
+                    .put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                    .put("windowType", window?.type ?: JSONObject.NULL).put("windowActive", window?.isActive == true)
+                    .put("windowFocused", window?.isFocused == true)
+            } finally { window?.recycle() }
+        } finally { root.recycle() }
+    }
+
+    private fun launcherObservationFailure(stage: String, expected: String, observed: JSONObject) {
+        val directory = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+        val name = "port-mouse-launcher-observation-failure"
+        val data = JSONObject().put("schema", "mouse-home58-port-launcher-observation/v1").put("fixture", true)
+            .put("physicalPhoneVerified", false).put("stage", stage).put("expectedPackage", expected)
+            .put("activeWindow", observed).put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight)
+        val errors = JSONArray()
+        File(directory, "$name.json").writeText(data.toString(2))
+        // One native read and screenshot before assertion/cleanup; never
+        // relaunch HOME, replay an icon tap or replace a missing native frame.
+        try { device.dumpWindowHierarchy(File(directory, "$name.xml")) }
+        catch (error: Exception) { errors.put("hierarchy:" + error.javaClass.simpleName) }
+        try { data.put("screenshotSaved", device.takeScreenshot(File(directory, "$name.png"))) }
+        catch (error: Exception) { errors.put("screenshot:" + error.javaClass.simpleName) }
+        File(directory, "$name.json").writeText(data.put("captureErrors", errors).toString(2))
+    }
+
+    private fun awaitNativeForeground(expected: String, stage: String) {
+        fun matches(observed: JSONObject): Boolean {
+            val values = observed.optJSONArray("bounds") ?: return false
+            val bounds = Rect(values.getInt(0), values.getInt(1), values.getInt(2), values.getInt(3))
+            return observed.optBoolean("refreshed") && observed.optString("package") == expected &&
+                observed.optBoolean("visible") && observed.optBoolean("windowActive") &&
+                observed.optInt("windowType", -1) == AccessibilityWindowInfo.TYPE_APPLICATION &&
+                !bounds.isEmpty && Rect.intersects(bounds, Rect(0, 0, device.displayWidth, device.displayHeight))
+        }
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        var observed = activeWindowObservation()
+        while (!matches(observed) && SystemClock.elapsedRealtime() < deadline) {
+            SystemClock.sleep(100)
+            observed = activeWindowObservation()
+        }
+        val ready = matches(observed)
+        if (!ready) launcherObservationFailure(stage, expected, observed)
+        assertTrue("$stage must show the resolved package $expected in the visible active application window: $observed", ready)
+    }
+
     private fun launcherEvidence() {
         assertEquals("Mouse", context.applicationInfo.loadLabel(context.packageManager).toString())
+        // The test manifest declares HOME package visibility. A package node
+        // alone is insufficient: Launcher3 also owns the separate taskbar.
         val launcher = device.launcherPackageName
         device.pressHome()
-        assertTrue(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 15000))
+        awaitNativeForeground(launcher, "after-home")
         val selector = By.pkg(launcher).text("Mouse")
         if (!device.hasObject(selector)) {
             device.swipe(device.displayWidth / 2, device.displayHeight * 85 / 100,
                 device.displayWidth / 2, device.displayHeight * 20 / 100, 24)
         }
-        assertTrue("The system launcher must display the installed Mouse icon and name", device.wait(Until.hasObject(selector), 15000))
+        val iconVisible = device.wait(Until.hasObject(selector), 15000)
+        if (!iconVisible) launcherObservationFailure("mouse-icon", launcher, activeWindowObservation())
+        assertTrue("The system launcher must display the installed Mouse icon and name", iconVisible)
         device.waitForIdle()
         val icon = requireNotNull(device.findObject(selector))
         val bounds = icon.visibleBounds
@@ -181,8 +242,7 @@ class HomePortIntegrationTest {
         device.dumpWindowHierarchy(File(directory, "port-mouse-launcher.xml"))
         assertTrue(device.takeScreenshot(File(directory, "port-mouse-launcher.png")))
         icon.click()
-        assertTrue("The captured launcher entry must launch this installed app",
-            device.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 15000))
+        awaitNativeForeground(context.packageName, "after-mouse-icon")
         val launched = device.currentPackageName
         assertEquals(context.packageName, launched)
         File(directory, "port-mouse-launcher.json").writeText(JSONObject()

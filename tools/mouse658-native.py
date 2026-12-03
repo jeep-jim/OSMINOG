@@ -81,12 +81,12 @@ def fingerprints(source_tree):
     files = set((source_tree / 'tools').glob('mouse658-*'))
     files.update((source_tree / 'desktop').glob('mouse-658-*.cjs'))
     for name in ('desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-build.cjs', 'desktop/mouse658-build.cjs',
-                 'desktop/mouse-port.cjs', 'desktop/mouse-port-lan.cjs', 'desktop/mouse-port-connect-page.cjs',
+                 'desktop/mouse-port.cjs', 'desktop/mouse-port-lan.cjs', 'desktop/mouse-port-connect-page.cjs', 'desktop/mouse-native-menu.mm',
                  'desktop/mouse-windows-build.cjs', 'desktop/mouse-update.cjs', 'desktop/mouse-install-update.cjs',
                  'desktop/mouse-645-account-smoke.cjs', 'desktop/mouse-645-smoke.cjs', 'desktop/package-lock.json'):
         files.add(source_tree / name)
     return {file.relative_to(source_tree).as_posix(): digest(file) for file in sorted(files)
-            if file.is_file() and file.suffix in ('.py', '.cjs', '.swift', '.json', '.ps1')}
+            if file.is_file() and file.suffix in ('.py', '.cjs', '.swift', '.json', '.ps1', '.mm')}
 
 
 def inventory(directory):

@@ -396,6 +396,117 @@ class NativeReadbackTransitionTests(unittest.TestCase):
                 self.assertFalse(device.readback_diagnostics[-1]['retried'])
                 device.tap.assert_not_called()
 
+    def pairing_xml(self):
+        # Actual Source58/2 run47068444878, failed job144122348488,
+        # artifact15700618433: the fresh failure snapshot after null root.
+        return SOURCE.with_name('fixtures').joinpath('home58-baseline52-pairing-api35.xml').read_bytes()
+
+    def run_pairing_confirmation(self, device, clock, **options):
+        values = dict(baseline=True, transition_scope='pairing-confirmation-transition')
+        values.update(options)
+        with mock.patch.object(NATIVE.time, 'monotonic', side_effect=lambda: clock[0]), \
+             mock.patch.object(NATIVE.time, 'sleep', side_effect=lambda seconds: clock.__setitem__(0, clock[0] + seconds)):
+            return device.click_app_dialog('connect_confirm_title', 'connect', **values)
+
+    def test_actual_pairing_disclosure_after_null_root_is_read_again_without_relaunch(self):
+        xml = self.pairing_xml()
+        device, calls, clock = self.observer([
+            lambda request: self.response(request, 'no-active-window'),
+            lambda request: self.response(request, xml=xml)])
+        device.tap = mock.Mock()
+        device.adb = mock.Mock(return_value=b'host-screenshot-fixture')
+        device.launch = mock.Mock(side_effect=AssertionError('Deep link must not be replayed'))
+        with tempfile.TemporaryDirectory() as folder:
+            device.output = Path(folder)
+            self.run_pairing_confirmation(device, clock)
+            self.assertEqual((device.output / '01-app-connect-disclosure.xml').read_bytes(), xml)
+        self.assertEqual(len(calls), 3)  # failed observation, current dialog, unchanged fresh consent recheck
+        self.assertEqual(len({nonce for nonce, _ in calls}), 3)
+        self.assertTrue(all(0 < timeout <= 15 for _, timeout in calls))
+        self.assertEqual(device.readback_diagnostics, [{'scope': 'pairing-confirmation-transition', 'attempt': 1,
+                                                       'category': 'no-active-window', 'retried': True}])
+        device.launch.assert_not_called()
+        device.tap.assert_called_once()
+        button = device.tap.call_args.args[0]
+        self.assertEqual((button.get('package'), button.get('resource-id'), button.get('text')),
+                         ('black.mouse.port', 'android:id/button1', 'CONNECT'))
+        device.adb.assert_called_once_with('exec-out', 'screencap', '-p', binary=True)
+
+    def test_pairing_recovery_has_three_read_limit_and_shared15s_deadline(self):
+        for elapsed, expected in ((1, 3), (14.9, 1)):
+            device, calls, clock = self.observer([lambda request: self.response(request, 'no-active-window')], elapsed)
+            with self.subTest(elapsed=elapsed), self.assertRaises(NATIVE.NativeReadbackFailure):
+                self.run_pairing_confirmation(device, clock)
+            self.assertEqual(len(calls), expected)
+            self.assertTrue(all(0 < timeout <= 15 for _, timeout in calls))
+            self.assertFalse(device.readback_diagnostics[-1]['retried'])
+            device.tap.assert_not_called()
+        device, calls, clock = self.observer([lambda request: self.response(request, xml=self.pairing_xml())], 16)
+        with self.assertRaisesRegex(ValueError, 'deadline exceeded'):
+            self.run_pairing_confirmation(device, clock)
+        self.assertEqual(len(calls), 1)
+        device.tap.assert_not_called()
+
+    def test_pairing_recovery_rejects_stale_unknown_malformed_or_adb_errors(self):
+        bad = [lambda request: self.response('stale-request', 'no-active-window'),
+               lambda request: self.response(request, 'observer-failure'),
+               lambda request: self.response(request, 'unreviewed-failure'),
+               lambda request: self.response(request, xml=b'<hierarchy>'),
+               lambda request: self.response(request, 'no-active-window') + 'INSTRUMENTATION_RESULT: mouseReadbackXml=ZmFrZQ==\n']
+        for response in bad:
+            device, calls, clock = self.observer([response])
+            with self.subTest(response=response), self.assertRaises((ValueError, ET.ParseError)):
+                self.run_pairing_confirmation(device, clock)
+            self.assertEqual(len(calls), 1)
+            self.assertFalse(any(row['retried'] for row in device.readback_diagnostics))
+            device.tap.assert_not_called()
+        device, calls, clock = self.observer([])
+        device.shell = mock.Mock(side_effect=ValueError('adb failed: device offline'))
+        with self.assertRaisesRegex(ValueError, 'device offline'):
+            self.run_pairing_confirmation(device, clock)
+        device.shell.assert_called_once()
+        device.tap.assert_not_called()
+
+    def test_pairing_final_recheck_remains_unretried_and_refuses_changed_or_late_dialog(self):
+        xml = self.pairing_xml()
+        cases = [(lambda request: self.response(request, 'no-active-window'), 0),
+                 (lambda request: self.response(request, xml=xml.replace(b'Connect to Mouse over Wi-Fi?', b'Different disclosure')), 0),
+                 (lambda request: self.response(request, xml=xml), 16)]
+        for response, screenshot_seconds in cases:
+            device, calls, clock = self.observer([lambda request: self.response(request, xml=xml), response])
+            def screenshot(*args, **kwargs):
+                clock[0] += screenshot_seconds
+                return b'host-screenshot-fixture'
+            device.adb = screenshot
+            with self.subTest(screenshot_seconds=screenshot_seconds), tempfile.TemporaryDirectory() as folder:
+                device.output = Path(folder)
+                with self.assertRaises(ValueError):
+                    self.run_pairing_confirmation(device, clock)
+            self.assertEqual(len(calls), 2)
+            self.assertFalse(any(row['retried'] for row in device.readback_diagnostics))
+            device.tap.assert_not_called()
+
+    def test_pairing_scope_is_only_opted_into_the_exact_connect_dialog(self):
+        device, calls, clock = self.observer([lambda request: self.response(request, 'no-active-window')])
+        with self.assertRaises(NATIVE.NativeReadbackFailure):
+            self.run_pairing_confirmation(device, clock, transition_scope=None)
+        self.assertEqual(len(calls), 1)
+        with self.assertRaisesRegex(ValueError, 'Unreviewed'):
+            self.run_pairing_confirmation(device, clock, transition_scope='another-transition')
+        with self.assertRaisesRegex(ValueError, 'Unreviewed'):
+            self.run_pairing_confirmation(device, clock, button='negative')
+        self.assertEqual(len(calls), 1)
+        device.tap.assert_not_called()
+        tree = ast.parse(SOURCE.read_text())
+        pair = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'pair')
+        calls_in_pair = [node for node in ast.walk(pair) if isinstance(node, ast.Call)]
+        launches = [node for node in calls_in_pair if isinstance(node.func, ast.Attribute) and node.func.attr == 'shell']
+        self.assertEqual(len(launches), 1, 'The pairing transition must issue the deep-link launch once')
+        confirms = [node for node in calls_in_pair if isinstance(node.func, ast.Attribute) and node.func.attr == 'click_app_dialog']
+        self.assertEqual(len(confirms), 1)
+        self.assertEqual([ast.literal_eval(value.value) for value in confirms[0].keywords if value.arg == 'transition_scope'],
+                         ['pairing-confirmation-transition'])
+
 
 class NativeProtectedInputNoEffectTests(unittest.TestCase):
     expected = {'ordinary': 'Дом Мауса53 Привет ', 'password': ''}

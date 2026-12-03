@@ -142,7 +142,7 @@ class Mouse58Contracts(unittest.TestCase):
         helper = load('mouse658-native.py')
         hashes = helper.fingerprints(ROOT)
         for name in ('desktop/mouse658-build.cjs', 'desktop/mouse-main.cjs',
-                     'desktop/mouse-port.cjs', 'desktop/mouse-port-lan.cjs', 'desktop/mouse-port-connect-page.cjs',
+                     'desktop/mouse-port.cjs', 'desktop/mouse-port-lan.cjs', 'desktop/mouse-port-connect-page.cjs', 'desktop/mouse-native-menu.mm',
                      'desktop/mouse-658-welcome-smoke.cjs', 'desktop/mouse-658-flash-smoke.cjs',
                      'desktop/mouse-658-account-smoke.cjs', 'tools/mouse658-native.py',
                      'tools/mouse658-upgrade.py', 'tools/mouse658-update-button.cjs'):
@@ -226,6 +226,7 @@ class Mouse58Contracts(unittest.TestCase):
         self.assertRegex(workflow, r'(?m)^\s+node --test mouse658-build\.test\.cjs$')
         commands = [shlex.split(line.strip()) for line in workflow.splitlines() if line.strip().startswith('node ../tools/mouse-unit-tests.cjs ')]
         self.assertEqual(len(commands), 1)
+        self.assertIn('mouse-639-adblock-smoke.test.cjs', commands[0])
         selected = []
         for pattern in commands[0][2:]:
             matches = sorted((ROOT / 'desktop').glob(pattern))
