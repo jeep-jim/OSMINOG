@@ -45,7 +45,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService,tvServ
  assert.deepEqual(config.execution,{sha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT});
  const report={schema:1,mode,version:app.getVersion(),platform:process.platform,arch:process.arch,pid:process.pid,packaged:true,actualInstalled:true,
   fixtureOnly:true,physicalTVVerified:false,actual58Upgrade:false,source:config.source,execution:config.execution,package:config.package,
-  installed:{executableSha256:sha(await fs.readFile(process.execPath)),asarSha256:sha(await fs.readFile(path.join(process.resourcesPath,'app.asar')))},
+  installed:{executableSha256:sha(await fs.readFile(process.execPath)),asarSha256:sha(require('original-fs').readFileSync(path.join(process.resourcesPath,'app.asar')))},
   nativeInputs:[],screenshots:[],checks:{},pass:false};
  const output=path.join(config.output,'installed-'+mode+'.json');
  const persist=()=>fs.writeFile(output,JSON.stringify(report,null,2)+'\n');

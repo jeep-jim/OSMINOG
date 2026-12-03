@@ -4,7 +4,7 @@
 
 Последнее прямое решение владельца03.12.2026 заменяет требования58 ниже: удалить управление/подключение телефона к ПК, включая USB/ADB/scrcpy и прежний companion/Accessibility/MediaProjection. Оставить подключение к ТВ, пульт Mouse TV и явную отправку ссылки. Воспроизведение принадлежит телевизору и продолжается после блокировки/отключения телефона. Задача всплывающего подключения к Mac отменена.
 
-[Активная задача59](../docs/desktop/2026-12-03-mouse59-tv-only-port.md), source branch `mouse/port59-tv-only`: Android/Mac6.0.59 и native Mouse TV1.0.1. Сохранить packages/signers/profiles/Flash/Home Share, старые58 bytes/receipts и параллельный VIDAA-проект. APK Android TV не совместим с VIDAA. Native receiver открывает страницы; DLNA — только поддерживаемые прямые media URL обнаруженного renderer. Никаких universal/physical claims без проверки. Windows/Linux/iOS вне scope.
+[Активная задача59](../docs/desktop/2026-12-03-mouse59-tv-only-port.md), source branch `mouse/port59-tv-only`: Android/Mac6.0.59 и native Mouse TV1.0.1. Сохранить packages/signers/profiles/Flash/Home Share, старые58 bytes/receipts и прямую Android TV-загрузку. Владелец отменил VIDAA-сайт/диагностику и Store/CSP; опубликованное удаление b432c305/run47133843796 не отменять. APK Android TV не совместим с VIDAA. Native receiver открывает страницы; DLNA — только поддерживаемые прямые media URL обнаруженного renderer. Никаких universal/physical claims без проверки. Windows/Linux/iOS вне scope.
 
 Новые проверки должны подтверждать удаление старых служб/IPC/runtime и сохранность данных, авторизованную TV-пару, реальные действия/видео и независимость от экрана телефона. Не возвращать отменённые функции ради old58 gates. Сборка/fixture не равны публичной установке или физической приёмке.
 

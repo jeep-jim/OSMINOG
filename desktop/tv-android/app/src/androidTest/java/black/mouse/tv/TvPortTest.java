@@ -7,9 +7,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
+import androidx.test.uiautomator.BySelector;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
@@ -25,6 +27,7 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -76,7 +79,8 @@ public final class TvPortTest {
         required("home_connect").click();required("tv_pair_forget").click();
         Map<String,Object> blocked=client.command(Wire.randomId(),"key",Wire.obj("key","home"));
         assertEquals("error",blocked.get("status"));assertEquals("local-approval-pending",blocked.get("code"));
-        UiObject2 cancel=device.wait(Until.findObject(By.res("android","button2")),5000);assertNotNull("Local revoke dialog remains visible",cancel);cancel.click();device.pressBack();
+        UiObject2 cancel=device.wait(Until.findObject(By.res("android","button2")),5000);assertNotNull("Local revoke dialog remains visible",cancel);
+        BySelector cancelledChild=By.res("android","button2").text(cancel.getText());cancel.click();closePairingAfterChild(cancelledChild);
         screenshot("port-local-approval-and-dpad");
     }
 
@@ -97,7 +101,7 @@ public final class TvPortTest {
     @Test public void rejectedPairWrongSecretAndReplayCannotControlInstalledTv()throws Exception{
         Future<TvClient> rejected=beginPairing();required("tv_pair_reject").click();
         try{rejected.get(5,TimeUnit.SECONDS);fail("Rejected pair must not connect");}catch(java.util.concurrent.ExecutionException expected){}
-        device.pressBack();pair();client.close();client=null;
+        closePairingAfterChild(By.res(packageName,"tv_pair_reject"));pair();client.close();client=null;
         TvEndpoint wrong=new TvEndpoint(endpoint.host,endpoint.port,endpoint.pairId,Wire.b64(Wire.randomBytes(32)));
         try{TvClient.connect(wrong,"Wrong secret",event->{});fail("Wrong secret must not authenticate");}catch(Exception expected){}
         try(RawPeer peer=new RawPeer(endpoint)){
@@ -121,6 +125,22 @@ public final class TvPortTest {
         }));
     }
     private void pair()throws Exception{Future<TvClient> pending=beginPairing();required("tv_pair_approve").click();client=pending.get(10,TimeUnit.SECONDS);await(()->device.findObject(By.res(packageName,"tv_pair_uri"))==null,"Pairing closed");}
+    private void closePairingAfterChild(BySelector child)throws Exception{
+        // AlertDialog queues dismissal after its button callback. Sending Back
+        // before that window is removed targets the closing child, not pairing.
+        assertTrue("Local child dialog was removed",device.wait(Until.gone(child),5000));
+        device.waitForIdle();
+        await(this::activeWindowIsPairing,"Native pairing window became active after child dismissal");
+        required("tv_pair_status");device.pressBack();
+        assertTrue("Actual Back closes the pairing window",device.wait(Until.gone(By.res(packageName,"tv_pair_status")),5000));
+        required("home_connect");
+    }
+    private boolean activeWindowIsPairing(){
+        AccessibilityNodeInfo root=instrumentation.getUiAutomation().getRootInActiveWindow();if(root==null)return false;
+        List<AccessibilityNodeInfo> status=null;
+        try{status=root.findAccessibilityNodeInfosByViewId(packageName+":id/tv_pair_status");return !status.isEmpty();}
+        finally{if(status!=null)for(AccessibilityNodeInfo node:status)node.recycle();root.recycle();}
+    }
     private int visibility(int id){AtomicInteger value=new AtomicInteger();instrumentation.runOnMainSync(()->value.set(activity.findViewById(id).getVisibility()));return value.get();}
     private double videoTime()throws Exception{
         CompletableFuture<Double> value=new CompletableFuture<>();instrumentation.runOnMainSync(()->{WebView browser=activity.findViewById(R.id.web_content);browser.evaluateJavascript("document.querySelector('video').currentTime",raw->{try{value.complete(Double.parseDouble(raw));}catch(Exception error){value.completeExceptionally(error);}});});return value.get(5,TimeUnit.SECONDS);

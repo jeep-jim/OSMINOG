@@ -33,7 +33,7 @@ class TvCrossDeviceTest {
         Assume.assumeTrue("Explicit cross-device harness required", InstrumentationRegistry.getArguments().getString("mouseTvCross") == "1")
         val nonce = requireNotNull(InstrumentationRegistry.getArguments().getString("crossNonce"))
         require(nonce.matches(Regex("[a-f0-9]{32}")))
-        val directory = File(context.getExternalFilesDir(null), "tv-cross/$nonce").apply { mkdirs() }
+        val directory = File(context.filesDir, "tv-cross/$nonce").apply { mkdirs() }
         val privateConfig = File(directory, "config-private.json")
         val continueMarker = File(directory, "tv-continued.marker")
         val profile = "guest-${UUID.randomUUID()}"

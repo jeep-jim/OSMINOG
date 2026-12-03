@@ -34,7 +34,7 @@ public final class TvCrossReceiverTest {
         org.junit.Assume.assumeTrue("Explicit cross-device harness required","1".equals(InstrumentationRegistry.getArguments().getString("mouseTvCross")));
         String nonce=InstrumentationRegistry.getArguments().getString("crossNonce");assertTrue(nonce!=null&&nonce.matches("[a-f0-9]{32}"));
         Instrumentation instrumentation=InstrumentationRegistry.getInstrumentation();Context context=instrumentation.getTargetContext();String packageName=context.getPackageName();UiDevice device=UiDevice.getInstance(instrumentation);
-        File directory=new File(context.getExternalFilesDir(null),"tv-cross/"+nonce);assertTrue(directory.mkdirs()||directory.isDirectory());
+        File directory=new File(context.getFilesDir(),"tv-cross/"+nonce);assertTrue(directory.mkdirs()||directory.isDirectory());
         File secret=new File(directory,"pairing-private.json"),marker=new File(directory,"phone-off.marker"),finish=new File(directory,"finish.marker");
         context.getSharedPreferences("mouse-tv-port",Context.MODE_PRIVATE).edit().clear().commit();
         Instrumentation.ActivityMonitor monitor=instrumentation.addMonitor("black.mouse.tv.MainActivity",null,false);Activity activity=null;Fixture fixture=null;

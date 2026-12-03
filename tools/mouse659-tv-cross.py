@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 import subprocess
 import tempfile
 import time
@@ -31,8 +32,9 @@ def redact(value):
     return re.sub(r"mouse-tv://pair[^\s\"'<>]*", "[TV pairing secret redacted]", value)
 
 
-def run(argv, timeout=60, check=True):
-    process = subprocess.run([str(value) for value in argv], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+def run(argv, timeout=60, check=True, input_bytes=None):
+    process = subprocess.run([str(value) for value in argv], input=input_bytes,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
     if check and process.returncode:
         raise RuntimeError("Command failed: " + " ".join(str(x) for x in argv[:4]) + "\n" + redact(process.stdout.decode(errors="replace"))[-2000:])
     return process.stdout
@@ -41,16 +43,48 @@ def run(argv, timeout=60, check=True):
 class Device:
     def __init__(self, serial, package):
         assert re.fullmatch(r"emulator-[0-9]+", serial)
+        assert package in (PHONE_PACKAGE, TV_PACKAGE), "Only the two installed debug fixture packages are allowed"
         self.serial, self.package = serial, package
 
-    def adb(self, *args, timeout=60, check=True):
-        return run(["adb", "-s", self.serial, *args], timeout=timeout, check=check)
+    def adb(self, *args, timeout=60, check=True, input_bytes=None):
+        return run(["adb", "-s", self.serial, *args], timeout=timeout, check=check, input_bytes=input_bytes)
 
     def remote_dir(self, nonce):
-        return f"/sdcard/Android/data/{self.package}/files/tv-cross/{nonce}"
+        assert re.fullmatch(r"[a-f0-9]{32}", nonce), "Exact fixture nonce required"
+        return f"files/tv-cross/{nonce}"
+
+    @staticmethod
+    def private_path(path):
+        assert isinstance(path, str) and re.fullmatch(r"files/tv-cross/[a-f0-9]{32}(?:/[a-z][a-z0-9.-]{0,80})?", path), "Owned app-private fixture path required"
+        return path
+
+    def read_private(self, path, check=True):
+        return self.adb("exec-out", "run-as", self.package, "cat", self.private_path(path), check=check)
+
+    def write_private(self, path, data):
+        path = self.private_path(path)
+        assert Path(path).name not in ("", "tv-cross") and len(Path(path).parts) == 4
+        assert isinstance(data, bytes) and len(data) <= 16384, "Bounded private configuration or marker required"
+        # run-as owns the file as the actual debug application UID. shell-pushed
+        # external files are not readable by the Android35 target application.
+        # Only fixed validated paths enter argv; all private bytes enter stdin.
+        temporary = path + ".incoming"
+        script = ("umask 077; mkdir -p " + shlex.quote(str(Path(path).parent)) +
+                  " && cat > " + shlex.quote(temporary) + " && mv -f " +
+                  shlex.quote(temporary) + " " + shlex.quote(path))
+        output = self.adb("shell", "-T", "run-as", self.package, "sh", "-c", shlex.quote(script), input_bytes=data)
+        assert not output, "Private fixture write must not echo its contents"
+
+    def pull_private(self, path, destination):
+        data = self.read_private(path)
+        assert 0 < len(data) <= 32 * 1024**2, "Bounded exported evidence required"
+        Path(destination).write_bytes(data)
+
+    def remove_private(self, nonce):
+        self.adb("exec-out", "run-as", self.package, "rm", "-rf", self.remote_dir(nonce), timeout=15, check=False)
 
     def read_json(self, path):
-        data = self.adb("exec-out", "cat", path, check=False)
+        data = self.read_private(path, check=False)
         try:
             value = json.loads(data)
             return value if isinstance(value, dict) else None
@@ -96,8 +130,7 @@ def put_private(device, remote, value, temporary, json_value=False):
     with os.fdopen(descriptor, "w") as stream:
         stream.write(json.dumps(value) if json_value else value)
     try:
-        device.adb("shell", "mkdir", "-p", str(Path(remote).parent))
-        device.adb("push", path, remote)
+        device.write_private(remote, path.read_bytes())
     finally:
         path.unlink(missing_ok=True)
 
@@ -202,7 +235,7 @@ def main():
             (args.output / "tv-instrumentation.txt").write_text(check_instrumentation(tv_log, TV_TEST))
             for device, names in ((phone, ("phone-after-wake.png", "phone-after-wake.xml")), (tv, ("tv-after-phone-screen-off.png", "tv-after-phone-screen-off.xml"))):
                 for name in names:
-                    device.adb("pull", device.remote_dir(nonce) + "/" + name, args.output / name)
+                    device.pull_private(device.remote_dir(nonce) + "/" + name, args.output / name)
             receipt["tests"] = [PHONE_TEST, TV_TEST]
             receipt["passed"] = True
         except Exception as error:
@@ -218,7 +251,7 @@ def main():
             for device in (phone, tv):
                 try:
                     device.adb("shell", "am", "force-stop", device.package, timeout=15, check=False)
-                    device.adb("shell", "rm", "-rf", device.remote_dir(nonce), timeout=15, check=False)
+                    device.remove_private(nonce)
                 except (subprocess.TimeoutExpired, OSError):
                     pass
             if forward is not None:
