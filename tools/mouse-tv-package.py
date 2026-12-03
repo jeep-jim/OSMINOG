@@ -24,7 +24,7 @@ def main():
     assert not run('git', 'diff', '--name-only').strip(), 'Tracked source changed during build'
     build = Path('desktop/tv-android/app/build/outputs/apk')
     paths = {
-        'Mouse-TV-1.0.0-Android-unsigned.apk': build / 'release/app-release-unsigned.apk',
+        'Mouse-TV-1.0.1-Android-unsigned.apk': build / 'release/app-release-unsigned.apk',
         'app-debug.apk': build / 'debug/app-debug.apk',
         'app-debug-androidTest.apk': build / 'androidTest/debug/app-debug-androidTest.apk',
         'app-release-androidTest.apk': build / 'androidTest/release/app-release-androidTest.apk',
@@ -36,17 +36,17 @@ def main():
         shutil.copyfile(path, args.output / name)
         files[name] = {'size': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
     aapt = args.sdk / 'build-tools/35.0.0/aapt2'
-    badging = run(aapt, 'dump', 'badging', paths['Mouse-TV-1.0.0-Android-unsigned.apk'])
-    assert "name='black.mouse.tv'" in badging and "versionCode='1'" in badging and "versionName='1.0.0'" in badging
+    badging = run(aapt, 'dump', 'badging', paths['Mouse-TV-1.0.1-Android-unsigned.apk'])
+    assert "name='black.mouse.tv'" in badging and "versionCode='2'" in badging and "versionName='1.0.1'" in badging
     assert 'application-debuggable' not in badging
     assert "android.software.leanback" in badging and "android.hardware.touchscreen" not in '\n'.join(line for line in badging.splitlines() if line.startswith('uses-feature:'))
     (args.output / 'badging.txt').write_text(badging)
-    manifest = run(aapt, 'dump', 'xmltree', '--file', 'AndroidManifest.xml', paths['Mouse-TV-1.0.0-Android-unsigned.apk'])
+    manifest = run(aapt, 'dump', 'xmltree', '--file', 'AndroidManifest.xml', paths['Mouse-TV-1.0.1-Android-unsigned.apk'])
     assert 'android.intent.category.LEANBACK_LAUNCHER' in manifest
     (args.output / 'manifest.txt').write_text(manifest)
     meta = {'schema': 'mouse-tv-build/v1', 'source': source, 'run': int(os.environ['GITHUB_RUN_ID']),
             'attempt': int(os.environ['GITHUB_RUN_ATTEMPT']), 'applicationId': 'black.mouse.tv',
-            'version': '1.0.0', 'versionCode': 1, 'minSdk': 26, 'targetSdk': 35,
+            'version': '1.0.1', 'versionCode': 2, 'minSdk': 26, 'targetSdk': 35,
             'unsignedRelease': True, 'physicalTvVerified': False, 'files': files}
     (args.output / 'build.json').write_text(json.dumps(meta, indent=2) + '\n')
     print(json.dumps(meta, indent=2))

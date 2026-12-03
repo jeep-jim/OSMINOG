@@ -60,6 +60,7 @@ class TvActivity : FragmentActivity() {
     private val dlna = DlnaController()
     private var multicast: WifiManager.MulticastLock? = null
     private var poll: Job? = null
+    private var pollInFlight = false
     @Volatile private var visible = false
     private var initialized = false
     private var resumePair: TvPairStore.Pair? = null
@@ -107,6 +108,19 @@ class TvActivity : FragmentActivity() {
             initialized = true
             if (visible) { startDiscovery(); if (sendPending) saved.firstOrNull()?.let(::connectSaved) }
         }
+    }
+
+    override fun onNewIntent(newIntent: Intent) {
+        super.onNewIntent(newIntent)
+        val previousProfile = intent.getStringExtra("profileKey")
+        setIntent(newIntent)
+        if (newIntent.getStringExtra("profileKey") != previousProfile) { disconnectControl(false); recreate(); return }
+        mediaUrl = newIntent.getStringExtra("url").orEmpty().take(8192)
+        sendPending = newIntent.getBooleanExtra("sendOnConnect", false) && mediaUrl.isNotBlank()
+        newIntent.removeExtra("sendOnConnect")
+        directMedia = selectedDlna != null
+        if (sendPending && connected && !busy) { sendPending = false; sendUrl() }
+        else if (sendPending && !busy && !connected) saved.firstOrNull()?.let(::connectSaved)
     }
 
     override fun onStart() {
@@ -157,14 +171,25 @@ class TvActivity : FragmentActivity() {
     }
 
     private fun connectSaved(pair: TvPairStore.Pair) {
-        val located = found.firstOrNull { it.id == pair.deviceId }
-        val endpoint = if (located != null) pair.endpoint.withAddress(located.host, located.port) else pair.endpoint
-        connect(endpoint, pair)
+        disconnectControl(false); selectedDlna = null; directMedia = false
+        busy = true; title = pair.name
+        message = text("Ищем сохранённый телевизор…", "Finding your saved TV…")
+        val ticket = epoch.get()
+        lifecycleScope.launch {
+            var located = found.firstOrNull { it.id == pair.deviceId }
+            var tries = 0
+            while (located == null && tries++ < 40 && visible && epoch.get() == ticket) {
+                delay(100); located = found.firstOrNull { it.id == pair.deviceId }
+            }
+            if (!visible || epoch.get() != ticket) return@launch
+            val endpoint = located?.let { pair.endpoint.withAddress(it.host, it.port) } ?: pair.endpoint
+            connect(endpoint, pair)
+        }
     }
 
     private fun connect(endpoint: TvEndpoint, previous: TvPairStore.Pair?) {
         disconnectControl(false)
-        selectedDlna = null; resumePair = null
+        selectedDlna = null; directMedia = false; resumePair = null
         busy = true; title = previous?.name ?: "Mouse TV"
         message = text("Подключаемся к телевизору…", "Connecting to the TV…")
         val ticket = epoch.get()
@@ -217,7 +242,7 @@ class TvActivity : FragmentActivity() {
     private fun disconnectControl(remember: Boolean) {
         epoch.incrementAndGet(); poll?.cancel(); poll = null
         client?.close(); client = null
-        connected = false; busy = false
+        connected = false; busy = false; pollInFlight = false
         if (!remember) resumePair = null
     }
 
@@ -256,9 +281,9 @@ class TvActivity : FragmentActivity() {
 
     private fun send(action: String, fields: Map<String, Any>, silent: Boolean = false) {
         val connection = client ?: return
-        if (busy) return
+        if (busy || silent && pollInFlight) return
         val ticket = epoch.get()
-        if (!silent) busy = true
+        if (silent) pollInFlight = true else busy = true
         lifecycleScope.launch {
             try {
                 val result = withContext(Dispatchers.IO) { connection.command(UUID.randomUUID().toString().replace("-", ""), action, fields) }
@@ -269,7 +294,7 @@ class TvActivity : FragmentActivity() {
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
                 if (epoch.get() == ticket && visible) { connected = false; message = text("ТВ не ответил. Подключись снова; повторную команду отправишь сам.", "The TV did not respond. Reconnect and send the command again.") }
-            } finally { if (!silent && epoch.get() == ticket) busy = false }
+            } finally { if (epoch.get() == ticket) { if (silent) pollInFlight = false else busy = false } }
         }
     }
 
@@ -357,7 +382,7 @@ class TvActivity : FragmentActivity() {
                         label = { Text(text("Ссылка для телевизора", "Link for the TV")) }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), shape = RoundedCornerShape(18.dp))
                     if (selectedDlna == null && connected) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(directMedia, { directMedia = it }); Text(text("Это прямая ссылка на видео", "This is a direct video link"), fontSize = 14.sp)
+                        Checkbox(directMedia, { directMedia = it }, Modifier.testTag("tv_direct_media")); Text(text("Это прямая ссылка на видео", "This is a direct video link"), fontSize = 14.sp)
                     }
                     Button(onClick = ::sendUrl, enabled = !busy && mediaUrl.isNotBlank(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("tv_send_url")) {
                         Icon(Icons.Outlined.Tv, null); Spacer(Modifier.width(10.dp)); Text(text("Смотреть на ТВ", "Watch on TV"))
@@ -419,7 +444,7 @@ class TvActivity : FragmentActivity() {
             RemoteKey("up", Icons.Outlined.KeyboardArrowUp, text("Вверх", "Up"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RemoteKey("left", Icons.Outlined.KeyboardArrowLeft, text("Влево", "Left"))
-                FilledTonalButton({ send("key", mapOf("key" to "ok")) }, Modifier.size(76.dp).testTag("tv_key_ok"), enabled = !busy, contentPadding = PaddingValues(0), shape = RoundedCornerShape(24.dp)) { Text("OK", fontWeight = FontWeight.Bold) }
+                FilledTonalButton({ send("key", mapOf("key" to "ok")) }, Modifier.size(76.dp).testTag("tv_key_ok"), enabled = !busy, contentPadding = PaddingValues(0.dp), shape = RoundedCornerShape(24.dp)) { Text("OK", fontWeight = FontWeight.Bold) }
                 RemoteKey("right", Icons.Outlined.KeyboardArrowRight, text("Вправо", "Right"))
             }
             RemoteKey("down", Icons.Outlined.KeyboardArrowDown, text("Вниз", "Down"))
@@ -432,6 +457,6 @@ class TvActivity : FragmentActivity() {
 
     @Composable private fun RemoteKey(key: String, icon: ImageVector, label: String) {
         FilledTonalButton({ send("key", mapOf("key" to key)) }, Modifier.size(64.dp).testTag("tv_key_$key"), enabled = !busy,
-            contentPadding = PaddingValues(0), shape = RoundedCornerShape(22.dp)) { Icon(icon, label, Modifier.size(30.dp)) }
+            contentPadding = PaddingValues(0.dp), shape = RoundedCornerShape(22.dp)) { Icon(icon, label, Modifier.size(30.dp)) }
     }
 }

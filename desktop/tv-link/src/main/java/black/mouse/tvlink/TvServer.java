@@ -73,7 +73,7 @@ public final class TvServer implements AutoCloseable {
     }
     public void publishState(Map<String,Object> value){
         TvProtocol.validateState(value);state=Wire.copy(value);Session current=active;
-        if(current!=null&&current.ready)current.send(Wire.obj("type","state","state",state));
+        if(current!=null&&current.ready&&current.readyPublished)current.send(Wire.obj("type","state","state",state));
     }
     public Map<String,Object> state(){return Wire.copy(state);}
     private Map<String,Object> device(){return Wire.obj("id",deviceId,"name",name);}
@@ -89,7 +89,7 @@ public final class TvServer implements AutoCloseable {
         final Socket socket;final AtomicBoolean ended=new AtomicBoolean();final Object outputLock=new Object();
         final ThreadPoolExecutor outbound=new ThreadPoolExecutor(1,1,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(64),r->{Thread t=new Thread(r,"mouse-tv-write");t.setDaemon(true);return t;});
         final LinkedHashMap<String,Map<String,Object>> results=new LinkedHashMap<>();
-        volatile String pairId,label;volatile SecureChannel cipher;volatile boolean ready;
+        volatile String pairId,label;volatile SecureChannel cipher;volatile boolean ready,readyPublished;
         volatile Approval approval;
         Session(Socket socket){this.socket=socket;}
         @Override public void run(){
@@ -120,32 +120,40 @@ public final class TvServer implements AutoCloseable {
                     synchronized(TvServer.this){Wire.need(!ended.get()&&pending==pairing&&candidate==this&&System.currentTimeMillis()<pairing.expiresAtMillis,"Pairing expired");store.save(pairId,key,label);pending=null;candidate=null;}
                 }
                 synchronized(TvServer.this){Wire.need(!closed.get()&&!ended.get(),"Receiver closed");Session old=active;active=this;ready=true;if(old!=null&&old!=this)old.close();}
-                socket.setSoTimeout(0);sendNow(Wire.obj("type","ready","device",device(),"capabilities",TvProtocol.CAPABILITIES,"state",state));listener.onConnection(label,true);
+                socket.setSoTimeout(0);sendNow(Wire.obj("type","ready","device",device(),"capabilities",TvProtocol.CAPABILITIES,"state",state));
+                // Never let an asynchronous UI state frame precede READY.
+                readyPublished=true;send(Wire.obj("type","state","state",state));listener.onConnection(label,true);
                 Map<String,Object> envelope=firstAfterApproval==null?Wire.read(socket.getInputStream()):firstAfterApproval.get();
                 while(!ended.get()&&envelope!=null){
                     Map<String,Object> message=cipher.open(envelope);String type=Wire.string(message.get("type"),24);
                     if(type.equals("disconnect")){Wire.keys(message,"type");return;}
-                    if(type.equals("revoke")){Wire.keys(message,"type");store.remove(pairId);sendNow(Wire.obj("type","revoked"));return;}
-                    if(type.equals("ping")){Wire.keys(message,"type");sendNow(Wire.obj("type","pong"));envelope=Wire.read(socket.getInputStream());continue;}
+                    if(type.equals("revoke")){Wire.keys(message,"type");store.remove(pairId);sendOrdered(Wire.obj("type","revoked"));return;}
+                    if(type.equals("ping")){Wire.keys(message,"type");sendOrdered(Wire.obj("type","pong"));envelope=Wire.read(socket.getInputStream());continue;}
                     Wire.need(type.equals("command")&&ready&&active==this,"Authorized command required");
-                    String id=Wire.id(message.get("id"));Map<String,Object> cached=results.get(id);if(cached!=null){sendNow(cached);envelope=Wire.read(socket.getInputStream());continue;}
+                    String id=Wire.id(message.get("id"));Map<String,Object> cached=results.get(id);if(cached!=null){sendOrdered(cached);envelope=Wire.read(socket.getInputStream());continue;}
                     Map<String,Object> result;
                     try {TvProtocol.validateCommand(message);
                         if("state".equals(message.get("action")))result=Wire.obj("status","executed","state",state);
-                        else {CompletableFuture<Map<String,Object>> done=new CompletableFuture<>();listener.onCommand(Wire.copy(message),()->!ended.get()&&ready&&active==this,done::complete);result=done.get(9,TimeUnit.SECONDS);}
+                        else {CompletableFuture<Map<String,Object>> done=new CompletableFuture<>();
+                            listener.onCommand(Wire.copy(message),()->!ended.get()&&ready&&active==this&&!done.isDone(),done::complete);
+                            try{result=done.get(9,TimeUnit.SECONDS);}finally{if(!done.isDone())done.completeExceptionally(new IOException("Command expired"));}
+                        }
                         Wire.allowed(result,"status","state","code");Wire.need(Arrays.asList("accepted","executed","error").contains(result.get("status")),"Invalid command result");
                         Map<String,Object> snapshot=result.containsKey("state")?Wire.object(result.get("state")):state;TvProtocol.validateState(snapshot);
                         result=Wire.obj("type","result","id",id,"status",result.get("status"),"state",snapshot,"code",result.get("code"));if(result.get("code")==null)result.remove("code");else Wire.label(result.get("code"),64);
                     }catch(Exception invalid){result=Wire.obj("type","result","id",id,"status","error","code","command-failed","state",state);}
-                    results.put(id,Wire.copy(result));if(results.size()>256)results.remove(results.keySet().iterator().next());sendNow(result);envelope=Wire.read(socket.getInputStream());
+                    results.put(id,Wire.copy(result));if(results.size()>256)results.remove(results.keySet().iterator().next());sendOrdered(result);envelope=Wire.read(socket.getInputStream());
                 }
             }catch(Exception error){/* A protocol/network failure closes only this controller. Never log secrets/URLs. */}
             finally{close();}
         }
         void sendNow(Map<String,Object> payload) throws Exception {synchronized(outputLock){Wire.need(!ended.get()&&cipher!=null,"Closed session");Wire.write(socket.getOutputStream(),cipher.seal(payload));}}
+        void sendOrdered(Map<String,Object> payload) throws Exception {
+            outbound.submit(()->{sendNow(payload);return Boolean.TRUE;}).get(8,TimeUnit.SECONDS);
+        }
         void send(Map<String,Object> payload){if(ended.get())return;try{outbound.execute(()->{try{sendNow(payload);}catch(Exception error){close();}});}catch(RuntimeException full){close();}}
         @Override public void close(){
-            if(!ended.compareAndSet(false,true))return;boolean wasReady=ready;ready=false;
+            if(!ended.compareAndSet(false,true))return;boolean wasReady=readyPublished;ready=false;readyPublished=false;
             Approval waiting=approval;if(waiting!=null){waiting.reject();listener.onApprovalEnded(waiting);}try{socket.close();}catch(IOException ignored){}outbound.shutdownNow();if(cipher!=null)cipher.close();sessions.remove(this);
             synchronized(TvServer.this){if(candidate==this)candidate=null;if(active==this)active=null;}
             if(wasReady)listener.onConnection(label,false);

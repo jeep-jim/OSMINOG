@@ -11,7 +11,7 @@ test('Home TV DLNA validates real SSDP, bounded XML and SOAP without tying playb
   const root = path.resolve(__dirname, '..');
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'mouse-dlna-fixture-'));
   const production = path.join(root, 'desktop/home-android/app/src/main/java/black/mouse/home/tv');
-  const fixture = path.join(root, 'desktop/home-android/app/src/test/java/black/mouse/home/tv/DlnaControllerFixture.java');
+  const fixture = path.join(root, 'desktop/home-android/protocol-test/black/mouse/home/tv/DlnaControllerFixture.java');
   try {
     execFileSync('java', ['-m', 'jdk.compiler/com.sun.tools.javac.Main', '-source', '17', '-target', '17',
       '-Xlint:-options', '-d', temporary,

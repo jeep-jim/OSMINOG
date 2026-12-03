@@ -94,6 +94,9 @@ Source root `desktop/tv-link/src/main/java`.
 - `TvClient.connect(TvEndpoint,String,Listener)` static, blocking until approved/ready
   (run off UI thread); returns connected client. `Listener.onEvent(Map<String,Object>)`
   receives pairing/ready/state/error/disconnected on IO threads.
+  Optional `Listener.onConnecting(TvClient)` exposes the cancellable socket owner
+  before connect; `connect(...,BooleanSupplier cancelled)` additionally checks
+  cancellation every 100ms and closes the socket, including pending pairing reads.
 - `client.command(String id,String action,Map<String,Object> fields)` blocks up to
   10 seconds for the matching result. Call on IO executor. `client.state()` and
   `client.device()` return latest defensive copies. `client.close()` disconnects
@@ -106,3 +109,13 @@ The transport listener belongs to active Mouse TV lifecycle; its close never cal
 the browser/player stop path. Pairing timeout is five minutes, handshake read
 timeout is ten seconds, pending approval timeout is bounded by the QR expiry.
 The phone need not remain awake or keep a foreground service once a URL is accepted.
+
+Persistent TV pair keys are encrypted with a non-exportable AndroidKeyStore AES key.
+No plaintext fallback exists. The TV supports at most eight remembered controllers
+and one active connection. Store failure refuses authentication/persistence.
+The PSK design does not claim forward secrecy if a remembered pairing key is later
+compromised. Revoke deletes that peer's key; a new QR creates an independent key.
+
+Verification: `python3 desktop/tv-link/test.py` compiles and tests real JCA/TCP and
+fixed public cryptographic fixtures. `protocol-vectors.json` contains only explicitly
+public deterministic test keys for independent Node interoperability tests.

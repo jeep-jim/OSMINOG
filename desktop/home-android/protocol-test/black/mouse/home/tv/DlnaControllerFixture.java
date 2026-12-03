@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Real UDP SSDP + HTTP/SOAP fixture. Never represents physical Hisense acceptance. */
+/** Standalone JVM UDP SSDP + HTTP/SOAP fixture; not Android or physical Hisense acceptance. */
 public final class DlnaControllerFixture {
     private static final String AV = "urn:schemas-upnp-org:service:AVTransport:1";
     private static final String SOAP = "http://schemas.xmlsoap.org/soap/envelope/";

@@ -355,7 +355,7 @@ public final class MainActivity extends Activity {
             documentUrl = url;
             blockedRequests.set(0);
             address.setText(url);
-            progress.setVisibility(View.VISIBLE);
+            progress.setVisibility(pageFullscreen?View.GONE:View.VISIBLE);
             status.setText(say("Загрузка…", "Loading…"));
             playbackStatus="loading";publishPortState();
         }
@@ -363,7 +363,7 @@ public final class MainActivity extends Activity {
         @Override public void onPageFinished(WebView view, String url) {
             if (homeVisible) { if ("about:blank".equals(url)) browser.clearHistory(); return; }
             if (!url.equals(view.getUrl())) return;
-            progress.setVisibility(View.INVISIBLE);
+            progress.setVisibility(pageFullscreen?View.GONE:View.INVISIBLE);
             documentUrl = url;
             address.setText(url);
             FilterEngine engine = filters;
@@ -525,7 +525,10 @@ public final class MainActivity extends Activity {
     private Map<String,Object> portState(){
         String url=documentUrl;try{if(!url.isEmpty())url=TvProtocol.webUrl(url);}catch(IllegalArgumentException internal){url="";}
         String title=mediaTitle;if(title.isEmpty()&&browser!=null){String actual=browser.getTitle();if(actual!=null)title=actual;}
-        if(Wire.bytes(title).length>1024)title=title.substring(0,Math.min(title.length(),256));
+        // Titles are untrusted page text. Keep valid Unicode, remove controls,
+        // and limit bytes without cutting a surrogate pair.
+        StringBuilder clean=new StringBuilder();int bytes=0;
+        for(int at=0;at<title.length();){int cp=title.codePointAt(at);at+=Character.charCount(cp);if(cp>=0xd800&&cp<=0xdfff)cp=0xfffd;if(Character.isISOControl(cp))cp=32;String next=new String(Character.toChars(cp));int length=Wire.bytes(next).length;if(bytes+length>1024)break;clean.append(next);bytes+=length;}title=clean.toString();
         return Wire.obj("view",homeVisible?"home":mediaDocument?"media":"page","status",playbackStatus,
                 "url",homeVisible?"":url,"title",homeVisible?"":title,"fullscreen",pageFullscreen||fullscreenView!=null,
                 "positionMs",mediaPositionMs,"durationMs",mediaDurationMs);
@@ -537,9 +540,15 @@ public final class MainActivity extends Activity {
     }
 
     private void handlePortCommand(Map<String,Object> command,BooleanSupplier valid,Consumer<Map<String,Object>> reply){
+        handlePortCommand(command,valid,reply,SystemClock.uptimeMillis()+8000);
+    }
+    private void handlePortCommand(Map<String,Object> command,BooleanSupplier valid,Consumer<Map<String,Object>> reply,long deadline){
         if(!valid.getAsBoolean()||destroyed){reply.accept(Wire.obj("status","error","code","controller-disconnected","state",portState()));return;}
         String action=(String)command.get("action");
-        if(filters==null||browser==null){reply.accept(Wire.obj("status","error","code","browser-loading","state",portState()));return;}
+        if(filters==null||browser==null){
+            if((action.equals("openUrl")||action.equals("loadMedia"))&&SystemClock.uptimeMillis()<deadline){portMain.postDelayed(()->handlePortCommand(command,valid,reply,deadline),150);return;}
+            reply.accept(Wire.obj("status","error","code","browser-loading","state",portState()));return;
+        }
         try {
             if(action.equals("openUrl")){navigate(TvProtocol.webUrl((String)command.get("url")));setPageFullscreen((Boolean)command.get("fullscreen"));reply.accept(Wire.obj("status","accepted","state",portState()));return;}
             if(action.equals("loadMedia")){openMedia(TvProtocol.webUrl((String)command.get("url")),(String)command.getOrDefault("mime",""),(String)command.getOrDefault("title",""));reply.accept(Wire.obj("status","accepted","state",portState()));return;}
@@ -579,7 +588,7 @@ public final class MainActivity extends Activity {
             boolean found=false;
             try{Object decoded=new JSONTokener(raw).nextValue();if(decoded instanceof String){JSONObject value=new JSONObject((String)decoded);found=true;
                 mediaPositionMs=Math.max(0,value.optLong("position",0));mediaDurationMs=Math.max(0,value.optLong("duration",0));
-                if(value.optBoolean("error"))playbackStatus="error";
+                if(value.optBoolean("error")){playbackStatus="error";if(mediaDocument&&!navigationFailed){navigationFailed=true;setPageFullscreen(false);status.setText(say("Не удалось воспроизвести видео. Проверь ссылку или формат.","Video could not play. Check the media URL or format."));}}
                 else if(value.optBoolean("ended"))playbackStatus="ended";
                 else if(value.optInt("ready",0)<2)playbackStatus="loading";
                 else playbackStatus=value.optBoolean("paused")?"paused":"playing";

@@ -1,0 +1,89 @@
+name: Mouse TV1.0.1 — authenticated Port and playback
+on:
+  push:
+    branches: ['mouse/port59-tv-only']
+    paths: ['desktop/tv-android/**', 'desktop/tv-link/**', 'tools/mouse-tv-*', '.github/workflows/mouse-tv-port59.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mouse-tv101-source-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Mouse TV source, filters and APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.11.1', cache-read-only: false}
+      - name: Verify exact shared filter lists and offline domain boundary data
+        run: node desktop/tv-android/tools/generate-filter-assets.cjs --check
+      - name: Verify strict Java protocol and real socket authorization
+        run: python3 -B desktop/tv-link/test.py
+      - name: Install the pinned Android build tools
+        run: '"${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Compile and verify the lightweight TV app
+        working-directory: desktop/tv-android
+        run: gradle --no-daemon --stacktrace --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+      - name: Compile instrumentation for the actual production package
+        working-directory: desktop/tv-android
+        run: gradle --no-daemon --stacktrace --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" -PmouseTvTestBuildType=release :app:assembleReleaseAndroidTest
+      - name: Bind all APK bytes to this exact source
+        run: python3 -B tools/mouse-tv-package.py --sdk "$ANDROID_HOME" --output "$RUNNER_TEMP/mouse-tv101-candidate"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mouse-tv101-candidate
+          path: ${{ runner.temp }}/mouse-tv101-candidate/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-tv101-build-reports-${{ github.run_attempt }}
+          path: |
+            desktop/tv-android/app/build/reports/
+            desktop/tv-android/app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+  native:
+    name: Actual Mouse TV Port, playback and retained controls
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: mouse-tv101-candidate
+          path: ${{ runner.temp }}/mouse-tv101-candidate
+      - name: Enable Android TV emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          emulator-boot-timeout: 360
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: python3 -B tools/mouse-tv-native.py --apks "$RUNNER_TEMP/mouse-tv101-candidate" --output "$RUNNER_TEMP/mouse-tv-native"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mouse-tv101-native-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mouse-tv-native/
+          if-no-files-found: warn
+          retention-days: 14
