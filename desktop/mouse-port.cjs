@@ -378,7 +378,7 @@ class PortService extends EventEmitter {
 
   lanAdapter() {
     if (this.lan) return this.lan;
-    this.lan = new PortLan({resourcesPath:this.resourcesPath,directory:this.companionDirectory,sign:this.signCompanion,isAllowed:()=>this.allowed()});
+    this.lan = new PortLan({resourcesPath:this.resourcesPath,directory:this.companionDirectory,sign:this.signCompanion,homeApp:this.platform==='darwin',isAllowed:()=>this.allowed()});
     this.lan.on('change',()=>this.publish());
     this.lan.on('control',control=>{
       if (this.session?.adapter !== 'android-lan') return;

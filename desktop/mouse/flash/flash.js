@@ -6,6 +6,7 @@
   let config=null,source=null,resumable={send:[],receive:[]},session=null,mode='send',busy=false,sourceNeedsResume=false;
   let accountTimer=null,accountStopped=false,warmPeer=null,warmTimer=null;const incomingInvites=new Map();
   const call=(action,payload={})=>N.call(action,payload);
+  const fileTimingKeys=new Map([['read-block','nativeRead'],['write-block','nativeWrite'],['source-hash','nativeFinalize'],['complete-file','nativeFinalize'],['finish','nativeFinalize']]);
   const size=n=>{if(n===0)return'0 Б';const units=['Б','КБ','МБ','ГБ','ТБ','ПБ'];let i=0;while(n>=1000&&i<units.length-1){n/=1000;i++;}return`${n.toLocaleString('ru-RU',{maximumFractionDigits:i?2:0})} ${units[i]}`;};
   const active=()=>session&&!session.stopped&&!session.completed;
   const approvedIdentity=()=>session?.accountBound||$('confirm-code').checked;
@@ -130,6 +131,7 @@
     finally{job.busy=false;}
   }
   function connectionReset(){
+    if($('transfer-timing')){$('transfer-timing').hidden=true;$('transfer-timing').dataset.timing='';$('transfer-timing-text').textContent='';}
     for(const id of ['connection-panel','peer-panel','host-approval','incoming-panel','progress-panel','invite-panel','home-session'])$(id).hidden=true;
     clearPreview('local','Ты пока не показываешь Дом');clearPreview('peer','Собеседник пока не показывает Дом');
     $('home-accept').hidden=false;
@@ -169,10 +171,58 @@
       this.purpose=purpose;this.setupStarted=performance.now();this.nativeStatusAt=-Infinity;this.nativeStatusBusy=false;this.speedAt=0;this.speedBytes=0;this.bytesPerSecond=0;
       this.after=0;this.outbound=Promise.resolve();this.peer=null;this.offer=null;this.answer=null;this.transcript=null;this.proofVerified=false;this.authSent=false;this.remoteAuth=null;this.invite=null;
       this.timers=new Set();this.waitCancels=new Set();
+      // Opted in by native Android/macOS only. Keep the v1 wire protocol and
+      // the legacy desktop polling path unchanged on other platforms.
+      this.performanceEnabled=config?.flashPerformance?.version===1&&purpose==='files';
+      this.fastPolls=this.performanceEnabled?8:0;this.peerPollBoost=false;
+      this.timing=this.performanceEnabled?{sourcePreparationMs:role==='host'&&Number.isFinite(source?.preparationMs)?Math.max(0,source.preparationMs):null,
+        iceGatherMs:0,authenticationStarted:null,authenticationMs:null,connectionMs:null,payloadStarted:null,payloadEnded:null,finishedAt:null,
+        nativeReadMs:0,nativeReadCalls:0,nativeWriteMs:0,nativeWriteCalls:0,nativeFinalizeMs:0,nativeFinalizeCalls:0,initialBytes:null,transferredBytes:0}:null;
+      this.timingRenderedAt=-Infinity;
     }
     check(){if(this.stopped||session!==this)throw Error('Это соединение уже закрыто.');}
     status(message){if(session===this){$('connection-panel').hidden=false;$('connection-status').textContent=message;}}
     delay(ms){return new Promise(resolve=>{const done=()=>{clearTimeout(timer);this.timers.delete(timer);this.waitCancels.delete(done);resolve();};const timer=setTimeout(done,ms);this.timers.add(timer);this.waitCancels.add(done);});}
+    pollDelay(received){
+      if(!this.performanceEnabled||this.purpose!=='files')return 1000;
+      // At most 24 shorter waits per session, including a late peer arrival.
+      // Two peers behind one IP add at most 36 polls/minute versus the old
+      // cadence, well below the broker's 600 requests/minute IP limit.
+      if(received&&!this.peerPollBoost){this.peerPollBoost=true;this.fastPolls+=16;}
+      if(this.fastPolls>0){this.fastPolls--;return 250;}
+      return 1000;
+    }
+    performanceSnapshot(){
+      const t=this.timing;if(!t)return null;
+      const now=t.finishedAt??performance.now(),ms=value=>value===null?null:Math.max(0,Math.round(value));
+      return{schema:1,sourcePreparationMs:ms(t.sourcePreparationMs),connectionMs:ms(t.connectionMs??now-this.setupStarted),iceGatherMs:ms(t.iceGatherMs),authenticationMs:ms(t.authenticationMs??(t.authenticationStarted===null?null:now-t.authenticationStarted)),
+        payloadMs:t.payloadStarted===null?null:ms((t.payloadEnded??now)-t.payloadStarted),
+        finalizationMs:t.payloadEnded===null?null:ms(now-t.payloadEnded),
+        nativeReadMs:ms(t.nativeReadMs),nativeReadCalls:t.nativeReadCalls,nativeWriteMs:ms(t.nativeWriteMs),nativeWriteCalls:t.nativeWriteCalls,
+        nativeFinalizeMs:ms(t.nativeFinalizeMs),nativeFinalizeCalls:t.nativeFinalizeCalls,
+        transferredBytes:Math.max(0,t.transferredBytes-(t.initialBytes??0)),completed:this.completed};
+    }
+    renderTiming(force=false){
+      if(!this.timing||session!==this||this.purpose!=='files')return;
+      const now=performance.now();if(!force&&now-this.timingRenderedAt<750)return;this.timingRenderedAt=now;
+      let details=$('transfer-timing');
+      if(!details){details=document.createElement('details');details.id='transfer-timing';details.className='quiet';
+        const title=document.createElement('summary');title.textContent='Где уходит время';details.append(title);
+        const text=document.createElement('p');text.id='transfer-timing-text';details.append(text);$('connection-panel').append(details);}
+      details.hidden=false;const t=this.performanceSnapshot(),seconds=value=>value===null?'—':(value/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})+' с';
+      // Fixed numeric fields only: no paths, invitation secrets, addresses or
+      // unbounded per-block history. Nested operation times are not added up.
+      details.dataset.timing=JSON.stringify(t);
+      $('transfer-timing-text').textContent=`Подготовка файлов: ${seconds(t.sourcePreparationMs)}. Подключение и ожидание: ${seconds(t.connectionMs)} (ожидание маршрута: ${seconds(t.iceGatherMs)}, проверка устройств: ${seconds(t.authenticationMs)}). Передача с записью: ${seconds(t.payloadMs)}. Завершение после передачи: ${seconds(t.finalizationMs)}. Внутри этих этапов на этом устройстве: чтение — ${seconds(t.nativeReadMs)}, запись с проверкой — ${seconds(t.nativeWriteMs)}, итоговая проверка и сохранение — ${seconds(t.nativeFinalizeMs)}. Это время операций, а не скорость Wi-Fi.`;
+    }
+    async fileCall(action,payload={}){
+      const t=this.timing,key=fileTimingKeys.get(action);
+      if(!t||!key)return call(action,payload);
+      const started=performance.now();
+      if(key==='nativeFinalize'&&t.payloadEnded!==null)this.status('Проверяем и сохраняем файлы…');
+      try{return await call(action,payload);}
+      finally{t[key+'Ms']+=Math.max(0,performance.now()-started);t[key+'Calls']++;this.renderTiming();}
+    }
     async signalCall(operation,payload={}){this.check();return call('signal',{operation,...payload});}
     async send(payload){
       const task=this.outbound.then(async()=>{this.check();const envelope=await this.box.seal(payload);this.check();return this.signalCall('send',{signalId:this.signal.signalId,envelope});});
@@ -242,12 +292,16 @@
     }
     async gather(){
       if(this.pc.iceGatheringState==='complete')return;
+      const started=performance.now();
+      if(this.timing){this.status('Ищем прямое соединение…');this.renderTiming(true);}
+      try{
       await new Promise((resolve,reject)=>{
         const cleanup=()=>{clearTimeout(timer);this.pc.removeEventListener('icegatheringstatechange',check);this.waitCancels.delete(cancel);};
         const check=()=>{if(this.pc.iceGatheringState==='complete'){cleanup();resolve();}},cancel=()=>{cleanup();reject(Error('Соединение закрыто.'));};
         const timer=setTimeout(()=>{cleanup();reject(Error('Не удалось подготовить прямое соединение. Проверьте сеть и попробуйте снова.'));},20000);
         this.waitCancels.add(cancel);this.pc.addEventListener('icegatheringstatechange',check);check();
       });
+      }finally{if(this.timing){this.timing.iceGatherMs+=Math.max(0,performance.now()-started);this.renderTiming(true);}}
     }
     startConnectionDeadline(){
       const timer=setTimeout(()=>{this.timers.delete(timer);if(!this.authenticated&&!this.stopped)this.fail(Error('Прямое соединение недоступно в этой сети. Flash не передаёт файлы через промежуточный сервер. Попробуйте другую сеть.'));},45000);this.timers.add(timer);
@@ -263,7 +317,7 @@
             const payload=await this.box.open(item.envelope);this.check();await this.onSignal(payload);cursor=item.cursor;
           }
           this.after=receipt.cursor;
-          if(!this.authenticated)await this.delay(1000);
+          if(!this.authenticated)await this.delay(this.pollDelay(receipt.messages.length>0));
         }
       }catch(e){if(!this.stopped&&!this.authenticated)this.fail(e);}
     }
@@ -301,6 +355,7 @@
     }
     async makeProof(){
       this.check();this.status('Проверяем устройства…');
+      if(this.timing&&this.timing.authenticationStarted===null)this.timing.authenticationStarted=performance.now();
       this.transcript=await C.transcriptCode({...this.invite,offer:this.offer,answer:this.answer,manifestHash:this.manifestHash,
         hostDeviceId:this.role==='host'?config.device.deviceId:this.peer.deviceId,joinDeviceId:this.role==='join'?config.device.deviceId:this.peer.deviceId});
       if(this.purpose===H.PURPOSE)this.homeSessionHash=await H.sessionHash(this.transcript.transcriptHash);
@@ -330,8 +385,9 @@
       this.channel.removeEventListener('message',this.authListener);
       const home=this.purpose===H.PURPOSE;
       this.setupMs=Math.round(performance.now()-this.setupStarted);
+      if(this.timing){this.timing.connectionMs=this.setupMs;this.timing.authenticationMs=this.timing.authenticationStarted===null?0:Math.max(0,performance.now()-this.timing.authenticationStarted);this.renderTiming(true);}
       this.engine=home?new H.Share({channel:this.channel,callNative:call,peerDeviceId:this.peer.deviceId,transcriptHash:this.transcript.transcriptHash,sessionHash:this.homeSessionHash,onEvent:event=>this.onHome(event)}):
-        new T.Transfer({role:this.role,channel:this.channel,callNative:call,source:this.role==='host'?source:null,peerDeviceId:this.peer.deviceId,manifestHash:this.manifestHash,onEvent:event=>this.onTransfer(event)});
+        new T.Transfer({role:this.role,channel:this.channel,callNative:this.timing?(action,payload)=>this.fileCall(action,payload):call,source:this.role==='host'?source:null,peerDeviceId:this.peer.deviceId,manifestHash:this.manifestHash,onEvent:event=>this.onTransfer(event)});
       $('peer-panel').hidden=false;$('peer-name').textContent=this.peerAccount?.name||this.peer.name;$('sas').textContent=this.transcript.code;
       $('peer-account').textContent=this.peerAccount?`Mouse ID ${this.peerAccount.accountId} · устройство ${this.peer.deviceId.slice(0,8)}`:`Устройство ${this.peer.deviceId.slice(0,8)}`;
       $('peer-trust').textContent=this.peerAccount?'Mouse ID подтверждён':'Устройство без подтверждённого Mouse ID';
@@ -375,6 +431,16 @@
     }
     onTransfer(event){
       if(session!==this)return;
+      if(this.timing){
+        const now=performance.now(),t=this.timing;
+        if(event.type==='phase'&&['sending','receiving'].includes(event.phase)&&t.payloadStarted===null)t.payloadStarted=now;
+        if(event.type==='progress'){
+          if(t.initialBytes===null)t.initialBytes=event.transferred;t.transferredBytes=event.transferred;
+          if(event.transferred===event.totalBytes&&t.payloadStarted!==null&&t.payloadEnded===null)t.payloadEnded=now;
+        }
+        if(event.type==='complete')t.finishedAt=now;
+        this.renderTiming(event.type==='phase'||event.type==='complete');
+      }
       const statuses={'preparing-manifest':'Готовим список файлов…','waiting-receiver':'Ждём согласия получателя','receiving-manifest':'Получаем список файлов…','receiver-approval':this.accountBound?'Подтвердите получение':'Сверьте код и подтвердите получение','choosing-destination':'Готовим сохранение…','sending':'Отправляем файлы','receiving':'Сохраняем файлы','finishing':'Проверяем завершение','complete':'Передача завершена'};
       if(event.type==='phase'){if(statuses[event.phase])this.status(statuses[event.phase]);$('host-approval').hidden=event.phase!=='host-approval';controls();}
       if(event.type==='manifest'){
@@ -396,6 +462,7 @@
       }
       if(event.type==='complete'){
         this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('connection-panel').classList.add('complete');$('progress-label').textContent=this.role==='host'?'Файлы успешно отправлены':'Файлы успешно получены';
+        this.renderTiming(true);
         $('progress-detail').textContent=this.role==='host'?'Получатель сохранил и проверил файлы.':'Открыть файлы можно в «Загрузках».';
         this.status('Передача завершена');this.closeSignal();
         if(this.role==='host'){source=null;sourceNeedsResume=false;renderSource();try{this.pc.close();}catch{}this.releaseNativeTransfer();}
@@ -409,6 +476,7 @@
     }
     async stop(message='Передача приостановлена. Для продолжения создайте новое приглашение.'){
       if(this.stopped){if(this.completed)await this.releaseNativeTransfer();return;}this.stopped=true;
+      if(this.timing&&this.timing.finishedAt===null){this.timing.finishedAt=performance.now();this.renderTiming(true);}
       this.pendingPreview=null;this.hasPendingPreview=false;
       if(this.purpose===H.PURPOSE){clearPreview('local','Показ завершён');clearPreview('peer','Показ завершён');}
       for(const timer of this.timers)clearTimeout(timer);this.timers.clear();for(const cancel of Array.from(this.waitCancels))cancel();

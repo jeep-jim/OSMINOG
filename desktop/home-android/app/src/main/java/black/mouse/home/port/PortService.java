@@ -175,7 +175,7 @@ public final class PortService extends Service {
         refreshControl();changed();
     }
     void requestScreenResume(){if(!ready()||!active.lan)return;resumeRequested=true;status=locked()?getString(R.string.port_resume_request_locked):getString(R.string.port_resume_request);getSystemService(NotificationManager.class).notify(647,new Notification.Builder(this,"port-connection").setSmallIcon(R.drawable.port_notification).setContentTitle(getString(R.string.port_resume_notification_title)).setContentText(getString(R.string.port_resume_notification_body)).setOngoing(true).setContentIntent(PendingIntent.getActivity(this,0,new Intent(this,PortActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());changed();}
-    public void controlConsent(boolean enabled){if(!ready()||!active.lan)enabled=false;controlConsent=enabled;if(!enabled)cancelInput("consent-required");refreshControl();changed();}
+    public void controlConsent(boolean enabled){Session owner=active;if(owner==null||!owner.ready||owner.closed.get()||!owner.lan||PortAccessibility.current()==null)enabled=false;controlConsent=enabled;if(!enabled)cancelInput("consent-required");refreshControl();changed();}
     public void keepAwake(boolean enabled){keepAwakeChoice=enabled&&ready()&&active.lan;refreshControl();changed();}
     void accessibilityChanged(boolean available){main.post(()->{if(!available){controlConsent=false;cancelInput("accessibility-unavailable");}refreshControl();changed();});}
     void cancelInput(String reason){inputEpoch++;PortAccessibility accessibility=PortAccessibility.current();if(accessibility!=null)accessibility.cancelInput(reason);}
@@ -263,6 +263,8 @@ public final class PortService extends Service {
         void approve(){if(closed.get()||active!=this||SystemClock.elapsedRealtime()>deadline||localApproved)return;localApproved=true;send(Wire.obj("type","approve"));maybeReady();changed();}
         synchronized void maybeReady(){if(closed.get()||ready||!localApproved||!remoteApproved||web==null||!web.loaded)return;
             if(SystemClock.elapsedRealtime()>deadline){close(getString(R.string.port_approval_expired),SessionEnd.APPROVAL_TIMEOUT);return;}ready=true;main.removeCallbacks(expiry);try{socket.setSoTimeout(0);}catch(IOException error){sessionDiagnostic("socket-setup",SessionEnd.SOCKET_SETUP,error);close(getString(R.string.port_connection_closed),SessionEnd.SOCKET_SETUP);return;}
+            // Send independent input/screen facts immediately after the approved
+            // peer becomes ready. The Mac must not wait for a video captureId.
             main.post(()->{if(active!=this||closed.get())return;phase="connected";status=lan?getString(R.string.port_approved_share_screen):getString(R.string.port_approved_permissions_off);web.start(crypto.peerDeviceId());send(capabilities("ready",false,false));lastControl=null;refreshCapabilities();changed();});}
         void receive(Map<String,Object> value){String type=Wire.string(value.get("type"),32);
             if(!remoteApproved){Wire.keys(value,"type");Wire.need(type.equals("approve")||type.equals("reject"),"Approval must be first");Wire.need(SystemClock.elapsedRealtime()<=deadline,"Handshake expired");if(type.equals("reject")){close(getString(R.string.port_mouse_rejected),SessionEnd.MOUSE_REJECTED);return;}remoteApproved=true;maybeReady();return;}

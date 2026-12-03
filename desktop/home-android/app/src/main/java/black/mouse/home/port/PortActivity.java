@@ -41,10 +41,10 @@ public final class PortActivity extends Activity implements PortService.Observer
     PortService service;
     boolean bound=false, rendering=false, dark, optionsOpen=false;
     LinearLayout steps, pairingBox, connectionActions, options, controlBox, advanced, awakeBox;
-    TextView state, code, detail, stepConnection, stepControl, stepScreen, controlHint, screenHint;
-    Button primary, approve, reject, paste, permissionHelp, more, screen, clipboard, file, text, disconnect;
+    TextView state, code, detail, stepConnection, stepControl, stepScreen, controlHint, screenHint, serviceIdentity;
+    Button primary, controlAction, approve, reject, paste, permissionHelp, more, screen, diagnostics, clipboard, file, text, disconnect;
     Switch notifications, calls, clipboardSharing, autoLinks, remoteControl, keepAwake;
-    AlertDialog inboundDialog, controlDialog, endpointDialog;
+    AlertDialog inboundDialog, controlDialog, endpointDialog, diagnosticsDialog;
     java.util.function.Consumer<Uri> destination;
     long selectedFileEpoch=-1;
     LanEndpoint pendingEndpoint;
@@ -171,20 +171,27 @@ public final class PortActivity extends Activity implements PortService.Observer
         reject=button(getString(R.string.port_codes_mismatch),pairingBox,v->{if(service!=null)service.reject();});
 
         steps=card(box);stepConnection=label("",15);steps.addView(stepConnection);
-        stepControl=label("",15);steps.addView(stepControl);stepScreen=label("",15);steps.addView(stepScreen);
+        stepScreen=label("",15);stepScreen.setId(R.id.port_screen_status);steps.addView(stepScreen);
+        stepControl=label("",15);stepControl.setId(R.id.port_control_status);steps.addView(stepControl);
         awakeBox=column(box);keepAwake=option(getString(R.string.port_keep_screen_awake),awakeBox);
         keepAwake.setOnCheckedChangeListener((v,on)->{if(!rendering&&service!=null)service.keepAwake(on);});
         TextView awakeHelp=label(getString(R.string.port_keep_awake_help),14);awakeHelp.setTextColor(muted());awakeBox.addView(awakeHelp);
         primary=button(getString(R.string.port_scan_qr),box,v->nextStep());
+        primary.setId(R.id.port_primary_action);
         primary.setBackgroundTintList(android.content.res.ColorStateList.valueOf(dark?Color.rgb(208,201,235):Color.rgb(89,84,117)));
         primary.setTextColor(dark?Color.rgb(48,43,67):Color.WHITE);
         connectionActions=column(box);
         paste=button(getString(R.string.port_paste_connection_link),connectionActions,v->pasteLink());
         TextView cameraHelp=label(getString(R.string.port_home_camera_fallback),14);cameraHelp.setTextColor(muted());connectionActions.addView(cameraHelp);
-        permissionHelp=button(getString(R.string.port_control_help_button),box,v->controlHelp());
+        controlAction=button(getString(R.string.port_configure_control),box,v->{
+            if(service!=null&&service.controlConsent)service.controlConsent(false);else requestControl();
+        });controlAction.setId(R.id.port_control_action);
+        serviceIdentity=label(PortDiagnostics.identity(this,PortDiagnostics.read(this)),13);serviceIdentity.setTextColor(muted());serviceIdentity.setId(R.id.port_service_identity);box.addView(serviceIdentity);
+        permissionHelp=button(getString(R.string.port_control_help_button),box,v->controlHelp());permissionHelp.setId(R.id.port_permission_help);
         controlHint=label("",14);controlHint.setTextColor(muted());box.addView(controlHint);
         screenHint=label(getString(R.string.port_screen_help),14);screenHint.setTextColor(muted());box.addView(screenHint);
         screen=button(getString(R.string.port_stop_screen),box,v->{if(service!=null)service.stopScreen(getString(R.string.port_screen_stopped_by_phone));});
+        screen.setId(R.id.port_stop_sharing);
 
         more=button(getString(R.string.port_home_more),box,v->{optionsOpen=!optionsOpen;changed();});
         options=column(box);controlBox=column(options);
@@ -217,6 +224,7 @@ public final class PortActivity extends Activity implements PortService.Observer
         clipboard=button(getString(R.string.port_send_clipboard),advanced,v->sendClipboard());
         text=button(getString(R.string.port_send_text_link),advanced,v->sendText());
         file=button(getString(R.string.port_select_file),advanced,v->chooseFile());
+        diagnostics=button(getString(R.string.port_diagnostics),box,v->showDiagnostics());diagnostics.setId(R.id.port_setup_diagnostics);
         disconnect=button(getString(R.string.port_disconnect_app),box,v->{
             if(service!=null)service.disconnect(getString(R.string.port_disconnected_on_phone));
             stopService(new Intent(this,PortService.class));finish();
@@ -227,9 +235,10 @@ public final class PortActivity extends Activity implements PortService.Observer
         if(service==null){message(getString(R.string.port_preparing_connection));return;}
         if(!service.ready()){scanQr();return;}
         if(service.active==null||!service.active.lan)return;
-        if(PortAccessibility.current()==null){openAccessibility();return;}
-        if(!service.controlConsent){requestControl();return;}
-        if(!service.screenSharing()){requestScreen();return;}
+        // A screen grant does not depend on Accessibility. Input stays behind
+        // its own visible consent and every existing service/capture guard.
+        PortSetupState setup=setupState();
+        if(!setup.canOpenApps()){if(setup.canRequestScreen())requestScreen();return;}
         try{startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));}
         catch(Exception error){moveTaskToBack(true);}
     }
@@ -250,22 +259,26 @@ public final class PortActivity extends Activity implements PortService.Observer
         if(service.locked()){message(getString(R.string.port_unlock_required));return;}
         if(service.resumeScreen())return;
         screenOwner=service.active;
+        changed();
         try{
             MediaProjectionManager projection=getSystemService(MediaProjectionManager.class);
             startActivityForResult(Build.VERSION.SDK_INT>=34
                     ?projection.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
                     :projection.createScreenCaptureIntent(),SCREEN);
-        }catch(Exception error){screenOwner=null;message(getString(R.string.port_screen_denied));}
+        }catch(Exception error){screenOwner=null;changed();message(getString(R.string.port_screen_denied));}
     }
     private void openAccessibility(){
         new AlertDialog.Builder(this).setTitle(getString(R.string.port_configure_control))
-                .setMessage(getString(R.string.port_home_accessibility_steps))
+                .setMessage(getString(R.string.port_home_accessibility_steps,getString(R.string.port_accessibility_name))+"\n\n"+
+                        PortDiagnostics.identity(this,PortDiagnostics.read(this)))
                 .setPositiveButton(getString(R.string.port_open_settings),(d,w)->openSettings(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
                 .setNegativeButton(getString(R.string.port_cancel),null).show();
     }
     private void controlHelp(){
         AlertDialog.Builder help=new AlertDialog.Builder(this).setTitle(getString(R.string.port_control_help_button))
-                .setMessage(getString(Build.VERSION.SDK_INT>=33?R.string.port_restricted_settings_help:R.string.port_home_accessibility_steps))
+                .setMessage((Build.VERSION.SDK_INT>=33?getString(R.string.port_restricted_settings_help):
+                        getString(R.string.port_home_accessibility_steps,getString(R.string.port_accessibility_name)))+"\n\n"+
+                        PortDiagnostics.identity(this,PortDiagnostics.read(this)))
                 .setPositiveButton(getString(R.string.port_app_info),(d,w)->openAppInfo())
                 .setNegativeButton(getString(R.string.port_cancel),null);
         help.setNeutralButton(getString(R.string.port_configure_control),(d,w)->openAccessibility());help.show();
@@ -273,7 +286,20 @@ public final class PortActivity extends Activity implements PortService.Observer
     private void openSettings(Intent intent){
         try{startActivity(intent);}catch(Exception error){message(getString(R.string.port_home_settings_unavailable));}
     }
-    private void openAppInfo(){openSettings(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}
+    private void openAppInfo(){openSettings(PortDiagnostics.appInfoIntent(this));}
+    private void showDiagnostics(){
+        if(diagnosticsDialog!=null)return;
+        PortSetupState setup=setupState();
+        String value=PortDiagnostics.text(this,PortDiagnostics.read(this),screenStatus(setup),controlStatus(setup));
+        ScrollView scroll=new ScrollView(this);TextView details=label(value,14);details.setId(R.id.port_diagnostic_details);
+        details.setPadding(dp(20),dp(8),dp(20),dp(8));details.setTextIsSelectable(true);scroll.addView(details);
+        diagnosticsDialog=new AlertDialog.Builder(this).setTitle(getString(R.string.port_diagnostics)).setView(scroll)
+                .setPositiveButton(getString(R.string.port_app_info),(d,w)->openAppInfo())
+                .setNeutralButton(getString(R.string.port_copy_diagnostics),(d,w)->{
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(getString(R.string.port_diagnostics),value));
+                }).setNegativeButton(getString(R.string.port_understood),null).create();
+        diagnosticsDialog.setOnDismissListener(d->diagnosticsDialog=null);diagnosticsDialog.show();
+    }
     private void scanQr(){
         if(checkSelfPermission(Manifest.permission.CAMERA)!=PackageManager.PERMISSION_GRANTED){
             requestPermissions(new String[]{Manifest.permission.CAMERA},CAMERA);return;
@@ -306,6 +332,36 @@ public final class PortActivity extends Activity implements PortService.Observer
             });
         });dialog.show();
     }
+    PortSetupState setupState(){
+        PortService owner=service;PortService.Session peer=owner==null?null:owner.active;
+        boolean paired=peer!=null&&peer.ready&&!peer.closed.get()&&peer.lan;
+        return new PortSetupState(paired,PortAccessibility.current()!=null,paired&&owner.controlConsent,
+                paired&&owner.capture!=null,paired&&owner.screenSharing(),owner!=null&&owner.locked(),screenOwner!=null);
+    }
+    private String screenStatus(PortSetupState setup){
+        int resource;
+        switch(setup.screen){
+            case LOCKED:resource=R.string.port_setup_screen_locked;break;
+            case REQUESTING:resource=R.string.port_setup_screen_requesting;break;
+            case PREPARING:resource=R.string.port_setup_screen_preparing;break;
+            case SHARING:resource=R.string.port_step_screen_done;break;
+            case PERMISSION_REQUIRED:resource=R.string.port_step_screen_waiting;break;
+            default:resource=R.string.port_setup_screen_disconnected;
+        }
+        return getString(resource);
+    }
+    private String controlStatus(PortSetupState setup){
+        int resource;
+        switch(setup.control){
+            case SERVICE_REQUIRED:resource=R.string.port_step_control_waiting;break;
+            case CONSENT_REQUIRED:resource=R.string.port_step_control_permission;break;
+            case WAITING_SCREEN:resource=R.string.port_setup_control_waiting_screen;break;
+            case LOCKED:resource=R.string.port_setup_control_locked;break;
+            case READY:resource=R.string.port_step_control_done;break;
+            default:resource=R.string.port_setup_control_disconnected;
+        }
+        return getString(resource);
+    }
     @Override public void changed(){runOnUiThread(()->{
         if(isFinishing()||state==null)return;rendering=true;
         try{
@@ -313,10 +369,8 @@ public final class PortActivity extends Activity implements PortService.Observer
             boolean pairing=service!=null&&"approval".equals(service.phase);
             boolean busy=service!=null&&service.connectingLan;
             boolean lan=connected&&service.active!=null&&service.active.lan;
-            boolean available=PortAccessibility.current()!=null;
-            boolean consent=lan&&service.controlConsent;
-            boolean sharing=lan&&service.screenSharing();
-            boolean ready=sharing&&available&&consent&&!service.locked();
+            PortSetupState setup=setupState();
+            boolean available=setup.serviceAvailable,consent=setup.consent,sharing=setup.screenReady,ready=setup.ready;
             state.setText(getString(pairing?R.string.port_compare_code:ready?R.string.port_home_ready:
                     connected?R.string.port_connection_verified:busy?R.string.port_connecting_wifi:R.string.port_home_welcome));
             String explanation=getString(R.string.port_home_connect_help);
@@ -324,26 +378,32 @@ public final class PortActivity extends Activity implements PortService.Observer
             else if(pairing)explanation=getString(service.active!=null&&service.active.localApproved?R.string.port_home_waiting_mac:R.string.port_compare_six_digits);
             else if(busy)explanation=getString(R.string.port_home_connecting_help);
             else if(ready)explanation=getString(R.string.port_home_ready_help);
-            else if(lan)explanation=getString(!available?R.string.port_home_control_next:!consent?R.string.port_home_consent_next:R.string.port_home_screen_next);
+            else if(lan)explanation=getString(setup.locked?R.string.port_unlock_required:sharing?R.string.port_home_view_only:R.string.port_home_independent_permissions);
             else if(connected)explanation=service.status;
             detail.setText(explanation);
             pairingBox.setVisibility(pairing?View.VISIBLE:View.GONE);
             code.setText(pairing?service.sas:"");approve.setEnabled(pairing&&service.active!=null&&!service.active.localApproved);
             steps.setVisibility(pairing||busy?View.GONE:View.VISIBLE);
             stepConnection.setText(getString(connected?R.string.port_step_connection_done:R.string.port_step_connection_waiting));
-            stepControl.setText(getString(ready||available&&consent?R.string.port_step_control_done:available?R.string.port_step_control_permission:R.string.port_step_control_waiting));
-            stepScreen.setText(getString(sharing?R.string.port_step_screen_done:R.string.port_step_screen_waiting));
-            awakeBox.setVisibility(lan&&consent?View.VISIBLE:View.GONE);
+            stepControl.setText(controlStatus(setup));stepScreen.setText(screenStatus(setup));
+            awakeBox.setVisibility(lan&&sharing?View.VISIBLE:View.GONE);
             primary.setVisibility(pairing||busy||connected&&!lan?View.GONE:View.VISIBLE);
-            primary.setText(getString(!connected?R.string.port_scan_qr:!available?R.string.port_configure_control:!consent?R.string.port_allow_control:
-                    !sharing?(service.needsScreenPermission||service.capture!=null||service.resumeRequested?R.string.port_resume_screen:R.string.port_show_screen):R.string.port_home_open_apps));
+            primary.setText(getString(!connected?R.string.port_scan_qr:setup.canOpenApps()?R.string.port_home_open_apps:
+                    setup.screen==PortSetupState.Screen.REQUESTING?R.string.port_setup_wait_android:
+                    setup.screen==PortSetupState.Screen.PREPARING?R.string.port_setup_wait_screen:
+                    service.needsScreenPermission||service.resumeRequested?R.string.port_resume_screen:R.string.port_show_screen));
+            primary.setEnabled(!connected||setup.canOpenApps()||setup.canRequestScreen());
+            controlAction.setVisibility(lan?View.VISIBLE:View.GONE);
+            controlAction.setText(getString(consent?R.string.port_stop_control:available?R.string.port_allow_control:R.string.port_configure_control));
+            serviceIdentity.setVisibility(lan?View.VISIBLE:View.GONE);
             connectionActions.setVisibility(!connected&&!pairing&&!busy?View.VISIBLE:View.GONE);
             permissionHelp.setVisibility(lan&&!available?View.VISIBLE:View.GONE);
             controlHint.setVisibility(lan?View.VISIBLE:View.GONE);
-            controlHint.setText(getString(!available?R.string.port_home_control_next:!consent?R.string.port_control_disabled:
-                    service!=null&&service.locked()?R.string.port_control_locked:!sharing?R.string.port_control_waiting_screen:R.string.port_control_ready));
+            boolean enabledButUnbound=!available&&Boolean.TRUE.equals(PortDiagnostics.accessibility(this).enabled);
+            controlHint.setText(!available?getString(enabledButUnbound?R.string.port_service_enabled_waiting:R.string.port_home_control_next,getString(R.string.port_accessibility_name)):
+                    getString(!consent?R.string.port_home_consent_next:setup.locked?R.string.port_control_locked:!sharing?R.string.port_control_waiting_screen:R.string.port_control_ready));
             screenHint.setVisibility(lan?View.VISIBLE:View.GONE);
-            screen.setVisibility(sharing?View.VISIBLE:View.GONE);
+            screen.setVisibility(lan&&service.capture!=null?View.VISIBLE:View.GONE);
             more.setVisibility(connected?View.VISIBLE:View.GONE);more.setText(getString(optionsOpen?R.string.port_home_less:R.string.port_home_more));
             options.setVisibility(connected&&optionsOpen?View.VISIBLE:View.GONE);controlBox.setVisibility(lan?View.VISIBLE:View.GONE);
             advanced.setVisibility(connected&&!lan?View.VISIBLE:View.GONE);
@@ -402,9 +462,9 @@ public final class PortActivity extends Activity implements PortService.Observer
     void chooseDestination(java.util.function.Consumer<Uri> callback){if(destination!=null){callback.accept(null);return;}destination=callback;Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);startActivityForResult(i,DESTINATION);}
     @Override public void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
         if(request==SCAN){if(result==RESULT_OK&&data!=null)acceptQr(data.getStringExtra(QrScannerActivity.RESULT_QR));return;}
-        if(request==SCREEN){PortService.Session owner=screenOwner;screenOwner=null;if(result==RESULT_OK&&data!=null&&service!=null&&service.ready()&&service.active==owner)service.startScreen(result,data);else if(result!=RESULT_OK)message(getString(R.string.port_screen_permission_cancelled));return;}
+        if(request==SCREEN){PortService.Session owner=screenOwner;screenOwner=null;if(result==RESULT_OK&&data!=null&&service!=null&&service.ready()&&service.active==owner)service.startScreen(result,data);else if(result!=RESULT_OK)message(getString(R.string.port_screen_permission_cancelled));changed();return;}
         if(request==DESTINATION){java.util.function.Consumer<Uri> cb=destination;destination=null;if(cb!=null)cb.accept(uri);}
         if(request==SEND_FILE){long generation=selectedFileEpoch;selectedFileEpoch=-1;if(uri!=null&&service!=null&&service.ready()&&service.web!=null&&service.web.epoch==generation)service.web.selectFile(uri);}
     }
-    @Override public void onDestroy(){if(inboundDialog!=null)inboundDialog.dismiss();if(controlDialog!=null)controlDialog.dismiss();if(endpointDialog!=null)endpointDialog.dismiss();if(destination!=null){destination.accept(null);destination=null;}if(service!=null){service.observe(null);if(service.web!=null&&service.web.activity==this)service.web.activity=null;}if(bound)unbindService(connection);super.onDestroy();}
+    @Override public void onDestroy(){if(inboundDialog!=null)inboundDialog.dismiss();if(controlDialog!=null)controlDialog.dismiss();if(endpointDialog!=null)endpointDialog.dismiss();if(diagnosticsDialog!=null)diagnosticsDialog.dismiss();if(destination!=null){destination.accept(null);destination=null;}if(service!=null){service.observe(null);if(service.web!=null&&service.web.activity==this)service.web.activity=null;}if(bound)unbindService(connection);super.onDestroy();}
 }

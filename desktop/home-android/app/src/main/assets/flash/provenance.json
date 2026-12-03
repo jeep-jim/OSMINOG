@@ -1,17 +1,27 @@
 {
   "schema": 1,
-  "generator": "tools/home57-flash-bundle.cjs",
+  "generator": "tools/home58-flash-bundle.cjs",
   "retainedBaseline": {
     "repository": "jeep-jim/OSMINOG",
     "commit": "6ebc2150562538ef6c60ed49a01ba13c432ef3e0",
     "assetsPath": "desktop/home-android/app/src/main/assets/flash",
-    "scope": "The six shared Flash assets below are byte-identical to published Android55"
+    "scope": "The five named retained assets are byte-identical to published Android55; flash.js intentionally changes in Android58",
+    "retainedAssets": [
+      "transfer.js",
+      "home-share.js",
+      "home-share.css",
+      "crypto.js",
+      "base.css"
+    ]
   },
+  "changedRuntimeAssets": [
+    "flash.js"
+  ],
   "files": {
     "flash.js": {
       "source": "desktop/mouse/flash/flash.js",
-      "sha256": "178454c95bb8ffb31beca73c2464ed5270ec9223d31ee7c2a867c2da988102f3",
-      "packagedSha256": "71a3fe7dc4b0af1b869b7f39a8613a5c8c8a83b7589c5d8e435ed82a7d5ba6c3",
+      "sha256": "798d713719f025a2b63e5024cde1b89c5c17e1dbc2dfc360f7c25d5243be0bc9",
+      "packagedSha256": "f2433af24eca0f922b583c0c69270638ba8052c71529e988362a9d610aaf05b9",
       "adaptation": "SAF destination sentence and five retained Android Home status sentences only",
       "replacements": [
         {

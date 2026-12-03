@@ -184,7 +184,8 @@ class FlashService {
   }
   async dispatch(context, action, payload) {
     if (action === 'config') return {device: context.identity.identity, broker: this.broker, stunServers: this.stunServers,
-      freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot(),homeShare:{version:1,capture:!!this.homeShare,nativePreview:false}};
+      freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot(),homeShare:{version:1,capture:!!this.homeShare,nativePreview:false},
+      ...(process.platform === 'darwin' ? {flashPerformance:{version:1}} : {})};
     if (action.startsWith('home-share-')) return this.homeAction(context, action, payload);
     if (action === 'account-devices') return context.accounts.lookup(payload.accountId);
     if (action === 'account-send') return context.accounts.send(payload);
@@ -226,9 +227,12 @@ class FlashService {
     if (action === 'forget-transfer') return context.files.forget(payload);
     if (action === 'choose-source' || action === 'choose-folder' || action === 'resume-source') {
       need(context.sourceIds.size === 0 && context.receiveIds.size === 0, 'Pause the previous selection first');
+      const selected = action === 'resume-source' ? null : await this.select(context, action === 'choose-folder' ? 'folder' : 'source');
+      const started = process.platform === 'darwin' ? performance.now() : 0;
       const result = action === 'resume-source' ? await context.files.resumeSource(payload.transferId) :
-        await context.files.prepareSource(await this.select(context, action === 'choose-folder' ? 'folder' : 'source'));
-      context.sourceIds.add(result.sourceId); return result;
+        await context.files.prepareSource(selected);
+      context.sourceIds.add(result.sourceId);
+      return process.platform === 'darwin' ? {...result,preparationMs:Math.max(0,performance.now()-started)} : result;
     }
     if (action === 'choose-destination') {
       need(context.receiveIds.size === 0 && context.sourceIds.size === 0, 'Pause the previous receive first');

@@ -111,7 +111,7 @@ test('an installed incompatible Home never silently falls back, grants permissio
     const f = await fixture(t, {onRun: companionProbe({resolved})});
     await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'incompatible-port'});
     const mark = f.commands.length;
-    await assert.rejects(f.android.companionBridge('incompatible-port').launch(), /Обновите Дом Мауса \(Home\).*6\.0\.55/);
+    await assert.rejects(f.android.companionBridge('incompatible-port').launch(), /Обновите Mouse.*6\.0\.55/);
     assert.deepEqual(portLaunches(f.commands), []);
     assert.equal(f.commands.slice(mark).some(command => command.args.some(arg => ['install', 'uninstall', 'grant', 'enable', 'settings'].includes(arg))), false);
   });
@@ -125,7 +125,7 @@ test('Home discovery failures do not become absence or expose Android diagnostic
       return failure === 'stderr' ? {stdout: '', stderr: 'private fixture path and serial'} : {stdout: 'Error: private fixture path and serial\n', stderr: ''};
     }});
     await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'failed-probe'});
-    await assert.rejects(f.android.companionBridge('failed-probe').launch(), error => /Дом Мауса \(Home\)/.test(error.message) && !/private|fixture/.test(error.message));
+    await assert.rejects(f.android.companionBridge('failed-probe').launch(), error => /Mouse/.test(error.message) && !/private|fixture/.test(error.message));
     assert.deepEqual(portLaunches(f.commands), []);
   });
 });
@@ -158,7 +158,7 @@ test('Android user switching during Home detection cannot launch another profile
 test('Home launch denial preserves permissions and recommends Home without legacy fallback', async t => {
   const f = await fixture(t, {onRun: companionProbe({launch: () => ({stdout: '', stderr: 'java.lang.SecurityException: private fixture data'})})});
   await f.android.connectDevice({deviceId: 'fixture-1', captureId: 'launch-denied'});
-  await assert.rejects(f.android.companionBridge('launch-denied').launch(), error => /Обновите Дом Мауса \(Home\)/.test(error.message) && !/private|fixture/.test(error.message));
+  await assert.rejects(f.android.companionBridge('launch-denied').launch(), error => /Обновите Mouse/.test(error.message) && !/private|fixture/.test(error.message));
   assert.equal(portLaunches(f.commands).length, 1);
   assert.equal(portLaunches(f.commands)[0].args.at(-1), homePortComponent);
 });

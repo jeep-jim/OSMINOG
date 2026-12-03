@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.os.Build
 import android.provider.Settings
 import android.view.ViewGroup
+import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -18,9 +19,13 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.UiScrollable
+import androidx.test.uiautomator.UiSelector
 import androidx.test.uiautomator.Until
 import black.mouse.home.HomeNativeNavigation
 import black.mouse.home.MainActivity
+import black.mouse.home.BuildConfig
 import black.mouse.home.R
 import org.junit.After
 import org.junit.Assert.*
@@ -56,10 +61,14 @@ class HomePortIntegrationTest {
     }
 
     @After fun finishPort() {
-        val activity = resumed()
-        instrumentation.runOnMainSync { (activity as? PortActivity)?.finish() }
+        instrumentation.runOnMainSync {
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+            listOf(Stage.RESUMED, Stage.PAUSED, Stage.STOPPED).flatMap { monitor.getActivitiesInStage(it) }
+                .filterIsInstance<PortActivity>().distinct().forEach { it.finish() }
+        }
         context.stopService(Intent(context, PortService::class.java))
         instrumentation.waitForIdleSync()
+        waitFor("Port must stop before the next native fixture") { PortService.current == null }
     }
 
     private fun resumed(): Activity? {
@@ -112,6 +121,175 @@ class HomePortIntegrationTest {
         val activity = resumed() as PortActivity
         assertTrue(device.wait(Until.hasObject(By.text(activity.getString(R.string.port_scan_qr))), 15000))
         return activity
+    }
+
+    private fun portAction(id: Int): UiObject2 {
+        val name = context.resources.getResourceName(id)
+        val found = device.findObject(By.res(name))
+        if (found == null || found.visibleBounds.isEmpty) {
+            assertTrue("The visible Port page must expose $name", UiScrollable(UiSelector().scrollable(true))
+                .scrollIntoView(UiSelector().resourceId(name)))
+        }
+        return requireNotNull(device.wait(Until.findObject(By.res(name)), 10000))
+    }
+
+    private fun setupEvidence(name: String, activity: PortActivity, wire: Map<String, Any>? = null) {
+        device.waitForIdle()
+        lateinit var data: JSONObject
+        instrumentation.runOnMainSync {
+            val setup = activity.setupState()
+            val diagnostic = PortDiagnostics.read(activity)
+            fun visible(view: View) = view.isShown && view.getGlobalVisibleRect(Rect())
+            data = JSONObject().put("schema", "mouse-home58-port-setup/v1").put("fixture", true)
+                .put("physicalPhoneVerified", false).put("versionCode", BuildConfig.VERSION_CODE)
+                .put("sdk", Build.VERSION.SDK_INT).put("package", diagnostic.packageName)
+                .put("component", diagnostic.accessibility.component.flattenToString())
+                .put("serviceInstalled", diagnostic.accessibility.installed ?: JSONObject.NULL)
+                .put("serviceEnabled", diagnostic.accessibility.enabled ?: JSONObject.NULL)
+                .put("serviceConnected", diagnostic.accessibility.connected)
+                .put("paired", setup.paired).put("screenStarted", setup.screenStarted).put("screenReady", setup.screenReady)
+                .put("screenPermissionPending", setup.permissionPending).put("inputConsent", setup.consent)
+                .put("inputReady", setup.ready).put("screenStage", setup.screen.name).put("controlStage", setup.control.name)
+                .put("screenActionEnabled", activity.primary.isEnabled).put("screenActionVisible", visible(activity.primary))
+                .put("controlActionVisible", visible(activity.controlAction))
+            if (wire != null) data.put("receivedEncryptedControlState", JSONObject(wire))
+        }
+        val directory = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+        File(directory, "$name.json").writeText(data.toString(2))
+        // Port keeps FLAG_SECURE before capture. Its real native tree, not a
+        // substituted screenshot, is the setup evidence in that state.
+        device.dumpWindowHierarchy(File(directory, "$name.xml"))
+    }
+
+    private fun launcherEvidence() {
+        assertEquals("Mouse", context.applicationInfo.loadLabel(context.packageManager).toString())
+        val launcher = device.launcherPackageName
+        device.pressHome()
+        assertTrue(device.wait(Until.hasObject(By.pkg(launcher).depth(0)), 15000))
+        val selector = By.pkg(launcher).text("Mouse")
+        if (!device.hasObject(selector)) {
+            device.swipe(device.displayWidth / 2, device.displayHeight * 85 / 100,
+                device.displayWidth / 2, device.displayHeight * 20 / 100, 24)
+        }
+        assertTrue("The system launcher must display the installed Mouse icon and name", device.wait(Until.hasObject(selector), 15000))
+        device.waitForIdle()
+        val icon = requireNotNull(device.findObject(selector))
+        val bounds = icon.visibleBounds
+        assertFalse(bounds.isEmpty)
+        assertTrue(Rect(0, 0, device.displayWidth, device.displayHeight).contains(bounds))
+        val directory = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+        device.dumpWindowHierarchy(File(directory, "port-mouse-launcher.xml"))
+        assertTrue(device.takeScreenshot(File(directory, "port-mouse-launcher.png")))
+        icon.click()
+        assertTrue("The captured launcher entry must launch this installed app",
+            device.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 15000))
+        val launched = device.currentPackageName
+        assertEquals(context.packageName, launched)
+        File(directory, "port-mouse-launcher.json").writeText(JSONObject()
+            .put("schema", "mouse-home58-port-launcher/v1").put("fixture", true).put("physicalPhoneVerified", false)
+            .put("versionCode", BuildConfig.VERSION_CODE).put("package", context.packageName).put("applicationLabel", "Mouse")
+            .put("launcherPackage", launcher).put("iconBounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+            .put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight).put("launchedPackage", launched).toString(2))
+    }
+
+    @Test fun approvedPeerCanRequestScreenBeforeAccessibilityAndCancelWithoutGrantingInput() {
+        val activity = openPort()
+        assertNull("This fixture must not pre-enable our Accessibility service", PortAccessibility.current())
+        val enabledBefore = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+        PortSetupPeer().use { peer ->
+            try {
+                context.startActivity(Intent(context, PortActivity::class.java).setAction(Intent.ACTION_VIEW)
+                    .setData(Uri.parse(peer.link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                requireNotNull(device.wait(Until.findObject(By.res("android:id/button1").pkg(context.packageName)), 15000)).click()
+                val verificationCode = peer.verificationCode()
+                assertTrue("The phone must show the same real cryptographic verification code as the fixture",
+                    device.wait(Until.hasObject(By.text(verificationCode)), 15000))
+                requireNotNull(device.wait(Until.findObject(By.text(activity.getString(R.string.port_codes_match))), 15000)).click()
+                peer.await("ready")
+                val control = peer.await("control-state")
+                assertEquals(setOf("type", "available", "consent", "enabled", "locked", "screenReady", "needsScreenPermission", "keepAwake"), control.keys)
+                listOf("available", "consent", "enabled", "screenReady", "needsScreenPermission").forEach { assertEquals(it, false, control[it]) }
+                waitFor("The approved peer must be ready before any screen capture exists") {
+                    var settled = false
+                    instrumentation.runOnMainSync {
+                        settled = activity.service?.ready() == true && activity.primary.text.toString() == activity.getString(R.string.port_show_screen)
+                    }
+                    settled
+                }
+                instrumentation.runOnMainSync {
+                    assertNull(activity.service.capture); assertFalse(activity.service.controlConsent)
+                    assertTrue(activity.setupState().canRequestScreen()); assertFalse(activity.setupState().ready)
+                    assertEquals(activity.getString(R.string.port_step_control_waiting), activity.stepControl.text.toString())
+                }
+                assertTrue(portAction(R.id.port_primary_action).isEnabled)
+                setupEvidence("port-setup-before-capture", activity, control)
+                portAction(R.id.port_primary_action).click()
+                waitFor("The real Android screen-sharing prompt must open with Accessibility still off") {
+                    device.currentPackageName == "com.android.systemui" && activity.screenOwner != null
+                }
+                assertNull(PortAccessibility.current())
+                instrumentation.runOnMainSync { assertNull(activity.service.capture); assertFalse(activity.service.controlConsent) }
+                val directory = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+                device.waitForIdle()
+                device.dumpWindowHierarchy(File(directory, "port-setup-system-screen-prompt.xml"))
+                assertTrue(device.takeScreenshot(File(directory, "port-setup-system-screen-prompt.png")))
+                device.pressBack()
+                assertTrue(device.wait(Until.hasObject(By.text(activity.getString(R.string.port_screen_permission_cancelled))), 15000))
+                requireNotNull(device.wait(Until.findObject(By.res("android:id/button1").pkg(context.packageName)), 10000)).click()
+                waitFor("Cancelling screen sharing must retain the paired session and re-enable its visible action") {
+                    resumed() === activity && activity.screenOwner == null && activity.primary.isEnabled
+                }
+                assertEquals(enabledBefore, Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES))
+                instrumentation.runOnMainSync {
+                    assertTrue(activity.service.ready()); assertNull(activity.service.capture); assertFalse(activity.service.controlConsent)
+                    assertFalse(activity.setupState().ready)
+                    // Even an internal caller cannot turn the consent bit on
+                    // when the real service is absent.
+                    activity.service.controlConsent(true); assertFalse(activity.service.controlConsent)
+                }
+                setupEvidence("port-setup-screen-cancelled", activity, control)
+                portAction(R.id.port_control_action).click()
+                assertTrue(device.wait(Until.hasObject(By.text(activity.getString(R.string.port_configure_control))), 10000))
+                assertTrue(device.hasObject(By.textContains(activity.getString(R.string.port_accessibility_name))))
+                requireNotNull(device.wait(Until.findObject(By.res("android:id/button2").pkg(context.packageName)), 10000)).click()
+            } finally {
+                if (device.currentPackageName == "com.android.systemui" && activity.screenOwner != null) device.pressBack()
+            }
+        }
+    }
+
+    @Test fun diagnosticsIdentifyTheInstalledHomeWithoutChangingSystemPermissions() {
+        val activity = openPort()
+        val enabledBefore = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+        val diagnostic = PortDiagnostics.read(activity)
+        assertEquals(context.packageName, diagnostic.packageName)
+        assertEquals(BuildConfig.VERSION_NAME, diagnostic.versionName)
+        assertEquals(BuildConfig.VERSION_CODE.toLong(), diagnostic.versionCode)
+        assertEquals(context.packageName, diagnostic.accessibility.component.packageName)
+        assertEquals(PortAccessibility::class.java.name, diagnostic.accessibility.component.className)
+        assertEquals(true, diagnostic.accessibility.installed)
+        assertEquals(false, diagnostic.accessibility.enabled)
+        assertEquals(PortAccessibility.current() != null, diagnostic.accessibility.connected)
+        val info = PortDiagnostics.appInfoIntent(activity)
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, info.action)
+        assertEquals("package:${context.packageName}", info.dataString)
+        assertFalse("The built-in service must differ from the legacy companion label",
+            activity.getString(R.string.port_accessibility_name) in listOf("Дом Мауса — управление с вашего Mac", "Mouse Home — control from your Mac"))
+        portAction(R.id.port_setup_diagnostics).click()
+        val text = requireNotNull(device.wait(Until.findObject(By.res(context.resources.getResourceName(R.id.port_diagnostic_details))), 10000)).text
+        assertTrue(text.contains(diagnostic.accessibility.component.flattenToString()))
+        assertTrue(text.contains(Build.VERSION.SDK_INT.toString()))
+        assertTrue(text.contains(Build.MODEL)); assertTrue(text.contains(Build.DISPLAY))
+        assertTrue(text.contains(activity.getString(R.string.port_diagnostic_restriction_unknown)))
+        assertFalse(text.contains("mouse-port://")); assertFalse(text.contains("token="))
+        setupEvidence("port-setup-diagnostics", activity)
+        requireNotNull(device.wait(Until.findObject(By.res("android:id/button2").pkg(context.packageName)), 10000)).click()
+        assertEquals(enabledBefore, Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES))
+        instrumentation.runOnMainSync {
+            assertFalse(activity.service.ready()); assertNull(activity.service.active); assertNull(activity.service.capture)
+            assertFalse(activity.service.controlConsent)
+        }
+        launcherEvidence()
     }
 
     @Suppress("DEPRECATION")

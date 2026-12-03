@@ -24,7 +24,7 @@ const HOME_PORT_ACTIVITY = 'black.mouse.home.port.PortActivity';
 const HOME_PORT_COMPONENT = HOME_PACKAGE + '/' + HOME_PORT_ACTIVITY;
 const HOME_PORT_MIN_VERSION = 655;
 const LEGACY_PORT_COMPONENT = 'black.mouse.port/.MainActivity';
-const HOME_PORT_UPDATE_MESSAGE = 'Обновите Дом Мауса (Home) на телефоне до версии 6.0.55 или новее и разрешите его запуск. Порт уже находится внутри Home.';
+const HOME_PORT_UPDATE_MESSAGE = 'Обновите Mouse на телефоне до версии 6.0.55 или новее и разрешите его запуск. Порт уже находится внутри Mouse.';
 const CONNECTION_MESSAGES = Object.freeze({
   'android-preparing-failed': 'Не удалось подготовить подключение Android. Повторите подключение.',
   'android-device-failed': 'Не удалось проверить Android. Разблокируйте телефон, разрешите отладку и повторите подключение.',
@@ -501,7 +501,7 @@ class AndroidPort extends EventEmitter {
           throw fail(HOME_PORT_UPDATE_MESSAGE);
         }
         if ((await probe(['am', 'get-current-user'])).trim() !== user) throw fail('Пользователь Android изменился. Подключите телефон снова.');
-        const launchMessage = hasHome ? HOME_PORT_UPDATE_MESSAGE : 'Установите Дом Мауса (Home) 6.0.55 или новее на телефоне.';
+        const launchMessage = hasHome ? HOME_PORT_UPDATE_MESSAGE : 'Установите Mouse 6.0.55 или новее на телефоне.';
         try {
           const result = await this._run(s, ['shell', 'am', 'start', '--user', user, '-n', component], {timeout: 10000});
           if (/\b(?:Error|[\w.]*Exception):/i.test(result.stdout + '\n' + result.stderr)) throw fail(launchMessage);

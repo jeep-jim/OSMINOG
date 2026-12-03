@@ -3,6 +3,15 @@
  function encode(value){
   const bytes=value instanceof ArrayBuffer?new Uint8Array(value):ArrayBuffer.isView(value)?new Uint8Array(value.buffer,value.byteOffset,value.byteLength):null;
   if(!bytes||bytes.length>BLOCK)throw Error('Недопустимый блок файла.');
+  // Use the engine's bounded binary codec when available. Older Android
+  // WebViews retain the same canonical, byte-for-byte compatible fallback.
+  if(typeof bytes.toBase64==='function'){
+   // A nonzero-offset view must never expose its backing buffer's prefix.
+   // Keep the native input zero-based even on older engines with an early
+   // implementation of this API. The copy is bounded by one 1 MiB block.
+   const input=bytes.byteOffset===0?bytes:new Uint8Array(bytes);
+   return input.toBase64({alphabet:'base64url',omitPadding:true});
+  }
   let binary='';for(let at=0;at<bytes.length;at+=16384)binary+=String.fromCharCode(...bytes.subarray(at,at+16384));
   return btoa(binary).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
  }
@@ -10,6 +19,11 @@
   if(typeof value!=='string'||value.length>1398102||!/^[A-Za-z0-9_-]*$/.test(value))throw Error('Недопустимый блок файла.');
   const remainder=value.length%4,last='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'.indexOf(value.at(-1));
   if(remainder===1||(remainder===2&&(last&15)!==0)||(remainder===3&&(last&3)!==0))throw Error('Неполный блок файла.');
+  if(typeof Uint8Array.fromBase64==='function'){
+   const result=Uint8Array.fromBase64(value,{alphabet:'base64url',lastChunkHandling:'loose'});
+   if(result.length>BLOCK||result.length!==Math.floor(value.length*3/4))throw Error('Неполный блок файла.');
+   return result;
+  }
   const binary=atob(value.replace(/-/g,'+').replace(/_/g,'/')),result=new Uint8Array(binary.length);
   // Uint8Array.from(string, callback) creates an iterator and calls JS once
   // per byte. A bounded indexed copy avoids that cost and a second full-size
@@ -37,6 +51,6 @@
  globalThis.MouseFlashBackground=enabled=>{
   let status=document.getElementById('background-status');
   if(!status){status=document.createElement('p');status.id='background-status';status.className='quiet background-status';status.setAttribute('role','status');document.getElementById('progress-panel')?.append(status);}
-  status.textContent=enabled?'Можно свернуть Флэш или выключить экран. Передача продолжится.':'Для передачи в фоне разрешите уведомления Дома Мауса.';
+  status.textContent=enabled?'Можно свернуть Флэш или выключить экран. Передача продолжится.':'Для передачи в фоне разрешите уведомления Mouse.';
  };
 })();

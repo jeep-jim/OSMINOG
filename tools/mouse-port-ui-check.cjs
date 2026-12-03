@@ -8,14 +8,14 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 // Usage: PLAYWRIGHT_EXECUTABLE=/path/to/chromium MOUSE_PORT_UI_OUTPUT=/tmp/port-ui
-// node tools/mouse-port-ui-check.cjs (MOUSE_PORT_UI_MODE=all|followup|cancel|design|integration|repair|control|direct|ease|route|stability|home).
+// node tools/mouse-port-ui-check.cjs (MOUSE_PORT_UI_MODE=all|followup|cancel|design|integration|repair|control|direct|ease|route|stability|home|port58).
 const playwrightModule = process.env.PLAYWRIGHT_MODULE || (process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES
   ? path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES, 'playwright') : 'playwright');
 const {chromium} = require(playwrightModule);
 const root = path.resolve(__dirname, '../desktop/mouse');
 const output = path.resolve(process.env.MOUSE_PORT_UI_OUTPUT || 'mouse-port-ui-evidence');
 const mode = process.env.MOUSE_PORT_UI_MODE || 'all';
-assert.ok(['all', 'followup', 'cancel', 'design', 'integration', 'repair', 'control', 'direct', 'ease', 'route', 'stability', 'home'].includes(mode), 'Unknown Port UI mode');
+assert.ok(['all', 'followup', 'cancel', 'design', 'integration', 'repair', 'control', 'direct', 'ease', 'route', 'stability', 'home', 'port58'].includes(mode), 'Unknown Port UI mode');
 fs.mkdirSync(output, {recursive: true});
 
 const fixtureScript = String.raw`
@@ -73,7 +73,7 @@ const fixtureScript = String.raw`
     streams.push(record); return stream;
   };
   const N = {
-    platform: 'darwin',
+    platform: new URLSearchParams(location.search).get('platform') === 'win32' ? 'win32' : 'darwin',
     onPort(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     onPortVideo(fn) { videoListeners.add(fn); return () => videoListeners.delete(fn); },
     async port(action, args = {}) {
@@ -315,33 +315,124 @@ const server = http.createServer((req, res) => {
   page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(15000);
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
-  async function fresh() { await page.goto(origin + '/fixture.html'); await page.waitForFunction(() => window.fixture); }
+  async function fresh(platform = 'darwin') { await page.goto(origin + '/fixture.html?platform=' + platform); await page.waitForFunction(() => window.fixture); }
   async function open() { await page.locator('#port-button').click(); await page.waitForFunction(() => document.querySelector('#port-dialog')?.open); if (!['direct','repair','control','integration'].includes(mode)&&!await page.locator('.port-advanced').evaluate(node=>node.open)) await page.locator('.port-advanced>summary').click(); if (!await page.locator('.port-window-method').evaluate(node => node.open)) await page.locator('.port-window-method>summary').click(); await page.locator('.port-source-choice').waitFor(); }
   async function screenshot(name) { await page.screenshot({path: path.join(output, name)}); }
   async function record(name, details) { reports.push({name, pass: true, ...details}); console.log('PORT_UI_PASS ' + name); }
   try {
+    if (mode === 'port58') {
+      const callsOf = action => page.evaluate(value=>fixture.calls.filter(call=>call.action===value).length,action);
+      const openPort = async () => { await page.locator('#port-button').click(); await page.waitForFunction(()=>document.querySelector('#port-dialog').open); };
+      const route = async value => { await page.locator('[data-port-route='+value+']').click(); await page.waitForFunction(value=>document.querySelector('#port-dialog').dataset.connectionRoute===value,value); };
+      const ready = {available:true,consent:true,enabled:false,locked:false,screenReady:false,needsScreenPermission:false};
+      await fresh(); await openPort();
+      await page.waitForFunction(()=>fixture.calls.some(call=>call.action==='android-devices')&&fixture.calls.some(call=>call.action==='pairing-check'));
+      assert.equal(await page.locator('#port-route-wifi').getAttribute('aria-selected'),'true');
+      assert.equal(await page.locator('.port-direct-route').isVisible(),true);
+      assert.equal(await page.locator('#port-route-usb').isEnabled(),true);
+      assert.equal(await page.locator('.port-legacy').evaluate(node=>node.hidden&&node.inert),true);
+      assert.equal(await callsOf('sources'),0); assert.equal(await callsOf('lan-start'),0);
+      assert.match(await page.locator('.port-wireless-guide').textContent(),/настроек беспроводной отладки/);
+      await page.evaluate(()=>fixture.push({...fixture.state,pairing:{available:true,status:'idle'}}));
+      await page.locator('.port-pairing-action').click(); await page.locator('.port-pairing canvas').waitFor();
+      assert.equal(await callsOf('pairing-start'),1); assert.equal(await callsOf('lan-start'),0);
+      await record('port58-wireless-default-and-distinct-system-pairing-QR',{usbBackupVisible:true,appInstallQRNotUsed:true,noWindowCapture:true});
+
+      await route('usb'); assert.equal(await page.locator('.port-advanced').isVisible(),false);
+      assert.equal(await page.locator('.port-direct').isVisible(),true); assert.equal(await page.locator('.port-pairing canvas').count(),0);
+      await page.evaluate(()=>fixture.setDevices([{id:'usb-owned',name:'Owned USB Android',authorized:false,state:'unauthorized',transport:'usb'}]));
+      await page.locator('[data-port-action=devices]').click(); await page.locator('.port-device-choice').waitFor();
+      assert.equal(await page.locator('.port-device-choice').isDisabled(),true);
+      assert.match(await page.locator('.port-device-caption').textContent(),/Подтвердите/);
+      assert.equal(await callsOf('android-select'),0); assert.equal(await callsOf('consent'),0);
+      await page.evaluate(()=>fixture.setDevices([{id:'usb-owned',name:'Owned USB Android',authorized:true,state:'device',transport:'usb'}]));
+      await page.locator('[data-port-action=devices]').click(); await page.waitForFunction(()=>!document.querySelector('.port-device-choice').disabled);
+      await page.locator('.port-device-choice').click();
+      await page.waitForFunction(()=>fixture.ui.sessions.get('port-owned')?.status==='live'&&!document.querySelector('#port-dialog').open);
+      assert.equal(await page.locator('.port-pane').getAttribute('data-controlled'),'true');
+      const selection=await page.evaluate(()=>fixture.calls.find(call=>call.action==='android-select').args);
+      assert.equal(selection.deviceId,'usb-owned'); assert.equal(selection.allowInput,true);
+      const pixels=await page.locator('.port-android-video').evaluate(node=>[...node.getContext('2d').getImageData(60,80,1,1).data]);
+      assert.ok(pixels[1]>pixels[0]&&pixels[3]===255);
+      await page.locator('.port-media').click();
+      await page.waitForFunction(()=>fixture.calls.filter(call=>call.action==='android-input').length>=2);
+      await record('port58-usb-authorization-and-live-controlled-window',{ownedH264Painted:true,explicitDeviceSelection:true,nativeUSBVerified:false});
+
+      await page.evaluate(()=>fixture.cleanup()); await fresh();
+      await page.evaluate(()=>fixture.push({...fixture.state,lan:{available:true,status:'ready',companion:{status:'ready'},control:{available:false,consent:false,enabled:false,locked:false,screenReady:false,needsScreenPermission:false}}}));
+      await openPort(); await route('app');
+      assert.equal(await page.locator('.port-home-control').getAttribute('data-reason'),'accessibility');
+      assert.match(await page.locator('.port-control-status').textContent(),/Служба управления не подключена/);
+      assert.match(await page.locator('.port-screen-status').textContent(),/ещё не передаётся/);
+      assert.equal(await page.locator('.port-home-control-state').textContent(),'Нужно разрешить управление на телефоне');
+      assert.equal(await page.evaluate(()=>fixture.state.sessions.length),0);
+      assert.equal(await page.locator('[data-port-action=home-enable]').isVisible(),false);
+      await page.evaluate(value=>fixture.push({...fixture.state,lan:{...fixture.state.lan,control:{...value,consent:false}}}),ready);
+      assert.equal(await page.locator('.port-home-control').getAttribute('data-reason'),'phone-consent');
+      await page.evaluate(value=>fixture.push({...fixture.state,lan:{...fixture.state.lan,control:value}}),ready);
+      assert.equal(await page.locator('.port-home-control').getAttribute('data-reason'),'screen-permission');
+      assert.match(await page.locator('.port-control-status').textContent(),/получено/);
+      assert.equal(await callsOf('consent'),0); assert.equal(await callsOf('lan-input'),0);
+      await screenshot('port58-independent-permissions-before-video.png');
+      await record('port58-independent-permissions-before-first-frame',{captureIdAbsent:true,reasons:['accessibility','phone-consent','screen-permission'],noInputOrPermissionGrant:true});
+      await page.evaluate(value=>fixture.push({...fixture.state,lan:{...fixture.state.lan,control:{...value,available:false,consent:false}}}),ready);
+      await route('usb'); assert.equal(await page.locator('.port-direct').isVisible(),true);
+      await route('wifi'); assert.equal(await page.locator('.port-wireless-guide').isVisible(),true);
+      await route('app'); assert.equal(await page.locator('.port-home-control').isVisible(),true);
+      await record('port58-blocked-app-retains-both-direct-backups',{routes:['app','usb','wifi','app'],noPermissionBypass:true});
+
+      const layouts=[];
+      for (const spec of [{lang:'ru',theme:'light',width:1440,height:960},{lang:'en',theme:'dark',width:900,height:760},{lang:'ru',theme:'dark',width:460,height:820}]) {
+        await page.setViewportSize({width:spec.width,height:spec.height}); await page.evaluate(async value=>{document.documentElement.dataset.theme=value.theme;await fixture.setLocale(value.lang);},spec);
+        for (const method of ['wifi','usb','app']) {
+          await route(method); const box=await page.locator('#port-dialog').evaluate(node=>({left:node.getBoundingClientRect().left,right:node.getBoundingClientRect().right,client:node.clientWidth,scroll:node.scrollWidth}));
+          assert.ok(box.left>=0&&box.right<=spec.width+1&&box.scroll<=box.client+1);
+          assert.equal(await page.locator('.port-home-identity h2').textContent(),'Mouse');
+          assert.equal(await page.locator('#port-route-usb').isVisible(),true);
+          layouts.push({...spec,route:method}); await screenshot('port58-'+method+'-'+spec.lang+'-'+spec.theme+'-'+spec.width+'.png');
+        }
+      }
+      await page.locator('#port-route-app').focus();
+      const before=await page.locator('#port-dialog').evaluate(node=>({top:node.getBoundingClientRect().top,height:node.getBoundingClientRect().height,focus:document.activeElement.id}));
+      const deviceCount=await callsOf('android-devices'); await page.waitForTimeout(2200);
+      assert.deepEqual(await page.locator('#port-dialog').evaluate(node=>({top:node.getBoundingClientRect().top,height:node.getBoundingClientRect().height,focus:document.activeElement.id})),before);
+      assert.equal(await callsOf('android-devices'),deviceCount);
+      await record('port58-Mouse-brand-responsive-routes-and-idle-stability',{layouts,noHorizontalOverflow:true,noIdleDiscovery:true});
+      await page.evaluate(()=>fixture.push({...fixture.state,private:true}));
+      await page.waitForFunction(()=>!document.querySelector('#port-dialog').open);
+      assert.equal(await page.locator('#port-button').isVisible(),false);
+      await record('port58-private-boundary-closes-all-connection-routes',{});
+      await page.evaluate(()=>fixture.cleanup()); await fresh('win32'); await page.setViewportSize({width:1440,height:960}); await openPort();
+      assert.equal(await page.locator('[data-port-route]').count(),0); assert.equal(await page.locator('.port-direct').isVisible(),false);
+      assert.equal(await callsOf('android-devices'),0); assert.equal(await callsOf('pairing-check'),0); assert.equal(await callsOf('sources'),0);
+      assert.equal(await page.locator('.port-wireless').isVisible(),true);
+      await record('port58-Windows-connection-behavior-retained',{newDirectChooser:false,noADBDiscovery:true});
+      await page.evaluate(()=>fixture.cleanup()); assert.deepEqual(errors,[]);
+      const summary={pass:true,mode:'port58',browser:browser.version(),sandbox:true,physicalPhoneVerified:false,nativeUSBVerified:false,macOSTCCVerified:false,scope:'shipped Mac route UI and Windows boundary; owned IPC, real Chromium H264 decode and trusted input; no physical phone',reports,pageErrors:errors,hashes:Object.fromEntries(['port-ui.js','port-android.js','port.css'].map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+      fs.writeFileSync(path.join(output,'port58-report.json'),JSON.stringify(summary,null,2)+'\n'); console.log('PORT_UI_58_BROWSER_PASS '+reports.length); return;
+    }
     if (mode === 'home') {
-      const openHome = async () => { await page.locator('#port-button').click(); await page.waitForFunction(() => document.querySelector('#port-dialog').open); };
+      const openHome = async () => { await page.locator('#port-button').click(); await page.waitForFunction(() => document.querySelector('#port-dialog').open); if (await page.locator('#port-route-app').getAttribute('aria-selected') !== 'true') await page.locator('#port-route-app').click(); await page.waitForFunction(() => document.querySelector('#port-route-app').getAttribute('aria-selected') === 'true'); };
       const freshHome = async () => { await fresh(); await page.evaluate(() => fixture.push({...fixture.state,lan:{available:true,status:'idle',qrPayload:null}})); };
       const callsOf = action => page.evaluate(value => fixture.calls.filter(call=>call.action===value).length,action);
       const geometry = () => page.locator('#port-dialog').evaluate(node => { const box=node.getBoundingClientRect();return {top:box.top,height:box.height,width:box.width,left:box.left,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,focus:document.activeElement?.className}; });
       await freshHome(); await openHome();
       for (const selector of ['.port-methods','.port-direct','.port-iphone','.port-advanced','.port-window-method']) assert.equal(await page.locator(selector).isVisible(),false,selector+' is removed from setup');
       assert.equal(await page.locator('.port-legacy').evaluate(node=>node.inert&&node.hidden),true);
-      assert.match(await page.locator('.port-intro p').textContent(),/Чтобы подключить телефон, скачай «Дом Мауса»/);
+      assert.match(await page.locator('.port-intro p').textContent(),/Подключите Android по Wi-Fi или USB/);
       assert.equal(await page.locator('.port-preview').isVisible(),true);
       assert.equal(await page.locator('.port-lan-action').textContent(),'Подключить телефон');
       assert.equal(await page.locator('.port-connect-progress li').count(),3);
       assert.match(await page.locator('.port-home-screen-note').textContent(),/включённым и разблокированным/);
-      assert.equal(await callsOf('android-devices'),0); assert.equal(await callsOf('sources'),0); assert.equal(await callsOf('pairing-check'),0);
-      await record('home-one-app-one-action-no-developer-or-window-chooser',{preservedRightPreview:true,legacyInert:true,noADBDiscovery:true});
+      assert.ok(await callsOf('android-devices')>=1); assert.equal(await callsOf('sources'),0); assert.ok(await callsOf('pairing-check')>=1); const appDeviceCalls=await callsOf('android-devices');
+      await record('home-app-route-retains-explicit-permissions-and-direct-backups',{preservedRightPreview:true,legacyInert:true,appRouteSelected:true,directBackupButtons:await page.locator('[data-port-route]').count()});
       const background=[];
       for (const spec of [{lang:'ru',theme:'light',width:1440,height:960},{lang:'ru',theme:'dark',width:1440,height:960},{lang:'en',theme:'dark',width:900,height:760},{lang:'ru',theme:'light',width:460,height:820}]) {
         await page.setViewportSize({width:spec.width,height:spec.height});
         await page.evaluate(async value=>{document.documentElement.dataset.theme=value.theme;await fixture.setLocale(value.lang);},spec);
         const box=await geometry(); assert.ok(box.scrollWidth<=box.clientWidth+1&&box.left>=0&&box.left+box.width<=spec.width+1);
         assert.equal(await page.locator('.port-lan-action').textContent(),spec.lang==='ru'?'Подключить телефон':'Connect your phone');
-        assert.equal(await page.locator('.port-home-identity h2').textContent(),spec.lang==='ru'?'Дом Мауса':'Mouse Home');
+        assert.equal(await page.locator('.port-home-identity h2').textContent(),'Mouse');
         background.push(await page.locator('#port-dialog').evaluate(node=>getComputedStyle(node).backgroundColor));
         await screenshot('home-idle-'+spec.lang+'-'+spec.theme+'-'+spec.width+'.png');
       }
@@ -350,7 +441,7 @@ const server = http.createServer((req, res) => {
       await page.setViewportSize({width:1440,height:960});await page.evaluate(()=>fixture.setLocale('ru'));
       await page.locator('.port-lan-action').focus(); const before=await geometry();
       for(let i=0;i<4;i++){await page.waitForTimeout(1050);const after=await geometry();assert.equal(after.top,before.top);assert.equal(after.height,before.height);assert.equal(after.focus,before.focus);}
-      assert.equal(await callsOf('android-devices'),0);assert.equal(await callsOf('sources'),0);
+      assert.equal(await callsOf('android-devices'),appDeviceCalls);assert.equal(await callsOf('sources'),0);
       await record('home-idle-ticks-preserve-position-height-and-focus',{cycles:4,maxMovementPx:0,noBackgroundDevicePolling:true});
       await page.locator('.port-lan-action').click();await page.locator('.port-lan-qr canvas').waitFor();
       assert.equal(await callsOf('lan-start'),1);assert.equal(await callsOf('pairing-start'),0);
@@ -378,7 +469,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.port-home-control').getAttribute('data-reason'),'accessibility');
       assert.match(await page.locator('.port-home-control-hint').textContent(),/Настроить управление/);
       assert.equal(await page.locator('[data-port-action=home-enable]').isVisible(),false);
-      assert.equal(await callsOf('android-devices'),0);
+      assert.equal(await callsOf('android-devices'),appDeviceCalls);
       await screenshot('home-accessibility-help.png');
       await record('home-live-video-is-not-misreported-as-working-control',{painted,viewOnly:true,noDeadCheckbox:true,noADBRedirect:true});
       const ready={available:true,consent:true,enabled:true,locked:false,screenReady:true,needsScreenPermission:false};
@@ -867,7 +958,7 @@ const server = http.createServer((req, res) => {
       const awaitCount = count => page.waitForFunction(value => fixture.calls.filter(call => call.action === 'lan-input').length >= value, count);
       const update = patch => page.evaluate(value => fixture.updatePhone(value), patch);
       await fresh(); await page.evaluate(() => fixture.push({...fixture.state,lan:{available:true,status:'idle'}}));
-      await page.locator('#port-button').click(); await page.locator('[data-port-action=lan-start]').click();
+      await page.locator('#port-button').click(); await page.locator('#port-route-app').click(); await page.locator('[data-port-action=lan-start]').click();
       await page.locator('.port-lan-qr canvas').waitFor();
       assert.equal(await page.locator('.port-preview').isVisible(),true);
       assert.equal(await page.locator('.port-connect-progress li[data-phase=active]').getAttribute('data-port-step'),'qr');

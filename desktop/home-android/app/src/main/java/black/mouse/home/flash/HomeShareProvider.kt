@@ -44,7 +44,7 @@ object HomeShareProvider {
         stop(); clearPeer(); home.clear()
     }
     fun start(profileKey: String): JSONObject {
-        val activity = home.get() ?: error("Сначала открой Дом Мауса.")
+        val activity = home.get() ?: error("Сначала открой Mouse.")
         check(!activity.isFinishing && !activity.isDestroyed && activity.home.profileKey == profileKey &&
             activity.home.welcomeComplete && activity.accountReady && !activity.startupLocked && !activity.home.privateMode) {
             "Показ доступен только из открытого обычного Дома."

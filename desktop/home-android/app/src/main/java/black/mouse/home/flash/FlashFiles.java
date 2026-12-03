@@ -47,12 +47,14 @@ final class FlashFiles implements AutoCloseable {
     void live(){Wire.need(!closed&&!pauseRequested,"File session closed or paused");}
     void approvePeer(String value){live();peer=Wire.id(value);}
     synchronized Map<String,Object> select(List<Uri> uris)throws Exception{
+        long started=System.nanoTime();
         live();pauseActive();Wire.need(uris!=null&&!uris.isEmpty()&&uris.size()<=1000,"Выберите от 1 до 1000 файлов.");
         Map<String,Uri> choices=new java.util.TreeMap<>();for(Uri uri:uris){Wire.need("content".equals(uri.getScheme()),"Выберите файл на устройстве.");String name=relative(documentName(uri));Wire.need(!name.contains("/")&&choices.put(name,uri)==null,"Имена выбранных файлов повторяются.");}
-        return selectItems(choices,new ArrayList<>());
+        return prepared(selectItems(choices,new ArrayList<>()),started);
     }
     synchronized Map<String,Object> selectFolder(Uri tree)throws Exception{
-        live();pauseActive();Wire.need(tree!=null&&DocumentsContract.isTreeUri(tree),"Выберите папку.");Map<String,Uri> choices=new java.util.TreeMap<>();List<String> dirs=new ArrayList<>();collect(tree,treeRoot(tree),"",choices,dirs,0);java.util.Collections.sort(dirs);return selectItems(choices,dirs);
+        long started=System.nanoTime();
+        live();pauseActive();Wire.need(tree!=null&&DocumentsContract.isTreeUri(tree),"Выберите папку.");Map<String,Uri> choices=new java.util.TreeMap<>();List<String> dirs=new ArrayList<>();collect(tree,treeRoot(tree),"",choices,dirs,0);java.util.Collections.sort(dirs);return prepared(selectItems(choices,dirs),started);
     }
     private String documentName(Uri uri)throws Exception{try(Cursor c=resolver.query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){Wire.need(c!=null&&c.moveToFirst(),"Файл недоступен.");return c.getString(0);}}
     private void collect(Uri tree,Uri parent,String prefix,Map<String,Uri> files,List<String> dirs,int depth)throws Exception{
@@ -75,7 +77,8 @@ final class FlashFiles implements AutoCloseable {
             s.manifest=Wire.obj("v",1,"transferId",s.transferId,"files",listed,"directories",new ArrayList<Object>(directories),"totalBytes",total);s.manifestHash=FileCrypto.hex(FileCrypto.sha(Wire.bytes(Wire.json(s.manifest))));Wire.need(Wire.bytes(Wire.json(s.manifest)).length<2*1024*1024,"Список файлов слишком большой.");saveSource(s);source=s;return selected(s);
         }catch(Exception e){delete(s.directory);throw e;}
     }
-    synchronized Map<String,Object> resumeSource(String transfer)throws Exception{live();pauseActive();source=loadSource(Wire.id(transfer));return selected(source);}
+    synchronized Map<String,Object> resumeSource(String transfer)throws Exception{long started=System.nanoTime();live();pauseActive();source=loadSource(Wire.id(transfer));return prepared(selected(source),started);}
+    private Map<String,Object> prepared(Map<String,Object> result,long started){result.put("preparationMs",Math.max(0L,(System.nanoTime()-started)/1000000L));return result;}
     private Map<String,Object> selected(Source s){return Wire.obj("sourceId",s.id,"manifest",s.manifest,"manifestHash",s.manifestHash);}
     private File newTransfer(String id){
         File[] entries=root.listFiles();Wire.need(entries==null||entries.length<80,"Сохранено слишком много передач. Удалите ненужные записи Флэш.");

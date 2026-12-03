@@ -389,3 +389,19 @@
 .port-connect-progress{margin-top:20px;gap:13px}.port-connect-progress li strong{font-size:12px}.port-connect-progress li small{font-size:10px}
 .port-dialog-status:empty{display:none}
 @media(max-width:640px){.port-dialog-body{grid-template-columns:minmax(0,1fr)}.port-preview{display:grid;grid-template-columns:140px minmax(0,1fr)}.port-example-window{width:140px;margin:0}.port-connect-progress{grid-column:1 / -1;gap:11px;margin-top:13px}.port-home-identity h2{font-size:17px}.port-home-platform{font-size:9px}.port-preview h2{font-size:14px}.port-connect>.port-wireless{padding:16px}}
+
+/* Mac58: each route stays reachable even when Android app permissions fail. */
+.port-routes{display:flex;gap:6px;margin:0 0 12px;padding:4px;border:1px solid var(--port-edge);border-radius:12px;background:var(--panel)}
+#port-dialog .port-routes button{flex:1;min-width:0;min-height:38px;padding:8px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font:600 12px/1.35 system-ui}
+#port-dialog .port-routes button[aria-selected=true]{background:var(--port-soft);border-color:var(--port-edge);color:var(--text)}
+#port-dialog .port-routes button:focus-visible{outline:2px solid var(--port-green);outline-offset:2px}
+.port-route-hint{margin:0 0 15px;font:12px/1.6 system-ui;color:var(--muted)}
+.port-direct-route>.port-advanced{margin:0 0 14px;padding:12px 14px;border:1px solid var(--port-edge);border-radius:13px;background:var(--port-soft)}
+.port-direct-route>.port-advanced>summary{display:none}
+.port-direct-route .port-wireless-guide h3{margin-top:0}
+.port-direct-route .port-direct-intro{margin-top:10px}
+.port-permission-status{display:grid;gap:7px;margin:12px 0;font:11px/1.5 system-ui}
+.port-permission-status>div{display:grid;grid-template-columns:75px minmax(0,1fr);gap:8px}
+.port-permission-status dt{color:var(--muted)}
+.port-permission-status dd{margin:0;color:var(--text)}
+#port-dialog .port-direct-route[hidden],#port-dialog .port-advanced[hidden],#port-dialog .port-wireless[hidden],#port-dialog .port-no-cable[hidden],#port-dialog .port-home-control button[hidden]{display:none}

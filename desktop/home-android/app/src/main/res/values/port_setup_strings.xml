@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="port_home_independent_permissions">Screen and control are separate. You can show the screen first, then set up control for this Mac.</string>
+    <string name="port_home_view_only">The screen is visible. Control is not ready yet; continue its setup below.</string>
+    <string name="port_stop_control">Stop control from Mac</string>
+    <string name="port_setup_screen_disconnected">Screen: connect to Mouse first</string>
+    <string name="port_setup_screen_locked">Screen: unlock the phone to continue</string>
+    <string name="port_setup_screen_requesting">Screen: waiting for your Android permission</string>
+    <string name="port_setup_screen_preparing">Screen: permission received, preparing the stream</string>
+    <string name="port_setup_control_disconnected">Control: no approved connection</string>
+    <string name="port_setup_control_waiting_screen">Control: allowed, waiting for screen sharing</string>
+    <string name="port_setup_control_locked">Control: paused while the phone is locked</string>
+    <string name="port_setup_wait_android">Waiting for Android permission…</string>
+    <string name="port_setup_wait_screen">Preparing the screen…</string>
+    <string name="port_service_enabled_waiting">Android lists “%1$s” as enabled, but its service is not connected yet. Return from settings and wait for the status to update. Diagnostics show both states separately.</string>
+    <string name="port_service_identity">Service: %1$s\nMouse %2$s · %3$s</string>
+    <string name="port_diagnostics">Connection diagnostics</string>
+    <string name="port_copy_diagnostics">Copy details</string>
+    <string name="port_diagnostic_unknown">Not reported</string>
+    <string name="port_diagnostic_yes">Yes</string>
+    <string name="port_diagnostic_no">No</string>
+    <string name="port_diagnostic_component">Service component: %1$s</string>
+    <string name="port_diagnostic_version_code">App version code: %1$d</string>
+    <string name="port_diagnostic_android">Android %1$s · API %2$d</string>
+    <string name="port_diagnostic_device">Phone: %1$s %2$s</string>
+    <string name="port_diagnostic_build">System build: %1$s</string>
+    <string name="port_diagnostic_installed">Own service listed by Android: %1$s</string>
+    <string name="port_diagnostic_enabled">Own service enabled in Android: %1$s</string>
+    <string name="port_diagnostic_connected">Own service connected now: %1$s</string>
+    <string name="port_diagnostic_installer">Installer reported by Android: %1$s</string>
+    <string name="port_diagnostic_initiator">Install initiator reported by Android: %1$s</string>
+    <string name="port_diagnostic_source">Reported installation source: %1$s</string>
+    <string name="port_diagnostic_source_note">Installer metadata is not proof of trust or of an Accessibility restriction.</string>
+    <string name="port_diagnostic_managed">Work profile: %1$s</string>
+    <string name="port_diagnostic_apps_restricted">System policy restricts changing apps: %1$s</string>
+    <string name="port_diagnostic_debugging_restricted">System policy restricts debugging: %1$s</string>
+    <string name="port_diagnostic_restriction_unknown">The exact reason for a grey Accessibility switch is not available through these public Android checks. Open this app’s App info and Accessibility settings to inspect the system message. These details contain no pairing code or address.</string>
+    <string name="port_diagnostic_other_services">Other Mouse services reported by Android (nothing is removed automatically):</string>
+    <string name="port_source_store">Store</string>
+    <string name="port_source_local_file">Local file</string>
+    <string name="port_source_downloaded_file">Downloaded file</string>
+    <string name="port_source_other">Other</string>
+</resources>

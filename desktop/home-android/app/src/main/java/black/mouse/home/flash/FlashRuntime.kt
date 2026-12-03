@@ -204,6 +204,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     .put("stunServers", JSONArray().put(JSONObject().put("urls", stun))).put("freeLimitBytes", FlashFiles.LIMIT)
                     .put("blockBytes", FlashFiles.BLOCK).put("panel", true).put("theme", theme).put("account", account ?: JSONObject.NULL)
                     .put("nativeTransferStatus", true).put("nativeTransferLifecycle", true)
+                    .put("flashPerformance", JSONObject().put("version", 1))
                     .put("homeShare", JSONObject().put("version", 1).put("capture", true).put("nativePreview", true))
             }
             "identity-sign" -> return JSONObject().put("signature", repository.identity.sign(p.getString("transcriptHash"))).put("deviceId", repository.identity.deviceId)
@@ -284,7 +285,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     homeSession = approved
                     if (!owner.setShareActive(true)) {
                         homeSession = null
-                        error("Разрешите уведомления Дома Мауса, чтобы управлять сеансом показа из браузера.")
+                        error("Разрешите уведомления Mouse, чтобы управлять сеансом показа из браузера.")
                     }
                     JSONObject().put("ok", true)
                 }

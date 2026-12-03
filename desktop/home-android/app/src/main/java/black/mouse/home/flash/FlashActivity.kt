@@ -95,7 +95,7 @@ class FlashActivity : Activity() {
         val session = runtime
         if (session?.activeTransfer == true && !session.backgroundActive) {
             AlertDialog.Builder(this).setTitle("Приостановить передачу?")
-                .setMessage("Для передачи в фоне разрешите уведомления Дома Мауса. Полученные части сохранены, их можно продолжить позже.")
+                .setMessage("Для передачи в фоне разрешите уведомления Mouse. Полученные части сохранены, их можно продолжить позже.")
                 .setNegativeButton("Продолжить", null)
                 .setPositiveButton("Приостановить") { _, _ -> session.requestPause(); finish() }.show()
         } else finish()

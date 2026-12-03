@@ -28,7 +28,7 @@ class HomePrompts(
     private data class PromptTicket(val session: GeckoSession, val epoch: Long)
     private val tickets = java.util.WeakHashMap<GeckoSession.PromptDelegate.BasePrompt, PromptTicket>()
     private fun active(session: GeckoSession) = controller.activeSession === session && !activity.isFinishing
-    private fun title() = HomeUrls.origin(state.current?.url.orEmpty()) ?: "Mouse Home"
+    private fun title() = HomeUrls.origin(state.current?.url.orEmpty()) ?: "Mouse"
     private fun cancel() = state.text("Отмена", "Cancel")
     private fun <P : GeckoSession.PromptDelegate.BasePrompt> result(session: GeckoSession, prompt: P): GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? {
         if (!active(session)) return GeckoResult.fromValue(prompt.dismiss())

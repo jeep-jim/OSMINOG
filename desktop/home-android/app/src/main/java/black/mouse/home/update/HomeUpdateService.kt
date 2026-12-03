@@ -32,7 +32,7 @@ class HomeUpdateService : Service() {
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Обновление Дома Мауса", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            NotificationChannel(CHANNEL, "Обновление Mouse", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_CANCEL) { HomeUpdater.cancel(this); finishUpdate(); return START_NOT_STICKY }
@@ -69,7 +69,7 @@ class HomeUpdateService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val ru = getSharedPreferences("mouse-home-preferences", MODE_PRIVATE).getString("language", "ru") == "ru"
         return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.mouse_head)
-            .setContentTitle(if (ru) "Обновление Дома Мауса" else "Mouse Home update")
+            .setContentTitle(if (ru) "Обновление Mouse" else "Mouse update")
             .setContentText(if (value.phase == "verifying") { if (ru) "Проверяем файл и подпись…" else "Checking the file and signature…" }
                 else { if (ru) "Загрузка ${value.candidate?.versionName.orEmpty()} · можно свернуть приложение" else "Downloading ${value.candidate?.versionName.orEmpty()} · you can leave the app" })
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(true).setCategory(Notification.CATEGORY_PROGRESS)

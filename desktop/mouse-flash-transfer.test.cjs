@@ -103,6 +103,10 @@ test('no content is read or sent until both approvals and destination consent re
   const approval=pair.join.approveReceiver();await until(()=>pair.joinCalls.some(x=>x.action==='choose-destination'),'folder prompt');
   assert.equal(pair.hostCalls.filter(x=>x.action==='read-block').length,0);assert.equal(pair.a.sent.filter(x=>typeof x!=='string').length,0);
   choose.resolve();await approval;await until(()=>pair.host.finished&&pair.join.finished,'completed transfer');
+  for(const events of [pair.hostEvents,pair.joinEvents]){
+    const progress=events.filter(e=>e.type==='progress');assert.equal(progress[0].transferred,0,'Timing must receive the zero-byte baseline before the first durable block');
+    assert.equal(progress.find(e=>e.transferred>0).transferred,BLOCK_BYTES);assert.equal(progress.at(-1).transferred-progress[0].transferred,pair.payload.length);
+  }
   assert.deepEqual(pair.incoming.get(id(1)),pair.payload);assert.equal(pair.hostEvents.filter(e=>e.type==='complete').length,1);assert.equal(pair.joinEvents.filter(e=>e.type==='complete').length,1);
   assert.equal(pair.hostCalls.at(-1).action,'finish');assert.equal(pair.joinCalls.at(-1).action,'finish');
   const frames=pair.a.sent.filter(x=>typeof x!=='string');assert.ok(frames.length>64);assert.ok(frames.every(x=>x.byteLength<=FRAME_BYTES));
@@ -122,6 +126,10 @@ test('four outstanding disk blocks bound memory and ACK waits for durable write 
 test('resume starts at confirmed offset and still verifies final file and empty file',async t=>{
   const pair=await setup(t,{length:BLOCK_BYTES*2+7,resumeOffset:BLOCK_BYTES});await approveHost(pair);await pair.join.approveReceiver({resume:true});
   await until(()=>pair.host.finished,'resumed transfer');
+  for(const events of [pair.hostEvents,pair.joinEvents]){
+    const progress=events.filter(e=>e.type==='progress');assert.equal(progress[0].transferred,BLOCK_BYTES,'Timing subtracts only the already durable resume offset');
+    assert.equal(progress.at(-1).transferred-progress[0].transferred,BLOCK_BYTES+7);
+  }
   const reads=pair.hostCalls.filter(x=>x.action==='read-block');assert.equal(reads[0].args.offset,BLOCK_BYTES);assert.equal(reads.length,2);
   assert.equal(pair.joinCalls.find(x=>x.action==='choose-destination').args.resume,true);
   assert.equal(pair.joinCalls.filter(x=>x.action==='complete-file').length,2);assert.deepEqual(pair.incoming.get(id(1)),pair.payload);

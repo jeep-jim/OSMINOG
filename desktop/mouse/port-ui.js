@@ -4,10 +4,10 @@
   const COPY = {
     ru: {
       inputPermissionDenied: 'Android отклонил управление. Если на телефоне есть «Отладка по USB (настройки безопасности)», включите её. Затем перезагрузите телефон и подключитесь снова.',
-      connectControl: 'Настроить управление', directRoute: 'Прямое управление Android', companionRoute: 'Дом Мауса', directSetupHint: 'Для мыши, клавиатуры и погашенного дисплея выберите телефон ниже. Подойдёт USB или беспроводная отладка. Разрешение записи экрана macOS для этого не нужно.', companionRouteHint: 'Экран и управление разрешаются в «Доме Мауса» на телефоне.', companionLockedHelp: 'Включите и разблокируйте телефон. Затем продолжите показ в «Доме Мауса». При блокировке Android приостанавливает показ и управление.', companionAccessHelp: 'В «Доме Мауса» на телефоне нажмите «Настроить управление». Приложение поможет включить службу в специальных возможностях Android.', companionConsentHelp: 'В «Доме Мауса» на телефоне разрешите управление для этого подключения.', companionWaitingHelp: 'Ждём готовности управления на телефоне.', companionLocalOff: 'Управление выключено в Mouse. Включите его для этого соединения.', resumeCompanion: 'Продолжить показ', nextConnection: 'При следующем подключении',
+      connectControl: 'Настроить управление', directRoute: 'Прямое управление Android', companionRoute: 'Mouse', directSetupHint: 'Для мыши, клавиатуры и погашенного дисплея выберите телефон ниже. Подойдёт USB или беспроводная отладка. Разрешение записи экрана macOS для этого не нужно.', companionRouteHint: 'Экран и управление разрешаются в «Mouse» на телефоне.', companionLockedHelp: 'Включите и разблокируйте телефон. Затем продолжите показ в «Mouse». При блокировке Android приостанавливает показ и управление.', companionAccessHelp: 'В «Mouse» на телефоне нажмите «Настроить управление». Приложение поможет включить службу в специальных возможностях Android.', companionConsentHelp: 'В «Mouse» на телефоне разрешите управление для этого подключения.', companionWaitingHelp: 'Ждём готовности управления на телефоне.', companionLocalOff: 'Управление выключено в Mouse. Включите его для этого соединения.', resumeCompanion: 'Продолжить показ', nextConnection: 'При следующем подключении',
       openPhone: 'Открыть телефон', openAgain: 'Попробовать снова', readyPhone: 'Телефон найден — можно открывать.', noCable: 'Подключить без кабеля', noCableHint: 'Android 11 и новее · одна сеть Wi-Fi', phoneSettings: 'Настройки изображения и управления', inputOnSummary: 'Мышь и клавиатура включены.', inputOffSummary: 'Управление выключено.', displayOffSummary: 'Экран телефона погаснет.', displayOnSummary: 'Экран телефона останется включённым.', usbHelp: 'Как разрешить подключение по USB', usbHelpText: 'Подключите телефон кабелем. В настройках телефона включите «Для разработчиков» → «Отладка по USB». Разблокируйте телефон и нажмите «Разрешить» в запросе отладки.', developerHelp: 'Где найти «Для разработчиков»', developerHelpText: 'Откройте настройки телефона → «О телефоне» → «Номер сборки» и нажмите на номер 7 раз. Затем вернитесь в настройки и найдите «Для разработчиков». Названия разделов зависят от телефона.', wirelessGuide: 'Подключение без кабеля', wirelessStep1: 'Подключите Mac и телефон к одной сети Wi-Fi.', wirelessStep2: 'На телефоне: «Для разработчиков» → «Беспроводная отладка». Включите её.', wirelessStep3: 'Выберите «Подключить устройство с помощью QR-кода» и отсканируйте код ниже.', wirelessCameraHint: 'Этот код сканируется из настроек беспроводной отладки телефона.', companionAlternative: 'Приложение Port · только с включённым экраном', cancelConnect: 'Отменить', connectFailed: 'Не удалось открыть телефон', retryHint: 'Проверьте подсказку и нажмите «Попробовать снова» в карточке телефона.', stagePreparing: 'Готовим подключение в Mouse…', stageDevice: 'Проверяем разрешение телефона…', stagePush: 'Готовим передачу экрана на телефоне…', stageForward: 'Открываем соединение с телефоном…', stageServer: 'Запускаем передачу экрана…', stageVideo: 'Ждём видеопоток телефона…', stageControl: 'Подключаем мышь и клавиатуру…', stageFirstFrame: 'Показываем первый кадр…', startupTimeout: 'Телефон не передал изображение вовремя. Разблокируйте его, проверьте разрешение отладки и попробуйте снова.', connectionInterrupted: 'Подключение прервалось. Проверьте телефон и попробуйте снова.', deviceNotFound: 'Подключите телефон по USB или выберите способ без кабеля.', currentConnection: 'Подключение телефона',
-      title: 'Подключить телефон', subtitle: 'Чтобы подключить телефон, скачай «Дом Мауса».', close: 'Закрыть меню Port',
-      homeName: 'Дом Мауса', homeTagline: 'Твой телефон в пространстве Mouse', homeNetwork: 'Телефон и Mac должны быть в одной сети Wi-Fi.', homePermissions: 'Экран и управление', homeViewOnly: 'Экран виден · управление ещё не включено', homeEnable: 'Включить управление в Mouse', homeInstallHint: 'Нажми «Подключить телефон» — появится QR для установки и подключения приложения.', homeScreenHint: 'Во время работы экран телефона должен оставаться включённым и разблокированным.', homeReady: 'Можно управлять мышью и клавиатурой.',
+      title: 'Подключить телефон', subtitle: 'Чтобы подключить телефон, скачай «Mouse».', close: 'Закрыть меню Port',
+      homeName: 'Mouse', homeTagline: 'Твой телефон в пространстве Mouse', homeNetwork: 'Телефон и Mac должны быть в одной сети Wi-Fi.', homePermissions: 'Экран и управление', homeViewOnly: 'Экран виден · управление ещё не включено', homeEnable: 'Включить управление в Mouse', homeInstallHint: 'Нажми «Подключить телефон» — появится QR для установки и подключения приложения.', homeScreenHint: 'Во время работы экран телефона должен оставаться включённым и разблокированным.', homeReady: 'Можно управлять мышью и клавиатурой.',
       android: 'Android', iphone: 'iPhone', pairingTitle: 'Подключение Android через отладку', pairingHint: 'Android 11 и новее: для сопряжения включите «Беспроводную отладку» в настройках разработчика.',
       pairingStart: 'QR для беспроводной отладки', pairingStop: 'Скрыть QR', pairingUnavailable: 'QR-сопряжение недоступно', pairingUnavailableHint: 'Для этого способа нужен ADB на Mac. Окно уже подключённого телефона можно выбрать ниже.',
       pairingScan: 'На телефоне выберите «Подключить устройство с помощью QR-кода».', pairingOnly: 'После сканирования телефон появится выше. Нажмите «Открыть телефон».',
@@ -24,8 +24,8 @@
       latency: 'Задержка: —', latencyHint: 'Сквозная задержка телефона не измеряется этим оконным адаптером.', fps: 'кадр/с', fpsHint: 'Измеренная частота отображения; последнее доступное измерение.',
       initial: '', starting: 'Открываем экран телефона…', connected: 'Экран подключён. Его можно перемещать и сворачивать без отключения.',
       blocked: 'Port недоступен в инкогнито или при блокировке.', unavailable: 'Port доступен только на поддерживаемом Mac.', captureMissing: 'Захват окна недоступен в этом окружении.',
-      lanTitle: 'Дом Мауса для Android', lanStart: 'Подключить телефон', lanStop: 'Отменить подключение', lanHint: 'Открой QR обычной камерой телефона. Установи «Дом Мауса» и вернись на страницу подключения.', lanSteps: 'Приложение уже установлено? Открой QR и нажми «Открыть Дом Мауса».', lanLimit: 'Управление потребует разрешения на телефоне. Приложение проведёт по настройке.', lanUnavailable: 'Подключение через приложение сейчас недоступно.', lanWorking: 'Готовим подключение…', lanExpired: 'QR устарел. Покажите новый код.', lanApprove: 'Коды совпадают', lanCancel: 'Отменить подключение', lanVerify: 'Сравните код в Mouse и «Доме Мауса»', lanPhone: 'Подтвердите код и показ экрана на телефоне', lanWaiting: 'Ждём подключения телефона',
-      controlMenu: 'Действия с телефоном', phoneInput: 'Ввод на телефоне', inputHint: 'Нажмите на экран телефона, затем печатайте. Колесо прокручивает, перетаскивание выполняет жест.', inputGrant: 'Включите управление в «Доме Мауса» на телефоне.', inputBusy: 'Телефон ещё выполняет действие. Подождите немного.', inputTooLong: 'За одно действие можно передать до 4096 байт текста.', resume: 'Продолжить трансляцию', resumeHint: 'Продолжить подключение без нового QR', unlockPhone: 'Разблокируйте телефон, чтобы продолжить.', pausedPhone: 'Показ экрана приостановлен.', permissionPhoneScreen: 'Разрешите показ экрана в «Доме Мауса» на телефоне.', screenLatencyUnknown: 'Задержка экрана не измерена', progressQR: 'Скачай «Дом Мауса»', progressQRHint: 'Открой QR камерой телефона', progressCode: 'Подключи к Mouse', progressCodeHint: 'Подтверди одинаковый код', progressScreen: 'Разреши экран и управление', progressScreenHint: 'Подсказки появятся в приложении', connectionReady: 'Телефон подключён',
+      lanTitle: 'Mouse для Android', lanStart: 'Подключить телефон', lanStop: 'Отменить подключение', lanHint: 'Открой QR обычной камерой телефона. Установи «Mouse» и вернись на страницу подключения.', lanSteps: 'Приложение уже установлено? Открой QR и нажми «Открыть Mouse».', lanLimit: 'Управление потребует разрешения на телефоне. Приложение проведёт по настройке.', lanUnavailable: 'Подключение через приложение сейчас недоступно.', lanWorking: 'Готовим подключение…', lanExpired: 'QR устарел. Покажите новый код.', lanApprove: 'Коды совпадают', lanCancel: 'Отменить подключение', lanVerify: 'Сравните код в Mouse и «Mouse»', lanPhone: 'Подтвердите код и показ экрана на телефоне', lanWaiting: 'Ждём подключения телефона',
+      controlMenu: 'Действия с телефоном', phoneInput: 'Ввод на телефоне', inputHint: 'Нажмите на экран телефона, затем печатайте. Колесо прокручивает, перетаскивание выполняет жест.', inputGrant: 'Включите управление в «Mouse» на телефоне.', inputBusy: 'Телефон ещё выполняет действие. Подождите немного.', inputTooLong: 'За одно действие можно передать до 4096 байт текста.', resume: 'Продолжить трансляцию', resumeHint: 'Продолжить подключение без нового QR', unlockPhone: 'Разблокируйте телефон, чтобы продолжить.', pausedPhone: 'Показ экрана приостановлен.', permissionPhoneScreen: 'Разрешите показ экрана в «Mouse» на телефоне.', screenLatencyUnknown: 'Задержка экрана не измерена', progressQR: 'Скачай «Mouse»', progressQRHint: 'Открой QR камерой телефона', progressCode: 'Подключи к Mouse', progressCodeHint: 'Подтверди одинаковый код', progressScreen: 'Разреши экран и управление', progressScreenHint: 'Подсказки появятся в приложении', connectionReady: 'Телефон подключён',
       retry: 'Подключить заново', reconnectHint: 'Открыть меню подключения телефона', tools: 'Настройки', toolsHint: 'Управление, буфер, файлы и разрешения телефона', advanced: 'Другие способы подключения', windowMethod: 'Захват окна Mac / QuickTime', windowHint: 'Разрешение записи экрана нужно только для этого способа. Подключение Android напрямую его не использует.', captureRestart: 'macOS не вернула список окон. Если доступ уже включён, полностью закройте и снова откройте Mouse, затем обновите список. Подключение Android доступно отдельно.',
       sourceEnded: 'Источник прекратил трансляцию.', source: 'Окно Mac', port: 'Port — телефон в сетке', connectedCount: 'подключено',
       devices: 'Подключённые Android', refreshDevices: 'Найти телефон', noDevices: 'Телефон пока не обнаружен. Подключите USB или выполните Wi-Fi-сопряжение.', unauthorized: 'Подтвердите отладку на телефоне', offline: 'Не подключён', directConnect: 'Готов к подключению', quality: 'Качество', economy: 'Экономно · 30 кадр/с', balanced: 'Баланс · до 60 кадр/с', detail: 'Детально · до 60 кадр/с', allowInput: 'Разрешить управление', interactive: 'Управление включено', screenSleepHint: 'Выключает экран Android; блокировка паролем зависит от настроек телефона.', sidebar: 'В боковую панель', sidebarHint: 'Переместить вправо без отключения', sessionOptions: 'В этом подключении', allowClipboard: 'Разрешить обмен буфером', toPhone: 'Буфер → телефон', fromPhone: 'Буфер ← телефон', insertText: 'Вставить текст', textPlaceholder: 'Текст для телефона', textHint: 'Вставка меняет буфер телефона и требует разрешения обмена.', linkPlaceholder: 'https://…', sendLink: 'Открыть на телефоне', selectionAI: 'Выделенный текст → ИИ-сайт', copied: 'Буфер передан.', directMissing: 'Прямое подключение Android недоступно в этом окружении.',
@@ -33,10 +33,10 @@
     },
     en: {
       inputPermissionDenied: 'Android denied control. If your phone has USB debugging (Security Settings), enable it. Then restart your phone and reconnect.',
-      connectControl: 'Set up control', directRoute: 'Direct Android control', companionRoute: 'Mouse Home', directSetupHint: 'For mouse, keyboard and a dark phone display, choose your phone below. Use USB or Wireless debugging. macOS Screen Recording permission is not needed.', companionRouteHint: 'Approve screen sharing and control in Mouse Home on your phone.', companionLockedHelp: 'Turn on and unlock your phone, then resume sharing in Mouse Home. Android pauses sharing and control while locked.', companionAccessHelp: 'On your phone, open Mouse Home and choose Set up control. The app will guide you to Android Accessibility settings.', companionConsentHelp: 'Allow control for this connection in Mouse Home on your phone.', companionWaitingHelp: 'Waiting for phone controls to become ready.', companionLocalOff: 'Control is off in Mouse. Enable it for this connection.', resumeCompanion: 'Resume sharing', nextConnection: 'For the next connection',
+      connectControl: 'Set up control', directRoute: 'Direct Android control', companionRoute: 'Mouse', directSetupHint: 'For mouse, keyboard and a dark phone display, choose your phone below. Use USB or Wireless debugging. macOS Screen Recording permission is not needed.', companionRouteHint: 'Approve screen sharing and control in Mouse on your phone.', companionLockedHelp: 'Turn on and unlock your phone, then resume sharing in Mouse. Android pauses sharing and control while locked.', companionAccessHelp: 'On your phone, open Mouse and choose Set up control. The app will guide you to Android Accessibility settings.', companionConsentHelp: 'Allow control for this connection in Mouse on your phone.', companionWaitingHelp: 'Waiting for phone controls to become ready.', companionLocalOff: 'Control is off in Mouse. Enable it for this connection.', resumeCompanion: 'Resume sharing', nextConnection: 'For the next connection',
       openPhone: 'Open phone', openAgain: 'Try again', readyPhone: 'Phone found — ready to open.', noCable: 'Connect without a cable', noCableHint: 'Android 11 or later · same Wi-Fi network', phoneSettings: 'Picture and control settings', inputOnSummary: 'Mouse and keyboard enabled.', inputOffSummary: 'Control is off.', displayOffSummary: 'The phone display will turn off.', displayOnSummary: 'The phone display will stay on.', usbHelp: 'How to allow a USB connection', usbHelpText: 'Connect your phone with a cable. In phone settings, enable Developer options → USB debugging. Unlock your phone and tap Allow in the debugging prompt.', developerHelp: 'Where to find Developer options', developerHelpText: 'Open phone settings → About phone → Build number and tap the number 7 times. Return to settings and find Developer options. Section names vary by phone.', wirelessGuide: 'Connect without a cable', wirelessStep1: 'Connect your Mac and phone to the same Wi-Fi network.', wirelessStep2: 'On your phone: Developer options → Wireless debugging. Turn it on.', wirelessStep3: 'Choose Pair device with QR code and scan the code below.', wirelessCameraHint: 'Scan this code from your phone’s Wireless debugging settings.', companionAlternative: 'Port app · phone display must stay on', cancelConnect: 'Cancel', connectFailed: 'Could not open your phone', retryHint: 'Check the message and choose Try again on the phone below.', stagePreparing: 'Preparing the connection in Mouse…', stageDevice: 'Checking phone authorization…', stagePush: 'Preparing screen sharing on your phone…', stageForward: 'Opening the phone connection…', stageServer: 'Starting screen sharing…', stageVideo: 'Waiting for your phone’s video…', stageControl: 'Connecting mouse and keyboard…', stageFirstFrame: 'Displaying the first frame…', startupTimeout: 'Your phone did not send an image in time. Unlock it, check debugging approval and try again.', connectionInterrupted: 'The connection was interrupted. Check your phone and try again.', deviceNotFound: 'Connect your phone with USB or choose the cable-free method.', currentConnection: 'Phone connection',
-      title: 'Connect your phone', subtitle: 'To connect your phone, download Mouse Home.', close: 'Close Port menu',
-      homeName: 'Mouse Home', homeTagline: 'Your phone in your Mouse workspace', homeNetwork: 'Keep your phone and Mac on the same Wi-Fi network.', homePermissions: 'Screen and controls', homeViewOnly: 'Screen connected · control is not enabled yet', homeEnable: 'Enable control in Mouse', homeInstallHint: 'Choose Connect your phone to show the QR for installing and connecting the app.', homeScreenHint: 'Keep your phone display on and unlocked while connected.', homeReady: 'You can now use your mouse and keyboard.',
+      title: 'Connect your phone', subtitle: 'To connect your phone, download Mouse.', close: 'Close Port menu',
+      homeName: 'Mouse', homeTagline: 'Your phone in your Mouse workspace', homeNetwork: 'Keep your phone and Mac on the same Wi-Fi network.', homePermissions: 'Screen and controls', homeViewOnly: 'Screen connected · control is not enabled yet', homeEnable: 'Enable control in Mouse', homeInstallHint: 'Choose Connect your phone to show the QR for installing and connecting the app.', homeScreenHint: 'Keep your phone display on and unlocked while connected.', homeReady: 'You can now use your mouse and keyboard.',
       android: 'Android', iphone: 'iPhone', pairingTitle: 'Android debugging connection', pairingHint: 'Android 11 or later: enable Wireless debugging in Developer options to pair.',
       pairingStart: 'Wireless debugging QR', pairingStop: 'Hide QR', pairingUnavailable: 'QR pairing is unavailable', pairingUnavailableHint: 'This method needs ADB on your Mac. You can still choose an already connected phone window below.',
       pairingScan: 'On your phone, choose Pair device with QR code.', pairingOnly: 'After scanning, your phone will appear above. Choose Open phone.',
@@ -53,8 +53,8 @@
       latency: 'Latency: —', latencyHint: 'This window adapter does not measure end-to-end phone latency.', fps: 'fps', fpsHint: 'Measured presentation rate; latest available measurement.',
       initial: '', starting: 'Opening your phone screen…', connected: 'Screen connected. Move or hide it without disconnecting.',
       blocked: 'Port is unavailable in private mode or while locked.', unavailable: 'Port is available on supported Macs only.', captureMissing: 'Window capture is unavailable in this environment.',
-      lanTitle: 'Mouse Home for Android', lanStart: 'Connect your phone', lanStop: 'Cancel connection', lanHint: 'Scan the QR with your phone camera. Install Mouse Home, then return to the connection page.', lanSteps: 'Already installed? Scan the QR and choose Open Mouse Home.', lanLimit: 'Control requires permission on your phone. The app will guide you through setup.', lanUnavailable: 'The app connection is currently unavailable.', lanWorking: 'Preparing connection…', lanExpired: 'This QR has expired. Show a new code.', lanApprove: 'Codes match', lanCancel: 'Cancel connection', lanVerify: 'Compare the code in Mouse and Mouse Home', lanPhone: 'Approve the code and screen sharing on your phone', lanWaiting: 'Waiting for your phone',
-      controlMenu: 'Phone actions', phoneInput: 'Type on your phone', inputHint: 'Click your phone screen, then type. Scroll with the wheel and drag to swipe.', inputGrant: 'Enable control in Mouse Home on your phone.', inputBusy: 'Your phone is still processing an action. Please wait.', inputTooLong: 'You can send up to 4096 bytes of text at once.', resume: 'Resume screen', resumeHint: 'Continue this connection without a new QR', unlockPhone: 'Unlock your phone to continue.', pausedPhone: 'Screen sharing is paused.', permissionPhoneScreen: 'Approve screen sharing in Mouse Home on your phone.', screenLatencyUnknown: 'Screen latency is not measured', progressQR: 'Download Mouse Home', progressQRHint: 'Scan the QR with your phone camera', progressCode: 'Connect to Mouse', progressCodeHint: 'Confirm the matching code', progressScreen: 'Allow screen and controls', progressScreenHint: 'Follow the steps in the app', connectionReady: 'Phone connected',
+      lanTitle: 'Mouse for Android', lanStart: 'Connect your phone', lanStop: 'Cancel connection', lanHint: 'Scan the QR with your phone camera. Install Mouse, then return to the connection page.', lanSteps: 'Already installed? Scan the QR and choose Open Mouse.', lanLimit: 'Control requires permission on your phone. The app will guide you through setup.', lanUnavailable: 'The app connection is currently unavailable.', lanWorking: 'Preparing connection…', lanExpired: 'This QR has expired. Show a new code.', lanApprove: 'Codes match', lanCancel: 'Cancel connection', lanVerify: 'Compare the code in Mouse and Mouse', lanPhone: 'Approve the code and screen sharing on your phone', lanWaiting: 'Waiting for your phone',
+      controlMenu: 'Phone actions', phoneInput: 'Type on your phone', inputHint: 'Click your phone screen, then type. Scroll with the wheel and drag to swipe.', inputGrant: 'Enable control in Mouse on your phone.', inputBusy: 'Your phone is still processing an action. Please wait.', inputTooLong: 'You can send up to 4096 bytes of text at once.', resume: 'Resume screen', resumeHint: 'Continue this connection without a new QR', unlockPhone: 'Unlock your phone to continue.', pausedPhone: 'Screen sharing is paused.', permissionPhoneScreen: 'Approve screen sharing in Mouse on your phone.', screenLatencyUnknown: 'Screen latency is not measured', progressQR: 'Download Mouse', progressQRHint: 'Scan the QR with your phone camera', progressCode: 'Connect to Mouse', progressCodeHint: 'Confirm the matching code', progressScreen: 'Allow screen and controls', progressScreenHint: 'Follow the steps in the app', connectionReady: 'Phone connected',
       retry: 'Reconnect', reconnectHint: 'Open the phone connection menu', tools: 'Settings', toolsHint: 'Phone connection and available settings', advanced: 'Other connection methods', windowMethod: 'Mac / QuickTime window capture', windowHint: 'Screen recording permission is only needed for this method. A direct Android connection does not use it.', captureRestart: 'macOS did not return its window list. If access is already enabled, quit and reopen Mouse, then refresh the list. Direct Android connection is available separately.',
       sourceEnded: 'The source stopped streaming.', source: 'Mac window', port: 'Port — phone in the grid', connectedCount: 'connected',
       devices: 'Connected Android devices', refreshDevices: 'Find phone', noDevices: 'No phone found yet. Connect USB or pair over Wi-Fi.', unauthorized: 'Approve debugging on the phone', offline: 'Disconnected', directConnect: 'Ready to connect', quality: 'Quality', economy: 'Efficient · 30 fps', balanced: 'Balanced · up to 60 fps', detail: 'Detailed · up to 60 fps', allowInput: 'Allow phone control', interactive: 'Control enabled', screenSleepHint: 'Turns the Android screen off; passcode locking follows the phone settings.', sidebar: 'Move to sidebar', sidebarHint: 'Move to the right sidebar without disconnecting', sessionOptions: 'For this connection', allowClipboard: 'Allow clipboard sharing', toPhone: 'Clipboard → phone', fromPhone: 'Clipboard ← phone', insertText: 'Paste text', textPlaceholder: 'Text for your phone', textHint: 'Pasting changes the phone clipboard and requires clipboard consent.', linkPlaceholder: 'https://…', sendLink: 'Open on phone', selectionAI: 'Selected text → AI website', copied: 'Clipboard transferred.', directMissing: 'Direct Android connection is unavailable in this environment.',
@@ -100,7 +100,37 @@
         captureRestart: 'Windows did not return its window list. Open the window and refresh the list. Direct Android connection is available separately.', source: 'Computer window'
       }
     };
-    const c = () => { const language = (typeof locale === 'function' ? locale() : locale) === 'en' ? 'en' : 'ru'; return windows ? {...COPY[language], ...windowsCopy[language]} : COPY[language]; };
+    const macCopy = {
+      ru: {
+        subtitle: 'Подключите Android по Wi-Fi или USB и откройте его в комнате Mouse.',
+        routes: 'Способ подключения', routeWifi: 'Wi-Fi', routeUsb: 'USB', routeApp: 'Через Mouse',
+        wifiHint: 'Без кабеля. Один раз подтвердите Mac в настройках беспроводной отладки Android. Разрешение специальных возможностей для этого способа не требуется.',
+        usbHint: 'Резервное подключение кабелем. Включите отладку по USB и подтвердите этот Mac на разблокированном телефоне.',
+        appHint: 'Подключение через приложение Mouse по Wi-Fi. Android отдельно запрашивает разрешения экрана и управления.',
+        permissionControl: 'Нужно разрешить управление на телефоне', screenNotStarted: 'Экран ещё не передаётся', screenStarted: 'Показ экрана разрешён',
+        controlUnavailable: 'Служба управления не подключена', controlConsentMissing: 'Нужно согласие на управление', controlAvailable: 'Разрешение управления получено',
+        screenLabel: 'Экран', controlLabel: 'Управление', permissionWaiting: 'Проверяем разрешения на телефоне…',
+        wifiStep: 'Включите беспроводную отладку', wifiStepHint: 'Android 11 и новее · одна сеть Wi-Fi',
+        wifiPair: 'Сопрягите с Mac', wifiPairHint: 'Сканируйте QR из настроек беспроводной отладки',
+        chooseDeviceHint: 'Нажмите «Открыть телефон» в его карточке',
+        companionAccessHelp: 'В Mouse на телефоне нажмите «Настроить управление». Если Android не позволяет включить службу, выберите здесь Wi-Fi или USB для прямого подключения.'
+      },
+      en: {
+        subtitle: 'Connect Android over Wi-Fi or USB and open it in your Mouse room.',
+        routes: 'Connection method', routeWifi: 'Wi-Fi', routeUsb: 'USB', routeApp: 'Through Mouse',
+        wifiHint: 'No cable needed. Approve your Mac once in Android Wireless debugging settings. This method does not require Accessibility permission.',
+        usbHint: 'Cable backup. Enable USB debugging and approve this Mac on your unlocked phone.',
+        appHint: 'Connect through the Mouse app over Wi-Fi. Android asks for screen and control permissions separately.',
+        permissionControl: 'Allow phone control on your phone', screenNotStarted: 'Screen sharing has not started', screenStarted: 'Screen sharing is allowed',
+        controlUnavailable: 'Control service is not connected', controlConsentMissing: 'Phone control consent is needed', controlAvailable: 'Phone control permission is granted',
+        screenLabel: 'Screen', controlLabel: 'Control', permissionWaiting: 'Checking phone permissions…',
+        wifiStep: 'Enable Wireless debugging', wifiStepHint: 'Android 11 or later · same Wi-Fi network',
+        wifiPair: 'Pair with your Mac', wifiPairHint: 'Scan the QR from Wireless debugging settings',
+        chooseDeviceHint: 'Choose Open phone on its device card',
+        companionAccessHelp: 'In Mouse on your phone, choose Set up control. If Android blocks the service, choose Wi-Fi or USB here for a direct connection.'
+      }
+    };
+    const c = () => { const language = (typeof locale === 'function' ? locale() : locale) === 'en' ? 'en' : 'ru'; return {...COPY[language], ...(windows ? windowsCopy[language] : macCopy[language])}; };
     const make = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
     const button = doc.querySelector('#port-button');
     const dialog = make('dialog', 'port-dialog');
@@ -151,9 +181,8 @@
         <div class="port-data"><div class="port-source-head"><h2 data-port-copy="dataTitle"></h2><button type="button" data-port-action="data-retry" data-port-copy="dataRetry"></button></div><p class="port-data-status"></p><div class="port-tools"><button type="button" data-port-action="file-choose" data-port-copy="chooseFiles"></button><button type="button" data-port-action="folder-choose" data-port-copy="chooseFolder"></button></div><p class="port-companion-hint" data-port-copy="dropHint"></p><div class="port-file-status" hidden><strong></strong><p></p><progress max="1" value="0"></progress><ul class="port-file-names"></ul><div class="port-tools"><button type="button" data-port-action="file-accept" data-port-copy="fileAccept"></button><button type="button" data-port-action="file-decline" data-port-copy="fileDecline"></button><button type="button" data-port-action="file-receive" data-port-copy="fileDestination"></button><button type="button" data-port-action="file-cancel" data-port-copy="fileCancel"></button></div></div><div class="port-incoming-texts"></div></div>
       </section>
       <div class="port-dialog-status" role="status" aria-live="polite"></div>`;
-    // Mouse Home is the one setup flow. Keep the existing session adapters
-    // reachable to already-open panes, but never expose the old chooser or
-    // activate USB/window discovery from this connection screen.
+    // Keep unrelated capture choosers parked. Mac explicitly exposes the two
+    // direct transports alongside the Android app's permission-based route.
     const connect = dialog.querySelector('.port-connect');
     const legacy = make('div', 'port-legacy'); legacy.hidden = true; legacy.inert = true;
     const wireless = dialog.querySelector('.port-wireless');
@@ -169,6 +198,24 @@
     wireless.append(wireless.querySelector('.port-lan-action'));
     for (const node of [...connect.children]) legacy.append(node);
     connect.append(identity, wireless, legacy);
+    if (!windows) {
+      const routes = make('div', 'port-routes'); routes.setAttribute('role', 'tablist');
+      for (const [route, copy] of [['wifi','routeWifi'],['usb','routeUsb'],['app','routeApp']]) {
+        const choice = make('button'); choice.type = 'button'; choice.dataset.portRoute = route;
+        choice.dataset.portCopy = copy; choice.id = 'port-route-' + route;
+        choice.setAttribute('role','tab'); choice.setAttribute('aria-controls', route === 'app' ? 'port-app-route' : 'port-direct-route'); routes.append(choice);
+      }
+      const hint = make('p','port-route-hint');
+      const direct = make('section','port-direct-route'); direct.id = 'port-direct-route'; direct.setAttribute('role','tabpanel');
+      direct.append(dialog.querySelector('.port-advanced'), dialog.querySelector('.port-direct'));
+      // The empty old companion disclosure is not another connection route.
+      legacy.append(direct.querySelector('.port-companion-method'));
+      wireless.id = 'port-app-route'; wireless.setAttribute('role','tabpanel'); wireless.setAttribute('aria-labelledby','port-route-app');
+      connect.insertBefore(routes,wireless); connect.insertBefore(hint,wireless); connect.insertBefore(direct,wireless);
+      const permissions = make('dl','port-permission-status');
+      permissions.innerHTML = '<div><dt data-port-copy="screenLabel"></dt><dd class="port-screen-status"></dd></div><div><dt data-port-copy="controlLabel"></dt><dd class="port-control-status"></dd></div>';
+      controls.insertBefore(permissions,controls.querySelector('.port-home-control-hint'));
+    }
     doc.body.append(dialog);
     const parking = make('div', 'port-parking');
     parking.setAttribute('aria-hidden', 'true');
@@ -208,6 +255,7 @@
     let method = 'android', busy = false, pairingBusy = false, opening = false, destroyed = false, observed = 0, lifecycle = 0, qrKey = '', expiryTimer = null;
     let bindings = [], sources = [], devices = [], savedDevices = [], devicesBusy = false, devicesRevision = 0, wirelessBusy = false, companionBusy = false, notice = '', unsubscribe, selection = null;
     let incomingTexts = [], lanKey = '', lanBusy = false, lanVideoTask = null, lastFailure = null, directSetup = false;
+    let connectionRoute = windows ? 'app' : 'wifi';
     const blocked = () => state.private || state.locked || !state.available;
     const safe = operation => Promise.resolve().then(operation).catch(error => { if (!destroyed) report(error?.message || String(error)); });
     function report(message) { notice = String(message || '').slice(0, 700); $('.port-dialog-status').textContent = notice; status(notice); }
@@ -288,6 +336,7 @@
       if (!control) return {reason: 'waiting', text: c().companionWaitingHelp};
       if (!control.available) return {reason: 'accessibility', text: c().companionAccessHelp};
       if (!control.consent) return {reason: 'phone-consent', text: c().companionConsentHelp};
+      if (!windows && !info?.captureId && !control.screenReady) return {reason: 'screen-permission', text: c().permissionPhoneScreen};
       if (phonePaused(info) || !control.screenReady) return {reason: 'paused', text: c().pausedPhone};
       if (!control.enabled) return {reason: 'waiting', text: c().companionWaitingHelp};
       if (info.capabilities?.input !== true) return {reason: 'waiting', text: c().companionWaitingHelp};
@@ -303,7 +352,7 @@
     async function openControlConnection(id) {
       if (!isLan(state.sessions.find(info => info.id === id)) || blocked() || destroyed || busy) return;
       const view = views.get(id); if (view) { cancelGesture(view); view.menuOpen = false; }
-      directSetup = false; method = 'android'; lastFailure = null; notice = '';
+      connectionRoute = 'app'; directSetup = false; method = 'android'; lastFailure = null; notice = '';
       await open();
       if (destroyed || blocked() || !dialog.open) return;
       render();
@@ -682,11 +731,11 @@
       devices = next; savedDevices = Array.isArray(result?.savedDevices) ? result.savedDevices : [];
     }
     async function refreshDevices() {
-      if (!directAvailable || devicesBusy || wirelessBusy || busy || blocked() || destroyed || !dialog.open || method !== 'android') return;
+      if (!directAvailable || devicesBusy || wirelessBusy || busy || blocked() || destroyed || !dialog.open || method !== 'android' || !windows && connectionRoute === 'app') return;
       const intent = lifecycle, revision = devicesRevision; devicesBusy = true; render();
       try {
         const result = await call('android-devices');
-        if (destroyed || blocked() || !dialog.open || intent !== lifecycle || revision !== devicesRevision) return;
+        if (destroyed || blocked() || !dialog.open || intent !== lifecycle || revision !== devicesRevision || !windows && connectionRoute === 'app') return;
         applyDevices(result);
       } finally { devicesBusy = false; render(); }
     }
@@ -868,6 +917,7 @@
       qr.querySelector('.port-lan-qr-empty').hidden = !!lanKey; qr.setAttribute('aria-label', c().lanTitle);
       const active = !!lanKey || ['awaiting', 'connecting', 'verify', 'awaiting-phone'].includes(statusName);
       const currentPhone = state.sessions.find(info => isLan(info) && info.captureId);
+      const setupPhone = currentPhone || (!windows && lan?.companion?.status === 'ready' && lan.control ? {adapter:'android-lan',phoneControl:lan.control} : null);
       section.dataset.stage = currentPhone ? 'connected' : active ? 'invite' : 'idle';
       qr.hidden = !lanKey;
       const action = $('.port-lan-action'); action.dataset.running = String(active || currentPhone);
@@ -887,12 +937,17 @@
       for(const [index,item] of [...dialog.querySelectorAll('[data-port-step]')].entries()){item.dataset.phase=index<step?'done':index===step?'active':'pending';item.querySelector('strong').textContent=titles[index];item.querySelector('small').textContent=hints[index];if(index===step)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');}
       $('.port-connect-progress').hidden = false;
       $('.port-progress-note').hidden = !(currentPhone || approved || verify || waiting);
-      $('.port-progress-note').textContent = controlled ? c().homeReady : currentPhone ? companionHelp(currentPhone).text : approved ? c().permissionPhoneScreen : c().lanVerify;
+      $('.port-progress-note').textContent = controlled ? c().homeReady : setupPhone ? companionHelp(setupPhone).text : approved ? (!windows ? c().permissionWaiting : c().permissionPhoneScreen) : c().lanVerify;
       const controls = $('.port-home-control'); controls.hidden = !currentPhone && !approved;
-      const help = currentPhone ? companionHelp(currentPhone) : {reason:'screen-permission',text:c().permissionPhoneScreen};
+      const help = setupPhone ? companionHelp(setupPhone) : {reason: windows ? 'screen-permission' : 'waiting',text: windows ? c().permissionPhoneScreen : c().permissionWaiting};
       controls.dataset.reason = help.reason;
-      $('.port-home-control-state').textContent = controlled ? c().interactive : currentPhone && phonePaused(currentPhone) ? c().pausedPhone : live ? c().homeViewOnly : c().permissionPhoneScreen;
+      $('.port-home-control-state').textContent = controlled ? c().interactive : currentPhone && phonePaused(currentPhone) ? c().pausedPhone : live ? c().homeViewOnly : !windows && ['accessibility','phone-consent'].includes(help.reason) ? c().permissionControl : !windows && help.reason === 'waiting' ? c().permissionWaiting : c().permissionPhoneScreen;
       $('.port-home-control-hint').textContent = help.text;
+      if (!windows) {
+        const control = setupPhone?.phoneControl;
+        $('.port-screen-status').textContent = !control ? c().permissionWaiting : control.locked ? c().unlockPhone : control.needsScreenPermission ? c().permissionPhoneScreen : control.screenReady ? c().screenStarted : c().screenNotStarted;
+        $('.port-control-status').textContent = !control ? c().permissionWaiting : !control.available ? c().controlUnavailable : !control.consent ? c().controlConsentMissing : c().controlAvailable;
+      }
       const enable = $('[data-port-action="home-enable"]'); enable.hidden = help.reason !== 'local-consent'; enable.disabled = lanBusy || busy || blocked();
       const resume = $('[data-port-action="home-resume"]'); resume.hidden = !currentPhone || !['locked','paused','screen-permission'].includes(help.reason); resume.disabled = lanBusy || busy || blocked();
       const sas = /^\d{6}$/.test(peer.sas || '') ? peer.sas : '';
@@ -901,6 +956,46 @@
       $('.port-lan-sas-status').textContent = waiting ? c().lanPhone : peer.message || '';
       $('[data-port-action="lan-approve"]').disabled = lanBusy || !verify;
       $('[data-port-action="lan-stop"]').disabled = lanBusy;
+      renderRoute();
+    }
+    function renderRoute() {
+      if (windows) return;
+      const appRoute = connectionRoute === 'app', wifiRoute = connectionRoute === 'wifi';
+      dialog.dataset.connectionRoute = connectionRoute;
+      $('.port-routes').setAttribute('aria-label',c().routes);
+      for (const choice of dialog.querySelectorAll('[data-port-route]')) {
+        const selected = choice.dataset.portRoute === connectionRoute;
+        choice.setAttribute('aria-selected',String(selected)); choice.tabIndex = selected ? 0 : -1;
+        choice.disabled = busy || wirelessBusy || lanBusy;
+      }
+      $('.port-route-hint').textContent = appRoute ? c().appHint : wifiRoute ? c().wifiHint : c().usbHint;
+      $('.port-wireless').hidden = !appRoute;
+      $('.port-direct-route').hidden = appRoute;
+      $('.port-direct-route').setAttribute('aria-labelledby','port-route-' + connectionRoute);
+      $('.port-advanced').hidden = !wifiRoute;
+      $('.port-no-cable').hidden = wifiRoute;
+      $('.port-no-device-help>small').hidden = wifiRoute;
+      if (appRoute) return;
+      const ready = devices.some(device=>device.authorized);
+      const controlled = state.sessions.some(info=>info.adapter==='android-direct'&&!!controlledRecord(info.id,false));
+      const step = controlled ? 3 : ready ? 2 : state.pairing?.status === 'paired' ? 2 : 0;
+      const titles = wifiRoute ? [c().wifiStep,c().wifiPair,c().directStepConnect] : [c().directStepUSB,c().directStepAllow,c().directStepConnect];
+      const hints = wifiRoute ? [c().wifiStepHint,c().wifiPairHint,c().chooseDeviceHint] : [c().directStepUSBHint,c().directStepAllowHint,c().chooseDeviceHint];
+      for (const [index,item] of [...dialog.querySelectorAll('[data-port-step]')].entries()) {
+        item.dataset.phase = index < step ? 'done' : index === step ? 'active' : 'pending';
+        item.querySelector('strong').textContent = titles[index]; item.querySelector('small').textContent = hints[index];
+        if (index === step) item.setAttribute('aria-current','step'); else item.removeAttribute('aria-current');
+      }
+      $('.port-progress-note').hidden = !controlled; $('.port-progress-note').textContent = controlled ? c().homeReady : '';
+    }
+    async function chooseRoute(next) {
+      if (windows || !['wifi','usb','app'].includes(next) || busy || wirelessBusy || lanBusy || blocked() || destroyed) return;
+      const intent = lifecycle;
+      connectionRoute = next; directSetup = next !== 'app'; method = 'android'; lastFailure = null; notice = '';
+      $('.port-advanced').open = next === 'wifi'; render();
+      if (next !== 'wifi') await stateCommand('pairing-stop');
+      if (destroyed || blocked() || !dialog.open || intent !== lifecycle || connectionRoute !== next) return;
+      if (next !== 'app') { await refreshDevices(); if (next === 'wifi' && connectionRoute === next && intent === lifecycle) await checkPairing(); }
     }
     async function lanAction(action) {
       if (blocked() || lanBusy) return;
@@ -1134,7 +1229,7 @@
     }
 
     async function checkPairing() {
-      if (destroyed || blocked() || pairingBusy || method !== 'android' || !dialog.open || !$('.port-advanced').open) return;
+      if (destroyed || blocked() || pairingBusy || method !== 'android' || !dialog.open || !$('.port-advanced').open || !windows && connectionRoute !== 'wifi') return;
       pairingBusy = true; render();
       try {
         await stateCommand('pairing-check');
@@ -1150,7 +1245,7 @@
 
     async function open() {
       if (destroyed || dialog.open || opening) return;
-      method = 'android'; directSetup = false;
+      method = 'android'; directSetup = !windows && connectionRoute !== 'app';
       opening = true;
       try {
         await sync();
@@ -1160,6 +1255,10 @@
         if (show) await show(dialog); else dialog.showModal();
         if (destroyed || blocked()) { if (dialog.open) dialog.close(); return; }
         render();
+        if (!windows && connectionRoute !== 'app') {
+          $('.port-advanced').open = connectionRoute === 'wifi';
+          void safe(refreshDevices); if (connectionRoute === 'wifi') void safe(checkPairing);
+        }
         const info = activeAndroid(); if (info?.notificationCount) void safe(() => call('events-read', captureArgs(info)));
         expiryTimer = setInterval(() => { if (!destroyed && dialog.open) renderLan(); }, 1000);
       } finally { opening = false; }
@@ -1197,7 +1296,7 @@
       if (action === 'close') close();
       else if (action === 'cancel-connect') { cancelSelection(); lastFailure = null; notice = ''; render(); }
       else if (action === 'wireless-guide') void safe(async () => {
-        const intent = lifecycle; $('.port-advanced').open = true; await checkPairing();
+        const intent = lifecycle; if (!windows) await chooseRoute('wifi'); $('.port-advanced').open = true; await checkPairing();
         if (destroyed || blocked() || !dialog.open || intent !== lifecycle || method !== 'android') return;
         if (state.pairing?.available && !['awaiting', 'connecting'].includes(state.pairing?.status)) await togglePairing();
         if (!destroyed && dialog.open && intent === lifecycle) $('.port-wireless-guide').scrollIntoView({block: 'nearest', behavior: 'smooth'});
@@ -1221,9 +1320,11 @@
       else if (['file-choose', 'folder-choose', 'file-accept', 'file-decline', 'file-receive', 'file-cancel', 'data-retry'].includes(action)) void safe(() => fileAction(action));
       const next = event.target.closest?.('[data-port-method]')?.dataset.portMethod;
       if (next) chooseMethod(next);
+      const route = event.target.closest?.('[data-port-route]')?.dataset.portRoute;
+      if (route) void safe(() => chooseRoute(route));
       if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close(); }
     });
-    $('.port-advanced').addEventListener('toggle', () => { if ($('.port-advanced').open && dialog.open && method === 'android') { void safe(checkPairing); void safe(refreshDevices); } });
+    $('.port-advanced').addEventListener('toggle', () => { if ($('.port-advanced').open && dialog.open && method === 'android' && (windows || connectionRoute === 'wifi')) { void safe(checkPairing); void safe(refreshDevices); } });
     $('.port-window-method').addEventListener('toggle', () => { if ($('.port-window-method').open && dialog.open) void safe(refreshSources); });
     dialog.addEventListener('change', event => {
       if (event.target.matches?.('.port-allow-input,.port-screen-off')) renderConnection();
@@ -1242,6 +1343,11 @@
     doc.defaultView?.addEventListener('blur', onBlur);doc.addEventListener('visibilitychange',onVisibility);
     dialog.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); return; }
+      if (event.target.matches?.('[data-port-route]') && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+        event.preventDefault(); const routes = ['wifi','usb','app'], index = routes.indexOf(connectionRoute);
+        const next = event.key === 'Home' ? routes[0] : event.key === 'End' ? routes[2] : routes[(index + (event.key === 'ArrowLeft' ? 2 : 1)) % 3];
+        void safe(async () => { await chooseRoute(next); $('[data-port-route="'+next+'"]').focus(); }); return;
+      }
       if (event.target.matches?.('[data-port-method]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
         event.preventDefault(); chooseMethod(windows ? 'android' : event.key === 'Home' ? 'android' : event.key === 'End' ? 'iphone' : method === 'android' ? 'iphone' : 'android'); $(`[data-port-method="${method}"]`).focus();
       }
