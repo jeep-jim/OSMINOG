@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+def nativeTestBuildType = providers.gradleProperty('mouseTvTestBuildType').getOrElse('debug')
+if (!(nativeTestBuildType in ['debug', 'release'])) {
+    throw new GradleException('mouseTvTestBuildType must be debug or release')
+}
+
+android {
+    namespace 'black.mouse.tv'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'black.mouse.tv'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            debuggable false
+            minifyEnabled false
+            // The owned release publisher signs the independently checked bytes.
+            signingConfig null
+        }
+    }
+    testBuildType nativeTestBuildType
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildFeatures { buildConfig true }
+    testOptions { unitTests.returnDefaultValues = true }
+    lint { abortOnError true }
+}
+
+dependencies {
+    // Production intentionally has no bundled browser engine or UI runtime.
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
+}

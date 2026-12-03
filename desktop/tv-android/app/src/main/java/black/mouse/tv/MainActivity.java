@@ -1,0 +1,1104 @@
+package black.mouse.tv;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.net.Uri;
+import android.net.http.SslError;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.text.InputType;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.PointerIcon;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.CookieManager;
+import android.webkit.PermissionRequest;
+import android.webkit.SslErrorHandler;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import black.mouse.tv.filter.FilterEngine;
+import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.json.JSONObject;
+
+/** A one-page browser designed to be controlled entirely with a five-way remote. */
+public final class MainActivity extends Activity {
+    private final ExecutorService filterLoader = Executors.newSingleThreadExecutor();
+    private final AtomicInteger blockedRequests = new AtomicInteger();
+    private volatile FilterEngine filters;
+    private volatile String documentUrl = "";
+    private SharedPreferences preferences;
+    private FrameLayout root, content, keyboardLayer, settingsLayer, fullscreenLayer;
+    private LinearLayout shell, toolbar, home, keyboardRows;
+    private TextView status, homeStatus, homeHint;
+    private Button address, pointerButton, settingsButton, homeSearch, retryButton;
+    private ProgressBar progress;
+    private WebView browser;
+    private Pointer pointer;
+    private EditText keyboardInput;
+    private View keyboardReturnFocus, settingsReturnFocus;
+    private View fullscreenView;
+    private WebChromeClient.CustomViewCallback fullscreenCallback;
+    private Bundle pendingWebState;
+    private String pendingUrl;
+    private boolean dark = true, russian, keyboardRussian, homeVisible = true;
+    private boolean pointerMode, keyboardVisible, settingsVisible, filterLoading, destroyed;
+    private int bg, panel, text, secondary, accent, accentText, border;
+
+    @Override public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        preferences = getSharedPreferences("mouse-tv", MODE_PRIVATE);
+        dark = preferences.getBoolean("dark", true);
+        russian = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("ru");
+        keyboardRussian = preferences.getBoolean("keyboard-russian", russian);
+        if (savedInstanceState != null) {
+            pendingWebState = savedInstanceState.getBundle("web");
+            homeVisible = savedInstanceState.getBoolean("home", true);
+        }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
+        hideSystemBars();
+        updateColors();
+        buildShell();
+        pendingUrl = intentUrl(getIntent());
+        initializeFilters();
+    }
+
+    private String say(String ru, String en) { return russian ? ru : en; }
+    private int dp(float value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+
+    private void updateColors() {
+        bg = Color.parseColor(dark ? "#101116" : "#F4F3F7");
+        panel = Color.parseColor(dark ? "#20212A" : "#FFFFFF");
+        text = Color.parseColor(dark ? "#F6F3FF" : "#17151D");
+        secondary = Color.parseColor(dark ? "#B7B3C4" : "#625D70");
+        accent = Color.parseColor(dark ? "#C8B8F5" : "#6B48AC");
+        accentText = Color.parseColor(dark ? "#20172F" : "#FFFFFF");
+        border = Color.parseColor(dark ? "#393642" : "#D7D1E2");
+    }
+
+    private void buildShell() {
+        root = new FrameLayout(this);
+        root.setId(R.id.tv_root);
+        root.setBackgroundColor(bg);
+        shell = new LinearLayout(this);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        root.addView(shell, new FrameLayout.LayoutParams(-1, -1));
+
+        toolbar = new LinearLayout(this);
+        toolbar.setId(R.id.tv_toolbar);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        toolbar.setPadding(dp(24), dp(12), dp(24), dp(8));
+        toolbar.setBackgroundColor(bg);
+        Button homeButton = button(say("Дом", "Home"), R.id.tv_home, v -> showHome());
+        toolbar.addView(homeButton, cell(dp(78), dp(52)));
+        address = button(say("Поиск или адрес сайта", "Search or website address"), R.id.tv_address,
+                v -> openKeyboard(homeVisible ? "" : documentUrl));
+        address.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        address.setPadding(dp(18), 0, dp(18), 0);
+        address.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+        LinearLayout.LayoutParams field = cell(0, dp(52)); field.weight = 1;
+        toolbar.addView(address, field);
+        pointerButton = button(say("↖ Курсор", "↖ Cursor"), R.id.tv_pointer, v -> {
+            if (pointerMode) leaveBrowserForToolbar(); else enterPointerMode();
+        });
+        pointerButton.setTextSize(18);
+        toolbar.addView(pointerButton, cell(dp(124), dp(52)));
+        settingsButton = button("⋯", R.id.tv_settings, v -> openSettings());
+        settingsButton.setContentDescription(say("Настройки", "Settings"));
+        settingsButton.setTextSize(29);
+        toolbar.addView(settingsButton, cell(dp(60), dp(52)));
+        shell.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(76)));
+
+        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100); progress.setVisibility(View.INVISIBLE);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+        shell.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
+        content = new FrameLayout(this);
+        shell.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
+        buildHome();
+        status = label(say("Загрузка фильтров…", "Loading filters…"), 14, secondary);
+        status.setId(R.id.browser_status);
+        status.setSingleLine(true);
+        status.setEllipsize(TextUtils.TruncateAt.END);
+        status.setPadding(dp(30), dp(4), dp(30), dp(8));
+        shell.addView(status, new LinearLayout.LayoutParams(-1, dp(31)));
+        setContentView(root);
+        homeSearch.requestFocus();
+    }
+
+    private void buildHome() {
+        home = new LinearLayout(this);
+        home.setOrientation(LinearLayout.VERTICAL);
+        home.setGravity(Gravity.CENTER);
+        home.setPadding(dp(36), dp(8), dp(36), dp(12));
+        home.setBackgroundColor(bg);
+        MouseMark mark = new MouseMark(this);
+        mark.setContentDescription("Mouse");
+        home.addView(mark, new LinearLayout.LayoutParams(dp(84), dp(75)));
+        TextView title = label("Mouse TV", 38, text);
+        title.setId(R.id.home_title);
+        title.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-2, -2);
+        titleParams.topMargin = dp(13);
+        home.addView(title, titleParams);
+        TextView subtitle = label(say("Большой экран. Твои правила.", "Big screen. Your rules."), 21, secondary);
+        subtitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(-2, -2);
+        subtitleParams.topMargin = dp(5); subtitleParams.bottomMargin = dp(20);
+        home.addView(subtitle, subtitleParams);
+        homeSearch = button(say("Найти фильм или открыть сайт", "Search or open a website"), R.id.home_search,
+                v -> openKeyboard(""));
+        homeSearch.setNextFocusUpId(R.id.tv_address);
+        home.addView(homeSearch, new LinearLayout.LayoutParams(dp(440), dp(60)));
+        homeStatus = label("", 15, secondary);
+        homeStatus.setId(R.id.home_status);
+        homeStatus.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(-1, -2);
+        stateParams.topMargin = dp(15);
+        home.addView(homeStatus, stateParams);
+        retryButton = button(say("Повторить", "Retry"), R.id.filter_retry, v -> initializeFilters());
+        retryButton.setVisibility(View.GONE);
+        home.addView(retryButton, new LinearLayout.LayoutParams(dp(200), dp(48)));
+        homeHint = label(say("Стрелки — выбор · OK — открыть · Назад — вернуться", "Arrows to choose · OK to open · Back to return"), 14, secondary);
+        homeHint.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(-1, -2);
+        hintParams.topMargin = dp(20);
+        home.addView(homeHint, hintParams);
+        content.addView(home, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private void initializeFilters() {
+        if (filterLoading || destroyed) return;
+        filterLoading = true;
+        retryButton.setVisibility(View.GONE);
+        homeStatus.setText(say("Подготавливаем защиту сайтов…", "Preparing website protection…"));
+        status.setText(homeStatus.getText());
+        filterLoader.execute(() -> {
+            try {
+                FilterEngine loaded = new FilterEngine(getApplicationContext());
+                runOnUiThread(() -> {
+                    if (destroyed) return;
+                    filters = loaded;
+                    filterLoading = false;
+                    try { createBrowser(); }
+                    catch (RuntimeException unavailable) {
+                        if (browser != null) {
+                            content.removeView(browser);
+                            try { browser.destroy(); } catch (RuntimeException ignored) { /* Failed provider. */ }
+                            browser = null;
+                        }
+                        if (pointer != null) { content.removeView(pointer); pointer = null; }
+                        filters = null;
+                        failInitialization(say("На телевизоре недоступен Android System WebView. Обнови его в магазине приложений.",
+                                "Android System WebView is unavailable. Update it in your TV's app store."));
+                        return;
+                    }
+                    refreshProtectionStatus();
+                    if (pendingUrl != null) { String url = pendingUrl; pendingUrl = null; navigate(url); }
+                    else if (pendingWebState != null && !homeVisible) {
+                        if (browser.restoreState(pendingWebState) != null) {
+                            home.setVisibility(View.GONE); browser.setVisibility(View.VISIBLE);
+                            documentUrl = browser.getUrl() == null ? "" : browser.getUrl();
+                            address.setText(documentUrl); browser.requestFocus();
+                        } else showHome();
+                        pendingWebState = null;
+                    }
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> {
+                    if (!destroyed) {
+                        filterLoading = false;
+                        failInitialization(say("Фильтры не загрузились. Нажми «Повторить».", "Filters could not load. Choose Retry."));
+                    }
+                });
+            }
+        });
+    }
+
+    private void failInitialization(String message) {
+        homeStatus.setText(message); status.setText(message);
+        retryButton.setVisibility(View.VISIBLE); retryButton.requestFocus();
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void createBrowser() {
+        if (browser != null) return;
+        browser = new RemoteWebView(this);
+        browser.setId(R.id.web_content);
+        browser.setBackgroundColor(bg);
+        browser.setFocusable(true); browser.setFocusableInTouchMode(true);
+        browser.setVisibility(View.GONE);
+        WebSettings settings = browser.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setSafeBrowsingEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+        settings.setTextZoom(120);
+        settings.setUserAgentString(settings.getUserAgentString() + " MouseTV/" + BuildConfig.VERSION_NAME);
+        if (Build.VERSION.SDK_INT >= 33) settings.setAlgorithmicDarkeningAllowed(false);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(browser, false);
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        browser.setWebViewClient(new SiteClient());
+        browser.setWebChromeClient(new SiteChrome());
+        browser.setDownloadListener((url, agent, disposition, mime, length) -> toast(say(
+                "Скачивание файлов пока не входит в Mouse TV", "File downloads are not part of Mouse TV yet")));
+        content.addView(browser, 0, new FrameLayout.LayoutParams(-1, -1));
+        pointer = new Pointer(this);
+        pointer.setId(R.id.pointer_overlay);
+        pointer.setVisibility(View.GONE);
+        pointer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        content.addView(pointer, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private final class SiteClient extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            String url = request.getUrl().toString();
+            try {
+                SearchInput.requireWebUrl(url);
+                // Do not carry an exempt previous site's policy into a new
+                // main-frame request while its UI callbacks are still queued.
+                if (request.isForMainFrame()) documentUrl = url;
+                return false;
+            }
+            catch (IllegalArgumentException unsupported) {
+                if (request.isForMainFrame()) toast(say("Этот адрес нельзя открыть в браузере", "This address cannot be opened in the browser"));
+                return true;
+            }
+        }
+
+        @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            FilterEngine engine = filters;
+            if (engine == null || request.isForMainFrame()) return null;
+            String url = request.getUrl().toString();
+            String kind = FilterEngine.inferResourceType(url, request.getRequestHeaders());
+            if (engine.shouldBlock(url, documentUrl, kind, false)) {
+                blockedRequests.incrementAndGet();
+                return new WebResourceResponse("text/plain", "UTF-8", 200, "OK",
+                        Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(new byte[0]));
+            }
+            return null;
+        }
+
+        @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+            if (homeVisible) return;
+            documentUrl = url;
+            blockedRequests.set(0);
+            address.setText(url);
+            progress.setVisibility(View.VISIBLE);
+            status.setText(say("Загрузка…", "Loading…"));
+        }
+
+        @Override public void onPageFinished(WebView view, String url) {
+            if (homeVisible) { if ("about:blank".equals(url)) browser.clearHistory(); return; }
+            if (!url.equals(view.getUrl())) return;
+            progress.setVisibility(View.INVISIBLE);
+            documentUrl = url;
+            address.setText(url);
+            FilterEngine engine = filters;
+            if (engine != null) {
+                String css = engine.cosmeticCss(url);
+                // The stylesheet is compiled only from bundled, reviewed lists.
+                // JSON escaping prevents its contents becoming JavaScript code.
+                String script = "(()=>{let s=document.getElementById('mouse-tv-cosmetic');"
+                        + "if(!s){s=document.createElement('style');s.id='mouse-tv-cosmetic';"
+                        + "(document.head||document.documentElement).appendChild(s)}"
+                        + "s.textContent=" + JSONObject.quote(css) + ";})()";
+                view.evaluateJavascript(script, null);
+            }
+            refreshProtectionStatus();
+            CookieManager.getInstance().flush();
+        }
+
+        @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request.isForMainFrame()) {
+                progress.setVisibility(View.INVISIBLE);
+                status.setText(say("Страница не загрузилась. Проверь интернет или адрес.", "Page could not load. Check the connection or address."));
+            }
+        }
+
+        @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+            handler.cancel();
+            status.setText(say("Сертификат сайта не прошёл проверку", "The website certificate could not be verified"));
+        }
+
+        @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+            if (fullscreenView != null) hideFullscreen();
+            pointerMode = false;
+            content.removeView(browser); browser.destroy(); browser = null;
+            content.removeView(pointer); pointer = null;
+            documentUrl = ""; homeVisible = true;
+            home.setVisibility(View.VISIBLE);
+            createBrowser();
+            status.setText(say("Страница была закрыта. Открой её снова.", "The page was closed. Open it again."));
+            homeSearch.requestFocus();
+            return true;
+        }
+    }
+
+    private final class SiteChrome extends WebChromeClient {
+        @Override public void onProgressChanged(WebView view, int value) { progress.setProgress(value); }
+
+        @Override public void onPermissionRequest(PermissionRequest request) {
+            // This lightweight browser exposes no camera, microphone or location.
+            request.deny();
+        }
+
+        @Override public void onShowCustomView(View view, CustomViewCallback callback) {
+            if (fullscreenView != null) { callback.onCustomViewHidden(); return; }
+            closeKeyboard(); closeSettings();
+            if (browser.hasPointerCapture()) browser.releasePointerCapture();
+            browser.setPointerIcon(PointerIcon.getSystemIcon(MainActivity.this, PointerIcon.TYPE_DEFAULT));
+            pointerMode = false; pointer.setVisibility(View.GONE);
+            fullscreenView = view; fullscreenCallback = callback;
+            fullscreenLayer = new FrameLayout(MainActivity.this);
+            fullscreenLayer.setId(R.id.fullscreen_video);
+            fullscreenLayer.setBackgroundColor(Color.BLACK);
+            fullscreenLayer.addView(view, new FrameLayout.LayoutParams(-1, -1));
+            root.addView(fullscreenLayer, new FrameLayout.LayoutParams(-1, -1));
+            shell.setVisibility(View.GONE);
+            view.setFocusable(true); view.requestFocus();
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            hideSystemBars();
+        }
+
+        @Override public void onHideCustomView() { hideFullscreen(); }
+    }
+
+    private void hideFullscreen() {
+        if (fullscreenView == null) return;
+        View oldView = fullscreenView;
+        WebChromeClient.CustomViewCallback oldCallback = fullscreenCallback;
+        fullscreenView = null; fullscreenCallback = null;
+        fullscreenLayer.removeView(oldView); root.removeView(fullscreenLayer); fullscreenLayer = null;
+        shell.setVisibility(View.VISIBLE);
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (oldCallback != null) oldCallback.onCustomViewHidden();
+        if (browser != null) browser.requestFocus();
+        refreshProtectionStatus();
+    }
+
+    private boolean hasPointerDevice() {
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice device = InputDevice.getDevice(id);
+            if (device != null && (device.supportsSource(InputDevice.SOURCE_MOUSE)
+                    || device.supportsSource(InputDevice.SOURCE_MOUSE_RELATIVE)
+                    || device.supportsSource(InputDevice.SOURCE_TOUCHPAD))) return true;
+        }
+        return false;
+    }
+
+    private boolean hasRelativePointerDevice() {
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice device = InputDevice.getDevice(id);
+            if (device != null && device.supportsSource(InputDevice.SOURCE_MOUSE_RELATIVE)) return true;
+        }
+        return false;
+    }
+
+    private void navigate(String url) {
+        if (filters == null || browser == null) {
+            toast(say("Дождись загрузки защиты сайтов", "Wait for website protection to load")); return;
+        }
+        try { url = SearchInput.requireWebUrl(url); }
+        catch (IllegalArgumentException invalid) { toast(say("Проверь адрес сайта", "Check the website address")); return; }
+        closeKeyboard(); closeSettings();
+        homeVisible = false; home.setVisibility(View.GONE);
+        browser.setVisibility(View.VISIBLE); browser.onResume();
+        documentUrl = url; address.setText(url);
+        pointerMode = true; pointer.setVisibility(View.VISIBLE);
+        browser.setPointerIcon(PointerIcon.getSystemIcon(this, PointerIcon.TYPE_NULL));
+        browser.loadUrl(url); browser.requestFocus();
+        pointer.post(pointer::center);
+        refreshProtectionStatus();
+    }
+
+    private void showHome() {
+        closeKeyboard(); closeSettings(); hideFullscreen();
+        pointerMode = false; documentUrl = ""; homeVisible = true;
+        if (pointer != null) pointer.setVisibility(View.GONE);
+        if (browser != null) {
+            if (browser.hasPointerCapture()) browser.releasePointerCapture();
+            browser.setPointerIcon(PointerIcon.getSystemIcon(this, PointerIcon.TYPE_DEFAULT));
+            browser.stopLoading(); browser.loadUrl("about:blank"); browser.setVisibility(View.GONE); browser.onPause();
+        }
+        home.setVisibility(View.VISIBLE);
+        address.setText(say("Поиск или адрес сайта", "Search or website address"));
+        progress.setVisibility(View.INVISIBLE); refreshProtectionStatus(); homeSearch.requestFocus();
+    }
+
+    private void refreshProtectionStatus() {
+        FilterEngine engine = filters;
+        if (engine == null) return;
+        String protection = engine.isEnabled()
+                ? (engine.isSiteExempt(documentUrl) ? say("Защита для сайта отключена", "Protection off for this site")
+                    : say("Защита включена", "Protection on"))
+                : say("Защита отключена", "Protection off");
+        homeStatus.setText(protection + " · Android TV / Google TV");
+        String controls = pointerMode
+                ? (hasPointerDevice() ? say("Аэропульт / мышь — движение · OK — клик · Назад — панель", "Air mouse / mouse moves · OK clicks · Back opens toolbar")
+                  : say("Движение в воздухе: нужен аэропульт · Стрелки — запасной вариант · OK — клик", "Air movement needs an air-mouse remote · Arrows are a fallback · OK clicks"))
+                : say("Назад — панель / предыдущая страница", "Back opens toolbar / previous page");
+        status.setText(homeVisible ? protection : protection + " · " + controls);
+        pointerButton.setText(pointerMode ? say("↖ Курсор ✓", "↖ Cursor ✓") : say("↖ Курсор", "↖ Cursor"));
+        pointerButton.setSelected(pointerMode);
+    }
+
+    private void enterPointerMode() {
+        if (homeVisible || browser == null) { openKeyboard(""); return; }
+        closeKeyboard(); closeSettings();
+        pointerMode = true; pointer.setVisibility(View.VISIBLE);
+        browser.setPointerIcon(PointerIcon.getSystemIcon(this, PointerIcon.TYPE_NULL));
+        browser.requestFocus(); pointer.center();
+        if (hasRelativePointerDevice()) browser.requestPointerCapture();
+        refreshProtectionStatus();
+    }
+
+    private void leaveBrowserForToolbar() {
+        pointerMode = false;
+        if (browser != null) {
+            if (browser.hasPointerCapture()) browser.releasePointerCapture();
+            browser.setPointerIcon(PointerIcon.getSystemIcon(this, PointerIcon.TYPE_DEFAULT));
+        }
+        if (pointer != null) pointer.setVisibility(View.GONE);
+        address.requestFocus(); refreshProtectionStatus();
+    }
+
+    private void openKeyboard(String initial) {
+        if (filters == null || browser == null) {
+            toast(say("Сначала дождись загрузки защиты сайтов", "Wait for website protection to load first")); return;
+        }
+        if (keyboardVisible) return;
+        closeSettings();
+        keyboardReturnFocus = getCurrentFocus();
+        keyboardVisible = true;
+        if (browser.hasPointerCapture()) browser.releasePointerCapture();
+        if (pointer != null) pointer.setVisibility(View.GONE);
+        shell.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        keyboardLayer = new FrameLayout(this);
+        keyboardLayer.setBackgroundColor(0xCC000000);
+        LinearLayout sheet = new LinearLayout(this);
+        sheet.setId(R.id.keyboard_panel);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        sheet.setPadding(dp(26), dp(12), dp(26), dp(14));
+        sheet.setBackgroundColor(panel);
+        TextView title = label(say("Что ищем?", "What are you looking for?"), 23, text);
+        sheet.addView(title, new LinearLayout.LayoutParams(-1, -2));
+        keyboardInput = new EditText(this);
+        keyboardInput.setId(R.id.keyboard_input);
+        keyboardInput.setSingleLine(true);
+        keyboardInput.setTextColor(text); keyboardInput.setHintTextColor(secondary);
+        keyboardInput.setTextSize(22); keyboardInput.setPadding(dp(12), 0, dp(12), 0);
+        keyboardInput.setHint(say("Название фильма или адрес сайта", "Movie title or website address"));
+        keyboardInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        keyboardInput.setShowSoftInputOnFocus(false);
+        keyboardInput.setText(initial); keyboardInput.setSelection(initial.length());
+        keyboardInput.setBackground(buttonBackground());
+        keyboardInput.setSelectAllOnFocus(false);
+        keyboardInput.setContentDescription(say("Поисковый запрос или адрес", "Search query or address"));
+        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(-1, dp(52));
+        inputParams.topMargin = dp(10); inputParams.bottomMargin = dp(8);
+        sheet.addView(keyboardInput, inputParams);
+        keyboardRows = new LinearLayout(this); keyboardRows.setOrientation(LinearLayout.VERTICAL);
+        sheet.addView(keyboardRows, new LinearLayout.LayoutParams(-1, -2));
+        buildKeyboardKeys();
+        FrameLayout.LayoutParams sheetParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        keyboardLayer.addView(sheet, sheetParams);
+        root.addView(keyboardLayer, new FrameLayout.LayoutParams(-1, -1));
+        findViewById(R.id.keyboard_submit).setNextFocusDownId(R.id.keyboard_input);
+        focusFirstKey();
+    }
+
+    private void buildKeyboardKeys() {
+        keyboardRows.removeAllViews();
+        List<List<Button>> rows = new ArrayList<>();
+        String[] letters = keyboardRussian
+                ? new String[]{"1234567890", "йцукенгшщзхъ", "фывапролджэ", "ячсмитьбюё"}
+                : new String[]{"1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"};
+        for (String line : letters) {
+            LinearLayout row = new LinearLayout(this);
+            List<Button> keys = new ArrayList<>();
+            for (int i = 0; i < line.length(); i++) {
+                String character = line.substring(i, i + 1);
+                Button key = button(character, View.generateViewId(), v -> insertText(character));
+                key.setTag("key:" + character);
+                key.setContentDescription("key " + character);
+                key.setTextSize(21);
+                LinearLayout.LayoutParams kp = cell(0, dp(42)); kp.weight = 1;
+                row.addView(key, kp); keys.add(key);
+            }
+            keyboardRows.addView(row, new LinearLayout.LayoutParams(-1, dp(47)));
+            rows.add(keys);
+        }
+        LinearLayout symbols = new LinearLayout(this);
+        List<Button> symbolKeys = new ArrayList<>();
+        String[] values = {".", "/", ":", "-", "_", "?", "&", "=", ".com", ".ru"};
+        for (String character : values) {
+            Button key = button(character, View.generateViewId(), v -> insertText(character));
+            key.setContentDescription("key " + character); key.setTextSize(18);
+            LinearLayout.LayoutParams kp = cell(0, dp(42)); kp.weight = 1;
+            symbols.addView(key, kp); symbolKeys.add(key);
+        }
+        keyboardRows.addView(symbols, new LinearLayout.LayoutParams(-1, dp(47)));
+        rows.add(symbolKeys);
+        LinearLayout actions = new LinearLayout(this);
+        List<Button> actionKeys = new ArrayList<>();
+        Button language = button(keyboardRussian ? "RU → EN" : "EN → RU", R.id.keyboard_language, v -> {
+            keyboardRussian = !keyboardRussian;
+            preferences.edit().putBoolean("keyboard-russian", keyboardRussian).apply();
+            buildKeyboardKeys(); findViewById(R.id.keyboard_language).requestFocus();
+        });
+        Button space = button(say("Пробел", "Space"), R.id.keyboard_space, v -> insertText(" "));
+        Button delete = button("⌫", R.id.keyboard_delete, v -> deleteText());
+        delete.setContentDescription(say("Удалить символ", "Delete character"));
+        Button clear = button(say("Очистить", "Clear"), R.id.keyboard_clear, v -> keyboardInput.setText(""));
+        Button submit = button(say("Найти", "Go"), R.id.keyboard_submit, v -> submitSearch());
+        Button close = button(say("Закрыть", "Close"), R.id.keyboard_close, v -> closeKeyboard());
+        for (Button action : new Button[]{language, space, delete, clear, submit, close}) {
+            action.setTextSize(18);
+            LinearLayout.LayoutParams kp = cell(0, dp(49)); kp.weight = action == space ? 1.5f : 1;
+            actions.addView(action, kp); actionKeys.add(action);
+        }
+        keyboardRows.addView(actions, new LinearLayout.LayoutParams(-1, dp(55)));
+        rows.add(actionKeys);
+        // Explicit neighbours keep focus inside this modal keyboard on every TV.
+        for (int y = 0; y < rows.size(); y++) {
+            List<Button> row = rows.get(y);
+            for (int x = 0; x < row.size(); x++) {
+                Button key = row.get(x);
+                key.setNextFocusLeftId(row.get(Math.max(0, x - 1)).getId());
+                key.setNextFocusRightId(row.get(Math.min(row.size() - 1, x + 1)).getId());
+                key.setNextFocusUpId(y == 0 ? R.id.keyboard_input : nearest(rows.get(y - 1), x, row.size()).getId());
+                key.setNextFocusDownId(y == rows.size() - 1 ? R.id.keyboard_input : nearest(rows.get(y + 1), x, row.size()).getId());
+            }
+        }
+        keyboardInput.setNextFocusDownId(rows.get(0).get(0).getId());
+        keyboardInput.setNextFocusUpId(R.id.keyboard_submit);
+    }
+
+    private Button nearest(List<Button> row, int position, int total) {
+        int index = Math.min(row.size() - 1, (int) ((position + 0.5f) * row.size() / total));
+        return row.get(index);
+    }
+
+    private void focusFirstKey() {
+        if (keyboardRows.getChildCount() > 0) ((ViewGroup) keyboardRows.getChildAt(0)).getChildAt(0).requestFocus();
+    }
+
+    private void insertText(String value) {
+        int start = Math.max(0, keyboardInput.getSelectionStart());
+        int end = Math.max(start, keyboardInput.getSelectionEnd());
+        if (keyboardInput.length() - (end - start) + value.length() > 4096) return;
+        keyboardInput.getText().replace(start, end, value);
+    }
+
+    private void deleteText() {
+        int start = Math.max(0, keyboardInput.getSelectionStart());
+        int end = Math.max(start, keyboardInput.getSelectionEnd());
+        if (start != end) keyboardInput.getText().delete(start, end);
+        else if (start > 0) keyboardInput.getText().delete(keyboardInput.getText().toString().offsetByCodePoints(start, -1), start);
+    }
+
+    private void submitSearch() {
+        try {
+            String url = SearchInput.resolve(keyboardInput.getText().toString());
+            if (!url.isEmpty()) navigate(url);
+        } catch (IllegalArgumentException invalid) {
+            toast(say("Введи название или адрес HTTP / HTTPS", "Enter a search or HTTP / HTTPS address"));
+        }
+    }
+
+    private void closeKeyboard() {
+        if (!keyboardVisible) return;
+        keyboardVisible = false;
+        root.removeView(keyboardLayer); keyboardLayer = null; keyboardInput = null;
+        shell.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        if (keyboardReturnFocus != null && keyboardReturnFocus.isAttachedToWindow()) keyboardReturnFocus.requestFocus();
+        else if (homeVisible) homeSearch.requestFocus(); else address.requestFocus();
+        keyboardReturnFocus = null;
+        if (pointer != null) pointer.setVisibility(pointerMode && !homeVisible && browser.hasFocus() ? View.VISIBLE : View.GONE);
+    }
+
+    private void openSettings() {
+        if (settingsVisible) return;
+        closeKeyboard();
+        settingsReturnFocus = getCurrentFocus(); settingsVisible = true;
+        if (browser != null && browser.hasPointerCapture()) browser.releasePointerCapture();
+        if (pointer != null) pointer.setVisibility(View.GONE);
+        shell.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        settingsLayer = new FrameLayout(this); settingsLayer.setBackgroundColor(0xCC000000);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false); scroll.setFocusable(false);
+        LinearLayout sheet = new LinearLayout(this);
+        sheet.setId(R.id.settings_panel);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        sheet.setPadding(dp(22), dp(20), dp(22), dp(20)); sheet.setBackgroundColor(panel);
+        TextView title = label(say("Настройки", "Settings"), 26, text);
+        sheet.addView(title, new LinearLayout.LayoutParams(-1, dp(42)));
+        Button theme = button(dark ? say("Тема: тёмная → светлая", "Theme: dark → light")
+                : say("Тема: светлая → тёмная", "Theme: light → dark"), R.id.theme_toggle, v -> toggleTheme());
+        addSetting(sheet, theme);
+        FilterEngine engine = filters;
+        Button enabled = button(engine != null && engine.isEnabled() ? say("Защита: включена", "Protection: on")
+                : say("Защита: отключена", "Protection: off"), R.id.filter_toggle, v -> {
+            if (filters == null) return;
+            filters.setEnabled(!filters.isEnabled()); refreshSettings(R.id.filter_toggle); reloadAfterPolicyChange();
+        });
+        enabled.setEnabled(engine != null); addSetting(sheet, enabled);
+        Button site = button(engine != null && engine.isSiteExempt(documentUrl)
+                ? say("Включить защиту для сайта", "Enable protection for this site")
+                : say("Отключить защиту для сайта", "Disable protection for this site"), R.id.site_filter_toggle, v -> {
+            if (filters == null || homeVisible) return;
+            filters.setSiteExempt(documentUrl, !filters.isSiteExempt(documentUrl));
+            refreshSettings(R.id.site_filter_toggle); reloadAfterPolicyChange();
+        });
+        site.setEnabled(engine != null && !homeVisible); addSetting(sheet, site);
+        Button reload = button(say("Обновить страницу", "Reload page"), R.id.reload_page, v -> {
+            closeSettings(); if (browser != null && !homeVisible) { browser.reload(); browser.requestFocus(); }
+        });
+        reload.setEnabled(!homeVisible); addSetting(sheet, reload);
+        TextView explanation = label(say("Фильтры блокируют известные рекламные и следящие запросы. Реклама внутри самого видеопотока может остаться.",
+                "Filters block known advertising and tracking requests. Ads embedded in the video stream may remain."), 14, secondary);
+        explanation.setPadding(dp(4), dp(10), dp(4), dp(10));
+        sheet.addView(explanation, new LinearLayout.LayoutParams(-1, -2));
+        TextView version = label("Mouse TV " + BuildConfig.VERSION_NAME + " · Android System WebView", 13, secondary);
+        version.setPadding(dp(4), 0, dp(4), dp(10));
+        sheet.addView(version, new LinearLayout.LayoutParams(-1, -2));
+        Button close = button(say("Готово", "Done"), R.id.settings_close, v -> closeSettings());
+        addSetting(sheet, close);
+        scroll.addView(sheet, new ScrollView.LayoutParams(-1, -2));
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(dp(470), -2, Gravity.CENTER);
+        params.topMargin = dp(20); params.bottomMargin = dp(20);
+        settingsLayer.addView(scroll, params);
+        root.addView(settingsLayer, new FrameLayout.LayoutParams(-1, -1));
+        theme.requestFocus();
+    }
+
+    private void addSetting(LinearLayout parent, Button button) {
+        button.setTextSize(19); button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        button.setPadding(dp(16), 0, dp(16), 0);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(49));
+        params.topMargin = dp(7); parent.addView(button, params);
+    }
+
+    private void refreshSettings(int focusId) {
+        closeSettings(); openSettings(); View focus = findViewById(focusId);
+        if (focus != null) focus.requestFocus();
+        refreshProtectionStatus();
+    }
+
+    private void reloadAfterPolicyChange() {
+        if (!homeVisible && browser != null) {
+            // Reload removes any earlier cosmetic stylesheet and applies the new
+            // policy to fresh requests; toggling does not silently retain hiding.
+            browser.reload();
+        }
+        refreshProtectionStatus();
+    }
+
+    private void closeSettings() {
+        if (!settingsVisible) return;
+        settingsVisible = false; root.removeView(settingsLayer); settingsLayer = null;
+        shell.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        if (settingsReturnFocus != null && settingsReturnFocus.isAttachedToWindow()) settingsReturnFocus.requestFocus();
+        else settingsButton.requestFocus();
+        settingsReturnFocus = null;
+        if (pointer != null) pointer.setVisibility(pointerMode && !homeVisible && browser.hasFocus() ? View.VISIBLE : View.GONE);
+    }
+
+    private void toggleTheme() {
+        dark = !dark; preferences.edit().putBoolean("dark", dark).apply(); updateColors();
+        root.setBackgroundColor(bg); toolbar.setBackgroundColor(bg); home.setBackgroundColor(bg);
+        restyle(shell);
+        if (browser != null) browser.setBackgroundColor(bg);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+        refreshSettings(R.id.theme_toggle);
+    }
+
+    private void restyle(View view) {
+        if (view instanceof Button) {
+            Button button = (Button) view; button.setTextColor(button.hasFocus() ? accentText : text);
+            button.setBackground(buttonBackground());
+        } else if (view instanceof TextView) {
+            ((TextView) view).setTextColor(view.getId() == R.id.home_title ? text : secondary);
+        }
+        if (view instanceof MouseMark) view.invalidate();
+        if (view instanceof ViewGroup && !(view instanceof WebView)) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) restyle(group.getChildAt(i));
+        }
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        if (code == KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) onBackPressed();
+            return true;
+        }
+        if (keyboardVisible && event.getAction() == KeyEvent.ACTION_DOWN) {
+            // Physical keyboards work without requiring an Android IME. Keep
+            // native D-pad controls and Enter independent of text entry.
+            if (code == KeyEvent.KEYCODE_DEL) { deleteText(); return true; }
+            if (code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) { submitSearch(); return true; }
+            if (!event.isCtrlPressed() && !event.isAltPressed()) {
+                int character = event.getUnicodeChar();
+                if (character >= 32 && !Character.isISOControl(character)) {
+                    insertText(new String(Character.toChars(character))); return true;
+                }
+            }
+        }
+        if (fullscreenView != null) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                    || code == KeyEvent.KEYCODE_MEDIA_PLAY || code == KeyEvent.KEYCODE_MEDIA_PAUSE)) {
+                mediaAction(code); return true;
+            }
+            return super.dispatchKeyEvent(event);
+        }
+        if (!keyboardVisible && !settingsVisible && !homeVisible && browser != null) {
+            if (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || code == KeyEvent.KEYCODE_MEDIA_PLAY || code == KeyEvent.KEYCODE_MEDIA_PAUSE) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN) mediaAction(code); return true;
+            }
+            if (code == KeyEvent.KEYCODE_SEARCH && event.getAction() == KeyEvent.ACTION_DOWN) { openKeyboard(documentUrl); return true; }
+            if (pointerMode && browser.hasFocus()) {
+                if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+                        || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    if (event.getAction() == KeyEvent.ACTION_DOWN) pointer.move(code, event.getRepeatCount());
+                    return true;
+                }
+                if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                    if (event.getAction() == KeyEvent.ACTION_UP) pointer.click();
+                    return true;
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void mediaAction(int keyCode) {
+        if (browser == null) return;
+        String action = keyCode == KeyEvent.KEYCODE_MEDIA_PLAY ? "v.play().catch(()=>{})"
+                : keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE ? "v.pause()" : "v.paused?v.play().catch(()=>{}):v.pause()";
+        browser.evaluateJavascript("(()=>{const v=[...document.querySelectorAll('video,audio')].find(v=>!v.paused)||document.querySelector('video,audio');if(v){" + action + "}})()", null);
+    }
+
+    @Override public void onBackPressed() {
+        if (fullscreenView != null) { hideFullscreen(); return; }
+        if (keyboardVisible) { closeKeyboard(); return; }
+        if (settingsVisible) { closeSettings(); return; }
+        if (!homeVisible && browser != null) {
+            if (browser.hasFocus() || pointerMode) { leaveBrowserForToolbar(); return; }
+            if (browser.canGoBack()) {
+                documentUrl = "";
+                browser.goBack(); pointerMode = true; pointer.setVisibility(View.VISIBLE); browser.requestFocus();
+                refreshProtectionStatus(); return;
+            }
+            showHome(); return;
+        }
+        finish();
+    }
+
+    private String intentUrl(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction()) || intent.getData() == null) return null;
+        try { return SearchInput.requireWebUrl(intent.getData().toString()); }
+        catch (IllegalArgumentException invalid) { return null; }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent); setIntent(intent);
+        String url = intentUrl(intent);
+        if (url != null) { if (filters == null || browser == null) pendingUrl = url; else navigate(url); }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out); out.putBoolean("home", homeVisible);
+        if (browser != null && !homeVisible) { Bundle state = new Bundle(); browser.saveState(state); out.putBundle("web", state); }
+    }
+
+    @Override protected void onPause() {
+        if (browser != null) { browser.onPause(); CookieManager.getInstance().flush(); }
+        super.onPause();
+    }
+
+    @Override protected void onResume() {
+        super.onResume(); hideSystemBars(); if (browser != null && !homeVisible) browser.onResume();
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused); if (focused) hideSystemBars();
+    }
+
+    @Override public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration); hideSystemBars();
+    }
+
+    @Override protected void onDestroy() {
+        destroyed = true; filterLoader.shutdownNow();
+        if (fullscreenView != null) hideFullscreen();
+        if (browser != null) { content.removeView(browser); browser.destroy(); browser = null; }
+        super.onDestroy();
+    }
+
+    private void hideSystemBars() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        }
+    }
+
+    private Button button(String title, int id, View.OnClickListener listener) {
+        Button button = new Button(this);
+        button.setId(id); button.setText(title); button.setAllCaps(false);
+        button.setTextSize(19); button.setTextColor(text); button.setSingleLine(true);
+        button.setEllipsize(TextUtils.TruncateAt.END);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(8), 0, dp(8), 0);
+        button.setMinWidth(0); button.setMinimumWidth(0); button.setMinHeight(0); button.setMinimumHeight(0);
+        button.setFocusable(true); button.setFocusableInTouchMode(true);
+        button.setBackground(buttonBackground());
+        button.setOnFocusChangeListener((view, focused) -> {
+            button.setTextColor(focused ? accentText : text);
+            button.setElevation(focused ? dp(5) : 0);
+        });
+        button.setOnClickListener(listener);
+        return button;
+    }
+
+    private StateListDrawable buttonBackground() {
+        StateListDrawable drawable = new StateListDrawable();
+        drawable.addState(new int[]{android.R.attr.state_focused}, rounded(accent, accent, 2));
+        drawable.addState(new int[]{android.R.attr.state_pressed}, rounded(accent, accent, 2));
+        drawable.addState(new int[]{-android.R.attr.state_enabled}, rounded(panel, panel, 1));
+        drawable.addState(new int[]{}, rounded(panel, border, 1));
+        return drawable;
+    }
+
+    private GradientDrawable rounded(int fill, int stroke, int width) {
+        GradientDrawable shape = new GradientDrawable(); shape.setColor(fill);
+        shape.setCornerRadius(dp(12)); shape.setStroke(dp(width), stroke); return shape;
+    }
+
+    private TextView label(String value, float size, int color) {
+        TextView label = new TextView(this); label.setText(value); label.setTextSize(size); label.setTextColor(color);
+        label.setIncludeFontPadding(false); return label;
+    }
+
+    private LinearLayout.LayoutParams cell(int width, int height) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(width, height);
+        params.leftMargin = dp(3); params.rightMargin = dp(3); return params;
+    }
+
+    private void toast(String message) { Toast.makeText(this, message, Toast.LENGTH_LONG).show(); }
+
+    /**
+     * Physical air-mouse remotes expose real Android mouse motion. Absolute
+     * events continue through the system WebView unchanged; the overlay merely
+     * follows them. Capture is used only for devices exposing relative motion.
+     */
+    private final class RemoteWebView extends WebView {
+        private long relativeDownTime;
+        RemoteWebView(android.content.Context context) { super(context); }
+
+        private void followPointer(MotionEvent event) {
+            if (pointerMode && pointer != null && !keyboardVisible && !settingsVisible
+                    && (event.isFromSource(InputDevice.SOURCE_MOUSE)
+                    || event.isFromSource(InputDevice.SOURCE_STYLUS)
+                    || event.isFromSource(InputDevice.SOURCE_TOUCHPAD))) {
+                pointer.absolute(event.getX(), event.getY());
+            }
+        }
+
+        @Override public boolean onHoverEvent(MotionEvent event) {
+            followPointer(event);
+            return super.onHoverEvent(event);
+        }
+
+        @Override public boolean onGenericMotionEvent(MotionEvent event) {
+            if (event.isFromSource(InputDevice.SOURCE_MOUSE_RELATIVE)) return handleRelativeMotion(event);
+            followPointer(event);
+            // Native WebView handles real mouse wheels, hover and buttons.
+            return super.onGenericMotionEvent(event);
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            followPointer(event);
+            return super.onTouchEvent(event);
+        }
+
+        @Override public boolean onCapturedPointerEvent(MotionEvent event) {
+            return handleRelativeMotion(event);
+        }
+
+        private boolean handleRelativeMotion(MotionEvent event) {
+            if (!pointerMode || pointer == null || homeVisible || keyboardVisible || settingsVisible) return false;
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_HOVER_MOVE) {
+                // Relative samples are deltas, not accumulated positions. A
+                // batched event must preserve every sample, including drags.
+                for (int sample = 0; sample <= event.getHistorySize(); sample++) {
+                    boolean current = sample == event.getHistorySize();
+                    float dx = current ? event.getAxisValue(MotionEvent.AXIS_RELATIVE_X)
+                            : event.getHistoricalAxisValue(MotionEvent.AXIS_RELATIVE_X, sample);
+                    float dy = current ? event.getAxisValue(MotionEvent.AXIS_RELATIVE_Y)
+                            : event.getHistoricalAxisValue(MotionEvent.AXIS_RELATIVE_Y, sample);
+                    // Android capture also supplies the relative deltas in X/Y.
+                    if (dx == 0 && dy == 0) {
+                        dx = current ? event.getX() : event.getHistoricalX(sample);
+                        dy = current ? event.getY() : event.getHistoricalY(sample);
+                    }
+                    pointer.relative(dx, dy);
+                    if (relativeDownTime != 0) relativeTouch(MotionEvent.ACTION_MOVE);
+                }
+                return true;
+            }
+            if (action == MotionEvent.ACTION_SCROLL) {
+                scrollBy(Math.round(-event.getAxisValue(MotionEvent.AXIS_HSCROLL) * dp(60)),
+                        Math.round(-event.getAxisValue(MotionEvent.AXIS_VSCROLL) * dp(60)));
+                return true;
+            }
+            boolean primary = event.getActionButton() == MotionEvent.BUTTON_PRIMARY
+                    || (event.getButtonState() & MotionEvent.BUTTON_PRIMARY) != 0;
+            if ((action == MotionEvent.ACTION_BUTTON_PRESS && primary) || action == MotionEvent.ACTION_DOWN) {
+                if (relativeDownTime == 0) { relativeDownTime = SystemClock.uptimeMillis(); relativeTouch(MotionEvent.ACTION_DOWN); }
+                return true;
+            }
+            if ((action == MotionEvent.ACTION_BUTTON_RELEASE && event.getActionButton() == MotionEvent.BUTTON_PRIMARY)
+                    || action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                if (relativeDownTime != 0) {
+                    relativeTouch(action == MotionEvent.ACTION_CANCEL ? MotionEvent.ACTION_CANCEL : MotionEvent.ACTION_UP);
+                    relativeDownTime = 0;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        private void relativeTouch(int action) {
+            MotionEvent touch = MotionEvent.obtain(relativeDownTime, SystemClock.uptimeMillis(), action, pointer.x, pointer.y, 0);
+            super.onTouchEvent(touch); touch.recycle();
+        }
+
+        @Override public void onPointerCaptureChange(boolean captured) {
+            super.onPointerCaptureChange(captured);
+            if (!captured && relativeDownTime != 0) { relativeTouch(MotionEvent.ACTION_CANCEL); relativeDownTime = 0; }
+        }
+    }
+
+    /** No page JavaScript is used to invent clicks; events use WebView hit-testing. */
+    private final class Pointer extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float x, y;
+        Pointer(android.content.Context context) { super(context); setClickable(false); setFocusable(false); }
+        void center() { x = getWidth() / 2f; y = getHeight() / 2f; invalidate(); }
+        void absolute(float nextX, float nextY) {
+            x = Math.max(0, Math.min(getWidth(), nextX));
+            y = Math.max(0, Math.min(getHeight(), nextY));
+            setVisibility(View.VISIBLE); invalidate();
+        }
+        void relative(float dx, float dy) { absolute(x + dx, y + dy); }
+        void move(int key, int repeats) {
+            float step = dp(repeats > 12 ? 30 : repeats > 4 ? 18 : 10);
+            float edge = dp(24), bottom = getHeight() - edge;
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT) x -= step;
+            if (key == KeyEvent.KEYCODE_DPAD_RIGHT) x += step;
+            if (key == KeyEvent.KEYCODE_DPAD_UP) {
+                if (y <= edge + 1) browser.scrollBy(0, -dp(repeats > 4 ? 120 : 70)); else y -= step;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (y >= bottom - 1) browser.scrollBy(0, dp(repeats > 4 ? 120 : 70)); else y += step;
+            }
+            x = Math.max(dp(8), Math.min(getWidth() - dp(8), x));
+            y = Math.max(edge, Math.min(bottom, y));
+            setVisibility(View.VISIBLE); invalidate();
+        }
+        void click() {
+            long now = SystemClock.uptimeMillis();
+            MotionEvent down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0);
+            MotionEvent up = MotionEvent.obtain(now, now + 40, MotionEvent.ACTION_UP, x, y, 0);
+            browser.dispatchTouchEvent(down); browser.dispatchTouchEvent(up);
+            down.recycle(); up.recycle(); browser.requestFocus();
+        }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas); float r = dp(9);
+            paint.setStyle(Paint.Style.FILL); paint.setColor(0x35FF493E); canvas.drawCircle(x, y, r + dp(7), paint);
+            paint.setColor(0x75FF493E); canvas.drawCircle(x, y, r + dp(2), paint);
+            paint.setColor(Color.parseColor("#FF493E")); canvas.drawCircle(x, y, dp(5), paint);
+            paint.setColor(Color.WHITE); canvas.drawCircle(x, y, dp(2), paint);
+        }
+    }
+
+    /** Exact 19×17 pixel geometry from desktop/mouse/mouse-head.json. */
+    private final class MouseMark extends View {
+        private final Paint paint = new Paint();
+        private final String[] pixels = {"0011100000000011100", "0111110000000111110", "1111111000001111111",
+            "1111111000001111111", "1111111000001111111", "0111110000000111110", "0011100000000011100",
+            "0000100110110010000", "0010100110110010100", "0001100000000011000", "1010110000000110101",
+            "0001010000000101000", "0010001000001100100", "0100001000011000010", "0000011100110000000",
+            "0000011111100000000", "0000011100000000000"};
+        MouseMark(android.content.Context context) { super(context); }
+        @Override protected void onDraw(Canvas canvas) {
+            paint.setColor(text); float unit = Math.min(getWidth() / 19f, getHeight() / 17f);
+            float left = (getWidth() - unit * 19) / 2, top = (getHeight() - unit * 17) / 2;
+            for (int y = 0; y < 17; y++) for (int x = 0; x < 19; x++) if (pixels[y].charAt(x) == '1') {
+                canvas.drawRect(left + x * unit, top + y * unit, left + (x + 1) * unit, top + (y + 1) * unit, paint);
+            }
+        }
+    }
+}
