@@ -102,6 +102,10 @@
     windows: { suffix: 'Windows-x64.exe', key: 'windows', label: 'Windows' },
     linux: { suffix: 'Linux-x64.AppImage', key: 'linux', label: 'Linux' }
   };
+  const optionalDownloads = {
+    android: { prefix: 'Mouse-Home-', selector: '[data-home-download="android"]', versionSelector: '[data-home-version]' },
+    androidTv: { prefix: 'Mouse-TV-', selector: '[data-tv-download="androidTv"]', versionSelector: '[data-tv-version]' }
+  };
   const versionParts = (value) => {
     if (typeof value !== 'string' || !/^\d+\.\d+\.\d+$/.test(value)) return null;
     const parts = value.split('.').map(Number);
@@ -128,14 +132,15 @@
     const newest = files.reduce((latest, item) => compareVersions(item.version, latest) > 0 ? item.version : latest, files[0].version);
     if (value.version !== newest) return null;
     const result = { schema: 1, version: newest, files };
-    if (Object.prototype.hasOwnProperty.call(value, 'android')) {
-      const item = value.android;
-      if (!item || item.platform !== 'android' || !versionParts(item.version)) return null;
-      const filename = 'Mouse-Home-' + item.version + '-Android.apk';
+    for (const [platform, info] of Object.entries(optionalDownloads)) {
+      if (!Object.prototype.hasOwnProperty.call(value, platform)) continue;
+      const item = value[platform];
+      if (!item || item.platform !== platform || !versionParts(item.version)) return null;
+      const filename = info.prefix + item.version + '-Android.apk';
       if (item.filename !== filename || item.url !== '/downloads/' + filename ||
           !Number.isSafeInteger(item.size) || item.size <= 0 || item.size > 512 * 1024 * 1024 ||
           typeof item.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(item.sha256)) return null;
-      result.android = { platform: 'android', version: item.version, filename,
+      result[platform] = { platform, version: item.version, filename,
         url: item.url, size: item.size, sha256: item.sha256 };
     }
     return result;
@@ -158,13 +163,16 @@
       const base = text(info.key + 'MetaBase');
       if (meta && base) meta.textContent = base + (shared ? '' : ' · ' + item.version);
     }
-    const home = currentDownloads.android;
-    const homeAnchor = document.querySelector('[data-home-download="android"]');
-    if (home && homeAnchor) {
-      homeAnchor.setAttribute('href', home.url);
-      homeAnchor.setAttribute('download', home.filename);
-      const version = document.querySelector('[data-home-version]');
-      if (version) version.textContent = 'v' + home.version;
+    for (const [platform, info] of Object.entries(optionalDownloads)) {
+      const item = currentDownloads[platform];
+      const anchor = document.querySelector(info.selector);
+      if (!item || !anchor) continue;
+      anchor.setAttribute('href', item.url);
+      anchor.setAttribute('download', item.filename);
+      const version = document.querySelector(info.versionSelector);
+      if (version) version.textContent = 'v' + item.version;
+      const aria = anchor.getAttribute('data-tv-aria-template');
+      if (aria && aria.includes('{version}')) anchor.setAttribute('aria-label', aria.replace('{version}', item.version));
     }
     const footer = document.querySelector('[data-i18n="releaseLabel"]');
     if (footer) {
@@ -186,12 +194,13 @@
         // Old responses and changed bytes under an immutable version never replace a working link.
         if (order < 0 || (order === 0 && (item.filename !== previous.filename || item.size !== previous.size || item.sha256 !== previous.sha256))) return false;
       }
-      if (currentDownloads.android) {
-        const previous = currentDownloads.android;
-        if (!next.android) next.android = previous;
+      for (const platform of Object.keys(optionalDownloads)) {
+        const previous = currentDownloads[platform];
+        if (!previous) continue;
+        if (!next[platform]) next[platform] = previous;
         else {
-          const order = compareVersions(next.android.version, previous.version);
-          if (order < 0 || (order === 0 && (next.android.sha256 !== previous.sha256 || next.android.size !== previous.size))) return false;
+          const order = compareVersions(next[platform].version, previous.version);
+          if (order < 0 || (order === 0 && (next[platform].sha256 !== previous.sha256 || next[platform].size !== previous.size))) return false;
         }
       }
     }
@@ -305,7 +314,7 @@
     // Failure is bounded: the already verified direct anchor remains usable.
     const replaying = new WeakSet();
     const waiting = new WeakSet();
-    document.querySelectorAll('.download[data-platform], .download[data-home-download="android"]').forEach((anchor) => {
+    document.querySelectorAll('.download[data-platform], .download[data-home-download="android"], .download[data-tv-download="androidTv"]').forEach((anchor) => {
       anchor.addEventListener('click', async (event) => {
         if (replaying.has(anchor) || event.defaultPrevented || (event.button != null && event.button !== 0) ||
             event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
