@@ -15,7 +15,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import black.mouse.home.model.HomeUrls
-import black.mouse.home.port.PortBrowserAccess
+import black.mouse.home.port.HomeLayoutPortProbe
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -216,7 +216,7 @@ class HomeLayoutNativeTest {
             assertEquals("Home overview must preserve all stored URLs and window identities", beforeHome, windows())
             assertSame("Home overview must preserve the real Gecko session", session, onMain { activity.controller.activeSession })
             eventually("Home overview must revoke the ordinary browser presentation grant") {
-                onMain { activity.visibleSharedBrowser() == null && PortBrowserAccess.snapshot() == null }
+                onMain { activity.visibleSharedBrowser() == null && !HomeLayoutPortProbe.presentationAvailable() }
             }
             click("home_grid_window_${window.id}")
             assertTrue("Reopening the tile must restore the live, unsent form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))

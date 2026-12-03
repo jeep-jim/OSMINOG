@@ -49,3 +49,9 @@ The bundled Android55 Flash runtime still had its original correct bytes, but De
 `tools/home57-flash-bundle.cjs` now derives the same Android55 bytes from the current source through exact-once presentation replacements, then requires each of the six outputs to match its pinned published55 SHA-256. Provenance records the true current source hash, resulting Android hash and exact transformations. `--check` writes nothing. All six runtime assets were independently compared to exact published Android source `6ebc2150562538ef6c60ed49a01ba13c432ef3e0`; they remain unchanged. The original provenance/bridge test stays enabled and passed4/4 locally. The new derivation refused 21 tested mutations/missing/duplicate/unknown inputs.
 
 The next source also separates the native window-ID and URL retention assertions so an ordinary asynchronous title update cannot falsely fail the Home round trip. No profile/navigation assertion is removed.
+
+### Second source attempt: Android-test package boundary
+
+Source `75e50511e5ffa86b12f42f20e967c7f38b180ac0`, run [47023851526/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47023851526), build job143971855880 passed the167 common tests, compiled the actual debug app and ran its unit tests. Compilation of the new instrumentation test then failed because `PortBrowserAccess.snapshot()` is deliberately package-private. Native tests and publication did not run.
+
+The test now reads that Boolean condition through an **androidTest-only**, same-package `HomeLayoutPortProbe`. The production visibility boundary stays unchanged; the assertion still requires both the browser-sharing view and Port grant to be absent on Home. Test count and evidence schema stay the same. This correction requires a new exact-source build.
