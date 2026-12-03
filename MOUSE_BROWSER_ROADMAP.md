@@ -32,7 +32,7 @@ Flash: явные grants, encrypted signaling, STUN/directRTC без TURN/file r
 
 [Android TV1](docs/desktop/2026-12-03-mouse-tv.md): `black.mouse.tv`1.0.0, Android8+, source7b6d5cb4, native/signed5/5, release/feed/site PASS; publisher upload FAIL сохранён, reconciliation SUCCESS.
 
-[VIDAA отменена владельцем](docs/desktop/2026-12-03-mouse-tv-vidaa.md). На сайте оставить только прямую Android TV-загрузку; обращения в Store и CSP-правка отменены. Передача с телефона — в другом чате.
+[VIDAA удалена](docs/desktop/2026-12-03-mouse-tv-vidaa.md): sourceb432c305/run47133843796 PASS, старые URL404. TV — прямой Android APK. Store/CSP отменены; телефон→ТВ — другой чат.
 
 ## Следующие задачи — PENDING, после58
 
