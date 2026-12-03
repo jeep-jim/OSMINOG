@@ -26,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -40,6 +41,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -51,6 +54,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -162,6 +166,12 @@ import kotlinx.coroutines.isActive
 @Composable internal fun HomeOverview(activity: MainActivity, onAdd: () -> Unit, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
     val gridState = rememberLazyGridState()
+    val itemViewConfiguration = LocalViewConfiguration.current
+    val viewportViewConfiguration = remember(itemViewConfiguration) {
+        object : ViewConfiguration by itemViewConfiguration {
+            override val minimumTouchTargetSize = DpSize.Zero
+        }
+    }
     val host = LocalView.current
     LaunchedEffect(gridState, host) {
         var announcedPosition: Pair<Int, Int>? = null
@@ -197,23 +207,29 @@ import kotlinx.coroutines.isActive
         val gap = 10.dp
         val tileWidth = (maxWidth - gap * 2) / 3
         val tileHeight = ((maxHeight - gap * 3) / 4).coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * 1.50f)
-        LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState, modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
-            items(slots, key = { index -> if (index == 0) "add" else windows.getOrNull(index - 1)?.id ?: "empty_$index" }) { index ->
-                val window = windows.getOrNull(index - 1)
-                Box(Modifier.fillMaxWidth().height(tileHeight).testTag("home_grid_slot_$index")) {
-                    if (window != null) HomeWindowTile(activity, window,
-                        onClick = { focus.clearFocus(); c.select(window.id) }, onLongClick = { open(HomePanel.WINDOWS) })
-                    else {
-                        val first = index == 0
-                        val shape = RoundedCornerShape(24.dp)
-                        Box(Modifier.fillMaxSize().clip(shape).background(if (first) add else empty)
-                            .then(if (first) Modifier.border(.7.dp, Brush.linearGradient(listOf(edge, edge.copy(alpha = .03f), edge.copy(alpha = .1f))), shape) else Modifier)
-                            .testTag(if (first) "home_grid_add" else "home_grid_empty_$index")
-                            .semantics { contentDescription = s.text("Новое окно", "New window") }
-                            .combinedClickable(role = Role.Button, enabled = s.windows.size < 1000, onClick = onAdd),
-                            contentAlignment = Alignment.Center) {
-                            if (first) Icon(painterResource(R.drawable.home_add_window), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Only the scroll viewport clamps expanded touch bounds at its physical edge.
+        // Every item restores the owner's configuration and its normal touch targets.
+        CompositionLocalProvider(LocalViewConfiguration provides viewportViewConfiguration) {
+            LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState, modifier = Modifier.fillMaxSize().clipToBounds(),
+                horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
+                items(slots, key = { index -> if (index == 0) "add" else windows.getOrNull(index - 1)?.id ?: "empty_$index" }) { index ->
+                    CompositionLocalProvider(LocalViewConfiguration provides itemViewConfiguration) {
+                        val window = windows.getOrNull(index - 1)
+                        Box(Modifier.fillMaxWidth().height(tileHeight).testTag("home_grid_slot_$index")) {
+                            if (window != null) HomeWindowTile(activity, window,
+                                onClick = { focus.clearFocus(); c.select(window.id) }, onLongClick = { open(HomePanel.WINDOWS) })
+                            else {
+                                val first = index == 0
+                                val shape = RoundedCornerShape(24.dp)
+                                Box(Modifier.fillMaxSize().clip(shape).background(if (first) add else empty)
+                                    .then(if (first) Modifier.border(.7.dp, Brush.linearGradient(listOf(edge, edge.copy(alpha = .03f), edge.copy(alpha = .1f))), shape) else Modifier)
+                                    .testTag(if (first) "home_grid_add" else "home_grid_empty_$index")
+                                    .semantics { contentDescription = s.text("Новое окно", "New window") }
+                                    .combinedClickable(role = Role.Button, enabled = s.windows.size < 1000, onClick = onAdd),
+                                    contentAlignment = Alignment.Center) {
+                                    if (first) Icon(painterResource(R.drawable.home_add_window), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
                         }
                     }
                 }

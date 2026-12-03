@@ -17,6 +17,7 @@ PACKAGE = 'black.mouse.home.debug'
 INSTALLERS = {'com.android.packageinstaller', 'com.google.android.packageinstaller',
               'com.android.permissioncontroller', 'com.google.android.permissioncontroller'}
 ACTIVITY_READBACK_TIMEOUTS = {
+    'update-menu-button': 60,
     'update-restored-home': 60,
     'update-unknown-sources-before': 60,
     'update-install-return-ready': 60,
@@ -346,7 +347,11 @@ def verify_update(output, apks, command):
         # use only the real native Settings controls for the remaining actions.
         command('adb', 'shell', 'am', 'start', '-W', '-n', PACKAGE + '/black.mouse.home.MainActivity')
         assert pid() == process_before
-        click(wait_for('update-menu-button', lambda root: home_action(root, 'home_menu')))
+        # Android57 Source5 returned a null accessibility root on this first
+        # post-instrumentation read; its later fresh snapshot exposed Home.
+        # Keep the same process and 60s budget, retrying only fresh hierarchy reads.
+        click(wait_for('update-menu-button', lambda root: home_action(root, 'home_menu'),
+                       timeout=60, recover_transition=True))
         click(wait_for('update-settings-button', lambda root: home_action(root, 'home_settings')))
         click(scroll_action('update_install', 'update-install-ready'))
         # Source11 observed a null accessibility root while the first Install

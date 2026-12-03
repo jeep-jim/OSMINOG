@@ -144,16 +144,18 @@ class NativeHierarchyReadbackTests(unittest.TestCase):
                 patch.object(native.time, 'sleep', side_effect=lambda seconds: now.__setitem__(0, now[0] + seconds)):
             return native.fresh_hierarchy(command, Path(directory), 'owned', deadline, recover)
 
-    def test_activity_recovery_is_limited_to_four_boundaries_and_their_existing_budgets(self):
-        reviewed = {'update-restored-home': 60, 'update-unknown-sources-before': 60,
+    def test_activity_recovery_is_limited_to_five_boundaries_and_their_existing_budgets(self):
+        reviewed = {'update-menu-button': 60, 'update-restored-home': 60, 'update-unknown-sources-before': 60,
                     'update-install-return-ready': 60, 'update-system-confirmation': 90}
+        self.assertEqual(native.ACTIVITY_READBACK_TIMEOUTS, reviewed)
         with patch.object(native.time, 'monotonic', return_value=100):
             for name, timeout in reviewed.items():
                 self.assertEqual(native.readback_deadline(name, timeout, True), 100 + timeout)
                 for changed in (timeout - 1, timeout + 1):
                     with self.subTest(name=name, timeout=changed), self.assertRaisesRegex(AssertionError, 'Unreviewed'):
                         native.readback_deadline(name, changed, True)
-            for name in ('update-unknown-sources-after', 'update-install-ready', 'update-current-window', 'other'):
+            for name in ('update-settings-button', 'update-restored-menu-button', 'update-unknown-sources-after',
+                         'update-install-ready', 'update-current-window', 'other'):
                 with self.subTest(name=name), self.assertRaisesRegex(AssertionError, 'Unreviewed'):
                     native.readback_deadline(name, 60, True)
                 self.assertEqual(native.readback_deadline(name, 60, False), 160)
@@ -226,6 +228,54 @@ class NativeHierarchyReadbackTests(unittest.TestCase):
             self.assertEqual([row['retried'] for row in records], [True, False])
             self.assertEqual(records[0]['readOutput'], missing)
             self.assertEqual([cmd[2] for cmd in self.commands], ['rm', 'uiautomator', 'cat'] * 2)
+
+    def test_post_instrumentation_return_recovers_source5_null_root_then_reads_actual_home_menu(self):
+        # Android57 Source5 run47032094294: exact first readback failure and
+        # later final-window.xml. Replay host observations, not a new native run.
+        failure = 'ERROR: null root node returned by UiTestAutomationBridge.\n'
+        missing = 'cat: /sdcard/mouse57-update-window.xml: No such file or directory\n'
+        fixture = (Path(__file__).with_name('fixtures') / 'home57-update-post-prep-home-api35.xml').read_bytes()
+        self.assertEqual(hashlib.sha256(fixture).hexdigest(),
+                         '206a45c89e25afb8460e2cb67110a54ae4c66de3bb2285f787c09939065440ed')
+        home = fixture.decode('utf-8')
+        with tempfile.TemporaryDirectory() as directory:
+            raw, tree = self.observe(directory, [(0, failure), (1, missing),
+                                                  (0, 'UI hierchary dumped to: /sdcard/mouse57-update-window.xml\n'),
+                                                  (0, home)], recover=True, deadline=60)
+            self.assertEqual(raw, home)
+            menu = native.home_action(tree, 'home_menu')
+            self.assertIsNotNone(menu)
+            self.assertEqual(menu.get('bounds'), '[32,144][236,301]')
+            self.assertEqual(native.home_action(tree, 'home_address').get('focused'), 'false')
+            records = json.loads((Path(directory) / 'owned-readback.json').read_text())
+            self.assertEqual(records[0]['dumpOutput'], failure)
+            self.assertEqual(records[0]['readOutput'], missing)
+            self.assertEqual([row['retried'] for row in records], [True, False])
+            self.assertEqual([cmd[2] for cmd in self.commands], ['rm', 'uiautomator', 'cat'] * 2)
+
+    def test_post_instrumentation_retry_still_rejects_foreign_disabled_or_ambiguous_menu(self):
+        fixture = (Path(__file__).with_name('fixtures') / 'home57-update-post-prep-home-api35.xml').read_text()
+        variants = ({'package': 'other.app'}, {'enabled': 'false'}, {'resource-id': 'home_settings'},
+                    {'bounds': '[0,0][0,0]'}, 'duplicate')
+        for change in variants:
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as directory:
+                modified = ET.fromstring(fixture)
+                menu = native.home_action(modified, 'home_menu')
+                if change == 'duplicate':
+                    modified.append(copy.deepcopy(menu))
+                else:
+                    menu.attrib.update(change)
+                _, tree = self.observe(directory, [
+                    (0, 'ERROR: null root node returned by UiTestAutomationBridge.\n'),
+                    (1, 'cat: /sdcard/mouse57-update-window.xml: No such file or directory\n'),
+                    (0, 'UI hierarchy dumped'), (0, ET.tostring(modified, encoding='unicode'))],
+                    recover=True, deadline=60)
+                if change == 'duplicate':
+                    with self.assertRaisesRegex(AssertionError, 'Ambiguous Home action'):
+                        native.home_action(tree, 'home_menu')
+                else:
+                    self.assertIsNone(native.home_action(tree, 'home_menu'))
+                self.assertEqual([cmd[2] for cmd in self.commands], ['rm', 'uiautomator', 'cat'] * 2)
 
     def test_unscoped_read_and_other_errors_do_not_retry(self):
         cases = [(False, 0, '', 1, 'cat: /sdcard/mouse57-update-window.xml: No such file or directory'),

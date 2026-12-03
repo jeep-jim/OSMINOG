@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -34,7 +35,9 @@ import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 /** The owner's center layout, exercised through real Compose/Gecko/Android controls. */
@@ -94,6 +97,46 @@ class HomeLayoutNativeTest {
         device.waitForIdle(1000)
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
+    }
+    private fun awaitCommittedFrame() {
+        val committed = CountDownLatch(1)
+        val callback = Runnable { committed.countDown() }
+        val observer = onMain {
+            val decor = activity.window.decorView
+            check(android.os.Build.VERSION.SDK_INT >= 29 && decor.isAttachedToWindow && decor.isHardwareAccelerated)
+            decor.viewTreeObserver.also {
+                it.registerFrameCommitCallback(callback)
+                decor.postInvalidateOnAnimation()
+            }
+        }
+        val rendered = committed.await(5, TimeUnit.SECONDS)
+        if (!rendered) onMain { if (observer.isAlive) observer.unregisterFrameCommitCallback(callback) }
+        assertTrue("The actual foreground frame must commit before its device screenshot", rendered)
+    }
+    private fun assertGridTargetsInsideViewport() {
+        val grid = node("home_grid")
+        val scroll = grid.findObject(By.scrollable(true)) ?: grid.takeIf { it.isScrollable }
+            ?: error("The actual grid scroll viewport must be available")
+        val viewport = scroll.visibleBounds
+        val seen = mutableSetOf<String>()
+        fun inspect(native: AccessibilityNodeInfo) {
+            try {
+                val tag = native.viewIdResourceName?.substringAfterLast('/').orEmpty()
+                if (native.packageName?.toString() == context.packageName && native.isVisibleToUser &&
+                    tag.startsWith("home_grid_empty_")) {
+                    val bounds = Rect().also(native::getBoundsInScreen)
+                    assertTrue("$tag must remain an enabled native action", native.isEnabled && native.isClickable)
+                    // UiObject2.visibleBounds clips to scroll ancestors itself. Read the
+                    // platform node directly so an overflowing touch target cannot hide.
+                    assertTrue("$tag raw touch bounds must stay inside the scroll viewport",
+                        bounds.width() > 0 && bounds.height() > 0 && viewport.contains(bounds))
+                    seen.add(tag)
+                }
+                repeat(native.childCount) { index -> native.getChild(index)?.let(::inspect) }
+            } finally { native.recycle() }
+        }
+        inspect(requireNotNull(instrumentation.uiAutomation.rootInActiveWindow))
+        assertTrue("The viewport check must include the actual last visible action", "home_grid_empty_11" in seen)
     }
     private fun accessibilityDiagnostics(record: JSONObject): JSONObject {
         val manager = context.getSystemService(AccessibilityManager::class.java)
@@ -313,7 +356,15 @@ class HomeLayoutNativeTest {
             assertTrue("Returning from private mode must keep the ordinary form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
             capture("home57-preserved-form")
             click("home_burrow")
+            assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
+            assertTrue(device.wait(Until.hasObject(By.res("home_grid_window_${window.id}")), 15000))
+            assertTrue("The live page must leave the foreground before capturing its overview",
+                device.wait(Until.gone(By.clazz("android.widget.EditText").text(marker)), 15000))
+            awaitCommittedFrame()
             capture("home57-populated-grid")
+            assertFalse("The overview screenshot must not reuse the preceding live-page frame",
+                File(evidence, "home57-preserved-form.png").readBytes()
+                    .contentEquals(File(evidence, "home57-populated-grid.png").readBytes()))
             File(evidence, "home57-window-preservation.json").writeText(JSONObject()
                 .put("schema", "mouse-home57-window-preservation/v1").put("fixture", true).put("actualNativeUi", true)
                 .put("addWindowCreatedOne", true).put("sameGeckoSession", true).put("unsentFormPreserved", true)
@@ -356,7 +407,7 @@ class HomeLayoutNativeTest {
             assertEquals("The narrow launch must restore the same guest fixture", fixtureProfile, onMain { activity.home.profileKey })
             assertEquals("Changing device configuration must preserve the fixture windows", fixtureWindows, windows())
             if (!device.hasObject(By.res("home_grid"))) click("home_burrow")
-            val layout = referenceControls()
+            referenceControls()
             val completeSlotHeight = node("home_grid_slot_0").visibleBounds.height()
             fun lastFullyVisible(): Boolean {
                 val last = device.findObject(By.res("home_grid_slot_11"))?.visibleBounds ?: return false
@@ -376,6 +427,8 @@ class HomeLayoutNativeTest {
             }
             assertTrue("The twelfth slot must remain fully reachable on a narrow large-text phone", lastVisible)
             val lastSlotBounds = node("home_grid_slot_11").visibleBounds
+            val layout = referenceControls()
+            assertGridTargetsInsideViewport()
             capture("home57-narrow-large-text")
             val field = node("home_address")
             field.click()
