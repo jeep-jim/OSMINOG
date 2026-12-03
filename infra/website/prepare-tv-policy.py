@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Prepare a local Mouse VIDAA nginx candidate; never install or reload it.
 
-Accept only the known canonical HTTPS server policy from bootstrap.sh. Other
-server blocks are retained byte for byte. The candidate still needs an owner's
-review and validation against the complete effective nginx configuration.
+Accept only the known canonical HTTPS policy from bootstrap.sh, optionally with
+the exact download-metrics variant. Other server blocks are retained byte for
+byte. The candidate still needs review against the effective nginx configuration.
 """
 
 from __future__ import annotations
@@ -66,6 +66,38 @@ KNOWN_HTTPS_SERVER = r'''server {
     add_header Referrer-Policy no-referrer always;
     add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
 }'''
+
+# Reviewed constants from activate-download-stats.py. Keeping only its pure
+# configuration data here avoids loading the administrator-action module in
+# this candidate-only CLI. Tests compare with that module's actual render().
+METRICS_MARKER = '# Mouse download metrics v1'
+METRICS_PREFIX = '''# Mouse download metrics v1
+map $http_user_agent $mouse_download_browser {
+    default 0;
+    ~*(bot|crawl|spider|slurp|headless|phantom|selenium|playwright|puppeteer|curl|wget|python|httpclient|http-client|postman|insomnia|monitor|uptime|healthcheck|facebookexternalhit|facebookcatalog|preview|lighthouse|pagespeed) 0;
+    ~^Mozilla/ 1;
+}
+map $http_x_mouse_probe $mouse_download_probe {
+    "" 0;
+    default 1;
+}
+log_format mouse_download_metrics escape=json
+    '{"schema":1,"id":"$request_id","time":"$time_iso8601",'
+    '"method":"$request_method","uri":"$uri","status":$status,'
+    '"bytes":$body_bytes_sent,"range":"$http_range",'
+    '"browser":$mouse_download_browser,"probe":$mouse_download_probe}';
+
+'''
+METRICS_LOCATION = '''    location = /download-stats.js {
+        alias /var/www/mouse.black/metrics/download-stats.js;
+        default_type application/javascript;
+        add_header Cache-Control "no-store" always;
+        add_header X-Content-Type-Options nosniff always;
+    }
+'''
+METRICS_LOG_LINE = '        access_log /var/log/mouse-black-downloads/downloads.log mouse_download_metrics;\n'
+KNOWN_METRICS_SERVER = KNOWN_HTTPS_SERVER.replace('        alias ', METRICS_LOG_LINE + '        alias ', 1).replace(
+    '    location = /SHA256SUMS { return 404; }', METRICS_LOCATION + '    location = /SHA256SUMS { return 404; }', 1)
 
 
 class PolicyError(ValueError):
@@ -173,8 +205,18 @@ def prepare(source):
     else:
         clean = original
     roots = parse(clean)
+    known_server = KNOWN_HTTPS_SERVER
+    if METRICS_MARKER in clean:
+        expected_start = '# Managed by OSMINOG: mouse.black website\n' + METRICS_PREFIX
+        if not clean.startswith(expected_start) or clean.count(METRICS_MARKER) != 1:
+            raise PolicyError('Download-metrics prefix differs from the reviewed exact configuration.')
+        prefix_nodes = parse(METRICS_PREFIX)
+        if [signature(node) for node in roots[:len(prefix_nodes)]] != [signature(node) for node in prefix_nodes]:
+            raise PolicyError('Unknown directives in the download-metrics prefix.')
+        roots = roots[len(prefix_nodes):]
+        known_server = KNOWN_METRICS_SERVER
     if not roots or any(node[0] != ('server',) or node[1] is None for node in roots):
-        raise PolicyError('Expected a standalone server-block file without includes or inherited directives.')
+        raise PolicyError('Expected server blocks with only the reviewed optional metrics prefix; includes or inherited directives are not accepted.')
     candidates = []
     for server in roots:
         names = [node[0][1:] for node in server[1] if node[0][0] == 'server_name']
@@ -186,7 +228,7 @@ def prepare(source):
     if len(candidates) != 1:
         raise PolicyError('Expected exactly one canonical HTTPS mouse.black server.')
     target = candidates[0]
-    if signature(target) != signature(parse(KNOWN_HTTPS_SERVER)[0]):
+    if signature(target) != signature(parse(known_server)[0]):
         raise PolicyError('HTTPS server differs from the known policy; review its routes and inherited security headers.')
     general = [node for node in target[1] if node[0] == ('location', '/')]
     if len(general) != 1:

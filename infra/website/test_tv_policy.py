@@ -11,6 +11,8 @@ import unittest
 
 DIRECTORY = Path(__file__).resolve().parent
 POLICY = runpy.run_path(str(DIRECTORY / 'prepare-tv-policy.py'))
+# Loading under a non-main name does not call this module's administrator CLI.
+METRICS = runpy.run_path(str(DIRECTORY / 'activate-download-stats.py'), run_name='mouse_metrics_policy_fixture')
 prepare = POLICY['prepare']
 PolicyError = POLICY['PolicyError']
 BLOCK = POLICY['TV_LOCATION'].encode()
@@ -43,6 +45,39 @@ class TvPolicyTests(unittest.TestCase):
     def test_exact_own_policy_is_idempotent(self):
         candidate = prepare(bootstrap_https())
         self.assertEqual(prepare(candidate), candidate)
+
+    def test_reviewed_metrics_render_gains_only_tv_location_and_is_idempotent(self):
+        source = METRICS['render'](bootstrap_https().decode()).encode()
+        self.assertEqual(POLICY['METRICS_PREFIX'], METRICS['LOG_FORMAT'])
+        self.assertEqual(POLICY['METRICS_LOCATION'], METRICS['STATS_LOCATION'])
+        self.assertEqual(POLICY['METRICS_LOG_LINE'], METRICS['LOG_LINE'])
+        candidate = prepare(source)
+        insertion = source.index(ANCHOR)
+        self.assertEqual(candidate, source[:insertion] + BLOCK + source[insertion:])
+        self.assertEqual(candidate.replace(BLOCK, b'', 1), source)
+        self.assertEqual(prepare(candidate), candidate)
+        self.assertEqual(candidate.count(METRICS['LOG_FORMAT'].encode()), 1)
+        self.assertEqual(candidate.count(METRICS['STATS_LOCATION'].encode()), 1)
+        self.assertEqual(candidate.count(METRICS['LOG_LINE'].encode()), 1)
+
+    def test_unknown_partial_or_relocated_metrics_configuration_is_rejected(self):
+        source = METRICS['render'](bootstrap_https().decode()).encode()
+        prefix = METRICS['LOG_FORMAT'].encode()
+        stats = METRICS['STATS_LOCATION'].encode()
+        log = METRICS['LOG_LINE'].encode()
+        variants = [
+            source.replace(b'    default 0;', b'    default 1;', 1),
+            source.replace(prefix, prefix + b'map $http_host $unknown { default 1; }\n'),
+            source.replace(prefix, prefix + b'include /tmp/unknown-policy.conf;\n'),
+            source.replace(stats, b''), source.replace(log, b''), source.replace(prefix, b''),
+            source.replace(b'/metrics/download-stats.js;', b'/metrics/other.js;'),
+            source.replace(b'downloads.log mouse_download_metrics;', b'downloads.log combined;'),
+            source.replace(prefix, b'') + prefix,
+            source.replace(prefix, prefix + prefix),
+        ]
+        for index, item in enumerate(variants):
+            with self.subTest(variant=index), self.assertRaises(PolicyError):
+                prepare(item)
 
     def test_other_servers_comments_quotes_and_original_line_endings_are_preserved(self):
         other = b'''# Other host is outside this change: } {\nserver {\n listen 8443 ssl;\n server_name example.invalid;\n set $note "quoted { braces; # not a comment }";\n return 200 'a;{b}';\n}\n'''
