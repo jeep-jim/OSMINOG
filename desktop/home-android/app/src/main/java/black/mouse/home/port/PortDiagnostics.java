@@ -85,7 +85,7 @@ final class PortDiagnostics {
         }catch(PackageManager.NameNotFoundException|RuntimeException ignored){}
         UserManager users=context.getSystemService(UserManager.class);
         if(users!=null){
-            try{managed=users.isManagedProfile();}catch(RuntimeException ignored){}
+            if(Build.VERSION.SDK_INT>=30){try{managed=users.isManagedProfile();}catch(RuntimeException ignored){}}
             try{apps=users.hasUserRestriction(UserManager.DISALLOW_APPS_CONTROL);}catch(RuntimeException ignored){}
             try{debugging=users.hasUserRestriction(UserManager.DISALLOW_DEBUGGING_FEATURES);}catch(RuntimeException ignored){}
         }

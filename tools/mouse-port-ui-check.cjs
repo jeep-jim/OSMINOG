@@ -365,6 +365,9 @@ const server = http.createServer((req, res) => {
       assert.match(await page.locator('.port-control-status').textContent(),/Служба управления не подключена/);
       assert.match(await page.locator('.port-screen-status').textContent(),/ещё не передаётся/);
       assert.equal(await page.locator('.port-home-control-state').textContent(),'Нужно разрешить управление на телефоне');
+      assert.equal(await page.locator('.port-home-install').isVisible(),false);
+      assert.equal(await page.locator('.port-lan-action').textContent(),'Отключить');
+      assert.equal(await page.locator('.port-lan-action').getAttribute('data-running'),'true');
       assert.equal(await page.evaluate(()=>fixture.state.sessions.length),0);
       assert.equal(await page.locator('[data-port-action=home-enable]').isVisible(),false);
       await page.evaluate(value=>fixture.push({...fixture.state,lan:{...fixture.state.lan,control:{...value,consent:false}}}),ready);
@@ -372,6 +375,11 @@ const server = http.createServer((req, res) => {
       await page.evaluate(value=>fixture.push({...fixture.state,lan:{...fixture.state.lan,control:value}}),ready);
       assert.equal(await page.locator('.port-home-control').getAttribute('data-reason'),'screen-permission');
       assert.match(await page.locator('.port-control-status').textContent(),/получено/);
+      await page.evaluate(value=>fixture.push({...fixture.state,lan:{...fixture.state.lan,control:{...value,locked:true}}}),ready);
+      assert.equal(await page.locator('.port-home-control').getAttribute('data-reason'),'locked');
+      assert.match(await page.locator('.port-home-control-state').textContent(),/Разблокируйте/);
+      assert.match(await page.locator('.port-screen-status').textContent(),/Разблокируйте/);
+      await page.evaluate(value=>fixture.push({...fixture.state,lan:{...fixture.state.lan,control:value}}),ready);
       assert.equal(await callsOf('consent'),0); assert.equal(await callsOf('lan-input'),0);
       await screenshot('port58-independent-permissions-before-video.png');
       await record('port58-independent-permissions-before-first-frame',{captureIdAbsent:true,reasons:['accessibility','phone-consent','screen-permission'],noInputOrPermissionGrant:true});

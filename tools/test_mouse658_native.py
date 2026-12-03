@@ -6,7 +6,9 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import struct
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -218,6 +220,25 @@ class Mouse58Contracts(unittest.TestCase):
         self.assertIn("job.get('head_sha') == source", mac)
         self.assertIn('mouse658-native.py', mac)
         self.assertIn('mouse658-bind.py', mac)
+
+    def test_mac_workflow_uses_the_actual_strict_unit_selector_and_separate_build_test(self):
+        workflow = (ROOT / '.github/workflows/mouse-macos-port58.yml').read_text()
+        self.assertRegex(workflow, r'(?m)^\s+node --test mouse658-build\.test\.cjs$')
+        commands = [shlex.split(line.strip()) for line in workflow.splitlines() if line.strip().startswith('node ../tools/mouse-unit-tests.cjs ')]
+        self.assertEqual(len(commands), 1)
+        selected = []
+        for pattern in commands[0][2:]:
+            matches = sorted((ROOT / 'desktop').glob(pattern))
+            self.assertTrue(matches, pattern)
+            selected.extend(path.name for path in matches)
+        script = """const fs=require('node:fs'),assert=require('node:assert/strict'),D=require('../tools/mouse-unit-tests.cjs');
+const available=fs.readdirSync('.').filter(file=>/^mouse-.*\\.test\\.cjs$/.test(file)),requested=JSON.parse(process.argv[1]);
+const actual=D.selectFiles(available,requested);
+assert.throws(()=>D.selectFiles(available,[...requested,'mouse658-build.test.cjs']),/Unknown or repeated/);
+console.log(JSON.stringify(actual));"""
+        actual = subprocess.run(['node', '-e', script, json.dumps(selected)], cwd=ROOT / 'desktop', check=True,
+                                text=True, capture_output=True, timeout=15)
+        self.assertEqual(json.loads(actual.stdout), sorted(selected))
 
     def test_scrcpy_reader_still_requires_every_native_behavior_and_pinned_source(self):
         helper = load('mouse658-bind.py')

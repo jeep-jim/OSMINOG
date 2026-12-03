@@ -899,6 +899,7 @@
       const lan = state.lan, supported = !!lan, section = $('.port-wireless');
       section.hidden = false;
       const statusName = String(lan?.status || 'idle'), expires = Number(lan?.expiresAt || 0);
+      const peer = lan?.companion || {}, verify = peer.status === 'verify', waiting = peer.status === 'awaiting-phone', approved = peer.status === 'ready';
       const expired = statusName === 'expired' || expires > 0 && expires <= Date.now();
       const payload = !blocked() && dialog.open && method === 'android' && !expired && typeof lan?.qrPayload === 'string' && lan.qrPayload.length <= 4096 ? lan.qrPayload : '';
       const qr = $('.port-lan-qr');
@@ -918,18 +919,18 @@
       const active = !!lanKey || ['awaiting', 'connecting', 'verify', 'awaiting-phone'].includes(statusName);
       const currentPhone = state.sessions.find(info => isLan(info) && info.captureId);
       const setupPhone = currentPhone || (!windows && lan?.companion?.status === 'ready' && lan.control ? {adapter:'android-lan',phoneControl:lan.control} : null);
-      section.dataset.stage = currentPhone ? 'connected' : active ? 'invite' : 'idle';
+      const paired = !!currentPhone || !windows && approved;
+      section.dataset.stage = paired ? 'connected' : active ? 'invite' : 'idle';
       qr.hidden = !lanKey;
-      const action = $('.port-lan-action'); action.dataset.running = String(active || currentPhone);
-      action.textContent = lanBusy ? c().lanWorking : state.sessions.some(info => info.adapter === 'android-lan' && info.captureId) ? c().disconnect : active ? c().lanStop : c().lanStart;
+      const action = $('.port-lan-action'); action.dataset.running = String(!!(active || paired));
+      action.textContent = lanBusy ? c().lanWorking : paired ? c().disconnect : active ? c().lanStop : c().lanStart;
       action.disabled = lanBusy || busy || blocked() || !supported || lan?.available === false;
-      $('.port-lan-status').textContent = expired ? c().lanExpired : payload && !lanKey ? c().qrUnavailable : statusName === 'error' ? lan.message || c().connectionInterrupted : lanBusy ? c().lanWorking : !supported || lan?.available === false ? c().lanUnavailable : active ? c().lanWaiting : '';
-      $('.port-home-install').hidden = active || !!currentPhone;
-      $('.port-wireless-main').hidden = !active || !!currentPhone;
-      $('.port-lan-steps').hidden = !active || !!currentPhone;
-      $('.port-lan-limit').hidden = !active || !!currentPhone;
-      const peer = lan?.companion || {}, verify = peer.status === 'verify', waiting = peer.status === 'awaiting-phone';
-      const live=state.sessions.some(info=>isLan(info)&&info.status==='live'&&sessions.get(info.id)?.status==='live'), approved=peer.status==='ready';
+      $('.port-lan-status').textContent = paired ? '' : expired ? c().lanExpired : payload && !lanKey ? c().qrUnavailable : statusName === 'error' ? lan.message || c().connectionInterrupted : lanBusy ? c().lanWorking : !supported || lan?.available === false ? c().lanUnavailable : active ? c().lanWaiting : '';
+      $('.port-home-install').hidden = active || paired;
+      $('.port-wireless-main').hidden = !active || paired;
+      $('.port-lan-steps').hidden = !active || paired;
+      $('.port-lan-limit').hidden = !active || paired;
+      const live=state.sessions.some(info=>isLan(info)&&info.status==='live'&&sessions.get(info.id)?.status==='live');
       const controlled = currentPhone && !!controlledRecord(currentPhone.id, false);
       const step = controlled ? 3 : approved || currentPhone ? 2 : verify || waiting ? 1 : 0;
       const titles = [c().progressQR,c().progressCode,c().progressScreen];
@@ -941,7 +942,7 @@
       const controls = $('.port-home-control'); controls.hidden = !currentPhone && !approved;
       const help = setupPhone ? companionHelp(setupPhone) : {reason: windows ? 'screen-permission' : 'waiting',text: windows ? c().permissionPhoneScreen : c().permissionWaiting};
       controls.dataset.reason = help.reason;
-      $('.port-home-control-state').textContent = controlled ? c().interactive : currentPhone && phonePaused(currentPhone) ? c().pausedPhone : live ? c().homeViewOnly : !windows && ['accessibility','phone-consent'].includes(help.reason) ? c().permissionControl : !windows && help.reason === 'waiting' ? c().permissionWaiting : c().permissionPhoneScreen;
+      $('.port-home-control-state').textContent = controlled ? c().interactive : !windows && help.reason === 'locked' ? c().unlockPhone : currentPhone && phonePaused(currentPhone) ? c().pausedPhone : live ? c().homeViewOnly : !windows && ['accessibility','phone-consent'].includes(help.reason) ? c().permissionControl : !windows && help.reason === 'waiting' ? c().permissionWaiting : c().permissionPhoneScreen;
       $('.port-home-control-hint').textContent = help.text;
       if (!windows) {
         const control = setupPhone?.phoneControl;
