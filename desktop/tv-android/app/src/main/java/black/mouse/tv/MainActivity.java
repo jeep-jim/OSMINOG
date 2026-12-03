@@ -92,9 +92,9 @@ public final class MainActivity extends Activity {
             homeVisible = savedInstanceState.getBoolean("home", true);
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
-        hideSystemBars();
         updateColors();
         buildShell();
+        hideSystemBars();
         pendingUrl = intentUrl(getIntent());
         initializeFilters();
     }
@@ -890,7 +890,10 @@ public final class MainActivity extends Activity {
     private void hideSystemBars() {
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
-            WindowInsetsController controller = getWindow().getInsetsController();
+            // PhoneWindow.getInsetsController dereferences its decor on API31.
+            // getDecorView creates it; before attachment its controller may
+            // still be null, so onResume/window-focus repeat this operation.
+            WindowInsetsController controller = getWindow().getDecorView().getWindowInsetsController();
             if (controller != null) {
                 controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
                 controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
