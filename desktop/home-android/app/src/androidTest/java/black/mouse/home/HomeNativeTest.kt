@@ -279,7 +279,8 @@ class HomeNativeTest {
         val keptWindow = requireNotNull(resumedActivity()).home.current
         press("home_burrow")
         assertTrue("The top Home action must open the room grid", device.wait(Until.hasObject(By.res("home_grid")), 15000))
-        assertEquals("Opening Home must preserve the current page", keptWindow, requireNotNull(resumedActivity()).home.current)
+        assertEquals("Opening Home must preserve the selected window", keptWindow?.id, requireNotNull(resumedActivity()).home.current?.id)
+        assertEquals("Opening Home must preserve the current URL", keptWindow?.url, requireNotNull(resumedActivity()).home.current?.url)
         screenshot("03-top-home-grid")
         device.pressBack()
         newWindow()

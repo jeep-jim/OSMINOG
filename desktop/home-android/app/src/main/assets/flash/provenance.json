@@ -1,11 +1,44 @@
 {
   "schema": 1,
+  "generator": "tools/home57-flash-bundle.cjs",
+  "retainedBaseline": {
+    "repository": "jeep-jim/OSMINOG",
+    "commit": "6ebc2150562538ef6c60ed49a01ba13c432ef3e0",
+    "assetsPath": "desktop/home-android/app/src/main/assets/flash",
+    "scope": "The six shared Flash assets below are byte-identical to published Android55"
+  },
   "files": {
     "flash.js": {
       "source": "desktop/mouse/flash/flash.js",
-      "sha256": "7617c66c07697e902cfbd1b3ead41291cc606e670316bb535efcd88c9af863b3",
+      "sha256": "178454c95bb8ffb31beca73c2464ed5270ec9223d31ee7c2a867c2da988102f3",
       "packagedSha256": "71a3fe7dc4b0af1b869b7f39a8613a5c8c8a83b7589c5d8e435ed82a7d5ba6c3",
-      "adaptation": "SAF destination sentence only"
+      "adaptation": "SAF destination sentence and five retained Android Home status sentences only",
+      "replacements": [
+        {
+          "from": "Открыть файлы можно в «Загрузках».",
+          "to": "Открыть файлы можно в выбранной папке."
+        },
+        {
+          "from": "this.status(home?(this.accountBound?'Подтвердите сеанс показа':'Сверьте код и подтвердите сеанс показа'):",
+          "to": "this.status(home?(this.accountBound?'Подтвердите сеанс показа Дома':'Сверьте код и подтвердите сеанс показа'):"
+        },
+        {
+          "from": "this.status('Соединение готово. Показ включается отдельно у каждого.');",
+          "to": "this.status('Соединение готово. Каждый сам включает показ своего Дома.');"
+        },
+        {
+          "from": "this.status(event.local?'Ждём согласия собеседника':'Подтвердите сеанс показа');",
+          "to": "this.status(event.local?'Ждём согласия собеседника':'Подтвердите сеанс показа Дома');"
+        },
+        {
+          "from": "else clearPreview('local','Вернись к текущему столу');",
+          "to": "else clearPreview('local','Открой сайт в своём Доме');"
+        },
+        {
+          "from": "if(event.type==='local-paused')clearPreview('local','Показ на паузе: вернись к столу');",
+          "to": "if(event.type==='local-paused')clearPreview('local','Показ на паузе: открой сайт в Доме');"
+        }
+      ]
     },
     "transfer.js": {
       "source": "desktop/mouse/flash/transfer.js",
@@ -17,7 +50,15 @@
     },
     "home-share.css": {
       "source": "desktop/mouse/flash/home-share.css",
-      "sha256": "b320d8ef0432fa59f9dfd1fad17de6e6647cae95730969a4c9ca3ac3817266d6"
+      "sha256": "4fb857a54bafa1b4a6ad7db81ff8ec23e0b2ce5ca9268343750e9b54e4b0d017",
+      "packagedSha256": "b320d8ef0432fa59f9dfd1fad17de6e6647cae95730969a4c9ca3ac3817266d6",
+      "adaptation": "Retained Android55 mobile mode-row CSS only",
+      "replacements": [
+        {
+          "from": ".modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px}.modes button{min-width:0;min-height:40px;padding:10px 6px;font-size:13px;white-space:nowrap}",
+          "to": ".modes{display:flex;gap:4px}.modes button{flex:1;min-width:0;padding:10px 6px;font-size:13px}"
+        }
+      ]
     },
     "crypto.js": {
       "source": "desktop/mouse-flash-crypto.js",

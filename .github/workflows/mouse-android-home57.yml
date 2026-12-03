@@ -27,6 +27,8 @@ jobs:
         run: |
           "${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
           "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+      - name: Verify exact retained Android55 Flash derivation
+        run: node tools/home57-flash-bundle.cjs --check
       - name: Verify desktop filters, direct Flash and local account vault
         run: node --test tools/home54-filter.test.cjs tools/home54-flash.test.cjs tools/home54-flash-signal.test.cjs tools/home55-port-integration.test.cjs desktop/mouse-home-share.test.cjs desktop/mouse-flash-transfer.test.cjs desktop/mouse-flash-ui.test.cjs desktop/mouse-port-android.test.cjs desktop/mouse-password-account.test.cjs desktop/mouse-password-vault.test.cjs desktop/mouse-password-manager.test.cjs desktop/mouse-account-client.test.cjs
       - name: Verify strict native updater UI selectors and preservation readback

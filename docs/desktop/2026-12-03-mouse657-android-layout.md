@@ -39,3 +39,13 @@ Only the Android feed may advance. The existing Windows/Mac/Linux feeds and old 
 ## Current checkpoint
 
 Implementation and the source/publisher scaffolds are prepared. **No native57 run, signed57 release or public57 download has yet been verified.** The next step is exact-source CI and review of the installed application's screenshots.
+
+### First source attempt: retained Flash provenance
+
+Source `3f0b1704091588ca5f8fd232c8ec7af1891b3a62`, run [47022765936/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47022765936), build job143968308450 stopped in the existing common suite: 166 passed, one failed. Android compilation and native acceptance did not run. The failure is retained, not relabeled as success.
+
+The bundled Android55 Flash runtime still had its original correct bytes, but Desktop56 changed five desktop-specific Home status sentences and one CSS mode-row rule. The old provenance expected the prior desktop source hashes. The transfer, crypto, home-share protocol and base CSS are byte-identical between those versions.
+
+`tools/home57-flash-bundle.cjs` now derives the same Android55 bytes from the current source through exact-once presentation replacements, then requires each of the six outputs to match its pinned published55 SHA-256. Provenance records the true current source hash, resulting Android hash and exact transformations. `--check` writes nothing. All six runtime assets were independently compared to exact published Android source `6ebc2150562538ef6c60ed49a01ba13c432ef3e0`; they remain unchanged. The original provenance/bridge test stays enabled and passed4/4 locally. The new derivation refused 21 tested mutations/missing/duplicate/unknown inputs.
+
+The next source also separates the native window-ID and URL retention assertions so an ordinary asynchronous title update cannot falsely fail the Home round trip. No profile/navigation assertion is removed.
