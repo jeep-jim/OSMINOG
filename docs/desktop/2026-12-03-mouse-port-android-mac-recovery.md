@@ -1,4 +1,4 @@
-# Mouse 6.0.58 — Порт Android↔Mac: Source4 принят, публикация PENDING
+# Mouse 6.0.58 — Android и Mac опубликованы; физическая приёмка Порта ожидается
 
 ## Прямое поручение и границы
 
@@ -8,7 +8,7 @@
 
 **Поручение продолжено03.12.2026:** владелец разрешил реализацию и сборку Android+Mac, Wi-Fi предпочтителен, USB должен оставаться доступным резервом. Дополнительно: бренд приложения на всех языках **Mouse**, уменьшить знак внутри Android-иконки, заменить белую подложку стеклянным оформлением. Package/signer и данные сохраняются.
 
-**Срез работы 03.12.2026 (KRAT):** продуктовый Source4 `f2a89f32f223e5033ab30336d608344054eedc31` в `mouse/port58-android-mac` принят по успешным Android/Mac source и native-проверкам. Версия6.0.58, Android code658; точные результаты ниже. Подготовка1 остаётся **FAILURE** и не является допустимым publication anchor. Подготовка2 завершилась **SUCCESS**; полная независимая проверка её ZIP/raw evidence **PASS**. Публичные пакеты, каналы и website58 также **PENDING**. Управление физическими Redmi/TECNO не принято: `physicalPhoneVerified=false`, `fullAcceptance=false`.
+**Срез работы 03.12.2026, 18:50 KRAT:** Mouse6.0.58 опубликован сначала для Mac arm64, затем для Android. Принятый product Source4 `f2a89f32f223e5033ab30336d608344054eedc31` не менялся после native-проверок. Mac publisher47091607180/2 и Android publisher47098759547/1 завершились SUCCESS; публичные release/feed и полные website GET совпали с принятыми пакетами. [Машиночитаемый итог и исходные bindings](evidence/mouse658-android-macos-public-downloads.json). История Source1/2/3, подписанной подготовки1 и Mac attempt1 FAIL сохранена ниже. Управление физическими Redmi/TECNO не принято: `physicalPhoneVerified=false`, `fullAcceptance=false`.
 
 Изменения сайта другого чата `1f54a0f6e21ef6e67fb059877ba5c49c4da804f7` (16 website-файлов) сохранены; последующие документные обновления не меняют этот код. Документная база и прежняя публикация бренда сайта — `4b010f8d843cdc5517c99b5f7dc19fd456e4b437`. Продуктовый код58 берётся только из Source4. Документ не является release receipt. История Source1/2/3 сохраняется с исходными FAIL.
 
@@ -96,7 +96,7 @@ Publisher `3aea361778f7d1f00fa2f8e886ff2bf4ab3e168c`, [run47084758395/1](https:/
 
 ### Подписанная подготовка2 — workflow SUCCESS, независимый raw review PASS
 
-Publisher `be788e91131c99e90291e402f8918511d5f58c58`, [run47087705691/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47087705691), job144188349831 — полный SUCCESS. Изменён только metadata reader подготовки; product Source4 не менялся. Артефакт15708583653:282407549B/SHA-256 `0b61bf758e35e8c8379b44a413a170b0e70b7bdaade2275f1999eb273b8d6d53`. Root полностью скачал и проверил ZIP и все407 members/300407732 expanded bytes. Независимый повторный reader подтвердил sealed source, source unsigned omission, actual signed/unsigned664 payload entries и raw production57→58; подпись по действующему сертификату проверена в CI. UID10148 сохранён, процесс2431→3653; окна/закладка/тема/язык/cookie/localStorage сохранены, welcome не повторяется. Подписанный APK имеет прежние269978154B/SHA2565e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400. Финальный reader нового run зафиксировал HTTP404, затем после1с HTTP200/verified; весь цикл1.636с. Это не устанавливает причину старого failed GET. Release/feed/website пока PENDING. Signing run SUCCESS сам по себе не означает публичную публикацию или physical acceptance.
+Publisher `be788e91131c99e90291e402f8918511d5f58c58`, [run47087705691/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47087705691), job144188349831 — полный SUCCESS. Изменён только metadata reader подготовки; product Source4 не менялся. Артефакт15708583653:282407549B/SHA-256 `0b61bf758e35e8c8379b44a413a170b0e70b7bdaade2275f1999eb273b8d6d53`. Root полностью скачал и проверил ZIP и все407 members/300407732 expanded bytes. Независимый повторный reader подтвердил sealed source, source unsigned omission, actual signed/unsigned664 payload entries и raw production57→58; подпись по действующему сертификату проверена в CI. UID10148 сохранён, процесс2431→3653; окна/закладка/тема/язык/cookie/localStorage сохранены, welcome не повторяется. Подписанный APK имеет прежние269978154B/SHA2565e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400. Финальный reader нового run зафиксировал HTTP404, затем после1с HTTP200/verified; весь цикл1.636с. Это не устанавливает причину старого failed GET. На момент этого этапа release/feed/website ещё ожидались; завершённые результаты записаны ниже. Signing run SUCCESS сам по себе не означает публичную публикацию или physical acceptance.
 
 ### Mac publisher58, attempt1 — FAILURE до публикации
 
@@ -106,20 +106,65 @@ Publisher `c8c6f95c0f964ce9c238dc66b2b847318149fc72`, [run47091607180/1](https:/
 
 Root полностью скачал и проверил raw artifact15712066338: **2554001B**, SHA-256 **`ef49277fbd3a8f05f8e7d5896147b3c16a70a2a188bab8f56976e7438938e65a`**, **71 members**. Локальные доказательства: `/tmp/mouse58-macpub1-native/verified-artifact.json`, `files/mouse58-native/summary.json`, `mac52-upgrade.log` и `upgrades/mac52/mouse-637-update-button.json`. Исходный FAIL сохраняется; поздний успех другого запуска не должен его переписывать.
 
-Запущен **один полный attempt2** на новых runners через rerun первого preflight. Product Source4 `f2a89f32f223e5033ab30336d608344054eedc31`, publisher/pins, gates и observer неизменны; проверки не пропущены и не ослаблены. **Attempt2 выполняется:** preflight144208764610 и prepare144208918869 — SUCCESS, fresh-macos144209579590 ещё выполняется; общий результат не принят. Подготовка2 Android и её verified production57→58 сохраняются, но public anchors и Mac-first ещё требуют завершённых результатов.
+Запущен **один полный attempt2** на новых runners через rerun первого preflight. Product Source4 `f2a89f32f223e5033ab30336d608344054eedc31`, publisher/pins, gates и observer неизменны; проверки не пропущены и не ослаблены. Attempt2 впоследствии завершился полным SUCCESS: все5 jobs, включая fresh-macos144209579590, publish144217791734 и website144219175606. Подробные публичные результаты записаны ниже; исходный attempt1 остаётся FAILURE.
 
 `physicalPhoneVerified=false`, `fullAcceptance=false`. Native evidence также сохраняет `physicalUserDeviceVerified=false`, `publicChannelDownloadVerified=false`. Ни этот CI attempt, ни подписанный Android over-install не являются проверкой телефонов владельца.
 
 Проверяемые источники: [attempt1 jobs](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47091607180/attempts/1), [полный failed native artifact](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47091607180/artifacts/15712066338). Размер и SHA выше сверены по полным загруженным байтам и каждому member.
 
-### Публикация58 — поля для последующего заполнения
+### Mac58 — attempt2: native, release, канал и сайт PASS
 
-| Этап | Результат черновика | Что закрепить после фактического результата |
+Publisher `c8c6f95c0f964ce9c238dc66b2b847318149fc72`, [run47091607180/attempt2](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47091607180/attempts/2): **все5 jobs SUCCESS**, завершение03.12.2026 11:34:29UTC (18:34:29KRAT). Root принял свежие installed DMG/native/RTC и профильные52/55/56→58 проверки; source/pins/gates/observer при полном повторе не менялись. Product Source4 остаётся `f2a89f32f223e5033ab30336d608344054eedc31`.
+
+Опубликован Mac release **467645633**, tag **`quadro-macos-v6.0.58-arm64`**, tag target — тот же publisher commit. Канал `channels/mouse/macos-arm64.json` продвинут commit **`2e27e565eb9674d69be2baf44704675d9032a922`**, parent `5a7bbbf718790a558250d476b7d0c9df1421a38c`. Publication receipt: `pass=true`, `channelsActivated=true`, `freshPublisherInstallVerified=true`, protected feeds/predecessors сохранены.
+
+Публичный `Mouse-Browser-6.0.58-mac-arm64.dmg`: **147306651B**, SHA-256 **`14344bc1ea663be29daaf424d7061ea1fba2b15207d57d46385d24057eacc9eb`**. Полные анонимные GET из [GitHub release](https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.58-arm64/Mouse-Browser-6.0.58-mac-arm64.dmg) и [сайта](https://mouse.black/downloads/Mouse-Browser-6.0.58-mac-arm64.dmg) совпали по bytes/SHA. Website reader подтвердил main/ru/en страницы, видимые ссылки, script/catalog/feed, HEAD/range и полный installer GET без редиректа; `pass=true`.
+
+| Проверенный архив | ID | ZIP bytes | SHA-256 | Members |
+|---|---:|---:|---|---:|
+| Publication2 | 15713298229 | 610525 | `011ea627d5d1e4804a654a86b5f9f0440a916f53e76790cffe39cad9e78cccaa` | 2 |
+| Website2 | 15714086884 | 53802 | `53bfc14ff346c048d042a19822f229130c5d322a8ed94f8e5b4fc3ed71509f91` | 17 |
+
+В этом Mac website snapshot сохранились Windows6.0.56, Linux6.0.42 и Android6.0.57. Optional **Mouse TV1.0.0** сохранён: metadata before/after одинаковы, `optionalMetadataPreserved=true`, `optionalInstallerRequests=0`. Это сохранность отдельного канала другого чата; публикация Mac не принимала TV-пульт или физический телевизор. Первые6 website-read attempts записали `Public catalog schema/version differs`; итоговый проверенный readback прошёл, история наблюдений сохранена.
+
+**Attempt1 остаётся FAILURE:** после успешного52→58 Update-button независимый baseline52 profile WRITE остановился на `real installed shell ready:false`; причина задержки неизвестна. Его publish/site SKIPPED и raw artifact15712066338/71 members сохранены. Успех attempt2 не устанавливает причину первого отказа и не переписывает его исход.
+
+`physicalPhoneVerified=false`, `fullAcceptance=false` остаются в публикационном receipt. Работа на физических Redmi/TECNO ещё не подтверждена; измеренной скорости пользовательского3МБ Flash-файла или гарантии WAN нет. Автоматическое открытие Порта с Android и Mouse TV remote остаются **следующими PENDING-задачами**, не функциями58.
+
+### Android58 — release, канал и website PASS после Mac58
+
+Publisher `864fe5e7f3697d5b63f86b1e90f245e42e8aa77e`, [run47098759547/attempt1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47098759547/attempts/1): **все3 jobs SUCCESS**, включая publish144226927199 и website144228017178. Website receipt завершён **03.12.2026 11:50:20.851248UTC** (18:50:20.851248KRAT), `passed=true`, `stage=complete`. Product Source4 остаётся `f2a89f32f223e5033ab30336d608344054eedc31`.
+
+Опубликован release **467663479**, tag **`mouse-home-android-v6.0.58`**. Все4 assets — APK, `mouse-home58-evidence.zip`, `SHA256SUMS.txt`, `verification.json` — проверены полным анонимным GET по bytes/SHA. Publication receipt содержит `published=true`, `feedAdvanced=true`.
+
+Подписанный [Mouse-Home-6.0.58-Android.apk](https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.58/Mouse-Home-6.0.58-Android.apk): **269978154B**, SHA-256 **`5e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400`**. Сохранены package `black.mouse.home`, version6.0.58/code658 и signer SHA-256 `d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf`; `payloadUnchangedAfterSigning=true`. Опубликованы те же bytes принятой подготовки2, без пересборки продукта.
+
+Канал `channels/mouse/home-android.json` обновлён commit **`9feefe78d47caa80990d18c03aa1a613fbd3a617`**, parent **`2e27e565eb9674d69be2baf44704675d9032a922`**. Это единственный изменённый feed; `allOtherLeavesPreserved=true`, root отдельно подтвердил Git diff. Feed `publishedAt=2026-12-03T11:46:06Z`.
+
+Mac-first принят раньше: Mac release467645633 и сайт6.0.58 прошли; завершённый Mac website job имеет `completed_at=2026-12-03T11:34:28Z`. Перед Android снова проверен полный Mac installer GET, HEAD/range и exact bytes/SHA. Публичный выпуск Android не предшествовал Mac.
+
+Проверка **production57→58 выполнена через `adb install -r` точного подписанного APK на изолированном owned API35 AVD**. Это **не встроенный updater57→58**: raw receipt содержит `inAppUpdaterUsed=false`. Сохранены UID10148, оба window ID/URL, закладка, тёмная тема, язык, cookie/localStorage; welcome не повторился, процесс2431→3653. Отдельный свежий signed smoke прошёл запуск/новое окно/перезапуск. Source fixture658→659 также не подменяет проверку встроенного updater57→58.
+
+Root полностью проверил publication artifact **15715486487**, ZIP **286487015B**, SHA-256 **`9529bba82df1f3c0f389bd69e1642eff223d87478aca722d0f1654573fcec946`**, **193 members**. Raw receipt, signed acceptance и Mac-first proof включены в проверенный артефакт.
+
+Website artifact **15714487258** полностью скачан и сверён: ZIP **113719B**, SHA-256 **`396ae5b5a8a031379c3dc5a865425acccbcf8ef384d37ad6253161096ff3a5ad`**, **23 members**. Raw `mouse-home58-website/v1` receipt подтверждает exact Android6.0.58 catalog, RU/EN карточки и ссылки, release/tag/verification digest binding. После3 наблюдений ожидания каталог совпал на4-м чтении; исходные observations сохранены.
+
+[APK на mouse.black](https://mouse.black/downloads/Mouse-Home-6.0.58-Android.apk) проверен **одним полным анонимным GET**:269978154B/SHA-256 `5e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400`. HEAD и два Range (начало/конец), тот же домен без redirect — PASS. Зафиксированные13.879с относятся только к этой загрузке APK, **не к скорости Flash**.
+
+`desktopBefore == desktopAfter`: Mac6.0.58, Windows6.0.56, Linux6.0.42 сохранены. Optional Mouse TV1.0.0 metadata before/after также одинаковы; `optionalMetadataPreserved=true`, `optionalInstallerRequests=0`, `desktopInstallerRequests=0`, `publicationOperations=0` в website-reader. Этот read-only этап не публиковал TV и не подтверждает его пульт/физическую приёмку. Raw website receipt закреплён размером/SHA и идентификатором артефакта в итоговом JSON.
+
+`physicalPhoneVerified=false`, `fullAcceptance=false` сохраняются. Работа Порта на Redmi/TECNO и пользовательская скорость Flash ещё не приняты; нет WAN-гарантии. Phone-initiated Port и TV remote остаются PENDING после58. История Source1/2/3, signing preparation1 и Mac publisher attempt1 FAIL сохраняется отдельно и не переписывается успехом публикации.
+
+[Полный итог публикации и привязки доказательств](evidence/mouse658-android-macos-public-downloads.json). Root дополнительно проверил23 файла website artifact, все21 raw evidence identity, release/tag/feed, карточки/catalog/script и совпадение двух Range с реальным APK.
+
+### Публикация58 — итог
+
+| Этап | Фактический результат | Закреплённое доказательство / оставшаяся проверка |
 |---|---|---|
 | Android signed preflight | Подготовка1 **FAILURE**; подготовка2 workflow **SUCCESS**, независимый raw review **PASS** | Полный ZIP id/size/SHA/all members; точный signed APK size/SHA/signer; закреплённый anchor |
 | Подписанный production57→58 | Raw gate подготовки1 **PASS**; независимый raw review подготовки2 **PASS** | Проверены receipts/raw файлы успешной подготовки; исходные receipts и FAIL сохранены |
-| Mac58 release + feed + website | **PENDING** | Publisher/run/attempt, release/tag, feed commit, полный анонимный DMG GET и website receipt |
-| Android58 после Mac58 | **PENDING** | Preflight anchor, Mac-first proof, release/tag, feed commit, полный анонимный APK GET и website receipt |
+| Mac58 release + feed + website | **PASS** | Run47091607180/2, release467645633, feed2e27e565, полный DMG GET/website receipt |
+| Android58 после Mac58 | **PASS** | Run47098759547/1, release467663479, feed9feefe78, exact preflight2 APK и полный website GET |
 | Физические Redmi13 / TECNO14 | **НЕ ПОДТВЕРЖДЕНО** | Обычная установка/сопряжение/управление и повторное подключение каждого телефона |
 
 Порядок: подписать точный успешный unsigned APK без пересборки и проверить57→58; затем выпустить Mac и подтвердить сайт; только после этого опубликовать те же подготовленные Android bytes. Preflight v2 исключает только повторный unsigned APK, явно ссылаясь на исходный успешный artifact/job/member. Restore проверяет полный исходный ZIP/all members/APK, повторяет signature/payload/profile и Mac-first gates. Полный preflight ZIP <536870912B; финальная проверка размера выполняется после upload. Начало signing job или tag сами по себе не означают выпуск.

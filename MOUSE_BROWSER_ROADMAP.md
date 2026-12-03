@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-03.12.2026 KRAT. **Source4 6.0.58 Android↔Mac принят по CI; публикация PENDING.** Приоритет — управление телефонами владельца через Порт: Wi-Fi, USB как резерв. Windows/Linux/iOS сейчас не менять и не выпускать. [Задача и история FAIL](docs/desktop/2026-12-03-mouse-port-android-mac-recovery.md).
+03.12.2026 KRAT. **Mouse6.0.58 опубликован: Mac, затем Android; физический Порт ещё не принят.** Приоритет — управление телефонами владельца через Порт: Wi-Fi, USB как резерв. Windows/Linux/iOS сейчас не менять и не выпускать. [Задача и история FAIL](docs/desktop/2026-12-03-mouse-port-android-mac-recovery.md).
 
 ## Постоянные решения
 
@@ -14,13 +14,11 @@
 
 Source `f2a89f32f223e5033ab30336d608344054eedc31`, ветка `mouse/port58-android-mac`. Android47080969317/1 SUCCESS: layout3/3, Port5/5, прежние группы/updater658→659. Mac47080969328/1 SUCCESS: installed/52/55/56→58/Update-button/account/vault/Flash/retained. Artifacts и Source1/2/3 FAIL — в задаче.
 
-Prep1 47084758395/1 **FAILURE**: signed install/57→58/seal/upload PASS, step14 metadata GET отказал до size validator; HTTP-причина неизвестна. Anchor запрещён. Prep2 47087705691/1 **SUCCESS**; независимые полный ZIP/raw/57→58 проверки **PASS**,407 members; подписанный APK закреплён. Релиз ещё не опубликован.
+Prep1 47084758395/1 **FAILURE** на финальном GET метаданных; HTTP-причина неизвестна. Prep2 47087705691/1 **SUCCESS**; полный ZIP/407 members и raw57→58 приняты. Опубликован тот же signed APK, без пересборки.
 
-Mac publisher47091607180/1 **FAILURE** до публикации: actual52→58 Update-button PASS, затем baseline52 profile WRITE не подтвердил готовность за20с; причина неизвестна. Один полный attempt2 идёт с прежними source/pins/gates; исходный FAIL сохранён.
+Mac47091607180/1 **FAILURE** на readiness исходного52; причина неизвестна. Attempt2 **5/5 SUCCESS**, release467645633/feed2e27e565/сайт PASS. Android47098759547/1 **3/3 SUCCESS**, release467663479/feed9feefe78/сайт PASS после Mac. Пакеты и полные публичные bytes закреплены в [итоговом JSON](docs/desktop/evidence/mouse658-android-macos-public-downloads.json). Старые FAIL сохранены.
 
-Порядок: exact signed APK/57→58 → Mac58+канал+сайт → те же Android bytes. Release/feed/website58 **PENDING**. Preflight v2 исключает только повторный unsigned APK; полный source ZIP/member restore, payload/signer/profile и Mac-first gates обязательны. ZIP <512MiB; только successful immutable anchors.
-
-Main `1f54a0f6e21ef6e67fb059877ba5c49c4da804f7` меняет только16 website-файлов; сохранить. Документная база/бренд Mouse · Android — `4b010f8d`, website47076061684/1 PASS. Это не выпуск58.
+Production Android57→58 проверен через `adb install -r` на owned API35 AVD, не in-app updater. Source fixture658→659 — отдельная проверка. Immutable source/payload/signer/profile и Mac-first gates не ослаблены. Общий каталог сохраняет Windows56/Linux42/TV1.0.0; внешние website16files `1f54a0f6` и TV-docs `1fc98cb0` сохранены.
 
 ## Порт и Флэш: пределы
 
@@ -46,4 +44,4 @@ Flash: явные grants, encrypted signaling, STUN/directRTC без TURN/file r
 
 Sync ≤2MiB: сетки/столы/обычные URL/закладки/тема/настройки; без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Credentials до окна, отдельные account profiles; logout — чистый гость. Живые формы сохранять, remote state применять явно/при перезапуске.
 
-[Android57](docs/desktop/2026-12-03-mouse657-android-layout.md): опубликован, source/native/signed55→57 PASS; исходный publisher FAIL сохранён, reconciliation/website PASS. [Public proof](docs/desktop/evidence/mouse657-android-public-downloads.json). Mac56/Windows56, Linux42 и прежняя история — в [desktop/AGENTS.md](desktop/AGENTS.md)/Git; [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md).
+[Android57](docs/desktop/2026-12-03-mouse657-android-layout.md): опубликован, source/native/signed55→57 PASS; исходный publisher FAIL сохранён, reconciliation/website PASS. [Public proof](docs/desktop/evidence/mouse657-android-public-downloads.json). Windows56, Linux42 и прежняя история — в [desktop/AGENTS.md](desktop/AGENTS.md)/Git; [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md).
