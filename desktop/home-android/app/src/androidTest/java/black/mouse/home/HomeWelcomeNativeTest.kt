@@ -108,7 +108,7 @@ class HomeWelcomeNativeTest {
             .put("activityRestartVerified", true).put("languageCatalogCount", 72).toString())
     }
 
-    @Test fun test02OneCompactRowAndEdgeToEdgeBurrow() {
+    @Test fun test02ReferenceHomeAndEdgeToEdgeRooms() {
         val activity = launch()
         HomeNativeNavigation.completeWelcomeIfShown(device)
         eventually("Browser must restore before geometry is measured") { activity.accountReady && !activity.startupLocked }
@@ -119,6 +119,8 @@ class HomeWelcomeNativeTest {
         val toolbar = HomeNativeNavigation.action(device, "home_toolbar").visibleBounds
         val content = HomeNativeNavigation.action(device, "home_content").visibleBounds
         val burrow = HomeNativeNavigation.action(device, "home_burrow").visibleBounds
+        val rooms = HomeNativeNavigation.action(device, "home_rooms_strip").visibleBounds
+        val address = HomeNativeNavigation.action(device, "home_address_bar").visibleBounds
         val density = context.resources.displayMetrics.density
         var safeInsets = Insets.NONE
         var cutoutRects = emptyList<Rect>()
@@ -127,19 +129,22 @@ class HomeWelcomeNativeTest {
             safeInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             cutoutRects = insets.displayCutout?.boundingRects?.map { Rect(it) }.orEmpty()
         }
-        assertTrue("One toolbar must use at most 56dp including its outer padding", toolbar.height() <= 56f * density + 2)
-        assertTrue("The address row must start at the actual safe top inset without double padding",
+        assertTrue("The five-icon header must preserve its compact labeled layout", toolbar.height() in (48f * density - 2).toInt()..(88f * density + 2).toInt())
+        assertTrue("The header must start at the actual safe top inset without double padding",
             toolbar.top >= safeInsets.top && toolbar.top <= safeInsets.top + 1)
-        assertTrue("The address row must avoid side cutouts and system bars",
+        assertTrue("The header must avoid side cutouts and system bars",
             toolbar.left >= safeInsets.left && toolbar.right <= device.displayWidth - safeInsets.right)
-        assertTrue("No part of the address row may overlap an actual display cutout",
+        assertTrue("No part of the header may overlap an actual display cutout",
             cutoutRects.none { Rect.intersects(toolbar, it) })
-        assertTrue("The address row must stay above the page", content.top >= toolbar.bottom)
-        assertTrue("The Burrow must float inside the page instead of reserving a bottom toolbar", content.contains(burrow.centerX(), burrow.centerY()))
-        assertTrue("Only the Burrow can occupy the bottom control area", burrow.width() <= 80f * density + 2)
-        assertTrue("The Burrow must preserve a 48dp touch target", burrow.height() >= 48f * density - 2)
+        assertTrue("Rooms must sit below the top icon row", rooms.top >= toolbar.bottom)
+        assertTrue("The grid must start below the room selector", content.top >= rooms.bottom)
+        assertTrue("The Home control must be centered in the top header", toolbar.contains(burrow))
+        assertTrue("The Home control must preserve a 48dp touch target", burrow.height() >= 48f * density - 2)
+        assertTrue("The address row must stay below the room content", address.top >= content.bottom)
+        assertTrue("The address row must avoid system navigation", address.bottom <= device.displayHeight - safeInsets.bottom + 1)
+        assertTrue("The address row must stay near the bottom safe edge", address.bottom >= device.displayHeight - safeInsets.bottom - 24f * density)
         capture("compact-home-light")
-        click("home_burrow")
+        HomeNativeNavigation.action(device, "home_burrow").longClick()
         // Material3's outer Surface semantics are measured before its slide translation
         // (native4: [0,0..650] although painted at y1750). The content node reports the
         // actual screen position, including the same full-width sides and bottom edge.
@@ -162,8 +167,11 @@ class HomeWelcomeNativeTest {
                 .put("right", safeInsets.right).put("bottom", safeInsets.bottom))
             .put("displayCutoutRects", JSONArray(cutoutRects.map { JSONArray(listOf(it.left, it.top, it.right, it.bottom)) }))
             .put("contentTop", content.top).put("contentBottom", content.bottom)
-            .put("burrowCenterInsideContent", true).put("sheetLeft", sheet.left).put("sheetRight", sheet.right)
-            .put("screenWidth", device.displayWidth).put("sheetBottom", sheet.bottom).toString())
+            .put("schema", "mouse-home57-reference-geometry/v1")
+            .put("burrowInsideHeader", true).put("roomsTop", rooms.top).put("roomsBottom", rooms.bottom)
+            .put("addressTop", address.top).put("addressBottom", address.bottom)
+            .put("sheetLeft", sheet.left).put("sheetRight", sheet.right)
+            .put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight).put("sheetBottom", sheet.bottom).toString())
     }
 
     @Test fun test03WelcomeCanOpenMouseIdWithoutMakingItMandatory() {

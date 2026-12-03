@@ -1,0 +1,365 @@
+package black.mouse.home
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.SystemClock
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import black.mouse.home.model.HomeUrls
+import black.mouse.home.port.PortBrowserAccess
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.UUID
+import java.util.concurrent.Executors
+import kotlin.math.abs
+
+/** The owner's center layout, exercised through real Compose/Gecko/Android controls. */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class HomeLayoutNativeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private lateinit var activity: MainActivity
+    private var originalProfile: String? = null
+    private var originalTheme = "system"
+    private var originalLanguage = "en"
+    private var originalWindows = emptyList<String>()
+    private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+    @get:Rule val failures = object : TestWatcher() {
+        override fun failed(error: Throwable, description: Description) {
+            runCatching { capture("home57-failed-${description.methodName}") }
+        }
+    }
+    private fun <T> onMain(action: () -> T): T {
+        var result: Result<T>? = null
+        instrumentation.runOnMainSync { result = runCatching(action) }
+        return requireNotNull(result).getOrThrow()
+    }
+    private fun current(): MainActivity = onMain {
+        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+            .filterIsInstance<MainActivity>().single().also { activity = it }
+    }
+    private fun eventually(message: String, timeout: Long = 30000, condition: () -> Boolean) {
+        val until = SystemClock.elapsedRealtime() + timeout
+        while (!condition() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
+        assertTrue(message, condition())
+    }
+    private fun node(tag: String) = HomeNativeNavigation.action(device, tag)
+    private fun click(tag: String) { node(tag).click(); device.waitForIdle(1000) }
+    private fun capture(name: String) {
+        device.waitForIdle(1000)
+        assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
+        device.dumpWindowHierarchy(File(evidence, "$name.xml"))
+    }
+    private fun bounds(value: Rect) = JSONArray(listOf(value.left, value.top, value.right, value.bottom))
+    private fun windows() = onMain { activity.home.windows.filterNot { it.privateMode }
+        .map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted() }
+    private fun ready() {
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        eventually("The actual unlocked Home must be ready") {
+            runCatching { val a = current(); onMain { a.accountReady && !a.startupLocked && a.controller.ready } }.getOrDefault(false)
+        }
+    }
+
+    @Before fun isolatedGuestWorkspace() {
+        context.startActivity(Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        ready()
+        originalProfile = onMain { activity.home.profileKey }
+        originalTheme = onMain { activity.home.theme }
+        originalLanguage = onMain { activity.home.language }
+        originalWindows = windows()
+        // A new guest fixture gives the reference its empty grid. The prior profile is
+        // neither erased nor replaced and is restored, with every window checked, below.
+        onMain {
+            activity.controller.switchProfile(activity.home.newGuest())
+            activity.home.chooseTheme("dark")
+            activity.home.chooseLanguage("en")
+        }
+        assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
+    }
+
+    @After fun restoreExistingWorkspace() {
+        val saved = originalProfile ?: return
+        runCatching { current() }
+        onMain {
+            if (activity.home.privateMode) activity.controller.closePrivate()
+            activity.controller.switchProfile(saved)
+            activity.home.chooseTheme(originalTheme)
+            activity.home.chooseLanguage(originalLanguage)
+        }
+        assertEquals("Layout fixtures must preserve every pre-existing normal window", originalWindows, windows())
+    }
+
+    private fun referenceControls(): JSONObject {
+        val header = node("home_toolbar").visibleBounds
+        val rooms = node("home_rooms_strip").visibleBounds
+        val grid = node("home_grid").visibleBounds
+        val address = node("home_address_bar").visibleBounds
+        val density = onMain { activity.resources.displayMetrics.density }
+        val controls = listOf("home_menu", "home_quick_flash", "home_burrow", "home_quick_port", "home_quick_theme")
+        val actions = controls.map { tag -> tag to node(tag).visibleBounds }
+        actions.forEach { (tag, rect) ->
+            assertTrue("$tag must lie inside the five-icon header", header.contains(rect))
+            assertTrue("$tag must preserve a 48dp touch target", rect.width() >= 48f * density - 2 && rect.height() >= 48f * density - 2)
+        }
+        actions.zipWithNext().forEach { (left, right) -> assertTrue("Header controls must follow Mouse, Flash, Home, Port, Theme order", left.second.right <= right.second.left + 1) }
+        assertTrue("Home must be centered in the header", abs(actions[2].second.centerX() - header.centerX()) <= density * 2)
+        val roomSlots = (0..4).map { node("home_room_$it").visibleBounds }
+        roomSlots.forEach { assertTrue("Every room slot must remain visible", rooms.contains(it) && it.width() > 0 && it.height() >= 48f * density - 2) }
+        roomSlots.zipWithNext().forEach { (left, right) -> assertTrue("Room controls must not overlap", left.right <= right.left + 1) }
+        assertTrue("The order must be header, rooms, grid, bottom search", header.bottom <= rooms.top && rooms.bottom <= grid.top && grid.bottom <= address.top)
+        val glasses = node("home_private_toggle").visibleBounds
+        assertTrue("Purple glasses must be in the bottom search row", address.contains(glasses))
+        assertTrue("Incognito must preserve a 48dp touch target", glasses.width() >= 48f * density - 2 && glasses.height() >= 48f * density - 2)
+        val search = node("home_address").visibleBounds
+        assertTrue("The editable search must be to the right of the glasses", search.left >= glasses.right && address.contains(search))
+        return JSONObject().put("header", bounds(header)).put("rooms", bounds(rooms)).put("grid", bounds(grid))
+            .put("address", bounds(address)).put("glasses", bounds(glasses)).put("density", density)
+            .put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight)
+            .put("headerControls", JSONArray(actions.map { (tag, rect) -> JSONObject().put("tag", tag).put("bounds", bounds(rect)) }))
+            .put("roomSlots", JSONArray(roomSlots.map(::bounds)))
+            .put("topRoomGridBottomSearchOrder", true).put("minimumTouchTargetsVerified", true)
+    }
+
+    @Test fun test01ReferenceGridAndBothThemes() {
+        val layout = referenceControls()
+        val grid = node("home_grid").visibleBounds
+        val slots = (0..11).map { node("home_grid_slot_$it").visibleBounds }
+        slots.forEach { rect -> assertTrue("All twelve reference slots must fit the normal portrait viewport", grid.contains(rect) && rect.width() > 0 && rect.height() > rect.width()) }
+        for (row in 0..3) for (column in 0..2) {
+            val rect = slots[row * 3 + column]
+            assertTrue("Each grid row must align its three tile tops", abs(rect.top - slots[row * 3].top) <= 2)
+            assertTrue("Each grid column must align its tile left edges", abs(rect.left - slots[column].left) <= 2)
+            if (column > 0) assertTrue("Grid columns must not overlap", slots[row * 3 + column - 1].right <= rect.left)
+            if (row > 0) assertTrue("Grid rows must not overlap", slots[(row - 1) * 3 + column].bottom <= rect.top)
+        }
+        assertTrue("Add-window must occupy the first tile", slots.first().contains(node("home_grid_add").visibleBounds))
+        assertEquals("Empty slots must not create stored windows", 1, onMain { activity.home.windows.size })
+        capture("home57-reference-dark")
+        click("home_quick_theme")
+        eventually("The visible theme icon must select light mode") { onMain { activity.home.theme == "light" } }
+        referenceControls()
+        capture("home57-reference-light")
+        click("home_menu")
+        click("home_account")
+        assertTrue("Mouse ID must remain accessible through its visible native menu", device.wait(Until.hasObject(
+            By.res(Regex("^(account_id|account_logout)$").toPattern())), 15000))
+        device.pressBack()
+        assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
+        File(evidence, "home57-reference-layout.json").writeText(layout
+            .put("schema", "mouse-home57-reference-layout/v1").put("fixture", true).put("actualNativeUi", true)
+            .put("gridColumns", 3).put("gridRows", 4).put("visibleGridSlots", 12)
+            .put("slots", JSONArray(slots.map(::bounds))).put("addWindowFirst", true)
+            .put("emptySlotsDoNotCreateWindows", true).put("lightAndDarkVerified", true)
+            .put("mouseIdVisibleMenuVerified", true).toString())
+    }
+
+    private fun address(url: String) {
+        val field = node("home_address")
+        field.click()
+        val editable = if (field.className == "android.widget.EditText") field
+            else requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
+        editable.text = url
+        assertTrue(device.wait(Until.hasObject(By.res("home_address").focused(true).text(url)), 15000))
+        node("home_reload").click()
+    }
+
+    @Test fun test02WindowsRoomsFormsAndPrivateBoundary() {
+        val fixture = FormPage()
+        try {
+            val initialRoom = onMain { activity.home.activeRoomId }
+            val initialWindows = windows()
+            click("home_grid_add")
+            eventually("The first tile must create one actual window") { onMain { activity.home.windows.size == initialWindows.size + 1 } }
+            address(fixture.url)
+            assertTrue("The actual Gecko document must render", device.wait(Until.hasObject(By.text("Mouse retained form")), 25000))
+            val marker = "kept-${UUID.randomUUID()}"
+            val input = requireNotNull(device.wait(Until.findObject(By.clazz("android.widget.EditText").text("original")), 15000))
+            input.click()
+            input.text = marker
+            eventually("Editing the live form must show the actual keyboard") {
+                onMain { ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true }
+            }
+            device.pressBack()
+            eventually("The form keyboard must dismiss before returning Home") {
+                onMain { ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) != true }
+            }
+            val window = onMain { requireNotNull(activity.home.current) }
+            val session = onMain { requireNotNull(activity.controller.activeSession) }
+            val beforeHome = windows()
+            click("home_burrow")
+            assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
+            assertEquals("Home overview must preserve all stored URLs and window identities", beforeHome, windows())
+            assertSame("Home overview must preserve the real Gecko session", session, onMain { activity.controller.activeSession })
+            eventually("Home overview must revoke the ordinary browser presentation grant") {
+                onMain { activity.visibleSharedBrowser() == null && PortBrowserAccess.snapshot() == null }
+            }
+            click("home_grid_window_${window.id}")
+            assertTrue("Reopening the tile must restore the live, unsent form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
+            assertSame("Opening a tile must reuse its existing Gecko session", session, onMain { activity.controller.activeSession })
+            click("home_burrow")
+            click("home_room_1")
+            eventually("A missing room slot must create a room only after the visible tap") { onMain { activity.home.rooms.size == 2 && activity.home.activeRoomId != initialRoom } }
+            val addedRoom = onMain { activity.home.activeRoomId }
+            assertTrue("Switching rooms must preserve the previous room's windows", windows().containsAll(beforeHome))
+            click("home_room_0")
+            assertEquals(initialRoom, onMain { activity.home.activeRoomId })
+            click("home_grid_window_${window.id}")
+            assertTrue("Switching rooms must preserve the unsent form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
+            click("home_burrow")
+            val ordinary = windows()
+            click("home_private_toggle")
+            eventually("Purple glasses must switch to a private workspace") { onMain { activity.home.privateMode } }
+            assertEquals("Entering incognito must not mutate ordinary rooms or windows", ordinary, windows())
+            assertFalse("A normal page tile must not leak into the private grid", device.hasObject(By.res("home_grid_window_${window.id}")))
+            val privateId = onMain { requireNotNull(activity.home.current).id }
+            click("home_private_toggle")
+            eventually("Purple glasses must return to the ordinary workspace") { onMain { !activity.home.privateMode } }
+            assertEquals(ordinary, windows())
+            assertTrue("Switching mode retains the private session until the owner closes it", onMain { activity.home.windows.any { it.id == privateId && it.privateMode } })
+            val persisted = File(context.filesDir, "home/${onMain { activity.home.profileKey }}.json").readText()
+            assertFalse("The transient private window must never enter the persisted workspace", persisted.contains(privateId))
+            click("home_grid_window_${window.id}")
+            assertTrue("Returning from private mode must keep the ordinary form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
+            capture("home57-preserved-form")
+            click("home_burrow")
+            capture("home57-populated-grid")
+            File(evidence, "home57-window-preservation.json").writeText(JSONObject()
+                .put("schema", "mouse-home57-window-preservation/v1").put("fixture", true).put("actualNativeUi", true)
+                .put("addWindowCreatedOne", true).put("sameGeckoSession", true).put("unsentFormPreserved", true)
+                .put("homePreservedAllWindows", true).put("homeRevokedBrowserGrant", true)
+                .put("explicitSecondRoom", addedRoom).put("originalRoom", initialRoom)
+                .put("roomSwitchPreservedWindows", true).put("privateGridExcludedNormalPage", true)
+                .put("privateNotPersisted", true).put("ordinaryWindows", ordinary.size).toString())
+        } finally { fixture.close() }
+    }
+
+    @Test fun test03NarrowLargeTextAndKeyboard() {
+        val savedSize = device.executeShellCommand("wm size")
+        val savedDensity = device.executeShellCommand("wm density")
+        val savedFont = device.executeShellCommand("settings get system font_scale").trim()
+        val originalWidthDp = onMain { activity.resources.configuration.screenWidthDp }
+        val originalFontScale = onMain { activity.resources.configuration.fontScale }
+        val originalDensityDpi = onMain { activity.resources.configuration.densityDpi }
+        fun overrideValue(raw: String, label: String) = Regex("Override $label: ([0-9x]+)").find(raw)?.groupValues?.get(1)
+        try {
+            device.executeShellCommand("wm size 720x1280")
+            device.executeShellCommand("wm density 320")
+            device.executeShellCommand("settings put system font_scale 1.3")
+            eventually("The real Activity must adopt the narrow, large-text device configuration") {
+                runCatching { val a = current(); onMain { a.resources.configuration.screenWidthDp <= 360 && a.resources.configuration.fontScale >= 1.29f } }.getOrDefault(false)
+            }
+            ready()
+            if (!device.hasObject(By.res("home_grid"))) click("home_burrow")
+            val layout = referenceControls()
+            val completeSlotHeight = node("home_grid_slot_0").visibleBounds.height()
+            fun lastFullyVisible(): Boolean {
+                val last = device.findObject(By.res("home_grid_slot_11"))?.visibleBounds ?: return false
+                val visibleGrid = node("home_grid").visibleBounds
+                return last.width() > 0 && last.height() >= completeSlotHeight - 2 && visibleGrid.contains(last)
+            }
+            var lastVisible = lastFullyVisible()
+            repeat(6) {
+                if (!lastVisible) {
+                    val grid = node("home_grid")
+                    val scroll = grid.findObject(By.scrollable(true)) ?: grid.takeIf { it.isScrollable }
+                        ?: error("The narrow grid must expose actual vertical scrolling")
+                    scroll.scroll(Direction.DOWN, .75f)
+                    device.waitForIdle(1000)
+                    lastVisible = lastFullyVisible()
+                }
+            }
+            assertTrue("The twelfth slot must remain fully reachable on a narrow large-text phone", lastVisible)
+            val lastSlotBounds = node("home_grid_slot_11").visibleBounds
+            capture("home57-narrow-large-text")
+            val field = node("home_address")
+            field.click()
+            val editable = if (field.className == "android.widget.EditText") field else requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
+            editable.text = "mouse keyboard fixture"
+            var imeInset = 0
+            eventually("The actual Android keyboard must appear") {
+                onMain {
+                    val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+                    imeInset = insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+                    insets?.isVisible(WindowInsetsCompat.Type.ime()) == true && imeInset > 0
+                }
+            }
+            val search = node("home_address_bar").visibleBounds
+            val keyboardTop = device.displayHeight - imeInset
+            assertTrue("The bottom address must move entirely above the actual keyboard", search.bottom <= keyboardTop + 1)
+            assertTrue("The complete entered value must remain in the focused native editor", device.hasObject(By.res("home_address").focused(true).text("mouse keyboard fixture")))
+            capture("home57-narrow-keyboard")
+            File(evidence, "home57-responsive-layout.json").writeText(layout
+                .put("schema", "mouse-home57-responsive-layout/v1").put("fixture", true).put("actualNativeUi", true)
+                .put("screenWidthDp", onMain { activity.resources.configuration.screenWidthDp })
+                .put("fontScale", onMain { activity.resources.configuration.fontScale })
+                .put("lastGridSlotReachable", true).put("lastGridSlotBounds", bounds(lastSlotBounds))
+                .put("completeSlotHeightPx", completeSlotHeight).put("nativeImeVisible", true)
+                .put("searchAboveKeyboard", true).put("keyboardInsetPx", imeInset)
+                .put("keyboardTopPx", keyboardTop).put("focusedAddressBounds", bounds(search)).toString())
+        } finally {
+            device.pressBack()
+            if (savedFont.toFloatOrNull() != null) device.executeShellCommand("settings put system font_scale $savedFont")
+            else device.executeShellCommand("settings delete system font_scale")
+            device.executeShellCommand("wm size " + (overrideValue(savedSize, "size") ?: "reset"))
+            device.executeShellCommand("wm density " + (overrideValue(savedDensity, "density") ?: "reset"))
+            eventually("The emulator's original size, density and font scale must be restored") {
+                runCatching { val a = current(); onMain {
+                    val configuration = a.resources.configuration
+                    configuration.screenWidthDp == originalWidthDp && configuration.densityDpi == originalDensityDpi &&
+                        abs(configuration.fontScale - originalFontScale) < .01f
+                } }.getOrDefault(false)
+            }
+            ready()
+        }
+    }
+
+    private class FormPage {
+        private val server = ServerSocket(0)
+        private val workers = Executors.newCachedThreadPool()
+        val url get() = "http://127.0.0.1:${server.localPort}/retained-form"
+        init { workers.execute { while (!server.isClosed) try {
+            val client = server.accept()
+            workers.execute { try { reply(client) } catch (_: java.io.IOException) { } }
+        } catch (_: java.io.IOException) { break } } }
+        private fun reply(client: Socket) = client.use { socket ->
+            socket.soTimeout = 5000
+            val input = socket.getInputStream().bufferedReader(Charsets.US_ASCII)
+            if (input.readLine() == null) return@use
+            var headers = 0
+            while (headers++ < 100) { if (input.readLine().isNullOrEmpty()) break }
+            val page = "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><title>Mouse retained form</title>" +
+                "<body style='font:20px sans-serif;padding:16px'><h1>Mouse retained form</h1><label>Unsent form <input aria-label='Unsent form' value='original' style='font:20px sans-serif;width:90%'></label></body>"
+            val data = page.toByteArray(Charsets.UTF_8)
+            socket.getOutputStream().apply {
+                write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${data.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray(Charsets.US_ASCII))
+                write(data); flush()
+            }
+        }
+        fun close() { server.close(); workers.shutdownNow() }
+    }
+}

@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-03.12.2026 (KRAT). **Mac56 и Windows56 опубликованы, сайт проверен.** Feeds: Mac56/Windows56/Linux42; Home55 опубликован.
+03.12.2026 KRAT: **только Android57, интерфейс по макету.** Опубликованы Mac56/Windows56/Linux42/Home55;57 ещё не опубликован.
 
 ## Постоянные решения
 
@@ -20,11 +20,13 @@ Sync до2MiB: столы, сетки, обычные URL, закладки, т�
 
 Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
 
-## Desktop56 — текущее поручение
+## Android57 — текущее поручение
 
-[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Флэш **Отправить · Принять · Показать**, показ текущего стола с согласием/остановкой; телефонные функции Mac и Windows. Windows Port/onboarding/vault/settings overlay; ключ только в настройках. Профили/AppID прежние. Обязательны native Mac52/55→56, Windows46→56, установленный UI/RTC/кадры и оба Windows runners; затем56 в feeds и mouse.black. Android55/Linux42 не менять. **Оба56 опубликованы и проверены на сайте.**
+[Задание57](docs/desktop/2026-12-03-mouse657-android-layout.md): сверху Mouse ID/Флэш/Дом/Порт/Тема, пять комнат, сетка3×4, поиск/очки внизу; MingCute3.1.0. Только Android. Дом — обзор без потери живой формы; поиск из обзора открывает новое окно. Сохранить ID/имена комнат, private boundaries, signer/package/профиль. Branch `mouse/android57-layout`, base22c3bb33; maina5287a10 сверён. Код/тесты/Android57 CI подготовлены; installed/native/public57 пока не подтверждены. Следом exact-source CI, проверка APK, signed55→57 и публичные байты.
 
-**Mac опубликован первым.** Source8d8c0421/run46909520628; publisher142f7818/run46929162594 и отдельный websitebb9f58fb/run46933781040 PASS. WindowsSourcec258f519/run46920857398: оба runners/common PASS. Windows4a2124bf/run46934390137: native/publish PASS; отдельный websitebf2b88d6/run46948256643 PASS. Android/Linux сохранены; физический телефон не проверен.
+## Desktop56 — опубликован
+
+[Задание56](docs/desktop/2026-12-02-mouse656-desktop-parity.md): Flash/Port/desktop parity завершены. Mac первым: source8d8c0421/run46909520628; publisher142f7818/run46929162594; websitebb9f58fb/run46933781040 PASS. Windows sourcec258f519/run46920857398: оба runners/common PASS; publisher4a2124bf/run46934390137 native/publish PASS; websitebf2b88d6/run46948256643 PASS. Физический телефон не проверен.
 
 ## Тестовый55 — отзыв после телефона
 
@@ -40,6 +42,6 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 [52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md), [51](docs/desktop/2026-12-01-mouse651-port-control-route.md), [50](docs/desktop/2026-12-01-mouse650-port-connection.md), [49](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy/companion/Port. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md). [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
 
-## Предыдущие выпуски
+## История
 
-[Mac48](docs/desktop/2026-11-30-mouse648-port-repair.md), [Mac47](docs/desktop/2026-11-30-mouse647-macos.md), [Mac/Windows46](docs/desktop/2026-11-30-mouse646-macos-windows-release.md), [Mac/Windows45](docs/desktop/2026-11-29-mouse645-macos-windows-release.md) опубликованы. Exact source/run, результаты и ограничения — в заданиях; прежние пакеты и история неизменны.
+Выпуски44–48: exact source/run и ограничения — по ссылкам в задании56 и Git. Прежние пакеты сохраняются.

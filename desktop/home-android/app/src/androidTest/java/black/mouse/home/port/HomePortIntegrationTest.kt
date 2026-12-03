@@ -225,7 +225,7 @@ class HomePortIntegrationTest {
                     val addressBounds = Rect(); address.getBoundsInScreen(addressBounds)
                     assertFalse(scope.contains(addressBounds))
                     val burrow = HomeNativeNavigation.action(device, "home_burrow").visibleBounds
-                    assertTrue("The floating native Burrow must remain excluded from remote taps", scope.nativeAreas.any { Rect.intersects(it, burrow) })
+                    assertFalse("The top native Home control must remain outside the granted browser viewport", scope.contains(burrow))
                 } finally { scope.close() }
                 // A native editable control is denied even when its rectangle
                 // lies entirely inside the granted browser viewport.

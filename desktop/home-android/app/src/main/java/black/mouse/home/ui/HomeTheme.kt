@@ -24,8 +24,8 @@ private val Light = lightColorScheme(primary = Color(0xFF595475), onPrimary = Co
 private val Dark = darkColorScheme(primary = Color(0xFFD0C9EB), onPrimary = Color(0xFF302B43),
     primaryContainer = Color(0xFF353047), onPrimaryContainer = Color(0xFFEEEAFC),
     secondary = Color(0xFFC6C1D6), secondaryContainer = Color(0xFF33313D), onSecondaryContainer = Color(0xFFE8E5F0),
-    background = Color(0xFF111217), surface = Color(0xFF1D1E25), surfaceVariant = Color(0xFF282A33),
-    onBackground = Color(0xFFF0F0F4), onSurface = Color(0xFFF0F0F4), onSurfaceVariant = Color(0xFFB5B6C1),
+    background = Color(0xFF25272C), surface = Color(0xFF2B2C33), surfaceVariant = Color(0xFF35353F),
+    onBackground = Color(0xFFF0F0F4), onSurface = Color(0xFFF0F0F4), onSurfaceVariant = Color(0xFFC3C2CC),
     outline = Color(0xFF4B4D5A), outlineVariant = Color(0xFF353740))
 
 @Composable fun MouseHomeTheme(theme: String, content: @Composable () -> Unit) {

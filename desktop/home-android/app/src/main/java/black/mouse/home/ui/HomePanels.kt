@@ -42,8 +42,12 @@ import org.mozilla.geckoview.GeckoSession
 
 @Composable internal fun MenuPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
+    val account by activity.account.state.collectAsStateWithLifecycle()
     var find by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
+        if (!s.privateMode) MenuAction(Icons.Outlined.AccountCircle,
+            if (account.phase == "authenticated") "Mouse ID ${account.accountId}" else s.text("Войти в Mouse ID", "Sign in to Mouse ID"),
+            "home_account") { open(HomePanel.ACCOUNT) }
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { c.back(); open(HomePanel.NONE) }, enabled = c.currentStatus.back, modifier = Modifier.testTag("menu_back")) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, s.text("Назад", "Back"), Modifier.size(22.dp))
@@ -54,7 +58,7 @@ import org.mozilla.geckoview.GeckoSession
             IconButton(onClick = { c.reload(); open(HomePanel.NONE) }, modifier = Modifier.testTag("menu_reload")) {
                 Icon(Icons.Outlined.Refresh, s.text("Обновить", "Reload"), Modifier.size(22.dp))
             }
-            IconButton(onClick = { c.open(HomeUrls.START); open(HomePanel.NONE) }, modifier = Modifier.testTag("home_start")) {
+            IconButton(onClick = { c.showOverview(); open(HomePanel.NONE) }, modifier = Modifier.testTag("home_start")) {
                 Icon(Icons.Outlined.Home, s.text("Домой", "Home"), Modifier.size(22.dp))
             }
             IconButton(onClick = { activity.shareCurrent(); open(HomePanel.NONE) }, enabled = HomeUrls.origin(s.current?.url.orEmpty()) != null, modifier = Modifier.testTag("menu_share")) {
@@ -69,7 +73,11 @@ import org.mozilla.geckoview.GeckoSession
                 Icon(Icons.Outlined.VisibilityOff, null, Modifier.size(19.dp)); Spacer(Modifier.width(5.dp)); Text(s.text("Инкогнито", "Incognito"), fontSize = 13.sp)
             }
         }
+        MenuAction(Icons.Outlined.GridView, s.text("Окна", "Windows"), "home_windows") { open(HomePanel.WINDOWS) }
+        if (!s.privateMode) MenuAction(Icons.Outlined.Dashboard, s.text("Комнаты", "Rooms"), "home_rooms") { open(HomePanel.ROOMS) }
+        if (s.privateMode) MenuAction(Icons.Outlined.Close, s.text("Закрыть все окна инкогнито", "Close all incognito windows"), "close_private") { c.closePrivate(); open(HomePanel.NONE) }
         MenuAction(Icons.Outlined.Settings, s.text("Настройки", "Settings"), "home_settings") { open(HomePanel.SETTINGS) }
+        MenuAction(Icons.Outlined.Tune, s.text("Оформление Дома", "Customize Home"), "home_customize") { open(HomePanel.CUSTOMIZE) }
         MenuAction(Icons.Outlined.BookmarkBorder, s.text("Избранное", "Bookmarks"), "home_bookmarks") { open(HomePanel.BOOKMARKS) }
         if (!s.privateMode) {
             MenuAction(Icons.Outlined.History, s.text("История", "History"), "home_history") { open(HomePanel.HISTORY) }
@@ -280,13 +288,12 @@ import org.mozilla.geckoview.GeckoSession
 @Composable internal fun CustomizePanel(activity: MainActivity) {
     val s = activity.home
     Column(Modifier.fillMaxWidth()) {
-        SectionLabel(s.text("Фон нового окна", "New window background"))
+        SectionLabel(s.text("Фон Дома", "Home background"))
         listOf("dusk" to s.text("Сумерки", "Dusk"), "sea" to s.text("Море", "Sea"), "aurora" to s.text("Сияние", "Aurora"), "plain" to s.text("Цвет темы", "Theme color")).forEach { (key, label) ->
             Row(Modifier.fillMaxWidth().clickable { s.background = key; s.changed() }, verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(selected = s.background == key, onClick = { s.background = key; s.changed() }); Text(label)
             }
         }
-        ToggleRow(s.text("Недавно посещённые сайты", "Recently visited websites"), s.showRecent, "start_recent") { s.showRecent = it; s.changed() }
     }
 }
 

@@ -88,8 +88,7 @@ class HomeNativeTest {
         }
         assertTrue("Native address control must be visible", device.wait(Until.hasObject(By.res("home_address")), 30000))
     }
-    private fun node(tag: String, timeout: Long = 15000): UiObject2 =
-        device.wait(Until.findObject(By.res(tag)), timeout) ?: error("Visible action missing: $tag")
+    private fun node(tag: String, timeout: Long = 15000): UiObject2 = HomeNativeNavigation.action(device, tag, timeout)
     private fun press(tag: String) {
         for (attempt in 0..2) {
             try { node(tag).click(); device.waitForIdle(1000); return }
@@ -203,16 +202,16 @@ class HomeNativeTest {
                 }
                 visible
             }
-            assertTrue("The floating Burrow must hide while the keyboard is open",
-                device.wait(Until.gone(By.res("home_burrow")), 5000))
-            val toolbar = node("home_toolbar").visibleBounds
+            val toolbar = node("home_address_bar").visibleBounds
+            assertTrue("The top header must hide during focused keyboard entry", device.wait(Until.gone(By.res("home_toolbar")), 5000))
+            assertTrue("The Home control must not float over the keyboard entry surface", device.wait(Until.gone(By.res("home_burrow")), 5000))
             val density = context.resources.displayMetrics.density
             val keyboardTop = device.displayHeight - keyboardInset
-            assertTrue("Address entry must retain the single compact top row", toolbar.height() <= 56f * density + 2)
+            assertTrue("Address entry must retain a compact bottom row", toolbar.height() <= 76f * density + 2)
             assertTrue("The address row must remain fully above the Android keyboard", toolbar.bottom <= keyboardTop)
             screenshot("01b-address-keyboard")
             File(evidence, "01b-address-keyboard.json").writeText(JSONObject()
-                .put("nativeImeVisible", true).put("focusedEditableAddress", true).put("burrowHidden", true)
+                .put("nativeImeVisible", true).put("focusedEditableAddress", true).put("headerHiddenForKeyboard", true).put("burrowHidden", true)
                 .put("toolbarPx", toolbar.height()).put("toolbarDp", toolbar.height() / density)
                 .put("keyboardInsetPx", keyboardInset).put("keyboardTopPx", keyboardTop).toString())
         }
@@ -277,8 +276,11 @@ class HomeNativeTest {
             resumedActivity()?.home?.current?.url == fixture.url("/two")
         }
         screenshot("02b-empty-popup-to-real-page")
+        val keptWindow = requireNotNull(resumedActivity()).home.current
         press("home_burrow")
-        screenshot("03-bottom-norka")
+        assertTrue("The top Home action must open the room grid", device.wait(Until.hasObject(By.res("home_grid")), 15000))
+        assertEquals("Opening Home must preserve the current page", keptWindow, requireNotNull(resumedActivity()).home.current)
+        screenshot("03-top-home-grid")
         device.pressBack()
         newWindow()
         screenshot("04-second-window-start")

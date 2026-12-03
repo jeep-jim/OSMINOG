@@ -56,6 +56,15 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     var startupError by mutableStateOf<String?>(null)
         private set
     var fullScreen by mutableStateOf(false)
+    // Presentation only: returning Home never navigates, replaces a session or writes a URL.
+    var overviewVisible by mutableStateOf(state.current == null || state.current?.url == HomeUrls.START)
+        private set
+    fun showOverview() {
+        captureCurrentPreview()
+        overviewVisible = true
+        onPrivacyChanged?.invoke()
+    }
+    fun showCurrentPage() { overviewVisible = state.current == null || state.current?.url == HomeUrls.START }
     var documentEpoch: Long = 0
         private set
     private var disposed = false
@@ -167,6 +176,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         documentEpoch++; onPrivacyChanged?.invoke()
         val id = state.activeWindowId
         state.updateWindow(id) { it.copy(url = url, title = "") }
+        overviewVisible = url == HomeUrls.START
         forgetImages(id)
         manifests.remove(id)
         status[id] = PageStatus(loading = url != HomeUrls.START)
@@ -176,11 +186,11 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val session = sessions[id] ?: create(w, true)
         session.loadUri(url); activate()
     }
-    fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; state.newWindow(privateMode); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
-    fun select(id: String) { state.selectWindow(id); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
+    fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; state.newWindow(privateMode); overviewVisible = true; documentEpoch++; onPrivacyChanged?.invoke(); activate() }
+    fun select(id: String) { state.selectWindow(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
     fun selectRoom(id: String) {
         if (state.windows.none { !it.privateMode && it.roomId == id } && !canAddWindow()) return
-        state.selectRoom(id); documentEpoch++; onPrivacyChanged?.invoke(); activate()
+        state.selectRoom(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun close(id: String) {
         sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id); forgetImages(id)
@@ -191,6 +201,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
         state.endPrivate(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
+        showCurrentPage()
     }
     fun switchProfile(key: String) {
         if (disposed) return
@@ -200,7 +211,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         closing.forEach(::closeSession)
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
-        state.switchProfile(key); filter.setProfile(state.profileKey); filter.setEnabled(state.blockAds); documentEpoch++; onPrivacyChanged?.invoke(); activate()
+        state.switchProfile(key); showCurrentPage(); filter.setProfile(state.profileKey); filter.setEnabled(state.blockAds); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun reload() { status[state.activeWindowId] = currentStatus.copy(error = null); activeSession?.reload() }
     fun stop() { activeSession?.stop() }
@@ -251,6 +262,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onNewSession(s: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
                 if (!owns(s) || (uri != "about:blank" && HomeUrls.origin(uri) == null) || state.windows.size >= 1000) return null
                 val next = state.newWindow(w.privateMode, uri)
+                overviewVisible = false
                 documentEpoch++; onPrivacyChanged?.invoke()
                 val openedByGecko = create(next, false)
                 sessions.values.filter { it !== openedByGecko && it.isOpen }.forEach { it.setActive(false) }

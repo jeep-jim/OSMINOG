@@ -9,8 +9,30 @@ import org.junit.Assert.assertTrue
 
 /** Android-test-only navigation. Onboarding is completed using its visible owner controls. */
 object HomeNativeNavigation {
-    fun action(device: UiDevice, tag: String, timeout: Long = 15000): UiObject2 =
-        device.wait(Until.findObject(By.res(tag)), timeout) ?: error("Visible native control missing: $tag")
+    fun action(device: UiDevice, tag: String, timeout: Long = 15000): UiObject2 {
+        // The reference overview has five header actions. Its window manager is
+        // reached through the visible Mouse menu; a live page also has a direct button.
+        if (tag == "home_windows" && !device.hasObject(By.res(tag))) {
+            val menu = device.wait(Until.findObject(By.res("home_menu")), timeout)
+                ?: error("Visible Mouse menu is required to reach the window manager")
+            menu.click()
+            device.waitForIdle(1000)
+        }
+        val scrollingActions = setOf("home_downloads", "home_flash", "home_port", "home_apps", "home_passwords",
+            "home_bookmarks", "home_history", "home_sync", "home_customize", "home_rooms", "home_settings")
+        if (tag in scrollingActions) {
+            assertTrue("The native menu or settings sheet must open before finding $tag", device.wait(Until.hasObject(By.res("home_sheet")), timeout))
+            device.waitForIdle(1000)
+            repeat(8) {
+                device.findObject(By.res(tag))?.takeIf { it.visibleBounds.width() > 0 && it.visibleBounds.height() > 0 }?.let { return it }
+                val scroll = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
+                    ?: error("The visible menu must scroll to $tag")
+                scroll.scroll(Direction.DOWN, .6f)
+                device.waitForIdle(1000)
+            }
+        }
+        return device.wait(Until.findObject(By.res(tag)), timeout) ?: error("Visible native control missing: $tag")
+    }
 
     fun completeWelcomeIfShown(device: UiDevice) {
         assertTrue("The app must show its welcome, browsing, or recovery surface", device.wait(Until.hasObject(

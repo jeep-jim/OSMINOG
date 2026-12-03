@@ -86,8 +86,8 @@ class HomeUpdateNativeTest {
     @Test fun prepareRealUpdate() {
         assertTrue("The updater fixture is debug-only", BuildConfig.DEBUG)
         assertEquals("black.mouse.home.debug", context.packageName)
-        assertEquals(655, BuildConfig.VERSION_CODE)
-        assertEquals("6.0.55", BuildConfig.VERSION_NAME)
+        assertEquals(657, BuildConfig.VERSION_CODE)
+        assertEquals("6.0.57", BuildConfig.VERSION_NAME)
         val feed = requireNotNull(InstrumentationRegistry.getArguments().getString("updateFeed"))
         HomeUpdater.configureForTest(context, feed)
         val activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java)
@@ -98,7 +98,7 @@ class HomeUpdateNativeTest {
         }
         assertFalse("Unknown-source installation must start without a grant", context.packageManager.canRequestPackageInstalls())
         val marker = UUID.randomUUID().toString()
-        val sentinel = File(context.filesDir, "updater55-preservation/sentinel.txt")
+        val sentinel = File(context.filesDir, "updater57-preservation/sentinel.txt")
         sentinel.parentFile!!.mkdirs()
         sentinel.outputStream().use { stream ->
             stream.write("Mouse Home update fixture $marker\n".toByteArray(Charsets.UTF_8))
@@ -135,8 +135,8 @@ class HomeUpdateNativeTest {
         }
         assertEquals("available", HomeUpdater.state(context).value.phase)
         val candidate = requireNotNull(HomeUpdater.state(context).value.candidate)
-        assertEquals(656L, candidate.code)
-        assertEquals("6.0.56", candidate.versionName)
+        assertEquals(658L, candidate.code)
+        assertEquals("6.0.58", candidate.versionName)
         assertTrue(candidate.size in 1048577L..536870911L)
         assertTrue(Regex("[a-f0-9]{64}").matches(candidate.sha256))
         assertNotNull(visible("update_download"))
@@ -175,7 +175,7 @@ class HomeUpdateNativeTest {
             .put("applicationId", context.packageName)
             .put("applicationLabel", context.applicationInfo.loadLabel(context.packageManager).toString())
             .put("processBefore", Process.myPid())
-            .put("fromCode", 655).put("toCode", 656).put("profile", profile)
+            .put("fromCode", 657).put("toCode", 658).put("profile", profile)
             .put("baseline", JSONObject().put("sha256", sha(installed)).put("size", installed.length()).put("signerSha256", signer))
             .put("candidate", JSONObject().put("versionCode", candidate.code).put("version", candidate.versionName)
                 .put("sha256", candidate.sha256).put("size", candidate.size).put("signerSha256", signer))
@@ -183,7 +183,7 @@ class HomeUpdateNativeTest {
             .put("bookmarks", persisted.getJSONArray("bookmarks"))
             .put("activeWindow", persisted.getString("activeWindow")).put("activeRoom", persisted.getString("activeRoom"))
             .put("theme", "dark").put("language", "en").put("welcomeComplete", true)
-            .put("sentinel", JSONObject().put("path", "files/updater55-preservation/sentinel.txt")
+            .put("sentinel", JSONObject().put("path", "files/updater57-preservation/sentinel.txt")
                 .put("size", sentinel.length()).put("sha256", sha(sentinel)).put("preference", marker))
             .put("actualSettingsCheck", true).put("actualSettingsDownload", true).put("verifiedReady", true)
             .put("installPermissionInitiallyGranted", false).toString())

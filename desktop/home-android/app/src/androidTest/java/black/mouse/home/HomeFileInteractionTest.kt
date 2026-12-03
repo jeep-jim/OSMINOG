@@ -81,7 +81,7 @@ class HomeFileInteractionTest {
         item.click()
     }
     private fun clickTag(tag: String) {
-        val item = device.wait(Until.findObject(By.res(tag)), 15000) ?: error("Native Home control missing: $tag")
+        val item = HomeNativeNavigation.action(device, tag)
         item.click()
     }
     private fun resumedActivity(): MainActivity? = ActivityLifecycleMonitorRegistry.getInstance()

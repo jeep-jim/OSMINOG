@@ -1,0 +1,23 @@
+Google G search-provider identifier
+Google branding belongs to Google LLC.
+
+Original asset:
+https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg
+
+Retrieved 03 December 2026.
+Original SVG: 742 bytes.
+SHA-256: ed9087d76cdc6d1c53698f6068f79872e77e87c8d012c0cfdad13b05b6ccb37c
+
+The four visible SVG paths and their colors are preserved in the Android
+VectorDrawable wrapper. The transparent extent path is omitted.
+This is the flat, four-color v6 artwork from Google's asset host.
+It identifies Google only when Google is the selected search provider.
+It is not the Mouse app identity and does not indicate Google endorsement.
+
+Google brand guidance:
+https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/
+https://about.google/brand-resource-center/brand-terms/
+
+This asset is separate from the Apache-2.0 MingCute icon collection.
+This notice records attribution and source; it does not claim an open-source
+license for the Google trademark or a Google partnership.
