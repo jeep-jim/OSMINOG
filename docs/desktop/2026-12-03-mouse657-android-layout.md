@@ -38,7 +38,7 @@ Only the Android feed may advance. The existing Windows/Mac/Linux feeds and old 
 
 ## Current checkpoint
 
-Implementation and the source/publisher scaffolds are prepared. **No native57 run, signed57 release or public57 download has yet been verified.** The next step is exact-source CI and review of the installed application's screenshots.
+The actual57 APK compiles and the installed reference layout passes, but the first full native run fails two groups. **No signed57 release or public57 download has been verified.** The next step is a new exact-source run with the corrections below; publication stays closed.
 
 ### First source attempt: retained Flash provenance
 
@@ -55,3 +55,17 @@ The next source also separates the native window-ID and URL retention assertions
 Source `75e50511e5ffa86b12f42f20e967c7f38b180ac0`, run [47023851526/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47023851526), build job143971855880 passed the167 common tests, compiled the actual debug app and ran its unit tests. Compilation of the new instrumentation test then failed because `PortBrowserAccess.snapshot()` is deliberately package-private. Native tests and publication did not run.
 
 The test now reads that Boolean condition through an **androidTest-only**, same-package `HomeLayoutPortProbe`. The production visibility boundary stays unchanged; the assertion still requires both the browser-sharing view and Port grant to be absent on Home. Test count and evidence schema stay the same. This correction requires a new exact-source build.
+
+### Third source attempt: installed reference passes; transition diagnostics
+
+Source `2763daf6f903e2caf056951306dc3b8056027e5a`, run [47024899714/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47024899714): build job143975289626 passed compile, unit/lint,167 common checks and exact package binding. Native job143977407324 failed only `layout` and `home`; the run is not accepted for signing.
+
+Unsigned artifact15681600729:268499667 bytes, ZIP SHA-256 `a2cbca22c1a7a66b5c06b1e0833337a5a8b3a8315a2c2bf263c7ab4796701e1b`, four members independently checked. Its actual code657 APK is269934877 bytes, SHA-256 `5c13e23bbc09651aa7cf4372d41672eba706cea536c017385af7be1bca2af27a`. Failed native artifact15682505508:10067188 bytes, SHA-256 `c62d2192360e0a392d6585460c1c5aa7d3a4b9a4ccc00cb515c7d3cd17d45dd9`; all213 members checked.
+
+The actual reference test passed: normal1080×2400 viewport, density2.625, header72dp, rooms48dp, bottom search72dp, twelve315×376px portrait tiles. Dark/light and Russian compact PNGs were viewed; their XML coordinates match the JSON, centered Home and actual safe insets. Welcome3, credentials3, web files2, Port3, icons3, sharing3, update policy3, Flash durability3/process restart2/interop6 and real debug657→658 updater passed. These successful groups do not override the failed overall result.
+
+The retained-form test passed its Home and room round trips but could not locate the original tile after private→normal. Its normal-window and private-not-persisted assertions had passed. The old failure watcher ran after fixture cleanup, so those screenshots cannot prove the exact state at the failing click. The next test captures the live profile, rooms, all/visible windows, overview and device configuration **before** cleanup; its navigation and assertions remain unchanged. Each room/privacy overview now has its own Compose key, so it cannot inherit another context's lazy viewport or accessibility subtree. This change is not claimed as a proven fix until the same native gate passes.
+
+The popup failure shows the new Gecko host painted and bound to its session but unfocused, while the bottom address editor unexpectedly owns focus and the IME. The new host now receives a single posted focus handoff after layout, guarded by exact active session/view, attached/visible/window-focus state and absence of the overview. Existing-page address editing does not execute this handoff. The popup accessibility assertion remains enabled. The focus contract was read in the exact Gecko161.0.20261118180411 source JAR from Mozilla:898711 bytes, SHA-256 `1bce143ea2e4283993369f7876ab694f063fdf7be744d6099d0070fac9c4b072`.
+
+The narrow fixture's unconditional cleanup Back could close an empty Home, then mask the original failure with a configuration timeout and use a disposed Activity for profile restoration. It now explicitly finishes the Activity before changing size/density/font, verifies actual device settings, and launches a real new Activity. Cleanup restores exact original settings, profile and windows through the live Activity, retaining any primary failure. The three layout tests and successful proof schemas stay unchanged.

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -57,6 +58,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import black.mouse.home.MainActivity
 import black.mouse.home.R
@@ -197,6 +199,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
 /** The overview and live document share chrome; Home never navigates the document. */
 @Composable private fun BrowserChrome(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
+    val focus = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val overview = c.overviewVisible || s.current == null || s.current?.url == HomeUrls.START
     var focusSearch by remember(s.profileKey, s.privateMode) { mutableStateOf(0) }
     val keyboard = WindowInsets.isImeVisible
@@ -217,21 +221,40 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                 val error = c.currentStatus.error
                 when {
                     c.startupError != null -> MessagePage(c.startupError!!, s.text("Повторить", "Retry")) { c.start() }
-                    overview -> HomeOverview(activity, onAdd = { c.newWindow(); focusSearch++ }, open = open)
+                    overview -> key(s.profileKey, s.privateMode, s.activeRoomId) {
+                        // Each room/privacy surface owns its visible grid and scroll state.
+                        // Switching contexts must replace the native accessibility subtree too.
+                        HomeOverview(activity, onAdd = { c.newWindow(); focusSearch++ }, open = open)
+                    }
                     error != null -> MessagePage(error, s.text("Повторить", "Retry")) { c.retry() }
                     !c.ready -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     else -> {
-                        val session = c.activeSession
+                        val expectedSession = c.activeSession
                         // The document/session stays alive while Home is visible. A fresh view
                         // exposes the right native accessibility tree when returning to that page.
-                        key(session) {
+                        key(expectedSession) {
                             AndroidView(factory = { context -> HomeGeckoView(context).apply {
                                 importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
                                 c.attachView(this)
+                                // Replacing a focused page host can otherwise move Android
+                                // focus into the bottom address editor. Hand it to the newly
+                                // bound page once; ordinary address editing never enters here.
+                                doOnLayout {
+                                    post {
+                                        if (expectedSession != null && session === expectedSession &&
+                                            c.activeSession === expectedSession && c.visibleBrowserView() === this &&
+                                            isAttachedToWindow && isShown && hasWindowFocus() &&
+                                            width > 0 && height > 0 && !c.overviewVisible) {
+                                            focus.clearFocus(force = true)
+                                            keyboardController?.hide()
+                                            requestFocus()
+                                        }
+                                    }
+                                }
                             } }, modifier = Modifier.fillMaxSize(),
                                 update = { view ->
                                     c.attachView(view)
-                                    if (view.session !== session) { view.releaseSession(); if (session != null) view.setSession(session) }
+                                    if (view.session !== expectedSession) { view.releaseSession(); if (expectedSession != null) view.setSession(expectedSession) }
                                 },
                                 onReset = null, onRelease = { view -> c.detachView(view); view.releaseSession() })
                         }

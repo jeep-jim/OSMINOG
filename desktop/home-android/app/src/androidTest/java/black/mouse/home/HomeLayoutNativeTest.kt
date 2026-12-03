@@ -58,9 +58,28 @@ class HomeLayoutNativeTest {
         instrumentation.runOnMainSync { result = runCatching(action) }
         return requireNotNull(result).getOrThrow()
     }
-    private fun current(): MainActivity = onMain {
+    private fun resumed(): MainActivity? = onMain {
         ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-            .filterIsInstance<MainActivity>().single().also { activity = it }
+            .filterIsInstance<MainActivity>().singleOrNull()?.takeUnless { it.isFinishing || it.isDestroyed }
+    }
+    private fun current(): MainActivity = requireNotNull(resumed()) { "A real resumed Home Activity is required" }
+        .also { activity = it }
+    private fun launchHome() {
+        context.startActivity(Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        ready()
+    }
+    private fun finishHomeForConfiguration() {
+        val live = onMain {
+            listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)
+                .flatMap { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(it).toList() }
+                .filterIsInstance<MainActivity>().distinct().filterNot { it.isDestroyed }
+                .also { homes -> homes.forEach { it.home.persist(); it.finish() } }
+        }
+        instrumentation.waitForIdleSync()
+        eventually("The previous Home Activity must finish before changing display configuration") {
+            onMain { live.all { it.isDestroyed } } && resumed() == null
+        }
     }
     private fun eventually(message: String, timeout: Long = 30000, condition: () -> Boolean) {
         val until = SystemClock.elapsedRealtime() + timeout
@@ -74,6 +93,39 @@ class HomeLayoutNativeTest {
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
     }
+    private fun captureFailure(name: String, failure: Throwable) {
+        // Capture before fixture cleanup changes the selected profile or Android configuration.
+        runCatching {
+            val record = onMain {
+                val live = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<MainActivity>().singleOrNull()
+                JSONObject().put("fixture", true).put("beforeCleanup", true)
+                    .put("failure", failure.javaClass.name).put("message", failure.message)
+                    .put("resumedHome", live != null)
+                    .put("trackedActivityDestroyed", if (::activity.isInitialized) activity.isDestroyed else JSONObject.NULL)
+                    .put("preferenceProfile", context.getSharedPreferences("mouse-home-preferences", 0).getString("profile", null))
+                    .also { result -> live?.let { a ->
+                        val c = a.resources.configuration
+                        fun window(w: black.mouse.home.model.HomeWindow) = JSONObject().put("id", w.id).put("room", w.roomId)
+                            .put("private", w.privateMode).put("url", w.url)
+                        result.put("profile", a.home.profileKey).put("activeRoom", a.home.activeRoomId)
+                            .put("activeWindow", a.home.activeWindowId).put("privateMode", a.home.privateMode)
+                            .put("overviewVisible", a.controller.overviewVisible).put("accountReady", a.accountReady)
+                            .put("startupLocked", a.startupLocked).put("accountPhase", a.account.state.value.phase)
+                            .put("windows", JSONArray(a.home.windows.map(::window)))
+                            .put("visibleWindows", JSONArray(a.home.visibleWindows.map(::window)))
+                            .put("rooms", JSONArray(a.home.rooms.map { JSONObject().put("id", it.id).put("name", it.name) }))
+                            .put("screenWidthDp", c.screenWidthDp).put("screenHeightDp", c.screenHeightDp)
+                            .put("densityDpi", c.densityDpi).put("fontScale", c.fontScale)
+                    } }
+            }
+            record.put("wmSize", device.executeShellCommand("wm size"))
+                .put("wmDensity", device.executeShellCommand("wm density"))
+                .put("fontScaleSetting", device.executeShellCommand("settings get system font_scale").trim())
+            File(evidence, "$name.json").writeText(record.toString())
+        }
+        runCatching { capture(name) }
+    }
     private fun bounds(value: Rect) = JSONArray(listOf(value.left, value.top, value.right, value.bottom))
     private fun windows() = onMain { activity.home.windows.filterNot { it.privateMode }
         .map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted() }
@@ -85,9 +137,7 @@ class HomeLayoutNativeTest {
     }
 
     @Before fun isolatedGuestWorkspace() {
-        context.startActivity(Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        ready()
+        launchHome()
         originalProfile = onMain { activity.home.profileKey }
         originalTheme = onMain { activity.home.theme }
         originalLanguage = onMain { activity.home.language }
@@ -104,13 +154,19 @@ class HomeLayoutNativeTest {
 
     @After fun restoreExistingWorkspace() {
         val saved = originalProfile ?: return
-        runCatching { current() }
+        if (resumed() == null) launchHome() else ready()
+        val live = current()
         onMain {
-            if (activity.home.privateMode) activity.controller.closePrivate()
-            activity.controller.switchProfile(saved)
-            activity.home.chooseTheme(originalTheme)
-            activity.home.chooseLanguage(originalLanguage)
+            check(!live.isFinishing && !live.isDestroyed)
+            if (live.home.privateMode) live.controller.closePrivate()
+            live.controller.switchProfile(saved)
+            live.home.chooseTheme(originalTheme)
+            live.home.chooseLanguage(originalLanguage)
+            live.home.persist()
         }
+        assertEquals("Fixture cleanup must restore the original profile in the live Activity", saved, onMain { live.home.profileKey })
+        assertEquals("Fixture cleanup must restore the persisted profile selection", saved,
+            context.getSharedPreferences("mouse-home-preferences", 0).getString("profile", null))
         assertEquals("Layout fixtures must preserve every pre-existing normal window", originalWindows, windows())
     }
 
@@ -255,6 +311,9 @@ class HomeLayoutNativeTest {
                 .put("explicitSecondRoom", addedRoom).put("originalRoom", initialRoom)
                 .put("roomSwitchPreservedWindows", true).put("privateGridExcludedNormalPage", true)
                 .put("privateNotPersisted", true).put("ordinaryWindows", ordinary.size).toString())
+        } catch (failure: Throwable) {
+            captureFailure("home57-private-return-primary-failure", failure)
+            throw failure
         } finally { fixture.close() }
     }
 
@@ -266,14 +325,26 @@ class HomeLayoutNativeTest {
         val originalFontScale = onMain { activity.resources.configuration.fontScale }
         val originalDensityDpi = onMain { activity.resources.configuration.densityDpi }
         fun overrideValue(raw: String, label: String) = Regex("Override $label: ([0-9x]+)").find(raw)?.groupValues?.get(1)
+        val fixtureProfile = onMain { activity.home.profileKey }
+        val fixtureWindows = windows()
+        var primaryFailure: Throwable? = null
         try {
+            // This tests a real narrow device, not an Activity raced against three
+            // independent configuration changes. Launch only after all settings agree.
+            finishHomeForConfiguration()
             device.executeShellCommand("wm size 720x1280")
             device.executeShellCommand("wm density 320")
             device.executeShellCommand("settings put system font_scale 1.3")
+            assertEquals("720x1280", overrideValue(device.executeShellCommand("wm size"), "size"))
+            assertEquals("320", overrideValue(device.executeShellCommand("wm density"), "density"))
+            assertEquals(1.3f, device.executeShellCommand("settings get system font_scale").trim().toFloat(), .001f)
+            launchHome()
             eventually("The real Activity must adopt the narrow, large-text device configuration") {
                 runCatching { val a = current(); onMain { a.resources.configuration.screenWidthDp <= 360 && a.resources.configuration.fontScale >= 1.29f } }.getOrDefault(false)
             }
             ready()
+            assertEquals("The narrow launch must restore the same guest fixture", fixtureProfile, onMain { activity.home.profileKey })
+            assertEquals("Changing device configuration must preserve the fixture windows", fixtureWindows, windows())
             if (!device.hasObject(By.res("home_grid"))) click("home_burrow")
             val layout = referenceControls()
             val completeSlotHeight = node("home_grid_slot_0").visibleBounds.height()
@@ -321,20 +392,43 @@ class HomeLayoutNativeTest {
                 .put("completeSlotHeightPx", completeSlotHeight).put("nativeImeVisible", true)
                 .put("searchAboveKeyboard", true).put("keyboardInsetPx", imeInset)
                 .put("keyboardTopPx", keyboardTop).put("focusedAddressBounds", bounds(search)).toString())
+        } catch (failure: Throwable) {
+            primaryFailure = failure
+            captureFailure("home57-narrow-primary-failure", failure)
+            throw failure
         } finally {
-            device.pressBack()
-            if (savedFont.toFloatOrNull() != null) device.executeShellCommand("settings put system font_scale $savedFont")
-            else device.executeShellCommand("settings delete system font_scale")
-            device.executeShellCommand("wm size " + (overrideValue(savedSize, "size") ?: "reset"))
-            device.executeShellCommand("wm density " + (overrideValue(savedDensity, "density") ?: "reset"))
-            eventually("The emulator's original size, density and font scale must be restored") {
-                runCatching { val a = current(); onMain {
-                    val configuration = a.resources.configuration
-                    configuration.screenWidthDp == originalWidthDp && configuration.densityDpi == originalDensityDpi &&
-                        abs(configuration.fontScale - originalFontScale) < .01f
-                } }.getOrDefault(false)
+            try {
+                // Back on an empty Home exits the Activity. Finish it explicitly instead,
+                // then inspect a new live Activity after restoring the physical settings.
+                // Even a lifecycle failure must not prevent restoring the device. Keep
+                // that failure and report it after the remaining cleanup has run.
+                val finishingFailure = runCatching { finishHomeForConfiguration() }.exceptionOrNull()
+                if (savedFont.toFloatOrNull() != null) device.executeShellCommand("settings put system font_scale $savedFont")
+                else device.executeShellCommand("settings delete system font_scale")
+                device.executeShellCommand("wm size " + (overrideValue(savedSize, "size") ?: "reset"))
+                device.executeShellCommand("wm density " + (overrideValue(savedDensity, "density") ?: "reset"))
+                assertEquals("The original size override must be restored", overrideValue(savedSize, "size"),
+                    overrideValue(device.executeShellCommand("wm size"), "size"))
+                assertEquals("The original density override must be restored", overrideValue(savedDensity, "density"),
+                    overrideValue(device.executeShellCommand("wm density"), "density"))
+                assertEquals("The original font setting must be restored", savedFont,
+                    device.executeShellCommand("settings get system font_scale").trim())
+                launchHome()
+                eventually("The emulator's original size, density and font scale must be restored") {
+                    runCatching { val a = current(); onMain {
+                        val configuration = a.resources.configuration
+                        configuration.screenWidthDp == originalWidthDp && configuration.densityDpi == originalDensityDpi &&
+                            abs(configuration.fontScale - originalFontScale) < .01f
+                    } }.getOrDefault(false)
+                }
+                assertEquals("Restoring the device must retain the same fixture profile", fixtureProfile, onMain { activity.home.profileKey })
+                assertEquals("Restoring the device must retain all fixture windows", fixtureWindows, windows())
+                finishingFailure?.let { throw it }
+            } catch (cleanup: Throwable) {
+                captureFailure("home57-narrow-cleanup-failure", cleanup)
+                val primary = primaryFailure
+                if (primary == null) throw cleanup else primary.addSuppressed(cleanup)
             }
-            ready()
         }
     }
 
