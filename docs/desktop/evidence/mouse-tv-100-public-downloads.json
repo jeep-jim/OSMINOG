@@ -1,0 +1,499 @@
+{
+  "schema": "mouse-tv-public-downloads/v1",
+  "applicationId": "black.mouse.tv",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "minSdk": 26,
+  "targetSdk": 35,
+  "source": "7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf",
+  "sourceRun": 47092555674,
+  "sourceAttempt": 1,
+  "sourceArtifactPin": {
+    "schema": "mouse-tv-pin/v1",
+    "template": false,
+    "source": "7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf",
+    "run": 47092555674,
+    "attempt": 1,
+    "workflowSha256": "a9093905564127306b7b974791a68f5fba85b75130813d1b39225b21e6b9911b",
+    "artifacts": {
+      "candidate": {
+        "id": 15711631183,
+        "job": 144205015976,
+        "size": 5602183,
+        "sha256": "970723152cbb5a2d74d2166e80ff89657faeec92bc609ee7bc02128088bb574b",
+        "files": {
+          "Mouse-TV-1.0.0-Android-unsigned.apk": {
+            "size": 1202845,
+            "sha256": "f5cc21ffde6cf76dd252e0136b0b50043bc65d87e82ead260bb738760b6302a8"
+          },
+          "app-debug-androidTest.apk": {
+            "size": 1738244,
+            "sha256": "6a854f872639c3a51515afdb7cf2be699c59b1a2be42b9474059bce9f922862e"
+          },
+          "app-debug.apk": {
+            "size": 1386424,
+            "sha256": "afa4c1cd27bcf6865c428116ff517b0d23674699c457268e9edcb42b7d0d32e8"
+          },
+          "app-release-androidTest.apk": {
+            "size": 1312318,
+            "sha256": "b4d75c19cc65a828cc84a534c23cd88cf2a7cd0db5156662e52c68a6c3470e5f"
+          },
+          "badging.txt": {
+            "size": 1067,
+            "sha256": "e5737074cde9afb19bfbf81068921f3a8bfb9ab134429ccf9b5747513c14d9c7"
+          },
+          "build.json": {
+            "size": 911,
+            "sha256": "1b9117cf4ddcbc56a4387a6e759ebc70b91c56be34622de4d57c44db28ea49bd"
+          },
+          "manifest.txt": {
+            "size": 4523,
+            "sha256": "e2c649543981b0766424f2f035b71db49c33e26ae151dd0cc9e03882f3d73f72"
+          }
+        }
+      },
+      "native": {
+        "id": 15713031170,
+        "job": 144205819896,
+        "size": 1882213,
+        "sha256": "042d71ca4c27805cd49054cd9652e3742b1074b0bf426aa26d6e218f778103d0",
+        "files": {
+          "device-properties.txt": {
+            "size": 16906,
+            "sha256": "a170a9d77521e5982a626980e0b61056ec772a5e919f2aba8925a680e0e4a0db"
+          },
+          "final-screen.png": {
+            "size": 950329,
+            "sha256": "148c4854b55b6fbdb58c5a8cef27f1724bd684e89d2dc204e8e4fc3fe11c0065"
+          },
+          "final-window.xml": {
+            "size": 35894,
+            "sha256": "e2d1c26f0d8f616749139dc47dbe269fd5eb3e594607dba80bf3a3a3556e450e"
+          },
+          "instrumentation.txt": {
+            "size": 3391,
+            "sha256": "74ba1604ba3074fb60c2992a960ffb948495f5b235f1bfb41146e656c357e304"
+          },
+          "leanback-resolution.txt": {
+            "size": 125,
+            "sha256": "03ea2abf6dc668d78248ab8a7d44ce729d73b743b036e7809e295f1a349f63c8"
+          },
+          "logcat.txt": {
+            "size": 558472,
+            "sha256": "d2b64735bbe378e66ae035f643e72882ce678995d517fe933d43fcc7d41d88a3"
+          },
+          "native.json": {
+            "size": 810,
+            "sha256": "32d0009f4b844567ca70b342d2da7737b2a804052cb7f7f2865ef5e606fb1ae7"
+          },
+          "screenshots/filter-off-page.png": {
+            "size": 97929,
+            "sha256": "40ec361130df8f6e2f88c7dbf168a4ab2dae8d5afeae66a2320eeaa168571a22"
+          },
+          "screenshots/filter-off-page.xml": {
+            "size": 12870,
+            "sha256": "eb1369258f9e21121f05548a950566301a564e5e1f2b8de628cfe67ccafe16fc"
+          },
+          "screenshots/filter-on-page.png": {
+            "size": 59440,
+            "sha256": "1cc53a3a883b4db241064998d19c57e7745a078493f57a6dd7c1ef5bb743b8db"
+          },
+          "screenshots/filter-on-page.xml": {
+            "size": 8362,
+            "sha256": "aeabec1c9375d638e6dbe0ed2acba7924dfcf7749acb0991c4c88cb5b83a6483"
+          },
+          "screenshots/home-dark.png": {
+            "size": 70905,
+            "sha256": "be5a7b5d2992956634e7017e7628d3a0200bbd7fd1c7237dc4390d6dd5409523"
+          },
+          "screenshots/home-dark.xml": {
+            "size": 8442,
+            "sha256": "ad29f21d8211fbcf3597a9612251e3b55149e6b2e087dca1dabd5cce431afc87"
+          },
+          "screenshots/home-light.png": {
+            "size": 72060,
+            "sha256": "001c2ffbaff126960c4c3502e420169a088c27e9b3b52d18a4e6315f7281485e"
+          },
+          "screenshots/home-light.xml": {
+            "size": 8444,
+            "sha256": "43f60fc2bdbd95299cbe4f250c28e36704bd5527e113fa3a1e8aee88444e0c7b"
+          },
+          "screenshots/keyboard-en-dpad.png": {
+            "size": 130362,
+            "sha256": "3cbfbfdec46612e6e44b931d01393303498258738a2f03da6de964fd6056d265"
+          },
+          "screenshots/keyboard-en-dpad.xml": {
+            "size": 34970,
+            "sha256": "c6f666573c12725d0e89f1371457c3a1cca0902757dd76661f497a8f4cfb2f96"
+          },
+          "screenshots/keyboard-ru-dpad.png": {
+            "size": 138826,
+            "sha256": "f884ed7f2d7ef27517fa53557fa0f611cbec0a109d50c6ba0481cd3e477f99e4"
+          },
+          "screenshots/keyboard-ru-dpad.xml": {
+            "size": 37928,
+            "sha256": "a316a8ee568b58ca463ede96fd75797b2da77b704036a2926f13c2ee21086478"
+          },
+          "screenshots/pointer-before-native-click.png": {
+            "size": 58205,
+            "sha256": "9d41ca980f4169c36200ee3435da3027c11b7a3d2f4488f76cbbb4ee80f82c0e"
+          },
+          "screenshots/pointer-before-native-click.xml": {
+            "size": 8372,
+            "sha256": "095b9ca9bf30df66ca8a8b497b0e250c9c23add1956432525d1fb10286349490"
+          },
+          "screenshots/pointer-input-state.txt": {
+            "size": 56085,
+            "sha256": "f002a5f6b5120600ae8a813c09832a27fb013cd51b41d5c2d0863e6c57f9bed3"
+          },
+          "screenshots/pointer-native-click-result.png": {
+            "size": 58313,
+            "sha256": "56dead2553e467c95422bb393aa02dda0f962b95ecbd3c1d32d6e4609b792f9a"
+          },
+          "screenshots/pointer-native-click-result.xml": {
+            "size": 8373,
+            "sha256": "4e29e713cf5a7d5305e169a521434b0887023dc9b92eb96a4665214048ed3ff4"
+          },
+          "screenshots/pointer-physical-and-dpad.png": {
+            "size": 58313,
+            "sha256": "56dead2553e467c95422bb393aa02dda0f962b95ecbd3c1d32d6e4609b792f9a"
+          },
+          "screenshots/pointer-physical-and-dpad.xml": {
+            "size": 8373,
+            "sha256": "4e29e713cf5a7d5305e169a521434b0887023dc9b92eb96a4665214048ed3ff4"
+          },
+          "screenshots/settings-light.png": {
+            "size": 81955,
+            "sha256": "9eb248c9321dd471cdfc8dc55f4749e120818e7d633de9bd0953d95b98a7ed1e"
+          },
+          "screenshots/settings-light.xml": {
+            "size": 13418,
+            "sha256": "69a769ba7e2611b5c6b695739ef2152048527cd391c6743086d98327d38bafca"
+          },
+          "screenshots/settings-persisted.png": {
+            "size": 82462,
+            "sha256": "78c4caa1d042a568fc0f1b76703f5ad9a90d4837340156036fae51a2160eca9a"
+          },
+          "screenshots/settings-persisted.xml": {
+            "size": 13421,
+            "sha256": "47b422c77f333cb0aa5eb356e4613b0bf10fa61f0064651153002808d232399a"
+          },
+          "screenshots/video-back-to-browser.png": {
+            "size": 33570,
+            "sha256": "a41bc07a69696bce33cfb462e161444749750b8065f1f9dc7d733c8764d04bac"
+          },
+          "screenshots/video-back-to-browser.xml": {
+            "size": 7928,
+            "sha256": "fd743d8e8014419b243e3e3a8d8bc009ea77b0e1f3afbf4b8727686083c8041b"
+          },
+          "screenshots/video-fullscreen.png": {
+            "size": 8606,
+            "sha256": "b854faf79c7d4b85526d7395602eb7f0fd1c61bc0d751868491f95c69a97131d"
+          },
+          "screenshots/video-fullscreen.xml": {
+            "size": 2642,
+            "sha256": "080089bb33bff7eb240e0c4b8f80d40f5426acd904c860cfb272cca385bee01b"
+          },
+          "uinput-environment.txt": {
+            "size": 129,
+            "sha256": "cd6a5a1b879fd4e5fb3874def7a557430e91246a99855a2170fb0849f6a463fa"
+          }
+        }
+      }
+    }
+  },
+  "originalPublisher": {
+    "commit": "5acf7bf4cc0ef1cf4b550194b51cba39d3573657",
+    "run": 47093653354,
+    "attempt": 1,
+    "conclusion": "failure",
+    "preflightJob": 144208813422,
+    "signedPublicationJob": 144209045856,
+    "failureStep": 11,
+    "failureScope": "evidence-upload-only",
+    "workflowSha256": "8d70c6608a6c465bfbf8f41cbcdd95a96ce195642ad8ac6db457ecf41dc0e9b5",
+    "jobLogSha256": "13ba20223568785557f4433dc9436f366a7b8c43e3bbe7a58c4384fbd86f8c3c",
+    "failureLines": [
+      "2026-12-03T11:18:15.3304525Z ##[error]Invalid pattern '/home/runner/work/OSMINOG-Releases/OSMINOG-Releases/../mouse-tv-publisher-stage/release/'. Relative pathing '.' and '..' is not allowed."
+    ]
+  },
+  "reconciliation": {
+    "commit": "435b9f9567f64386f889a8c4e2d4404f5754886e",
+    "run": 47097509480,
+    "attempt": 1,
+    "job": 144222288334,
+    "conclusion": "success",
+    "artifact": {
+      "id": 15712888986,
+      "name": "mouse-tv-reconciliation-1",
+      "size": 8316812,
+      "sha256": "f91482581a4a6c40ec59cc6f9ddfbd1658ab844357eb7007aebdcad90aa5df40",
+      "members": 91,
+      "fullArchiveIndependentlyVerified": true
+    },
+    "proof": {
+      "schema": "mouse-tv-reconciliation/v1",
+      "passed": true,
+      "readOnly": true,
+      "observedAt": "2026-12-03T11:36:44.256801+00:00",
+      "source": "7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf",
+      "sourceRun": 47092555674,
+      "sourceAttempt": 1,
+      "publisher": "5acf7bf4cc0ef1cf4b550194b51cba39d3573657",
+      "publisherRun": 47093653354,
+      "publisherAttempt": 1,
+      "originalPublisherConclusion": "failure",
+      "originalPublisherUploadOnlyFailure": true,
+      "originalPublisherFailureStep": 11,
+      "originalPublisherFailureScope": "evidence-upload-only",
+      "originalSignedNativeVerified": true,
+      "originalSignedNative": {
+        "tests": [
+          "cursorButtonDpadAndPhysicalMouseReachRealPageTargets",
+          "fullscreenVideoAndBackRestoreBrowserControls",
+          "realPageRequestsRespectFilterAndItsVisibleToggle",
+          "remoteKeyboardEntersEditsAndClosesWithoutTouch",
+          "themeAndProtectionSurviveActivityRestart"
+        ],
+        "testsPassed": 5,
+        "originalRun": 47093653354,
+        "originalAttempt": 1,
+        "apkSha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c",
+        "testApkSha256": "b5052141a36672652c25cedf1400e0d7f84a670ab5950b461b2f72b8b3a0d894",
+        "nativeRerun": false,
+        "signedTestApkIndependentlyDownloaded": false
+      },
+      "nativeRerun": false,
+      "signingRepeated": false,
+      "publicationRepeated": false,
+      "sourceArtifactsVerified": true,
+      "productionApkSignatureAndPayloadVerified": true,
+      "releaseId": 467631539,
+      "tag": "mouse-tv-android-v1.0.0",
+      "publicAssets": {
+        "Mouse-TV-1.0.0-Android.apk": {
+          "size": 1213665,
+          "sha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c"
+        },
+        "mouse-tv-evidence.zip": {
+          "size": 3535888,
+          "sha256": "21e4574c9ffe5f52187c09181f86bd5ba7139d7e7c3c83aaa6852cd1272c8c07"
+        },
+        "verification.json": {
+          "size": 733,
+          "sha256": "5adea8b4dd95a39fd9e35d7d39c0b18b99af247d4cb356a91dbdf338995f2b1a"
+        },
+        "SHA256SUMS.txt": {
+          "size": 265,
+          "sha256": "ae7272d287edb4259c025df20aa67b9fde11f28e92cde300d7de5aaa2d3ec7fa"
+        }
+      },
+      "publicBytesVerified": true,
+      "feedCommit": "5a7bbbf718790a558250d476b7d0c9df1421a38c",
+      "onlyTvFeedAdded": true,
+      "websiteVerified": true,
+      "physicalTvVerified": false,
+      "fullAcceptance": false,
+      "reconciliationCommit": "435b9f9567f64386f889a8c4e2d4404f5754886e",
+      "reconciliationRun": "47097509480",
+      "reconciliationAttempt": "1"
+    }
+  },
+  "release": {
+    "id": 467631539,
+    "tag": "mouse-tv-android-v1.0.0",
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-tv-android-v1.0.0",
+    "assets": {
+      "Mouse-TV-1.0.0-Android.apk": {
+        "size": 1213665,
+        "sha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c"
+      },
+      "mouse-tv-evidence.zip": {
+        "size": 3535888,
+        "sha256": "21e4574c9ffe5f52187c09181f86bd5ba7139d7e7c3c83aaa6852cd1272c8c07"
+      },
+      "verification.json": {
+        "size": 733,
+        "sha256": "5adea8b4dd95a39fd9e35d7d39c0b18b99af247d4cb356a91dbdf338995f2b1a"
+      },
+      "SHA256SUMS.txt": {
+        "size": 265,
+        "sha256": "ae7272d287edb4259c025df20aa67b9fde11f28e92cde300d7de5aaa2d3ec7fa"
+      }
+    },
+    "verification": {
+      "schema": "mouse-tv-release/v1",
+      "applicationId": "black.mouse.tv",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "minSdk": 26,
+      "targetSdk": 35,
+      "source": "7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf",
+      "sourceRun": 47092555674,
+      "sourceAttempt": 1,
+      "publisher": "5acf7bf4cc0ef1cf4b550194b51cba39d3573657",
+      "publisherRun": "47093653354",
+      "publisherAttempt": "1",
+      "filename": "Mouse-TV-1.0.0-Android.apk",
+      "size": 1213665,
+      "sha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c",
+      "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+      "actualSignedApkEmulatorVerified": true,
+      "physicalTvVerified": false,
+      "fullAcceptance": false,
+      "nativeTestsPassed": 5
+    }
+  },
+  "feed": {
+    "commit": "5a7bbbf718790a558250d476b7d0c9df1421a38c",
+    "parent": "62f1f0baa649c9f62a792128982dcc007474f5b8",
+    "mainAtCheck": "2e27e565eb9674d69be2baf44704675d9032a922",
+    "blob": "a8e099f3396b8595d592890801978a1aba07d971",
+    "sha256": "3b4115578697b480b23b342f2961c8dc83508786f1115a5a9026926633c90a61",
+    "onlyTvFeedAdded": true,
+    "allOtherLeavesPreserved": true,
+    "feed": {
+      "schema": 1,
+      "platform": "android",
+      "arch": "universal",
+      "applicationId": "black.mouse.tv",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "minSdk": 26,
+      "targetSdk": 35,
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-tv-android-v1.0.0/Mouse-TV-1.0.0-Android.apk",
+      "size": 1213665,
+      "digest": "sha256:3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c",
+      "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+      "source": "7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf",
+      "sourceRun": 47092555674,
+      "sourceAttempt": 1,
+      "publishedAt": "2026-12-03T11:16:56Z",
+      "prerelease": true,
+      "physicalTvVerified": false,
+      "fullAcceptance": false,
+      "actualSignedApkEmulatorVerified": true,
+      "notes": "Mouse TV: Android TV / Google TV; поиск, курсор, две темы и фильтры Mouse."
+    }
+  },
+  "website": {
+    "implementationCommit": "1f54a0f6e21ef6e67fb059877ba5c49c4da804f7",
+    "implementationRun": 47084439160,
+    "independentDownload": {
+      "checkedAtUtc": "2026-12-03T11:21:56.306927+00:00",
+      "fullSameDomainApkVerified": true,
+      "sameBytesAsRelease": true,
+      "websiteButtonPresent": true,
+      "androidTv": {
+        "platform": "androidTv",
+        "version": "1.0.0",
+        "filename": "Mouse-TV-1.0.0-Android.apk",
+        "url": "/downloads/Mouse-TV-1.0.0-Android.apk",
+        "size": 1213665,
+        "sha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c"
+      },
+      "requests": {
+        "catalog": {
+          "url": "https://mouse.black/downloads.json",
+          "status": 200,
+          "finalUrl": "https://mouse.black/downloads.json",
+          "contentType": "application/json",
+          "size": 1232,
+          "sha256": "d93b7c50395b458409c8d45163e387dbb9890b94073b3d85bf60be6fd95c0a08"
+        },
+        "page": {
+          "url": "https://mouse.black/",
+          "status": 200,
+          "finalUrl": "https://mouse.black/",
+          "contentType": "text/html",
+          "size": 62001,
+          "sha256": "30eadcef0c15e457d3d92c3f143740e7aa6ba8cd635456774a91dc68aa95100c"
+        },
+        "apk": {
+          "url": "https://mouse.black/downloads/Mouse-TV-1.0.0-Android.apk",
+          "status": 200,
+          "finalUrl": "https://mouse.black/downloads/Mouse-TV-1.0.0-Android.apk",
+          "contentType": "application/octet-stream",
+          "size": 1213665,
+          "sha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c"
+        }
+      }
+    },
+    "reconciliationDownload": {
+      "passed": true,
+      "url": "https://mouse.black/downloads/Mouse-TV-1.0.0-Android.apk",
+      "size": 1213665,
+      "sha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c",
+      "sameDomainNoRedirect": true,
+      "catalog": {
+        "schema": 1,
+        "version": "6.0.58",
+        "files": [
+          {
+            "platform": "macos",
+            "version": "6.0.58",
+            "filename": "Mouse-Browser-6.0.58-mac-arm64.dmg",
+            "url": "/downloads/Mouse-Browser-6.0.58-mac-arm64.dmg",
+            "size": 147306651,
+            "sha256": "14344bc1ea663be29daaf424d7061ea1fba2b15207d57d46385d24057eacc9eb"
+          },
+          {
+            "platform": "windows",
+            "version": "6.0.56",
+            "filename": "Mouse-Browser-6.0.56-Windows-x64.exe",
+            "url": "/downloads/Mouse-Browser-6.0.56-Windows-x64.exe",
+            "size": 123386906,
+            "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+          },
+          {
+            "platform": "linux",
+            "version": "6.0.42",
+            "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+            "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+            "size": 128892006,
+            "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+          }
+        ],
+        "android": {
+          "platform": "android",
+          "version": "6.0.57",
+          "filename": "Mouse-Home-6.0.57-Android.apk",
+          "url": "/downloads/Mouse-Home-6.0.57-Android.apk",
+          "size": 269949425,
+          "sha256": "dafd6ed5dda51a98b0077dd6bce82903e715ca5daf1df870ae2ae2756603e3d2"
+        },
+        "androidTv": {
+          "platform": "androidTv",
+          "version": "1.0.0",
+          "filename": "Mouse-TV-1.0.0-Android.apk",
+          "url": "/downloads/Mouse-TV-1.0.0-Android.apk",
+          "size": 1213665,
+          "sha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c"
+        }
+      },
+      "catalogSha256": "27c81207557818d9d1303cade2b8b2b727b90176a583de81707804dd64624eb5",
+      "tvButtonVerified": true
+    },
+    "visualReview": {
+      "observedAtUtc": "2026-12-03T11:23Z",
+      "timePrecision": "minute",
+      "url": "https://mouse.black/",
+      "darkTheme": true,
+      "lightTheme": true,
+      "androidRobotIcon": true,
+      "tvDownloadButton": true,
+      "tvCompatibilityLabel": "Android TV / Google TV",
+      "physicalTelevision": false
+    }
+  },
+  "physicalTvVerified": false,
+  "physicalAirRemoteVerified": false,
+  "fullAcceptance": false,
+  "limits": [
+    "Physical Hisense model and OS unknown; Android TV/Google TV with Android 8+ and working System WebView required.",
+    "Native pointer acceptance used a real Android virtual mouse input device on an emulator, not a physical air remote.",
+    "Ordinary button-only IR input cannot supply pointer movement coordinates.",
+    "Filtering is the documented WebView-compatible subset of bundled Android57 EasyList/RuAdList snapshots; no guarantee for every video advertisement, DRM or codec.",
+    "Phone LAN receiver/pairing is a separate pending task."
+  ]
+}
