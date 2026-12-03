@@ -22,6 +22,8 @@ Flash: sandboxed native view, явное согласие/grants, encrypted sign
 
 ## Android57 — опубликован
 
+**Далее обязательно:** [подсказки запросов и сайтов при вводе на Android](docs/desktop/2026-12-03-mouse-android-search-suggestions.md). Задача открыта, в57 ещё не включена.
+
 [Задание57](docs/desktop/2026-12-03-mouse657-android-layout.md): центральный макет/MingCute, пять действий, комнаты, сетка3×4, нижний поиск/очки; живые формы сохранены. Source `e4151647`/47038417475 build/native PASS. Publisher `6b0fd3f8`/47044576806: signed/fresh/55→57 PASS, release467312038/feed62f1f0ba; runFAIL на raw-readback. Read-only `507183ad`/47049015479: reconciliation/website PASS. [Public proof57](docs/desktop/evidence/mouse657-android-public-downloads.json):269949425B/SHA256dafd6ed5…03e3d2; прежние failures сохранены. Продуктовая ветка `mouse/android57-layout`, кодe4151647; main обновляется только документами. physical/fullAcceptance=false.
 
 ## Desktop56 — опубликован
