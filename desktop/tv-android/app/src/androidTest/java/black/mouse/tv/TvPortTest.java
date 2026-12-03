@@ -125,7 +125,13 @@ public final class TvPortTest {
     private double videoTime()throws Exception{
         CompletableFuture<Double> value=new CompletableFuture<>();instrumentation.runOnMainSync(()->{WebView browser=activity.findViewById(R.id.web_content);browser.evaluateJavascript("document.querySelector('video').currentTime",raw->{try{value.complete(Double.parseDouble(raw));}catch(Exception error){value.completeExceptionally(error);}});});return value.get(5,TimeUnit.SECONDS);
     }
-    private UiObject2 required(String id){UiObject2 value=device.wait(Until.findObject(By.res(packageName,id)),15000);assertNotNull("Missing native TV view "+id,value);return value;}
+    private UiObject2 required(String id){
+        UiObject2 value=device.wait(Until.findObject(By.res(packageName,id)),15000);
+        String diagnostic="";
+        if(value==null&&"tv_pair_uri".equals(id))diagnostic=" (pairing dialog visible="+(device.findObject(By.res(packageName,"tv_pair_status"))!=null)+", QR view visible="+(device.findObject(By.res(packageName,"tv_pair_qr"))!=null)+")";
+        // Only fixed labels and view-existence booleans; never print pairing text.
+        assertNotNull("Missing native TV view "+id+diagnostic,value);return value;
+    }
     private void await(BooleanSupplier condition,String label)throws Exception{long end=SystemClock.uptimeMillis()+15000;while(SystemClock.uptimeMillis()<end){if(condition.getAsBoolean())return;SystemClock.sleep(80);}fail(label);}
     private void screenshot(String name)throws Exception{assertNull("Evidence must not contain pairing secrets",device.findObject(By.res(packageName,"tv_pair_uri")));File dir=new File(target.getExternalFilesDir(null),"tv-evidence");assertTrue(dir.isDirectory()||dir.mkdirs());assertTrue(device.takeScreenshot(new File(dir,name+".png")));device.dumpWindowHierarchy(new File(dir,name+".xml"));}
 

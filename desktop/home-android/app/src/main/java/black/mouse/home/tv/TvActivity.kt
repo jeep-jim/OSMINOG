@@ -216,12 +216,12 @@ class TvActivity : FragmentActivity() {
                 check(previous == null || previous.deviceId == id)
                 val name = (device["name"] as? String)?.take(128)?.ifBlank { "Mouse TV" } ?: "Mouse TV"
                 val approved = TvPairStore.Pair(id, name, endpoint)
+                resumePair = approved
                 client = connection; title = name; connected = true; busy = false; updateState(connection.state())
                 message = text("Подключено. Экран телефона можно выключить после запуска видео на ТВ.", "Connected. You can turn off the phone screen after video starts on the TV.")
                 try { saved = withContext(Dispatchers.IO) { store.save(approved); store.read() } }
                 catch (_: Exception) { storageFailure = true }
                 if (!visible || epoch.get() != ticket) { connection.close(); return@launch }
-                resumePair = approved
                 poll = lifecycleScope.launch {
                     while (isActive && visible && connected && epoch.get() == ticket) {
                         delay(2000)

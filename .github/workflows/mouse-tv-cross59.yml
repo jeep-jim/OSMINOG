@@ -42,6 +42,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Expose the installed Android platform tools
+        run: echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Fetch only exact successful source-build artifacts
         env:
           GH_TOKEN: ${{ github.token }}

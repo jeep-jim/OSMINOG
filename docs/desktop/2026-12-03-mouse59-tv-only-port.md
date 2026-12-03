@@ -47,3 +47,14 @@ Source `9728fda3ee5a7edf67dd318f063a664f00a8bbdb`:
 - TV [run 47125534914](https://github.com/jeep-jim/OSMINOG/actions/runs/47125534914), attempt 1: APK build succeeded, installed TV run failed after the retained five navigation tests. Raw logcat records heap exhaustion before the sixth test. The next source shares the immutable filter matcher within the TV process, while retaining separate preference/policy adapters.
 - The earlier Android [run 47123527940](https://github.com/jeep-jim/OSMINOG/actions/runs/47123527940) failed compilation on two `PaddingValues` integer arguments; checkpoint 2 fixes them with explicit dp.
 - Checkpoint 3 adds the Mac installed UI/secure-pairing/restart proof, the immutable published Mac58→59 replacement and real Update-button gate, and a separate two-AVD phone/TV playback test. These new gates have not yet been accepted or published at this checkpoint.
+
+## Source checkpoint 3 — observed failures retained
+
+Source `d7ee3f002d3c99f2d1a487d749e0a403c74cb2c2` is not approved for publication:
+
+- Mac [run 47130422943](https://github.com/jeep-jim/OSMINOG/actions/runs/47130422943): Chromium TV interface, package build, native architecture/signature and Flash RTC succeeded. Installed native UI stopped because the existing CI pointer-input allowlist lacked the two new exact TV smoke flags. The following checkpoint retains the CI/profile guard and adds those exact flags.
+- TV [run 47130422534](https://github.com/jeep-jim/OSMINOG/actions/runs/47130422534): the retained five tests passed without the previous heap exhaustion. The three new Port tests could not open the QR after the first touch on an unfocused native button. The next checkpoint preserves D-pad focus while making the first touch activate the button.
+- Two-device [run 47130422953](https://github.com/jeep-jim/OSMINOG/actions/runs/47130422953): stopped before installing apps because the runner Python lacked `hashlib.file_digest`; the workflow also lacked the platform-tools PATH. The next checkpoint explicitly selects Python 3.12 and the installed Android platform tools.
+- Android [run 47130422521](https://github.com/jeep-jim/OSMINOG/actions/runs/47130422521): source build succeeded; installed acceptance result must be read before describing this run as fully successful.
+
+The next phone checkpoint also retains an approved reconnect grant in memory before asynchronous encrypted persistence, preventing immediate screen-off from losing the reconnect target. No original published packages or feeds are replaced by these failed source attempts.

@@ -1059,6 +1059,13 @@ public final class MainActivity extends Activity {
         button.setPadding(dp(8), 0, dp(8), 0);
         button.setMinWidth(0); button.setMinimumWidth(0); button.setMinHeight(0); button.setMinimumHeight(0);
         button.setFocusable(true); button.setFocusableInTouchMode(true);
+        // Keep explicit TV/keyboard focus, while a first pointer tap still clicks.
+        // View otherwise consumes ACTION_UP only to focus a touch-focusable Button.
+        // Returning false preserves the framework's click, cancel and long-press handling.
+        button.setOnTouchListener((view, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && view.isEnabled()) view.requestFocus();
+            return false;
+        });
         button.setBackground(buttonBackground());
         button.setOnFocusChangeListener((view, focused) -> {
             button.setTextColor(focused ? accentText : text);

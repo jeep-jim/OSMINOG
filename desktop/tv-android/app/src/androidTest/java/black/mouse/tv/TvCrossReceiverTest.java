@@ -68,7 +68,13 @@ public final class TvCrossReceiverTest {
     }
     private static void stage(File dir,String nonce,String phase,JSONObject proof)throws Exception{JSONObject state=new JSONObject().put("nonce",nonce).put("phase",phase).put("physicalPhoneVerified",false).put("physicalTvVerified",false);if(proof!=null)state.put("proof",proof);write(new File(dir,"state.json"),state);}
     private static void write(File file,JSONObject value)throws Exception{File temporary=new File(file.getParentFile(),file.getName()+".tmp");Files.write(temporary.toPath(),value.toString().getBytes(StandardCharsets.UTF_8));assertTrue("Atomic fixture marker",temporary.renameTo(file));}
-    private static UiObject2 required(UiDevice device,String name,String id){UiObject2 value=device.wait(Until.findObject(By.res(name,id)),20000);assertNotNull("Native TV view "+id,value);return value;}
+    private static UiObject2 required(UiDevice device,String name,String id){
+        UiObject2 value=device.wait(Until.findObject(By.res(name,id)),20000);
+        String diagnostic="";
+        if(value==null&&"tv_pair_uri".equals(id))diagnostic=" (pairing dialog visible="+(device.findObject(By.res(name,"tv_pair_status"))!=null)+", QR view visible="+(device.findObject(By.res(name,"tv_pair_qr"))!=null)+")";
+        // Pairing text remains private even when a CI assertion fails.
+        assertNotNull("Native TV view "+id+diagnostic,value);return value;
+    }
     private static void await(BooleanSupplier condition,long timeout,String label){long end=SystemClock.uptimeMillis()+timeout;while(SystemClock.uptimeMillis()<end){if(condition.getAsBoolean())return;SystemClock.sleep(100);}fail(label);}
     private static JSONObject sample(Instrumentation instrumentation,Activity activity)throws Exception{
         CompletableFuture<JSONObject> value=new CompletableFuture<>();instrumentation.runOnMainSync(()->{
