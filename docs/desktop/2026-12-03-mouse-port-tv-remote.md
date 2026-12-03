@@ -37,3 +37,17 @@
 Обязательные прогоны: обнаружение и QR; отказ/подтверждение пары; два телевизора и правильный выбор; все семь кнопок с видимым фокусом; одна команда — одно действие; удержание/отпускание без залипания после disconnect; отправка URL из поиска и страницы; возврат из full-screen; reconnect и отзыв пары. Проверить закрытый/недоступный TV receiver и несовместимую версию — без ложного «подключено». Включить страницу без видео, видео с Play, сайт с отдельным входом и неподдерживаемый media-case; зафиксировать результаты раздельно. Базовая D-pad-навигация соответствует [рекомендациям Android TV](https://developer.android.com/training/tv/get-started/controllers).
 
 Нужны реальные телефон и TV с точными версиями обоих пакетов, raw состояниями и экранной записью результата. Emulator/fixture не закрывает физическую приёмку и не доказывает поддержку всех сайтов. До проверки `physicalPhoneVerified=false`, `physicalTvVerified=false`, `fullAcceptance=false`. Первым остаётся завершение текущего58 и его Android↔Mac проверки.
+
+### Уточнение по фактическому Mouse TV — интеграция остаётся PENDING
+
+Read-only проверка ветки `mouse/tv-android-initial` закреплена за `7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf`; remote head подтверждён `git ls-remote`. Независимый initial TV из другого чата (`desktop/tv-android`, `black.mouse.tv`1.0.0) сохраняется без изменений.
+
+В `MainActivity` уже есть местные точки интеграции: HTTP(S) `ACTION_VIEW` → `intentUrl()`/`onNewIntent()` → `SearchInput.requireWebUrl()`/`navigate()`; D-pad/OK через `dispatchKeyEvent()`; Back через `onBackPressed()`; Home приложения через `showHome()`. Activity имеет `singleTask`; открытие адреса ожидает готовности фильтров/WebView. Это локальная обработка на ТВ, не сетевой приём команды с телефона.
+
+Fullscreen video реализован отдельным `WebChromeClient.onShowCustomView()`/Back. Обычный `navigate()` сохраняет toolbar/status; `setMediaPlaybackRequiresUserGesture(true)` включён явно. Поэтому URL принят, страница открыта, fullscreen video и действительное воспроизведение остаются разными проверками.
+
+В TV production-модуле пока нет сетевого receiver Порта, discovery/QR pairing, подтверждённых peers/session consent и протокола удалённых команд/ACK/dedup. Manifest содержит одну Activity и INTERNET, без services/receivers; loopback server существует только в instrumentation. Следующая phone↔TV интеграция должна согласовать этот недостающий слой с существующей местной навигацией. Системные Accessibility/ADB/MediaProjection для управления нашим UI не требуются; cookies/пароли телефона не переносятся.
+
+Первый TV build, его ветка/публикация и frozen58 не меняются. Наличие сайта/download card не подтверждает пульт; физическая phone↔TV приёмка остаётся PENDING.
+
+Источник: [MainActivity точного TV commit](https://github.com/jeep-jim/OSMINOG/blob/7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf/desktop/tv-android/app/src/main/java/black/mouse/tv/MainActivity.java), [manifest](https://github.com/jeep-jim/OSMINOG/blob/7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf/desktop/tv-android/app/src/main/AndroidManifest.xml), [README](https://github.com/jeep-jim/OSMINOG/blob/7b6d5cb4c3769fee5c7bd24d52bfbb7d8ec996cf/desktop/tv-android/README.md).

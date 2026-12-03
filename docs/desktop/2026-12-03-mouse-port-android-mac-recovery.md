@@ -10,7 +10,7 @@
 
 **Срез работы 03.12.2026 (KRAT):** продуктовый Source4 `f2a89f32f223e5033ab30336d608344054eedc31` в `mouse/port58-android-mac` принят по успешным Android/Mac source и native-проверкам. Версия6.0.58, Android code658; точные результаты ниже. Подготовка1 остаётся **FAILURE** и не является допустимым publication anchor. Подготовка2 завершилась **SUCCESS**; полная независимая проверка её ZIP/raw evidence **PASS**. Публичные пакеты, каналы и website58 также **PENDING**. Управление физическими Redmi/TECNO не принято: `physicalPhoneVerified=false`, `fullAcceptance=false`.
 
-Текущий main — `1f54a0f6e21ef6e67fb059877ba5c49c4da804f7`: изменены только16 website-файлов, документы не менялись; сохранить эти изменения. Документная база и прежняя публикация бренда сайта — `4b010f8d843cdc5517c99b5f7dc19fd456e4b437`. Продуктовый код58 берётся только из Source4. Документ не является release receipt. История Source1/2/3 сохраняется с исходными FAIL.
+Изменения сайта другого чата `1f54a0f6e21ef6e67fb059877ba5c49c4da804f7` (16 website-файлов) сохранены; последующие документные обновления не меняют этот код. Документная база и прежняя публикация бренда сайта — `4b010f8d843cdc5517c99b5f7dc19fd456e4b437`. Продуктовый код58 берётся только из Source4. Документ не является release receipt. История Source1/2/3 сохраняется с исходными FAIL.
 
 ### Следующая задача: подключение с телефона — PENDING, после58
 
@@ -97,6 +97,20 @@ Publisher `3aea361778f7d1f00fa2f8e886ff2bf4ab3e168c`, [run47084758395/1](https:/
 ### Подписанная подготовка2 — workflow SUCCESS, независимый raw review PASS
 
 Publisher `be788e91131c99e90291e402f8918511d5f58c58`, [run47087705691/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47087705691), job144188349831 — полный SUCCESS. Изменён только metadata reader подготовки; product Source4 не менялся. Артефакт15708583653:282407549B/SHA-256 `0b61bf758e35e8c8379b44a413a170b0e70b7bdaade2275f1999eb273b8d6d53`. Root полностью скачал и проверил ZIP и все407 members/300407732 expanded bytes. Независимый повторный reader подтвердил sealed source, source unsigned omission, actual signed/unsigned664 payload entries и raw production57→58; подпись по действующему сертификату проверена в CI. UID10148 сохранён, процесс2431→3653; окна/закладка/тема/язык/cookie/localStorage сохранены, welcome не повторяется. Подписанный APK имеет прежние269978154B/SHA2565e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400. Финальный reader нового run зафиксировал HTTP404, затем после1с HTTP200/verified; весь цикл1.636с. Это не устанавливает причину старого failed GET. Release/feed/website пока PENDING. Signing run SUCCESS сам по себе не означает публичную публикацию или physical acceptance.
+
+### Mac publisher58, attempt1 — FAILURE до публикации
+
+Publisher `c8c6f95c0f964ce9c238dc66b2b847318149fc72`, [run47091607180/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47091607180/attempts/1). Preflight144201736672 и prepare144201964444 прошли; свежий native job144202808486 завершился FAILURE. Publish144205421328 и website144205420851 — SKIPPED. Публичные release/feed58 этим attempt не изменены.
+
+В свежей установленной сборке настоящий сценарий **52→58 Update-button прошёл**: `mac52-update-button` exitCode0 и raw profile readback сохранены. Следующий, независимый сценарий исходного Mac52 profile WRITE остановился: за20с внешний reader не подтвердил совместное условие `dataset.mouseReady === "true" && MouseTest`. В app log позже присутствует `MOUSE_READY 6.0.52`, но время строки и отдельные значения predicate не записаны. Native summary имеет `status=FAIL` и указывает `mac52-upgrade.log`. Успех Update-button не заменяет этот отдельный gate; причина задержки готовности не установлена.
+
+Root полностью скачал и проверил raw artifact15712066338: **2554001B**, SHA-256 **`ef49277fbd3a8f05f8e7d5896147b3c16a70a2a188bab8f56976e7438938e65a`**, **71 members**. Локальные доказательства: `/tmp/mouse58-macpub1-native/verified-artifact.json`, `files/mouse58-native/summary.json`, `mac52-upgrade.log` и `upgrades/mac52/mouse-637-update-button.json`. Исходный FAIL сохраняется; поздний успех другого запуска не должен его переписывать.
+
+Запущен **один полный attempt2** на новых runners через rerun первого preflight. Product Source4 `f2a89f32f223e5033ab30336d608344054eedc31`, publisher/pins, gates и observer неизменны; проверки не пропущены и не ослаблены. **Attempt2 выполняется:** preflight144208764610 и prepare144208918869 — SUCCESS, fresh-macos144209579590 ещё выполняется; общий результат не принят. Подготовка2 Android и её verified production57→58 сохраняются, но public anchors и Mac-first ещё требуют завершённых результатов.
+
+`physicalPhoneVerified=false`, `fullAcceptance=false`. Native evidence также сохраняет `physicalUserDeviceVerified=false`, `publicChannelDownloadVerified=false`. Ни этот CI attempt, ни подписанный Android over-install не являются проверкой телефонов владельца.
+
+Проверяемые источники: [attempt1 jobs](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47091607180/attempts/1), [полный failed native artifact](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47091607180/artifacts/15712066338). Размер и SHA выше сверены по полным загруженным байтам и каждому member.
 
 ### Публикация58 — поля для последующего заполнения
 

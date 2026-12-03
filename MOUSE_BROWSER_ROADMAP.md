@@ -16,6 +16,8 @@ Source `f2a89f32f223e5033ab30336d608344054eedc31`, ветка `mouse/port58-andr
 
 Prep1 47084758395/1 **FAILURE**: signed install/57→58/seal/upload PASS, step14 metadata GET отказал до size validator; HTTP-причина неизвестна. Anchor запрещён. Prep2 47087705691/1 **SUCCESS**; независимые полный ZIP/raw/57→58 проверки **PASS**,407 members; подписанный APK закреплён. Релиз ещё не опубликован.
 
+Mac publisher47091607180/1 **FAILURE** до публикации: actual52→58 Update-button PASS, затем baseline52 profile WRITE не подтвердил готовность за20с; причина неизвестна. Один полный attempt2 идёт с прежними source/pins/gates; исходный FAIL сохранён.
+
 Порядок: exact signed APK/57→58 → Mac58+канал+сайт → те же Android bytes. Release/feed/website58 **PENDING**. Preflight v2 исключает только повторный unsigned APK; полный source ZIP/member restore, payload/signer/profile и Mac-first gates обязательны. ZIP <512MiB; только successful immutable anchors.
 
 Main `1f54a0f6e21ef6e67fb059877ba5c49c4da804f7` меняет только16 website-файлов; сохранить. Документная база/бренд Mouse · Android — `4b010f8d`, website47076061684/1 PASS. Это не выпуск58.
@@ -31,7 +33,7 @@ Flash: явные grants, encrypted signaling, STUN/directRTC без TURN/file r
 ## Следующие задачи — PENDING, после58
 
 - [Запрос с телефона](docs/desktop/2026-12-03-mouse-port-phone-initiated-connection.md): Android «Подключиться» должен открыть/сфокусировать Порт Mouse на выбранном Mac без дублей; затем другие ОС. Текущий handshake этого не подтверждает.
-- [Пульт Mouse TV](docs/desktop/2026-12-03-mouse-port-tv-remote.md): «Подключиться к ТВ», локальное обнаружение/QR, подтверждённая пара; Up/Down/Left/Right/OK/Back/Home. «Смотреть на ТВ» передаёт URL из поиска/страницы для full-screen. Сначала review фактического TV-кода/протокола. Управление своим приложением без Accessibility/ADB; cookies/пароли не переносить. Открытие URL и реальное воспроизведение — разные gates.
+- [Пульт Mouse TV](docs/desktop/2026-12-03-mouse-port-tv-remote.md): «Подключиться к ТВ», локальное обнаружение/QR, подтверждённая пара; Up/Down/Left/Right/OK/Back/Home. «Смотреть на ТВ» передаёт URL из поиска/страницы для full-screen. TV7b6d5cb4 проверен: местная навигация есть, сетевой receiver/pairing ещё требуется. Управление своим приложением без Accessibility/ADB; cookies/пароли не переносить. Открытие URL и реальное воспроизведение — разные gates.
 - [Подсказки поиска](docs/desktop/2026-12-03-mouse-android-search-suggestions.md) обязательны после Порта;58/57 их не добавляют. Новые макеты отложены.
 
 ## Общие опоры и история
