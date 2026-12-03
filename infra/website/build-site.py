@@ -255,7 +255,7 @@ def render(source, language, catalog, downloads):
     home = public_downloads(downloads).get('android')
     home_html = ''
     if home:
-        label = 'Дом Мауса · Android' if code == 'ru' else 'Mouse Home · Android'
+        label = 'Mouse · Android'
         aria = ('Скачать ' if code == 'ru' else 'Download ') + label + ' ' + home['version']
         home_html = ('<div class="download-option home-android-download"><a class="download" data-home-download="android" href="' +
                      home['url'] + '" download="' + home['filename'] + '" aria-label="' + escape(aria, quote=True) +
