@@ -432,16 +432,30 @@ class HomeLayoutNativeTest {
             capture("home57-narrow-large-text")
             val field = node("home_address")
             field.click()
-            val editable = if (field.className == "android.widget.EditText") field else requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
-            editable.text = "mouse keyboard fixture"
             var imeInset = 0
-            eventually("The actual Android keyboard must appear") {
-                onMain {
+            eventually("The actual Android keyboard and focused editor must be ready before typing") {
+                val focused = device.findObject(By.res("home_address"))?.isFocused == true
+                val keyboardVisible = onMain {
                     val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
                     imeInset = insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
                     insets?.isVisible(WindowInsetsCompat.Type.ime()) == true && imeInset > 0
                 }
+                focused && keyboardVisible
             }
+            val focusedField = node("home_address")
+            val editable = if (focusedField.className == "android.widget.EditText") focusedField
+                else requireNotNull(focusedField.findObject(By.clazz("android.widget.EditText")))
+            editable.text = "mouse keyboard fixture"
+            eventually("The current native editor must retain the exact entered value and focus", 15000) {
+                editable.isFocused && editable.text == "mouse keyboard fixture"
+            }
+            awaitCommittedFrame()
+            // Compose excludes UiAutomator-only services from text-change notifications.
+            // Direct getters refresh this real node but do not update the client's tree
+            // cache. Refresh only this keyboard read, after every untouched grid gate,
+            // so the standard selector and XML both inspect the actual current editor.
+            assertTrue("The native keyboard read requires the public cache API", android.os.Build.VERSION.SDK_INT >= 34)
+            assertTrue("The keyboard client's accessibility cache must clear", instrumentation.uiAutomation.clearCache())
             val search = node("home_address_bar").visibleBounds
             val keyboardTop = device.displayHeight - imeInset
             assertTrue("The bottom address must move entirely above the actual keyboard", search.bottom <= keyboardTop + 1)
@@ -453,6 +467,7 @@ class HomeLayoutNativeTest {
                 .put("fontScale", onMain { activity.resources.configuration.fontScale })
                 .put("lastGridSlotReachable", true).put("lastGridSlotBounds", bounds(lastSlotBounds))
                 .put("completeSlotHeightPx", completeSlotHeight).put("nativeImeVisible", true)
+                .put("keyboardNativeEditorRefreshed", true).put("keyboardClientCacheCleared", true)
                 .put("searchAboveKeyboard", true).put("keyboardInsetPx", imeInset)
                 .put("keyboardTopPx", keyboardTop).put("focusedAddressBounds", bounds(search)).toString())
         } catch (failure: Throwable) {
