@@ -1,0 +1,182 @@
+package black.mouse.home.tv
+
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.SystemClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import black.mouse.tvlink.TvProtocol
+import black.mouse.tvlink.TvServer
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.net.Inet4Address
+import java.net.NetworkInterface
+import java.util.Collections
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.function.BooleanSupplier
+import java.util.function.Consumer
+
+/** Installed phone UI against an actual encrypted TCP fixture, not a physical-TV claim. */
+@RunWith(AndroidJUnit4::class)
+class TvPortNativeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private val profile = "guest-" + UUID.randomUUID()
+    private var receiver: TvServer? = null
+    private val grants = ConcurrentHashMap<String, String>()
+    private val commands = CopyOnWriteArrayList<Map<String, Any>>()
+    private val approvals = AtomicInteger()
+    private val connected = AtomicInteger()
+    private val tvId = UUID.randomUUID().toString().replace("-", "")
+    private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+
+    private fun eventually(message: String, timeout: Long = 15000, predicate: () -> Boolean) {
+        val until = SystemClock.elapsedRealtime() + timeout
+        while (!predicate() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
+        assertTrue(message, predicate())
+    }
+    private fun hideIme() {
+        instrumentation.runOnMainSync {
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<TvActivity>().forEach { activity ->
+                androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+            }
+        }
+        device.waitForIdle(500)
+    }
+    private fun action(tag: String): UiObject2 {
+        device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
+        repeat(7) {
+            device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }?.scroll(Direction.UP, .8f)
+            device.waitForIdle(300)
+            device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
+        }
+        repeat(9) {
+            device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
+            device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }?.scroll(Direction.DOWN, .7f)
+            device.waitForIdle(500)
+        }
+        return device.wait(Until.findObject(By.res(tag)), 10000) ?: error("Visible TV control missing: $tag")
+    }
+    private fun launch(url: String = "", send: Boolean = false) {
+        context.startActivity(Intent(context, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra("profileKey", profile).putExtra("url", url).putExtra("sendOnConnect", send))
+        assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 15000))
+    }
+    private fun finishPort() {
+        instrumentation.runOnMainSync {
+            for (stage in listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)) {
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage).filterIsInstance<TvActivity>().forEach { it.finish() }
+            }
+        }
+        instrumentation.waitForIdleSync()
+    }
+    private fun startReceiver(): String {
+        val host = Collections.list(NetworkInterface.getNetworkInterfaces()).flatMap { Collections.list(it.inetAddresses) }
+            .filterIsInstance<Inet4Address>().first { it.isSiteLocalAddress }.hostAddress!!
+        receiver = TvServer(tvId, "Mouse TV fixture", object : TvServer.PairStore {
+            override fun key(id: String) = grants[id]
+            override fun save(id: String, key: String, label: String) { grants[id] = key }
+            override fun remove(id: String) { grants.remove(id) }
+            override fun clear() { grants.clear() }
+        }, object : TvServer.Listener {
+            override fun onApproval(request: TvServer.Approval) { approvals.incrementAndGet(); request.approve() }
+            override fun onConnection(label: String, active: Boolean) { connected.addAndGet(if (active) 1 else -1) }
+            override fun onCommand(command: Map<String, Any>, authorized: BooleanSupplier, reply: Consumer<Map<String, Any>>) {
+                if (!authorized.asBoolean) return
+                commands.add(command.toMap())
+                val state = TvProtocol.idleState().toMutableMap()
+                if (command["action"] == "openUrl") { state["url"] = command["url"]!!; state["view"] = "page"; state["status"] = "opened"; state["fullscreen"] = true }
+                reply.accept(mapOf("status" to "executed", "state" to state))
+            }
+        })
+        return requireNotNull(receiver).createPairing(host).endpoint.toQr()
+    }
+    private fun pair(link: String) {
+        action("tv_manual").click()
+        action("tv_pairing_link").text = link
+        hideIme()
+        action("tv_pair").click()
+        eventually("The installed phone must complete encrypted pairing") { connected.get() == 1 && grants.size == 1 }
+        eventually("Approved pairing must be remembered securely") { runCatching { TvPairStore(context, profile).read().size == 1 }.getOrDefault(false) }
+    }
+    private fun capture(name: String, facts: JSONObject) {
+        device.waitForIdle(1000)
+        device.dumpWindowHierarchy(File(evidence, "$name.xml"))
+        assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
+        facts.put("fixture", true).put("physicalPhoneVerified", false).put("physicalTvVerified", false)
+        File(evidence, "$name.json").writeText(facts.toString(2))
+    }
+    @After fun cleanup() {
+        device.wakeUp(); device.pressMenu()
+        finishPort(); receiver?.close()
+        runCatching { TvPairStore(context, profile).forget(tvId) }
+    }
+
+    @Test fun phoneControlServicesAndPermissionsAreRemoved() {
+        @Suppress("DEPRECATION")
+        val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SERVICES or PackageManager.GET_PERMISSIONS or PackageManager.GET_ACTIVITIES)
+        val services = info.services?.map { it.name }.orEmpty()
+        assertFalse(services.any { it.contains(".port.") || it.endsWith("PortAccessibility") || it.endsWith("PortNotifications") })
+        val forbidden = setOf("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION", "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE", "android.permission.READ_PHONE_STATE")
+        assertTrue(info.requestedPermissions.orEmpty().none { it in forbidden })
+        assertTrue(info.activities.orEmpty().any { it.name == TvActivity::class.java.name && !it.exported })
+        assertFalse(info.activities.orEmpty().any { it.name.contains(".port.") })
+        launch()
+        assertNotNull(action("tv_scan")); assertNotNull(action("tv_find_dlna"))
+        capture("home59-tv-retired-phone", JSONObject().put("oldPhoneServicesAbsent", true).put("oldPhonePermissionsAbsent", true).put("tvEntryVisible", true))
+    }
+
+    @Test fun realPhoneUiPairsSendsLinkAndDpadThenReconnectsAfterScreenOff() {
+        val link = startReceiver()
+        launch("https://example.invalid/owner-selected-film")
+        pair(link)
+        action("tv_send_url").click()
+        eventually("The encrypted receiver must receive exactly one explicit URL") { commands.count { it["action"] == "openUrl" } == 1 }
+        val open = commands.first { it["action"] == "openUrl" }
+        assertEquals("https://example.invalid/owner-selected-film", open["url"]); assertEquals(true, open["fullscreen"])
+        action("tv_key_ok").click()
+        eventually("D-pad OK must traverse the real encrypted channel") { commands.any { it["action"] == "key" && it["key"] == "ok" } }
+        device.sleep()
+        eventually("Screen-off must release the phone control connection") { connected.get() == 0 }
+        assertEquals(1, commands.count { it["action"] == "openUrl" })
+        assertFalse(commands.any { it["action"] == "media" })
+        device.wakeUp(); device.pressMenu()
+        eventually("The remembered pairing must reconnect after wake") { connected.get() == 1 }
+        assertEquals(1, approvals.get())
+        capture("home59-tv-phone-control", JSONObject().put("realEncryptedSocket", true).put("localReceiverFixture", true)
+            .put("explicitUrlCommands", 1).put("dpadOkReceived", true).put("phoneScreenOffDisconnect", true)
+            .put("wakeReconnectedWithoutNewApproval", true).put("automaticPlaybackStopSent", false))
+    }
+
+    @Test fun savedPairOpensRequestedLinkOnceAndInvalidQrNeverConnects() {
+        val link = startReceiver()
+        launch(); pair(link); finishPort()
+        eventually("Control connection must close with the phone Activity") { connected.get() == 0 }
+        launch("https://example.invalid/one-click-film", true)
+        eventually("The explicit one-click request must use the remembered TV") { commands.count { it["action"] == "openUrl" } == 1 }
+        assertEquals(1, approvals.get()); assertEquals("https://example.invalid/one-click-film", commands.single { it["action"] == "openUrl" }["url"])
+        action("tv_disconnect").click()
+        eventually("Disconnect must close control") { connected.get() == 0 }
+        action("tv_manual").click(); action("tv_pairing_link").text = "mouse-port://connect?token=old-phone-grant"; hideIme(); action("tv_pair").click()
+        SystemClock.sleep(500)
+        assertEquals(0, connected.get()); assertEquals(1, approvals.get())
+        assertEquals(1, commands.count { it["action"] == "openUrl" })
+        capture("home59-tv-one-click", JSONObject().put("rememberedPairUsed", true).put("requestedUrlCount", 1)
+            .put("oldPhoneQrRejected", true).put("disconnectStoppedOnlyControl", true))
+    }
+}

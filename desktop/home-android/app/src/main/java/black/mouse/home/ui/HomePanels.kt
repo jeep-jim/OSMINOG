@@ -82,7 +82,7 @@ import org.mozilla.geckoview.GeckoSession
         if (!s.privateMode) {
             MenuAction(Icons.Outlined.History, s.text("История", "History"), "home_history") { open(HomePanel.HISTORY) }
             MenuAction(Icons.Outlined.Bolt, s.text("Флэш", "Flash"), "home_flash") { open(HomePanel.NONE); activity.openFlash() }
-            MenuAction(Icons.Outlined.Devices, s.text("Порт — подключить телефон", "Port — connect your phone"), "home_port") { open(HomePanel.NONE); activity.openPort() }
+            MenuAction(Icons.Outlined.Tv, s.text("Порт — подключить ТВ", "Port — connect TV"), "home_port") { open(HomePanel.NONE); activity.openPort() }
             MenuAction(Icons.Outlined.Apps, s.text("Приложения", "Apps"), "home_apps") { open(HomePanel.APPS) }
             MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
         }
@@ -92,6 +92,7 @@ import org.mozilla.geckoview.GeckoSession
             if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") {
                 s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; open(HomePanel.NONE)
             }
+            if (!s.privateMode) MenuAction(Icons.Outlined.Tv, s.text("Смотреть на ТВ", "Watch on TV"), "watch_on_tv") { open(HomePanel.NONE); activity.watchOnTv() }
             MenuAction(Icons.Outlined.Share, s.text("Поделиться страницей", "Share page"), "share_page") { open(HomePanel.NONE); activity.shareCurrent() }
             MenuAction(Icons.Outlined.FindInPage, s.text("Найти на странице", "Find in page"), "find_page") { find = true }
             ToggleRow(s.text("Версия для компьютера", "Desktop version"), s.current?.desktopMode == true, "desktop_site") { c.desktopMode(it); open(HomePanel.NONE) }

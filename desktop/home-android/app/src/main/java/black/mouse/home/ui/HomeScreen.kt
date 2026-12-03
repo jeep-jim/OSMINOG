@@ -266,6 +266,12 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                 if (!overview && c.currentStatus.loading)
                     LinearProgressIndicator(progress = { c.currentStatus.progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
                 HomeAddressBar(activity, overview, focusSearch, open)
+                if (!overview && !s.privateMode && HomeUrls.origin(s.current?.url.orEmpty()) != null) {
+                    TextButton(onClick = { activity.watchOnTv() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home_watch_tv")) {
+                        Icon(Icons.Outlined.Tv, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+                        Text(s.text("Смотреть на ТВ", "Watch on TV"))
+                    }
+                }
             }
         }
     }

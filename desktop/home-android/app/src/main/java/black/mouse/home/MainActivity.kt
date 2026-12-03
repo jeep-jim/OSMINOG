@@ -39,7 +39,6 @@ import black.mouse.home.identity.HomeAccountRepository
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.InstalledWebApp
-import black.mouse.home.port.PortBrowserAccess
 import black.mouse.home.ui.HomeScreen
 import black.mouse.home.update.HomeUpdater
 import black.mouse.home.sync.HomeConfigSync
@@ -141,11 +140,8 @@ class MainActivity : FragmentActivity() {
         controller = HomeController(this, home)
         controller.onPrivacyChanged = ::privacyChanged
         controller.onDocumentChanged = {
-            PortBrowserAccess.clear(this)
             cancelStaleUpload()
-            updateBrowserAccess()
         }
-        controller.onVisibleViewportChanged = ::updateBrowserAccess
         controller.onNotice = ::notify
         vault = LocalPasswordVault(this, home.profileKey)
         loginDelegate = VaultLoginDelegate(this, lifecycleScope, { requireNotNull(vault) }, { controller.activeSession },
@@ -172,7 +168,6 @@ class MainActivity : FragmentActivity() {
     suspend fun restoreHome(retry: Boolean = false) {
         HomeShareProvider.stop()
         HomeShareProvider.clearPeer()
-        PortBrowserAccess.clear(this)
         accountReady = false; startupLocked = true; restorationError = null
         cancelStaleUpload()
         vault?.lock(); syncEngine?.pause(); syncEngine = null
@@ -247,30 +242,14 @@ class MainActivity : FragmentActivity() {
         if (::home.isInitialized) HomeUpdater.refresh(this)
         if (::home.isInitialized && !home.privateMode) syncEngine?.resume()
     }
-    override fun onPause() {
-        PortBrowserAccess.clear(this)
-        super.onPause()
-    }
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) updateBrowserAccess() else PortBrowserAccess.clear(this)
-    }
     fun allowBrowserPresentation(allowed: Boolean) {
         browserPresentationAllowed = allowed
-        updateBrowserAccess()
-    }
-    private fun updateBrowserAccess() {
-        if (!::controller.isInitialized || !::home.isInitialized) return
-        val allowed = browserPresentationAllowed && accountReady && !startupLocked && home.welcomeComplete && !home.privateMode &&
-            home.current?.url?.let { HomeUrls.origin(it) != null } == true && window.decorView.hasWindowFocus()
-        PortBrowserAccess.update(this, allowed, if (allowed) controller.browserBounds() else null)
     }
     fun visibleSharedBrowser(): black.mouse.home.engine.HomeGeckoView? =
         if (browserPresentationAllowed && accountReady && !startupLocked && home.welcomeComplete && !home.privateMode && window.decorView.hasWindowFocus())
             controller.visibleBrowserView() else null
     override fun onDestroy() {
         HomeShareProvider.detach(this)
-        PortBrowserAccess.clear(this)
         // A blocking HTTPS response from this Activity must not revive a signed-out replacement.
         if (::account.isInitialized) account.setPrivateMode(true)
         pendingDownload?.body?.close(); pendingDownload = null
@@ -283,7 +262,6 @@ class MainActivity : FragmentActivity() {
         super.onDestroy()
     }
     fun privacyChanged() {
-        PortBrowserAccess.clear(this)
         cancelStaleUpload()
         account.setPrivateMode(home.privateMode)
         if (home.privateMode) { HomeShareProvider.stop(); HomeShareProvider.clearPeer(); FlashService.stopForPrivacy(this); vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
@@ -388,7 +366,15 @@ class MainActivity : FragmentActivity() {
     }
     fun openPort() {
         if (home.privateMode || !accountReady || startupLocked) return
-        startActivity(Intent(this, black.mouse.home.port.PortActivity::class.java))
+        startActivity(Intent(this, black.mouse.home.tv.TvActivity::class.java)
+            .putExtra("profileKey", home.profileKey)
+            .putExtra("url", home.current?.url?.takeIf { HomeUrls.origin(it) != null }.orEmpty()))
+    }
+    fun watchOnTv() {
+        if (home.privateMode || !accountReady || startupLocked) return
+        val url = home.current?.url?.takeIf { HomeUrls.origin(it) != null } ?: return
+        startActivity(Intent(this, black.mouse.home.tv.TvActivity::class.java)
+            .putExtra("profileKey", home.profileKey).putExtra("url", url).putExtra("sendOnConnect", true))
     }
     fun shareCurrent() {
         val url = home.current?.url?.takeIf { HomeUrls.origin(it) != null } ?: return

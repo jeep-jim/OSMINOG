@@ -1,7 +1,0 @@
-<resources>
-    <color name="port_logo">#FFFFFF</color>
-    <color name="port_icon_background">#111217</color>
-    <color name="port_accent">#D0C9EB</color>
-    <color name="port_connection_surface">#282A33</color>
-    <color name="port_connection_edge">#4B4D5A</color>
-</resources>
