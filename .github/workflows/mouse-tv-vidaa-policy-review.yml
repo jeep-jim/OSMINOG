@@ -49,6 +49,24 @@ jobs:
           assert len(data) <= 1048576
           sys.stdout.buffer.write(data)
           PY
+          python3 - <<'PY'
+          import hashlib, json, os, re, runpy
+          from pathlib import Path
+          policy = runpy.run_path('infra/website/prepare-tv-policy.py')
+          source = (Path(os.environ['RUNNER_TEMP']) / 'mouse-tv-policy-current.conf').read_bytes()
+          nodes = policy['parse'](source.decode('utf-8'))
+          def shape(node, depth=0):
+              name = node[0][0]
+              result = {'directive': name if re.fullmatch(r'[a-zA-Z_][a-zA-Z0-9_]*', name) else '[non-directive-token]',
+                        'signatureSha256': hashlib.sha256(repr(policy['signature'](node)).encode()).hexdigest(),
+                        'block': node[1] is not None}
+              if node[1] is not None and depth < 2:
+                  result['children'] = [shape(child, depth + 1) for child in node[1]]
+              return result
+          print('MOUSE_TV_POLICY_SHAPE ' + json.dumps({'sourceSha256': hashlib.sha256(source).hexdigest(),
+                'reviewedMetricsMarkerPresent': policy['METRICS_MARKER'].encode() in source,
+                'directives': [shape(node) for node in nodes]}, separators=(',', ':')))
+          PY
           python3 infra/website/prepare-tv-policy.py --source "$RUNNER_TEMP/mouse-tv-policy-current.conf" --output "$RUNNER_TEMP/mouse-tv-policy-candidate.conf"
           python3 - <<'PY'
           import difflib, hashlib, json, os
