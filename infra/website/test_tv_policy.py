@@ -2,6 +2,7 @@
 """Local nginx candidate validation; no nginx, server, or credentials are used."""
 
 from contextlib import redirect_stderr, redirect_stdout
+import hashlib
 import io
 from pathlib import Path
 import runpy
@@ -13,6 +14,7 @@ DIRECTORY = Path(__file__).resolve().parent
 POLICY = runpy.run_path(str(DIRECTORY / 'prepare-tv-policy.py'))
 # Loading under a non-main name does not call this module's administrator CLI.
 METRICS = runpy.run_path(str(DIRECTORY / 'activate-download-stats.py'), run_name='mouse_metrics_policy_fixture')
+SERVICES = runpy.run_path(str(DIRECTORY.parent / 'mouse-services/configure-https.py'), run_name='mouse_services_policy_fixture')
 prepare = POLICY['prepare']
 PolicyError = POLICY['PolicyError']
 BLOCK = POLICY['TV_LOCATION'].encode()
@@ -74,6 +76,39 @@ class TvPolicyTests(unittest.TestCase):
             source.replace(b'downloads.log mouse_download_metrics;', b'downloads.log combined;'),
             source.replace(prefix, b'') + prefix,
             source.replace(prefix, prefix + prefix),
+        ]
+        for index, item in enumerate(variants):
+            with self.subTest(variant=index), self.assertRaises(PolicyError):
+                prepare(item)
+
+    def test_reviewed_services_fixture_matches_observed_source_and_preserves_all_bytes(self):
+        source = SERVICES['candidate'](bootstrap_https().decode()).encode()
+        self.assertEqual(hashlib.sha256(source).hexdigest(),
+                         'dc44dda90944a804d7e5e12eefb54f884018cd6df514b6b3374df044cd9d9870')
+        self.assertEqual(POLICY['SERVICES_PREFIX'], SERVICES['ZONE'])
+        self.assertEqual(POLICY['SERVICES_LOCATIONS'], SERVICES['LOCATIONS'])
+        candidate = prepare(source)
+        insertion = source.index(ANCHOR)
+        self.assertEqual(candidate, source[:insertion] + BLOCK + source[insertion:])
+        self.assertEqual(candidate.replace(BLOCK, b'', 1), source)
+        self.assertEqual(prepare(candidate), candidate)
+        self.assertEqual(candidate.count(SERVICES['ZONE'].encode()), 1)
+        self.assertEqual(candidate.count(SERVICES['LOCATIONS'].encode()), 1)
+
+    def test_unknown_missing_extra_or_combined_service_configuration_is_rejected(self):
+        source = SERVICES['candidate'](bootstrap_https().decode()).encode()
+        prefix = SERVICES['ZONE'].encode()
+        locations = SERVICES['LOCATIONS'].encode()
+        variants = [
+            source.replace(b'rate=10r/s;', b'rate=11r/s;', 1),
+            source.replace(b'limit_conn_zone $binary_remote_addr zone=mouse_645_connections:2m;\n', b''),
+            source.replace(b'proxy_pass http://127.0.0.1:8788;', b'proxy_pass http://127.0.0.1:9999;'),
+            source.replace(b'client_max_body_size 160k;', b'client_max_body_size 160m;'),
+            source.replace(prefix, b''), source.replace(locations, b''),
+            source.replace(ANCHOR, b'    location /v1/unknown/ { return 200; }\n' + ANCHOR),
+            source.replace(prefix, prefix + b'limit_req_zone $binary_remote_addr zone=other:2m rate=1r/s;\n'),
+            source.replace(prefix, prefix + prefix), source.replace(prefix, b'') + prefix,
+            source.replace(prefix, prefix + METRICS['LOG_FORMAT'].encode()),
         ]
         for index, item in enumerate(variants):
             with self.subTest(variant=index), self.assertRaises(PolicyError):

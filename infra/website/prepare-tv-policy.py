@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Prepare a local Mouse VIDAA nginx candidate; never install or reload it.
 
-Accept only the known canonical HTTPS policy from bootstrap.sh, optionally with
-the exact download-metrics variant. Other server blocks are retained byte for
-byte. The candidate still needs review against the effective nginx configuration.
+Accept the known bootstrap HTTPS policy or its exact reviewed download-metrics
+or Mouse-service variant. Other bytes are retained unchanged. The candidate
+still needs review against the effective nginx configuration.
 """
 
 from __future__ import annotations
@@ -98,6 +98,60 @@ METRICS_LOCATION = '''    location = /download-stats.js {
 METRICS_LOG_LINE = '        access_log /var/log/mouse-black-downloads/downloads.log mouse_download_metrics;\n'
 KNOWN_METRICS_SERVER = KNOWN_HTTPS_SERVER.replace('        alias ', METRICS_LOG_LINE + '        alias ', 1).replace(
     '    location = /SHA256SUMS { return 404; }', METRICS_LOCATION + '    location = /SHA256SUMS { return 404; }', 1)
+
+# Reviewed pure configuration from mouse-services/configure-https.py. These
+# are preserved, never added or changed by this tool. Combined services/metrics
+# configurations are intentionally outside the accepted variants.
+SERVICES_MARKER = '# Mouse 6.0.45 service limits'
+SERVICES_PREFIX = '''# Mouse 6.0.45 service limits
+limit_req_zone $binary_remote_addr zone=mouse_645_accounts:2m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=mouse_645_flash:2m rate=10r/s;
+limit_conn_zone $binary_remote_addr zone=mouse_645_connections:2m;
+'''
+SERVICES_LOCATIONS = '''
+    # Mouse 6.0.45: metadata and short encrypted rendezvous only, no file relay.
+    location ^~ /v1/accounts/ {
+        limit_req zone=mouse_645_accounts burst=20 nodelay;
+        limit_conn mouse_645_connections 12;
+        limit_req_status 429;
+        client_max_body_size 2100k;
+        client_body_timeout 12s;
+        proxy_connect_timeout 2s;
+        proxy_send_timeout 15s;
+        proxy_read_timeout 15s;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host mouse.black;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For "";
+        proxy_pass http://127.0.0.1:8788;
+        access_log off;
+    }
+    location ^~ /v1/rooms {
+        limit_req zone=mouse_645_flash burst=20 nodelay;
+        limit_conn mouse_645_connections 12;
+        limit_req_status 429;
+        client_max_body_size 160k;
+        client_body_timeout 12s;
+        proxy_connect_timeout 2s;
+        proxy_send_timeout 15s;
+        proxy_read_timeout 15s;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host mouse.black;
+        proxy_set_header X-Mouse-Client-IP $remote_addr;
+        proxy_set_header X-Forwarded-For "";
+        proxy_pass http://127.0.0.1:8787;
+        access_log off;
+    }
+'''
+KNOWN_SERVICES_SERVER = KNOWN_HTTPS_SERVER.replace(
+    '    server_name mouse.black;\n', '    server_name mouse.black;\n' + SERVICES_LOCATIONS, 1)
 
 
 class PolicyError(ValueError):
@@ -206,6 +260,8 @@ def prepare(source):
         clean = original
     roots = parse(clean)
     known_server = KNOWN_HTTPS_SERVER
+    if METRICS_MARKER in clean and SERVICES_MARKER in clean:
+        raise PolicyError('Combined metrics/services configuration is not a reviewed variant.')
     if METRICS_MARKER in clean:
         expected_start = '# Managed by OSMINOG: mouse.black website\n' + METRICS_PREFIX
         if not clean.startswith(expected_start) or clean.count(METRICS_MARKER) != 1:
@@ -215,8 +271,17 @@ def prepare(source):
             raise PolicyError('Unknown directives in the download-metrics prefix.')
         roots = roots[len(prefix_nodes):]
         known_server = KNOWN_METRICS_SERVER
+    elif SERVICES_MARKER in clean:
+        expected_start = '# Managed by OSMINOG: mouse.black website\n' + SERVICES_PREFIX
+        if not clean.startswith(expected_start) or clean.count(SERVICES_MARKER) != 1:
+            raise PolicyError('Mouse-services prefix differs from the reviewed exact configuration.')
+        prefix_nodes = parse(SERVICES_PREFIX)
+        if [signature(node) for node in roots[:len(prefix_nodes)]] != [signature(node) for node in prefix_nodes]:
+            raise PolicyError('Unknown directives in the Mouse-services prefix.')
+        roots = roots[len(prefix_nodes):]
+        known_server = KNOWN_SERVICES_SERVER
     if not roots or any(node[0] != ('server',) or node[1] is None for node in roots):
-        raise PolicyError('Expected server blocks with only the reviewed optional metrics prefix; includes or inherited directives are not accepted.')
+        raise PolicyError('Expected server blocks with only a reviewed optional metrics or services prefix; includes or inherited directives are not accepted.')
     candidates = []
     for server in roots:
         names = [node[0][1:] for node in server[1] if node[0][0] == 'server_name']
