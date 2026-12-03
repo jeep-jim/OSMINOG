@@ -1,47 +1,43 @@
 # Mouse — рабочая сводка
 
-03.12.2026 KRAT: Android57 опубликован. **Приоритет — Порт Android↔Mac: управление заблокировано на двух телефонах владельца.** Новые функции и Windows отложены. Флэш должен работать через интернет; медленный файл3МБ требует замера.
+03.12.2026 KRAT. **Source4 6.0.58 Android↔Mac принят по CI; публикация PENDING.** Приоритет — управление телефонами владельца через Порт: Wi-Fi, USB как резерв. Windows/Linux/iOS сейчас не менять и не выпускать. [Задача и история FAIL](docs/desktop/2026-12-03-mouse-port-android-mac-recovery.md).
 
 ## Постоянные решения
 
-- Код: `jeep-jim/OSMINOG`, выпуски: `jeep-jim/OSMINOG-Releases`. Публиковать после нативных проверок, сохранности профилей, Mouse ID/Flash и проверки публичных HTTPS-файлов.
-- Установленное приложение — **Mouse**, домен `mouse.black`. Сохранять AppID, partitions, cookies, вкладки, столы, update paths и прежние пакеты. Mac сохраняет `Trader OS`; Windows — `Mouse Browser`, AppID `black.mouse.browser.windows`, внутренний `Mouse Browser.exe` и прежний feed. Маскот/очки/Dock без просьбы не менять.
-- Tile Search, Agent Mouse/Local MCP/терминал/модельные подключения и Wallet/Web3 удалены. Сайты ИИ-панели остаются.
-- АвтоЦену, её доступы, runtime и файлы не трогать. Инфраструктура только `osminog` и `/opt/osminog`; admin-исключение закрыто.
-- [Desktop-правила](desktop/AGENTS.md). История — в Git, большие прежние журналы целиком не загружать.
+- Код `jeep-jim/OSMINOG`, выпуски `jeep-jim/OSMINOG-Releases`, сайт `mouse.black`. Бренд **Mouse** во всех языках; функциональное «Дом» сохраняется.
+- AppID/package/signer, partitions, cookies, окна, столы, профиль, update paths и прежние пакеты сохранять. Mac сохраняет `Trader OS`, Windows — `Mouse Browser` и прежние AppID/feed. Точные правила — в [desktop/AGENTS.md](desktop/AGENTS.md).
+- Android launcher58: уменьшенный знак, glass-look градиент/блик, не true blur/чтение обоев. Остальные маскот/очки/Dock без просьбы не менять.
+- Tile Search, Agent Mouse/Local MCP/терминал/модельные подключения, Wallet/Web3 удалены; сайты ИИ-панели остаются.
+- АвтоЦену, её доступы/runtime/файлы не трогать. Инфраструктура только `osminog` и `/opt/osminog`; admin-исключение закрыто.
 
-## Опоры продукта и ограничения
+## Source4 и публикация58
 
-Сетка до12 окон плюс AI-окно; пять рабочих столов; локальное автосохранение текста/скриншотов; управление фильтрами; Flash с прямой передачей бесплатно до100GB. Capture opt-in/default off, пауза private/lock. Оплата/entitlements и18 столов не реализованы. Клиент не назначает себе платный тариф. Сайт/цены этим поручением не менять.
+Source `f2a89f32f223e5033ab30336d608344054eedc31`, ветка `mouse/port58-android-mac`. Android47080969317/1 SUCCESS: layout3/3, Port5/5, прежние группы/updater658→659. Mac47080969328/1 SUCCESS: installed/52/55/56→58/Update-button/account/vault/Flash/retained. Artifacts и Source1/2/3 FAIL — в задаче.
 
-Mouse ID необязателен: пароль, отдельный код восстановления, подписанный аккаунт/устройство, pinned issuer, OS-encrypted storage. ID1 зарезервирован; не регистрировать автоматически. Mouse ID пароль не сохранять; vault сайтов использует его же, без нового ключа. Mac ad-hoc без DeveloperID/notarization и TouchID entitlement; Windows unsigned preview. Защиту ОС/sandbox не отключать.
+Prep1 47084758395/1 **FAILURE**: signed install/57→58/seal/upload PASS, step14 metadata GET отказал до size validator; HTTP-причина неизвестна. Anchor запрещён. Prep2 47087705691/1 **SUCCESS**; независимые полный ZIP/raw/57→58 проверки **PASS**,407 members; подписанный APK закреплён. Релиз ещё не опубликован.
 
-Sync до2MiB: столы, сетки, обычные URL, закладки, тема и разрешённые настройки. Исключены файлы/captures/history/downloads/cookies/пароли/auth callbacks. Проверка credentials до окна; аккаунтам отдельные профили, logout открывает чистого гостя. Локальные данные сохраняются отдельно. Remote state применяется явно/при перезапуске с сохранением живых форм.
+Порядок: exact signed APK/57→58 → Mac58+канал+сайт → те же Android bytes. Release/feed/website58 **PENDING**. Preflight v2 исключает только повторный unsigned APK; полный source ZIP/member restore, payload/signer/profile и Mac-first gates обязательны. ZIP <512MiB; только successful immutable anchors.
 
-Flash: sandboxed native view, явное согласие/grants, encrypted signaling, STUN/directRTC, bounded streaming и resume, лимит100000000000B. Payload через сервер не идёт, TURN отсутствует; закрытый NAT может не соединиться. Приём требует hard links. Скрытие панели не равно выходу из сессии; private/account boundary сохраняют защиту. Контакты не дают автоматического согласия.
+Main `1f54a0f6e21ef6e67fb059877ba5c49c4da804f7` меняет только16 website-файлов; сохранить. Документная база/бренд Mouse · Android — `4b010f8d`, website47076061684/1 PASS. Это не выпуск58.
 
-## Android57 — опубликован
+## Порт и Флэш: пределы
 
-**Сейчас:** [Порт Android↔Mac: блокер и план](docs/desktop/2026-12-03-mouse-port-android-mac-recovery.md). Скрытый вход ADB/scrcpy и противоречивые подсказки подтверждены кодом; причина серых служб ещё не установлена. Физическая приёмка обязательна.
+Mac58 открывает Wi-Fi/USB/«Через Mouse». Wi-Fi ADB требует Developer Options, беспроводной отладки и явного сопряжения; USB — резерв. Android screen/control независимы. Причина серых служб Redmi Note11S Android13 и TECNO KL4 Android14 неизвестна. Не выдавать себе права, не удалять приложения, кадр не считать управлением.
 
-[Подсказки поиска](docs/desktop/2026-12-03-mouse-android-search-suggestions.md) обязательны после Порта; в57 их нет.
+Телефоны/USB/WAN **не приняты**: `physicalPhoneVerified=false`, `fullAcceptance=false`. Нужны ввод/жесты, русская строка, Home/Back, поворот, Stop/lock/private, reconnect.
 
-[Задание57](docs/desktop/2026-12-03-mouse657-android-layout.md): центральный макет/MingCute, пять действий, комнаты, сетка3×4, нижний поиск/очки; живые формы сохранены. Source `e4151647`/47038417475 build/native PASS. Publisher `6b0fd3f8`/47044576806: signed/fresh/55→57 PASS, release467312038/feed62f1f0ba; runFAIL на raw-readback. Read-only `507183ad`/47049015479: reconciliation/website PASS. [Public proof57](docs/desktop/evidence/mouse657-android-public-downloads.json):269949425B/SHA256dafd6ed5…03e3d2; прежние failures сохранены. Продуктовая ветка `mouse/android57-layout`, кодe4151647; main обновляется только документами. physical/fullAcceptance=false.
+Flash: явные grants, encrypted signaling, STUN/directRTC без TURN/file relay, streaming/resume, лимит100000000000B; приём требует hard links. Некоторые NAT/firewall не соединятся. В58 bounded polling/codec/stage timings при прежних wire/window4/fsync/hash/resume. Ускорение пользовательского3МБ файла не измерено; WAN-гарантии нет. Скрытие панели не завершает сессию; private/account guard сохраняется.
 
-## Desktop56 — опубликован
+## Следующие задачи — PENDING, после58
 
-[Задание56](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/2026-12-02-mouse656-desktop-parity.md): Flash/Port/desktop parity завершены. Mac первым: source8d8c0421/run46909520628; publisher142f7818/run46929162594; websitebb9f58fb/run46933781040 PASS. Windows sourcec258f519/run46920857398: оба runners/common PASS; publisher4a2124bf/run46934390137 native/publish PASS, website timeout; отдельный websitebf2b88d6/run46948256643 PASS. Физический телефон не проверен.
+- [Запрос с телефона](docs/desktop/2026-12-03-mouse-port-phone-initiated-connection.md): Android «Подключиться» должен открыть/сфокусировать Порт Mouse на выбранном Mac без дублей; затем другие ОС. Текущий handshake этого не подтверждает.
+- [Пульт Mouse TV](docs/desktop/2026-12-03-mouse-port-tv-remote.md): «Подключиться к ТВ», локальное обнаружение/QR, подтверждённая пара; Up/Down/Left/Right/OK/Back/Home. «Смотреть на ТВ» передаёт URL из поиска/страницы для full-screen. Сначала review фактического TV-кода/протокола. Управление своим приложением без Accessibility/ADB; cookies/пароли не переносить. Открытие URL и реальное воспроизведение — разные gates.
+- [Подсказки поиска](docs/desktop/2026-12-03-mouse-android-search-suggestions.md) обязательны после Порта;58/57 их не добавляют. Новые макеты отложены.
 
-## Предыдущий55
+## Общие опоры и история
 
-[Задание55](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/2026-12-01-mouse655-home-feedback.md): приветствие/языки, Flash Service/checkpoint, встроенный Port, показ страниц и vault. Данные сохраняются; компоновку55 заменяет57.
+До12 окон плюс AI-окно, пять столов. Capture opt-in/default off, пауза private/lock. Billing/18 столов не реализованы; цены не менять. Mouse ID необязателен, ID1 не регистрировать автоматически; пароль Mouse ID не хранить, vault сайтов локальный. Mac ad-hoc без DeveloperID/notarization/TouchID entitlement; защиту ОС/sandbox не отключать.
 
-[Android55](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/evidence/mouse655-android-public-downloads.json): source6ebc2150/run46729571885, publisher598e2d89/run46733434144 PASS; прежний signer, native/update/profile и полные публичные байты проверены. [Mac55 preview](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/evidence/mouse655-macos-public-downloads.json): sourceb04f498c/run46718085795, publisher7476ddc7/run46730090964 PASS. Это тесты AVD/CI, physical/fullAcceptance=false; прежние пакеты сохраняются.
+Sync ≤2MiB: сетки/столы/обычные URL/закладки/тема/настройки; без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Credentials до окна, отдельные account profiles; logout — чистый гость. Живые формы сохранять, remote state применять явно/при перезапуске.
 
-## Предыдущие Home54/Port53
-
-[Home54](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/2026-12-01-mouse654-android-home.md) и [Port53](https://github.com/jeep-jim/OSMINOG/blob/e41516475bbb35566db5876ce15803969668e647/docs/desktop/2026-12-01-mouse653-home-android.md): доказательства и ограничения в заданиях; пакеты сохраняются.
-
-## Предыдущие52–49
-
-[52](docs/desktop/2026-12-01-mouse652-stable-port-setup.md), [51](docs/desktop/2026-12-01-mouse651-port-control-route.md), [50](docs/desktop/2026-12-01-mouse650-port-connection.md), [49](docs/desktop/2026-11-30-mouse649-port-control.md): scrcpy/companion/Port. [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md). [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
+[Android57](docs/desktop/2026-12-03-mouse657-android-layout.md): опубликован, source/native/signed55→57 PASS; исходный publisher FAIL сохранён, reconciliation/website PASS. [Public proof](docs/desktop/evidence/mouse657-android-public-downloads.json). Mac56/Windows56, Linux42 и прежняя история — в [desktop/AGENTS.md](desktop/AGENTS.md)/Git; [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md).
