@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleCallback
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
@@ -33,7 +34,11 @@ import java.util.Collections
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import java.util.function.BooleanSupplier
 import java.util.function.Consumer
 
@@ -49,8 +54,15 @@ class TvPortNativeTest {
     private val commands = CopyOnWriteArrayList<Map<String, Any>>()
     private val approvals = AtomicInteger()
     private val connected = AtomicInteger()
+    private val acceptedConnections = AtomicInteger()
     private val tvId = UUID.randomUUID().toString().replace("-", "")
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+
+    private fun <T> onMain(block: () -> T): T {
+        val result = AtomicReference<T>()
+        instrumentation.runOnMainSync { result.set(block()) }
+        return result.get()
+    }
 
     private fun eventually(message: String, timeout: Long = 15000, predicate: () -> Boolean) {
         val until = SystemClock.elapsedRealtime() + timeout
@@ -109,7 +121,10 @@ class TvPortNativeTest {
             override fun clear() { grants.clear() }
         }, object : TvServer.Listener {
             override fun onApproval(request: TvServer.Approval) { approvals.incrementAndGet(); request.approve() }
-            override fun onConnection(label: String, active: Boolean) { connected.addAndGet(if (active) 1 else -1) }
+            override fun onConnection(label: String, active: Boolean) {
+                if (active) acceptedConnections.incrementAndGet()
+                connected.addAndGet(if (active) 1 else -1)
+            }
             override fun onCommand(command: Map<String, Any>, authorized: BooleanSupplier, reply: Consumer<Map<String, Any>>) {
                 if (!authorized.asBoolean) return
                 commands.add(command.toMap())
@@ -206,9 +221,70 @@ class TvPortNativeTest {
         device.wakeUp(); device.pressMenu()
         eventually("The remembered pairing must reconnect after wake") { connected.get() == 1 }
         assertEquals(1, approvals.get())
+
+        // The TCP fixture deliberately does not advertise NSD. Returning therefore
+        // enters the actual four-second discovery path before using its saved endpoint.
+        val controller = onMain {
+            requireNotNull(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<TvActivity>().singleOrNull())
+        }
+        device.pressHome()
+        eventually("Real Home stops this controller and releases its encrypted connection") {
+            connected.get() == 0 && onMain {
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.STOPPED).any { it === controller }
+            }
+        }
+        val acceptedBeforeInterruption = acceptedConnections.get()
+        val pendingResumed = CountDownLatch(1)
+        val pendingStopped = CountDownLatch(1)
+        val pendingStartedAt = AtomicLong()
+        val pendingStoppedAt = AtomicLong()
+        val observer = ActivityLifecycleCallback { activity, stage ->
+            if (activity === controller) when (stage) {
+                Stage.STARTED -> pendingStartedAt.set(SystemClock.elapsedRealtime())
+                Stage.RESUMED -> pendingResumed.countDown()
+                Stage.STOPPED -> if (pendingStartedAt.get() != 0L) {
+                    pendingStoppedAt.set(SystemClock.elapsedRealtime()); pendingStopped.countDown()
+                }
+                else -> Unit
+            }
+        }
+        fun returnToSameController() {
+            context.startActivity(Intent(context, TvActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                .putExtra("profileKey", profile).putExtra("url", "https://example.invalid/owner-selected-film"))
+        }
+        onMain { ActivityLifecycleMonitorRegistry.getInstance().addLifecycleCallback(observer) }
+        try {
+            returnToSameController()
+            assertTrue("The same controller really resumes during discovery", pendingResumed.await(15, TimeUnit.SECONDS))
+            assertEquals("The interrupted attempt has not established another encrypted connection", acceptedBeforeInterruption, acceptedConnections.get())
+            assertEquals(0, connected.get())
+            device.pressHome()
+            assertTrue("A second real Home stops that same pending controller", pendingStopped.await(15, TimeUnit.SECONDS))
+            assertTrue("The second Home interrupts the four-second discovery wait",
+                pendingStoppedAt.get() - pendingStartedAt.get() in 0L..3999L)
+            assertEquals("No connection completed during the interrupted discovery", acceptedBeforeInterruption, acceptedConnections.get())
+        } finally {
+            onMain { ActivityLifecycleMonitorRegistry.getInstance().removeLifecycleCallback(observer) }
+        }
+        returnToSameController()
+        eventually("Approved target reconnects after an intervening stop during discovery") {
+            connected.get() == 1 && onMain {
+                !controller.isFinishing && !controller.isDestroyed &&
+                    ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { it === controller }
+            }
+        }
+        assertEquals("Only the final return establishes a new encrypted connection", acceptedBeforeInterruption + 1, acceptedConnections.get())
+        assertEquals("Interrupted reconnect needs no new TV approval", 1, approvals.get())
+        assertEquals("Returning never resends the owner's URL", 1, commands.count { it["action"] == "openUrl" })
+        assertFalse("Returning never invents a playback command", commands.any { it["action"] == "media" })
         capture("home59-tv-phone-control", JSONObject().put("realEncryptedSocket", true).put("localReceiverFixture", true)
             .put("explicitUrlCommands", 1).put("dpadOkReceived", true).put("phoneScreenOffDisconnect", true)
             .put("wakeReconnectedWithoutNewApproval", true).put("automaticPlaybackStopSent", false)
+            .put("pendingReconnectSurvivesSecondStop", true).put("sameActivityReturned", true)
+            .put("pendingDiscoveryInterruptedMillis", pendingStoppedAt.get() - pendingStartedAt.get())
+            .put("interruptedBeforeConnect", true).put("pairingApprovals", approvals.get())
             .put("pointerShownOnConnection", true).put("touchpadSignedMotion", true).put("pointerClickReceived", true).put("pointerScrollReceived", true))
     }
 

@@ -25,7 +25,7 @@ jobs:
     - uses: actions/checkout@v4
       with: {persist-credentials: false}
     - name: Require actual public identity and rendezvous services
-      run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse59-public-readiness.json" --require-ready --require-connections
+      run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse59-public-readiness.json" --require-ready --require-connections --require-avatars
     - uses: actions/upload-artifact@v4
       if: always()
       with:
@@ -48,6 +48,8 @@ jobs:
         node --test desktop/mouse-tv-retirement.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/node.log" 2>&1
         node --test tools/mouse659-update-button.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/update-driver.log" 2>&1
         node --test desktop/mouse-645-account-click-trace.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/native-pointer-contracts.log" 2>&1
+        node --test desktop/mouse-659-glass-persistence.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/glass-persistence-contracts.log" 2>&1
+        node --test desktop/mouse-659-glass-capture.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/glass-capture-contracts.log" 2>&1
         python3 -B -m unittest discover -s tools -p 'test_mouse659_upgrade.py' -v > "$RUNNER_TEMP/mouse59-tv-contracts/upgrade-contracts.log" 2>&1
         python3 -m py_compile tools/mouse659-macos-native.py
         node --check desktop/mouse-659-tv-smoke.cjs

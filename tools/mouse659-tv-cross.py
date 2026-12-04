@@ -287,6 +287,71 @@ def export_unlock_diagnostics(phone, nonce, output):
     return name
 
 
+def export_wake_diagnostics(phone, nonce, output):
+    """Export a strict, bounded lifecycle/UI metadata allowlist; never field values."""
+    name = "phone-wake-diagnostics.json"
+    path = phone.private_path(phone.remote_dir(nonce) + "/" + name)
+    raw = phone.adb("exec-out", "run-as", phone.package, "cat", path, timeout=5, check=False)
+    assert 0 < len(raw) <= 262144, "Bounded wake diagnostics required"
+    value = json.loads(raw)
+    limits = {"lifecycleLimit": 32, "snapshotLimit": 2, "activityLimit": 4,
+              "nodeLimit": 128, "depthLimit": 16, "byteLimit": 262144}
+    assert set(value) == set(limits) | {"schema", "fixtureOnly", "passive", "lifecycleTruncated", "lifecycle", "snapshots"}
+    assert value["schema"] == "mouse659-cross-wake-ui/v1" and value["fixtureOnly"] is True and value["passive"] is True
+    assert all(type(value[key]) is int and value[key] == expected for key, expected in limits.items())
+    assert type(value["lifecycleTruncated"]) is bool
+    assert type(value["lifecycle"]) is list and len(value["lifecycle"]) <= 32
+    assert type(value["snapshots"]) is list and 1 <= len(value["snapshots"]) <= 2
+    identifier = lambda text: type(text) is str and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.$]{0,159}", text)
+    integer = lambda number, low, high: type(number) is int and low <= number <= high
+    activity_flags = {"finishing", "destroyed", "windowFocused", "decorAttached", "decorShown"}
+    stages = {"PRE_ON_CREATE", "CREATED", "STARTED", "RESUMED", "PAUSED", "STOPPED", "RESTARTED", "DESTROYED"}
+
+    def activity(item, lifecycle=False):
+        fields = activity_flags | {"className", "identity", "stage"} | ({"elapsedMs"} if lifecycle else set())
+        assert type(item) is dict and set(item) in (fields, fields | {"controller"})
+        assert identifier(item["className"]) and integer(item["identity"], -(2**31), 2**31 - 1)
+        assert item["stage"] in stages and all(type(item[key]) is bool for key in activity_flags)
+        if lifecycle:
+            assert item["className"] == "black.mouse.home.tv.TvActivity" and integer(item["elapsedMs"], 0, 3600000)
+        if "controller" in item:
+            controller = item["controller"]
+            assert item["className"] == "black.mouse.home.tv.TvActivity" and type(controller) is dict
+            if set(controller) == {"readError"}:
+                assert type(controller["readError"]) is str and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,119}", controller["readError"])
+            else:
+                flags = {"visible", "initialized", "resumePairPresent", "clientPresent"}
+                assert set(controller) == flags | {"epoch"}
+                assert all(type(controller[key]) is bool for key in flags) and integer(controller["epoch"], 0, 2**63 - 1)
+
+    for item in value["lifecycle"]:
+        activity(item, lifecycle=True)
+    tv_tags = {"tv_port", "tv_playback_state", "tv_status", "tv_scan", "tv_manual", "tv_saved", "tv_pairing_link",
+               "tv_pair", "tv_url", "tv_send_url", "tv_play", "tv_pause", "tv_disconnect", "tv_browser", "tv_direct_media", "tv_find_dlna"}
+    flags = {"activitiesTruncated", "screenOn", "powerInteractive", "keyguardLocked", "deviceLocked",
+             "secureConfigured", "activeWindowPresent", "nodesTruncated"}
+    phases = []
+    for item in value["snapshots"]:
+        assert type(item) is dict and set(item) == flags | {"phase", "elapsedMs", "activities", "nodes"}
+        assert item["phase"] in ("after-unlock", "failed-before-cleanup") and item["phase"] not in phases
+        phases.append(item["phase"])
+        assert integer(item["elapsedMs"], 0, 3600000) and all(type(item[key]) is bool for key in flags)
+        assert type(item["activities"]) is list and len(item["activities"]) <= 4
+        for entry in item["activities"]:
+            activity(entry)
+        assert type(item["nodes"]) is list and len(item["nodes"]) <= 128
+        for node in item["nodes"]:
+            assert type(node) is dict and set(node) == {"className", "resourceName", "bounds", "visible", "clickable", "enabled"}
+            assert node["className"] is None or identifier(node["className"])
+            resource = node["resourceName"]
+            assert resource is None or (type(resource) is str and (resource in tv_tags or re.fullmatch(
+                r"(?:android|com\.android\.systemui|black\.mouse\.home(?:\.debug)?):id/[A-Za-z_][A-Za-z0-9_]{0,99}", resource)))
+            assert type(node["bounds"]) is list and len(node["bounds"]) == 4 and all(integer(n, -65536, 65536) for n in node["bounds"])
+            assert all(type(node[key]) is bool for key in ("visible", "clickable", "enabled"))
+    (output / name).write_text(json.dumps(value, indent=2) + "\n")
+    return name
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phone-apks", required=True, type=Path)
@@ -408,6 +473,10 @@ def main():
                 receipt["unlockUiDiagnostic"] = export_unlock_diagnostics(phone, nonce, args.output)
             except (AssertionError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired, OSError):
                 receipt["unlockUiDiagnostic"] = "unavailable-or-rejected"
+            try:
+                receipt["wakeUiDiagnostic"] = export_wake_diagnostics(phone, nonce, args.output)
+            except (AssertionError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired, OSError):
+                receipt["wakeUiDiagnostic"] = "unavailable-or-rejected"
             for device in (phone, tv):
                 try:
                     device.adb("shell", "am", "force-stop", device.package, timeout=15, check=False)

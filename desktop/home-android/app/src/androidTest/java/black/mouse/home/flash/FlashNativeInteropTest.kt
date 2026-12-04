@@ -149,11 +149,12 @@ class FlashNativeInteropTest {
     private fun click(id: String) = if (id == "create-invite") evaluate("globalThis.__home54.createInvitationOnce()")
         else evaluate("(()=>{const requested=${JSONObject.quote(id)},modern=document.documentElement.dataset.surface==='port',share=requested==='home-start'||requested==='home-stop';if(modern&&share&&__home54.snapshot().home.localSharing!==(requested==='home-stop'))throw Error('Owner share state does not match the requested control');const button=document.getElementById(modern&&share?'port-share':requested);if(!button||button.disabled||button.closest('[hidden]')||!button.getClientRects().length||getComputedStyle(button).visibility==='hidden')throw Error('Actual visible control is unavailable: '+requested);button.click();return {ok:true};})()")
     private fun confirm() = evaluate("(()=>{const field=document.getElementById('confirm-code');field.checked=true;field.dispatchEvent(new Event('change',{bubbles:true}));return {ok:true};})()")
-    private fun waitFor(label: String, timeout: Long = 65000, condition: () -> Boolean) {
+    private fun waitFor(label: String, timeout: Long = 65000,
+                        diagnosticSnapshot: (JSONObject) -> JSONObject = { it }, condition: () -> Boolean) {
         val until = SystemClock.elapsedRealtime() + timeout
         while (SystemClock.elapsedRealtime() < until) { if (condition()) return; SystemClock.sleep(100) }
-        val local = if (::view.isInitialized) runCatching { state().toString() }.getOrDefault("unavailable") else "unavailable"
-        error("$label timed out. Android: $local; desktop: ${runCatching { desktop("state").toString() }.getOrDefault("unavailable")}")
+        val local = if (::view.isInitialized) runCatching { diagnosticSnapshot(state()).toString() }.getOrDefault("unavailable") else "unavailable"
+        error("$label timed out. Android: $local; desktop: ${runCatching { diagnosticSnapshot(desktop("state")).toString() }.getOrDefault("unavailable")}")
     }
     private fun picker(uri: Uri): Instrumentation.ActivityMonitor {
         target.grantUriPermission(target.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
@@ -234,6 +235,36 @@ class FlashNativeInteropTest {
         if (!image.optBoolean("present")) return false
         val rgb = image.getJSONArray("rgb")
         return (0..2).all { kotlin.math.abs(rgb.getInt(it) - expected[it]) <= 12 }
+    }
+    private fun peerFrameSnapshot(value: JSONObject): JSONObject {
+        // Fixed numeric/boolean fields only: never persist invitations, SAS,
+        // device names, page URLs, message payloads or free-form error text.
+        fun number(source: JSONObject, key: String, maximum: Long = Long.MAX_VALUE): Any =
+            (source.opt(key) as? Number)?.toLong()?.takeIf { it in 0..maximum } ?: JSONObject.NULL
+        fun flag(source: JSONObject, key: String): Any = (source.opt(key) as? Boolean) ?: JSONObject.NULL
+        val result = JSONObject().put("available", true)
+        for (key in listOf("sent", "received", "maxFrame", "maxBuffer", "openChannels")) result.put(key, number(value, key))
+        for (key in listOf("running", "stunOnly")) result.put(key, flag(value, key))
+        val home = value.optJSONObject("home") ?: JSONObject()
+        val visible = JSONObject()
+        for (key in listOf("session", "acceptReady", "startReady", "localSharing")) visible.put(key, flag(home, key))
+        for (name in listOf("local", "peer")) {
+            val image = home.optJSONObject(name) ?: JSONObject()
+            val rgb = image.optJSONArray("rgb")
+            val sample = JSONObject().put("present", flag(image, "present"))
+                .put("width", number(image, "width", 32768)).put("height", number(image, "height", 32768))
+                .put("rgb", if (rgb == null) JSONObject.NULL else JSONArray((0..2).map { index ->
+                    (rgb.opt(index) as? Number)?.toInt()?.takeIf { it in 0..255 } ?: JSONObject.NULL
+                }))
+            visible.put(name, sample)
+        }
+        result.put("home", visible)
+        value.optJSONObject("native")?.let { native ->
+            val counters = JSONObject()
+            for (key in listOf("homeFrames", "homeBytes", "readBytes", "writtenBytes")) counters.put(key, number(native, key))
+            result.put("native", counters)
+        }
+        return result
     }
     private fun viewerObservation(phase: String): JSONObject = onMain {
         val decor = activity.window.decorView
@@ -393,14 +424,56 @@ class FlashNativeInteropTest {
             throw failure
         }
         assertFalse(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
-        evaluate("(()=>{document.querySelector('[data-port-select=local]').click();return {ok:true};})()")
-        assertEquals("local", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
-        assertFalse(onMain { HomeShareProvider.sharing }); assertEquals(0L, state().getLong("sent"))
-        evaluate("(()=>{document.querySelector('[data-port-select=peer]').click();return {ok:true};})()")
-        assertEquals("peer", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
-        assertTrue(homeColor(state(), "peer", intArrayOf(183, 28, 28)))
-        capture("home59-port-viewer", JSONObject().put("fixture", true).put("nativeFullscreenAndBack", true)
-            .put("viewerSwitchDoesNotGrantCapture", true).put("realPeerPixels", true))
+        val peerObservations = JSONArray()
+        val peerEvidence = JSONObject().put("fixture", true).put("expectedRgb", JSONArray(listOf(183, 28, 28)))
+            .put("channelTolerance", 12).put("observations", peerObservations)
+        fun observePeer(phase: String, sampled: JSONObject? = null) {
+            check(peerObservations.length() < 4)
+            val selection = runCatching {
+                evaluate("({selection:document.documentElement.dataset.portSelection})").optString("selection")
+                    .takeIf { it in setOf("local", "peer", "both") }
+            }.getOrNull()
+            peerObservations.put(JSONObject().put("phase", phase).put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+                .put("selection", selection ?: JSONObject.NULL)
+                .put("android", runCatching { peerFrameSnapshot(sampled ?: state()) }.getOrElse { JSONObject().put("available", false) })
+                .put("desktop", runCatching { peerFrameSnapshot(desktop("state")) }.getOrElse { JSONObject().put("available", false) })
+                .put("viewer", runCatching { viewerObservation(phase).put("ownerSharing", onMain { HomeShareProvider.sharing }) }
+                    .getOrElse { JSONObject().put("available", false) }))
+        }
+        var peerFailure: Throwable? = null
+        var pixelChecks = 0
+        var matchedPeer: JSONObject? = null
+        try {
+            observePeer("before-local")
+            evaluate("(()=>{document.querySelector('[data-port-select=local]').click();return {ok:true};})()")
+            assertEquals("local", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
+            assertFalse(onMain { HomeShareProvider.sharing }); assertEquals(0L, state().getLong("sent"))
+            evaluate("(()=>{document.querySelector('[data-port-select=peer]').click();return {ok:true};})()")
+            assertEquals("peer", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
+            observePeer("peer-selected", state())
+            // Selection changes visibility only. Keep observing the real canvas
+            // until the independent receive/decode path supplies the same pixels.
+            waitFor("The selected peer canvas contains the real red Home frame", diagnosticSnapshot = ::peerFrameSnapshot) {
+                val sampled = state(); pixelChecks++
+                peerEvidence.put("lastPixelSample", peerFrameSnapshot(sampled))
+                homeColor(sampled, "peer", intArrayOf(183, 28, 28)).also { if (it) matchedPeer = sampled }
+            }
+            assertFalse(onMain { HomeShareProvider.sharing }); assertEquals(0L, state().getLong("sent"))
+            observePeer("peer-pixels-verified", checkNotNull(matchedPeer))
+            capture("home59-port-viewer", JSONObject().put("fixture", true).put("nativeFullscreenAndBack", true)
+                .put("viewerSwitchDoesNotGrantCapture", true).put("realPeerPixels", true))
+        } catch (failure: Throwable) {
+            peerFailure = failure
+            peerEvidence.put("failureScreenshotCaptured", runCatching {
+                device.takeScreenshot(File(evidence, "home59-port-peer-frame-failed.png"))
+            }.getOrDefault(false))
+            runCatching { observePeer("failed") }
+            throw failure
+        } finally {
+            peerEvidence.put("passed", peerFailure == null).put("pixelChecks", pixelChecks)
+            try { File(evidence, "home59-port-peer-frame-observations.json").writeText(peerEvidence.toString(2)) }
+            catch (failure: Throwable) { if (peerFailure == null) throw failure else peerFailure.addSuppressed(failure) }
+        }
 
         click("home-start")
         assertTrue("Owner consent brings the actual browser forward with a visible stop control", device.wait(Until.hasObject(By.res("home_share_stop")), 15000))

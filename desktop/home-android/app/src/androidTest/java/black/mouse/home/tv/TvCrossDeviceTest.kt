@@ -1,5 +1,6 @@
 package black.mouse.home.tv
 
+import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
@@ -9,6 +10,7 @@ import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleCallback
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
@@ -19,6 +21,7 @@ import androidx.test.uiautomator.Until
 import black.mouse.tvlink.TvEndpoint
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONArray
 import org.json.JSONObject
@@ -42,7 +45,9 @@ class TvCrossDeviceTest {
         val privateConfig = File(directory, "config-private.json")
         val continueMarker = File(directory, "tv-continued.marker")
         val profile = "guest-${UUID.randomUUID()}"
+        val wakeDiagnostics = WakeDiagnostics(directory)
         try {
+            wakeDiagnostics.start()
             val config = JSONObject(privateConfig.readText())
             assertEquals(nonce, config.getString("nonce"))
             val pairing = config.getString("pairingUri")
@@ -88,6 +93,7 @@ class TvCrossDeviceTest {
             assertSecurelyAsleep(keyguard)
             unlockThroughSystemPinUi(keyguard, unlockPin, directory)
             off.put("phoneKeyguardUnlockedAfterWake", true)
+            runCatching { wakeDiagnostics.capture("after-unlock") }
             action("tv_playback_state")
             eventually("Remembered actual TV reconnects after phone wake", 30000) { playback("playing") }
             action("tv_pause").click(); action("tv_playback_state")
@@ -98,7 +104,11 @@ class TvCrossDeviceTest {
             assertTrue(device.takeScreenshot(File(directory, "phone-after-wake.png")))
             device.dumpWindowHierarchy(File(directory, "phone-after-wake.xml"))
             state(directory, nonce, "complete", off.put("reconnectedAfterWake", true).put("actualTvPauseObserved", true).put("actualTvPlayObserved", true))
+        } catch (failure: Throwable) {
+            runCatching { wakeDiagnostics.capture("failed-before-cleanup") }
+            throw failure
         } finally {
+            wakeDiagnostics.stop()
             privateConfig.delete(); continueMarker.delete(); device.wakeUp(); device.pressMenu()
             instrumentation.runOnMainSync {
                 for (stage in listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)) {
@@ -108,6 +118,115 @@ class TvCrossDeviceTest {
             runCatching { TvPairStore(context, profile).read().forEach { TvPairStore(context, profile).forget(it.deviceId) } }
         }
     }
+
+    /** Passive, bounded metadata only. No text, PIN, endpoint, Pair or controller state contents. */
+    private inner class WakeDiagnostics(private val directory: File) {
+        private val lifecycleEvents = JSONArray()
+        private val snapshots = JSONArray()
+        private var lifecycleTruncated = false
+        private var registered = false
+        private var startedAt = SystemClock.elapsedRealtime()
+        private val callback = ActivityLifecycleCallback { activity, stage ->
+            if (activity is TvActivity) {
+                if (lifecycleEvents.length() >= 32) lifecycleTruncated = true
+                else lifecycleEvents.put(activityValues(activity, stage).put("elapsedMs", SystemClock.elapsedRealtime() - startedAt))
+            }
+        }
+
+        fun start() = instrumentation.runOnMainSync {
+            startedAt = SystemClock.elapsedRealtime()
+            ActivityLifecycleMonitorRegistry.getInstance().addLifecycleCallback(callback)
+            registered = true
+        }
+
+        fun stop() = instrumentation.runOnMainSync {
+            if (registered) {
+                ActivityLifecycleMonitorRegistry.getInstance().removeLifecycleCallback(callback)
+                registered = false
+            }
+        }
+
+        // Called only on main. Lifecycle callbacks never call UiAutomation,
+        // UiDevice, keyguard/power services, or perform filesystem operations.
+        private fun activityValues(activity: Activity, stage: Stage): JSONObject {
+            val decor = activity.window.peekDecorView()
+            val value = JSONObject().put("className", activity.javaClass.name).put("identity", System.identityHashCode(activity))
+                .put("stage", stage.name).put("finishing", activity.isFinishing).put("destroyed", activity.isDestroyed)
+                .put("windowFocused", decor?.hasWindowFocus() == true).put("decorAttached", decor?.isAttachedToWindow == true)
+                .put("decorShown", decor?.isShown == true)
+            if (activity is TvActivity) {
+                val controller = runCatching {
+                    fun field(name: String) = TvActivity::class.java.getDeclaredField(name).apply { isAccessible = true }
+                    JSONObject().put("visible", field("visible").getBoolean(activity))
+                        .put("initialized", field("initialized").getBoolean(activity))
+                        .put("resumePairPresent", field("resumePair").get(activity) != null)
+                        .put("clientPresent", field("client").get(activity) != null)
+                        .put("epoch", (field("epoch").get(activity) as AtomicLong).get())
+                }.getOrElse { JSONObject().put("readError", it.javaClass.simpleName.take(120)) }
+                value.put("controller", controller)
+            }
+            return value
+        }
+
+        fun capture(phase: String) {
+            require(phase in setOf("after-unlock", "failed-before-cleanup"))
+            if (snapshots.length() >= 2) return
+            val snapshot = AtomicReference<JSONObject>()
+            instrumentation.runOnMainSync {
+                val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+                val activities = listOf(Stage.RESUMED, Stage.STARTED, Stage.PAUSED, Stage.STOPPED, Stage.CREATED)
+                    .flatMap { stage -> monitor.getActivitiesInStage(stage).map { stage to it } }
+                    .distinctBy { System.identityHashCode(it.second) }
+                snapshot.set(JSONObject().put("phase", phase).put("elapsedMs", SystemClock.elapsedRealtime() - startedAt)
+                    .put("activitiesTruncated", activities.size > 4)
+                    .put("activities", JSONArray(activities.take(4).map { (stage, activity) -> activityValues(activity, stage) })))
+            }
+            val value = requireNotNull(snapshot.get())
+            val keyguard = requireNotNull(context.getSystemService(KeyguardManager::class.java))
+            value.put("screenOn", device.isScreenOn)
+                .put("powerInteractive", requireNotNull(context.getSystemService(PowerManager::class.java)).isInteractive)
+                .put("keyguardLocked", keyguard.isKeyguardLocked).put("deviceLocked", keyguard.isDeviceLocked)
+                .put("secureConfigured", keyguard.isDeviceSecure)
+            val nodes = JSONArray()
+            var truncated = false
+            val tvTags = setOf("tv_port", "tv_playback_state", "tv_status", "tv_scan", "tv_manual", "tv_saved", "tv_pairing_link",
+                "tv_pair", "tv_url", "tv_send_url", "tv_play", "tv_pause", "tv_disconnect", "tv_browser", "tv_direct_media", "tv_find_dlna")
+            fun visit(node: AccessibilityNodeInfo, depth: Int) {
+                try {
+                    if (nodes.length() >= 128 || depth > 16) { truncated = true; return }
+                    val bounds = Rect().also { node.getBoundsInScreen(it) }
+                    val resource = node.viewIdResourceName?.takeIf { it in tvTags ||
+                        it.matches(Regex("(?:android|com\\.android\\.systemui|black\\.mouse\\.home(?:\\.debug)?):id/[A-Za-z_][A-Za-z0-9_]{0,99}")) }
+                    val className = node.className?.toString()?.takeIf { it.matches(Regex("[A-Za-z_][A-Za-z0-9_.$]{0,159}")) }
+                    nodes.put(JSONObject().put("className", className ?: JSONObject.NULL).put("resourceName", resource ?: JSONObject.NULL)
+                        .put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                        .put("visible", node.isVisibleToUser).put("clickable", node.isClickable).put("enabled", node.isEnabled))
+                    for (index in 0 until node.childCount) {
+                        if (nodes.length() >= 128) { truncated = true; break }
+                        node.getChild(index)?.let { visit(it, depth + 1) }
+                    }
+                } finally { node.recycle() }
+            }
+            val root = instrumentation.uiAutomation.rootInActiveWindow
+            value.put("activeWindowPresent", root != null)
+            root?.let { visit(it, 0) }
+            value.put("nodesTruncated", truncated).put("nodes", nodes)
+            snapshots.put(value)
+            val document = AtomicReference<JSONObject>()
+            instrumentation.runOnMainSync {
+                document.set(JSONObject().put("schema", "mouse659-cross-wake-ui/v1").put("fixtureOnly", true).put("passive", true)
+                    .put("lifecycleLimit", 32).put("snapshotLimit", 2).put("activityLimit", 4).put("nodeLimit", 128)
+                    .put("depthLimit", 16).put("byteLimit", 262144).put("lifecycleTruncated", lifecycleTruncated)
+                    .put("lifecycle", JSONArray(lifecycleEvents.toString())).put("snapshots", snapshots))
+            }
+            val encoded = requireNotNull(document.get()).toString()
+            check(encoded.toByteArray(Charsets.UTF_8).size <= 262144)
+            val temporary = File(directory, "phone-wake-diagnostics.json.tmp")
+            temporary.writeText(encoded)
+            check(temporary.renameTo(File(directory, "phone-wake-diagnostics.json")))
+        }
+    }
+
     private fun assertSecurelyAsleep(keyguard: KeyguardManager) {
         assertFalse("Phone stays noninteractive through TV decoding observation", (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive)
         assertFalse("Phone display stays off through TV decoding observation", device.isScreenOn)

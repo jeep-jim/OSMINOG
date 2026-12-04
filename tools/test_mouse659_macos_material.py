@@ -169,5 +169,65 @@ class MaterialFixtureTest(unittest.TestCase):
                     NATIVE.verify_material_fixture(self.output, EXECUTION)
 
 
+class GlassPresentationVerification(unittest.TestCase):
+    def receipt(self):
+        native = {'name': 'write-glass-native.png', 'sha256': 'a' * 64, 'size': 20000, 'width': 1024, 'height': 678,
+                  'source': 'macOS screencapture of owned NSWindow', 'windowNumber': 46, 'pid': 100}
+        reference = {'name': 'write-glass-shell-reference.png', 'sha256': 'b' * 64, 'size': 30000,
+                     'width': 1024, 'height': 678, 'source': 'owned shell capturePage after first native frame', 'webContentsId': 2}
+        regions = [{'selector': selector, 'bounds': {'x': 40 + index * 100, 'y': 370, 'width': 80, 'height': 24},
+                    'foreground': [230, 235, 240, 255], 'visible': True, 'opacity': 1}
+                   for index, selector in enumerate(['#desktop-tray .desk-title strong', '#desk-modes-button'])]
+        scene = {'source': 'window:46:0', 'windowNumber': 46, 'pid': 100, 'webContentsId': 2,
+                 'bounds': {'x': 0, 'y': 30, 'width': 1024, 'height': 678},
+                 'contentBounds': {'x': 0, 'y': 30, 'width': 1024, 'height': 678},
+                 'material': {'windowNumber': 46, 'pid': 100, 'captureAlreadyAllowed': True},
+                 'ui': {'open': True, 'held': True, 'settled': True, 'viewport': {'width': 1024, 'height': 678}, 'regions': regions}}
+        compared = [{**{key: row[key] for key in ('selector', 'bounds', 'foreground')}, 'minimumInk': 16, 'minimumContrast': 16,
+                     'referenceInk': 40, 'contrastSamples': 100, 'missingInk': 0, 'contrastMismatches': 0, 'matched': True} for row in regions]
+        proof = {'clock': 'node performance.now milliseconds', 'budgetMs': 5000, 'startedAt': 0, 'framesStartedAt': 1, 'framesCompletedAt': 9,
+                 'framesSource': 'renderer requestAnimationFrame after settled drawer', 'rendererFrames': [100, 116], 'nativeStartedAt': 10,
+                 'nativeCompletedAt': 300, 'shellStartedAt': 310, 'shellCompletedAt': 400, 'finishedAt': 420,
+                 'before': scene, 'afterFrames': scene, 'afterNative': scene, 'afterShell': scene, 'native': native, 'reference': reference,
+                 'comparison': {'schema': 1, 'source': 'first native frame compared with later opaque shell foreground', 'matched': True,
+                                'tolerance': 2, 'viewport': scene['ui']['viewport'], 'scale': {'referenceX': 1, 'referenceY': 1, 'nativeX': 1, 'nativeY': 1}, 'regions': compared}}
+        return json.loads(json.dumps({**native, 'reference': reference, 'presentation': proof}))
+
+    def test_final_verifier_accepts_only_bound_first_native_comparison(self):
+        value = self.receipt()
+        self.assertEqual(NATIVE.verify_glass_presentation(value), value['reference'])
+
+    def test_false_comparison_or_missing_glyphs_cannot_be_overridden_by_true_summary(self):
+        for field in ('matched', 'missingInk', 'contrastMismatches', 'referenceInk', 'contrastSamples'):
+            value = self.receipt()
+            comparison = value['presentation']['comparison']
+            if field == 'matched':
+                comparison[field] = False
+            else:
+                comparison['regions'][0][field] = 1 if field in ('missingInk', 'contrastMismatches') else 0
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                NATIVE.verify_glass_presentation(value)
+
+    def test_owner_original_bytes_geometry_and_capture_order_are_mandatory(self):
+        mutations = [lambda value: value['presentation']['before'].update(source='window:47:0'),
+                     lambda value: value['presentation']['native'].update(sha256='c' * 64),
+                     lambda value: value['presentation']['afterNative']['bounds'].update(width=1440),
+                     lambda value: value['presentation'].update(shellStartedAt=1),
+                     lambda value: value['presentation'].update(finishedAt=5000),
+                     lambda value: value['presentation'].update(rendererFrames=[100, 100]),
+                     lambda value: value['presentation']['comparison']['scale'].update(nativeX=2)]
+        for mutate in mutations:
+            value = self.receipt()
+            mutate(value)
+            with self.assertRaises(ValueError):
+                NATIVE.verify_glass_presentation(value)
+
+    def test_old_unpaired_screenshot_receipt_is_not_visual_foreground_evidence(self):
+        value = self.receipt()
+        del value['presentation']
+        with self.assertRaises(ValueError):
+            NATIVE.verify_glass_presentation(value)
+
+
 if __name__ == '__main__':
     unittest.main()

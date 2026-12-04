@@ -23,8 +23,18 @@ support = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(support)
 need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
 FILES = ['mouse-main.cjs', 'mouse-native-menu.mm', 'mouse-profile.cjs', 'mouse-avatar-catalog.cjs', 'mouse-659-avatar-smoke.cjs',
-         'mouse-659-welcome-smoke.cjs', 'mouse/index.html', 'mouse/browser.js', 'mouse/avatar-picker.js',
+         'mouse-659-welcome-smoke.cjs', 'mouse-645-account-smoke.cjs', 'mouse-smoke-hit-target.cjs', 'mouse-633-smoke-helpers.cjs',
+         'mouse/index.html', 'mouse/browser.js', 'mouse/avatar-picker.js',
          'mouse/avatar-picker.css', 'mouse/settings-panel.js', 'mouse/account-ui.js', 'mouse/avatars/manifest.json']
+
+
+def execution_identity(binding, environment):
+    execution = support.source_identity(environment.get('GITHUB_SHA'), environment.get('GITHUB_RUN_ID'), environment.get('GITHUB_RUN_ATTEMPT'))
+    repository, ref = environment.get('GITHUB_REPOSITORY'), environment.get('GITHUB_REF')
+    source_run = repository == 'jeep-jim/OSMINOG' and ref in ('refs/heads/mouse/tv59-remote-desktop-off', 'refs/heads/mouse/home-avatar-collection') and execution == binding
+    publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/mouse/publish59-tv-only'
+    need(source_run or publisher_run, 'only the exact source or frozen Mouse59 publisher workflow may install the avatar fixture')
+    return execution
 
 
 def inspect_package(target, tree, output):
@@ -47,11 +57,13 @@ const names=JSON.parse(process.argv[2]);console.log(JSON.stringify(Object.fromEn
     return proof
 
 
-def verify(output, package, tree, binding):
+def verify(output, package, tree, binding, expected_execution):
     output = Path(output)
     report = read(output / 'avatar-summary.json')
-    need(report.get('passed') is True and report.get('source') == binding and report.get('execution') == binding,
-         'exact source/run/attempt avatar result required')
+    for expected in (binding, expected_execution):
+        need(expected == support.source_identity(expected.get('sha'), expected.get('runId'), expected.get('attempt')), 'complete source and execution bindings required')
+    need(report.get('passed') is True and report.get('source') == binding and report.get('execution') == expected_execution,
+         'exact source and execution avatar result required')
     need(report.get('package') == identity(package), 'verified DMG bytes differ')
     inspected = read(output / 'avatar-package-inspection.json')
     need(inspected.get('passed') is True and report['installed']['asarSha256'] == inspected['installedAsar']['sha256'], 'installed package proof missing')
@@ -67,7 +79,7 @@ def verify(output, package, tree, binding):
         modes[mode] = value
         need(value.get('passed') is True and value.get('fixtureOnly') is True and value.get('actualInstalled') is True
              and value.get('version') == '6.0.59' and value.get('platform') == 'darwin' and value.get('arch') == 'arm64'
-             and value.get('mode') == mode and value.get('source') == binding and value.get('execution') == binding,
+             and value.get('mode') == mode and value.get('source') == binding and value.get('execution') == expected_execution,
              'installed avatar result/source differs: ' + mode)
         need(value.get('installed') == report['installed'] and value.get('package') == report['package'], 'installed bytes differ between stages')
         process = report['processes'][mode]
@@ -82,11 +94,23 @@ def verify(output, package, tree, binding):
         need(value['checks']['afterRelaunch'] is (mode == 'read'), 'actual restart phase differs')
         inputs = value.get('nativeInputs', [])
         need(len(inputs) >= 4, 'native avatar UI input missing')
+        window = value.get('window', {})
+        work = window.get('workArea', {})
+        after_window = window.get('after', {})
+        inside = lambda point, bounds: (isinstance(point.get('x'), (int, float)) and isinstance(point.get('y'), (int, float))
+                                       and all(isinstance(bounds.get(key), (int, float)) for key in ('x', 'y', 'width', 'height'))
+                                       and bounds['x'] <= point['x'] < bounds['x'] + bounds['width']
+                                       and bounds['y'] <= point['y'] < bounds['y'] + bounds['height'])
+        need(window.get('before') and inside(after_window, work)
+             and after_window.get('width', 0) >= 800 and after_window.get('height', 0) >= 600
+             and after_window['x'] + after_window['width'] <= work['x'] + work['width']
+             and after_window['y'] + after_window['height'] <= work['y'] + work['height'], 'owned avatar window does not fit the actual work area')
         for event in inputs:
             need(event.get('source') == 'CGEvent' and event.get('pid') == value['pid'] and event.get('posted') is True
                  and any(observed.get('type') == 'click' and observed.get('trusted') is True and observed.get('matches') is True
                          and observed.get('selector') == event.get('selector') for observed in event.get('events', [])),
                  'native click did not reach the actual avatar control')
+            need(inside(event.get('point', {}), work) and inside(event.get('point', {}), event.get('contentBounds', {})), 'avatar input left its owned window/display')
         expected = {'avatar-write-first-light.png', 'avatar-write-changed-dark.png'} if mode == 'write' else {'avatar-read-restored.png'}
         images = value.get('screenshots', [])
         need(len(images) == len(expected) and {image['name'] for image in images} == expected, 'avatar screenshot scenarios differ')
@@ -94,6 +118,15 @@ def verify(output, package, tree, binding):
             need(identity(output / image['name']) == {key: image[key] for key in ('name', 'size', 'sha256')}
                  and image['source'] == 'installed shell WebContents.capturePage', 'avatar screenshot bytes/source differ')
             support.validate_png((output / image['name']).read_bytes(), image['width'], image['height'])
+            selected = next(item for item in manifest['items'] if item['presetId'] == ('mouse-m01-erik' if image['name'] == 'avatar-write-first-light.png' else final['presetId']))
+            rendered = image.get('rendered', {})
+            need(rendered.get('presetId') == selected['presetId'] and rendered.get('name') == selected['name']
+                 and rendered.get('cardName') == selected['name'] and rendered.get('previewLoaded') is True
+                 and rendered.get('previewMatchesSelected') is True and rendered.get('previewDecoded') is True
+                 and rendered.get('previewCanonicalSuffix') == '/avatars/' + selected['path']
+                 and rendered.get('previewFilename') == Path(selected['path']).name
+                 and rendered.get('imageCount') == 30 and rendered.get('animationFrames') == 2,
+                 'selected loaded avatar preview was not observed through the painted capture')
     need(modes['write']['pid'] != modes['read']['pid'] and modes['write']['after'] == modes['read']['before'] == modes['read']['after'],
          'selected avatar did not survive a separate installed process')
     need(modes['write']['checks']['count'] == 30 and modes['write']['checks']['rareLocked']['disabled'] is True
@@ -112,8 +145,7 @@ def verify(output, package, tree, binding):
 def run(args):
     need(sys.platform == 'darwin' and platform.machine() == 'arm64' and os.environ.get('CI') == 'true', 'real arm64 macOS CI required')
     binding = support.source_identity(args.source, args.run, args.attempt)
-    execution = support.source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
-    need(os.environ.get('GITHUB_REPOSITORY') == 'jeep-jim/OSMINOG' and execution == binding, 'exact own source workflow required')
+    execution = execution_identity(binding, os.environ)
     package, tree, output = Path(args.package).resolve(), Path(args.source_tree).resolve(), Path(args.output).resolve()
     need(package.name == support.PACKAGE and subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tree, text=True).strip() == args.source,
          'exact source checkout and Mac59 DMG required')
@@ -148,7 +180,7 @@ def run(args):
         shutil.copyfile(profile / 'mouse-659-welcome-receipt.json', output / 'mouse-659-welcome-receipt.json')
         report['passed'] = True
         write(output / 'avatar-summary.json', report)
-        verify(output, package, tree, binding)
+        verify(output, package, tree, binding, execution)
         print('MOUSE_659_AVATAR_NATIVE_PASS', args.source, args.run, args.attempt, flush=True)
     except Exception as error:
         report['passed'] = False
@@ -166,7 +198,8 @@ def main():
     parser.add_argument('--verify-only', action='store_true')
     args = parser.parse_args()
     if args.verify_only:
-        verify(Path(args.output), Path(args.package), Path(args.source_tree), support.source_identity(args.source, args.run, args.attempt))
+        binding = support.source_identity(args.source, args.run, args.attempt)
+        verify(Path(args.output), Path(args.package), Path(args.source_tree), binding, execution_identity(binding, os.environ))
         print('MOUSE_659_AVATAR_NATIVE_EVIDENCE_PASS')
     else:
         run(args)

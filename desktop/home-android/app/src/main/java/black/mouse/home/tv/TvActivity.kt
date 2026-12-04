@@ -169,7 +169,7 @@ class TvActivity : FragmentActivity() {
         if (initialized) {
             startDiscovery()
             val remembered = resumePair
-            if (remembered != null) { resumePair = null; connectSaved(remembered) }
+            if (remembered != null) connectSaved(remembered)
             else selectedDlna?.let { receiver ->
                 connected = true; state = emptyMap()
                 message = text("Проверяем состояние телевизора…", "Checking TV status…")
@@ -218,6 +218,9 @@ class TvActivity : FragmentActivity() {
 
     private fun connectSaved(pair: TvPairStore.Pair) {
         disconnectControl(false); selectedDlna = null; directMedia = false
+        // Keep the already approved target if another stop interrupts discovery.
+        // Explicit disconnect/cancel still clears it through disconnectControl(false).
+        resumePair = pair
         busy = true; title = pair.name
         message = text("Ищем сохранённый телевизор…", "Finding your saved TV…")
         val ticket = epoch.get()
@@ -235,7 +238,9 @@ class TvActivity : FragmentActivity() {
 
     private fun connect(endpoint: TvEndpoint, previous: TvPairStore.Pair?) {
         disconnectControl(false)
-        selectedDlna = null; directMedia = false; resumePair = null
+        // Only a previously approved pairing survives a stop during this handshake.
+        // A new QR has previous == null and cannot create a remembered grant here.
+        selectedDlna = null; directMedia = false; resumePair = previous
         busy = true; title = previous?.name ?: "Mouse TV"
         message = text("Подключаемся к телевизору…", "Connecting to the TV…")
         val ticket = epoch.get()

@@ -105,5 +105,57 @@ Source `8ec5f6ed766616b27ce36bb7173b272be4456ca1`:
   проверка05:59:06Z подтвердила прежний ID/requests/broker/UDP, но
   `avatarPresetsReady=false`. Развёртывание аватарного сервиса не заявляется.
 
-Исправления требуют общего нового source-run и отдельного service push на том
-же SHA. История8ec и исходные screenshots сохранены.
+Исправления потребовали общего нового source-run и отдельного service push на том
+же SHA. История8ec и исходные screenshots сохранены; результат следующего прогона ниже.
+
+## Второй source-прогон и действующий сервер
+
+Source `6f20ec9193b34fa8eb4bdbf77155dd1f4036c31e` не принят для выпуска:
+
+- [Сервис47278585518/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47278585518)
+  SUCCESS:142/142, bundle развёрнут пользователем `osminog`. Полностью проверены
+  archive SHA256 и51 members. Публичный probe06:06:30Z и повторный anonymous
+  GET06:09:13Z подтвердили прежний pinned issuer и `avatarPresets:1`; аккаунты,
+  комнаты и файлы публичной проверкой не создавались. Серверная коллекция работает.
+- [Mac47278581728/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47278581728)
+  source/Chromium10/10 PASS: все30 портретов84×84 и карточек120px в двух размерах,
+  прокрутка до последнего персонажа; clean light/dark PNG визуально проверены.
+  Dedicated installed avatar write/read PASS. Полный retained native остановился
+  на Skip: default1440×960 окно выходило за work area1024×677, а общий fixture
+  ещё не уменьшал окно. Это не отказ сохранения. Новый fixture заранее ограничивает
+  принадлежащее ему окно work area и отказывает input вне его границ. Capture также
+  ожидает decode точного selected PNG, а не только подпись: старые native PNG могли
+  содержать предыдущего персонажа или loading frame и визуальной приёмкой не считаются.
+- [Android47278581670/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47278581670)
+  build/JVM/lint PASS, JVM25/25. Native38/43: welcome1, avatars1, layout2 и Flash1 FAIL.
+  Catalog test подтвердил30 PNG/alpha/hashes; выбор/skip/persistence не доказаны:
+  footer ниже viewport, что видно в PNG/XML. Picker получает стабильную высоту
+  до загрузки каталога, scrollable grid и закреплённые действия. Back из fullscreen
+  уже прошёл; Flash упал позже на peer RGB после local→peer. Причина этого отказа
+  неизвестна: вместо одномоментного чтения остаётся тот же реальный RGB±12 в прежнем
+  bounded wait, с privacy asserts и диагностикой фактического canvas до/после switch.
+- [TV47278581766/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47278581766)
+  SUCCESS8/8; candidate и native ZIP полностью проверены по SHA256/CRC.
+- [Cross47278581668/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47278581668)
+  FAIL после настоящего PIN-unlock: `tv_playback_state` отсутствует. Перед этим TV
+  продолжал воспроизведение при locked phone, время2.538983→3.938243. Прямой TvActivity
+  сценарий не открывает avatar onboarding. Старый артефакт не сохранил состояние
+  после wake, поэтому причина не установлена. Добавлена пассивная bounded диагностика
+  lifecycle/UI без текста, PIN, URL или содержимого Pair. Независимо найден и исправлен
+  конкретный путь потери approved target при повторном STOP во время discovery/handshake;
+  реальная encrypted regression прерывает pending reconnect и требует восстановления
+  той же Activity без нового approval, повторной отправки URL или media-команд.
+
+Входящий `8f15366dbb44d8c5e280673c68f3c91985f66332` принят целиком поверх877:
+canonical Glass restart, first-native-image drawer proof и соответствующие gates.
+Его журнал сохраняет успешный upstream877 Android47277079077/41 tests и
+cross47277079080. Это не отменяет собственные отказы6f20. Последующая общая
+Mac/Android/TV/cross когорта обязательна; физическая приёмка остаётся открытой.
+
+Publisher review сохранён отдельно в `OSMINOG-Releases`,
+`mouse/review59-avatar-collection`, commit `a59e6f11b75456964c36b33629c52e2e4c1ce77b`.
+Новые проверки требуют exact assets, installed avatar proofs и публичную capability.
+После sealing APK можно добавить лишь прежние `macosPublished`/`signedPreflight`;
+завершённая TV-публикация закрепляется отдельным anchor вне source pin. Android107,
+Mac24, TV15 локальных publisher tests PASS. Все pins пока inactive templates,
+подпись/свежая установленная проверка/public release этой подготовкой не заявляются.

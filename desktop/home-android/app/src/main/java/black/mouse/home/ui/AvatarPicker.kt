@@ -7,11 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Lock
@@ -84,7 +87,7 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
 
 /** The collection is bundled. Entitlements come from the account service; guest images stay local. */
 @Composable internal fun AvatarPickerPanel(activity: MainActivity, firstChoice: Boolean, done: () -> Unit, dismiss: () -> Unit,
-    saving: (Boolean) -> Unit) {
+    saving: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val s = activity.home; val profile = s.profileKey
     val account by activity.account.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -119,15 +122,22 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
     if (!canEditAvatar(activity, profile)) return
     val chosen = catalog?.find(selected.orEmpty())
     val unlocked = chosen != null && chosen.presetId in access.unlockedPresetIds
-    Column(Modifier.fillMaxWidth().heightIn(max = 650.dp).testTag("avatar_picker")) {
-        Text(s.text("Выбери своего Мауса. Он будет жить в твоем Доме", "Choose your Mouse. They will live in your Home"),
-            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 10.dp))
-        Text(s.text("Можно сменить в профиле в любой момент.", "You can change your choice in your profile anytime."),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (catalog != null) LazyVerticalGrid(GridCells.Adaptive(88.dp), Modifier.fillMaxWidth().weight(1f, fill = false)
-            .heightIn(min = 120.dp, max = 360.dp).testTag("avatar_grid"), contentPadding = PaddingValues(vertical = 12.dp),
+    // The enclosing sheet gives us a stable, inset-aware viewport before the
+    // catalog loads. Only its middle scrolls; owner actions always retain space.
+    BoxWithConstraints(modifier.fillMaxWidth().testTag("avatar_picker")) {
+      val previewMaxHeight = maxHeight * .28f
+      Column(Modifier.fillMaxSize()) {
+        LazyVerticalGrid(GridCells.Adaptive(88.dp), Modifier.fillMaxWidth().weight(1f).testTag("avatar_grid"), contentPadding = PaddingValues(vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(catalog!!.items, key = { it.presetId }) { avatar ->
+            item(key = "avatar-introduction", span = { GridItemSpan(maxLineSpan) }) {
+                Column {
+                    Text(s.text("Выбери своего Мауса. Он будет жить в твоем Доме", "Choose your Mouse. They will live in your Home"),
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 10.dp))
+                    Text(s.text("Можно сменить в профиле в любой момент.", "You can change your choice in your profile anytime."),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (catalog != null) items(catalog!!.items, key = { it.presetId }) { avatar ->
                 val locked = avatar.presetId !in access.unlockedPresetIds
                 val isSelected = selected == avatar.presetId
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
@@ -144,21 +154,32 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
                     }
                 }
             }
-        } else if (loading) Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        if (chosen != null) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            else if (loading) item(key = "avatar-loading", span = { GridItemSpan(maxLineSpan) }) {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            }
+        }
+        if (chosen != null || error.isNotBlank()) Column(Modifier.fillMaxWidth().heightIn(max = previewMaxHeight)
+            .verticalScroll(rememberScrollState())) {
+          if (chosen != null) Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarAsset(catalog!!, chosen, Modifier.size(56.dp))
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(chosen.label(s.ru), fontWeight = FontWeight.SemiBold)
+                Text(chosen.label(s.ru), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(if (chosen.rare && !unlocked) s.text("Войди в один Mouse ID на двух устройствах", "Sign in to one Mouse ID on two devices")
                     else if (chosen.rare) s.text("Достижение «Два Дома» получено", "Two Homes achievement earned")
                     else s.text("Твой новый сосед по Дому", "Your new friend at Home"), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-        if (error.isNotBlank()) {
+          }
+          if (error.isNotBlank()) {
             Text(error, Modifier.testTag("avatar_error").padding(vertical = 6.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             TextButton({ retry++ }, enabled = !busy && !loading, modifier = Modifier.testTag("avatar_retry")) { Text(s.text("Повторить", "Try again")) }
+          }
+        }
+        HorizontalDivider()
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(dismiss, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("avatar_skip")) {
+            Text(if (firstChoice) s.text("Пока пропустить", "Skip for now") else s.text("Отмена", "Cancel"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Button(onClick = {
             val target = chosen ?: return@Button; val source = catalog ?: return@Button
@@ -176,13 +197,12 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
                 catch (failure: Exception) { if (canEditAvatar(activity, profile)) error = HomeAccountRepository.userMessage(failure) }
                 finally { busy = false; reportSaving(false) }
             }
-        }, enabled = chosen != null && unlocked && !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("avatar_choose")) {
+        }, enabled = chosen != null && unlocked && !busy, modifier = Modifier.weight(1.35f).heightIn(min = 48.dp).testTag("avatar_choose")) {
             if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Text(s.text("Выбрать Мауса", "Choose this Mouse"))
+            else Text(s.text("Выбрать Мауса", "Choose this Mouse"), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        TextButton(dismiss, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("avatar_skip")) {
-            Text(if (firstChoice) s.text("Пока пропустить", "Skip for now") else s.text("Отмена", "Cancel"))
         }
+      }
     }
 }
 

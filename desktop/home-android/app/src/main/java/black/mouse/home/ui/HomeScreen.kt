@@ -100,6 +100,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     val scope = rememberCoroutineScope()
     val account by activity.account.state.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    LaunchedEffect(panel) {
+        if (panel == HomePanel.AVATARS) { focus.clearFocus(force = true); keyboardController?.hide() }
+    }
     LaunchedEffect(state.privateMode) { activity.privacyChanged() }
     val configuration = LocalConfiguration.current
     LaunchedEffect(state.theme, configuration.uiMode) { controller.applyTheme(); activity.applyAppearance() }
@@ -137,6 +141,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
             }
             if (state.welcomeComplete && activity.accountReady && panel != HomePanel.NONE && (!activity.startupLocked || panel == HomePanel.ACCOUNT)) {
                 val chosen = panel
+              key(chosen == HomePanel.AVATARS) {
                 ModalBottomSheet(onDismissRequest = { closePanel() },
                     modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("home_sheet_surface"),
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
@@ -158,7 +163,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                             isAppearanceLightNavigationBars = lightSystemBars
                         }
                     }
-                    Column(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }.heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .84f).testTag("home_sheet").padding(horizontal = 16.dp)) {
+                    Column(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }
+                        .then(if (chosen == HomePanel.AVATARS) Modifier.fillMaxHeight(.88f)
+                            else Modifier.heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .84f))
+                        .testTag("home_sheet").padding(horizontal = 16.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(panelTitle(chosen, state), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             IconButton(onClick = { closePanel() }, Modifier.testTag("panel_close"), enabled = panel != HomePanel.AVATARS || !avatarSaving) { Icon(Icons.Outlined.Close, state.text("Закрыть", "Close")) }
@@ -173,7 +181,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                             HomePanel.ACCOUNT -> AccountPanel(activity) { panel = it }
                             HomePanel.AVATARS -> key(state.profileKey) { AvatarPickerPanel(activity, firstAvatarChoice,
                                 done = { val wasFirst = firstAvatarChoice; firstAvatarChoice = false; panel = if (wasFirst) HomePanel.NONE else HomePanel.ACCOUNT },
-                                dismiss = { closePanel() }, saving = { avatarSaving = it }) }
+                                dismiss = { closePanel() }, saving = { avatarSaving = it }, modifier = Modifier.weight(1f)) }
                             HomePanel.PASSWORDS -> PasswordsPanel(activity)
                             HomePanel.SYNC -> SyncPanel(activity)
                             HomePanel.DOWNLOADS -> DownloadsPanel(activity)
@@ -185,6 +193,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                         Spacer(Modifier.height(12.dp))
                     }
                 }
+              }
             }
         }
     }
