@@ -8,14 +8,12 @@ const {nativePanelGeometry}=require(path.join(root,'settings-overlay.js'));
 const old=fs.readFileSync(path.join(__dirname,'mouse-port-ui-check.cjs'),'utf8'),begin=old.indexOf('const integrationScript = String.raw`'),end=old.indexOf('\n`;',begin)+3;assert.ok(begin>=0&&end>begin);const base=vm.runInNewContext(old.slice(begin,end)+'\nintegrationScript');
 const fixture=base.replace("window.integration = {calls, layouts, streams, mediaRequests, browserState};", "window.integration = {calls, layouts, streams, mediaRequests, browserState, emit};")+String.raw`
 (() => {const native=MouseNative,read=native.browser,init=native.init;const tabs=[{id:'owned-a',url:'https://owned-a.invalid/',title:'Owned A',lane:'main'},{id:'owned-b',url:'https://owned-b.invalid/',title:'Owned B',lane:'main'},{id:'owned-ai',url:'https://chat.deepseek.com/',title:'Owned AI fixture',lane:'side'}].map(x=>({...x,internal:false,loading:false,back:false,forward:false}));
- // The retained status-bar indicator subscribes to onHomeShare on startup.
- // Mirror the native inactive state; no sharing session is started here.
- native.homeShare=async action=>{integration.calls.push({method:'homeShare',action});if(action!=='state')throw Error('Unexpected Home Share fixture action: '+action);return{active:false};};
+ // Retired bridges are absent, as in the shipped60 preload. The real shell must boot without them.
+ delete native.homeShare;delete native.onHomeShare;delete native.openPort;
  native.theme=async(theme,flags={top:false,bottom:false})=>{integration.calls.push({method:'theme',theme,flags});return{theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?'under-window':null};};
  native.onMaterial=()=>()=>{};
- native.openPort=async()=>{integration.calls.push({method:'openPort'});return{opened:true};};
  native.connectionInbox=async action=>{integration.calls.push({method:'connectionInbox',action});return{available:false,incoming:[],policy:null,error:''};};native.onConnectionRequests=()=>()=>{};
- const augment=value=>{if(value&&Array.isArray(value.tabs)){value.tabs=tabs;value.desktops.items[0].tabs=tabs;value.desktops.items[0].count=3;}return value;};native.version='6.0.59';native.init=async()=>{const value=await init();value.state=augment(value.state);value.preferences={...value.preferences,tree:MouseLayout.preset(2),slots:{p1:'owned-a',p2:'owned-b'},aiOpen:true,aiId:'owned-ai',aiSessions:{'https://chat.deepseek.com/':'owned-ai'}};return value;};native.browser=async(action,args)=>augment(await read(action,args));native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value});return true;};native.inputLanguage=async(action,args)=>{integration.calls.push({method:'inputLanguage',action,args});return{available:false,layouts:[],currentId:'',ok:true};};native.import=async()=>({available:true,items:[],total:0});native.onboarding=async()=>({locale:'en'});})();`;
+ const augment=value=>{if(value&&Array.isArray(value.tabs)){value.tabs=tabs;value.desktops.items[0].tabs=tabs;value.desktops.items[0].count=3;}return value;};native.version='6.0.60';native.init=async()=>{const value=await init();value.state=augment(value.state);value.preferences={...value.preferences,tree:MouseLayout.preset(2),slots:{p1:'owned-a',p2:'owned-b'},aiOpen:true,aiId:'owned-ai',aiSessions:{'https://chat.deepseek.com/':'owned-ai'}};return value;};native.browser=async(action,args)=>augment(await read(action,args));native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value});return true;};native.inputLanguage=async(action,args)=>{integration.calls.push({method:'inputLanguage',action,args});return{available:false,layouts:[],currentId:'',ok:true};};native.import=async()=>({available:true,items:[],total:0});native.onboarding=async()=>({locale:'en'});})();`;
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<script src="ai-icons.js">','<script src="owned-overlay-fixture.js"></script><script src="ai-icons.js">');
 function rectangles(){return{stage:document.querySelector('#stage').getBoundingClientRect().toJSON(),panes:[...document.querySelectorAll('.pane .page-slot')].map(e=>e.getBoundingClientRect().toJSON()),ai:document.querySelector('#ai-slot').getBoundingClientRect().toJSON()};}
 async function pixels(page,png,points){
@@ -59,7 +57,7 @@ async function settledComposition(page,theme){
    points:{control:{x:Math.floor(r.right-7),y:Math.floor(r.top+r.height/2)},outside:{x:Math.floor(outside.left+32),y:Math.floor(outside.top+32)}}};
  });
  assert.equal(observed.opacity,'1',theme+' panel opacity after entrance');assert.equal(observed.transform,'none',theme+' panel position after entrance');
- assert.equal(observed.version,'v6.0.59');assert.equal(observed.checked,false);assert.ok(Number(observed.panelZ)>Number(observed.shadeZ));
+ assert.equal(observed.version,'v6.0.60');assert.equal(observed.checked,false);assert.ok(Number(observed.panelZ)>Number(observed.shadeZ));
  const screenshot=await page.screenshot({path:path.join(output,'settings-overlay-'+theme+'.png'),scale:'css'});
  const shaded=await pixels(page,screenshot,observed.points);
  const firstPanel=await panelPixels(page,screenshot,observed.panelBounds);
@@ -177,35 +175,60 @@ async function backingBoundaries(page){
  return{boundaries,emptyAI,classic};
 }
 async function barPresentation(page,theme){
- await page.mouse.move(5,200);
- await page.waitForFunction(()=>document.documentElement.dataset.viewMode==='grid'&&getComputedStyle(document.querySelector('#tabstrip')).columnGap==='1px');
- const geometry=await page.evaluate(()=>{
-  const bar=document.querySelector('.toolbar'),r=bar.getBoundingClientRect(),inset=parseFloat(getComputedStyle(document.body).getPropertyValue('--chrome-inset'))||0,tabs=Array.from(document.querySelectorAll('#tabstrip .tab-item'),element=>element.getBoundingClientRect()),paneTop=Math.min(...Array.from(document.querySelectorAll('#stage .pane>.pane-head'),head=>head.getBoundingClientRect().top));
-  return{border:getComputedStyle(bar).borderBottomWidth,inset,tabs:tabs.map((tab,index)=>({top:tab.top-r.top-inset,bottom:r.bottom-tab.bottom,separator:paneTop-tab.bottom,height:tab.height,gap:index?tab.left-tabs[index-1].right:null}))};
- });
- assert.equal(geometry.border,'1px');assert.ok(geometry.tabs.length>=2);
- for(const tab of geometry.tabs){assert.equal(tab.top,0);assert.equal(tab.bottom,1);assert.equal(tab.separator,1);if(tab.gap!==null)assert.equal(tab.gap,1);}
- const selector='.toolbar button:not([data-window]):not(.tab-title),#statusbar button:not(#desktops-button)';
- const idle=await page.locator(selector).evaluateAll(buttons=>buttons.filter(button=>button.getBoundingClientRect().width>0).map(button=>{
-  const style=getComputedStyle(button);return{id:button.id||button.dataset.action||button.className,background:style.backgroundColor,image:style.backgroundImage,shadow:style.boxShadow,pressed:button.getAttribute('aria-pressed'),color:style.color};
- }));
- assert.ok(idle.length>=12);for(const button of idle){assert.equal(button.background,'rgba(0, 0, 0, 0)',theme+' idle tool '+button.id);assert.equal(button.image,'none');assert.equal(button.shadow,'none');}
- const hovered=[];
- for(const id of ['private-button','new-tab','history-button','global-zoom-button','temperature-button','theme-button','settings-button']){
-  await page.locator('#'+id).hover();await page.waitForFunction(id=>getComputedStyle(document.getElementById(id)).backgroundColor!=='rgba(0, 0, 0, 0)',id);
-  hovered.push({id,background:await page.locator('#'+id).evaluate(button=>getComputedStyle(button).backgroundColor)});
+ const modes=[];
+ for(const paneMode of ['square','rounded']){
+  await page.evaluate(mode=>MouseTest.setAppearance({paneMode:mode}),paneMode);
+  await page.waitForFunction(mode=>document.documentElement.dataset.viewMode==='grid'&&document.documentElement.dataset.paneMode===mode,paneMode);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await page.mouse.move(5,200);
+  const geometry=await page.evaluate(()=>{
+   const bar=document.querySelector('.toolbar'),r=bar.getBoundingClientRect(),inset=parseFloat(getComputedStyle(document.body).getPropertyValue('--chrome-inset'))||0,workspace=document.querySelector('#workspace'),tabs=Array.from(document.querySelectorAll('#tabstrip .tab-item')),paneTop=Math.min(...Array.from(document.querySelectorAll('#stage .pane>.pane-head'),head=>head.getBoundingClientRect().top));
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d'),alpha=color=>{context.clearRect(0,0,1,1);context.fillStyle=color;context.fillRect(0,0,1,1);return context.getImageData(0,0,1,1).data[3]/255;};
+   const add=document.querySelector('#new-tab'),addStyle=getComputedStyle(add);
+   return{border:getComputedStyle(bar).borderBottomWidth,paddingTop:getComputedStyle(workspace).paddingTop,inset,tabs:tabs.map((tab,index)=>{const t=tab.getBoundingClientRect(),s=getComputedStyle(tab);return{active:tab.classList.contains('active'),top:t.top-r.top-inset,bottom:r.bottom-t.bottom,separator:paneTop-t.bottom,height:t.height,gap:index?t.left-tabs[index-1].getBoundingClientRect().right:null,radius:parseFloat(s.borderTopLeftRadius),alpha:alpha(s.backgroundColor),opacity:Number(s.opacity)};}),newTab:{width:addStyle.width,height:addStyle.height,radius:addStyle.borderRadius,alpha:alpha(addStyle.backgroundColor)},textPlus:!!document.querySelector('#global-zoom-button .mouse-text-plus svg[data-mingcute="add"]')};
+  });
+  assert.equal(geometry.border,'0px');assert.ok(geometry.tabs.some(t=>t.active)&&geometry.tabs.some(t=>!t.active));
+  assert.equal(geometry.paddingTop,paneMode==='square'?'1px':'6px');
+  for(const tab of geometry.tabs){
+   assert.equal(tab.opacity,1,theme+' '+paneMode+' tab text and icons retain opacity');
+   if(paneMode==='square'){assert.equal(tab.top,0);assert.equal(tab.bottom,0);assert.equal(tab.separator,1);assert.equal(tab.radius,0);if(tab.gap!==null)assert.equal(tab.gap,1);if(!tab.active)assert.ok(Math.abs(tab.alpha-.5)<=.01);}
+   else{assert.ok(tab.top>=3&&tab.bottom>=3);assert.ok(tab.radius>=3);}
+  }
+  assert.equal(geometry.newTab.width,'28px');assert.equal(geometry.newTab.height,'28px');assert.equal(geometry.newTab.radius,'10px');assert.ok(geometry.newTab.alpha>0);assert.equal(geometry.textPlus,true);
+  const selector='.toolbar button:not([data-window]):not(.tab-title):not(#new-tab),#statusbar button,#statusbar select';
+  const idle=await page.locator(selector).evaluateAll(buttons=>buttons.filter(button=>button.getBoundingClientRect().width>0).map(button=>{
+   const style=getComputedStyle(button);return{id:button.id||button.dataset.action||button.className,background:style.backgroundColor,image:style.backgroundImage,shadow:style.boxShadow,pressed:button.getAttribute('aria-pressed'),color:style.color};
+  }));
+  assert.ok(idle.length>=12);for(const button of idle){assert.equal(button.background,'rgba(0, 0, 0, 0)',theme+' idle tool '+button.id);if(button.id==='desktops-button')assert.notEqual(button.image,'none');else assert.equal(button.image,'none');assert.equal(button.shadow,'none');}
+  const hovered=[];
+  for(const id of ['private-button','new-tab','history-button','global-zoom-button','temperature-button','theme-button','settings-button']){
+   await page.locator('#'+id).hover();await page.waitForFunction(id=>getComputedStyle(document.getElementById(id)).backgroundColor!=='rgba(0, 0, 0, 0)',id);
+   hovered.push({id,background:await page.locator('#'+id).evaluate(button=>getComputedStyle(button).backgroundColor)});
+   await page.mouse.move(5,200);
+  }
+  await page.locator('#desktops-button').hover();
+  const nora=await page.locator('#desktops-button').evaluate(button=>{const s=getComputedStyle(button);return{background:s.backgroundColor,image:s.backgroundImage,shadow:s.boxShadow};});
+  assert.equal(nora.background,'rgba(0, 0, 0, 0)');assert.notEqual(nora.image,'none');assert.equal(nora.shadow,'none');await page.mouse.move(5,200);
+  await page.keyboard.press('Tab');await page.locator('#theme-button').focus();
+  const focus=await page.locator('#theme-button').evaluate(button=>({visible:button.matches(':focus-visible'),outline:getComputedStyle(button).outlineStyle,width:getComputedStyle(button).outlineWidth,background:getComputedStyle(button).backgroundColor}));
+  assert.equal(focus.visible,true);assert.equal(focus.outline,'solid');assert.equal(focus.width,'2px');assert.equal(focus.background,'rgba(0, 0, 0, 0)');
+  await page.locator('#theme-button').evaluate(button=>button.blur());
+  await page.waitForFunction(()=>[...document.querySelectorAll('.traffic-space [data-window]')].every(button=>Math.abs(Number(getComputedStyle(button).opacity)-.55)<.01));
+  const lights=await page.locator('.traffic-space [data-window]').evaluateAll(buttons=>buttons.map(button=>({action:button.dataset.window,color:getComputedStyle(button).backgroundColor,opacity:Number(getComputedStyle(button).opacity)})));
+  assert.equal(lights.length,3);assert.equal(new Set(lights.map(light=>light.color)).size,3);
+  await page.locator('.traffic-space').hover();await page.waitForFunction(()=>[...document.querySelectorAll('.traffic-space [data-window]')].every(button=>getComputedStyle(button).opacity==='1'));
+  await page.mouse.move(5,200);await page.waitForFunction(()=>[...document.querySelectorAll('.traffic-space [data-window]')].every(button=>Math.abs(Number(getComputedStyle(button).opacity)-.55)<.01));
+  const icons=await page.evaluate(()=>Object.fromEntries(['flash-button','history-button','temperature-button','theme-button','settings-button'].map(id=>{const button=document.getElementById(id),svg=button.querySelector('svg');return[id,{visible:button.getBoundingClientRect().width>0,name:svg.dataset.mingcute,fill:getComputedStyle(svg).fill,stroke:getComputedStyle(svg).stroke,path:svg.querySelector('path')?.getAttribute('d')}];})));
+  for(const [id,name]of Object.entries({'flash-button':'flash','history-button':'history','temperature-button':'temperature','theme-button':'theme','settings-button':'settings'})){assert.equal(icons[id].visible,true);assert.equal(icons[id].name,name);assert.equal(icons[id].stroke,'none');assert.ok(icons[id].path);}
+  assert.equal(await page.locator('#port-button,[data-action="port"],#home-share-indicator').count(),0);
+  assert.deepEqual(await page.evaluate(()=>['openPort','homeShare','onHomeShare'].filter(name=>typeof MouseNative[name]==='function')),[]);
+  const libraryIcons=await page.locator('#library-dialog [data-library]').evaluateAll(buttons=>buttons.map(button=>({kind:button.dataset.library,count:button.querySelectorAll('svg').length,icon:button.querySelector('.library-glyph>svg')?.dataset.mingcute})));assert.equal(libraryIcons.length,5);for(const icon of libraryIcons){assert.equal(icon.count,1);assert.ok(icon.icon);}
+  const reload=await page.locator('.pane.active [data-pane-action=reload]').evaluate(button=>({icons:button.querySelectorAll('svg[data-mingcute=reload]').length,animated:!!button.querySelector('svg.mouse-reload-glyph'),legacy:!!button.querySelector('span.mouse-reload-glyph')}));assert.deepEqual(reload,{icons:1,animated:true,legacy:false});
+  assert.equal(await page.evaluate(()=>integration.calls.filter(c=>['openPort','homeShare'].includes(c.method)).length),0);
+  await page.screenshot({path:path.join(output,'chrome-tools-'+theme+'-'+paneMode+'.png'),scale:'css'});
+  modes.push({theme,paneMode,geometry,idle,hovered,nora,lights,focus,icons,reload,libraryIcons,retiredPortAbsent:true});
  }
- await page.keyboard.press('Tab');await page.locator('#theme-button').focus();
- const focus=await page.locator('#theme-button').evaluate(button=>({visible:button.matches(':focus-visible'),outline:getComputedStyle(button).outlineStyle,width:getComputedStyle(button).outlineWidth,background:getComputedStyle(button).backgroundColor}));
- assert.equal(focus.visible,true);assert.equal(focus.outline,'solid');assert.equal(focus.width,'2px');assert.equal(focus.background,'rgba(0, 0, 0, 0)');
- const icons=await page.evaluate(()=>Object.fromEntries(['flash-button','port-button','history-button','temperature-button','theme-button','settings-button'].map(id=>{const button=document.getElementById(id),svg=button.querySelector('svg');return[id,{visible:button.getBoundingClientRect().width>0,name:svg.dataset.mingcute,fill:getComputedStyle(svg).fill,stroke:getComputedStyle(svg).stroke,path:svg.querySelector('path')?.getAttribute('d')}];})));
- for(const [id,name]of Object.entries({'flash-button':'flash','port-button':'port','history-button':'history','temperature-button':'temperature','theme-button':'theme','settings-button':'settings'})){assert.equal(icons[id].visible,true);assert.equal(icons[id].name,name);assert.equal(icons[id].stroke,'none');assert.ok(icons[id].path);}
- const libraryIcons=await page.locator('#library-dialog [data-library]').evaluateAll(buttons=>buttons.map(button=>({kind:button.dataset.library,count:button.querySelectorAll('svg').length,icon:button.querySelector('.library-glyph>svg')?.dataset.mingcute})));assert.equal(libraryIcons.length,5);for(const icon of libraryIcons){assert.equal(icon.count,1);assert.ok(icon.icon);}
- const reload=await page.locator('.pane.active [data-pane-action=reload]').evaluate(button=>({icons:button.querySelectorAll('svg[data-mingcute=reload]').length,animated:!!button.querySelector('svg.mouse-reload-glyph'),legacy:!!button.querySelector('span.mouse-reload-glyph')}));assert.deepEqual(reload,{icons:1,animated:true,legacy:false});
- const beforePort=await page.evaluate(()=>integration.calls.filter(c=>c.method==='openPort').length);await page.locator('#port-button').click();assert.equal(await page.evaluate(()=>integration.calls.filter(c=>c.method==='openPort').length),beforePort+1);await page.mouse.move(5,200);
- await page.screenshot({path:path.join(output,'chrome-tools-'+theme+'.png'),scale:'css'});
- return{theme,geometry,idle,hovered,focus,icons,reload,libraryIcons};
+ return{theme,modes};
 }
 async function quickPanelComposition(page,theme){
  // Reproduce the owner's single-tab case using the actual classic view. The
@@ -277,6 +300,6 @@ async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],err
   await page.evaluate(()=>MouseTest.changeLayout(3));await page.waitForFunction(()=>document.querySelectorAll('.pane').length===3);assert.equal(await page.locator('#settings-dialog').evaluate(e=>e.open),true);assert.equal(await page.locator('.pane').count(),3);
   const emptyPane=await page.locator('[data-pane="p3"] .page-slot').evaluate(slot=>({marked:slot.hasAttribute('data-settings-native-page'),home:!!slot.querySelector('.home-page'),homeDisplay:slot.querySelector('.home-page')?getComputedStyle(slot.querySelector('.home-page')).display:null}));assert.equal(emptyPane.marked,false);assert.equal(emptyPane.home,true);assert.notEqual(emptyPane.homeDisplay,'none');backing.emptyPane=emptyPane;reports.push('A real grid preset change stays visible while Settings remains open');
   await page.setViewportSize({width:800,height:650});await page.waitForFunction(()=>document.querySelector('#settings-dialog').getBoundingClientRect().right<=innerWidth+1);const box=await page.locator('#settings-dialog').boundingBox();assert.ok(box.x>=0&&box.width<=800);reports.push('800 px minimum window keeps the panel within bounds');
-  assert.deepEqual(errors,[]);const summary={schema:1,version:'6.0.59',passed:reports.length,reports,composition,corners,quickPanels,bars,backing,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
+  assert.deepEqual(errors,[]);const summary={schema:1,version:'6.0.60',passed:reports.length,reports,composition,corners,quickPanels,bars,backing,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
  }catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,errors,reports},null,2));throw error;}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}}
 main().catch(error=>{console.error(error);process.exitCode=1;});
