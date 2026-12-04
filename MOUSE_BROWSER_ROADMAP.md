@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `497f250b508af2f308f309ba848df36c20dcf28e`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `23c7efa50fdb5cb03b68a128a020667b3db1a248`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source16: Android 47422651835/1 и Mac 47422651794/1 выполняются. Два Kotlin-теста: согласование HTTPS-кадра и диагностика аватара; product прежний, peer 8/8 PASS. Source15: Mac SUCCESS, Android FAILURE avatars/glass до keyboard/layout/credentials; IME 0→1 — metadata. Publisher: 40 файлов, 204/204 PASS, tree 599a0f без ref, NOT_READY. Выпуск 60 не начат.
+Source17: Android 47427063288/1 и Mac 47427063407/1 выполняются; один тест глазика, peer 9/9, product прежний. Source16: Mac SUCCESS; Android FAILURE account-password после welcome 3/3, avatars 2/2 и glass-подэтапов. Publisher: 40 файлов, 204/204 PASS, tree 599a0f без ref, NOT_READY. Выпуск 60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
