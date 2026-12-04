@@ -159,3 +159,57 @@ Publisher review сохранён отдельно в `OSMINOG-Releases`,
 завершённая TV-публикация закрепляется отдельным anchor вне source pin. Android107,
 Mac24, TV15 локальных publisher tests PASS. Все pins пока inactive templates,
 подпись/свежая установленная проверка/public release этой подготовкой не заявляются.
+
+## Третий source-прогон: аватары приняты отдельно, общий выпуск ещё закрыт
+
+Source `3bbb06531bafcb886251ac84624607d02e879233`, parents6f20ec91 и8f15366d:
+
+- [Mac47284126137/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47284126137)
+  FAILURE. Public avatar capability и source/Chromium проверки прошли. Installed
+  avatar write/read прошли в разных процессах25270/25529; first-light PNG показывает
+  Эрика, changed-dark и restored — Киру. Оба reviewer проверили реальные изображения
+  и canonical PNG; preview source/decode и30 изображений подтверждены receipts.
+  Обычный Skip прошёл native input без изменения имени, фото или Mouse ID. Основные
+  installed write/read процессы завершились0. Третий, connections-write, дошёл до
+  настоящих двусторонних кадров, затем отказал на `Port restore icon`: native окно
+  уже fullscreen1024×768, renderer оставался с прежним aria-pressed. Upgrade и
+  окончательная целостная приёмка не выполнены. Verification ZIP15816948801:
+  SHA256 `1e9634e8a282ddb252cd058e02e61c9f20b4f8cbb8012d6af3638eb3e53b3b8e`;
+  actual DMG SHA256 `bcbb2acfff4a3b52c2a5cefb0a796d26d8042b71b574a77d8dbcd89895572eca`.
+- [Android47284126305/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47284126305)
+  FAILURE при успешных build/JVM25/25/lint. Native41/43: avatar2/2, welcome3/3,
+  Home6/6, Flash6/6 и TV3/3 прошли. Native PNG/XML подтверждают видимые footer
+  actions, редкого Льва с условием, сохранение Эрика после перезапуска Activity и
+  Cancel. Полный force-stop выбранного аватара проверяется отдельным signed publisher flow.
+  Новый TV regression реально прервал pending discovery за991мс, вернул ту же
+  Activity, сохранил один approval/один URL и не отправлял лишние media-команды.
+  Два layout FAIL возникли после дополнительного `newGuest()` в @Before: для этого
+  нового профиля законно открылся avatar offer, но fixture сразу проверял Дом.
+  Перед прежними проверками добавлен существующий реальный native Skip; flags
+  выбора, product-код, layout assertions и deadlines не подменяются.
+  Native ZIP15817648226 SHA256
+  `29eddf13476e748404ac947e67341a47c25aca4586414c33321fe06ab2fed5b4`.
+- [TV47284126241/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47284126241)
+  SUCCESS8/8, exact installed APK/test hashes совпали с candidate. ZIP15817565494:
+  `0fd97ce93ca3a06b7daece9702eeb6d7e5db8c41dd7e161d0b14696b621f7716`;
+  native15816983731:
+  `8ffcf018d896baa41e3e91c7191bbdbd8fdb92235af0a14f4e0035ad6335a4b6`.
+- [Cross47284126068/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47284126068)
+  FAILURE до instrumentation/PIN/wake: `adb pull` установленного phone base.apk
+  оборвался на36%, exact installed-byte gate не завершился. Boot logs сняты раньше
+  и причину не устанавливают. ZIP15817466969:
+  `39abf0c65eb0ef4c96a5b712466f244f0d0966c82499917bc7e873eeb71caec2`.
+  Следующий runner отдельно сохраняет bounded redacted stdout/stderr, returncode
+  и timeout; прежние adb pull/180с/full SHA equality остаются. Nonzero/timeout
+  отказывают даже при полной совпадающей копии. Повторных попыток нет.18/18 host
+  checks прошли, включая5 новых отрицательных/точных byte-readback случаев;
+  первопричина обрыва не объявляется исправленной.
+
+Свежий incoming `2e03776a840c552a028b4110a34de580f56c60c5` независимо исправил
+тот же Mac bridge. Его product-код принят побайтно: native subscription,
+state/request revision против старого IPC reply, Android DOM route и cleanup.
+Объединены14 прежних,3 incoming и2 собственных production-preload regressions:
+19/19 PASS. Android JS и provenance обновлены штатно, SHA256
+`25b55d122d1fc210c7be8d42dafe08ac70880e30c1af643a07696c8148f9d053`.
+Входящая история и дополнительная host error-диагностика сохранены. Новая общая
+когорта обязательна; ни один failed source не используется для подписи/публикации.

@@ -14,9 +14,9 @@
 
 ## Состояние
 
-Ветка `mouse/home-avatar-collection`, входящая8f15366 сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ устройства одного Mouse ID. Выбор/пропуск/смена, своё фото сохранено; главный маскот исключён. «Сыр» не вводится.
+Ветка `mouse/home-avatar-collection`, входящая2e03776 сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
 
-6f20ec91: сервис47278585518 SUCCESS142/142, развёрнут, public avatarPresets=1. Mac47278581728: сетка/installed avatar PASS, общий Skip вне work area FAIL. Android47278581670: JVM25/25, native38/43, footer/peer RGB FAIL. TV47278581766 SUCCESS8/8; cross47278581668 FAIL после PIN-unlock при ранее работающем locked TV playback. Исправления/диагностика готовы; новый полный CI обязателен. История в задаче; publisher reviewa59e6f11/146 tests, pins неактивны.
+Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Source3bbb: Mac47284126137 avatar write/read/PNG PASS, Port restore-icon FAIL; bridge исправлен. Android47284126305 native41/43: avatar2/2, Flash6/6, TV3/3 PASS; layout fixture пропускал onboarding нового гостя, добавлен native Skip. TV47284126241 SUCCESS8/8; cross47284126068 FAIL до сценария на adb APK readback, добавлена диагностика без retry. Новый общий CI обязателен; история в задаче. Publisher reviewa59e6f11/146 tests, pins неактивны.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 

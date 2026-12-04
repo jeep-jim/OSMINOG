@@ -263,6 +263,9 @@ class HomeLayoutNativeTest {
             activity.home.chooseTheme("dark")
             activity.home.chooseLanguage("en")
         }
+        // This newly created profile has its own optional first choice, independently
+        // of the restored profile handled by launchHome(). Use the visible Skip.
+        HomeNativeNavigation.skipAvatarChoiceIfShown(device)
         assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
     }
 

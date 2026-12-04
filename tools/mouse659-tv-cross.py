@@ -22,6 +22,7 @@ TV_PACKAGE = "black.mouse.tv.debug"
 PHONE_TEST = "black.mouse.home.tv.TvCrossDeviceTest#actualPhoneUiPairsSendsMediaSleepsAndControlsActualTvAfterWake"
 TV_TEST = "black.mouse.tv.TvCrossReceiverTest#actualPhoneScreenOffLeavesActualTvDecoderRunning"
 PRIVATE_FIXTURE_VALUES = set()
+APK_READBACK_TEXT_LIMIT = 2048
 
 
 def digest(path):
@@ -40,8 +41,30 @@ def run(argv, timeout=60, check=True, input_bytes=None):
     process = subprocess.run([str(value) for value in argv], input=input_bytes,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
     if check and process.returncode:
-        raise RuntimeError("Command failed: " + " ".join(str(x) for x in argv[:4]) + "\n" + redact(process.stdout.decode(errors="replace"))[-2000:])
+        raise RuntimeError(f"Command failed (exit {process.returncode}, output {len(process.stdout)} bytes): "
+                           + " ".join(str(x) for x in argv[:4]) + "\n" + redact(process.stdout.decode(errors="replace"))[-2000:])
     return process.stdout
+
+
+def readback_output(raw):
+    raw = raw or b""
+    text = redact(raw.decode(errors="replace"))
+    truncated = len(text) > APK_READBACK_TEXT_LIMIT
+    if truncated:
+        marker = "\n[... truncated ...]\n"
+        head = (APK_READBACK_TEXT_LIMIT - len(marker)) // 2
+        tail = APK_READBACK_TEXT_LIMIT - len(marker) - head
+        text = text[:head] + marker + text[-tail:]
+    return {"text": text, "bytesObserved": len(raw), "truncated": truncated}
+
+
+class InstalledApkReadbackError(RuntimeError):
+    def __init__(self, serial, package, returncode, stdout, stderr, *, timed_out=False):
+        self.diagnostic = {"schema": "mouse659-cross-installed-apk-readback/v1",
+                           "serial": serial, "package": package, "timeoutSeconds": 180,
+                           "returncode": returncode, "timedOut": timed_out,
+                           "stderr": readback_output(stderr), "stdout": readback_output(stdout)}
+        super().__init__("Installed APK readback failed: " + json.dumps(self.diagnostic))
 
 
 class Device:
@@ -147,6 +170,21 @@ class Device:
         except (ValueError, UnicodeError):
             return None
 
+    def pull_installed_apk(self, package, location, copied):
+        assert package in (self.package, self.package + ".test"), "Only an owned debug package may be read back"
+        assert re.fullmatch(r"/data/app/(?:~~[A-Za-z0-9_+=-]+/)?" + re.escape(package)
+                            + r"-[A-Za-z0-9_+=-]+/base\.apk", location), "One owned installed base APK required"
+        argv = ["adb", "-s", self.serial, "pull", location, str(copied)]
+        # Preserve the same pull and deadline. Independent streams keep an early
+        # stderr error from being displaced by stdout transfer progress.
+        try:
+            process = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)
+        except subprocess.TimeoutExpired as error:
+            raise InstalledApkReadbackError(self.serial, package, None, error.output, error.stderr,
+                                           timed_out=True) from None
+        if process.returncode:
+            raise InstalledApkReadbackError(self.serial, package, process.returncode, process.stdout, process.stderr)
+
     def install(self, app, test, temporary):
         result = {}
         for name, package, path in (("app", self.package, app), ("test", self.package + ".test", test)):
@@ -156,7 +194,7 @@ class Device:
             location = self.adb("shell", "pm", "path", package).decode().strip()
             assert re.fullmatch(r"package:/data/app/[^\s]+/base\.apk", location), "One installed base APK required"
             copied = temporary / (self.package + "-" + name + ".apk")
-            self.adb("pull", location.removeprefix("package:"), copied, timeout=180)
+            self.pull_installed_apk(package, location.removeprefix("package:"), copied)
             assert digest(copied) == digest(path), "Installed APK bytes differ from the pinned candidate"
             result[name + "Sha256"] = digest(path)
             copied.unlink()
@@ -461,6 +499,8 @@ def main():
             receipt["passed"] = True
         except Exception as error:
             receipt["failure"] = redact(str(error))[:2000]
+            if isinstance(error, InstalledApkReadbackError):
+                receipt["installedApkReadback"] = error.diagnostic
             raise
         finally:
             for process in processes:

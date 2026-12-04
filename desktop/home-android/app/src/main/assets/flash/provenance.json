@@ -92,7 +92,7 @@
     },
     "port-viewer.js": {
       "source": "desktop/mouse/flash/port-viewer.js",
-      "sha256": "6053640af1fcddea46676dafa941769de97b7cfdc0ffe5408f696c3e4f9f1c44"
+      "sha256": "25b55d122d1fc210c7be8d42dafe08ac70880e30c1af643a07696c8148f9d053"
     },
     "port-viewer.css": {
       "source": "desktop/mouse/flash/port-viewer.css",
