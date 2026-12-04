@@ -142,7 +142,7 @@ class FlashNativeInteropTest {
     }
     private fun state() = evaluate("globalThis.__home54.snapshot()")
     private fun click(id: String) = if (id == "create-invite") evaluate("globalThis.__home54.createInvitationOnce()")
-        else evaluate("(()=>{const requested=${JSONObject.quote(id)},modern=document.documentElement.dataset.surface==='port',share=requested==='home-start'||requested==='home-stop';if(modern&&share&&__home54.snapshot().home.localSharing!==(requested==='home-stop'))throw Error('Owner share state does not match the requested control');const button=document.getElementById(modern&&share?'port-share':requested);if(!button||button.disabled||button.closest('[hidden]')||!button.getClientRects().length||getComputedStyle(button).visibility==='hidden')throw Error('Actual visible control is unavailable: '+requested);button.click();return {ok:true};})()")
+        else evaluate("(()=>{const requested=${JSONObject.quote(id)},button=document.getElementById(requested);if(!button||button.disabled||button.closest('[hidden]')||!button.getClientRects().length||getComputedStyle(button).visibility==='hidden')throw Error('Actual visible control is unavailable: '+requested);button.click();return {ok:true};})()")
     private fun confirm() = evaluate("(()=>{const field=document.getElementById('confirm-code');field.checked=true;field.dispatchEvent(new Event('change',{bubbles:true}));return {ok:true};})()")
     private fun waitFor(label: String, timeout: Long = 65000,
                         diagnosticSnapshot: (JSONObject) -> JSONObject = { it }, condition: () -> Boolean) {
@@ -225,96 +225,6 @@ class FlashNativeInteropTest {
         instrumentation.runOnMainSync { result.set(runCatching(block)) }
         return result.get().getOrThrow()
     }
-    private fun homeColor(value: JSONObject, name: String, expected: IntArray): Boolean {
-        val image = value.getJSONObject("home").getJSONObject(name)
-        if (!image.optBoolean("present")) return false
-        val rgb = image.getJSONArray("rgb")
-        return (0..2).all { kotlin.math.abs(rgb.getInt(it) - expected[it]) <= 12 }
-    }
-    private fun peerFrameSnapshot(value: JSONObject): JSONObject {
-        // Fixed numeric/boolean fields only: never persist invitations, SAS,
-        // device names, page URLs, message payloads or free-form error text.
-        fun number(source: JSONObject, key: String, maximum: Long = Long.MAX_VALUE): Any =
-            (source.opt(key) as? Number)?.toLong()?.takeIf { it in 0..maximum } ?: JSONObject.NULL
-        fun flag(source: JSONObject, key: String): Any = (source.opt(key) as? Boolean) ?: JSONObject.NULL
-        val result = JSONObject().put("available", true)
-        for (key in listOf("sent", "received", "maxFrame", "maxBuffer", "openChannels")) result.put(key, number(value, key))
-        for (key in listOf("running", "stunOnly")) result.put(key, flag(value, key))
-        val home = value.optJSONObject("home") ?: JSONObject()
-        val visible = JSONObject()
-        for (key in listOf("session", "acceptReady", "startReady", "localSharing")) visible.put(key, flag(home, key))
-        for (name in listOf("local", "peer")) {
-            val image = home.optJSONObject(name) ?: JSONObject()
-            val rgb = image.optJSONArray("rgb")
-            val sample = JSONObject().put("present", flag(image, "present"))
-                .put("width", number(image, "width", 32768)).put("height", number(image, "height", 32768))
-                .put("rgb", if (rgb == null) JSONObject.NULL else JSONArray((0..2).map { index ->
-                    (rgb.opt(index) as? Number)?.toInt()?.takeIf { it in 0..255 } ?: JSONObject.NULL
-                }))
-            visible.put(name, sample)
-        }
-        result.put("home", visible)
-        val direct = value.optJSONArray("direct") ?: JSONArray()
-        val safeDirect = JSONArray()
-        for (index in 0 until minOf(direct.length(), 8)) {
-            val pair = direct.optJSONObject(index) ?: continue
-            val item = JSONObject()
-            for (key in listOf("local", "remote"))
-                if (pair.optString(key) in setOf("host", "srflx", "prflx", "relay")) item.put(key, pair.getString(key))
-            safeDirect.put(item)
-        }
-        result.put("direct", safeDirect)
-        value.optJSONObject("native")?.let { native ->
-            val counters = JSONObject()
-            for (key in listOf("homeFrames", "homeBytes", "readBytes", "writtenBytes")) counters.put(key, number(native, key))
-            result.put("native", counters)
-        }
-        return result
-    }
-    private fun portCanvasObservation(): JSONObject = evaluate("""(()=>{
-        const allowed=(value,values)=>values.includes(value)?value:'unknown',sample=side=>{
-            const canvas=document.getElementById('home-'+side+'-canvas'),label=document.getElementById('home-'+side+'-empty');
-            if(!canvas||!label)return {available:false};
-            const rect=canvas.getBoundingClientRect(),style=getComputedStyle(canvas);
-            const reasons={'Собеседник приостановил показ':'remote-paused','Снимок временно недоступен':'decode-unavailable',
-                'Показ завершён':'ended','Собеседник пока не показывает Дом':'not-sharing','Ты пока не показываешь Дом':'not-sharing',
-                'Собеседник пока не показывает комнату':'not-sharing','Ты пока не показываешь комнату':'not-sharing',
-                'The other person is not sharing a room yet':'not-sharing','You are not sharing a room yet':'not-sharing',
-                'Твой показ остановлен':'local-stopped','Вернись к текущему столу':'return-home','Вернись в текущую комнату':'return-home',
-                'Return to the current room':'return-home','Открой сайт в своём Доме':'return-home',
-                'Показ на паузе: вернись к столу':'local-paused','Показ на паузе: вернись в комнату':'local-paused',
-                'Sharing paused: return to the room':'local-paused','Показ на паузе: открой сайт в Доме':'local-paused'};
-            return {available:true,hidden:canvas.hidden,width:canvas.width,height:canvas.height,
-                bounds:[rect.x,rect.y,rect.width,rect.height].map(x=>Number.isFinite(x)?Math.round(x):null),
-                display:allowed(style.display,['none','block','inline','inline-block','flex']),
-                visibility:allowed(style.visibility,['visible','hidden','collapse']),
-                emptyHidden:label.hidden,emptyReason:reasons[label.textContent]||'unknown'};
-        };return {observedAtMs:Math.round(performance.now()),visible:document.visibilityState==='visible',focused:document.hasFocus(),
-            selection:allowed(document.documentElement.dataset.portSelection,['local','peer','both']),
-            connected:document.documentElement.dataset.portConnected==='true',errorVisible:!document.getElementById('error').hidden,
-            rtc:{peers:__home54.pcs.slice(-4).map(pc=>({connection:allowed(pc.connectionState,['new','connecting','connected','disconnected','failed','closed']),
-                    ice:allowed(pc.iceConnectionState,['new','checking','connected','completed','disconnected','failed','closed']),
-                    signaling:allowed(pc.signalingState,['stable','have-local-offer','have-remote-offer','have-local-pranswer','have-remote-pranswer','closed'])})),
-                channels:__home54.channels.slice(-4).map(channel=>({state:allowed(channel.readyState,['connecting','open','closing','closed']),
-                    bufferedBytes:Number.isSafeInteger(channel.bufferedAmount)&&channel.bufferedAmount>=0?channel.bufferedAmount:null}))},
-            local:sample('local'),peer:sample('peer')};
-        })()""")
-    private fun viewerObservation(phase: String): JSONObject = onMain {
-        val decor = activity.window.decorView
-        val insets = androidx.core.view.ViewCompat.getRootWindowInsets(decor)
-        val bars = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-        val ime = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
-        JSONObject().put("phase", phase).put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
-            .put("fullscreen", activity.viewerFullscreen).put("finishing", activity.isFinishing).put("destroyed", activity.isDestroyed)
-            .put("windowFocused", activity.hasWindowFocus()).put("webViewAttached", view.isAttachedToWindow)
-            .put("sameAttachedWebView", decor.findViewWithTag<WebView>("mouse_port_native") === view)
-            .put("activityResumed", ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { it === activity })
-            .put("webViewWidth", view.width).put("webViewHeight", view.height).put("decorWidth", decor.width).put("decorHeight", decor.height)
-            .put("systemBarsVisible", insets?.isVisible(androidx.core.view.WindowInsetsCompat.Type.systemBars()) ?: JSONObject.NULL)
-            .put("imeVisible", insets?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) ?: JSONObject.NULL)
-            .put("systemBarsTop", bars?.top ?: JSONObject.NULL).put("systemBarsBottom", bars?.bottom ?: JSONObject.NULL)
-            .put("imeBottom", ime?.bottom ?: JSONObject.NULL).put("focusedViewClass", activity.currentFocus?.javaClass?.name ?: JSONObject.NULL)
-    }
     private fun homeReturnObservation(phase: String, includeHierarchy: Boolean): JSONObject {
         val result = onMain {
             val resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).toList()
@@ -374,35 +284,6 @@ class FlashNativeInteropTest {
         }
         return result
     }
-    private fun viewerSystemUiObservation(): JSONObject {
-        val nodes = JSONArray()
-        var truncated = false
-        fun visit(node: AccessibilityNodeInfo, depth: Int) {
-            try {
-                if (nodes.length() >= 128 || depth > 16) { truncated = true; return }
-                val bounds = Rect().also { node.getBoundsInScreen(it) }
-                val resource = node.viewIdResourceName?.takeIf {
-                    it.matches(Regex("(?:android|com\\.android\\.systemui|com\\.android\\.inputmethod\\.latin|com\\.google\\.android\\.inputmethod\\.latin):id/[A-Za-z_][A-Za-z0-9_]{0,99}"))
-                }
-                val className = node.className?.toString()?.takeIf { it.matches(Regex("[A-Za-z_][A-Za-z0-9_.$]{0,159}")) }
-                nodes.put(JSONObject().put("className", className ?: JSONObject.NULL).put("systemResourceName", resource ?: JSONObject.NULL)
-                    .put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
-                    .put("visible", node.isVisibleToUser).put("clickable", node.isClickable).put("enabled", node.isEnabled))
-                for (index in 0 until node.childCount) {
-                    if (nodes.length() >= 128) { truncated = true; break }
-                    node.getChild(index)?.let { visit(it, depth + 1) }
-                }
-            } finally { node.recycle() }
-        }
-        val root = instrumentation.uiAutomation.rootInActiveWindow
-        val rootPresent = root != null
-        root?.let { visit(it, 0) }
-        // Resource IDs and geometry only: never inspect node text, descriptions,
-        // input values, page URLs, invitation contents, or the accessibility title.
-        return JSONObject().put("activeWindowPresent", rootPresent).put("nodeLimit", 128)
-            .put("truncated", truncated).put("nodes", nodes)
-    }
-
     @Test fun filesOnlyBridgeRejectsRemovedScreenCapabilities() {
         val proof = evaluate("globalThis.__surfaceProof")
         assertEquals("files", proof.getString("surface"))
