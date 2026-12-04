@@ -1,8 +1,10 @@
 """Portable contract checks; these do not claim an installed macOS upgrade."""
 import importlib.util
+import ast
 import copy
 import json
 from pathlib import Path
+import re
 import tempfile
 import struct
 import unittest
@@ -133,6 +135,21 @@ class PredecessorPreparationContracts(unittest.TestCase):
 
 
 class UpgradeContracts(unittest.TestCase):
+    def test_native_updater_branding_dependency_matches_target_version(self):
+        driver = Path(__file__).with_name('mouse660-update-button.py').read_text(encoding='utf-8')
+        helpers = [node.args[0].value for node in ast.walk(ast.parse(driver))
+                   if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                   and node.func.attr == 'with_name' and len(node.args) == 1
+                   and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
+                   and node.args[0].value.endswith('-branding.swift')]
+        self.assertEqual(helpers, ['mouse660-branding.swift'])
+        helper = Path(__file__).with_name(helpers[0])
+        self.assertTrue(helper.is_file() and not helper.is_symlink(), 'Native updater branding helper must be shipped')
+        expected = re.search(r'info\["CFBundleShortVersionString"\] as\? String == "([^"]+)"',
+                             helper.read_text(encoding='utf-8'))
+        self.assertIsNotNone(expected, 'Native branding helper must require an exact installed version')
+        self.assertEqual(expected.group(1), U.VERSION)
+
     def test_only_immutable_mac58_baseline(self):
         self.assertEqual(set(U.BASELINE_CASES), {'darwin'})
         self.assertEqual(set(U.BASELINE_CASES['darwin']), {'6.0.59'})

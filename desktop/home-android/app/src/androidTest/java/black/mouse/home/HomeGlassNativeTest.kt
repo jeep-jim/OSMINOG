@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.SurfaceView
 import android.view.TextureView
@@ -59,6 +60,7 @@ class HomeGlassNativeTest {
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private lateinit var activity: MainActivity
     private var phase = "startup"
+    private var diagnosticDumpRemaining = 1024 * 1024
     private val searchSelections = JSONArray()
     private fun <T> onMain(block: () -> T): T {
         val value = AtomicReference<T>(); instrumentation.runOnMainSync { value.set(block()) }; return value.get()
@@ -189,6 +191,7 @@ class HomeGlassNativeTest {
                 val compositor = measurePageCompositor(pageFile, node("home_glass_backdrop").visibleBounds,
                     requireNotNull(fixture.viewport()))
                 observation.put("compositorProof", compositor)
+                if (theme == "light") facts.put("debugWindowDumps", recordFixtureWindows("http-light", requireNotNull(fixtureProfile), fixture.url))
                 verifyPageCompositor(compositor, pageBounds)
                 phase = "http-$theme-drawer"
                 click("home_windows")
@@ -203,7 +206,7 @@ class HomeGlassNativeTest {
                     .put("httpIconUnavailable", true).put("pageUrl", fixture.url).put("roomCountMatches", true)
                     .put("drawerOpensUpward", true).put("blurPixelsVerified", true)
             }
-            facts.put("httpsFaviconProof", verifyHttpsFavicon())
+            facts.put("httpsFaviconProof", verifyHttpsFavicon(requireNotNull(fixtureProfile)))
             phase = "home-system-bars"
             click("home_burrow")
             eventually("Returning from the white page must restore the dark Home's own system icons") {
@@ -375,7 +378,10 @@ class HomeGlassNativeTest {
         return JSONObject().put("surface", JSONObject().put("type", surface.javaClass.name)
             .put("viewBounds", bounds(windowBounds(surface))).put("globalVisibleBounds", bounds(visible))
             .put("holderFrame", bounds(surface.holder.surfaceFrame)).put("rootBounds", bounds(windowBounds(root)))
-            .put("clipBounds", surface.clipBounds?.let(::bounds) ?: JSONObject.NULL).put("ancestors", ancestorClips))
+            .put("clipBounds", surface.clipBounds?.let(::bounds) ?: JSONObject.NULL).put("ancestors", ancestorClips)
+            .put("imeRecovery", JSONObject().put("requests", browser.surfaceRecoveryRequests)
+                .put("last", browser.lastSurfaceRecovery?.let { JSONObject().put("width", it.width).put("reducedHeight", it.reducedHeight)
+                    .put("restoredHeight", it.restoredHeight).put("imeBottom", it.imeBottom) } ?: JSONObject.NULL)))
             .put("ime", JSONObject().put("visible", insets.isVisible(WindowInsetsCompat.Type.ime()))
                 .put("bottom", insets.getInsets(WindowInsetsCompat.Type.ime()).bottom))
     }
@@ -410,7 +416,7 @@ class HomeGlassNativeTest {
      * The high-contrast loopback document stays HTTP and therefore shows a fallback.
      * No bitmap is inserted into the controller, and no TLS verifier is replaced.
      */
-    private fun verifyHttpsFavicon(): JSONObject {
+    private fun verifyHttpsFavicon(fixtureProfile: String): JSONObject {
         val pageUrl = "https://www.google.com/robots.txt"
         val iconUrl = "https://www.google.com/favicon.ico"
         phase = "https-page-loading"
@@ -454,6 +460,7 @@ class HomeGlassNativeTest {
             File(evidence, "home60-favicon-network.ico").writeBytes(bytes)
             File(evidence, "home60-favicon-bitmap.argb").writeBytes(argb)
             val observations = JSONArray()
+            var windowDumps = JSONArray()
             for (theme in listOf("light", "dark")) {
                 phase = "https-$theme-icon-render"
                 val barFramesBefore = onMain { GlassDiagnostics.barContrastSamples }
@@ -477,13 +484,14 @@ class HomeGlassNativeTest {
                     .put("theme", theme).put("currentUrl", currentUrl).put("securePage", true)
                     .put("frameCommitted", true)
                     .put("pageBounds", bounds(page)).put("faviconBounds", bounds(favicon)).put("screenshot", name).put("systemBars", barProof))
+                if (theme == "dark") windowDumps = recordFixtureWindows("https-dark", fixtureProfile, pageUrl)
             }
             return JSONObject().put("pageUrl", pageUrl).put("currentUrl", onMain { activity.home.current?.url })
                 .put("iconUrl", iconUrl).put("httpStatus", 200).put("mime", mime)
                 .put("networkBytes", bytes.size).put("networkSha256", sha256(bytes))
                 .put("bitmapWidth", actual.width).put("bitmapHeight", actual.height).put("bitmapPixelsSha256", sha256(argb))
                 .put("bitmapMatchesNetworkIcon", true).put("securePage", true).put("redirectsFollowed", false)
-                .put("observations", observations)
+                .put("observations", observations).put("debugWindowDumps", windowDumps)
         } finally { expected.recycle() }
     }
 
@@ -547,6 +555,60 @@ class HomeGlassNativeTest {
         } finally { if (image !== expected) image.recycle(); screen.recycle() }
     }
 
+    /** Concurrent SystemUI/compositor diagnostics from this owned emulator's
+     * known public guest fixture, before account UI. These dumps never grant a
+     * passing result; final display pixels remain the acceptance authority.
+     */
+    private fun recordFixtureWindows(label: String, profile: String, url: String): JSONArray {
+        fun allowed() = onMain {
+            (phase.startsWith("http-") || phase.startsWith("https-")) &&
+                activity.home.profileKey == profile && activity.home.current?.url == url &&
+                !activity.home.privateMode && activity.accountReady && !activity.startupLocked && activity.hasWindowFocus() &&
+                activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+        }
+        val result = JSONArray()
+        fun appearance() = onMain {
+            val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+            val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+            JSONObject().put("requestedStatusDarkIcons", bars.isAppearanceLightStatusBars)
+                .put("requestedNavigationDarkIcons", bars.isAppearanceLightNavigationBars)
+                .put("imeVisible", insets?.isVisible(WindowInsetsCompat.Type.ime()) == true)
+                .put("imeBottom", insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0)
+                .put("windowFlags", activity.window.attributes.flags).put("elapsedRealtime", SystemClock.elapsedRealtime())
+        }
+        for ((suffix, command) in listOf("displays" to "dumpsys -t 3 window displays",
+            "windows" to "dumpsys -t 3 window windows", "layers" to "dumpsys -t 3 SurfaceFlinger")) {
+            if (!allowed() || diagnosticDumpRemaining <= 0) break
+            val limit = minOf(128 * 1024, diagnosticDumpRemaining)
+            val at = SystemClock.elapsedRealtime()
+            val before = appearance()
+            try {
+                val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
+                val bytes = ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { input ->
+                    val output = ByteArrayOutputStream(); val buffer = ByteArray(4096)
+                    while (output.size() <= limit) {
+                        val count = input.read(buffer, 0, minOf(buffer.size, limit + 1 - output.size()))
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                }
+                if (!allowed()) break
+                val name = "home60-system-$label-$suffix.txt"
+                val kept = if (bytes.size > limit) bytes.copyOf(limit) else bytes
+                File(evidence, name).writeBytes(kept)
+                diagnosticDumpRemaining -= kept.size
+                result.put(JSONObject().put("file", name).put("bytes", kept.size).put("limit", limit)
+                    .put("truncated", bytes.size > limit).put("startedElapsedRealtime", at)
+                    .put("finishedElapsedRealtime", SystemClock.elapsedRealtime())
+                    .put("appearanceBefore", before).put("appearanceAfter", appearance()))
+            } catch (error: Exception) {
+                result.put(JSONObject().put("file", "home60-system-$label-$suffix.txt").put("errorType", error.javaClass.simpleName))
+            }
+        }
+        return result
+    }
+
     /** Failure metadata never contains text, URLs, passwords or captured bitmap bytes.
      * A diagnostic screenshot is allowed only on the two known non-private fixture
      * pages, before account UI, with the ordinary focused window unprotected.
@@ -601,6 +663,9 @@ class HomeGlassNativeTest {
         } }.getOrDefault(false)
         if (mayCapture) runCatching {
             if (device.takeScreenshot(File(evidence, "home60-glass-failure.png"))) diagnostic.put("screenshot", "home60-glass-failure.png")
+            val diagnosticUrl = onMain { activity.home.current?.url.orEmpty() }
+            if (fixtureProfile != null && diagnosticUrl in setOf(fixtureUrl, "https://www.google.com/robots.txt"))
+                diagnostic.put("debugWindowDumps", recordFixtureWindows("failure", fixtureProfile, diagnosticUrl))
         }
     }
 
