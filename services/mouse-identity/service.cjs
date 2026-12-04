@@ -8,6 +8,7 @@ const {IdentityError, fail, record, integer} = require('./errors.cjs');
 const {PasswordHasher} = require('./passwords.cjs');
 const {RateLimiter} = require('./limits.cjs');
 const {avatar} = require('./avatar.cjs');
+const {ConnectionRequests, sealedEnvelope, capabilities, PURPOSES} = require('./connections.cjs');
 const proof = require('../../desktop/mouse-account-proof.cjs');
 const {verify: verifyDevice} = require('../../desktop/mouse-flash-identity.cjs');
 
@@ -18,7 +19,6 @@ const PRESENCE_TTL_MS = 90 * 1000;
 const MAX_CHALLENGES = 1024;
 const MAX_DEVICES = 32;
 const MAX_INVITATIONS = 512;
-const MAX_INVITE_BYTES = 16 * 1024;
 function token() { return randomBytes(32).toString('base64url'); }
 function digest(namespace, value) { return createHash('sha256').update(namespace + ':' + value).digest('hex'); }
 function equal(a, b) { return typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b)); }
@@ -124,6 +124,7 @@ class IdentityService {
         if (bootstrapHash && ownerBootstrapSecret !== undefined
           && !equal(bootstrapHash, digest('MouseOwnerBootstrap:v1:' + this.registryId, proof.token(ownerBootstrapSecret)))) fail('BOOTSTRAP_MISMATCH', 503);
       });
+      this.connections = new ConnectionRequests(this);
       // SQLite creates sidecars using the database's permissions. Recheck now as
       // well as at open, independently of the process umask.
       privateDatabase(directory);
@@ -139,7 +140,8 @@ class IdentityService {
     catch (error) { this.db.exec('ROLLBACK'); throw error; }
   }
   available() { if (this.closed) fail('SERVICE_UNAVAILABLE', 503); }
-  info() { return {v: 1, registryId: this.registryId, issuerKeyId: this.issuerKeyId, serverPublicKey: this.serverPublicKey}; }
+  info() { return {v: 1, registryId: this.registryId, issuerKeyId: this.issuerKeyId, serverPublicKey: this.serverPublicKey,
+    connectionRequests: {version: 1, purposes: [...PURPOSES]}}; }
   rate(context, operation, accountId) {
     const ip = context?.ip || 'internal';
     this.rates.take('requests', ip, 600, 60000);
@@ -151,6 +153,7 @@ class IdentityService {
   }
   prune() {
     const now = this.now();
+    this.connections?.prune(now);
     for (const [key, value] of this.challenges) if (value.expiresAt <= now) this.challenges.delete(key);
     for (const [key, value] of this.presence) if (value.expiresAt <= now) this.presence.delete(key);
     for (const [key, value] of this.invitations) if (value.expiresAt <= now) this.invitations.delete(key);
@@ -450,14 +453,15 @@ class IdentityService {
       if ((value.fromAccountId === accountId && (!deviceId || value.fromDeviceId === deviceId))
         || (value.recipientAccountId === accountId && (!deviceId || value.recipientDeviceId === deviceId))) this.invitations.delete(key);
     }
+    this.connections?.clearAddressing(accountId, deviceId);
   }
   flashPresence(auth, body) {
-    const {account, device} = this.current(auth); record(body); this.prune();
+    const {account, device} = this.current(auth); record(body, [], ['capabilities']); const supported = capabilities(body.capabilities); this.prune();
     this.rates.take('presence', account.id + ':' + device.device_id, 6, 60000);
     const key = account.id + ':' + device.device_id;
     if (!this.presence.has(key) && this.presence.size >= 2048) fail('FLASH_BUSY', 503);
     const expiresAt = this.now() + PRESENCE_TTL_MS;
-    this.presence.set(key, {accountId: account.id, deviceId: device.device_id, expiresAt});
+    this.presence.set(key, {accountId: account.id, deviceId: device.device_id, expiresAt, capabilities: supported});
     this.run('UPDATE devices SET last_seen_at=? WHERE account_id=? AND device_id=?', this.now(), account.id, device.device_id);
     return {expiresAt, certificate: this.certificate(account, device)};
   }
@@ -470,7 +474,7 @@ class IdentityService {
     for (const presence of this.presence.values()) {
       if (presence.accountId !== accountId) continue;
       const device = this.device(accountId, presence.deviceId);
-      if (device) devices.push({deviceId: device.device_id, name: device.name, certificate: this.certificate(account, device), expiresAt: presence.expiresAt});
+      if (device) devices.push({deviceId: device.device_id, name: device.name, certificate: this.certificate(account, device), expiresAt: presence.expiresAt, capabilities: [...presence.capabilities]});
     }
     return {account: devices.length ? this.publicAccount(account) : null, devices};
   }
@@ -478,11 +482,7 @@ class IdentityService {
     const {account, device} = this.current(auth); record(body, ['recipientAccountId', 'recipientDeviceId', 'envelope']);
     integer(body.recipientAccountId); this.prune();
     if (typeof body.recipientDeviceId !== 'string' || !/^[a-f0-9]{32}$/.test(body.recipientDeviceId)) fail('INVALID_REQUEST');
-    record(body.envelope, ['v', 'ephemeralKey', 'nonce', 'ciphertext']);
-    if (body.envelope.v !== 1 || JSON.stringify(body.envelope).length > MAX_INVITE_BYTES) fail('INVALID_REQUEST');
-    try { proof.encryptionPublicKey(body.envelope.ephemeralKey); proof.bytes64(body.envelope.nonce, 12); } catch { fail('INVALID_REQUEST'); }
-    const encoded = body.envelope.ciphertext;
-    if (typeof encoded !== 'string' || encoded.length < 24 || encoded.length > MAX_INVITE_BYTES || Buffer.from(encoded, 'base64').toString('base64') !== encoded) fail('INVALID_REQUEST');
+    sealedEnvelope(body.envelope); this.connections.requireAllowed(account.id);
     this.rates.take('invite-sender', account.id, 12, 60000);
     this.rates.take('invite-target', body.recipientAccountId + ':' + body.recipientDeviceId, 20, 60000);
     const presence = this.presence.get(body.recipientAccountId + ':' + body.recipientDeviceId);
@@ -508,6 +508,12 @@ class IdentityService {
     }
     return {invitations};
   }
+  connectionCreate(auth, body) { return this.connections.create(this.current(auth), body); }
+  connectionList(auth) { return this.connections.list(this.current(auth)); }
+  connectionGet(auth, id) { return this.connections.get(this.current(auth), id); }
+  connectionDecide(auth, id, body) { return this.connections.decide(this.current(auth), id, body); }
+  connectionCancel(auth, id, body) { return this.connections.cancel(this.current(auth), id, body); }
+  connectionPolicy(auth) { const {account} = this.current(auth); return {policy: this.connections.policy(account.id), serverTime: this.now()}; }
   close() {
     if (this.closed) return;
     this.closed = true; this.passwords.close(); this.challenges.clear(); this.presence.clear(); this.invitations.clear();

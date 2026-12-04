@@ -39,7 +39,8 @@ function clientContext(req, {trustLoopbackProxy, allowInsecureLoopback}) {
 function bodyLimit(route) {
   if (route === 'PUT /v1/accounts/sync') return SYNC_BODY_LIMIT;
   if (['POST /v1/accounts/register', 'POST /v1/accounts/claim-owner', 'PUT /v1/accounts/profile'].includes(route)) return AVATAR_BODY_LIMIT;
-  if (route === 'POST /v1/accounts/flash/invitations') return 20 * 1024;
+  if (route === 'POST /v1/accounts/flash/invitations' || route === 'POST /v1/accounts/connections/requests'
+    || /^POST \/v1\/accounts\/connections\/requests\/[A-Za-z0-9_-]{43}\/decision$/.test(route)) return 20 * 1024;
   return DEFAULT_BODY_LIMIT;
 }
 function readJSON(req, maximum, memory) {
@@ -72,11 +73,11 @@ function readJSON(req, maximum, memory) {
     req.on('data', data); req.on('end', end); req.on('aborted', aborted); req.on('error', aborted);
   });
 }
-function response(res, status, value, {close = false} = {}) {
+function response(res, status, value, {close = false, retryAfter = 60} = {}) {
   if (res.writableEnded || res.destroyed) return;
   res.statusCode = status;
   if (close) res.setHeader('Connection', 'close');
-  if (status === 429 || status === 503) res.setHeader('Retry-After', '60');
+  if (status === 429 || status === 503) res.setHeader('Retry-After', String(retryAfter));
   if (status === 204) { res.end(); return; }
   const bytes = Buffer.from(JSON.stringify(value));
   res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Content-Length', bytes.length); res.end(bytes);
@@ -116,10 +117,16 @@ async function dispatch(service, route, req, body, context) {
     case 'PUT /v1/accounts/flash/presence': return service.flashPresence(auth, body);
     case 'POST /v1/accounts/flash/invitations': return service.flashSend(auth, body);
     case 'GET /v1/accounts/flash/invitations': return service.flashInbox(auth);
+    case 'POST /v1/accounts/connections/requests': return service.connectionCreate(auth, body);
+    case 'GET /v1/accounts/connections/requests': return service.connectionList(auth);
+    case 'GET /v1/accounts/connections/policy': return service.connectionPolicy(auth);
     default: {
       let match;
       if ((match = /^DELETE \/v1\/accounts\/devices\/([a-f0-9]{32})$/.exec(route))) return service.revokeDevice(auth, match[1]);
       if ((match = /^GET \/v1\/accounts\/flash\/devices\/([1-9]\d{0,14})$/.exec(route))) return service.flashDevices(auth, Number(match[1]));
+      if ((match = /^GET \/v1\/accounts\/connections\/requests\/([A-Za-z0-9_-]{43})$/.exec(route))) return service.connectionGet(auth, match[1]);
+      if ((match = /^POST \/v1\/accounts\/connections\/requests\/([A-Za-z0-9_-]{43})\/decision$/.exec(route))) return service.connectionDecide(auth, match[1], body);
+      if ((match = /^POST \/v1\/accounts\/connections\/requests\/([A-Za-z0-9_-]{43})\/cancel$/.exec(route))) return service.connectionCancel(auth, match[1], body);
       fail('NOT_FOUND', 404);
     }
   }
@@ -142,7 +149,7 @@ function createIdentityServer({service, tls, trustLoopbackProxy = false, allowIn
     try {
       const host = oneHeader(req, 'host');
       if (typeof host !== 'string' || !hosts.has(host.replace(/:\d{1,5}$/, ''))) fail('HOST_INVALID', 400);
-      if (typeof req.url !== 'string' || req.url.length > 256 || !/^(?:\/health|\/v1\/accounts\/[A-Za-z0-9/-]+)$/.test(req.url)) fail('NOT_FOUND', 404);
+      if (typeof req.url !== 'string' || req.url.length > 256 || !/^(?:\/health|\/v1\/accounts\/[A-Za-z0-9_/-]+)$/.test(req.url)) fail('NOT_FOUND', 404);
       const context = clientContext(req, {trustLoopbackProxy, allowInsecureLoopback});
       limits.take('http-global', '*', 3000, 60000); limits.take('http-ip', context.ip, 600, 60000);
       if (context.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
@@ -171,7 +178,10 @@ function createIdentityServer({service, tls, trustLoopbackProxy = false, allowIn
       let status = error instanceof IdentityError ? error.status : 503;
       let code = error instanceof IdentityError ? error.code : 'SERVICE_UNAVAILABLE';
       if (failure?.code === 'ERR_SQLITE_ERROR' && /full/i.test(failure.message)) { status = 503; code = 'ACCOUNT_CAPACITY'; }
-      response(res, status, {error: code, ...(error.conflict ? error.conflict : {})}, {close: status >= 400});
+      const restricted = code === 'ID_REQUESTS_CODE_ONLY' && error.policy && Number.isSafeInteger(error.serverTime)
+        && Number.isSafeInteger(error.retryAfter) && error.retryAfter >= 1 && error.retryAfter <= 86400;
+      response(res, status, {error: code, ...(error.conflict ? error.conflict : {}), ...(restricted ? {policy: error.policy, serverTime: error.serverTime} : {})},
+        {close: status >= 400, ...(restricted ? {retryAfter: error.retryAfter} : {})});
     }
   };
   const server = tls ? https.createServer({minVersion: 'TLSv1.2', ...tls, maxHeaderSize: 8192}, listener)

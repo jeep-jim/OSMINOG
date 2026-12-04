@@ -17,6 +17,7 @@ args = parser.parse_args()
 assert re.fullmatch('[0-9a-f]{40}', args.source)
 root = Path(__file__).resolve().parents[2]
 files = [p for p in (root / 'services/mouse-identity').glob('*.cjs') if '.test.' not in p.name]
+assert root / 'services/mouse-identity/connections.cjs' in files
 files += [root / p for p in ['desktop/mouse-account-proof.cjs', 'desktop/mouse-flash-identity.cjs',
           'desktop/mouse-flash-crypto.js', 'desktop/mouse-sync-schema.cjs',
           'desktop/mouse/layout.js', 'desktop/mouse/appearance.js',
@@ -26,7 +27,8 @@ version = subprocess.check_output([str(args.node), '--version'], text=True).stri
 assert re.fullmatch(r'v24\.\d+\.\d+', version), version
 entries = [(str(p.relative_to(root)), p, 0o600) for p in files]
 entries.append(('runtime/bin/node', args.node.resolve(), 0o700))
-manifest = {'schema': 1, 'source': args.source, 'node': version, 'files': {}}
+manifest = {'schema': 1, 'source': args.source, 'node': version,
+            'features': {'connectionRequests': 1}, 'files': {}}
 args.output.parent.mkdir(parents=True, exist_ok=True)
 with tarfile.open(args.output, 'w:gz') as archive:
     for name, file, mode in entries:
