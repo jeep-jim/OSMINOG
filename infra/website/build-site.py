@@ -28,9 +28,9 @@ SHOWCASE_FIELDS = {
 }
 FEATURE_FIELDS = {
     'featuresTitle', 'captureTitle', 'captureText', 'workspaceTitle', 'workspaceText',
-    'desksTitle', 'desksText', 'pricingTitle', 'pricingPeriod', 'pricingDescription',
-    'pricingSettings', 'pricingNote', 'pricingDownload', 'pricingTrial',
-    'statsLabel', 'statsNote', 'pricingBrowserMode', 'pricingGridLabel', 'pricingDesksLabel',
+    'desksTitle', 'desksText', 'pricingTitle', 'pricingDescription',
+    'pricingSettings', 'pricingNote', 'pricingCurrent', 'pricingDownload',
+    'statsLabel', 'statsNote', 'pricingGridLabel', 'pricingDesksLabel',
 }
 DEMO_FIELDS = {
     'demoTitle', 'demoModel', 'demoWorkspaces', 'demoScenes', 'demoAddress',
