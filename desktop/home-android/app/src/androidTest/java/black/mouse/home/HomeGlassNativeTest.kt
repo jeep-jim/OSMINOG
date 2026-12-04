@@ -330,7 +330,15 @@ class HomeGlassNativeTest {
     private fun observePasswordState(profile: String, dummy: String, deadline: Long): JSONObject {
         val proof = JSONObject().put("ownershipVerified", false).put("observedAtElapsedRealtime", SystemClock.elapsedRealtime())
         if (!accountFixtureIsCurrent(profile)) return proof
-        val windows = instrumentation.uiAutomation.windows
+        val automation = instrumentation.uiAutomation
+        // The API36 gate must query the post-tap tree, including descendants
+        // subsequently read by UiAutomator, rather than its pre-tap cache.
+        if (Build.VERSION.SDK_INT >= 34) {
+            val cleared = automation.clearCache()
+            proof.put("accessibilityCacheCleared", cleared)
+            if (!cleared) return proof
+        }
+        val windows = automation.windows
         val queue = ArrayDeque<Triple<AccessibilityNodeInfo, Boolean, Boolean>>()
         var complete = true
         var visited = 0
@@ -350,7 +358,11 @@ class HomeGlassNativeTest {
                     visited++
                     if (node.packageName?.toString() != context.packageName) continue
                     val tag = node.viewIdResourceName
-                    if ((tag == "account_password" || tag == "account_password_toggle") && !node.refresh()) { complete = false; break }
+                    // refresh() updates this node only; getChild() can still
+                    // return cached descendants. Read fresh editor and icon
+                    // semantics as well as the tagged field/toggle containers.
+                    if ((parentField || parentToggle || tag == "account_password" || tag == "account_password_toggle") &&
+                        !node.refresh()) { complete = false; break }
                     val inField = parentField || tag == "account_password"
                     val inToggle = parentToggle || tag == "account_password_toggle"
                     if (tag == "account_password") fields++
