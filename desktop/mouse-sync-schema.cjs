@@ -7,6 +7,10 @@ const A = require('./mouse/appearance.js');
 const {isDeepStrictEqual} = require('node:util');
 const MAX_BYTES = 2 * 1024 * 1024;
 const SETTINGS = ['showBrandName','showFavicons','desktopGestures','downloadBounce','downloadBadge','blockAds','syncWebsiteTheme'];
+// Keep the service schema self-contained; the catalogue parity test checks this
+// closed list against the desktop registry and Android's stored provider IDs.
+// Keep schema 1 compatible with deployed account services and older clients.
+const SEARCH_ENGINES = Object.freeze(['google','bing','duckduckgo','yandex']);
 const ID = /^[a-zA-Z0-9_-]{1,100}$/;
 const TAB = /^[a-f0-9-]{36}$/;
 const plain = x => !!x && typeof x === 'object' && !Array.isArray(x) && [Object.prototype,null].includes(Object.getPrototypeOf(x));
@@ -127,9 +131,9 @@ function validateSyncState(value) {
   shape(value.settings,SETTINGS); const settings={}; for(const key of SETTINGS) settings[key]=bool(value.settings[key]);
   const out={schema:1,desktops:{active:value.desktops.active,items,members},tabs,bookmarks,preferences,appearance:appearance(value.appearance),settings};
   if(value.start !== undefined){shape(value.start,['background','showRecent']);if(!['dusk','sea','aurora','plain'].includes(value.start.background))bad();out.start={background:value.start.background,showRecent:bool(value.start.showRecent)};}
-  if(value.search !== undefined){shape(value.search,['engine']);if(!['google','yandex','bing','duckduckgo'].includes(value.search.engine))bad();out.search={engine:value.search.engine};}
+  if(value.search !== undefined){shape(value.search,['engine']);if(!SEARCH_ENGINES.includes(value.search.engine))bad();out.search={engine:value.search.engine};}
   if(value.zoom !== undefined)out.zoom=number(value.zoom,.25,5);
   if(value.layoutAlternatives!==undefined)out.layoutAlternatives=unique(list(value.layoutAlternatives,30).map(x=>{shape(x,['id','desktopId','layout']);if(!deskIds.has(x.desktopId))bad();return{id:id(x.id),desktopId:x.desktopId,layout:layout(x.layout)};}),x=>x.id);
   if(Buffer.byteLength(JSON.stringify(out),'utf8')>MAX_BYTES)bad();return out;
 }
-module.exports={MAX_BYTES,SETTINGS,validateSyncState,maybeURL,safeURL,layout,appearance};
+module.exports={MAX_BYTES,SETTINGS,SEARCH_ENGINES,validateSyncState,maybeURL,safeURL,layout,appearance};

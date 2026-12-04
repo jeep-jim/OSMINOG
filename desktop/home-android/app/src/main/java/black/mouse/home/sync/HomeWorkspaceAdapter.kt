@@ -41,7 +41,7 @@ class HomeWorkspaceAdapter(private val state: HomeState) {
             .put("bookmarks", JSONArray(state.bookmarks.filter { HomeSyncSchema.maybeUrl(it.url) != null }.map { JSONObject().put("id", it.id).put("url", it.url).put("title", it.title).put("at", it.at) }))
             .put("preferences", prefs).put("settings", settings)
             .put("appearance", old?.getJSONObject("appearance") ?: JSONObject().put("paneMode", "rounded").put("whiteTone", 55))
-            .put("start", JSONObject().put("background", state.background).put("showRecent", state.showRecent)).put("search", JSONObject().put("engine", state.searchEngine))
+            .put("start", JSONObject().put("background", state.background).put("showRecent", state.showRecent)).put("search", JSONObject().put("engine", state.lastSyncableSearchEngine))
         old?.opt("zoom")?.let { out.put("zoom", it) }
         old?.optJSONArray("layoutAlternatives")?.let { alternatives -> out.put("layoutAlternatives", JSONArray((0 until alternatives.length()).map { alternatives.getJSONObject(it) }.filter { a -> state.rooms.any { it.id == a.getString("desktopId") } })) }
         return HomeSyncSchema.validate(out)
@@ -70,7 +70,7 @@ class HomeWorkspaceAdapter(private val state: HomeState) {
         state.syncEnvelope = remote
         state.blockAds = remote.getJSONObject("settings").getBoolean("blockAds")
         state.chooseTheme(remote.getJSONObject("preferences").getString("theme")); state.chooseLanguage(remote.getJSONObject("preferences").getString("locale"))
-        remote.optJSONObject("search")?.let { state.searchEngine = it.getString("engine") }
+        remote.optJSONObject("search")?.let { state.applySyncedSearchEngine(it.getString("engine")) }
         remote.optJSONObject("start")?.let { state.background = it.getString("background"); state.showRecent = it.getBoolean("showRecent") }
         state.changed()
     }

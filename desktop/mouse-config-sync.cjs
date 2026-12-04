@@ -7,6 +7,7 @@ const {DesktopBank}=require('./mouse-desktops.cjs');
 const A=require('./mouse/appearance.js');
 const Controls=require('./mouse-settings.cjs');
 const L=require('./mouse/layout.js');
+const Search=require('./mouse-search.cjs');
 const clone=x=>x===undefined?undefined:structuredClone(x);
 const tabID=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
 const PROJECT='trader-os-main',CACHE='mouseAccountSyncV1';
@@ -41,7 +42,7 @@ function exportWorkspace(data){
   preferences:{theme:p.theme==='dark'?'dark':'light',locale:p.locale==='en'?'en':'ru',libraryWidth:width(p.libraryWidth,300,380),settingsWidth:width(p.settingsWidth,340,760),flashWidth:width(p.flashWidth,300,420),aiSites:aiSites.slice(0,12)},
   appearance:(()=>{const value=A.normalize(data.mouseAppearance||p.appearance);delete value.glass;return value;})(),settings:Controls.normalize(data.mouseControlSettings),
   start:{background:['dusk','sea','aurora','plain'].includes(data.quadroStartPage?.background)?data.quadroStartPage.background:'dusk',showRecent:data.quadroStartPage?.showRecent!==false},
-  search:{engine:require('./mouse-search.cjs').ENGINES.some(e=>e.id===data.mouseSearch?.engine)?data.mouseSearch.engine:'google'},
+   search:{engine:Search.syncEngineFor(data)},
   zoom:Math.max(.25,Math.min(5,Number(data.mouseGlobalZoom)||1)),...(Array.isArray(data.mouseSyncLayoutAlternatives)&&data.mouseSyncLayoutAlternatives.length?{layoutAlternatives:clone(data.mouseSyncLayoutAlternatives)}:{})});
 }
 
@@ -70,7 +71,7 @@ function importWorkspace(data,raw){
  out.mouseAppearance=clone(localAppearance);out.mouseControlSettings={...(data.mouseControlSettings||{}),...state.settings};
  out.mouseSyncLayoutAlternatives=clone(state.layoutAlternatives||[]);
  if(state.start)out.quadroStartPage={...state.start,...(data.quadroStartPage?.background==='custom'&&state.start.background==='dusk'?{background:'custom'}:{})};
- if(state.search)out.mouseSearch={...state.search};if(state.zoom!==undefined)out.mouseGlobalZoom=state.zoom;
+  if(state.search)out.mouseSearch=Search.importSyncedSearch(data,state.search);if(state.zoom!==undefined)out.mouseGlobalZoom=state.zoom;
  return out;
 }
 

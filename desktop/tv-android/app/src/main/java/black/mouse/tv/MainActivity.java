@@ -88,6 +88,7 @@ public final class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullscreenCallback;
     private Bundle pendingWebState;
     private String pendingUrl;
+    private String searchEngine = SearchInput.DEFAULT_ENGINE;
     private boolean dark = true, russian, keyboardRussian, homeVisible = true;
     private boolean pointerMode, keyboardVisible, settingsVisible, filterLoading, destroyed;
     private int bg, panel, text, secondary, accent, accentText, border;
@@ -102,6 +103,7 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         preferences = getSharedPreferences("mouse-tv", MODE_PRIVATE);
         dark = preferences.getBoolean("dark", true);
+        searchEngine = SearchInput.normalizeEngine(preferences.getString("search-engine", SearchInput.DEFAULT_ENGINE));
         russian = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("ru");
         keyboardRussian = preferences.getBoolean("keyboard-russian", russian);
         if (savedInstanceState != null) {
@@ -695,7 +697,7 @@ public final class MainActivity extends Activity {
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setPadding(dp(26), dp(12), dp(26), dp(14));
         sheet.setBackgroundColor(panel);
-        TextView title = label(say("Что ищем?", "What are you looking for?"), 23, text);
+        TextView title = label(say("Что ищем?", "What are you looking for?") + " · " + SearchInput.engine(searchEngine).label(russian), 23, text);
         sheet.addView(title, new LinearLayout.LayoutParams(-1, -2));
         keyboardInput = new EditText(this);
         keyboardInput.setId(R.id.keyboard_input);
@@ -815,7 +817,7 @@ public final class MainActivity extends Activity {
 
     private void submitSearch() {
         try {
-            String url = SearchInput.resolve(keyboardInput.getText().toString());
+            String url = SearchInput.resolve(keyboardInput.getText().toString(), searchEngine);
             if (!url.isEmpty()) navigate(url);
         } catch (IllegalArgumentException invalid) {
             toast(say("Введи название или адрес HTTP / HTTPS", "Enter a search or HTTP / HTTPS address"));
@@ -852,6 +854,7 @@ public final class MainActivity extends Activity {
         Button theme = button(dark ? say("Тема: тёмная → светлая", "Theme: dark → light")
                 : say("Тема: светлая → тёмная", "Theme: light → dark"), R.id.theme_toggle, v -> toggleTheme());
         addSetting(sheet, theme);
+        addSearchEngineSetting(sheet);
         FilterEngine engine = filters;
         Button enabled = button(engine != null && engine.isEnabled() ? say("Защита: включена", "Protection: on")
                 : say("Защита: отключена", "Protection: off"), R.id.filter_toggle, v -> {
@@ -895,6 +898,50 @@ public final class MainActivity extends Activity {
         button.setPadding(dp(16), 0, dp(16), 0);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(49));
         params.topMargin = dp(7); parent.addView(button, params);
+    }
+
+    private String searchEngineLabel() {
+        return say("Поисковик: ", "Search engine: ") + SearchInput.engine(searchEngine).label(russian);
+    }
+
+    private void addSearchEngineSetting(LinearLayout sheet) {
+        Button choice = button(searchEngineLabel(), R.id.search_engine, null);
+        choice.setNextFocusUpId(R.id.theme_toggle);
+        choice.setNextFocusDownId(R.id.filter_toggle);
+        addSetting(sheet, choice);
+        LinearLayout options = new LinearLayout(this);
+        options.setOrientation(LinearLayout.VERTICAL);
+        options.setPadding(dp(12), 0, 0, dp(7));
+        options.setVisibility(View.GONE);
+        sheet.addView(options, new LinearLayout.LayoutParams(-1, -2));
+        choice.setOnClickListener(v -> {
+            if (options.getVisibility() == View.VISIBLE) {
+                options.setVisibility(View.GONE); choice.setNextFocusDownId(R.id.filter_toggle); return;
+            }
+            options.removeAllViews();
+            List<Button> rows = new ArrayList<>();
+            Button selected = null;
+            for (SearchInput.Engine engine : SearchInput.engines()) {
+                boolean current = engine.id.equals(searchEngine);
+                Button row = button((current ? "✓ " : "") + engine.label(russian), View.generateViewId(), item -> {
+                    searchEngine = engine.id;
+                    preferences.edit().putString("search-engine", searchEngine).apply();
+                    choice.setText(searchEngineLabel()); options.setVisibility(View.GONE);
+                    choice.setNextFocusDownId(R.id.filter_toggle); choice.requestFocus();
+                });
+                row.setTag("search-engine:" + engine.id);
+                row.setContentDescription(engine.label(russian) + (current ? say(", выбран", ", selected") : ""));
+                addSetting(options, row); rows.add(row);
+                if (current) selected = row;
+            }
+            for (int i = 0; i < rows.size(); i++) {
+                Button row = rows.get(i);
+                row.setNextFocusUpId(i == 0 ? R.id.search_engine : rows.get(i - 1).getId());
+                row.setNextFocusDownId(i == rows.size() - 1 ? R.id.filter_toggle : rows.get(i + 1).getId());
+            }
+            choice.setNextFocusDownId(rows.get(0).getId()); options.setVisibility(View.VISIBLE);
+            (selected == null ? rows.get(0) : selected).requestFocus();
+        });
     }
 
     private void refreshSettings(int focusId) {
