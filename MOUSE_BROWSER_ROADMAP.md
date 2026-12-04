@@ -6,7 +6,7 @@
 
 Ветка `mouse/ui60-port-retirement`, source `b8406a36904c617a92c508948fa7590b8c223c01`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source8: Mac47379327015/1 и Android47379326996/1 выполняются. Исправлены повторный фокус Android при возврате Дом, HTTP fixture стекла и подготовка старого Mac-окна к native Update-button. Исходные FAIL7 и успешные подэтапы сохранены в задаче. Выпуска60 пока нет.
+Source8: Mac47379327015/1 FAILURE — геометрия исправлена, но #settings-button не стал доступным native target; UI/Flash/avatar/profile upgrade PASS. Android47379326996/1: build27/27/lint PASS, native выполняется. Разбор first-run picker и отказа записан в задаче. Выпуска60 нет.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 

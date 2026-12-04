@@ -95,3 +95,13 @@ Source8 `b8406a36904c617a92c508948fa7590b8c223c01`, tree `cda55881b747445cc2c78c
 ## Сохранённые следующие задачи
 
 Mouse Control/ID1, редактор стран→категорий→партнёрских сайтов/иконок, серверные метрики, экономика Сыра и18комнат остаются в [отдельной задаче](2026-12-04-mouse-control-countries-search.md). Текущий срочный интерфейсный выпуск не объявляет эти серверные функции реализованными.
+
+### Source8: фактический отказ Mac Update-button
+
+Mac47379327015/1 завершился whole FAILURE; native job145204542526. DMG/ZIP, architecture/signature, direct Flash/resume/hash, avatar choice/relaunch, installed60 native UI/Port absence/profile restart и actual published59→60 package/profile replacement — PASS. Update-button остановился до первого клика: `native update target #settings-button: false`. Размер/положение старого59 окна теперь подтверждены: (8,39,1008,661), max/fullscreen=false, min800×600, renderer1008×661, stable PID/window. Первоначальный геометрический барьер7 пройден; полный updater не принят.
+
+Root сверил полный native proof ZIP15864496017:2969766B/SHA256 `efbab0042b0d24a08c93b42db5eabac03582701f40697488de33e518ef0fc506`,81 members, raw updater/profile/native records. `nativeInputs`, `captures`, `fixtureRequests` пусты. DMG134298174B/SHA256 `a7548db7dda395ff26508d5809798ac6beaf4948cc0421ea2dad5c055936f19c` — failed-run bytes, не допустимый кандидат. Большой failed build архив не нужен для приёмки и не скачивался.
+
+Точный59 source показывает first-run avatar picker при pending profile; updater fixture не обрабатывает этот путь. Сам raw8 не сохранил hit reason/dialog snapshot, поэтому picker пока не утверждается причиной именно этого кадра. Готовится наблюдаемый native cancel только для реально открытого first-run picker, отдельное доказательство подготовки и failure diagnostics; четыре Update-button действия и оба штатных UI captures остаются обязательными. Python lifecycle/keychain guards не ослабляются.
+
+Android8 build145202847980 SUCCESS: root проверил build-reports15863577043/94530B/SHA256 `48affe2019b494469d0a68e846855c1406ffa7c974e96b7eed091f338cfddcfc`,27tests/7suites,0failures/errors/skips, lint0errors. Unsigned15863828097:270901979B/SHA256 `de16cb9edb2133b9715d7b92a9bed1e9eb84404a37b1d3f8c06e9c8e90642944`; original build/APK/manifest/avatar readers PASS (5members/692APKentries). APK272253946B/SHA256 `40c7112f29efe34bcfc6e742f9fcf88fec36dd772b275d837010148a11c1e43d` остаётся unsigned build-only. Native145206778495 ещё выполняется и не отменён. Publisher33 paths заморожен NOT_READY; подпись и публикация60 не запускались.
