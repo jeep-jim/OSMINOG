@@ -14,10 +14,12 @@ APK272303425B/SHA256 `e150fc6ea3d6b983444237f0c328f8224dd70db6f6aa8eb878f033ce19
 
 ## Новые работы
 
+Source `2c30456617a6473ce8f395cae0b1ec8a3f35d867`, [PR241](https://github.com/jeep-jim/OSMINOG/pull/241) draft; native PENDING.
+
 - **WEB-FREE опубликован:** [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7/run47327400290 wholeSUCCESS. 72 перевода, без$3/oldtiers;5комнат/12окон сейчас,18/Сыр в разработке. PublicHTML и5downloads PASS; RU desktop/light визуально проверен. [Receipt](docs/desktop/evidence/mouse-free-site-publication.json).
 - **Control:** вход из Дома desktop/mobile, серверная роль владельца управляет ID1. Делегирование ещё не реализовано; ID1 автоматически не активировать. Права/отзыв устройств/recovery/audit обязательны.
 - **Новая вкладка:** страна → категории → сайты/иконки/партнёрки; draft/preview/publish/rollback, GLOBAL fallback и last-good cache. Личные закладки/скрытия и явный выбор поиска сохранять.
-- **Поиск:**12 вариантов: прежние4 и Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Desktop/Android source подготовлен, native/новый выпуск отдельно. Новый engine не должен ломать старый sync. Android autocomplete, TV и настоящий native preview ещё открыты.
+- **Поиск:**12 вариантов: прежние4 и Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Desktop/Android/TV source готов, native/новый выпуск отдельно. Новые8 IDs локальные, прежний sync v1 сохранён. Android autocomplete и настоящий native preview ещё открыты.
 - **Mouse ID:** добавить глазик справа в общем поле входа/регистрации desktop/Android, default hidden; сохранить текст/курсор, скрывать при закрытии/блокировке, прежние auth/FLAG_SECURE guards.
 - **Экономика:**5 бесплатных комнат, максимум18; до1 дополнительной комнаты в день за задания. Earned/purchased/admin Cheese раздельны; идемпотентные награды и account/game_day cap. Рейтинг earned, без покупок и служебных начислений. Обход daily cap покупкой ещё не решён. Billing/18 комнат пока не работают.
 - **Метрики Control:** downloads/установки/аккаунты/online/время/traffic/конверсии раздельно, со свежестью и погрешностью; нет данных «—».
