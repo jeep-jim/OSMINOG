@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `23c7efa50fdb5cb03b68a128a020667b3db1a248`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `634d0ea7fdfd0c3fcf2b40c15e54e191fcef6843`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source17: Android 47427063288/1 и Mac 47427063407/1 выполняются; один тест глазика, peer 9/9, product прежний. Source16: Mac SUCCESS; Android FAILURE account-password после welcome 3/3, avatars 2/2 и glass-подэтапов. Publisher: 40 файлов, 204/204 PASS, tree 599a0f без ref, NOT_READY. Выпуск 60 не начат.
+Source18: Android 47449479440/1 и Mac 47449479609/1 выполняются; исправлена свежесть accessibility-наблюдения глазика. Source17: Mac SUCCESS, Android FAILURE account-password. Publisher: восстановлены 38 exact файлов tree599a0f; два final workflow восстановлены заново и проверены отдельно. Pins NOT_READY; выпуск60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
