@@ -13,7 +13,7 @@
  }
  function decorate(button,name){
   if(!button||!icons.paths[name]||button.closest('.traffic-space'))return;
-  let svg=button.querySelector(':scope>svg');
+  let svg=button.querySelector(':scope>svg')||button.querySelector(':scope>.library-glyph>svg');
   if(!svg){const holder=doc.createElement('span');holder.innerHTML=icons.svg(name);svg=holder.firstElementChild;
    if(button.id==='global-zoom-button'||/^[+×✕✖›‹←→↻↺⚡◷⌕☆↓]$/.test(button.textContent.trim()))button.textContent='';
    button.prepend(svg);

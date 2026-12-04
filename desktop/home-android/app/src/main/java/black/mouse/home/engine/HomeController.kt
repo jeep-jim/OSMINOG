@@ -265,6 +265,8 @@ class HomeController(private val activity: Activity, val state: HomeState) {
                 overviewVisible = false
                 documentEpoch++; onPrivacyChanged?.invoke()
                 val openedByGecko = create(next, false)
+                // Include the accessibility provider when Gecko opens the popup, before Compose attaches its view.
+                openedByGecko.accessibility
                 sessions.values.filter { it !== openedByGecko && it.isOpen }.forEach { it.setActive(false) }
                 // Gecko opens this new session after the delegate returns. The
                 // visibility request is queued; never open or load it ourselves.

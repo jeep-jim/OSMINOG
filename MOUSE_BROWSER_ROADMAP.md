@@ -9,12 +9,12 @@
 - **Скорость:** ускорить подготовку/RTC/IO/показ, не копить старые кадры; bounded память, SHA/fsync/resume/согласие сохранить. Измерять, не обещать неизмеренную WAN/физическую скорость.
 - **Флэш:** после получения «Открыть папку»; подтверждённые файлы в общей Downloads Mac/Android, открыть файл/папку и история после рестарта. Восстановление истории не повторяет payload.
 - **Mac:** кнопки macOS/разные expand/restore; панели температуры/текста/языка без подложки/resize, закрытие снаружи. Инструменты прозрачны до hover; grid tabs gap1px, верх0, низ1px. MingCute как Android, Flash=USB.
-- **Дом:** комнаты/окна/«История окон»; custom names/IDs сохранить. Цвет drawer точно стыкуется с верхним рядом footer. «Стекло» в Общих/независимые верх-низ, настоящий native материал/fallback reduce transparency; локальные prefs, старый sync wire.
+- **Дом:** комнаты/окна/«История окон»; custom names/IDs сохранить. Цвет drawer точно стыкуется с верхним рядом footer. «Стекло» в Общих/независимые верх-низ, все верхние вкладки полупрозрачны, текст/значки непрозрачны. Native материал/fallback reduce transparency; локальные prefs, старый sync wire.
 - **ТВ:** курсор/тачпад/аэромышь/пульт, отправка URL/возврат в Дом. ТВ играет само при PIN-lock телефона, не MediaProjection. HID — штатное сопряжение совместимых устройств, cookies/пароли не передавать.
 
 ## Состояние
 
-Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Отклонённый source21ce9a41: TV47250450940 SUCCESS8/8; Mac47250451049 FAIL fullscreen restore после DOM/панелей PASS; cross47250450956 FAIL PIN-клавиатуры после secure-lock/видео PASS; Android47250450934 FAIL1/6Flash (RTC обрыв, причина неизвестна). Сервер ID-запросов установлен: sourcee23ee615, run47260681269/1 SUCCESS2/2; обязательный внешний probe PASS. Приложения/новый scope в работе. Нужны новые exact-source runs; pins неактивны. Все прежние FAIL/bytes — в задаче/Git.
+Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source8618a01c: TV47265498258 SUCCESS8/8; cross47265498231 SUCCESS, secure PIN-lock/видео/возврат пульта. Mac47265498277 FAIL старого Downloads-стенда после реального RTC/resume/hash PASS; installed UI ещё не запущен. Android47265498224 FAIL popup accessibility и наблюдения заранее созданного Port RTC; 39/41 методов PASS, полный цикл не принят. Исправления требуют новых exact-source runs; pins неактивны. Сервер ID-запросов: e23ee615/run47260681269/1 SUCCESS2/2, внешний probe PASS. История FAIL/bytes — в задаче/Git.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 
@@ -35,5 +35,3 @@ Flash: encrypted signaling/STUN/directRTC без TURN/file relay;100000000000B, 
 [TV1](docs/desktop/2026-12-03-mouse-tv.md) black.mouse.tv1.0.0 опубликован; его bytes/feed сохранить до принятого1.0.1. [VIDAA удалена](docs/desktop/2026-12-03-mouse-tv-vidaa.md), b432c305/run47133843796; старые URL404, сайт/Store/CSP не возвращать. APK только Android/Google TV. DLNA — прямой media URL, не сайт.
 
 [Подсказки поиска](docs/desktop/2026-12-03-mouse-android-search-suggestions.md) следующими; новые макеты отложены. [Старое автоокно Mac](docs/desktop/2026-12-03-mouse-port-phone-initiated-connection.md) не возвращать. Прочая история в desktop/AGENTS.md/Git; [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md), [сайт](docs/website/2026-11-22-mouse-black-launch.md).
-
-Уточнение: в теме «Стекло» все вкладки верхней панели тоже полупрозрачные; активная различима, текст и значки не теряют непрозрачность.

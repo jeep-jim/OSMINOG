@@ -45,13 +45,20 @@
   channel.send=value=>{const size=typeof value==='string'?new TextEncoder().encode(value).length:value.byteLength;observed.maxFrame=Math.max(observed.maxFrame,size);if(typeof value!=='string')observed.sent+=size;send(value);observed.maxBuffer=Math.max(observed.maxBuffer,channel.bufferedAmount);};
   channel.addEventListener('message',event=>{if(typeof event.data!=='string')observed.received+=event.data.byteLength;});
  }
+ function watchPeer(pc){
+  let index=observed.pcs.indexOf(pc);if(index>=0)return index;
+  index=observed.pcs.push(pc)-1;record('pc-created',index);
+  for(const event of ['connectionstatechange','iceconnectionstatechange','signalingstatechange','icegatheringstatechange'])pc.addEventListener(event,()=>record('pc-'+event,index));
+  pc.addEventListener('datachannel',event=>watch(event.channel,index));return index;
+ }
+ // Port prepares ICE while its native surface opens, before this fixture can
+ // attach. Observe those same genuine objects when they create the host channel
+ // or apply the remote offer; never replace the peer or change SDP/ICE inputs.
+ const createDataChannel=Original.prototype.createDataChannel,setRemoteDescription=Original.prototype.setRemoteDescription;
+ Original.prototype.createDataChannel=function(...args){const index=watchPeer(this),channel=createDataChannel.apply(this,args);watch(channel,index);return channel;};
+ Original.prototype.setRemoteDescription=function(...args){watchPeer(this);return setRemoteDescription.apply(this,args);};
  globalThis.RTCPeerConnection=class extends Original{
-  constructor(...args){
-   super(...args);const index=observed.pcs.push(this)-1;record('pc-created',index);
-   for(const event of ['connectionstatechange','iceconnectionstatechange','signalingstatechange','icegatheringstatechange'])this.addEventListener(event,()=>record('pc-'+event,index));
-   this.addEventListener('datachannel',event=>watch(event.channel,index));
-  }
-  createDataChannel(...args){const channel=super.createDataChannel(...args);watch(channel,observed.pcs.indexOf(this));return channel;}
+  constructor(...args){super(...args);watchPeer(this);}
  };
  setInterval(async()=>{
   for(const [index,pc]of observed.pcs.entries())try{const pair=MouseFlashTransfer.directCandidatePair(await pc.getStats());if(pair)observed.pairs[index]=pair;}catch{}

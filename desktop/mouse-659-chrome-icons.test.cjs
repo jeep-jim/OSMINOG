@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const vm=require('node:vm'),createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const root=path.join(__dirname,'mouse'),icons=require('./mouse/chrome-icons.js'),manifest=JSON.parse(fs.readFileSync(path.join(root,'icons/mingcute-sources.json'),'utf8'));
 const hash=(value,type='sha256')=>crypto.createHash(type).update(value).digest('hex');
 test('desktop SVG geometry is the exact pinned MingCute source with its license',()=>{
@@ -18,4 +19,23 @@ test('Flash, Port, theme and add-window use the same path data as Android',()=>{
   assert.deepEqual([...icons.paths[name].matchAll(/\bd="([^"]+)"/g)].map(m=>m[1]),[...android.matchAll(/android:pathData="([^"]+)"/g)].map(m=>m[1]),name);
  }
  assert.notEqual(icons.paths.expand,icons.paths.restore);assert.match(icons.svg('restore'),/data-mingcute="restore"/);
+});
+test('Library decoration reuses its existing glyph SVG and stays idempotent',()=>{
+ const document=createDOM(),names={history:'history',searches:'search',bookmarks:'bookmark',downloads:'download',captures:'camera'};
+ document.body.innerHTML=Object.keys(names).map(name=>'<button data-library="'+name+'"><span class="library-glyph" data-tone="owned"><svg><path d="M0 0"/></svg></span></button>').join('');
+ document.getElementById=id=>document.querySelector('#'+id);
+ // This small fixture implements only the two scoped child selectors used by
+ // the decorator. The shipped Chromium gate checks the actual browser DOM.
+ for(const button of document.querySelectorAll('[data-library]')){
+  const original=button.querySelector.bind(button);button.querySelector=selector=>selector===':scope>svg'?button.children.find(node=>node.tagName==='SVG')||null:selector===':scope>.library-glyph>svg'?button.children.find(node=>node.className==='library-glyph')?.children.find(node=>node.tagName==='SVG')||null:original(selector);
+ }
+ const wrappers=document.querySelectorAll('.library-glyph'),originals=wrappers.map(node=>node.querySelector('svg'));
+ const context=vm.createContext({document,MouseNative:{platform:'darwin'},MouseChromeIcons:icons,MutationObserver:class{observe(){}},queueMicrotask});
+ vm.runInContext(fs.readFileSync(path.join(root,'chrome-icons-ui.js'),'utf8'),context);
+ for(let i=0;i<3;i++)context.MouseChromeIconsUI.apply();
+ const buttons=document.querySelectorAll('[data-library]');
+ for(const [index,button]of buttons.entries()){
+  assert.equal(button.querySelectorAll('svg').length,1);assert.equal(button.querySelector('.library-glyph'),wrappers[index]);assert.equal(button.querySelector('svg'),originals[index]);
+  assert.equal(originals[index].dataset.mingcute,names[button.dataset.library]);assert.equal(originals[index].style.fill,'currentColor');assert.equal(originals[index].style.stroke,'none');
+ }
 });

@@ -201,10 +201,11 @@ async function barPresentation(page,theme){
  assert.equal(focus.visible,true);assert.equal(focus.outline,'solid');assert.equal(focus.width,'2px');assert.equal(focus.background,'rgba(0, 0, 0, 0)');
  const icons=await page.evaluate(()=>Object.fromEntries(['flash-button','port-button','history-button','temperature-button','theme-button','settings-button'].map(id=>{const button=document.getElementById(id),svg=button.querySelector('svg');return[id,{visible:button.getBoundingClientRect().width>0,name:svg.dataset.mingcute,fill:getComputedStyle(svg).fill,stroke:getComputedStyle(svg).stroke,path:svg.querySelector('path')?.getAttribute('d')}];})));
  for(const [id,name]of Object.entries({'flash-button':'flash','port-button':'port','history-button':'history','temperature-button':'temperature','theme-button':'theme','settings-button':'settings'})){assert.equal(icons[id].visible,true);assert.equal(icons[id].name,name);assert.equal(icons[id].stroke,'none');assert.ok(icons[id].path);}
+ const libraryIcons=await page.locator('#library-dialog [data-library]').evaluateAll(buttons=>buttons.map(button=>({kind:button.dataset.library,count:button.querySelectorAll('svg').length,icon:button.querySelector('.library-glyph>svg')?.dataset.mingcute})));assert.equal(libraryIcons.length,5);for(const icon of libraryIcons){assert.equal(icon.count,1);assert.ok(icon.icon);}
  const reload=await page.locator('.pane.active [data-pane-action=reload]').evaluate(button=>({icons:button.querySelectorAll('svg[data-mingcute=reload]').length,animated:!!button.querySelector('svg.mouse-reload-glyph'),legacy:!!button.querySelector('span.mouse-reload-glyph')}));assert.deepEqual(reload,{icons:1,animated:true,legacy:false});
  const beforePort=await page.evaluate(()=>integration.calls.filter(c=>c.method==='openPort').length);await page.locator('#port-button').click();assert.equal(await page.evaluate(()=>integration.calls.filter(c=>c.method==='openPort').length),beforePort+1);await page.mouse.move(5,200);
  await page.screenshot({path:path.join(output,'chrome-tools-'+theme+'.png'),scale:'css'});
- return{theme,geometry,idle,hovered,focus,icons,reload};
+ return{theme,geometry,idle,hovered,focus,icons,reload,libraryIcons};
 }
 async function quickPanelComposition(page,theme){
  // Reproduce the owner's single-tab case using the actual classic view. The
