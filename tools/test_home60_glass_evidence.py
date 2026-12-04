@@ -22,6 +22,79 @@ def system_bars(index):
                 framesBefore=index * 2, frames=index * 2 + 1, samples=1024, maxSamplePixels=1024)
 
 
+def page_backdrop(width, height, tone):
+    status = [0, 0, width, height // 20]
+    navigation = [0, height - height // 12, width, height]
+    argb, lum = (-1, 1.0) if tone == 'light' else (-16777216, 0.0)
+    points = lambda bounds: [dict(y=bounds[1] + (bounds[3] - bounds[1]) * (2 * i + 1) // 16, argb=argb) for i in range(8)]
+    return dict(statusBounds=status, navigationBounds=navigation, x=width-4,
+                topSamples=points(status), bottomSamples=points(navigation), topLuminance=lum, bottomLuminance=lum)
+
+
+def contrast_fixture_row(theme, tone, index=2, width=480, height=800):
+    backdrop = page_backdrop(width, height, tone); status = backdrop['statusBounds']; nav = backdrop['navigationBounds']
+    definitions = [
+        ('status-clock', 'com.android.systemui:id/clock', [8, 4, 80, status[3] - 4]),
+        ('status-icons', 'com.android.systemui:id/system_icons', [width - 100, 4, width - 8, status[3] - 4]),
+        ('navigation-back', 'com.android.launcher3:id/back', [width // 4 - 16, nav[1] + 8, width // 4 + 16, height - 8]),
+        ('navigation-home', 'com.android.launcher3:id/home', [width // 2 - 16, nav[1] + 8, width // 2 + 16, height - 8]),
+        ('navigation-recents', 'com.android.launcher3:id/recent_apps', [width * 3 // 4 - 16, nav[1] + 8, width * 3 // 4 + 16, height - 8]),
+    ]
+    glyphs = []
+    for role, resource, bounds in definitions:
+        area = (bounds[2] - bounds[0]) * (bounds[3] - bounds[1])
+        glyphs.append(dict(role=role, resourceId=resource, bounds=bounds, sampledPixels=area, inkPixels=16, backgroundPixels=area - 16))
+    return dict(theme=theme, pageTone=tone, pageUrl='http://127.0.0.1:12345/contrast/' + tone,
+                frameCommitted=True, pageBounds=[0, 0, width, height], screenshot=f'home60-contrast-{theme}-{tone}.png',
+                systemBars=dict(system_bars(index), statusDarkIcons=tone == 'light', navigationDarkIcons=tone == 'light',
+                                topLuminance=1.0 if tone == 'light' else 0.0, bottomLuminance=1.0 if tone == 'light' else 0.0),
+                pageBackdrop=backdrop, systemBarPixels=dict(statusBounds=status, navigationBounds=nav,
+                    backgroundArgb=-1 if tone == 'light' else -16777216, hierarchy=f'home60-contrast-{theme}-{tone}.xml', glyphs=glyphs))
+
+
+def add_contrast_fixtures(value):
+    width, height = value['themes'][0]['pageBounds'][2:]
+    value['pageContrastProof'] = [contrast_fixture_row(theme, tone, index + 2, width, height)
+                                 for index, (theme, tone) in enumerate((('light', 'dark'), ('light', 'light'), ('dark', 'dark'), ('dark', 'light')))]
+    return value
+
+
+def fixture_rgb_png(width, height, pixels):
+    def chunk(kind, payload):
+        return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', zlib.crc32(kind + payload))
+    rows = b''.join(b'\0' + pixels[y * width * 3:(y + 1) * width * 3] for y in range(height))
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)) + \
+        chunk(b'IDAT', zlib.compress(rows, 0)) + chunk(b'IEND', b'')
+
+
+def solid_fixture_png(width, height, tone):
+    rgb = bytes((255, 255, 255) if tone == 'light' else (0, 0, 0))
+    return fixture_rgb_png(width, height, rgb * (width * height))
+
+
+def controlled_fixture_pixels(row, *, missing_ink=False, opaque_plate=False):
+    """Explicit synthetic glyph rectangles, never an alleged device screenshot."""
+    width, height = row['pageBounds'][2:]
+    background = bytes((255, 255, 255) if row['pageTone'] == 'light' else (0, 0, 0))
+    ink = bytes((0, 0, 0) if row['pageTone'] == 'light' else (255, 255, 255))
+    pixels = bytearray(background * (width * height))
+    xml_nodes = []
+    for glyph in row['systemBarPixels']['glyphs']:
+        left, top, right, bottom = glyph['bounds']
+        if opaque_plate:
+            for y in range(top, bottom):
+                for x in range(left, right):
+                    offset = (y * width + x) * 3; pixels[offset:offset+3] = b'\x80\x80\x80'
+        if not missing_ink:
+            for y in range(top + 2, top + 6):
+                for x in range(left + 2, left + 6):
+                    offset = (y * width + x) * 3; pixels[offset:offset+3] = ink
+        resource = glyph['resourceId']
+        xml_nodes.append(f'<node package="{resource.split(":")[0]}" resource-id="{resource}" visible-to-user="true" bounds="[{left},{top}][{right},{bottom}]"/>')
+    xml = ('<hierarchy rotation="0">' + ''.join(xml_nodes) + '</hierarchy>').encode()
+    return fixture_rgb_png(width, height, pixels), xml
+
+
 def compositor_metadata(row):
     width, height = row['pageBounds'][2:]
     address = row['addressBounds']
@@ -43,7 +116,7 @@ def add_compositor_metadata(value):
         row['compositorProof'] = compositor_metadata(row)
         row['systemBars'] = dict(system_bars(index),statusDarkIcons=False,navigationDarkIcons=False,topLuminance=.14,bottomLuminance=.14)
     value['homeSystemBarsRestored'] = dict(theme='dark',statusDarkIcons=False,navigationDarkIcons=False,samplesBefore=12,samplesAfter=12)
-    return value
+    return add_contrast_fixtures(value)
 
 
 def synthetic_page(row, *, black_bottom=False, solid_capsule=False, sharp_capsule=False):
@@ -104,7 +177,7 @@ def favicon_proof():
                 networkBytes=len(files[native.FAVICON_FILES[0]]),networkSha256=hashlib.sha256(files[native.FAVICON_FILES[0]]).hexdigest(),
                 bitmapWidth=16,bitmapHeight=16,bitmapPixelsSha256=hashlib.sha256(files[native.FAVICON_FILES[1]]).hexdigest(),
                 bitmapMatchesNetworkIcon=True,securePage=True,redirectsFollowed=False,
-                observations=[dict(row,theme=theme,screenshot=f'home60-favicon-{theme}.png',systemBars=system_bars(index))
+                observations=[dict(row,theme=theme,screenshot=f'home60-favicon-{theme}.png',systemBars=system_bars(index),pageBackdrop=page_backdrop(480,800,'light'))
                               for index,theme in enumerate(('light','dark'))])
 
 def proof():
@@ -277,5 +350,104 @@ class GlassFailStop(unittest.TestCase):
             self.assertTrue((output/'final-window.xml').is_file())
             self.assertTrue(any(args[:2]==('adb','pull') for args in commands))
             self.assertTrue(any(args[:3]==('adb','shell','dumpsys') for args in commands))
+
+class ControlledContrastRefusals(unittest.TestCase):
+    def test_both_real_pixel_tones_in_both_app_themes_and_native_glyph_ownership(self):
+        value = proof()
+        VALIDATE(value)
+        for index, (theme, tone) in enumerate((('light', 'dark'), ('light', 'light'), ('dark', 'dark'), ('dark', 'light'))):
+            row = contrast_fixture_row(theme, tone, index + 2)
+            png, xml = controlled_fixture_pixels(row)
+            with self.subTest(theme=theme, tone=tone):
+                measured = C.verify_controlled_contrast_image(row, png, xml)
+                self.assertEqual([glyph['inkPixels'] for glyph in measured['glyphs']], [16] * 5)
+                self.assertEqual(measured['hierarchySha256'], hashlib.sha256(xml).hexdigest())
+
+    def test_https_palette_follows_actual_pixels_independently_of_app_theme(self):
+        for theme in ('light', 'dark'):
+            for tone in ('light', 'dark'):
+                value = proof()
+                target = value['httpsFaviconProof']['observations'][0 if theme == 'light' else 1]
+                target['pageBackdrop'] = page_backdrop(480, 800, tone)
+                target['systemBars'].update(statusDarkIcons=tone == 'light', navigationDarkIcons=tone == 'light',
+                                            topLuminance=1.0 if tone == 'light' else 0.0, bottomLuminance=1.0 if tone == 'light' else 0.0)
+                with self.subTest(theme=theme, tone=tone):
+                    VALIDATE(value)
+                    actual = C.verify_page_backdrop_image(target, solid_fixture_png(480, 800, tone))
+                    self.assertEqual(actual['bottomLuminance'], 1.0 if tone == 'light' else 0.0)
+                    target['systemBars']['navigationDarkIcons'] = tone != 'light'
+                    with self.assertRaises(ERROR): VALIDATE(value)
+
+    def test_every_controlled_case_requires_exact_owned_page_and_fresh_observations(self):
+        mutations = [
+            lambda p:p['pageContrastProof'].pop(),
+            lambda p:p['pageContrastProof'].reverse(),
+            lambda p:p['pageContrastProof'][0].update(pageUrl='http://example.com:12345/contrast/dark'),
+            lambda p:p['pageContrastProof'][0].update(pageUrl='http://127.0.0.1:12346/contrast/dark'),
+            lambda p:p['pageContrastProof'][0].update(frameCommitted=False),
+            lambda p:p['pageContrastProof'][0].update(pageBounds=[0,0,1080,2100]),
+            lambda p:p['pageContrastProof'][0].update(screenshot='home60-page-light.png'),
+            lambda p:p['pageContrastProof'][0]['systemBars'].update(framesBefore=0),
+            lambda p:p['pageContrastProof'][1]['systemBars'].update(frames=5),
+            lambda p:p['pageContrastProof'][0]['systemBars'].update(maxSamplePixels=1025),
+            lambda p:p['homeSystemBarsRestored'].update(samplesBefore=10,samplesAfter=10),
+        ]
+        for index, mutate in enumerate(mutations):
+            value = proof(); mutate(value)
+            with self.subTest(mutation=index), self.assertRaises(ERROR): VALIDATE(value)
+
+    def test_requested_flags_cannot_replace_visible_system_ink_or_transparent_background(self):
+        for option in ('missing_ink', 'opaque_plate'):
+            row = contrast_fixture_row('dark', 'dark'); png, xml = controlled_fixture_pixels(row, **{option: True})
+            with self.subTest(option=option), self.assertRaises(ERROR):
+                C.verify_controlled_contrast_image(row, png, xml)
+
+    def test_glyph_rectangles_must_match_unique_visible_original_native_nodes(self):
+        row = contrast_fixture_row('light', 'light'); png, xml = controlled_fixture_pixels(row)
+        variants = [
+            xml.replace(b'visible-to-user="true"', b'visible-to-user="false"', 1),
+            xml.replace(b'package="com.android.systemui"', b'package="black.mouse.home"', 1),
+            xml.replace(b'bounds="[8,4]', b'bounds="[9,4]', 1),
+            xml.replace(b'com.android.systemui:id/clock', b'black.mouse.home:id/clock', 1),
+            xml.replace(b'</hierarchy>', xml[xml.index(b'<node'):xml.index(b'/>')+2] + b'</hierarchy>'),
+            b'<!DOCTYPE hierarchy><hierarchy/>',
+            b' ' * (256 * 1024 + 1),
+        ]
+        for index, changed in enumerate(variants):
+            with self.subTest(mutation=index), self.assertRaises(ERROR):
+                C.verify_controlled_contrast_image(row, png, changed)
+
+    def test_declared_counts_and_backdrop_samples_are_independently_recomputed(self):
+        row = contrast_fixture_row('light', 'light'); png, xml = controlled_fixture_pixels(row)
+        changes = [
+            lambda r:r['systemBarPixels']['glyphs'][0].update(inkPixels=17),
+            lambda r:r['systemBarPixels']['glyphs'][0].update(backgroundPixels=r['systemBarPixels']['glyphs'][0]['backgroundPixels']-1),
+            lambda r:r['systemBarPixels']['glyphs'][0].update(bounds=[0,0,100,100]),
+            lambda r:r['systemBarPixels']['glyphs'][0].update(sampledPixels=True),
+            lambda r:r['systemBarPixels'].update(hierarchy='unrelated.xml'),
+            lambda r:r['pageBackdrop'].update(x=470),
+            lambda r:r['pageBackdrop']['topSamples'][0].update(y=1),
+            lambda r:r['pageBackdrop'].update(topLuminance=float('nan')),
+        ]
+        for index, mutate in enumerate(changes):
+            changed = copy.deepcopy(row); mutate(changed)
+            with self.subTest(mutation=index), self.assertRaises(ERROR):
+                C.verify_controlled_contrast_image(changed, png, xml)
+        changed = copy.deepcopy(row)
+        changed['pageBackdrop']['topSamples'][0]['argb'] = -2
+        with self.assertRaises(ERROR): C.verify_controlled_contrast_image(changed, png, xml)
+
+    def test_dark_google_rgb_uses_linear_srgb_median_and_per_edge_contrast(self):
+        self.assertAlmostEqual(C.contrast_luminance((28,27,34)), .011462354939643739, places=12)
+        row = contrast_fixture_row('dark', 'light')
+        row['pageBackdrop']['bottomSamples'] = page_backdrop(480,800,'dark')['bottomSamples']
+        row['pageBackdrop']['bottomLuminance'] = 0.0
+        expected = C.validate_page_backdrop(row)
+        self.assertEqual(expected, (True, False))
+        bars = dict(row['systemBars'], navigationDarkIcons=False, bottomLuminance=0.0)
+        C.validate_system_bar_observation(bars, 0, expected_dark=expected)
+        bars['navigationDarkIcons'] = True
+        with self.assertRaises(ERROR): C.validate_system_bar_observation(bars, 0, expected_dark=expected)
+
 
 if __name__ == '__main__': unittest.main()

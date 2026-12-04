@@ -328,11 +328,14 @@ def validate_compositor_metadata(row):
 
 
 def validate_system_bar_observation(value, previous_frames, expected_dark=True):
-    _glass_need(type(value) is dict and value.get('statusDarkIcons') is expected_dark
-                and value.get('navigationDarkIcons') is expected_dark,
+    expected = (expected_dark, expected_dark) if type(expected_dark) is bool else expected_dark
+    _glass_need(type(expected) is tuple and len(expected) == 2 and all(type(flag) is bool for flag in expected),
+                'Each actual system edge needs an explicit measured contrast expectation')
+    _glass_need(type(value) is dict and value.get('statusDarkIcons') is expected[0]
+                and value.get('navigationDarkIcons') is expected[1],
                 'Actual system icon contrast must follow the observed website rather than the app theme')
-    _glass_need(all(compositor_number(value.get(key)) and (.6 < value[key] <= 1 if expected_dark else 0 <= value[key] < .16)
-                    for key in ('topLuminance', 'bottomLuminance')),
+    _glass_need(all(compositor_number(value.get(key)) and (.6 < value[key] <= 1 if dark else 0 <= value[key] < .16)
+                    for key, dark in zip(('topLuminance', 'bottomLuminance'), expected)),
                 'Both actual website edges must independently prove their expected underlay')
     _glass_need(type(value.get('framesBefore')) is int and value['framesBefore'] >= previous_frames
                 and type(value.get('frames')) is int and value['frames'] > value['framesBefore'],
@@ -486,6 +489,193 @@ def decode_compositor_png(raw):
         data = bytes(rgba)
     return {'width': width, 'height': height, 'channels': channels, 'data': data}
 
+def contrast_luminance(rgb):
+    def channel(value):
+        value = value / 255
+        return value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
+    return sum(weight * channel(value) for weight, value in zip((.2126, .7152, .0722), rgb))
+
+
+def contrast_argb_rgb(value):
+    _glass_need(type(value) is int and -(2**31) <= value < 2**31 and (value & 0xff000000) == 0xff000000,
+                'Actual opaque signed ARGB system-bar samples required')
+    return (value >> 16 & 255, value >> 8 & 255, value & 255)
+
+
+def contrast_median(values):
+    values = sorted(values)
+    return (values[3] + values[4]) / 2
+
+
+def contrast_dark_icons(luminance):
+    _glass_need(compositor_number(luminance) and (0 <= luminance < .16 or .6 < luminance <= 1),
+                'The actual page edge must clearly establish a dark or bright background')
+    return luminance > .6
+
+
+def contrast_bar_bounds(row):
+    page = compositor_rectangle(row.get('pageBounds'))
+    width, height = page[2:]
+    _glass_need(page[:2] == [0, 0] and 300 <= width <= 8192 and 600 <= height <= 8192,
+                'System-bar evidence must belong to the actual full bounded page')
+    value = row.get('pageBackdrop')
+    _glass_need(type(value) is dict, 'Actual final-page background samples required')
+    status = compositor_rectangle(value.get('statusBounds'))
+    navigation = compositor_rectangle(value.get('navigationBounds'))
+    _glass_need(status[0] == navigation[0] == 0 and status[2] == navigation[2] == width
+                and status[1] == 0 and 8 <= status[3] <= height // 4
+                and navigation[3] == height and height * 3 // 4 <= navigation[1] <= height - 8,
+                'Observed status and navigation strips must own the top and bottom window edges')
+    return page, status, navigation
+
+
+def validate_page_backdrop(row):
+    page, status, navigation = contrast_bar_bounds(row)
+    value = row['pageBackdrop']
+    _glass_need(type(value.get('x')) is int and value['x'] == page[2] - 4,
+                'Use the fixed unobstructed actual right-edge sample column')
+    expected = []
+    for samples_key, luminance_key, bounds in (('topSamples', 'topLuminance', status),
+                                               ('bottomSamples', 'bottomLuminance', navigation)):
+        samples = value.get(samples_key)
+        ys = [bounds[1] + (bounds[3] - bounds[1]) * (2 * index + 1) // 16 for index in range(8)]
+        _glass_need(type(samples) is list and len(samples) == 8
+                    and all(type(sample) is dict and type(sample.get('y')) is int for sample in samples)
+                    and [sample['y'] for sample in samples] == ys,
+                    'Exactly eight canonical samples inside each actual system strip required')
+        median = contrast_median([contrast_luminance(contrast_argb_rgb(sample.get('argb'))) for sample in samples])
+        _glass_need(compositor_number(value.get(luminance_key))
+                    and abs(value[luminance_key] - median) <= 1e-8,
+                    'Declared page-edge luminance must match its actual ARGB samples')
+        expected.append(contrast_dark_icons(median))
+    return tuple(expected)
+
+
+def measure_page_backdrop(row, image):
+    validate_page_backdrop(row)
+    _glass_need(row['pageBounds'] == [0, 0, image['width'], image['height']],
+                'The page backdrop must be measured in its exact full compositor PNG')
+    value = row['pageBackdrop']
+    measured = {'statusBounds': value['statusBounds'], 'navigationBounds': value['navigationBounds'], 'x': value['x']}
+    for samples_key, luminance_key in (('topSamples', 'topLuminance'), ('bottomSamples', 'bottomLuminance')):
+        samples = [{'y': sample['y'], 'argb': compositor_argb(compositor_rgb(image, value['x'], sample['y']))}
+                   for sample in value[samples_key]]
+        _glass_need(samples == value[samples_key], 'Reported page-edge ARGB differs from the actual final PNG')
+        measured[samples_key] = samples
+        measured[luminance_key] = contrast_median([contrast_luminance(contrast_argb_rgb(sample['argb'])) for sample in samples])
+    return measured
+
+
+def verify_page_backdrop_image(row, raw):
+    return measure_page_backdrop(row, decode_compositor_png(raw))
+
+
+CONTRAST_GLYPHS = (
+    ('status-clock', 'com.android.systemui:id/clock', 'statusBounds'),
+    ('status-icons', 'com.android.systemui:id/system_icons', 'statusBounds'),
+    ('navigation-back', 'com.android.launcher3:id/back', 'navigationBounds'),
+    ('navigation-home', 'com.android.launcher3:id/home', 'navigationBounds'),
+    ('navigation-recents', 'com.android.launcher3:id/recent_apps', 'navigationBounds'),
+)
+
+
+def validate_system_glyph_metadata(row):
+    page, status, navigation = contrast_bar_bounds(row)
+    value = row.get('systemBarPixels')
+    stem = 'home60-contrast-' + row['theme'] + '-' + row['pageTone']
+    _glass_need(type(value) is dict and value.get('statusBounds') == status and value.get('navigationBounds') == navigation
+                and type(value.get('backgroundArgb')) is int
+                and value['backgroundArgb'] == (-1 if row['pageTone'] == 'light' else -16777216)
+                and value.get('hierarchy') == stem + '.xml',
+                'Actual system-glyph measurements must use the owned page tone, strips and paired hierarchy')
+    glyphs = value.get('glyphs')
+    _glass_need(type(glyphs) is list and all(type(glyph) is dict for glyph in glyphs) and [glyph.get('role') for glyph in glyphs] == [item[0] for item in CONTRAST_GLYPHS],
+                'All actual status and three-button navigation glyphs must be measured')
+    for glyph, (role, resource, group) in zip(glyphs, CONTRAST_GLYPHS):
+        _glass_need(glyph.get('resourceId') == resource, 'System glyph must have its actual native resource identity')
+        bounds = compositor_rectangle(glyph.get('bounds')); strip = value[group]
+        _glass_need(strip[0] <= bounds[0] < bounds[2] <= strip[2]
+                    and strip[1] <= bounds[1] < bounds[3] <= strip[3],
+                    'The actual glyph must lie inside its observed system strip')
+        area = (bounds[2] - bounds[0]) * (bounds[3] - bounds[1])
+        sampled, ink, background = (glyph.get(key) for key in ('sampledPixels', 'inkPixels', 'backgroundPixels'))
+        _glass_need(all(type(n) is int for n in (sampled, ink, background)) and 16 <= area <= 1024 * 1024
+                    and sampled == area and 16 <= ink <= sampled and background * 2 > sampled
+                    and ink + background <= sampled,
+                    'Every glyph requires visible contrasting ink and majority transparent page background')
+
+
+def validate_controlled_contrast(proof):
+    rows = proof.get('pageContrastProof')
+    expected = [('light', 'dark'), ('light', 'light'), ('dark', 'dark'), ('dark', 'light')]
+    _glass_need(type(rows) is list and all(type(row) is dict for row in rows) and [(row.get('theme'), row.get('pageTone')) for row in rows] == expected,
+                'Both controlled page tones must be proven in both app themes, ending on white in dark Home theme')
+    reference = urllib.parse.urlsplit(proof['themes'][0]['pageUrl'])
+    previous = proof['httpsFaviconProof']['observations'][-1]['systemBars']['frames']
+    for row in rows:
+        stem = 'home60-contrast-' + row['theme'] + '-' + row['pageTone']
+        _glass_need(row.get('frameCommitted') is True and row.get('screenshot') == stem + '.png'
+                    and type(row.get('pageUrl')) is str, 'Each controlled page needs its own committed native PNG')
+        url = urllib.parse.urlsplit(row['pageUrl'])
+        _glass_need(url.scheme == reference.scheme == 'http' and url.hostname == reference.hostname == '127.0.0.1'
+                    and url.port == reference.port and url.port is not None and 0 < url.port <= 65535
+                    and url.path == '/contrast/' + row['pageTone'] and not url.query and not url.fragment
+                    and url.username is None and url.password is None,
+                    'Contrast pages must use the same actual owned loopback fixture')
+        _glass_need(row.get('pageBounds') == proof['themes'][0]['pageBounds'],
+                    'Controlled contrast cannot replace the full-page viewport with a cropped capture')
+        expected_icons = validate_page_backdrop(row)
+        _glass_need(expected_icons == (row['pageTone'] == 'light',) * 2,
+                    'The final PNG page edges must establish the exact controlled black or white page')
+        color = (255, 255, 255) if row['pageTone'] == 'light' else (0, 0, 0)
+        _glass_need(all(max(abs(channel - target) for channel, target in zip(contrast_argb_rgb(sample['argb']), color)) <= 16
+                        for key in ('topSamples', 'bottomSamples') for sample in row['pageBackdrop'][key]),
+                    'The explicit controlled page must continue through every sampled system-edge pixel')
+        previous = validate_system_bar_observation(row.get('systemBars'), previous, expected_dark=expected_icons)
+        validate_system_glyph_metadata(row)
+    return previous
+
+
+def verify_controlled_contrast_image(row, raw, hierarchy):
+    validate_system_glyph_metadata(row)
+    image = decode_compositor_png(raw)
+    backdrop = measure_page_backdrop(row, image)
+    _glass_need(type(hierarchy) is bytes and 0 < len(hierarchy) <= 256 * 1024
+                and b'<!DOCTYPE' not in hierarchy.upper() and b'<!ENTITY' not in hierarchy.upper(),
+                'A bounded actual native hierarchy without external/entity declarations is required')
+    xml = ET.fromstring(hierarchy)
+    nodes = list(xml.iter('node'))
+    _glass_need(xml.tag == 'hierarchy' and 0 < len(nodes) <= 4096, 'Actual bounded UiDevice system hierarchy required')
+    background = contrast_argb_rgb(row['systemBarPixels']['backgroundArgb'])
+    expected_dark = row['pageTone'] == 'light'
+    counts, luminances = [], {}
+    for glyph, (_, resource, _) in zip(row['systemBarPixels']['glyphs'], CONTRAST_GLYPHS):
+        selected = [node for node in nodes if node.get('resource-id') == resource and node.get('visible-to-user') == 'true']
+        _glass_need(len(selected) == 1 and selected[0].get('package') == resource.split(':', 1)[0],
+                    'Each measured glyph must identify one actual native hierarchy node')
+        text = selected[0].get('bounds', '')
+        match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', text)
+        _glass_need(match is not None and list(map(int, match.groups())) == glyph['bounds'],
+                    'Glyph pixel rectangle must exactly match its actual native hierarchy bounds')
+        left, top, right, bottom = glyph['bounds']; ink = underlay = 0
+        for y in range(top, bottom):
+            for x in range(left, right):
+                rgb = compositor_rgb(image, x, y)
+                if rgb not in luminances:
+                    luminances[rgb] = contrast_luminance(rgb)
+                lum = luminances[rgb]
+                ink += lum < .16 if expected_dark else lum > .6
+                underlay += max(abs(rgb[index] - background[index]) for index in range(3)) <= 16
+        measured = {'role': glyph['role'], 'resourceId': resource, 'bounds': glyph['bounds'],
+                    'sampledPixels': (right - left) * (bottom - top), 'inkPixels': ink, 'backgroundPixels': underlay}
+        _glass_need(all(measured[key] == glyph[key] for key in ('sampledPixels', 'inkPixels', 'backgroundPixels')),
+                    'Reported system-glyph counts differ from the actual final PNG')
+        _glass_need(ink >= 16 and underlay * 2 > measured['sampledPixels'],
+                    'Actual system glyph contrast or transparent page continuation is missing')
+        counts.append(measured)
+    return {'pageBackdrop': backdrop, 'glyphs': counts, 'hierarchySha256': hashlib.sha256(hierarchy).hexdigest()}
+
+
 def verify_https_favicon_proof(proof):
     value = proof.get('httpsFaviconProof')
     require_glass(type(value) is dict and value.get('pageUrl') == value.get('currentUrl') == HTTPS_PAGE
@@ -508,7 +698,8 @@ def verify_https_favicon_proof(proof):
          'Real favicon pixels must be visible in both themes')
     previous_system_frames = 0
     for row in observations:
-        previous_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_system_frames)
+        observed_edges = validate_page_backdrop(row)
+        previous_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_system_frames, expected_dark=observed_edges)
         require_glass(row.get('currentUrl') == HTTPS_PAGE and row.get('securePage') is True and row.get('frameCommitted') is True
              and row.get('screenshot') == 'home60-favicon-' + row['theme'] + '.png',
              'The native favicon observation must belong to the actual secure page')
@@ -579,10 +770,11 @@ def verify_glass_proof(proof):
         assert math.isfinite(source) and math.isfinite(blurred) and source > 2 and 0 <= blurred < source * .35
     assert all(proof.get(key) is True for key in ('passwordEyeVerified', 'passwordMaskedOnBackground',
         'passwordWindowSecure', 'passwordDialogSecure', 'searchCatalogVerified', 'portComponentsAbsent'))
+    matrix_frames = validate_controlled_contrast(proof)
     restored = proof.get('homeSystemBarsRestored')
     _glass_need(type(restored) is dict and restored.get('theme') == 'dark'
                 and restored.get('statusDarkIcons') is False and restored.get('navigationDarkIcons') is False
-                and type(restored.get('samplesBefore')) is int and restored['samplesBefore'] > 0
+                and type(restored.get('samplesBefore')) is int and restored['samplesBefore'] > 0 and restored['samplesBefore'] >= matrix_frames
                 and type(restored.get('samplesAfter')) is int and restored['samplesAfter'] == restored['samplesBefore'],
                 'Returning from the white page to dark Home must stop page sampling and restore native icon contrast')
     flags = proof.get('passwordDialogFlags')
@@ -723,12 +915,27 @@ def main():
                 if surface == 'page':
                     theme_proof = next(row for row in proof['themes'] if row['theme'] == theme)
                     record['compositor'] = verify_compositor_image(theme_proof, data)
+                elif surface == 'favicon':
+                    record['pageBackdrop'] = verify_page_backdrop_image(observation, data)
                 captured.append(record)
+        hierarchy_files = []
+        for observation in proof['pageContrastProof']:
+            name = observation['screenshot']; hierarchy_name = observation['systemBarPixels']['hierarchy']
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
+            hierarchy = subprocess.check_output(['adb', 'exec-out', 'cat', base + hierarchy_name], timeout=30)
+            assert len(data) > 2048
+            measured = verify_controlled_contrast_image(observation, data, hierarchy)
+            (args.output / name).write_bytes(data); (args.output / hierarchy_name).write_bytes(hierarchy)
+            width, height = struct.unpack('>II', data[16:24])
+            captured.append({'file': name, 'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data),
+                             'width': width, 'height': height, 'contrast': measured})
+            hierarchy_files.append({'file': hierarchy_name, 'size': len(hierarchy), 'sha256': hashlib.sha256(hierarchy).hexdigest()})
         def read_favicon(name):
             data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
             (args.output / name).write_bytes(data)
             return data
         receipt['faviconEvidenceFiles'] = verify_favicon_files(proof, read_favicon)
+        receipt['contrastHierarchyFiles'] = hierarchy_files
         receipt['glassScreenshots'] = captured
         receipt['glassEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
         receipt['glassPageNativeVerified'] = True
