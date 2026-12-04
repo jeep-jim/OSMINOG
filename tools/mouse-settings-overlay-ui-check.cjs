@@ -6,10 +6,10 @@ const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTI
 const root=path.resolve(__dirname,'../desktop/mouse'),output=path.resolve(process.env.MOUSE_SETTINGS_UI_OUTPUT||'mouse-settings-overlay-ui-evidence');
 const {nativePanelGeometry}=require(path.join(root,'settings-overlay.js'));
 const old=fs.readFileSync(path.join(__dirname,'mouse-port-ui-check.cjs'),'utf8'),begin=old.indexOf('const integrationScript = String.raw`'),end=old.indexOf('\n`;',begin)+3;assert.ok(begin>=0&&end>begin);const base=vm.runInNewContext(old.slice(begin,end)+'\nintegrationScript');
-const fixture=base.replace("window.integration = {calls, layouts, streams, mediaRequests, browserState};", "window.integration = {calls, layouts, streams, mediaRequests, browserState, emit};")+String.raw`
+const fixture=base.replace("window.integration = {calls, layouts, streams, mediaRequests, browserState};", "window.integration = {calls, layouts, streams, mediaRequests, browserState, emit};").replace("if (typeof key === 'string' && /^on[A-Z]/.test(key))", "if (['port','onPort','onPortVideo','openPort','homeShare','onHomeShare'].includes(key)) return undefined; if (typeof key === 'string' && /^on[A-Z]/.test(key))")+String.raw`
 (() => {const native=MouseNative,read=native.browser,init=native.init;const tabs=[{id:'owned-a',url:'https://owned-a.invalid/',title:'Owned A',lane:'main'},{id:'owned-b',url:'https://owned-b.invalid/',title:'Owned B',lane:'main'},{id:'owned-ai',url:'https://chat.deepseek.com/',title:'Owned AI fixture',lane:'side'}].map(x=>({...x,internal:false,loading:false,back:false,forward:false}));
  // Retired bridges are absent, as in the shipped60 preload. The real shell must boot without them.
- delete native.homeShare;delete native.onHomeShare;delete native.openPort;
+ delete native.homeShare;delete native.onHomeShare;delete native.openPort;delete native.port;
  native.theme=async(theme,flags={top:false,bottom:false})=>{integration.calls.push({method:'theme',theme,flags});return{theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?'under-window':null};};
  native.onMaterial=()=>()=>{};
  native.connectionInbox=async action=>{integration.calls.push({method:'connectionInbox',action});return{available:false,incoming:[],policy:null,error:''};};native.onConnectionRequests=()=>()=>{};

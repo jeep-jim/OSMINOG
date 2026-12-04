@@ -238,6 +238,7 @@ def verify_glass_proof(proof):
     assert proof.get('schema') == 'mouse-home60-glass/v1'
     assert proof.get('fixture') is True and proof.get('physicalPhoneVerified') is False and proof.get('passed') is True
     assert [row.get('theme') for row in proof.get('themes', [])] == ['light', 'dark']
+    previous_frames = 0
     for row in proof['themes']:
         assert all(row.get(key) is True for key in ('pageEdgeToEdge', 'systemBarsTransparent', 'homeMenuHidden',
             'tvPageControlsAbsent', 'addressFaviconVisible', 'roomCountMatches', 'drawerOpensUpward', 'blurPixelsVerified'))
@@ -252,12 +253,17 @@ def verify_glass_proof(proof):
         assert 0 < row['roomWindows'] < row['accountWindows']
         for key in ('frames', 'samplePixels', 'maxSamplePixels'):
             assert type(row[key]) is int and row[key] > 0
+        assert type(row.get('framesBeforeTheme')) is int and row['framesBeforeTheme'] >= previous_frames
+        assert row['frames'] > row['framesBeforeTheme']
+        previous_frames = row['frames']
         assert row['samplePixels'] <= row['maxSamplePixels'] <= 384 * 192
         source, blurred = row['sourceRoughness'], row['blurredRoughness']
         assert type(source) in (int, float) and type(blurred) in (int, float)
         assert math.isfinite(source) and math.isfinite(blurred) and source > 2 and 0 <= blurred < source * .35
     assert all(proof.get(key) is True for key in ('passwordEyeVerified', 'passwordMaskedOnBackground',
-        'passwordWindowSecure', 'searchCatalogVerified', 'portComponentsAbsent'))
+        'passwordWindowSecure', 'passwordDialogSecure', 'searchCatalogVerified', 'portComponentsAbsent'))
+    flags = proof.get('passwordDialogFlags')
+    assert type(flags) is int and -(2**31) <= flags < 2**31 and flags & 8192 == 8192
     assert type(proof.get('searchProviderCount')) is int and proof['searchProviderCount'] == 12
 
 

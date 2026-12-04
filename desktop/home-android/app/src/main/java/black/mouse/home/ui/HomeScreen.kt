@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -142,6 +143,9 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
               key(chosen == HomePanel.AVATARS) {
                 ModalBottomSheet(onDismissRequest = { closePanel() },
                     modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("home_sheet_surface"),
+                    properties = ModalBottomSheetProperties(securePolicy =
+                        if (state.privateMode || chosen == HomePanel.ACCOUNT || chosen == HomePanel.PASSWORDS)
+                            SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit),
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
                         confirmValueChange = { it != SheetValue.Hidden || panel != HomePanel.AVATARS || !avatarSaving }),
                     sheetMaxWidth = Dp.Unspecified,

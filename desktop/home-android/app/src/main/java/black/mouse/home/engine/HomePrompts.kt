@@ -99,7 +99,7 @@ class HomePrompts(
                 complete(prompt, out) { if (active(session)) prompt.confirm(leaves[index].id) else prompt.dismiss() }; d.dismiss()
             }
         }
-        black.mouse.home.ui.showGlassDialog(activity, dialog); return out
+        black.mouse.home.ui.showGlassDialog(activity, dialog.create()); return out
     }
     override fun onDateTimePrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.DateTimePrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
         result(session, prompt)?.let { return it }

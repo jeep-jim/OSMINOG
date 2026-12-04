@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
 import android.view.WindowManager
+import android.view.inspector.WindowInspector
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -90,9 +91,10 @@ class HomeGlassNativeTest {
             assertTrue(onMain { activity.home.windows.size > expected })
             val themes = JSONArray()
             for (theme in listOf("light", "dark")) {
+                val framesBeforeTheme = onMain { GlassDiagnostics.frames }
                 onMain { activity.home.chooseTheme(theme) }
                 eventually("The real bottom page pixels must be blurred") {
-                    onMain { GlassDiagnostics.frames > 0 && GlassDiagnostics.sourceRoughness > 2 &&
+                    onMain { GlassDiagnostics.frames > framesBeforeTheme && GlassDiagnostics.sourceRoughness > 2 &&
                         GlassDiagnostics.blurredRoughness < GlassDiagnostics.sourceRoughness * .35 }
                 }
                 assertFalse("A page has no permanent Home header", device.hasObject(By.res("home_toolbar")))
@@ -115,7 +117,8 @@ class HomeGlassNativeTest {
                 assertTrue(device.takeScreenshot(File(evidence, "home60-page-$theme.png")))
                 val observation = onMain { JSONObject().put("sourceRoughness", GlassDiagnostics.sourceRoughness)
                     .put("blurredRoughness", GlassDiagnostics.blurredRoughness).put("samplePixels", GlassDiagnostics.lastBlurredPixels)
-                    .put("maxSamplePixels", GlassDiagnostics.maxSamplePixels).put("frames", GlassDiagnostics.frames) }
+                    .put("maxSamplePixels", GlassDiagnostics.maxSamplePixels).put("frames", GlassDiagnostics.frames)
+                    .put("framesBeforeTheme", framesBeforeTheme) }
                 click("home_windows")
                 val sheet = node("home_sheet").visibleBounds
                 assertNotNull(node("home_toolbar")); assertTrue(sheet.top < bar.top && sheet.bottom > bar.top)
@@ -156,6 +159,17 @@ class HomeGlassNativeTest {
             assertTrue("A backgrounded password must be masked again", device.wait(Until.hasObject(By.desc("Show password")), 15000))
             onMain { assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0) }
             facts.put("passwordEyeVerified", true).put("passwordMaskedOnBackground", true).put("passwordWindowSecure", true)
+            val dialogFlags = onMain {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    val dialog = WindowInspector.getGlobalWindowViews().singleOrNull {
+                        it !== activity.window.decorView && it.isShown && it.hasWindowFocus()
+                    } ?: error("The account must occupy its own focused dialog window")
+                    (dialog.layoutParams as? WindowManager.LayoutParams)?.flags
+                        ?: error("The actual account dialog window attributes are unavailable")
+                } else error("This installed glass gate requires public window inspection")
+            }
+            assertTrue("The password dialog itself must prevent capture", dialogFlags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+            facts.put("passwordDialogSecure", true).put("passwordDialogFlags", dialogFlags)
             // No screenshot of the account field, even with a synthetic password.
             device.pressBack(); device.pressBack()
             @Suppress("DEPRECATION")
