@@ -73,3 +73,16 @@ then readback of public download bytes and feeds. Until those steps complete,
 publication and physical-device acceptance remain unconfirmed.
 
 `physicalPhoneVerified=false`, `physicalTVVerified=false`, `physicalBluetoothVerified=false`.
+
+## Additional desktop UI decision, same release
+
+The owner supplied screenshots and requested macOS-style window controls, distinct
+expand and restore arrows, and correction of temperature/theme, text and language
+panels in the single-tab layout. A quick panel must float above unchanged page
+bounds, without the full-width empty strip shown in the screenshot, and close
+when clicking or tapping the free area outside it. These changes are in scope
+for the same59 candidate; native installed verification is required before release.
+
+All four source workflows now share change triggers. A desktop-only fix must
+produce new phone and TV builds too, so cross-device and publication evidence
+can refer to one exact accepted source rather than mixing revisions.

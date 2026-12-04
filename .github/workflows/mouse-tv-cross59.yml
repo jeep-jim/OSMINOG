@@ -4,8 +4,10 @@ on:
     branches: [mouse/tv59-remote-desktop-off]
     paths:
       - desktop/**
-      - tools/mouse659-tv-cross*.py
-      - .github/workflows/mouse-tv-cross59.yml
+      - tools/**
+      - infra/mouse-services/**
+      - services/mouse-identity/**
+      - .github/workflows/mouse-*59.yml
   workflow_dispatch:
     inputs:
       source_sha:

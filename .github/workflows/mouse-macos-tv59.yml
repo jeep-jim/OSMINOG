@@ -7,7 +7,7 @@ name: Mouse59 Mac without Port and native update candidate
     - tools/**
     - infra/mouse-services/**
     - services/mouse-identity/**
-    - .github/workflows/mouse-macos-tv59.yml
+    - .github/workflows/mouse-*59.yml
   workflow_dispatch: null
 permissions:
   contents: read

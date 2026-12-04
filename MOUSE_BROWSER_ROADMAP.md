@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-04.12.2026 KRAT. **Десктоп: полностью убрать Порт, включая ТВ-пульт. Android: подключение к ТВ, тачпад, аэромышь, отправка фильма/ссылки и быстрый возврат в браузер.** Просмотр после блокировки телефона обеспечивается самостоятельным воспроизведением на ТВ; MediaProjection не используется. [Текущее уточнение и проверка](docs/desktop/2026-12-04-mouse59-tv-controls.md). Windows/Linux/iOS вне выпуска.
+04.12.2026 KRAT. **Mac: убрать Порт; кнопки macOS и разные стрелки раскрытия/возврата; панели температуры/текста/языка без полосы, закрытие снаружи. Android: ТВ, тачпад/аэромышь, отправка ссылки и возврат в браузер.** ТВ играет само при блокировке телефона, без MediaProjection. [Текущее уточнение и проверка](docs/desktop/2026-12-04-mouse59-tv-controls.md). Windows/Linux/iOS вне выпуска.
 
 ## Постоянные решения
 
@@ -16,7 +16,7 @@
 
 Предыдущие проверки source59: Android47138006097, Mac47138006085/a2, TV47138006087 SUCCESS; cross47138006110 FAIL, отдельный исправленный harness47142235977 SUCCESS. Signed Android prep47143161181 SUCCESS; actual58→59 сохранение данных проверено. Publish47143161225: только preflight, публикация/сайт SKIPPED. Это не релиз59. Текущие изменения требуют новых проверок и новых exact pins.
 
-До публикации: installed phone/TV/Mac, actual58→59 и TV1→1.0.1, два приложения с phone-screen-off, прежние signers, immutable hashes и public bytes. **Mac первым, затем те же проверенные Android bytes и TV.** AVD не физическая приёмка; `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`. История — [задача59](docs/desktop/2026-12-03-mouse59-tv-only-port.md).
+До публикации: installed phone/TV/Mac, actual58→59 и TV1→1.0.1, два приложения с phone-screen-off, прежние signers, immutable hashes и public bytes. **Mac первым, затем TV и те же проверенные Android bytes.** AVD не физическая приёмка; `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`. История — [задача59](docs/desktop/2026-12-03-mouse59-tv-only-port.md).
 
 ## TV-платформы
 
