@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 import hashlib
 import http.server
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import platform
@@ -32,6 +33,7 @@ PACKAGE = 'Mouse-Browser-6.0.59-mac-arm64.dmg'
 OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs',
                'desktop/mouse-chrome-material.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse659-build.cjs',
                'desktop/mouse-659-tv-smoke.cjs', 'desktop/mouse-659-glass-smoke.cjs', 'desktop/mouse-659-welcome-smoke.cjs',
+               'desktop/mouse-659-glass-capture.cjs',
                'desktop/mouse-645-account-smoke.cjs', 'desktop/mouse-smoke-hit-target.cjs', 'desktop/mouse-633-smoke-helpers.cjs',
                'desktop/mouse/index.html',
                'desktop/mouse/browser.js', 'desktop/mouse/desktops.js', 'desktop/mouse/temperature.js',
@@ -305,6 +307,64 @@ def validate_png(raw, width, height, minimum_bytes=10000):
             break
     need(kinds and kinds[-1] == b'IEND' and image_bytes > 0 and at == len(raw), 'incomplete PNG')
 
+def verify_glass_presentation(image):
+    proof = image.get('presentation', {})
+    need(proof.get('clock') == 'node performance.now milliseconds' and proof.get('budgetMs') == 5000,
+         'Glass capture ordering/budget evidence is missing')
+    times = [proof.get(key) for key in ('startedAt', 'framesStartedAt', 'framesCompletedAt', 'nativeStartedAt', 'nativeCompletedAt', 'shellStartedAt', 'shellCompletedAt', 'finishedAt')]
+    need(all(type(value) in (int, float) and math.isfinite(value) for value in times)
+         and times == sorted(times) and times[1] < times[2] and times[3] < times[4] and times[5] < times[6]
+         and times[-1] - times[0] < 5000, 'Glass reference preceded or outlived the first native capture')
+    scene = proof.get('before', {})
+    need(scene and scene == proof.get('afterFrames') == proof.get('afterNative') == proof.get('afterShell'), 'Glass capture changed its actual owned scene')
+    frames = proof.get('rendererFrames')
+    need(proof.get('framesSource') == 'renderer requestAnimationFrame after settled drawer' and type(frames) is list
+         and len(frames) == 2 and all(type(value) in (int, float) and math.isfinite(value) for value in frames)
+         and frames[1] > frames[0], 'Two settled renderer frames were not observed before native capture')
+    source = re.fullmatch(r'window:(\d+):.*', str(scene.get('source', '')))
+    need(source and int(source.group(1)) == image.get('windowNumber') == scene.get('windowNumber')
+         and scene.get('pid') == image.get('pid') and scene.get('bounds') == scene.get('contentBounds'),
+         'Glass capture does not identify the same owned NSWindow')
+    material = scene.get('material', {})
+    need(material.get('windowNumber') == image['windowNumber'] and material.get('pid') == image['pid']
+         and material.get('captureAlreadyAllowed') is True, 'Glass native capture ownership/authorization differs')
+    need(proof.get('native') == {key: image[key] for key in ('name', 'sha256', 'size', 'width', 'height', 'source', 'windowNumber', 'pid')},
+         'Glass comparison replaced the original native PNG')
+    reference = image.get('reference', {})
+    need(proof.get('reference') == reference and reference.get('source') == 'owned shell capturePage after first native frame'
+         and reference.get('webContentsId') == scene.get('webContentsId'), 'Glass shell reference ownership differs')
+    ui = scene.get('ui', {})
+    need(all(ui.get(key) is True for key in ('open', 'held', 'settled')), 'Glass drawer was not settled during its captures')
+    comparison = proof.get('comparison', {})
+    need(comparison.get('schema') == 1 and comparison.get('matched') is True and comparison.get('tolerance') == 2
+         and comparison.get('source') == 'first native frame compared with later opaque shell foreground'
+         and comparison.get('viewport') == ui.get('viewport'), 'First native Glass image does not show the current drawer foreground')
+    viewport = ui.get('viewport', {})
+    need(all(type(viewport.get(key)) in (int, float) and math.isfinite(viewport[key]) and viewport[key] > 0 for key in ('width', 'height'))
+         and all(type(reference.get(key)) is int and reference[key] > 0 for key in ('width', 'height')),
+         'Glass image/viewport dimensions are invalid')
+    expected_scale = {'referenceX': reference['width'] / viewport['width'], 'referenceY': reference['height'] / viewport['height'],
+                      'nativeX': image['width'] / viewport['width'], 'nativeY': image['height'] / viewport['height']}
+    need(comparison.get('scale') == expected_scale
+         and abs(expected_scale['referenceX'] - expected_scale['referenceY']) < .00001
+         and abs(expected_scale['nativeX'] - expected_scale['nativeY']) < .00001, 'Glass bitmap mapping differs from the owned window')
+    regions, observed = ui.get('regions', []), comparison.get('regions', [])
+    selectors = ['#desktop-tray .desk-title strong', '#desk-modes-button']
+    need(len(regions) == len(observed) == 2 and [row.get('selector') for row in regions] == selectors,
+         'Actual drawer foreground regions are missing')
+    for expected, row in zip(regions, observed):
+        need(row.get('selector') == expected['selector'] and row.get('bounds') == expected.get('bounds')
+             and row.get('foreground') == expected.get('foreground') and expected.get('visible') is True
+             and expected.get('opacity') == 1 and len(row.get('foreground', [])) == 4 and row['foreground'][3] == 255,
+             'Glass foreground reference is not the actual opaque drawer control')
+        need(row.get('matched') is True and row.get('minimumInk') == 16 and row.get('minimumContrast') == 16
+             and type(row.get('referenceInk')) is int and row['referenceInk'] >= 16
+             and type(row.get('contrastSamples')) is int and row['contrastSamples'] >= 16
+             and type(row.get('missingInk')) is int and row['missingInk'] == 0
+             and type(row.get('contrastMismatches')) is int and row['contrastMismatches'] == 0,
+             'First native Glass image lacks the actual opaque drawer glyph pattern')
+    return reference
+
 def verify_connections(output, summary, binding, execution):
     profile = {'v': 1, 'mode': 'latest-frame', 'maxBytes': 786432, 'maxWidth': 1920,
                'maxHeight': 1920, 'maxImages': 12, 'fps': 10}
@@ -554,6 +614,11 @@ def verify(output, package=None, source_tree=None, expected=None):
         need(startup.get('afterRelaunch') is (mode == 'read') and startup.get('unchangedPage') is True,
              'Glass settings were not checked across the actual restart')
         material_case(startup.get('initial', {}), mode == 'read', mode == 'read')
+        if mode == 'read':
+            persisted_glass = startup.get('persistedLocalGlass')
+            need(type(persisted_glass) is dict and set(persisted_glass) == {'top', 'bottom'}
+                 and all(persisted_glass[key] is True for key in ('top', 'bottom')),
+                 'The restarted local appearance did not retain both Glass flags')
         glass = checks.get('glass', {})
         need(all(glass.get(key) is True for key in ('actualCGEvent', 'nativeMaterialObserved', 'colorsPreserved'))
              and isinstance(glass.get('colorsBefore'), dict) and glass['colorsBefore'] == glass.get('colorsAfter')
@@ -585,6 +650,11 @@ def verify(output, package=None, source_tree=None, expected=None):
         need(identity(output / image['name']) == {key: image[key] for key in ('name', 'size', 'sha256')}
              and 800 <= image['width'] <= 8192 and 600 <= image['height'] <= 8192, 'Native Glass capture bytes/dimensions differ')
         validate_png((output / image['name']).read_bytes(), image['width'], image['height'])
+        reference = verify_glass_presentation(image)
+        need(reference.get('name') == mode + '-glass-shell-reference.png'
+             and identity(output / reference['name']) == {key: reference[key] for key in ('name', 'size', 'sha256')},
+             'Owned Glass shell reference bytes differ')
+        validate_png((output / reference['name']).read_bytes(), reference['width'], reference['height'])
         need(report.get('nativeInputs'), 'native UI input evidence absent')
         required_selectors = Counter({'[data-tone-theme="light"]': 1, '[data-tone-theme="dark"]': 1, '.pane.active [data-pane-action="reload"]': 1,
                                       '#temperature-button': 4, '#global-zoom-button': 2, '#input-language-more': 2,
