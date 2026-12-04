@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `710c0e80556f755de15256826d93063414deddb9`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `0ba7850bdc7eda1b20bd9b211620461e93ac9273`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source10 CI: Mac47394471400/1 получил runner, собирает пакет; Android47394471467/1 compile/unit/lint. Исправления отрисовки после IME и контраста системных значков ещё ждут native proof. Source9 wholeFAIL: Mac — capacity; Android — stale search и чёрные901px на PNG. Подпись/выпуск60 не начаты.
+Source11 CI: Mac47400001926/1, Android47400002081/1. Source10 wholeFAIL: Mac Update/profile прошли, затем missing branding helper; Android — чёрные901px на итоговом PNG. Новый кандидат добавляет helper и guarded IME surface recovery. Native результат/контраст ещё не приняты; подпись/выпуск60 не начаты.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
