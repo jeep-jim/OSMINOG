@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `243e66d7eded243a9bdee0e14b0c644250c8a971`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `710c0e80556f755de15256826d93063414deddb9`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source9: Mac47386241254/1 и Android47386240862/1 выполняются. Исправлены CI first-run avatar preparation Mac и HTTP/HTTPS favicon proof Android; product от8 прежний. Source8 wholeFAIL обоих сохранён: Mac Update-button, Android favicon fixture; layout8 прошёл. Выпуска60 нет.
+Source10 CI: Mac47394471400/1 получил runner, собирает пакет; Android47394471467/1 compile/unit/lint. Исправления отрисовки после IME и контраста системных значков ещё ждут native proof. Source9 wholeFAIL: Mac — capacity; Android — stale search и чёрные901px на PNG. Подпись/выпуск60 не начаты.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
