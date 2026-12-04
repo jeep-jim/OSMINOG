@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `adf1bfb4dad9ad01f018e95e15b9815fa8607884`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `92eafa3ff54c5a4a82e53a31e74284946731e327`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source12: обе CI wholeFAIL. Mac47405346823/1 — readiness timeout/native skipped. Android47405346907/1 — Launcher перекрывает доставленный light tint; actual nav ink0/0/0 наblack. Готовится официальный API36 image при прежних строгих проверках. Source11 исправил обрезку; его Mac wholeSUCCESS. Выпуск60 не начат.
+Source14: Android47413321278/1 и Mac47413321577/1 в CI. Исправлен reader современного AVD config;45 локальных tests PASS. Source13 Mac47411372095/1 wholeSUCCESS, Android47411372079/1 остановлен до установкиAPK ошибкой reader. API36 image/fingerprint совпали; новый UI результат ожидается. Выпуск60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
