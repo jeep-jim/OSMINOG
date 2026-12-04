@@ -1,5 +1,16 @@
 'use strict';
 
+function initialMacBounds(work){
+ if(!work||!['x','y','width','height'].every(key=>Number.isFinite(work[key]))||work.width<=0||work.height<=0)throw Error('A usable Mac display work area is required');
+ const left=Math.ceil(work.x),top=Math.ceil(work.y),availableWidth=Math.floor(work.x+work.width)-left,availableHeight=Math.floor(work.y+work.height)-top;
+ if(availableWidth<1||availableHeight<1)throw Error('A usable Mac display work area is required');
+ const width=Math.min(1440,availableWidth),height=Math.min(960,availableHeight);
+ // Seed AppKit with a usable normal frame, before its first show. A later
+ // native restoration must not recover a constructor size larger than this
+ // display. Keep the established size/minimum wherever the display fits it.
+ return{x:left+Math.floor((availableWidth-width)/2),y:top+Math.floor((availableHeight-height)/2),width,height,minWidth:Math.min(800,width),minHeight:Math.min(600,height)};
+}
+
 // The Mac and Windows shell participates in the documented View stack of its
 // live pages. Reordering Cocoa NSViews alone does not reorder Chromium's
 // hosted ui::Layers. The Windows compositor uses the same explicit stack;
@@ -62,4 +73,4 @@ function createMainWindow({BaseWindow,WebContentsView},options){
  }
 }
 
-module.exports={createMainWindow};
+module.exports={createMainWindow,initialMacBounds};

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
-const {createMainWindow}=require('./mouse-main-window.cjs');
+const {createMainWindow,initialMacBounds}=require('./mouse-main-window.cjs');
 
 function fixture({failView=false,failBounds=false}={}){
  const windows=[],views=[];
@@ -126,4 +126,30 @@ test('a failed window construction releases any shell and native window it alrea
  const sizing=fixture({failBounds:true});assert.throws(()=>sizing.create(),/bounds failed/);
  assert.equal(sizing.windows[0].isDestroyed(),true);
  assert.deepEqual(sizing.views[0].webContents.closeCalls,[{waitForBeforeUnload:false}]);
+});
+
+test('Mac constructor options fit the small work area before any later resizing',()=>{
+ const work={x:0,y:30,width:1024,height:678},f=fixture();Object.assign(f.options,initialMacBounds(work));
+ const original=structuredClone(f.options),win=f.create();
+ assert.deepEqual(Object.fromEntries(['x','y','width','height','minWidth','minHeight'].map(key=>[key,win.options[key]])),
+  {x:0,y:30,width:1024,height:678,minWidth:800,minHeight:600});
+ assert.deepEqual(win.boundsCalls,[],'A fitted constructor does not resize a window after creation');
+ assert.deepEqual(f.options,original);assert.deepEqual(win.mouseShellView.options.webPreferences,original.webPreferences);
+});
+
+test('Mac startup retains the established size on large displays and fits shifted or smaller work areas',()=>{
+ const areas=[{x:0,y:30,width:2560,height:1370},{x:63,y:25,width:1857,height:1010},
+  {x:-1024,y:30,width:1024,height:678},{x:10.25,y:30.5,width:1023.5,height:677.75},{x:0,y:30,width:640,height:450}];
+ for(const area of areas){
+  const before={...area},value=initialMacBounds(area);
+  assert.deepEqual(area,before);assert.ok(Object.values(value).every(Number.isInteger));
+  assert.ok(value.x>=area.x&&value.y>=area.y&&value.x+value.width<=area.x+area.width&&value.y+value.height<=area.y+area.height);
+  assert.ok(value.minWidth<=value.width&&value.minHeight<=value.height);
+  if(area.width>=1440&&area.height>=960){assert.equal(value.width,1440);assert.equal(value.height,960);assert.equal(value.minWidth,800);assert.equal(value.minHeight,600);}
+ }
+});
+
+test('invalid Mac work areas fail before creating an unusable native frame',()=>{
+ for(const work of [null,{}, {x:0,y:0,width:0,height:600},{x:0,y:0,width:800,height:Infinity},{x:NaN,y:0,width:800,height:600},{x:.5,y:.5,width:.1,height:.1}])
+  assert.throws(()=>initialMacBounds(work),/usable Mac display/);
 });
