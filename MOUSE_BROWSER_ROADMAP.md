@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `92eafa3ff54c5a4a82e53a31e74284946731e327`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `589bcf83454523af5c3a999e932876d3fe1b1020`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source14: Mac47413321577/1 wholeSUCCESS. Android47413321278/1 wholeFAIL: стекло/края/контраст прошли; layout/home не увидели клавиатуру, credentials ожидалSDK35 вместо36. Готовится явная soft-IME настройка owned AVD, реальные gates сохраняются. Publisher40files/191tests PASS; pins NOT_READY. Выпуск60 не начат.
+Source15: Android47418671030/1 и Mac47418671059/1 запущены. Owned AVD получает явную soft-IME настройку; credentials ожидаетSDK36.56 local/33peer PASS. Source14 стеклоPASS, wholeAndroidFAIL на вводе. Publisher delta204tests ещё проверяется, canonical40/191PASS прежний; pins NOT_READY. Выпуск60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
