@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `de5486b9afa7e59c8d35a9cadd55f95fb0021ad2`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `b8406a36904c617a92c508948fa7590b8c223c01`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source7: Android47373407172/1 build SUCCESS (27 tests, lint0), native AVD выполняется. Mac47373407260/1 FAILURE: новый installed UI/Flash и59→60 replacement прошли; driver Update-button остановился до клика на unmaximize старого окна, исправляется. Выпуска60 пока нет.
+Source8: Mac47379327015/1 и Android47379326996/1 выполняются. Исправлены повторный фокус Android при возврате Дом, HTTP fixture стекла и подготовка старого Mac-окна к native Update-button. Исходные FAIL7 и успешные подэтапы сохранены в задаче. Выпуска60 пока нет.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
