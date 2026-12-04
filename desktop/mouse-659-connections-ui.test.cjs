@@ -14,7 +14,7 @@ async function fixture({surface='port',mode='home',incoming=[],contacts=[],devic
   if(action==='account-request-create')return{requestId:'R'.repeat(43),status:'pending',expiresAt:Date.now()+300000,peer,policy:reply.policy};
   if(action==='account-request-decision')return{requestId:payload.requestId,status:payload.decision==='accept'?'accepted':'declined',policy:reply.policy};
   if(action==='viewer-state')return{fullscreen:false};if(action==='viewer-fullscreen')return{fullscreen:payload.enabled};return{ok:true};};
- const context={document:doc,window:{addEventListener:(name,fn)=>events.set(name,fn)},Date,setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout(){},MouseChromeIcons:require('./mouse/chrome-icons.js')};
+ const context={document:doc,window:{addEventListener:(name,fn)=>events.set(name,fn),removeEventListener:(name,fn)=>{if(events.get(name)===fn)events.delete(name);}},Date,setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout(){},MouseChromeIcons:require('./mouse/chrome-icons.js'),MousePortNative:hooks.portNative};
  for(const file of ['connection-ui.js','port-viewer.js'])vm.runInNewContext(fs.readFileSync(path.join(root,'flash',file),'utf8'),context);
  let ui,viewer;const errors=[],pendingChanges=[],run=async fn=>{if(flow.busy)return;flow.busy=true;ui?.controls();try{await fn();}catch(error){if(error.code!=='CONNECTION_CANCELLED')errors.push(error.message);}finally{flow.busy=false;ui?.controls();viewer?.sync();}};
  const alive=lifecycle=>{if(lifecycle&&!lifecycle.isCurrent())throw Object.assign(Error('Подключение отменено.'),{code:'CONNECTION_CANCELLED'});};
@@ -65,6 +65,32 @@ test('connected Port has real viewer-state controls, distinct fullscreen directi
  const initial=f.$('port-fullscreen').querySelector('path').getAttribute('d');await f.click('port-fullscreen');assert.equal(f.calls.find(c=>c.action==='viewer-fullscreen').payload.enabled,true);assert.equal(f.$('port-fullscreen').getAttribute('aria-pressed'),'true');assert.notEqual(f.$('port-fullscreen').querySelector('path').getAttribute('d'),initial);
  f.events.get('mouse-port-viewer-state')({detail:{fullscreen:false}});assert.equal(f.$('port-fullscreen').querySelector('path').getAttribute('d'),initial);
  await f.click('port-end');assert.equal(f.doc.documentElement.dataset.portConnected,'false');assert.equal(f.$('port-toolbar').hidden,true);assert.deepEqual(f.errors,[]);
+});
+
+function nativeViewerEvents(){
+ const listeners=new Set();let removed=0;
+ return{bridge:{onViewerState(listener){listeners.add(listener);return()=>{removed++;listeners.delete(listener);};}},emit(value){for(const listener of listeners)listener(value);},get count(){return listeners.size;},get removed(){return removed;}};
+}
+test('Port consumes delayed native fullscreen and green/Escape state without optimistic icons',async()=>{
+ const native=nativeViewerEvents(),f=await fixture({hooks:{portNative:native.bridge,call:action=>action==='viewer-fullscreen'?{fullscreen:false}:undefined}});
+ assert.equal(native.count,1);const initial=f.$('port-fullscreen').querySelector('path').getAttribute('d');await f.click('port-fullscreen');
+ assert.equal(f.$('port-fullscreen').getAttribute('aria-pressed'),'false','An unfinished native transition is not advertised as fullscreen');
+ native.emit({fullscreen:true});assert.equal(f.$('port-fullscreen').getAttribute('aria-pressed'),'true');assert.notEqual(f.$('port-fullscreen').querySelector('path').getAttribute('d'),initial);
+ native.emit({fullscreen:false});assert.equal(f.$('port-fullscreen').getAttribute('aria-pressed'),'false');assert.equal(f.$('port-fullscreen').querySelector('path').getAttribute('d'),initial);
+ native.emit({fullscreen:true});native.emit({fullscreen:false});assert.equal(f.calls.filter(row=>row.action==='viewer-fullscreen').length,1,'Native green/Escape events update UI without issuing another toggle');assert.deepEqual(f.errors,[]);
+});
+test('new native state wins over delayed startup and fullscreen IPC replies',async()=>{
+ const native=nativeViewerEvents(),initial=deferred(),toggle=deferred(),f=await fixture({hooks:{portNative:native.bridge,call:action=>action==='viewer-state'?initial.promise:action==='viewer-fullscreen'?toggle.promise:undefined}});
+ native.emit({fullscreen:true});initial.resolve({fullscreen:false});await settle();assert.equal(f.$('port-fullscreen').getAttribute('aria-pressed'),'true');
+ native.emit({fullscreen:false});await f.click('port-fullscreen');native.emit({fullscreen:true});toggle.resolve({fullscreen:false});await settle();
+ assert.equal(f.$('port-fullscreen').getAttribute('aria-pressed'),'true');native.emit({fullscreen:false});assert.equal(f.$('port-fullscreen').getAttribute('aria-pressed'),'false');assert.deepEqual(f.errors,[]);
+});
+test('Port removes native and Android state listeners and ignores pending state after page teardown',async()=>{
+ const native=nativeViewerEvents(),initial=deferred(),f=await fixture({hooks:{portNative:native.bridge,call:action=>action==='viewer-state'?initial.promise:undefined}});
+ const android=f.events.get('mouse-port-viewer-state');native.emit({fullscreen:true});f.viewer.destroy();f.viewer.destroy();
+ assert.equal(native.count,0);assert.equal(native.removed,1);assert.equal(f.events.has('mouse-port-viewer-state'),false);
+ initial.resolve({fullscreen:false});android({detail:{fullscreen:false}});native.emit({fullscreen:false});f.viewer.sync();await settle();
+ assert.equal(f.$('port-fullscreen').getAttribute('aria-pressed'),'true');assert.equal(f.doc.documentElement.dataset.portConnected,undefined);
 });
 
 test('accepted receive request waits for the action lane and cannot replace another running session',async()=>{

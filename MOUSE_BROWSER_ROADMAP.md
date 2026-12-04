@@ -14,7 +14,7 @@
 
 ## Состояние
 
-Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source877fac97: Android47277079077 SUCCESS41/41, настоящий Порт/Back/двусторонние кадры/privacy; TV47277079163 SUCCESS8/8; cross47277079080 SUCCESS, secure PIN-lock/видео/пульт. Mac47277079071: первый installed запуск/Glass/верхние вкладки/fullscreen PASS; read FAIL на ошибочной проверке копии настройки вне canonical mouseAppearance. Исправление теста проверено; выясняется отсутствие панели комнат в native PNG при открытом DOM. Mac Порт ещё не пройден; нужен новый общий прогон. Прежняя причина popup FAIL неизвестна;877 Дом/restart PASS. ID-сервер e23ee615/run47260681269 SUCCESS, внешний probe PASS. Pins неактивны; история/bytes — в задаче/Git.
+Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source8f15366d: Mac47280830046 write/read, реальный Glass/вкладки/стык цветов PASS; двусторонние кадры PASS, fullscreen-icon FAIL. Подписка на native state исправлена,17/17 проверок PASS; нужен native прогон. Android47280830073 FAIL40/41: видимый popup иногда без дерева доступности, причина не доказана; сессии/фокус совпадают с58. TV47280830066 SUCCESS8/8; cross47280830143 FAIL до сценария на чтении installed APK, причина неизвестна; добавлена диагностика ошибки. Нужен новый общий прогон. ID-сервер e23ee615/run47260681269 SUCCESS, внешний probe PASS. Pins неактивны; история/bytes — в задаче/Git.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 

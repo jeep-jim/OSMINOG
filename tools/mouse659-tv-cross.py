@@ -40,7 +40,8 @@ def run(argv, timeout=60, check=True, input_bytes=None):
     process = subprocess.run([str(value) for value in argv], input=input_bytes,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
     if check and process.returncode:
-        raise RuntimeError("Command failed: " + " ".join(str(x) for x in argv[:4]) + "\n" + redact(process.stdout.decode(errors="replace"))[-2000:])
+        raise RuntimeError(f"Command failed (exit {process.returncode}, output {len(process.stdout)} bytes): "
+                           + " ".join(str(x) for x in argv[:4]) + "\n" + redact(process.stdout.decode(errors="replace"))[-2000:])
     return process.stdout
 
 
