@@ -6,7 +6,7 @@
 
 Ветка `mouse/ui60-port-retirement`, source `92eafa3ff54c5a4a82e53a31e74284946731e327`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source14: Mac47413321577/1 wholeSUCCESS, native/actual59→60 проверены. Android47413321278/1 buildSUCCESS, native ещё в работе. Исправлен AVD reader;45 local tests PASS. Publisher40files принят,191/191 PASS; все pins NOT_READY. Source13 Android остановлен до установкиAPK. Выпуск60 не начат.
+Source14: Mac47413321577/1 wholeSUCCESS. Android47413321278/1 wholeFAIL: стекло/края/контраст прошли; layout/home не увидели клавиатуру, credentials ожидалSDK35 вместо36. Готовится явная soft-IME настройка owned AVD, реальные gates сохраняются. Publisher40files/191tests PASS; pins NOT_READY. Выпуск60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
