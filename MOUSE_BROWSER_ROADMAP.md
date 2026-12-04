@@ -14,9 +14,9 @@
 
 ## Состояние
 
-Ветка `mouse/home-avatar-collection`, входящая7eb69e1f сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
+Ветка `mouse/home-avatar-collection`, входящая105efc5 сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
 
-Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Sourced626: Mac47287310913 avatar/restart/Glass/fullscreen-вход PASS, ранняя exit-icon проверка FAIL; ожидание native+DOM уточняется. Android47287310967 native42/43: avatar2/2, Home6/6, Flash6/6, TV3/3 PASS; private-grid запрос противоречит fresh tree, проверяется. TV47287310907 SUCCESS8/8; cross47287310982 SUCCESS: secure PIN-lock, автономное TV-видео, unlock/pause/play. Новый общий CI обязателен; история в задаче. Publisher review30868592, pins неактивны. Source088cbb13 отклонён review: findObject не равен hasObject; исходный gate восстановлен.
+Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Sourcebb25: Mac47291618585 avatar/restart/Glass/Port fullscreen PASS, Flash pointer ниже workArea FAIL. Следующий source ограничивает constructor frame экраном; late resize причина неизвестна. Android47291618622 native42/43: avatar/private/popup PASS, после Flash не найден home_menu; причина неизвестна, добавляется диагностика. TV47291618698 SUCCESS8/8; cross47291618640 SUCCESS: secure PIN-lock/TV video/unlock/pause/play. Publisher reviewcdd0bd2e, pins неактивны. История отказов, включая непринятый088cbb13 observer, сохранена в задаче. Новый общий CI обязателен.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 

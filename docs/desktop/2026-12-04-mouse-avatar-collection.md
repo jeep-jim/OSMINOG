@@ -320,3 +320,83 @@ null/ошибка wrapper, refresh и ошибка записи не могут 
 JSON различает assertion query и второе diagnostic observation. Strict refreshed
 private-tree assertion, selector, отсутствие retries/cache-clear и product-код
 сохранены. Обязательны независимый review этой ветви и новый полный source run.
+
+## Source6: Port fullscreen принят; главное окно вышло за рабочую область
+
+Source `bb25b9667ea75a4cfbedf98aac2f84e15ac9bc3c`. Независимый review подтвердил:
+исходный hasObject boolean восстановлен, diagnostic wrapper не влияет на отказ.
+
+- [Mac47291618585/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47291618585)
+  FAILURE после успешных readiness, contracts, real Chromium, сборки/подписи,
+  direct Flash и dedicated avatar write/read25357/25834. Три actual native PNG
+  просмотрены: Эрик/light, Кира/dark и Кира после restart; canonical source,
+  decode, hashes и46 source fingerprints проверены. Основные write/read26159/26716
+  PASS. Настоящий выход Порта теперь прошёл: native frame уже восстановлен
+  07:50:42.875UTC, leave event43.412, исходный icon43.433.960мс/13observations,
+  listener удалён и оба capture grants отозваны. Следующий этап Flash отказал
+  до самого click: `account trusted native pointer #flash-button`. Main frame
+  (-416,-192,1440,960), target(786,754), workArea bottom708. Bounds/DOM target
+  стабильны, но trusted pointer delivery отсутствовала; click posted=false.
+  Владелец окна под указателем неизвестен. Поздний вызов, вернувший1440×960,
+  старый receipt не фиксировал. Downloads restart и upgrade не достигнуты.
+  Verification15819139841,3546886B:
+  `0bd37518e3415ae311969635bccd4f09730569eb70c1ef84232cadb110eb2da2`.
+  Failed build15819064739,268180879B:
+  `7f2003f77411d0a9c9c015cb5554a9c999e204914f2b5168afbcfc8cf2a36e92`.
+  Actual DMG134331809B:
+  `a20ffe46baebf474d67603996c0a8128d1de8c393de777aabe0a61c45f2548e1`.
+- [Android47291618622/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47291618622):
+  compilation/JVM25/25/catalog5/5/lint0errors PASS; native42/43, без пропусков.
+  Avatar2/2, Home/popup6/6, layout3/3, HomeShare3/3, TV3/3 PASS. Original private
+  hasObject=false, assertionQueryCount=1, diagnosticQueryCount=0, cacheCleared=false;
+  это наблюдение данного run, не причинное исправление старого расхождения.
+  Real decoderHeldUntilClear/lateDecodeRevoked и TV same-Home/rooms/windows PASS.
+  Единственный отказ desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory:
+  после подтверждённых SAF bytes/empty directories и Open folder сценарий закрыл
+  Flash, явно запустил MainActivity, завершил welcome/optional-choice helper и
+  дождался resumed/accountReady/unlocked Home. Следующий original home_menu
+  lookup отказал. Снимка/tree на этой границе нет; runtime errors пустой.
+  Причина (включая возможный overlay) не установлена, product-код не меняется.
+  Следующий fixture сохраняет действия/таймбюджеты/Downloads assertions и добавляет
+  только bounded before-menu/failure observations без retry/cache clear.
+  Native15821246497,12260400B:
+  `d43970e863f17934a9218fa4278f1ed6c50b032bb7ad013acb127ca5bd85cc03`.
+  Installed debug SHA совпал с cross ниже; unsigned/draft не принимаются.
+- [TV47291618698/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47291618698)
+  whole SUCCESS, exact native8/8, installed debug/test совпали с candidate.
+  Candidate15819133794,6253356B:
+  `19da6c31022e41108c6110119f99ab8c94e0dc47c3267b5aa9e5d69ac64249c1`.
+  Native15819414935,2125306B:
+  `6acee6bcd32ebf60d85d1726248b3daaa0bb8f2d2fd8ba585af22ec1ab7e613e`.
+- [Cross47291618640/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47291618640)
+  whole SUCCESS, raw exact tests1/1+1/1. Secure PIN/keyguard/device lock и
+  независимый asleep/noninteractive phone подтверждены. TV decoder2.250889→3.707634
+  (+1.456745секунды),2 video requests. Системный unlock, reconnect/pause/play PASS;
+  actual after-unlock snapshot показывает screenOn/interactive=true, locks=false.
+  ZIP15820641040,270382B:
+  `9057431a613a453b77a063c14c9b3c03212b4138e3e06c6857fddce3ac826e1e`.
+  Installed phone SHA256
+  `829997cd9649f9986ae4e4ef65b55c975135debbbd6b7bc85c9240c443580fc8`;
+  совпал с отдельным Android native receipt. Полные archive/member hashes и точные
+  workflow/runner/fetcher fingerprints проверены. Physical=false.
+
+Source6 не принимается целиком из-за Mac/Android FAIL; TV/cross drafts неактивны.
+Incoming `105efc5e70fed14ed9cb927fca70dcc14e9e8c0f` исправляет отдельно доказанный
+дефект constructor size: initial Mac frame до первого show ограничен настоящей
+workArea,1440×960 сохраняется там, где помещается. Non-Mac options не меняются.
+Новый passive observer сохраняет не больше256 первых native/call observations
+плюс последнее, исходные setBounds arguments/result/errors и прежние deadlines.
+Дополнительного resize между этапами нет; listeners/descriptor восстанавливаются.
+Сохранены наши avatar proofs, strict fullscreen wait и PNG privacy guard.
+43/43 focused Node checks PASS; новый installed run ещё необходим. Поздний
+resize trigger Source6 не объявляется установленным или причинно исправленным.
+
+Входящий Android HomeNativeTest добавляет отдельный AccessibilityManager listener
+с максимум16 boolean/time callbacks в прежнем popup observation и finally cleanup.
+UiAutomation listener, Gecko/accessibility state и исходный popup gate/deadline
+не меняются. Это диагностика прежнего неизвестного intermittent отказа.
+
+Publisher review `cdd0bd2eab574406a0bb0dd314d7f188d49b9f16` сохраняет родителей
+30868592 и incoming9c070ba. Объединены только release notes: TV играет при lock,
+Home capture приостанавливает новые кадры; concrete optimizations без заявления
+неизмеренного ускорения. Avatar note сохранён. Все pins остаются inactive.

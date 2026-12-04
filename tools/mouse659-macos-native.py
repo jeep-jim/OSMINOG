@@ -30,7 +30,7 @@ import uuid
 
 VERSION = '6.0.59'
 PACKAGE = 'Mouse-Browser-6.0.59-mac-arm64.dmg'
-OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs',
+OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-main-window.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs',
                'desktop/mouse-chrome-material.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse659-build.cjs',
                'desktop/mouse-659-tv-smoke.cjs', 'desktop/mouse-659-glass-smoke.cjs', 'desktop/mouse-659-welcome-smoke.cjs',
                'desktop/mouse-659-glass-capture.cjs',

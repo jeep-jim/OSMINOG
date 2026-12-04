@@ -170,7 +170,25 @@ class HomeNativeTest {
         private val handler = Handler(Looper.getMainLooper())
         private val token = Any()
         private val samples = JSONArray()
+        private val accessibilityChanges = JSONArray()
+        private var accessibilityManager: AccessibilityManager? = null
+        private var observingAccessibility = false
+        private var accessibilityListenerInstalled = false
+        private var accessibilityListenerRemoved: Boolean? = null
+        private var initialAccessibilityEnabled: Boolean? = null
+        private var finalAccessibilityEnabled: Boolean? = null
+        private var accessibilityChangesTruncated = false
         private var started = 0L
+        // Observe framework delivery between the sparse snapshots. This adds a
+        // separate listener; it never replaces UiAutomation's listener or asks
+        // Gecko to change accessibility state.
+        private val accessibilityListener = AccessibilityManager.AccessibilityStateChangeListener { enabled ->
+            if (observingAccessibility) {
+                if (accessibilityChanges.length() < 16) accessibilityChanges.put(JSONObject()
+                    .put("elapsedMs", SystemClock.elapsedRealtime() - started).put("enabled", enabled))
+                else accessibilityChangesTruncated = true
+            }
+        }
         private fun sample(event: String) {
             if (samples.length() >= 10) return
             val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
@@ -185,6 +203,13 @@ class HomeNativeTest {
         }
         fun start() = instrumentation.runOnMainSync {
             started = SystemClock.elapsedRealtime()
+            accessibilityManager = runCatching { context.getSystemService(AccessibilityManager::class.java) }.getOrNull()
+            initialAccessibilityEnabled = runCatching { accessibilityManager?.isEnabled }.getOrNull()
+            observingAccessibility = true
+            accessibilityListenerInstalled = runCatching {
+                accessibilityManager?.let { it.addAccessibilityStateChangeListener(accessibilityListener, handler); true } ?: false
+            }.getOrDefault(false)
+            if (!accessibilityListenerInstalled) observingAccessibility = false
             sample("before-click")
             val uptime = SystemClock.uptimeMillis()
             for (delay in listOf(100L, 500L, 1500L, 5000L, 10000L, 20000L)) {
@@ -193,10 +218,29 @@ class HomeNativeTest {
         }
         fun clicked() = instrumentation.runOnMainSync { sample("click-returned") }
         fun finish() {
-            instrumentation.runOnMainSync { handler.removeCallbacksAndMessages(token); sample("finished") }
+            instrumentation.runOnMainSync {
+                // Ignore a framework callback already queued when removal runs.
+                // The caller also reaches this cleanup if start or input fails.
+                observingAccessibility = false
+                try {
+                    finalAccessibilityEnabled = runCatching { accessibilityManager?.isEnabled }.getOrNull()
+                    accessibilityListenerRemoved = accessibilityManager?.let { manager ->
+                        runCatching { manager.removeAccessibilityStateChangeListener(accessibilityListener) }.getOrNull()
+                    }
+                } finally {
+                    accessibilityManager = null
+                    handler.removeCallbacksAndMessages(token)
+                    sample("finished")
+                }
+            }
             File(evidence, "02a-popup-diagnostics.json").writeText(JSONObject()
                 .put("schema", 1).put("fixtureOnly", true).put("passive", true)
-                .put("native", samples).put("page", fixture.popupDiagnostics()).toString())
+                .put("native", samples).put("page", fixture.popupDiagnostics())
+                .put("accessibilityStateObserver", JSONObject().put("installed", accessibilityListenerInstalled)
+                    .put("removed", accessibilityListenerRemoved ?: JSONObject.NULL)
+                    .put("initialEnabled", initialAccessibilityEnabled ?: JSONObject.NULL)
+                    .put("finalEnabled", finalAccessibilityEnabled ?: JSONObject.NULL)
+                    .put("truncated", accessibilityChangesTruncated).put("changes", accessibilityChanges)).toString())
         }
     }
     @Suppress("DEPRECATION")
@@ -316,8 +360,8 @@ class HomeNativeTest {
         waitText("Mouse popup opener")
         val windowsBefore = requireNotNull(resumedActivity()).home.windows.size
         val popupDiagnostics = PopupDiagnostics()
-        popupDiagnostics.start()
         try {
+            popupDiagnostics.start()
             requireNotNull(device.wait(Until.findObject(By.text("Open test window")), 15000)).click()
             popupDiagnostics.clicked()
             waitText("Mouse popup document")

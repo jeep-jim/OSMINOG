@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
-const {restorePortFullscreen}=require('./mouse-659-connections-smoke.cjs');
+const {restorePortFullscreen,observeMainGeometry}=require('./mouse-659-connections-smoke.cjs');
 
 function fixture({remaining=20000,step=1000}={}){
  let time=1000,clicks=0,reads=0;
@@ -78,4 +78,49 @@ test('failed native input and failed renderer read both remove the passive liste
   await assert.rejects(restorePortFullscreen(f.options),new RegExp('actual '+operation+' failure'));
   assert.equal(f.record.completedAt,undefined);assert.equal(f.record.listenerRemoved,true);assert.equal(f.window.listenerCount('leave-full-screen'),0);
  }
+});
+
+function observedWindow(){
+ const window=new EventEmitter(),bounds={x:0,y:30,width:1024,height:678},calls=[],normal={...bounds},result={native:'same return'};
+ Object.assign(window,{id:11,webContents:{id:12},isDestroyed:()=>false,getBounds:()=>({...bounds}),getContentBounds:()=>({...bounds}),isFullScreen:()=>false,isMaximized:()=>false,isVisible:()=>true,isFocused:()=>true,getNormalBounds:()=>({...normal}),
+  setBounds(...args){assert.equal(this,window);calls.push(args);if(args[0].fail)throw args[0].fail;Object.assign(bounds,args[0]);window.emit('resize');return result;}});
+ const display={id:3,bounds:{x:0,y:0,width:1024,height:768},workArea:{x:0,y:30,width:1024,height:678},scaleFactor:1},screen={getDisplayMatching:()=>display};
+ return{window,bounds,calls,result,display,screen};
+}
+
+test('geometry observation records the actual order without issuing a resize or changing its arguments/result',()=>{
+ const f=observedWindow(),descriptor=Object.getOwnPropertyDescriptor(f.window,'setBounds'),record={};let phase='initial';
+ const observation=observeMainGeometry({...f,record,stage:()=>phase,now:()=>42});
+ assert.equal(observation.initial.fitsWorkArea,true);assert.deepEqual(f.calls,[]);phase='port-restored';
+ const bounds={x:-416,y:-192,width:1440,height:960},token={unchanged:true};
+ assert.equal(f.window.setBounds(bounds,true,token),f.result);assert.equal(f.calls.length,1);assert.equal(f.calls[0][0],bounds);assert.equal(f.calls[0][2],token);
+ assert.deepEqual(record.entries.map(row=>row.event),['before-fixture-bounds','call:setBounds','native:resize','return:setBounds']);
+ assert.equal(record.entries[1].window.bounds.width,1024);assert.equal(record.entries[2].window.bounds.width,1440);assert.equal(record.entries[2].fitsWorkArea,false);
+ assert.equal(record.entries[2].stage,'port-restored');assert.deepEqual(record.entries[2].display,f.display);assert.ok(record.entries[1].caller.length>0);
+ observation.stop();assert.equal(record.stopped,true);assert.deepEqual(Object.getOwnPropertyDescriptor(f.window,'setBounds'),descriptor);
+ assert.equal(f.window.listenerCount('resize'),0);const count=record.entries.length;observation.stop();f.window.emit('resize');assert.equal(record.entries.length,count);assert.equal(f.calls.length,1);
+});
+
+test('passive geometry observation preserves native exceptions and records native-only changes',()=>{
+ const f=observedWindow(),record={},observation=observeMainGeometry({...f,record});
+ const error=new Error('native rejected bounds');assert.throws(()=>f.window.setBounds({fail:error}),value=>value===error);
+ assert.equal(f.calls.length,1);assert.deepEqual(record.entries.at(-1).error,'Error');
+ Object.assign(f.bounds,{width:1440,height:960});f.window.emit('resize');
+ assert.equal(record.entries.at(-1).event,'native:resize');assert.equal(record.entries.at(-1).fitsWorkArea,false);assert.equal(f.calls.length,1);
+ observation.stop();
+});
+
+test('geometry logging never evaluates a bounds accessor in addition to the original native call',()=>{
+ const f=observedWindow(),record={},observation=observeMainGeometry({...f,record});let reads=0;
+ const bounds={get x(){reads++;return 14;},width:1000};assert.equal(f.window.setBounds(bounds),f.result);
+ assert.equal(reads,1);assert.equal(f.calls[0][0],bounds);assert.deepEqual(record.entries.find(row=>row.event==='call:setBounds').bounds,{width:1000});
+ observation.stop();
+});
+
+test('geometry diagnostics keep a bounded first ledger and latest observation, then remove only their own hooks',()=>{
+ const f=observedWindow(),record={},existing=()=>{};f.window.on('focus',existing);
+ const original=f.window.setBounds,observation=observeMainGeometry({...f,record});
+ for(let i=0;i<300;i++){f.bounds.x=i;f.window.emit('move');}
+ assert.equal(record.entries.length,256);assert.equal(record.dropped,45);assert.equal(record.lastEntry.window.bounds.x,299);assert.deepEqual(f.calls,[]);
+ observation.stop();assert.equal(record.stopped,true);assert.deepEqual(f.window.listeners('focus'),[existing]);assert.equal(f.window.listenerCount('move'),0);assert.equal(f.window.setBounds,original);
 });

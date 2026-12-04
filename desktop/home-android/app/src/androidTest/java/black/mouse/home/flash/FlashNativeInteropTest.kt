@@ -320,6 +320,65 @@ class FlashNativeInteropTest {
             .put("systemBarsTop", bars?.top ?: JSONObject.NULL).put("systemBarsBottom", bars?.bottom ?: JSONObject.NULL)
             .put("imeBottom", ime?.bottom ?: JSONObject.NULL).put("focusedViewClass", activity.currentFocus?.javaClass?.name ?: JSONObject.NULL)
     }
+    private fun homeReturnObservation(phase: String, includeHierarchy: Boolean): JSONObject {
+        val result = onMain {
+            val resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).toList()
+            val home = resumed.filterIsInstance<MainActivity>().singleOrNull()
+            JSONObject().put("phase", phase).put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+                .put("resumedCount", resumed.size).put("resumedTruncated", resumed.size > 4)
+                .put("resumed", JSONArray(resumed.take(4).map { current -> JSONObject()
+                    .put("className", current.javaClass.name.take(160)).put("identity", System.identityHashCode(current))
+                    .put("finishing", current.isFinishing).put("destroyed", current.isDestroyed) }))
+                .put("homePresent", home != null).also { row -> if (home != null) {
+                    val decor = home.window.peekDecorView()
+                    val insets = decor?.let { androidx.core.view.ViewCompat.getRootWindowInsets(it) }
+                    row.put("accountReady", home.accountReady).put("startupLocked", home.startupLocked)
+                        .put("welcomeComplete", home.home.welcomeComplete).put("privateMode", home.home.privateMode)
+                        .put("controllerReady", home.controller.ready).put("fullscreen", home.controller.fullScreen)
+                        .put("overviewVisible", home.controller.overviewVisible)
+                        .put("profileMatchesPreference", home.home.profileKey == target.getSharedPreferences("mouse-home-preferences", 0).getString("profile", null))
+                        .put("windowFocused", home.hasWindowFocus()).put("decorAttached", decor?.isAttachedToWindow ?: false)
+                        .put("decorShown", decor?.isShown ?: false).put("decorWidth", decor?.width ?: 0).put("decorHeight", decor?.height ?: 0)
+                        .put("imeVisible", insets?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) ?: JSONObject.NULL)
+                        .put("focusedViewClass", home.currentFocus?.javaClass?.name?.take(160) ?: JSONObject.NULL)
+                } }
+        }
+        if (includeHierarchy) {
+            val nodes = JSONArray()
+            var truncated = false
+            var childReads = 0
+            var unavailableChildren = 0
+            val allowed = setOf("home_menu", "home_toolbar", "home_address", "home_sheet", "home_sheet_surface", "home_grid",
+                "home_content", "home_locked_restore", "home_downloads", "home_close_search", "avatar_picker", "avatar_skip",
+                "avatar_choose", "welcome_screen", "welcome_continue", "panel_close")
+            fun visit(node: AccessibilityNodeInfo, depth: Int) {
+                try {
+                    if (nodes.length() >= 128 || depth > 16) { truncated = true; return }
+                    val bounds = Rect().also(node::getBoundsInScreen)
+                    val resource = node.viewIdResourceName?.takeIf { it in allowed || it.matches(Regex(
+                        "(?:android|com\\.android\\.systemui|com\\.android\\.inputmethod\\.latin|com\\.google\\.android\\.inputmethod\\.latin):id/[A-Za-z_][A-Za-z0-9_]{0,99}")) }
+                    val name = node.className?.toString()?.takeIf { it.matches(Regex("[A-Za-z_][A-Za-z0-9_.$]{0,159}")) }
+                    nodes.put(JSONObject().put("className", name ?: JSONObject.NULL).put("resourceName", resource ?: JSONObject.NULL)
+                        .put("windowId", node.windowId).put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                        .put("visible", node.isVisibleToUser).put("clickable", node.isClickable).put("enabled", node.isEnabled))
+                    val childCount = node.childCount
+                    if (depth >= 16) { if (childCount > 0) truncated = true; return }
+                    for (index in 0 until childCount) {
+                        if (nodes.length() >= 128 || childReads >= 128) { truncated = true; break }
+                        childReads++
+                        val child = node.getChild(index)
+                        if (child == null) unavailableChildren++ else visit(child, depth + 1)
+                    }
+                } finally { node.recycle() }
+            }
+            val root = instrumentation.uiAutomation.rootInActiveWindow
+            result.put("activeRootPresent", root != null)
+            root?.let { visit(it, 0) }
+            result.put("nodeLimit", 128).put("depthLimit", 16).put("childReadLimit", 128)
+                .put("childReads", childReads).put("unavailableChildren", unavailableChildren).put("truncated", truncated).put("nodes", nodes)
+        }
+        return result
+    }
     private fun viewerSystemUiObservation(): JSONObject {
         val nodes = JSONArray()
         var truncated = false
@@ -606,39 +665,59 @@ class FlashNativeInteropTest {
         capture("flash-desktop-to-android", JSONObject().put("android", phone).put("desktop", desktop("state")).put("verifiedFiles", files)
             .put("receivedDownloadCount", received.size).put("receivedFolderActionVerified", true))
 
-        // Close the transfer surface, then use the actual shared Downloads panel.
-        onMain { activity.finish(); FlashService.stopForPrivacy(target) }
-        val device = UiDevice.getInstance(instrumentation)
-        target.startActivity(Intent(target, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        HomeNativeNavigation.completeWelcomeIfShown(device)
-        val deadline = SystemClock.elapsedRealtime() + 30000
-        var home: MainActivity? = null
-        while (home == null && SystemClock.elapsedRealtime() < deadline) {
-            home = onMain { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().singleOrNull()?.takeIf { it.accountReady && !it.startupLocked } }
-            if (home == null) SystemClock.sleep(50)
+        val returnObservations = JSONArray()
+        fun observeReturn(phase: String, includeHierarchy: Boolean) {
+            runCatching {
+                check(returnObservations.length() < 2)
+                val row = runCatching { homeReturnObservation(phase, includeHierarchy) }
+                    .getOrElse { JSONObject().put("phase", phase).put("readError", it.javaClass.simpleName.take(80)) }
+                returnObservations.put(row)
+                val payload = JSONObject().put("schema", "mouse-home59-flash-return/v1").put("fixtureOnly", true)
+                    .put("passive", true).put("snapshotLimit", 2).put("byteLimit", 131072)
+                    .put("observations", returnObservations).toString(2)
+                check(payload.toByteArray(Charsets.UTF_8).size <= 131072)
+                File(evidence, "home59-flash-home-return.json").writeText(payload)
+            }
         }
-        browserActivity = requireNotNull(home) { "The real Home must return after Flash" }
-        HomeNativeNavigation.action(device, "home_menu").click()
-        HomeNativeNavigation.action(device, "home_downloads").click()
-        val entry = received.first()
-        val openTag = "flash_download_open_${entry.transferId}_${entry.fileId}"
-        for (attempt in 0 until 8) {
-            if (device.hasObject(By.res(openTag))) break
-            val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
-            if (list == null) { SystemClock.sleep(100); continue }
-            list.scroll(Direction.DOWN, .6f); device.waitForIdle(1000)
+        try {
+            // Close the transfer surface, then use the actual shared Downloads panel.
+            onMain { activity.finish(); FlashService.stopForPrivacy(target) }
+            val device = UiDevice.getInstance(instrumentation)
+            target.startActivity(Intent(target, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            HomeNativeNavigation.completeWelcomeIfShown(device)
+            val deadline = SystemClock.elapsedRealtime() + 30000
+            var home: MainActivity? = null
+            while (home == null && SystemClock.elapsedRealtime() < deadline) {
+                home = onMain { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().singleOrNull()?.takeIf { it.accountReady && !it.startupLocked } }
+                if (home == null) SystemClock.sleep(50)
+            }
+            browserActivity = requireNotNull(home) { "The real Home must return after Flash" }
+            observeReturn("before-menu", false)
+            HomeNativeNavigation.action(device, "home_menu").click()
+            HomeNativeNavigation.action(device, "home_downloads").click()
+            val entry = received.first()
+            val openTag = "flash_download_open_${entry.transferId}_${entry.fileId}"
+            for (attempt in 0 until 8) {
+                if (device.hasObject(By.res(openTag))) break
+                val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
+                if (list == null) { SystemClock.sleep(100); continue }
+                list.scroll(Direction.DOWN, .6f); device.waitForIdle(1000)
+            }
+            assertTrue("A received file appears in unified native Downloads", device.wait(Until.hasObject(By.res(openTag)), 15000))
+            assertTrue("The native download identifies its Flash source", device.hasObject(By.text("Flash")))
+            val openIntent = history.fileIntent(entry.transferId, entry.fileId)
+            val fileView = viewMonitor(requireNotNull(openIntent.data), requireNotNull(openIntent.type))
+            requireNotNull(device.findObject(By.res(openTag))).click(); finishViewMonitor(fileView)
+            val parentIntent = history.folderIntent(entry.transferId, entry.fileId)
+            val folderView = viewMonitor(requireNotNull(parentIntent.data), DocumentsContract.Document.MIME_TYPE_DIR)
+            requireNotNull(device.findObject(By.res("flash_download_folder_${entry.transferId}_${entry.fileId}"))).click(); finishViewMonitor(folderView)
+            capture("flash-unified-downloads", JSONObject().put("fixture", true).put("source", "Flash").put("receivedDownloadCount", received.size)
+                .put("nativeFileActionVerified", true).put("nativeFolderActionVerified", true)
+                .put("verifiedFiles", JSONArray(received.map { JSONObject().put("name", it.name).put("size", it.size).put("sha256", it.sha256).put("uri", it.uri.toString()) })))
+        } catch (failure: Throwable) {
+            observeReturn("failed-before-cleanup", true)
+            throw failure
         }
-        assertTrue("A received file appears in unified native Downloads", device.wait(Until.hasObject(By.res(openTag)), 15000))
-        assertTrue("The native download identifies its Flash source", device.hasObject(By.text("Flash")))
-        val openIntent = history.fileIntent(entry.transferId, entry.fileId)
-        val fileView = viewMonitor(requireNotNull(openIntent.data), requireNotNull(openIntent.type))
-        requireNotNull(device.findObject(By.res(openTag))).click(); finishViewMonitor(fileView)
-        val parentIntent = history.folderIntent(entry.transferId, entry.fileId)
-        val folderView = viewMonitor(requireNotNull(parentIntent.data), DocumentsContract.Document.MIME_TYPE_DIR)
-        requireNotNull(device.findObject(By.res("flash_download_folder_${entry.transferId}_${entry.fileId}"))).click(); finishViewMonitor(folderView)
-        capture("flash-unified-downloads", JSONObject().put("fixture", true).put("source", "Flash").put("receivedDownloadCount", received.size)
-            .put("nativeFileActionVerified", true).put("nativeFolderActionVerified", true)
-            .put("verifiedFiles", JSONArray(received.map { JSONObject().put("name", it.name).put("size", it.size).put("sha256", it.sha256).put("uri", it.uri.toString()) })))
     }
 
     @Test fun androidToDesktopVerifiesRealNativeBytesAndEmptyDirectory() {

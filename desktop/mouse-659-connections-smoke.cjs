@@ -37,6 +37,32 @@ function portGeometry(){
 }
 
 function frame(window){return{bounds:window.getBounds(),contentBounds:window.getContentBounds(),fullscreen:window.isFullScreen(),maximized:window.isMaximized(),visible:window.isVisible()};}
+function observeMainGeometry({window,screen,ownedWindows=()=>[window],record={},stage=()=>null,now=Date.now}){
+ Object.assign(record,{schema:1,clock:'Date.now milliseconds',entries:[],dropped:0});let stopped=false;
+ const read=fn=>{try{return fn();}catch(error){return{error:error.name};}};
+ const state=host=>host.isDestroyed()?{id:host.id,destroyed:true}:{id:host.id,webContentsId:host.webContents?.id,...frame(host),focused:host.isFocused(),normalBounds:host.getNormalBounds()};
+ const checkpoint=(event,detail={})=>{
+  if(stopped)return;
+  const native=read(()=>state(window)),display=read(()=>{const d=screen.getDisplayMatching(native.bounds);return{id:d.id,bounds:{...d.bounds},workArea:{...d.workArea},scaleFactor:d.scaleFactor};});
+  const b=native.bounds,w=display.workArea,row={at:now(),stage:stage(),event,...detail,window:native,display,
+   fitsWorkArea:!!b&&!!w&&b.x>=w.x&&b.y>=w.y&&b.x+b.width<=w.x+w.width&&b.y+b.height<=w.y+w.height,
+   ownedWindows:read(()=>ownedWindows().slice(0,12).map(host=>read(()=>state(host))))};
+  if(record.entries.length<256)record.entries.push(row);else{record.dropped++;record.lastEntry=row;}return row;
+ };
+ const events=['resize','resized','move','moved','show','hide','focus','blur','maximize','unmaximize','enter-full-screen','leave-full-screen'];
+ const listeners=events.map(event=>{const fn=()=>checkpoint('native:'+event);window.on(event,fn);return[event,fn];});
+ const descriptor=Object.getOwnPropertyDescriptor(window,'setBounds'),original=window.setBounds;
+ const wrapped=function(...args){
+  const rect=args[0],bounds=read(()=>rect&&typeof rect==='object'?Object.fromEntries(['x','y','width','height'].map(key=>[key,Object.getOwnPropertyDescriptor(rect,key)?.value]).filter(([,value])=>Number.isFinite(value))):null);
+  checkpoint('call:setBounds',{bounds,animate:args[1]===true,caller:String(new Error().stack||'').split('\n').slice(2,7)});
+  try{const result=Reflect.apply(original,this,args);checkpoint('return:setBounds');return result;}
+  catch(error){checkpoint('throw:setBounds',{error:error.name});throw error;}
+ };
+ window.setBounds=wrapped;
+ const initial=checkpoint('before-fixture-bounds');
+ return{initial,checkpoint,stop(){if(stopped)return;checkpoint('observer-stop');stopped=true;for(const[event,fn]of listeners)window.removeListener(event,fn);
+  if(window.setBounds===wrapped){if(descriptor)Object.defineProperty(window,'setBounds',descriptor);else delete window.setBounds;}record.stopped=true;}};
+}
 async function restorePortFullscreen({window,before,iconBefore,click,geometry,until,deadline,record={},now=Date.now,observe}){
  const started=now(),end=Math.min(deadline,started+15000);
  Object.assign(record,{clock:'Date.now milliseconds',startedAt:started,deadlineAt:end,budgetMs:15000,events:[],samples:[]});
@@ -87,12 +113,15 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
  const nativeInput=require('./mouse-native-menu.node'),probe=require('./mouse-633-smoke-helpers.cjs').installInputProbe;
  let peer,peerHome,peerSourceContents,peerCapture,originalPortBefore=portService.beforeLoad,originalFlashBefore=flashService.beforeLoad,originalDownloadDirectory=flashService.getDownloadDirectory,oldOpenPath=shell.openPath,oldShowItem=shell.showItemInFolder;
  const folderCalls=[];
- const stage=async(name,work)=>{report.stage=name;await persist();console.log('MOUSE_659_CONNECTION_STAGE '+name);return work();};
+ const mainGeometry=observeMainGeometry({window:win,screen:electron.screen,ownedWindows:()=>electron.BaseWindow.getAllWindows(),record:report.checks.mainGeometry={},stage:()=>report.stage});
+ const stage=async(name,work)=>{report.stage=name;mainGeometry.checkpoint('stage:'+name);await persist();console.log('MOUSE_659_CONNECTION_STAGE '+name);return work();};
  async function focus(service=null){
   const host=service?.window||win,parent=host.parentWindow||host,contents=host.webContents;
+  const surface=!service?'main':service===portService?'port':service===flashService?'files':'peer';mainGeometry.checkpoint('before-focus:'+surface);
   if(!app.isActive()){app.focus({steal:true});await until(()=>app.isActive(),'application activation');}
   parent.show();parent.focus();if(host.parentWindow)host.show();contents.focus();
   await until(()=>parent.isFocused()&&contents.isFocused()&&app.isActive(),'owned native focus');
+  mainGeometry.checkpoint('after-focus:'+surface);
  }
  async function click(selector,service=null){
   await focus(service);const host=service?.window||win,parent=host.parentWindow||host,js=source=>execute(host.webContents,source);
@@ -131,6 +160,7 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
   return{id:row.id,filename:row.filename,source:row.source,state:row.state,size:bytes.length,sha256:sha(bytes),ino:stat.ino,mtimeMs:stat.mtimeMs,relative:path.relative(config.downloads,row.path),afterRelaunch,ui,nativeFolderOpened:true};
  }
  try{
+  assert.equal(mainGeometry.initial.fitsWorkArea,true,'The actual Mac constructor frame fits its display before fixture resizing');report.checks.initialWindowFitsWorkArea=true;
   await until(()=>mainJS('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'main document');await mainJS('('+probe.toString()+')()');
   const work=electron.screen.getPrimaryDisplay().workArea;win.setBounds({x:work.x,y:work.y,width:Math.min(1280,work.width),height:Math.min(900,work.height)});await focus();
   shell.openPath=async file=>{const result=await oldOpenPath.call(shell,file);if(file===config.downloads||file.startsWith(config.downloads+path.sep)){folderCalls.push({kind:'open',path:file,result});assert.equal(result,'');}return result;};
@@ -187,11 +217,11 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
     try{
     await click('#port-fullscreen',portService);await until(()=>window.isFullScreen(),'Port actual fullscreen');await until(async()=>(await serviceJS(portService,'('+portGeometry.toString()+')()')).full.pressed==='true','Port restore icon');const expanded=frame(window),geometry=await serviceJS(portService,'('+portGeometry.toString()+')()');assert.notEqual(geometry.full.path,iconBefore.path);assert.equal(geometry.viewport.width,expanded.contentBounds.width);assert.equal(geometry.viewport.height,expanded.contentBounds.height);
     observe('domObservations',{kind:'expanded',at:Date.now(),native:expanded,dom:{at:geometry.observedAt,visibility:geometry.visibility,full:geometry.full}});
-    await screenshot('port-fullscreen',portService);report.checks.viewerRestore={};
+    mainGeometry.checkpoint('port-fullscreen-entered');await screenshot('port-fullscreen',portService);report.checks.viewerRestore={};
     await restorePortFullscreen({window,before,iconBefore,click:()=>click('#port-fullscreen',portService),geometry:()=>serviceJS(portService,'('+portGeometry.toString()+')()'),until,deadline,record:report.checks.viewerRestore,observe:sample=>observe('domObservations',{kind:'return-poll',at:sample.at,native:sample.native,dom:{at:sample.at,visibility:sample.renderer.visibility,full:sample.renderer.full}})});
-    const restored=frame(window);assert.deepEqual(restored,before);assert.deepEqual((await serviceJS(portService,'('+portGeometry.toString()+')()')).full,iconBefore);
+    mainGeometry.checkpoint('port-fullscreen-restored');const restored=frame(window);assert.deepEqual(restored,before);assert.deepEqual((await serviceJS(portService,'('+portGeometry.toString()+')()')).full,iconBefore);
     await click('#port-end',portService);await until(()=>!portService.homeShare.state().active&&!peerCapture.state().active,'end revokes both capture grants');report.checks.viewer={actualCGEvent:true,views,before,expanded,restored,iconBefore,iconExpanded:geometry.full,bothGrantsRevoked:true};
-    await peer.dispose();peer=null;await portService.pause();peerCapture.stop();peerHome.destroy();peerHome=null;if(peerSourceContents&&!peerSourceContents.isDestroyed())peerSourceContents.close({waitForBeforeUnload:false});peerSourceContents=null;await focus();
+    await peer.dispose();peer=null;mainGeometry.checkpoint('peer-port-disposed');await portService.pause();mainGeometry.checkpoint('port-paused');peerCapture.stop();peerHome.destroy();peerHome=null;mainGeometry.checkpoint('peer-home-destroyed');if(peerSourceContents&&!peerSourceContents.isDestroyed())peerSourceContents.close({waitForBeforeUnload:false});peerSourceContents=null;await focus();
     }catch(error){
      const capture=transition.failureCapture={status:'skipped',reason:'viewer-or-connection-details-visible',observations:[]};
      try{const saved=await screenshot('port-viewer-failed',portService,async phase=>{const guard=await serviceJS(portService,'('+portFailureCaptureGuard.toString()+')()');capture.observations.push({phase,...guard});return guard.allowed;});if(saved){capture.status='captured';delete capture.reason;}}
@@ -201,7 +231,7 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
    });
    await stage('flash-completed-receipt',async()=>{
     const source=path.join(peerDirectory,'Owned Files');await fs.mkdir(source,{recursive:true});const bytes=Buffer.from('Mouse59 owned Flash receipt\n'.repeat(8192));await fs.writeFile(path.join(source,'mouse659-owned.txt'),bytes);
-    peer=new (require('./mouse-flash.cjs').FlashService)({electron,directory:path.join(peerDirectory,'files'),surface:'files',identity,broker:flashService.broker,stunServers:flashService.stunServers.map(row=>row.urls),allowLoopback:true,beforeLoad:installObserver,choosePaths:async()=>({canceled:false,filePaths:[source]})});await peer.open();await ready(peer,'files');await click('#choose-folder',peer);await until(async()=>await serviceJS(peer,'!document.getElementById("source-summary").hidden'),'real selected source manifest');
+    peer=new (require('./mouse-flash.cjs').FlashService)({electron,directory:path.join(peerDirectory,'files'),surface:'files',identity,broker:flashService.broker,stunServers:flashService.stunServers.map(row=>row.urls),allowLoopback:true,beforeLoad:installObserver,choosePaths:async()=>({canceled:false,filePaths:[source]})});await peer.open();mainGeometry.checkpoint('peer-files-opened');await ready(peer,'files');await click('#choose-folder',peer);await until(async()=>await serviceJS(peer,'!document.getElementById("source-summary").hidden'),'real selected source manifest');
     await click('#flash-button');await until(()=>flashService.window&&flashService.context,'real Flash sidebar');await ready(flashService,'files');assert.equal(flashService.window.parentWindow,win);assert.equal(flashService.homeShare,null);
     const consent=await invite(peer,flashService);await click('#confirm-code',peer);await click('#confirm-code',flashService);await click('#approve-host',peer);await until(async()=>await serviceJS(flashService,'!document.getElementById("approve-receiver").disabled'),'receiver consent available');await click('#approve-receiver',flashService);
     await until(async()=>{const values=await Promise.all([rtc(peer),rtc(flashService)]);if(values.some(value=>value.error))throw Error(values.find(value=>value.error).error);return values.every(value=>value.complete);},'verified durable Flash completion',25000);
@@ -215,9 +245,11 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
   report.pass=true;await persist();console.log('MOUSE_659_CONNECTIONS_'+mode.toUpperCase()+'_PASS');
  }catch(error){report.failure={name:error.name,message:error.message};await persist();console.error('MOUSE_659_CONNECTIONS_FAILED',report.stage,error.name,error.message);app.exitCode=1;}
  finally{
+  try{
   shell.openPath=oldOpenPath;shell.showItemInFolder=oldShowItem;portService.beforeLoad=originalPortBefore;flashService.beforeLoad=originalFlashBefore;flashService.getDownloadDirectory=originalDownloadDirectory;
   await peer?.dispose();peerCapture?.stop();if(peerHome&&!peerHome.isDestroyed())peerHome.destroy();if(peerSourceContents&&!peerSourceContents.isDestroyed())peerSourceContents.close({waitForBeforeUnload:false});await portService.pause();await flashService.pause();
+  }finally{mainGeometry.stop();await persist();}
  }
  app.exit(report.pass?0:1);
 };
-module.exports.observeRTC=observeRTC;module.exports.readRTC=readRTC;module.exports.portGeometry=portGeometry;module.exports.restorePortFullscreen=restorePortFullscreen;module.exports.portFailureCaptureGuard=portFailureCaptureGuard;
+module.exports.observeRTC=observeRTC;module.exports.readRTC=readRTC;module.exports.portGeometry=portGeometry;module.exports.restorePortFullscreen=restorePortFullscreen;module.exports.observeMainGeometry=observeMainGeometry;module.exports.portFailureCaptureGuard=portFailureCaptureGuard;
