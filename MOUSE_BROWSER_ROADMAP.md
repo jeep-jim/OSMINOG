@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `f5b3dfe8785bcd916ebefa1af73e4ae54a2c8364`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `de5486b9afa7e59c8d35a9cadd55f95fb0021ad2`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Mac47372327035/1: renderer/readiness SUCCESS, macOS runner queued. Android47372326852/1: Kotlin/test compile пройдены; lint FAILURE (4 ошибки), исправляются. История/доказательства — в задаче. Установленная проверка, обновление и публикация ещё не подтверждены.
+Mac47373407260/1 и Android47373407172/1 выполняются. Source6: renderer/readiness SUCCESS, macOS queued; Android lint выявил4 ошибки API29. Source7 переносит эти атрибуты в versioned resources без suppression. Установленная проверка/выпуск ещё не подтверждены.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
