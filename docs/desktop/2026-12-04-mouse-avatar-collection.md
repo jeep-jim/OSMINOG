@@ -564,3 +564,123 @@ PC на сторону и исходные offsets без повторного p
 PASS, generated Android bundle/check и diff-check PASS. Это детерминированная
 проверка жизненного цикла, не доказательство восстановления сети Source8.
 Нужен новый полный exact-source CI.
+
+## Source9: прежний кадр Mac и окончательный отказ транспорта Android
+
+Source `e178c20c93b5e32cb578ae7ede90cf7d58c9cd42`, все runs attempt1.
+[Mac47303369915](https://github.com/jeep-jim/OSMINOG/actions/runs/47303369915)
+whole SUCCESS,3 jobs: contracts12/12, UI146/146, avatars61/61, Chromium10/10;
+native architecture/signature, direct file RTC, avatar write/read, main/Port/
+Downloads/restart и production58→59/Update-button прошли. Все4 полных ZIP и
+member hashes проверены;76 host/69 installed/46 avatar fingerprints exact.
+Независимые неизменённые readers native/avatar/upgrade тоже PASS; upgrade содержит
+19 raw файлов и6 разных lifecycle PID. Однако ручная проверка PNG выявила
+неподтверждённую отрисовку changed-dark; Mac visual acceptance оставлена HOLD.
+
+`avatar-write-changed-dark.png`,257772B/SHA256
+`15172453a4af4deb787755a1c030d5f41a189d86456dce61d78ae323f9455a41`
+показывает Финна и его имя. Карточка Киры имеет цвет hover #35425a, а не selected
+#334e78 и не галочку. Это согласуется с целым предкликовым кадром. В том же
+неизменённом raw receipt DOM уже содержит canonical Киру, previewLoaded/
+previewMatchesSelected/previewDecoded=true и2 RAF; trusted Kira click подтверждён.
+Последующее сохранение и отдельный restart сохраняют canonical Киру; первый
+light PNG показывает Эрика, read-restored PNG — Киру. Production select()
+синхронно меняет grid и preview, CSS transition у preview нет. Причина расхождения
+снимка и DOM не доказана: presentation timestamps и pixel predicate отсутствуют.
+DOM/decode/2 RAF не принимаются как доказательство painted Кира для этого PNG;
+исходные PNG/receipts не изменялись, Mac draft не создавался.
+
+Verification15824998369,4340930B:
+`068a1298933481777636f8048407183dc7fb5479f36106c3114e0b512c998a78`.
+Candidate15824853329,268180076B:
+`3991f0fb9d4deb7dde7d62ae3d8fae615601faaefb929e43b79d9947883d3228`.
+DMG134330311B:
+`7c33a24c99d2261bd077f15b51d13ab51a8ea363f99081cb1392dceb45d6d599`.
+
+[Android47303370015](https://github.com/jeep-jim/OSMINOG/actions/runs/47303370015)
+whole FAILURE: build/JVM25/25/catalog5/5 PASS, lint0 errors; native42/43, снова
+`desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory` строка641, completion
+wait120000мс. Android получил589824B, desktop sent4181040B; отправка не равна
+доставке/сохранению. На этот раз соединение не закрыто немедленно: Android PC1
+disconnected12750→failed22750→closed22763мс; desktop PC0
+disconnected7844→failed17842→closed17848мс. Connected между ними нет. Наблюдатель
+записывает реальное terminal failed до закрытия, grace сам состояние PC failed
+не выставляет. Удержание около10с подтверждено; восстановление не произошло.
+Причина UDP/ICE/DTLS отказа пока неизвестна; нового product-fix не заявляется.
+Native15826372091,11912576B:
+`25f4b8d96eb2d41ab061301ab8cac56de126f45d45af476b7557cbda23fd4443`.
+Unsigned сохранён только как metadata; APK/phone draft не создавались.
+
+[TV47303369908](https://github.com/jeep-jim/OSMINOG/actions/runs/47303369908)
+whole SUCCESS8/8;3 полных ZIP/67 members и exact app/test bindings проверены.
+Native15824872465,2147742B:
+`f826553cc3f0f850234ff93b5f456e5931d4eb67cbd1d89002f05a7d6389ffa4`.
+[Cross47303369907](https://github.com/jeep-jim/OSMINOG/actions/runs/47303369907)
+whole SUCCESS: secure PIN/deviceLocked/independent asleep, фактическое video
+2.536278→3.922295с(+1.386017),2 requests; unlock/reconnect/pause/play PASS.
+ZIP15825798283,269201B,16 members:
+`33c625bfb078c840451f85a9eae381d5be2511d9df1705cb36f427ad154528e8`.
+Phone APK
+`2b1c5b7bb85fa5a017386221676cac206d1d916b3c05817a84bb20b20af77872`
+совпал с отдельным failed native receipt; его failure не скрыт cross PASS.
+TV/cross drafts inactive, physicalPhone/TV=false. Вся когорта отклонена;
+publishercdd0bd2e и публичные Mac/Android58,TV1.0.0 не менялись.
+
+Для следующего source согласована проверка реальных пикселей портрета в пределах
+прежнего15с бюджета: canonical source/DOM/decode/2RAF сохраняются; проверяется
+неизменённый capturePage PNG, до выбора подходящего кадра не повторяются клики,
+не принуждается repaint и не меняется production UI. Билинейная выборка64×64,
+четыре соседних canonical alpha>=250, не менее512 точек, MAE RGB<=8 и95-й
+перцентиль максимальной ошибки канала<=20. Alpha250 означает малую прозрачность,
+не полную opacity. Предварительная сверка6 настоящих кадров×30 assets дала
+correct MAE0.974–1.610/P95<=4, wrong references>=36.308; Source9 Финн вместо
+Киры — MAE47.617/P95148. Это калибровка критерия, не новая native приёмка.
+Host должен независимо декодировать PNG и canonical asset, проверить hashes,
+geometry/scale и пересчитать результат; одного recorded boolean недостаточно.
+Проверяется портрет, не OCR текста; прежние DOM names остаются обязательными.
+
+Для Android согласована только пассивная диагностика прежнего100мс getStats poll:
+cached sample time/age, разрешённые transport/DTLS/SCTP states и числовые счётчики
+selected pair; без адресов, ports, IDs, SDP, сертификатов, payload или новых
+сетевых вызовов. Новый поиск transport ограничен64 stats rows; прежний обход
+directCandidatePair сохранён. Cap128 RTC events прежний. Неполные/
+небезопасные значения становятся null; ошибки наблюдения не влияют на исходный
+тест. Native predicates/deadlines и production transport сохраняются.
+
+Пассивный observer реализован в двух test-only файлах,6/6 VM regressions PASS
+(включая отдельный root rerun): нет дополнительных getStats/intervals, old-cache
+age сохраняется после ошибок, whitelist/throwing getters/caps и независимость
+прежних snapshots подтверждены. Existing Android workflow уже запускает эти
+проверки. Восьмифайловое immutable сравнение Source7/8/9 workflow/fixture/STUN/
+observer/native-test/package/lock не выявило различий. По raw job logs образ
+runner ubuntu22/20261129.378 и emulator37.3.10.0 build16970787 одинаковы, system
+image android-35/default/x86_64. Версия реально загруженного WebView не записана,
+поэтому её равенство не заявляется.75 DBus errors и один User-Initiated SCTP Abort
+есть и в успешном Source7; сами эти строки не объясняют отказ Source8/9.
+
+### Source10: подготовленные проверки изображения и транспортная диагностика
+
+Desktop capture реализован с прежним единым15000мс бюджетом, включая canonical
+DOM/decode/2RAF, capture и повторный DOM. Принимаются исходные PNG bytes без
+перекомпозиции; до подходящего кадра нет повторных кликов/repaint. Max4096
+точек, bounded PNG/CRC/deflate/geometry/scale;32 последних observations с общим
+числом attempts. Late result при now>=deadline отвергается. Полученный до
+отмены Buffer сохраняется для failure даже при deadline/decode error; уже
+отменённый поздний capture отчёт не меняет. Портрет проверяется отдельно от
+текстовых DOM утверждений, OCR/физическая приёмка не заявляются.
+
+Независимый stdlib Python reader заново декодирует фактический PNG и canonical
+asset, проверяет SHA, geometry и все метрики, а также строгий completed<deadline.
+Desktop helper включён в installed/source fingerprints и существующий build
+glob; wholePNG testfixtures не входят в runtime. Три сохранённых целых PNG
+побайтно сверены с оригинальными Source8/9 ZIP. Negative Source9 Финн сохранён,
+29 неправильных шаблонов для каждого кадра отвергаются; покрытие всех30 assets
+на125/142/166 составляет1374–1805 подходящих точек.
+
+Локально focused Node12/12, Python7/7 с93 точными JS/Python integer comparisons,
+observer6/6, syntax/diffcheck PASS. Отдельные Android/rewards reviewers проверили
+Mac capture/host и исходные PNG без конкретных blockers; root проверил финальные
+diagnostic/deadline границы. В существующий Mac contracts job добавлен запуск
+Python pixel tests; прежние native predicates/deadlines не удалялись и не
+ослаблялись. Это локальные/code-review доказательства. Новая установленная
+когорта ещё не запускалась и не принята; active pins/publication не менялись.

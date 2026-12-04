@@ -21,8 +21,12 @@ import tempfile
 spec = importlib.util.spec_from_file_location('mouse659_native_support', Path(__file__).with_name('mouse659-macos-native.py'))
 support = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(support)
+pixel_spec = importlib.util.spec_from_file_location('mouse659_avatar_pixels', Path(__file__).with_name('mouse659-avatar-pixels.py'))
+pixels = importlib.util.module_from_spec(pixel_spec)
+pixel_spec.loader.exec_module(pixels)
 need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
 FILES = ['mouse-main.cjs', 'mouse-native-menu.mm', 'mouse-profile.cjs', 'mouse-avatar-catalog.cjs', 'mouse-659-avatar-smoke.cjs',
+         'mouse-659-avatar-pixels.cjs',
          'mouse-659-welcome-smoke.cjs', 'mouse-645-account-smoke.cjs', 'mouse-smoke-hit-target.cjs', 'mouse-633-smoke-helpers.cjs',
          'mouse/index.html', 'mouse/browser.js', 'mouse/avatar-picker.js',
          'mouse/avatar-picker.css', 'mouse/settings-panel.js', 'mouse/account-ui.js', 'mouse/avatars/manifest.json']
@@ -117,7 +121,8 @@ def verify(output, package, tree, binding, expected_execution):
         for image in images:
             need(identity(output / image['name']) == {key: image[key] for key in ('name', 'size', 'sha256')}
                  and image['source'] == 'installed shell WebContents.capturePage', 'avatar screenshot bytes/source differ')
-            support.validate_png((output / image['name']).read_bytes(), image['width'], image['height'])
+            raw_image = (output / image['name']).read_bytes()
+            support.validate_png(raw_image, image['width'], image['height'])
             selected = next(item for item in manifest['items'] if item['presetId'] == ('mouse-m01-erik' if image['name'] == 'avatar-write-first-light.png' else final['presetId']))
             rendered = image.get('rendered', {})
             need(rendered.get('presetId') == selected['presetId'] and rendered.get('name') == selected['name']
@@ -126,7 +131,10 @@ def verify(output, package, tree, binding, expected_execution):
                  and rendered.get('previewCanonicalSuffix') == '/avatars/' + selected['path']
                  and rendered.get('previewFilename') == Path(selected['path']).name
                  and rendered.get('imageCount') == 30 and rendered.get('animationFrames') == 2,
-                 'selected loaded avatar preview was not observed through the painted capture')
+                 'selected loaded canonical avatar DOM changed during capture')
+            canonical = (Path(tree) / 'desktop/mouse/avatars' / selected['path']).read_bytes()
+            paint = pixels.verify_paint(raw_image, canonical, selected['presetId'], selected['sha256'], image.get('paint'), rendered)
+            pixels.verify_readiness(image.get('captureReadiness'), paint)
     need(modes['write']['pid'] != modes['read']['pid'] and modes['write']['after'] == modes['read']['before'] == modes['read']['after'],
          'selected avatar did not survive a separate installed process')
     need(modes['write']['checks']['count'] == 30 and modes['write']['checks']['rareLocked']['disabled'] is True

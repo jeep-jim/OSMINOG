@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "description": "Unmodified whole PNGs from exact installed-app CI evidence. Source9 is a retained failed visual: the DOM claimed Kira but this frame still paints Finn. Historical preview rectangles are the fixed observed layout; new captures record actual DOM geometry.",
+  "cases": [
+    {
+      "file": "source8-erik-light.png",
+      "sha256": "3843c920896447b7f340348c60d08448422265ee8d323ee48ee244eab0c90827",
+      "source": "5a51ae32a8ef512b73e74603c8f9c00252d28a4d",
+      "run": "47298916998",
+      "attempt": "1",
+      "originalPath": "verification/mouse59-avatars/avatar-write-first-light.png",
+      "expectedPresetId": "mouse-m01-erik",
+      "actualPresetId": "mouse-m01-erik",
+      "rect": {
+        "x": 131,
+        "y": 195,
+        "width": 166,
+        "height": 166
+      },
+      "viewport": {
+        "width": 1024,
+        "height": 677
+      }
+    },
+    {
+      "file": "source8-kira-dark.png",
+      "sha256": "d9898a91c5dbcb2911faa6ee9a87a349ea11c3339fde821eb1f2dc3b109cfa65",
+      "source": "5a51ae32a8ef512b73e74603c8f9c00252d28a4d",
+      "run": "47298916998",
+      "attempt": "1",
+      "originalPath": "verification/mouse59-avatars/avatar-write-changed-dark.png",
+      "expectedPresetId": "mouse-f15-kira",
+      "actualPresetId": "mouse-f15-kira",
+      "rect": {
+        "x": 131,
+        "y": 195,
+        "width": 166,
+        "height": 166
+      },
+      "viewport": {
+        "width": 1024,
+        "height": 677
+      }
+    },
+    {
+      "file": "source9-finn-stale.png",
+      "sha256": "15172453a4af4deb787755a1c030d5f41a189d86456dce61d78ae323f9455a41",
+      "source": "e178c20c93b5e32cb578ae7ede90cf7d58c9cd42",
+      "run": "47303369915",
+      "attempt": "1",
+      "originalPath": "verification/mouse59-avatars/avatar-write-changed-dark.png",
+      "expectedPresetId": "mouse-f15-kira",
+      "actualPresetId": "mouse-m05-finn",
+      "rect": {
+        "x": 131,
+        "y": 195,
+        "width": 166,
+        "height": 166
+      },
+      "viewport": {
+        "width": 1024,
+        "height": 677
+      }
+    }
+  ]
+}

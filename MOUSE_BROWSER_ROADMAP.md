@@ -16,7 +16,7 @@
 
 Ветка `mouse/home-avatar-collection`, входящая1a44d826 сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
 
-Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Source5a51ae32: Mac47298916998 wholeSUCCESS,6 native/avatar процессов,58→59/Update/Downloads/restart PASS. Android47298917132 FAIL42/43: Files закрыл канал при disconnected; причина потери сети неизвестна. Новый fix:10с на непрерывный сбой подтверждённой Files-передачи; Stop/privacy/Port немедленны, gates прежние, local43/43 PASS. TV47298917013 SUCCESS8/8; cross47298917009 SUCCESS: PIN-lock/video/unlock, тот же phone APK. Когорта отклонена. Publishercdd0bd2e, pins inactive; история в задаче. Нужен новый общий CI.
+Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Sourcee178c20c: Mac47303369915 wholeSUCCESS/native/58→59, но changed-dark PNG показывает Финна при DOM Кира; visual HOLD, pixel gate готов. Android47303370015 FAIL42/43: Files выдержал10с, затем real failed без recovery; причина сети неизвестна, bounded diagnostics готовы. TV47303369908 SUCCESS8/8; cross47303369907 SUCCESS PIN-lock/video/unlock, тот же APK. Когорта отклонена. Publishercdd0bd2e, pins inactive; история в задаче. Нужен новый общий CI со строгими прежними gates.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 
