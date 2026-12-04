@@ -70,7 +70,7 @@ function layout(value={}){
  return out;
 }
 class DesktopBank{
- constructor(saved,preferences={}){
+ constructor(saved,preferences={},platform=process.platform){
   this.members=Object.create(null);this.items=[];this.active='desk-3';this.global={};this.recovery=null;this.historyGroups=new Map();this.historyLiveKey='';
   if([1,2].includes(saved?.schema)&&Array.isArray(saved.items)){
    // Forty was the previous release's hard limit. Fold old overflow into the
@@ -88,7 +88,8 @@ class DesktopBank{
    if(activeOverflow){fifth.layout=clone(activeOverflow.layout);fifth.history=clone(activeOverflow.history);this.active=fifth.id;}
    fifth.layout.tabOrder=[...new Set([...fifth.layout.tabOrder,...combined])];this.items=this.items.slice(0,MAX_DESKS);
   }
-  for(let n=1;this.items.length<MAX_DESKS;n++){const id='desk-'+n;if(!this.items.some(d=>d.id===id))this.items.push({id,name:'Стол '+(this.items.length+1),layout:blank(),history:readHistory()});}
+  // New Mac defaults must match their IDs for the display-only room alias.
+  for(let n=1;this.items.length<MAX_DESKS;n++){const id='desk-'+n;if(!this.items.some(d=>d.id===id))this.items.push({id,name:'Стол '+(platform==='darwin'?n:this.items.length+1),layout:blank(),history:readHistory()});}
   if(!this.items.some(x=>x.id===this.active))this.active=this.items[0].id;
   for(const [k,v]of Object.entries(preferences))if(!layoutKeys.includes(k)&&!retiredLayoutKeys.has(k)&&k!=='desktopId'&&v!==undefined)this.global[k]=clone(v);
  }

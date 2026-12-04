@@ -14,7 +14,7 @@
 
 ## Состояние
 
-Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source7eb69e1: TV47288050685 SUCCESS8/8; cross47288050588 SUCCESS, PIN-lock/видео/пульт. Mac47288050550: Glass/вкладки/стык и полный цикл Порта PASS; следующий native клик Флэша FAIL, главное окно вышло за рабочую область. Исправляется стартовая геометрия Mac; причина позднего resize ещё неизвестна. Android47288050545 FAIL40/41: только popup accessibility; обычный restart Дома не запускался. Порт/Флэш/Downloads/restart/ТВ/возврат в прежний Дом PASS отдельно. Причина popup неизвестна. Нужен новый общий прогон. ID-сервер e23ee615 развёрнут, свежий probe PASS. Pins неактивны; история/bytes — в задаче/Git.
+Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source105efc5: Android47292113083 SUCCESS41/41, оба restart; TV47292113036 SUCCESS8/8; cross47292113002 SUCCESS, PIN-lock/видео/пульт. Mac47292113054: все4 installed-процесса PASS — Glass/вкладки/стык, Порт/fullscreen, Флэш/Downloads/restart. Whole FAIL: fixture ошибочно пометил4 main-клика как peer; исправление12/12. Геометрия в рабочей области. Подготовлена правка новых defaults комнат неполного Mac-профиля. Причина прежнего Android popup неизвестна. Нужен новый общий прогон. ID-сервер e23ee615 развёрнут, свежий probe PASS. Pins неактивны; история/bytes — в задаче/Git.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 
