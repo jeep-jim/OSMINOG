@@ -50,7 +50,7 @@ jobs:
       - name: Expose the installed Android platform tools
         run: echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Verify exact source identity for automatic and explicitly selected runs
-        run: python3 -B -m unittest discover -s tools -p test_mouse659_tv_cross_fetch.py -v
+        run: python3 -B -m unittest discover -s tools -p 'test_mouse659_tv_cross*.py' -v
       - name: Fetch only exact successful source-build artifacts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,21 +70,7 @@ jobs:
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force -n mouse_cross_phone -k "system-images;android-35;google_apis;x86_64" -d pixel_6
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force -n mouse_cross_tv -k "system-images;android-31;android-tv;x86" -d tv_1080p
       - name: Boot separate phone and TV AVDs
-        run: |
-          "$ANDROID_HOME/emulator/emulator" -avd mouse_cross_phone -port 5554 -memory 1536 -cores 2 -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/mouse-cross-phone-emulator.txt" 2>&1 &
-          "$ANDROID_HOME/emulator/emulator" -avd mouse_cross_tv -port 5556 -memory 1536 -cores 2 -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/mouse-cross-tv-emulator.txt" 2>&1 &
-          python3 - <<'PY'
-          import subprocess, time
-          for serial in ('emulator-5554', 'emulator-5556'):
-              deadline = time.monotonic() + 360
-              while time.monotonic() < deadline:
-                  result = subprocess.run(['adb', '-s', serial, 'shell', 'getprop', 'sys.boot_completed'], capture_output=True, timeout=15)
-                  if result.returncode == 0 and result.stdout.strip() == b'1':
-                      break
-                  time.sleep(2)
-              else:
-                  raise SystemExit('AVD boot failed: ' + serial)
-          PY
+        run: python3 -B tools/mouse659-tv-cross-boot.py --sdk "$ANDROID_HOME" --output "$RUNNER_TEMP/mouse-cross-result/boot"
       - name: Exercise the two actual installed applications
         run: python3 -B tools/mouse659-tv-cross.py --phone-apks "$RUNNER_TEMP/mouse-cross-apks/phone" --tv-apks "$RUNNER_TEMP/mouse-cross-apks/tv" --source "$SOURCE_SHA" --artifact-receipt "$RUNNER_TEMP/mouse-cross-apks/artifacts.json" --output "$RUNNER_TEMP/mouse-cross-result"
       - name: Stop both CI AVDs

@@ -178,7 +178,7 @@ the existing playback, APK and instrumentation checks. Its15 refusal/upgrade
 tests passed locally and received independent review; all pins remain inactive.
 
 Android run47243364728 subsequently completed SUCCESS in both build and installed
-job144744883331. The next source preserves those product bytes while rebuilding
+job144744883331. The next source preserves the phone product code while rebuilding
 its changed cross instrumentation. The secure-lock fixture is limited to the
 fresh Actions AVD `mouse_cross_phone`, verifies that no credential exists before
 setting its per-run private PIN, and refuses physical/other devices. Native
@@ -187,3 +187,65 @@ observation. Unlock uses the actual SystemUI PIN keypad; the configured credenti
 remains present until the host cleanup after proof completion. Seven focused
 host refusal/cleanup/redaction checks and three source identity checks passed;
 Kotlin compilation and actual secure-lock playback require the new CI run.
+
+## Source bc5a851b: UI fixture and asynchronous cursor readiness
+
+Source `bc5a851bdf84fcdd0be156b6eaf7d300c66cad0a` started all four push workflows.
+Android47247248908 compiled the changed Kotlin instrumentation and completed its
+build/lint/unit job successfully; installed checks were still running here.
+
+Mac47247248721 now launched Chromium with its sandbox enabled and completed all
+light/dark UI assertions, including hover backgrounds,1px grid geometry, panel
+mouse/touch dismissal, alpha/pixels and minimum-window checks. Its final
+`errors=[]` assertion refused `N.homeShare is not a function`: the preserved
+Home Share indicator requests its initial state at startup, but the DOM fixture
+omitted that native method. Artifact15793952746:2553612bytes/SHA256
+`a63c4017466e663c8634756bfebd7661c993a210e72a88a67fa2d6976385be9e`.
+A three-line fixture method now returns the real inactive `{active:false}` state
+and rejects other actions. No product code or UI assertion was changed. Local
+syntax, actual fixture VM execution, real inactive-state comparison and refusal
+checks passed. The installed Mac job was skipped; DOM screenshots are not
+installed Mac evidence.
+
+TV47247248815 built successfully, but native8 tests again had1 failure before
+navigation: the test dereferenced a not-yet-created `remote_pointer_overlay`.
+Artifact15794798500:1047010bytes/SHA256
+`a8b46036c81bcf3a066a68bc8cddb14b2e4dfb1a84fef4be01a1530a431234da`.
+The active-window QR lookup returned no element at01:59:05.644UTC; the null-view failure followed
+at01:59:05.785UTC. The controller posts connection handling to the main thread,
+so successful TCP acceptance and dismissed QR do not establish Activity view
+readiness. The test now waits, within its existing bounded deadline, for the
+actual cursor to exist, be shown and have positive dimensions before retaining
+the original strict visibility assertion. It sends no cursor command to make
+that condition true. The general visibility reader still refuses missing static
+views. No geometry receipt exists in this failed run, so the earlier viewport
+coordinate repair remains unverified by this run.
+
+Cross47247248825 failed before the application exercise. Its phone AVD reached
+`sys.boot_completed=1`; TV `emulator-5556` did not reach that condition within
+the360s per-device deadline. The boot step ran01:59:26–02:06:14UTC. No cross-result
+directory had been created, and the redirected emulator stdout files were outside
+the upload path, so GitHub returned zero result artifacts. The raw job log is
+59102bytes/SHA256 `d361e356d8f8a93ce017eae681ff65f114317a41a16383e5061bcc7366cc445c`.
+The deeper TV boot cause is unknown; this is not a failed keyguard assertion.
+The next workflow will preserve bounded boot diagnostics and start the phone
+and TV cold boots in sequence, retaining each360s deadline and the same images
+and emulator resources. Reduced startup overlap is a fixture adjustment, not a
+proven diagnosis of CPU contention. Secure-lock acceptance remains outstanding.
+
+Android47247248908 subsequently completed SUCCESS including native144755456250.
+Verified unsigned artifact15794263258:268519748bytes/SHA256
+`5e21702376a89fbb6ed4b13426e87d3f0010ffa17eb0365e23ecd8ef96f98c5c`;
+native15797201280:10294373bytes/SHA256
+`37399640c8f38bf9937818a6a5b1868ac5346e39f319edda1e72df69b595f6e8`.
+The sender's three native TV cases and retained Home/vault/Flash/update gates
+passed. Its local receiver fixture does not establish actual TV video or secure
+keyguard acceptance, and the entirebc5 source remains rejected for publication.
+
+The sequential boot helper and workflow are implemented. It starts TV only after
+the phone's real boot-completed readback, rejects late readiness after360s, saves
+up to1MiB per emulator boot log, and bounds each failure diagnostic to16KiB and3s.
+The existing always-upload step now sees boot evidence even before application
+exercise. Six bootstrap order/deadline/diagnostic refusal checks and three retained
+source provenance checks passed locally. Native device startup and secure-lock
+success remain to be established by the next exact-source run.

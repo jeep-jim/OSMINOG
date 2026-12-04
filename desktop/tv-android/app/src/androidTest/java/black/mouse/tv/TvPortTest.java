@@ -36,6 +36,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import org.junit.After;
@@ -70,6 +71,9 @@ public final class TvPortTest {
     @Test public void localApprovalAndSocketDpadOpenRealPageInFullscreen()throws Exception{
         Future<TvClient> pending=beginPairing();required("tv_pair_approve");assertFalse("A network peer cannot approve itself",pending.isDone());
         required("tv_pair_approve").click();client=pending.get(10,TimeUnit.SECONDS);await(()->device.findObject(By.res(packageName,"tv_pair_uri"))==null,"Pairing QR disappears after local approval");
+        // Socket acceptance and dialog dismissal can precede the connection
+        // callback posted to the Activity's main thread. Wait for its real view.
+        await(this::remoteCursorReady,"Authorized phone creates a visible, laid-out TV cursor without an input command");
         assertEquals("Phone cursor appears immediately on the TV home screen",View.VISIBLE,visibility(R.id.remote_pointer_overlay));
         Map<String,Object> accepted=client.command(Wire.randomId(),"openUrl",Wire.obj("url",fixture.url("/tap"),"fullscreen",true));assertEquals("accepted",accepted.get("status"));
         assertNotNull(device.wait(Until.findObject(By.text("PORT_TARGET")),15000));assertEquals("Full page occupies the TV",View.GONE,visibility(R.id.tv_toolbar));
@@ -160,6 +164,9 @@ public final class TvPortTest {
         finally{if(status!=null)for(AccessibilityNodeInfo node:status)node.recycle();root.recycle();}
     }
     private int visibility(int id){AtomicInteger value=new AtomicInteger();instrumentation.runOnMainSync(()->value.set(activity.findViewById(id).getVisibility()));return value.get();}
+    private boolean remoteCursorReady(){
+        AtomicBoolean ready=new AtomicBoolean();instrumentation.runOnMainSync(()->{View cursor=activity.findViewById(R.id.remote_pointer_overlay);ready.set(cursor!=null&&cursor.isShown()&&cursor.getWidth()>0&&cursor.getHeight()>0);});return ready.get();
+    }
     private int scrollY(){AtomicInteger value=new AtomicInteger();instrumentation.runOnMainSync(()->value.set(activity.findViewById(R.id.web_content).getScrollY()));return value.get();}
     private void recordCursorViewport()throws Exception{
         AtomicReference<Map<String,Object>> snapshot=new AtomicReference<>();

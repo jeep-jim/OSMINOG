@@ -14,7 +14,7 @@
 
 Новая ветка `mouse/tv59-remote-desktop-off`, Android/Mac6.0.59 и native Mouse TV1.0.1. Продолжает source59 `cc2efb02`, сохраняет свежий main/сайт. На Mac удаляются все Port/TV UI, IPC и runtime. Android получает курсор/тачпад/датчик поворота; TV — авторизованный ввод в своё окно. Bluetooth HID — отдельное штатное сопряжение для совместимых ТВ/приложений; физическая совместимость не подтверждена. Cookies/пароли телефона на ТВ не передаются.
 
-Source2a3ba59b: cross47243364748 и Android47243364728 SUCCESS. Mac47243364819 FAIL до UI: AppArmor не дал Chromium запустить sandbox; TV47243364716 native7/8, OK промахивается при скрытом legacy-курсоре. Исправления: профиль exact Chromium; координаты из WebView. Новые4 runs также проверят secure keyguard: прежний cross подтвердил только сон дисплея. Pins неактивны. История — в текущей задаче.
+Sourcebc5a851b: Android47247248908 SUCCESS. Mac47247248721 FAIL: пропущен homeShare в UI fixture; TV47247248815 native7/8, раннее чтение ещё не созданного курсора; cross47247248825 FAIL: TV AVD не загрузился360s. Fixture/ожидание исправлены; загрузка последовательная с диагностикой. Нужны4 новых runs, включая secure PIN-lock и координаты курсора. Pins неактивны; история/bytes в задаче.
 
 До публикации: installed phone/TV/Mac, actual58→59 и TV1→1.0.1, два приложения с phone-screen-off, прежние signers, immutable hashes и public bytes. **Mac первым, затем TV и те же проверенные Android bytes.** AVD не физическая приёмка; `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`. История — [задача59](docs/desktop/2026-12-03-mouse59-tv-only-port.md).
 
