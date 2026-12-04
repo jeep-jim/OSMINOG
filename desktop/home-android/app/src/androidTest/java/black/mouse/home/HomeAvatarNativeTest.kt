@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.SystemClock
+import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -15,6 +16,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import black.mouse.home.identity.HomeAvatarCatalog
 import black.mouse.home.identity.HomeAvatarChoiceStore
+import black.mouse.home.ui.canEditAvatar
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -45,6 +47,56 @@ class HomeAvatarNativeTest {
         device.waitForIdle(1000)
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
+    }
+    /** Failure-only metadata from profiles created by this test. No account, page, or text payloads. */
+    private fun captureChoiceFailure(firstProfile: String, secondProfile: String, catalog: HomeAvatarCatalog) {
+        val proof = JSONObject().put("schema", 1).put("failureOnly", true)
+        val owned = setOf(firstProfile, secondProfile)
+        var eligible = false
+        instrumentation.runOnMainSync {
+            val current = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull()
+            proof.put("singleResumedHome", current != null)
+            if (current != null) {
+                val profileOwned = current.home.profileKey in owned
+                val guest = current.account.state.value.phase == "guest"
+                val secure = current.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+                eligible = profileOwned && guest && !current.home.privateMode && !secure
+                proof.put("ownedGuestCaptureAllowed", eligible)
+                if (eligible) {
+                    proof.put("firstProfileActive", current.home.profileKey == firstProfile)
+                        .put("secondProfileActive", current.home.profileKey == secondProfile)
+                        .put("savedProfileMatches", prefs.getString("profile", null) == current.home.profileKey)
+                        .put("accountReady", current.accountReady).put("startupLocked", current.startupLocked)
+                        .put("welcomeComplete", current.home.welcomeComplete)
+                        .put("accountAvatarPresent", current.account.state.value.avatar != null)
+                        .put("canEditAvatar", canEditAvatar(current))
+                        .put("hasWindowFocus", current.hasWindowFocus())
+                        .put("isFinishing", current.isFinishing).put("isDestroyed", current.isDestroyed)
+                }
+            }
+        }
+        if (eligible) {
+            proof.put("avatarPickerVisible", device.hasObject(By.res("avatar_picker")))
+                .put("sheetVisible", device.hasObject(By.res("home_sheet_surface")))
+                .put("homeContentVisible", device.hasObject(By.res("home_content")))
+            val choices = JSONArray()
+            for (profile in listOf(firstProfile, secondProfile)) {
+                val choice = JSONObject().put("firstProfile", profile == firstProfile)
+                try {
+                    val value = HomeAvatarChoiceStore(context, profile).read(catalog)
+                    choice.put("readSucceeded", true).put("completed", value.completed)
+                        .put("presetPresent", value.presetId != null)
+                } catch (_: Exception) { choice.put("readSucceeded", false) }
+                choices.put(choice)
+            }
+            proof.put("choices", choices)
+            try { proof.put("catalogReadSucceeded", true).put("catalogCount", HomeAvatarCatalog.load(context).items.size) }
+            catch (_: Exception) { proof.put("catalogReadSucceeded", false) }
+        }
+        val bytes = proof.toString().toByteArray(Charsets.UTF_8)
+        check(bytes.size <= 4096)
+        File(evidence, "avatars-failure-state.json").writeBytes(bytes)
     }
     private fun eventually(message: String, condition: () -> Boolean) {
         val end = SystemClock.elapsedRealtime() + 30000
@@ -138,7 +190,11 @@ class HomeAvatarNativeTest {
             File(evidence, "avatar-native-choice.json").writeText(JSONObject().put("nativeSelection", true).put("nativeSkip", true)
                 .put("restartPreserved", true).put("separateGuestProfile", true).put("rareGuestDisabled", true)
                 .put("incognitoAccountHidden", true).put("lightAndDark", true).toString())
-        } catch (failure: Throwable) { runCatching { capture("avatars-failure") }; throw failure }
+        } catch (failure: Throwable) {
+            runCatching { captureChoiceFailure(firstProfile, secondProfile, catalog) }
+            runCatching { capture("avatars-failure") }
+            throw failure
+        }
         finally {
             closeHome()
             assertTrue(prefs.edit().putString("profile", originalProfile).putString("language", originalLanguage)

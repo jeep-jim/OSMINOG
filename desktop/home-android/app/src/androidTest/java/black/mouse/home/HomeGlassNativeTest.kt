@@ -65,6 +65,7 @@ class HomeGlassNativeTest {
     private var phase = "startup"
     private var diagnosticDumpRemaining = 1024 * 1024
     private val searchSelections = JSONArray()
+    private val contrastSettleAttempts = JSONArray()
     private fun <T> onMain(block: () -> T): T {
         val value = AtomicReference<T>(); instrumentation.runOnMainSync { value.set(block()) }; return value.get()
     }
@@ -384,6 +385,76 @@ class HomeGlassNativeTest {
         }
     }
 
+    private fun capturedPaletteMatches(rendered: Double, sampled: Double, requestedDark: Boolean): Boolean {
+        if (!rendered.isFinite() || !sampled.isFinite() || rendered !in 0.0..1.0 || sampled !in 0.0..1.0) return false
+        return when {
+            rendered > .6 -> requestedDark && sampled > .6
+            rendered < .16 -> !requestedDark && sampled < .16
+            else -> false
+        }
+    }
+
+    private data class CapturedPageBars(val bars: JSONObject, val backdrop: JSONObject, val attempts: JSONArray)
+
+    /** Gecko's preferred-color-scheme repaint is asynchronous. A new sampled
+     * buffer alone may still precede the new displayed palette. Require actual
+     * committed screenshots to converge, without retrying any final assertion.
+     */
+    private fun captureSettledPageBars(before: Long, file: File, profile: String, url: String): CapturedPageBars {
+        val deadline = SystemClock.elapsedRealtime() + 30000
+        val attempts = JSONArray()
+        var lastAttemptedSample = before
+        var stablePalette: Pair<Boolean, Boolean>? = null
+        var consecutive = 0
+        fun fixtureIsCurrent() = onMain {
+            phase.startsWith("https-") && activity.home.profileKey == profile &&
+                activity.home.current?.url == url && !activity.home.privateMode &&
+                activity.accountReady && !activity.startupLocked && activity.hasWindowFocus() &&
+                activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+        }
+        while (SystemClock.elapsedRealtime() < deadline) {
+            assertTrue("Only the current public guest fixture may be captured", fixtureIsCurrent())
+            if (onMain { GlassDiagnostics.barContrastSamples } <= lastAttemptedSample) {
+                SystemClock.sleep(100); continue
+            }
+            awaitCommittedFrame()
+            if (SystemClock.elapsedRealtime() >= deadline) break
+            val first = systemBarsProof(before)
+            val sample = first.getLong("frames")
+            if (sample <= lastAttemptedSample) continue
+            lastAttemptedSample = sample
+            val started = SystemClock.elapsedRealtime()
+            assertTrue("The owned page must still be focused immediately before capture", fixtureIsCurrent())
+            assertTrue(device.takeScreenshot(file))
+            val last = systemBarsProof(before)
+            assertTrue("The owned page must remain current after capture", fixtureIsCurrent())
+            val backdrop = measurePageBackdrop(file)
+            val sameSample = sample == last.getLong("frames") &&
+                first.getBoolean("statusDarkIcons") == last.getBoolean("statusDarkIcons") &&
+                first.getBoolean("navigationDarkIcons") == last.getBoolean("navigationDarkIcons") &&
+                first.getDouble("topLuminance") == last.getDouble("topLuminance") &&
+                first.getDouble("bottomLuminance") == last.getDouble("bottomLuminance")
+            val aligned = sameSample &&
+                capturedPaletteMatches(backdrop.getDouble("topLuminance"), first.getDouble("topLuminance"), first.getBoolean("statusDarkIcons")) &&
+                capturedPaletteMatches(backdrop.getDouble("bottomLuminance"), first.getDouble("bottomLuminance"), first.getBoolean("navigationDarkIcons"))
+            val palette = backdrop.getDouble("topLuminance").let { it > .6 } to
+                backdrop.getDouble("bottomLuminance").let { it > .6 }
+            consecutive = if (aligned) { if (palette == stablePalette) consecutive + 1 else 1 } else 0
+            stablePalette = if (aligned) palette else null
+            val observation = JSONObject().put("phase", phase).put("startedElapsedRealtime", started)
+                .put("finishedElapsedRealtime", SystemClock.elapsedRealtime())
+                .put("sampleBeforeCapture", first).put("sampleAfterCapture", last)
+                .put("displayedTopLuminance", backdrop.getDouble("topLuminance"))
+                .put("displayedBottomLuminance", backdrop.getDouble("bottomLuminance"))
+                .put("sampleStable", sameSample).put("aligned", aligned).put("consecutiveAlignedSamples", consecutive)
+            check(contrastSettleAttempts.length() < 64) { "Bounded contrast observation budget exceeded" }
+            attempts.put(observation); contrastSettleAttempts.put(observation)
+            if (consecutive >= 2 && SystemClock.elapsedRealtime() < deadline)
+                return CapturedPageBars(first, backdrop, attempts)
+        }
+        error("Fresh page samples, requested ink and actual displayed backdrop did not converge before the existing 30-second deadline")
+    }
+
     private val systemGlyphs = linkedMapOf(
         "status-clock" to "com.android.systemui:id/clock",
         "status-icons" to "com.android.systemui:id/system_icons",
@@ -639,8 +710,6 @@ class HomeGlassNativeTest {
                 // the controlled pages below guarantee both ink branches in
                 // both app themes without assuming this site's palette.
                 val barFramesBefore = onMain { GlassDiagnostics.barContrastSamples }
-                awaitPageBarContrast(barFramesBefore)
-                awaitCommittedFrame()
                 val currentUrl = onMain { activity.home.current?.url }
                 assertEquals(pageUrl, currentUrl)
                 assertTrue(onMain { activity.controller.currentStatus.secure })
@@ -649,15 +718,15 @@ class HomeGlassNativeTest {
                 assertTrue("The visible HTTPS favicon must lie on the page's floating controls", page.contains(favicon))
                 val name = "home60-favicon-$theme.png"
                 val file = File(evidence, name)
-                assertTrue(device.takeScreenshot(file))
-                val barProof = systemBarsProof(barFramesBefore)
-                val backdrop = measurePageBackdrop(file)
+                val capture = captureSettledPageBars(barFramesBefore, file, fixtureProfile, pageUrl)
+                val barProof = capture.bars
+                val backdrop = capture.backdrop
                 verifyPageBackdrop(backdrop, barProof)
                 observations.put(measureDrawnFavicon(file, favicon, expected)
                     .put("theme", theme).put("currentUrl", currentUrl).put("securePage", true)
                     .put("frameCommitted", true)
                     .put("pageBounds", bounds(page)).put("faviconBounds", bounds(favicon)).put("screenshot", name)
-                    .put("systemBars", barProof).put("pageBackdrop", backdrop))
+                    .put("systemBars", barProof).put("pageBackdrop", backdrop).put("contrastSettleAttempts", capture.attempts))
                 if (theme == "dark") windowDumps = recordFixtureWindows("https-dark", fixtureProfile, pageUrl)
             }
             return JSONObject().put("pageUrl", pageUrl).put("currentUrl", onMain { activity.home.current?.url })
@@ -833,6 +902,7 @@ class HomeGlassNativeTest {
         runCatching { device.findObject(By.res("home_address"))?.let {
             diagnostic.put("addressFocused", it.isFocused).put("addressBounds", bounds(it.visibleBounds))
         } }
+        diagnostic.put("contrastSettleAttempts", contrastSettleAttempts)
         facts.put("failureDiagnostics", diagnostic)
         val mayCapture = runCatching { onMain {
             (phase.startsWith("http-") || phase.startsWith("https-")) && fixtureProfile != null &&
