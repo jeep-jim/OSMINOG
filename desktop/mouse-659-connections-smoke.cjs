@@ -64,7 +64,8 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
   await focus(service);const host=service?.window||win,parent=host.parentWindow||host,js=source=>execute(host.webContents,source);
   await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center",inline:"nearest"});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
   const surface=host.parentWindow?{webContents:host.webContents,contentView:parent.contentView,getBounds:()=>parent.getBounds(),isFocused:()=>parent.isFocused(),isVisible:()=>parent.isVisible(),getContentBounds:()=>{const b=parent.getContentBounds(),v=host.view.getBounds();return{x:b.x+v.x,y:b.y+v.y,width:v.width,height:v.height};}}:parent;
-  const row=await require('./mouse-645-account-smoke.cjs').postNativeClick({selector,win:surface,nativeInput,js,until,ledger:report.nativeInputs});row.surface=service===portService?'port':service===flashService?'files':service===peer?'peer':'main';return row;
+  const driver=require('./mouse-645-account-smoke.cjs');
+  const row=await driver.postNativeClick({selector,win:surface,nativeInput,js,until,ledger:report.nativeInputs,settlePresentation:()=>driver.nativeClickPresentation({selector,win:surface,browser:service?null:browser,js})});row.surface=service===portService?'port':service===flashService?'files':service===peer?'peer':'main';return row;
  }
  async function installObserver(host){
   const wc=host.webContents,prefs=wc.getLastWebPreferences();assert.equal(prefs.sandbox,true);assert.equal(prefs.nodeIntegration,false);assert.equal(prefs.contextIsolation,true);

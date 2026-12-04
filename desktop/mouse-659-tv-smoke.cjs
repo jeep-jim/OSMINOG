@@ -32,7 +32,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   await until(()=>win.isVisible()&&win.isFocused()&&win.webContents.isFocused(),'focused installed window');
   await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');
   const nativeInput=require('./mouse-native-menu.node');
-  const click=async selector=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center"})');return require('./mouse-645-account-smoke.cjs').postNativeClick({selector,win,nativeInput,js,until,ledger:report.nativeInputs});};
+  const click=async selector=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center"})');const driver=require('./mouse-645-account-smoke.cjs');return driver.postNativeClick({selector,win,nativeInput,js,until,ledger:report.nativeInputs,settlePresentation:()=>driver.nativeClickPresentation({selector,win,browser,js})});};
   const capture=async name=>{const image=await win.webContents.capturePage(),bytes=image.toPNG(),size=image.getSize();assert.ok(bytes.length>10000&&size.width>=800&&size.height>=600);const filename=mode+'-'+name+'.png';await fs.writeFile(path.join(config.output,filename),bytes);report.screenshots.push({name:filename,sha256:sha(bytes),size:bytes.length,width:size.width,height:size.height,source:'installed shell WebContents.capturePage'});};
   const chooseTheme=async theme=>{
    await click('#temperature-button');await until(()=>js('document.querySelector("#temperature-panel").open'),'explicit theme chooser');

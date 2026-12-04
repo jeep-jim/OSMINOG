@@ -14,7 +14,7 @@
 
 ## Состояние
 
-Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Sourcea23daf7f: TV47269440450 SUCCESS8/8; cross47269440047 SUCCESS, secure PIN-lock/видео/возврат пульта. Mac47269439513: RTC/resume/общая Downloads PASS; installed FAIL перед Glass, поскольку образ CI включает reduceTransparency. Подготовлен CI-стенд с проверяемым восстановлением настройки; actual Glass/Port ещё требуют прогона. Android47269439776: native39/41, FAIL popup accessibility и Back из полного Порта; direct/pixels/consent PASS. Сервер ID-запросов e23ee615/run47260681269 SUCCESS, внешний probe PASS. Pins неактивны; история FAIL/bytes — в задаче/Git.
+Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source6db1df8b: TV47274106023 SUCCESS8/8; cross47274105971 SUCCESS, secure PIN-lock/видео/возврат пульта. Mac47274105941: RTC/Downloads, восстановление настройки прозрачности и fullscreen PASS; следующий click FAIL из-за старой геометрии. Android47274105968: native40/41, Дом/popup/restart PASS; Back перехватила системная подсказка fullscreen. Исправлены ожидание геометрии Mac и штатное закрытие этой подсказки перед одним Back. Новый общий прогон обязателен; Glass/вкладки/Порт ещё не приняты, причина прежних popup FAIL неизвестна. ID-сервер e23ee615/run47260681269 SUCCESS, внешний probe PASS. Pins неактивны; история/bytes — в задаче/Git.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 

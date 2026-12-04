@@ -32,6 +32,7 @@ PACKAGE = 'Mouse-Browser-6.0.59-mac-arm64.dmg'
 OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs',
                'desktop/mouse-chrome-material.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse659-build.cjs',
                'desktop/mouse-659-tv-smoke.cjs', 'desktop/mouse-659-glass-smoke.cjs', 'desktop/mouse-659-welcome-smoke.cjs',
+               'desktop/mouse-645-account-smoke.cjs', 'desktop/mouse-smoke-hit-target.cjs', 'desktop/mouse-633-smoke-helpers.cjs',
                'desktop/mouse/index.html',
                'desktop/mouse/browser.js', 'desktop/mouse/desktops.js', 'desktop/mouse/temperature.js',
                'desktop/mouse/appearance.js', 'desktop/mouse/chrome-glass.js', 'desktop/mouse/chrome-glass.css',

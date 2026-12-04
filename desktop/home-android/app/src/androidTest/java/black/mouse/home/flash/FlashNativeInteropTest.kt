@@ -323,13 +323,27 @@ class FlashNativeInteropTest {
 
         val viewerObservations = JSONArray()
         val viewerEvidence = File(evidence, "home59-port-viewer-transitions.json")
-        fun observeViewer(phase: String, beforeBack: Boolean = false) {
+        fun observeViewer(phase: String, beforeBack: Boolean = false,
+                          screenshotName: String = "home59-port-viewer-before-back.png", action: JSONObject? = null) {
             val systemUi = if (beforeBack) viewerSystemUiObservation() else null
-            val screenshot = if (beforeBack) device.takeScreenshot(File(evidence, "home59-port-viewer-before-back.png")) else null
+            val screenshot = if (beforeBack) device.takeScreenshot(File(evidence, screenshotName)) else null
             viewerObservations.put(viewerObservation(phase).put("foregroundPackage", device.currentPackageName ?: JSONObject.NULL).apply {
-                if (beforeBack) put("systemUiBeforeBack", systemUi).put("screenshotBeforeBackCaptured", screenshot)
+                if (beforeBack) put("systemUiBeforeBack", systemUi).put("screenshotBeforeBackCaptured", screenshot).put("screenshotFile", screenshotName)
+                if (action != null) put("systemHintAction", action)
             })
             viewerEvidence.writeText(JSONObject().put("fixture", true).put("observations", viewerObservations).toString(2))
+        }
+        fun sameFocusedFullscreenViewer(): Boolean = onMain {
+            val decor = activity.window.decorView
+            val insets = androidx.core.view.ViewCompat.getRootWindowInsets(decor)
+            val bars = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            activity.viewerFullscreen && !activity.isFinishing && !activity.isDestroyed && activity.hasWindowFocus() &&
+                view.isAttachedToWindow && decor.findViewWithTag<WebView>("mouse_port_native") === view &&
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { it === activity } &&
+                insets != null && bars != null && bars.left == 0 && bars.top == 0 && bars.right == 0 && bars.bottom == 0 &&
+                insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars()) == false &&
+                insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.navigationBars()) == false &&
+                insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == false
         }
         observeViewer("windowed")
         val windowedHeight = onMain { view.height }
@@ -340,7 +354,33 @@ class FlashNativeInteropTest {
                     androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.systemBars()) == false }
             }
             assertTrue(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
+            observeViewer("fullscreen-before-system-hint", beforeBack = true, screenshotName = "home59-port-viewer-system-hint.png")
+            // A fresh owned AVD presents Android's first-immersive explanation.
+            // It owns input focus, so acknowledge its actual native button before
+            // testing the app's Back. Never dismiss an unrelated dialog or use Back.
+            if (device.currentPackageName == "android" || device.hasObject(By.res("android:id/immersive_cling_title").pkg("android"))) {
+                assertEquals("Only the observed Android immersive explanation may be acknowledged", "android", device.currentPackageName)
+                for (resource in listOf("immersive_cling_icon", "immersive_cling_title", "immersive_cling_description")) {
+                    val node = requireNotNull(device.findObject(By.res("android:id/$resource").pkg("android"))) { "The exact Android immersive explanation is required" }
+                    assertFalse("The system explanation must actually be visible", node.visibleBounds.isEmpty)
+                }
+                val buttons = device.findObjects(By.res("android:id/ok").pkg("android"))
+                assertEquals("The exact system explanation has one native acknowledgement", 1, buttons.size)
+                val button = buttons.single()
+                assertTrue("The native system acknowledgement is enabled and clickable", button.isEnabled && button.isClickable)
+                val bounds = button.visibleBounds
+                assertFalse("The native system acknowledgement is visible", bounds.isEmpty)
+                val action = JSONObject().put("package", "android").put("resourceName", "android:id/ok")
+                    .put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                observeViewer("system-hint-verified", action = action)
+                assertTrue("A real native tap acknowledges the system explanation", device.click(bounds.centerX(), bounds.centerY()))
+                observeViewer("system-hint-tapped", action = JSONObject(action.toString()).put("nativeTapDelivered", true))
+            }
+            waitFor("The same expanded Port viewer regains native focus after the system explanation", timeout = 15000) {
+                sameFocusedFullscreenViewer() && onMain { view.height > windowedHeight }
+            }
             observeViewer("fullscreen-before-back", beforeBack = true)
+            assertTrue("The same fullscreen viewer owns Back immediately before input", sameFocusedFullscreenViewer())
             device.pressBack()
             observeViewer("back-delivered")
             waitFor("Native Back restores the same Port viewer without closing its session") {

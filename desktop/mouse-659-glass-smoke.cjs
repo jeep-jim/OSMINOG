@@ -17,7 +17,7 @@ module.exports=function create({mode,win,page,js,click,until,nativeInput,output,
   value.tabs=await js(`(()=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d');return[...document.querySelectorAll('#tabstrip .tab-item')].filter(tab=>{const r=tab.getBoundingClientRect();return r.width>0&&r.height>0&&r.right>0&&r.left<innerWidth}).map(tab=>{const style=getComputedStyle(tab);context.clearRect(0,0,1,1);context.fillStyle=style.backgroundColor;context.fillRect(0,0,1,1);return{background:style.backgroundColor,image:style.backgroundImage,alpha:context.getImageData(0,0,1,1).data[3]/255,opacity:Number(style.opacity)}})})()`);
   assert.ok(value.tabs.length>0,'Actual visible top tabs are present');
   if(top)for(const tab of value.tabs){assert.ok(tab.alpha>0&&tab.alpha<1,'Each visible top tab uses a translucent Glass tint');assert.equal(tab.image,'none');assert.equal(tab.opacity,1,'Tab text and icons retain full opacity');}
-  const native=nativeInput.testMaterial();assert.equal(native.attached,true);assert.equal(native.pid,process.pid);assert.equal(native.truncated,false);assert.equal(native.reducedTransparency,false,'The native Glass exercise requires an unreduced fixture; no OS setting is changed');
+  const native=nativeInput.testMaterial();assert.equal(native.attached,true);assert.equal(native.pid,process.pid);assert.equal(native.truncated,false);assert.equal(native.reducedTransparency,false,'The native Glass exercise requires the prepared unreduced fixture');
   const views=native.views.filter(view=>view.underWindow);
   if(top||bottom){
    assert.equal(value.state.material,'under-window');assert.equal(value.dataset.nativeGlass,'true');assert.equal(views.length,1);
