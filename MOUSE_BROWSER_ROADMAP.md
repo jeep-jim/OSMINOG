@@ -1,12 +1,12 @@
 # Mouse — рабочая сводка
 
-04.12.2026 KRAT. **Срочное поручение60: удалить Порт с десктопа и показ экрана с Android; оставить отдельный ТВ в Доме Android. Исправить панели Mac и стеклянный интерфейс Android.** [Задача и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md). Это последнее прямое решение владельца после неудачного подключения и задержек. Новые пакеты ещё не опубликованы.
+05.12.2026 KRAT. **Срочное поручение60: удалить Порт с десктопа и показ экрана с Android; оставить отдельный ТВ в Доме Android. Исправить панели Mac и стеклянный интерфейс Android.** [Задача и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md). Это последнее прямое решение владельца после неудачного подключения и задержек. Новые пакеты ещё не опубликованы.
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `b8406a36904c617a92c508948fa7590b8c223c01`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `243e66d7eded243a9bdee0e14b0c644250c8a971`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source8: Mac47379327015/1 FAILURE — геометрия исправлена, но #settings-button не стал доступным native target; UI/Flash/avatar/profile upgrade PASS. Android47379326996/1: build27/27/lint PASS, native выполняется. Разбор first-run picker и отказа записан в задаче. Выпуска60 нет.
+Source9: Mac47386241254/1 и Android47386240862/1 выполняются. Исправлены CI first-run avatar preparation Mac и HTTP/HTTPS favicon proof Android; product от8 прежний. Source8 wholeFAIL обоих сохранён: Mac Update-button, Android favicon fixture; layout8 прошёл. Выпуска60 нет.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
