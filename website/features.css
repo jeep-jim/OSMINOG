@@ -246,7 +246,7 @@
 }
 
 /* One quiet price, on the same surface as the three everyday essentials. */
-/* Mouse pricing: a playful anti-trap, with one truly active download action. */
+/* Free Mouse today; clearly separated room progression still in development. */
 .pricing {
   position: relative;
   width: min(950px, 100%);
@@ -309,20 +309,13 @@
   color: var(--soft-ink);
   text-wrap: pretty;
 }
-.pricing-browser-mode {
-  max-width: 58ch;
-  margin: 0 auto 32px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.55;
-  text-wrap: balance;
-}
 .pricing-plans {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
   text-align: start;
+  margin-top: 30px;
 }
 .pricing-plan {
   display: flex;
@@ -333,32 +326,38 @@
   border-radius: 24px;
   background: var(--paper);
 }
-.pricing-plan-cheese {
+.pricing-plan-free {
+  border-color: color-mix(in srgb, var(--ink) 25%, var(--line));
+}
+.pricing-plan-future {
   border-color: color-mix(in srgb, #e5a63f 50%, var(--line));
   background: color-mix(in srgb, #e5a63f 4%, var(--paper));
 }
-.pricing-plan-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.pricing-plan-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .pricing-plan-name {
   min-width: 0;
   font: 400 clamp(15px, 1.8vw, 21px)/1.4 var(--display-font);
   direction: ltr;
   unicode-bidi: isolate;
 }
-.pricing-plan-name span { color: var(--soft-ink); }
-.pricing-plan-symbol { font-size: 30px; line-height: 1; color: var(--soft-ink); }
-.pricing-cheese-small { width: 30px; height: 30px; color: #e5a63f; flex-shrink: 0; }
-.pricing-plan-amount {
-  margin: 20px 0 18px;
-  font: 400 clamp(90px, 11vw, 136px)/1.06 var(--display-font);
-  letter-spacing: 0;
-  unicode-bidi: isolate;
-  text-align: start;
+.pricing-status {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  color: var(--soft-ink);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
+.pricing-status-current { color: var(--ink); }
+.pricing-cheese-small { width: 30px; height: 30px; color: #e5a63f; flex-shrink: 0; }
 .pricing-plan-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 26px;
+  margin: 28px 0;
 }
 .pricing-plan-metric {
   display: flex;
@@ -368,9 +367,9 @@
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-.pricing-plan-metric strong { font: 400 38px/1 var(--display-font); }
+.pricing-plan-metric strong { font: 400 clamp(42px, 5vw, 62px)/1.1 var(--display-font); }
 .pricing-plan-metric span { font-size: 13px; line-height: 1.45; color: var(--soft-ink); overflow-wrap: anywhere; }
-.pricing-download, .pricing-coming-soon {
+.pricing-download {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -394,13 +393,11 @@
   transition: transform .2s ease, opacity .2s ease;
 }
 .pricing-download:hover { transform: translateY(-2px); opacity: .85; }
-.pricing-coming-soon { color: var(--soft-ink); border-style: dashed; cursor: default; }
-.pricing-plan-extra { margin: -6px 0 4px; font-size: 14px; line-height: 1.5; }
-.pricing-trial { margin: -6px 0 24px; font-size: 16px; font-weight: 500; line-height: 1.5; }
-.pricing-plan-period { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--soft-ink); }
+.pricing-future-capacity { display: flex; align-items: baseline; gap: 12px; margin: 24px 0 14px; flex-wrap: wrap; }
+.pricing-future-capacity strong { font: 400 clamp(56px, 7vw, 82px)/1.1 var(--display-font); }
+.pricing-future-capacity span { color: var(--soft-ink); font-size: 14px; }
 .pricing-settings {
-  max-width: 68ch;
-  margin: 27px auto 0;
+  margin: auto 0 0;
   font-size: 14px;
   line-height: 1.6;
   color: var(--soft-ink);
@@ -420,12 +417,10 @@
   .pricing-plan { padding: 26px; }
   .pricing-heading { font-size: clamp(21px, 5vw, 30px); }
   .pricing-description { font-size: 16px; }
-  .pricing-plan-amount { font-size: 118px; }
 }
 @media (max-width: 360px) {
   .pricing-plan { padding: 18px; }
   .pricing-plan-metrics { gap: 9px; }
-  .pricing-plan-amount { font-size: 90px; }
   .pixel-trap { width: 98px; }
   .pixel-cheese { width: 70px; }
 }
