@@ -1,0 +1,42 @@
+{
+  "description": "Immutable public SDK ZIP metadata for unit tests; runtime/package/AVD observations in the unit helper are synthetic.",
+  "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-36_r02.zip",
+  "package": {
+    "repository": "android-sys-img2-3.xml",
+    "path": "system-images;android-36;default;x86_64",
+    "displayName": "Intel x86_64 Atom System Image",
+    "revision": {
+      "major": "2"
+    },
+    "channel": "channel-0",
+    "details": {
+      "api-level": "36",
+      "extension-level": "17",
+      "base-extension": "true",
+      "abi": "x86_64"
+    },
+    "archives": [
+      {
+        "hostOs": null,
+        "url": "x86_64-36_r02.zip",
+        "size": 844217077,
+        "checksum": "829c076e8ff448a336097ae25a355b495ba36e2c",
+        "checksumType": "sha1"
+      }
+    ]
+  },
+  "selectedFiles": {
+    "build.prop": {
+      "archivePath": "x86_64/build.prop",
+      "size": 5281,
+      "sha256": "565447ab254aa5f2b974186471c28d10cfcab25c346470673d9f7b4d3ac0ac0b"
+    },
+    "source.properties": {
+      "archivePath": "x86_64/source.properties",
+      "size": 319,
+      "sha256": "1a6e7c0b326c24c28ba501aa5ada247dd9fb0f087b662865f7bc649991fe74d1"
+    }
+  },
+  "completeArchiveDownloaded": false,
+  "zipMemberCrcVerified": true
+}

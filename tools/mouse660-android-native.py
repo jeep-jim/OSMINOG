@@ -68,6 +68,14 @@ def wait_for_launcher_home(output, deadline, boot_read):
         time.sleep(min(1, remaining))
 
 
+def platform_helper():
+    file = Path(__file__).with_name('home60-android-platform.py')
+    spec = importlib.util.spec_from_file_location('home60_android_platform', file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def prepare_emulator(output):
     """Require a responsive owned AVD before interpreting app test results."""
     deadline = time.monotonic() + 120
@@ -171,6 +179,7 @@ def prepare_emulator(output):
                 (output / 'boot-before-app.png').write_bytes(image)
                 (output / 'boot-display-windows.txt').write_text(
                     command('adb', 'shell', 'dumpsys', 'window', 'displays', timeout=30).stdout)
+                platform_helper().capture_platform(output, 'mouse-home60-source')
                 return
         time.sleep(1)
     raise AssertionError('Emulator did not become responsive before app testing')
@@ -1009,7 +1018,7 @@ def main():
     try:
         command('adb', 'wait-for-device')
         assert command('adb', 'shell', 'getprop', 'ro.kernel.qemu').stdout.strip() == '1', 'Native fixture requires an ephemeral emulator'
-        assert command('adb', 'shell', 'getprop', 'ro.build.version.sdk').stdout.strip() == '35'
+        assert command('adb', 'shell', 'getprop', 'ro.build.version.sdk').stdout.strip() == '36'
         command('adb', 'shell', 'settings', 'put', 'global', 'window_animation_scale', '0')
         command('adb', 'shell', 'settings', 'put', 'global', 'transition_animation_scale', '0')
         command('adb', 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0')

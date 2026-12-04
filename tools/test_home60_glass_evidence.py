@@ -329,7 +329,7 @@ class GlassFailStop(unittest.TestCase):
                 commands.append(args)
                 value=''
                 if args[-1:] == ('ro.kernel.qemu',):value='1\n'
-                elif args[-1:] == ('ro.build.version.sdk',):value='35\n'
+                elif args[-1:] == ('ro.build.version.sdk',):value='36\n'
                 elif 'start' in args:value='Status: ok\n'
                 return SimpleNamespace(stdout=value,returncode=0)
             def observed_group(output,package,class_name,file_name,expected,minimum=False):

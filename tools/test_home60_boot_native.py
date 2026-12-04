@@ -3,6 +3,7 @@
 import importlib.util
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest import mock
@@ -107,6 +108,51 @@ class BootReadinessTests(unittest.TestCase):
             self.assertEqual(evidence[0]['resolveHome'], LAUNCHER)
             self.assertEqual(evidence[0]['provisioning'], {})
             self.assertEqual(self.elapsed, .2)
+
+    def test_platform_binding_runs_only_after_two_native_boot_dumps_and_before_return(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            observed = []
+            def command(*arguments, **kwargs):
+                observed.append(arguments)
+                if arguments == RESOLVE:
+                    value = LAUNCHER
+                elif arguments in PROPERTIES:
+                    value = '1\n'
+                elif arguments[:3] == ('adb', 'shell', 'cat'):
+                    value = '<hierarchy><node package="com.android.launcher3" resource-id="" text="" /></hierarchy>'
+                else:
+                    value = ''
+                return SimpleNamespace(stdout=value, returncode=0)
+            def capture(folder, avd):
+                self.assertEqual(folder, output)
+                self.assertEqual(avd, 'mouse-home60-source')
+                self.assertEqual(len(list(folder.glob('boot-window-*.xml'))), 2)
+                self.assertEqual(json.loads((folder / 'emulator-ready.json').read_text())['responsiveDumps'], 2)
+                self.assertTrue((folder / 'boot-before-app.png').is_file())
+                self.assertTrue((folder / 'boot-display-windows.txt').is_file())
+                observed.append(('capture-platform',))
+            helper = SimpleNamespace(capture_platform=mock.Mock(side_effect=capture))
+            with mock.patch.object(native, 'command', side_effect=command), \
+                    mock.patch.object(native, 'platform_helper', return_value=helper), \
+                    mock.patch.object(native.subprocess, 'check_output', return_value=b'\x89PNG\r\n\x1a\nsynthetic boot unit image'), \
+                    mock.patch.object(native.time, 'sleep'):
+                native.prepare_emulator(output)
+            helper.capture_platform.assert_called_once_with(output, 'mouse-home60-source')
+            self.assertEqual(observed[-1], ('capture-platform',))
+            self.assertFalse(any('install' in arguments for arguments in observed))
+
+    def test_platform_capture_cannot_mask_an_unresponsive_boot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            helper = SimpleNamespace(capture_platform=mock.Mock())
+            def command(*arguments, **kwargs):
+                return SimpleNamespace(stdout='1\n' if arguments[-1] == 'sys.boot_completed' else '', returncode=0)
+            with mock.patch.object(native, 'command', side_effect=command), \
+                    mock.patch.object(native, 'platform_helper', return_value=helper), \
+                    mock.patch.object(native, 'wait_for_launcher_home', side_effect=AssertionError('owned boot not ready')), \
+                    self.assertRaisesRegex(AssertionError, 'owned boot not ready'):
+                native.prepare_emulator(Path(directory))
+            helper.capture_platform.assert_not_called()
 
 
 if __name__ == '__main__':
