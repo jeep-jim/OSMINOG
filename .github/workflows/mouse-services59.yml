@@ -2,7 +2,7 @@ name: Mouse59 — identity, avatar rewards and isolated service deployment
 on:
   push:
     branches: ['mouse/659-connections', 'mouse/659-avatar-services']
-    paths: ['services/mouse-identity/**','shared/mouse-avatars/**','infra/mouse-services/**','desktop/mouse-account-proof.cjs','desktop/mouse-sync-schema.cjs','tools/mouse-flash-broker.cjs','tools/mouse-flash-stun-service.cjs','.github/workflows/mouse-services59.yml']
+    paths: ['services/mouse-identity/**','shared/mouse-avatars/**','infra/mouse-services/**','desktop/mouse-account-proof.cjs','desktop/mouse-account-client*.cjs','desktop/mouse-avatar*.cjs','desktop/mouse-profile*.cjs','desktop/mouse-sync-schema.cjs','tools/mouse-flash-broker.cjs','tools/mouse-flash-stun-service.cjs','.github/workflows/mouse-services59.yml']
   workflow_dispatch:
 permissions:
   contents: read

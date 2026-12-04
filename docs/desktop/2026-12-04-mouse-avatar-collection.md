@@ -87,3 +87,23 @@ native/upgrade/package/signature/public bytes gates.
 Перед выпуском: полная проверка нового source, установленный picker/сохранение,
 сервисный readiness, Mac→TV→те же sealed Android bytes. Физическая приёмка
 телефона/ТВ и публикация59 пока не заявляются.
+
+## Первый source-прогон и исправления
+
+Source `8ec5f6ed766616b27ce36bb7173b272be4456ca1`:
+- [Android47277809848](https://github.com/jeep-jim/OSMINOG/actions/runs/47277809848)
+  остановился до компиляции: Android SourceSet API не принимает Provider.
+  Для assets передан его File; Sync task и зависимость preBuild сохранены.
+- [Mac47277809832](https://github.com/jeep-jim/OSMINOG/actions/runs/47277809832)
+  прошёл source/Chromium gate, но визуальная проверка настоящих screenshots
+  выявила сжатые до полос портреты. Этот green не является визуальной приёмкой.
+  Добавлены минимальная высота строк, запрет flex-сжатия портрета/подписи и
+  измерение всех30 круглых портретов/подписей в1180×880 и800×600. Проверяется
+  реальный выбор последней карточки после прокрутки. Отказ сохранения снят в
+  отдельном screenshot; обычные light/dark кадры требуют скрытого баннера ошибки.
+- Созданная service-ветка на8ec не породила matching push run. Публичная
+  проверка05:59:06Z подтвердила прежний ID/requests/broker/UDP, но
+  `avatarPresetsReady=false`. Развёртывание аватарного сервиса не заявляется.
+
+Исправления требуют общего нового source-run и отдельного service push на том
+же SHA. История8ec и исходные screenshots сохранены.

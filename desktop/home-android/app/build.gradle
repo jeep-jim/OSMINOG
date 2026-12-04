@@ -43,7 +43,7 @@ android {
     }
     sourceSets {
         main.java.srcDir '../../tv-link/src/main/java'
-        main.assets.srcDir layout.buildDirectory.dir('generated/mouseAvatarAssets')
+        main.assets.srcDir layout.buildDirectory.dir('generated/mouseAvatarAssets').get().asFile
     }
     // Built-in Kotlin inherits Java's targetCompatibility; no kotlin-android plugin.
     buildFeatures { compose true; buildConfig true }
