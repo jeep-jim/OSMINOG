@@ -1,0 +1,25 @@
+{
+  "kind": "Actual unchanged AVD configuration captured before application installation; not a passing native/UI receipt.",
+  "repository": "jeep-jim/OSMINOG",
+  "source": "cbfbdca877a3f8afda170e33b3796ffae12bcb64",
+  "runId": 47411372079,
+  "attempt": 1,
+  "jobId": 145317617824,
+  "artifactId": 15882422877,
+  "artifactBytes": 3101082,
+  "artifactSha256": "711f15db118fef9b1ef9ca46fcf3145c83d4044dc7569e79d99e5a7edf826b1c",
+  "member": "platform/avd-config.ini",
+  "memberBytes": 3816,
+  "memberSha256": "c40b8b0dae699998182121c2af9e9bf3689a35480de042e3225fbd5e849caa81",
+  "nativePassed": false,
+  "applicationInstalled": false,
+  "observedConsoleAvd": "mouse-home60-source",
+  "schemaSource": {
+    "url": "https://android.googlesource.com/platform/prebuilts/android-emulator/+/8f496dcdc9aa1602c7905900d4292b4044bfc449/linux-x86_64/lib/hardware-properties.ini",
+    "blob": "002708c8b167a8233d91f203ff544559a22f4334",
+    "observedDefaults": {
+      "avd.id": "<build>",
+      "avd.name": "<build>"
+    }
+  }
+}

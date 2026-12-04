@@ -113,6 +113,60 @@ class PlatformProvenanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'AVD name'):
                 platform.validate_platform(temporary, 'mouse-home60-upgrade')
 
+    def modern_fixture(self, temporary):
+        make_platform_fixture(temporary)
+        raw = (FIXTURE / 'avd-source13.ini').read_bytes()
+        origin = json.loads((FIXTURE / 'avd-source13.origin.json').read_text())
+        self.assertEqual(len(raw), origin['memberBytes'])
+        self.assertEqual(platform.hashlib.sha256(raw).hexdigest(), origin['memberSha256'])
+        self.assertIs(origin['nativePassed'], False)
+        self.assertIs(origin['applicationInstalled'], False)
+        directory = Path(temporary) / 'platform'
+        (directory / 'avd-config.ini').write_bytes(raw)
+        measured = platform.measure_platform(directory, 'mouse-home60-source')
+        (directory / 'image-provenance.json').write_text(json.dumps(measured))
+        return measured
+
+    def test_archived_source13_config_accepts_official_placeholders_as_metadata_not_identity_or_ui(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            proof = self.modern_fixture(temporary)
+            self.assertEqual(platform.validate_platform(temporary, 'mouse-home60-source'), proof)
+            self.assertEqual(proof['avdName'], 'mouse-home60-source')
+            self.assertEqual(proof['fingerprint'], platform.FINGERPRINT)
+            self.assertIs(proof['imageBehaviorVerified'], False)
+            self.assertFalse((Path(temporary) / 'receipt.json').exists())
+
+    def test_modern_placeholder_pair_refuses_missing_conflicting_and_duplicate_identity_keys(self):
+        for before, after in (('avd.id = <build>', 'avd.id = other'),
+                              ('avd.name = <build>', 'avd.name = other'),
+                              ('avd.id = <build>\n', ''),
+                              ('avd.name = <build>\n', ''),
+                              ('avd.id = <build>', 'avd.id = <build>\navd.id = <build>'),
+                              ('avd.name = <build>', 'avd.name = <build>\navd.name = <build>'),
+                              ('avd.id = <build>', 'avd.id = <build>\nAvdId=other'),
+                              ('avd.id = <build>', 'avd.id = <build>\nAvdId=mouse-home60-source\nAvdId=mouse-home60-source')):
+            with self.subTest(after=after), tempfile.TemporaryDirectory() as temporary:
+                self.modern_fixture(temporary)
+                file = Path(temporary) / 'platform/avd-config.ini'
+                self.assertIn(before, file.read_text())
+                file.write_text(file.read_text().replace(before, after))
+                with self.assertRaises(ValueError):
+                    platform.measure_platform(Path(temporary) / 'platform', 'mouse-home60-source')
+
+    def test_modern_metadata_cannot_replace_console_identity_or_authorize_a_different_stage(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            self.modern_fixture(temporary)
+            with self.assertRaisesRegex(ValueError, 'AVD name'):
+                platform.validate_platform(temporary, 'mouse-home60-upgrade')
+            (Path(temporary) / 'platform/avd-name.txt').write_text('other\nOK\n')
+            with self.assertRaisesRegex(ValueError, 'Running emulator name'):
+                platform.validate_platform(temporary, 'mouse-home60-source')
+
+    def test_identity_metadata_must_be_present_and_legacy_value_still_exact(self):
+        self.change('avd-config.ini', 'AvdId=mouse-home60-source\n', '', 'Missing supported AVD identity')
+        self.change('avd-config.ini', 'AvdId=mouse-home60-source', 'AvdId=other', 'Legacy AVD identity conflicts')
+        self.change('avd-config.ini', 'AvdId=mouse-home60-source', 'AvdId=mouse-home60-source\navd.id=other\navd.name=other', 'modern AVD identity')
+
     def test_duplicate_bound_keys_and_xml_entities_refused(self):
         self.change('avd-config.ini', 'abi.type=x86_64', 'abi.type=x86_64\nabi.type=x86_64', 'Duplicate')
         self.change('runtime-properties.txt', 'ro.kernel.qemu=1', 'ro.kernel.qemu=1\nro.kernel.qemu=1', 'Duplicate')

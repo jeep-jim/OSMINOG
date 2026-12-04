@@ -143,10 +143,21 @@ def measure_platform(directory, expected_avd=None):
         require(type(context[key]) is str and context[key].startswith('/') and '\\' not in context[key] and
                 posixpath.normpath(context[key]) == context[key], 'Invalid platform directory context')
     require(raw['avd-name.txt'].decode('utf-8').split() == [avd, 'OK'], 'Running emulator name differs from the captured AVD')
-    avd_properties = properties(raw['avd-config.ini'], ('image.sysdir.1', 'abi.type', 'tag.id', 'hw.device.name', 'AvdId'))
+    avd_properties = properties(raw['avd-config.ini'], ('image.sysdir.1', 'abi.type', 'tag.id', 'hw.device.name',
+                                                       'AvdId', 'avd.id', 'avd.name'))
     require(avd_properties.get('abi.type') == 'x86_64' and avd_properties.get('tag.id') == 'default' and
-            avd_properties.get('hw.device.name') == 'pixel_6' and avd_properties.get('AvdId') == avd,
+            avd_properties.get('hw.device.name') == 'pixel_6',
             'Running AVD configuration differs from the owned Pixel6 fixture')
+    legacy_id = avd_properties.get('AvdId')
+    modern_fields = [key in avd_properties for key in ('avd.id', 'avd.name')]
+    require(legacy_id is None or legacy_id == avd, 'Legacy AVD identity conflicts with the running emulator')
+    if any(modern_fields):
+        # The current official emulator schema uses these literal defaults. They
+        # are not an identity: the actual console name and owned config path bind
+        # the AVD, while unexpected or conflicting metadata must still fail.
+        require(all(modern_fields) and avd_properties['avd.id'] == '<build>' and
+                avd_properties['avd.name'] == '<build>', 'Unexpected or conflicting modern AVD identity fields')
+    require(legacy_id is not None or all(modern_fields), 'Missing supported AVD identity metadata')
     image = avd_properties.get('image.sysdir.1', '')
     require(image and '\\' not in image and '..' not in image.split('/'), 'Invalid AVD image directory')
     image_relative = posixpath.normpath(image)
