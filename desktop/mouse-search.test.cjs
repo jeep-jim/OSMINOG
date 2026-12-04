@@ -26,7 +26,7 @@ test('private selection is RAM-only, survives the service lifetime, and resets o
  const second=await create({store:forbiddenStore,privateMode:true,inheritedEngine:normal.state().engine});assert.equal(second.state().engine,'bing');
 });
 test('search URL resolution preserves direct websites and rejects privileged or credentialed addresses',()=>{
- const expected={google:'https://www.google.com/search?q=',bing:'https://www.bing.com/search?q=',duckduckgo:'https://duckduckgo.com/?q=',yandex:'https://yandex.ru/search/?text='};
+ const expected={google:'https://www.google.com/search?q=',bing:'https://www.bing.com/search?q=',duckduckgo:'https://duckduckgo.com/?q=',yandex:'https://yandex.ru/search/?text=',baidu:'https://www.baidu.com/s?ie=utf-8&wd=',naver:'https://search.naver.com/search.naver?where=nexearch&ie=utf-8&query=',seznam:'https://search.seznam.cz/?q=',coccoc:'https://coccoc.com/search?query=',ecosia:'https://www.ecosia.org/search?q=',brave:'https://search.brave.com/search?q=',yahoo:'https://search.yahoo.com/search?p=', 'yahoo-jp':'https://search.yahoo.co.jp/search?ei=UTF-8&p='};
  const query='тест & a+b # 25%';
  for(const {id}of ENGINES){assert.equal(resolve(query,id),expected[id]+encodeURIComponent(query));assert.equal(resolve('example.com/path?q=hello',id),'https://example.com/path?q=hello');assert.equal(resolve('http://127.0.0.1:1234/fixture',id),'http://127.0.0.1:1234/fixture');assert.equal(resolve('https://www.google.com/search?q=explicit',id),'https://www.google.com/search?q=explicit');}
  for(const input of ['file:///etc/passwd','javascript:alert(1)','mouse://agent','data:text/html,hello','https://user:password@example.com/','https://user@example.com/','a'.repeat(8193)])assert.throws(()=>resolve(input));

@@ -2,14 +2,13 @@ package black.mouse.home.model
 
 import java.net.IDN
 import java.net.URI
-import java.net.URLEncoder
 import java.util.Locale
 
 object HomeUrls {
     const val START = "mouse://start"
     private val blocked = Regex("(?i)^(javascript|data|file|content|chrome|resource|moz-extension|intent|about):")
     private val credential = Regex("(?i)^(access[_-]?token|refresh[_-]?token|id[_-]?token|token|bearer|password|passwd|secret|client[_-]?secret|authorization|auth[_-]?token|session[_-]?token|api[_-]?key|code[_-]?verifier|device[_-]?code|user[_-]?code|oauth[_-]?(token|verifier)|samlresponse|samlart|assertion|signature|sig|awsaccesskeyid|googleaccessid|x-amz-(credential|signature|security-token)|x-goog-(credential|signature))$")
-    fun address(input: String, engine: String = "google"): String? {
+    fun address(input: String, engine: String = SearchEngines.DEFAULT_ID): String? {
         val value = input.trim().take(8192)
         if (value.isBlank()) return START
         if (value == START || value == "about:blank") return START
@@ -18,13 +17,7 @@ object HomeUrls {
         if (!value.contains(' ') && (value.substringBefore('/').contains('.') || value.startsWith("localhost") || value.startsWith('['))) {
             normalize("https://$value")?.let { return it }
         }
-        val q = URLEncoder.encode(value, "UTF-8")
-        return when (engine) {
-            "yandex" -> "https://yandex.ru/search/?text=$q"
-            "bing" -> "https://www.bing.com/search?q=$q"
-            "duckduckgo" -> "https://duckduckgo.com/?q=$q"
-            else -> "https://www.google.com/search?q=$q"
-        }
+        return SearchEngines.searchUrl(value, engine)
     }
     fun normalize(value: String): String? {
         return try {

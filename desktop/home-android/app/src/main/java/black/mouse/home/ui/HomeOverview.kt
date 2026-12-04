@@ -63,6 +63,7 @@ import black.mouse.home.R
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
+import black.mouse.home.model.SearchEngines
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.isActive
@@ -275,7 +276,7 @@ import kotlinx.coroutines.isActive
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
     val glass = if (dark) Color(0xFF5B5864).copy(alpha = .82f) else Color.White.copy(alpha = .57f)
     val ink = MaterialTheme.colorScheme.onSurface
-    val engines = listOf("google" to "Google", "yandex" to s.text("Яндекс", "Yandex"), "duckduckgo" to "DuckDuckGo", "bing" to "Bing")
+    val engines = SearchEngines.choices(s.ru)
     val providerName = engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google"
     LaunchedEffect(page?.id, page?.url, overview, focused) {
         if (!focused) value = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }.orEmpty()

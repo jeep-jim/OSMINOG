@@ -5,12 +5,47 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 /** Resolves ordinary search text without accepting executable or local schemes. */
 public final class SearchInput {
     private SearchInput() {}
+    // Keep the historical TV choice for profiles without a saved preference.
+    public static final String DEFAULT_ENGINE = "duckduckgo";
+    public static final class Engine {
+        public final String id, name, queryPrefix;
+        private Engine(String id, String name, String queryPrefix) { this.id = id; this.name = name; this.queryPrefix = queryPrefix; }
+        public String label(boolean russian) { return russian && id.equals("yandex") ? "Яндекс" : name; }
+    }
+    private static final List<Engine> ENGINES = Collections.unmodifiableList(Arrays.asList(
+            new Engine("google", "Google", "https://www.google.com/search?q="),
+            new Engine("bing", "Bing", "https://www.bing.com/search?q="),
+            new Engine("duckduckgo", "DuckDuckGo", "https://duckduckgo.com/?q="),
+            new Engine("yandex", "Yandex", "https://yandex.ru/search/?text="),
+            new Engine("baidu", "Baidu", "https://www.baidu.com/s?ie=utf-8&wd="),
+            new Engine("naver", "Naver", "https://search.naver.com/search.naver?where=nexearch&ie=utf-8&query="),
+            new Engine("seznam", "Seznam", "https://search.seznam.cz/?q="),
+            new Engine("coccoc", "Cốc Cốc", "https://coccoc.com/search?query="),
+            new Engine("ecosia", "Ecosia", "https://www.ecosia.org/search?q="),
+            new Engine("brave", "Brave Search", "https://search.brave.com/search?q="),
+            new Engine("yahoo", "Yahoo", "https://search.yahoo.com/search?p="),
+            new Engine("yahoo-jp", "Yahoo! JAPAN", "https://search.yahoo.co.jp/search?ei=UTF-8&p=")
+    ));
+    public static List<Engine> engines() { return ENGINES; }
+    public static Engine engine(String id) {
+        for (Engine item : ENGINES) if (item.id.equals(id)) return item;
+        for (Engine item : ENGINES) if (item.id.equals(DEFAULT_ENGINE)) return item;
+        throw new AssertionError("Missing default search engine");
+    }
+    public static String normalizeEngine(String id) { return engine(id).id; }
 
     public static String resolve(String input) {
+        return resolve(input, DEFAULT_ENGINE);
+    }
+
+    public static String resolve(String input, String engineId) {
         String value = input == null ? "" : input.trim();
         if (value.isEmpty()) return "";
         if (value.length() > 4096) throw new IllegalArgumentException("Input is too long");
@@ -29,7 +64,7 @@ public final class SearchInput {
                 return requireWebUrl("https://" + value);
             }
         }
-        try { return "https://duckduckgo.com/?q=" + URLEncoder.encode(value, "UTF-8"); }
+        try { return engine(engineId).queryPrefix + URLEncoder.encode(value, "UTF-8"); }
         catch (java.io.UnsupportedEncodingException impossible) { throw new AssertionError(impossible); }
     }
 

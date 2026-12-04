@@ -31,7 +31,12 @@ class HomeState(private val context: Context) {
         private set
     var welcomeComplete by mutableStateOf(prefs.getBoolean("welcomeComplete", false))
         private set
-    var searchEngine by mutableStateOf("google")
+    private var searchSelection by mutableStateOf(SearchEngineSelection.restore(SearchEngines.DEFAULT_ID))
+    var searchEngine: String
+        get() = searchSelection.engine
+        set(value) { searchSelection = searchSelection.choose(value) }
+    val lastSyncableSearchEngine: String get() = searchSelection.syncEngine
+    fun applySyncedSearchEngine(value: String) { searchSelection = searchSelection.applySchema1(value) }
     var background by mutableStateOf("dusk")
     var showRecent by mutableStateOf(true)
     var blockAds by mutableStateOf(true)
@@ -158,7 +163,8 @@ class HomeState(private val context: Context) {
         val normal = windows.filterNot { it.privateMode }
         val snapshot = JSONObject().put("version", 1).put("theme", theme).put("language", language)
             .put("activeRoom", activeRoomId).put("activeWindow", current?.takeUnless { it.privateMode }?.id ?: normal.firstOrNull()?.id.orEmpty())
-            .put("search", searchEngine).put("background", background).put("showRecent", showRecent).put("blockAds", blockAds)
+            .put("search", searchEngine).put("lastSyncableSearchEngine", lastSyncableSearchEngine)
+            .put("background", background).put("showRecent", showRecent).put("blockAds", blockAds)
             .put("rooms", JSONArray(rooms.map { JSONObject().put("id", it.id).put("name", it.name) }))
             .put("windows", JSONArray(normal.map { JSONObject().put("id", it.id).put("roomId", it.roomId)
                 .put("url", if (HomeUrls.safeToRemember(it.url)) it.url else HomeUrls.START)
@@ -179,7 +185,8 @@ class HomeState(private val context: Context) {
     private fun read() {
         rooms.clear(); windows.clear(); history.clear(); bookmarks.clear(); webApps.clear(); syncEnvelope = null
         storageBlocked = false; storageError = null; recoveryNotice = null
-        searchEngine = "google"; background = "dusk"; showRecent = true; blockAds = true
+        searchSelection = SearchEngineSelection.restore(SearchEngines.DEFAULT_ID)
+        background = "dusk"; showRecent = true; blockAds = true
         try {
             val raw = store().openRead().use { input -> input.readBytes().also { require(it.size <= 8 * 1024 * 1024) } }
             val data = JSONObject(String(raw, Charsets.UTF_8))
@@ -201,7 +208,10 @@ class HomeState(private val context: Context) {
                     webApps.add(InstalledWebApp(a.getString("id"), a.getString("name").take(100), start, scope))
             }
             activeRoomId = data.optString("activeRoom"); activeWindowId = data.optString("activeWindow")
-            searchEngine = data.optString("search", "google").takeIf { it in setOf("google", "yandex", "bing", "duckduckgo") } ?: "google"
+            val savedSyncEngine = data.optString("lastSyncableSearchEngine", "").ifBlank {
+                data.optJSONObject("syncEnvelope")?.optJSONObject("search")?.optString("engine", "").orEmpty()
+            }
+            searchSelection = SearchEngineSelection.restore(data.optString("search", SearchEngines.DEFAULT_ID), savedSyncEngine)
             background = data.optString("background", "dusk").takeIf { it in setOf("dusk", "sea", "aurora", "plain") } ?: "dusk"
             showRecent = data.optBoolean("showRecent", true); blockAds = data.optBoolean("blockAds", true); syncEnvelope = data.optJSONObject("syncEnvelope")
         } catch (_: Exception) {

@@ -32,6 +32,7 @@
     <item name="keyboard_close" type="id" />
     <item name="settings_panel" type="id" />
     <item name="theme_toggle" type="id" />
+    <item name="search_engine" type="id" />
     <item name="filter_toggle" type="id" />
     <item name="site_filter_toggle" type="id" />
     <item name="reload_page" type="id" />

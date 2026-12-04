@@ -23,19 +23,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import black.mouse.home.BuildConfig
 import black.mouse.home.MainActivity
 import black.mouse.home.identity.HomeAccountRepository
 import black.mouse.home.model.HomeUrls
+import black.mouse.home.model.SearchEngines
 import black.mouse.home.vault.SiteLogin
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.GeckoSession
@@ -118,7 +124,7 @@ import org.mozilla.geckoview.GeckoSession
         }
         SectionLabel(s.text("Поиск", "Search"))
         var searchMenu by remember { mutableStateOf(false) }
-        val engines = listOf("google" to "Google", "yandex" to s.text("Яндекс", "Yandex"), "duckduckgo" to "DuckDuckGo", "bing" to "Bing")
+        val engines = SearchEngines.choices(s.ru)
         Box(Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = { searchMenu = true }, modifier = Modifier.fillMaxWidth().testTag("search_engine"), shape = RoundedCornerShape(12.dp)) {
                 Icon(Icons.Outlined.Search, null, Modifier.size(19.dp)); Spacer(Modifier.width(10.dp))
@@ -149,8 +155,14 @@ import org.mozilla.geckoview.GeckoSession
 @Composable internal fun AccountPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle(); val scope = rememberCoroutineScope()
     var register by remember { mutableStateOf(false) }; var id by remember { mutableStateOf(account.accountId?.toString().orEmpty()) }; var name by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }; var error by remember { mutableStateOf("") }; var working by remember { mutableStateOf(false) }; var logout by remember { mutableStateOf(false) }
-    DisposableEffect(Unit) { activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); onDispose { password = ""; if (!s.privateMode) activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } }
+    var password by remember { mutableStateOf("") }; var passwordVisible by remember { mutableStateOf(false) }; var error by remember { mutableStateOf("") }; var working by remember { mutableStateOf(false) }; var logout by remember { mutableStateOf(false) }
+    DisposableEffect(activity) {
+        activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) passwordVisible = false }
+        activity.lifecycle.addObserver(observer)
+        onDispose { activity.lifecycle.removeObserver(observer); passwordVisible = false; password = ""; if (!s.privateMode) activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+    LaunchedEffect(account.phase) { passwordVisible = false }
     if (s.privateMode) { Text(s.text("Mouse ID доступен в обычном окне", "Mouse ID is available in a normal window")); return }
     Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
         if (!activity.startupLocked) AvatarProfileSection(activity) { open(HomePanel.AVATARS) }
@@ -172,10 +184,20 @@ import org.mozilla.geckoview.GeckoSession
             if (register) OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth().testTag("account_name"), singleLine = true, label = { Text(s.text("Имя", "Name")) })
             else OutlinedTextField(id, { id = it.filter(Char::isDigit).take(16) }, Modifier.fillMaxWidth().testTag("account_id"), singleLine = true, label = { Text("Mouse ID") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(password, { password = it.take(128) }, Modifier.fillMaxWidth().testTag("account_password"), singleLine = true, label = { Text(s.text("Пароль Mouse ID", "Mouse ID password")) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+            OutlinedTextField(password, { password = it.take(128) }, Modifier.fillMaxWidth().testTag("account_password"), singleLine = true,
+                label = { Text(s.text("Пароль Mouse ID", "Mouse ID password")) },
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !working && !account.busy,
+                        modifier = Modifier.testTag("account_password_toggle").semantics { stateDescription = if (passwordVisible) s.text("Пароль показан", "Password visible") else s.text("Пароль скрыт", "Password hidden") }) {
+                        Icon(if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                            if (passwordVisible) s.text("Скрыть пароль", "Hide password") else s.text("Показать пароль", "Show password"))
+                    }
+                })
             if (register) Text(s.text("Личная фраза от 15 до 128 символов. Этот же пароль защищает сохранённые логины на устройстве.", "Use a personal phrase of 15–128 characters. The same password protects saved logins on this device."), Modifier.padding(top = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = {
-                val chars = password.toCharArray(); password = ""; error = ""; working = true
+                val chars = password.toCharArray(); passwordVisible = false; password = ""; error = ""; working = true
                 val number = id.toLongOrNull(); val registering = register
                 scope.launch { try { activity.authenticate(if (registering) null else number, if (registering) name else null, chars) }
                     catch (e: Exception) { error = HomeAccountRepository.userMessage(e) }
@@ -183,7 +205,7 @@ import org.mozilla.geckoview.GeckoSession
             }, enabled = !working && !account.busy && password.isNotBlank() && (if (register) name.isNotBlank() else id.toLongOrNull()?.let { it > 0 } == true), modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("account_submit")) {
                 if (working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(if (register) s.text("Создать Mouse ID", "Create Mouse ID") else s.text("Войти", "Sign in"))
             }
-            TextButton(onClick = { register = !register; error = ""; password = "" }, enabled = !working) { Text(if (register) s.text("У меня уже есть Mouse ID", "I already have a Mouse ID") else s.text("Создать Mouse ID", "Create Mouse ID")) }
+            TextButton(onClick = { register = !register; error = ""; passwordVisible = false; password = "" }, enabled = !working) { Text(if (register) s.text("У меня уже есть Mouse ID", "I already have a Mouse ID") else s.text("Создать Mouse ID", "Create Mouse ID")) }
         }
         val shownError = error.ifBlank { account.error }
         if (shownError.isNotBlank()) Text(shownError, Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)

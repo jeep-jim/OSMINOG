@@ -1,7 +1,7 @@
 'use strict';
 (function(root){
  const LIMIT=8,MAX_QUERY=160,DEBOUNCE=240;
- const providerGlyph=id=>({google:'G',bing:'b',duckduckgo:'D',yandex:'Я'}[id]||'⌕');
+ const providerGlyph=id=>({google:'G',bing:'b',duckduckgo:'D',yandex:'Я',baidu:'百',naver:'N',seznam:'S',coccoc:'C',ecosia:'E',brave:'B',yahoo:'Y', 'yahoo-jp':'Y!'}[id]||'⌕');
  // Suggestions are an optional transmission of a short, user-typed search.
  // Direct addresses, local paths and recognisable secrets never enter it.
  function eligibleQuery(value){

@@ -1,0 +1,136 @@
+{
+  "schema": "mouse59-final-publication-review/v1",
+  "passed": true,
+  "wholeWorkflowConclusion": "success",
+  "run": 47325751303,
+  "attempt": 1,
+  "publisher": "7c61d2a68a54ab7c30ea4f6c7db1bee206085533",
+  "source": "ee6a2de3dac61a6409a2b97aea9a6e386331fb60",
+  "releaseId": 469073549,
+  "tag": "mouse-home-android-v6.0.59",
+  "androidPackage": {
+    "size": 272303425,
+    "sha256": "e150fc6ea3d6b983444237f0c328f8224dd70db6f6aa8eb878f033ce19b4ad2c"
+  },
+  "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+  "androidFeedCommit": "b958e22fae4dc01d554884d0d9be283b45d4db23",
+  "androidFeedBlob": "a2f84fea22e3a69db73db880744252b6ceff1ed0",
+  "changedRegistryLeaves": [
+    "channels/mouse/home-android.json"
+  ],
+  "allOtherRegistryLeavesPreserved": true,
+  "websiteFinishedAt": "2026-12-04T11:35:44.855263Z",
+  "sameDomainAnonymousWebsiteApk": {
+    "size": 272303425,
+    "sha256": "e150fc6ea3d6b983444237f0c328f8224dd70db6f6aa8eb878f033ce19b4ad2c",
+    "seconds": 11.015,
+    "fullGets": 1,
+    "headVerified": true,
+    "prefixAndSuffixRangesVerified": true,
+    "sameDomainNoRedirect": true
+  },
+  "websiteDownloadCards": {
+    "ru": {
+      "href": "/downloads/Mouse-Home-6.0.59-Android.apk",
+      "download": "Mouse-Home-6.0.59-Android.apk",
+      "version": "6.0.59",
+      "size": 62001,
+      "sha256": "f4fb6ec6652385c3b80bc2cc9ffdb80fd79cd74e5c9f421c096315e78f2aef14"
+    },
+    "en": {
+      "href": "/downloads/Mouse-Home-6.0.59-Android.apk",
+      "download": "Mouse-Home-6.0.59-Android.apk",
+      "version": "6.0.59",
+      "size": 58085,
+      "sha256": "77f99cbdd2d89a7c5fdbcc8f124cb15db7e7c529cb8fb4772e2c306cde4021ea"
+    }
+  },
+  "retainedDesktopCatalog": {
+    "macos": {
+      "platform": "macos",
+      "version": "6.0.59",
+      "filename": "Mouse-Browser-6.0.59-mac-arm64.dmg",
+      "url": "/downloads/Mouse-Browser-6.0.59-mac-arm64.dmg",
+      "size": 134332534,
+      "sha256": "3e723c573a8811f3b4736da5b2c81e7c7e2cd35e110f2b15a0c9fa818ff1ff56"
+    },
+    "windows": {
+      "platform": "windows",
+      "version": "6.0.56",
+      "filename": "Mouse-Browser-6.0.56-Windows-x64.exe",
+      "url": "/downloads/Mouse-Browser-6.0.56-Windows-x64.exe",
+      "size": 123386906,
+      "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+    },
+    "linux": {
+      "platform": "linux",
+      "version": "6.0.42",
+      "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+      "size": 128892006,
+      "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+    }
+  },
+  "retainedTvCatalog": {
+    "androidTv": {
+      "platform": "androidTv",
+      "version": "1.0.1",
+      "filename": "Mouse-TV-1.0.1-Android.apk",
+      "url": "/downloads/Mouse-TV-1.0.1-Android.apk",
+      "size": 1471713,
+      "sha256": "66e2fd71ff35bb66b7326b554471146fbcaaca8c6d9b3038cff43347f3277407"
+    }
+  },
+  "fullArtifactVerification": {
+    "final-publisher": {
+      "artifact": 15837043101,
+      "size": 329734207,
+      "sha256": "3cde31fd417ace5f960f2f664aa2a8575d56a0e09858eb3cd10f67d8f8eec4bf",
+      "members": 440,
+      "extractedBytes": 352345181,
+      "wholeRunSuccess": true,
+      "everyMemberReadAndHashed": true
+    },
+    "final-website": {
+      "artifact": 15835524050,
+      "size": 124852,
+      "sha256": "fcf8bc4cf7c00a5a133446ad197375dd675ad7e11e2ca6c34a04c8185d63186e",
+      "members": 22,
+      "extractedBytes": 473411,
+      "wholeRunSuccess": true,
+      "everyMemberReadAndHashed": true
+    }
+  },
+  "publishedNestedEvidenceMembers": 456,
+  "originalSignedAndNativeEvidencePreserved": true,
+  "localReviewPerformedRemoteMutations": false,
+  "websiteObservationSource": "Full raw artifact from successful independent website job145017944760; live feed/release/tag checked through connector GETs",
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "fullAcceptance": false,
+  "rawEvidence": {
+    "publisher": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47325751303/artifacts/15837043101",
+    "website": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47325751303/artifacts/15835524050",
+    "publishedEvidence": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.59/mouse-home59-evidence.zip"
+  },
+  "previousStages": {
+    "macos": {
+      "run": 47321634450,
+      "attempt": 1,
+      "conclusion": "success",
+      "preservedFailedRun": 47313060735,
+      "preservedFailedAttempt": 2
+    },
+    "tv": {
+      "run": 47322271019,
+      "attempt": 1,
+      "conclusion": "success",
+      "release": 469053800
+    },
+    "androidPreparation": {
+      "run": 47317010357,
+      "attempt": 1,
+      "conclusion": "success"
+    }
+  }
+}
