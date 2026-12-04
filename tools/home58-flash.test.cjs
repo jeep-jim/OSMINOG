@@ -51,7 +51,7 @@ test('new diagnostics and shorter polling are enabled on Mac only; source prepar
   for(const platform of ['darwin','win32','linux']){
     let now=0;const exported={exports:{}};
     vm.runInNewContext(source,{module:exported,exports:exported.exports,require:createRequire(filename),process:{platform},performance:{now:()=>now}});
-    const service=Object.create(exported.exports.FlashService.prototype);service.broker='https://mouse.black';service.stunServers=[];service.theme='dark';
+    const service=Object.create(exported.exports.FlashService.prototype);service.broker='https://mouse.black';service.stunServers=[];service.theme='dark';service.getLocale=()=> 'ru';service.surface=platform==='darwin'?'files':'legacy';
     const selected={sourceId:'scoped-source',manifest:{fixture:true},manifestHash:'a'.repeat(64)},calls=[];
     service.select=async()=>{calls.push('picker');now+=5000;return['selected-file'];};
     const context={identity:{identity:{fixture:true}},window:{},accounts:{snapshot:async()=>null},sourceIds:new Set(),receiveIds:new Set(),
@@ -64,17 +64,19 @@ test('new diagnostics and shorter polling are enabled on Mac only; source prepar
   }
 });
 
-test('Android58 bundle derives exact reviewed source bytes and retains pinned v1 transport/crypto assets',()=>{
-  const {derivePackaged}=require('./home58-flash-bundle.cjs'),proof=JSON.parse(fs.readFileSync(path.join(assets,'provenance.json')));
-  assert.equal(proof.generator,'tools/home58-flash-bundle.cjs');assert.deepEqual(proof.changedRuntimeAssets,['flash.js']);
-  assert.deepEqual(proof.retainedBaseline.retainedAssets,['transfer.js','home-share.js','home-share.css','crypto.js','base.css']);
+test('Android59 declares Home/runtime changes while retaining exact pinned v1 file transport and crypto',()=>{
+  const {derivePackaged,retainedSha256,desktopPort}=require('./home59-flash-bundle.cjs'),proof=JSON.parse(fs.readFileSync(path.join(assets,'provenance.json')));
+  assert.equal(proof.generator,'tools/home59-flash-bundle.cjs');assert.equal(proof.schema,2);assert.deepEqual(proof.changedRuntimeAssets,['flash.js','home-share.js']);
+  assert.deepEqual(proof.retainedBaseline.retainedAssets,['transfer.js','home-share.css','crypto.js','base.css']);
   for(const [name,item]of Object.entries(proof.files)){
     const original=fs.readFileSync(path.join(root,item.source)),packaged=fs.readFileSync(path.join(assets,name));
     assert.deepEqual(derivePackaged(name,original),packaged);assert.equal(hash(original),item.sha256);assert.equal(hash(packaged),item.packagedSha256||item.sha256);
-    if(name!=='flash.js')assert.throws(()=>derivePackaged(name,Buffer.concat([original,Buffer.from('\n')])),/published Android55/);
+    if(Object.hasOwn(retainedSha256,name))assert.throws(()=>derivePackaged(name,Buffer.concat([original,Buffer.from('\n')])),/published Android55/);
   }
+  const descriptor=require('../desktop/mouse/flash/home-share.js').descriptor('1'.repeat(32));assert.equal(descriptor.maxBytes,131072);assert.equal(descriptor.fps,2,'Legacy v1 profile is still exact');
+  const template=fs.readFileSync(path.join(root,proof.desktopEntry.source),'utf8'),port=fs.readFileSync(path.join(root,proof.desktopEntry.target));assert.equal(desktopPort(template),port.toString());assert.equal(hash(port),proof.desktopEntry.sha256);
   const renderer=fs.readFileSync(path.join(root,proof.files['flash.js'].source));
-  assert.throws(()=>derivePackaged('flash.js',Buffer.from(renderer.toString().replace('Открыть файлы можно в «Загрузках».','changed'))),/exactly once/);
+  assert.throws(()=>derivePackaged('flash.js',Buffer.from(renderer.toString().replace("else clearPreview('local','Вернись к текущему столу');",'changed'))),/exactly once/);
 });
 
 test('native engine codec: measured 3 MB bridge and verification work, not network or device throughput',{skip:!actualCodec},async t=>{

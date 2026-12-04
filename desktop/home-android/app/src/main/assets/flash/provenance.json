@@ -1,33 +1,37 @@
 {
-  "schema": 1,
-  "generator": "tools/home58-flash-bundle.cjs",
+  "schema": 2,
+  "generator": "tools/home59-flash-bundle.cjs",
   "retainedBaseline": {
     "repository": "jeep-jim/OSMINOG",
     "commit": "6ebc2150562538ef6c60ed49a01ba13c432ef3e0",
     "assetsPath": "desktop/home-android/app/src/main/assets/flash",
-    "scope": "The five named retained assets are byte-identical to published Android55; flash.js intentionally changes in Android58",
+    "scope": "The four named retained assets remain byte-identical to Android55. Android59 deliberately changes Home sharing and connection UI; it does not change v1 file transport or crypto.",
     "retainedAssets": [
       "transfer.js",
-      "home-share.js",
       "home-share.css",
       "crypto.js",
       "base.css"
     ]
   },
   "changedRuntimeAssets": [
-    "flash.js"
+    "flash.js",
+    "home-share.js"
+  ],
+  "addedRuntimeAssets": [
+    "connection-ui.js",
+    "connection-ui.css",
+    "port-viewer.js",
+    "port-viewer.css",
+    "chrome-icons.js",
+    "../port/index.html"
   ],
   "files": {
     "flash.js": {
       "source": "desktop/mouse/flash/flash.js",
-      "sha256": "798d713719f025a2b63e5024cde1b89c5c17e1dbc2dfc360f7c25d5243be0bc9",
-      "packagedSha256": "f2433af24eca0f922b583c0c69270638ba8052c71529e988362a9d610aaf05b9",
-      "adaptation": "SAF destination sentence and five retained Android Home status sentences only",
+      "sha256": "3e5eb94283f660ea75279ace52edfe74a2a5a608a4a3c0799d959b859faf1532",
+      "packagedSha256": "83622dc45ba66cf6f80f1a31569d008e65018a98c74ccfedab6c1564ab861fd1",
+      "adaptation": "Five Android Home status sentences",
       "replacements": [
-        {
-          "from": "Открыть файлы можно в «Загрузках».",
-          "to": "Открыть файлы можно в выбранной папке."
-        },
         {
           "from": "this.status(home?(this.accountBound?'Подтвердите сеанс показа':'Сверьте код и подтвердите сеанс показа'):",
           "to": "this.status(home?(this.accountBound?'Подтвердите сеанс показа Дома':'Сверьте код и подтвердите сеанс показа'):"
@@ -56,13 +60,13 @@
     },
     "home-share.js": {
       "source": "desktop/mouse/flash/home-share.js",
-      "sha256": "144ec4883e58190413e3bf67e60c392c6884a0bf037f34ba5b58e7c86213b53b"
+      "sha256": "ace89a2b10b098c4e88dea8294dbb64140e2cb3bf72015424f6ceabb4d8f182c"
     },
     "home-share.css": {
       "source": "desktop/mouse/flash/home-share.css",
       "sha256": "4fb857a54bafa1b4a6ad7db81ff8ec23e0b2ce5ca9268343750e9b54e4b0d017",
       "packagedSha256": "b320d8ef0432fa59f9dfd1fad17de6e6647cae95730969a4c9ca3ac3817266d6",
-      "adaptation": "Retained Android55 mobile mode-row CSS only",
+      "adaptation": "Retained Android55 mobile mode-row CSS",
       "replacements": [
         {
           "from": ".modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px}.modes button{min-width:0;min-height:40px;padding:10px 6px;font-size:13px;white-space:nowrap}",
@@ -77,6 +81,43 @@
     "base.css": {
       "source": "desktop/mouse/flash/flash.css",
       "sha256": "ea586a34c513906c70dd82d0e3561b60c9e1699a1790cb8c8e0153bdbd09e776"
+    },
+    "connection-ui.js": {
+      "source": "desktop/mouse/flash/connection-ui.js",
+      "sha256": "a3bede17542d75c89da3a70d699142b9e74eef77a98b58850f955103db120834"
+    },
+    "connection-ui.css": {
+      "source": "desktop/mouse/flash/connection-ui.css",
+      "sha256": "2c2a8d81aa6e0237ba54b2d354dcb3b7b4bbdc6c276187be0e8f5a7f008cca40"
+    },
+    "port-viewer.js": {
+      "source": "desktop/mouse/flash/port-viewer.js",
+      "sha256": "6053640af1fcddea46676dafa941769de97b7cfdc0ffe5408f696c3e4f9f1c44"
+    },
+    "port-viewer.css": {
+      "source": "desktop/mouse/flash/port-viewer.css",
+      "sha256": "b66dd741fc1669ce3a8416325b1bc5d6300a4037b3fdf4883c88b4fb2724cc0e"
+    },
+    "chrome-icons.js": {
+      "source": "desktop/mouse/chrome-icons.js",
+      "sha256": "3b667a0f657dcb923204912c88ad9bb5af271f69c97a5e57f2e8d9a9472acb7b"
+    },
+    "index.html": {
+      "source": "desktop/mouse/flash/index.html",
+      "sha256": "0b97dfbd146f45ae1c2d61eb2e6dedd7c73565ee377cd6d9f973317297a79f1f",
+      "packagedSha256": "3816d21162b9140e6c912be393a82efccd34b1d62a2e85593ce3e75fda0264cf",
+      "adaptation": "Native bridge, bounded packaged resource paths and Android presentation labels"
+    },
+    "../port/index.html": {
+      "source": "desktop/mouse/flash/index.html",
+      "sha256": "0b97dfbd146f45ae1c2d61eb2e6dedd7c73565ee377cd6d9f973317297a79f1f",
+      "packagedSha256": "c18af44318874386ee93301e577fd5c22519b9097cfc4c86e2b6f4882eb06d93",
+      "adaptation": "Native bridge, bounded packaged resource paths and Android presentation labels"
     }
+  },
+  "desktopEntry": {
+    "source": "desktop/mouse/flash/index.html",
+    "target": "desktop/mouse/port/index.html",
+    "sha256": "e3f4e4dbf137cfece0e5e2a38fed736edc5c82cab1dee49a8b89b9ce0d0e594c"
   }
 }

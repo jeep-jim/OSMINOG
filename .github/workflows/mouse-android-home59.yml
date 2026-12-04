@@ -27,12 +27,14 @@ jobs:
         run: |
           "${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager" "cmdline-tools;23.0"
           "$ANDROID_HOME/cmdline-tools/23.0/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
-      - name: Verify unchanged reviewed Flash derivation
-        run: node tools/home58-flash-bundle.cjs --check
+      - name: Verify explicit59 Files and Port asset derivation
+        run: node tools/home59-flash-bundle.cjs --check
       - name: Verify desktop filters, direct Flash and local account vault
-        run: node --test tools/home54-filter.test.cjs tools/home54-flash.test.cjs tools/home54-flash-signal.test.cjs tools/home58-flash.test.cjs desktop/mouse-home-share.test.cjs desktop/mouse-flash-transfer.test.cjs desktop/mouse-flash-ui.test.cjs desktop/mouse-password-account.test.cjs desktop/mouse-password-vault.test.cjs desktop/mouse-password-manager.test.cjs desktop/mouse-account-client.test.cjs
+        run: node --test tools/home54-filter.test.cjs tools/home54-flash.test.cjs tools/home54-flash-signal.test.cjs tools/home58-flash.test.cjs tools/home59-android-bridge.test.cjs tools/home59-flash-observer.test.cjs desktop/mouse-659-connections-ui.test.cjs desktop/mouse-home-share-performance.test.cjs desktop/mouse-home-share.test.cjs desktop/mouse-flash-transfer.test.cjs desktop/mouse-flash-ui.test.cjs desktop/mouse-password-account.test.cjs desktop/mouse-password-vault.test.cjs desktop/mouse-password-manager.test.cjs desktop/mouse-account-client.test.cjs
       - name: Verify strict TV media discovery and protocol fixture
         run: node --test tools/home59-dlna.test.cjs
+      - name: Verify isolated Port manifest and retired control exclusions
+        run: python3 -B tools/test_mouse659_package.py -q
       - name: Verify strict native updater UI selectors and preservation readback
         run: python3 -B tools/test_home59_updater_native.py -q
       - name: Verify bounded native AVD boot readiness and refusals

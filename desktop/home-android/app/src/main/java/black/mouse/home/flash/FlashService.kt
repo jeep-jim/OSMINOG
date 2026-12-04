@@ -17,7 +17,11 @@ import androidx.core.content.ContextCompat
 import java.util.UUID
 
 /** Owns the transfer and WebView independently of the visible browser screen. */
-class FlashService : Service() {
+open class FlashService : Service() {
+    internal open val surface: String get() = "files"
+    internal open val surfaceActivity: Class<out FlashActivity> get() = FlashActivity::class.java
+    private val channel: String get() = if (surface == "port") "mouse-port-share" else CHANNEL
+    private val notificationId: Int get() = if (surface == "port") 6591 else NOTIFICATION
     inner class LocalBinder : Binder() { val service: FlashService get() = this@FlashService }
     private val binder = LocalBinder()
     internal var runtime: FlashRuntime? = null
@@ -32,10 +36,10 @@ class FlashService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        running = this
+        running.add(this)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Передача файлов Флэш", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Активные передачи между вашими устройствами"
+            NotificationChannel(channel, if (surface == "port") "Показ Дома в Порте" else "Передача файлов Флэш", NotificationManager.IMPORTANCE_LOW).apply {
+                description = if (surface == "port") "Согласованные сеансы показа Дома" else "Активные передачи между вашими устройствами"
                 setShowBadge(false)
             })
     }
@@ -74,7 +78,7 @@ class FlashService : Service() {
         shareHeld = active
         val promoted = updateForeground(active || runtime?.activeTransfer == true)
         if (active && !promoted) shareHeld = false
-        if (foreground) getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification())
+        if (foreground) getSystemService(NotificationManager::class.java).notify(notificationId, notification())
         return promoted
     }
 
@@ -83,7 +87,7 @@ class FlashService : Service() {
             if (foreground) return true
             if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return false
             return try {
-                ContextCompat.startForegroundService(this, Intent(this, FlashService::class.java).setAction(ACTION_ACTIVE))
+                ContextCompat.startForegroundService(this, Intent(this, javaClass).setAction(ACTION_ACTIVE))
                 promote()
                 true
             } catch (_: RuntimeException) {
@@ -100,8 +104,8 @@ class FlashService : Service() {
     private fun promote() {
         if (foreground) return
         val notification = notification()
-        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        else startForeground(NOTIFICATION, notification)
+        if (Build.VERSION.SDK_INT >= 29) startForeground(notificationId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        else startForeground(notificationId, notification)
         foreground = true
         wakeLock = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Mouse:FlashTransfer").apply {
             setReferenceCounted(false)
@@ -116,7 +120,7 @@ class FlashService : Service() {
         total = expected
         if (!foreground || android.os.SystemClock.elapsedRealtime() - lastProgress < 750) return
         lastProgress = android.os.SystemClock.elapsedRealtime()
-        getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification())
+        getSystemService(NotificationManager::class.java).notify(notificationId, notification())
     }
 
     internal fun runtimeStopped(session: FlashRuntime) {
@@ -127,14 +131,14 @@ class FlashService : Service() {
     }
 
     private fun notification(): Notification {
-        val open = Intent(this, FlashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val open = Intent(this, surfaceActivity).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             .putExtra("profileKey", runtime?.profileKey)
         val content = PendingIntent.getActivity(this, 55, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val pause = PendingIntent.getService(this, 56, Intent(this, FlashService::class.java).setAction(ACTION_PAUSE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val pause = PendingIntent.getService(this, 56, Intent(this, javaClass).setAction(ACTION_PAUSE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val sharing = shareHeld && runtime?.activeTransfer != true
-        val builder = Notification.Builder(this, CHANNEL)
+        val builder = Notification.Builder(this, channel)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle(if (sharing) "Маус · показ Дома" else "Флэш · передача файлов")
+            .setContentTitle(if (sharing) "Порт · показ Дома" else "Флэш · передача файлов")
             .setContentText(if (sharing) "Сеанс показа активен · можно остановить здесь" else "Можно пользоваться браузером или выключить экран")
             .setContentIntent(content)
             .setOnlyAlertOnce(true)
@@ -167,7 +171,7 @@ class FlashService : Service() {
         runtime?.shutdown()
         runtime = null
         demote()
-        if (running === this) running = null
+        running.remove(this)
         super.onDestroy()
     }
 
@@ -176,16 +180,17 @@ class FlashService : Service() {
         private const val NOTIFICATION = 655
         private const val ACTION_ACTIVE = "black.mouse.home.flash.ACTIVE"
         private const val ACTION_PAUSE = "black.mouse.home.flash.PAUSE"
-        @Volatile private var running: FlashService? = null
+        private val running = java.util.concurrent.CopyOnWriteArraySet<FlashService>()
 
         /** Called before a profile change, sign-out or entering incognito. */
         @JvmStatic fun stopForPrivacy(context: Context) {
-            val service = running ?: return
             // These app entry points run on the UI thread, as does the WebView.
-            service.runtime?.shutdown()
-            service.runtime = null
-            service.demote()
-            context.stopService(Intent(context, FlashService::class.java))
+            for (service in running) {
+                service.runtime?.shutdown()
+                service.runtime = null
+                service.demote()
+                context.stopService(Intent(context, service.javaClass))
+            }
         }
     }
 }

@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.os.SystemClock
 import android.os.Build
+import android.os.PatternMatcher
 import android.provider.DocumentsContract
 import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,10 +17,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import black.mouse.home.MainActivity
 import black.mouse.home.HomeNativeNavigation
+import black.mouse.home.port.PortActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -70,8 +73,8 @@ class FlashNativeInteropTest {
         launchFlash()
     }
 
-    private fun launchFlash(profileKey: String? = null) {
-        val intent = Intent(target, FlashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun launchFlash(profileKey: String? = null, port: Boolean = false) {
+        val intent = Intent(target, if (port) PortActivity::class.java else FlashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("testBroker", required("flashBroker")).putExtra("testStun", required("flashStun")).putExtra("theme", "dark")
         if (profileKey != null) intent.putExtra("profileKey", profileKey)
         activity = instrumentation.startActivitySync(intent) as FlashActivity
@@ -80,7 +83,7 @@ class FlashNativeInteropTest {
         val attachDeadline = SystemClock.elapsedRealtime() + 15000
         var attached: WebView? = null
         while (attached == null && SystemClock.elapsedRealtime() < attachDeadline) {
-            instrumentation.runOnMainSync { attached = activity.window.decorView.findViewWithTag<WebView>("mouse_flash_native") }
+            instrumentation.runOnMainSync { attached = activity.window.decorView.findViewWithTag<WebView>(if (port) "mouse_port_native" else "mouse_flash_native") }
             if (attached == null) SystemClock.sleep(50)
         }
         view = checkNotNull(attached) { "Service-owned Flash WebView did not attach" }
@@ -88,6 +91,17 @@ class FlashNativeInteropTest {
         val observation = testContext.assets.open("home54-flash-observe.js").bufferedReader().use { it.readText() }
         evaluate("(()=>{$observation;return {ok:true};})()")
         waitFor("Android Flash source chooser becomes available") { state().getBoolean("ready") }
+        val expectedSurface = if (port) "port" else "files"
+        val forbiddenAction = if (port) "list-completed" else "home-share-ready"
+        val refusal = if (port) "Файлы передаются только во Флэш." else "Показ Дома доступен только в Порте."
+        evaluate("(()=>{globalThis.__surfaceProof=null;const n=globalThis.MousePortNative||globalThis.MouseFlashNative;Promise.all([n.call('config'),n.call(${JSONObject.quote(forbiddenAction)}).then(()=>false,error=>error.message===${JSONObject.quote(refusal)})]).then(([c,blocked])=>{globalThis.__surfaceProof={surface:c.surface,blocked,oneFacade:!!globalThis.MousePortNative!==!!globalThis.MouseFlashNative,home:c.homeShare?.version===1,nativePreview:c.homeShare?.nativePreview===true,performance:c.homeShare?.performance||null};});return {ok:true};})()")
+        waitFor("The actual native surface refuses the other feature's capabilities") { evaluate("globalThis.__surfaceProof||{}").has("surface") }
+        val surfaceProof = evaluate("globalThis.__surfaceProof")
+        assertEquals(expectedSurface, surfaceProof.getString("surface")); assertTrue(surfaceProof.getBoolean("blocked"))
+        assertTrue(surfaceProof.getBoolean("oneFacade")); assertEquals(port, surfaceProof.getBoolean("home"))
+        assertFalse(surfaceProof.getBoolean("nativePreview"))
+        if (port) assertEquals(HomeShareProfile.LATEST, HomeShareProfile.parse(surfaceProof.getJSONObject("performance")))
+        File(evidence, "home59-surface-$expectedSurface.json").writeText(surfaceProof.put("fixture", true).put("actualNativeBridge", true).toString())
     }
 
     @After fun closeFixture() {
@@ -130,7 +144,8 @@ class FlashNativeInteropTest {
         return JSONObject(raw).also { check(!it.has("testError")) { it.getString("testError") } }
     }
     private fun state() = evaluate("globalThis.__home54.snapshot()")
-    private fun click(id: String) = evaluate("(()=>{document.getElementById(${JSONObject.quote(id)}).click();return {ok:true};})()")
+    private fun click(id: String) = if (id == "create-invite") evaluate("globalThis.__home54.createInvitationOnce()")
+        else evaluate("(()=>{const requested=${JSONObject.quote(id)},modern=document.documentElement.dataset.surface==='port',share=requested==='home-start'||requested==='home-stop';if(modern&&share&&__home54.snapshot().home.localSharing!==(requested==='home-stop'))throw Error('Owner share state does not match the requested control');const button=document.getElementById(modern&&share?'port-share':requested);if(!button||button.disabled||button.closest('[hidden]')||!button.getClientRects().length||getComputedStyle(button).visibility==='hidden')throw Error('Actual visible control is unavailable: '+requested);button.click();return {ok:true};})()")
     private fun confirm() = evaluate("(()=>{const field=document.getElementById('confirm-code');field.checked=true;field.dispatchEvent(new Event('change',{bubbles:true}));return {ok:true};})()")
     private fun waitFor(label: String, timeout: Long = 65000, condition: () -> Boolean) {
         val until = SystemClock.elapsedRealtime() + timeout
@@ -144,10 +159,21 @@ class FlashNativeInteropTest {
         return instrumentation.addMonitor(IntentFilter(Intent.ACTION_OPEN_DOCUMENT_TREE), Instrumentation.ActivityResult(Activity.RESULT_OK, result), true).also { monitors.add(it) }
     }
     private fun drop(monitor: Instrumentation.ActivityMonitor) { instrumentation.removeMonitor(monitor); monitors.remove(monitor); assertEquals("Exactly one explicit SAF selection", 1, monitor.hits) }
+    private fun viewMonitor(uri: Uri, mime: String): Instrumentation.ActivityMonitor {
+        val filter = IntentFilter(Intent.ACTION_VIEW).apply {
+            addDataScheme("content"); addDataAuthority(requireNotNull(uri.authority), null)
+            addDataPath(requireNotNull(uri.path), PatternMatcher.PATTERN_LITERAL); addDataType(mime)
+        }
+        return instrumentation.addMonitor(filter, Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null), true).also { monitors.add(it) }
+    }
+    private fun finishViewMonitor(monitor: Instrumentation.ActivityMonitor) {
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        while (monitor.hits == 0 && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(50)
+        instrumentation.removeMonitor(monitor); monitors.remove(monitor)
+        assertEquals("One native VIEW action resolves the exact receipt URI", 1, monitor.hits)
+    }
     private fun join(invitation: String) {
-        click("receive-mode")
-        evaluate("(()=>{const field=document.getElementById('join-text');field.value=${JSONObject.quote(invitation)};field.dispatchEvent(new Event('input',{bubbles:true}));return {ok:true};})()")
-        click("join")
+        evaluate("(()=>{const modern=!!document.documentElement.dataset.surface;if(modern)__home54.openCodeFallback();else document.getElementById('receive-mode').click();const field=document.getElementById(modern?'id-code-input':'join-text');field.value=${JSONObject.quote(invitation)};field.dispatchEvent(new Event('input',{bubbles:true}));const button=document.getElementById(modern?'id-code-join':'join');if(button.disabled||button.closest('[hidden]'))throw Error('Visible code connection must be enabled');button.click();return {ok:true};})()")
     }
     private fun authenticated() {
         waitFor("Both genuine RTC endpoints verify each other's native identity") { state().optString("sas").isNotBlank() && desktop("state").optString("sas").isNotBlank() }
@@ -212,6 +238,7 @@ class FlashNativeInteropTest {
         val device = UiDevice.getInstance(instrumentation)
         device.wakeUp()
         instrumentation.runOnMainSync { activity.finish(); FlashService.stopForPrivacy(target) }
+        desktop("open", JSONObject().put("surface", "port"))
         val fixture = desktop("home-open")
         target.startActivity(Intent(target, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         HomeNativeNavigation.completeWelcomeIfShown(device)
@@ -226,7 +253,7 @@ class FlashNativeInteropTest {
         onMain { home.controller.open(page, newWindow = true, isPrivate = false) }
         waitFor("A genuine Gecko page is loaded and visible") { onMain { home.home.current?.url == page && !home.controller.currentStatus.loading && home.visibleSharedBrowser() != null } }
         assertTrue(device.wait(Until.hasObject(By.textContains("Live Home blue")), 20000))
-        launchFlash(onMain { home.home.profileKey })
+        launchFlash(onMain { home.home.profileKey }, port = true)
 
         desktop("home-create")
         waitFor("Desktop creates a signed-purpose Home invitation") { desktop("state").getString("invite").isNotBlank() }
@@ -248,10 +275,31 @@ class FlashNativeInteropTest {
         assertEquals("The Android owner still has not chosen to share", 0L, state().getLong("sent"))
         assertFalse(onMain { HomeShareProvider.sharing })
 
+        val windowedHeight = onMain { view.height }
+        click("port-fullscreen")
+        waitFor("The visible Port control hides the actual Android chrome and expands its WebView") {
+            onMain { activity.viewerFullscreen && view.height > windowedHeight &&
+                androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.systemBars()) == false }
+        }
+        assertTrue(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
+        device.pressBack()
+        waitFor("Native Back restores the same Port viewer without closing its session") {
+            onMain { !activity.viewerFullscreen && !activity.isFinishing && view.height == windowedHeight }
+        }
+        assertFalse(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
+        evaluate("(()=>{document.querySelector('[data-port-select=local]').click();return {ok:true};})()")
+        assertEquals("local", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
+        assertFalse(onMain { HomeShareProvider.sharing }); assertEquals(0L, state().getLong("sent"))
+        evaluate("(()=>{document.querySelector('[data-port-select=peer]').click();return {ok:true};})()")
+        assertEquals("peer", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
+        assertTrue(homeColor(state(), "peer", intArrayOf(183, 28, 28)))
+        capture("home59-port-viewer", JSONObject().put("fixture", true).put("nativeFullscreenAndBack", true)
+            .put("viewerSwitchDoesNotGrantCapture", true).put("realPeerPixels", true))
+
         click("home-start")
         assertTrue("Owner consent brings the actual browser forward with a visible stop control", device.wait(Until.hasObject(By.res("home_share_stop")), 15000))
         waitFor("Real Gecko visible pixels reach and decode on the desktop over direct RTC") { homeColor(desktop("state"), "peer", intArrayOf(23, 71, 168)) }
-        assertTrue(device.wait(Until.hasObject(By.res("home_peer_preview")), 15000))
+        assertNull("Dedicated Port rendering does not duplicate a native floating peer preview", onMain { HomeShareProvider.previewFor(home.home.profileKey) })
         val phone = state(); val computer = desktop("state")
         for (value in listOf(phone, computer)) {
             assertTrue(value.getLong("sent") > 0); assertTrue(value.getLong("received") > 0)
@@ -263,6 +311,7 @@ class FlashNativeInteropTest {
         val receipt = JSONObject().put("fixture", true).put("physicalPhone", false).put("nativeAndroidGecko", true)
             .put("nativeDesktopWebContents", true).put("authenticatedDirectRtc", true)
             .put("independentAcceptance", true).put("independentCaptureOptIn", true).put("verifiedBidirectionalPixels", true)
+            .put("dedicatedPortSurface", true).put("nativeFullscreenAndBack", true).put("viewerSwitchDoesNotGrantCapture", true)
             .put("android", phone).put("desktop", computer)
         capture("flash-home-live", receipt)
 
@@ -286,6 +335,9 @@ class FlashNativeInteropTest {
     }
 
     @Test fun desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory() {
+        val profile = requireNotNull(target.getSharedPreferences("mouse-home-preferences", 0).getString("profile", null))
+        val history = FlashDownloads(target, profile)
+        val previousTransfers = history.list().map { it.transferId }.toSet()
         receiveFromDesktop()
         // The real receiver must refuse an existing user file before sending
         // ready/allowing the sender to read even the first payload block.
@@ -317,7 +369,58 @@ class FlashNativeInteropTest {
             else { assertEquals(expected.getLong("size"), file.length()); assertEquals(expected.getString("sha256"), digest(file)) }
         }
         val phone = state(); assertTrue(phone.getLong("received") > 5 * 1048576); assertTrue(desktop("state").getInt("maxFrame") <= 16384)
-        capture("flash-desktop-to-android", JSONObject().put("android", phone).put("desktop", desktop("state")).put("verifiedFiles", files))
+        val received = history.refresh().filter { it.transferId !in previousTransfers }
+        val expectedFiles = (0 until files.length()).map { files.getJSONObject(it) }.filterNot { it.optBoolean("directory") }
+        assertEquals(expectedFiles.size, received.size)
+        assertEquals("One completed native transfer owns these Downloads entries", 1, received.map { it.transferId }.toSet().size)
+        for (expected in expectedFiles) {
+            val entry = received.single { it.name == expected.getString("path") }
+            assertEquals(expected.getLong("size"), entry.size); assertEquals(expected.getString("sha256"), entry.sha256)
+            assertEquals(entry.uri, history.fileIntent(entry.transferId, entry.fileId).data)
+        }
+        val transfer = received.first().transferId
+        waitFor("Completed receive exposes the native Open folder action") {
+            evaluate("(()=>{const b=document.getElementById('open-received-folder');return {visible:!!b&&!b.hidden&&!b.disabled};})()").getBoolean("visible")
+        }
+        val folderIntent = history.folderIntent(transfer, null)
+        val receivedFolder = viewMonitor(requireNotNull(folderIntent.data), DocumentsContract.Document.MIME_TYPE_DIR)
+        click("open-received-folder"); finishViewMonitor(receivedFolder)
+        capture("flash-desktop-to-android", JSONObject().put("android", phone).put("desktop", desktop("state")).put("verifiedFiles", files)
+            .put("receivedDownloadCount", received.size).put("receivedFolderActionVerified", true))
+
+        // Close the transfer surface, then use the actual shared Downloads panel.
+        onMain { activity.finish(); FlashService.stopForPrivacy(target) }
+        val device = UiDevice.getInstance(instrumentation)
+        target.startActivity(Intent(target, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        val deadline = SystemClock.elapsedRealtime() + 30000
+        var home: MainActivity? = null
+        while (home == null && SystemClock.elapsedRealtime() < deadline) {
+            home = onMain { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().singleOrNull()?.takeIf { it.accountReady && !it.startupLocked } }
+            if (home == null) SystemClock.sleep(50)
+        }
+        browserActivity = requireNotNull(home) { "The real Home must return after Flash" }
+        HomeNativeNavigation.action(device, "home_menu").click()
+        HomeNativeNavigation.action(device, "home_downloads").click()
+        val entry = received.first()
+        val openTag = "flash_download_open_${entry.transferId}_${entry.fileId}"
+        for (attempt in 0 until 8) {
+            if (device.hasObject(By.res(openTag))) break
+            val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
+            if (list == null) { SystemClock.sleep(100); continue }
+            list.scroll(Direction.DOWN, .6f); device.waitForIdle(1000)
+        }
+        assertTrue("A received file appears in unified native Downloads", device.wait(Until.hasObject(By.res(openTag)), 15000))
+        assertTrue("The native download identifies its Flash source", device.hasObject(By.text("Flash")))
+        val openIntent = history.fileIntent(entry.transferId, entry.fileId)
+        val fileView = viewMonitor(requireNotNull(openIntent.data), requireNotNull(openIntent.type))
+        requireNotNull(device.findObject(By.res(openTag))).click(); finishViewMonitor(fileView)
+        val parentIntent = history.folderIntent(entry.transferId, entry.fileId)
+        val folderView = viewMonitor(requireNotNull(parentIntent.data), DocumentsContract.Document.MIME_TYPE_DIR)
+        requireNotNull(device.findObject(By.res("flash_download_folder_${entry.transferId}_${entry.fileId}"))).click(); finishViewMonitor(folderView)
+        capture("flash-unified-downloads", JSONObject().put("fixture", true).put("source", "Flash").put("receivedDownloadCount", received.size)
+            .put("nativeFileActionVerified", true).put("nativeFolderActionVerified", true)
+            .put("verifiedFiles", JSONArray(received.map { JSONObject().put("name", it.name).put("size", it.size).put("sha256", it.sha256).put("uri", it.uri.toString()) })))
     }
 
     @Test fun androidToDesktopVerifiesRealNativeBytesAndEmptyDirectory() {

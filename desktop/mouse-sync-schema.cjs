@@ -75,10 +75,11 @@ function layout(value) {
   if (Object.keys(presetTabs).length) out.presetTabs = presetTabs;
   return out;
 }
-function appearance(value) {
-  shape(value,['paneMode','whiteTone'],['surfaces','tones']);
+function appearance(value,{local=false}={}) {
+  shape(value,['paneMode','whiteTone'],['surfaces','tones',...(local?['glass']:[])]);
   if (!['rounded','square'].includes(value.paneMode) || !Number.isInteger(value.whiteTone)) bad();
   number(value.whiteTone,0,100);
+  if(value.glass!==undefined&&!A.validGlass(value.glass))bad();
   if (value.tones !== undefined) {
     shape(value.tones,[],['whiteTemperature','blackTone','blackTemperature']);
     if (!A.validTones(value.tones)) bad();

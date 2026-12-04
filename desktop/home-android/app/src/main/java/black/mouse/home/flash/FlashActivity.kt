@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -16,23 +17,31 @@ import android.os.IBinder
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.Button
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import black.mouse.home.R
 
 /** Compact visible host. The foreground service owns active transfer state. */
-class FlashActivity : Activity() {
+open class FlashActivity : Activity() {
+    internal open val surface: String get() = "files"
+    protected open val surfaceService: Class<out FlashService> get() = FlashService::class.java
     private var runtime: FlashRuntime? = null
     private var bound = false
     private lateinit var body: LinearLayout
+    private lateinit var header: LinearLayout
+    internal var viewerFullscreen = false
+        private set
     private var pendingPicker: Triple<Int, Int, Intent?>? = null
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             try {
                 val session = (binder as FlashService.LocalBinder).service.open(intent)
+                check(session.surface == surface)
                 runtime = session
                 body.removeAllViews()
                 session.attach(this@FlashActivity)
@@ -71,18 +80,21 @@ class FlashActivity : Activity() {
             insets
         }
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, dp(16), 0) }
-        bar.addView(Button(this).apply {
-            text = "‹"; textSize = 28f; contentDescription = "Вернуться в Дом"; setTextColor(foreground)
-            setBackgroundColor(Color.TRANSPARENT); minWidth = 0; minimumWidth = 0
-            setPadding(0, 0, 0, 0); setOnClickListener { requestClose() }
+        header = bar
+        val ru = getSharedPreferences("mouse-home-preferences", MODE_PRIVATE).getString("language", "ru") == "ru"
+        bar.addView(ImageButton(this).apply {
+            setImageResource(R.drawable.home_back); imageTintList = ColorStateList.valueOf(foreground)
+            contentDescription = if (ru) "Вернуться в Дом" else "Return to Home"
+            setBackgroundColor(Color.TRANSPARENT); minimumWidth = 0
+            setPadding(dp(12), dp(12), dp(12), dp(12)); setOnClickListener { requestClose() }
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        bar.addView(TextView(this).apply { text = "Флэш"; textSize = 18f; setTextColor(foreground); gravity = Gravity.CENTER_VERTICAL; typeface = android.graphics.Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        bar.addView(TextView(this).apply { text = if (surface == "port") (if (ru) "Порт" else "Port") else (if (ru) "Флэш" else "Flash"); textSize = 18f; setTextColor(foreground); gravity = Gravity.CENTER_VERTICAL; typeface = android.graphics.Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, dp(48), 1f))
         layout.addView(bar)
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        body.addView(TextView(this).apply { text = "Подготавливаем передачу…"; setTextColor(foreground); setPadding(dp(16), dp(20), dp(16), 0) })
+        body.addView(TextView(this).apply { text = if (surface == "port") (if (ru) "Открываем Порт…" else "Opening Port…") else (if (ru) "Подготавливаем передачу…" else "Preparing transfer…"); setTextColor(foreground); setPadding(dp(16), dp(20), dp(16), 0) })
         layout.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(layout)
-        bound = bindService(Intent(this, FlashService::class.java).putExtras(intent), connection, Context.BIND_AUTO_CREATE)
+        bound = bindService(Intent(this, surfaceService).putExtras(intent), connection, Context.BIND_AUTO_CREATE)
         if (!bound) finish()
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
             !getPreferences(MODE_PRIVATE).getBoolean("notificationAsked", false)) {
@@ -102,7 +114,24 @@ class FlashActivity : Activity() {
     }
 
     @Deprecated("Back returns to the browser; active background transfers remain in the notification")
-    override fun onBackPressed() = requestClose()
+    override fun onBackPressed() { if (viewerFullscreen) setViewerFullscreen(false) else requestClose() }
+
+    internal fun setViewerFullscreen(enabled: Boolean): Boolean {
+        check(surface == "port")
+        viewerFullscreen = enabled
+        header.visibility = if (enabled) android.view.View.GONE else android.view.View.VISIBLE
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (enabled) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
+        }
+        runtime?.viewerStateChanged(enabled)
+        return viewerFullscreen
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && viewerFullscreen) WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.systemBars())
+    }
 
     @Deprecated("A single SAF result host keeps compatibility with API 26")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

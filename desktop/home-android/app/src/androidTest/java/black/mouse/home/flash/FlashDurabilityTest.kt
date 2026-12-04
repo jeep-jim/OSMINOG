@@ -28,7 +28,7 @@ class FlashDurabilityTest {
     private lateinit var destinationTree: Uri
     private val peer = "b".repeat(32)
     private fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
-    private fun store(profile: String): FlashFiles = FlashFiles(target, profile).also { stores.add(it); directories.add(it.root) }
+    private fun store(profile: String): FlashFiles = FlashFiles(target, profile).also { stores.add(it); directories.add(it.root); directories.add(it.downloads.root) }
     private fun profile() = "guest-${UUID.randomUUID()}"
 
     @Before fun prepare() {
@@ -95,9 +95,12 @@ class FlashDurabilityTest {
         val input = Wire.obj("manifest", manifest, "manifestHash", checksum, "peerDeviceId", peer, "resume", false)
         val partition = profile()
         val first = store(partition); first.approvePeer(peer)
+        val history = FlashDownloads(target, partition)
         val selected = first.destination(input, destinationTree)
         val block = payload.copyOfRange(0, FlashFiles.BLOCK)
         first.call("write-block", Wire.obj("receiveId", selected["receiveId"], "fileId", fileId, "offset", 0, "data", Wire.b64(block), "sha256", hash(block)))
+        assertTrue("A partial transfer is not a saved download", history.refresh().isEmpty())
+        expectFailure { history.folderIntent(transfer, null) }
         first.close()
         val staging = File(first.root, "$transfer/$fileId.part")
         RandomAccessFile(staging, "rw").use { it.seek(it.length()); it.write(ByteArray(13) { 99 }); it.fd.sync() }
@@ -114,11 +117,33 @@ class FlashDurabilityTest {
             offset += next.size
         }
         reopened.call("complete-file", Wire.obj("receiveId", resumed["receiveId"], "fileId", fileId, "sha256", hash(payload)))
+        assertTrue("The durable transfer completion precedes the Downloads receipt", history.list().isEmpty())
         reopened.call("finish", Wire.obj("receiveId", resumed["receiveId"]))
         reopened.close()
         assertArrayEquals(payload, File(destinationFolder, "payload.bin").readBytes())
         assertTrue(File(destinationFolder, "empty").isDirectory)
         assertFalse(staging.exists())
+        assertEquals(1, history.list().size)
+        // Recover an older complete journal / interrupted history write only
+        // after checking the provider's actual bytes, not just its saved flags.
+        assertTrue(File(history.root, "$transfer.json").delete())
+        File(destinationFolder, "payload.bin").writeBytes(payload.copyOf().apply { this[0] = (this[0].toInt() xor 1).toByte() })
+        assertTrue("Changed old completion bytes never become a download receipt", history.refresh().isEmpty())
+        File(destinationFolder, "payload.bin").writeBytes(payload)
+        val saved = FlashDownloads(target, partition).refresh().single()
+        assertEquals(transfer, saved.transferId); assertEquals(fileId, saved.fileId)
+        assertEquals("payload.bin", saved.name); assertEquals(payload.size.toLong(), saved.size); assertEquals(hash(payload), saved.sha256)
+        target.contentResolver.openInputStream(saved.uri).use { assertArrayEquals(payload, requireNotNull(it).readBytes()) }
+        val open = history.fileIntent(transfer, fileId)
+        assertEquals(Intent.ACTION_VIEW, open.action); assertEquals(saved.uri, open.data)
+        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, open.flags)
+        val folder = history.folderIntent(transfer, fileId)
+        assertEquals(DocumentsContract.buildDocumentUriUsingTree(destinationTree, DocumentsContract.getTreeDocumentId(destinationTree)), folder.data)
+        assertEquals(DocumentsContract.Document.MIME_TYPE_DIR, folder.type)
+        assertEquals(folder.data, FlashDownloads.folderNavigator(folder).getParcelableExtra<Uri>(DocumentsContract.EXTRA_INITIAL_URI))
+        val stranger = FlashDownloads(target, profile())
+        assertTrue(stranger.list().isEmpty()); expectFailure { stranger.fileIntent(transfer, fileId) }
+        expectFailure { history.fileIntent(transfer, "9".repeat(32)) }
         val completed = store(partition); completed.approvePeer(peer)
         assertEquals(1, completed.completed().size)
         val replay = completed.destination(resumedInput, destinationTree)
@@ -128,9 +153,15 @@ class FlashDurabilityTest {
         completed.call("finish", Wire.obj("receiveId", replay["receiveId"]))
         assertArrayEquals(payload, File(destinationFolder, "payload.bin").readBytes())
         assertEquals(1, completed.completed().size)
+        assertEquals("Replaying final ACK does not duplicate a download", 1, history.list().size)
+        assertEquals(saved.receivedAt, history.list().single().receivedAt)
         completed.forget(transfer, "complete")
         assertTrue(completed.completed().isEmpty())
+        assertEquals("Removing transfer staging does not erase Downloads history", saved.uri, FlashDownloads(target, partition).refresh().single().uri)
         assertArrayEquals("Removing a receipt never deletes a published file", payload, File(destinationFolder, "payload.bin").readBytes())
+        assertTrue(File(destinationFolder, "payload.bin").delete())
+        assertEquals("History persists even if its external file is later removed", 1, history.list().size)
+        expectFailure { history.fileIntent(transfer, fileId) }
     }
 
     @Test fun corruptedAcknowledgedBlockAndChangedPeerCannotBecomeAResumeGrant() {

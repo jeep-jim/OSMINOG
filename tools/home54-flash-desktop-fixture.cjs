@@ -4,6 +4,7 @@
 const electron=require('electron'),{app}=electron;
 const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),http=require('node:http'),crypto=require('node:crypto');
 const {FlashService}=require('../desktop/mouse-flash.cjs');
+const {HomePortService}=require('../desktop/mouse-port-home.cjs');
 const {HomeShareCapture}=require('../desktop/mouse-home-share.cjs');
 const {loadIdentity}=require('../desktop/mouse-flash-identity.cjs');
 const {createFlashBroker}=require('./mouse-flash-broker.cjs');
@@ -14,7 +15,7 @@ app.setPath('userData',path.join(root,'electron-profile'));app.on('window-all-cl
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms)),token=crypto.randomBytes(32).toString('base64url'),key=crypto.randomBytes(32);
 const protect=text=>{const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,cipher.update(text,'utf8'),cipher.final(),cipher.getAuthTag()]);};
 const unprotect=bytes=>{const cipher=crypto.createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));cipher.setAuthTag(bytes.subarray(-16));return Buffer.concat([cipher.update(bytes.subarray(12,-16)),cipher.final()]).toString('utf8');};
-let service,broker,stun,control,origin,homeWindow,homeBrowser,homeCapture,round=0,fixture='standard',counts;
+let service,broker,stun,control,origin,homeWindow,homeBrowser,homeCapture,round=0,fixture='standard',surface='files',counts;
 const observePath=path.join(__dirname,'../desktop/home-android/app/src/androidTest/assets/home54-flash-observe.js');
 function bounded(promise,label,ms=15000){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' timed out')),ms);})]).finally(()=>clearTimeout(timer));}
 const evaluate=code=>bounded(service.window.webContents.executeJavaScript(code,true),'Desktop command');
@@ -26,19 +27,23 @@ async function focusFlash(){
 }
 async function snapshot(){return evaluate('globalThis.__home54.snapshot()');}
 async function waitReady(){const until=Date.now()+30000;while(Date.now()<until){const value=await snapshot();if(value.ready)return value;if(value.error)throw Error(value.error);await delay(100);}throw Error('Desktop Flash UI did not initialize');}
-async function reset(kind='standard'){
- if(!['standard','cancel','speed','home'].includes(kind))throw Error('Unknown fixture');fixture=kind;
+async function reset(kind='standard',requestedSurface='files'){
+ if(!['files','port'].includes(requestedSurface)||!['standard','cancel','speed','home'].includes(kind)||requestedSurface==='port'&&kind!=='home'||requestedSurface==='files'&&kind==='home')throw Error('Unknown fixture surface');fixture=kind;surface=requestedSurface;
  if(service)await service.dispose();homeCapture?.stop();homeCapture=null;homeBrowser=null;
  if(homeWindow&&!homeWindow.isDestroyed())homeWindow.destroy();homeWindow=null;
  counts={readBytes:0,writtenBytes:0,homeFrames:0,homeBytes:0};round++;
  if(kind==='home')await prepareHome();
  const directory=path.join(root,'desktop-'+round),identity=await loadIdentity({directory:path.join(directory,'identity'),name:'Desktop fixture',protect,unprotect});
- service=new FlashService({electron,directory,broker:origin,allowLoopback:true,stunServers:[stun.urls[0]],identity,homeShare:homeCapture,
+ const Service=surface==='port'?HomePortService:FlashService;
+ service=new Service({electron,directory,surface,broker:origin,allowLoopback:true,stunServers:[stun.urls[0]],identity,homeShare:homeCapture,
+  showHome:()=>{homeWindow.show();homeWindow.focus();},
   getDownloadDirectory:()=>path.join(root,'received'),choosePaths:async kind=>({canceled:false,filePaths:[kind==='destination'?path.join(root,'received'):path.join(root,'source',fixture==='cancel'?'Cancel':fixture==='speed'?'Photos':'Desktop') ]})});
  await service.open({theme:'dark'});await evaluate(await fs.readFile(observePath,'utf8'));
- const files=service.context.files,read=files.readBlock.bind(files),write=files.writeBlock.bind(files);
- files.readBlock=async input=>{if(fixture==='cancel')await delay(90);const result=await read(input);counts.readBytes+=result.data.byteLength;return result;};
- files.writeBlock=async input=>{const result=await write(input);counts.writtenBytes+=input.data.byteLength;return result;};
+ if(surface==='files'){
+  const files=service.context.files,read=files.readBlock.bind(files),write=files.writeBlock.bind(files);
+  files.readBlock=async input=>{if(fixture==='cancel')await delay(90);const result=await read(input);counts.readBytes+=result.data.byteLength;return result;};
+  files.writeBlock=async input=>{const result=await write(input);counts.writtenBytes+=input.data.byteLength;return result;};
+ }
  return waitReady();
 }
 async function prepareHome(){
@@ -54,8 +59,8 @@ async function prepareHome(){
   view.webContents.setWindowOpenHandler(()=>({action:'deny'}));await view.webContents.loadURL(pageOrigin+'/home/'+name);panes.push(pane);
  }
  homeBrowser={project:'fixture',tabs:new Map(panes.map(p=>[p.id,p])),providers:new Map(),mouseDesktops:{bank:{active:'shown',members:{red:'shown',blue:'shown'}}}};
- homeCapture=new HomeShareCapture({context:()=>({allowed:fixture==='home',scope:'fixture-'+round,window:homeWindow,browser:homeBrowser})});
- const capture=homeCapture.frame.bind(homeCapture);homeCapture.frame=async grant=>{const result=await capture(grant);if(result.ready){counts.homeFrames++;counts.homeBytes+=result.images.reduce((sum,image)=>sum+Buffer.from(image.data,'base64url').length,0);}return result;};
+ homeCapture=new HomeShareCapture({context:()=>({allowed:fixture==='home',scope:'fixture-'+round,window:homeWindow,browser:homeBrowser,ownedViewerFocused:surface==='port'&&!!service?.window&&!service.window.isDestroyed()&&service.window.isVisible()&&service.window.isFocused()})});
+ const capture=homeCapture.frame.bind(homeCapture);homeCapture.frame=async (grant,options)=>{const result=await capture(grant,options);if(result.ready){counts.homeFrames++;counts.homeBytes+=result.images.reduce((sum,image)=>sum+Buffer.from(image.data,'base64url').length,0);}return result;};
  homeWindow.once('closed',()=>{for(const pane of panes)if(!pane.view.webContents.isDestroyed())pane.view.webContents.close({waitForBeforeUnload:false});});
 }
 async function walk(directory,prefix=''){
@@ -64,11 +69,15 @@ async function walk(directory,prefix=''){
 }
 async function command(body){
  switch(body.command){
-  case'open':return reset(body.fixture||'standard');
-  case'home-open':{await reset('home');return{ok:true,pageOrigin:'http://127.0.0.1:'+control.address().port};}
-  case'home-create':await click('home-mode');await click('create-home-invite');return{ok:true};
-  case'home-accept':case'home-start':await focusFlash();await click(body.command);return{ok:true};
-  case'home-stop':await click(body.command);return{ok:true};
+  case'open':return reset(body.fixture||(body.surface==='port'?'home':'standard'),body.surface||'files');
+  case'home-open':{await reset('home','port');return{ok:true,pageOrigin:'http://127.0.0.1:'+control.address().port};}
+  case'home-create':return evaluate('globalThis.__home54.createInvitationOnce()');
+  case'home-accept':await focusFlash();await click('home-accept');return{ok:true};
+  case'home-start':case'home-stop':{
+   await focusFlash();const current=await snapshot();
+   if(surface!=='port'||current.home.localSharing!==(body.command==='home-stop'))throw Error('Unexpected visible Port share state');
+   await click('port-share');return{ok:true};
+  }
   case'home-page':{
    if(!homeBrowser||!['red','blue'].includes(body.page))throw Error('Invalid Home fixture page');
    for(const pane of homeBrowser.tabs.values()){pane.visible=pane.id===body.page;pane.view.setVisible(pane.visible);}return{ok:true};
@@ -78,7 +87,7 @@ async function command(body){
   case'create':return evaluate('globalThis.__home54.createInvitationOnce()');
   case'join':{
    if(typeof body.invite!=='string'||body.invite.length>8192)throw Error('Invalid test invite');
-   await click('receive-mode');await evaluate(`(()=>{const field=document.getElementById('join-text');field.value=${JSON.stringify(body.invite)};field.dispatchEvent(new Event('input',{bubbles:true}));})();`);await click('join');return{ok:true};
+   await evaluate(`(()=>{__home54.openCodeFallback();const field=document.getElementById('id-code-input');field.value=${JSON.stringify(body.invite)};field.dispatchEvent(new Event('input',{bubbles:true}));})();`);await click('id-code-join');return{ok:true};
   }
   case'confirm':await evaluate("(()=>{const field=document.getElementById('confirm-code');field.checked=true;field.dispatchEvent(new Event('change',{bubbles:true}));})();");return{ok:true};
   case'approve-host':case'approve-receiver':case'pause':await click(body.command);return{ok:true};

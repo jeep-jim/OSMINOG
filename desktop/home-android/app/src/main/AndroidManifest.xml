@@ -67,6 +67,11 @@
         <activity android:name="black.mouse.home.flash.FlashActivity" android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
         <service android:name=".flash.FlashService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <activity android:name=".port.PortEntryActivity" android:exported="false" android:theme="@style/HomeTheme"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+        <activity android:name=".port.PortActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode" />
+        <service android:name=".port.PortService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".update.HomeUpdateService" android:exported="false" android:foregroundServiceType="dataSync" />
         <provider android:name=".update.HomeUpdateProvider" android:authorities="${applicationId}.updates"
             android:exported="false" android:grantUriPermissions="true">

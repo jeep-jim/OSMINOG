@@ -1,6 +1,7 @@
 'use strict';
 // Historical file/flag names are retained for exact candidate tooling. This
-// gate verifies the owner's replacement scope: desktop has no Port or TV sender.
+// gate verifies retained Mac chrome/data and the new separate Home Port entry.
+// The retired phone/device runtime and TV sender remain absent.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {createHash}=require('node:crypto');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -33,14 +34,17 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   const nativeInput=require('./mouse-native-menu.node');
   const click=async selector=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center"})');return require('./mouse-645-account-smoke.cjs').postNativeClick({selector,win,nativeInput,js,until,ledger:report.nativeInputs});};
   const capture=async name=>{const image=await win.webContents.capturePage(),bytes=image.toPNG(),size=image.getSize();assert.ok(bytes.length>10000&&size.width>=800&&size.height>=600);const filename=mode+'-'+name+'.png';await fs.writeFile(path.join(config.output,filename),bytes);report.screenshots.push({name:filename,sha256:sha(bytes),size:bytes.length,width:size.width,height:size.height,source:'installed shell WebContents.capturePage'});};
+  const chooseTheme=async theme=>{
+   await click('#temperature-button');await until(()=>js('document.querySelector("#temperature-panel").open'),'explicit theme chooser');
+   await click('[data-tone-theme="'+theme+'"]');await until(()=>js(`MouseTest.model.theme===${JSON.stringify(theme)}&&document.documentElement.dataset.nativeGlass==="false"`),'explicit native theme change');
+   await click('.pane.active .page-slot');await until(()=>js('!document.querySelector("#temperature-panel").open&&!document.body.classList.contains("quick-overlay-open")'),'theme chooser outside dismissal');
+  };
   const absence=async()=>{
-   const ui=await js(`({controls:document.querySelectorAll('#port-button,#port-dialog,#tv-button,#tv-dialog,#tv-send-current,[data-action="port"]').length,apis:['port','onPort','portDropFiles','tv','onTv'].filter(key=>key in MouseNative),assets:[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map(el=>el.getAttribute('src')||el.getAttribute('href')).filter(value=>/(?:^|\\/)(?:port|tv)(?:[-.]|\\/)/.test(value)),retained:['#new-tab','#flash-button','#settings-button','#theme-button','#history-button'].every(selector=>!!document.querySelector(selector)),flashApi:typeof MouseNative.openFlash==='function'&&typeof MouseNative.homeShare==='function'})`);
-   assert.equal(ui.controls,0);assert.deepEqual(ui.apis,[]);assert.deepEqual(ui.assets,[]);assert.equal(ui.retained,true);assert.equal(ui.flashApi,true);
+   const ui=await js(`({controls:document.querySelectorAll('#port-dialog,#tv-button,#tv-dialog,#tv-send-current').length,apis:['port','onPort','portDropFiles','tv','onTv'].filter(key=>key in MouseNative),assets:[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map(el=>el.getAttribute('src')||el.getAttribute('href')).filter(value=>/(?:^|\\/)(?:port|tv)(?:[-.]|\\/)/.test(value)),retained:['#new-tab','#flash-button','#settings-button','#theme-button','#history-button'].every(selector=>!!document.querySelector(selector)),flashApi:typeof MouseNative.openFlash==='function'&&typeof MouseNative.homeShare==='function',port:typeof MouseNative.openPort==='function'&&!document.querySelector('#port-button').hidden})`);
+   assert.equal(ui.controls,0);assert.deepEqual(ui.apis,[]);assert.deepEqual(ui.assets,[]);assert.equal(ui.retained,true);assert.equal(ui.flashApi,true);assert.equal(ui.port,true);
    const labels=[];const walk=menu=>{for(const item of menu?.items||[]){labels.push(item.label||'');if(item.submenu)walk(item.submenu);}};walk(Menu.getApplicationMenu());
-   assert.ok(labels.length>0);assert.ok(labels.every(label=>!/(?:Порт|\bPort\b|Mouse TV|телевизор)/i.test(label)));
-   await js('Promise.resolve(MouseTest.action("port")).then(()=>true)');
-   assert.equal(await js('document.querySelectorAll("#port-dialog,#tv-dialog").length'),0);
-   return {controlsAbsent:true,preloadApiAbsent:true,assetsAbsent:true,menuAbsent:true,retiredActionInert:true,retainedBrowserControls:true,flashAndHomeShareApi:true};
+   assert.ok(labels.length>0);assert.ok(labels.every(label=>!/(?:Mouse TV|телевизор)/i.test(label)));assert.ok(labels.some(label=>/^Порт — показать Дом/.test(label)));
+   return {retiredControlsAbsent:true,retiredPreloadApiAbsent:true,retiredAssetsAbsent:true,tvMenuAbsent:true,homePortEntryAvailable:true,retainedBrowserControls:true,flashAndHomeShareApi:true};
   };
   const readIcon=selector=>js(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});return{state:b.dataset.fullscreenIcon,pressed:b.getAttribute('aria-pressed'),path:b.querySelector('svg path')?.getAttribute('d')}})()`);
   const readBars=async(theme)=>{
@@ -54,11 +58,13 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    assert.ok(value.tools.length>=12);for(const tool of value.tools){if(!tool.hover)assert.equal(tool.background,'rgba(0, 0, 0, 0)',tool.id);assert.equal(tool.image,'none');assert.equal(tool.shadow,'none');}
    return{theme,...value};
   };
-  const fullscreen=async(selector,active)=>{
+  const windowFrame=()=>({bounds:win.getBounds(),contentBounds:win.getContentBounds(),maximized:win.isMaximized(),fullscreen:win.isFullScreen(),visible:win.isVisible()});
+  const fullscreen=async(selector,active,returnFrame)=>{
    let settled=false;const event=active?'enter-full-screen':'leave-full-screen',done=()=>{settled=true;};win.once(event,done);
    try{await click(selector);await until(()=>settled&&win.isFullScreen()===active,'native fullscreen transition');}
    finally{win.removeListener(event,done);}
    await until(async()=>(await readIcon(selector)).state===(active?'restore':'expand'),'visible fullscreen SVG follows native transition');
+   if(returnFrame)await until(()=>JSON.stringify(windowFrame())===JSON.stringify(returnFrame),'native fullscreen restores the exact visible window frame');
    return readIcon(selector);
   };
   const quickPanels=async(page,theme)=>{
@@ -96,28 +102,31 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   assert.equal(await page.view.webContents.executeJavaScript('globalThis.mouse659Fixture===true'),true);
   report.checks.legacyPaneReconciled={retiredId:config.retiredId,pageId:page.id,roomName:config.roomName,active:'desk-3',ordinaryPageRestored:true,customMarkerPreserved:true};
   if(mode==='write')await page.view.webContents.executeJavaScript('localStorage.setItem("mouse659Owned",'+JSON.stringify(config.marker)+');document.cookie="mouse659Owned='+config.marker+'; Path=/; SameSite=Lax; Max-Age=3600"');
-  report.checks.portRemoved=await absence();await capture('desktop-dark');
+  const glass=require('./mouse-659-glass-smoke.cjs')({mode,win,page,js,click,until,nativeInput,output:config.output,marker:config.marker,report});
+  report.checks.glassStartup=await glass.startup(saved);
+  report.checks.homePortEntry=await absence();await capture('desktop-dark');
   report.checks.chromeBars=[await readBars('dark')];
   report.checks.quickPanels=[await quickPanels(page,'dark')];
-  await click('#theme-button');await until(()=>js('MouseTest.model.theme==="light"'),'native theme change to light');
+  await chooseTheme('light');
   await absence();await capture('desktop-light');
   report.checks.chromeBars.push(await readBars('light'));
   report.checks.quickPanels.push(await quickPanels(page,'light'));
-  await click('#theme-button');await until(()=>js('MouseTest.model.theme==="dark"'),'native theme change to dark');
+  await chooseTheme('dark');
   const green='[data-window="zoom"]',pane='.pane.active [data-pane-action="fullscreen"]',initialGreen=await readIcon(green),initialPane=await readIcon(pane);
   assert.equal(initialGreen.state,'expand');assert.equal(initialPane.state,'expand');
-  const greenFull=await fullscreen(green,true),greenRestored=await fullscreen(green,false);
+  const greenFrameBefore=windowFrame(),greenFull=await fullscreen(green,true),greenRestored=await fullscreen(green,false,greenFrameBefore),greenFrameRestored=windowFrame();
   assert.notEqual(greenFull.path,initialGreen.path);assert.deepEqual(greenRestored,initialGreen);
-  const paneFull=await fullscreen(pane,true),paneRestored=await fullscreen(pane,false);
+  const paneFrameBefore=windowFrame(),paneFull=await fullscreen(pane,true),paneRestored=await fullscreen(pane,false,paneFrameBefore),paneFrameRestored=windowFrame();
   assert.notEqual(paneFull.path,initialPane.path);assert.deepEqual(paneRestored,initialPane);
   const traffic=await js(`Array.from(document.querySelectorAll('.traffic-space button'),b=>{const s=getComputedStyle(b);return{action:b.dataset.window,width:s.width,height:s.height,color:s.backgroundColor,svg:!!b.querySelector('svg')}})`);
   assert.deepEqual(traffic.map(b=>b.color),['rgb(255, 95, 87)','rgb(254, 188, 46)','rgb(40, 200, 64)']);assert.ok(traffic.every(b=>b.width==='12px'&&b.height==='12px'&&b.svg));
-  report.checks.windowControls={actualCGEvent:true,nativeFullscreenRestored:true,paneFullscreenRestored:true,green:{expand:initialGreen,restore:greenFull},pane:{expand:initialPane,restore:paneFull},traffic};
+  report.checks.windowControls={actualCGEvent:true,nativeFullscreenRestored:true,paneFullscreenRestored:true,green:{expand:initialGreen,restore:greenFull,frameBefore:greenFrameBefore,frameRestored:greenFrameRestored},pane:{expand:initialPane,restore:paneFull,frameBefore:paneFrameBefore,frameRestored:paneFrameRestored},traffic};
   let loaded=false;const didLoad=()=>{loaded=true;};page.view.webContents.once('did-finish-load',didLoad);
   try{await click('.pane.active [data-pane-action="reload"]');await until(()=>loaded,'native reload finished');}
   finally{page.view.webContents.removeListener('did-finish-load',didLoad);}
   assert.equal(page.view.webContents.getURL(),config.url);assert.equal(await page.view.webContents.executeJavaScript('globalThis.mouse659Fixture===true'),true);
   report.checks.retainedNavigation={actualCGEvent:true,lightAndDarkTheme:true,reloadedOwnedPage:true};
+  report.checks.glass=await glass.exercise();
   const cookies=await browser.session.cookies.get({url:config.url,name:'mouse659Owned'});assert.equal(cookies.length,1);assert.equal(cookies[0].value,config.marker);
   assert.equal(await page.view.webContents.executeJavaScript('localStorage.getItem("mouse659Owned")'),config.marker);
   report.checks.profilePersistence={cookie:true,localStorage:true,pageId:config.pageId,urlSha256:sha(Buffer.from(config.url)),marker:config.marker,afterRelaunch:mode==='read'};

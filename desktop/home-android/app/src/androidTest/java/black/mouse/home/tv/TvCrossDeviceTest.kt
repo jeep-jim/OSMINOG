@@ -3,8 +3,10 @@ package black.mouse.home.tv
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.PowerManager
 import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -17,6 +19,8 @@ import androidx.test.uiautomator.Until
 import black.mouse.tvlink.TvEndpoint
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Assume
@@ -82,7 +86,7 @@ class TvCrossDeviceTest {
             }
             assertEquals(nonce, continueMarker.readText().trim())
             assertSecurelyAsleep(keyguard)
-            unlockThroughSystemPinUi(keyguard, unlockPin)
+            unlockThroughSystemPinUi(keyguard, unlockPin, directory)
             off.put("phoneKeyguardUnlockedAfterWake", true)
             action("tv_playback_state")
             eventually("Remembered actual TV reconnects after phone wake", 30000) { playback("playing") }
@@ -111,20 +115,45 @@ class TvCrossDeviceTest {
         assertTrue("Actual authentication remains required through TV decoding observation", keyguard.isDeviceLocked)
         assertTrue("Secure credential remains configured", keyguard.isDeviceSecure)
     }
-    private fun unlockThroughSystemPinUi(keyguard: KeyguardManager, pin: String) {
+    private fun requireAuthentication(keyguard: KeyguardManager) {
+        assertTrue("Secure credential remains configured before PIN entry", keyguard.isDeviceSecure)
+        assertTrue("System keyguard remains showing before PIN entry", keyguard.isKeyguardLocked)
+        assertTrue("Authentication is still required before PIN entry", keyguard.isDeviceLocked)
+    }
+    private fun unlockThroughSystemPinUi(keyguard: KeyguardManager, pin: String, directory: File) {
         device.wakeUp()
         eventually("Waking the display does not unlock the secure keyguard", 10000) {
             device.isScreenOn && keyguard.isKeyguardLocked && keyguard.isDeviceLocked
         }
-        val zeroKey = By.res("com.android.systemui", "key0")
-        repeat(3) {
-            if (device.findObject(zeroKey) == null) {
-                device.swipe(device.displayWidth / 2, device.displayHeight * 4 / 5,
-                    device.displayWidth / 2, device.displayHeight / 5, 24)
-                device.wait(Until.hasObject(zeroKey), 1500)
+        val requestState = AtomicReference("not-requested")
+        try {
+            requireAuthentication(keyguard)
+            instrumentation.runOnMainSync {
+                val activities = listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)
+                    .flatMap { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(it) }
+                    .filterIsInstance<TvActivity>().filter { !it.isFinishing && !it.isDestroyed }.distinct()
+                val activity = requireNotNull(activities.singleOrNull()) { "One owned TV controller activity is required" }
+                requireAuthentication(keyguard)
+                requestState.set("requested")
+                // On this securely locked device the documented API requests
+                // the real credential UI. It must not authenticate the user.
+                keyguard.requestDismissKeyguard(activity, object : KeyguardManager.KeyguardDismissCallback() {
+                    override fun onDismissError() { requestState.set("error") }
+                    override fun onDismissCancelled() { requestState.set("cancelled") }
+                    override fun onDismissSucceeded() { requestState.set("dismissed") }
+                })
             }
+            val keypadVisible = device.wait(Until.hasObject(By.res("com.android.systemui", "key0")), 15000)
+            recordUnlockUi(directory, keyguard, requestState.get())
+            requireAuthentication(keyguard)
+            assertTrue("The real system PIN keypad is visible", keypadVisible)
+        } catch (error: Throwable) {
+            // This entire block precedes every digit. Never record the entered
+            // PIN, node text/descriptions, screenshots or a raw hierarchy.
+            runCatching { recordUnlockUi(directory, keyguard, requestState.get()) }
+            throw error
         }
-        assertTrue("The real system PIN keypad is visible", device.wait(Until.hasObject(zeroKey), 5000))
+        requireAuthentication(keyguard)
         for (digit in pin) {
             val key = requireNotNull(device.findObject(By.res("com.android.systemui", "key$digit"))) {
                 "The system PIN keypad has the required digit key"
@@ -143,6 +172,34 @@ class TvCrossDeviceTest {
             !keyguard.isKeyguardLocked && !keyguard.isDeviceLocked && device.isScreenOn
         }
         assertTrue("Successful unlock preserves the configured secure credential", keyguard.isDeviceSecure)
+    }
+    private fun recordUnlockUi(directory: File, keyguard: KeyguardManager, requestState: String) {
+        val nodes = JSONArray()
+        var truncated = false
+        fun visit(node: AccessibilityNodeInfo, depth: Int) {
+            try {
+                if (nodes.length() >= 128 || depth > 16) { truncated = true; return }
+                val bounds = Rect().also { node.getBoundsInScreen(it) }
+                val resource = node.viewIdResourceName?.takeIf { it.matches(Regex("com\\.android\\.systemui:id/[A-Za-z_][A-Za-z0-9_]{0,99}")) }
+                val className = node.className?.toString()?.takeIf { it.matches(Regex("[A-Za-z_][A-Za-z0-9_.$]{0,159}")) }
+                nodes.put(JSONObject().put("className", className ?: JSONObject.NULL).put("resourceName", resource ?: JSONObject.NULL)
+                    .put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                    .put("visible", node.isVisibleToUser).put("clickable", node.isClickable).put("enabled", node.isEnabled))
+                for (index in 0 until node.childCount) {
+                    if (nodes.length() >= 128) { truncated = true; break }
+                    node.getChild(index)?.let { visit(it, depth + 1) }
+                }
+            } finally { node.recycle() }
+        }
+        val root = instrumentation.uiAutomation.rootInActiveWindow
+        val rootPresent = root != null
+        root?.let { visit(it, 0) }
+        File(directory, "phone-unlock-pre-entry.json").writeText(JSONObject()
+            .put("schema", "mouse659-cross-unlock-ui/v1").put("capturedBeforePinEntry", true)
+            .put("requestState", requestState).put("screenOn", device.isScreenOn)
+            .put("keyguardLocked", keyguard.isKeyguardLocked).put("deviceLocked", keyguard.isDeviceLocked)
+            .put("secureConfigured", keyguard.isDeviceSecure).put("activeWindowPresent", rootPresent)
+            .put("nodeLimit", 128).put("truncated", truncated).put("nodes", nodes).toString())
     }
     private fun playback(kind: String): Boolean {
         val text = device.findObject(By.res("tv_playback_state"))?.text.orEmpty()

@@ -1,5 +1,17 @@
 # Mouse 6.0.59 — desktop Port removed, phone TV remote
 
+## Последнее уточнение04.12.2026 — новый Порт/ID-запросы/скорость (в работе)
+
+Последнее поручение возвращает Порт на Mac/Android как самостоятельный показ Дома из Home Share. Это заменяет полное удаление ниже, но не возвращает старые USB/ADB/companion/discovery. Флэш только файлы; Android Порт предлагает ТВ/пульт или показ. Independent TV playback/secure-lock сохраняются.
+
+Большое отдельное окно/настоящий fullscreen; после двустороннего согласия убрать invite/сверку/служебные карточки, оставить свой/чужой Дом, режим и завершение. Локальные недавние проверенные собеседники, новое согласие при reconnect. Mouse ID на одной стороне отправляет запрос другой; обе сверяют одинаковый код. Invite резервный. Files-receiver может запросить без источника, адресат выбирает файлы после согласия.
+
+Additive server request API хранит bounded sealed envelopes/статусы5мин, без file/frame payload. Два declines различных target account IDs включают sender code-only24ч, общие для устройств/функций. Timeout/offline/cancel не отказ; acceptance сбрасывает цепочку, не действующий запрет. Legacy ID invites также проверяют лимит. Native/серверный deploy/gates ещё впереди.
+
+Также в59: Mac native glass/независимые верх-низ/точный footer-drawer, Дом-комнаты-окна/История окон, MingCute/USB Flash, durable общая история полученных файлов/открыть папку Mac/Android. Glass локален, sync wire не расширяется. MingCute3.1.0 из Android pinned commit; paths без изменения геометрии, Apache2.0/provenance в пакете.
+
+Оптимизация скорости сохраняет SHA/fsync/resume/identity/consent. Показ — свежий кадр без устаревшей очереди, bounded память/размер/темп. Измерять connection/payload/native IO/capture; не заявлять неизмеренную WAN/physical скорость. **Новый scope в работе, выпуск не опубликован**; предыдущие FAIL/частичные PASS ниже — история, не приёмка.
+
 ## Owner decision, 2026-12-04 (Asia/Krasnoyarsk)
 
 The owner cancelled Port completely on desktop, including the TV sender prepared
@@ -249,3 +261,95 @@ The existing always-upload step now sees boot evidence even before application
 exercise. Six bootstrap order/deadline/diagnostic refusal checks and three retained
 source provenance checks passed locally. Native device startup and secure-lock
 success remain to be established by the next exact-source run.
+
+## Source 21ce9a41: TV passed; native Mac restoration and unlock fixture
+
+Source `21ce9a416085094143331d842dab5870cc45e999` TV47250450940/a1 completed
+SUCCESS, including native144765218791 and all8 exact tests. Candidate15800405531:
+6253354bytes/SHA256 `ce5fcd634119f87dc3510e3c15b84034d1be041d6eb04b9870bc9495124e23a1`;
+native15803145354:2024184bytes/SHA256
+`acdb58fecf7abef8895b146052e2004b4f6ece2971774704317c5f891840a55d`.
+The actual geometry receipt records WebView1920×1080, hidden legacy pointer0×0
+and visible phone cursor. The unchanged encrypted D-pad HTTP target, separate
+left/right cursor targets, real scrolling and local revoke protection passed.
+This supplies the missing native verification of the WebView coordinate repair.
+
+Mac47250451049/a1 passed public readiness and full DOM contracts, artifact15800235325
+2449554bytes/SHA256 `c173fbc69b8a915ef6a30a2890bdb3b39d50c1017fd88ed224f45833ffde4f1a`.
+Installed arm64 job144764904335 built and verified DMG/ZIP architecture/signature
+and Flash RTC. Its write scenario confirmed Port absence, retained room migration,
+both-theme native chrome and all6 actual quick-panel CGEvent cases. In every
+panel case the real page retained its1024×569 viewport, scroll160, content ID and
+storage/instance markers before/opened/closed. Native artifact15801505490 is
+889289bytes/SHA256 `2ee130a7263e8ef81fe0fca2530d01f40ab2006fd9475bce7404e89ecd4594e9`.
+
+That installed job then failed at the pane fullscreen click after the green
+button had entered and left native fullscreen with trusted clicks. The input
+ledger records a stale restored frame{x:-416,y:-192,width:1440,height:960} on a
+1024×768 display, and a click at global(265,-138). No mouse down/up/click reached
+the target. The preceding normal frame was{x:0,y:31,width:1024,height:677}.
+Existing PaneFocus already restores its own saved frame after AppKit's native
+exit, while the green button's direct window fullscreen IPC did not. The native
+window restoration path needs repair; neither input replay nor a longer timeout
+would establish correct controls. The overall source is not accepted.
+
+Cross47250450956/a1 booted both actual devices successfully with the sequential
+helper (phone37.105s; TV54.458s). Its secure phone-lock assertions and independent
+final-sleep readback completed, and actual TV video advanced3.778059→5.181737s
+with2 video requests. The phone then failed `The real system PIN keypad is visible`
+before entering any PIN digit. Artifact15802515554 is62296bytes/SHA256
+`858e17867da9cb5718220ce2a0172cae299ea676ff221633959b076b24de1251`.
+The complete unlock/reconnect/pause/play cycle did not pass: `passed=false`, and
+`phoneKeyguardLockedVerified` was not set. No prior sleep-only success substitutes
+for that missing result. The exact cause of the swipe-only keypad failure is
+unknown because that failed run did not export the pre-entry hierarchy.
+
+Android47250450934/a1 built successfully but native144765786118 failed the retained
+Flash `desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory` test: both endpoints
+did not acknowledge all persisted files after the direct RTC connection closed.
+Its actual receipt reports Android999424 received bytes, desktop4194304 read and
+4198464 sent bytes, openChannels0 and no completion. The desktop transport log
+records a peer-reported SCTP `User-Initiated Abort, reason=Close called`; the
+low-level cause is not proven. The other5 Flash cases, all3 TV sender cases and
+other retention gates passed. Native artifact15802036800 is10003902bytes/SHA256
+`c36b3eab1f0db7487c0477a772060dafb20f195680e1175e598f17da8d8fc668`.
+The unsigned phone APK remains269864426bytes/SHA256
+`8c5efae4f7499e5fb301d60eff2476db191c73f94cf9437d10947e0343b71de2`,
+byte-identical to the successful bc5a851b phone build. No speculative Flash change
+or retry inside the test is justified by the available evidence. Its unchanged
+gate must pass in the next complete exact-source cohort.
+
+## Repairs after the 21ce9a41 native results
+
+Mac whole-window fullscreen now captures its own normal frame and maximized
+state, separately from temporary pane focus. The actual native exit restores
+that frame once after AppKit finishes. Mac green/settings controls, native View
+menu and Escape use this path; focusing a pane inside an already-fullscreen
+window remains independent. The installed gate retains trusted CGEvent clicks
+and now requires exact before/restored window bounds, content bounds and mode
+for both green and pane controls. It neither repositions the window from the
+test nor extends the timeout. The full focused UI command used by source CI
+passed92/92 locally, including stale-frame, nested-focus and transition races;
+installed Mac success remains pending.
+
+The cross fixture now requests the actual credential UI with Android's documented
+`KeyguardManager.requestDismissKeyguard` on the one live owned TvActivity.
+Secure credential, showing keyguard and actual device lock remain mandatory both
+before that request and before unchanged real SystemUI digit/Enter clicks.
+Actual unlock, reconnection and TV pause/play remain required. Only bounded
+pre-entry class names, SystemUI resource IDs, rectangles and booleans are exported
+for diagnosis, never text, descriptions, screenshots or PIN bytes. The host
+retains the initial lock-state booleans separately and explicitly requires
+`phoneDeviceLocked=true`. Peer review found no concrete API/privacy blocker;
+native compilation and the complete secure-lock cycle remain pending. All
+publication pins stay inactive until all four new source runs succeed.
+
+## Установленный сервер ID-запросов (04.12.2026)
+
+Source `e23ee615f0847a2cacf858b3b2efe71dd48e5a1a`, отдельная ветка `mouse/659-connections`; [run47260681269/attempt1](https://github.com/jeep-jim/OSMINOG/actions/runs/47260681269/attempts/1) SUCCESS, оба jobs service-tests/own-user-services SUCCESS. Установлен только собственный Mouse service. Требуемый внешний `--require-ready --require-connections` probe: website200, pinned issuer/connectionRequests ready, broker404(JSON expected), STUN response40bytes; `ready=true`. Пользовательские аккаунты/комнаты/файлы проверка не создаёт.
+
+Receipt artifact15806536067, ZIP1637bytes, SHA256 `480c121127c66d15a9604378634d6c416e0fc2d730cd720f731069a91212b5e4`; ZIP CRC, безопасные paths, все3members и source receipt проверены. Это доказательство сервера, не готовности новых приложений. Публичные Mac/Android58 и TV1.0.0 не изменены.
+
+Новый `tools/home59-flash-bundle.cjs` явно декларирует изменения `flash.js`/`home-share.js` и отдельные surface UI/assets; file transfer v1, crypto и два базовых CSS остаются pinned Android55. Historical55/58 generators не переписаны. Home performance выбирается в обоих encrypted offer/answer и включён в signed transcript/SAS; старые peers сохраняют descriptor/wire v1. Бounded latest-frame ACK, per-frame native budget и sequential bitmap decoder; фактическая скорость устройств ещё требует новых native runs.
+
+Owner follow-up: top-header tab cards share the native Glass material when top Glass is effective. Their surfaces are translucent in idle, hover and active states; text and icons remain opaque. Reduced-transparency fallback preserves the chosen setting and restores ordinary opaque tab paint.

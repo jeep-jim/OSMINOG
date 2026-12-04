@@ -23,3 +23,67 @@ test('restore requested during native enter completes after the actual enter eve
 test('maximized focus restores the underlying normal frame before remaximizing',async()=>{const f=focus(),normal={x:30,y:44,width:900,height:650};let maximized=true,restoredNormal;f.win.bounds={x:0,y:25,width:1024,height:684};f.win.isMaximized=()=>maximized;f.win.getNormalBounds=()=>({...normal});f.win.unmaximize=()=>{maximized=false;};f.win.setBounds=b=>{restoredNormal={...b};};f.win.maximize=()=>{maximized=true;};f.p.enter();f.p.leave();f.win.emit('leave-full-screen');await nextTurn();assert.deepEqual(restoredNormal,normal);assert.equal(maximized,true);});
 
 test('completed native exit cannot cancel a later independent fullscreen entry',async()=>{const f=focus();f.p.enter();f.p.leave();f.win.emit('leave-full-screen');assert.equal(f.p.exitRequested,false);f.win.setFullScreen(true);f.win.emit('enter-full-screen');await nextTurn();assert.equal(f.win.isFullScreen(),true);assert.equal(f.win.boundWrites,undefined);assert.equal(f.p.returnState,null);});
+
+test('whole-window fullscreen restores the visible frame without activating a pane',async()=>{
+ const f=focus(),before={x:0,y:31,width:1024,height:677};f.win.bounds={...before};
+ f.p.setWindowFullscreen(true);assert.equal(f.win.full,true);assert.equal(f.p.active,false);assert.equal(f.p.returnState,null);
+ f.p.setWindowFullscreen(false);f.win.bounds={x:-416,y:-192,width:1440,height:960};f.win.emit('leave-full-screen');await nextTurn();
+ assert.deepEqual(f.win.bounds,before);assert.equal(f.win.boundWrites,1);assert.equal(f.restores(),0);assert.equal(f.p.windowReturnState,null);
+ f.win.emit('leave-full-screen');await nextTurn();assert.equal(f.win.boundWrites,1);
+});
+test('pane focus inside whole-window fullscreen preserves its independent return frame',async()=>{
+ const f=focus(),before=f.win.getBounds();f.p.setWindowFullscreen(true);const saved=f.p.windowReturnState;
+ f.p.enter();assert.equal(f.p.active,true);assert.equal(f.p.enteredFullscreen,false);assert.equal(f.p.returnState,null);
+ f.p.leave();assert.equal(f.win.full,true);assert.equal(f.restores(),1);assert.equal(f.p.windowReturnState,saved);
+ f.p.setWindowFullscreen(false);f.win.bounds={x:-416,y:-192,width:1440,height:960};f.win.emit('leave-full-screen');await nextTurn();
+ assert.deepEqual(f.win.bounds,before);assert.equal(f.restores(),1);assert.equal(f.p.windowReturnState,null);
+});
+test('native fullscreen exit while a pane is focused resets that pane and restores the outer window',async()=>{
+ const f=focus(),before=f.win.getBounds();f.p.setWindowFullscreen(true);f.p.enter();
+ f.win.full=false;f.win.bounds={x:-416,y:-192,width:1440,height:960};f.win.emit('leave-full-screen');await nextTurn();
+ assert.equal(f.p.active,false);assert.equal(f.restores(),1);assert.deepEqual(f.win.bounds,before);assert.equal(f.p.windowReturnState,null);
+});
+test('actual Escape routing leaves the pane first and then restores whole-window fullscreen',async()=>{
+ const f=focus(),before=f.win.getBounds();f.p.setWindowFullscreen(true);f.p.enter();
+ const source=fs.readFileSync('mouse-main.cjs','utf8').match(/ const escapeFullscreen=[^\n]+/)[0];
+ const escape=require('node:vm').runInNewContext(source+'\nescapeFullscreen',{paneFocus:f.p,win:f.win,setWindowFullscreen:value=>f.p.setWindowFullscreen(value)});
+ let prevented=0;const event={preventDefault(){prevented++;}},input={type:'keyDown',key:'Escape'};
+ escape(event,input);assert.equal(f.p.active,false);assert.equal(f.win.full,true);assert.equal(f.restores(),1);
+ escape(event,input);assert.equal(f.win.full,false);assert.equal(prevented,2);f.win.bounds={x:-416,y:-192,width:1440,height:960};
+ f.win.emit('leave-full-screen');await nextTurn();assert.deepEqual(f.win.bounds,before);assert.equal(f.restores(),1);
+});
+test('pending whole-window transitions cannot capture temporary frames and can finish an early exit',async()=>{
+ const f=focus(),before=f.win.getBounds(),requests=[];f.win.setFullScreen=value=>requests.push(value);
+ f.p.setWindowFullscreen(true);assert.throws(()=>f.p.enter(),/перехода/);assert.throws(()=>f.p.setWindowFullscreen(true),/перехода/);
+ f.p.setWindowFullscreen(false);f.win.full=true;f.win.emit('enter-full-screen');assert.deepEqual(requests,[true,false,false]);
+ f.win.full=false;f.win.bounds={x:-416,y:-192,width:1440,height:960};f.win.emit('leave-full-screen');
+ assert.throws(()=>f.p.enter(),/перехода/);assert.throws(()=>f.p.setWindowFullscreen(true),/перехода/);await nextTurn();
+ assert.deepEqual(f.win.bounds,before);assert.equal(f.p.windowReturnState,null);assert.equal(f.p.exitRequested,false);
+ f.win.bounds={x:20,y:40,width:900,height:650};f.p.setWindowFullscreen(true);assert.deepEqual(f.p.windowReturnState.bounds,f.win.bounds);
+});
+test('maximized whole-window fullscreen restores the normal frame and maximized state',async()=>{
+ const f=focus(),normal={x:30,y:44,width:900,height:650};let maximized=true;const events=[];
+ f.win.isMaximized=()=>maximized;f.win.getNormalBounds=()=>({...normal});f.win.unmaximize=()=>{events.push('unmaximize');maximized=false;};
+ f.win.setBounds=b=>{events.push({...b});f.win.bounds={...b};};f.win.maximize=()=>{events.push('maximize');maximized=true;};
+ f.p.setWindowFullscreen(true);f.p.setWindowFullscreen(false);f.win.emit('leave-full-screen');await nextTurn();
+ assert.deepEqual(events,['unmaximize',normal,'maximize']);assert.equal(maximized,true);assert.equal(f.restores(),0);
+});
+test('failed or destroyed whole-window transitions retain no stale restoration',async()=>{
+ const failed=focus();failed.win.setFullScreen=()=>{throw Error('native failure');};assert.throws(()=>failed.p.setWindowFullscreen(true),/native failure/);
+ assert.equal(failed.p.windowReturnState,null);assert.equal(failed.p.active,false);assert.equal(failed.p.exitRequested,false);
+ const closed=focus();closed.p.setWindowFullscreen(true);closed.p.setWindowFullscreen(false);closed.win.emit('leave-full-screen');
+ closed.win.isDestroyed=()=>true;closed.win.emit('closed');await nextTurn();assert.equal(closed.win.boundWrites,undefined);assert.equal(closed.p.windowReturnState,null);
+});
+test('repeated actual View-menu toggles during an unfinished native transition are benign without hiding native errors',async()=>{
+ const f=focus(),requests=[],before=f.win.getBounds();f.win.setFullScreen=value=>requests.push(value);
+ const source=fs.readFileSync('mouse-main.cjs','utf8'),wrapper=source.match(/ const toggleWindowFullscreen=[^\n]+/)[0],menu=source.match(/isMac\?\{label:'Полный экран',[^\n]+?\}:\{role:'togglefullscreen'/)[0].split(':\{role:')[0];
+ const port={window:{},toggles:0,toggleViewerFullscreen(){this.toggles++;}};
+ const click=require('node:vm').runInNewContext(wrapper+'\n('+menu.replace(/^isMac\?/,'')+').click',{isMac:true,paneFocus:f.p,win:f.win,portService:port});
+ click(null,f.win);assert.deepEqual(requests,[true]);const saved=f.p.windowReturnState;
+ click(null,f.win);click(null,f.win);assert.deepEqual(requests,[true]);assert.equal(f.p.windowReturnState,saved);assert.deepEqual(saved.bounds,before);assert.throws(()=>f.p.setWindowFullscreen(true),/перехода/);
+ f.win.full=true;f.win.emit('enter-full-screen');click(null,f.win);click(null,f.win);assert.deepEqual(requests,[true,false]);
+ f.win.full=false;f.win.emit('leave-full-screen');click(null,f.win);assert.deepEqual(requests,[true,false]);await nextTurn();assert.deepEqual(f.win.bounds,before);
+ f.win.setFullScreen=()=>{throw Error('native failure');};assert.throws(()=>click(null,f.win),/native failure/);
+ const other={full:false,isFullScreen(){return this.full;},setFullScreen(value){this.full=value;}};click(null,other);assert.equal(other.full,true,'An auxiliary focused window retains the native menu behavior');
+ click(null,port.window);assert.equal(port.toggles,1,'The owned Port viewer uses its frame-preserving transition controller');
+});

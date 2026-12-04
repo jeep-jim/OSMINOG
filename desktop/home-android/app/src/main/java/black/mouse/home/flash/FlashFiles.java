@@ -28,21 +28,23 @@ import java.util.Set;
 final class FlashFiles implements AutoCloseable {
     static final int BLOCK=1048576;
     static final long LIMIT=100000000000L;
-    final Context context;final ContentResolver resolver;final File root;
+    final Context context;final ContentResolver resolver;final File root;final FlashDownloads downloads;
     volatile boolean closed=false,pauseRequested=false;String peer="";
     volatile Source source;volatile Receive receive;
     static final class SendFile {String id,name,hash;File file;long size;}
     static final class Source {String id,transferId,manifestHash,boundPeer;boolean bound;File directory;Map<String,Object> manifest;Map<String,SendFile> files=new LinkedHashMap<>();}
     static final class Piece {String id,name;long size,offset;File file;String complete;Uri published,pending;}
     static final class Receive {String id,manifestHash,boundPeer;File directory;Uri tree;Map<String,Object> manifest;Map<String,Piece> pieces=new LinkedHashMap<>();List<String> directories=new ArrayList<>();boolean finished=false;}
-    FlashFiles(Context context,String profile)throws Exception{
+    FlashFiles(Context context,String profile)throws Exception{this(context,profile,true);}
+    private FlashFiles(Context context,String profile,boolean maintain)throws Exception{
         this.context=context.getApplicationContext();this.resolver=context.getContentResolver();this.peer="";
         Wire.need(profile!=null&&profile.matches("(?:account-[1-9][0-9]{0,15}|guest-[a-zA-Z0-9-]{1,80})"),"Invalid Flash profile");
         root=new File(new File(context.getNoBackupFilesDir(),"mouse-flash-v2"),FileCrypto.hex(FileCrypto.sha(Wire.bytes(profile))));
+        downloads=new FlashDownloads(context,profile);
         Wire.need(root.isDirectory()||root.mkdirs(),"Unable to create private transfer directory");
         // A selection that died before writing its initial journal is never
         // offered for resume. Complete journals and user files are preserved.
-        File[] entries=root.listFiles();if(entries!=null)for(File entry:entries)if(entry.getName().matches("[a-f0-9]{32}")&&!new File(entry,"state.json").exists()&&!new File(entry,"state.json.bak").exists())delete(entry);
+        File[] entries=root.listFiles();if(maintain&&entries!=null)for(File entry:entries)if(entry.getName().matches("[a-f0-9]{32}")&&!new File(entry,"state.json").exists()&&!new File(entry,"state.json.bak").exists())delete(entry);
     }
     void live(){Wire.need(!closed&&!pauseRequested,"File session closed or paused");}
     void approvePeer(String value){live();peer=Wire.id(value);}
@@ -168,6 +170,32 @@ final class FlashFiles implements AutoCloseable {
     private Map<String,Object> received(Receive r){List<Object> offsets=new ArrayList<>();for(Piece p:r.pieces.values())offsets.add(Wire.obj("id",p.id,"offset",p.offset));return Wire.obj("receiveId",r.id,"folderName",display(treeRoot(r.tree)),"offsets",offsets);}
     synchronized Map<String,Object> resumable(){return Wire.obj("send",inventory("send"),"receive",inventory("receive"));}
     synchronized List<Object> completed(){return inventory("complete");}
+    private void rememberDownload(Receive r)throws Exception{
+        Wire.need(r.finished,"Transfer has not completed");List<Object> saved=new ArrayList<>();
+        for(Piece p:r.pieces.values()){
+            Wire.need(p.complete!=null&&p.published!=null,"Unverified received file");
+            saved.add(Wire.obj("id",p.id,"path",p.name,"size",p.size,"sha256",p.complete,"uri",p.published.toString()));
+        }
+        downloads.completed(Wire.id(r.manifest.get("transferId")),r.manifestHash,r.tree,saved);
+    }
+    static void reconcileDownloads(Context context,String profile)throws Exception{
+        // Read-only recovery must not clean a live transfer's new staging folder.
+        try(FlashFiles files=new FlashFiles(context,profile,false)){
+            File[] folders=files.root.listFiles();if(folders==null)return;
+            for(File folder:folders){String transfer=folder.getName();if(!transfer.matches("[a-f0-9]{32}")||files.downloads.contains(transfer))continue;
+                try{
+                    Map<String,Object> state=files.record(transfer);if(!"complete".equals(state.get("role")))continue;
+                    for(Object item:Wire.array(state.get("pieces"))){Map<String,Object> piece=Wire.object(item);Wire.need(piece.get("complete")!=null&&piece.get("published")!=null,"Unverified complete journal");}
+                    Receive received=files.loadReceive(transfer);
+                    for(Piece piece:received.pieces.values()){
+                        Wire.need(piece.complete!=null&&piece.published!=null&&piece.published.equals(files.findPath(received.tree,piece.name)),"Completed file changed");
+                        files.verifyPublished(piece.published,piece.size,piece.complete);
+                    }
+                    files.rememberDownload(received);
+                }catch(Exception ignored){/* Missing, changed or inaccessible older files are not imported as verified downloads. */}
+            }
+        }
+    }
     private List<Object> inventory(String role){
         live();List<Object> result=new ArrayList<>();File[] entries=root.listFiles();if(entries==null)return result;
         java.util.Arrays.sort(entries,(a,b)->Long.compare(b.lastModified(),a.lastModified()));
@@ -230,7 +258,7 @@ final class FlashFiles implements AutoCloseable {
             else{Receive r=receive(m);List<Object> hashes=new ArrayList<>();for(Piece p:r.pieces.values()){Wire.need(p.complete!=null,"Unverified file");hashes.add(Wire.obj("id",p.id,"size",p.size,"sha256",p.complete));}for(String d:r.directories)directory(r.tree,d,true);
                 // The durable journal precedes finish-ok and survives both
                 // processes. A lost final ACK can be replayed with zero bytes.
-                r.finished=true;saveReceive(r);for(Piece p:r.pieces.values()){p.file.delete();new AtomicFile(new File(r.directory,p.id+".checkpoint")).delete();}receive=null;}
+                r.finished=true;saveReceive(r);rememberDownload(r);for(Piece p:r.pieces.values()){p.file.delete();new AtomicFile(new File(r.directory,p.id+".checkpoint")).delete();}receive=null;}
             return Wire.obj("ok",true);}
         throw new IllegalArgumentException("Unknown file operation");
     }

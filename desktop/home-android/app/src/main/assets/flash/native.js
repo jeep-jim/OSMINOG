@@ -1,5 +1,5 @@
 /* Native capability bridge exists only in the packaged, navigation-blocked view. */
-(()=>{'use strict';let next=1;const pending=new Map(),appearance=new Set(),BLOCK=1048576;
+(()=>{'use strict';let next=1;const pending=new Map(),appearance=new Set(),BLOCK=1048576,port=!!globalThis.MousePortBridge,bridge=port?globalThis.MousePortBridge:globalThis.MouseFlashBridge;
  function encode(value){
   const bytes=value instanceof ArrayBuffer?new Uint8Array(value):ArrayBuffer.isView(value)?new Uint8Array(value.buffer,value.byteOffset,value.byteLength):null;
   if(!bytes||bytes.length>BLOCK)throw Error('Недопустимый блок файла.');
@@ -32,22 +32,33 @@
   if(result.length>BLOCK)throw Error('Неполный блок файла.');
   return result;
  }
- globalThis.MouseFlashNative=Object.freeze({
+ globalThis[port?'MousePortNative':'MouseFlashNative']=Object.freeze({
   call(action,payload={}){return new Promise((resolve,reject)=>{
    if(pending.size>=12)return reject(Error('Слишком много запросов Флэш.'));
    try{if(action==='write-block')payload={...payload,data:encode(payload.data)};}catch(e){reject(e);return;}
    const id=next++,timer=setTimeout(()=>{pending.delete(id);reject(Error('Операция не завершилась. Попробуйте снова.'));},1800000);
    pending.set(id,{resolve,reject,timer,action});
-   try{MouseFlashBridge.post(JSON.stringify({id,action,payload}));}catch(e){clearTimeout(timer);pending.delete(id);reject(e);}
+   try{bridge.post(JSON.stringify({id,action,payload}));}catch(e){clearTimeout(timer);pending.delete(id);reject(e);}
   });},
   onAppearance(fn){appearance.add(fn);return()=>appearance.delete(fn);}
  });
- globalThis.MouseFlashReply=(id,value,error)=>{
+ globalThis[port?'MousePortReply':'MouseFlashReply']=(id,value,error)=>{
   const job=pending.get(id);if(!job)return;pending.delete(id);clearTimeout(job.timer);
-  if(error){job.reject(Error(error));return;}
+  if(error){
+   const failure=Error(typeof error==='string'?error:typeof error.message==='string'?error.message:'Не удалось завершить действие.');
+   if(error&&typeof error==='object'){
+    if(typeof error.code==='string'&&/^[A-Z0-9_]{1,80}$/.test(error.code))failure.code=error.code;
+    if(Number.isSafeInteger(error.status)&&error.status>=100&&error.status<=599)failure.status=error.status;
+    if(Number.isSafeInteger(error.serverTime)&&error.serverTime>=0)failure.serverTime=error.serverTime;
+    const policy=error.policy;
+    if(policy&&Number.isSafeInteger(policy.codeOnlyUntil)&&policy.codeOnlyUntil>=0&&Number.isSafeInteger(policy.declinedTargetCount)&&policy.declinedTargetCount>=0)
+     failure.policy={codeOnlyUntil:policy.codeOnlyUntil,declinedTargetCount:policy.declinedTargetCount};
+   }
+   job.reject(failure);return;
+  }
   try{job.resolve(job.action==='read-block'?{...value,data:decode(value?.data)}:value);}catch(e){job.reject(e);}
  };
- globalThis.MouseFlashAppearance=theme=>{for(const fn of appearance)fn({theme});};
+ globalThis[port?'MousePortAppearance':'MouseFlashAppearance']=theme=>{for(const fn of appearance)fn({theme});};
  globalThis.MouseFlashBackground=enabled=>{
   let status=document.getElementById('background-status');
   if(!status){status=document.createElement('p');status.id='background-status';status.className='quiet background-status';status.setAttribute('role','status');document.getElementById('progress-panel')?.append(status);}

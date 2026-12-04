@@ -33,8 +33,10 @@ import black.mouse.home.engine.HomePermissions
 import black.mouse.home.engine.HomePrompts
 import black.mouse.home.engine.HomeUploadStore
 import black.mouse.home.flash.FlashActivity
+import black.mouse.home.flash.FlashDownloads
 import black.mouse.home.flash.FlashService
 import black.mouse.home.flash.HomeShareProvider
+import black.mouse.home.flash.HomeConnectionInbox
 import black.mouse.home.identity.HomeAccountRepository
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
@@ -59,7 +61,8 @@ import java.util.UUID
 import kotlin.coroutines.resume
 
 data class HomeDownload(val name: String, val written: Long = 0, val complete: Boolean = false, val error: String? = null, val uri: Uri? = null,
-    val profileKey: String = "", val privateMode: Boolean = false, val privateSessionId: String? = null)
+    val profileKey: String = "", val privateMode: Boolean = false, val privateSessionId: String? = null,
+    val source: String = "browser", val flashTransferId: String? = null, val flashFileId: String? = null)
 
 class MainActivity : FragmentActivity() {
     lateinit var home: HomeState
@@ -80,10 +83,18 @@ class MainActivity : FragmentActivity() {
         private set
     var downloads by mutableStateOf<List<HomeDownload>>(emptyList())
         private set
+    var flashDownloads by mutableStateOf<List<HomeDownload>>(emptyList())
+        private set
+    private var flashDownloadsJob: Job? = null
+    private var flashDownloadsLoadingProfile: String? = null
+    private var flashDownloadsRefreshPending = false
+    private var flashDownloadsEpoch = 0L
+    private val flashDownloadsChanged = Runnable { runOnUiThread { if (!isDestroyed) refreshFlashDownloads() } }
     var notice by mutableStateOf<String?>(null)
     var openUpdatesRequested by mutableStateOf(false)
         private set
     private var browserPresentationAllowed = false
+    private var connectionInbox: HomeConnectionInbox? = null
     private lateinit var loginDelegate: VaultLoginDelegate
     private data class PendingUpload(val session: GeckoSession, val prompt: GeckoSession.PromptDelegate.FilePrompt,
         val output: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>, val origin: String?, val epoch: Long,
@@ -135,6 +146,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         home = HomeState(this)
+        FlashDownloads.addChangeListener(flashDownloadsChanged)
         HomeUpdater.state(this)
         account = HomeAccountRepository(this)
         controller = HomeController(this, home)
@@ -162,10 +174,12 @@ class MainActivity : FragmentActivity() {
         controller.onContextMenu = { _, element -> showContextMenu(element) }
         HomeShareProvider.attach(this)
         setContent { HomeScreen(this) }
+        connectionInbox = HomeConnectionInbox(this).also { it.start() }
         lifecycleScope.launch { restoreHome() }
     }
     /** An expired historical certificate identifies recovery data; it never opens cookies/windows. */
     suspend fun restoreHome(retry: Boolean = false) {
+        connectionInbox?.invalidate()
         HomeShareProvider.stop()
         HomeShareProvider.clearPeer()
         accountReady = false; startupLocked = true; restorationError = null
@@ -208,6 +222,7 @@ class MainActivity : FragmentActivity() {
     }
     private fun finishRestoration() {
         startupLocked = false; restorationError = null; accountReady = true
+        refreshFlashDownloads()
         if (home.welcomeComplete) { controller.start(); handleIntent(intent) }
     }
     fun completeWelcome() {
@@ -236,11 +251,16 @@ class MainActivity : FragmentActivity() {
         syncEngine?.pause()
         home.persist()
     }
+    override fun onPause() {
+        connectionInbox?.pause()
+        super.onPause()
+    }
     override fun onResume() {
         super.onResume()
         if (::home.isInitialized) HomeShareProvider.attach(this)
         if (::home.isInitialized) HomeUpdater.refresh(this)
         if (::home.isInitialized && !home.privateMode) syncEngine?.resume()
+        if (::home.isInitialized) refreshFlashDownloads()
     }
     fun allowBrowserPresentation(allowed: Boolean) {
         browserPresentationAllowed = allowed
@@ -249,6 +269,9 @@ class MainActivity : FragmentActivity() {
         if (browserPresentationAllowed && accountReady && !startupLocked && home.welcomeComplete && !home.privateMode && window.decorView.hasWindowFocus())
             controller.visibleBrowserView() else null
     override fun onDestroy() {
+        connectionInbox?.close(); connectionInbox = null
+        FlashDownloads.removeChangeListener(flashDownloadsChanged)
+        flashDownloadsJob?.cancel()
         HomeShareProvider.detach(this)
         // A blocking HTTPS response from this Activity must not revive a signed-out replacement.
         if (::account.isInitialized) account.setPrivateMode(true)
@@ -262,10 +285,57 @@ class MainActivity : FragmentActivity() {
         super.onDestroy()
     }
     fun privacyChanged() {
+        connectionInbox?.invalidate()
         cancelStaleUpload()
         account.setPrivateMode(home.privateMode)
         if (home.privateMode) { HomeShareProvider.stop(); HomeShareProvider.clearPeer(); FlashService.stopForPrivacy(this); vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         else { syncEngine?.resume(); window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        refreshFlashDownloads()
+    }
+    fun refreshFlashDownloads() {
+        if (!accountReady || startupLocked || home.privateMode) {
+            flashDownloadsEpoch++; flashDownloadsJob?.cancel(); flashDownloadsJob = null
+            flashDownloadsLoadingProfile = null; flashDownloadsRefreshPending = false; flashDownloads = emptyList(); return
+        }
+        val profile = home.profileKey
+        if (flashDownloadsJob?.isActive == true && flashDownloadsLoadingProfile == profile) { flashDownloadsRefreshPending = true; return }
+        flashDownloadsJob?.cancel()
+        val epoch = ++flashDownloadsEpoch
+        flashDownloadsLoadingProfile = profile; flashDownloadsRefreshPending = false
+        // Browser downloads keep their existing in-session list and progress indexes.
+        flashDownloads = flashDownloads.filter { it.profileKey == profile }
+        flashDownloadsJob = lifecycleScope.launch {
+            try {
+                val saved = withContext(Dispatchers.IO) { FlashDownloads(this@MainActivity, profile).refresh() }
+                if (accountReady && !startupLocked && !home.privateMode && home.profileKey == profile) {
+                    flashDownloads = saved.map { HomeDownload(it.name, written = it.size, complete = true, uri = it.uri,
+                        profileKey = profile, source = "Flash", flashTransferId = it.transferId, flashFileId = it.fileId) }
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { /* Retain the last readable history; files and receipts are not removed. */ }
+            finally {
+                if (flashDownloadsEpoch == epoch) {
+                    flashDownloadsJob = null; flashDownloadsLoadingProfile = null
+                    if (flashDownloadsRefreshPending) { flashDownloadsRefreshPending = false; refreshFlashDownloads() }
+                }
+            }
+        }
+    }
+    fun openFlashDownload(item: HomeDownload, folder: Boolean) {
+        if (item.source != "Flash" || item.flashTransferId == null || item.flashFileId == null ||
+            !accountReady || startupLocked || home.privateMode || home.profileKey != item.profileKey) return
+        lifecycleScope.launch {
+            try {
+                val intent = withContext(Dispatchers.IO) {
+                    val history = FlashDownloads(this@MainActivity, item.profileKey)
+                    if (folder) history.folderIntent(item.flashTransferId, item.flashFileId)
+                    else history.fileIntent(item.flashTransferId, item.flashFileId)
+                }
+                if (!accountReady || startupLocked || home.privateMode || home.profileKey != item.profileKey || isFinishing || isDestroyed) return@launch
+                if (folder) FlashDownloads.openFolder(this@MainActivity, intent) else startActivity(intent)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { notify(home.text("Файл или папка недоступны. Проверь доступ через приложение «Файлы».", "The file or folder is unavailable. Check access in your Files app.")) }
+        }
     }
     fun notify(message: String) { notice = message; Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
     private fun isDarkTheme(selected: String) = selected == "dark" || (selected == "system" && resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES)
@@ -278,6 +348,7 @@ class MainActivity : FragmentActivity() {
         }
     }
     suspend fun authenticate(id: Long?, name: String?, password: CharArray) {
+        connectionInbox?.invalidate()
         try {
             val result = if (id != null) account.signIn(id, password) else account.register(name.orEmpty(), password)
             val target = "account-${result.accountId}"
@@ -297,6 +368,7 @@ class MainActivity : FragmentActivity() {
         } finally { password.fill('\u0000') }
     }
     suspend fun signOut() {
+        connectionInbox?.invalidate()
         HomeShareProvider.stop()
         HomeShareProvider.clearPeer()
         FlashService.stopForPrivacy(this)
@@ -360,14 +432,15 @@ class MainActivity : FragmentActivity() {
         continuation.invokeOnCancellation { field.text.clear(); dialog.dismiss() }; dialog.show()
     }
     fun openFlash() {
-        if (home.privateMode) return
+        if (home.privateMode || !accountReady || startupLocked) return
         val dark = isDarkTheme(home.theme)
         startActivity(Intent(this, FlashActivity::class.java).putExtra("theme", if (dark) "dark" else "light").putExtra("profileKey", home.profileKey))
     }
     fun openPort() {
         if (home.privateMode || !accountReady || startupLocked) return
-        startActivity(Intent(this, black.mouse.home.tv.TvActivity::class.java)
+        startActivity(Intent(this, black.mouse.home.port.PortEntryActivity::class.java)
             .putExtra("profileKey", home.profileKey)
+            .putExtra("theme", if (isDarkTheme(home.theme)) "dark" else "light")
             .putExtra("url", home.current?.url?.takeIf { HomeUrls.origin(it) != null }.orEmpty()))
     }
     fun watchOnTv() {

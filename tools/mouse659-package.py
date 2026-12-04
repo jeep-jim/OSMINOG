@@ -51,6 +51,58 @@ def validate_native_abis(names, report):
     return sorted(engine)
 
 
+def validate_feature_manifest(report):
+    """Accept only the new isolated Home Port, never the retired phone-control capabilities."""
+    assert isinstance(report, str) and 0 < len(report.encode('utf-8')) <= 512 * 1024
+    namespace = 'http://schemas.android.com/apk/res/android'
+    assert re.findall(r'(?m)^\s*N:\s+android=(\S+)(?:\s+\(line=\d+\))?\s*$', report) == [namespace]
+    for retired in ('PortAccessibility', 'PortNotifications', 'mouse-port', 'BIND_ACCESSIBILITY_SERVICE',
+                    'BIND_NOTIFICATION_LISTENER_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PROJECTION',
+                    'FOREGROUND_SERVICE_CONNECTED_DEVICE', 'READ_PHONE_STATE'):
+        assert retired not in report, 'Retired phone-control capability remains: ' + retired
+    kinds = {'activity', 'activity-alias', 'service', 'receiver', 'provider'}
+    blocks, current, indent, kind = [], None, None, None
+    for line in report.splitlines():
+        node = re.match(r'^(\s*)E:\s+(\S+)', line)
+        if node:
+            level = len(node[1])
+            if current is not None and level <= indent:
+                blocks.append((kind, indent, current)); current = None
+            if node[2] in kinds:
+                assert current is None, 'Nested component cannot impersonate a native entry'
+                current, indent, kind = [line], level, node[2]
+                continue
+        if current is not None:
+            current.append(line)
+    if current is not None:
+        blocks.append((kind, indent, current))
+    attribute = r'(?:android|http://schemas\.android\.com/apk/res/android):'
+    components = {}
+    for kind, level, lines in blocks:
+        attrs = '\n'.join(line for line in lines[1:] if len(line) - len(line.lstrip()) == level + 2 and line.lstrip().startswith('A:'))
+        names = re.findall(r'(?m)^\s*A:\s+' + attribute + r'name(?:\([^)]*\))?="([^"]+)"(?:\s|$)', attrs)
+        assert len(names) == 1, 'Native component name must be explicit and unambiguous'
+        name = names[0]
+        assert name not in components, 'Duplicate native component'
+        components[name] = (kind, attrs, '\n'.join(lines))
+    expected = {'black.mouse.home.port.PortEntryActivity': 'activity',
+                'black.mouse.home.port.PortActivity': 'activity',
+                'black.mouse.home.port.PortService': 'service'}
+    port = {name for name in components if '.port.' in name or re.search(r'(?:^|\.)Port(?:EntryActivity|Activity|Service)$', name)}
+    assert port == set(expected), 'Only the exact isolated Home Port components may be installed'
+    for name, wanted_kind in {**expected, 'black.mouse.home.tv.TvActivity': 'activity'}.items():
+        assert name in components, 'Required native feature entry is absent: ' + name
+        kind, attrs, block = components[name]
+        assert kind == wanted_kind
+        exported = re.findall(r'(?m)^\s*A:\s+' + attribute + r'exported(?:\([^)]*\))?=(.+)$', attrs)
+        assert len(exported) == 1 and re.fullmatch(r'(?:false|\(type 0x12\)0x0+)', exported[0]), 'Feature component must explicitly be non-exported'
+        if name in expected:
+            assert not re.search(r'(?m)^\s*E:\s+intent-filter(?:\s|$)', block), 'Home Port must have no externally routable intent filter'
+        if name == 'black.mouse.home.port.PortService':
+            service_type = re.findall(r'(?m)^\s*A:\s+' + attribute + r'foregroundServiceType(?:\([^)]*\))?=(.+)$', attrs)
+            assert len(service_type) == 1 and re.fullmatch(r'(?:0x0*1|1|\(type 0x11\)0x0*1)', service_type[0]), 'Home Port service may use only dataSync'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', type=Path, required=True)
@@ -69,10 +121,7 @@ def main():
     print(json.dumps({'apkManifest': diagnostics[:12], 'badgingSha256': hashlib.sha256(report.encode()).hexdigest()}), flush=True)
     validate_badging(report)
     manifest = subprocess.check_output([str(aapt), 'dump', 'xmltree', '--file', 'AndroidManifest.xml', str(apk)], text=True)
-    for retired in ('PortActivity', 'PortService', 'PortAccessibility', 'PortNotifications', 'mouse-port',
-                    'FOREGROUND_SERVICE_MEDIA_PROJECTION', 'FOREGROUND_SERVICE_CONNECTED_DEVICE', 'READ_PHONE_STATE'):
-        assert retired not in manifest, 'Retired phone-control capability remains: ' + retired
-    assert 'black.mouse.home.tv.TvActivity' in manifest
+    validate_feature_manifest(manifest)
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     assert re.fullmatch('[0-9a-f]{40}', source)
     required = ('assets/filter/manifest.json', 'assets/filter/matcher.js',
@@ -80,7 +129,7 @@ def main():
     with zipfile.ZipFile(apk) as archive:
         names = archive.namelist()
         assert len(names) == len(set(names))
-        for path in ('AndroidManifest.xml', 'classes.dex', *required):
+        for path in ('AndroidManifest.xml', 'classes.dex', 'assets/port/index.html', 'assets/flash/index.html', *required):
             assert path in names, path
         abis = validate_native_abis(names, report)
         filters = {path: hashlib.sha256(archive.read(path)).hexdigest() for path in required}

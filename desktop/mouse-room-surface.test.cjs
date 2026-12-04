@@ -1,0 +1,227 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const A=require('./mouse/appearance.js'),R=require('./mouse/room-surface.js');
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
+function interpolate(stops,position){
+ const right=stops.findIndex(stop=>stop.offset>=position),b=stops[Math.max(0,right)],a=stops[Math.max(0,right-1)];
+ const t=b.offset===a.offset?0:(position-a.offset)/(b.offset-a.offset),alpha=a.rgba[3]*(1-t)+b.rgba[3]*t;
+ return[...a.rgba.slice(0,3).map((v,i)=>alpha?(v*a.rgba[3]*(1-t)+b.rgba[i]*b.rgba[3]*t)/alpha:0),alpha];
+}
+// Independent geometry oracle: project all four footer corners and locate the
+// sampled pixel between the extreme projections, then blend premultiplied sRGB.
+function oracle(paint,width,height,x,y){
+ const angle=paint.angle*Math.PI/180,vector=[Math.sin(angle),-Math.cos(angle)];
+ const corners=[[0,0],[width,0],[0,height],[width,height]].map(([a,b])=>a*vector[0]+b*vector[1]);
+ const low=Math.min(...corners),high=Math.max(...corners),t=Math.max(0,Math.min(1,(x*vector[0]+y*vector[1]-low)/(high-low)));
+ const alpha=(1-t)*paint.start[3]+t*paint.end[3],channels=[0,1,2].map(i=>(1-t)*paint.start[i]*paint.start[3]+t*paint.end[i]*paint.end[3]);
+ return paint.base?[...channels.map((v,i)=>v+paint.base[i]*(1-alpha)),1]:[...channels.map(v=>alpha?v/alpha:0),alpha];
+}
+test('drawer reproduces the complete first footer pixel row across angle, alpha, DPR and off-center widths',()=>{
+ for(const angle of [0,1,35,90,135,179,180,225,270,315,359])for(const opacity of [0,.17,.72,1])for(const dpr of [1,1.25,2])for(const base of [null,[16,21,30]]){
+  const paint={angle,start:[225,19,85,opacity],end:[13,177,246,opacity*.7],base};
+  const footer={left:12,top:772,width:1100,height:28},drawer={left:183,width:617},edge=R.topEdge(paint,footer,drawer,dpr);
+  for(const portion of [0,.1,.5,.9,1]){
+   const expected=oracle(paint,footer.width,footer.height,drawer.left-footer.left+drawer.width*portion,edge.y),actual=interpolate(edge.stops,portion);
+   actual.forEach((value,i)=>near(value,expected[i]));
+  }
+ }
+ const horizontal=R.topEdge({angle:90,start:[255,0,0,1],end:[0,0,255,1],base:null},{left:0,top:772,width:1000,height:28},{left:200,width:600});
+ assert.deepEqual(horizontal.stops.map(stop=>stop.rgba.map(Math.round)),[[204,0,51,1],[51,0,204,1]],'A horizontal gradient must not collapse to one average color');
+});
+test('footer and drawer share exact default and custom color/opacity definitions including glass tint',()=>{
+ const normal=R.canonicalPaint(A,{},'dark',{bg:'#010203',panel:'#102030'});
+ assert.deepEqual(normal,{angle:180,start:[16,32,48,.92],end:[1,2,3,.94],base:[1,2,3]});
+ const settings={surfaces:{dark:{bottom:{mode:'solid',color:'#1A2B3C',endColor:'#EEFFAA',angle:71,opacity:37}}}};
+ const solid=R.canonicalPaint(A,settings,'dark',{bg:'#010203',panel:'#102030'});
+ assert.deepEqual(solid.start,[26,43,60,.37]);assert.deepEqual(solid.start,solid.end);assert.equal(solid.angle,180);
+ const glass=R.canonicalPaint(A,settings,'dark',{bg:'#010203',panel:'#102030',glass:true});
+ assert.equal(glass.base,null);near(glass.start[3],.37*.72);assert.deepEqual(glass.start,glass.end);
+ const css=R.footerCSS(solid);assert.match(css.image,/^linear-gradient\(180deg in srgb, rgba\(/);assert.equal(css.base,'rgb(1, 2, 3)');
+ settings.surfaces.dark.bottom.mode='gradient';const gradient=R.canonicalPaint(A,settings,'dark',{glass:true});assert.equal(gradient.angle,71);assert.deepEqual(gradient.end.slice(0,3),[238,255,170]);
+});
+test('clamped gradient ends and zero-opacity paints remain exact outside the footer span',()=>{
+ const footer={left:0,top:100,width:100,height:28},drawer={left:-50,width:200},paint={angle:90,start:[255,0,0,1],end:[0,0,255,1],base:null};
+ const edge=R.topEdge(paint,footer,drawer);assert.deepEqual(edge.stops.map(stop=>stop.offset),[0,.25,.75,1]);
+ assert.deepEqual(interpolate(edge.stops,.1),[255,0,0,1]);assert.deepEqual(interpolate(edge.stops,.9),[0,0,255,1]);
+ paint.start[3]=paint.end[3]=0;assert(R.topEdge(paint,footer,drawer).stops.every(stop=>stop.rgba.every(value=>value===0)));
+ paint.base=[27,38,49];assert(R.topEdge(paint,footer,drawer).stops.every(stop=>JSON.stringify(stop.rgba)==='[27,38,49,1]'));
+});
+test('material masks follow the current SVG transform in recipient coordinates and reject unbounded geometry',()=>{
+ const path='M0 272C0 200 30 0 80 0H520C570 0 600 200 600 272Z',bounds={left:10,top:40,width:1000,height:732};
+ const open=R.cutoutGeometry(path,{a:1,b:0,c:0,d:1,e:200,f:500},bounds),moving=R.cutoutGeometry(path,{a:1,b:0,c:0,d:1,e:200,f:632},bounds);
+ assert.equal(open.transform,'matrix(1 0 0 1 190 460)');assert.equal(moving.transform,'matrix(1 0 0 1 190 592)');assert.equal(open.path,path);assert.equal(open.width,1000);assert.equal(open.height,732);
+ for(const candidate of [{...bounds,width:Infinity},{...bounds,height:0},{...bounds,width:40000}])assert.throws(()=>R.cutoutGeometry(path,{a:1,b:0,c:0,d:1,e:0,f:0},candidate));
+ assert.throws(()=>R.cutoutGeometry('M0 0 '+ 'L1 1 '.repeat(1000),{a:1,b:0,c:0,d:1,e:0,f:0},bounds));
+ assert.throws(()=>R.cutoutGeometry(path,{a:1,b:0,c:0,d:1,e:NaN,f:0},bounds));
+ assert.throws(()=>R.topEdge({angle:Infinity,start:[0,0,0,1],end:[1,1,1,1],base:null},{left:0,top:0,width:10,height:10},{left:0,width:10}));
+ assert.equal(R.MAX_MASKS,18);
+});
+
+function domFixture(){
+ class Style{
+  constructor(){this.values=new Map();}
+  getPropertyValue(key){return this.values.get(key)?.value||'';}
+  getPropertyPriority(key){return this.values.get(key)?.priority||'';}
+  setProperty(key,value,priority=''){this.values.set(key,{value,priority});}
+  removeProperty(key){this.values.delete(key);}
+ }
+ class Element{
+  constructor(tag,id=''){this.tagName=tag;this.id=id;this.nodeType=1;this.style=new Style();this.attributes=new Map();this.children=[];this.parentNode=null;this.dataset={};this.hidden=false;this.open=false;this.classes=new Set();this.classList={add:value=>this.classes.add(value),contains:value=>this.classes.has(value)};}
+  get isConnected(){return this===body||!!this.parentNode?.isConnected;}
+  get ownerSVGElement(){return this.parentNode?.tagName==='svg'?this.parentNode:this.parentNode?.ownerSVGElement;}
+  getAttribute(key){return key==='id'?this.id||null:this.attributes.get(key)??null;}
+  setAttribute(key,value){if(key==='id')this.id=String(value);else this.attributes.set(key,String(value));}
+  removeAttribute(key){this.attributes.delete(key);}
+  append(...nodes){for(const node of nodes){node.remove();node.parentNode=this;this.children.push(node);}}
+  prepend(node){node.remove();node.parentNode=this;this.children.unshift(node);}
+  remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(node=>node!==this);this.parentNode=null;}
+  replaceChildren(...nodes){for(const node of [...this.children])node.remove();this.append(...nodes);}
+  querySelector(selector){for(const node of this.children){if(selector[0]==='#'?node.id===selector.slice(1):node.tagName===selector)return node;const child=node.querySelector(selector);if(child)return child;}return null;}
+  getBoundingClientRect(){return {...this.bounds,width:this.hidden?0:this.bounds.width,height:this.hidden?0:this.bounds.height};}
+ }
+ const body=new Element('body'),html=new Element('html'),footer=new Element('footer','statusbar'),tray=new Element('dialog','desktop-tray'),surface=new Element('svg'),defs=new Element('defs'),fill=new Element('path','mouse-dock-fill');
+ const workspace=new Element('div','workspace'),snapshot=new Element('img'),scrim=new Element('div','mouse-dock-scrim');snapshot.classList.add('mouse-floating-snapshot');
+ const recipients=[workspace,snapshot,scrim],frames=new Map(),observers=[];let nativeHold=false,nextFrame=0;
+ Object.defineProperty(snapshot,'src',{get(){throw Error('Room material must never inspect a page image');}});
+ footer.bounds={left:0,top:772,width:1000,height:28};tray.bounds={left:200,top:500,width:600,height:272};tray.hidden=true;
+ for(const node of recipients)node.bounds={left:0,top:40,width:1000,height:732};
+ fill.setAttribute('d','M0 272C0 200 30 0 80 0H520C570 0 600 200 600 272Z');
+ const matrix={a:1,b:0,c:0,d:1,e:200,f:500};fill.getScreenCTM=()=>({...matrix});surface.append(defs,fill);tray.append(surface);body.append(workspace,snapshot,scrim,footer,tray);
+ html.dataset={glassBottom:'true',nativeGlass:'true'};html.style.setProperty('--bg','#10151E');html.style.setProperty('--panel','#19212E');
+ class Observer{constructor(callback){this.callback=callback;this.disconnected=false;observers.push(this);}observe(){}unobserve(){}disconnect(){this.disconnected=true;}}
+ const win={devicePixelRatio:2,ResizeObserver:Observer,MutationObserver:Observer,getComputedStyle:node=>node.style,
+  requestAnimationFrame(callback){const id=++nextFrame;frames.set(id,callback);return id;},cancelAnimationFrame:id=>frames.delete(id),addEventListener(){},removeEventListener(){}};
+ const doc={documentElement:html,body,defaultView:win,visibilityState:'visible',createElementNS:(ns,tag)=>new Element(tag),
+  querySelector:selector=>body.querySelector(selector),querySelectorAll:selector=>{assert.equal(selector,'#workspace,.mouse-floating-snapshot,#mouse-dock-scrim,#mouse-desktop-transition');return recipients.filter(node=>node.isConnected);},addEventListener(){},removeEventListener(){}};
+ const model={theme:'dark',appearance:{}},api=R.create({document:doc,model,appearance:A,holdsNative:()=>nativeHold});
+ return{api,doc,win,body,html,footer,tray,fill,recipients,matrix,model,frames,observers,hold:value=>nativeHold=value,Element,
+  frame(){const [id,callback]=frames.entries().next().value||[];assert.ok(callback);frames.delete(id);callback(0);}};
+}
+test('glass cutouts require the real hold, follow animation geometry, and restore every owned surface on close, failure and destroy',()=>{
+ const f=domFixture();assert.equal(f.api.sync().material,'glass');assert.equal(f.api.sync().maskCount,0);
+ f.tray.hidden=false;f.tray.open=true;f.tray.dataset.motion='opening';
+ assert.equal(f.api.sync().material,'opaque-fallback');assert(f.recipients.every(node=>node.getAttribute('data-room-cutout')===null));
+ f.hold(true);assert.equal(f.api.sync().material,'glass');assert.equal(f.api.sync().maskCount,3);
+ for(const node of f.recipients){
+  assert.equal(node.getAttribute('data-room-cutout'),'true');const id=node.style.getPropertyValue('--mouse-room-cutout-mask').match(/#([^"\)]+)/)[1],mask=f.body.querySelector('#'+id);
+  assert.equal(mask.getAttribute('mask-type'),'luminance');assert.equal(mask.children[0].getAttribute('fill'),'#fff');assert.equal(mask.children[1].getAttribute('fill'),'#000');assert.equal(mask.children[1].getAttribute('transform'),'matrix(1 0 0 1 200 460)');
+ }
+ const transition=new f.Element('div','mouse-desktop-transition');transition.bounds={left:0,top:40,width:1000,height:732};f.recipients.push(transition);f.body.append(transition);
+ assert.equal(f.api.sync().maskCount,4,'The isolated room-switch compositor has the same material cutout');transition.remove();assert.equal(f.api.sync().maskCount,3);assert.equal(transition.getAttribute('data-room-cutout'),null);assert.equal(transition.style.getPropertyValue('--mouse-room-cutout-mask'),'');
+ f.matrix.f=632;f.frame();
+ const id=f.recipients[0].style.getPropertyValue('--mouse-room-cutout-mask').match(/#([^"\)]+)/)[1];assert.equal(f.body.querySelector('#'+id).children[1].getAttribute('transform'),'matrix(1 0 0 1 200 592)');
+ f.tray.dataset.motion='open';f.frame();assert.equal(f.frames.size,0,'A settled drawer does not poll DOM geometry every frame');f.tray.dataset.motion='closing';f.api.sync();
+ f.hold(false);f.frame();assert.equal(f.api.sync().material,'opaque-fallback');assert.equal(f.api.sync().maskCount,0);
+ f.hold(true);f.api.sync();f.matrix.a=NaN;assert.equal(f.api.sync().material,'opaque-fallback');assert(f.recipients.every(node=>node.getAttribute('data-room-cutout')===null));
+ f.matrix.a=1;f.api.sync();f.tray.open=false;f.tray.hidden=true;assert.equal(f.api.sync().maskCount,0);assert.equal(f.frames.size,0);assert.equal(f.api.sync().material,'glass');
+ f.tray.open=true;f.tray.hidden=false;f.api.sync();f.doc.visibilityState='hidden';assert.equal(f.api.sync().maskCount,0);
+ f.doc.visibilityState='visible';f.api.sync();f.api.destroy();assert.equal(f.frames.size,0);assert(f.observers.every(observer=>observer.disconnected));
+ assert(f.recipients.every(node=>node.getAttribute('data-room-cutout')===null&&!node.style.getPropertyValue('--mouse-room-cutout-mask')));
+ assert.equal(f.footer.getAttribute('data-room-surface'),null);assert.equal(f.footer.style.getPropertyValue('--mouse-room-footer-image'),'');assert.equal(f.tray.style.getPropertyValue('--mouse-room-fill'),'');
+});
+
+// The source CI explicitly enables this renderer gate after installing its
+// pinned Chromium. This is an owned compositor fixture, not native-glass or
+// user-page evidence; missing Chromium fails the requested gate, never skips.
+if(process.env.MOUSE_ROOM_RASTER==='1')test('Chromium paints one continuous footer edge and cuts only the moving room silhouette', {timeout:180000}, async()=>{
+ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os');
+ const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');
+ const {chromium}=require(modulePath),root=path.join(__dirname,'mouse'),output=process.env.MOUSE_ROOM_RASTER_OUTPUT||path.join(os.tmpdir(),'mouse-room-raster');
+ fs.mkdirSync(output,{recursive:true});
+ const sheets=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<link rel="stylesheet" href="([\w-]+\.css)">/g)].map(match=>match[1]);
+ assert.ok(sheets.includes('room-surface.css')&&sheets.indexOf('room-surface.css')>sheets.indexOf('chrome-glass.css'));
+ const fixture=String.raw`
+ :root{--bg:#10151e;--panel:#19212e;--line:#8a97a8}
+ html,body{margin:0!important;padding:0!important;width:100%;height:100%;overflow:hidden}
+ #owned-material-plane{position:fixed;inset:0;z-index:0;background:linear-gradient(90deg,rgb(33,79,149),rgb(228,171,49))}
+ #workspace{position:fixed!important;inset:0 0 48px!important;width:auto!important;height:auto!important;display:block!important;padding:0!important;margin:0!important;background:#bd3245!important;z-index:1!important}
+ .mouse-floating-snapshot{position:fixed;left:0;top:0;width:100%;height:calc(100% - 48px);object-fit:fill;z-index:2;pointer-events:none}
+ #mouse-dock-scrim{position:fixed!important;inset:0 0 48px!important;background:rgba(0,0,0,.24)!important;opacity:1!important;z-index:3!important}
+ #statusbar{position:fixed!important;inset:auto 0 0!important;height:48px!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;z-index:4!important}
+ #desktop-tray{position:fixed!important;inset:auto auto 48px 170px!important;transform:none!important;width:660px!important;max-width:none!important;min-width:0!important;height:280px!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important;z-index:5!important}
+ #desktop-tray .desk-burrow-panel{transform:translate3d(0,0,0)}
+ #mouse-dock-surface{display:block}
+ `;
+ function boot(){
+  const tray=document.querySelector('#desktop-tray'),surface=document.querySelector('#mouse-dock-surface'),fill=document.querySelector('#mouse-dock-fill'),model={theme:'dark',appearance:{}};
+  const shape=MouseBurrowGeometry.contour({width:660,height:280});surface.setAttribute('viewBox','0 0 660 280');fill.setAttribute('d',shape.closed);
+  let hold=true;tray.show();tray.dataset.motion='open';
+  const api=MouseRoomSurface.create({document,model,appearance:MouseAppearance,holdsNative:()=>hold});
+  globalThis.roomFixture={api,model,set({theme='dark',glass=false,surface=null,held=true}){
+   hold=held;model.theme=theme;model.appearance=MouseAppearance.normalize(surface?{surfaces:{[theme]:{bottom:surface}}}:{});
+   const html=document.documentElement;html.dataset.theme=theme;html.dataset.glassBottom=String(glass);html.dataset.nativeGlass=String(glass);
+   html.style.setProperty('--bg',theme==='dark'?'#10151e':'#f3f5f9');html.style.setProperty('--panel',theme==='dark'?'#19212e':'#ffffff');MouseAppearance.apply(model.appearance);
+   return api.sync();
+  },geometry(){const f=document.querySelector('#statusbar').getBoundingClientRect(),d=tray.getBoundingClientRect();return{footer:f.toJSON(),drawer:d.toJSON(),dpr:devicePixelRatio};}};
+ }
+ const html='<!doctype html><html data-platform="darwin" data-theme="dark"><head><meta charset="utf-8">'+sheets.map(name=>'<link rel="stylesheet" href="/'+name+'">').join('')+'<style>'+fixture+'</style></head><body><div id="owned-material-plane"></div><main id="workspace"></main><img class="mouse-floating-snapshot" alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%271%27 height=%271%27%3E%3Cpath fill=%27%2336bb68%27 d=%27M0 0H1V1H0Z%27/%3E%3C/svg%3E"><div id="mouse-dock-scrim"></div><footer id="statusbar"></footer><dialog id="desktop-tray"><div class="desk-burrow-panel"><svg id="mouse-dock-surface" class="desk-burrow-shape" preserveAspectRatio="none"><defs></defs><path id="mouse-dock-fill"></path></svg></div></dialog><script src="/appearance.js"></script><script src="/burrow-motion.js"></script><script src="/room-surface.js"></script><script src="/__fixture.js"></script></body></html>';
+ const server=http.createServer((req,res)=>{
+  const name=new URL(req.url,'http://localhost').pathname;
+  if(name==='/'){res.setHeader('content-type','text/html');res.end(html);return;}
+  if(name==='/__fixture.js'){res.setHeader('content-type','text/javascript');res.end('('+boot.toString()+')();');return;}
+  if(!/^\/[\w.-]+\.(?:css|js|svg|png|woff2)$/.test(name)){res.writeHead(404).end();return;}
+  const file=path.join(root,name.slice(1));if(!fs.existsSync(file)){res.writeHead(404).end();return;}
+  res.setHeader('content-type',name.endsWith('.css')?'text/css':name.endsWith('.js')?'text/javascript':name.endsWith('.svg')?'image/svg+xml':'application/octet-stream');res.end(fs.readFileSync(file));
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
+ const report={schema:1,fixtureOnly:true,nativeMaterialVerified:false,pass:false,cases:[],composition:[]};
+ const pixels=async(page,buffer,points)=>page.evaluate(async({base64,points})=>{
+  const image=new Image();image.src='data:image/png;base64,'+base64;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const context=canvas.getContext('2d');context.drawImage(image,0,0);
+  return Object.fromEntries(Object.entries(points).map(([name,{x,y}])=>[name,Array.from(context.getImageData(x,y,1,1).data)]));
+ },{base64:buffer.toString('base64'),points});
+ const settled=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const same=(left,right,label)=>left.forEach((channel,i)=>assert.ok(Math.abs(channel-right[i])<=2,label+' '+JSON.stringify({left,right})));
+ try{
+  browser=await chromium.launch({headless:true,chromiumSandbox:true,...(process.env.PLAYWRIGHT_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE}:{})});
+  for(const dpr of [1,2]){
+   const context=await browser.newContext({viewport:{width:1000,height:600},deviceScaleFactor:dpr}),page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+   const origin='http://127.0.0.1:'+server.address().port;await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+   await page.goto(origin);await page.waitForFunction(()=>globalThis.roomFixture);await page.locator('.mouse-floating-snapshot').evaluate(image=>image.decode());
+   const geometry=await page.evaluate(()=>roomFixture.geometry()),row=Math.ceil(geometry.footer.top*dpr-1e-7),points={};
+   for(const [i,part]of [.2,.5,.8].entries()){const x=Math.floor((geometry.drawer.left+geometry.drawer.width*part)*dpr);points['drawer'+i]={x,y:row-1};points['footer'+i]={x,y:row};}
+   const definitions=[{name:'default',surface:null},{name:'solid',surface:{mode:'solid',color:'#E11355',endColor:'#0DB1F6',angle:0,opacity:37}},...[0,37,90,180,233,270].flatMap(angle=>[0,37,100].map(opacity=>({name:'gradient-'+angle+'-'+opacity,surface:{mode:'gradient',color:'#E11355',endColor:'#0DB1F6',angle,opacity}})))];
+   for(const theme of ['light','dark'])for(const glass of [false,true])for(const definition of definitions){
+    const state=await page.evaluate(options=>roomFixture.set(options),{theme,glass,surface:definition.surface});await settled(page);
+    assert.equal(state.material,glass?'glass':'opaque');assert.equal(state.maskCount,glass?3:0);
+    const name=theme+'-'+(glass?'glass':'opaque')+'-dpr'+dpr+'-'+definition.name;
+    const buffer=await page.screenshot({scale:'device'}),actual=await pixels(page,buffer,points);
+    try{for(let i=0;i<3;i++)same(actual['drawer'+i],actual['footer'+i],name+' edge sample '+i);}catch(error){fs.writeFileSync(path.join(output,name+'-failure.png'),buffer);throw error;}
+    if(definition.name==='gradient-90-100'){
+     assert.ok(actual.drawer0.slice(0,3).some((channel,i)=>Math.abs(channel-actual.drawer2[i])>=20),'The complete horizontal edge remains spatial, not one midpoint color');
+     fs.writeFileSync(path.join(output,name+'.png'),buffer);
+    }
+    report.cases.push({name,...state,actual});
+   }
+   // At zero tint the only visible paint inside the cutout is the owned shared
+   // plane. With that plane hidden, every interior pixel must be transparent.
+   const transparent={mode:'solid',color:'#E11355',endColor:'#0DB1F6',angle:0,opacity:0};
+   await page.evaluate(surface=>roomFixture.set({glass:true,surface}),transparent);await settled(page);
+   const inside={x:500*dpr,y:400*dpr},outside={x:20*dpr,y:400*dpr};
+   const visible=await pixels(page,await page.screenshot({scale:'device'}),{inside,outside,footer:{x:inside.x,y:row}});same(visible.inside,visible.footer,'One shared backdrop continues across the seam');assert.ok(visible.inside.some((value,i)=>i<3&&Math.abs(value-visible.outside[i])>20));
+   await page.locator('#owned-material-plane').evaluate(node=>node.style.visibility='hidden');
+   const clear=await pixels(page,await page.screenshot({scale:'device',omitBackground:true}),{inside,outside,footer:{x:inside.x,y:row}});assert.equal(clear.inside[3],0);assert.equal(clear.footer[3],0);assert.equal(clear.outside[3],255);
+   const cloneMask=await page.evaluate(async()=>{
+    const workspace=document.querySelector('#workspace'),overlay=document.createElement('div');overlay.id='mouse-desktop-transition';Object.assign(overlay.style,{position:'fixed',inset:'0 0 48px',zIndex:'2',contain:'layout paint',background:'#ef00e0'});
+    const shadow=overlay.attachShadow({mode:'open'}),style=document.createElement('style');style.textContent=await(await fetch('/room-surface.css')).text();const clone=workspace.cloneNode(true);clone.dataset.transitionFrame='incoming';Object.assign(clone.style,{position:'absolute',inset:'0',width:'100%',height:'100%',background:'#ef00e0'});shadow.append(style,clone);document.body.append(overlay);
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return{mask:getComputedStyle(clone).maskImage,count:document.querySelectorAll('[data-room-cutout]').length};
+   });assert.deepEqual(cloneMask,{mask:'none',count:4});
+   const switching=await pixels(page,await page.screenshot({scale:'device',omitBackground:true}),{inside,outside});assert.equal(switching.inside[3],0);assert.equal(switching.outside[3],255);
+   await page.locator('#mouse-desktop-transition').evaluate(node=>node.remove());await settled(page);assert.equal(await page.locator('[data-room-cutout]').count(),3);
+   const motion=await page.evaluate(async()=>{
+    const tray=document.querySelector('#desktop-tray'),panel=tray.querySelector('.desk-burrow-panel');tray.dataset.motion='closing';
+    const animation=panel.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,120px,0)'}],{duration:160,fill:'forwards'});await animation.finished;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));tray.dataset.motion='open';
+    const matrix=document.querySelector('#mouse-dock-fill').getScreenCTM(),workspace=document.querySelector('#workspace'),rect=workspace.getBoundingClientRect(),reference=workspace.style.getPropertyValue('--mouse-room-cutout-mask'),id=reference.match(/#([^"\)]+)/)[1],mask=document.getElementById(id);
+    return{matrix:{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e-rect.left,f:matrix.f-rect.top},transform:mask.querySelector('path').getAttribute('transform')};
+   });
+   const values=motion.transform.match(/matrix\(([^)]+)\)/)[1].split(/\s+/).map(Number);Object.values(motion.matrix).forEach((value,i)=>near(value,values[i]));
+   const moved=await pixels(page,await page.screenshot({scale:'device',omitBackground:true}),{oldTop:{x:500*dpr,y:292*dpr},newInside:{x:500*dpr,y:412*dpr}});assert.equal(moved.oldTop[3],255);assert.equal(moved.newInside[3],0);
+   await page.evaluate(()=>{const tray=document.querySelector('#desktop-tray');tray.close();tray.hidden=true;});await settled(page);
+   const closed=await page.evaluate(()=>({count:document.querySelectorAll('[data-room-cutout]').length,masks:document.querySelectorAll('.mouse-room-mask-definitions').length}));assert.deepEqual(closed,{count:0,masks:0});
+   const restored=await pixels(page,await page.screenshot({scale:'device',omitBackground:true}),{inside});assert.equal(restored.inside[3],255);
+   await page.evaluate(()=>roomFixture.api.destroy());assert.equal(await page.locator('[data-room-surface]').count(),0);assert.deepEqual(errors,[]);
+   report.composition.push({dpr,visible,clear,cloneMask,switching,motion,moved,closed,restored});await context.close();
+  }
+  report.pass=true;
+ }finally{fs.writeFileSync(path.join(output,'room-surface-raster.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();await new Promise(resolve=>server.close(resolve));}
+});

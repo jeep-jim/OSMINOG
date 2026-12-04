@@ -188,6 +188,8 @@ static bool nativeInputProbeAllowed(){
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-658-flash-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-read"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-631-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-633-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-634-smoke"]||
@@ -225,6 +227,31 @@ static void presentationViews(napi_env e,NSView* view,napi_value list,uint32_t& 
  CALayer* layer=view.layer;NSUInteger layerIndex=layer.superlayer?[layer.superlayer.sublayers indexOfObjectIdenticalTo:layer]:NSNotFound;
  number(e,item,"layerZPosition",layer?layer.zPosition:0);number(e,item,"layerSiblingIndex",layerIndex==NSNotFound?-1:(double)layerIndex);
  napi_set_element(e,list,index,item);for(NSView* child in view.subviews)presentationViews(e,child,list,count,depth+1,(int)index);
+}
+static void materialViews(napi_env e,NSView* view,napi_value list,uint32_t& count,unsigned& visited,unsigned depth,bool& truncated){
+ if(!view)return;if(depth>16||visited>=1024){truncated=true;return;}visited++;
+ if([view isKindOfClass:NSVisualEffectView.class]){
+  NSVisualEffectView* effect=(NSVisualEffectView*)view;napi_value item;napi_create_object(e,&item);
+  boolean(e,item,"underWindow",effect.material==NSVisualEffectMaterialUnderWindowBackground);
+  boolean(e,item,"behindWindow",effect.blendingMode==NSVisualEffectBlendingModeBehindWindow);
+  boolean(e,item,"followsWindow",effect.state==NSVisualEffectStateFollowsWindowActiveState);
+  boolean(e,item,"inMouseWindow",effect.window==mouseWindow);boolean(e,item,"hidden",effect.hiddenOrHasHiddenAncestor);
+  number(e,item,"material",effect.material);number(e,item,"alpha",effect.alphaValue);
+  number(e,item,"width",NSWidth(effect.bounds));number(e,item,"height",NSHeight(effect.bounds));
+  napi_set_element(e,list,count++,item);
+ }
+ for(NSView* child in view.subviews)materialViews(e,child,list,count,visited,depth+1,truncated);
+}
+// Inspect only this application's attached window. No pixels, titles from
+// other windows, permission request or UI mutation is involved.
+static napi_value testMaterial(napi_env e,napi_callback_info info){
+ if(!nativeInputProbeAllowed()||!NSThread.isMainThread||
+    !([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"])){napi_throw_error(e,nullptr,"Material probe is installed Mac59 CI-only on the main thread");return nullptr;}
+ napi_value result,views;napi_create_object(e,&result);napi_create_array(e,&views);uint32_t count=0;unsigned visited=0;bool truncated=false;
+ boolean(e,result,"attached",mouseWindow!=nil);boolean(e,result,"reducedTransparency",NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency);boolean(e,result,"captureAlreadyAllowed",CGPreflightScreenCaptureAccess());
+ number(e,result,"pid",NSProcessInfo.processInfo.processIdentifier);number(e,result,"windowNumber",mouseWindow.windowNumber);
+ materialViews(e,mouseWindow.contentView,views,count,visited,0,truncated);napi_set_named_property(e,result,"views",views);boolean(e,result,"truncated",truncated);
+ return result;
 }
 // CI account-fixture observation only. Unlike state(), this never alters title
 // chrome, view geometry, focus, layers, scheduling or window presentation.
@@ -471,7 +498,7 @@ static napi_value testMouse(napi_env e,napi_callback_info info){
  CGPoint p=CGPointMake(x,y);CGEventType type=kind==0?kCGEventLeftMouseDown:kind==1?kCGEventLeftMouseDragged:kCGEventLeftMouseUp;CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonLeft);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}napi_value value;napi_get_boolean(e,true,&value);return value;
 }
 static napi_value init(napi_env e,napi_value exports){
- napi_property_descriptor d[]={{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
+ napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }
 NAPI_MODULE(mouse_native_menu,init)

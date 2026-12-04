@@ -95,15 +95,15 @@ test('JPEG headers, layout, frame totals and channel reliability are validated b
 });
 
 function captureFixture(){
- const calls=[],states=[];let allowed=true,focused=true,scope='guest-A',held=false,capture=null;
+ const calls=[],states=[];let allowed=true,focused=true,scope='guest-A',held=false,capture=null,ownedViewerFocused=false;
  const image={isEmpty:()=>false,resize:options=>({toJPEG:quality=>{calls.push({quality,options});return JPEG;}})};
  const pane=(id,extra={})=>{const wc={isDestroyed:()=>false,getURL:()=>id==='internal'?'mouse://start':'https://'+id+'.invalid/',capturePage:async crop=>{calls.push({id,crop});return capture?capture():image;}};
   return{id,project:'main',visible:true,navigationEpoch:1,bounds:{x:10,y:20,width:100,height:120},captureGeometry:{clip:{x:20,y:30,width:80,height:100}},view:{getVisible:()=>true,webContents:wc},...extra};};
  const active=pane('active'),hidden=pane('hidden',{visible:false}),internal=pane('internal'),privatePane=pane('private',{project:'private'}),otherDesk=pane('other-desk');
  const browser={tabs:new Map([active,hidden,internal,privatePane,otherDesk].map(p=>[p.id,p])),providers:new Map(),project:'main',mouseDesktops:{bank:{active:'deskA',members:{active:'deskA',hidden:'deskA',internal:'deskA',private:'deskA','other-desk':'deskB'}}},get mouseSurfaceHold(){return held;}};
  const window={isDestroyed:()=>false,isVisible:()=>true,isMinimized:()=>false,isFocused:()=>focused,getContentSize:()=>[800,600],show(){},focus(){focused=true;}};
- const source=new HomeShareCapture({context:()=>({allowed,browser,window,scope}),onState:state=>states.push(state)});
- return{source,active,browser,calls,states,setAllowed:value=>allowed=value,setFocused:value=>focused=value,setHeld:value=>held=value,setScope:value=>scope=value,setCapture:value=>capture=value};
+ const source=new HomeShareCapture({context:()=>({allowed,browser,window,scope,ownedViewerFocused}),onState:state=>states.push(state)});
+ return{source,active,browser,calls,states,setAllowed:value=>allowed=value,setFocused:value=>focused=value,setOwnedViewerFocused:value=>ownedViewerFocused=value,setHeld:value=>held=value,setScope:value=>scope=value,setCapture:value=>capture=value};
 }
 test('desktop capture selects only actual visible ordinary panes in the current project and desktop',async()=>{
  const f=captureFixture(),permission=f.source.start(),result=await f.source.frame(permission.grantId);
@@ -131,4 +131,41 @@ test('desktop navigation, owner stop and profile change during capture discard s
 test('desktop capture never accepts peer-supplied pane selectors or out-of-window source geometry',async()=>{
  const f=captureFixture(),permission=f.source.start();assert.deepEqual(await f.source.frame('e'.repeat(32)),{ready:false,stopped:true});
  f.active.captureGeometry.clip={x:0,y:0,width:30000,height:30000};assert.equal((await f.source.frame(permission.grantId)).ready,false);assert.equal(f.calls.length,0);
+});
+
+test('a native-owned Port viewer may keep the approved Home foreground, while every privacy gate still wins',async()=>{
+ const f=captureFixture(),permission=f.source.start();f.setFocused(false);assert.equal((await f.source.frame(permission.grantId)).ready,false);f.setOwnedViewerFocused(true);assert.equal((await f.source.frame(permission.grantId)).ready,true);
+ for(const guard of ['allowed','hold','private']){if(guard==='allowed')f.setAllowed(false);if(guard==='hold')f.setHeld(true);if(guard==='private')f.browser.privateMode=true;const count=f.calls.length;assert.equal((await f.source.frame(permission.grantId)).ready,false);assert.equal(f.calls.length,count);f.setAllowed(true);f.setHeld(false);f.browser.privateMode=false;}
+ f.setOwnedViewerFocused(false);assert.equal((await f.source.frame(permission.grantId)).ready,false);f.source.stop();f.setOwnedViewerFocused(true);assert.equal((await f.source.frame(permission.grantId)).stopped,true);
+});
+
+test('negotiated native capture uses its exact larger ceiling and adapts actual encoded bytes to a bounded frame budget',async()=>{
+ const {HOME_PERFORMANCE}=require('./mouse-home-share.cjs'),f=captureFixture(),encoded=[];
+ f.active.bounds={x:0,y:0,width:800,height:600};f.active.captureGeometry.clip={...f.active.bounds};
+ const sized=(width,height)=>({isEmpty:()=>false,resize:options=>sized(options.width,options.height),toJPEG:quality=>{encoded.push({width,height,quality});return Buffer.alloc(Math.ceil(width*height*.85),0x25);}});
+ f.setCapture(()=>sized(800,600));const grant=f.source.start(HOME_PERFORMANCE);
+ const large=await f.source.frame(grant.grantId);assert.equal(large.ready,true);assert.equal(large.width,800);assert.equal(large.height,600);assert.ok(Buffer.from(large.images[0].data,'base64url').length>131072);
+ const small=await f.source.frame(grant.grantId,{budgetBytes:32768});assert.equal(small.ready,true);assert.ok(small.width<large.width);assert.ok(small.height<large.height);assert.ok(small.images.reduce((n,image)=>n+Buffer.from(image.data,'base64url').length,0)<=32768);
+ const samples=f.source.diagnostics();assert.deepEqual(samples.profile,HOME_PERFORMANCE);assert.equal(samples.samples.length,2);assert.equal(samples.samples[1].budgetBytes,32768);assert.equal(samples.samples[1].ready,true);assert.ok(samples.samples.every(sample=>sample.encodePasses>=1&&sample.encodePasses<=3&&sample.totalMs>=sample.captureMs));
+ assert.ok(encoded.every(image=>image.quality===60),'Fast mode keeps one JPEG quality and changes measured geometry, without four quality encodes');
+ samples.profile.maxBytes=1;samples.samples[0].ready=false;assert.equal(f.source.diagnostics().profile.maxBytes,786432);assert.equal(f.source.diagnostics().samples[0].ready,true);
+ const before=f.calls.length;for(const budget of [0,32767,786433,NaN,32768.5,'32768'])await assert.rejects(f.source.frame(grant.grantId,{budgetBytes:budget}),/budget/);assert.equal(f.calls.length,before);
+ const fresh=f.source.start(HOME_PERFORMANCE),firstSmall=await f.source.frame(fresh.grantId,{budgetBytes:32768});assert.equal(firstSmall.ready,true);assert.ok(f.source.diagnostics().samples[0].encodePasses>=2,'A first oversized JPEG is actually rescaled within the bounded encode loop');assert.ok(firstSmall.images.reduce((n,image)=>n+Buffer.from(image.data,'base64url').length,0)<=32768);
+ f.source.stop();assert.equal((await f.source.frame(fresh.grantId,{budgetBytes:32768})).stopped,true);
+});
+
+test('native capture rejects altered negotiation and preserves the active grant; legacy cannot request a faster budget',async()=>{
+ const {HOME_PERFORMANCE}=require('./mouse-home-share.cjs'),f=captureFixture(),legacy=f.source.start();
+ for(const profile of [{...HOME_PERFORMANCE,fps:11},{...HOME_PERFORMANCE,maxWidth:1921},{...HOME_PERFORMANCE,extra:true},{v:1},[]])assert.throws(()=>f.source.start(profile),/profile/);
+ assert.equal(f.source.state().active,true);await assert.rejects(f.source.frame(legacy.grantId,{budgetBytes:32768}),/budget/);assert.equal((await f.source.frame(legacy.grantId)).ready,true);
+});
+
+test('larger native capture keeps the aggregate decoded-image bound and drops late private pixels',async()=>{
+ const {HOME_PERFORMANCE}=require('./mouse-home-share.cjs'),f=captureFixture();
+ f.active.bounds={x:0,y:0,width:800,height:600};f.active.captureGeometry.clip={...f.active.bounds};
+ for(let index=0;index<11;index++){const id='overlap'+index;f.browser.tabs.set(id,{...f.active,id});f.browser.mouseDesktops.bank.members[id]='deskA';}
+ const grant=f.source.start(HOME_PERFORMANCE);assert.equal((await f.source.frame(grant.grantId)).ready,false);assert.equal(f.calls.length,0,'Over-budget overlapping images are rejected before any capture');
+ for(const id of [...f.browser.tabs.keys()])if(id.startsWith('overlap'))f.browser.tabs.delete(id);
+ const wait=deferred();f.setCapture(()=>wait.promise);const pending=f.source.frame(grant.grantId,{budgetBytes:786432});await tick();f.browser.privateMode=true;
+ wait.resolve({isEmpty:()=>false,resize(){throw Error('Private pixels must not be encoded');}});assert.equal((await pending).ready,false);assert.equal(f.source.diagnostics().samples.at(-1).encodePasses,0);
 });

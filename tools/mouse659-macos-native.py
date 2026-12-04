@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the exact Mac59 DMG and verify Port removal and retained browser data.
+"""Install the exact Mac59 DMG and verify Home Port, Flash and retained Mac data.
 
 Checks use an owned HTTP page and actual native UI input. The independent
 58→59 gate verifies replacement of the published predecessor.
@@ -28,13 +28,42 @@ import uuid
 
 VERSION = '6.0.59'
 PACKAGE = 'Mouse-Browser-6.0.59-mac-arm64.dmg'
-OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse659-build.cjs',
-               'desktop/mouse-659-tv-smoke.cjs', 'desktop/mouse-659-welcome-smoke.cjs',
+OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse-pane-focus.cjs',
+               'desktop/mouse-chrome-material.cjs', 'desktop/mouse-native-menu.mm', 'desktop/mouse659-build.cjs',
+               'desktop/mouse-659-tv-smoke.cjs', 'desktop/mouse-659-glass-smoke.cjs', 'desktop/mouse-659-welcome-smoke.cjs',
                'desktop/mouse/index.html',
                'desktop/mouse/browser.js', 'desktop/mouse/desktops.js', 'desktop/mouse/temperature.js',
+               'desktop/mouse/appearance.js', 'desktop/mouse/chrome-glass.js', 'desktop/mouse/chrome-glass.css',
+               'desktop/mouse/room-surface.js', 'desktop/mouse/room-surface.css',
+               'desktop/mouse/chrome-surface-settings.js', 'desktop/mouse/settings-panel.js',
                'desktop/mouse/input-language-ui.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/mouse-616-ui.js',
                'desktop/mouse/mac-workspace-polish.css', 'desktop/mouse/settings-overlay.js',
                'desktop/mouse/settings-overlay.css', 'desktop/package-lock.json', 'tools/mouse659-macos-native.py']
+OWNED_FILES += ['desktop/mouse-port-home.cjs', 'desktop/mouse-port-home-preload.cjs',
+                'desktop/mouse-659-connections-smoke.cjs', 'desktop/mouse-home-share.cjs',
+                'desktop/mouse-flash.cjs', 'desktop/mouse-flash-preload.cjs', 'desktop/mouse-flash-files.cjs',
+                'desktop/mouse-flash-accounts.cjs', 'desktop/mouse-flash-contacts.cjs',
+                'desktop/mouse-flash-inbox.cjs', 'desktop/mouse-flash-request-crypto.cjs',
+                'desktop/mouse-flash-request-store.cjs', 'desktop/mouse-flash-requests.cjs',
+                'desktop/mouse-account-client.cjs', 'desktop/mouse-646-downloads.cjs',
+                'desktop/mouse-browsing.cjs', 'desktop/mouse/browsing.js',
+                'desktop/mouse-settings-overlay.cjs', 'desktop/mouse-config-sync.cjs', 'desktop/mouse-sync-schema.cjs',
+                'desktop/mouse/flash-sidebar.js', 'desktop/mouse/i18n.js',
+                'desktop/mouse/layout-history.js', 'desktop/mouse/address-tools.js',
+                'desktop/mouse/chrome-icons.js', 'desktop/mouse/chrome-icons-ui.js',
+                'desktop/mouse/icons/mingcute-sources.json', 'desktop/mouse/icons/mingcute-LICENSE.txt',
+                'desktop/mouse/icons/mingcute-NOTICE.txt', 'desktop/mouse/connections-inbox.js',
+                'desktop/mouse/connections-inbox.css', 'desktop/mouse/flash/flash.js',
+                'desktop/mouse/flash/index.html', 'desktop/mouse/flash/home-share.js',
+                'desktop/mouse/flash/connection-ui.js', 'desktop/mouse/flash/connection-ui.css',
+                'desktop/mouse/flash/port-viewer.js', 'desktop/mouse/flash/port-viewer.css',
+                'desktop/mouse/port/index.html', 'tools/home59-flash-bundle.cjs',
+                'tools/mouse-flash-broker.cjs', 'tools/mouse-flash-stun-fixture.cjs']
+HOME_PORT_FILES = {'/mouse-port-home.cjs', '/mouse-port-home-preload.cjs', '/mouse/port', '/mouse/port/index.html'}
+RETIRED_RUNTIME = re.compile(r'^/(?:mouse-(?:port|tv)[^/]*|mouse/(?:port|tv)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
+
+def retired_runtime(name):
+    return name not in HOME_PORT_FILES and RETIRED_RUNTIME.search(name) is not None
 
 def need(value, message):
     if not value:
@@ -123,16 +152,16 @@ def inspect_package(target, source_tree, output):
 const file=process.argv[1],names=JSON.parse(process.argv[2]);
 console.log(JSON.stringify({files:a.listPackage(file),hashes:Object.fromEntries(names.map(n=>[n,crypto.createHash('sha256').update(a.extractFile(file,n)).digest('hex')]))}));"""
     names = [name.removeprefix('desktop/') for name in OWNED_FILES if name.startswith('desktop/') and name not in
-             ('desktop/mouse659-build.cjs', 'desktop/package-lock.json')]
+             ('desktop/mouse659-build.cjs', 'desktop/package-lock.json', 'desktop/mouse-native-menu.mm')]
     data = json.loads(subprocess.check_output(['node', '-e', code, str(asar), json.dumps(names)], cwd=source_tree / 'desktop', text=True, timeout=60))
-    forbidden = re.compile(r'^/(?:mouse-(?:port|tv)[^/]*|mouse/(?:port|tv)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
-    need(not any(forbidden.search(name) for name in data['files']), 'retired desktop Port/TV runtime exists in app.asar')
+    need(not any(retired_runtime(name) for name in data['files']), 'retired desktop Port/TV runtime exists in app.asar')
+    need(HOME_PORT_FILES.issubset(data['files']), 'isolated Home Port files missing')
     for name, value in data['hashes'].items():
         need(value == digest(source_tree / 'desktop' / name), 'installed source differs: ' + name)
     need('/mouse-flash.cjs' in data['files'] and '/mouse-desktops.cjs' in data['files'], 'retained browser services missing')
     info = plistlib.loads((target / 'Contents/Info.plist').read_bytes())
     need('_mousetv._tcp' not in info.get('NSBonjourServices', []), 'TV discovery still declared')
-    proof = {'pass': True, 'retiredPhoneRuntimeAbsent': True, 'desktopPortRuntimeAbsent': True,
+    proof = {'pass': True, 'retiredPhoneRuntimeAbsent': True, 'retiredDesktopPortRuntimeAbsent': True, 'isolatedHomePortPresent': True,
              'bonjourTvAbsent': True, 'flashAndProfilesPresent': True,
              'installedAsar': identity(asar), 'sourceFileHashes': data['hashes'], 'files': data['files']}
     write(output / 'package-inspection.json', proof)
@@ -140,10 +169,12 @@ console.log(JSON.stringify({files:a.listPackage(file),hashes:Object.fromEntries(
 
 class Fixture(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path != '/owned-profile':
+        if self.path not in ('/owned-profile', '/owned-port-peer'):
             self.send_error(404)
             return
         body = b'<!doctype html><meta charset="utf-8"><title>Mouse59 owned profile fixture</title><style>body{background:#173c42;color:#fff;font:24px sans-serif;padding:48px;min-height:240vh}</style><h1>Mouse59 profile fixture</h1><p>Owned local page. No external site or television.</p><script>globalThis.mouse659Fixture=true</script>'
+        if self.path == '/owned-port-peer':
+            body = body.replace(b'#173c42', b'#1747a8').replace(b'Mouse59 profile fixture', b'Mouse59 owned Port peer')
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
@@ -167,8 +198,8 @@ def seed(profile, url, marker):
     write(profile / 'workspace.json', workspace)
     return {'pageId': page_id, 'retiredId': retired_id, 'roomName': room_name}
 
-def validate_png(raw, width, height):
-    need(10000 < len(raw) <= 32 * 1024**2 and raw[:8] == b'\x89PNG\r\n\x1a\n', 'bounded complete screenshot required')
+def validate_png(raw, width, height, minimum_bytes=10000):
+    need(minimum_bytes < len(raw) <= 32 * 1024**2 and raw[:8] == b'\x89PNG\r\n\x1a\n', 'bounded complete screenshot required')
     at, kinds, image_bytes = 8, [], 0
     while at + 12 <= len(raw):
         length = struct.unpack('>I', raw[at:at + 4])[0]
@@ -186,6 +217,138 @@ def validate_png(raw, width, height):
             need(length == 0 and at == len(raw), 'PNG trailing data')
             break
     need(kinds and kinds[-1] == b'IEND' and image_bytes > 0 and at == len(raw), 'incomplete PNG')
+
+def verify_connections(output, summary, binding, execution):
+    profile = {'v': 1, 'mode': 'latest-frame', 'maxBytes': 786432, 'maxWidth': 1920,
+               'maxHeight': 1920, 'maxImages': 12, 'fps': 10}
+    reports = {}
+    for mode in ('write', 'read'):
+        report = read(output / ('connections-' + mode + '.json'))
+        process = summary['processes']['connections' + mode.title()]
+        reports[mode] = report
+        need(report.get('schema') == 1 and report.get('pass') is True and report.get('mode') == mode
+             and report.get('version') == VERSION and report.get('platform') == 'darwin' and report.get('arch') == 'arm64'
+             and report.get('packaged') is True and report.get('actualInstalled') is True and report.get('fixtureOnly') is True
+             and report.get('physicalUserDevicesVerified') is False, 'installed connection scope differs')
+        need(report.get('source') == binding and report.get('execution') == execution and report.get('package') == summary['package']
+             and report.get('installed') == summary['installed'], 'connection source/package differs')
+        need(type(process.get('pid')) is int and process['pid'] > 0 and report.get('pid') == process['pid']
+             and process.get('exitCode') == 0, 'connection process did not finish')
+        marker = 'MOUSE_659_CONNECTIONS_' + mode.upper() + '_PASS'
+        need(process.get('log') == 'connections-' + mode + '.log' and process.get('requiredMarker') == marker
+             and digest(output / process['log']) == process.get('logSha256')
+             and marker in (output / process['log']).read_text(encoding='utf-8', errors='replace').splitlines(), 'connection native marker absent')
+        checks, history = report.get('checks', {}), report.get('checks', {}).get('history', {})
+        need(re.fullmatch(r'flash:[a-f0-9]{32}:[a-f0-9]{32}', history.get('id', '')) is not None
+             and history.get('filename') == 'mouse659-owned.txt' and history.get('source') == 'flash'
+             and history.get('state') == 'completed' and history.get('size') == len(b'Mouse59 owned Flash receipt\n' * 8192)
+             and history.get('sha256') == hashlib.sha256(b'Mouse59 owned Flash receipt\n' * 8192).hexdigest()
+             and history.get('afterRelaunch') is (mode == 'read') and history.get('nativeFolderOpened') is True
+             and type(history.get('ino')) is int and history['ino'] > 0 and history.get('mtimeMs', 0) > 0,
+             'completed Flash receipt/history bytes missing')
+        relative = PurePosixPath(history.get('relative', ''))
+        need(not relative.is_absolute() and '..' not in relative.parts and relative.name == history['filename'], 'unsafe received-file receipt')
+        need(history.get('ui', {}).get('name') == history['filename']
+             and 'Флэш' in history['ui'].get('detail', '')
+             and history['ui'].get('actions') == ['Открыть', 'Открыть папку'], 'unified Downloads actions absent')
+        required = Counter({('main', '#downloads-button'): 1, ('main', '#library-close'): 1,
+                            ('main', '.library-row[data-id="' + history['id'] + '"] .library-actions button:nth-child(2)'): 1})
+        if mode == 'write':
+            isolation = checks.get('isolation', {})
+            need(all(isolation.get(key) is True for key in ('separateWindows', 'separateNativeChannels', 'separateDeviceKeys', 'noFileCapabilities'))
+                 and isolation.get('homePerformance') == profile, 'Port native isolation/negotiation missing')
+            consent = checks.get('portConsent', {})
+            need(all(consent.get(key) is True for key in ('codesEqual', 'bilateralSasClicks', 'explicitCaptureStillRequired'))
+                 and consent.get('codeLength', 0) >= 6, 'bilateral Port approval missing')
+            for field in ('oneSide', 'bothSides'):
+                values = consent.get(field, [])
+                need(len(values) == 2 and all(all(value.get(key) == 0 for key in ('sentBytes', 'receivedBytes', 'sentFrames'))
+                     and value.get('local', {}).get('present') is False and value.get('peer', {}).get('present') is False for value in values),
+                     'Port captured before explicit owner opt-in')
+            need(consent['oneSide'][0].get('acceptsSent') == 1 and consent['oneSide'][1].get('acceptsSent') == 0
+                 and all(value.get('acceptsSent') == value.get('acceptsReceived') == 1 for value in consent['bothSides']),
+                 'actual acceptance messages were not observed')
+            frames = checks.get('frames', {})
+            need(frames.get('actualNativeWebContents') is True and frames.get('simultaneousForegroundCaptures') is False,
+                 'owned native capture scope differs')
+            for key, color in [('initial', [23, 60, 66]), ('changed', [179, 87, 18]), ('reverse', [23, 71, 168])]:
+                value, image = frames.get(key, {}), frames.get(key, {}).get('peer', {})
+                need(image.get('present') is True and 2 <= image.get('width', 0) <= 1920 and 2 <= image.get('height', 0) <= 1920
+                     and len(image.get('rgba', [])) == 4 and image['rgba'][3] == 255
+                     and all(abs(image['rgba'][index] - channel) <= 20 for index, channel in enumerate(color))
+                     and value.get('receivedBytes', 0) > 0 and value.get('receivedFrames', 0) > 0,
+                     'actual captured Home pixels differ')
+                need(value.get('direct') and all(pair.get('local') in ('host', 'srflx', 'prflx') and pair.get('remote') in ('host', 'srflx', 'prflx') for pair in value['direct'])
+                     and 0 < value.get('maxMessage', 0) <= 16384
+                     and any(row.get('state') == 'open' and row.get('ordered') is True and row.get('maxRetransmits') is None
+                             and row.get('maxPacketLifeTime') is None for row in value.get('channels', [])), 'genuine direct reliable Port channel absent')
+            need(frames['initial']['sentBytes'] == 0 and frames['changed']['receivedFrames'] > frames['initial']['receivedFrames']
+                 and (frames['changed']['peer']['width'] > 640 or frames['changed']['peer']['height'] > 960),
+                 'fresh larger capture/independent sharing not observed')
+            for name in ('capture', 'peerCapture'):
+                value = frames.get(name, {})
+                samples = [row for row in value.get('samples', []) if row.get('ready') is True]
+                need(value.get('profile') == profile and 1 <= len(samples) <= 60, 'measured native capture samples absent')
+                for sample in samples:
+                    need(all(type(sample.get(key)) in (int, float) and sample[key] >= 0 for key in ('captureMs', 'resizeMs', 'encodeMs', 'totalMs'))
+                         and 1 <= sample.get('encodePasses', 0) <= 3 and 32768 <= sample.get('budgetBytes', 0) <= 786432
+                         and 0 < sample.get('encodedBytes', 0) <= sample['budgetBytes'] and 0 < sample.get('width', 0) <= 1920
+                         and 0 < sample.get('height', 0) <= 1920 and 1 <= sample.get('panes', 0) <= 12,
+                         'capture exceeded negotiated bytes/geometry or lacks actual timings')
+            viewer = checks.get('viewer', {})
+            need(viewer.get('actualCGEvent') is True and viewer.get('bothGrantsRevoked') is True
+                 and viewer.get('before') == viewer.get('restored') and viewer.get('before', {}).get('fullscreen') is False
+                 and viewer.get('expanded', {}).get('fullscreen') is True and viewer['before'].get('visible') is True
+                 and viewer.get('iconBefore', {}).get('pressed') == 'false' and viewer.get('iconExpanded', {}).get('pressed') == 'true'
+                 and viewer['iconBefore'].get('path') and viewer['iconBefore']['path'] != viewer['iconExpanded'].get('path'),
+                 'Port actual fullscreen/restore did not preserve its frame')
+            views = viewer.get('views', [])
+            need([value.get('selection') for value in views] == ['local', 'peer', 'both'], 'Port My/Theirs/Both controls missing')
+            for value in views:
+                need(value.get('otherControls') == 0 and value.get('connected') == 'true'
+                     and [row.get('kind') for row in value.get('figures', []) if row.get('visible') is True]
+                     == (['local', 'peer'] if value['selection'] == 'both' else [value['selection']])
+                     and value.get('toolbar', {}).get('y', -1) + value.get('toolbar', {}).get('height', -1) == value.get('viewport', {}).get('height'),
+                     'Port viewer geometry/control surface differs')
+            flash = checks.get('flash', {})
+            need(flash.get('codesEqual') is True and flash.get('codeLength', 0) >= 6 and flash.get('actualDirectRtc') is True
+                 and flash.get('sourceBytes') == history['size'] and flash.get('sourceSha256') == history['sha256']
+                 and flash.get('completedReceiptFolder') is True and flash.get('nativeFolderResult') == '', 'Flash completion/folder result missing')
+            need(flash.get('sender', {}).get('sentBytes', 0) >= history['size'] and flash.get('receiver', {}).get('receivedBytes', 0) >= history['size']
+                 and flash['sender'].get('complete') is True and flash['receiver'].get('complete') is True
+                 and flash['receiver'].get('direct') and 0 < flash['sender'].get('maxMessage', 0) <= 16384
+                 and 0 < flash['receiver'].get('maxMessage', 0) <= 16384, 'Flash bytes did not complete through RTC')
+            required.update({('main', '#port-button'): 1, ('main', '#flash-button'): 2,
+                             ('port', '#code-fallback>summary'): 1, ('port', '#id-code-create'): 1,
+                             ('port', '#confirm-code'): 1, ('port', '#home-accept'): 1, ('port', '#port-share'): 1,
+                             ('port', '[data-port-select="local"]'): 1, ('port', '[data-port-select="peer"]'): 1,
+                             ('port', '[data-port-select="both"]'): 1, ('port', '#port-fullscreen'): 2, ('port', '#port-end'): 1,
+                             ('peer', '#code-fallback>summary'): 2, ('peer', '#id-code-join'): 1, ('peer', '#id-code-create'): 1,
+                             ('peer', '#confirm-code'): 2, ('peer', '#home-accept'): 1, ('peer', '#port-share'): 1,
+                             ('peer', '#choose-folder'): 1, ('peer', '#approve-host'): 1,
+                             ('files', '#code-fallback>summary'): 1, ('files', '#id-code-join'): 1, ('files', '#confirm-code'): 1,
+                             ('files', '#approve-receiver'): 1, ('files', '#open-received-folder'): 1})
+        else:
+            need(checks.get('actualProcessRestart') is True, 'Downloads were not checked after process restart')
+        inputs = report.get('nativeInputs', [])
+        need(Counter((row.get('surface'), row.get('selector')) for row in inputs) == required,
+             'new connection native actions differ from required visible controls')
+        for row in inputs:
+            need(row.get('source') == 'CGEvent' and row.get('pid') == process['pid'] and row.get('posted') is True
+                 and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True
+                         and event.get('selector') == row.get('selector') for event in row.get('events', [])), 'connection native input was not trusted/observed')
+        images = report.get('captures', [])
+        expected = {mode + '-flash-downloads.png'} | ({'write-port-fullscreen.png'} if mode == 'write' else set())
+        need(len(images) == len(expected) and {image.get('name') for image in images} == expected, 'Port/Downloads native captures absent')
+        for image in images:
+            need(image.get('source') == 'installed owned WebContents.capturePage' and 300 <= image.get('width', 0) <= 8192
+                 and 300 <= image.get('height', 0) <= 8192 and identity(output / image['name']) == {key: image[key] for key in ('name', 'size', 'sha256')},
+                 'owned connection screenshot bytes differ')
+            validate_png((output / image['name']).read_bytes(), image['width'], image['height'], minimum_bytes=1000)
+    need({**reports['read']['checks']['history'], 'afterRelaunch': False} == reports['write']['checks']['history']
+         and reports['write']['pid'] != reports['read']['pid'], 'verified received file/history changed across real process restart')
+    need(len({summary['processes'][key]['pid'] for key in ('write', 'read', 'connectionsWrite', 'connectionsRead')}) == 4,
+         'installed UI/connection checks did not use distinct actual processes')
 
 def verify(output, package=None, source_tree=None, expected=None):
     output = Path(output).resolve()
@@ -205,15 +368,15 @@ def verify(output, package=None, source_tree=None, expected=None):
     package_proof = read(output / 'package-inspection.json')
     need(package_proof.get('pass') is True and package_proof.get('retiredPhoneRuntimeAbsent') is True
          and package_proof.get('flashAndProfilesPresent') is True
-         and package_proof.get('desktopPortRuntimeAbsent') is True and package_proof.get('bonjourTvAbsent') is True, 'runtime retirement inspection failed')
+         and package_proof.get('retiredDesktopPortRuntimeAbsent') is True and package_proof.get('isolatedHomePortPresent') is True
+         and package_proof.get('bonjourTvAbsent') is True, 'runtime retirement/Home Port inspection failed')
     files = package_proof.get('files')
     need(type(files) is list and 1 <= len(files) <= 100000 and all(type(name) is str for name in files), 'invalid installed file inventory')
-    forbidden = re.compile(r'^/(?:mouse-(?:port|tv)[^/]*|mouse/(?:port|tv)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
-    need(not any(forbidden.search(name) for name in files) and '/mouse-flash.cjs' in files and '/mouse-desktops.cjs' in files,
+    need(not any(retired_runtime(name) for name in files) and HOME_PORT_FILES.issubset(files) and '/mouse-flash.cjs' in files and '/mouse-desktops.cjs' in files,
          'installed runtime inventory differs')
     need(package_proof['installedAsar']['sha256'] == summary['installed']['asarSha256'], 'installed ASAR is not bound')
     need(package_proof['sourceFileHashes'] == {name.removeprefix('desktop/'): value for name, value in summary['sourceFileHashes'].items()
-         if name.startswith('desktop/') and name not in ('desktop/mouse659-build.cjs', 'desktop/package-lock.json')}, 'installed code differs from reviewed source')
+         if name.startswith('desktop/') and name not in ('desktop/mouse659-build.cjs', 'desktop/package-lock.json', 'desktop/mouse-native-menu.mm')}, 'installed code differs from reviewed source')
     reports = {}
     for mode in ('write', 'read'):
         report, process = read(output / ('installed-' + mode + '.json')), summary['processes'][mode]
@@ -234,9 +397,9 @@ def verify(output, package=None, source_tree=None, expected=None):
              and checks['legacyPaneReconciled'].get('customMarkerPreserved') is True, 'profile migration check absent')
         need(checks.get('profilePersistence', {}).get('cookie') is True and checks['profilePersistence'].get('localStorage') is True
              and checks['profilePersistence'].get('afterRelaunch') == (mode == 'read'), 'profile state did not persist')
-        removed = checks.get('portRemoved', {})
-        need(all(removed.get(key) is True for key in ('controlsAbsent', 'preloadApiAbsent', 'assetsAbsent',
-             'menuAbsent', 'retiredActionInert', 'retainedBrowserControls', 'flashAndHomeShareApi')), 'Port removal/retained controls not observed')
+        removed = checks.get('homePortEntry', {})
+        need(all(removed.get(key) is True for key in ('retiredControlsAbsent', 'retiredPreloadApiAbsent', 'retiredAssetsAbsent',
+             'tvMenuAbsent', 'homePortEntryAvailable', 'retainedBrowserControls', 'flashAndHomeShareApi')), 'Home Port/retained controls not observed')
         navigation = checks.get('retainedNavigation', {})
         need(all(navigation.get(key) is True for key in ('actualCGEvent', 'lightAndDarkTheme', 'reloadedOwnedPage')),
              'retained native browser actions not observed')
@@ -246,6 +409,11 @@ def verify(output, package=None, source_tree=None, expected=None):
             icons = controls.get(key, {})
             need(icons.get('expand', {}).get('state') == 'expand' and icons.get('restore', {}).get('state') == 'restore'
                  and icons['expand'].get('path') and icons['restore'].get('path') and icons['expand']['path'] != icons['restore']['path'], 'fullscreen icons do not visibly change state')
+            frame = icons.get('frameBefore', {})
+            need(frame and frame == icons.get('frameRestored') and frame.get('fullscreen') is False
+                 and frame.get('visible') is True and frame.get('bounds', {}).get('width', 0) >= 800
+                 and frame.get('bounds', {}).get('height', 0) >= 600 and frame.get('contentBounds'),
+                 'fullscreen did not restore the exact visible native window frame')
         bars = checks.get('chromeBars', [])
         need([bar.get('theme') for bar in bars] == ['dark', 'light'], 'Mac chrome was not checked in both themes')
         for bar in bars:
@@ -264,11 +432,83 @@ def verify(output, package=None, source_tree=None, expected=None):
                 need(before.get('visible') is True and before.get('page', {}).get('scrollY') == 160
                      and before['page'].get('token') and before['page'].get('marker') == checks['profilePersistence']['marker']
                      and before['page'].get('width', 0) > 0 and before['page'].get('height', 0) > 0, 'quick panel page identity/viewport/scroll proof missing')
+        def material_case(case, top, bottom):
+            state, native = case.get('state', {}), case.get('native', {})
+            flags = {'top': top, 'bottom': bottom}
+            need(state.get('theme') == 'dark' and state.get('colorScheme') == 'dark'
+                 and state.get('requested') == flags and state.get('effective') == flags
+                 and all(type(value) is bool for key in ('requested', 'effective') for value in state.get(key, {}).values())
+                 and state.get('reducedTransparency') is False
+                 and state.get('material') == ('under-window' if top or bottom else None), 'Glass request/effective material differs')
+            need(case.get('dataset') == {'nativeGlass': str(top or bottom).lower(), 'glassTop': str(top).lower(), 'glassBottom': str(bottom).lower()}, 'Glass renderer/native state differs')
+            need(native.get('attached') is True and native.get('pid') == process['pid']
+                 and type(native.get('windowNumber')) is int and native['windowNumber'] > 0
+                 and native.get('truncated') is False and native.get('reducedTransparency') is False,
+                 'Actual own-window Glass inspection missing')
+            views = [view for view in native.get('views', []) if view.get('underWindow') is True]
+            need(len(views) == (1 if top or bottom else 0), 'NSVisualEffectView was not created or removed')
+            if views:
+                view = views[0]
+                need(view.get('behindWindow') is True and view.get('followsWindow') is True
+                     and view.get('inMouseWindow') is True and view.get('hidden') is False
+                     and view.get('alpha') == 1 and view.get('width', 0) >= 800 and view.get('height', 0) >= 600,
+                     'Actual NSVisualEffectView material/blending/visibility differs')
+            if top and bottom:
+                need(case.get('choice') == 'glass', 'Third theme choice is not reflected in the UI')
+            tabs = case.get('tabs', [])
+            need(type(tabs) is list and len(tabs) >= 1, 'visible top-tab Glass receipt absent')
+            if top:
+                need(all(type(tab.get('alpha')) in (int, float) and 0 < tab['alpha'] < 1
+                         and tab.get('image') == 'none' and tab.get('opacity') == 1 for tab in tabs),
+                     'visible top tabs are opaque or dim their text instead of exposing Glass')
+            return native['windowNumber']
+        startup = checks.get('glassStartup', {})
+        need(startup.get('afterRelaunch') is (mode == 'read') and startup.get('unchangedPage') is True,
+             'Glass settings were not checked across the actual restart')
+        material_case(startup.get('initial', {}), mode == 'read', mode == 'read')
+        glass = checks.get('glass', {})
+        need(all(glass.get(key) is True for key in ('actualCGEvent', 'nativeMaterialObserved', 'colorsPreserved'))
+             and isinstance(glass.get('colorsBefore'), dict) and glass['colorsBefore'] == glass.get('colorsAfter')
+             and glass.get('before') == glass.get('after') and glass.get('before', {}).get('visible') is True
+             and glass['before'].get('page', {}).get('scrollY') == 160
+             and glass['before']['page'].get('token') and glass['before']['page'].get('marker') == checks['profilePersistence']['marker'],
+             'Glass changed the chosen colors or live page geometry/state')
+        cases = glass.get('cases', [])
+        expected_cases = [('both', True, True), ('bottom', False, True), ('opaque', False, False),
+                          ('top', True, False), ('both-restored', True, True)]
+        need([case.get('name') for case in cases] == [row[0] for row in expected_cases], 'Independent Glass scenarios differ')
+        window_numbers = [material_case(case, top, bottom) for case, (_, top, bottom) in zip(cases, expected_cases)]
+        window_numbers.append(material_case(glass.get('final', {}), True, True))
+        need(len(set(window_numbers)) == 1, 'Glass replaced the native window')
+        drawer = glass.get('roomDrawer', {})
+        masks = drawer.get('masks', [])
+        need(drawer.get('heldNative') is True and drawer.get('material') == 'glass'
+             and {'workspace', 'mouse-dock-scrim'} <= {mask.get('id') for mask in masks}
+             and all(mask.get('mask') and mask['mask'] != 'none' for mask in masks)
+             and drawer.get('drawer', {}).get('width', 0) > 0 and drawer.get('footer', {}).get('width', 0) > 0,
+             'Room drawer did not expose the actual shared native Glass backdrop')
+        material_images = report.get('materialScreenshots', [])
+        need(len(material_images) == 1 and glass.get('screenshot') == material_images[0], 'Actual own-window Glass capture missing')
+        image = material_images[0]
+        need(image.get('name') == mode + '-glass-native.png' and image.get('source') == 'macOS screencapture of owned NSWindow'
+             and image.get('pid') == process['pid'] and image.get('windowNumber') == window_numbers[0]
+             and cases[0]['native'].get('captureAlreadyAllowed') is True,
+             'Glass capture was not confined to the authorized owned window')
+        need(identity(output / image['name']) == {key: image[key] for key in ('name', 'size', 'sha256')}
+             and 800 <= image['width'] <= 8192 and 600 <= image['height'] <= 8192, 'Native Glass capture bytes/dimensions differ')
+        validate_png((output / image['name']).read_bytes(), image['width'], image['height'])
         need(report.get('nativeInputs'), 'native UI input evidence absent')
-        required_selectors = Counter({'#theme-button': 2, '.pane.active [data-pane-action="reload"]': 1,
-                                      '#temperature-button': 2, '#global-zoom-button': 2, '#input-language-more': 2,
-                                      '.pane.active .page-slot': 6, '[data-window="zoom"]': 2,
+        required_selectors = Counter({'[data-tone-theme="light"]': 1, '[data-tone-theme="dark"]': 1, '.pane.active [data-pane-action="reload"]': 1,
+                                      '#temperature-button': 4, '#global-zoom-button': 2, '#input-language-more': 2,
+                                      '.pane.active .page-slot': 8, '[data-window="zoom"]': 2,
                                       '.pane.active [data-pane-action="fullscreen"]': 2})
+        required_selectors.update({'#temperature-button': 1, '.pane.active .page-slot': 1,
+                                   '[data-tone-theme="glass"]': 1, '#settings-button': 1,
+                                   '.settings-nav-item[data-settings-page="surfaces"]': 1,
+                                   '#surface-top-glass': 2, '#surface-bottom-glass': 2, '#settings-dialog .settings-close': 1,
+                                   '#desktops-button': 1, '#desks-close': 1})
+        if mode == 'read':
+            required_selectors.update({'#temperature-button': 1, '[data-tone-theme="dark"]': 1, '.pane.active .page-slot': 1})
         need(Counter(row.get('selector') for row in report['nativeInputs']) == required_selectors, 'required native controls were not exercised exactly once per scenario')
         for event in report['nativeInputs']:
             need(event.get('source') == 'CGEvent' and event.get('pid') == process['pid'] and event.get('posted') is True
@@ -301,7 +541,43 @@ def verify(output, package=None, source_tree=None, expected=None):
          and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in row.get('events', []))
          for row in welcome['nativeInputs']), 'native welcome click evidence absent')
     need(read(output / 'display-preflight.json').get('ok') is True, 'native display preflight failed')
+    verify_connections(output, summary, binding, execution)
     return summary
+
+def start_connection_fixture(tree, root, env, output):
+    descriptor = root / 'connection-fixture.json'
+    source = r"""'use strict';
+const fs=require('node:fs/promises'),path=require('node:path');
+const root=process.argv[1],file=process.argv[2];let broker,stun;
+async function stop(){await broker?.close();await stun?.close();}
+(async()=>{broker=require(path.join(root,'tools/mouse-flash-broker.cjs')).createFlashBroker();
+const origin=await broker.listen();stun=await require(path.join(root,'tools/mouse-flash-stun-fixture.cjs')).startStunFixture();
+await fs.writeFile(file+'.pending',JSON.stringify({schema:1,fixtureOnly:true,pid:process.pid,broker:origin,stun:stun.url}),{flag:'wx',mode:0o600});await fs.rename(file+'.pending',file);
+})().catch(error=>{console.error(error.message);stop().finally(()=>process.exit(1));});
+for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>stop().then(()=>process.exit(0)));
+"""
+    with (output / 'connection-fixture.log').open('w', encoding='utf-8') as stream:
+        child = subprocess.Popen(['node', '-e', source, str(tree), str(descriptor)], cwd=tree, env=env,
+                                 stdout=stream, stderr=subprocess.STDOUT)
+    try:
+        deadline = time.monotonic() + 10
+        while not descriptor.exists() and child.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.05)
+        value = read(descriptor)
+        need(value.get('schema') == 1 and value.get('fixtureOnly') is True and value.get('pid') == child.pid
+             and re.fullmatch(r'http://127\.0\.0\.1:[1-9][0-9]{0,4}', value.get('broker', ''))
+             and re.fullmatch(r'stun:127\.0\.0\.1:[1-9][0-9]{0,4}', value.get('stun', ''))
+             and child.poll() is None, 'owned loopback connection fixture did not start')
+        write(output / 'connection-fixture.json', value)
+        return child, value
+    except Exception:
+        child.terminate()
+        try:
+            child.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait(timeout=5)
+        raise
 
 def run(args):
     need(sys.platform == 'darwin' and platform.machine() == 'arm64' and os.environ.get('CI') == 'true', 'real arm64 macOS CI required')
@@ -321,6 +597,7 @@ def run(args):
            and key not in ('NODE_OPTIONS', 'ELECTRON_RUN_AS_NODE', 'APPIMAGE', 'APPDIR')}
     fixture_server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
     threading.Thread(target=fixture_server.serve_forever, daemon=True).start()
+    connection_child = None
     summary = {'schema': 1, 'status': 'FAILED', 'version': VERSION, 'platform': 'darwin', 'arch': 'arm64',
                'actualInstalled': True, 'physicalTVVerified': False, 'actual58Upgrade': False,
                'source': binding, 'execution': execution, 'package': identity(package), 'sourceFileHashes': fingerprints(tree), 'processes': {}}
@@ -335,13 +612,20 @@ def run(args):
         url, marker = f'http://127.0.0.1:{fixture_server.server_port}/owned-profile', uuid.uuid4().hex
         fixture = seed(profile, url, marker)
         config = {'schema': 1, 'fixtureOnly': True, 'profile': str(profile), 'output': str(output), 'source': binding,
-                  'execution': execution, 'package': summary['package'], 'url': url, 'marker': marker, **fixture}
+                  'execution': execution, 'package': summary['package'], 'url': url, 'marker': marker,
+                  'downloads': str(root / 'Received'), 'peerUrl': f'http://127.0.0.1:{fixture_server.server_port}/owned-port-peer', **fixture}
         config_file = root / 'native-fixture.json'
         write(config_file, config)
         env.update({'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile), 'MOUSE_659_NATIVE_CONFIG': str(config_file)})
         for mode, flag in [('write', '--mouse-659-tv-smoke'), ('read', '--mouse-659-tv-read')]:
             summary['processes'][mode] = command([executable, flag], output, env, output, 'installed-' + mode, 160,
                 'MOUSE_659_TV_NATIVE_' + mode.upper() + '_PASS')
+        connection_child, connection = start_connection_fixture(tree, root, env, output)
+        env.update({'MOUSE_FLASH_BROKER': connection['broker'], 'MOUSE_FLASH_STUN': connection['stun']})
+        for mode, flag, timeout in [('write', '--mouse-659-connections-smoke', 180), ('read', '--mouse-659-connections-read', 60)]:
+            need(connection_child.poll() is None, 'owned connection fixture exited')
+            summary['processes']['connections' + mode.title()] = command([executable, flag], output, env, output, 'connections-' + mode, timeout,
+                'MOUSE_659_CONNECTIONS_' + mode.upper() + '_PASS')
         receipt = profile / 'mouse-659-welcome-receipt.json'
         need(receipt.is_file(), 'fresh profile did not cross the actual native welcome UI')
         shutil.copyfile(receipt, output / receipt.name)
@@ -358,6 +642,13 @@ def run(args):
         write(output / 'summary.json', summary)
         raise
     finally:
+        if connection_child and connection_child.poll() is None:
+            connection_child.terminate()
+            try:
+                connection_child.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                connection_child.kill()
+                connection_child.wait(timeout=5)
         fixture_server.shutdown()
         fixture_server.server_close()
         shutil.rmtree(root, ignore_errors=True)

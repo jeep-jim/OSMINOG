@@ -12,9 +12,10 @@ const TOKEN=/^[A-Za-z0-9_-]{43}$/;
 const MAX_RESPONSE=3*1024*1024;
 function failure(code,message,status){const error=Error(message);error.code=code;if(status)error.status=status;return error;}
 const messages={AUTH_FAILED:'Неверный Mouse ID, пароль или код восстановления.',AUTH_REQUIRED:'Войдите в Mouse ID.',SESSION_EXPIRED:'Войдите в Mouse ID ещё раз.',DEVICE_REVOKED:'Это устройство отключено от Mouse ID.',PASSWORD_WEAK:'Нужен пароль от 15 до 128 символов. Выберите менее распространённый пароль.',PASSWORD_POLICY:'Нужен пароль от 15 до 128 символов.',PASSWORD_TOO_COMMON:'Этот пароль слишком распространён. Выберите длинную личную фразу.',INVALID_PASSWORD:'Нужен пароль от 15 до 128 символов.',RECOVERY_FAILED:'Проверьте Mouse ID и код восстановления.',RATE_LIMITED:'Слишком много попыток. Подождите и повторите вход.',SERVICE_BUSY:'Сервис занят. Повторите через минуту.',AUTH_BUSY:'Сервис входа занят. Повторите через минуту.',ACCOUNT_CAPACITY:'Сервис Mouse ID временно достиг лимита хранения. Локальные данные сохранены.',DEVICE_LIMIT:'Достигнут лимит устройств. Отключите ненужное устройство в Mouse ID.',REGISTRATION_RETRY:'Регистрация уже обрабатывается. Повторите с теми же данными.',AVATAR_INVALID:'Не удалось принять фото. Выберите его заново в настройках.',AVATAR_MISMATCH:'Фото изменилось во время регистрации. Повторите попытку.',OWNER_UNAVAILABLE:'Mouse ID 1 уже активирован. Используйте вход.',OWNER_PROOF_REQUIRED:'Проверьте код активации владельца.'};
+Object.assign(messages,{ID_REQUESTS_CODE_ONLY:'После отказов подключение по Mouse ID временно приостановлено. Используйте код приглашения.',CONNECTION_REQUEST_EXPIRED:'Запрос подключения истёк. Создайте новый.',CONNECTION_REQUEST_CONFLICT:'По запросу подключения уже принято другое решение.'});
 function nativeJSON({origin,pathname,method,body,bearer,signal,allowLoopback=false,timeout=12000}){
  const url=new URL(pathname,origin),base=new URL(origin);
- if(url.origin!==base.origin||url.username||url.password||url.hash||url.search||!/^\/v1\/accounts\/[a-z0-9/-]+$/i.test(url.pathname))throw failure('ACCOUNT_ORIGIN','Недопустимый адрес сервиса Mouse ID.');
+ if(url.origin!==base.origin||url.username||url.password||url.hash||url.search||!/^\/v1\/accounts\/[a-z0-9/-]+$/i.test(url.pathname)&&!/^\/v1\/accounts\/connections\/requests\/[A-Za-z0-9_-]{43}(?:\/(?:decision|cancel))?$/.test(url.pathname))throw failure('ACCOUNT_ORIGIN','Недопустимый адрес сервиса Mouse ID.');
  const local=allowLoopback&&['127.0.0.1','[::1]','localhost'].includes(url.hostname);
  if(url.protocol!=='https:'&&!(local&&url.protocol==='http:'))throw failure('ACCOUNT_HTTPS','Для Mouse ID нужен HTTPS.');
  const bytes=body===undefined?null:Buffer.from(JSON.stringify(body));if(bytes?.length>MAX_RESPONSE)throw failure('ACCOUNT_SIZE','Данные Mouse ID слишком велики.');
@@ -256,7 +257,7 @@ class MouseAccountClient{
   // A document-save/final-sync gate can take seconds. Invalidate older auth
   // responses before entering it so they cannot activate/relaunch a profile
   // while logout is pending. A cancelled gate keeps the current credentials.
-  this.epoch++;this.logoutSerial++;for(const c of this.requests)c.abort();
+  this.epoch++;this.logoutSerial++;this.invalidateConnections();this.connectionPresence=null;for(const c of this.requests)c.abort();
   if(await this.beforeLogout()===false)throw failure('ACCOUNT_CANCELLED','Выход отменён.');
   const token=this.tokens?.accessToken,id=this.record?.account?.id,removeKeychain=this.touchIdEnabled||this.record?.storage==='keychain';
   // Keep authentication intact if neither durable intent nor durable deletion
@@ -285,10 +286,33 @@ class MouseAccountClient{
   if(storageFailure)throw failure('ACCOUNT_STORAGE','Не удалось удалить локальную запись входа. Перезапустите Mouse после проверки доступа к профилю.');return this.state();
  }
  async devices(id){accountId(id);return this.request('GET','/flash/devices/'+id);}
- async presence(){return this.request('PUT','/flash/presence',{});}
+ connectionScope(){return[this.epoch,this.logoutSerial,this.phase,this.record?.account?.id||0,this.record?.certificate?.claims?.deviceId||''].join(':');}
+ invalidateConnections(){this.connectionRevision=(this.connectionRevision||0)+1;this.connectionRead=null;}
+ async presence(value={}){
+  if(!this.canUse())throw failure('ACCOUNT_PRIVATE','Mouse ID недоступен в этом режиме.');
+  const scope=this.connectionScope(),key=scope+':'+JSON.stringify(value),previous=this.connectionPresence;
+  if(previous?.key===key&&(previous.pending||this.now()-previous.at<30000))return clone(await previous.promise);
+  const state={key,pending:true,at:this.now()},promise=this.request('PUT','/flash/presence',value).then(result=>{if(scope!==this.connectionScope())throw failure('ACCOUNT_CANCELLED','Действие отменено.');state.pending=false;state.at=this.now();return result;}).catch(error=>{if(this.connectionPresence===state)this.connectionPresence=null;throw error;});
+  state.promise=promise;this.connectionPresence=state;return clone(await promise);
+ }
  async sendInvitation(value){return this.request('POST','/flash/invitations',value);}
  async invitations(){return this.request('GET','/flash/invitations');}
- dispose(){this.epoch++;for(const c of this.requests)c.abort();this.tokens=null;this.recoveryKey=null;}
+ async createConnectionRequest(value){this.invalidateConnections();try{return await this.request('POST','/connections/requests',value);}finally{this.invalidateConnections();}}
+ async connectionRequests(){
+  if(!this.canUse())throw failure('ACCOUNT_PRIVATE','Mouse ID недоступен в этом режиме.');
+  const scope=this.connectionScope(),revision=this.connectionRevision||0,previous=this.connectionRead;
+  if(previous?.scope===scope&&previous.revision===revision&&(previous.pending||this.now()-previous.at<2000))return clone(await previous.promise);
+  const state={scope,revision,pending:true,at:this.now()},promise=this.request('GET','/connections/requests').then(async value=>{
+   if(scope!==this.connectionScope())throw failure('ACCOUNT_CANCELLED','Действие отменено.');
+   if(revision!==(this.connectionRevision||0))return this.connectionRequests();
+   state.pending=false;state.at=this.now();return value;
+  }).catch(error=>{if(this.connectionRead===state)this.connectionRead=null;throw error;});
+  state.promise=promise;this.connectionRead=state;return clone(await promise);
+ }
+ async connectionRequest(id){if(!/^[A-Za-z0-9_-]{43}$/.test(id))throw failure('ACCOUNT_REQUEST','Некорректное подключение.');return this.request('GET','/connections/requests/'+id);}
+ async decideConnectionRequest(id,value){if(!/^[A-Za-z0-9_-]{43}$/.test(id))throw failure('ACCOUNT_REQUEST','Некорректное подключение.');this.invalidateConnections();try{return await this.request('POST','/connections/requests/'+id+'/decision',value);}finally{this.invalidateConnections();}}
+ async cancelConnectionRequest(id){if(!/^[A-Za-z0-9_-]{43}$/.test(id))throw failure('ACCOUNT_REQUEST','Некорректное подключение.');this.invalidateConnections();try{return await this.request('POST','/connections/requests/'+id+'/cancel',{});}finally{this.invalidateConnections();}}
+ dispose(){this.epoch++;this.invalidateConnections();this.connectionPresence=null;for(const c of this.requests)c.abort();this.tokens=null;this.recoveryKey=null;}
 }
 function clone(value){return structuredClone(value);}
 function networkFailure(error){return !!error&&(['ACCOUNT_NETWORK','ACCOUNT_TIMEOUT','SERVICE_BUSY','AUTH_BUSY','RATE_LIMITED'].includes(error.code)||error.status>=500);}

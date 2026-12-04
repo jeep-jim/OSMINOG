@@ -17,6 +17,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import black.mouse.home.flash.HomeShareProvider
+import black.mouse.home.flash.HomeShareProfile
 import black.mouse.home.flash.FlashImageResource
 import black.mouse.home.engine.HomeGeckoView
 import kotlinx.coroutines.CoroutineStart
@@ -105,6 +106,25 @@ class HomeShareNativeTest {
             .put("hiddenWindowExcluded", true).put("peerOverlayExcluded", true)
             .put("width", selected.getInt("width")).put("height", selected.getInt("height"))
             .put("maxFrameBytes", 131072).toString())
+
+        assertTrue("A legacy grant must never accept a negotiated-frame budget",
+            runCatching { runBlocking { HomeShareProvider.frame(profile, grant, 32768) } }.isFailure)
+        val fastGrant = onMain { HomeShareProvider.start(profile, HomeShareProfile.LATEST).getString("grantId") }
+        assertTrue(frame(grant).getBoolean("stopped"))
+        val started = SystemClock.elapsedRealtime()
+        val fast = readyFrame(fastGrant, 32768)
+        val elapsed = SystemClock.elapsedRealtime() - started
+        assertSolidPage(fast, RED, HomeShareProfile.LATEST, 32768)
+        val fastBytes = Base64.decode(fast.getJSONArray("images").getJSONObject(0).getString("data"), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING).size
+        device.sleep()
+        assertFalse("Negotiated capture still pauses when the real phone display is off", frame(fastGrant).getBoolean("ready"))
+        device.wakeUp(); device.pressMenu(); bringHomeForward(); waitPage("red")
+        assertSolidPage(readyFrame(fastGrant, 32768), RED, HomeShareProfile.LATEST, 32768)
+        File(evidence, "home-share-native-performance.json").writeText(JSONObject().put("fixture", true).put("providerOnly", true)
+            .put("physicalPhone", false).put("profile", HomeShareProfile.LATEST.json()).put("budgetBytes", 32768)
+            .put("width", fast.getInt("width")).put("height", fast.getInt("height")).put("bytes", fastBytes)
+            .put("captureObservedMs", elapsed).put("realGeckoPixels", true).put("legacyBudgetRejected", true)
+            .put("displayOffCapturePaused", true).toString())
     }
 
     @Test fun panelFocusPrivateAndRevocationBlockCapture() {
@@ -231,6 +251,19 @@ class HomeShareNativeTest {
         reject(copy().apply { getJSONArray("images").getJSONObject(0).put("data", "not-a-jpeg") })
         reject(copy().apply { getJSONArray("images").getJSONObject(0).put("data", "A".repeat(174764)) })
 
+        val large = encodedFrame(GREEN, 900, 1200)
+        reject(large)
+        assertTrue(runBlocking { HomeShareProvider.preview(grantedProfile, large, HomeShareProfile.LATEST) }.getBoolean("ok"))
+        onMain { assertEquals(900, requireNotNull(HomeShareProvider.previewFor(grantedProfile)).width) }
+        val largeJpeg = Base64.decode(large.getJSONArray("images").getJSONObject(0).getString("data"), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        val largeUrl = "data:image/jpeg;base64," + Base64.encodeToString(largeJpeg, Base64.NO_WRAP)
+        assertEquals(403, FlashImageResource.response(largeUrl, "GET", false).statusCode)
+        val allowedLarge = FlashImageResource.response(largeUrl, "GET", false, HomeShareProfile.LATEST)
+        assertEquals(200, allowedLarge.statusCode); assertArrayEquals(largeJpeg, allowedLarge.data.use { it.readBytes() })
+        val tooManyPixels = JSONObject(large.toString()).put("images", JSONArray((0 until 3).map { large.getJSONArray("images").getJSONObject(0) }))
+        assertTrue("Negotiated overlays cannot exceed the exact bounded total decoded pixel area",
+            runCatching { runBlocking { HomeShareProvider.preview(grantedProfile, tooManyPixels, HomeShareProfile.LATEST) } }.isFailure)
+
         val cleared = runBlocking {
             withContext(Dispatchers.Main) {
                 val pending = async(start = CoroutineStart.UNDISPATCHED) { HomeShareProvider.preview(grantedProfile, valid) }
@@ -251,7 +284,8 @@ class HomeShareNativeTest {
             .put("fixture", true).put("providerOnly", true).put("rejectedInputs", refused)
             .put("actualJpegDecoded", true).put("lateDecodeRevoked", true)
             .put("explicitPauseClearsPreview", true).put("privatePreviewRefused", true)
-            .put("jpegSubresourceAllowed", true).put("jpegNavigationDenied", true).put("rejectedSubresources", subresourcesRejected).toString())
+            .put("jpegSubresourceAllowed", true).put("jpegNavigationDenied", true).put("rejectedSubresources", subresourcesRejected)
+            .put("negotiatedLargeJpegDecoded", true).put("legacyLargeJpegRefused", true).put("negotiatedPixelAreaBound", true).toString())
     }
 
     private fun start(): String {
@@ -260,10 +294,10 @@ class HomeShareNativeTest {
         return token
     }
     private fun frame(grant: String) = runBlocking { HomeShareProvider.frame(profile, grant) }
-    private fun readyFrame(grant: String): JSONObject {
+    private fun readyFrame(grant: String, budget: Int? = null): JSONObject {
         val deadline = SystemClock.elapsedRealtime() + 20000
         do {
-            val result = frame(grant)
+            val result = runBlocking { HomeShareProvider.frame(profile, grant, budget) }
             if (result.optBoolean("ready")) return result
             assertFalse("Consent must remain valid while waiting for visible pixels", result.optBoolean("stopped"))
             SystemClock.sleep(100)
@@ -357,14 +391,14 @@ class HomeShareNativeTest {
         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
             Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
     }
-    private fun assertSolidPage(frame: JSONObject, expected: Int) {
+    private fun assertSolidPage(frame: JSONObject, expected: Int, profile: HomeShareProfile = HomeShareProfile.LEGACY, budget: Int = profile.maxBytes) {
         assertTrue(frame.getBoolean("ready"))
-        assertTrue(frame.getInt("width") in 1..640); assertTrue(frame.getInt("height") in 1..960)
+        assertTrue(frame.getInt("width") in 1..profile.maxWidth); assertTrue(frame.getInt("height") in 1..profile.maxHeight)
         val tiles = frame.getJSONArray("images"); assertEquals(1, tiles.length())
         val tile = tiles.getJSONObject(0)
         assertEquals(0, tile.getInt("x")); assertEquals(0, tile.getInt("y"))
         val bytes = Base64.decode(tile.getString("data"), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
-        assertTrue(bytes.size in 12..131072)
+        assertTrue(bytes.size in 12..budget)
         val bitmap = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
         try {
             assertEquals(frame.getInt("width"), bitmap.width); assertEquals(frame.getInt("height"), bitmap.height)

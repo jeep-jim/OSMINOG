@@ -261,6 +261,32 @@ def check_instrumentation(path, expected):
     return text
 
 
+def export_unlock_diagnostics(phone, nonce, output):
+    """Export only bounded pre-entry geometry and SystemUI resource identifiers."""
+    name = "phone-unlock-pre-entry.json"
+    path = phone.private_path(phone.remote_dir(nonce) + "/" + name)
+    raw = phone.adb("exec-out", "run-as", phone.package, "cat", path, timeout=5, check=False)
+    assert 0 < len(raw) <= 64 * 1024, "Bounded unlock diagnostics required"
+    value = json.loads(raw)
+    flags = {"capturedBeforePinEntry", "screenOn", "keyguardLocked", "deviceLocked",
+             "secureConfigured", "activeWindowPresent", "truncated"}
+    assert set(value) == flags | {"schema", "requestState", "nodeLimit", "nodes"}
+    assert value["schema"] == "mouse659-cross-unlock-ui/v1" and value["capturedBeforePinEntry"] is True
+    assert value["requestState"] in ("not-requested", "requested", "error", "cancelled", "dismissed")
+    assert all(type(value[key]) is bool for key in flags) and value["nodeLimit"] == 128
+    assert type(value["nodes"]) is list and len(value["nodes"]) <= 128
+    for node in value["nodes"]:
+        assert type(node) is dict and set(node) == {"className", "resourceName", "bounds", "visible", "clickable", "enabled"}
+        assert node["className"] is None or (type(node["className"]) is str and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.$]{0,159}", node["className"]))
+        assert node["resourceName"] is None or (type(node["resourceName"]) is str and re.fullmatch(r"com\.android\.systemui:id/[A-Za-z_][A-Za-z0-9_]{0,99}", node["resourceName"]))
+        assert type(node["bounds"]) is list and len(node["bounds"]) == 4 and all(type(n) is int and -65536 <= n <= 65536 for n in node["bounds"])
+        assert all(type(node[key]) is bool for key in ("visible", "clickable", "enabled"))
+    # Re-serialize this strict allowlist. No raw hierarchy, text, descriptions,
+    # screenshot, private configuration or credential bytes are exported here.
+    (output / name).write_text(json.dumps(value, indent=2) + "\n")
+    return name
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phone-apks", required=True, type=Path)
@@ -338,6 +364,9 @@ def main():
             phone_off = wait_state(phone, nonce, {"screen-off"}, phone_process, 180)
             assert phone_off.get("proof", {}).get("phoneDisplayOff") is True and phone_off["proof"]["phonePowerInteractive"] is False
             assert phone_off["proof"].get("phoneKeyguardLocked") is True and phone_off["proof"].get("phoneSecureKeyguardConfigured") is True, "Actual secure phone lock required"
+            assert phone_off["proof"].get("phoneDeviceLocked") is True, "Actual authentication must be required"
+            receipt["phoneAtScreenOff"] = {key: phone_off["proof"][key] for key in
+                ("phoneDisplayOff", "phonePowerInteractive", "phoneKeyguardLocked", "phoneDeviceLocked", "phoneSecureKeyguardConfigured")}
             receipt["phonePowerReadback"] = wait_phone_asleep(phone, args.output, phone_process)
             receipt["phoneDisplayOffVerified"] = True
             put_private(tv, tv.remote_dir(nonce) + "/phone-off.marker", nonce, temporary)
@@ -375,6 +404,10 @@ def main():
                     try: process.wait(timeout=5)
                     except subprocess.TimeoutExpired: process.kill()
             for stream in streams: stream.close()
+            try:
+                receipt["unlockUiDiagnostic"] = export_unlock_diagnostics(phone, nonce, args.output)
+            except (AssertionError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired, OSError):
+                receipt["unlockUiDiagnostic"] = "unavailable-or-rejected"
             for device in (phone, tv):
                 try:
                     device.adb("shell", "am", "force-stop", device.package, timeout=15, check=False)

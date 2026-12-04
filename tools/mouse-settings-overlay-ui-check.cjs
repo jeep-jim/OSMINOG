@@ -11,6 +11,10 @@ const fixture=base.replace("window.integration = {calls, layouts, streams, media
  // The retained status-bar indicator subscribes to onHomeShare on startup.
  // Mirror the native inactive state; no sharing session is started here.
  native.homeShare=async action=>{integration.calls.push({method:'homeShare',action});if(action!=='state')throw Error('Unexpected Home Share fixture action: '+action);return{active:false};};
+ native.theme=async(theme,flags={top:false,bottom:false})=>{integration.calls.push({method:'theme',theme,flags});return{theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?'under-window':null};};
+ native.onMaterial=()=>()=>{};
+ native.openPort=async()=>{integration.calls.push({method:'openPort'});return{opened:true};};
+ native.connectionInbox=async action=>{integration.calls.push({method:'connectionInbox',action});return{available:false,incoming:[],policy:null,error:''};};native.onConnectionRequests=()=>()=>{};
  const augment=value=>{if(value&&Array.isArray(value.tabs)){value.tabs=tabs;value.desktops.items[0].tabs=tabs;value.desktops.items[0].count=3;}return value;};native.version='6.0.59';native.init=async()=>{const value=await init();value.state=augment(value.state);value.preferences={...value.preferences,tree:MouseLayout.preset(2),slots:{p1:'owned-a',p2:'owned-b'},aiOpen:true,aiId:'owned-ai',aiSessions:{'https://chat.deepseek.com/':'owned-ai'}};return value;};native.browser=async(action,args)=>augment(await read(action,args));native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value});return true;};native.inputLanguage=async(action,args)=>{integration.calls.push({method:'inputLanguage',action,args});return{available:false,layouts:[],currentId:'',ok:true};};native.import=async()=>({available:true,items:[],total:0});native.onboarding=async()=>({locale:'en'});})();`;
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<script src="ai-icons.js">','<script src="owned-overlay-fixture.js"></script><script src="ai-icons.js">');
 function rectangles(){return{stage:document.querySelector('#stage').getBoundingClientRect().toJSON(),panes:[...document.querySelectorAll('.pane .page-slot')].map(e=>e.getBoundingClientRect().toJSON()),ai:document.querySelector('#ai-slot').getBoundingClientRect().toJSON()};}
@@ -195,8 +199,12 @@ async function barPresentation(page,theme){
  await page.keyboard.press('Tab');await page.locator('#theme-button').focus();
  const focus=await page.locator('#theme-button').evaluate(button=>({visible:button.matches(':focus-visible'),outline:getComputedStyle(button).outlineStyle,width:getComputedStyle(button).outlineWidth,background:getComputedStyle(button).backgroundColor}));
  assert.equal(focus.visible,true);assert.equal(focus.outline,'solid');assert.equal(focus.width,'2px');assert.equal(focus.background,'rgba(0, 0, 0, 0)');
+ const icons=await page.evaluate(()=>Object.fromEntries(['flash-button','port-button','history-button','temperature-button','theme-button','settings-button'].map(id=>{const button=document.getElementById(id),svg=button.querySelector('svg');return[id,{visible:button.getBoundingClientRect().width>0,name:svg.dataset.mingcute,fill:getComputedStyle(svg).fill,stroke:getComputedStyle(svg).stroke,path:svg.querySelector('path')?.getAttribute('d')}];})));
+ for(const [id,name]of Object.entries({'flash-button':'flash','port-button':'port','history-button':'history','temperature-button':'temperature','theme-button':'theme','settings-button':'settings'})){assert.equal(icons[id].visible,true);assert.equal(icons[id].name,name);assert.equal(icons[id].stroke,'none');assert.ok(icons[id].path);}
+ const reload=await page.locator('.pane.active [data-pane-action=reload]').evaluate(button=>({icons:button.querySelectorAll('svg[data-mingcute=reload]').length,animated:!!button.querySelector('svg.mouse-reload-glyph'),legacy:!!button.querySelector('span.mouse-reload-glyph')}));assert.deepEqual(reload,{icons:1,animated:true,legacy:false});
+ const beforePort=await page.evaluate(()=>integration.calls.filter(c=>c.method==='openPort').length);await page.locator('#port-button').click();assert.equal(await page.evaluate(()=>integration.calls.filter(c=>c.method==='openPort').length),beforePort+1);await page.mouse.move(5,200);
  await page.screenshot({path:path.join(output,'chrome-tools-'+theme+'.png'),scale:'css'});
- return{theme,geometry,idle,hovered,focus};
+ return{theme,geometry,idle,hovered,focus,icons,reload};
 }
 async function quickPanelComposition(page,theme){
  // Reproduce the owner's single-tab case using the actual classic view. The

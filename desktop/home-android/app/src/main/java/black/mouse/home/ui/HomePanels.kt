@@ -82,7 +82,7 @@ import org.mozilla.geckoview.GeckoSession
         if (!s.privateMode) {
             MenuAction(Icons.Outlined.History, s.text("История", "History"), "home_history") { open(HomePanel.HISTORY) }
             MenuAction(Icons.Outlined.Bolt, s.text("Флэш", "Flash"), "home_flash") { open(HomePanel.NONE); activity.openFlash() }
-            MenuAction(Icons.Outlined.Tv, s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_port") { open(HomePanel.NONE); activity.openPort() }
+            MenuAction(Icons.Outlined.Tv, s.text("Порт", "Port"), "home_port") { open(HomePanel.NONE); activity.openPort() }
             MenuAction(Icons.Outlined.Apps, s.text("Приложения", "Apps"), "home_apps") { open(HomePanel.APPS) }
             MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
         }
@@ -243,8 +243,9 @@ import org.mozilla.geckoview.GeckoSession
 
 @Composable internal fun DownloadsPanel(activity: MainActivity) {
     val s = activity.home
-    val visible = activity.downloads.filter { it.profileKey == s.profileKey && it.privateMode == s.privateMode && (!it.privateMode || it.privateSessionId == activity.controller.privateSessionId) }
-    if (visible.isEmpty()) Text(s.text("Скачанные файлы появятся здесь во время работы. Файлы сохраняются в выбранную тобой папку устройства.", "Downloads appear here during this session. Files are saved in the device folder you choose."), Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    LaunchedEffect(s.profileKey, s.privateMode) { activity.refreshFlashDownloads() }
+    val visible = (activity.downloads + activity.flashDownloads).filter { it.profileKey == s.profileKey && it.privateMode == s.privateMode && (!it.privateMode || it.privateSessionId == activity.controller.privateSessionId) }
+    if (visible.isEmpty()) Text(s.text("Здесь появятся загрузки и полученные файлы Флэш. Файлы сохраняются в выбранную тобой папку устройства.", "Downloads and files received with Flash appear here. Files are saved in the device folder you choose."), Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
     else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
         items(visible) { item ->
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -252,11 +253,16 @@ import org.mozilla.geckoview.GeckoSession
                 Column(Modifier.weight(1f)) {
                     Text(item.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(item.error ?: if (item.complete) s.text("Сохранено на устройстве", "Saved on device") else "${item.written / 1024} KB", fontSize = 12.sp, color = if (item.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (item.source == "Flash") Text("Flash", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (item.complete && item.uri != null) IconButton(onClick = {
-                    try { activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(item.uri, activity.contentResolver.getType(item.uri) ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+                if (item.complete && item.uri != null) IconButton(modifier = if (item.source == "Flash") Modifier.testTag("flash_download_open_${item.flashTransferId}_${item.flashFileId}") else Modifier, onClick = {
+                    if (item.source == "Flash") activity.openFlashDownload(item, folder = false)
+                    else try { activity.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(item.uri, activity.contentResolver.getType(item.uri) ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
                     catch (_: Exception) { activity.notify(s.text("Файл сохранён. Открой его через приложение «Файлы».", "File saved. Open it from your Files app.")) }
                 }) { Icon(Icons.Outlined.OpenInNew, s.text("Открыть файл", "Open file")) }
+                if (item.complete && item.source == "Flash") IconButton(modifier = Modifier.testTag("flash_download_folder_${item.flashTransferId}_${item.flashFileId}"), onClick = { activity.openFlashDownload(item, folder = true) }) {
+                    Icon(Icons.Outlined.FolderOpen, s.text("Открыть папку", "Open folder"))
+                }
             }
         }
     }

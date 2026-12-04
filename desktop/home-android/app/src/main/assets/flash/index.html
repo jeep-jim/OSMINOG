@@ -4,16 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Флэш</title>
+  <title>Флэш · Mouse</title>
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="mobile.css">
   <link rel="stylesheet" href="home-share.css">
+  <link rel="stylesheet" href="connection-ui.css">
+  <link rel="stylesheet" href="port-viewer.css">
 </head>
 <body>
   <main>
-
+    <header class="topbar">
+      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 2 6 18h9l-2 12 13-17h-9z"/></svg><span>Mouse <strong id="feature-name">Flash</strong></span></div>
+    </header>
     <section class="intro">
-      <h1>Флэш</h1>
+      <h1 id="feature-title">Флэш</h1><p id="feature-description" hidden></p>
     </section>
     <div id="unavailable" class="notice" role="status" hidden>Flash готовится к подключению. Сервис приглашений пока недоступен.</div>
     <div id="error" class="error" role="alert" hidden></div>
@@ -44,13 +48,13 @@
       <label for="join-text">Вставьте приглашение целиком</label>
       <textarea id="join-text" rows="4" maxlength="8192" spellcheck="false" autocomplete="off" placeholder="mouse-flash://join#…"></textarea>
       <button id="join" type="button" class="primary">Подключиться</button>
-      <p class="quiet">Перед началом вы увидите, что предлагает собеседник: файлы или показ Дома.</p>
+      <p class="quiet">По приглашению можно принять файлы или присоединиться к показу.</p>
     </section>
     <section id="home-panel" class="card" hidden aria-labelledby="home-title">
       <h2 id="home-title">Показать мой Дом</h2>
-      <p class="quiet">Пригласи собеседника. Каждый сам включает и останавливает показ своих открытых сайтов.</p>
+      <p id="home-room-summary" class="quiet">Собеседник увидит открытые сайты. Каждый сам включает и останавливает показ своего Дома.</p>
       <button id="create-home-invite" type="button" class="primary">Пригласить в показ</button>
-      <p class="quiet">Только просмотр. Комнаты и настройки открывает их хозяин. Приватные окна, пароли и настройки не показываются.</p>
+      <p id="home-room-privacy" class="quiet">Только просмотр. Скрытые комнаты, приватные окна и настройки не передаются. Управление остаётся у владельца.</p>
     </section>
       <div id="invite-panel" class="card invite" hidden>
         <label for="invite-text">Приглашение для одного получателя</label>
@@ -61,6 +65,25 @@
     <section id="invitations-panel" class="card" hidden aria-labelledby="invitations-title">
       <h2 id="invitations-title">Входящие приглашения</h2><ul id="incoming-invitations" class="incoming-invitations"></ul>
     </section>
+    <section id="id-connection" class="card" hidden aria-labelledby="id-heading">
+      <h2 id="id-heading">Подключиться по Mouse ID</h2>
+      <p id="id-account-required" class="quiet" hidden>Войдите в Mouse ID в настройках Дома, чтобы подключаться без пересылки приглашения. Подключение по коду доступно ниже.</p>
+      <div id="id-controls">
+        <div class="id-own"><label for="id-own-number">Ваш Mouse ID</label><input id="id-own-number" readonly aria-label="Ваш Mouse ID"></div>
+        <label for="id-recipient">Mouse ID собеседника</label>
+        <div class="id-target"><input id="id-recipient" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="Введите ID"><button id="id-send" class="primary" type="button">Подключиться</button></div>
+        <p id="id-policy" role="status" hidden></p><ul id="id-devices"></ul>
+        <p id="id-request-status" role="status" hidden></p><button id="id-cancel" class="secondary" type="button" hidden>Отменить запрос</button><button id="id-reconnect" class="secondary" type="button" hidden>Подключиться снова</button>
+        <section id="id-recent" hidden><h3>Недавние подключения</h3><ul id="id-recent-list"></ul></section>
+      </div>
+    </section>
+    <section id="id-incoming" class="card" hidden aria-labelledby="id-incoming-heading"><h2 id="id-incoming-heading">Запрос на подключение</h2><ul id="id-incoming-list"></ul></section>
+    <details id="code-fallback" hidden>
+      <summary>Подключиться по коду</summary>
+      <button id="id-code-create" class="secondary" type="button">Создать приглашение</button>
+      <div id="id-code-out" hidden><label for="id-code-value">Передайте приглашение собеседнику</label><textarea id="id-code-value" readonly rows="3" spellcheck="false"></textarea><button id="id-code-copy" class="secondary" type="button">Скопировать</button></div>
+      <label for="id-code-input">Или вставьте полученное приглашение</label><textarea id="id-code-input" maxlength="8192" rows="3" spellcheck="false" autocomplete="off"></textarea><button id="id-code-join" class="primary" type="button">Подключиться</button>
+    </details>
     <section id="connection-panel" class="card connection" aria-labelledby="connection-title" hidden>
       <div class="section-title"><h2 id="connection-title">Соединение</h2><span id="connection-status" class="status" role="status">Подключаемся…</span></div>
       <div id="peer-panel" hidden>
@@ -73,24 +96,30 @@
       <div id="incoming-panel" hidden>
         <h3>Вам предлагают получить</h3><p id="incoming-total" class="summary"></p><ul id="incoming-files" class="file-list"></ul>
         <label id="resume-option" class="check" hidden><input id="resume-receive" type="checkbox"><span>Продолжить сохранённую передачу</span></label>
-        <p class="quiet">Выберите папку для сохранения на устройстве.</p>
+        <p class="quiet">Выберите папку для сохранения. Полученные файлы также появятся в «Загрузках» Дома.</p>
         <div class="button-row"><button id="approve-receiver" class="primary receive-button" type="button" disabled>Получить</button><button id="receive-elsewhere" class="secondary" type="button" disabled>В другую папку</button></div>
       </div>
-      <section id="home-session" hidden aria-label="Показ Дома">
-        <p class="quiet">Видны только открытые сайты. Каждый хозяин управляет своим показом.</p>
+      <section id="home-session" hidden aria-label="Показ стола">
+        <p id="home-room-consent" class="quiet">Соединение само не включает показ. После подтверждения каждый решает, показывать ли свой стол.</p>
         <button id="home-accept" class="primary" type="button" disabled>Принять сеанс показа</button>
         <div class="home-preview-grid">
-          <figure class="home-preview"><figcaption>Мой Дом</figcaption><div class="home-preview-content"><canvas id="home-local-canvas" aria-label="Мой текущий показ" hidden></canvas><p id="home-local-empty">Ты пока не показываешь Дом</p></div></figure>
-          <figure class="home-preview"><figcaption>Дом собеседника</figcaption><div class="home-preview-content"><canvas id="home-peer-canvas" aria-label="Текущий показ собеседника" hidden></canvas><p id="home-peer-empty">Собеседник пока не показывает Дом</p></div></figure>
+          <figure class="home-preview"><figcaption>Мой показ</figcaption><div class="home-preview-content"><canvas id="home-local-canvas" aria-label="Мой текущий показ" hidden></canvas><p id="home-local-empty">Показ ещё не включён</p></div></figure>
+          <figure class="home-preview"><figcaption>Показ собеседника</figcaption><div class="home-preview-content"><canvas id="home-peer-canvas" aria-label="Текущий показ собеседника" hidden></canvas><p id="home-peer-empty">Собеседник пока не показывает</p></div></figure>
         </div>
-        <div class="button-row"><button id="home-start" class="primary" type="button" disabled>Показать мой Дом</button><button id="home-stop" class="secondary" type="button" hidden>Остановить мой показ</button></div>
-        <p class="quiet">Показ приостанавливается, пока Дом скрыт или открыты его настройки.</p>
+        <nav id="port-toolbar" aria-label="Просмотр Дома" hidden>
+          <div class="port-switch" role="group" aria-label="Чей Дом показывать"><button type="button" data-port-select="local" aria-pressed="false">Мой Дом</button><button type="button" data-port-select="peer" aria-pressed="true">Дом собеседника</button><button type="button" data-port-select="both" aria-pressed="false">Оба</button></div>
+          <label>Режим<select id="port-fit" aria-label="Размер изображения"><option value="contain">Вписать</option><option value="cover">Заполнить</option><option value="actual">100%</option></select></label>
+          <button id="port-share" type="button">Показать мой Дом</button><button id="port-fullscreen" type="button" aria-label="На весь экран" aria-pressed="false"></button><button id="port-end" type="button">Завершить</button>
+        </nav>
+        <div class="button-row"><button id="home-start" class="primary" type="button" disabled>Показать мой стол</button><button id="home-stop" class="secondary" type="button" hidden>Остановить мой показ</button></div>
+        <p id="home-room-pause" class="quiet">Показ приостанавливается, пока стол скрыт или открыты настройки. Остановить его можно кнопкой рядом с индикатором показа.</p>
       </section>
       <div id="progress-panel" hidden>
         <p id="progress-label" class="summary" role="status"></p><progress id="progress" max="1" value="0" aria-label="Сохранённые данные"></progress>
         <p id="progress-detail" class="quiet"></p>
+        <button id="open-received-folder" type="button" class="secondary" hidden>Открыть папку</button>
       </div>
-      <div class="button-row"><button id="pause" type="button" class="secondary">Остановить</button><button id="new-transfer" type="button" class="secondary" hidden>Новая передача</button></div>
+      <div class="button-row"><button id="pause" type="button" class="secondary">Приостановить</button><button id="new-transfer" type="button" class="secondary" hidden>Новая передача</button></div>
     </section>
     <div class="session-actions"><button id="close-session" type="button" class="secondary" hidden>Закрыть сессию</button><span id="session-status" class="quiet" role="status"></span></div>
     <section id="resumable-panel" class="card" aria-labelledby="resumable-title" hidden>
@@ -102,6 +131,9 @@
   <script src="crypto.js"></script>
   <script src="transfer.js"></script>
   <script src="home-share.js"></script>
+  <script src="chrome-icons.js"></script>
+  <script src="connection-ui.js"></script>
+  <script src="port-viewer.js"></script>
   <script src="flash.js"></script>
 </body>
 </html>

@@ -17,6 +17,9 @@
  });
  const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
  const hex=value=>typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value.toUpperCase():null;
+ function glassSettings(value){return{top:value?.glass?.top===true,bottom:value?.glass?.bottom===true};}
+ function validGlass(value){return plain(value)&&Object.keys(value).length===2&&Object.keys(value).every(key=>['top','bottom'].includes(key))&&typeof value.top==='boolean'&&typeof value.bottom==='boolean';}
+ function themeChoice(theme,value){const glass=glassSettings(value);return glass.top&&glass.bottom?'glass':theme==='dark'?'dark':'light';}
  function normalizeTones(value){
   const out={};if(!plain(value))return out;
   for(const[key,fallback]of Object.entries(TONE_DEFAULTS)){const low=key==='blackTone'?0:-100,n=Number.isFinite(value[key])?Math.round(Math.max(low,Math.min(100,value[key]))):fallback;if(n!==fallback)out[key]=n;}
@@ -34,7 +37,7 @@
  }
  function normalize(value){
   const settings={paneMode:value?.paneMode==='square'?'square':'rounded',whiteTone:typeof value?.whiteTone==='number'&&Number.isFinite(value.whiteTone)?Math.round(Math.max(0,Math.min(100,value.whiteTone))):DEFAULTS.whiteTone},surfaces=normalizeSurfaces(value?.surfaces),tones=normalizeTones(value?.tones);
-  if(Object.keys(surfaces).length)settings.surfaces=surfaces;if(Object.keys(tones).length)settings.tones=tones;return settings;
+  if(Object.keys(surfaces).length)settings.surfaces=surfaces;if(Object.keys(tones).length)settings.tones=tones;const glass=glassSettings(value);if(glass.top||glass.bottom)settings.glass=glass;return settings;
  }
  function color(value){const n=normalize({whiteTone:value}).whiteTone,hex=Math.round(160+95*n/100).toString(16).padStart(2,'0').toUpperCase();return'#'+hex.repeat(3);}
  function toneSettings(value){const settings=normalize(value);return{whiteTone:settings.whiteTone,...TONE_DEFAULTS,...settings.tones};}
@@ -50,6 +53,8 @@
  const rgb=value=>value.slice(1).match(/../g).map(n=>parseInt(n,16));
  const rgba=(value,opacity)=>'rgba('+rgb(value).join(', ')+', '+opacity/100+')';
  function surfaceCSS(value){const s=normalizeSurface(value,SURFACE_DEFAULTS.light.top),start=rgba(s.color,s.opacity);return s.mode==='gradient'?'linear-gradient('+s.angle+'deg in srgb, '+start+', '+rgba(s.endColor,s.opacity)+')':start;}
+ function glassSurface(value,theme,name){const configured=!!value?.surfaces?.[theme]?.[name],s=getSurface(value,theme,name),palette=themePalette(value,theme);if(!configured&&palette){s.color=palette.panel;s.endColor=palette.bg;}return{...s,opacity:s.opacity*.72};}
+ function glassCSS(value,theme,name){const s=glassSurface(value,theme,name),start=rgba(s.color,s.opacity);return s.mode==='gradient'?'linear-gradient('+s.angle+'deg in srgb, '+start+', '+rgba(s.endColor,s.opacity)+')':start;}
  const linear=n=>{n/=255;return n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4);};
  const luminance=value=>{const v=rgb(value).map(linear);return .2126*v[0]+.7152*v[1]+.0722*v[2];};
  const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
@@ -95,6 +100,8 @@
   if(tones.blackTone!==55||tones.blackTemperature!==0)target.dataset.toneBlack='custom';else delete target.dataset.toneBlack;
   if(tones.whiteTemperature!==0)target.dataset.toneWhite='custom';else delete target.dataset.toneWhite;
   const theme=target.dataset.theme==='dark'?'dark':'light';
+  const glass=glassSettings(settings);target.dataset.themeChoice=themeChoice(theme,settings);target.dataset.glassRequestedTop=String(glass.top);target.dataset.glassRequestedBottom=String(glass.bottom);
+  for(const name of ['top','bottom'])setStyle(target,'--mouse-'+name+'-glass-background',glassCSS(settings,theme,name));
   const palette=themePalette(settings,theme);if(palette)target.dataset.toneSurfaces='custom';else delete target.dataset.toneSurfaces;
   for(const key of ['bg','panel','button','hover','line']){if(palette)setStyle(target,'--mouse-tone-'+key,palette[key]);else clearStyle(target,'--mouse-tone-'+key);}
   for(const name of SURFACES){
@@ -102,7 +109,7 @@
    if(active){target.dataset[key]='custom';setStyle(target,prefix+'-background',surfaceCSS(getSurface(settings,theme,name)));if(name!=='workspace'){const palette=surfaceInk(settings,theme,name);target.dataset[key+'Scheme']=palette.scheme;for(const[k,v]of Object.entries(palette))setStyle(target,prefix+'-'+k,v);}}
    else{delete target.dataset[key];delete target.dataset[key+'Scheme'];for(const prop of ['background','ink','control','hover','line','focus','scheme'])clearStyle(target,prefix+'-'+prop);}
   }
-  if(settings.surfaces?.[theme]?.workspace)setStyle(target,'--mouse-grid-seam',surfaceSample(settings,theme,'workspace'));else if(palette)setStyle(target,'--mouse-grid-seam',palette.seam);else clearStyle(target,'--mouse-grid-seam');
+  if(settings.surfaces?.[theme]?.workspace){setStyle(target,'--mouse-grid-seam',surfaceSample(settings,theme,'workspace'));const s=getSurface(settings,theme,'workspace'),paint=surfaceCSS(s);setStyle(target,'--mouse-workspace-opaque-background',(s.mode==='gradient'?paint:'linear-gradient('+paint+', '+paint+'),')+(s.mode==='gradient'?',':'')+' '+(palette?.bg||(theme==='dark'?'#10151E':'#F3F5F9')));}else{clearStyle(target,'--mouse-workspace-opaque-background');if(palette)setStyle(target,'--mouse-grid-seam',palette.seam);else clearStyle(target,'--mouse-grid-seam');}
   return settings;
  }
  function validSurfaces(value){
@@ -120,14 +127,14 @@
  function resetSurfaces(current,theme){if(!THEMES.includes(theme))throw Error('Некорректная тема');const surfaces=normalizeSurfaces(current?.surfaces);delete surfaces[theme];return{surfaces};}
  function update(current,changes,{privateMode=false,target=root.document?.documentElement,storage}={}){
   if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length)throw Error('Некорректные настройки внешнего вида');
-  for(const [key,value]of Object.entries(changes))if(key==='paneMode'?!['rounded','square'].includes(value):key==='whiteTone'?!Number.isInteger(value)||value<0||value>100:key==='surfaces'?!validSurfaces(value):key==='tones'?!validTones(value):true)throw Error('Некорректные настройки внешнего вида');
+  for(const [key,value]of Object.entries(changes))if(key==='paneMode'?!['rounded','square'].includes(value):key==='whiteTone'?!Number.isInteger(value)||value<0||value>100:key==='surfaces'?!validSurfaces(value):key==='tones'?!validTones(value):key==='glass'?!validGlass(value):true)throw Error('Некорректные настройки внешнего вида');
   const settings=apply({...normalize(current),...changes},target);let persisted=null;
   // The shell survives a switch into incognito. Never write its normal-profile
   // localStorage from that private view; returning reloads the saved choice.
   if(!privateMode){try{(storage||root.localStorage).setItem(KEY,JSON.stringify(settings));persisted=true;}catch{persisted=false;}}
   return{settings,persisted};
  }
- const api=Object.freeze({KEY,DEFAULTS,TONE_DEFAULTS,TONE_PRESETS,THEMES,SURFACES,SURFACE_DEFAULTS,normalize,normalizeTones,validTones,toneSettings,toneChanges,tonePreset,whiteColor,blackColor,pageTone,themePalette,normalizeSurfaces,getSurface,surfaceCSS,surfaceSample,workspaceColor,workspaceGradient,surfaceInk,changeSurface,resetSurfaces,color,gap,read,apply,update});
+ const api=Object.freeze({KEY,DEFAULTS,TONE_DEFAULTS,TONE_PRESETS,THEMES,SURFACES,SURFACE_DEFAULTS,normalize,glassSettings,validGlass,themeChoice,glassSurface,glassCSS,normalizeTones,validTones,toneSettings,toneChanges,tonePreset,whiteColor,blackColor,pageTone,themePalette,normalizeSurfaces,getSurface,surfaceCSS,surfaceSample,workspaceColor,workspaceGradient,surfaceInk,changeSurface,resetSurfaces,color,gap,read,apply,update});
  if(typeof module==='object'&&module.exports)module.exports=api;
  else{root.MouseAppearance=api;apply(read());}
 })(globalThis);

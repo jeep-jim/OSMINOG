@@ -3,7 +3,7 @@
 // geometry is outside this test; the checkbox, IPC replies and text are real.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const panel=fs.readFileSync(path.join(__dirname,'mouse/settings-panel.js'),'utf8'),surfaces=fs.readFileSync(path.join(__dirname,'mouse/chrome-surface-settings.js'),'utf8'),locale=fs.readFileSync(path.join(__dirname,'mouse/i18n.js'),'utf8');
-const MouseAppearance=require('./mouse/appearance.js'),MouseLayout=require('./mouse/layout.js');
+const MouseAppearance=require('./mouse/appearance.js'),MouseLayout=require('./mouse/layout.js');require('./mouse/mouse-616-ui.js');const MouseWindowIcons=globalThis.MouseWindowIcons;
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};};
 function dom(){
  const document={},descendants=node=>node.children.flatMap(child=>[child,...descendants(child)]);
@@ -51,7 +51,7 @@ function fixture({settings={},readState,settingsSet,profile,account,openFlash,wi
  if(profile)N.profile=profile;if(account){N.account=account;N.onAccount=()=>{};}if(openFlash)N.openFlash=openFlash;
  if(!withoutAdBlock){N.adBlockState=readState||(async()=>({enabled:false,phase:'off',lists:0,rules:0,updatedAt:null}));N.onAdBlockState=callback=>changed=callback;}
  document.documentElement.dataset.theme=model.theme;N.appearance=async value=>toneCalls.push(JSON.parse(JSON.stringify(value)));
- const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,m:model,N,settingsUI:null,toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/account-ui.js'),'utf8'),context);vm.runInContext(panel,context);vm.runInContext(locale,context);
+ const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,m:model,N,settingsUI:null,roomSurfaceUI:null,glassUI:{sync:async()=>{}},toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/account-ui.js'),'utf8'),context);vm.runInContext(panel,context);vm.runInContext(locale,context);
  // Exercise the shipped controller so synchronization is not reimplemented by
  // the fixture. Native pages and geometry have their own installed-app gate.
  vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8').match(/ function setAppearance\(changes\)\{[^\n]+/)[0],context);
@@ -69,7 +69,7 @@ function renderFixture(f){
  const template=el('template');template.id='pane-template';template.content=el('div');template.content.innerHTML=markup;
  const stage=el('div');stage.id='stage';f.$('#workspace').append(stage);const select=el('select');select.id='layout-select';f.document.body.append(template,select);
  Object.assign(f.model,{pinnedPanes:{},slots:{},active:'p1'});let syncs=0,layouts=0;
- const context=vm.createContext({document:f.document,$:f.$,m:f.model,L:MouseLayout,el,addressTools:{isOpen:()=>false,bind(){},sync(){},close(){}},browsing:{hideHints(){},bind(){}},reconcile(){},syncView(){},visibleTree:()=>f.model.tree,paneChromeBounds:{disconnect(){},observe(){}},portUI:null,syncLayoutControl(){},renderTabs(){},arrangement:null,syncPaneLabels(){},settingsUI:{isOpen:f.ui.isOpen,sync(){syncs++;f.ui.sync();}},snapPaneLayout(){},requestLayout(){layouts++;}});
+ const context=vm.createContext({document:f.document,$:f.$,m:f.model,L:MouseLayout,MouseWindowIcons,el,addressTools:{isOpen:()=>false,bind(){},sync(){},close(){}},browsing:{hideHints(){},bind(){}},reconcile(){},syncView(){},visibleTree:()=>f.model.tree,paneChromeBounds:{disconnect(){},observe(){}},portUI:null,syncLayoutControl(){},renderTabs(){},arrangement:null,syncPaneLabels(){},settingsUI:{isOpen:f.ui.isOpen,sync(){syncs++;f.ui.sync();}},snapPaneLayout(){},requestLayout(){layouts++;}});
  vm.runInContext(source.slice(start,end),context);
  return{render:()=>context.renderTree(),get syncs(){return syncs;},get layouts(){return layouts;},stage};
 }
@@ -113,7 +113,7 @@ test('the real locale layer translates the switch, reload hint and each filter s
 test('settings open on a visible ad control and navigation isolates each category',async()=>{
  const f=fixture();await f.ui.open();
  assert.equal(f.$('[data-settings-section=privacy]').hidden,false);
- assert.equal(f.$('[data-settings-section=appearance]').hidden,true);
+ assert.equal(f.$('[data-settings-section=appearance]').hidden,false);assert.equal(f.$('[data-settings-theme=glass]').textContent,'Стекло');
  assert.equal(f.$('.settings-nav-item[data-settings-page=overview]').getAttribute('aria-current'),'page');
  f.click('.settings-nav-item[data-settings-page=appearance]');
  assert.equal(f.$('[data-settings-section=privacy]').hidden,true);
@@ -255,7 +255,7 @@ test('opening settings applies hidden model changes before showing the panel',as
  const dialog=f.$('#settings-dialog'),show=dialog.show.bind(dialog);let shown=0;
  dialog.show=()=>{
   assert.equal(f.$('#settings-layout').value,'12');assert.equal(f.$('#settings-ai-width').value,'670');
-  assert.equal(f.$('#settings-dark').checked,false);assert.equal(f.$('#settings-language').value,'en');
+  assert.equal(f.$('[data-settings-theme=light]').getAttribute('aria-pressed'),'true');assert.equal(f.$('[data-settings-theme=dark]').getAttribute('aria-pressed'),'false');assert.equal(f.$('#settings-language').value,'en');
   assert.equal(f.$('#settings-square-grid').checked,true);assert.equal(f.$('#settings-white-tone').value,'90');
   assert.equal(f.$('[data-setting=blockAds]').checked,true);assert.equal(f.$('[data-setting=blockAds]').disabled,true);assert.equal(f.$('[data-setting=showFavicons]').checked,false);
   shown++;show();

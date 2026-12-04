@@ -1,0 +1,36 @@
+/* AppKit's single behind-window material is revealed only by the selected
+   chrome regions. Website surfaces and the room workspace retain their paint. */
+:root[data-platform=darwin][data-native-glass=true],
+:root[data-platform=darwin][data-native-glass=true] body{background:transparent!important}
+:root[data-platform=darwin][data-native-glass=true] body:not(.settings-overlay-open):not(.quick-overlay-open) #workspace{background:var(--mouse-workspace-opaque-background,var(--mouse-grid-seam,var(--line)))}
+:root[data-platform=darwin][data-glass-top=true] .toolbar{
+ background:var(--mouse-top-glass-background)!important;background-color:transparent!important;
+ backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+/* Tab cards reveal the same AppKit material as the header. Keep text/icons
+   opaque; only their surface paint changes, including custom header colors. */
+:root[data-platform=darwin][data-glass-top=true][data-theme] .toolbar #tabstrip .tab-item{
+ background:color-mix(in srgb,var(--panel) 16%,transparent)!important;
+ color:var(--text)!important;box-shadow:none;background-image:none!important;
+}
+:root[data-platform=darwin][data-glass-top=true][data-theme] .toolbar #tabstrip .tab-item:hover{
+ background:color-mix(in srgb,var(--panel) 24%,transparent)!important;
+}
+:root[data-platform=darwin][data-glass-top=true][data-theme] .toolbar #tabstrip .tab-item.active{
+ background:color-mix(in srgb,var(--panel) 32%,transparent)!important;
+}
+:root[data-platform=darwin][data-glass-top=true][data-theme] .toolbar #tabstrip .tab-item.active:hover{
+ background:color-mix(in srgb,var(--panel) 40%,transparent)!important;
+}
+:root[data-platform=darwin][data-glass-top=true] .toolbar .tab-item.active .tab-title{font-weight:600}
+:root[data-platform=darwin][data-glass-top=true] .toolbar .mouse-tab-flow{fill:transparent!important}
+:root[data-platform=darwin][data-glass-top=true] .toolbar #new-tab::before{background:transparent!important}
+/* The room-surface renderer owns the footer and its continuous drawer edge. */
+#settings-dialog .settings-theme-switch{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#settings-dialog .settings-theme-switch>button{flex:1;min-width:90px;min-height:38px;background:transparent;box-shadow:none}
+#settings-dialog .settings-theme-switch>button[aria-pressed=true]{color:var(--settings-ink);background:var(--settings-control);border-color:var(--settings-focus)}
+#settings-dialog .surface-glass-toggle{margin-top:12px}
+:root:not([data-platform=darwin]) [data-mac-glass]{display:none!important}
+@media(forced-colors:active){
+ #settings-dialog .settings-theme-switch>button[aria-pressed=true]{outline:2px solid Highlight}
+}

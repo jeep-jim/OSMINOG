@@ -1,0 +1,14 @@
+#connection-requests-button{display:flex;align-items:center;gap:4px;background:transparent;border:0;position:relative}
+#connection-requests-button .connection-request-count{font-size:10px;font-weight:600;color:var(--accent);min-width:8px}
+#connection-inbox-dialog{width:min(460px,calc(100vw - 32px));max-height:min(600px,80vh);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:18px}
+#connection-inbox-dialog header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+#connection-inbox-close{background:transparent;border:0;border-radius:6px;padding:5px 9px;color:inherit;font-size:20px}
+#connection-inbox-close:hover{background:var(--hover)}
+#connection-inbox-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:55vh;overflow:auto}
+#connection-inbox-list li{padding:12px;border:1px solid var(--line);border-radius:10px}
+#connection-inbox-list strong{font-size:14px;overflow-wrap:anywhere}
+#connection-inbox-list p{margin:6px 0 12px;font-size:12px;color:var(--muted)}
+#connection-inbox-list li>div{display:flex;gap:8px}
+#connection-inbox-list button{flex:1;border:1px solid var(--line);border-radius:7px;background:transparent;color:inherit;padding:8px 10px}
+#connection-inbox-list button:hover{background:var(--hover)}
+#connection-inbox-status{margin:10px 0 0;font-size:12px;color:var(--muted)}

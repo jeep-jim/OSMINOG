@@ -321,7 +321,8 @@ def main():
                                     '/files/home54-evidence/flash-home-live.json').stdout)
         flags = ('fixture', 'nativeAndroidGecko', 'nativeDesktopWebContents', 'authenticatedDirectRtc',
                  'independentAcceptance', 'independentCaptureOptIn', 'verifiedBidirectionalPixels',
-                 'independentOwnerStop', 'privateBoundaryClosedSession', 'privatePixelsExcluded', 'oldConsentNotRevived')
+                 'independentOwnerStop', 'privateBoundaryClosedSession', 'privatePixelsExcluded', 'oldConsentNotRevived',
+                 'dedicatedPortSurface', 'nativeFullscreenAndBack', 'viewerSwitchDoesNotGrantCapture')
         assert all(shared.get(key) is True for key in flags) and shared['physicalPhone'] is False
         for side in ('android', 'desktop'):
             peer = shared[side]
@@ -334,11 +335,46 @@ def main():
             assert len(rgb) == 3 and all(type(actual) is int and abs(actual - wanted) <= 12 for actual, wanted in zip(rgb, color))
         assert shared['desktop']['native']['homeFrames'] > 0
         assert shared['desktopAfterPrivate']['running'] is False and shared['desktopAfterPrivate']['home']['peer']['present'] is False
+        def observed(name):
+            return json.loads(command('adb', 'shell', 'cat', '/sdcard/Android/data/' + package + '/files/home54-evidence/' + name + '.json').stdout)
+        for surface in ('files', 'port'):
+            boundary = observed('home59-surface-' + surface)
+            assert boundary['surface'] == surface and all(boundary.get(key) is True for key in ('fixture', 'actualNativeBridge', 'blocked', 'oneFacade'))
+            assert boundary['home'] is (surface == 'port') and boundary['nativePreview'] is False
+            expected = {'v': 1, 'mode': 'latest-frame', 'maxBytes': 786432, 'maxWidth': 1920, 'maxHeight': 1920, 'maxImages': 12, 'fps': 10}
+            assert boundary['performance'] == (expected if surface == 'port' else None)
+        viewer = observed('home59-port-viewer')
+        assert all(viewer.get(key) is True for key in ('fixture', 'nativeFullscreenAndBack', 'viewerSwitchDoesNotGrantCapture', 'realPeerPixels'))
+        downloads = observed('flash-unified-downloads'); completed = observed('flash-desktop-to-android')
+        expected_files = [item for item in completed['verifiedFiles'] if item.get('directory') is not True]
+        assert downloads['fixture'] is True and downloads['source'] == 'Flash'
+        assert type(downloads['receivedDownloadCount']) is int and downloads['receivedDownloadCount'] == len(expected_files) == 3
+        assert downloads['nativeFileActionVerified'] is True and downloads['nativeFolderActionVerified'] is True
+        assert completed['receivedFolderActionVerified'] is True and completed['receivedDownloadCount'] == 3
+        assert len(downloads['verifiedFiles']) == 3
+        assert {item['name']: (item['size'], item['sha256']) for item in downloads['verifiedFiles']} == {
+            item['path']: (item['size'], item['sha256']) for item in expected_files}
+        assert all(urllib.parse.urlparse(item['uri']).scheme == 'content' and
+                   urllib.parse.urlparse(item['uri']).netloc == 'black.mouse.home.test.flash.files' for item in downloads['verifiedFiles'])
+        receipt['isolatedPortNativeVerified'] = True
+        receipt['receivedFlashDownloadsVerified'] = True
         receipt['homeShareRtcVerified'] = True
 
     def home_share_tests():
         receipt['homeShareProviderTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeShareNativeTest',
                                                            'home-share-instrumentation.txt', 3)
+        base = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        fast = json.loads(command('adb', 'shell', 'cat', base + 'home-share-native-performance.json').stdout)
+        assert all(fast.get(key) is True for key in ('fixture', 'providerOnly', 'realGeckoPixels', 'legacyBudgetRejected', 'displayOffCapturePaused'))
+        assert fast['physicalPhone'] is False and fast['profile'] == {
+            'v': 1, 'mode': 'latest-frame', 'maxBytes': 786432, 'maxWidth': 1920, 'maxHeight': 1920, 'maxImages': 12, 'fps': 10}
+        assert type(fast['budgetBytes']) is int and fast['budgetBytes'] == 32768
+        assert type(fast['bytes']) is int and 12 <= fast['bytes'] <= 32768
+        assert all(type(fast[key]) is int and 0 < fast[key] <= 1920 for key in ('width', 'height'))
+        assert type(fast['captureObservedMs']) is int and fast['captureObservedMs'] >= 0
+        preview = json.loads(command('adb', 'shell', 'cat', base + 'home-share-native-preview-bounds.json').stdout)
+        assert all(preview.get(key) is True for key in ('negotiatedLargeJpegDecoded', 'legacyLargeJpegRefused', 'negotiatedPixelAreaBound'))
+        receipt['negotiatedHomeCaptureVerified'] = True
 
     def update_policy_tests():
         receipt['updatePolicyTests'] = instrument_group(args.output, package, 'black.mouse.home.update.HomeUpdatePolicyNativeTest',
@@ -397,9 +433,12 @@ def main():
         assert resumed['sha256'] == prepared['sha256'] and re.fullmatch(r'[a-f0-9]{64}', resumed['sha256'])
         assert all(resumed[key] is True for key in ('freshSourceCapability', 'freshReceiveCapability', 'newPeerApprovalRequired'))
         assert resumed['automaticReconnect'] is False
+        assert prepared['completedDownloadCount'] == 1 and resumed['receivedDownloadCount'] == 2
+        assert all(resumed.get(key) is True for key in ('receivedDownloadsSurviveProcessDeath', 'receivedDownloadUrisVerified'))
         receipt['flashProcessRestartTests'] = 2
         receipt['flashCheckpointSurvivesProcessDeath'] = True
         receipt['flashResumeRequiresNewConsent'] = True
+        receipt['receivedFlashDownloadsSurviveProcessDeath'] = True
 
     try:
         command('adb', 'wait-for-device')

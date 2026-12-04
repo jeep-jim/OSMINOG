@@ -2,6 +2,8 @@ package black.mouse.home.tv
 
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -12,6 +14,11 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import black.mouse.home.HomeNativeNavigation
+import black.mouse.home.MainActivity
+import black.mouse.home.port.PortActivity
+import black.mouse.home.port.PortEntryActivity
+import black.mouse.home.port.PortService
 import black.mouse.tvlink.TvProtocol
 import black.mouse.tvlink.TvServer
 import org.json.JSONObject
@@ -86,7 +93,8 @@ class TvPortNativeTest {
     private fun finishPort() {
         instrumentation.runOnMainSync {
             for (stage in listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)) {
-                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage).filterIsInstance<TvActivity>().forEach { it.finish() }
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage)
+                    .filter { it is TvActivity || it is PortEntryActivity || it is PortActivity }.forEach { it.finish() }
             }
         }
         instrumentation.waitForIdleSync()
@@ -136,17 +144,41 @@ class TvPortNativeTest {
     @Test fun phoneControlServicesAndPermissionsAreRemoved() {
         @Suppress("DEPRECATION")
         val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SERVICES or PackageManager.GET_PERMISSIONS or PackageManager.GET_ACTIVITIES)
-        val services = info.services?.map { it.name }.orEmpty()
-        assertFalse(services.any { it.contains(".port.") || it.endsWith("PortAccessibility") || it.endsWith("PortNotifications") })
-        val forbidden = setOf("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION", "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE", "android.permission.READ_PHONE_STATE")
+        val services = info.services.orEmpty()
+        assertEquals(listOf(PortService::class.java.name), services.filter { it.name.contains(".port.") }.map { it.name })
+        val portService = services.single { it.name == PortService::class.java.name }
+        assertFalse(portService.exported)
+        if (Build.VERSION.SDK_INT >= 29) assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, portService.foregroundServiceType)
+        assertFalse(services.any { it.name.endsWith("PortAccessibility") || it.name.endsWith("PortNotifications") })
+        val forbidden = setOf("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION", "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE", "android.permission.READ_PHONE_STATE",
+            "android.permission.BIND_ACCESSIBILITY_SERVICE", "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE")
         assertTrue(info.requestedPermissions.orEmpty().none { it in forbidden })
         assertTrue(info.activities.orEmpty().any { it.name == TvActivity::class.java.name && !it.exported })
-        assertFalse(info.activities.orEmpty().any { it.name.contains(".port.") })
-        launch()
+        val portActivities = info.activities.orEmpty().filter { it.name.contains(".port.") }
+        assertEquals(setOf(PortActivity::class.java.name, PortEntryActivity::class.java.name), portActivities.map { it.name }.toSet())
+        assertTrue(portActivities.none { it.exported })
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        eventually("The ordinary Home has a restored profile before opening Port") {
+            var ready = false
+            instrumentation.runOnMainSync {
+                ready = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<MainActivity>().any { it.accountReady && !it.startupLocked && it.home.welcomeComplete && !it.home.privateMode }
+            }
+            ready
+        }
+        val currentProfile = requireNotNull(context.getSharedPreferences("mouse-home-preferences", 0).getString("profile", null))
+        context.startActivity(Intent(context, PortEntryActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("profileKey", currentProfile))
+        val tvChoice = requireNotNull(device.wait(Until.findObject(By.res(context.packageName, "port_television")), 15000))
+        assertNotNull(device.findObject(By.res(context.packageName, "port_home_share")))
+        capture("home59-port-entry", JSONObject().put("newIsolatedHomePort", true).put("tvAndHomeChoicesVisible", true))
+        tvChoice.click()
+        assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 15000))
         assertNotNull(action("tv_scan")); assertNotNull(action("tv_find_dlna"))
         assertNotNull(action("tv_browser"))
         assertFalse(device.hasObject(By.textContains("Mouse Port")))
-        capture("home59-tv-retired-phone", JSONObject().put("oldPhoneServicesAbsent", true).put("oldPhonePermissionsAbsent", true).put("tvEntryVisible", true))
+        capture("home59-tv-retired-phone", JSONObject().put("oldPhoneServicesAbsent", true).put("oldPhonePermissionsAbsent", true)
+            .put("tvEntryVisible", true).put("newIsolatedHomePort", true).put("portComponentsNonExported", true))
     }
 
     @Test fun realPhoneUiPairsSendsLinkAndDpadThenReconnectsAfterScreenOff() {

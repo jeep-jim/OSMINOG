@@ -13,6 +13,11 @@ internal class FlashAccounts(private val context: Context, private val repo: Hom
     private val choices = mutableMapOf<String, JSONObject>()
     private val seen = mutableMapOf<String, Long>()
     private val rates = mutableMapOf<String, Long>()
+    private val connections = FlashConnections(context, repo, signal, { snapshot() }, { id, device ->
+        val selected = checkNotNull(synchronized(choices) { choices[device]?.let { JSONObject(it.toString()) } }) { "Найдите устройство ещё раз." }
+        check(selected.getLong("accountId") == id && selected.getLong("expiresAt") > now()) { "Найдите устройство ещё раз." }
+        selected
+    }, ::parseInvite)
     private fun now() = System.currentTimeMillis()
     private fun rate(name: String, duration: Long): Boolean = synchronized(rates) {
         if ((rates[name] ?: 0) > now()) false else { rates[name] = now() + duration; true }
@@ -39,8 +44,12 @@ internal class FlashAccounts(private val context: Context, private val repo: Hom
             require(c.getLong("accountId") == id)
             if (c.getString("deviceId") == repo.identity.deviceId) continue
             val name = entry.optString("name", "Устройство Mouse").take(100).filter { !it.isISOControl() }
+            val capabilities = entry.optJSONArray("capabilities") ?: JSONArray().put("files")
+            require(capabilities.length() in 1..2)
+            val supported = (0 until capabilities.length()).map { capabilities.getString(it) }
+            require(supported.toSet().size == supported.size && supported.all { it in setOf("files", "screen") })
             val record = JSONObject().put("accountId", id).put("deviceId", c.getString("deviceId"))
-                .put("name", c.getString("name")).put("deviceName", name).put("avatar", JSONObject.NULL).put("certificate", certificate)
+                .put("name", c.getString("name")).put("deviceName", name).put("avatar", JSONObject.NULL).put("certificate", certificate).put("capabilities", JSONArray(supported))
             synchronized(choices) { choices[c.getString("deviceId")] = JSONObject(record.toString()).put("expiresAt", minOf(now() + 90000, c.getLong("expiresAt"))).put("encryptionKey", c.getString("encryptionKey")) }
             output.put(record)
         } catch (_: Exception) { /* Invalid/unpinned device entries never become recipients. */ }
@@ -64,8 +73,14 @@ internal class FlashAccounts(private val context: Context, private val repo: Hom
     }
     suspend fun presence(): JSONObject {
         if (!rate("presence", 30000) || snapshot() == null) return JSONObject().put("ok", true).put("listening", false)
-        return repo.request("PUT", "/flash/presence", JSONObject())
+        return repo.request("PUT", "/flash/presence", JSONObject().put("capabilities", JSONArray().put("files").put("screen")))
     }
+    suspend fun requestCreate(input: JSONObject) = connections.create(input)
+    suspend fun requests() = connections.list()
+    suspend fun requestDecision(input: JSONObject, purpose: String? = null) = connections.decision(input, purpose)
+    suspend fun requestCancel(input: JSONObject) = connections.cancel(input)
+    suspend fun requestPolicy() = connections.policy()
+    suspend fun requestBind(input: JSONObject, room: String, peer: JSONObject, purpose: String) = connections.bindSession(input, room, peer, purpose)
     suspend fun incoming(): JSONObject {
         val output = JSONArray()
         if (!rate("incoming", 3000) || snapshot() == null) return JSONObject().put("invitations", output)
@@ -116,5 +131,8 @@ internal class FlashAccounts(private val context: Context, private val repo: Hom
         require(Wire.integer(map["expiresAt"]) in (now() + 1)..(now() + 1800000 + 60000))
         return JSONObject(Wire.json(map))
     }
-    companion object { private const val TTL = 300000L }
+    companion object {
+        private const val TTL = 300000L
+        fun invalidateRequests() = FlashConnections.invalidate()
+    }
 }

@@ -18,3 +18,9 @@ port-vendor/runtime/
 port-companion/android/.gradle/
 port-companion/android/build/
 port-companion/android/app/build/
+
+# Reviewed source geometry and attribution, not generated application icons.
+!mouse/icons/
+!mouse/icons/mingcute-sources.json
+!mouse/icons/mingcute-LICENSE.txt
+!mouse/icons/mingcute-NOTICE.txt

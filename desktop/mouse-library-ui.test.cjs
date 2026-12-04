@@ -36,10 +36,10 @@ function dom(){
 }
 const image='data:image/png;base64,AA==',otherImage='data:image/png;base64,AQ==';
 const item=(id,extra={})=>({id,filename:id+'.png',type:'image',at:1700000000000,state:'completed',path:'/owned/'+id+'.png',received:10,total:10,...extra});
-function fixture(){
+function fixture({platform}={}){
  const {document,mutations}=dom(),data={downloads:[item('active',{state:'progressing',received:1,total:100}),item('file')],captures:[item('copy'),item('other')]},calls=[],errors=[],handlers=new Map(),observers=[];let changed,language='en';
  const invoke=async(group,action,args={})=>{calls.push({group,action,args:clone(args)});const custom=handlers.get(group+':'+action);if(custom)return custom(args);if(action==='state')return{enabled:false,count:data.captures.length,bytes:10,root:'/owned',folder:''};if(action==='list'){const rows=data[args.kind||'captures']||[];return{items:clone(rows.slice(args.offset,args.offset+100)),total:rows.length,removableTotal:rows.filter(row=>row.state==='completed').length};}if(action==='preview')return group==='archive'?{type:'image',title:args.id,src:image}:image;if(action==='icon')return '';};
- const N={browser:async()=>{},onLibrary:fn=>changed=fn,library:(action,args)=>invoke('library',action,args),archive:(action,args)=>invoke('archive',action,args)};
+ const N={platform,browser:async()=>{},onLibrary:fn=>changed=fn,library:(action,args)=>invoke('library',action,args),archive:(action,args)=>invoke('archive',action,args)};
  class IntersectionObserver{constructor(callback){this.callback=callback;this.targets=new Set();observers.push(this);}observe(node){this.targets.add(node);}unobserve(node){this.targets.delete(node);}disconnect(){this.targets.clear();}deliver(){this.callback([...this.targets].filter(node=>node.isConnected).map(target=>({target,isIntersecting:true})));}}
  const context={document,window:{addEventListener(){}},IntersectionObserver,setTimeout,clearTimeout,innerWidth:1200,innerHeight:800};vm.createContext(context);vm.runInContext(source,context);
  const ui=context.createMouseBrowsing({N,openPage:async()=>{},selected:()=>null,show:async dialog=>{const custom=handlers.get('ui:show');if(custom)return custom(dialog);dialog.show();},restore(){},status:message=>errors.push(message),locale:()=>language,onSidebar(){}});
@@ -117,4 +117,15 @@ test('file context menus preserve existing actions and ignore late choices from 
 });
 test('cancelled removal from the archive context menu keeps the selected entry',async()=>{
  const f=fixture();await f.open('captures');const row=f.row('copy'),check=row.querySelector('.library-check');check.click();f.handlers.set('archive:context-menu',async()=>({action:'remove'}));f.handlers.set('archive:remove',async()=>({cleared:false,count:0}));row.dispatchEvent({type:'contextmenu',clientX:900,clientY:350,preventDefault(){},stopPropagation(){}});await f.flush();assert.equal(f.row('copy'),row);assert.equal(check.checked,true);assert.equal(f.$('#library-clear').hidden,false);assert.deepEqual(f.errors,[]);
+});
+
+test('Mac Flash downloads retain the file name, source and explicit native Open/Folder actions',async()=>{
+ const f=fixture({platform:'darwin'});f.data.downloads.push(item('received',{source:'flash'}));await f.open('downloads');
+ const row=f.row('received');assert.equal(row.querySelector('.library-name').textContent,'received.png');assert.match(row.querySelector('.library-detail').textContent,/Flash · Complete/);assert.equal(row.classList.contains('library-content-only'),false);
+ const actions=row.querySelector('.library-actions').children;assert.deepEqual(actions.map(x=>x.textContent),['Open','Open folder']);
+ for(const action of actions)await action.click();assert.deepEqual(f.calls.filter(x=>x.action==='download').map(x=>x.args),[{id:'received',action:'open'},{id:'received',action:'show'}]);
+ assert.equal(f.row('file').querySelector('.library-actions'),null,'Existing ordinary completed downloads retain their preview/context UI');
+ f.data.downloads[0].received=12;await f.emit();assert.equal(f.row('received'),row);assert.match(row.querySelector('.library-detail').textContent,/Flash · Complete/);assert.deepEqual(f.errors,[]);
+ f.locale('ru');await f.ui.render();assert.deepEqual(f.row('received').querySelector('.library-actions').children.map(x=>x.textContent),['Открыть','Открыть папку']);
+ const legacy=fixture({platform:'win32'});legacy.data.downloads.push(item('received',{source:'flash'}));await legacy.open('downloads');assert.equal(legacy.row('received').querySelector('.library-actions'),null);
 });

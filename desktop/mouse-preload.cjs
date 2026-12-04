@@ -3,6 +3,8 @@ const {contextBridge,ipcRenderer}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
  platform:process.platform,arch:process.arch,
+ ...(process.platform==='darwin'?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),
+ ...(process.platform==='darwin'?{openPort:()=>ipcRenderer.invoke('mouse:open-port'),connectionInbox:(action,payload)=>ipcRenderer.invoke('mouse:connection-inbox',action,payload),onConnectionRequests:cb=>on('mouse:connection-requests',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{settingsOverlay:value=>ipcRenderer.invoke('mouse:settings-overlay',value),passwords:(action,args)=>ipcRenderer.invoke('mouse:passwords',action,args),onPasswords:cb=>on('mouse:password-event',cb),onboarding:(action,args)=>ipcRenderer.invoke('mouse:onboarding',action,args),onOnboarding:cb=>on('mouse:onboarding-state',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{profile:(action,args)=>ipcRenderer.invoke('mouse:profile',action,args),account:(action,args)=>ipcRenderer.invoke('mouse:account',action,args),onAccount:cb=>on('mouse:account-state',cb),flashPanel:(action,args)=>ipcRenderer.invoke('mouse:flash-panel',action,args),openFlash:()=>ipcRenderer.invoke('mouse:open-flash')}:{}),
  version:process.argv.find(x=>x.startsWith('--mouse-version='))?.split('=').slice(1).join('=')||'6.0.0',
@@ -27,7 +29,7 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  emoji:(action,target)=>ipcRenderer.invoke('mouse:emoji',action,target),
  privacy:()=>ipcRenderer.invoke('mouse:privacy'),init:()=>ipcRenderer.invoke('mouse:init'),save:(p,history)=>ipcRenderer.invoke('mouse:save',p,history),
  address:(action,args)=>ipcRenderer.invoke('mouse:address',action,args),
- browser:(action,args)=>ipcRenderer.invoke('mouse:browser',action,args),theme:t=>ipcRenderer.invoke('mouse:theme',t),appearance:value=>ipcRenderer.invoke('mouse:appearance',value),
+ browser:(action,args)=>ipcRenderer.invoke('mouse:browser',action,args),theme:(t,panels)=>ipcRenderer.invoke('mouse:theme',t,panels),appearance:value=>ipcRenderer.invoke('mouse:appearance',value),
  globalCapture:(action,args)=>ipcRenderer.invoke('mouse:global-capture-admin',action,args),onGlobalCapture:cb=>on('mouse:global-capture-state',cb),
  capture:(action,args)=>ipcRenderer.invoke('mouse:capture',action,args),
  aiIcon:args=>ipcRenderer.invoke('mouse:ai-icon',args),favicon:id=>ipcRenderer.invoke('mouse:favicon',id),chrome:()=>ipcRenderer.invoke('mouse:chrome'),onChrome:cb=>on('mouse:chrome',cb),

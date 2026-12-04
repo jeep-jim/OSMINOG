@@ -1,0 +1,22 @@
+/* Canonical footer paint and the drawer edge use the same typed color stops.
+   Even a solid tint is an image layer, so its alpha composites over this base. */
+:root #statusbar[data-room-surface],
+:root body:has(#desktop-tray[open]) #statusbar[data-room-surface]{
+ background-image:var(--mouse-room-footer-image)!important;
+ background-color:var(--mouse-room-footer-base)!important;
+ background-position:0 0!important;background-size:100% 100%!important;
+ background-repeat:no-repeat!important;background-origin:border-box!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#desktop-tray[data-room-surface] #mouse-dock-fill{fill:var(--mouse-room-fill)!important;stroke:none}
+.mouse-room-mask-definitions{position:fixed;left:0;top:0;pointer-events:none;overflow:hidden}
+/* Only shell-owned surfaces receive these masks while Nora holds native pages.
+   Existing snapshot clip-path/corner masks remain in effect independently. */
+/* Room-switch clones live in a shadow tree and move independently. Their
+   complete owned overlay receives the mask; a copied workspace must not keep
+   its old stationary mask while that clone is translating. */
+:is(#workspace:not([data-transition-frame]),.mouse-floating-snapshot,#mouse-dock-scrim,#mouse-desktop-transition)[data-room-cutout=true]{
+ mask-image:var(--mouse-room-cutout-mask);mask-mode:luminance;
+ mask-repeat:no-repeat;mask-position:0 0;mask-size:100% 100%;
+ mask-origin:border-box;mask-clip:border-box;
+}

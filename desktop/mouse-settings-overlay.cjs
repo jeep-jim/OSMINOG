@@ -1,7 +1,7 @@
 'use strict';
 // The shell and guest pages share Electron's documented View compositor and
 // input hierarchy. Reorder the existing shell; never resize or reload a guest.
-function install({win,ipcMain,trusted,theme=()=> 'light',paintCorners=()=>{},activeBrowser=()=>null}){
+function install({win,ipcMain,trusted,theme=()=> 'light',material=()=>false,paintCorners=()=>{},activeBrowser=()=>null}){
  const root=win.contentView,shell=win.mouseShellView;
  if(!root||!shell||!root.children.includes(shell))throw Error('Settings shell is not attached');
  let opened=false,disposed=false,navigatingMain=false,originalIndex=0,cornerOwner=null,cornerRects=[];
@@ -21,9 +21,9 @@ function install({win,ipcMain,trusted,theme=()=> 'light',paintCorners=()=>{},act
   // a native redraw here would place them above the Settings controls again.
   return opened?cornerRects.length:paintCurrentCorners();
  }
- const background=()=>theme()==='dark'?'#10151e':'#f3f5f9';
- // The host still paints the workspace beneath all child Views. Only the
- // raised shell is transparent where it must reveal the live guest pages.
+ const background=()=>material()?'#00000000':theme()==='dark'?'#10151e':'#f3f5f9';
+ // An active macOS material sits behind both Views. Otherwise the host paints
+ // the opaque workspace; a raised shell still reveals the same live pages.
  function applyBackground(overlay){win.setBackgroundColor(background());if(overlay)shell.setBackgroundColor('#00000000');}
  const originalAdd=root.addChildView,add=(view,index)=>index===undefined?originalAdd.call(root,view):originalAdd.call(root,view,index);
  function elevate(){if(root.children.at(-1)!==shell)add(shell);}

@@ -1,15 +1,22 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {install}=require('./mouse-settings-overlay.cjs');
-function fixture(){
+function fixture(material=()=>false){
  const win=new EventEmitter(),wc=new EventEmitter(),handlers=new Map(),calls=[],colors=[],shellColors=[],cornerPaints=[],normalBrowser={id:'normal'},privateBrowser={id:'private'};let dark=false,fail=false,failAfterMove=false,destroyed=false,active=normalBrowser;
  const shell={id:'shell',setBackgroundColor:value=>shellColors.push(value)},first={id:'page-a',bounds:{x:0,y:68,width:600,height:700},webContents:{id:2}},second={id:'page-b',bounds:{x:600,y:68,width:680,height:700},webContents:{id:3}};
  const root={children:[shell,first,second],addChildView(view,index){if(fail)throw Error('Owned compositor unavailable');calls.push({view,index});const old=this.children.indexOf(view);if(old>=0)this.children.splice(old,1);this.children.splice(index===undefined?this.children.length:index,0,view);if(failAfterMove){failAfterMove=false;throw Error('Owned compositor failed after move');}},removeChildView(view){const at=this.children.indexOf(view);if(at>=0)this.children.splice(at,1);}};
  Object.assign(win,{webContents:wc,mouseShellView:shell,contentView:root,isDestroyed:()=>destroyed,getContentSize:()=>[1280,900],setBackgroundColor:value=>{colors.push(value);shell.setBackgroundColor(value);}});
- const add=root.addChildView,api=install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc)throw Error('Untrusted frame');},theme:()=>dark?'dark':'light',paintCorners:rects=>{cornerPaints.push(structuredClone(rects));return rects.length;},activeBrowser:()=>active});
+ const add=root.addChildView,api=install({win,ipcMain:{handle:(name,handler)=>handlers.set(name,handler),removeHandler:name=>handlers.delete(name)},trusted:event=>{if(event!==wc)throw Error('Untrusted frame');},theme:()=>dark?'dark':'light',material,paintCorners:rects=>{cornerPaints.push(structuredClone(rects));return rects.length;},activeBrowser:()=>active});
  return{win,wc,api,root,shell,first,second,add,calls,colors,shellColors,cornerPaints,normalBrowser,privateBrowser,handlers,call:(value,event=wc)=>handlers.get('mouse:settings-overlay')(event,value),mask:(rects,owner=active)=>api.cornerMask(rects,owner),owner:value=>{active=value;},dark:()=>{dark=true;},destroy:()=>{destroyed=true;},fail:()=>{fail=true;},failAfterMoving:()=>{failAfterMove=true;}};
 }
 const open={open:true,anchor:{x:1240,y:880}};
+test('opening and closing a quick overlay preserves active Glass and the live guest Views',()=>{
+ let glass=true;const f=fixture(()=>glass),before=[f.first,f.second].map(view=>({view,bounds:{...view.bounds},wc:view.webContents}));
+ f.api.backgroundChanged();assert.equal(f.colors.at(-1),'#00000000');assert.equal(f.shellColors.at(-1),'#00000000');
+ f.call(open);assert.deepEqual(f.root.children,[f.first,f.second,f.shell]);f.call({open:false});assert.deepEqual(f.root.children,[f.shell,f.first,f.second]);assert.equal(f.colors.at(-1),'#00000000');assert.equal(f.shellColors.at(-1),'#00000000');
+ f.call(open);glass=false;f.dark();f.api.backgroundChanged();assert.equal(f.colors.at(-1),'#10151e');assert.equal(f.shellColors.at(-1),'#00000000','Accessibility fallback keeps an open overlay transparent over live pages');
+ f.call({open:false});assert.equal(f.shellColors.at(-1),'#10151e');for(const item of before){assert.equal(item.view.webContents,item.wc);assert.deepEqual(item.view.bounds,item.bounds);}
+});
 test('untrusted frames and malformed/off-window anchors cannot reorder native surfaces',()=>{
  const f=fixture();assert.throws(()=>f.call(open,{}),/Untrusted/);
  for(const value of [{open:true,anchor:{x:NaN,y:880}},{open:true,anchor:{x:20,y:900}},{open:true,anchor:{x:-1,y:30}},{open:'true'}])assert.throws(()=>f.call(value),/Invalid/);

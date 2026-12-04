@@ -183,7 +183,7 @@ class HomeAccountRepository(context: Context) {
     }
     private fun raw(method: String, path: String, body: JSONObject? = null, bearer: String? = null, timeout: Int = 12000): JSONObject {
         require(method in setOf("GET", "POST", "PUT", "DELETE"))
-        require(path.matches(Regex("/[a-zA-Z0-9/-]+")) && !path.contains("//") && !path.contains(".."))
+        require(path.matches(Regex("/[a-zA-Z0-9_/-]+")) && !path.contains("//") && !path.contains(".."))
         val url = URL(AccountProof.SERVER_ORIGIN + "/v1/accounts" + path)
         check(url.protocol == "https" && url.host == "mouse.black" && url.port in setOf(-1, 443))
         val connection = url.openConnection() as HttpURLConnection
@@ -213,6 +213,7 @@ class HomeAccountRepository(context: Context) {
             "PASSWORD_WEAK", "PASSWORD_POLICY", "PASSWORD_TOO_COMMON", "INVALID_PASSWORD" -> "Выберите личную фразу от 15 до 128 символов"
             "RATE_LIMITED", "AUTH_BUSY", "SERVICE_BUSY" -> "Слишком много попыток. Подождите и повторите вход."
             "DEVICE_LIMIT" -> "Достигнут лимит устройств Mouse ID"
+            "ID_REQUESTS_CODE_ONLY" -> "ID_REQUESTS_CODE_ONLY: после двух отказов подключение по ID временно недоступно. Используйте код приглашения."
             else -> "Сервис Mouse ID не выполнил запрос. Повторите позднее."
         }
     }

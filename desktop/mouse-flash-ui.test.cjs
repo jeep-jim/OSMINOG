@@ -4,7 +4,7 @@ const createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const source=fs.readFileSync(path.join(__dirname,'mouse/flash/flash.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'mouse/flash/index.html'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function settled(){for(let i=0;i<4;i++)await tick();}
-async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,releaseGate=null,homeShare={version:1,capture:true},flashPerformance=null,clock=performance,onCall=null}={}){
+async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,receivedFolder=false,releaseGate=null,homeShare={version:1,capture:true},flashPerformance=null,transferAPI=null,surface=null,connectionUIAPI=null,clock=performance,onCall=null,cryptoAPI={}}={}){
   const document=createDOM(),make=document.createElement,calls=[],events=new Map();
   function decorate(element){
     element.classList={contains:name=>element.className.split(/\s+/).includes(name),add:name=>{if(!element.classList.contains(name))element.className+=' '+name;},remove:name=>{element.className=element.className.split(/\s+/).filter(item=>item!==name).join(' ');},toggle:(name,value)=>value?element.classList.add(name):element.classList.remove(name)};
@@ -16,7 +16,7 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
   const N={call:async(action,payload={})=>{
     calls.push({action,payload});
     if(onCall){const result=await onCall(action,payload);if(result!==undefined)return result;}
-    if(action==='config')return{device:{deviceId:'a'.repeat(32),name:'Synthetic desktop',publicKey:'cHVibGlj'},broker:'https://mouse.black',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,panel:true,theme:'light',account,nativeTransferLifecycle,homeShare,flashPerformance};
+    if(action==='config')return{device:{deviceId:'a'.repeat(32),name:'Synthetic desktop',publicKey:'cHVibGlj'},broker:'https://mouse.black',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,panel:true,theme:'light',account,nativeTransferLifecycle,receivedFolder,homeShare,flashPerformance,surface};
     if(action==='list-resumable')return history;if(action==='list-completed')return completed;if(action==='list-contacts')return contacts;
     if(action==='choose-source'||action==='choose-folder')return selected;
     if(action==='transfer-session-closed'){if(releaseGate)await releaseGate;return{ok:true};}
@@ -24,11 +24,11 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
     if(action==='forget-transfer'){for(const role of ['send','receive'])history[role]=history[role].filter(item=>item.transferId!==payload.transferId);completed=completed.filter(item=>item.transferId!==payload.transferId);return{ok:true};}
     if(action==='account-incoming')return{invitations:[]};if(action==='account-devices')return{devices:[]};return{ok:true};
   },onAppearance(){}};
-  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseFlashCrypto:{},MouseHomeShare:require('./mouse/flash/home-share.js'),MouseFlashTransfer:{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,performance:clock,setTimeout:()=>1,clearTimeout(){}};
+  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseConnectionUI:connectionUIAPI,MouseFlashCrypto:cryptoAPI,MouseHomeShare:require('./mouse/flash/home-share.js'),MouseFlashTransfer:transferAPI||{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,performance:clock,setTimeout:()=>1,clearTimeout(){}};
   // Fixture-only access to the real renderer class; the shipped renderer has no test entry point.
   const inspectable=source.replace('  controls();\n  (async()=>{','  globalThis.makeFixtureSession=role=>(session=new FlashSession(role));\n  controls();\n  (async()=>{');
   assert.notEqual(inspectable,source);
-  vm.runInNewContext(inspectable,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected,session:context.makeFixtureSession};
+  vm.runInNewContext(inspectable,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected,events,session:context.makeFixtureSession};
 }
 test('three Flash actions open their own panels without connecting or starting capture',async()=>{
   const f=await fixture();
@@ -162,4 +162,101 @@ test('failed native work is timed once and never converted to a successful write
   assert.equal(calls,1);assert.equal(result.nativeWriteMs,17);assert.equal(result.nativeWriteCalls,1);assert.equal(result.completed,false);assert.equal(result.transferredBytes,0);
   const legacy=await fixture(),old=legacy.session('host');await old.fileCall('read-block',{});old.renderTiming(true);
   assert.equal(old.performanceSnapshot(),null);assert.equal(legacy.$('transfer-timing'),null);
+});
+
+test('received folder control requires completed receive and sends only its transfer identity',async()=>{
+  const transferId='5'.repeat(32),f=await fixture({receivedFolder:true}),session=f.session('join');
+  assert.equal(f.$('open-received-folder').hidden,true);
+  session.engine={manifest:{transferId},receive:{receiveId:'6'.repeat(32)},phase:'receiving',finished:false};
+  session.onTransfer({type:'progress',transferred:3,totalBytes:4,completedFiles:0,fileCount:1});
+  assert.equal(f.$('open-received-folder').hidden,true);
+  session.engine.phase='complete';session.engine.finished=true;session.onTransfer({type:'complete',folderName:'Confirmed folder'});await settled();
+  assert.equal(f.$('open-received-folder').hidden,false);await f.click('open-received-folder');
+  assert.deepEqual(f.calls.filter(item=>item.action==='open-received-folder').map(item=>JSON.parse(JSON.stringify(item.payload))),[{transferId}]);
+  assert.equal(f.calls.some(item=>['choose-destination','write-block','signal'].includes(item.action)),false);
+  await f.click('new-transfer');assert.equal(f.$('open-received-folder').hidden,true);
+  const host=f.session('host');host.engine={manifest:{transferId},phase:'complete',finished:true};host.pc={close(){}};host.onTransfer({type:'complete'});await settled();
+  assert.equal(f.$('open-received-folder').hidden,true);
+});
+
+test('persisted completed folders remain explicit actions while older native bridges offer none',async()=>{
+  const completed=[{transferId:'7'.repeat(32),fileCount:1,totalBytes:4,folderName:'Verified folder'}];
+  for(const receivedFolder of [true,false]){
+    const f=await fixture({receivedFolder,completed,history:{send:[],receive:[{transferId:'8'.repeat(32),fileCount:1,totalBytes:2}]},onCall:async action=>{if(action==='open-received-folder')throw Error('Папка получения перемещена или удалена.');}});
+    const buttons=f.$('resumable-list').querySelectorAll('[data-action="open-folder"]');assert.equal(buttons.length,receivedFolder?1:0);
+    if(receivedFolder){buttons[0].click();await settled();assert.equal(f.calls.filter(item=>item.action==='open-received-folder').length,1);assert.match(f.$('error').textContent,/Папка получения перемещена/);assert.equal(f.$('resumable-list').querySelectorAll('.remove-entry').length,2);}
+    const session=f.session('join');session.engine={manifest:{transferId:completed[0].transferId},phase:'complete',finished:true};session.onTransfer({type:'complete'});await settled();assert.equal(f.$('open-received-folder').hidden,!receivedFolder);
+  }
+});
+
+test('Home performance is negotiated in both directions; old peers keep the exact v1 descriptor',async()=>{
+ const H=require('./mouse/flash/home-share.js'),profile=H.performanceCapabilities(),home=H.descriptor('6'.repeat(32)),manifestHash=await H.hashDescriptor(home),sdp='v=0\r\na=fingerprint:sha-256 AA\r\n';
+ for(const local of [false,true])for(const remote of [false,true]){
+  const f=await fixture({homeShare:{version:1,capture:true,...(local?{performance:profile}:{})}}),s=f.session('join'),sent=[];
+  s.pc={setRemoteDescription:async()=>{},createAnswer:async()=>({type:'answer',sdp}),setLocalDescription:async()=>{},localDescription:{sdp}};
+  s.gather=async()=>{};s.startConnectionDeadline=()=>{};s.send=async value=>sent.push(value);s.makeProof=async()=>{};
+  await s.onSignal({kind:'offer',sdp,identity:{deviceId:'b'.repeat(32),name:'Owned peer',publicKey:'cHVibGlj'},manifestHash,purpose:H.PURPOSE,home,...(remote?{homePerformance:profile}:{})});
+  assert.equal(s.manifestHash,manifestHash);assert.deepEqual(s.homePerformance,local&&remote?profile:null);
+  assert.deepEqual(sent[0].homePerformance,local&&remote?profile:undefined,'The answer selects only mutually supported limits');
+ }
+ const f=await fixture({homeShare:{version:1,performance:profile}}),s=f.session('host');s.purpose=H.PURPOSE;
+ await assert.rejects(s.onSignal({kind:'answer',purpose:H.PURPOSE,homePerformance:profile}),/изменил режим/,'An answer cannot enable an unoffered profile');
+ s.offeredHomePerformance=profile;
+ await assert.rejects(s.onSignal({kind:'answer',purpose:H.PURPOSE,homePerformance:{...profile,maxBytes:99999999}}),/не поддерживается/);
+ const files=f.session('host');await assert.rejects(files.onSignal({kind:'answer',homePerformance:profile}),/Назначение приглашения/);
+});
+
+test('selected Home limits feed the signed proof without changing the immutable invitation hash',async()=>{
+ const H=require('./mouse/flash/home-share.js'),profile=H.performanceCapabilities(),home=H.descriptor('7'.repeat(32)),base=await H.hashDescriptor(home),seen=[];
+ const f=await fixture({homeShare:{version:1,performance:profile},cryptoAPI:{transcriptCode:async value=>{seen.push(value);return{transcriptHash:'8'.repeat(64),code:'OWNED-FIXTURE'};}}});
+ const s=f.session('host');s.purpose=H.PURPOSE;s.homeDescriptor=home;s.manifestHash=base;s.peer={deviceId:'b'.repeat(32)};s.send=async()=>{};
+ await s.makeProof();assert.equal(seen.at(-1).manifestHash,base);
+ s.homePerformance=profile;await s.makeProof();assert.equal(seen.at(-1).manifestHash,await H.proofManifestHash(home,profile));assert.notEqual(seen.at(-1).manifestHash,base);
+ assert.equal(s.manifestHash,base,'The descriptor digest must still validate against old peer offers');
+ assert.equal(f.calls.filter(item=>item.action==='identity-sign').length,2);
+});
+
+
+function authChannel(){
+ const listeners=new Map(),sent=[];
+ return{label:'mouse-flash-v1',protocol:'mouse-flash-v1',ordered:true,maxRetransmits:null,maxPacketLifeTime:null,readyState:'open',bufferedAmount:0,sent,
+  addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},
+  removeEventListener(type,fn){listeners.get(type)?.delete(fn);},
+  send(value){sent.push(value);},close(){this.readyState='closed';},
+  message(value){for(const fn of [...listeners.get('message')||[]])fn({data:JSON.stringify(value)});}
+ };
+}
+function bindFixtureSession(f){
+ const s=f.session('join'),channel=authChannel();s.peer={deviceId:'b'.repeat(32),name:'Owned fixture peer'};s.transcript={transcriptHash:'c'.repeat(64),code:'OWNED-FIXTURE'};
+ s.manifestHash='d'.repeat(64);s.requiresRequest=true;s.requestId='r'.repeat(43);s.checkDirect=async()=>{};s.useChannel(channel);s.proofVerified=true;return{s,channel};
+}
+test('native ID binding finishes before auth-ready and an immediate real transfer control is accepted',async()=>{
+ const transferAPI=require('./mouse/flash/transfer.js');let release;
+ const gate=new Promise(resolve=>{release=resolve;}),f=await fixture({transferAPI,onCall:async action=>{if(action==='account-request-bind'){await gate;return{ok:true};}}});
+ const {s,channel}=bindFixtureSession(f);await settled();const pending=s.maybeAuthenticate();await settled();
+ assert.equal(f.calls.filter(row=>row.action==='account-request-bind').length,1);assert.equal(channel.sent.length,0);assert.equal(s.authenticated,false);assert.equal(s.engine,null);
+ channel.message({v:1,type:'auth-ready',transcriptHash:s.transcript.transcriptHash});await settled();assert.equal(channel.sent.length,0);
+ release();await pending;await settled();assert.equal(s.authenticated,true);assert.ok(s.engine instanceof transferAPI.Transfer);assert.equal(channel.sent.length,1);
+ channel.message({v:1,type:'manifest-start',manifestHash:s.manifestHash,transferId:'e'.repeat(32),totalBytes:4,fileCount:1,directoryCount:0});await settled();
+ assert.equal(s.stopped,false);assert.equal(s.engine.phase,'receiving-manifest');assert.equal(f.calls.filter(row=>row.action==='account-request-bind').length,1);
+ await s.stop();
+});
+test('cancelled or mismatched readiness during ID binding never enables transfer',async()=>{
+ for(const kind of ['cancel','mismatch']){
+  let release;const gate=new Promise(resolve=>{release=resolve;}),f=await fixture({onCall:async action=>{if(action==='account-request-bind'){await gate;return{ok:true};}}});
+  const {s,channel}=bindFixtureSession(f);await settled();const pending=s.maybeAuthenticate();await settled();
+  if(kind==='cancel')await s.stop();else s.remoteAuth='f'.repeat(64);
+  release();await assert.rejects(pending,kind==='cancel'?/уже закрыто/:/не совпали/);
+  assert.equal(channel.sent.length,0);assert.equal(s.authenticated,false);assert.equal(s.engine,null);
+ }
+});
+
+test('renderer blocks every alternative start while an ID request waits and native pause cancels it',async()=>{
+ let pending=false,options,cancelled=0;
+ const f=await fixture({surface:'files',connectionUIAPI:{create(value){options=value;return{hasPending:()=>pending,controls(){},cancelPending(){cancelled++;pending=false;options.onPendingChange();return Promise.resolve({cancelled:true});}};}}});
+ f.$('id-code-input').value='owned-fallback-code';f.$('join-text').value='owned-legacy-code';pending=true;options.onPendingChange();
+ for(const id of ['choose-source','choose-folder','send-mode','receive-mode','join','id-code-create','id-code-join','new-transfer'])assert.equal(f.$(id).disabled,true,id);
+ assert.equal(f.$('close-session').hidden,false);await f.click('close-session');assert.equal(cancelled,1);assert.equal(pending,false);assert.equal(f.$('id-code-create').disabled,false);
+ pending=true;options.onPendingChange();f.events.get('mouse-flash-native-pause')();await settled();assert.equal(cancelled,2);assert.equal(pending,false);assert.equal(f.$('id-code-create').disabled,false);
+ assert.equal(f.calls.some(row=>['signal','choose-source','home-share-start'].includes(row.action)),false);
 });

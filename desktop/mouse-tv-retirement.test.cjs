@@ -14,23 +14,27 @@ test('58 profile reconciliation removes retired phone pane IDs without resetting
  bank.pinPane('p1',false,'web');bank.stepHistory('undo',live);assert.equal(L.leaves(bank.preferences().tree).length,4);assert.ok(!JSON.stringify(bank.snapshot()).includes(phone));assert.deepEqual(live,originals);
  const restored=new DesktopBank(bank.snapshot(),bank.preferences());restored.reconcile(live);assert.equal(restored.members.web,'desk-3');assert.equal(restored.members.doc,'desk-3');assert.equal(restored.members.ai,'desk-3');assert.equal(restored.preferences().flashWidth,600);
 });
-test('desktop entry points remove Port and TV controls while keeping Flash and normal profiles',()=>{
+test('Mac entry opens only the new Home Port while retired device/TV controls and runtime stay absent',()=>{
  const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8'),main=read('mouse-main.cjs'),preload=read('mouse-preload.cjs'),html=read('mouse/index.html'),browser=read('mouse/browser.js');
- assert.doesNotMatch(main,/require\(['"]\.\/mouse-port|allow-loopback-in-peer-connection|\bportService\b|\bportBridge\b/);assert.doesNotMatch(preload,/mouse:port|onPort|portDropFiles/);assert.doesNotMatch(html,/port-ui\.js|port-session\.js|port-android\.js|port-webrtc\.js|port-bridge\.js|port-data\.js|id="port-button"/);assert.doesNotMatch(browser,/createMousePort|portSidebarId|\.portId/);
- assert.doesNotMatch(main,/MouseTvService|\btvService\b|mouse:tv|send\(['"]port['"]\)/);assert.doesNotMatch(preload,/mouse:tv|onTv/);assert.doesNotMatch(html,/tv-ui\.js|tv\.css|id="tv-(?:button|dialog|send-current)"/);assert.doesNotMatch(browser,/createMouseTvUI|\btvUI\b|name==='port'/);assert.match(main,/mouse-flash/);assert.match(main,/mouse-desktops/);assert.match(main,/'Trader OS'/);assert.match(main,/mouse-global-capture/);assert.match(main,/mouse-local-captures/);
+ const portRequires=[...main.matchAll(/require\(['"](\.\/mouse-port[^'"]+)['"]\)/g)].map(match=>match[1]);assert.deepEqual(portRequires,['./mouse-port-home.cjs']);
+ assert.doesNotMatch(main,/allow-loopback-in-peer-connection|\bportBridge\b/);assert.doesNotMatch(preload,/mouse:port|onPort|portDropFiles/);assert.doesNotMatch(html,/port-ui\.js|port-session\.js|port-android\.js|port-webrtc\.js|port-bridge\.js|port-data\.js/);assert.doesNotMatch(browser,/createMousePort|portSidebarId|\.portId/);
+ assert.match(html,/id="port-button"/);assert.match(preload,/mouse:open-port/);
+ assert.doesNotMatch(main,/MouseTvService|\btvService\b|mouse:tv|send\(['"]port['"]\)/);assert.doesNotMatch(preload,/mouse:tv|onTv/);assert.doesNotMatch(html,/tv-ui\.js|tv\.css|id="tv-(?:button|dialog|send-current)"/);assert.doesNotMatch(browser,/createMouseTvUI|\btvUI\b/);assert.match(main,/mouse-flash/);assert.match(main,/mouse-desktops/);assert.match(main,/'Trader OS'/);assert.match(main,/mouse-global-capture/);assert.match(main,/mouse-local-captures/);
 });
-test('659 packaging excludes all Port and TV runtime while retaining Flash/native browser files',()=>{
- const build=require('./mouse659-build.cjs');assert.equal(build.extraMetadata.version,'6.0.59');assert.equal(build.mac.extraResources.some(x=>x.to==='port-tools'),false);assert.equal(build.files.some(x=>x.startsWith('mouse-port')||x.startsWith('mouse-tv')),false);assert.equal(build.mac.extendInfo.NSBonjourServices,undefined);assert.doesNotMatch(build.mac.extendInfo.NSLocalNetworkUsageDescription,/Mouse TV|Порт|телефон/);
+test('659 packaging admits only the new Home Port pair and excludes retired device/TV dependencies',()=>{
+ const build=require('./mouse659-build.cjs');assert.equal(build.extraMetadata.version,'6.0.59');assert.equal(build.mac.extraResources.some(x=>x.to==='port-tools'),false);assert.deepEqual(build.files.filter(x=>x.startsWith('mouse-port')||x.startsWith('mouse-tv')),['mouse-port-home.cjs','mouse-port-home-preload.cjs']);assert.equal(build.mac.extendInfo.NSBonjourServices,undefined);assert.doesNotMatch(build.mac.extendInfo.NSLocalNetworkUsageDescription,/Mouse TV|Порт|телефон/);
  for(const item of ['!mouse/port-*.js','!mouse/port*.css','!mouse/port-vendor/**/*','!mouse-tv*.cjs','!mouse/tv*.js','!mouse/tv*.css'])assert.ok(build.files.includes(item));
  assert.ok(build.files.includes('mouse-flash*.cjs'));assert.ok(build.files.includes('mouse-screen-capture.node'));assert.doesNotMatch(build.afterPack.toString(),/adb|scrcpy|codesign/);
 });
 
-test('actual preload bridge has no callable Port API on desktop, with Flash/Home Share available',()=>{
+test('actual preload retains browser/Flash and exposes only the new Mac Home Port entry',()=>{
  const vm=require('node:vm'),source=fs.readFileSync(path.join(__dirname,'mouse-preload.cjs'),'utf8');
  for(const platform of ['darwin','win32']){
-  let exposed;const electron={contextBridge:{exposeInMainWorld:(name,value)=>{assert.equal(name,'MouseNative');exposed=value;}},ipcRenderer:{on(){},removeListener(){},invoke(){}}};
+  let exposed;const calls=[],electron={contextBridge:{exposeInMainWorld:(name,value)=>{assert.equal(name,'MouseNative');exposed=value;}},ipcRenderer:{on(){},removeListener(){},invoke:(...args)=>{calls.push(args);return Promise.resolve({ok:true});}}};
   vm.runInNewContext(source,{require:name=>{assert.equal(name,'electron');return electron;},process:{isMainFrame:true,platform,arch:'arm64',argv:[]}});
   assert.ok(exposed);for(const key of ['tv','onTv','port','onPort','portDropFiles'])assert.equal(exposed[key],undefined);
   for(const key of ['openFlash','flashPanel','homeShare','browser','settings','privacy'])assert.equal(typeof exposed[key],'function');
+  if(platform==='darwin'){assert.equal(typeof exposed.openPort,'function');exposed.openPort();assert.deepEqual(calls,[['mouse:open-port']]);}
+  else assert.equal(exposed.openPort,undefined);
  }
 });

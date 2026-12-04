@@ -1,4 +1,4 @@
-name: Mouse59 Mac without Port and native update candidate
+name: Mouse59 Mac Home Port and native update candidate
 'on':
   push:
     branches: [mouse/tv59-remote-desktop-off]
@@ -24,7 +24,7 @@ jobs:
     - uses: actions/checkout@v4
       with: {persist-credentials: false}
     - name: Require actual public identity and rendezvous services
-      run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse59-public-readiness.json" --require-ready
+      run: python3 infra/mouse-services/public-probe.py --output "$RUNNER_TEMP/mouse59-public-readiness.json" --require-ready --require-connections
     - uses: actions/upload-artifact@v4
       if: always()
       with:
@@ -33,7 +33,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   tv-contracts:
-    name: Mouse59 desktop Port removal and retained profile contracts
+    name: Mouse59 isolated Home Port and retained profile contracts
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -41,7 +41,7 @@ jobs:
       with: {persist-credentials: false}
     - uses: actions/setup-node@v4
       with: {node-version: '22'}
-    - name: Verify removed desktop Port API and retained profile migration
+    - name: Verify retired device runtime and retained profile migration
       run: |
         mkdir -p "$RUNNER_TEMP/mouse59-tv-contracts"
         node --test desktop/mouse-tv-retirement.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/node.log" 2>&1
@@ -49,13 +49,14 @@ jobs:
         python3 -B -m unittest discover -s tools -p 'test_mouse659_upgrade.py' -v > "$RUNNER_TEMP/mouse59-tv-contracts/upgrade-contracts.log" 2>&1
         python3 -m py_compile tools/mouse659-macos-native.py
         node --check desktop/mouse-659-tv-smoke.cjs
+        node --check desktop/mouse-659-connections-smoke.cjs
         node --check desktop/mouse-main.cjs
         node --check desktop/mouse-preload.cjs
         node --check desktop/mouse/browser.js
     - name: Verify quick panel composition and stateful window controls
       run: |
         cd desktop
-        node --test mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/ui-contracts.log" 2>&1
+        node --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/ui-contracts.log" 2>&1
     - name: Verify single-tab popovers, outside mouse/touch dismissal and transparent page area
       env:
         PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse59-playwright/node_modules/playwright
@@ -81,6 +82,7 @@ jobs:
           test "$(cat "$MOUSE59_USERNS_POLICY")" = 1
         fi
         PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-settings-overlay-ui-check.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/ui-shell.log" 2>&1
+        MOUSE_ROOM_RASTER=1 MOUSE_ROOM_RASTER_OUTPUT="$RUNNER_TEMP/mouse59-tv-contracts/room-raster" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node --test desktop/mouse-room-surface.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/room-raster.log" 2>&1
     - uses: actions/upload-artifact@v4
       if: always()
       with:
@@ -89,7 +91,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   mouse-arm64:
-    name: Mouse59 installed macOS arm64 without Port
+    name: Mouse59 installed macOS arm64 Home Port
     needs: [public-readiness, tv-contracts]
     runs-on: macos-26
     timeout-minutes: 75
@@ -112,7 +114,7 @@ jobs:
         mkdir -p mouse59-proof
         npm test
         node --test mouse-tv-retirement.test.cjs
-        node ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs
+        node ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs mouse-flash-requests.test.cjs mouse-flash-inbox.test.cjs mouse-account-connection-cache.test.cjs mouse-home-share-performance.test.cjs mouse-646-downloads.test.cjs mouse-library-ui.test.cjs
         node --test ../tools/mouse-flash-rtc-route.test.cjs
         npm audit --omit=dev --audit-level=high --json > mouse59-proof/mouse59-audit.json
     - name: Prepare retained browser runtime and native modules
@@ -127,7 +129,7 @@ jobs:
           ${{ runner.temp }}/mouse-electron-cache
           ${{ runner.temp }}/mouse-builder-cache
         key: mouse-macos-arm64-downloads-v1-${{ hashFiles('desktop/package-lock.json') }}
-    - name: Build Mac59 without Port DMG and ZIP
+    - name: Build Mac59 Home Port DMG and ZIP
       env:
         ELECTRON_CACHE: ${{ runner.temp }}/mouse-electron-cache
         ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/mouse-builder-cache
@@ -142,7 +144,7 @@ jobs:
         MOUSE_FLASH_SMOKE_ROOT: ${{ runner.temp }}/mouse59-file-rtc-profile
         MOUSE_FLASH_EVIDENCE: ${{ github.workspace }}/desktop/mouse59-proof/mouse59-file-rtc
       run: node node_modules/electron/cli.js ../tools/mouse-flash-rtc-smoke.cjs > mouse59-proof/mouse59-file-rtc.log 2>&1
-    - name: Install exact DMG and verify removed Port, native UI and profile restart
+    - name: Install exact DMG and verify Home Port, native UI and profile restart
       run: >-
         python3 ../tools/mouse659-macos-native.py
         --package "$PWD/dist-mouse/Mouse-Browser-6.0.59-mac-arm64.dmg"
@@ -181,7 +183,7 @@ jobs:
                  'signing': 'ad-hoc', 'notarized': False, 'actualInstalled': True,
                  'physicalTVVerified': False, 'actual58Upgrade': True,
                  'publicChannelDownloadVerified': False, 'freshPublisherInstallVerified': False,
-                 'scope': 'Installed Mac59 with Port completely removed, native browser UI, cookie/localStorage profile restart and retained room migration; independently verified signed58 to59 upgrade and native Update button. No desktop TV controller is included.'}
+                 'scope': 'Installed Mac59 with an isolated Home Port and the old phone-control runtime removed, native browser UI, cookie/localStorage profile restart and retained room migration; independently verified signed58 to59 upgrade and native Update button. No desktop TV controller is included.'}
         (package.parent / 'mouse-build.json').write_text(json.dumps(value, indent=2) + '\n')
         (package.parent / 'SHA256SUMS').write_text(''.join(identity(file)['sha256'] + '  ' + file.name + '\n' for file in files))
         print('MOUSE_659_MACOS_CANDIDATE_BYTES_BOUND')

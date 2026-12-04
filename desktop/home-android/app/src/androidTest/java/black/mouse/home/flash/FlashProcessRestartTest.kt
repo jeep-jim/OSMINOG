@@ -33,6 +33,7 @@ class FlashProcessRestartTest {
             val old = FlashFiles(target, profile)
             old.close()
             old.root.deleteRecursively()
+            old.downloads.root.deleteRecursively()
         }
         fixture.deleteRecursively()
         File(fixture, "source").mkdirs()
@@ -40,6 +41,20 @@ class FlashProcessRestartTest {
         val bytes = payload()
         File(fixture, "source/payload.bin").writeBytes(bytes)
         grant()
+        val savedBytes = "Verified Flash download before process death.\n".toByteArray()
+        val savedTransfer = "f".repeat(32); val savedFile = "a".repeat(32)
+        val completed = FlashFiles(target, RECEIVER_PROFILE)
+        try {
+            completed.approvePeer(SENDER)
+            val manifest = Wire.obj("v", 1, "transferId", savedTransfer,
+                "files", listOf(Wire.obj("id", savedFile, "path", "finished-before-restart.txt", "size", savedBytes.size)),
+                "directories", emptyList<Any>(), "totalBytes", savedBytes.size)
+            val dest = completed.destination(Wire.obj("manifest", manifest, "manifestHash", hash(Wire.bytes(Wire.json(manifest))), "peerDeviceId", SENDER, "resume", false), receiveTree)
+            completed.call("write-block", Wire.obj("receiveId", dest["receiveId"], "fileId", savedFile, "offset", 0, "data", Wire.b64(savedBytes), "sha256", hash(savedBytes)))
+            completed.call("complete-file", Wire.obj("receiveId", dest["receiveId"], "fileId", savedFile, "sha256", hash(savedBytes)))
+            completed.call("finish", Wire.obj("receiveId", dest["receiveId"]))
+        } finally { completed.close() }
+        val savedDownload = FlashDownloads(target, RECEIVER_PROFILE).list().single()
         val sender = FlashFiles(target, SENDER_PROFILE)
         val receiver = FlashFiles(target, RECEIVER_PROFILE)
         try {
@@ -56,10 +71,13 @@ class FlashProcessRestartTest {
             assertFalse(File(fixture, "receive/payload.bin").exists())
             val metadata = JSONObject(Wire.json(Wire.obj("fixture", true, "pid", Process.myPid(), "transferId", manifest["transferId"],
                 "manifestHash", selected["manifestHash"], "oldSourceId", selected["sourceId"], "oldReceiveId", dest["receiveId"],
-                "offset", ack["offset"], "bytes", bytes.size, "sha256", hash(bytes))))
+                "offset", ack["offset"], "bytes", bytes.size, "sha256", hash(bytes),
+                "completedTransferId", savedTransfer, "completedFileId", savedFile, "completedUri", savedDownload.uri.toString(),
+                "completedSha256", savedDownload.sha256, "completedReceivedAt", savedDownload.receivedAt)))
             record.outputStream().use { it.write(metadata.toString().toByteArray()); it.fd.sync() }
             File(evidence, "flash-process-prepare.json").writeText(JSONObject().put("fixture", true).put("pid", Process.myPid())
-                .put("checkpointBytes", FlashFiles.BLOCK).put("totalBytes", bytes.size).put("sha256", hash(bytes)).toString(2))
+                .put("checkpointBytes", FlashFiles.BLOCK).put("totalBytes", bytes.size).put("sha256", hash(bytes))
+                .put("completedDownloadCount", 1).toString(2))
         } finally { sender.close(); receiver.close() }
     }
 
@@ -68,7 +86,17 @@ class FlashProcessRestartTest {
         val metadata = JSONObject(record.readText())
         assertTrue(metadata.getBoolean("fixture"))
         assertNotEquals("Runner must have killed the original app process", metadata.getInt("pid"), Process.myPid())
+        val history = FlashDownloads(target, RECEIVER_PROFILE)
+        val saved = history.list().single()
+        assertEquals(metadata.getString("completedTransferId"), saved.transferId)
+        assertEquals(metadata.getString("completedFileId"), saved.fileId)
+        assertEquals(metadata.getString("completedUri"), saved.uri.toString())
+        assertEquals(metadata.getString("completedSha256"), saved.sha256)
+        assertEquals(metadata.getLong("completedReceivedAt"), saved.receivedAt)
+        assertTrue("A different profile never sees received files", FlashDownloads(target, SENDER_PROFILE).list().isEmpty())
         grant()
+        assertEquals(saved.uri, history.fileIntent(saved.transferId, saved.fileId).data)
+        target.contentResolver.openInputStream(saved.uri).use { assertEquals(saved.sha256, hash(requireNotNull(it).readBytes())) }
         val sender = FlashFiles(target, SENDER_PROFILE)
         val receiver = FlashFiles(target, RECEIVER_PROFILE)
         try {
@@ -99,13 +127,15 @@ class FlashProcessRestartTest {
             assertEquals(metadata.getInt("bytes"), published.size)
             assertEquals(metadata.getString("sha256"), hash(published))
             assertArrayEquals(File(fixture, "source/payload.bin").readBytes(), published)
+            assertEquals("Both finished receipts survive in unified download history", 2, FlashDownloads(target, RECEIVER_PROFILE).refresh().size)
             File(evidence, "flash-process-restart.json").writeText(JSONObject().put("fixture", true).put("processBefore", metadata.getInt("pid"))
                 .put("processAfter", Process.myPid()).put("resumedOffset", resumedOffset).put("verifiedBytes", published.size)
                 .put("sha256", hash(published)).put("freshSourceCapability", true).put("freshReceiveCapability", true)
-                .put("newPeerApprovalRequired", true).put("automaticReconnect", false).toString(2))
+                .put("newPeerApprovalRequired", true).put("automaticReconnect", false)
+                .put("receivedDownloadsSurviveProcessDeath", true).put("receivedDownloadUrisVerified", true).put("receivedDownloadCount", 2).toString(2))
         } finally {
             sender.close(); receiver.close()
-            sender.root.deleteRecursively(); receiver.root.deleteRecursively(); fixture.deleteRecursively(); record.delete()
+            sender.root.deleteRecursively(); receiver.root.deleteRecursively(); sender.downloads.root.deleteRecursively(); receiver.downloads.root.deleteRecursively(); fixture.deleteRecursively(); record.delete()
         }
     }
 
