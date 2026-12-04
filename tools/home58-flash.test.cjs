@@ -64,19 +64,21 @@ test('new diagnostics and shorter polling are enabled on Mac only; source prepar
   }
 });
 
-test('Android59 declares Home/runtime changes while retaining exact pinned v1 file transport and crypto',()=>{
-  const {derivePackaged,retainedSha256,desktopPort}=require('./home59-flash-bundle.cjs'),proof=JSON.parse(fs.readFileSync(path.join(assets,'provenance.json')));
-  assert.equal(proof.generator,'tools/home59-flash-bundle.cjs');assert.equal(proof.schema,2);assert.deepEqual(proof.changedRuntimeAssets,['flash.js','home-share.js']);
-  assert.deepEqual(proof.retainedBaseline.retainedAssets,['transfer.js','home-share.css','crypto.js','base.css']);
+test('Android60 removes screen runtime while retaining exact pinned v1 file transport and crypto',()=>{
+  const {derivePackaged,retainedSha256}=require('./home60-flash-bundle.cjs'),proof=JSON.parse(fs.readFileSync(path.join(assets,'provenance.json')));
+  assert.equal(proof.generator,'tools/home60-flash-bundle.cjs');assert.equal(proof.schema,3);assert.deepEqual(proof.changedRuntimeAssets,['flash.js','connection-ui.js']);
+  assert.deepEqual(proof.retainedBaseline.retainedAssets,['transfer.js','crypto.js','base.css']);
+  assert.deepEqual(proof.removedRuntimeAssets,['home-share.js','home-share.css','port-viewer.js','port-viewer.css','../port/index.html','../port/peer.html','../port/peer.js','../port/zxing-LICENSE.txt']);
+  assert.equal(proof.desktopEntry,undefined,'Android60 must not generate a desktop Port entry');
+  for(const name of proof.removedRuntimeAssets)assert.equal(fs.existsSync(path.join(assets,name)),false,'Retired screen asset: '+name);
   for(const [name,item]of Object.entries(proof.files)){
     const original=fs.readFileSync(path.join(root,item.source)),packaged=fs.readFileSync(path.join(assets,name));
     assert.deepEqual(derivePackaged(name,original),packaged);assert.equal(hash(original),item.sha256);assert.equal(hash(packaged),item.packagedSha256||item.sha256);
-    if(Object.hasOwn(retainedSha256,name))assert.throws(()=>derivePackaged(name,Buffer.concat([original,Buffer.from('\n')])),/published Android55/);
+    if(Object.hasOwn(retainedSha256,name))assert.throws(()=>derivePackaged(name,Buffer.concat([original,Buffer.from('\n')])),/retained file protocol\/baseline bytes changed/);
   }
-  const descriptor=require('../desktop/mouse/flash/home-share.js').descriptor('1'.repeat(32));assert.equal(descriptor.maxBytes,131072);assert.equal(descriptor.fps,2,'Legacy v1 profile is still exact');
-  const template=fs.readFileSync(path.join(root,proof.desktopEntry.source),'utf8'),port=fs.readFileSync(path.join(root,proof.desktopEntry.target));assert.equal(desktopPort(template),port.toString());assert.equal(hash(port),proof.desktopEntry.sha256);
-  const renderer=fs.readFileSync(path.join(root,proof.files['flash.js'].source));
-  assert.throws(()=>derivePackaged('flash.js',Buffer.from(renderer.toString().replace("else clearPreview('local','Вернись к текущему столу');",'changed'))),/exactly once/);
+  assert.throws(()=>derivePackaged('home-share.js',Buffer.from('retired')),/Unknown60 shared asset/);
+  const html=fs.readFileSync(path.join(root,proof.files['index.html'].source));
+  assert.throws(()=>derivePackaged('index.html',Buffer.from(html.toString().replace('<title>Mouse Flash</title>','<title>Changed</title>'))),/exactly once/);
 });
 
 test('native engine codec: measured 3 MB bridge and verification work, not network or device throughput',{skip:!actualCodec},async t=>{
