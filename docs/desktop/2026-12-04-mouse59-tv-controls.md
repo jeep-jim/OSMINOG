@@ -86,3 +86,42 @@ for the same59 candidate; native installed verification is required before relea
 All four source workflows now share change triggers. A desktop-only fix must
 produce new phone and TV builds too, so cross-device and publication evidence
 can refer to one exact accepted source rather than mixing revisions.
+
+The next owner screenshots add two Mac chrome requirements to the same build:
+all top/bottom tool icons have a transparent idle background and show a
+background only on hover; grid-mode tabs have exactly a one-pixel gap, occupy
+the header height without a top inset, and retain a one-pixel lower separator.
+Existing functional focus/active indicators remain visible and accessible.
+
+The source workflows already declare manual dispatch. When an exact manual
+build is selected explicitly, cross acceptance now permits that declared event
+while retaining repository, branch, source SHA, workflow, job, artifact bytes
+and attempt checks. Automatic discovery continues to select push runs only.
+
+## Final local implementation checkpoint
+
+All requested Mac controls, quick panels, hover-only tool backgrounds and grid
+spacing are implemented together with Android TV controls. Two independently
+reviewed quick-panel defects were fixed: a correction bubble now rejects on an
+outside completed click, and a late native layout reply cannot reopen a closed
+panel. The phone HID driver is isolated behind the Android28 SDK boundary;
+late callbacks from a previously selected Bluetooth host do not overwrite the
+current connection state.
+
+Local affected desktop suites:97 passed,1 skipped,0 failed. The skipped test is
+the actual-DOM tones check because Chromium is unavailable here. Update-driver
+contracts:7 passed; Python upgrade contracts:12 passed. Explicit source-event
+identity checks:3 passed. These are not installed-package or physical-device
+acceptance. The full DOM checker and Mac CGEvent gate now include the requested
+menus, real unchanged viewport/scroll/storage, arrow states and1px geometry.
+
+Publisher preparation is saved separately on
+`OSMINOG-Releases:mouse/review59-remote-desktop-off`, commit
+`4f58464a62aec3f4c8ebe3bb30d09ed6a5c9a235`; all source pins are inactive.
+Mac publisher tests20/20 and TV publisher tests12/12 passed locally.
+
+Initial source API commits5b77f157/a64b70ef/fe86e899 were saved and read back,
+but no source Actions runs were present when checked. Their absence is not a
+success or a known diagnosis. Fresh source builds, installed checks, signing,
+production upgrades, publication and website byte verification are outstanding.
+No new installer or public channel was published at this checkpoint.

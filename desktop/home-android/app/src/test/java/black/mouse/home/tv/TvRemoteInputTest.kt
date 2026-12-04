@@ -30,6 +30,22 @@ class TvRemoteInputTest {
     }
 
     @Test fun bluetoothReportsPreserveSignedMotionAndHaveReleasePackets() {
+        // Decode short HID items independently: input report lengths must match
+        // the keyboard, relative mouse and consumer packets sent to the host.
+        val descriptor = HidReports.descriptor()
+        val bits = mutableMapOf<Int, Int>()
+        var offset = 0; var size = 0; var count = 0; var id = 0
+        while (offset < descriptor.size) {
+            val prefix = descriptor[offset++].toInt() and 255
+            val length = if ((prefix and 3) == 3) 4 else prefix and 3
+            assertTrue("Complete HID item", offset + length <= descriptor.size)
+            var value = 0
+            repeat(length) { byte -> value = value or ((descriptor[offset++].toInt() and 255) shl (8 * byte)) }
+            val type = (prefix ushr 2) and 3; val tag = prefix ushr 4
+            if (type == 1) when (tag) { 7 -> size = value; 8 -> id = value; 9 -> count = value }
+            if (type == 0 && tag == 8) bits[id] = (bits[id] ?: 0) + size * count
+        }
+        assertEquals(mapOf(1 to 64, 2 to 32, 3 to 16), bits)
         assertArrayEquals(byteArrayOf(0,-127,127,-3),HidReports.mouse(0,-400,400,-3))
         assertArrayEquals(byteArrayOf(1,0,0,0),HidReports.mouse(1,0,0,0))
         assertArrayEquals(ByteArray(4),HidReports.mouse(0,0,0,0))

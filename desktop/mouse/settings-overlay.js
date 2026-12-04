@@ -1,7 +1,7 @@
 'use strict';
 (() => {
 // Match BrowserWorkspace.layout's shared endpoint snapping and viewport/clip
-// intersection. The DOM owns only the paint while Settings is above the pages;
+// intersection. The DOM owns paint while Settings or a quick panel is above pages;
 // it never changes the native page bounds. Tests compare this with real layout.
 function nativePanelGeometry(panel,viewport){
  const {x,y,width,height}=panel||{};
@@ -32,9 +32,11 @@ const createMouseSettingsOverlay=({N,model,document:doc=document,onFailure=()=>{
   for(const pane of doc.querySelectorAll('.pane'))mark(pane.querySelector('.page-slot'),pane.dataset.pane==='p0'?model.classicTabId:model.slots?.[pane.dataset.pane]);
   mark(doc.querySelector('#ai-slot'),model.aiId);mark(doc.querySelector('#ai-preview-slot'),model.aiPreviewId);
  }
- return{enabled:true,sync(panels=[]){
-  clearNativeSlots();const open=model.settingsOpen===true;if(!open&&!wasOpen)return Promise.resolve();wasOpen=open;doc.body.classList.toggle('settings-overlay-open',open);
-  const workspace=doc.querySelector('#workspace'),rect=workspace.getBoundingClientRect(),anchorRect=doc.querySelector('#settings-button').getBoundingClientRect();
+ return{enabled:true,sync(panels=[],quickPanel=null){
+  clearNativeSlots();const settingsOpen=model.settingsOpen===true,quickOpen=!!quickPanel,open=settingsOpen||quickOpen;
+  doc.body.classList.toggle('quick-overlay-open',quickOpen);
+  if(!open&&!wasOpen)return Promise.resolve();wasOpen=open;doc.body.classList.toggle('settings-overlay-open',settingsOpen);
+  const workspace=doc.querySelector('#workspace'),rect=workspace.getBoundingClientRect(),anchorRect=settingsOpen||!quickOpen?doc.querySelector('#settings-button').getBoundingClientRect():quickPanel;
   if(open){
    const viewport={width:doc.defaultView.innerWidth,height:doc.defaultView.innerHeight};
    const visible=panels.slice(0,100).map(panel=>({panel,geometry:nativePanelGeometry(panel,viewport)})).filter(value=>value.geometry);
@@ -48,7 +50,7 @@ const createMouseSettingsOverlay=({N,model,document:doc=document,onFailure=()=>{
   const value={open,anchor:{x:anchorRect.x+anchorRect.width/2,y:anchorRect.y+anchorRect.height/2}};
   const ticket=++revision;
   const work=serial.catch(()=>{}).then(()=>ticket===revision?N.settingsOverlay(value):true).catch(error=>{
-   if(ticket===revision&&open){wasOpen=false;clearNativeSlots();doc.body.classList.remove('settings-overlay-open');onFailure(error);}
+   if(ticket===revision&&open){wasOpen=false;clearNativeSlots();doc.body.classList.remove('settings-overlay-open','quick-overlay-open');onFailure(error);}
    throw error;
   });serial=work;return work;
  }};

@@ -65,4 +65,10 @@ test('the shipped overlay uses normalized holes without changing panel descripto
  assert.equal(created[0].style.clipPath,'path(evenodd, "M0 0H1000V720H0ZM0 34H598V708A12 12 0 0 1 586 720H12A12 12 0 0 1 0 708ZM750.25 20.5h249.5v600.25h-249.5Z")');
  assert.deepEqual(panels,before);assert.equal(classes.get('settings-overlay-open'),true);assert.equal(calls.at(-1).open,true);
  model.settingsOpen=false;await overlay.sync(panels);assert.equal(classes.get('settings-overlay-open'),false);assert.equal(calls.at(-1).open,false);
+ const quick={x:610,y:400,width:375,height:310};
+ await overlay.sync(panels,quick);
+ assert.equal(classes.get('quick-overlay-open'),true);assert.equal(classes.get('settings-overlay-open'),false,'A quick panel must not enable the Settings scrim');
+ assert.deepEqual(calls.at(-1),{open:true,anchor:{x:797.5,y:555}});assert.deepEqual(panels,before);
+ model.settingsOpen=true;await overlay.sync(panels);assert.equal(classes.get('quick-overlay-open'),false);assert.equal(classes.get('settings-overlay-open'),true);assert.equal(calls.at(-1).open,true,'Switching owners retains the existing shell composition');
+ model.settingsOpen=false;await overlay.sync(panels);assert.equal(calls.at(-1).open,false);assert.equal(classes.get('quick-overlay-open'),false);
 });

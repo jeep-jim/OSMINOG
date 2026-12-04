@@ -49,6 +49,8 @@ jobs:
         with: {python-version: '3.12'}
       - name: Expose the installed Android platform tools
         run: echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Verify exact source identity for automatic and explicitly selected runs
+        run: python3 -B -m unittest discover -s tools -p test_mouse659_tv_cross_fetch.py -v
       - name: Fetch only exact successful source-build artifacts
         env:
           GH_TOKEN: ${{ github.token }}

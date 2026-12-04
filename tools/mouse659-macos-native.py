@@ -31,7 +31,10 @@ PACKAGE = 'Mouse-Browser-6.0.59-mac-arm64.dmg'
 OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse659-build.cjs',
                'desktop/mouse-659-tv-smoke.cjs', 'desktop/mouse-659-welcome-smoke.cjs',
                'desktop/mouse/index.html',
-               'desktop/mouse/browser.js', 'desktop/package-lock.json', 'tools/mouse659-macos-native.py']
+               'desktop/mouse/browser.js', 'desktop/mouse/desktops.js', 'desktop/mouse/temperature.js',
+               'desktop/mouse/input-language-ui.js', 'desktop/mouse/mouse-613-ui.js', 'desktop/mouse/mouse-616-ui.js',
+               'desktop/mouse/mac-workspace-polish.css', 'desktop/mouse/settings-overlay.js',
+               'desktop/mouse/settings-overlay.css', 'desktop/package-lock.json', 'tools/mouse659-macos-native.py']
 
 def need(value, message):
     if not value:
@@ -140,7 +143,7 @@ class Fixture(http.server.BaseHTTPRequestHandler):
         if self.path != '/owned-profile':
             self.send_error(404)
             return
-        body = b'<!doctype html><meta charset="utf-8"><title>Mouse59 owned profile fixture</title><style>body{background:#173c42;color:#fff;font:24px sans-serif;padding:48px}</style><h1>Mouse59 profile fixture</h1><p>Owned local page. No external site or television.</p><script>globalThis.mouse659Fixture=true</script>'
+        body = b'<!doctype html><meta charset="utf-8"><title>Mouse59 owned profile fixture</title><style>body{background:#173c42;color:#fff;font:24px sans-serif;padding:48px;min-height:240vh}</style><h1>Mouse59 profile fixture</h1><p>Owned local page. No external site or television.</p><script>globalThis.mouse659Fixture=true</script>'
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
@@ -237,8 +240,35 @@ def verify(output, package=None, source_tree=None, expected=None):
         navigation = checks.get('retainedNavigation', {})
         need(all(navigation.get(key) is True for key in ('actualCGEvent', 'lightAndDarkTheme', 'reloadedOwnedPage')),
              'retained native browser actions not observed')
+        controls = checks.get('windowControls', {})
+        need(all(controls.get(key) is True for key in ('actualCGEvent', 'nativeFullscreenRestored', 'paneFullscreenRestored')), 'native fullscreen/restore evidence absent')
+        for key in ('green', 'pane'):
+            icons = controls.get(key, {})
+            need(icons.get('expand', {}).get('state') == 'expand' and icons.get('restore', {}).get('state') == 'restore'
+                 and icons['expand'].get('path') and icons['restore'].get('path') and icons['expand']['path'] != icons['restore']['path'], 'fullscreen icons do not visibly change state')
+        bars = checks.get('chromeBars', [])
+        need([bar.get('theme') for bar in bars] == ['dark', 'light'], 'Mac chrome was not checked in both themes')
+        for bar in bars:
+            need(bar.get('mode') == 'grid' and bar.get('border') == '1px' and bar.get('tabs'), 'grid header geometry absent')
+            need(all(tab.get('top') == 0 and tab.get('bottom') == 1 and tab.get('separator') == 1 and tab.get('gap') in (None, 1) for tab in bar['tabs']), 'grid tabs do not meet exact spacing')
+            need(len(bar.get('tools', [])) >= 12 and all((tool.get('hover') is True or tool.get('background') == 'rgba(0, 0, 0, 0)')
+                 and tool.get('image') == 'none' and tool.get('shadow') == 'none' for tool in bar['tools']), 'idle tool backplates remain')
+        groups = checks.get('quickPanels', [])
+        need([group.get('theme') for group in groups] == ['dark', 'light'], 'quick panels were not checked in both themes')
+        for group in groups:
+            cases = group.get('cases', [])
+            need([case.get('panel') for case in cases] == ['#temperature-panel', '#global-zoom-panel', '#input-language-menu'], 'required quick panels differ')
+            for case in cases:
+                before = case.get('before', {})
+                need(case.get('actualCGEvent') is True and case.get('nativeShellRaised') is True and before == case.get('opened') == case.get('closed'), 'quick panel resized/reloaded the native page or lost its state')
+                need(before.get('visible') is True and before.get('page', {}).get('scrollY') == 160
+                     and before['page'].get('token') and before['page'].get('marker') == checks['profilePersistence']['marker']
+                     and before['page'].get('width', 0) > 0 and before['page'].get('height', 0) > 0, 'quick panel page identity/viewport/scroll proof missing')
         need(report.get('nativeInputs'), 'native UI input evidence absent')
-        required_selectors = Counter({'#theme-button': 2, '.pane.active [data-pane-action="reload"]': 1})
+        required_selectors = Counter({'#theme-button': 2, '.pane.active [data-pane-action="reload"]': 1,
+                                      '#temperature-button': 2, '#global-zoom-button': 2, '#input-language-more': 2,
+                                      '.pane.active .page-slot': 6, '[data-window="zoom"]': 2,
+                                      '.pane.active [data-pane-action="fullscreen"]': 2})
         need(Counter(row.get('selector') for row in report['nativeInputs']) == required_selectors, 'required native controls were not exercised exactly once per scenario')
         for event in report['nativeInputs']:
             need(event.get('source') == 'CGEvent' and event.get('pid') == process['pid'] and event.get('posted') is True
@@ -246,6 +276,8 @@ def verify(output, package=None, source_tree=None, expected=None):
                          and row.get('selector') == event.get('selector') for row in event.get('events', [])), 'native click was not observed by actual target')
         need(report.get('screenshots'), 'actual UI captures missing')
         expected_captures = {mode + '-' + name + '.png' for name in ('desktop-dark', 'desktop-light')}
+        expected_captures.update(mode + '-quick-' + theme + '-' + panel + '.png' for theme in ('dark', 'light')
+                                 for panel in ('temperature-panel', 'global-zoom-panel', 'input-language-menu'))
         need(len(report['screenshots']) == len(expected_captures) and {row.get('name') for row in report['screenshots']} == expected_captures, 'scenario captures differ')
         for image in report['screenshots']:
             name = image.get('name', '')
@@ -253,7 +285,7 @@ def verify(output, package=None, source_tree=None, expected=None):
             file = output / name
             need(identity(file) == {'name': name, 'size': image['size'], 'sha256': image['sha256']}, 'screenshot bytes differ')
             need(800 <= image['width'] <= 8192 and 600 <= image['height'] <= 8192
-                 and image.get('source') == 'actual BrowserWindow capturePage', 'screenshot dimensions/origin differ')
+                 and image.get('source') == 'installed shell WebContents.capturePage', 'screenshot dimensions/origin differ')
             validate_png(file.read_bytes(), image['width'], image['height'])
     need(reports['write']['checks']['profilePersistence']['pageId'] == reports['read']['checks']['profilePersistence']['pageId']
          and reports['write']['checks']['profilePersistence']['marker'] == reports['read']['checks']['profilePersistence']['marker']

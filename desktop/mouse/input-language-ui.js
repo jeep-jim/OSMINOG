@@ -34,7 +34,13 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  async function openMenu(){if(!menu.hidden||opening)return closeMenu();const epoch=++openEpoch;opening=true;try{if(proposal)await decide(false);if(epoch!==openEpoch)return;await beforeOpen?.();if(epoch!==openEpoch)return;const value=await N.inputLanguage('state');if(epoch!==openEpoch)return;renderState(value);menu.hidden=false;menu.show();position();more.setAttribute('aria-expanded','true');layout();}finally{if(epoch===openEpoch)opening=false;}}
  button.onpointerdown=e=>e.preventDefault();button.onclick=()=>{const target=next();if(state.available&&target)void select(target.id);else void openMenu().catch(error=>status(error.message));};button.oncontextmenu=e=>{e.preventDefault();void openMenu().catch(error=>status(error.message));};more.onclick=()=>void openMenu().catch(error=>status(error.message));
  menu.querySelector('.mouse-quick-close').onclick=()=>closeMenu({focus:true});menu.addEventListener('close',()=>closeMenu());
- document.addEventListener('pointerdown',e=>{if((!menu.hidden||opening)&&!menu.contains(e.target)&&!button.contains(e.target)&&!more.contains(e.target))closeMenu();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!menu.hidden||opening||proposal)){e.preventDefault();e.stopImmediatePropagation();if(!menu.hidden||opening)closeMenu({focus:true});if(proposal)void decide(false);}},true);
+ document.addEventListener('click',e=>{
+  if(menu.contains(e.target)||bubble.contains(e.target)||button.contains(e.target)||more.contains(e.target))return;
+  if(!menu.hidden||opening)closeMenu();
+  // A layout suggestion also floats above native pages. Outside dismissal
+  // rejects only this proposal; it must never apply or alter the typed text.
+  if(proposal)void decide(false);
+ });document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!menu.hidden||opening||proposal)){e.preventDefault();e.stopImmediatePropagation();if(!menu.hidden||opening)closeMenu({focus:true});if(proposal)void decide(false);}},true);
  const unsubscribe=N.onInputLanguage?.(renderState),unsubscribeSuggestion=N.onInputSuggestion?.(value=>suggest('page',value));N.onPreviewsCleared?.(()=>{closeMenu();shell?.invalidate('context');proposal=null;renderProposal();});window.addEventListener('resize',()=>{position();if(!bubble.hidden||!menu.hidden)layout();});window.addEventListener('beforeunload',()=>{shell?.dispose();unsubscribe?.();unsubscribeSuggestion?.();},{once:true});
  if(N.inputLanguage)void N.inputLanguage('state').then(renderState).catch(()=>renderState());else renderState();
  return{sync:()=>renderState(),close:async()=>{closeMenu();if(proposal)await decide(false);},bounds:()=>!bubble.hidden?bubble.getBoundingClientRect():!menu.hidden?menu.getBoundingClientRect():null,get state(){return state;},get suggestion(){return proposal;}};

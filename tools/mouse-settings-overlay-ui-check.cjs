@@ -6,9 +6,9 @@ const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTI
 const root=path.resolve(__dirname,'../desktop/mouse'),output=path.resolve(process.env.MOUSE_SETTINGS_UI_OUTPUT||'mouse-settings-overlay-ui-evidence');
 const {nativePanelGeometry}=require(path.join(root,'settings-overlay.js'));
 const old=fs.readFileSync(path.join(__dirname,'mouse-port-ui-check.cjs'),'utf8'),begin=old.indexOf('const integrationScript = String.raw`'),end=old.indexOf('\n`;',begin)+3;assert.ok(begin>=0&&end>begin);const base=vm.runInNewContext(old.slice(begin,end)+'\nintegrationScript');
-const fixture=base+String.raw`
+const fixture=base.replace("window.integration = {calls, layouts, streams, mediaRequests, browserState};", "window.integration = {calls, layouts, streams, mediaRequests, browserState, emit};")+String.raw`
 (() => {const native=MouseNative,read=native.browser,init=native.init;const tabs=[{id:'owned-a',url:'https://owned-a.invalid/',title:'Owned A',lane:'main'},{id:'owned-b',url:'https://owned-b.invalid/',title:'Owned B',lane:'main'},{id:'owned-ai',url:'https://chat.deepseek.com/',title:'Owned AI fixture',lane:'side'}].map(x=>({...x,internal:false,loading:false,back:false,forward:false}));
- const augment=value=>{if(value&&Array.isArray(value.tabs)){value.tabs=tabs;value.desktops.items[0].tabs=tabs;value.desktops.items[0].count=3;}return value;};native.version='6.0.47';native.init=async()=>{const value=await init();value.state=augment(value.state);value.preferences={...value.preferences,tree:MouseLayout.preset(2),slots:{p1:'owned-a',p2:'owned-b'},aiOpen:true,aiId:'owned-ai',aiSessions:{'https://chat.deepseek.com/':'owned-ai'}};return value;};native.browser=async(action,args)=>augment(await read(action,args));native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value});return true;};native.import=async()=>({available:true,items:[],total:0});native.onboarding=async()=>({locale:'en'});})();`;
+ const augment=value=>{if(value&&Array.isArray(value.tabs)){value.tabs=tabs;value.desktops.items[0].tabs=tabs;value.desktops.items[0].count=3;}return value;};native.version='6.0.59';native.init=async()=>{const value=await init();value.state=augment(value.state);value.preferences={...value.preferences,tree:MouseLayout.preset(2),slots:{p1:'owned-a',p2:'owned-b'},aiOpen:true,aiId:'owned-ai',aiSessions:{'https://chat.deepseek.com/':'owned-ai'}};return value;};native.browser=async(action,args)=>augment(await read(action,args));native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value});return true;};native.inputLanguage=async(action,args)=>{integration.calls.push({method:'inputLanguage',action,args});return{available:false,layouts:[],currentId:'',ok:true};};native.import=async()=>({available:true,items:[],total:0});native.onboarding=async()=>({locale:'en'});})();`;
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<script src="ai-icons.js">','<script src="owned-overlay-fixture.js"></script><script src="ai-icons.js">');
 function rectangles(){return{stage:document.querySelector('#stage').getBoundingClientRect().toJSON(),panes:[...document.querySelectorAll('.pane .page-slot')].map(e=>e.getBoundingClientRect().toJSON()),ai:document.querySelector('#ai-slot').getBoundingClientRect().toJSON()};}
 async function pixels(page,png,points){
@@ -52,7 +52,7 @@ async function settledComposition(page,theme){
    points:{control:{x:Math.floor(r.right-7),y:Math.floor(r.top+r.height/2)},outside:{x:Math.floor(outside.left+32),y:Math.floor(outside.top+32)}}};
  });
  assert.equal(observed.opacity,'1',theme+' panel opacity after entrance');assert.equal(observed.transform,'none',theme+' panel position after entrance');
- assert.equal(observed.version,'v6.0.47');assert.equal(observed.checked,false);assert.ok(Number(observed.panelZ)>Number(observed.shadeZ));
+ assert.equal(observed.version,'v6.0.59');assert.equal(observed.checked,false);assert.ok(Number(observed.panelZ)>Number(observed.shadeZ));
  const screenshot=await page.screenshot({path:path.join(output,'settings-overlay-'+theme+'.png'),scale:'css'});
  const shaded=await pixels(page,screenshot,observed.points);
  const firstPanel=await panelPixels(page,screenshot,observed.panelBounds);
@@ -169,13 +169,85 @@ async function backingBoundaries(page){
  await page.evaluate(()=>MouseTest.returnToGrid());await page.waitForFunction(()=>document.querySelector('[data-pane="p1"] .page-slot')?.hasAttribute('data-settings-native-page'));
  return{boundaries,emptyAI,classic};
 }
-async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],errors=[],composition=[],corners=[];let browser,page;const server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/owned-overlay-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});
- try{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});page=await browser.newPage({viewport:{width:1440,height:960}});page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');
+async function barPresentation(page,theme){
+ await page.mouse.move(5,200);
+ await page.waitForFunction(()=>document.documentElement.dataset.viewMode==='grid'&&getComputedStyle(document.querySelector('#tabstrip')).columnGap==='1px');
+ const geometry=await page.evaluate(()=>{
+  const bar=document.querySelector('.toolbar'),r=bar.getBoundingClientRect(),inset=parseFloat(getComputedStyle(document.body).getPropertyValue('--chrome-inset'))||0,tabs=Array.from(document.querySelectorAll('#tabstrip .tab-item'),element=>element.getBoundingClientRect()),paneTop=Math.min(...Array.from(document.querySelectorAll('#stage .pane>.pane-head'),head=>head.getBoundingClientRect().top));
+  return{border:getComputedStyle(bar).borderBottomWidth,inset,tabs:tabs.map((tab,index)=>({top:tab.top-r.top-inset,bottom:r.bottom-tab.bottom,separator:paneTop-tab.bottom,height:tab.height,gap:index?tab.left-tabs[index-1].right:null}))};
+ });
+ assert.equal(geometry.border,'1px');assert.ok(geometry.tabs.length>=2);
+ for(const tab of geometry.tabs){assert.equal(tab.top,0);assert.equal(tab.bottom,1);assert.equal(tab.separator,1);if(tab.gap!==null)assert.equal(tab.gap,1);}
+ const selector='.toolbar button:not([data-window]):not(.tab-title),#statusbar button:not(#desktops-button)';
+ const idle=await page.locator(selector).evaluateAll(buttons=>buttons.filter(button=>button.getBoundingClientRect().width>0).map(button=>{
+  const style=getComputedStyle(button);return{id:button.id||button.dataset.action||button.className,background:style.backgroundColor,image:style.backgroundImage,shadow:style.boxShadow,pressed:button.getAttribute('aria-pressed'),color:style.color};
+ }));
+ assert.ok(idle.length>=12);for(const button of idle){assert.equal(button.background,'rgba(0, 0, 0, 0)',theme+' idle tool '+button.id);assert.equal(button.image,'none');assert.equal(button.shadow,'none');}
+ const hovered=[];
+ for(const id of ['private-button','new-tab','history-button','global-zoom-button','temperature-button','theme-button','settings-button']){
+  await page.locator('#'+id).hover();await page.waitForFunction(id=>getComputedStyle(document.getElementById(id)).backgroundColor!=='rgba(0, 0, 0, 0)',id);
+  hovered.push({id,background:await page.locator('#'+id).evaluate(button=>getComputedStyle(button).backgroundColor)});
+  await page.mouse.move(5,200);
+ }
+ await page.keyboard.press('Tab');await page.locator('#theme-button').focus();
+ const focus=await page.locator('#theme-button').evaluate(button=>({visible:button.matches(':focus-visible'),outline:getComputedStyle(button).outlineStyle,width:getComputedStyle(button).outlineWidth,background:getComputedStyle(button).backgroundColor}));
+ assert.equal(focus.visible,true);assert.equal(focus.outline,'solid');assert.equal(focus.width,'2px');assert.equal(focus.background,'rgba(0, 0, 0, 0)');
+ await page.screenshot({path:path.join(output,'chrome-tools-'+theme+'.png'),scale:'css'});
+ return{theme,geometry,idle,hovered,focus};
+}
+async function quickPanelComposition(page,theme){
+ // Reproduce the owner's single-tab case using the actual classic view. The
+ // native boundary below records descriptors; alpha proves the raised shell
+ // does not paint the full-width bottom stripe over an unchanged viewport.
+ await page.evaluate(()=>MouseTest.showClassic('owned-a'));
+ await page.waitForFunction(()=>document.querySelectorAll('.pane').length===1&&integration.layouts.at(-1).panels.length===1);
+ const before=await page.evaluate(rectangles),nativeBefore=await page.evaluate(()=>integration.layouts.at(-1).panels),reports=[];
+ for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu']]){
+  for(const input of ['mouse','touch']){
+   await page.locator(button).click();
+   await page.waitForFunction(selector=>document.querySelector(selector).open&&document.body.classList.contains('quick-overlay-open')&&integration.calls.filter(call=>call.method==='settingsOverlay').at(-1)?.value.open,panel);
+   assert.equal(await page.locator('body').evaluate(body=>body.classList.contains('settings-overlay-open')),false);
+   assert.deepEqual(await page.evaluate(rectangles),before,theme+' '+panel+' retains the single-pane DOM');
+   assert.deepEqual(await page.evaluate(()=>integration.layouts.at(-1).panels),nativeBefore,theme+' '+panel+' retains the native page descriptors');
+   const box=await page.locator(panel).boundingBox(),slot=before.panes[0];
+   const point={x:Math.floor(slot.left+32),y:Math.floor(Math.min(slot.bottom-32,box.y+24))};
+   assert.ok(point.x<box.x&&point.y>=slot.top&&point.y<slot.bottom,'Outside dismissal point is on the native page beside the popup');
+   await page.locator('#owned-native-plane').evaluate(element=>{element.hidden=true;});
+   let rgba;try{rgba=(await pixels(page,await page.screenshot({scale:'css',omitBackground:true}),{outside:point})).outside;}
+   finally{await page.locator('#owned-native-plane').evaluate(element=>{element.hidden=false;});}
+   assert.equal(rgba[3],0,theme+' '+panel+' leaves the entire page beside the popup transparent');
+   if(input==='mouse')await page.screenshot({path:path.join(output,'quick-'+theme+'-'+panel.slice(1)+'.png'),scale:'css'});
+   if(input==='touch')await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);
+   await page.waitForFunction(selector=>!document.querySelector(selector).open&&!document.body.classList.contains('quick-overlay-open')&&integration.calls.filter(call=>call.method==='settingsOverlay').at(-1)?.value.open===false,panel);
+   assert.equal(await page.locator(button).getAttribute('aria-expanded'),'false');
+   assert.deepEqual(await page.evaluate(()=>integration.layouts.at(-1).panels),nativeBefore);
+   reports.push({panel,input,outsideAlpha:rgba[3],nativeBoundsPreserved:true,dismissed:true});
+  }
+ }
+ await page.evaluate(()=>integration.emit('onInputSuggestion',{token:'owned-correction',original:'ghbdtn',replacement:'привет',to:'ru'}));
+ await page.waitForFunction(()=>MouseTest.inputLanguageUI.suggestion?.token==='owned-correction'&&document.body.classList.contains('quick-overlay-open'));
+ const bubble=await page.locator('#input-correction-bubble').boundingBox();
+ await page.mouse.click(before.panes[0].left+32,Math.min(before.panes[0].bottom-32,bubble.y+20));
+ await page.waitForFunction(()=>!MouseTest.inputLanguageUI.suggestion&&!document.body.classList.contains('quick-overlay-open'));
+ const decisions=await page.evaluate(()=>integration.calls.filter(call=>call.method==='inputLanguage'&&call.args?.token==='owned-correction'));
+ assert.ok(decisions.length>0&&decisions.every(call=>call.action==='reject'),'Outside click dismisses a proposal without applying it');
+ assert.deepEqual(await page.evaluate(()=>integration.layouts.at(-1).panels),nativeBefore);
+ const selector='.pane [data-pane-action="fullscreen"]',readIcon=()=>page.locator(selector).evaluate(button=>({state:button.dataset.fullscreenIcon,path:button.querySelector('svg path').getAttribute('d'),pressed:button.getAttribute('aria-pressed')}));
+ const expand=await readIcon();assert.equal(expand.state,'expand');
+ await page.locator(selector).click();await page.waitForFunction(()=>!!MouseTest.model.focusPane);
+ const restore=await readIcon();assert.equal(restore.state,'restore');assert.equal(restore.pressed,'true');assert.notEqual(restore.path,expand.path);
+ await page.locator(selector).click();await page.waitForFunction(()=>!MouseTest.model.focusPane);
+ assert.deepEqual(await readIcon(),expand,'Restoring the pane restores the outward SVG');
+ await page.evaluate(()=>MouseTest.returnToGrid());await page.waitForFunction(()=>document.querySelectorAll('.pane').length===2&&integration.layouts.at(-1).panels.length===3);
+ return{theme,cases:reports,proposalOutsideRejected:true,paneIcons:{expand,restore}};
+}
+async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],errors=[],composition=[],corners=[],quickPanels=[],bars=[];let browser,page;const server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/owned-overlay-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});
+ try{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});page=await browser.newPage({viewport:{width:1440,height:960},hasTouch:true});page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');
   // This explicit color fixture represents a page beneath the shell for DOM
   // composition checks. It is removed for the independent alpha assertion.
   await page.evaluate(()=>{const plane=document.createElement('div');plane.id='owned-native-plane';plane.setAttribute('aria-hidden','true');plane.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgb(31,71,111)';document.documentElement.append(plane);});
   for(const theme of ['light','dark']){
-   await page.evaluate(theme=>MouseTest.setTheme(theme),theme);const before=await page.evaluate(rectangles);const nativeBefore=await page.evaluate(()=>integration.layouts.at(-1).panels);
+   await page.evaluate(theme=>MouseTest.setTheme(theme),theme);bars.push(await barPresentation(page,theme));quickPanels.push(await quickPanelComposition(page,theme));const before=await page.evaluate(rectangles);const nativeBefore=await page.evaluate(()=>integration.layouts.at(-1).panels);
    await page.locator('#settings-button').click();await page.waitForFunction(()=>integration.calls.some(c=>c.method==='settingsOverlay'&&c.value.open));await page.waitForFunction(()=>document.body.classList.contains('settings-overlay-open'));
    assert.deepEqual(await page.evaluate(rectangles),before,theme+' opening retains DOM grid/AI geometry');const after=await page.evaluate(()=>integration.layouts.at(-1).panels);for(const expected of nativeBefore){const actual=after.find(p=>p.id===expected.id);for(const key of ['x','y','width','height'])assert.equal(actual[key],expected[key],theme+' native descriptor '+key);}
    const shade=await page.evaluate(()=>{const s=getComputedStyle(document.body,'::after');return{background:s.backgroundColor,blur:s.backdropFilter,underlay:getComputedStyle(document.querySelector('#settings-grid-underlay')).clipPath,settings:getComputedStyle(document.querySelector('#settings-dialog')).position};});assert.equal(shade.background,theme==='dark'?'rgba(0, 0, 0, 0.5)':'rgba(255, 255, 255, 0.5)');assert.equal(shade.blur,'none');assert.equal(shade.settings,'absolute');assert.match(shade.underlay,/evenodd/);
@@ -193,6 +265,6 @@ async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],err
   await page.evaluate(()=>MouseTest.changeLayout(3));await page.waitForFunction(()=>document.querySelectorAll('.pane').length===3);assert.equal(await page.locator('#settings-dialog').evaluate(e=>e.open),true);assert.equal(await page.locator('.pane').count(),3);
   const emptyPane=await page.locator('[data-pane="p3"] .page-slot').evaluate(slot=>({marked:slot.hasAttribute('data-settings-native-page'),home:!!slot.querySelector('.home-page'),homeDisplay:slot.querySelector('.home-page')?getComputedStyle(slot.querySelector('.home-page')).display:null}));assert.equal(emptyPane.marked,false);assert.equal(emptyPane.home,true);assert.notEqual(emptyPane.homeDisplay,'none');backing.emptyPane=emptyPane;reports.push('A real grid preset change stays visible while Settings remains open');
   await page.setViewportSize({width:800,height:650});await page.waitForFunction(()=>document.querySelector('#settings-dialog').getBoundingClientRect().right<=innerWidth+1);const box=await page.locator('#settings-dialog').boundingBox();assert.ok(box.x>=0&&box.width<=800);reports.push('800 px minimum window keeps the panel within bounds');
-  assert.deepEqual(errors,[]);const summary={schema:1,version:'6.0.47',passed:reports.length,reports,composition,corners,backing,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
+  assert.deepEqual(errors,[]);const summary={schema:1,version:'6.0.59',passed:reports.length,reports,composition,corners,quickPanels,bars,backing,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
  }catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,errors,reports},null,2));throw error;}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}}
 main().catch(error=>{console.error(error);process.exitCode=1;});

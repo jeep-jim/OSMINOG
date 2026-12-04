@@ -34,7 +34,7 @@ test('every pane retains twelve-pixel top and bottom corners at internal and out
 });
 test('reload uses actual loading state with bounded click feedback; full screen changes both controls',()=>{
  const s=read('mouse/mouse-616-ui.js'),css=read('mouse/mouse-616.css');
- assert.match(s,/item\?\.loading/);assert.match(s,/clock\(\)\+500/);assert.match(s,/setTimeout\(sync,520\)/);assert.match(s,/active\?'⤡':'⤢'/);
+ assert.match(s,/item\?\.loading/);assert.match(s,/clock\(\)\+500/);assert.match(s,/setTimeout\(sync,520\)/);assert.match(s,/renderFullscreen\(b,active\)/);
  assert.match(s,/data-window="zoom"/);assert.match(s,/data-action="fullscreen"/);
  assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/\.mouse-reload-glyph\{animation:mouse-reload-spin/);
  assert.doesNotMatch(css,/#ai-panel\s*\{[^}]*border-radius:(?:8|10|12)px/);
@@ -43,12 +43,12 @@ test('native fullscreen synchronizes the replacement Settings button and preserv
  for(const platform of ['darwin','win32','linux']){
   const button=(dataset,textContent,title='')=>{const attrs=new Map();return{dataset,textContent,title,getAttribute:name=>attrs.get(name)??null,setAttribute:(name,value)=>attrs.set(name,value)};};
   const zoom=button({window:'zoom'},'❐','Восстановить окно'),settings=button({settingsAction:'fullscreen'},'Полный экран');zoom.setAttribute('aria-pressed','true');
-  const nodes=[zoom,settings],doc={addEventListener(){},removeEventListener(){},querySelectorAll:query=>nodes.filter(node=>query.split(',').some(selector=>{const match=selector.match(/^\[data-([a-z-]+)="([^"]+)"\]$/);assert.ok(match,'Supported DOM selector: '+selector);const key=match[1].replace(/-([a-z])/g,(_,c)=>c.toUpperCase());return node.dataset[key]===match[2];}))};
+  const nodes=[zoom,settings],doc={querySelector:()=>null,addEventListener(){},removeEventListener(){},querySelectorAll:query=>nodes.filter(node=>query.split(',').some(selector=>{const match=selector.match(/^\[data-([a-z-]+)="([^"]+)"\]$/);assert.ok(match,'Supported DOM selector: '+selector);const key=match[1].replace(/-([a-z])/g,(_,c)=>c.toUpperCase());return node.dataset[key]===match[2];}))};
   const ctx=vm.createContext({document:doc,MouseNative:{platform},clearTimeout});vm.runInContext(read('mouse/mouse-616-ui.js'),ctx);const controls=ctx.createMouseChromeControls({model:{},tab:()=>null,doc});
   for(const active of [false,true,false]){
    controls.fullscreen(active);const label=active?'Выйти из полного экрана':'Полный экран',shortcut=platform==='darwin'?'⌃⌘F':'F11';
    assert.equal(settings.textContent,label);assert.equal(settings.getAttribute('aria-pressed'),String(active));assert.equal(settings.title,label+' · '+shortcut);assert.equal(settings.getAttribute('aria-label'),settings.title);
-   if(platform==='darwin'){assert.equal(zoom.textContent,active?'⤡':'⤢');assert.equal(zoom.getAttribute('aria-pressed'),String(active));}
+   if(platform==='darwin'){assert.equal(zoom.dataset.fullscreenIcon,active?'restore':'expand');assert.match(zoom.innerHTML,new RegExp('data-fullscreen-icon="'+(active?'restore':'expand')+'"'));assert.ok(zoom.innerHTML.includes('<svg'));assert.equal(zoom.getAttribute('aria-pressed'),String(active));}
    else{assert.equal(zoom.textContent,'❐');assert.equal(zoom.title,'Восстановить окно');assert.equal(zoom.getAttribute('aria-pressed'),'true');}
   }
   controls.dispose();

@@ -171,27 +171,27 @@ test('Nora keeps its modal gate while the zoom chooser preserves live native pag
  assert.match(s,/const tray=document.createElement\('dialog'\)/);assert.match(s,/const box=document.createElement\('dialog'\)/);assert.match(s,/tray\.showModal\(\)/);assert.match(s,/box\.show\(\)/);const zoom=s.slice(s.indexOf('globalThis.createMouseZoomUI='));assert.match(zoom,/box\.dataset\.nonmodal='true'/);assert.doesNotMatch(zoom,/backdrop\.(?:show|hide)|showModal/);
  assert.match(browser,/dialog\[open\]:not\(\[data-nonmodal\]\)/);assert.doesNotMatch(s,/writeFile|localStorage|sessionStorage|sendBeacon|clipboard/);
 });
-function nativePopoverLayoutFixture(){
+function nativePopoverLayoutFixture({overlay=true,single=false}={}){
  const source=fs.readFileSync('mouse/browser.js','utf8'),start=source.indexOf(' async function layoutNow(){'),end=source.indexOf('\n\n function restorePane()',start);
  assert.ok(start>=0&&end>start);
  const win={isDestroyed:()=>false,getContentSize:()=>[1016,676],contentView:new NativeView()},tabs=new Map();
- const rects=[{x:0,y:68,width:505,height:580},{x:511,y:68,width:505,height:580}];
+ const rects=single?[{x:0,y:68,width:1016,height:580}]:[{x:0,y:68,width:505,height:580},{x:511,y:68,width:505,height:580}];
  const panes=rects.map((rect,index)=>{const id='page-'+index,view=new NativeView();view.webContents={isDestroyed:()=>false};win.contentView.addChildView(view);tabs.set(id,{id,project:'owned',lane:'main',view,visible:false});return{dataset:{pane:id},style:{getPropertyValue:()=>''},querySelector:()=>({getBoundingClientRect:()=>({...rect})})};});
  const browser={win,project:'owned',mouseRoundedPanes:true,tabs,providers:new Map()},originalViews=[...tabs.values()].map(page=>page.view);
  let zoom=null,hint=null,address=null;
  // This fixture supplies already snapped slots; the dedicated 638 layout
  // suite executes the real snapping function across fractional split ratios.
- const ctx={settingsOverlay:{enabled:true,sync:async()=>{}},m:{slots:{'page-0':'page-0','page-1':'page-1'}},tab:id=>tabs.get(id),progressUI:null,chromeControls:null,snapPaneLayout(){},
+ const overlayCalls=[];const ctx={settingsOverlay:{enabled:overlay,sync:async(panels,quick)=>{overlayCalls.push({panels,quick});}},m:{slots:{'page-0':'page-0','page-1':'page-1'}},tab:id=>tabs.get(id),progressUI:null,chromeControls:null,snapPaneLayout(){},
   document:{documentElement:{},querySelector:()=>null,querySelectorAll:()=>panes},getComputedStyle:()=>({getPropertyValue:()=>'#43536b'}),
   desktopUI:{holdsNative:false,bounds:()=>null},overlays:{active:()=>false},browsing:{bounds:()=>hint},feedback:{bounds:()=>null},zoomUI:{bounds:()=>zoom},toneUI:null,inputLanguageUI:null,addressTools:{bounds:()=>address},flashUI:null,
   N:{browser:async(action,args)=>{assert.equal(action,'layout');nativeModule.exports.BrowserWorkspace.prototype.layout.call(browser,args.panels);}}
  };
  ctx.$=()=>({getBoundingClientRect:()=>({x:0,y:0,width:1016,height:676})});ctx.MouseAppearance=require('./mouse/appearance.js');ctx.paneTabId=id=>ctx.m.slots[id];
  vm.runInNewContext(source.slice(start,end)+';globalThis.layoutProbe=layoutNow',ctx);
- return{ctx,tabs,rects,originalViews,setZoom:value=>{zoom=value;},setHint:value=>{hint=value;},setAddress:value=>{address=value;}};
+ return{ctx,tabs,rects,originalViews,overlayCalls,setZoom:value=>{zoom=value;},setHint:value=>{hint=value;},setAddress:value=>{address=value;}};
 }
-test('T+ reserves actual native viewport space and restores the same live pages when closed',async()=>{
- const {ctx,tabs,rects,originalViews,setZoom,setHint}=nativePopoverLayoutFixture();
+test('platforms without transparent shell composition retain their existing viewport reservation',async()=>{
+ const {ctx,tabs,rects,originalViews,setZoom,setHint}=nativePopoverLayoutFixture({overlay:false});
  await ctx.layoutProbe();assert.deepEqual([...tabs.values()].map(page=>page.view.bounds.height),[580,580]);
  // Actual Mac failure geometry: a smaller clip parent alone left the native
  // child painting to648, over the chooser beginning at532.
@@ -204,6 +204,29 @@ test('T+ reserves actual native viewport space and restores the same live pages 
  setZoom(null);setHint(null);await ctx.layoutProbe();
  assert.deepEqual([...tabs.values()].map(page=>page.view.bounds.height),[580,580]);assert.ok(left.view.visible&&right.view.visible);assert.deepEqual([...tabs.values()].map(page=>page.view),originalViews);
  assert.deepEqual(rects,[{x:0,y:68,width:505,height:580},{x:511,y:68,width:505,height:580}]);
+});
+test('quick panels preserve actual Mac WebContentsView identity and viewport in single and split layouts',async()=>{
+ for(const single of [true,false])for(const kind of ['zoomUI','toneUI','inputLanguageUI']){
+  const f=nativePopoverLayoutFixture({single}),pages=[...f.tabs.values()];
+  await f.ctx.layoutProbe();const before=pages.map(page=>structuredClone(page.view.bounds)),contents=pages.map(page=>page.view.webContents),model=structuredClone(f.ctx.m);
+  const quick={x:620,y:330,width:382,height:310,left:620,top:330,right:1002,bottom:640};
+  f.ctx[kind]={bounds:()=>quick};await f.ctx.layoutProbe();
+  assert.deepEqual(pages.map(page=>structuredClone(page.view.bounds)),before,kind+' must not cut a bottom stripe out of the native page');
+  assert.equal(f.overlayCalls.at(-1).quick,quick,'The existing shell compositor receives the actual popover anchor');
+  f.ctx[kind]={bounds:()=>null};await f.ctx.layoutProbe();
+  assert.equal(f.overlayCalls.at(-1).quick,null);assert.deepEqual(pages.map(page=>structuredClone(page.view.bounds)),before);
+  for(const [index,page]of pages.entries()){assert.equal(page.view,f.originalViews[index]);assert.equal(page.view.webContents,contents[index]);assert.equal(page.visible,true);assert.equal(page.view.getVisible(),true);}
+  assert.deepEqual(f.ctx.m,model,'Popover composition cannot mutate persisted workspace state');
+ }
+});
+test('a late native layout ACK cannot raise a quick panel after outside dismissal',async()=>{
+ const f=nativePopoverLayoutFixture({single:true});await f.ctx.layoutProbe();
+ const ack=deferred(),layout=f.ctx.N.browser;let held=true;
+ f.ctx.N.browser=async(...args)=>{await layout(...args);if(held){held=false;await ack.promise;}};
+ f.setZoom({x:620,y:330,width:382,height:310,left:620,top:330,right:1002,bottom:640});
+ const opening=f.ctx.layoutProbe();await flush();f.setZoom(null);await f.ctx.layoutProbe();
+ assert.equal(f.overlayCalls.at(-1).quick,null);ack.resolve();await opening;
+ assert.equal(f.overlayCalls.at(-1).quick,null,'The older native ACK reads current panel visibility');
 });
 test('the address list reserves the actual native viewport below itself and restores the same live pages',async()=>{
  const {ctx,tabs,rects,originalViews,setAddress}=nativePopoverLayoutFixture(),originalPages=[...tabs.values()],originalContents=originalViews.map(view=>view.webContents),originalModel=structuredClone(ctx.m),originalRects=structuredClone(rects);

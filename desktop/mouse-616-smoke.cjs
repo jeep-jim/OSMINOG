@@ -66,8 +66,8 @@ module.exports=async({app,win,browser,store,globalCapture})=>{
    const origin=win.getContentBounds(),page=t.bounds;require('./mouse-native-menu.node').testClick(origin.x+page.x+40,origin.y+page.y+10);
    await until(()=>t.view.webContents.executeJavaScript('document.activeElement?.id==="draft"'),'native corner chrome must not intercept website input');
    const keys=[...ids,ai],tokens=await Promise.all(keys.map(id=>browser.get(id).view.webContents.executeJavaScript('token')));
-   await full(true);await until(()=>js('document.querySelector("[data-window=zoom]").textContent==="⤡"&&document.querySelector("[data-settings-action=fullscreen]").getAttribute("aria-pressed")==="true"'),'native fullscreen arrows inward');
-   await full(false);await until(()=>js('document.querySelector("[data-window=zoom]").textContent==="⤢"&&document.querySelector("[data-settings-action=fullscreen]").getAttribute("aria-pressed")==="false"'),'native fullscreen arrows outward');
+   await full(true);await until(()=>js('document.querySelector("[data-window=zoom]").dataset.fullscreenIcon==="restore"&&document.querySelector("[data-settings-action=fullscreen]").getAttribute("aria-pressed")==="true"'),'native fullscreen arrows inward');
+   await full(false);await until(()=>js('document.querySelector("[data-window=zoom]").dataset.fullscreenIcon==="expand"&&document.querySelector("[data-settings-action=fullscreen]").getAttribute("aria-pressed")==="false"'),'native fullscreen arrows outward');
    assert.deepEqual(await Promise.all(keys.map(id=>browser.get(id).view.webContents.executeJavaScript('token'))),tokens,'native transition never reloads pages');
   }
   assert.equal(await fs.readFile(sentinel,'utf8'),'legacy bytes must remain unchanged');

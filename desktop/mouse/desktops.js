@@ -216,21 +216,20 @@ globalThis.createMouseDesktopUI=({N,model:m,preferences,switchDesktop,applyMode,
  return{render,open,close,showPeek,history,motion,gesture,get isOpen(){return tray.open&&!tray.hidden&&motion.goal===1;},get isPreparing(){return opening;},get holdsNative(){return tray.open&&!tray.hidden&&backdrop.held('desktops');},transitionLease:()=>backdrop.lease('desktops',()=>close({immediate:true})),add:()=>choose('',true),bounds:()=>tray.hidden?null:tray.getBoundingClientRect(),...(N.test===true?{diagnostics:()=>backdrop.diagnostics()}:{})};
 };
 
-globalThis.createMouseZoomUI=({N,layout,status})=>{
+globalThis.createMouseZoomUI=({N,layout,status,beforeOpen})=>{
  const b=document.createElement('button');b.type='button';b.id='global-zoom-button';b.textContent='Т+';b.title='Масштаб всех вкладок';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded','false');document.querySelector('#emoji-button').after(b);
  const box=document.createElement('dialog');box.id='global-zoom-panel';box.dataset.nonmodal='true';box.hidden=true;box.setAttribute('aria-label','Масштаб всех вкладок');
  box.innerHTML='<strong>Масштаб всех вкладок</strong><button type="button" class="zoom-close" aria-label="Закрыть масштаб">×</button><div><button data-zoom="minus" aria-label="Уменьшить">−</button><output>100%</output><button data-zoom="plus" aria-label="Увеличить">+</button><button data-zoom="reset">100%</button></div><input type="range" min="25" max="500" step="5" value="100" aria-label="Масштаб всех вкладок">';
- Object.assign(box.style,{margin:'0',left:'auto',top:'auto',color:'var(--text)'});document.body.append(box);let factor=1,closing=false;
- // Native pages stay live. layoutNow reserves viewport space for this chooser;
- // no snapshot lease, modal barrier or reload is involved.
- function close(){if(closing)return Promise.resolve();closing=true;if(box.open)box.close();box.hidden=true;b.setAttribute('aria-expanded','false');closing=false;layout();return Promise.resolve();}
+ Object.assign(box.style,{margin:'0',left:'auto',top:'auto',color:'var(--text)'});document.body.append(box);let factor=1,closing=false,opening=false,openEpoch=0;
+ // On macOS the transparent shell owns this chooser above live native pages.
+ function close(){if(closing)return Promise.resolve();openEpoch++;opening=false;closing=true;if(box.open)box.close();box.hidden=true;b.setAttribute('aria-expanded','false');closing=false;layout();return Promise.resolve();}
  N.onPreviewsCleared?.(close);box.addEventListener('close',()=>{if(!closing)void close();});box.querySelector('.zoom-close').onclick=()=>void close();
  function render(s){factor=s.factor;box.querySelector('output').textContent=Math.round(factor*100)+'%';box.querySelector('input').value=Math.round(factor*100);b.title='Масштаб всех вкладок · '+Math.round(factor*100)+'%';document.documentElement.style.setProperty('--page-zoom',String(factor));}
  async function change(action,value){try{render(await N.zoom('set',{factor:action==='reset'?1:action==='set'?value:Math.max(.25,Math.min(5,Math.round((factor+(action==='plus'?.1:-.1))*100)/100))}));layout();}catch(error){status(error.message)}}
- b.onclick=()=>{if(!box.hidden){void close();return;}box.hidden=false;box.show();b.setAttribute('aria-expanded','true');layout();box.querySelector('[data-zoom=minus]').focus({preventScroll:true});};
+ b.onclick=async()=>{if(!box.hidden||opening){void close();return;}const epoch=++openEpoch;opening=true;try{await beforeOpen?.();if(epoch!==openEpoch)return;box.hidden=false;box.show();b.setAttribute('aria-expanded','true');layout();box.querySelector('[data-zoom=minus]').focus({preventScroll:true});}catch(error){status(error.message);}finally{if(epoch===openEpoch)opening=false;}};
  box.querySelectorAll('[data-zoom]').forEach(e=>e.onclick=()=>change(e.dataset.zoom));box.querySelector('input').oninput=e=>change('set',Number(e.target.value)/100);
- document.addEventListener('pointerdown',e=>{if(box.hidden)return;const r=box.getBoundingClientRect();if((e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)&&!b.contains(e.target))void close();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){e.preventDefault();e.stopImmediatePropagation();void close();b.focus();}},true);
+ document.addEventListener('click',e=>{if((!box.hidden||opening)&&!box.contains(e.target)&&!b.contains(e.target))void close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!box.hidden||opening)){e.preventDefault();e.stopImmediatePropagation();void close();b.focus();}},true);
  N.zoom('state').then(render).catch(error=>status(error.message));N.onZoom(render);
  return{change,close,bounds:()=>box.hidden?null:box.getBoundingClientRect()};
 };

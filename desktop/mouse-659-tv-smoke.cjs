@@ -32,7 +32,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');
   const nativeInput=require('./mouse-native-menu.node');
   const click=async selector=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center"})');return require('./mouse-645-account-smoke.cjs').postNativeClick({selector,win,nativeInput,js,until,ledger:report.nativeInputs});};
-  const capture=async name=>{const image=await win.webContents.capturePage(),bytes=image.toPNG(),size=image.getSize();assert.ok(bytes.length>10000&&size.width>=800&&size.height>=600);const filename=mode+'-'+name+'.png';await fs.writeFile(path.join(config.output,filename),bytes);report.screenshots.push({name:filename,sha256:sha(bytes),size:bytes.length,width:size.width,height:size.height,source:'actual BrowserWindow capturePage'});};
+  const capture=async name=>{const image=await win.webContents.capturePage(),bytes=image.toPNG(),size=image.getSize();assert.ok(bytes.length>10000&&size.width>=800&&size.height>=600);const filename=mode+'-'+name+'.png';await fs.writeFile(path.join(config.output,filename),bytes);report.screenshots.push({name:filename,sha256:sha(bytes),size:bytes.length,width:size.width,height:size.height,source:'installed shell WebContents.capturePage'});};
   const absence=async()=>{
    const ui=await js(`({controls:document.querySelectorAll('#port-button,#port-dialog,#tv-button,#tv-dialog,#tv-send-current,[data-action="port"]').length,apis:['port','onPort','portDropFiles','tv','onTv'].filter(key=>key in MouseNative),assets:[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map(el=>el.getAttribute('src')||el.getAttribute('href')).filter(value=>/(?:^|\\/)(?:port|tv)(?:[-.]|\\/)/.test(value)),retained:['#new-tab','#flash-button','#settings-button','#theme-button','#history-button'].every(selector=>!!document.querySelector(selector)),flashApi:typeof MouseNative.openFlash==='function'&&typeof MouseNative.homeShare==='function'})`);
    assert.equal(ui.controls,0);assert.deepEqual(ui.apis,[]);assert.deepEqual(ui.assets,[]);assert.equal(ui.retained,true);assert.equal(ui.flashApi,true);
@@ -41,6 +41,51 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    await js('Promise.resolve(MouseTest.action("port")).then(()=>true)');
    assert.equal(await js('document.querySelectorAll("#port-dialog,#tv-dialog").length'),0);
    return {controlsAbsent:true,preloadApiAbsent:true,assetsAbsent:true,menuAbsent:true,retiredActionInert:true,retainedBrowserControls:true,flashAndHomeShareApi:true};
+  };
+  const readIcon=selector=>js(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});return{state:b.dataset.fullscreenIcon,pressed:b.getAttribute('aria-pressed'),path:b.querySelector('svg path')?.getAttribute('d')}})()`);
+  const readBars=async(theme)=>{
+   const value=await js(`(()=>{
+    const bar=document.querySelector('.toolbar'),r=bar.getBoundingClientRect(),inset=parseFloat(getComputedStyle(document.body).getPropertyValue('--chrome-inset'))||0,tabs=[...document.querySelectorAll('#tabstrip .tab-item')].map(tab=>tab.getBoundingClientRect()),paneTop=Math.min(...[...document.querySelectorAll('#stage .pane>.pane-head')].map(head=>head.getBoundingClientRect().top));
+    const tools=[...document.querySelectorAll('.toolbar button:not([data-window]):not(.tab-title),#statusbar button:not(#desktops-button)')].filter(b=>b.getBoundingClientRect().width>0).map(b=>{const s=getComputedStyle(b);return{id:b.id||b.dataset.action||b.className,hover:b.matches(':hover'),background:s.backgroundColor,image:s.backgroundImage,shadow:s.boxShadow}});
+    return{mode:document.documentElement.dataset.viewMode,border:getComputedStyle(bar).borderBottomWidth,inset,tabs:tabs.map((tab,index)=>({top:tab.top-r.top-inset,bottom:r.bottom-tab.bottom,separator:paneTop-tab.bottom,gap:index?tab.left-tabs[index-1].right:null})),tools};
+   })()`);
+   assert.equal(value.mode,'grid');assert.equal(value.border,'1px');assert.ok(value.tabs.length>0);
+   for(const tab of value.tabs){assert.equal(tab.top,0);assert.equal(tab.bottom,1);assert.equal(tab.separator,1);if(tab.gap!==null)assert.equal(tab.gap,1);}
+   assert.ok(value.tools.length>=12);for(const tool of value.tools){if(!tool.hover)assert.equal(tool.background,'rgba(0, 0, 0, 0)',tool.id);assert.equal(tool.image,'none');assert.equal(tool.shadow,'none');}
+   return{theme,...value};
+  };
+  const fullscreen=async(selector,active)=>{
+   let settled=false;const event=active?'enter-full-screen':'leave-full-screen',done=()=>{settled=true;};win.once(event,done);
+   try{await click(selector);await until(()=>settled&&win.isFullScreen()===active,'native fullscreen transition');}
+   finally{win.removeListener(event,done);}
+   await until(async()=>(await readIcon(selector)).state===(active?'restore':'expand'),'visible fullscreen SVG follows native transition');
+   return readIcon(selector);
+  };
+  const quickPanels=async(page,theme)=>{
+   await js('MouseTest.showClassic('+JSON.stringify(page.id)+');true');
+   await until(async()=>{
+    const slot=await js('(()=>{const panes=document.querySelectorAll(".pane");return panes.length===1?panes[0].querySelector(".page-slot").getBoundingClientRect().toJSON():null})()');
+    return slot&&browser.panels.length===1&&browser.panels[0].id===page.id&&page.bounds?.x===Math.round(slot.x)&&page.bounds?.y===Math.round(slot.y)&&page.bounds?.width===Math.round(slot.right)-Math.round(slot.x)&&page.bounds?.height===Math.round(slot.bottom)-Math.round(slot.y);
+   },'single visible native page matches its full DOM slot');
+   await page.view.webContents.executeJavaScript('globalThis.mouse659UiToken??=crypto.randomUUID();window.scrollTo(0,160)');
+   await until(async()=>await page.view.webContents.executeJavaScript('scrollY===160'),'fixture page scroll');
+   const snapshot=async()=>({webContentsId:page.view.webContents.id,bounds:page.view.getBounds(),cachedBounds:{...page.bounds},visible:page.view.getVisible(),
+    page:await page.view.webContents.executeJavaScript('({width:innerWidth,height:innerHeight,scrollX,scrollY,token:mouse659UiToken,marker:localStorage.getItem("mouse659Owned")})')});
+   const before=await snapshot(),cases=[];assert.equal(before.visible,true);assert.equal(before.page.marker,config.marker);
+   for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu']]){
+    await click(button);
+    await until(async()=>win.contentView.children.at(-1)===win.mouseShellView&&await js(`document.querySelector(${JSON.stringify(panel)}).open&&document.body.classList.contains('quick-overlay-open')`),'native quick panel is above the live page');
+    const opened=await snapshot();assert.deepEqual(opened,before,'Opening '+panel+' must preserve the actual viewport, page identity, storage and scroll');
+    assert.equal(await js('document.body.classList.contains("settings-overlay-open")'),false);
+    await capture('quick-'+theme+'-'+panel.slice(1));
+    await click('.pane.active .page-slot');
+    await until(async()=>win.contentView.children.indexOf(win.mouseShellView)<win.contentView.children.indexOf(page.clipView||page.view)&&await js(`!document.querySelector(${JSON.stringify(panel)}).open&&!document.body.classList.contains('quick-overlay-open')`),'outside native click restores normal page input');
+    const closed=await snapshot();assert.deepEqual(closed,before,'Outside dismissal preserves the page');
+    cases.push({panel,actualCGEvent:true,nativeShellRaised:true,before,opened,closed});
+   }
+   await js('MouseTest.returnToGrid();true');
+   await until(()=>js('!MouseTest.model.classicTabId'),'return from single tab');
+   return{theme,cases};
   };
   await flush();
   const bank=desktopService.bank.snapshot(),saved=await store.get(null);
@@ -52,9 +97,22 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   report.checks.legacyPaneReconciled={retiredId:config.retiredId,pageId:page.id,roomName:config.roomName,active:'desk-3',ordinaryPageRestored:true,customMarkerPreserved:true};
   if(mode==='write')await page.view.webContents.executeJavaScript('localStorage.setItem("mouse659Owned",'+JSON.stringify(config.marker)+');document.cookie="mouse659Owned='+config.marker+'; Path=/; SameSite=Lax; Max-Age=3600"');
   report.checks.portRemoved=await absence();await capture('desktop-dark');
+  report.checks.chromeBars=[await readBars('dark')];
+  report.checks.quickPanels=[await quickPanels(page,'dark')];
   await click('#theme-button');await until(()=>js('MouseTest.model.theme==="light"'),'native theme change to light');
   await absence();await capture('desktop-light');
+  report.checks.chromeBars.push(await readBars('light'));
+  report.checks.quickPanels.push(await quickPanels(page,'light'));
   await click('#theme-button');await until(()=>js('MouseTest.model.theme==="dark"'),'native theme change to dark');
+  const green='[data-window="zoom"]',pane='.pane.active [data-pane-action="fullscreen"]',initialGreen=await readIcon(green),initialPane=await readIcon(pane);
+  assert.equal(initialGreen.state,'expand');assert.equal(initialPane.state,'expand');
+  const greenFull=await fullscreen(green,true),greenRestored=await fullscreen(green,false);
+  assert.notEqual(greenFull.path,initialGreen.path);assert.deepEqual(greenRestored,initialGreen);
+  const paneFull=await fullscreen(pane,true),paneRestored=await fullscreen(pane,false);
+  assert.notEqual(paneFull.path,initialPane.path);assert.deepEqual(paneRestored,initialPane);
+  const traffic=await js(`Array.from(document.querySelectorAll('.traffic-space button'),b=>{const s=getComputedStyle(b);return{action:b.dataset.window,width:s.width,height:s.height,color:s.backgroundColor,svg:!!b.querySelector('svg')}})`);
+  assert.deepEqual(traffic.map(b=>b.color),['rgb(255, 95, 87)','rgb(254, 188, 46)','rgb(40, 200, 64)']);assert.ok(traffic.every(b=>b.width==='12px'&&b.height==='12px'&&b.svg));
+  report.checks.windowControls={actualCGEvent:true,nativeFullscreenRestored:true,paneFullscreenRestored:true,green:{expand:initialGreen,restore:greenFull},pane:{expand:initialPane,restore:paneFull},traffic};
   let loaded=false;const didLoad=()=>{loaded=true;};page.view.webContents.once('did-finish-load',didLoad);
   try{await click('.pane.active [data-pane-action="reload"]');await until(()=>loaded,'native reload finished');}
   finally{page.view.webContents.removeListener('did-finish-load',didLoad);}

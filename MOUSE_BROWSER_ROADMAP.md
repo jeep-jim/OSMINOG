@@ -1,6 +1,6 @@
 # Mouse — рабочая сводка
 
-04.12.2026 KRAT. **Mac: убрать Порт; кнопки macOS и разные стрелки раскрытия/возврата; панели температуры/текста/языка без полосы, закрытие снаружи. Android: ТВ, тачпад/аэромышь, отправка ссылки и возврат в браузер.** ТВ играет само при блокировке телефона, без MediaProjection. [Текущее уточнение и проверка](docs/desktop/2026-12-04-mouse59-tv-controls.md). Windows/Linux/iOS вне выпуска.
+04.12.2026 KRAT. **Mac: убрать Порт; кнопки macOS/разные стрелки; панели без полосы, закрытие снаружи; иконки без фона до hover, вкладки сетки с зазором1px. Android: ТВ, тачпад/аэромышь, отправка ссылки и возврат в браузер.** ТВ играет само при блокировке телефона, без MediaProjection. [Текущее уточнение и проверка](docs/desktop/2026-12-04-mouse59-tv-controls.md). Windows/Linux/iOS вне выпуска.
 
 ## Постоянные решения
 
@@ -14,7 +14,7 @@
 
 Новая ветка `mouse/tv59-remote-desktop-off`, Android/Mac6.0.59 и native Mouse TV1.0.1. Продолжает source59 `cc2efb02`, сохраняет свежий main/сайт. На Mac удаляются все Port/TV UI, IPC и runtime. Android получает курсор/тачпад/датчик поворота; TV — авторизованный ввод в своё окно. Bluetooth HID — отдельное штатное сопряжение для совместимых ТВ/приложений; физическая совместимость не подтверждена. Cookies/пароли телефона на ТВ не передаются.
 
-Предыдущие проверки source59: Android47138006097, Mac47138006085/a2, TV47138006087 SUCCESS; cross47138006110 FAIL, отдельный исправленный harness47142235977 SUCCESS. Signed Android prep47143161181 SUCCESS; actual58→59 сохранение данных проверено. Publish47143161225: только preflight, публикация/сайт SKIPPED. Это не релиз59. Текущие изменения требуют новых проверок и новых exact pins.
+Предыдущие проверки source59: Android47138006097, Mac47138006085/a2, TV47138006087 SUCCESS; cross47138006110 FAIL, отдельный исправленный harness47142235977 SUCCESS. Signed Android prep47143161181 SUCCESS; actual58→59 сохранение данных проверено. Publish47143161225: только preflight, публикация/сайт SKIPPED. Текущие изменения требуют новых проверок и exact pins.
 
 До публикации: installed phone/TV/Mac, actual58→59 и TV1→1.0.1, два приложения с phone-screen-off, прежние signers, immutable hashes и public bytes. **Mac первым, затем TV и те же проверенные Android bytes.** AVD не физическая приёмка; `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`. История — [задача59](docs/desktop/2026-12-03-mouse59-tv-only-port.md).
 

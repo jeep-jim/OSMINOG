@@ -52,12 +52,18 @@ def exact_source_run(kind, source):
     raise TimeoutError("Exact source build did not finish within the bounded wait: " + kind)
 
 
-def fetch(kind, run_id, source, root):
+def validate_source_run(kind, run, source, *, allow_dispatch=False):
     contract = CONFIG[kind]
-    run = api(f"actions/runs/{run_id}")
     assert run["head_sha"] == source and run["path"] == contract["workflow"]
     assert run["repository"]["full_name"] == REPOSITORY and run["head_repository"]["full_name"] == REPOSITORY
-    assert run["head_branch"] == "mouse/tv59-remote-desktop-off" and run["event"] == "push"
+    assert run["head_branch"] == "mouse/tv59-remote-desktop-off"
+    assert run["event"] == "push" or (allow_dispatch and run["event"] == "workflow_dispatch"), "Unsupported source event"
+
+
+def fetch(kind, run_id, source, root, *, allow_dispatch=False):
+    contract = CONFIG[kind]
+    run = api(f"actions/runs/{run_id}")
+    validate_source_run(kind, run, source, allow_dispatch=allow_dispatch)
     attempt = run["run_attempt"]
     jobs = api(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")["jobs"]
     matching = [job for job in jobs if job["name"] == contract["job"]]
@@ -125,8 +131,8 @@ def main():
     assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == args.source
     args.output.mkdir(parents=True, exist_ok=True)
     receipt = {"schema": "mouse659-tv101-cross-artifacts/v1", "source": args.source,
-               "phone": fetch("phone", args.phone_run or exact_source_run("phone", args.source), args.source, args.output),
-               "tv": fetch("tv", args.tv_run or exact_source_run("tv", args.source), args.source, args.output)}
+               "phone": fetch("phone", args.phone_run or exact_source_run("phone", args.source), args.source, args.output, allow_dispatch=args.phone_run is not None),
+               "tv": fetch("tv", args.tv_run or exact_source_run("tv", args.source), args.source, args.output, allow_dispatch=args.tv_run is not None)}
     (args.output / "artifacts.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print(json.dumps(receipt, indent=2))
 
