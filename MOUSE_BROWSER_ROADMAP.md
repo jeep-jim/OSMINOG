@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `0ba7850bdc7eda1b20bd9b211620461e93ac9273`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `adf1bfb4dad9ad01f018e95e15b9815fa8607884`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source11: Mac47400001926/1 wholeSUCCESS, включая Update59→60/profile/branding. Android47400002081/1 wholeFAIL: чёрная область исправлена на HTTP PNG обеих тем; далее неверное ожидание светлой HTTPS-страницы и тёмные nav glyphs требуют исправления. Подпись/выпуск60 не начаты.
+Source12: Mac47405346823/1 wholeFAIL на сетевых таймаутах readiness; native skipped. Android47405346907/1 buildSUCCESS, native идёт. Новые тесты требуют реальные пиксели системных кнопок на белой/чёрной странице в обеих темах. Source11 исправил обрезку; его Mac wholeSUCCESS. Подпись/выпуск60 не начаты.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
