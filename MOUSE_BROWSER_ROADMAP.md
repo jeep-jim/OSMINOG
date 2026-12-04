@@ -43,3 +43,5 @@ Flash сохраняется: grants, encrypted signaling, STUN/directRTC без
 Sync ≤2MiB: сетки/столы/обычные URL/закладки/тема/настройки; без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Credentials до окна, отдельные account profiles; logout — чистый гость. Живые формы сохранять, remote state применять явно/при перезапуске.
 
 [Android57](docs/desktop/2026-12-03-mouse657-android-layout.md) опубликован; source/native/signed55→57/public PASS, исходные FAIL сохранены. Windows56/Linux42 и прежняя история — в [desktop/AGENTS.md](desktop/AGENTS.md)/Git; [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md). [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
+
+Site 04.12: Mac59/Win56/Linux42 PASS (run47321634450); see website log. Scope: delivery only.
