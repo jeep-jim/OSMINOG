@@ -1,0 +1,125 @@
+{
+  "schema": "mouse-site-free-rooms-publication-review/v1",
+  "passed": true,
+  "repository": "jeep-jim/OSMINOG",
+  "pullRequest": 240,
+  "mergeCommit": "af7cce7a306b14060656c1e0d5cdfa2fb7024881",
+  "workflow": {
+    "path": ".github/workflows/mouse-website.yml",
+    "run": 47327400290,
+    "attempt": 1,
+    "event": "push",
+    "branch": "main",
+    "status": "completed",
+    "conclusion": "success",
+    "finishedAt": "2026-12-04T11:44:05Z",
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47327400290",
+    "jobs": [
+      {
+        "id": 145021982268,
+        "name": "validate",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 145022295768,
+        "name": "website",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "artifact": {
+    "id": 15837980915,
+    "name": "mouse-website-deployment-evidence",
+    "size": 2812,
+    "sha256": "f15ae9c2f623578a2085a2547f7002c9cd823481f4f1dc3900ad7c379d229834",
+    "fullZipAndEveryMemberVerified": true,
+    "members": 4
+  },
+  "deploymentId": "208eda02ce0689f2a639d813b0c39574d039cf6f",
+  "content": {
+    "allFourLocalFilesMatchedMergedGitBlobs": true,
+    "all72LocalLanguagePagesAndGeneratedI18nChecked": true,
+    "oldDollar3AndPaidTiersAbsent": true,
+    "currentRooms": 5,
+    "currentGridWindows": 12,
+    "futureRooms": 18,
+    "currentAndFutureLabelsSeparate": true,
+    "questsAndCheeseLabeledInDevelopment": true
+  },
+  "htmlAndSeo": {
+    "generatedLanguageVariants": 72,
+    "generatedHtmlPages": 73,
+    "sitemapLanguageUrls": 72,
+    "hreflangAlternates": 73,
+    "publicHtmlComparedByteForByteToExactMergedRenderer": [
+      "ru",
+      "en",
+      "ar"
+    ],
+    "all72PublicLanguagePagesIndividuallyFetched": false
+  },
+  "downloads": {
+    "allFiveIdentitiesPreservedFromCompletedAndroid59Publication": true,
+    "workflowVerifiedFullHashHeadAndRangeForAllFive": true,
+    "additionalLargeDownloadsByReviewer": 0,
+    "files": [
+      {
+        "platform": "macos",
+        "filename": "Mouse-Browser-6.0.59-mac-arm64.dmg",
+        "size": 134332534,
+        "sha256": "3e723c573a8811f3b4736da5b2c81e7c7e2cd35e110f2b15a0c9fa818ff1ff56"
+      },
+      {
+        "platform": "windows",
+        "filename": "Mouse-Browser-6.0.56-Windows-x64.exe",
+        "size": 123386906,
+        "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+      },
+      {
+        "platform": "linux",
+        "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+        "size": 128892006,
+        "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+      },
+      {
+        "platform": "android",
+        "filename": "Mouse-Home-6.0.59-Android.apk",
+        "size": 272303425,
+        "sha256": "e150fc6ea3d6b983444237f0c328f8224dd70db6f6aa8eb878f033ce19b4ad2c"
+      },
+      {
+        "platform": "androidTv",
+        "filename": "Mouse-TV-1.0.1-Android.apk",
+        "size": 1471713,
+        "sha256": "66e2fd71ff35bb66b7326b554471146fbcaaca8c6d9b3038cff43347f3277407"
+      }
+    ]
+  },
+  "automaticSync": {
+    "subsequentTimerExecutionVerified": true,
+    "sourceCommit": "af7cce7a306b14060656c1e0d5cdfa2fb7024881",
+    "checkedAt": "2026-12-04T11:43:06.892402+00:00"
+  },
+  "visualCheck": {
+    "observer": "root",
+    "method": "CUA",
+    "url": "https://mouse.black/ru/#pricing",
+    "scope": "desktop light live RU pricing only",
+    "current5And12Visible": true,
+    "future18Visible": true,
+    "downloadActionVisible": true,
+    "noOverlapsObserved": true,
+    "fiveCurrentVersionsVisible": true,
+    "mobileDarkNativeReviewed": false
+  },
+  "downloadStatistics": {
+    "observation": "unavailable",
+    "checkedAt": "2026-12-04T11:42:05.730429+00:00",
+    "since": null,
+    "evidenceMarker": "MOUSE_DOWNLOAD_STATS_UNAVAILABLE",
+    "publicationWorkflowStillSucceeded": true
+  },
+  "reviewerRemoteWritesOrReruns": 0
+}

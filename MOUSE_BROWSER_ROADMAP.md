@@ -1,47 +1,39 @@
 # Mouse — рабочая сводка
 
-03.12.2026 KRAT. **Последнее решение владельца: удалить подключение и управление телефоном с ПК. Порт59 — только ТВ, пульт и отправка ссылки; видео должно продолжаться с выключенным экраном телефона.** Старые Wi-Fi/USB/ADB/scrcpy, Accessibility/MediaProjection, телефон в комнате и автоокно Mac отменены. [Активная задача59 и доказательства](docs/desktop/2026-12-03-mouse59-tv-only-port.md). Windows/Linux/iOS вне scope.
+04.12.2026 KRAT. **Mac/Android6.0.59 и Mouse TV1.0.1 опубликованы. Следующие поручения: бесплатный сайт без $3, Mouse Control, новая вкладка по странам/партнёркам, региональный поиск/выдача и глазик пароля Mouse ID.** [Активная задача и критерии](docs/desktop/2026-12-04-mouse-control-countries-search.md). Новые функции не включены в уже опубликованные59 bytes.
 
-## Постоянные решения
+## Опубликованный59
 
-- Код `jeep-jim/OSMINOG`, выпуски `jeep-jim/OSMINOG-Releases`, сайт `mouse.black`. Бренд **Mouse** во всех языках; функциональное «Дом» сохраняется.
-- Сохранять AppID/package/signer, partitions, cookies, окна, столы, профили, update paths и прежние пакеты. Mac — `Trader OS`, Windows — `Mouse Browser`. [Правила](desktop/AGENTS.md).
-- Android launcher58: уменьшенный знак, glass-look градиент/блик, не true blur. Остальные маскот/очки/Dock без просьбы не менять.
-- Tile Search, Agent Mouse/Local MCP/терминал/модельные подключения, Wallet/Web3 удалены; сайты ИИ-панели остаются.
-- АвтоЦену, её доступы/runtime/файлы не трогать. Инфраструктура только `osminog`/`/opt/osminog`; admin-исключения закрыты.
+Продуктовый source **`ee6a2de3dac61a6409a2b97aea9a6e386331fb60`**, ветка `mouse/home-avatar-collection`; main содержит отдельную историю сайта. [Исходные решения59](https://github.com/jeep-jim/OSMINOG/blob/ee6a2de3dac61a6409a2b97aea9a6e386331fb60/docs/desktop/2026-12-04-mouse59-tv-controls.md).
 
-## Текущая реализация59 — ещё не опубликована
+Mac continuation **47321634450/1 SUCCESS**, прежний47313060735/2 FAILURE сохранён. TV **47322271019/1 SUCCESS**, release469053800. Android sealed prep47317010357/1 SUCCESS; final **47325751303/1 SUCCESS**, включая website, release469073549. Порядок Mac → TV → те же Android bytes соблюдён. Publisher **`7c61d2a68a54ab7c30ea4f6c7db1bee206085533`** меняет только два reviewed pins.
 
-Ветка `mouse/port59-tv-only`: Android/Mac6.0.59, native Mouse TV1.0.1. Опора опубликованный58 `f2a89f32`, TV1 `7b6d5cb4`. Реализованы удаление old phone Port, TV discovery/QR/local approval, encrypted pair/commands, собственный D-pad, явный URL handoff, независимое TV-воспроизведение и сохранность профилей. Home/Back управляют Mouse TV, не всей ОС. Cookies/пароли телефона не передаются.
+APK272303425B/SHA256 `e150fc6ea3d6b983444237f0c328f8224dd70db6f6aa8eb878f033ce19b4ad2c`. Полные final ZIP/вложенный evidence/public APK, подпись,58→59/TV1→1.0.1 и карточки/HEAD/Range проверены; [итоговые доказательства](docs/desktop/evidence/mouse659-final-publication.json). Registry mainb958e22 изменил только Android feed; Mac59/Windows56/Linux42/TV1.0.1 сохранены. AVD/CI не физические телефоны/ТВ: physicalPhoneVerified=false, physicalTvVerified=false, fullAcceptance=false.
 
-Source5 **`cc2efb02238df2defbcd6026e08217778c69f17d`**, CI в работе: Android47138006097, Mac47138006085, TV47138006087, cross47138006110. Source4: Android47133875075 FULL SUCCESS; TV47133875186 —6/8 PASS, MP4/disconnect/reconnect/revoke прошли; Mac47133875278 — native welcome PASS, raw-ASAR fixture FAIL; cross47133875194 — scoped-storage fixture EACCES до пары/видео. Source5 исправляет наблюдаемые harness-ошибки, gates сохранены. Source1–4 история в задаче; Android3 native CANCELLED, не PASS.
+Коллекция:30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена/своё фото сохранены, официальный маскот исключён.
 
-До публикации: принятые installed phone/TV/Mac gates, actual58→59 и TV1→1.0.1 без потери данных, два установленных приложения с phone-screen-off, неизменные signers, immutable hashes и полные public bytes. **Mac первым, затем те же проверенные Android bytes и TV.** Fixture/AVD не физическая приёмка; `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
+## Новые работы
 
-## TV-платформы
+- **WEB-FREE опубликован:** [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7/run47327400290 wholeSUCCESS. 72 перевода, без$3/oldtiers;5комнат/12окон сейчас,18/Сыр в разработке. PublicHTML и5downloads PASS; RU desktop/light визуально проверен. [Receipt](docs/desktop/evidence/mouse-free-site-publication.json).
+- **Control:** вход из Дома desktop/mobile, серверная роль владельца управляет ID1. Делегирование ещё не реализовано; ID1 автоматически не активировать. Права/отзыв устройств/recovery/audit обязательны.
+- **Новая вкладка:** страна → категории → сайты/иконки/партнёрки; draft/preview/publish/rollback, GLOBAL fallback и last-good cache. Личные закладки/скрытия и явный выбор поиска сохранять.
+- **Поиск:**12 вариантов: прежние4 и Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Desktop/Android source подготовлен, native/новый выпуск отдельно. Новый engine не должен ломать старый sync. Android autocomplete, TV и настоящий native preview ещё открыты.
+- **Mouse ID:** добавить глазик справа в общем поле входа/регистрации desktop/Android, default hidden; сохранить текст/курсор, скрывать при закрытии/блокировке, прежние auth/FLAG_SECURE guards.
+- **Экономика:**5 бесплатных комнат, максимум18; до1 дополнительной комнаты в день за задания. Earned/purchased/admin Cheese раздельны; идемпотентные награды и account/game_day cap. Рейтинг earned, без покупок и служебных начислений. Обход daily cap покупкой ещё не решён. Billing/18 комнат пока не работают.
+- **Метрики Control:** downloads/установки/аккаунты/online/время/traffic/конверсии раздельно, со свежестью и погрешностью; нет данных «—».
 
-[Android TV1](docs/desktop/2026-12-03-mouse-tv.md) опубликован: `black.mouse.tv`1.0.0, Android8+, source7b6d5cb4, native/signed5/5, release/feed/site PASS; publisher upload FAIL сохранён, reconciliation SUCCESS. До принятого1.0.1 его bytes/feed сохраняются.
+## Сохранить поведение59
 
-[VIDAA удалена по решению владельца](docs/desktop/2026-12-03-mouse-tv-vidaa.md): sourceb432c305/run47133843796 PASS, старые URL404. На сайте только прямая Android TV/Google TV APK-загрузка; Store/CSP отменены. Не возвращать selector/checker. APK не предназначен для Hisense VIDAAU7. Отдельный DLNA sender59 передаёт поддерживаемый **прямой media URL** обнаруженному AVTransport renderer; произвольная web-страница/универсальный пульт и физическая совместимость Hisense не подтверждены.
+Дом → комнаты → окна; Флэш только файлы, отдельный Порт показывает Дом, Android также ТВ/пульт. Последнее решение заменило удаление Порта. Старые USB/ADB/companion/desktop-TV discovery не возвращать. Сохранять custom names/IDs, явное согласие/сверку кода, серверный code-only24ч после двух отказов, недавние соединения, PIN-lock TV playback, durable Downloads/history и bounded память/IO. Подробные принятые требования — в source59/desktop/AGENTS.md и задаче по ссылке выше.
 
-## Опубликованный58 — неизменная история
+## Постоянные правила
 
-Source `f2a89f32f223e5033ab30336d608344054eedc31`. Android47080969317/1 и Mac47080969328/1 SUCCESS. Prep1 47084758395/1 FAIL на финальном metadata GET; Prep2 47087705691/1 SUCCESS, ZIP/407 members/raw57→58 проверены. Android production upgrade — signed install-r на API35 AVD, не in-app.
+Код `jeep-jim/OSMINOG`, выпуск `jeep-jim/OSMINOG-Releases`, сайт `mouse.black`. Бренд Mouse; AppID/packages/signers/partitions/cookies/окна/комнаты/профили/update paths и прежние пакеты сохранять. Технические Mac `Trader OS`/Windows `Mouse Browser` не переименовывать. [Правила](desktop/AGENTS.md); последнее прямое решение важнее старой истории.
 
-Mac47091607180/1 FAIL на readiness исходного52; attempt2 **5/5 SUCCESS**, release467645633/feed2e27e565/сайт PASS. Android47098759547/1 **3/3 SUCCESS**, release467663479/feed9feefe78/сайт PASS после Mac, те же signed bytes. [Полные public proof](docs/desktop/evidence/mouse658-android-macos-public-downloads.json), [история58](docs/desktop/2026-12-03-mouse-port-android-mac-recovery.md). Не объявлять его физический Порт принятым: владелец сообщил отказ и отменил функцию.
+АвтоЦену и её доступы/runtime/файлы не трогать; только `osminog`/`/opt/osminog`, admin-исключения закрыты. Agent/Local MCP/терминал/модели, Tile Search/Wallet/Web3 удалены; сайты ИИ остаются. Маскот/очки/Dock отдельно не менять. Android launcher58 glass-look, не true blur.
 
-## Флэш и отложенные задачи
+Flash: encrypted signaling/STUN/directRTC без TURN/file relay;100000000000B **на передачу**, grants/integrity/resume; desktop receive требует hard links. Не все NAT/firewall соединяются, неизмеренную WAN-скорость не обещать. Mouse ID необязателен, пароль аккаунта не хранить, vault локален. Mac ad-hoc без DeveloperID/notarization/TouchID entitlement; защиту ОС/sandbox не отключать.
 
-Flash сохраняется: grants, encrypted signaling, STUN/directRTC без TURN/file relay, streaming/resume, лимит100000000000B; приём требует hard links. Некоторые NAT/firewall не соединятся. В58 bounded polling/codec/stage timings при прежних wire/window4/fsync/hash/resume. Ускорение пользовательского3МБ файла не измерено; WAN-гарантии нет. Private/account guards сохраняются.
+Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид; без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Account profiles раздельны, logout чистый гость, живые формы сохранять. Capture opt-in/defaultoff, private/lock guards.
 
-[Подсказки поиска](docs/desktop/2026-12-03-mouse-android-search-suggestions.md) обязательны после Порта;58/59 их не добавляют. Новые макеты отложены. [Автоокно Mac](docs/desktop/2026-12-03-mouse-port-phone-initiated-connection.md) **отменено**. [Первоначальное TV-ТЗ](docs/desktop/2026-12-03-mouse-port-tv-remote.md) продолжено задачей59.
-
-## Общие опоры и история
-
-До12 окон плюс AI-окно, пять столов. Capture opt-in/default off, пауза private/lock. Billing/18 столов не реализованы; цены не менять. Mouse ID необязателен, ID1 автоматически не регистрировать; пароль Mouse ID не хранить, vault сайтов локальный. Mac ad-hoc без DeveloperID/notarization/TouchID entitlement; защиту ОС/sandbox не отключать.
-
-Sync ≤2MiB: сетки/столы/обычные URL/закладки/тема/настройки; без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Credentials до окна, отдельные account profiles; logout — чистый гость. Живые формы сохранять, remote state применять явно/при перезапуске.
-
-[Android57](docs/desktop/2026-12-03-mouse657-android-layout.md) опубликован; source/native/signed55→57/public PASS, исходные FAIL сохранены. Windows56/Linux42 и прежняя история — в [desktop/AGENTS.md](desktop/AGENTS.md)/Git; [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md). [Журнал сайта](docs/website/2026-11-22-mouse-black-launch.md).
-
-Site 04.12: Mac59/Win56/Linux42 PASS (run47321634450); see website log. Scope: delivery only.
+VIDAA удалена по решению владельца; старые URL404, сайт/Store/CSP не возвращать. APK TV только Android/Google TV; DLNA — поддерживаемый прямой media URL, не произвольная страница. Физическая совместимость Hisense не доказана. [Прежние58](docs/desktop/2026-12-03-mouse-port-android-mac-recovery.md), [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md), [сайт](docs/website/2026-11-22-mouse-black-launch.md); остальная история в Git.
