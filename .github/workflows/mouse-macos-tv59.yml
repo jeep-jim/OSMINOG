@@ -1,7 +1,7 @@
-name: Mouse59 Mac TV-only Port and native update candidate
+name: Mouse59 Mac without Port and native update candidate
 'on':
   push:
-    branches: [mouse/port59-tv-only]
+    branches: [mouse/tv59-remote-desktop-off]
     paths:
     - desktop/**
     - tools/**
@@ -33,7 +33,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   tv-contracts:
-    name: Mouse59 TV crypto, migration and shipped interface contracts
+    name: Mouse59 desktop Port removal and retained profile contracts
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -41,13 +41,10 @@ jobs:
       with: {persist-credentials: false}
     - uses: actions/setup-node@v4
       with: {node-version: '22'}
-    - uses: actions/setup-java@v4
-      with: {distribution: temurin, java-version: '17'}
-    - name: Verify strict TV protocol and retained profile migration
+    - name: Verify removed desktop Port API and retained profile migration
       run: |
         mkdir -p "$RUNNER_TEMP/mouse59-tv-contracts"
-        python3 desktop/tv-link/test.py > "$RUNNER_TEMP/mouse59-tv-contracts/jvm.log" 2>&1
-        node --test desktop/mouse-tv*.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/node.log" 2>&1
+        node --test desktop/mouse-tv-retirement.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/node.log" 2>&1
         node --test tools/mouse659-update-button.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/update-driver.log" 2>&1
         python3 -B -m unittest discover -s tools -p 'test_mouse659_upgrade.py' -v > "$RUNNER_TEMP/mouse59-tv-contracts/upgrade-contracts.log" 2>&1
         python3 -m py_compile tools/mouse659-macos-native.py
@@ -55,18 +52,6 @@ jobs:
         node --check desktop/mouse-main.cjs
         node --check desktop/mouse-preload.cjs
         node --check desktop/mouse/browser.js
-    - name: Prepare pinned Chromium
-      env:
-        PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/mouse59-playwright
-      run: |
-        npm --prefix "$RUNNER_TEMP/mouse59-browser-qa" install --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.62.1
-        "$RUNNER_TEMP/mouse59-browser-qa/node_modules/.bin/playwright" install --with-deps chromium
-    - name: Verify shipped TV UI, approval state, quick send and remote
-      env:
-        PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/mouse59-playwright
-        PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse59-browser-qa/node_modules/playwright
-        MOUSE_TV_UI_OUTPUT: ${{ runner.temp }}/mouse59-tv-contracts/ui
-      run: node tools/mouse659-tv-ui-check.cjs
     - uses: actions/upload-artifact@v4
       if: always()
       with:
@@ -75,7 +60,7 @@ jobs:
         if-no-files-found: error
         retention-days: 14
   mouse-arm64:
-    name: Mouse59 installed macOS arm64 TV controller
+    name: Mouse59 installed macOS arm64 without Port
     needs: [public-readiness, tv-contracts]
     runs-on: macos-26
     timeout-minutes: 75
@@ -97,7 +82,7 @@ jobs:
       run: |
         mkdir -p mouse59-proof
         npm test
-        node --test mouse-tv*.test.cjs
+        node --test mouse-tv-retirement.test.cjs
         node ../tools/mouse-unit-tests.cjs mouse-main-window.test.cjs mouse-onboarding.test.cjs mouse-startup-gate.test.cjs mouse-profile-context.test.cjs mouse-input-correction.test.cjs mouse-input-language.test.cjs mouse-password-account.test.cjs mouse-password-vault.test.cjs mouse-password-manager.test.cjs mouse-password-page.test.cjs mouse-passwords-ui.test.cjs mouse-flash-transfer.test.cjs mouse-home-share.test.cjs mouse-flash-window.test.cjs mouse-flash-ui.test.cjs
         node --test ../tools/mouse-flash-rtc-route.test.cjs
         npm audit --omit=dev --audit-level=high --json > mouse59-proof/mouse59-audit.json
@@ -113,7 +98,7 @@ jobs:
           ${{ runner.temp }}/mouse-electron-cache
           ${{ runner.temp }}/mouse-builder-cache
         key: mouse-macos-arm64-downloads-v1-${{ hashFiles('desktop/package-lock.json') }}
-    - name: Build native TV-only Mac59 DMG and ZIP
+    - name: Build Mac59 without Port DMG and ZIP
       env:
         ELECTRON_CACHE: ${{ runner.temp }}/mouse-electron-cache
         ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/mouse-builder-cache
@@ -128,7 +113,7 @@ jobs:
         MOUSE_FLASH_SMOKE_ROOT: ${{ runner.temp }}/mouse59-file-rtc-profile
         MOUSE_FLASH_EVIDENCE: ${{ github.workspace }}/desktop/mouse59-proof/mouse59-file-rtc
       run: node node_modules/electron/cli.js ../tools/mouse-flash-rtc-smoke.cjs > mouse59-proof/mouse59-file-rtc.log 2>&1
-    - name: Install exact DMG and verify native UI, encrypted TCP and protected profile restart
+    - name: Install exact DMG and verify removed Port, native UI and profile restart
       run: >-
         python3 ../tools/mouse659-macos-native.py
         --package "$PWD/dist-mouse/Mouse-Browser-6.0.59-mac-arm64.dmg"
@@ -167,7 +152,7 @@ jobs:
                  'signing': 'ad-hoc', 'notarized': False, 'actualInstalled': True,
                  'physicalTVVerified': False, 'actual58Upgrade': True,
                  'publicChannelDownloadVerified': False, 'freshPublisherInstallVerified': False,
-                 'scope': 'Installed Mac59 TV controller, actual UI/encrypted TCP fixture, OS protected pairing and profile restart; independently verified signed58 to59 upgrade and native Update button. Physical TV is not verified.'}
+                 'scope': 'Installed Mac59 with Port completely removed, native browser UI, cookie/localStorage profile restart and retained room migration; independently verified signed58 to59 upgrade and native Update button. No desktop TV controller is included.'}
         (package.parent / 'mouse-build.json').write_text(json.dumps(value, indent=2) + '\n')
         (package.parent / 'SHA256SUMS').write_text(''.join(identity(file)['sha256'] + '  ' + file.name + '\n' for file in files))
         print('MOUSE_659_MACOS_CANDIDATE_BYTES_BOUND')

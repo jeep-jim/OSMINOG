@@ -18,6 +18,7 @@ from unittest.mock import patch
 
 import release_catalog
 from test_release_catalog import manifest
+from test_download_publication import tv_item
 
 
 HERE = Path(__file__).resolve().parent
@@ -36,10 +37,11 @@ packager = module('mouse_sync_packager_test', HERE / 'make-sync-bundle.py')
 
 
 def public_catalog(private):
-    return {'schema': 1, 'version': private['version'], 'files': [
-        {**item, 'platform': platform, 'version': release_catalog.filename_details(item['filename'])[1],
-         'url': '/downloads/' + item['filename']}
-        for platform, item in release_catalog.platform_files(private).items()]}
+    def record(item):
+        platform, version = release_catalog.filename_details(item['filename'])
+        return {**item, 'platform': platform, 'version': version, 'url': '/downloads/' + item['filename']}
+    return {'schema': 1, 'version': private['version'], 'files': [record(item) for item in private['files']],
+            **{key: record(private[key]) for key in ('android', 'androidTv') if key in private}}
 
 
 class SyncRuntimeTests(unittest.TestCase):
@@ -187,6 +189,31 @@ class SyncRuntimeTests(unittest.TestCase):
             sync.synchronize(force=True, require_feeds=True)
         self.download.assert_not_called()
         self.publish.assert_not_called()
+
+    def test_unverified_first_tv_download_cannot_block_a_ready_desktop_update(self):
+        candidate = manifest({'macos': '6.0.37'})
+        candidate['androidTv'] = tv_item(b'synthetic TV APK')
+        self.resolve.return_value = candidate, ['UPDATE macos 6.0.37', 'UPDATE androidTv 1.0.0']
+
+        def download(item, destination):
+            if item['filename'].startswith('Mouse-TV-'):
+                raise ValueError('synthetic missing TV bytes')
+
+        self.download.side_effect = download
+        state = sync.synchronize(require_feeds=True)
+        self.assertEqual(state['manifest'], manifest({'macos': '6.0.37'}))
+        self.assertTrue(any(report.startswith('UNAVAILABLE androidTv ') for report in state['reports']))
+        self.assertEqual(self.publish.call_args.args[0], state['manifest'])
+
+    def test_missing_optional_tv_feed_retains_verified_tv_without_failing_required_feeds(self):
+        self.current['androidTv'] = tv_item(b'synthetic TV APK')
+        identity = sync.deployment_id(self.source, self.current)
+        self.activate(self.current, identity)
+        self.resolve.return_value = self.current, ['CURRENT macos 6.0.36', 'CURRENT windows 6.0.36',
+                                                   'CURRENT linux 6.0.36', 'RETAIN androidTv fixture unavailable']
+        state = sync.synchronize(force=True, require_feeds=True)
+        self.assertEqual(state['manifest'], self.current)
+        self.assertEqual(self.publish.call_args.args[0]['androidTv'], self.current['androidTv'])
 
     def test_shared_lock_prevents_a_second_normal_publication(self):
         with (self.base / '.release-sync.lock').open('a') as owner:

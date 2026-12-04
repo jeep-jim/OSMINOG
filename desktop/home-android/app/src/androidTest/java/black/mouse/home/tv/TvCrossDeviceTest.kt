@@ -1,5 +1,6 @@
 package black.mouse.home.tv
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.PowerManager
@@ -64,7 +65,10 @@ class TvCrossDeviceTest {
             eventually("Phone display is actually off", 10000) {
                 !(context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive && !device.isScreenOn
             }
+            val keyguard = context.getSystemService(KeyguardManager::class.java)
             val off = JSONObject().put("phoneDisplayOff", true).put("phonePowerInteractive", false)
+                .put("phoneKeyguardLocked", keyguard?.isKeyguardLocked == true)
+                .put("phoneSecureKeyguardConfigured", keyguard?.isDeviceSecure == true)
             state(directory, nonce, "screen-off", off)
             eventually("TV confirms decoding continued while this phone stayed asleep", 90000) { continueMarker.isFile }
             assertEquals(nonce, continueMarker.readText().trim())
@@ -116,15 +120,20 @@ class TvCrossDeviceTest {
     private fun action(tag: String): UiObject2 {
         device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
         repeat(8) {
-            device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }?.scroll(Direction.UP, .8f)
+            scrollPage(down = false)
             device.waitForIdle(250)
             device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
         }
         repeat(10) {
             device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
-            device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }?.scroll(Direction.DOWN, .7f)
+            scrollPage(down = true)
             device.waitForIdle(300)
         }
         return device.wait(Until.findObject(By.res(tag)), 15000) ?: error("Actual phone control missing: $tag")
+    }
+    private fun scrollPage(down: Boolean) {
+        val x = device.displayWidth - 8
+        val top = device.displayHeight / 4; val bottom = device.displayHeight * 3 / 4
+        device.swipe(x, if (down) bottom else top, x, if (down) top else bottom, 16)
     }
 }

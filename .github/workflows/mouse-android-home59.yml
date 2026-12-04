@@ -1,7 +1,7 @@
 name: Mouse59 TV-only Port and Android acceptance
 on:
   push:
-    branches: ['mouse/port59-tv-only']
+    branches: ['mouse/tv59-remote-desktop-off']
     paths: ['desktop/**', 'tools/home59-*', 'tools/test_home59_*', 'tools/mouse659-*', 'tools/test_mouse659_*', '.github/workflows/mouse-android-home59.yml']
   workflow_dispatch:
 permissions:

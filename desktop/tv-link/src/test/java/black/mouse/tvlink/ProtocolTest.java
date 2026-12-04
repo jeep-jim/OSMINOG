@@ -22,7 +22,23 @@ public final class ProtocolTest {
     interface Attempt {void run() throws Exception;}
     static void check(boolean value,String label){if(!value)throw new AssertionError(label);checks++;}
     static void rejects(Attempt action,String label)throws Exception{try{action.run();}catch(Exception expected){checks++;return;}throw new AssertionError(label);}
-    public static void main(String[] args)throws Exception{jsonAndCipher();endpoints();sockets();replacementNotifications();System.out.println("TV_LINK_PROTOCOL_PASS checks="+checks);}
+    public static void main(String[] args)throws Exception{jsonAndCipher();pointerCommands();endpoints();sockets();replacementNotifications();System.out.println("TV_LINK_PROTOCOL_PASS checks="+checks);}
+
+    static void pointerCommands()throws Exception{
+        Map<String,Object> move=Wire.obj("type","command","id",Wire.randomId(),"action","pointer","operation","move","dx",-250,"dy",125);
+        Map<String,Object> decoded=Wire.parse(Wire.json(move),4096);TvProtocol.validateCommand(decoded);
+        check(Wire.signedInteger(decoded.get("dx"))==-250,"Negative pointer motion survives the actual wire codec");
+        rejects(()->Wire.integer(decoded.get("dx")),"Signed pointer extension never permits negative sequence or media time");
+        rejects(()->Wire.parse("{\"x\":-0}",128),"Negative zero is noncanonical");
+        rejects(()->Wire.parse("{\"x\":-9007199254740992}",128),"Unsafe negative JSON integer rejected");
+        Map<String,Object> bad=Wire.copy(move);bad.put("dx",1025);rejects(()->TvProtocol.validateCommand(bad),"Excessive pointer movement refused");
+        bad.put("dx",1.5);rejects(()->TvProtocol.validateCommand(bad),"Fractional pointer movement refused");
+        bad.put("dx",0);bad.put("operation","scroll");bad.put("dy",21);rejects(()->TvProtocol.validateCommand(bad),"Excessive wheel movement refused");
+        TvProtocol.validateCommand(Wire.obj("type","command","id",Wire.randomId(),"action","pointer","operation","click"));
+        TvProtocol.validateCommand(Wire.obj("type","command","id",Wire.randomId(),"action","pointer","operation","show"));
+        rejects(()->TvProtocol.validateCommand(Wire.obj("type","command","id",Wire.randomId(),"action","pointer","operation","click","target","system")),"Pointer cannot target another app or inject arbitrary keycodes");
+        check(TvProtocol.CAPABILITIES.contains("pointer"),"Receiver advertises its own-app pointer capability");
+    }
 
     static void jsonAndCipher()throws Exception{
         Map<String,Object> payload=Wire.obj("type","auth","label","Mouse Москва");ByteArrayOutputStream out=new ByteArrayOutputStream();Wire.write(out,payload);

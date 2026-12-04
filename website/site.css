@@ -80,8 +80,8 @@ h1 { margin: 0; font-family: var(--display-font); font-size: clamp(10px, 3.25vw,
 .intro { margin: 23px 0 0; font-size: 18px; line-height: 1.55; letter-spacing: -.012em; color: var(--soft-ink); }
 .downloads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(100%, 778px); margin: 35px auto 0; scroll-margin-top: 26px; }
 .download-option { min-width: 0; display: grid; grid-template-rows: 1fr auto; }
-.home-android-download { width: min(100%, 350px); margin: 12px auto 0; }
-.home-android-download .download { width: 100%; }
+.home-android-download, .mouse-tv-download { width: min(100%, 350px); margin: 12px auto 0; }
+.home-android-download .download, .mouse-tv-download .download { width: 100%; }
 .download-fineprint { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; min-height: 22px; padding-top: 6px; color: var(--soft-ink); font: 400 12px/1.35 var(--display-font); font-variant-numeric: tabular-nums; }
 .download-stats { position: relative; }
 .download-stats summary { cursor: pointer; list-style: none; padding: 1px 4px; border-radius: 3px; }

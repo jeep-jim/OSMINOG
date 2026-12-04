@@ -1,16 +1,20 @@
 package black.mouse.home.tv
 
 import android.Manifest
+import android.bluetooth.BluetoothAdapter
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.wifi.WifiManager
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -50,6 +56,7 @@ import kotlinx.coroutines.withContext
 import java.net.URI
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.roundToInt
 
 /** Controller only. No capture, accessibility, notification listener or foreground service. */
 class TvActivity : FragmentActivity() {
@@ -80,6 +87,31 @@ class TvActivity : FragmentActivity() {
     private var manual by mutableStateOf(false)
     private var directMedia by mutableStateOf(false)
     private var storageFailure by mutableStateOf(false)
+    private var pointerSupported by mutableStateOf(false)
+    private var remoteMode by mutableStateOf("touchpad")
+    private var airEnabled by mutableStateOf(false)
+    private var airAvailable by mutableStateOf(false)
+    private lateinit var airMouse: AirMouseSensor
+    private lateinit var bluetooth: BluetoothTvRemote
+    private var bluetoothExpanded by mutableStateOf(false)
+    private var bluetoothRequested = false
+    private var bluetoothState by mutableStateOf("idle")
+    private var bluetoothName by mutableStateOf("")
+    private var bluetoothDevices by mutableStateOf<List<BluetoothTvRemote.Device>>(emptyList())
+    private var controlViaBluetooth by mutableStateOf(false)
+    private var pointerJob: Job? = null
+    private data class PointerInput(val operation: String, var dx: Int = 0, var dy: Int = 0)
+    private val pointerInputs = ArrayDeque<PointerInput>()
+    private val bluetoothPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        if (grants.values.all { it }) startBluetooth()
+        else bluetoothState = "permission"
+    }
+    private val bluetoothEnable = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (visible && bluetoothRequested) bluetooth.start()
+    }
+    private val bluetoothPairing = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (visible && bluetoothRequested) { bluetooth.start(); bluetoothExpanded = true }
+    }
     private val scanner = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) result.data?.getStringExtra(QrScannerActivity.RESULT_QR)?.let(::pair)
     }
@@ -98,6 +130,14 @@ class TvActivity : FragmentActivity() {
         val profile = intent.getStringExtra("profileKey")
         if (profile == null || !profile.matches(Regex("(?:guest-[A-Za-z0-9-]+|account-[0-9]+)"))) { finish(); return }
         store = TvPairStore(this, profile)
+        airMouse = AirMouseSensor(this, { @Suppress("DEPRECATION") windowManager.defaultDisplay.rotation }) { dx, dy -> pointer("move", dx, dy) }
+        airAvailable = airMouse.available
+        bluetooth = BluetoothTvRemote(this) { next, name, devices ->
+            if (isDestroyed) return@BluetoothTvRemote
+            bluetoothState = next; bluetoothName = name; bluetoothDevices = devices
+            if (next == "connected") { clearPointerLane(); stopAirMouse(); controlViaBluetooth = true; remoteMode = "touchpad" }
+            else if (controlViaBluetooth) { controlViaBluetooth = false; stopAirMouse() }
+        }
         mediaUrl = intent.getStringExtra("url").orEmpty().take(8192)
         sendPending = intent.getBooleanExtra("sendOnConnect", false) && mediaUrl.isNotBlank()
         intent.removeExtra("sendOnConnect")
@@ -106,7 +146,7 @@ class TvActivity : FragmentActivity() {
         lifecycleScope.launch {
             saved = try { withContext(Dispatchers.IO) { store.read() } } catch (_: Exception) { storageFailure = true; emptyList() }
             initialized = true
-            if (visible) { startDiscovery(); if (sendPending) saved.firstOrNull()?.let(::connectSaved) }
+            if (visible) { startDiscovery(); saved.firstOrNull()?.let(::connectSaved) }
         }
     }
 
@@ -125,6 +165,7 @@ class TvActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart(); visible = true
+        if (::bluetooth.isInitialized && bluetoothRequested) bluetooth.start()
         if (initialized) {
             startDiscovery()
             val remembered = resumePair
@@ -139,6 +180,9 @@ class TvActivity : FragmentActivity() {
 
     override fun onStop() {
         visible = false
+        stopAirMouse()
+        if (::bluetooth.isInitialized) bluetooth.close()
+        bluetoothState = "idle"; controlViaBluetooth = false
         disconnectControl(remember = true)
         discovery?.close(); discovery = null
         releaseMulticast()
@@ -146,6 +190,8 @@ class TvActivity : FragmentActivity() {
     }
 
     override fun onDestroy() { dlna.close(); super.onDestroy() }
+
+    override fun onPause() { stopAirMouse(); super.onPause() }
 
     private fun startDiscovery() {
         if (!visible || discovery != null) return
@@ -204,8 +250,9 @@ class TvActivity : FragmentActivity() {
                             if (epoch.get() != ticket || !visible) return@runOnUiThread
                             when (event["type"]) {
                                 "pairing" -> message = text("Подтверди подключение на телевизоре.", "Approve this connection on the TV.")
-                                "state", "ready" -> updateState(event["state"])
-                                "disconnected", "error" -> { connected = false; busy = false; message = text("Связь с пультом прервалась. Просмотр на ТВ продолжает работать самостоятельно.", "Remote connection lost. Playback on the TV runs independently.") }
+                                "ready" -> { pointerSupported = (event["capabilities"] as? List<*>)?.contains("pointer") == true; updateState(event["state"]) }
+                                "state" -> updateState(event["state"])
+                                "disconnected", "error" -> { stopAirMouse(); connected = false; busy = false; message = text("Связь с пультом прервалась. Просмотр на ТВ продолжает работать самостоятельно.", "Remote connection lost. Playback on the TV runs independently.") }
                             }
                         } }
                     }, { epoch.get() != ticket || !visible })
@@ -218,6 +265,8 @@ class TvActivity : FragmentActivity() {
                 val approved = TvPairStore.Pair(id, name, endpoint)
                 resumePair = approved
                 client = connection; title = name; connected = true; busy = false; updateState(connection.state())
+                controlViaBluetooth = false; remoteMode = if (pointerSupported) "touchpad" else "buttons"
+                if (pointerSupported) pointer("show")
                 message = text("Подключено. Экран телефона можно выключить после запуска видео на ТВ.", "Connected. You can turn off the phone screen after video starts on the TV.")
                 try { saved = withContext(Dispatchers.IO) { store.save(approved); store.read() } }
                 catch (_: Exception) { storageFailure = true }
@@ -241,9 +290,99 @@ class TvActivity : FragmentActivity() {
 
     private fun disconnectControl(remember: Boolean) {
         epoch.incrementAndGet(); poll?.cancel(); poll = null
+        clearPointerLane(); stopAirMouse()
         client?.close(); client = null
-        connected = false; busy = false; pollInFlight = false
+        connected = false; busy = false; pollInFlight = false; pointerSupported = false
         if (!remember) resumePair = null
+    }
+
+    private fun hasPointer() = if (controlViaBluetooth) bluetoothState == "connected" else connected && selectedDlna == null && pointerSupported
+    private fun clearPointerLane() { pointerJob?.cancel(); pointerJob = null; pointerInputs.clear() }
+
+    /** Separate, bounded, ordered lane: sensor movement cannot disable the browser/send buttons. */
+    private fun pointer(operation: String, dx: Int = 0, dy: Int = 0) {
+        if (!visible || !hasPointer()) return
+        if (controlViaBluetooth) {
+            val accepted = when (operation) {
+                "move" -> bluetooth.move(dx.coerceIn(-127,127), dy.coerceIn(-127,127))
+                "scroll" -> bluetooth.scroll(dy.coerceIn(-20,20))
+                "click" -> bluetooth.click()
+                else -> true
+            }
+            if (!accepted) message = text("Bluetooth не передал действие. Проверь соединение с телевизором.", "Bluetooth could not send the action. Check the TV connection.")
+            return
+        }
+        val connection = client ?: return
+        val limit = if (operation == "scroll") 20 else 1024
+        val last = pointerInputs.lastOrNull()
+        if (operation == "move" && last?.operation == "move") {
+            last.dx = (last.dx + dx).coerceIn(-limit, limit); last.dy = (last.dy + dy).coerceIn(-limit, limit)
+        } else {
+            if (pointerInputs.size >= 16) return
+            pointerInputs.addLast(PointerInput(operation, dx.coerceIn(-limit, limit), dy.coerceIn(-limit, limit)))
+        }
+        if (pointerJob?.isActive == true) return
+        val ticket = epoch.get()
+        pointerJob = lifecycleScope.launch {
+            try {
+                while (isActive && visible && connected && epoch.get() == ticket && pointerInputs.isNotEmpty()) {
+                    val next = pointerInputs.removeFirst()
+                    val fields = mutableMapOf<String, Any>("operation" to next.operation)
+                    if (next.operation == "move" || next.operation == "scroll") { fields["dx"] = next.dx; fields["dy"] = next.dy }
+                    val result = withContext(Dispatchers.IO) { connection.command(UUID.randomUUID().toString().replace("-", ""), "pointer", fields) }
+                    if (epoch.get() != ticket || !visible) return@launch
+                    updateState(result["state"])
+                    if (result["status"] == "error") { stopAirMouse(); pointerInputs.clear(); message = text("ТВ не выполнил движение курсора. Проверь версию Mouse TV.", "The TV could not move the pointer. Check the Mouse TV version."); break }
+                    delay(32)
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { if (visible && epoch.get() == ticket) { stopAirMouse(); pointerInputs.clear(); message = text("Курсор не ответил. Подключись к ТВ снова.", "The pointer did not respond. Reconnect to the TV.") } }
+        }
+    }
+
+    private fun stopAirMouse() { if (::airMouse.isInitialized) airMouse.stop(); airEnabled = false }
+    private fun toggleAirMouse() {
+        if (airEnabled) { stopAirMouse(); return }
+        if (!airAvailable || !hasPointer()) return
+        airEnabled = airMouse.start()
+        if (!airEnabled) message = text("Датчик движения недоступен. Управляй курсором с сенсорной панели.", "Motion sensor is unavailable. Use the touchpad to move the pointer.")
+        else { remoteMode = "touchpad"; pointer("show") }
+    }
+
+    private fun remoteKey(key: String) {
+        if (controlViaBluetooth && bluetoothState == "connected") {
+            if (!bluetooth.key(key)) message = text("Bluetooth не передал кнопку.", "Bluetooth could not send the key.")
+        } else send("key", mapOf("key" to key))
+    }
+
+    private fun mediaAction(operation: String) {
+        if (controlViaBluetooth && bluetoothState == "connected") { bluetooth.media(operation); return }
+        selectedDlna?.let { device -> dlnaAction { if (operation == "play") dlna.play(device).get() else dlna.pause(device).get() } }
+            ?: send("media", mapOf("operation" to operation))
+    }
+
+    private fun startBluetooth() {
+        bluetoothExpanded = true; bluetoothRequested = true
+        if (Build.VERSION.SDK_INT < 28) { bluetoothState = "unsupported"; return }
+        if (Build.VERSION.SDK_INT >= 31) {
+            val permissions = arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE)
+            if (permissions.any { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }) {
+                bluetoothPermission.launch(permissions); return
+            }
+        }
+        bluetooth.start()
+    }
+
+    private fun bluetoothLabel() = when (bluetoothState) {
+        "connected" -> text("Подключено: ", "Connected: ") + bluetoothName
+        "ready" -> text("Выбери сопряжённый ТВ или добавь новый.", "Choose a paired TV or add a new one.")
+        "starting" -> text("Готовим Bluetooth-пульт…", "Preparing Bluetooth remote…")
+        "connecting" -> text("Подключаем пульт…", "Connecting remote…")
+        "disabled" -> text("Включи Bluetooth на телефоне.", "Turn on Bluetooth on the phone.")
+        "permission" -> text("Для Bluetooth-пульта нужен доступ к устройствам поблизости.", "The Bluetooth remote needs nearby-device permission.")
+        "unsupported", "unavailable" -> text("Этот телефон не предоставил режим Bluetooth-мыши. Пульт Mouse TV по Wi‑Fi доступен отдельно.", "This phone did not provide Bluetooth mouse mode. The Mouse TV Wi-Fi remote is available separately.")
+        "failed" -> text("ТВ не подтвердил подключение мыши. Проверь сопряжение и поддержку Bluetooth-мышей на ТВ.", "The TV did not confirm the mouse connection. Check pairing and Bluetooth mouse support on the TV.")
+        else -> text("Управляй меню телевизора и другими приложениями как обычной Bluetooth-мышью. ТВ должен поддерживать мышь и клавиатуру.", "Control TV menus and other apps like a regular Bluetooth mouse. The TV must support a Bluetooth mouse and keyboard.")
     }
 
     private fun updateState(value: Any?) {
@@ -368,12 +507,14 @@ class TvActivity : FragmentActivity() {
     @Composable private fun TvScreen() {
         val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val background = if (dark) listOf(Color(0xFF25272B), Color(0xFF292534)) else listOf(Color(0xFFF8ECEE), Color(0xFFD2DFEC))
-        Scaffold(containerColor = Color.Transparent, topBar = { TopAppBar(title = { Text("Mouse Port · TV") }, navigationIcon = {
+        Scaffold(modifier = Modifier.semantics { testTagsAsResourceId = true }, containerColor = Color.Transparent, topBar = { TopAppBar(title = { Text(text("Телевизор", "Television")) }, navigationIcon = {
             IconButton(onClick = { finish() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, text("Назад", "Back")) }
-        }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) }) { insets ->
+        }, actions = { TextButton(onClick = { finish() }, modifier = Modifier.testTag("tv_browser")) {
+            Icon(Icons.Outlined.OpenInBrowser, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text(text("Браузер", "Browser"))
+        } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) }) { insets ->
             Column(Modifier.fillMaxSize().background(Brush.verticalGradient(background)).padding(insets).imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp).testTag("tv_port").semantics { testTagsAsResourceId = true }, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(if (connected) title else text("Телевизор — в один клик", "Your TV, one tap away"), fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (connected) title else if (bluetoothState == "connected") bluetoothName else text("Кино на большом экране", "Films on the big screen"), fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
                 Text(text("Найди фильм в Mouse и открой его на ТВ. Телевизор воспроизводит сам — телефон остаётся пультом.", "Find a film in Mouse and open it on TV. The TV handles playback; your phone is the remote."), lineHeight = 22.sp)
                 if (message.isNotEmpty()) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .65f)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -382,6 +523,7 @@ class TvActivity : FragmentActivity() {
                         if (connected) Text(stateLabel(), Modifier.padding(top = 8.dp).testTag("tv_playback_state"), fontWeight = FontWeight.Medium)
                     }
                 }
+                if (connected && selectedDlna == null || bluetoothState == "connected") RemoteControls()
                 if (connected || mediaUrl.isNotBlank()) {
                     OutlinedTextField(mediaUrl, { mediaUrl = it.take(8192) }, Modifier.fillMaxWidth().testTag("tv_url"),
                         label = { Text(text("Ссылка для телевизора", "Link for the TV")) }, singleLine = true,
@@ -394,12 +536,11 @@ class TvActivity : FragmentActivity() {
                     }
                 }
                 if (connected) {
-                    if (selectedDlna == null) RemotePad()
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilledTonalButton({ selectedDlna?.let { dlnaAction { dlna.play(it).get() } } ?: send("media", mapOf("operation" to "play")) }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("tv_play"), enabled = !busy) {
+                        FilledTonalButton({ mediaAction("play") }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("tv_play"), enabled = !busy) {
                             Icon(Icons.Outlined.PlayArrow, text("Воспроизвести", "Play"))
                         }
-                        FilledTonalButton({ selectedDlna?.let { dlnaAction { dlna.pause(it).get() } } ?: send("media", mapOf("operation" to "pause")) }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("tv_pause"), enabled = !busy && selectedDlna?.supportsPause != false) {
+                        FilledTonalButton({ mediaAction("pause") }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("tv_pause"), enabled = !busy && selectedDlna?.supportsPause != false) {
                             Icon(Icons.Outlined.Pause, text("Пауза", "Pause"))
                         }
                         if (selectedDlna != null) FilledTonalButton({ selectedDlna?.let { dlnaAction { dlna.status(it).get() } } }, Modifier.weight(1f).heightIn(min = 52.dp), enabled = !busy) {
@@ -438,8 +579,118 @@ class TvActivity : FragmentActivity() {
                     }
                     renderers.forEach { device -> OutlinedButton({ chooseMediaReceiver(device) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(device.name) } }
                 }
+                BluetoothPanel()
                 if (storageFailure) Text(text("Не удалось сохранить подключение в защищённом хранилище. Текущий сеанс работает; в следующий раз понадобится QR.", "Pairing could not be saved securely. This session still works; scan the QR again next time."), fontSize = 13.sp)
                 Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+
+    @Composable private fun RemoteControls() {
+        if (connected && selectedDlna == null && bluetoothState == "connected") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = !controlViaBluetooth, onClick = { clearPointerLane(); stopAirMouse(); controlViaBluetooth = false; if (pointerSupported) pointer("show") }, label = { Text("Mouse TV") })
+            FilterChip(selected = controlViaBluetooth, onClick = { clearPointerLane(); stopAirMouse(); controlViaBluetooth = true }, label = { Text("Bluetooth") })
+        }
+        Text(if (controlViaBluetooth) text("Пульт телевизора и его приложений", "TV and app remote") else text("Пульт Mouse TV", "Mouse TV remote"), fontWeight = FontWeight.SemiBold, fontSize = 19.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = remoteMode == "touchpad", onClick = { remoteMode = "touchpad"; pointer("show") }, enabled = hasPointer(),
+                label = { Text(text("Мышь", "Mouse")) }, leadingIcon = { Icon(Icons.Outlined.Mouse, null, Modifier.size(18.dp)) }, modifier = Modifier.testTag("tv_mode_touchpad"))
+            FilterChip(selected = remoteMode == "buttons", onClick = { stopAirMouse(); remoteMode = "buttons" },
+                label = { Text(text("Кнопки", "Buttons")) }, modifier = Modifier.testTag("tv_mode_buttons"))
+            FilterChip(selected = airEnabled, onClick = ::toggleAirMouse, enabled = hasPointer() && airAvailable,
+                label = { Text(text("Аэромышь", "Air mouse")) }, modifier = Modifier.testTag("tv_airmouse"))
+        }
+        if (remoteMode == "touchpad" && hasPointer()) {
+            Touchpad()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton({ pointer("click") }, Modifier.weight(1f).heightIn(min = 52.dp).testTag("tv_pointer_click")) {
+                    Icon(Icons.Outlined.TouchApp, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text(text("Нажать", "Click"))
+                }
+                FilledTonalButton({ pointer("scroll", dy = -3) }, Modifier.heightIn(min = 52.dp).testTag("tv_pointer_scroll_up")) { Icon(Icons.Outlined.KeyboardArrowUp, text("Прокрутить вверх", "Scroll up")) }
+                FilledTonalButton({ pointer("scroll", dy = 3) }, Modifier.heightIn(min = 52.dp).testTag("tv_pointer_scroll_down")) { Icon(Icons.Outlined.KeyboardArrowDown, text("Прокрутить вниз", "Scroll down")) }
+            }
+            if (airEnabled) TextButton({ airMouse.recenter(); pointer("show") }, modifier = Modifier.testTag("tv_airmouse_reset")) {
+                Text(text("Держи телефон удобно · Сбросить положение", "Hold the phone comfortably · Recenter"))
+            }
+            else if (!airAvailable) Text(text("На этом телефоне нет доступного гироскопа. Сенсорная панель работает без него.", "No gyroscope is available on this phone. The touchpad works without it."), fontSize = 13.sp, modifier = Modifier.testTag("tv_airmouse_unavailable"))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton({ remoteKey("back") }, modifier = Modifier.testTag("tv_pointer_back")) { Text(text("Назад на ТВ", "TV back")) }
+                TextButton({ remoteKey("home") }, modifier = Modifier.testTag("tv_pointer_home")) { Text(if (controlViaBluetooth) text("Домой", "Home") else "Mouse TV") }
+            }
+        } else RemotePad()
+        if (!controlViaBluetooth && connected && !pointerSupported) Text(text("Для курсора обнови Mouse TV. Кнопки пульта уже доступны.", "Update Mouse TV to use the pointer. Remote buttons are available."), fontSize = 13.sp)
+        if (controlViaBluetooth) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton({ bluetooth.media("volumeDown") }, Modifier.weight(1f)) { Text("−") }
+            OutlinedButton({ bluetooth.media("mute") }, Modifier.weight(1f)) { Icon(Icons.Outlined.VolumeOff, text("Выключить звук", "Mute")) }
+            OutlinedButton({ bluetooth.media("volumeUp") }, Modifier.weight(1f)) { Text("+") }
+        }
+    }
+
+    @Composable private fun Touchpad() {
+        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .7f),
+            modifier = Modifier.fillMaxWidth().height(190.dp).testTag("tv_touchpad").pointerInput(controlViaBluetooth, connected) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    var travel = 0f; var twoFingers = false; var remainderX = 0f; var remainderY = 0f; var scroll = 0f
+                    var releasedAt = down.uptimeMillis
+                    do {
+                        val event = awaitPointerEvent()
+                        val pressed = event.changes.filter { it.pressed && it.previousPressed }
+                        releasedAt = event.changes.maxOfOrNull { it.uptimeMillis } ?: releasedAt
+                        event.changes.forEach { change -> travel += change.positionChange().getDistance() }
+                        if (pressed.size >= 2) {
+                            twoFingers = true
+                            scroll -= pressed.map { it.positionChange().y }.average().toFloat() / 22f
+                            val amount = scroll.toInt().coerceIn(-20,20)
+                            if (amount != 0) { pointer("scroll", dy = amount); scroll -= amount }
+                        } else if (pressed.size == 1 && !twoFingers && size.width > 0 && size.height > 0) {
+                            val delta = pressed.first().positionChange()
+                            remainderX += delta.x / size.width * 1000f
+                            remainderY += delta.y / size.height * 700f
+                            val dx = remainderX.roundToInt(); val dy = remainderY.roundToInt()
+                            if (dx != 0 || dy != 0) { pointer("move", dx, dy); remainderX -= dx; remainderY -= dy }
+                        }
+                        event.changes.forEach { it.consume() }
+                    } while (event.changes.any { it.pressed })
+                    if (!twoFingers && travel < viewConfiguration.touchSlop && releasedAt - down.uptimeMillis < 500) pointer("click")
+                }
+            }) {
+            Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(if (airEnabled) Icons.Outlined.ScreenRotation else Icons.Outlined.Mouse, null, Modifier.size(34.dp))
+                Spacer(Modifier.height(12.dp))
+                Text(if (airEnabled) text("Поворачивай телефон — курсор движется", "Turn the phone to move the pointer") else text("Веди пальцем — двигай курсор", "Slide a finger to move the pointer"), fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(6.dp))
+                Text(text("Касание — нажать · Два пальца — прокрутить", "Tap to click · Two fingers to scroll"), fontSize = 13.sp)
+            }
+        }
+    }
+
+    @Composable private fun BluetoothPanel() {
+        HorizontalDivider()
+        TextButton({ bluetoothExpanded = !bluetoothExpanded }, modifier = Modifier.testTag("tv_bluetooth")) {
+            Icon(Icons.Outlined.Bluetooth, null); Spacer(Modifier.width(8.dp)); Text(text("Пульт для всего телевизора", "Remote for the whole TV"))
+        }
+        if (!bluetoothExpanded) return
+        Text(bluetoothLabel(), lineHeight = 21.sp, modifier = Modifier.testTag("tv_bluetooth_status"))
+        if (bluetoothState == "connected") {
+            if (!connected) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilledTonalButton({ bluetooth.media("play") }) { Icon(Icons.Outlined.PlayArrow, text("Воспроизвести", "Play")) }
+                FilledTonalButton({ bluetooth.media("pause") }) { Icon(Icons.Outlined.Pause, text("Пауза", "Pause")) }
+            }
+            TextButton({ stopAirMouse(); bluetoothRequested = false; bluetooth.close(); bluetoothState = "idle"; controlViaBluetooth = false }) { Text(text("Отключить Bluetooth-пульт", "Disconnect Bluetooth remote")) }
+        } else {
+            OutlinedButton(onClick = ::startBluetooth, enabled = bluetoothState !in listOf("starting", "connecting"), modifier = Modifier.fillMaxWidth().testTag("tv_bluetooth_start")) {
+                Text(text("Подключить по Bluetooth", "Connect by Bluetooth"))
+            }
+            if (bluetoothState == "disabled") TextButton({ bluetoothEnable.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }) { Text(text("Включить Bluetooth", "Enable Bluetooth")) }
+            if (bluetoothState in listOf("ready", "failed")) {
+                bluetoothDevices.forEach { device -> OutlinedButton({ bluetooth.connect(device) }, Modifier.fillMaxWidth()) { Text(device.name) } }
+                TextButton({
+                    try { bluetoothPairing.launch(Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION,120)) }
+                    catch (_: Exception) { bluetoothState = "unavailable" }
+                }, modifier = Modifier.testTag("tv_bluetooth_pair")) { Text(text("Добавить телевизор", "Add a TV")) }
+                Text(text("На ТВ открой Bluetooth → Добавить устройство и выбери этот телефон. Подтверди сопряжение на обоих экранах.", "On the TV, open Bluetooth → Add device and choose this phone. Confirm pairing on both screens."), fontSize = 13.sp)
             }
         }
     }
@@ -449,7 +700,7 @@ class TvActivity : FragmentActivity() {
             RemoteKey("up", Icons.Outlined.KeyboardArrowUp, text("Вверх", "Up"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RemoteKey("left", Icons.Outlined.KeyboardArrowLeft, text("Влево", "Left"))
-                FilledTonalButton({ send("key", mapOf("key" to "ok")) }, Modifier.size(76.dp).testTag("tv_key_ok"), enabled = !busy, contentPadding = PaddingValues(0.dp), shape = RoundedCornerShape(24.dp)) { Text("OK", fontWeight = FontWeight.Bold) }
+                FilledTonalButton({ remoteKey("ok") }, Modifier.size(76.dp).testTag("tv_key_ok"), enabled = !busy, contentPadding = PaddingValues(0.dp), shape = RoundedCornerShape(24.dp)) { Text("OK", fontWeight = FontWeight.Bold) }
                 RemoteKey("right", Icons.Outlined.KeyboardArrowRight, text("Вправо", "Right"))
             }
             RemoteKey("down", Icons.Outlined.KeyboardArrowDown, text("Вниз", "Down"))
@@ -461,7 +712,7 @@ class TvActivity : FragmentActivity() {
     }
 
     @Composable private fun RemoteKey(key: String, icon: ImageVector, label: String) {
-        FilledTonalButton({ send("key", mapOf("key" to key)) }, Modifier.size(64.dp).testTag("tv_key_$key"), enabled = !busy,
+        FilledTonalButton({ remoteKey(key) }, Modifier.size(64.dp).testTag("tv_key_$key"), enabled = !busy,
             contentPadding = PaddingValues(0.dp), shape = RoundedCornerShape(22.dp)) { Icon(icon, label, Modifier.size(30.dp)) }
     }
 }

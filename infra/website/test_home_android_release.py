@@ -77,6 +77,7 @@ class AndroidReleaseTests(unittest.TestCase):
 
     def test_actual_renderer_and_deployer_accept_only_bound_android_record(self):
         value = manifest(); value['android'] = home()
+        original = deepcopy(value)
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary); source = path / 'downloads.json'; source.write_text(json.dumps(value))
             result = subprocess.run(['bash', str(Path(__file__).with_name('deploy.sh')), '--validate-downloads', str(source)], capture_output=True, text=True)
@@ -87,11 +88,29 @@ class AndroidReleaseTests(unittest.TestCase):
             russian = (output / 'index.html').read_text()
             self.assertIn('data-home-download="android"', russian)
             self.assertIn('/downloads/' + value['android']['filename'], russian)
-            self.assertIn('Дом Мауса · Android', russian)
+            self.assertIn('Mouse · Android', russian)
             self.assertNotIn('iOS и Android — скоро', russian)
-            english = (output / 'en/index.html').read_text()
-            self.assertIn('Mouse Home · Android', english)
-            self.assertEqual(len(json.loads((output / 'downloads.json').read_text())['files']), 3)
+            expected = builder.public_downloads(original)
+            self.assertEqual(json.loads((output / 'downloads.json').read_text()), expected)
+            self.assertEqual(value, original)
+            pages = [output / 'index.html'] + [output / item['code'].lower() / 'index.html' for item in catalog_data['languages']]
+            for page in pages:
+                with self.subTest(page=page.relative_to(output)):
+                    document = seo.Document(page.read_text())
+                    android = [node for node in document.tags('a') if node.attrs.get('data-home-download') == 'android']
+                    self.assertEqual(len(android), 1)
+                    anchor = android[0]
+                    names = [node for node in document.tags('span') if node.attrs.get('class') == 'download-name'
+                             and any(parent is anchor for parent in node.ancestors())]
+                    self.assertEqual([node.text() for node in names], ['Mouse · Android'])
+                    self.assertIn('Mouse · Android ' + expected['android']['version'], anchor.attrs['aria-label'])
+                    self.assertNotIn('Дом Мауса', anchor.attrs['aria-label'])
+                    self.assertNotIn('Mouse Home', anchor.attrs['aria-label'])
+                    self.assertEqual(anchor.attrs['href'], expected['android']['url'])
+                    self.assertEqual(anchor.attrs['download'], expected['android']['filename'])
+                    desktop = {node.attrs['data-platform']: (node.attrs['download'], node.attrs['href'])
+                               for node in document.tags('a') if node.attrs.get('data-platform')}
+                    self.assertEqual(desktop, {item['platform']: (item['filename'], item['url']) for item in expected['files']})
 
 
 if __name__ == '__main__':

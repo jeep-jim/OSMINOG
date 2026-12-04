@@ -38,8 +38,13 @@ PLATFORMS = {
               "platform": "linux", "arch": "x64", "feed": "platforms/linux/mouse-x64/latest.json"},
 }
 ANDROID = {"prefix": "Mouse-Home-", "suffix": "Android.apk", "tag": "mouse-home-android-v{version}",
-           "platform": "android", "arch": "universal", "feed": "channels/mouse/home-android.json"}
-ALL_PLATFORMS = {**PLATFORMS, "android": ANDROID}
+           "platform": "android", "arch": "universal", "feed": "channels/mouse/home-android.json",
+           "applicationId": "black.mouse.home", "minSdk": 26}
+ANDROID_TV = {"prefix": "Mouse-TV-", "suffix": "Android.apk", "tag": "mouse-tv-android-v{version}",
+              "platform": "android", "arch": "universal", "feed": "platforms/android/mouse-tv/latest.json",
+              "applicationId": "black.mouse.tv", "minSdk": 26}
+OPTIONAL_PLATFORMS = {"android": ANDROID, "androidTv": ANDROID_TV}
+ALL_PLATFORMS = {**PLATFORMS, **OPTIONAL_PLATFORMS}
 ANDROID_SIGNER = "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf"
 FEED_URLS = {RAW_BASE + definition["feed"] for definition in ALL_PLATFORMS.values()}
 ASSET_HOSTS = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
@@ -80,55 +85,58 @@ def _item(item):
 
 def validate_manifest(manifest):
     """Return a canonical independent-platform manifest, or raise ValueError."""
-    require(isinstance(manifest, dict) and set(manifest) in ({"version", "files"}, {"version", "files", "android"}), "invalid manifest fields")
+    require(isinstance(manifest, dict) and {"version", "files"} <= set(manifest) <= {"version", "files", *OPTIONAL_PLATFORMS}, "invalid manifest fields")
     version_tuple(manifest["version"])
     require(isinstance(manifest["files"], list) and len(manifest["files"]) == 3, "three installers required")
     found, versions = {}, []
     for raw in manifest["files"]:
         platform, version, item = _item(raw)
-        require(platform in PLATFORMS, "Android must use its independent catalog record")
+        require(platform in PLATFORMS, "Android installers must use their independent catalog records")
         require(platform not in found, "duplicate installer platform")
         found[platform] = item
         versions.append(version)
     require(set(found) == set(PLATFORMS), "missing installer platform")
     require(manifest["version"] == max(versions, key=version_tuple), "manifest maximum version mismatch")
     result = {"version": manifest["version"], "files": [found[platform] for platform in PLATFORMS]}
-    if "android" in manifest:
-        platform, _, item = _item(manifest["android"])
-        require(platform == "android", "invalid Android installer")
-        result["android"] = item
+    for key in OPTIONAL_PLATFORMS:
+        if key in manifest:
+            platform, _, item = _item(manifest[key])
+            require(platform == key, "invalid " + key + " installer")
+            result[key] = item
     return result
 
 
 def platform_files(manifest):
-    """Map macos/windows/linux to copied four-field installer records."""
+    """Map each present platform to copied four-field installer records."""
     return {filename_details(item["filename"])[0]: item for item in installer_items(manifest)}
 
 
 def installer_items(manifest):
-    """Desktop catalog remains three records; Android has its independent record."""
+    """Desktop stays three records; optional Android products stay independent."""
     value = validate_manifest(manifest)
-    return value["files"] + ([value["android"]] if "android" in value else [])
+    return value["files"] + [value[key] for key in OPTIONAL_PLATFORMS if key in value]
 
 
 def public_to_manifest(public):
     """Recover canonical upstream locations from a validated own-domain catalog."""
-    require(isinstance(public, dict) and set(public) in ({"schema", "version", "files"}, {"schema", "version", "files", "android"}), "invalid public catalog")
+    require(isinstance(public, dict) and {"schema", "version", "files"} <= set(public) <= {"schema", "version", "files", *OPTIONAL_PLATFORMS}, "invalid public catalog")
     require(type(public["schema"]) is int and public["schema"] == 1, "unsupported public catalog schema")
     require(isinstance(public["files"], list) and len(public["files"]) == 3, "three public installers required")
-    files = []
-    for item in public["files"] + ([public["android"]] if "android" in public else []):
+    result = {"version": public["version"], "files": []}
+    records = [(None, item) for item in public["files"]] + [(key, public[key]) for key in OPTIONAL_PLATFORMS if key in public]
+    for key, item in records:
         require(isinstance(item, dict) and set(item) == {"platform", "version", "filename", "url", "size", "sha256"},
                 "invalid public installer fields")
         platform, version = filename_details(item["filename"])
         require(item["platform"] == platform and item["version"] == version, "public installer identity mismatch")
         require(item["url"] == "/downloads/" + item["filename"], "public installer must stay on this domain")
         tag = ALL_PLATFORMS[platform]["tag"].format(version=version)
-        files.append({"filename": item["filename"], "url": DOWNLOAD_BASE + tag + "/" + item["filename"],
-                      "size": item["size"], "sha256": item["sha256"]})
-    result = {"version": public["version"], "files": files[:3]}
-    if "android" in public:
-        result["android"] = files[3]
+        private = {"filename": item["filename"], "url": DOWNLOAD_BASE + tag + "/" + item["filename"],
+                   "size": item["size"], "sha256": item["sha256"]}
+        if key is None:
+            result["files"].append(private)
+        else:
+            result[key] = private
     return validate_manifest(result)
 
 
@@ -182,10 +190,10 @@ def _feed_item(platform, feed):
     version = feed.get("version")
     version_tuple(version)
     filename = definition.get("prefix", "Mouse-Browser-") + version + "-" + definition["suffix"]
-    if platform == "android":
-        require(feed.get("applicationId") == "black.mouse.home" and feed.get("signerSha256") == ANDROID_SIGNER,
+    if platform in OPTIONAL_PLATFORMS:
+        require(feed.get("applicationId") == definition["applicationId"] and feed.get("signerSha256") == ANDROID_SIGNER,
                 "Android application or signing identity mismatch")
-        require(type(feed.get("versionCode")) is int and feed["versionCode"] > 0 and feed.get("minSdk") == 26,
+        require(type(feed.get("versionCode")) is int and feed["versionCode"] > 0 and feed.get("minSdk") == definition["minSdk"],
                 "invalid Android package metadata")
     digest = feed.get("digest")
     require(isinstance(digest, str) and re.fullmatch(r"sha256:[0-9a-f]{64}", digest), "invalid feed digest")
@@ -243,13 +251,14 @@ def resolve_releases(current_manifest, fetch_json=None):
             reports.append("UPDATE " + platform + " " + version)
         except (OSError, ValueError, TypeError, KeyError, http.client.HTTPException) as error:
             # Metadata is untrusted data. Never interpolate its whole body in logs.
-            prefix = "UNAVAILABLE " if platform == "android" and platform not in current else "RETAIN "
+            prefix = "UNAVAILABLE " if platform in OPTIONAL_PLATFORMS and platform not in current else "RETAIN "
             reports.append(prefix + platform + " " + type(error).__name__ + ": " + str(error)[:240])
     desktop = [candidate[key] for key in PLATFORMS]
     maximum = max((filename_details(item["filename"])[1] for item in desktop), key=version_tuple)
     result = {"version": maximum, "files": desktop}
-    if "android" in candidate:
-        result["android"] = candidate["android"]
+    for platform in OPTIONAL_PLATFORMS:
+        if platform in candidate:
+            result[platform] = candidate[platform]
     return validate_manifest(result), reports
 
 

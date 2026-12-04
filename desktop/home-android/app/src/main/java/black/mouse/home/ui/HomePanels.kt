@@ -82,7 +82,7 @@ import org.mozilla.geckoview.GeckoSession
         if (!s.privateMode) {
             MenuAction(Icons.Outlined.History, s.text("История", "History"), "home_history") { open(HomePanel.HISTORY) }
             MenuAction(Icons.Outlined.Bolt, s.text("Флэш", "Flash"), "home_flash") { open(HomePanel.NONE); activity.openFlash() }
-            MenuAction(Icons.Outlined.Tv, s.text("Порт — подключить ТВ", "Port — connect TV"), "home_port") { open(HomePanel.NONE); activity.openPort() }
+            MenuAction(Icons.Outlined.Tv, s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_port") { open(HomePanel.NONE); activity.openPort() }
             MenuAction(Icons.Outlined.Apps, s.text("Приложения", "Apps"), "home_apps") { open(HomePanel.APPS) }
             MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
         }

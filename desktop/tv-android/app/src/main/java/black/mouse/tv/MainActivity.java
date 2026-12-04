@@ -80,6 +80,8 @@ public final class MainActivity extends Activity {
     private ProgressBar progress;
     private WebView browser;
     private Pointer pointer;
+    private RemoteCursor remoteCursor;
+    private boolean remoteConnected;
     private EditText keyboardInput;
     private View keyboardReturnFocus, settingsReturnFocus;
     private View fullscreenView;
@@ -112,6 +114,7 @@ public final class MainActivity extends Activity {
         portController=new TvPortController(this,new TvPortController.Host(){
             @Override public Map<String,Object> state(){return portState();}
             @Override public void command(Map<String,Object> request,BooleanSupplier valid,Consumer<Map<String,Object>> reply){handlePortCommand(request,valid,reply);}
+            @Override public void controlConnection(boolean connected){onRemoteConnection(connected);}
         });
         hideSystemBars();
         pendingUrl = intentUrl(getIntent());
@@ -205,7 +208,7 @@ public final class MainActivity extends Activity {
                 v -> openKeyboard(""));
         homeSearch.setNextFocusUpId(R.id.tv_address);
         home.addView(homeSearch, new LinearLayout.LayoutParams(dp(440), dp(60)));
-        Button connect=button(say("Подключить телефон или Mac", "Connect a phone or Mac"),R.id.home_connect,v->{if(portController!=null)portController.show();});
+        Button connect=button(say("Подключить телефон", "Connect phone"),R.id.home_connect,v->{if(portController!=null)portController.show();});
         LinearLayout.LayoutParams connectParams=new LinearLayout.LayoutParams(dp(440),dp(52));connectParams.topMargin=dp(8);home.addView(connect,connectParams);
         homeStatus = label("", 15, secondary);
         homeStatus.setId(R.id.home_status);
@@ -432,6 +435,7 @@ public final class MainActivity extends Activity {
             fullscreenLayer.setBackgroundColor(Color.BLACK);
             fullscreenLayer.addView(view, new FrameLayout.LayoutParams(-1, -1));
             root.addView(fullscreenLayer, new FrameLayout.LayoutParams(-1, -1));
+            if(remoteCursor!=null&&remoteCursor.getVisibility()==View.VISIBLE)remoteCursor.bringToFront();
             shell.setVisibility(View.GONE);
             view.setFocusable(true); view.requestFocus();
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -495,6 +499,7 @@ public final class MainActivity extends Activity {
         browser.setPointerIcon(PointerIcon.getSystemIcon(this, PointerIcon.TYPE_NULL));
         browser.requestFocus();
         pointer.post(pointer::center);
+        if(remoteCursor!=null&&remoteCursor.getVisibility()==View.VISIBLE){pointer.setVisibility(View.GONE);remoteCursor.bringToFront();}
         refreshProtectionStatus();
         publishPortState();
         return true;
@@ -554,14 +559,38 @@ public final class MainActivity extends Activity {
             if(action.equals("loadMedia")){openMedia(TvProtocol.webUrl((String)command.get("url")),(String)command.getOrDefault("mime",""),(String)command.getOrDefault("title",""));reply.accept(Wire.obj("status","accepted","state",portState()));return;}
             if(action.equals("key")){
                 String key=(String)command.get("key");
+                if(!key.equals("home")&&!key.equals("back")&&remoteCursor!=null)remoteCursor.setVisibility(View.GONE);
                 if(key.equals("home"))showHome();
                 else if(key.equals("back")){if(!homeVisible||keyboardVisible||settingsVisible||fullscreenView!=null)onBackPressed();}
                 else {int code=key.equals("up")?KeyEvent.KEYCODE_DPAD_UP:key.equals("down")?KeyEvent.KEYCODE_DPAD_DOWN:key.equals("left")?KeyEvent.KEYCODE_DPAD_LEFT:key.equals("right")?KeyEvent.KEYCODE_DPAD_RIGHT:KeyEvent.KEYCODE_DPAD_CENTER;long now=SystemClock.uptimeMillis();dispatchKeyEvent(new KeyEvent(now,now,KeyEvent.ACTION_DOWN,code,0));dispatchKeyEvent(new KeyEvent(now,SystemClock.uptimeMillis(),KeyEvent.ACTION_UP,code,0));}
                 publishPortState();reply.accept(Wire.obj("status","executed","state",portState()));return;
             }
+            if(action.equals("pointer")){
+                handleRemotePointer(command);
+                reply.accept(Wire.obj("status","executed","state",portState()));return;
+            }
             if(action.equals("media")){remoteMedia((String)command.get("operation"),valid,reply);return;}
             reply.accept(Wire.obj("status","error","code","unsupported-command","state",portState()));
         }catch(RuntimeException invalid){reply.accept(Wire.obj("status","error","code","command-failed","state",portState()));}
+    }
+
+    /** Phone cursor is confined to this Activity; no system input permission is used. */
+    private void onRemoteConnection(boolean connected){
+        remoteConnected=connected;
+        if(!connected){if(remoteCursor!=null)remoteCursor.setVisibility(View.GONE);return;}
+        if(remoteCursor==null){
+            remoteCursor=new RemoteCursor(this);remoteCursor.setId(R.id.remote_pointer_overlay);
+            root.addView(remoteCursor,new FrameLayout.LayoutParams(-1,-1));
+        }
+        remoteCursor.show();if(remoteCursor.getWidth()>0&&remoteCursor.getHeight()>0)remoteCursor.center();
+    }
+
+    private void handleRemotePointer(Map<String,Object> command){
+        if(!remoteConnected||remoteCursor==null)throw new IllegalStateException("No authorized remote");
+        remoteCursor.show();String operation=(String)command.get("operation");
+        if(operation.equals("move"))remoteCursor.move(((Number)command.get("dx")).intValue(),((Number)command.get("dy")).intValue());
+        else if(operation.equals("click"))remoteCursor.click();
+        else if(operation.equals("scroll"))remoteCursor.scroll(((Number)command.get("dx")).intValue(),((Number)command.get("dy")).intValue());
     }
 
     private void openMedia(String url,String mime,String title){
@@ -689,6 +718,7 @@ public final class MainActivity extends Activity {
         FrameLayout.LayoutParams sheetParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         keyboardLayer.addView(sheet, sheetParams);
         root.addView(keyboardLayer, new FrameLayout.LayoutParams(-1, -1));
+        if(remoteCursor!=null&&remoteCursor.getVisibility()==View.VISIBLE)remoteCursor.bringToFront();
         findViewById(R.id.keyboard_submit).setNextFocusDownId(R.id.keyboard_input);
         focusFirstKey();
     }
@@ -800,7 +830,7 @@ public final class MainActivity extends Activity {
         if (keyboardReturnFocus != null && keyboardReturnFocus.isAttachedToWindow()) keyboardReturnFocus.requestFocus();
         else if (homeVisible) homeSearch.requestFocus(); else address.requestFocus();
         keyboardReturnFocus = null;
-        if (pointer != null) pointer.setVisibility(pointerMode && !homeVisible && browser.hasFocus() ? View.VISIBLE : View.GONE);
+        if (pointer != null) pointer.setVisibility(pointerMode && !homeVisible && browser.hasFocus() && (remoteCursor==null||remoteCursor.getVisibility()!=View.VISIBLE) ? View.VISIBLE : View.GONE);
     }
 
     private void openSettings() {
@@ -856,6 +886,7 @@ public final class MainActivity extends Activity {
         params.topMargin = dp(20); params.bottomMargin = dp(20);
         settingsLayer.addView(scroll, params);
         root.addView(settingsLayer, new FrameLayout.LayoutParams(-1, -1));
+        if(remoteCursor!=null&&remoteCursor.getVisibility()==View.VISIBLE)remoteCursor.bringToFront();
         theme.requestFocus();
     }
 
@@ -888,7 +919,7 @@ public final class MainActivity extends Activity {
         if (settingsReturnFocus != null && settingsReturnFocus.isAttachedToWindow()) settingsReturnFocus.requestFocus();
         else settingsButton.requestFocus();
         settingsReturnFocus = null;
-        if (pointer != null) pointer.setVisibility(pointerMode && !homeVisible && browser.hasFocus() ? View.VISIBLE : View.GONE);
+        if (pointer != null) pointer.setVisibility(pointerMode && !homeVisible && browser.hasFocus() && (remoteCursor==null||remoteCursor.getVisibility()!=View.VISIBLE) ? View.VISIBLE : View.GONE);
     }
 
     private void toggleTheme() {
@@ -947,10 +978,12 @@ public final class MainActivity extends Activity {
             if (pointerMode && browser.hasFocus()) {
                 if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
                         || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    if(remoteCursor!=null)remoteCursor.setVisibility(View.GONE);
                     if (event.getAction() == KeyEvent.ACTION_DOWN) pointer.move(code, event.getRepeatCount());
                     return true;
                 }
                 if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                    if(remoteCursor!=null)remoteCursor.setVisibility(View.GONE);
                     if (event.getAction() == KeyEvent.ACTION_UP) pointer.click();
                     return true;
                 }
@@ -1115,6 +1148,7 @@ public final class MainActivity extends Activity {
                     && (event.isFromSource(InputDevice.SOURCE_MOUSE)
                     || event.isFromSource(InputDevice.SOURCE_STYLUS)
                     || event.isFromSource(InputDevice.SOURCE_TOUCHPAD))) {
+                if(remoteCursor!=null)remoteCursor.setVisibility(View.GONE);
                 pointer.absolute(event.getX(), event.getY());
             }
         }
@@ -1142,6 +1176,7 @@ public final class MainActivity extends Activity {
 
         private boolean handleRelativeMotion(MotionEvent event) {
             if (!pointerMode || pointer == null || homeVisible || keyboardVisible || settingsVisible) return false;
+            if(remoteCursor!=null)remoteCursor.setVisibility(View.GONE);
             int action = event.getActionMasked();
             if (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_HOVER_MOVE) {
                 // Relative samples are deltas, not accumulated positions. A
@@ -1192,6 +1227,45 @@ public final class MainActivity extends Activity {
         @Override public void onPointerCaptureChange(boolean captured) {
             super.onPointerCaptureChange(captured);
             if (!captured && relativeDownTime != 0) { relativeTouch(MotionEvent.ACTION_CANCEL); relativeDownTime = 0; }
+        }
+    }
+
+    /** Mouse input from the authorized phone uses normal hit testing in our own window. */
+    private final class RemoteCursor extends View {
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float x,y;
+        RemoteCursor(android.content.Context context){super(context);setClickable(false);setFocusable(false);setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);}
+        void center(){x=getWidth()/2f;y=getHeight()/2f;invalidate();}
+        @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){
+            super.onSizeChanged(w,h,oldw,oldh);
+            if(oldw<=0||oldh<=0)center();
+            else{x=Math.max(1,Math.min(Math.max(1,w-2),x*w/oldw));y=Math.max(1,Math.min(Math.max(1,h-2),y*h/oldh));invalidate();}
+        }
+        void show(){setVisibility(View.VISIBLE);bringToFront();if(pointer!=null)pointer.setVisibility(View.GONE);}
+        void move(int dx,int dy){
+            x=Math.max(1,Math.min(Math.max(1,getWidth()-2),x+dx*getWidth()/1000f));
+            y=Math.max(1,Math.min(Math.max(1,getHeight()-2),y+dy*getHeight()/1000f));
+            invalidate();
+        }
+        void click(){
+            long now=SystemClock.uptimeMillis();
+            MotionEvent down=MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,x,y,0);
+            MotionEvent up=MotionEvent.obtain(now,now+40,MotionEvent.ACTION_UP,x,y,0);
+            down.setSource(InputDevice.SOURCE_TOUCHSCREEN);up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            try{root.dispatchTouchEvent(down);root.dispatchTouchEvent(up);}finally{down.recycle();up.recycle();if(pointer!=null)pointer.setVisibility(View.GONE);}
+        }
+        void scroll(int dx,int dy){
+            long now=SystemClock.uptimeMillis();
+            MotionEvent.PointerProperties properties=new MotionEvent.PointerProperties();properties.id=0;properties.toolType=MotionEvent.TOOL_TYPE_MOUSE;
+            MotionEvent.PointerCoords coords=new MotionEvent.PointerCoords();coords.x=x;coords.y=y;coords.setAxisValue(MotionEvent.AXIS_HSCROLL,dx);coords.setAxisValue(MotionEvent.AXIS_VSCROLL,-dy);
+            MotionEvent wheel=MotionEvent.obtain(now,now,MotionEvent.ACTION_SCROLL,1,new MotionEvent.PointerProperties[]{properties},new MotionEvent.PointerCoords[]{coords},0,0,1,1,0,0,InputDevice.SOURCE_MOUSE,0);
+            try{root.dispatchGenericMotionEvent(wheel);}finally{wheel.recycle();show();}
+        }
+        @Override protected void onDraw(Canvas canvas){
+            super.onDraw(canvas);
+            android.graphics.Path arrow=new android.graphics.Path();arrow.moveTo(x,y);arrow.lineTo(x+dp(4),y+dp(22));arrow.lineTo(x+dp(9),y+dp(16));arrow.lineTo(x+dp(15),y+dp(25));arrow.lineTo(x+dp(20),y+dp(22));arrow.lineTo(x+dp(14),y+dp(13));arrow.lineTo(x+dp(22),y+dp(12));arrow.close();
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(3));paint.setStrokeJoin(Paint.Join.ROUND);paint.setColor(0xDD17151D);canvas.drawPath(arrow,paint);
+            paint.setStyle(Paint.Style.FILL);paint.setColor(Color.WHITE);canvas.drawPath(arrow,paint);
         }
     }
 

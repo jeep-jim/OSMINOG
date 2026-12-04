@@ -64,13 +64,14 @@ MAX_FILES = 200
 DISK_RESERVE = 500 * 1024 * 1024
 DOWNLOADS_ROOT = Path('/opt/osminog/website/downloads')
 VERSION_PATTERN = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
-INSTALLER_PATTERN = r'Mouse-(Browser|Home)-(' + VERSION_PATTERN + r')-(mac-arm64\.dmg|Windows-x64\.exe|Linux-x64\.AppImage|Android\.apk)'
 PLATFORMS = {
-    'mac-arm64.dmg': ('macos', 'quadro-macos-v{}-arm64'),
-    'Windows-x64.exe': ('windows', 'mouse-windows-v{}-x64'),
-    'Linux-x64.AppImage': ('linux', 'mouse-linux-v{}-x64'),
-    'Android.apk': ('android', 'mouse-home-android-v{}'),
+    'macos': ('Mouse-Browser-', 'mac-arm64.dmg', 'quadro-macos-v{}-arm64'),
+    'windows': ('Mouse-Browser-', 'Windows-x64.exe', 'mouse-windows-v{}-x64'),
+    'linux': ('Mouse-Browser-', 'Linux-x64.AppImage', 'mouse-linux-v{}-x64'),
+    'android': ('Mouse-Home-', 'Android.apk', 'mouse-home-android-v{}'),
+    'androidTv': ('Mouse-TV-', 'Android.apk', 'mouse-tv-android-v{}'),
 }
+OPTIONAL_PLATFORMS = ('android', 'androidTv')
 EXTENSIONS = {'.html', '.css', '.js', '.mjs', '.svg', '.png', '.jpg', '.jpeg',
               '.webp', '.gif', '.avif', '.ico', '.woff', '.woff2', '.ttf', '.otf',
               '.txt', '.json', '.xml', '.webmanifest'}
@@ -86,14 +87,15 @@ def public_marker(source_commit):
     return {'release': identity, 'domain': 'mouse.black'}
 
 def installer_items(manifest):
-    return manifest['files'] + ([manifest['android']] if 'android' in manifest else [])
+    return manifest['files'] + [manifest[key] for key in OPTIONAL_PLATFORMS if key in manifest]
 
 def installer_identity(name):
-    match = re.fullmatch(INSTALLER_PATTERN, name) if isinstance(name, str) else None
-    require(match is not None, 'installer filename')
-    product, version, suffix = match.groups()
-    require((product == 'Home') == (suffix == 'Android.apk'), 'installer product mismatch')
-    return version, suffix
+    require(isinstance(name, str), 'installer filename')
+    for platform, (prefix, suffix, _) in PLATFORMS.items():
+        match = re.fullmatch(re.escape(prefix) + '(' + VERSION_PATTERN + ')-' + re.escape(suffix), name)
+        if match:
+            return match.group(1), platform
+    require(False, 'installer filename')
 
 def parse_downloads(data):
     require(len(data) <= 16384, 'download manifest size')
@@ -101,7 +103,7 @@ def parse_downloads(data):
         manifest = json.loads(data)
     except (ValueError, UnicodeError):
         raise SystemExit('MOUSE_WEBSITE_REJECTED: invalid download manifest')
-    require(isinstance(manifest, dict) and set(manifest) in ({'version', 'files'}, {'version', 'files', 'android'}),
+    require(isinstance(manifest, dict) and {'version', 'files'} <= set(manifest) <= {'version', 'files', *OPTIONAL_PLATFORMS},
             'download manifest fields')
     version = manifest['version']
     require(isinstance(version, str) and re.fullmatch(VERSION_PATTERN, version),
@@ -110,39 +112,43 @@ def parse_downloads(data):
             'three installers required')
     seen = set()
     versions = []
-    for position, item in enumerate(installer_items(manifest)):
+    records = [(None, item) for item in manifest['files']] + [(key, manifest[key]) for key in OPTIONAL_PLATFORMS if key in manifest]
+    for key, item in records:
         require(isinstance(item, dict) and set(item) == {'filename', 'url', 'size', 'sha256'},
                 'installer fields')
         name = item['filename']
-        file_version, suffix = installer_identity(name)
-        require((position == 3) == (suffix == 'Android.apk'), 'Android must use its independent catalog record')
-        require(suffix not in seen, 'duplicate installer platform')
-        seen.add(suffix)
-        if suffix != 'Android.apk':
+        file_version, platform = installer_identity(name)
+        require(platform not in OPTIONAL_PLATFORMS if key is None else platform == key,
+                'Android must use its independent catalog record')
+        require(platform not in seen, 'duplicate installer platform')
+        seen.add(platform)
+        if key is None:
             versions.append(tuple(map(int, file_version.split('.'))))
-        tag = PLATFORMS[suffix][1].format(file_version)
+        tag = PLATFORMS[platform][2].format(file_version)
         expected_url = 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/' + tag + '/' + name
         require(item['url'] == expected_url, 'installer source')
         require(type(item['size']) is int and 0 < item['size'] <= 512 * 1024 * 1024, 'installer size')
         require(isinstance(item['sha256'], str) and re.fullmatch(r'[0-9a-f]{64}', item['sha256']),
                 'installer checksum')
-    expected = set(PLATFORMS) if 'android' in manifest else set(PLATFORMS) - {'Android.apk'}
-    require(seen == expected, 'three distinct desktop platforms and optional Android required')
+    expected = (set(PLATFORMS) - set(OPTIONAL_PLATFORMS)) | {key for key in OPTIONAL_PLATFORMS if key in manifest}
+    require(seen == expected, 'three distinct desktop platforms and independent optional Android products required')
     require(tuple(map(int, version.split('.'))) == max(versions), 'download version must be the newest installer version')
     return manifest
 
 def public_downloads(manifest):
     files = []
     for item in manifest['files']:
-        file_version, suffix = installer_identity(item['filename'])
-        files.append({'platform': PLATFORMS[suffix][0], 'version': file_version,
+        file_version, platform = installer_identity(item['filename'])
+        files.append({'platform': platform, 'version': file_version,
                       'filename': item['filename'], 'url': '/downloads/' + item['filename'],
                       'size': item['size'], 'sha256': item['sha256']})
     result = {'schema': 1, 'version': manifest['version'], 'files': files}
-    if 'android' in manifest:
-        item = manifest['android']
+    for key in OPTIONAL_PLATFORMS:
+        if key not in manifest:
+            continue
+        item = manifest[key]
         version, _ = installer_identity(item['filename'])
-        result['android'] = {'platform': 'android', 'version': version, 'filename': item['filename'],
+        result[key] = {'platform': key, 'version': version, 'filename': item['filename'],
                              'url': '/downloads/' + item['filename'], 'size': item['size'], 'sha256': item['sha256']}
     return result
 
@@ -341,20 +347,21 @@ if mode == '--verify':
     print('MOUSE_WEBSITE_ARCHIVE_VERIFIED commit=' + release)
     raise SystemExit(0)
 
-def install_release(root, android=None, installer_root=None):
+def install_release(root, android=None, installer_root=None, android_tv=None):
     require(not root.is_symlink() and root.is_dir(), 'unsafe website root')
-    android_path = None
-    android_source = None
-    if android is not None:
-        _, suffix = installer_identity(android['filename'])
-        require(suffix == 'Android.apk', 'release download must be the catalog APK')
+    apks = {}
+    for platform, item in (('android', android), ('androidTv', android_tv)):
+        if item is None:
+            continue
+        _, identity = installer_identity(item['filename'])
+        require(identity == platform, 'release download must be the catalog APK')
         require(installer_root is not None and not installer_root.is_symlink()
                 and installer_root.is_dir(), 'unsafe release installer directory')
-        android_path = 'downloads/' + android['filename']
         require(not any(name.startswith('downloads/') for name in payload),
                 'static archive cannot supply release downloads')
-        android_source = installer_root / android['filename']
-        require(verified_installer(android_source, android), 'release APK is not fully verified')
+        source = installer_root / item['filename']
+        require(verified_installer(source, item), 'release APK is not fully verified')
+        apks['downloads/' + item['filename']] = (item, source)
     releases = root / 'releases'
     require(not releases.is_symlink(), 'releases is a symlink')
     if not releases.exists():
@@ -366,7 +373,7 @@ def install_release(root, android=None, installer_root=None):
     if target.exists():
         require(target.is_dir(), 'release is not a directory')
         existing = {}
-        android_seen = False
+        apks_seen = set()
         for path in target.rglob('*'):
             require(not path.is_symlink(), 'existing release has a symlink')
             if path.is_dir():
@@ -375,18 +382,19 @@ def install_release(root, android=None, installer_root=None):
             require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o111,
                     'existing release is not static')
             name = path.relative_to(target).as_posix()
-            if name == android_path:
+            if name in apks:
                 # APKs are verified streams outside the bounded static archive.
                 # Do not load a hundreds-of-MiB installer into the site payload.
-                require(verified_installer(path, android), 'existing release APK is missing')
-                require(path.samefile(android_source), 'existing release APK is not the verified hardlink')
-                android_seen = True
+                item, source = apks[name]
+                require(verified_installer(path, item), 'existing release APK is missing')
+                require(path.samefile(source), 'existing release APK is not the verified hardlink')
+                apks_seen.add(name)
                 continue
             require(name in payload, 'existing immutable release differs')
             require(info.st_size <= MAX_FILE, 'existing release file size')
             existing[name] = path.read_bytes()
         require(existing == payload, 'existing immutable release differs')
-        require(android is None or android_seen, 'existing immutable release APK is missing')
+        require(apks_seen == set(apks), 'existing immutable release APK is missing')
     else:
         staging = Path(tempfile.mkdtemp(prefix='.incoming-' + release[:12] + '-', dir=releases))
         try:
@@ -395,15 +403,16 @@ def install_release(root, android=None, installer_root=None):
                 path.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
                 path.write_bytes(data)
                 path.chmod(0o644)
-            if android is not None:
+            if apks:
                 # The existing nginx generic route is rooted at current/. Link
-                # only this release's verified APK; never expose the installer
+                # only this release's verified APKs; never expose the installer
                 # directory or change the established desktop aliases.
                 (staging / 'downloads').mkdir(mode=0o755)
-                apk = staging / android_path
-                os.link(android_source, apk)
-                require(verified_installer(apk, android) and apk.samefile(android_source),
-                        'release APK hardlink verification failed')
+                for name, (item, source) in apks.items():
+                    apk = staging / name
+                    os.link(source, apk)
+                    require(verified_installer(apk, item) and apk.samefile(source),
+                            'release APK hardlink verification failed')
             # Only public static release directories receive traversal permissions.
             for path in staging.rglob('*'):
                 if path.is_dir():
@@ -438,7 +447,9 @@ for item in installer_items(downloads):
     require(verified_installer(DOWNLOADS_ROOT / item['filename'], item),
             'required installer is not fully staged: ' + item['filename'])
 android = downloads.get('android')
-staged = install_release(own_root, android, DOWNLOADS_ROOT if android is not None else None)
+android_tv = downloads.get('androidTv')
+has_apks = android is not None or android_tv is not None
+staged = install_release(own_root, android, DOWNLOADS_ROOT if has_apks else None, android_tv)
 print('MOUSE_WEBSITE_STAGED commit=' + release + ' path=' + str(staged))
 public_root = Path('/var/www/mouse.black')
 require(not public_root.is_symlink(), 'public webroot is a symlink')
@@ -460,7 +471,7 @@ else:
                 install_installer(source, target, item)
         print('MOUSE_DOWNLOAD_PUBLISHED ' + item['filename'] + ' sha256=' + item['sha256'])
     # Installers must exist on this host before the page links become visible.
-    install_release(public_root, android, public_download_root if android is not None else None)
+    install_release(public_root, android, public_download_root if has_apks else None, android_tv)
     print('deployment_status=CONTENT_PUBLISHED')
     print('Static current symlink updated; public HTTPS must be verified separately.')
 PY

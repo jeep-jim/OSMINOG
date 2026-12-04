@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Install the exact Mac59 DMG and verify real UI/TCP/storage, or audit its receipts.
+"""Install the exact Mac59 DMG and verify Port removal and retained browser data.
 
-The encrypted TV endpoint is an owned protocol fixture. This does not claim
-physical TV playback or a predecessor upgrade; the independent 58→59 gate does.
+Checks use an owned HTTP page and actual native UI input. The independent
+58→59 gate verifies replacement of the published predecessor.
 """
 from __future__ import annotations
 import argparse
@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import platform
+import plistlib
 import re
 import shutil
 import struct
@@ -29,9 +30,7 @@ VERSION = '6.0.59'
 PACKAGE = 'Mouse-Browser-6.0.59-mac-arm64.dmg'
 OWNED_FILES = ['desktop/mouse-main.cjs', 'desktop/mouse-preload.cjs', 'desktop/mouse659-build.cjs',
                'desktop/mouse-659-tv-smoke.cjs', 'desktop/mouse-659-welcome-smoke.cjs',
-               'desktop/mouse-tv.cjs', 'desktop/mouse-tv-client.cjs', 'desktop/mouse-tv-wire.cjs',
-               'desktop/mouse-tv-pairing.cjs', 'desktop/mouse-tv-discovery.cjs',
-               'desktop/mouse/tv-ui.js', 'desktop/mouse/tv.css', 'desktop/mouse/index.html',
+               'desktop/mouse/index.html',
                'desktop/mouse/browser.js', 'desktop/package-lock.json', 'tools/mouse659-macos-native.py']
 
 def need(value, message):
@@ -123,12 +122,15 @@ console.log(JSON.stringify({files:a.listPackage(file),hashes:Object.fromEntries(
     names = [name.removeprefix('desktop/') for name in OWNED_FILES if name.startswith('desktop/') and name not in
              ('desktop/mouse659-build.cjs', 'desktop/package-lock.json')]
     data = json.loads(subprocess.check_output(['node', '-e', code, str(asar), json.dumps(names)], cwd=source_tree / 'desktop', text=True, timeout=60))
-    forbidden = re.compile(r'^/(?:mouse-port[^/]*|mouse/port(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
-    need(not any(forbidden.search(name) for name in data['files']), 'retired phone runtime exists in app.asar')
+    forbidden = re.compile(r'^/(?:mouse-(?:port|tv)[^/]*|mouse/(?:port|tv)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
+    need(not any(forbidden.search(name) for name in data['files']), 'retired desktop Port/TV runtime exists in app.asar')
     for name, value in data['hashes'].items():
         need(value == digest(source_tree / 'desktop' / name), 'installed source differs: ' + name)
     need('/mouse-flash.cjs' in data['files'] and '/mouse-desktops.cjs' in data['files'], 'retained browser services missing')
-    proof = {'pass': True, 'retiredPhoneRuntimeAbsent': True, 'flashAndProfilesPresent': True,
+    info = plistlib.loads((target / 'Contents/Info.plist').read_bytes())
+    need('_mousetv._tcp' not in info.get('NSBonjourServices', []), 'TV discovery still declared')
+    proof = {'pass': True, 'retiredPhoneRuntimeAbsent': True, 'desktopPortRuntimeAbsent': True,
+             'bonjourTvAbsent': True, 'flashAndProfilesPresent': True,
              'installedAsar': identity(asar), 'sourceFileHashes': data['hashes'], 'files': data['files']}
     write(output / 'package-inspection.json', proof)
     return proof
@@ -199,10 +201,11 @@ def verify(output, package=None, source_tree=None, expected=None):
         need(summary.get('sourceFileHashes') == fingerprints(source_tree), 'verification sources differ')
     package_proof = read(output / 'package-inspection.json')
     need(package_proof.get('pass') is True and package_proof.get('retiredPhoneRuntimeAbsent') is True
-         and package_proof.get('flashAndProfilesPresent') is True, 'runtime retirement inspection failed')
+         and package_proof.get('flashAndProfilesPresent') is True
+         and package_proof.get('desktopPortRuntimeAbsent') is True and package_proof.get('bonjourTvAbsent') is True, 'runtime retirement inspection failed')
     files = package_proof.get('files')
     need(type(files) is list and 1 <= len(files) <= 100000 and all(type(name) is str for name in files), 'invalid installed file inventory')
-    forbidden = re.compile(r'^/(?:mouse-port[^/]*|mouse/port(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
+    forbidden = re.compile(r'^/(?:mouse-(?:port|tv)[^/]*|mouse/(?:port|tv)(?:[-.]|/)|node_modules/(?:werift|werift-[^/]*)(?:/|$))')
     need(not any(forbidden.search(name) for name in files) and '/mouse-flash.cjs' in files and '/mouse-desktops.cjs' in files,
          'installed runtime inventory differs')
     need(package_proof['installedAsar']['sha256'] == summary['installed']['asarSha256'], 'installed ASAR is not bound')
@@ -228,18 +231,21 @@ def verify(output, package=None, source_tree=None, expected=None):
              and checks['legacyPaneReconciled'].get('customMarkerPreserved') is True, 'profile migration check absent')
         need(checks.get('profilePersistence', {}).get('cookie') is True and checks['profilePersistence'].get('localStorage') is True
              and checks['profilePersistence'].get('afterRelaunch') == (mode == 'read'), 'profile state did not persist')
-        need(checks.get('protectedPair', {}).get('realSafeStorage') is True and checks['protectedPair'].get('storage') == 'protected'
-             and checks['protectedPair'].get('deviceId') == 'mouse659-native-fixture', 'actual macOS pairing protection not verified')
+        removed = checks.get('portRemoved', {})
+        need(all(removed.get(key) is True for key in ('controlsAbsent', 'preloadApiAbsent', 'assetsAbsent',
+             'menuAbsent', 'retiredActionInert', 'retainedBrowserControls', 'flashAndHomeShareApi')), 'Port removal/retained controls not observed')
+        navigation = checks.get('retainedNavigation', {})
+        need(all(navigation.get(key) is True for key in ('actualCGEvent', 'lightAndDarkTheme', 'reloadedOwnedPage')),
+             'retained native browser actions not observed')
         need(report.get('nativeInputs'), 'native UI input evidence absent')
-        required_selectors = Counter({'#tv-button': 2, '.tv-pair-form [data-tv-text="connect"]': 1,
-            '.tv-close': 1, '#tv-send-current': 1, '[data-key="right"]': 1, '[data-tv-text="disconnect"]': 1}) if mode == 'write' else Counter({'#tv-button': 1})
+        required_selectors = Counter({'#theme-button': 2, '.pane.active [data-pane-action="reload"]': 1})
         need(Counter(row.get('selector') for row in report['nativeInputs']) == required_selectors, 'required native controls were not exercised exactly once per scenario')
         for event in report['nativeInputs']:
             need(event.get('source') == 'CGEvent' and event.get('pid') == process['pid'] and event.get('posted') is True
                  and any(row.get('type') == 'click' and row.get('trusted') is True and row.get('matches') is True
                          and row.get('selector') == event.get('selector') for row in event.get('events', [])), 'native click was not observed by actual target')
         need(report.get('screenshots'), 'actual UI captures missing')
-        expected_captures = {mode + '-' + name + '.png' for name in (('connect-dark', 'approval', 'remote-dark', 'remote-light') if mode == 'write' else ('restored-pair',))}
+        expected_captures = {mode + '-' + name + '.png' for name in ('desktop-dark', 'desktop-light')}
         need(len(report['screenshots']) == len(expected_captures) and {row.get('name') for row in report['screenshots']} == expected_captures, 'scenario captures differ')
         for image in report['screenshots']:
             name = image.get('name', '')
@@ -249,22 +255,6 @@ def verify(output, package=None, source_tree=None, expected=None):
             need(800 <= image['width'] <= 8192 and 600 <= image['height'] <= 8192
                  and image.get('source') == 'actual BrowserWindow capturePage', 'screenshot dimensions/origin differ')
             validate_png(file.read_bytes(), image['width'], image['height'])
-    remote = reports['write']['checks'].get('nativeRemote', {})
-    required = {'actualCGEvent', 'realTCP', 'approvalRequired', 'preapprovalControlsDisabled', 'pairingFieldCleared',
-                'quickSendCurrentUrl', 'dpad', 'acceptedIsNotPlaying', 'openedIsNotPlaying', 'disconnectSentNoPlaybackCommand', 'plaintextPairKeyAbsent'}
-    need(all(remote.get(key) is True for key in required) and remote.get('tvEndpoint') == 'owned encrypted protocol fixture', 'TV protocol/UI checks incomplete')
-    transcript = reports['write'].get('protocol', {})
-    need(transcript.get('fixtureOnly') is True and transcript.get('transport') == 'actual TCP' and transcript.get('clearHandshakeCount') == 1
-         and transcript.get('approvalCount') == 1 and transcript.get('beforeApprovalCommandCount') == 0
-         and transcript.get('receiverSocketClosed') is True and transcript.get('commandCountBeforeDisconnect') == 2
-         and transcript.get('finalCommandCount') == 2 and transcript.get('observedStates') == ['pairing', 'connected', 'loading', 'opened', 'disconnected'], 'receiver transcript differs')
-    commands = transcript.get('commands', [])
-    need(len(commands) == 2 and all(re.fullmatch(r'[a-f0-9]{32}', command.get('id', '')) for command in commands)
-         and commands[0]['id'] != commands[1]['id'] and commands[0].get('action') == 'openUrl'
-         and commands[0].get('urlSha256') == reports['write']['checks']['profilePersistence']['urlSha256']
-         and commands[0].get('fullscreen') is True and commands[1].get('action') == 'key' and commands[1].get('key') == 'right', 'encrypted receiver command evidence differs')
-    need(reports['read']['checks']['protectedPair'].get('restoredAfterRelaunch') is True
-         and reports['read']['checks']['protectedPair']['ciphertextSha256'] == reports['write']['checks']['protectedPair']['ciphertextSha256'], 'protected pairing changed at restart')
     need(reports['write']['checks']['profilePersistence']['pageId'] == reports['read']['checks']['profilePersistence']['pageId']
          and reports['write']['checks']['profilePersistence']['marker'] == reports['read']['checks']['profilePersistence']['marker']
          and reports['write']['checks']['profilePersistence']['urlSha256'] == reports['read']['checks']['profilePersistence']['urlSha256']
@@ -289,7 +279,7 @@ def run(args):
     need(subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tree, text=True).strip() == args.source, 'checkout differs from source')
     execution = source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
     repository, ref = os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_REF')
-    source_run = repository == 'jeep-jim/OSMINOG' and ref == 'refs/heads/mouse/port59-tv-only' and execution == binding
+    source_run = repository == 'jeep-jim/OSMINOG' and ref == 'refs/heads/mouse/tv59-remote-desktop-off' and execution == binding
     publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/mouse/publish59-tv-only'
     need(source_run or publisher_run, 'only the exact source or frozen Mouse59 publisher workflow may install the fixture')
     need(not output.exists(), 'fresh evidence output required')

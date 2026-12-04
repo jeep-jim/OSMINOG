@@ -77,8 +77,11 @@ public final class Wire {
         String v=string(value,64); need(v.matches("[a-f0-9]{64}"), "Invalid checksum"); return v;
     }
     public static long integer(Object value) {
+        long v=signedInteger(value); need(v>=0, "Expected nonnegative integer"); return v;
+    }
+    public static long signedInteger(Object value) {
         need(value instanceof Number && !(value instanceof Double) && !(value instanceof Float), "Expected integer");
-        long v=((Number)value).longValue(); need(v>=0 && v<=MAX_INTEGER, "Integer outside protocol range"); return v;
+        long v=((Number)value).longValue(); need(v>=-MAX_INTEGER && v<=MAX_INTEGER, "Integer outside protocol range"); return v;
     }
     public static boolean bool(Object value) { need(value instanceof Boolean,"Expected boolean"); return (Boolean)value; }
     public static String b64(byte[] bytes) { return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); }
@@ -97,7 +100,7 @@ public final class Wire {
         if(v==null){b.append("null");return;}
         if(v instanceof String){quote((String)v,b);return;}
         if(v instanceof Boolean){b.append(v);return;}
-        if(v instanceof Number){b.append(integer(v));return;}
+        if(v instanceof Number){b.append(signedInteger(v));return;}
         if(v instanceof Map){b.append('{');boolean first=true;for(Map.Entry<String,Object> e:object(v).entrySet()){if(!first)b.append(',');first=false;quote(e.getKey(),b);b.append(':');encode(e.getValue(),b,depth+1);}b.append('}');return;}
         if(v instanceof List){b.append('[');boolean first=true;for(Object e:array(v)){if(!first)b.append(',');first=false;encode(e,b,depth+1);}b.append(']');return;}
         throw new IllegalArgumentException("Unsupported JSON value");
@@ -118,9 +121,9 @@ public final class Wire {
             if(c=='{'){at++;Map<String,Object> m=new LinkedHashMap<>();space();if(take('}'))return m;do{space();need(at<s.length()&&s.charAt(at)=='"',"Expected key");String k=text();need(!m.containsKey(k),"Duplicate key");space();need(take(':'),"Expected colon");m.put(k,value(d+1));space();if(take('}'))return m;need(take(','),"Expected comma");}while(true);}
             if(c=='['){at++;List<Object> a=new ArrayList<>();space();if(take(']'))return a;do{a.add(value(d+1));space();if(take(']'))return a;need(take(','),"Expected comma");}while(true);}
             if(s.startsWith("true",at)){at+=4;return true;}if(s.startsWith("false",at)){at+=5;return false;}if(s.startsWith("null",at)){at+=4;return null;}
-            int from=at;while(at<s.length()&&Character.isDigit(s.charAt(at)))at++;
-            String n=s.substring(from,at);need(n.matches("0|[1-9][0-9]{0,15}"),"Expected nonnegative safe integer");
-            try{long out=Long.parseLong(n);need(out<=MAX_INTEGER,"Unsafe integer");return out;}catch(NumberFormatException e){throw new IllegalArgumentException("Invalid number");}
+            int from=at;if(c=='-')at++;while(at<s.length()&&Character.isDigit(s.charAt(at)))at++;
+            String n=s.substring(from,at);need(n.matches("0|-?[1-9][0-9]{0,15}"),"Expected canonical safe integer");
+            try{long out=Long.parseLong(n);need(out>=-MAX_INTEGER&&out<=MAX_INTEGER,"Unsafe integer");return out;}catch(NumberFormatException e){throw new IllegalArgumentException("Invalid number");}
         }
         boolean take(char c){if(at<s.length()&&s.charAt(at)==c){at++;return true;}return false;}
         String text(){need(take('"'),"Expected string");StringBuilder b=new StringBuilder();boolean end=false;

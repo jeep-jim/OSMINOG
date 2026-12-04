@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -53,6 +54,12 @@ def home_item(content):
             'size': len(content), 'sha256': hashlib.sha256(content).hexdigest()}
 
 
+def tv_item(content, version='1.0.0'):
+    name = 'Mouse-TV-' + version + '-Android.apk'
+    return {'filename': name, 'url': 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-tv-android-v' + version + '/' + name,
+            'size': len(content), 'sha256': hashlib.sha256(content).hexdigest()}
+
+
 def catalog(manifest):
     platforms = [('mac-arm64.dmg', 'macos'), ('Windows-x64.exe', 'windows'), ('Linux-x64.AppImage', 'linux')]
     files = []
@@ -61,10 +68,12 @@ def catalog(manifest):
         version = entry['filename'][len('Mouse-Browser-'):-(len(suffix) + 1)]
         files.append({'platform': platform, 'version': version, 'filename': entry['filename'], 'url': '/downloads/' + entry['filename'], 'size': entry['size'], 'sha256': entry['sha256']})
     result = {'schema': 1, 'version': manifest['version'], 'files': files}
-    if 'android' in manifest:
-        entry = manifest['android']
-        version = entry['filename'][len('Mouse-Home-'):-len('-Android.apk')]
-        result['android'] = {'platform': 'android', 'version': version, 'filename': entry['filename'],
+    for key, prefix in (('android', 'Mouse-Home-'), ('androidTv', 'Mouse-TV-')):
+        if key not in manifest:
+            continue
+        entry = manifest[key]
+        version = entry['filename'][len(prefix):-len('-Android.apk')]
+        result[key] = {'platform': key, 'version': version, 'filename': entry['filename'],
                              'url': '/downloads/' + entry['filename'], 'size': entry['size'], 'sha256': entry['sha256']}
     return result
 
@@ -189,13 +198,15 @@ class Response(io.BytesIO):
 
 
 class PublicGate(unittest.TestCase):
-    def run_gate(self, *, wrong_catalog=False, upstream_header=False, android=False, android_mime='application/vnd.android.package-archive'):
+    def run_gate(self, *, wrong_catalog=False, upstream_header=False, android=False, android_tv=False, android_mime='application/vnd.android.package-archive'):
         with tempfile.TemporaryDirectory(prefix='mouse-live-gate-') as directory:
             root = Path(directory); site = root / 'site'; site.mkdir()
             manifest = mixed()
             content = b'installer bytes used only in isolated regression'
             if android:
                 manifest['android'] = home_item(content)
+            if android_tv:
+                manifest['androidTv'] = tv_item(content)
             private_path = root / 'manifest.json'; private_path.write_text(json.dumps(manifest))
             public = catalog(manifest)
             if wrong_catalog: public['files'][0]['sha256'] = '0' * 64
@@ -208,6 +219,9 @@ class PublicGate(unittest.TestCase):
             if android:
                 name = manifest['android']['filename']
                 downloads += '<a data-home-download="android" href="/downloads/' + name + '" download="' + name + '">Mouse Home · Android</a>'
+            if android_tv:
+                name = manifest['androidTv']['filename']
+                downloads += '<a data-tv-download="androidTv" href="/downloads/' + name + '" download="' + name + '">Mouse TV · Android TV / Google TV</a>'
             def html(language):
                 direction = 'rtl' if language == 'ar' else 'ltr'
                 return '<html lang="' + language + '" dir="' + direction + '"><head><title>Mouse</title><meta name="description" content="Mouse Browser"><link rel="canonical" href="https://mouse.black/' + language + '/">' + links + '</head><body><h1>Mouse Browser</h1>' + downloads + '</body></html>'
@@ -243,11 +257,13 @@ class PublicGate(unittest.TestCase):
                         counts['full'] += 1
                         return Response(url, 200, content, **headers)
                     file = site / (path.lstrip('/') + ('index.html' if path.endswith('/') else ''))
+                    if not file.is_file():
+                        raise HTTPError(url, 404, 'Not Found', Message(), io.BytesIO())
                     return Response(url, 200, file.read_bytes(), Content_Type='text/html' if path.endswith('/') else 'application/json')
             output = io.StringIO()
             with patch.object(sys, 'argv', [str(VERIFY), '--site', str(site), '--release', identity, '--downloads', str(private_path)]), patch('urllib.request.build_opener', return_value=Opener()), redirect_stdout(output):
                 runpy.run_path(str(VERIFY), run_name='__main__')
-            count = 4 if android else 3
+            count = 3 + int(android) + int(android_tv)
             self.assertEqual(counts, {'head': count, 'full': count, 'range': count})
             self.assertIn('MOUSE_DOWNLOAD_CATALOG_VERIFIED platforms=3 version=6.0.37', output.getvalue())
             self.assertIn('MOUSE_PAGES_LIVE_VERIFIED', output.getvalue())
@@ -270,6 +286,12 @@ class PublicGate(unittest.TestCase):
     def test_android_html_response_is_rejected(self):
         with self.assertRaisesRegex(AssertionError, 'MIME type'):
             self.run_gate(android=True, android_mime='text/html')
+
+    def test_tv_and_home_are_verified_as_independent_optional_downloads(self):
+        self.run_gate(android_tv=True)
+        self.run_gate(android=True, android_tv=True)
+        with self.assertRaisesRegex(AssertionError, 'MIME type'):
+            self.run_gate(android_tv=True, android_mime='text/html')
 
 
 if __name__ == '__main__':

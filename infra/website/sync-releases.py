@@ -16,7 +16,7 @@ import subprocess
 import sys
 import tempfile
 
-from release_catalog import (download_verified, platform_files, public_to_manifest,
+from release_catalog import (OPTIONAL_PLATFORMS, PLATFORMS, download_verified, platform_files, public_to_manifest,
                              resolve_releases, validate_manifest, version_tuple)
 
 HERE = Path(__file__).resolve().parent
@@ -106,8 +106,9 @@ def compose(files):
     versions = [re.fullmatch(r'Mouse-Browser-([0-9]+\.[0-9]+\.[0-9]+)-.+', item['filename']).group(1)
                 for item in ordered]
     result = {'version': max(versions, key=version_tuple), 'files': ordered}
-    if 'android' in files:
-        result['android'] = files['android']
+    for platform in OPTIONAL_PLATFORMS:
+        if platform in files:
+            result[platform] = files[platform]
     return validate_manifest(result)
 
 
@@ -180,7 +181,8 @@ def synchronize(*, force=False, require_feeds=False):
     candidate, reports = resolve_releases(baseline)
     for report in reports:
         print(report, flush=True)
-    if require_feeds and any(report.startswith('RETAIN ') for report in reports):
+    if require_feeds and any(report.startswith('RETAIN ' + platform + ' ')
+                             for report in reports for platform in PLATFORMS):
         raise RuntimeError('Initial activation requires a successful read of all three official feeds')
     previous = platform_files(baseline)
     selected = platform_files(candidate)
@@ -199,7 +201,7 @@ def synchronize(*, force=False, require_feeds=False):
                 download_verified(item, downloads / item['filename'])
             except (OSError, ValueError, RuntimeError, http.client.HTTPException) as error:
                 if platform not in previous:
-                    # First Android publication cannot expose an unverified APK
+                    # First optional publication cannot expose an unverified APK
                     # or prevent the established desktop channels from advancing.
                     del selected[platform]
                     report = 'UNAVAILABLE ' + platform + ' download verification failed: ' + str(error)

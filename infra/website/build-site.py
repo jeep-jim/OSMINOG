@@ -55,6 +55,8 @@ PLATFORMS = {
               'os': 'Linux (x64)'},
 }
 VERSION = r'[0-9]+\.[0-9]+\.[0-9]+'
+OPTIONAL_DOWNLOADS = {'android': ('Mouse-Home-', 'mouse-home-android-v'),
+                      'androidTv': ('Mouse-TV-', 'mouse-tv-android-v')}
 
 
 def version_key(value):
@@ -66,7 +68,7 @@ def version_key(value):
 
 def public_downloads(downloads):
     """Derive a small public manifest without carrying any upstream addresses."""
-    assert isinstance(downloads, dict) and set(downloads) in ({'version', 'files'}, {'version', 'files', 'android'}), 'Invalid download manifest'
+    assert isinstance(downloads, dict) and {'version', 'files'} <= set(downloads) <= {'version', 'files', *OPTIONAL_DOWNLOADS}, 'Invalid download manifest'
     assert isinstance(downloads['files'], list) and len(downloads['files']) == 3, 'Three installers required'
     files = {}
     for item in downloads['files']:
@@ -88,17 +90,19 @@ def public_downloads(downloads):
     latest = max((item['version'] for item in files.values()), key=version_key)
     assert downloads['version'] == latest, 'Top-level version must be the latest platform version'
     result = {'schema': 1, 'version': latest, 'files': [files[platform] for platform in PLATFORMS]}
-    if 'android' in downloads:
-        item = downloads['android']
+    for platform, (prefix, tag) in OPTIONAL_DOWNLOADS.items():
+        if platform not in downloads:
+            continue
+        item = downloads[platform]
         assert isinstance(item, dict) and set(item) == {'filename', 'url', 'size', 'sha256'}, 'Invalid Android installer'
-        match = re.fullmatch(r'Mouse-Home-(' + VERSION + r')-Android\.apk', item['filename'])
+        match = re.fullmatch(re.escape(prefix) + '(' + VERSION + r')-Android\.apk', item['filename'])
         assert match is not None, 'Invalid Android filename'
         version = match.group(1)
         version_key(version)
-        assert item['url'] == 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v' + version + '/' + item['filename'], 'Invalid Android source'
+        assert item['url'] == 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/' + tag + version + '/' + item['filename'], 'Invalid Android source'
         assert type(item['size']) is int and 0 < item['size'] <= 512 * 1024 * 1024, 'Invalid Android size'
         assert isinstance(item['sha256'], str) and re.fullmatch('[0-9a-f]{64}', item['sha256']), 'Invalid Android checksum'
-        result['android'] = {'platform': 'android', 'version': version, 'filename': item['filename'],
+        result[platform] = {'platform': platform, 'version': version, 'filename': item['filename'],
                              'url': '/downloads/' + item['filename'], 'size': item['size'], 'sha256': item['sha256']}
     return result
 
@@ -252,19 +256,32 @@ def render(source, language, catalog, downloads):
                     '" data-theme="dark" data-static-language="' + code + '">', result, count=1)
     result = result.replace('<!-- SEO_METADATA -->', metadata(language, catalog, downloads))
     result = result.replace('class="wordmark" href="/"', 'class="wordmark" href="/' + code.lower() + '/"')
-    home = public_downloads(downloads).get('android')
+    public = public_downloads(downloads)
+    home = public.get('android')
     home_html = ''
     if home:
-        label = 'Дом Мауса · Android' if code == 'ru' else 'Mouse Home · Android'
+        label = 'Mouse · Android'
         aria = ('Скачать ' if code == 'ru' else 'Download ') + label + ' ' + home['version']
         home_html = ('<div class="download-option home-android-download"><a class="download" data-home-download="android" href="' +
                      home['url'] + '" download="' + home['filename'] + '" aria-label="' + escape(aria, quote=True) +
-                     '"><svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+                     '"><svg class="platform-icon android-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 2 1.8 3M17 2l-1.8 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5 10a7 7 0 0 1 14 0H5Z" fill="currentColor"/><circle class="platform-cutout" cx="9" cy="7.5" r=".75"/><circle class="platform-cutout" cx="15" cy="7.5" r=".75"/><rect x="5" y="11" width="14" height="8" rx="1.5" fill="currentColor"/><path d="M2 12.5v5M22 12.5v5M8 19v2.5M16 19v2.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>' +
                      '<span class="download-copy"><span class="download-name">' + label +
                      '</span><span class="download-meta">APK · Android 8+</span></span></a><div class="download-fineprint"><span data-home-version dir="ltr">v' +
                      home['version'] + '</span></div></div>')
     result = result.replace('<!-- HOME_ANDROID_DOWNLOAD -->', home_html)
-    for item in public_downloads(downloads)['files']:
+    television = public.get('androidTv')
+    television_html = ''
+    if television:
+        aria_template = catalog['messages'][code]['macLabel'].replace('Mac', 'Android TV / Google TV') + ' · Mouse TV {version}'
+        aria = aria_template.replace('{version}', television['version'])
+        television_html = ('<div class="download-option mouse-tv-download"><a class="download" data-tv-download="androidTv" href="' +
+                           television['url'] + '" download="' + television['filename'] + '" aria-label="' + escape(aria, quote=True) +
+                           '" data-tv-aria-template="' + escape(aria_template, quote=True) +
+                           '"><svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 22h8M12 18v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' +
+                           '<span class="download-copy"><span class="download-name">Mouse TV</span><span class="download-meta">Android TV / Google TV · APK</span></span></a>' +
+                           '<div class="download-fineprint"><span data-tv-version dir="ltr">v' + television['version'] + '</span></div></div>')
+    result = result.replace('<!-- MOUSE_TV_DOWNLOAD -->', television_html)
+    for item in public['files']:
         # Rewrite only the corresponding platform anchor, keeping icons/layout intact.
         pattern = r'<a\b[^>]*\bdata-platform="' + item['platform'] + r'"[^>]*>'
         def anchor(match):

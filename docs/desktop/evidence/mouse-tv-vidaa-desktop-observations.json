@@ -1,0 +1,87 @@
+{
+  "schema": "mouse-tv-vidaa-desktop-observations/v1",
+  "dateUTC": "2026-12-03",
+  "sourceCommit": "e239d4666b9d2522183fb9bad169485f7bac414c",
+  "sourceOfObservations": "CUA live UI and visible on-page JSON; desktop Chrome, not a physical TV",
+  "url": "https://mouse.black/tv/vidaa/?lang=ru",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+  "viewport": [
+    1348,
+    936
+  ],
+  "platformMenu": {
+    "enterOpens": true,
+    "escapeClosesAndRestoresFocus": true,
+    "androidTvApkSeparateFromVidAA": true,
+    "themesObserved": [
+      "dark",
+      "light"
+    ]
+  },
+  "pageUI": {
+    "downSelectsStartButton": true,
+    "enterRunsCheck": true,
+    "keysObserved": [
+      "↓",
+      "OK"
+    ],
+    "pointerMovementAndPressObserved": true,
+    "themeToggle": true,
+    "languageToggle": [
+      "ru",
+      "en",
+      "ru"
+    ],
+    "lightThemeSurvivesReload": true,
+    "storageOpeningsBeforeAfterReload": [
+      2,
+      3
+    ]
+  },
+  "policyBlocks": [
+    {
+      "blockedPath": "/tv/vidaa/sample.mp4",
+      "directive": "media-src",
+      "disposition": "enforce"
+    },
+    {
+      "blockedPath": "/tv/vidaa/manifest.json",
+      "directive": "manifest-src",
+      "disposition": "enforce"
+    },
+    {
+      "blockedPath": "/tv/vidaa/probe.txt",
+      "directive": "connect-src",
+      "disposition": "enforce"
+    }
+  ],
+  "serviceWorker": {
+    "apiExposed": true,
+    "attempted": true,
+    "registeredScope": "https://mouse.black/tv/vidaa/",
+    "controllerScript": "https://mouse.black/tv/vidaa/sw.js",
+    "ownRequestIntercepted": false,
+    "cachesCreated": false,
+    "error": "RequestFailed"
+  },
+  "video": {
+    "attempted": true,
+    "timeProgressionObserved": false,
+    "greatestTime": 0,
+    "error": "NotSupportedError"
+  },
+  "fullscreen": {
+    "attempted": false,
+    "entered": false
+  },
+  "install": {
+    "beforeInstallPromptObserved": false,
+    "appInstalledEventObserved": false
+  },
+  "physicalTVModelVerified": false,
+  "motionSensorVerified": false,
+  "arbitrarySiteAdBlockingTested": false,
+  "homeTileLaunchVerified": false,
+  "automaticReportUpload": false,
+  "conclusion": "UI and honest server-policy diagnosis observed. Blocked capabilities, VIDAA installation and arbitrary-site filtering remain unaccepted."
+}

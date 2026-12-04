@@ -1,6 +1,7 @@
 # Mouse TV Port protocol 1
 
-Status: implementation contract for Mouse Android/Mac 6.0.59 and Mouse TV 1.0.1.
+Status: implementation contract for Mouse Android 6.0.59 and Mouse TV 1.0.1.
+The desktop application has no Port or TV controller under the owner's 2026-12-04 decision.
 This protocol controls only Mouse TV. It never grants OS/Accessibility/ADB access.
 
 ## Transport and pairing
@@ -51,7 +52,7 @@ Only a physical/local TV UI action approves. No remote command is accepted befor
 approval. Rejection sends `{"type":"error","code":"pairing-rejected"}` then closes.
 Approval/reconnect sends:
 
-`{"type":"ready","device":{"id":"...","name":"Mouse TV"},"capabilities":["openUrl","loadMedia","key","media","state","revoke"],"state":{...}}`
+`{"type":"ready","device":{"id":"...","name":"Mouse TV"},"capabilities":["openUrl","loadMedia","key","pointer","media","state","revoke"],"state":{...}}`
 
 ## Authorized commands
 
@@ -64,6 +65,15 @@ Allowed fields for each action are exact, no arbitrary JS/intent/keycodes:
   never guessed/extracted into media. Empty/unsupported MIME does not promise codec/DRM support.
 - `key`: `key` in `up,down,left,right,ok,back,home`. One atomic down/up on TV.
   Home targets Mouse TV home, not Android OS. Back on Mouse TV home does not exit.
+- `pointer`: `operation` in `show,move,click,scroll`. `show` and `click` have no
+  additional fields. `move` has signed integer `dx,dy` in [-1024,1024], with 1000
+  equal to the current TV window width/height. `scroll` has signed integer `dx,dy`
+  in [-20,20], in wheel steps; positive y scrolls down. Only the Mouse TV window
+  receives events, with native hit testing. Local pairing/approval/revocation
+  dialogs refuse pointer commands. One cursor appears on authorized connection.
+  The receiver advertises capability `pointer`; older receivers must not receive
+  these commands. Signed values are allowed in JSON for deltas only; sequence,
+  timing, identity and other nonnegative protocol validation remains unchanged.
 - `media`: `operation` in `play,pause,toggle`. Success follows observed player state;
   an inaccessible/missing player returns an error.
 - `state`: no extra fields.
@@ -109,6 +119,9 @@ The transport listener belongs to active Mouse TV lifecycle; its close never cal
 the browser/player stop path. Pairing timeout is five minutes, handshake read
 timeout is ten seconds, pending approval timeout is bounded by the QR expiry.
 The phone need not remain awake or keep a foreground service once a URL is accepted.
+Touchpad and sensor input are foreground controls and stop when the phone locks.
+This does not stop or pause the TV's independent player. This protocol does not
+provide control of other TV apps; a separately paired Bluetooth HID mouse may do so.
 
 Persistent TV pair keys are encrypted with a non-exportable AndroidKeyStore AES key.
 No plaintext fallback exists. The TV supports at most eight remembered controllers

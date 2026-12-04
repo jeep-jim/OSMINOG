@@ -26,6 +26,11 @@ const withHome = (version = '6.0.54') => {
   return { ...value, android: { platform: 'android', version, filename,
     url: '/downloads/' + filename, size: 123456, sha256: '4'.repeat(64) } };
 };
+const withTv = (version = '1.0.0') => {
+  const filename = `Mouse-TV-${version}-Android.apk`;
+  return { ...withHome(), androidTv: { platform: 'androidTv', version, filename,
+    url: '/downloads/' + filename, size: 654321, sha256: '5'.repeat(64) } };
+};
 
 function browser(initial = manifest(), options = {}) {
   const downloaded = [], scripts = [], timers = new Map(), intervals = [];
@@ -79,6 +84,10 @@ function browser(initial = manifest(), options = {}) {
   const homeAnchor = initial.android ? new Element({ href: initial.android.url,
     download: initial.android.filename, 'data-home-download': 'android' }) : null;
   const homeVersion = new Element();
+  const tvAnchor = initial.androidTv ? new Element({ href: initial.androidTv.url,
+    download: initial.androidTv.filename, 'data-tv-download': 'androidTv',
+    'data-tv-aria-template': 'Скачать Android TV / Google TV · Mouse TV {version}' }) : null;
+  const tvVersion = new Element();
   const themeLabel = new Element(), theme = new Element(), language = new Element(), headline = new Element();
   theme.children = { '.theme-label': themeLabel };
   const details = { open: false };
@@ -105,12 +114,15 @@ function browser(initial = manifest(), options = {}) {
       if (selector === '.install-details') return details;
       if (selector === '[data-home-download="android"]') return homeAnchor;
       if (selector === '[data-home-version]') return homeAnchor ? homeVersion : null;
+      if (selector === '[data-tv-download="androidTv"]') return tvAnchor;
+      if (selector === '[data-tv-version]') return tvAnchor ? tvVersion : null;
       const match = /^\.download\[data-platform="(\w+)"\]$/.exec(selector);
       return match ? anchors.get(match[1]) : null;
     },
     querySelectorAll(selector) {
       if (selector.includes(',')) return [...new Set(selector.split(',').flatMap(part => this.querySelectorAll(part.trim())))];
       if (selector === '.download[data-home-download="android"]') return homeAnchor ? [homeAnchor] : [];
+      if (selector === '.download[data-tv-download="androidTv"]') return tvAnchor ? [tvAnchor] : [];
       if (selector === '[data-i18n]') return [footer, ...[...anchors.values()].map(a => a.children['.download-meta'])];
       if (selector === '[data-i18n-aria]' || selector === '.download[data-platform]') return [...anchors.values()];
       return [];
@@ -135,7 +147,7 @@ function browser(initial = manifest(), options = {}) {
   if (options.manifestHooks) window.MouseManifest = { refreshLanguage() {}, ...options.manifestHooks };
   vm.runInContext(source, context);
   for (const callback of documentListeners.get('DOMContentLoaded') || []) callback();
-  return { anchors, homeAnchor, homeVersion, footer, scripts, downloaded, document, window, intervals,
+  return { anchors, homeAnchor, homeVersion, tvAnchor, tvVersion, footer, scripts, downloaded, document, window, intervals,
     guide, guideClose, installTitle, installFilename, installRetry, installPanels,
     focus() { windowListeners.get('focus')(); },
     async respond(value) { const script = scripts.at(-1); window.MOUSE_DOWNLOADS_CURRENT = value; script.onload(); await settle(); },
@@ -179,6 +191,33 @@ test('missing, stale, mutated or off-domain Android records preserve the last ve
     page.homeAnchor.click(); await page.respond(next);
     assert.deepEqual(page.downloaded, ['/downloads/Mouse-Home-6.0.54-Android.apk']);
   }
+});
+
+test('TV click refreshes only its APK and version while Home and desktop keep their independent identities', async () => {
+  const page = browser(withTv());
+  assert.equal(page.tvAnchor.click().defaultPrevented, true);
+  await page.respond(withTv('1.0.1'));
+  assert.deepEqual(page.downloaded, ['/downloads/Mouse-TV-1.0.1-Android.apk']);
+  assert.equal(page.tvVersion.textContent, 'v1.0.1');
+  assert.equal(page.tvAnchor.attrs['aria-label'], 'Скачать Android TV / Google TV · Mouse TV 1.0.1');
+  assert.equal(page.homeAnchor.attrs.href, '/downloads/Mouse-Home-6.0.54-Android.apk');
+  assert.match(page.anchors.get('macos').attrs.href, /6\.0\.52/);
+});
+
+test('missing, stale, mutated, wrong-product or off-domain TV metadata retains the existing direct APK', async () => {
+  const missing = withTv(); delete missing.androidTv;
+  const altered = withTv(); altered.androidTv.sha256 = '8'.repeat(64);
+  const wrongProduct = withTv(); wrongProduct.androidTv = wrongProduct.android;
+  const external = withTv('1.0.1'); external.androidTv.url = 'https://example.test/app.apk';
+  for (const next of [missing, withTv('0.9.0'), altered, wrongProduct, external]) {
+    const page = browser(withTv());
+    page.tvAnchor.click(); await page.respond(next);
+    assert.deepEqual(page.downloaded, ['/downloads/Mouse-TV-1.0.0-Android.apk']);
+  }
+  const unpublished = browser(withHome());
+  assert.equal(unpublished.tvAnchor, null);
+  unpublished.homeAnchor.click(); await unpublished.respond(withHome('6.0.55'));
+  assert.deepEqual(unpublished.downloaded, ['/downloads/Mouse-Home-6.0.55-Android.apk']);
 });
 
 test('timeout falls back once to the existing direct download and does not disable future clicks', async () => {

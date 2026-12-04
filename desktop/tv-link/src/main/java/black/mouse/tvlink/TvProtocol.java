@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class TvProtocol {
-    public static final List<String> CAPABILITIES=java.util.Collections.unmodifiableList(Arrays.asList("openUrl","loadMedia","key","media","state","revoke"));
+    public static final List<String> CAPABILITIES=java.util.Collections.unmodifiableList(Arrays.asList("openUrl","loadMedia","key","pointer","media","state","revoke"));
     private TvProtocol(){}
     public static Map<String,Object> idleState(){return Wire.obj("view","home","status","idle","url","","title","","fullscreen",false,"positionMs",0,"durationMs",0);}
     public static void validateCommand(Map<String,Object> m){
@@ -17,6 +17,18 @@ public final class TvProtocol {
             case "openUrl":Wire.keys(m,"type","id","action","url","fullscreen");webUrl(Wire.string(m.get("url"),8192));Wire.bool(m.get("fullscreen"));break;
             case "loadMedia":Wire.allowed(m,"type","id","action","url","mime","title");webUrl(Wire.string(m.get("url"),8192));if(m.containsKey("mime")){String mime=Wire.string(m.get("mime"),128);Wire.need(mime.isEmpty()||mime.matches("[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+"),"Invalid media MIME");}if(m.containsKey("title")){String title=Wire.string(m.get("title"),256);if(!title.isEmpty())Wire.label(title,256);}break;
             case "key":Wire.keys(m,"type","id","action","key");Wire.need(Arrays.asList("up","down","left","right","ok","back","home").contains(m.get("key")),"Unsupported key");break;
+            case "pointer":
+                String operation=Wire.string(m.get("operation"),16);
+                if(operation.equals("move")||operation.equals("scroll")){
+                    Wire.keys(m,"type","id","action","operation","dx","dy");
+                    long limit=operation.equals("move")?1024:20;
+                    long dx=Wire.signedInteger(m.get("dx")),dy=Wire.signedInteger(m.get("dy"));
+                    Wire.need(Math.abs(dx)<=limit&&Math.abs(dy)<=limit,"Pointer delta outside range");
+                }else{
+                    Wire.keys(m,"type","id","action","operation");
+                    Wire.need(operation.equals("click")||operation.equals("show"),"Unsupported pointer action");
+                }
+                break;
             case "media":Wire.keys(m,"type","id","action","operation");Wire.need(Arrays.asList("play","pause","toggle").contains(m.get("operation")),"Unsupported media action");break;
             case "state":Wire.keys(m,"type","id","action");break;
             default:throw new IllegalArgumentException("Unsupported command");

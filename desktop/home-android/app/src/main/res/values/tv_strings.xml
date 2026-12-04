@@ -3,7 +3,7 @@
     <string name="tv_scanner_hint">Open Connect phone in Mouse TV and point the camera at its QR code.</string>
     <string name="tv_scanner_privacy">Camera frames stay on this phone and are not saved.</string>
     <string name="tv_cancel">Cancel</string>
-    <string name="tv_camera_permission_help">Allow camera access to scan, or paste the pairing link in Port.</string>
+    <string name="tv_camera_permission_help">Allow camera access to scan, or paste the pairing link on the Television screen.</string>
     <string name="tv_camera_unavailable">Camera is unavailable. You can paste the pairing link instead.</string>
     <string name="tv_invalid_qr">This is not a Mouse TV pairing QR. Open a new QR in Mouse TV.</string>
 </resources>

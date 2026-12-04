@@ -1,7 +1,7 @@
 name: Mouse TV1.0.1 — authenticated Port and playback
 on:
   push:
-    branches: ['mouse/port59-tv-only']
+    branches: ['mouse/tv59-remote-desktop-off']
     paths: ['desktop/tv-android/**', 'desktop/tv-link/**', 'tools/mouse-tv-*', '.github/workflows/mouse-tv-port59.yml']
   workflow_dispatch:
 permissions:

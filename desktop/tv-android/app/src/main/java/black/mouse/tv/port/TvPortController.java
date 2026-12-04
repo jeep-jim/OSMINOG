@@ -36,6 +36,7 @@ public final class TvPortController implements AutoCloseable {
     public interface Host {
         Map<String,Object> state();
         void command(Map<String,Object> command,BooleanSupplier valid,Consumer<Map<String,Object>> reply);
+        void controlConnection(boolean connected);
     }
     private final Activity activity;private final Host host;private final boolean russian;
     private final Handler main=new Handler(Looper.getMainLooper());
@@ -43,7 +44,7 @@ public final class TvPortController implements AutoCloseable {
     private TvServer server;private NsdManager.RegistrationListener registration;
     private AlertDialog pairingDialog,approvalDialog,forgetDialog;private TextView connectionStatus;
     private Runnable expiry;private boolean visible,closed;private String connection="";
-    private long generation;private TvServer.Approval currentApproval;
+    private long generation;private TvServer.Approval currentApproval;private String locallyApprovedPairId;
     public TvPortController(Activity activity,Host host){this.activity=activity;this.host=host;russian=activity.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("ru");store=new TvPairStore(activity);nsd=(NsdManager)activity.getSystemService(Context.NSD_SERVICE);}
     private String say(String ru,String en){return russian?ru:en;}
     private int dp(int value){return Math.round(value*activity.getResources().getDisplayMetrics().density);}
@@ -54,10 +55,19 @@ public final class TvPortController implements AutoCloseable {
             server=new TvServer(store.deviceId(),"Mouse TV",store,new TvServer.Listener(){
                 @Override public void onApproval(TvServer.Approval approval){main.post(()->{if(generation==receiverGeneration)showApproval(approval);else approval.reject();});}
                 @Override public void onApprovalEnded(TvServer.Approval approval){main.post(()->{if(currentApproval==approval&&approvalDialog!=null){approvalDialog.dismiss();approvalDialog=null;currentApproval=null;}});}
-                @Override public void onConnection(String label,boolean connected){main.post(()->{
+                @Override public void onConnection(String label,boolean connected){}
+                @Override public void onConnection(String pairId,String label,boolean connected){main.post(()->{
                     if(!visible||generation!=receiverGeneration)return;connection=connected?say("Подключено: ","Connected: ")+label:say("Пульт отключён. Просмотр продолжается.","Remote disconnected. Playback continues.");
                     if(connectionStatus!=null)connectionStatus.setText(connection);
-                    if(connected){dismissPairing();if(approvalDialog!=null){approvalDialog.dismiss();approvalDialog=null;}}
+                    // A remembered network peer cannot dismiss the owner's local
+                    // approval or revoke window by reconnecting. Only completion
+                    // of an explicit local approval closes its pairing screen.
+                    if(connected&&pairId.equals(locallyApprovedPairId)){
+                        locallyApprovedPairId=null;
+                        if(forgetDialog==null||!forgetDialog.isShowing())dismissPairing();
+                        if(approvalDialog!=null){approvalDialog.dismiss();approvalDialog=null;}
+                    }
+                    host.controlConnection(connected);
                 });}
                 @Override public void onCommand(Map<String,Object> command,BooleanSupplier valid,Consumer<Map<String,Object>> reply){main.post(()->{
                     if(!visible||closed||generation!=receiverGeneration||!valid.getAsBoolean()){reply.accept(Wire.obj("status","error","code","controller-disconnected","state",host.state()));return;}
@@ -82,7 +92,7 @@ public final class TvPortController implements AutoCloseable {
     public void show(){
         if(!visible||closed)return;dismissPairing();
         LinearLayout body=new LinearLayout(activity);body.setOrientation(LinearLayout.VERTICAL);body.setGravity(Gravity.CENTER_HORIZONTAL);body.setPadding(dp(20),dp(12),dp(20),dp(12));
-        connectionStatus=new TextView(activity);connectionStatus.setId(R.id.tv_pair_status);connectionStatus.setText(connection.isEmpty()?say("Открой Порт в Mouse и отсканируй QR. Подтверди подключение на ТВ.","Open Port in Mouse, scan the QR, then approve on this TV."):connection);connectionStatus.setTextSize(18);connectionStatus.setPadding(0,0,0,dp(10));body.addView(connectionStatus);
+        connectionStatus=new TextView(activity);connectionStatus.setId(R.id.tv_pair_status);connectionStatus.setText(connection.isEmpty()?say("В Mouse на телефоне открой «Телевизор», отсканируй QR и подтверди подключение здесь.","Open TV in Mouse on your phone, scan the QR, then approve here."):connection);connectionStatus.setTextSize(18);connectionStatus.setPadding(0,0,0,dp(10));body.addView(connectionStatus);
         String address=localAddress();TvServer receiver=server;
         if(receiver!=null&&address!=null){
             try {
@@ -99,7 +109,7 @@ public final class TvPortController implements AutoCloseable {
                 .setMessage(say("Просмотр продолжится. Для управления понадобится новый QR.","Playback continues. A new QR will be needed to control this TV."))
                 .setPositiveButton(say("Забыть","Forget"),(dialog,which)->{try{if(server!=null)server.revokeAll();else store.clear();if(connectionStatus!=null)connectionStatus.setText(say("Устройства забыты","Devices forgotten"));}catch(Exception error){if(connectionStatus!=null)connectionStatus.setText(say("Не удалось удалить подключение","Could not remove pairing"));}})
                 .setNegativeButton(say("Отмена","Cancel"),null).create();forgetDialog.setOnDismissListener(dialog->forgetDialog=null);forgetDialog.show();forgetDialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();});actions.addView(forget);body.addView(actions);
-        pairingDialog=new AlertDialog.Builder(activity).setTitle(say("Подключить телефон или Mac","Connect a phone or Mac")).setView(body).setNegativeButton(say("Закрыть","Close"),null).create();
+        pairingDialog=new AlertDialog.Builder(activity).setTitle(say("Подключить телефон","Connect phone")).setView(body).setNegativeButton(say("Закрыть","Close"),null).create();
         pairingDialog.setOnDismissListener(dialog->{if(expiry!=null){main.removeCallbacks(expiry);expiry=null;}if(server!=null)server.cancelPairing();pairingDialog=null;connectionStatus=null;});pairingDialog.show();
     }
     private void showApproval(TvServer.Approval request){
@@ -108,7 +118,7 @@ public final class TvPortController implements AutoCloseable {
         currentApproval=request;
         approvalDialog=new AlertDialog.Builder(activity).setTitle(say("Разрешить управление Mouse TV?","Allow Mouse TV control?"))
                 .setMessage(request.label+"\n\n"+say("Устройство сможет открывать ссылки и управлять Mouse TV. Подтверди кнопкой на пульте телевизора.","This device can open links and control Mouse TV. Confirm with the TV's local remote."))
-                .setPositiveButton(say("Разрешить","Allow"),(dialog,which)->request.approve())
+                .setPositiveButton(say("Разрешить","Allow"),(dialog,which)->{locallyApprovedPairId=request.pairId;request.approve();})
                 .setNegativeButton(say("Отклонить","Reject"),(dialog,which)->request.reject()).create();
         approvalDialog.setOnCancelListener(dialog->request.reject());approvalDialog.setOnDismissListener(dialog->{approvalDialog=null;if(currentApproval==request)currentApproval=null;});approvalDialog.show();
         approvalDialog.getButton(AlertDialog.BUTTON_POSITIVE).setId(R.id.tv_pair_approve);
@@ -123,13 +133,13 @@ public final class TvPortController implements AutoCloseable {
     private String localAddress(){
         try{ConnectivityManager manager=(ConnectivityManager)activity.getSystemService(Context.CONNECTIVITY_SERVICE);LinkProperties links=manager.getLinkProperties(manager.getActiveNetwork());if(links==null)return null;for(LinkAddress address:links.getLinkAddresses())if(address.getAddress() instanceof Inet4Address&&TvEndpoint.privateIPv4(address.getAddress().getHostAddress()))return address.getAddress().getHostAddress();}catch(RuntimeException ignored){}return null;
     }
-    private boolean localTrustDialogVisible(){return (approvalDialog!=null&&approvalDialog.isShowing())||(forgetDialog!=null&&forgetDialog.isShowing());}
+    private boolean localTrustDialogVisible(){return (approvalDialog!=null&&approvalDialog.isShowing())||(forgetDialog!=null&&forgetDialog.isShowing())||(pairingDialog!=null&&pairingDialog.isShowing());}
     private void dismissPairing(){if(forgetDialog!=null){forgetDialog.dismiss();forgetDialog=null;}if(pairingDialog!=null)pairingDialog.dismiss();}
     public void stop(){
-        visible=false;generation++;dismissPairing();if(approvalDialog!=null){approvalDialog.cancel();approvalDialog=null;}currentApproval=null;
+        visible=false;generation++;dismissPairing();if(approvalDialog!=null){approvalDialog.cancel();approvalDialog=null;}currentApproval=null;locallyApprovedPairId=null;
         if(expiry!=null){main.removeCallbacks(expiry);expiry=null;}
         if(registration!=null&&nsd!=null)try{nsd.unregisterService(registration);}catch(RuntimeException ignored){}registration=null;
-        TvServer old=server;server=null;if(old!=null)old.close();connection="";
+        TvServer old=server;server=null;if(old!=null)old.close();connection="";host.controlConnection(false);
     }
     @Override public void close(){closed=true;stop();}
 }

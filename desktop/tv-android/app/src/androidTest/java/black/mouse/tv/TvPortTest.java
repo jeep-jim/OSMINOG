@@ -69,16 +69,32 @@ public final class TvPortTest {
     @Test public void localApprovalAndSocketDpadOpenRealPageInFullscreen()throws Exception{
         Future<TvClient> pending=beginPairing();required("tv_pair_approve");assertFalse("A network peer cannot approve itself",pending.isDone());
         required("tv_pair_approve").click();client=pending.get(10,TimeUnit.SECONDS);await(()->device.findObject(By.res(packageName,"tv_pair_uri"))==null,"Pairing QR disappears after local approval");
+        assertEquals("Phone cursor appears immediately on the TV home screen",View.VISIBLE,visibility(R.id.remote_pointer_overlay));
         Map<String,Object> accepted=client.command(Wire.randomId(),"openUrl",Wire.obj("url",fixture.url("/tap"),"fullscreen",true));assertEquals("accepted",accepted.get("status"));
         assertNotNull(device.wait(Until.findObject(By.text("PORT_TARGET")),15000));assertEquals("Full page occupies the TV",View.GONE,visibility(R.id.tv_toolbar));
         client.command(Wire.randomId(),"key",Wire.obj("key","left"));client.command(Wire.randomId(),"key",Wire.obj("key","right"));
         client.command(Wire.randomId(),"key",Wire.obj("key","ok"));await(()->fixture.clicks.get()>0,"Encrypted remote OK reaches real WebView hit testing");
+        client.command(Wire.randomId(),"openUrl",Wire.obj("url",fixture.url("/pointer"),"fullscreen",true));
+        assertNotNull(device.wait(Until.findObject(By.text("POINTER_LEFT")),15000));
+        assertEquals("executed",client.command(Wire.randomId(),"pointer",Wire.obj("operation","show")).get("status"));
+        assertEquals("executed",client.command(Wire.randomId(),"pointer",Wire.obj("operation","move","dx",-250,"dy",0)).get("status"));
+        client.command(Wire.randomId(),"pointer",Wire.obj("operation","click"));
+        await(()->fixture.leftClicks.get()==1,"Signed negative motion and click reach the actual left page target");
+        client.command(Wire.randomId(),"pointer",Wire.obj("operation","move","dx",500,"dy",0));
+        client.command(Wire.randomId(),"pointer",Wire.obj("operation","click"));
+        await(()->fixture.rightClicks.get()==1,"Relative phone movement reaches a different actual page target");
+        client.command(Wire.randomId(),"pointer",Wire.obj("operation","scroll","dx",0,"dy",3));
+        await(()->scrollY()>0,"Phone wheel changes actual WebView scroll position");
+        screenshot("phone-cursor-native-page-targets");
         client.command(Wire.randomId(),"key",Wire.obj("key","back"));assertEquals(View.VISIBLE,visibility(R.id.tv_toolbar));
         client.command(Wire.randomId(),"key",Wire.obj("key","home"));required("home_search");
         client.command(Wire.randomId(),"key",Wire.obj("key","back"));assertFalse("Remote Back does not exit Mouse TV home",activity.isFinishing());
         required("home_connect").click();required("tv_pair_forget").click();
         Map<String,Object> blocked=client.command(Wire.randomId(),"key",Wire.obj("key","home"));
         assertEquals("error",blocked.get("status"));assertEquals("local-approval-pending",blocked.get("code"));
+        assertEquals("local-approval-pending",client.command(Wire.randomId(),"pointer",Wire.obj("operation","click")).get("code"));
+        client.close();client=TvClient.connect(endpoint,"Mouse instrumentation",event->{});
+        assertEquals("Remembered reconnect cannot dismiss the local revoke confirmation","local-approval-pending",client.command(Wire.randomId(),"pointer",Wire.obj("operation","click")).get("code"));
         UiObject2 cancel=device.wait(Until.findObject(By.res("android","button2")),5000);assertNotNull("Local revoke dialog remains visible",cancel);
         BySelector cancelledChild=By.res("android","button2").text(cancel.getText());cancel.click();closePairingAfterChild(cancelledChild);
         screenshot("port-local-approval-and-dpad");
@@ -142,6 +158,7 @@ public final class TvPortTest {
         finally{if(status!=null)for(AccessibilityNodeInfo node:status)node.recycle();root.recycle();}
     }
     private int visibility(int id){AtomicInteger value=new AtomicInteger();instrumentation.runOnMainSync(()->value.set(activity.findViewById(id).getVisibility()));return value.get();}
+    private int scrollY(){AtomicInteger value=new AtomicInteger();instrumentation.runOnMainSync(()->value.set(activity.findViewById(R.id.web_content).getScrollY()));return value.get();}
     private double videoTime()throws Exception{
         CompletableFuture<Double> value=new CompletableFuture<>();instrumentation.runOnMainSync(()->{WebView browser=activity.findViewById(R.id.web_content);browser.evaluateJavascript("document.querySelector('video').currentTime",raw->{try{value.complete(Double.parseDouble(raw));}catch(Exception error){value.completeExceptionally(error);}});});return value.get(5,TimeUnit.SECONDS);
     }
@@ -163,7 +180,7 @@ public final class TvPortTest {
     }
 
     private static final class Fixture implements AutoCloseable {
-        final ServerSocket listener;final byte[] video;final AtomicInteger clicks=new AtomicInteger(),videoRequests=new AtomicInteger();volatile boolean closed;
+        final ServerSocket listener;final byte[] video;final AtomicInteger clicks=new AtomicInteger(),videoRequests=new AtomicInteger(),leftClicks=new AtomicInteger(),rightClicks=new AtomicInteger();volatile boolean closed;
         Fixture(Context context)throws Exception{listener=new ServerSocket(0,8,InetAddress.getByName("127.0.0.1"));try(InputStream input=context.getAssets().open("tv-port-fixture.mp4")){ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] buffer=new byte[8192];for(int n;(n=input.read(buffer))>=0;)bytes.write(buffer,0,n);video=bytes.toByteArray();}}
         String url(String path){return "http://127.0.0.1:"+listener.getLocalPort()+path;}
         void start(){Thread thread=new Thread(()->{while(!closed)try{Socket socket=listener.accept();Thread worker=new Thread(()->serve(socket),"tv-port-fixture");worker.setDaemon(true);worker.start();}catch(Exception error){if(!closed)throw new RuntimeException(error);}},"tv-port-fixture-listen");thread.setDaemon(true);thread.start();}
@@ -171,6 +188,9 @@ public final class TvPortTest {
             String headers=header.toString("US-ASCII"),request=headers.split("\r\n",2)[0];String path=request.split(" ")[1];byte[] body;String mime;
             if(path.startsWith("/fixture.mp4")){videoRequests.incrementAndGet();body=video;mime="video/mp4";}
             else if(path.startsWith("/clicked")){clicks.incrementAndGet();body="ok".getBytes(StandardCharsets.UTF_8);mime="text/plain";}
+            else if(path.startsWith("/pointer-left")){leftClicks.incrementAndGet();body="ok".getBytes(StandardCharsets.UTF_8);mime="text/plain";}
+            else if(path.startsWith("/pointer-right")){rightClicks.incrementAndGet();body="ok".getBytes(StandardCharsets.UTF_8);mime="text/plain";}
+            else if(path.equals("/pointer")){body=("<!doctype html><html><meta name='viewport' content='width=device-width,initial-scale=1'><style>html,body{margin:0;width:100%;min-height:250vh;background:#17151d;color:white}button{position:absolute;top:40vh;width:20vw;height:20vh;font-size:20px}#left{left:15vw}#right{left:65vw}</style><button id='left' onclick=\"fetch('/pointer-left')\">POINTER_LEFT</button><button id='right' onclick=\"fetch('/pointer-right')\">POINTER_RIGHT</button></html>").getBytes(StandardCharsets.UTF_8);mime="text/html";}
             else{body=("<!doctype html><html><meta name='viewport' content='width=device-width,initial-scale=1'><style>html,body{margin:0;width:100%;height:100%;background:#17151d;color:white}button{position:absolute;left:20%;top:25%;width:60%;height:50%;font-size:30px}</style><button onclick=\"this.textContent='PORT_CLICKED';fetch('/clicked')\">PORT_TARGET</button></html>").getBytes(StandardCharsets.UTF_8);mime="text/html";}
             int start=0,end=body.length-1;boolean partial=false;if(mime.equals("video/mp4")){java.util.regex.Matcher range=java.util.regex.Pattern.compile("(?im)^Range: bytes=(\\d+)-(\\d*)").matcher(headers);if(range.find()){start=Integer.parseInt(range.group(1));if(!range.group(2).isEmpty())end=Math.min(end,Integer.parseInt(range.group(2)));partial=start<=end;}}
             OutputStream output=peer.getOutputStream();String response="HTTP/1.1 "+(partial?"206 Partial Content":"200 OK")+"\r\nContent-Type: "+mime+"\r\nCache-Control: no-store\r\nConnection: close\r\nAccept-Ranges: bytes\r\n"+(partial?"Content-Range: bytes "+start+"-"+end+"/"+body.length+"\r\n":"")+"Content-Length: "+(partial?end-start+1:body.length)+"\r\n\r\n";output.write(response.getBytes(StandardCharsets.US_ASCII));if(!request.startsWith("HEAD "))output.write(body,partial?start:0,partial?end-start+1:body.length);output.flush();

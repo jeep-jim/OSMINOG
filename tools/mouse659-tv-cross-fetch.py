@@ -37,7 +37,7 @@ def exact_source_run(kind, source):
     while time.monotonic() < deadline:
         runs = api(f"actions/runs?head_sha={source}&event=push&per_page=100")["workflow_runs"]
         matches = [run for run in runs if run["head_sha"] == source and run["path"] == contract["workflow"]
-                   and run["head_branch"] == "mouse/port59-tv-only" and run["event"] == "push"]
+                   and run["head_branch"] == "mouse/tv59-remote-desktop-off" and run["event"] == "push"]
         assert len(matches) <= 1, "Ambiguous source build; an explicit run identity is required"
         if matches:
             run = matches[0]
@@ -57,7 +57,7 @@ def fetch(kind, run_id, source, root):
     run = api(f"actions/runs/{run_id}")
     assert run["head_sha"] == source and run["path"] == contract["workflow"]
     assert run["repository"]["full_name"] == REPOSITORY and run["head_repository"]["full_name"] == REPOSITORY
-    assert run["head_branch"] == "mouse/port59-tv-only" and run["event"] == "push"
+    assert run["head_branch"] == "mouse/tv59-remote-desktop-off" and run["event"] == "push"
     attempt = run["run_attempt"]
     jobs = api(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")["jobs"]
     matching = [job for job in jobs if job["name"] == contract["job"]]

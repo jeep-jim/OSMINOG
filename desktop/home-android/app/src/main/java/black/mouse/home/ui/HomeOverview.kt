@@ -89,7 +89,7 @@ import kotlinx.coroutines.isActive
         }
         HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview,
             onClick = { focus.clearFocus(); c.showOverview() }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(34.dp, 29.dp)) }
-        HeaderAction(s.text("Порт", "Port"), s.text("Порт — подключить ТВ", "Port — connect TV"), "home_quick_port", enabled = !s.privateMode,
+        HeaderAction(s.text("ТВ", "TV"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_port", enabled = !s.privateMode,
             onClick = { activity.openPort() }) {
             Icon(painterResource(R.drawable.home_cast), null, Modifier.size(28.dp), tint = ink.copy(alpha = if (s.privateMode) .38f else 1f))
         }

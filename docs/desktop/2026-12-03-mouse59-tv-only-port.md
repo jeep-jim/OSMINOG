@@ -69,3 +69,16 @@ Source `32579de107231fff813aa5a2801da5d7bdab0cb5` is not approved for publicatio
 - Android [run 47133875075](https://github.com/jeep-jim/OSMINOG/actions/runs/47133875075): build/unit/lint and full installed native acceptance succeeded. Native job144354489854 passed all three TV controller tests and retained Home/Flash/credentials/files/update gates. Artifact15740646024 is10195561 bytes, SHA256 `84cfa3b01ca8a26c011d5d351c0cf87b387cce4ded11a6603b96a5792022a38e`; this does not make the other failed workflows accepted.
 
 The next checkpoint contains the bounded harness fixes above. Published58/TV1 packages, public feeds and other-chat website changes remain intact.
+
+## Source checkpoint 5 — current verification in progress
+
+Exact source **`cc2efb02238df2defbcd6026e08217778c69f17d`**, tree `b8f0f98bd090da7a836af40d805c9c70f434b29a`, branch `mouse/port59-tv-only`:
+
+- Android: [47138006097](https://github.com/jeep-jim/OSMINOG/actions/runs/47138006097).
+- Mac: [47138006085](https://github.com/jeep-jim/OSMINOG/actions/runs/47138006085).
+- Native TV: [47138006087](https://github.com/jeep-jim/OSMINOG/actions/runs/47138006087).
+- Two installed applications / phone display off: [47138006110](https://github.com/jeep-jim/OSMINOG/actions/runs/47138006110).
+
+All were observed in progress. No accepted59 release, public feed update or physical-device result is claimed. Source4 Android acceptance had completed successfully before Source5 was pushed. All three scoped harness fixes retain the original scenario assertions; new TV transition assertions require the actual native pairing window to become active before sending Back.
+
+The current public main website changes `b432c305` and documentary confirmation `5ebfd525` belong to the parallel chat and are preserved. These canonical-context edits do not replace website/product files.

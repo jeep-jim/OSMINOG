@@ -16,7 +16,7 @@ def read_download_manifest(path):
     data = path.read_bytes()
     assert len(data) <= 16384, 'Download manifest too large'
     manifest = json.loads(data)
-    assert isinstance(manifest, dict) and set(manifest) in ({'version', 'files'}, {'version', 'files', 'android'}), 'Invalid download manifest fields'
+    assert isinstance(manifest, dict) and {'version', 'files'} <= set(manifest) <= {'version', 'files', 'android', 'androidTv'}, 'Invalid download manifest fields'
     version_pattern = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
     filename_pattern = r'Mouse-Browser-(' + version_pattern + r')-(mac-arm64\.dmg|Windows-x64\.exe|Linux-x64\.AppImage)'
     platforms = {
@@ -47,21 +47,24 @@ def read_download_manifest(path):
     assert seen == set(platforms), 'Three distinct installer platforms required'
     assert tuple(map(int, version.split('.'))) == max(versions), 'Download version must equal the newest installer version'
     public = {'schema': 1, 'version': version, 'files': public_files}
-    if 'android' in manifest:
-        item = manifest['android']
+    for platform, prefix, tag in (('android', 'Mouse-Home-', 'mouse-home-android-v'),
+                                  ('androidTv', 'Mouse-TV-', 'mouse-tv-android-v')):
+        if platform not in manifest:
+            continue
+        item = manifest[platform]
         assert isinstance(item, dict) and set(item) == {'filename', 'url', 'size', 'sha256'}, 'Invalid Android installer'
-        match = re.fullmatch(r'Mouse-Home-(' + version_pattern + r')-Android\.apk', item['filename'])
+        match = re.fullmatch(re.escape(prefix) + '(' + version_pattern + r')-Android\.apk', item['filename'])
         assert match is not None, 'Invalid Android filename'
         home_version = match.group(1)
-        assert item['url'] == 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v' + home_version + '/' + item['filename']
+        assert item['url'] == 'https://github.com/jeep-jim/OSMINOG-Releases/releases/download/' + tag + home_version + '/' + item['filename']
         assert type(item['size']) is int and 0 < item['size'] <= 512 * 1024 * 1024
         assert re.fullmatch('[0-9a-f]{64}', item['sha256'])
-        public['android'] = {'platform': 'android', 'version': home_version, 'filename': item['filename'],
+        public[platform] = {'platform': platform, 'version': home_version, 'filename': item['filename'],
                              'url': '/downloads/' + item['filename'], 'size': item['size'], 'sha256': item['sha256']}
     return manifest, public
 
 download_manifest, expected_download_catalog = read_download_manifest(args.downloads)
-installers = download_manifest['files'] + ([download_manifest['android']] if 'android' in download_manifest else [])
+installers = download_manifest['files'] + [download_manifest[key] for key in ('android', 'androidTv') if key in download_manifest]
 origin = 'https://mouse.black'
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, response, code, message, headers, new_url):
@@ -133,7 +136,7 @@ class SeoPage(HTMLParser):
         self.in_head = self.in_title = self.in_heading = False
         self.title = self.heading = ''
         self.descriptions, self.canonical, self.alternates = [], [], {}
-        self.home_downloads = []
+        self.home_downloads, self.tv_downloads = [], []
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == 'html': self.html = attrs
@@ -142,6 +145,8 @@ class SeoPage(HTMLParser):
         if tag == 'h1': self.in_heading = True
         if tag == 'a' and attrs.get('data-home-download') == 'android':
             self.home_downloads.append(attrs)
+        if tag == 'a' and attrs.get('data-tv-download') == 'androidTv':
+            self.tv_downloads.append(attrs)
         if not self.in_head: return
         if tag == 'meta' and attrs.get('name', '').lower() == 'description':
             self.descriptions.append(attrs.get('content', '').strip())
@@ -160,10 +165,13 @@ class SeoPage(HTMLParser):
         if self.in_title: self.title += data
         if self.in_heading: self.heading += data
 def verify_home_link(page):
-    if 'android' in expected_download_catalog:
-        item = expected_download_catalog['android']
-        assert len(page.home_downloads) == 1, 'Exactly one Android download card required'
-        link = page.home_downloads[0]
+    for platform, links in (('android', page.home_downloads), ('androidTv', page.tv_downloads)):
+        if platform not in expected_download_catalog:
+            assert not links, 'Unpublished Android product must not have a download card'
+            continue
+        item = expected_download_catalog[platform]
+        assert len(links) == 1, 'Exactly one download card required for ' + platform
+        link = links[0]
         assert link.get('href') == item['url'] and link.get('download') == item['filename'], 'Android card must download the exact same-domain APK'
 homepage = SeoPage()
 homepage.feed(body.decode('utf-8'))
@@ -185,6 +193,17 @@ for language, direction in (('ru', 'ltr'), ('en', 'ltr'), ('ar', 'rtl')):
     assert set(page.alternates.values()) - {origin + '/'} == set(locations), 'Hreflang and sitemap differ'
     print('MOUSE_SEO_HTML_VERIFIED ' + language)
 print('MOUSE_SEO_DISCOVERY_VERIFIED sitemap=72 hreflang=73')
+retired_tv_paths = ['/tv-platform-menu.js', '/tv/vidaa/'] + [
+    '/tv/vidaa/' + name for name in ('index.html', 'check.js', 'check.css', 'manifest.json',
+                                    'sw.js', 'probe.txt', 'sample.mp4', 'icon-192.png', 'icon-512.png')]
+for retired_path in retired_tv_paths:
+    try:
+        with direct.open(origin + retired_path, timeout=20) as response:
+            raise AssertionError('Retired TV resource is still served: ' + retired_path)
+    except urllib.error.HTTPError as error:
+        with error:
+            assert error.code == 404, 'Expected removed TV resource to return 404: ' + retired_path
+print('MOUSE_RETIRED_TV_ROUTES_VERIFIED count=' + str(len(retired_tv_paths)))
 catalog = read_public('/downloads.json')
 assert catalog == (built_site / 'downloads.json').read_bytes(), 'Wrong public download catalog served'
 assert json.loads(catalog) == expected_download_catalog, 'Public download catalog does not match independently verified installers'

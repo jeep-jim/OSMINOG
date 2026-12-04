@@ -127,9 +127,11 @@ class ReleaseCatalogTests(unittest.TestCase):
         self.data = endpoints(self.current)
         resolved, reports = catalog.resolve_releases(self.current, self.fetch)
         self.assertEqual(resolved, self.current)
-        self.assertTrue(all(report.startswith("CURRENT ") for report in reports if " android " not in report))
+        self.assertTrue(all(report.startswith("CURRENT ") for report in reports
+                            if report.split()[1] in catalog.PLATFORMS))
         self.assertTrue(any(report.startswith("UNAVAILABLE android ") for report in reports))
-        self.assertEqual(len(self.requests), 4)
+        self.assertTrue(any(report.startswith("UNAVAILABLE androidTv ") for report in reports))
+        self.assertEqual(len(self.requests), 5)
         self.assertFalse(any(url.startswith(catalog.API_BASE) for url in self.requests))
 
     def test_stale_feed_cannot_downgrade(self):
@@ -137,7 +139,7 @@ class ReleaseCatalogTests(unittest.TestCase):
         resolved, reports = catalog.resolve_releases(self.upgrade, self.fetch)
         self.assertEqual(resolved, self.upgrade)
         self.assertIn("STALE macos retained=6.0.37 feed=6.0.36", reports)
-        self.assertEqual(len(self.requests), 4)
+        self.assertEqual(len(self.requests), 5)
         self.assertFalse(any(url.startswith(catalog.API_BASE) for url in self.requests))
 
     def test_same_version_changed_bytes_retained(self):

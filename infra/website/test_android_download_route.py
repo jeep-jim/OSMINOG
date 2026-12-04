@@ -20,7 +20,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from test_download_publication import DEPLOY, catalog, home_item, mixed, source
+from test_download_publication import DEPLOY, catalog, home_item, mixed, source, tv_item
 
 
 class AndroidDownloadRoute(unittest.TestCase):
@@ -192,6 +192,40 @@ class AndroidDownloadRoute(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'existing immutable release differs'):
             self.receive(new, self.manifest)
         self.assertEqual((self.public / 'current').readlink().as_posix(), 'releases/' + old)
+
+    def test_tv_only_and_both_apks_are_verified_hardlinks_before_current_switch(self):
+        content = b'Synthetic separate TV APK bytes'
+        television = tv_item(content)
+        (self.downloads / television['filename']).write_bytes(content)
+        (self.downloads / television['filename']).chmod(0o644)
+        for include_home, identity in ((False, 'c' * 40), (True, 'd' * 40)):
+            manifest = copy.deepcopy(self.manifest if include_home else self.desktop)
+            manifest['androidTv'] = television
+            expected = [television] + ([manifest['android']] if include_home else [])
+            real_replace = os.replace
+            switches = []
+
+            def observed_replace(source_path, destination):
+                destination = Path(destination)
+                if destination.name == 'current':
+                    root = destination.parent
+                    incoming = Path(source_path).resolve(strict=True)
+                    for entry in expected:
+                        apk = incoming / 'downloads' / entry['filename']
+                        self.assertTrue(apk.is_file())
+                        self.assertTrue(apk.samefile(root / 'downloads' / entry['filename']))
+                    switches.append(root)
+                return real_replace(source_path, destination)
+
+            with self.subTest(home=include_home), patch.object(os, 'replace', observed_replace):
+                self.receive(identity, manifest)
+            self.assertEqual(switches, [self.own, self.public])
+            self.assertEqual({path.name for path in (self.public / 'current/downloads').iterdir()},
+                             {entry['filename'] for entry in expected})
+            self.assertEqual(json.loads((self.public / 'current/downloads.json').read_text()), catalog(manifest))
+            before = (self.public / 'current/downloads' / television['filename']).stat().st_ino
+            self.receive(identity, manifest)
+            self.assertEqual((self.public / 'current/downloads' / television['filename']).stat().st_ino, before)
 
 
 if __name__ == '__main__':

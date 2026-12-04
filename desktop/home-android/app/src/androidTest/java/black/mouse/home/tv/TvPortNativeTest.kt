@@ -61,16 +61,22 @@ class TvPortNativeTest {
     private fun action(tag: String): UiObject2 {
         device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
         repeat(7) {
-            device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }?.scroll(Direction.UP, .8f)
+            scrollPage(down = false)
             device.waitForIdle(300)
             device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
         }
         repeat(9) {
             device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
-            device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }?.scroll(Direction.DOWN, .7f)
+            scrollPage(down = true)
             device.waitForIdle(500)
         }
         return device.wait(Until.findObject(By.res(tag)), 10000) ?: error("Visible TV control missing: $tag")
+    }
+    private fun scrollPage(down: Boolean) {
+        // The central touchpad deliberately consumes drags. Use the page gutter.
+        val x = device.displayWidth - 8
+        val top = device.displayHeight / 4; val bottom = device.displayHeight * 3 / 4
+        device.swipe(x, if (down) bottom else top, x, if (down) top else bottom, 16)
     }
     private fun launch(url: String = "", send: Boolean = false) {
         context.startActivity(Intent(context, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -138,6 +144,8 @@ class TvPortNativeTest {
         assertFalse(info.activities.orEmpty().any { it.name.contains(".port.") })
         launch()
         assertNotNull(action("tv_scan")); assertNotNull(action("tv_find_dlna"))
+        assertNotNull(action("tv_browser"))
+        assertFalse(device.hasObject(By.textContains("Mouse Port")))
         capture("home59-tv-retired-phone", JSONObject().put("oldPhoneServicesAbsent", true).put("oldPhonePermissionsAbsent", true).put("tvEntryVisible", true))
     }
 
@@ -145,11 +153,19 @@ class TvPortNativeTest {
         val link = startReceiver()
         launch("https://example.invalid/owner-selected-film")
         pair(link)
+        eventually("Connecting must reveal the actual receiver cursor") { commands.any { it["action"] == "pointer" && it["operation"] == "show" } }
+        val pad = action("tv_touchpad").visibleBounds
+        device.swipe(pad.centerX(),pad.centerY(),pad.left+24,pad.top+30,16)
+        eventually("Touchpad must transmit signed left/up motion") { commands.any { it["action"] == "pointer" && it["operation"] == "move" && (it["dx"] as Number).toInt()<0 && (it["dy"] as Number).toInt()<0 } }
+        action("tv_pointer_click").click()
+        eventually("Pointer click must reach the authorized TV") { commands.any { it["action"] == "pointer" && it["operation"] == "click" } }
+        action("tv_pointer_scroll_down").click()
+        eventually("Pointer scroll must reach the authorized TV") { commands.any { it["action"] == "pointer" && it["operation"] == "scroll" && (it["dy"] as Number).toInt()>0 } }
         action("tv_send_url").click()
         eventually("The encrypted receiver must receive exactly one explicit URL") { commands.count { it["action"] == "openUrl" } == 1 }
         val open = commands.first { it["action"] == "openUrl" }
         assertEquals("https://example.invalid/owner-selected-film", open["url"]); assertEquals(true, open["fullscreen"])
-        action("tv_key_ok").click()
+        action("tv_mode_buttons").click(); action("tv_key_ok").click()
         eventually("D-pad OK must traverse the real encrypted channel") { commands.any { it["action"] == "key" && it["key"] == "ok" } }
         device.sleep()
         eventually("Screen-off must release the phone control connection") { connected.get() == 0 }
@@ -160,7 +176,8 @@ class TvPortNativeTest {
         assertEquals(1, approvals.get())
         capture("home59-tv-phone-control", JSONObject().put("realEncryptedSocket", true).put("localReceiverFixture", true)
             .put("explicitUrlCommands", 1).put("dpadOkReceived", true).put("phoneScreenOffDisconnect", true)
-            .put("wakeReconnectedWithoutNewApproval", true).put("automaticPlaybackStopSent", false))
+            .put("wakeReconnectedWithoutNewApproval", true).put("automaticPlaybackStopSent", false)
+            .put("pointerShownOnConnection", true).put("touchpadSignedMotion", true).put("pointerClickReceived", true).put("pointerScrollReceived", true))
     }
 
     @Test fun savedPairOpensRequestedLinkOnceAndInvalidQrNeverConnects() {

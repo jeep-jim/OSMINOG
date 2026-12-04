@@ -1,0 +1,64 @@
+{
+  "schema": "mouse-tv-vidaa-deployment-evidence/v1",
+  "sourceCommit": "48e42034efa0ff12af3e029e7ee6c21b24b4b6ba",
+  "websiteRun": {
+    "id": 47123908044,
+    "conclusion": "success",
+    "validateJob": 144314950585,
+    "websiteJob": 144315521816
+  },
+  "artifact": {
+    "id": 15732321705,
+    "bytes": 3171,
+    "sha256": "d29276c56d31d65c3615fb394253a644f33362eb5bbb775d02e64dac22d70e40",
+    "fullArchiveDownloadedAndVerified": true
+  },
+  "deploymentId": "b94790c0476bfc51bed57a9f13a8be9a1a608723",
+  "tests": {
+    "pythonPassed": 106,
+    "nodePassed": 37,
+    "policyTransformPassed": 11
+  },
+  "installerCatalogUnchangedFromPreviousDeployment": true,
+  "installerCatalog": {
+    "version": "6.0.58",
+    "files": [
+      {
+        "filename": "Mouse-Browser-6.0.58-mac-arm64.dmg",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.58-arm64/Mouse-Browser-6.0.58-mac-arm64.dmg",
+        "size": 147306651,
+        "sha256": "14344bc1ea663be29daaf424d7061ea1fba2b15207d57d46385d24057eacc9eb"
+      },
+      {
+        "filename": "Mouse-Browser-6.0.56-Windows-x64.exe",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-windows-v6.0.56-x64/Mouse-Browser-6.0.56-Windows-x64.exe",
+        "size": 123386906,
+        "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+      },
+      {
+        "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-linux-v6.0.42-x64/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+        "size": 128892006,
+        "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+      }
+    ],
+    "android": {
+      "filename": "Mouse-Home-6.0.58-Android.apk",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.58/Mouse-Home-6.0.58-Android.apk",
+      "size": 269978154,
+      "sha256": "5e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400"
+    },
+    "androidTv": {
+      "filename": "Mouse-TV-1.0.0-Android.apk",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-tv-android-v1.0.0/Mouse-TV-1.0.0-Android.apk",
+      "size": 1213665,
+      "sha256": "3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c"
+    }
+  },
+  "liveVerificationReceipt": "MOUSE_DOMAIN_REDIRECT_VERIFIED http://mouse.black/\nMOUSE_DOMAIN_REDIRECT_VERIFIED http://www.mouse.black/\nMOUSE_DOMAIN_REDIRECT_VERIFIED https://www.mouse.black/\nMOUSE_WEBSITE_HTTPS_VERIFIED mouse.black\nMOUSE_SEO_HTML_VERIFIED ru\nMOUSE_SEO_HTML_VERIFIED en\nMOUSE_SEO_HTML_VERIFIED ar\nMOUSE_SEO_DISCOVERY_VERIFIED sitemap=72 hreflang=73\nMOUSE_TV_COMPATIBILITY_ASSETS_VERIFIED files=9 physicalTvVerified=false\nMOUSE_TV_HTTP_POLICY_OBSERVED {\"contentSecurityPolicy\":[\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\"],\"runtimeCapabilitiesVerified\":false}\nMOUSE_DOWNLOAD_CATALOG_VERIFIED platforms=3 version=6.0.58\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-Browser-6.0.58-mac-arm64.dmg sha256=14344bc1ea663be29daaf424d7061ea1fba2b15207d57d46385d24057eacc9eb\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-Browser-6.0.56-Windows-x64.exe sha256=baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-Browser-6.0.42-Linux-x64.AppImage sha256=47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-Home-6.0.58-Android.apk sha256=5e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-TV-1.0.0-Android.apk sha256=3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c\nMOUSE_PAGES_LIVE_VERIFIED sitemap_languages=72 sampled_languages=3 downloads_sha256=5\n",
+  "releaseSyncReceipt": "CURRENT macos 6.0.58\nCURRENT windows 6.0.56\nCURRENT linux 6.0.42\nCURRENT android 6.0.58\nCURRENT androidTv 1.0.0\nMOUSE_SEO_VERIFIED pages=73 languages=72 sitemap_urls=72 version=6.0.58 diagnostics=1\nMOUSE_WEBSITE_PACKAGE_VERIFIED files=120\nMOUSE_WEBSITE_ARCHIVE_VERIFIED commit=b94790c0476bfc51bed57a9f13a8be9a1a608723\nMOUSE_DOWNLOAD_MANIFEST_STAGED version=6.0.58\nMOUSE_WEBSITE_STAGED commit=b94790c0476bfc51bed57a9f13a8be9a1a608723 path=/opt/osminog/website/releases/b94790c0476bfc51bed57a9f13a8be9a1a608723\nMOUSE_DOWNLOAD_PUBLISHED Mouse-Browser-6.0.58-mac-arm64.dmg sha256=14344bc1ea663be29daaf424d7061ea1fba2b15207d57d46385d24057eacc9eb\nMOUSE_DOWNLOAD_PUBLISHED Mouse-Browser-6.0.56-Windows-x64.exe sha256=baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a\nMOUSE_DOWNLOAD_PUBLISHED Mouse-Browser-6.0.42-Linux-x64.AppImage sha256=47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde\nMOUSE_DOWNLOAD_PUBLISHED Mouse-Home-6.0.58-Android.apk sha256=5e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400\nMOUSE_DOWNLOAD_PUBLISHED Mouse-TV-1.0.0-Android.apk sha256=3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c\ndeployment_status=CONTENT_PUBLISHED\nStatic current symlink updated; public HTTPS must be verified separately.\nMOUSE_DOMAIN_REDIRECT_VERIFIED http://mouse.black/\nMOUSE_DOMAIN_REDIRECT_VERIFIED http://www.mouse.black/\nMOUSE_DOMAIN_REDIRECT_VERIFIED https://www.mouse.black/\nMOUSE_WEBSITE_HTTPS_VERIFIED mouse.black\nMOUSE_SEO_HTML_VERIFIED ru\nMOUSE_SEO_HTML_VERIFIED en\nMOUSE_SEO_HTML_VERIFIED ar\nMOUSE_SEO_DISCOVERY_VERIFIED sitemap=72 hreflang=73\nMOUSE_TV_COMPATIBILITY_ASSETS_VERIFIED files=9 physicalTvVerified=false\nMOUSE_TV_HTTP_POLICY_OBSERVED {\"contentSecurityPolicy\":[\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\"],\"runtimeCapabilitiesVerified\":false}\nMOUSE_DOWNLOAD_CATALOG_VERIFIED platforms=3 version=6.0.58\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-Browser-6.0.58-mac-arm64.dmg sha256=14344bc1ea663be29daaf424d7061ea1fba2b15207d57d46385d24057eacc9eb\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-Browser-6.0.56-Windows-x64.exe sha256=baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-Browser-6.0.42-Linux-x64.AppImage sha256=47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-Home-6.0.58-Android.apk sha256=5e83ad176c2691957e305e25129efed28ee2a8d538c5f1284fa03f65964c3400\nMOUSE_DIRECT_DOWNLOAD_VERIFIED Mouse-TV-1.0.0-Android.apk sha256=3005b13e25f3171c40597f73f22c9c7498a3db22c96d39702b6ab3e0bfafcc9c\nMOUSE_PAGES_LIVE_VERIFIED sitemap_languages=72 sampled_languages=3 downloads_sha256=5\nMOUSE_SEO_BUILD languages=72 html=74 files=118\nMOUSE_RELEASE_SYNC_PUBLISHED deployment=b94790c0476bfc51bed57a9f13a8be9a1a608723\nMOUSE_DOWNLOAD_STATS_UNAVAILABLE since=None checkedAt=2026-12-03T14:13:12.161818+00:00\nResult=success\nExecMainStatus=0\nCPUQuotaPerSecUSec=250ms\nMemoryMax=201326592\nTasksMax=16\nMOUSE_RELEASE_TIMER_VERIFIED source=48e42034efa0ff12af3e029e7ee6c21b24b4b6ba checkedAt=2026-12-03T14:14:12.707138+00:00\ndeployment_id=b94790c0476bfc51bed57a9f13a8be9a1a608723\nCURRENT macos 6.0.58\nCURRENT windows 6.0.56\nCURRENT linux 6.0.42\nCURRENT android 6.0.58\nCURRENT androidTv 1.0.0\nMOUSE_WEBSITE_AUTOMATION_LIVE https://mouse.black\n",
+  "httpPolicyApplied": false,
+  "physicalTVVerified": false,
+  "vidaaDistributionAccepted": false,
+  "arbitrarySiteAdBlockingAccepted": false
+}

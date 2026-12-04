@@ -1,7 +1,7 @@
 name: Mouse59 and TV1.0.1 — two installed apps and phone screen off
 on:
   push:
-    branches: [mouse/port59-tv-only]
+    branches: [mouse/tv59-remote-desktop-off]
     paths:
       - desktop/**
       - tools/mouse659-tv-cross*.py
@@ -33,6 +33,7 @@ jobs:
     timeout-minutes: 55
     env:
       SOURCE_SHA: ${{ inputs.source_sha || github.sha }}
+      MOUSE_TV_PRODUCT_ROOT: ${{ github.workspace }}
       PHONE_RUN: ${{ inputs.phone_run }}
       TV_RUN: ${{ inputs.tv_run }}
     steps:

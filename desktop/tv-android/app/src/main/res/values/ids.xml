@@ -20,6 +20,7 @@
     <item name="filter_retry" type="id" />
     <item name="web_content" type="id" />
     <item name="pointer_overlay" type="id" />
+    <item name="remote_pointer_overlay" type="id" />
     <item name="browser_status" type="id" />
     <item name="keyboard_panel" type="id" />
     <item name="keyboard_input" type="id" />

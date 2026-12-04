@@ -29,6 +29,7 @@ public final class TvServer implements AutoCloseable {
         void onApproval(Approval request);
         default void onApprovalEnded(Approval request){}
         void onConnection(String label,boolean connected);
+        default void onConnection(String pairId,String label,boolean connected){onConnection(label,connected);}
         void onCommand(Map<String,Object> command,java.util.function.BooleanSupplier stillAuthorized,Consumer<Map<String,Object>> reply);
     }
     public static final class Pairing {
@@ -127,7 +128,7 @@ public final class TvServer implements AutoCloseable {
                 // Never let an asynchronous UI state frame precede READY.
                 synchronized(TvServer.this){
                     Wire.need(!closed.get()&&!ended.get()&&active==this,"Controller replaced before readiness");
-                    readyPublished=true;announced=this;listener.onConnection(label,true);send(Wire.obj("type","state","state",state));
+                    readyPublished=true;announced=this;listener.onConnection(pairId,label,true);send(Wire.obj("type","state","state",state));
                 }
                 Map<String,Object> envelope=firstAfterApproval==null?Wire.read(socket.getInputStream()):firstAfterApproval.get();
                 while(!ended.get()&&envelope!=null){
@@ -163,7 +164,7 @@ public final class TvServer implements AutoCloseable {
             synchronized(TvServer.this){
                 ready=false;readyPublished=false;
                 if(candidate==this)candidate=null;if(active==this)active=null;
-                if(announced==this){announced=null;listener.onConnection(label,false);}
+                if(announced==this){announced=null;listener.onConnection(pairId,label,false);}
             }
             Approval waiting=approval;if(waiting!=null){waiting.reject();listener.onApprovalEnded(waiting);}try{socket.close();}catch(IOException ignored){}outbound.shutdownNow();if(cipher!=null)cipher.close();sessions.remove(this);
         }
