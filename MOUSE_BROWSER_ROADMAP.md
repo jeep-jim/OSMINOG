@@ -6,7 +6,7 @@
 
 Ветка `mouse/ui60-port-retirement`, source `0ba7850bdc7eda1b20bd9b211620461e93ac9273`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source11 CI: Mac47400001926/1, Android47400002081/1. Source10 wholeFAIL: Mac Update/profile прошли, затем missing branding helper; Android — чёрные901px на итоговом PNG. Новый кандидат добавляет helper и guarded IME surface recovery. Native результат/контраст ещё не приняты; подпись/выпуск60 не начаты.
+Source11: Mac47400001926/1 wholeSUCCESS, включая Update59→60/profile/branding. Android47400002081/1 wholeFAIL: чёрная область исправлена на HTTP PNG обеих тем; далее неверное ожидание светлой HTTPS-страницы и тёмные nav glyphs требуют исправления. Подпись/выпуск60 не начаты.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
