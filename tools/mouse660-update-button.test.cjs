@@ -103,3 +103,65 @@ test('profile probe permits only actual Mac59 baseline and Mac60 candidate',()=>
  for(const platform of ['win32','linux'])for(const version of ['6.0.59','6.0.60'])assert.throws(()=>P.validateProfileVersion(version,platform));
 });
 
+const avatarState=(pending=true,open=true,changes={})=>D.avatarObservation({profile:{name:'Owned predecessor',avatar:null,avatarPresetId:null,mouseId:null,verified:false,flashAvailable:true,avatarChoicePending:pending,...changes},picker:{present:true,open,modal:open}});
+const oneRead=async(read)=>{const value=await read();assert.ok(value,'The required observed state was not reached');return value;};
+test('avatar observer only reads state in the actual published59 test shell',async()=>{
+ const vm=require('node:vm'),actions=[];
+ const run=(version='6.0.59',test=true)=>vm.runInNewContext('('+D.observePredecessorAvatar.toString()+')()',{
+  MouseNative:{version,platform:'darwin',test,profile:async action=>{actions.push(action);return{avatarChoicePending:true,avatar:null};}},
+  document:{querySelector:selector=>{assert.equal(selector,'#mouse-avatar-picker');return{open:true,matches:selector=>selector===':modal'};}}
+ });
+ assert.equal((await run()).picker.modal,true);assert.deepEqual(actions,['state']);
+ await assert.rejects(run('6.0.60'),/owned published59/);await assert.rejects(run('6.0.59',false),/owned published59/);
+ assert.deepEqual(actions,['state'],'Read-only observer cannot choose, skip or modify a profile');
+});
+test('native first-run preparation observes modal, preserves identity and keeps its own ledger',async()=>{
+ let value=avatarState(true,false),reads=0;const order=[],receipt={};
+ await D.preparePredecessorAvatar({
+  read:async()=>{reads++;if(reads===2)value=avatarState(true,true);return structuredClone(value);},until:oneRead,receipt,
+  capture:async(label,ledger)=>{assert.equal(ledger,receipt.captures);assert.equal(value.picker.modal,true);order.push('capture');assert.equal(label,'predecessor-avatar');ledger.push({source:'unit capture fixture'});},
+  click:async(selector,{ledger})=>{assert.equal(ledger,receipt.nativeInputs);assert.equal(selector,D.AVATAR_CANCEL);assert.equal(value.picker.modal,true);order.push('native');ledger.push({selector});value=avatarState(false,false);}
+ });
+ assert.deepEqual(order,['capture','native']);assert.equal(receipt.performed,true);assert.equal(receipt.complete,true);
+ assert.equal(receipt.before.profile.avatarChoicePending,true);assert.equal(receipt.before.picker.modal,true);
+ assert.equal(receipt.after.profile.avatarChoicePending,false);assert.equal(receipt.after.picker.open,false);
+ assert.equal(receipt.before.profile.preservedSha256,receipt.after.profile.preservedSha256);
+ assert.equal(receipt.nativeInputs.length,1);assert.equal(receipt.captures.length,1);
+});
+test('a profile without a pending choice gets no synthetic dismissal or capture',async()=>{
+ const receipt={};const unexpected=async()=>{throw Error('Unexpected native action');};
+ await D.preparePredecessorAvatar({read:async()=>avatarState(false,false,{avatar:'data:image/png;base64,existing'}),click:unexpected,capture:unexpected,until:oneRead,receipt});
+ assert.equal(receipt.complete,true);assert.equal(receipt.performed,false);assert.deepEqual(receipt.nativeInputs,[]);assert.deepEqual(receipt.captures,[]);
+ assert.deepEqual(receipt.after,receipt.before);
+ assert.equal(JSON.stringify(receipt).includes('data:image'),false,'Receipt only keeps a digest of the preserved presentation');
+});
+test('a normal open picker or an existing avatar cannot be treated as a first-run offer',async()=>{
+ for(const value of [avatarState(false,true),avatarState(true,true,{avatar:'existing'})]){
+  let clicked=false;
+  await assert.rejects(D.preparePredecessorAvatar({read:async()=>value,click:async()=>{clicked=true;},capture:async()=>{},until:oneRead,receipt:{}}),/ordinary open avatar picker|existing avatar/);
+  assert.equal(clicked,false);
+ }
+});
+test('a pending flag alone does not authorize dismissal without an observed modal',async()=>{
+ let clicked=false;const receipt={};
+ await assert.rejects(D.preparePredecessorAvatar({read:async()=>avatarState(true,false),click:async()=>{clicked=true;},capture:async()=>{},until:oneRead,receipt}),/required observed state/);
+ assert.equal(clicked,false);assert.equal(receipt.complete,false);assert.equal(receipt.performed,false);
+});
+test('failed native skip, altered identity and a still-open dialog fail closed',async()=>{
+ for(const mode of ['input failure','identity mutation','remains open']){
+  let value=avatarState(),receipt={};
+  await assert.rejects(D.preparePredecessorAvatar({read:async()=>value,until:oneRead,receipt,
+   capture:async(_label,ledger)=>ledger.push({source:'unit capture fixture'}),
+   click:async(selector,{ledger})=>{if(mode==='input failure')throw Error('Native input refused');ledger.push({selector});value=mode==='identity mutation'?avatarState(false,false,{name:'Changed identity'}):avatarState(false,true);}
+  }),/Native input refused|profile presentation or identity|required observed state/);
+  assert.equal(receipt.complete,false);
+ }
+});
+test('rejected target diagnostics keep the real clipping reason and open dialog observation',async()=>{
+ const value={ready:false,reason:'covered or clipped',width:28,height:28,clip:{left:0,top:0,right:1008,bottom:661},lastHit:'dialog.mouse-avatar-picker',openDialogs:[{id:'mouse-avatar-picker',modal:true}],viewport:{width:1008,height:661}},receipt={};
+ await assert.rejects(D.waitNativeTarget({read:async()=>value,until:async read=>read(),receipt,selector:'#settings-button'}),/covered or clipped/);
+ assert.deepEqual(receipt.last,value);assert.equal(receipt.attempts,1);assert.equal(receipt.selector,'#settings-button');
+ const ready={ready:true,x:988,y:647,viewport:{width:1008,height:661}};
+ assert.equal(await D.waitNativeTarget({read:async()=>ready,until:oneRead,receipt:{},selector:'#settings-button'}),ready);
+});
+

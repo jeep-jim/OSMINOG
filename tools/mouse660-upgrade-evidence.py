@@ -3,11 +3,14 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
+import struct
 
 VERSION = '6.0.60'
 UNBOUND = object()
+AVATAR_CANCEL = '#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]'
 
 
 def need(value, message):
@@ -24,6 +27,84 @@ def load(name):
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def verify_predecessor_preparation(native, binding):
+    """Read the separately witnessed first-run offer; it cannot replace updater input."""
+    row = native.get('predecessorPreparation')
+    need(type(row) is dict and row.get('schema') == 1 and row.get('version') == '6.0.59'
+         and row.get('complete') is True and type(row.get('performed')) is bool,
+         'published59 avatar preparation observation missing')
+    before, after = row.get('before'), row.get('after')
+    for value in (before, after):
+        need(type(value) is dict and set(value) == {'profile', 'picker'}, 'avatar observation shape differs')
+        profile, picker = value.get('profile'), value.get('picker')
+        need(type(profile) is dict and set(profile) == {'avatarChoicePending', 'avatarPresent', 'preservedSha256'}
+             and all(type(profile.get(key)) is bool for key in ('avatarChoicePending', 'avatarPresent'))
+             and isinstance(profile.get('preservedSha256'), str) and re.fullmatch('[0-9a-f]{64}', profile['preservedSha256']),
+             'avatar public-profile binding differs')
+        need(type(picker) is dict and set(picker) == {'present', 'open', 'modal'}
+             and all(type(picker.get(key)) is bool for key in ('present', 'open', 'modal'))
+             and picker['present'] is True, 'actual predecessor avatar picker observation missing')
+    need(before['profile']['preservedSha256'] == after['profile']['preservedSha256'],
+         'native preparation changed predecessor presentation or identity')
+    if not row['performed']:
+        need(before == after and before['profile']['avatarChoicePending'] is False
+             and before['picker'] == {'present': True, 'open': False, 'modal': False}
+             and row.get('nativeInputs') == [] and row.get('captures') == [],
+             'unobserved avatar offer must not be dismissed')
+        return
+    need(before['profile']['avatarChoicePending'] is True and before['profile']['avatarPresent'] is False
+         and before['picker'] == {'present': True, 'open': True, 'modal': True}
+         and after['profile']['avatarChoicePending'] is False and after['profile']['avatarPresent'] is False
+         and after['picker'] == {'present': True, 'open': False, 'modal': False}
+         and row.get('lastObserved') == after, 'native Skip did not cross the observed first-run offer')
+    inputs, captures = row.get('nativeInputs'), row.get('captures')
+    need(type(inputs) is list and len(inputs) == 1 and type(captures) is list and len(captures) == 1,
+         'one separate native Skip and observed offer capture required')
+    click, old = inputs[0], native.get('oldProcess', {})
+    event, driver, geometry = click.get('event', {}), click.get('driver', {}), click.get('geometry', {})
+    need(click.get('selector') == AVATAR_CANCEL and click.get('source') == 'CGEvent'
+         and event.get('selector') == AVATAR_CANCEL and event.get('trusted') is True
+         and event.get('type') == 'click' and type(event.get('button')) is int and event['button'] == 0,
+         'predecessor Skip was not an actual trusted native click')
+    pid = old.get('pid')
+    need(type(pid) is int and pid > 0 and driver.get('ok') is True and driver.get('platform') == 'darwin'
+         and driver.get('action') == 'click' and driver.get('terminationUsed') is False
+         and driver.get('expectedExecutable') == old.get('executable') and driver.get('profile') == old.get('profile')
+         and driver.get('process', {}).get('pid') == pid and driver['process'].get('sameUser') is True
+         and driver.get('window', {}).get('pid') == pid and driver['window'].get('visible') is True,
+         'predecessor Skip native ownership differs')
+    native_input, hit, point = driver.get('nativeInput', {}), geometry.get('hit', {}), click.get('point', {})
+    numeric = lambda value: type(value) in (int, float) and math.isfinite(value)
+    rectangle = lambda value: type(value) is dict and all(numeric(value.get(key)) for key in ('x', 'y', 'width', 'height')) and value['width'] > 0 and value['height'] > 0
+    need(geometry.get('pid') == pid and geometry.get('coordinateSpace') == 'quartz-screen-points'
+         and geometry.get('zoomFactor') == 1 and geometry.get('visible') is True
+         and all(geometry.get(key) is False for key in ('fullScreen', 'simpleFullScreen', 'maximized', 'minimized'))
+         and hit.get('ready') is True and numeric(hit.get('x')) and numeric(hit.get('y')),
+         'predecessor Skip native geometry was not settled and visible')
+    content = geometry.get('contentBounds', {})
+    need(rectangle(content) and hit.get('viewport', {}).get('width') == content['width']
+         and hit.get('viewport', {}).get('height') == content['height']
+         and 0 <= hit['x'] < content['width'] and 0 <= hit['y'] < content['height']
+         and point == geometry.get('point')
+         and point == {'x': math.floor(content['x'] + hit['x'] + .5), 'y': math.floor(content['y'] + hit['y'] + .5)}
+         and event.get('x') == hit['x'] and event.get('y') == hit['y']
+         and native_input.get('backend') == 'CGEvent' and native_input.get('coordinateSpace') == 'quartz-screen-points'
+         and native_input.get('foregroundVerified') is True and native_input.get('action') == 'click'
+         and native_input.get('x') == point['x'] and native_input.get('y') == point['y'],
+         'predecessor Skip point or trusted event differs from the fresh target')
+    for bounds in (content, geometry.get('windowBounds'), geometry.get('display', {}).get('workArea'), geometry.get('display', {}).get('bounds')):
+        need(rectangle(bounds) and bounds['x'] <= point['x'] < bounds['x'] + bounds['width']
+             and bounds['y'] <= point['y'] < bounds['y'] + bounds['height'], 'predecessor Skip point escaped its owned work area')
+    capture = captures[0]
+    need(capture.get('filename') == 'mouse-637-update-button-predecessor-avatar.png'
+         and capture.get('source') == 'installed shell compositor', 'observed predecessor offer capture missing')
+    raw = binding(capture)
+    need(len(raw) > 1000 and raw.startswith(b'\x89PNG\r\n\x1a\n') and raw[12:16] == b'IHDR'
+         and struct.unpack('>II', raw[16:24]) == (capture.get('width'), capture.get('height'))
+         and all(type(capture.get(key)) is int and capture[key] > 0 for key in ('width', 'height')),
+         'observed predecessor offer compositor bytes differ')
 
 
 def verify(directory, platform, previous, package):
@@ -109,6 +190,7 @@ def verify(directory, platform, previous, package):
          and old.get('packaged') is True and old.get('updaterBlobSHA') == U.UPDATER_BLOB
          and all(old.get(key) is True for key in ('transportOnly', 'selectionUnchanged', 'verificationUnchanged', 'installerUnchanged')),
          'unchanged installed predecessor selection/verifier/installer proof missing')
+    verify_predecessor_preparation(native, binding)
     expected_inputs = ['#settings-button', '#settings-sidebar-update', '#update-download', '#update-install']
     inputs = native.get('nativeInputs', [])
     need([row.get('selector') for row in inputs] == expected_inputs, 'actual native Settings/update/download/install clicks missing')

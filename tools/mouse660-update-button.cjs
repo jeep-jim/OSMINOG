@@ -1,6 +1,6 @@
 'use strict';
 
-// CI-only driver of the unchanged, pinned Mac58 application's own UI.
+// CI-only driver of the unchanged, pinned Mac59 application's own UI.
 // Only fetch transport is redirected to an owned loopback fixture. Selection,
 // byte verification, installer, profile flushing and relaunch remain production.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),sync=require('node:fs');
@@ -15,6 +15,7 @@ function usesSettingsUpdate(version){return ['6.0.59'].includes(version);}
 const {from:FROM,to:TO,source:SOURCE}=Object.hasOwn(CASES,process.platform)?versionFor(process.platform):{from:null,to:'6.0.60',source:null};
 const UPDATER_BLOB='91ab363f926774825caf8055b2d3d81bf0d51264';
 const PREFIX='mouse-637-update-button-native',BUDGET=300000;
+const AVATAR_CANCEL='#mouse-avatar-picker .avatar-picker-footer [data-avatar-action="cancel"]';
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const names={darwin:'mac-arm64.dmg',win32:'Windows-x64.exe',linux:'Linux-x64.AppImage'};
@@ -171,6 +172,63 @@ function macTargetPoint(geometry,hit,prepared){
  for(const rect of [geometry.display.bounds,geometry.display.workArea,geometry.windowBounds,geometry.contentBounds])assert.ok(point.x>=rect.x&&point.y>=rect.y&&point.x<rect.x+rect.width&&point.y<rect.y+rect.height,'Native predecessor target must be on-screen inside the live work area and content');
  return point;
 }
+// Read-only browser observation. A fresh published59 profile can offer its
+// avatar collection after mouseReady, independently of completed onboarding.
+async function observePredecessorAvatar(){
+ if(globalThis.MouseNative?.version!=='6.0.59'||MouseNative.platform!=='darwin'||MouseNative.test!==true||typeof MouseNative.profile!=='function')throw Error('Expected the owned published59 profile observer');
+ const profile=await MouseNative.profile('state'),picker=document.querySelector('#mouse-avatar-picker');
+ return{profile,picker:{present:!!picker,open:picker?.open===true,modal:!!picker?.matches(':modal')}};
+}
+function avatarObservation(value){
+ assert.ok(value&&value.profile&&typeof value.profile==='object'&&!Array.isArray(value.profile),'Actual predecessor profile state required');
+ const {avatarChoicePending,...preserved}=value.profile;
+ assert.equal(typeof avatarChoicePending,'boolean');
+ assert.ok(value.picker&&['present','open','modal'].every(key=>typeof value.picker[key]==='boolean'),'Actual avatar dialog state required');
+ // Hash the complete public state except the one choice flag. Neither the
+ // driver nor the evidence contains profile text or avatar data URLs.
+ const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+ return{profile:{avatarChoicePending,avatarPresent:value.profile.avatar!==null,preservedSha256:hash(JSON.stringify(canonical(preserved)))},picker:{...value.picker}};
+}
+async function preparePredecessorAvatar({read,click,capture,until,receipt}){
+ Object.assign(receipt,{schema:1,version:'6.0.59',performed:false,complete:false,nativeInputs:[],captures:[]});
+ receipt.before=await read();
+ assert.equal(receipt.before.picker.present,true,'Published59 avatar picker must exist');
+ if(!receipt.before.profile.avatarChoicePending){
+  assert.equal(receipt.before.picker.open,false,'An ordinary open avatar picker is not a first-run offer');
+  assert.equal(receipt.before.picker.modal,false);
+  receipt.after=await read();assert.deepEqual(receipt.after,receipt.before);
+  receipt.complete=true;return receipt;
+ }
+ assert.equal(receipt.before.profile.avatarPresent,false,'An existing avatar must never be dismissed as a first-run offer');
+ const initial=receipt.before;
+ receipt.before=await until(async()=>{
+  const value=await read();receipt.lastObserved=value;
+  assert.deepEqual(value.profile,initial.profile,'Predecessor profile changed before its native choice');
+  return value.picker.present&&value.picker.open&&value.picker.modal&&value;
+ },'observed published59 first-run avatar offer');
+ await capture('predecessor-avatar',receipt.captures);
+ await click(AVATAR_CANCEL,{ledger:receipt.nativeInputs});
+ receipt.performed=true;
+ receipt.after=await until(async()=>{
+  const value=await read();receipt.lastObserved=value;
+  assert.equal(value.profile.preservedSha256,receipt.before.profile.preservedSha256,'Native skip changed predecessor profile presentation or identity');
+  return value.profile.avatarChoicePending===false&&value.profile.avatarPresent===false&&value.picker.present&&!value.picker.open&&!value.picker.modal&&value;
+ },'native predecessor skip persists and closes');
+ assert.equal(receipt.nativeInputs.length,1,'One witnessed native skip is required');
+ assert.equal(receipt.nativeInputs[0].selector,AVATAR_CANCEL);
+ assert.equal(receipt.captures.length,1,'Observed first-run offer requires its actual compositor capture');
+ receipt.complete=true;return receipt;
+}
+// Preserve the actual rejected hit (including clipping and top-layer dialogs)
+// instead of reducing it to false, which hid the Source8 failure diagnosis.
+async function waitNativeTarget({read,until,receipt,selector}){
+ Object.assign(receipt,{selector,attempts:0});
+ return until(async()=>{
+  const value=await read();receipt.last=value;receipt.at=Date.now();receipt.attempts++;
+  if(value?.ready!==true)throw Error('Native target is not ready: '+JSON.stringify(value));
+  return value;
+ },'native update target '+selector);
+}
 async function connect(url){
  assert.match(url,/^ws:\/\/127\.0\.0\.1:\d+\//);const socket=new WebSocket(url),pending=new Map();let sequence=0;
  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
@@ -191,7 +249,7 @@ async function main(input){
  const report=path.join(input.output,PREFIX+'.json'),appLog=path.join(input.output,PREFIX+'-app.log');
  const save=()=>fs.writeFile(report,JSON.stringify(facts,null,2)+'\n');
  async function until(read,label,ms=20000){const stop=Math.min(deadline,Date.now()+ms);let last;while(Date.now()<stop){try{last=await read();if(last)return last;}catch(error){last=error.message;}await sleep(100);}throw Error(label+': '+JSON.stringify(last));}
- let fixture,profileFixture,child,log,client,closed=false,exited;
+ let fixture,profileFixture,child,log,client,closed=false,exited,failureSnapshot;
  async function native(config){
   const args=[path.join(__dirname,'mouse-637-update-window.py'),JSON.stringify({...config,profile:input.profile,executable:input.executable,packageFormat:input.packageFormat,output:input.output,ownerSentinel:input.ownerSentinel,timeoutMs:20000,quitTimeoutMs:20000})];
   return new Promise((resolve,reject)=>{const proc=cp.spawn(input.python,args,{env:{...process.env,CI:'true',MOUSE_TEST_PROFILE:input.profile},stdio:['ignore','pipe','pipe']});let out='',err='';
@@ -228,8 +286,8 @@ async function main(input){
   const code=fixtureTransport.toString()+'\n'+attachTransport.toString()+'\n('+injection.toString()+')('+JSON.stringify({profile:input.profile,fromVersion:FROM,updaterBlobSHA:UPDATER_BLOB,route:{[channels[process.platform]]:fixtureOrigin+'/channel',[input.candidate.url]:fixtureOrigin+'/package'}})+')';
   facts.oldProcess=await evaluate(client,code);assert.equal(facts.oldProcess.version,FROM);assert.notEqual(facts.oldProcess.pid,prior.pid);assert.equal(facts.oldProcess.platform,process.platform);assert.equal(facts.oldProcess.arch,process.arch);assert.equal(facts.oldProcess.updaterBlobSHA,UPDATER_BLOB);
   const shell=expression=>evaluate(client,'__mouse637Button.win.webContents.executeJavaScript('+JSON.stringify(expression)+')');
-  await shell(`(()=>{globalThis.__mouse637ButtonClicks=[];document.addEventListener('click',event=>{const node=event.target.closest('#settings-button,#settings-sidebar-update,#version-button,#update-download,#update-install');if(!node)return;const row={selector:'#'+node.id,trusted:event.isTrusted,type:event.type,button:event.button,x:event.clientX,y:event.clientY,at:Date.now()};__mouse637ButtonClicks.push(row);console.log('MOUSE_637_BUTTON_CLICK '+JSON.stringify(row));},true);return true;})()`);
-  async function click(selector,{disconnect=false}={}){
+  await shell(`(()=>{globalThis.__mouse637ButtonClicks=[];const selectors=${JSON.stringify([AVATAR_CANCEL,'#settings-button','#settings-sidebar-update','#version-button','#update-download','#update-install'])};document.addEventListener('click',event=>{const selector=selectors.find(value=>event.target.closest(value));if(!selector)return;const row={selector,trusted:event.isTrusted,type:event.type,button:event.button,x:event.clientX,y:event.clientY,at:Date.now()};__mouse637ButtonClicks.push(row);console.log('MOUSE_637_BUTTON_CLICK '+JSON.stringify(row));},true);return true;})()`);
+  async function click(selector,{disconnect=false,ledger=facts.nativeInputs}={}){
    await evaluate(client,`(()=>{const e=${rq}('electron'),w=__mouse637Button.win;e.app.focus({steal:true});w.show();w.focus();w.webContents.focus();return true;})()`);
    await until(()=>evaluate(client,'__mouse637Button.win.isFocused()'),'native predecessor focus');
    let preparation,macOperate;
@@ -240,22 +298,27 @@ async function main(input){
    }
    await shell('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"nearest",inline:"nearest"});true');
    const hitCode='('+nativeHitTarget.toString()+')(document.querySelector('+JSON.stringify(selector)+'))';
-   const hit=await until(()=>shell(macOperate?'(()=>{const hit='+hitCode+';return{...hit,viewport:{width:innerWidth,height:innerHeight,devicePixelRatio}};})()':hitCode).then(value=>value.ready&&value),'native update target '+selector);
+   const observation={};(facts.targetObservations??=[]).push(observation);
+   const hit=await waitNativeTarget({read:()=>shell('(()=>{const hit='+hitCode+';return{...hit,viewport:{width:innerWidth,height:innerHeight,devicePixelRatio},openDialogs:[...document.querySelectorAll("dialog[open]")].map(d=>({id:d.id,modal:d.matches(":modal")})),activeElement:{tag:document.activeElement?.tagName,id:document.activeElement?.id}};})()'),until,receipt:observation,selector});
    let point;
    if(macOperate){const geometry=await macOperate();preparation.target={...geometry,hit};point=macTargetPoint(geometry,hit,preparation.after);preparation.target.point=point;}
    else point=await evaluate(client,`(()=>{const e=${rq}('electron'),r=__mouse637Button.win.getContentBounds(),p={x:Math.round(r.x+${hit.x}),y:Math.round(r.y+${hit.y})};return process.platform==='win32'?e.screen.dipToScreenPoint(p):p;})()`);
    if(disconnect){await client.close();client=null;facts.inspectorClosedBeforeInstall=true;await save();}
    const result=await native({action:'click',pid:facts.oldProcess.pid,x:point.x,y:point.y});assert.equal(result.ok,true);
-   const row={selector,point,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',at:Date.now(),driver:result};facts.nativeInputs.push(row);
+   const row={selector,point,source:process.platform==='darwin'?'CGEvent':process.platform==='win32'?'User32':'XTest',at:Date.now(),driver:result};ledger.push(row);
    if(preparation)row.geometry=preparation.target;
    if(!disconnect)row.event=await until(async()=>{const rows=await shell('__mouse637ButtonClicks');return rows.find(event=>event.selector===selector&&event.trusted===true&&event.button===0);},'trusted update click '+selector);
    await save();return row;
   }
-  async function snapshot(label){
+  async function snapshot(label,ledger=facts.captures){
    const filename='mouse-637-update-button-'+label+'.png',file=path.join(input.output,filename);
    const result=await evaluate(client,`(async()=>{const require=${rq},w=__mouse637Button.win;await w.webContents.executeJavaScript('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');const png=(await w.webContents.capturePage()).toPNG();require('node:fs').writeFileSync(${JSON.stringify(file)},png);return{filename:${JSON.stringify(filename)},bytes:png.length,sha256:require('node:crypto').createHash('sha256').update(png).digest('hex'),source:'installed shell compositor',width:png.readUInt32BE(16),height:png.readUInt32BE(20)};})()`);
-   assert.ok(result.bytes>1000&&result.width>0&&result.height>0);facts.captures.push(result);await save();
+   assert.ok(result.bytes>1000&&result.width>0&&result.height>0);ledger.push(result);await save();
   }
+  failureSnapshot=()=>snapshot('failure',facts.failureCaptures??=[]);
+  facts.stage='predecessor-avatar';
+  await preparePredecessorAvatar({read:async()=>avatarObservation(await shell('('+observePredecessorAvatar.toString()+')()')),click,capture:snapshot,until,receipt:facts.predecessorPreparation={}});
+  await save();facts.stage='native-settings';
   const state=()=>evaluate(client,'__mouse637Button.updates&&({...__mouse637Button.updates.state})');
   if(usesSettingsUpdate(FROM)){await click('#settings-button');await until(()=>shell('document.querySelector("#settings-dialog").open'),'published predecessor Settings opens');await click('#settings-sidebar-update');}
   else await click('#version-button');
@@ -295,7 +358,11 @@ async function main(input){
   facts.newLifecycle.evidence=await archive(PREFIX+'-startup-quit.log',after);
   assert.ok(facts.fixtureRequests.some(r=>r.path==='/channel'&&r.complete));assert.ok(facts.fixtureRequests.some(r=>r.path==='/package'&&r.complete&&r.bytes===input.candidate.size));
   facts.ok=true;facts.stage='complete';facts.elapsedMs=Date.now()-started;assert.ok(facts.elapsedMs<BUDGET);await save();console.log('MOUSE_637_UPDATE_BUTTON_NATIVE_PASS');
- }catch(error){facts.error={stage:facts.stage,message:error.message,stack:error.stack};facts.elapsedMs=Date.now()-started;await save();throw error;}
+ }catch(error){
+  facts.error={stage:facts.stage,message:error.message,stack:error.stack};
+  if(client&&failureSnapshot)try{await failureSnapshot();}catch(captureError){facts.failureCaptureError=captureError.message;}
+  facts.elapsedMs=Date.now()-started;await save();throw error;
+ }
  finally{
   await client?.close();
   if(child&&!closed){child.kill();await Promise.race([exited.catch(()=>{}),sleep(3000)]);if(!closed)child.kill('SIGKILL');}
@@ -303,6 +370,6 @@ async function main(input){
   for(const server of [fixture,profileFixture])if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
  }
 }
-module.exports={validateInput,channelFor,fixtureTransport,attachTransport,injection,ownedMacWindow,fitMacWindowBounds,prepareMacPredecessorWindow,macTargetPoint,versionFor,usesSettingsUpdate,FROM,TO,SOURCE,UPDATER_BLOB,PREFIX};
+module.exports={validateInput,channelFor,fixtureTransport,attachTransport,injection,ownedMacWindow,fitMacWindowBounds,prepareMacPredecessorWindow,macTargetPoint,observePredecessorAvatar,avatarObservation,preparePredecessorAvatar,waitNativeTarget,AVATAR_CANCEL,versionFor,usesSettingsUpdate,FROM,TO,SOURCE,UPDATER_BLOB,PREFIX};
 if(require.main===module)main(JSON.parse(process.argv[2]||'{}')).catch(error=>{console.error(error);process.exitCode=1;});
 

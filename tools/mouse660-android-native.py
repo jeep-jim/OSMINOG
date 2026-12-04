@@ -234,14 +234,89 @@ def verify_flash(output, package):
         temporary.cleanup()
 
 
+HTTPS_PAGE = 'https://www.google.com/robots.txt'
+HTTPS_ICON = 'https://www.google.com/favicon.ico'
+FAVICON_FILES = ('home60-favicon-network.ico', 'home60-favicon-bitmap.argb')
+
+
+def require_glass(value, message):
+    assert value, message
+
+
+def glass_rectangle(value):
+    require_glass(type(value) is list and len(value) == 4 and all(type(n) is int for n in value), 'Integer glass bounds required')
+    require_glass(value[0] >= 0 and value[1] >= 0 and value[2] > value[0] and value[3] > value[1], 'Nonempty actual glass bounds required')
+    return value
+
+
+def verify_https_favicon_proof(proof):
+    value = proof.get('httpsFaviconProof')
+    require_glass(type(value) is dict and value.get('pageUrl') == value.get('currentUrl') == HTTPS_PAGE
+         and value.get('iconUrl') == HTTPS_ICON and value.get('securePage') is True
+         and value.get('redirectsFollowed') is False and value.get('bitmapMatchesNetworkIcon') is True,
+         'Actual same-origin HTTPS favicon and unchanged TLS/redirect policy required')
+    require_glass(type(value.get('httpStatus')) is int and value['httpStatus'] == 200
+         and type(value.get('networkBytes')) is int and 0 < value['networkBytes'] <= 262144,
+         'Bounded successful real favicon response required')
+    require_glass(isinstance(value.get('mime'), str) and value['mime'].split(';', 1)[0].strip().lower()
+         in ('image/x-icon', 'image/vnd.microsoft.icon', 'image/png', 'image/webp', 'image/avif', 'image/jpeg'),
+         'The observed favicon response must be an image')
+    for key in ('networkSha256', 'bitmapPixelsSha256'):
+        require_glass(isinstance(value.get(key), str) and re.fullmatch('[0-9a-f]{64}', value[key]),
+             'Actual network and cached pixel digests required')
+    require_glass(all(type(value.get(key)) is int and 0 < value[key] <= 2048 for key in ('bitmapWidth', 'bitmapHeight')),
+         'Bounded actual decoded favicon dimensions required')
+    observations = value.get('observations')
+    require_glass(type(observations) is list and [row.get('theme') for row in observations] == ['light', 'dark'],
+         'Real favicon pixels must be visible in both themes')
+    for row in observations:
+        require_glass(row.get('currentUrl') == HTTPS_PAGE and row.get('securePage') is True and row.get('frameCommitted') is True
+             and row.get('screenshot') == 'home60-favicon-' + row['theme'] + '.png',
+             'The native favicon observation must belong to the actual secure page')
+        page, icon = glass_rectangle(row.get('pageBounds')), glass_rectangle(row.get('faviconBounds'))
+        require_glass(page[0] == page[1] == 0 and page[0] <= icon[0] < icon[2] <= page[2]
+             and page[1] <= icon[1] < icon[3] <= page[3], 'Actual favicon must lie inside the full-height page')
+        drawn, sampled, matched = (row.get(key) for key in ('drawnSizePx', 'sampledPixels', 'matchedPixels'))
+        require_glass(type(drawn) is int and 0 < drawn <= min(icon[2] - icon[0], icon[3] - icon[1])
+             and type(sampled) is int and type(matched) is int and 0 < sampled <= drawn * drawn
+             and 0 <= matched <= sampled, 'Actual bounded native favicon pixel counts required')
+        ratio = row.get('matchRatio')
+        require_glass(type(ratio) in (int, float) and math.isfinite(ratio) and .80 <= ratio <= 1
+             and abs(ratio - matched / sampled) <= 1e-9,
+             'Native screenshot pixels must match the decoded cached favicon')
+
+
+def verify_favicon_files(proof, read_bytes):
+    value = proof['httpsFaviconProof']
+    expected = ((FAVICON_FILES[0], value['networkBytes'], value['networkSha256']),
+                (FAVICON_FILES[1], value['bitmapWidth'] * value['bitmapHeight'] * 4, value['bitmapPixelsSha256']))
+    records = []
+    for name, size, digest in expected:
+        data = read_bytes(name)
+        require_glass(type(data) is bytes and len(data) == size and hashlib.sha256(data).hexdigest() == digest,
+             'Archived HTTPS favicon or actual cached ARGB pixels differ')
+        records.append({'file': name, 'size': size, 'sha256': digest})
+    return records
+
+
 def verify_glass_proof(proof):
     assert proof.get('schema') == 'mouse-home60-glass/v1'
     assert proof.get('fixture') is True and proof.get('physicalPhoneVerified') is False and proof.get('passed') is True
     assert [row.get('theme') for row in proof.get('themes', [])] == ['light', 'dark']
+    verify_https_favicon_proof(proof)
+    previous_page = None
     previous_frames = 0
     for row in proof['themes']:
         assert all(row.get(key) is True for key in ('pageEdgeToEdge', 'systemBarsTransparent', 'homeMenuHidden',
-            'tvPageControlsAbsent', 'addressFaviconVisible', 'roomCountMatches', 'drawerOpensUpward', 'blurPixelsVerified'))
+            'tvPageControlsAbsent', 'addressIconVisible', 'httpIconUnavailable', 'roomCountMatches', 'drawerOpensUpward', 'blurPixelsVerified'))
+        assert row.get('iconKind') == 'fallback' and 'addressFaviconVisible' not in row
+        assert type(row.get('pageUrl')) is str
+        url = urllib.parse.urlsplit(row['pageUrl'])
+        assert url.scheme == 'http' and url.hostname == '127.0.0.1' and url.port is not None
+        assert 0 < url.port <= 65535 and url.path == '/glass' and not url.query and not url.fragment
+        assert url.username is None and url.password is None
+        assert previous_page is None or row['pageUrl'] == previous_page
+        previous_page = row['pageUrl']
         for key in ('pageBounds', 'addressBounds', 'drawerBounds'):
             value = row[key]
             assert isinstance(value, list) and len(value) == 4 and all(type(n) is int for n in value)
@@ -385,15 +460,23 @@ def main():
         (args.output / 'home60-glass.json').write_text(raw)
         captured = []
         for theme in ('light', 'dark'):
-            for surface in ('page', 'drawer'):
+            for surface in ('page', 'drawer', 'favicon'):
                 name = 'home60-' + surface + '-' + theme + '.png'
                 data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
                 assert data.startswith(b'\x89PNG\r\n\x1a\n') and data[12:16] == b'IHDR'
                 width, height = struct.unpack('>II', data[16:24])
                 assert len(data) > 2048 and width >= 300 and height >= 600
+                if surface == 'favicon':
+                    observation = next(row for row in proof['httpsFaviconProof']['observations'] if row['theme'] == theme)
+                    assert observation['pageBounds'][2] <= width and observation['pageBounds'][3] <= height
                 (args.output / name).write_bytes(data)
                 captured.append({'file': name, 'sha256': hashlib.sha256(data).hexdigest(),
                                  'size': len(data), 'width': width, 'height': height})
+        def read_favicon(name):
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
+            (args.output / name).write_bytes(data)
+            return data
+        receipt['faviconEvidenceFiles'] = verify_favicon_files(proof, read_favicon)
         receipt['glassScreenshots'] = captured
         receipt['glassEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
         receipt['glassPageNativeVerified'] = True

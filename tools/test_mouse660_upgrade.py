@@ -1,10 +1,13 @@
 """Portable contract checks; these do not claim an installed macOS upgrade."""
 import importlib.util
+import copy
 import json
 from pathlib import Path
 import tempfile
+import struct
 import unittest
 from unittest.mock import patch
+import zlib
 
 
 def load(name):
@@ -18,6 +21,115 @@ U = load('mouse660-upgrade.py')
 E = load('mouse660-upgrade-evidence.py')
 F = load('mouse660-fixture.py')
 PACKAGE = {'name': 'Mouse-Browser-6.0.60-mac-arm64.dmg', 'size': 100 * 1024**2, 'sha256': 'a' * 64}
+
+
+def preparation_fixture():
+    """Contract fixture only; no native execution or production evidence is claimed."""
+    before = {'profile': {'avatarChoicePending': True, 'avatarPresent': False, 'preservedSha256': 'b' * 64},
+              'picker': {'present': True, 'open': True, 'modal': True}}
+    after = {'profile': {'avatarChoicePending': False, 'avatarPresent': False, 'preservedSha256': 'b' * 64},
+             'picker': {'present': True, 'open': False, 'modal': False}}
+    point = {'x': 800, 'y': 620}
+    geometry = {'pid': 100, 'windowId': 1, 'coordinateSpace': 'quartz-screen-points', 'zoomFactor': 1,
+                'visible': True, 'minimized': False, 'fullScreen': False, 'simpleFullScreen': False, 'maximized': False,
+                'windowBounds': {'x': 8, 'y': 39, 'width': 1008, 'height': 661},
+                'contentBounds': {'x': 8, 'y': 39, 'width': 1008, 'height': 661},
+                'display': {'bounds': {'x': 0, 'y': 0, 'width': 1024, 'height': 768},
+                            'workArea': {'x': 0, 'y': 31, 'width': 1024, 'height': 677}},
+                'hit': {'ready': True, 'x': 792, 'y': 581, 'viewport': {'width': 1008, 'height': 661}}, 'point': point}
+    old = {'pid': 100, 'executable': '/owned/Mouse Browser.app/Contents/MacOS/Mouse Browser', 'profile': '/owned/profile'}
+    click = {'selector': E.AVATAR_CANCEL, 'source': 'CGEvent', 'point': point, 'geometry': geometry,
+             'event': {'selector': E.AVATAR_CANCEL, 'trusted': True, 'type': 'click', 'button': 0, 'x': 792, 'y': 581},
+             'driver': {'ok': True, 'action': 'click', 'platform': 'darwin', 'terminationUsed': False,
+                        'expectedExecutable': old['executable'], 'profile': old['profile'],
+                        'process': {'pid': 100, 'sameUser': True}, 'window': {'pid': 100, 'visible': True},
+                        'nativeInput': {'backend': 'CGEvent', 'coordinateSpace': 'quartz-screen-points',
+                                        'foregroundVerified': True, 'action': 'click', **point}}}
+    def chunk(kind, value):
+        return struct.pack('>I', len(value)) + kind + value + struct.pack('>I', zlib.crc32(kind + value))
+    png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 1024, 675, 8, 6, 0, 0, 0))
+    png += chunk(b'IDAT', zlib.compress((b'\0' + b'\0' * (1024 * 4)) * 675)) + chunk(b'IEND', b'')
+    capture = {'filename': 'mouse-637-update-button-predecessor-avatar.png', 'source': 'installed shell compositor',
+               'bytes': len(png), 'sha256': E.sha(png), 'width': 1024, 'height': 675}
+    receipt = {'schema': 1, 'version': '6.0.59', 'performed': True, 'complete': True,
+               'before': before, 'after': after, 'lastObserved': copy.deepcopy(after), 'nativeInputs': [click], 'captures': [capture]}
+    return {'oldProcess': old, 'predecessorPreparation': receipt}, png
+
+
+class PredecessorPreparationContracts(unittest.TestCase):
+    def setUp(self):
+        self.native, self.png = preparation_fixture()
+
+    def binding(self, row):
+        E.need(row.get('bytes') == len(self.png) and row.get('sha256') == E.sha(self.png), 'raw lifecycle size or digest differs')
+        return self.png
+
+    def test_observed_native_skip_requires_its_separate_complete_receipt(self):
+        E.verify_predecessor_preparation(self.native, self.binding)
+        self.assertNotIn('nativeInputs', self.native)
+        self.assertNotIn('captures', self.native)
+
+    def test_no_pending_offer_permits_only_no_action(self):
+        row = self.native['predecessorPreparation']
+        row.update(performed=False, before=copy.deepcopy(row['after']), nativeInputs=[], captures=[])
+        E.verify_predecessor_preparation(self.native, self.binding)
+        row['before']['picker']['open'] = True
+        with self.assertRaises(ValueError):
+            E.verify_predecessor_preparation(self.native, self.binding)
+
+    def test_unobserved_modal_and_changed_profile_cannot_be_accepted(self):
+        for change in ('not pending', 'not modal', 'existing avatar', 'changed identity', 'still open', 'incomplete', 'different last observation'):
+            with self.subTest(change=change):
+                value = copy.deepcopy(self.native)
+                row = value['predecessorPreparation']
+                if change == 'not pending': row['before']['profile']['avatarChoicePending'] = False
+                if change == 'not modal': row['before']['picker']['modal'] = False
+                if change == 'existing avatar': row['before']['profile']['avatarPresent'] = True
+                if change == 'changed identity': row['after']['profile']['preservedSha256'] = 'c' * 64
+                if change == 'still open': row['after']['picker']['open'] = True
+                if change == 'incomplete': row['complete'] = False
+                if change == 'different last observation': row['lastObserved']['profile']['avatarChoicePending'] = True
+                with self.assertRaises(ValueError): E.verify_predecessor_preparation(value, self.binding)
+
+    def test_native_skip_rejects_synthetic_unowned_or_changed_target(self):
+        for change in ('untrusted', 'different selector', 'different pid', 'not foreground', 'maximized', 'target mismatch', 'event mismatch', 'outside work area'):
+            with self.subTest(change=change):
+                value = copy.deepcopy(self.native)
+                click = value['predecessorPreparation']['nativeInputs'][0]
+                if change == 'untrusted': click['event']['trusted'] = False
+                if change == 'different selector': click['selector'] = '#settings-button'
+                if change == 'different pid': click['driver']['process']['pid'] = 999
+                if change == 'not foreground': click['driver']['nativeInput']['foregroundVerified'] = False
+                if change == 'maximized': click['geometry']['maximized'] = True
+                if change == 'target mismatch': click['geometry']['hit']['x'] -= 1
+                if change == 'event mismatch': click['event']['y'] += 1
+                if change == 'outside work area': click['geometry']['display']['workArea']['width'] = 700
+                with self.assertRaises(ValueError): E.verify_predecessor_preparation(value, self.binding)
+
+    def test_one_preparation_event_never_replaces_the_four_updater_clicks(self):
+        for count in (0, 2):
+            with self.subTest(count=count):
+                value = copy.deepcopy(self.native)
+                row = value['predecessorPreparation']
+                row['nativeInputs'] *= count
+                with self.assertRaises(ValueError): E.verify_predecessor_preparation(value, self.binding)
+
+    def test_offer_capture_requires_exact_raw_bound_compositor_bytes(self):
+        for change in ('missing', 'different filename', 'wrong source', 'wrong hash', 'wrong dimensions'):
+            with self.subTest(change=change):
+                value = copy.deepcopy(self.native)
+                row = value['predecessorPreparation']
+                capture = row['captures'][0]
+                if change == 'missing': row['captures'] = []
+                if change == 'different filename': capture['filename'] = 'unrelated.png'
+                if change == 'wrong source': capture['source'] = 'generated image'
+                if change == 'wrong hash': capture['sha256'] = '0' * 64
+                if change == 'wrong dimensions': capture['width'] = 1008
+                with self.assertRaises(ValueError): E.verify_predecessor_preparation(value, self.binding)
+
+    def test_missing_preparation_cannot_silently_bypass_observation(self):
+        with self.assertRaisesRegex(ValueError, 'preparation observation missing'):
+            E.verify_predecessor_preparation({'oldProcess': self.native['oldProcess']}, self.binding)
 
 
 class UpgradeContracts(unittest.TestCase):
