@@ -6,7 +6,7 @@
 
 Ветка `mouse/ui60-port-retirement`, source `de5486b9afa7e59c8d35a9cadd55f95fb0021ad2`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source7: Android47373407172/1 build SUCCESS (27 tests, lint0); выполняется native AVD. Mac47373407260/1: renderer/readiness/build/signature SUCCESS, идёт Flash, далее native/upgrade. История исходных отказов — в задаче. Обновление и публичный60 выпуск ещё не подтверждены.
+Source7: Android47373407172/1 build SUCCESS (27 tests, lint0), native AVD выполняется. Mac47373407260/1 FAILURE: новый installed UI/Flash и59→60 replacement прошли; driver Update-button остановился до клика на unmaximize старого окна, исправляется. Выпуска60 пока нет.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
