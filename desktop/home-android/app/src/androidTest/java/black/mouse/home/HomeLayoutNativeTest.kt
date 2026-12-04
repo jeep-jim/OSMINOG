@@ -177,13 +177,18 @@ class HomeLayoutNativeTest {
     }
     private fun assertNoOrdinaryTileLookup(ordinaryWindowId: String) {
         val tag = "home_grid_window_$ordinaryWindowId"
-        // UiAutomator 2.3.0 uses the same ByMatcher/getWindowRoots search for
-        // findObject and hasObject. Keep its first result as the assertion input.
-        val matched = device.findObject(By.res(tag))
+        // Preserve the original hasObject result. UiObject2.create can turn a
+        // wrapper construction failure into null, so findObject is diagnostic only.
+        val found = device.hasObject(By.res(tag))
         val observation = JSONObject().put("schema", "mouse-home58-private-lookup/v1")
-            .put("fixture", true).put("singleQuery", true).put("cacheCleared", false)
-            .put("matched", matched != null).put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
-            .put("nodeLimit", 3).put("refreshAffectsAssertion", false)
+            .put("fixture", true).put("assertionQueryCount", 1).put("diagnosticQueryCount", 0).put("cacheCleared", false)
+            .put("initialHasObject", found).put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+            .put("nodeLimit", 3).put("diagnosticAffectsAssertion", false).put("refreshAffectsAssertion", false)
+        val matched = if (found) {
+            observation.put("diagnosticQueryCount", 1)
+            runCatching { device.findObject(By.res(tag)) }
+                .onFailure { observation.put("diagnosticQueryError", it.javaClass.simpleName) }.getOrNull()
+        } else null
         fun describe(node: AccessibilityNodeInfo): JSONObject {
             val nativeBounds = Rect().also(node::getBoundsInScreen)
             val row = JSONObject().put("nodeHash", node.hashCode()).put("windowId", node.windowId)
@@ -200,10 +205,12 @@ class HomeLayoutNativeTest {
             } finally { window?.recycle() }
             return row
         }
-        if (matched != null) {
+        if (found) {
+            observation.put("diagnosticWrapperPresent", matched != null)
             // Read only the pinned test library's cached node. Public UiObject2
-            // accessors refresh it before returning and would lose this sample.
-            runCatching {
+            // accessors refresh it first. This second query can differ from the
+            // assertion's original sample and must never replace its result.
+            if (matched != null) runCatching {
                 val field = UiObject2::class.java.getDeclaredField("mCachedNode").apply { isAccessible = true }
                 val cached = requireNotNull(field.get(matched) as? AccessibilityNodeInfo)
                 val copy = AccessibilityNodeInfo.obtain(cached)
@@ -223,7 +230,7 @@ class HomeLayoutNativeTest {
             }.onFailure { observation.put("rootReadError", it.javaClass.simpleName) }
         }
         runCatching { File(evidence, "home58-private-lookup.json").writeText(observation.toString(2)) }
-        try { assertNull("A normal page tile must not leak into the private grid", matched) }
+        try { assertFalse("A normal page tile must not leak into the private grid", found) }
         finally { matched?.recycle() }
     }
     private fun assertGridTargetsInsideViewport() {

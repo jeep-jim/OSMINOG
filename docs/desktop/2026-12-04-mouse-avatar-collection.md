@@ -302,3 +302,21 @@ true, но его найденный узел не был записан. Это
 strict fresh-tree gate и одно отсутствие по тому же UiAutomator selector, добавляя
 наблюдение найденного узла; retry/cache-clear/продуктового обхода нет. Успешный
 будущий run сам по себе не будет доказательством причинного исправления этого отказа.
+
+## Source5 отклонён независимым review до приёмки
+
+Commit `088cbb134ff358003a9efcb3a9c4bf7ce13024c3` запустил Mac47290804817,
+Android47290804713, TV47290804789 и cross47290804790. Сразу после push независимый
+review выявил ошибку в новой private-lookup диагностике: в pinned UiAutomator2.3.0
+`UiObject2.create()` может поймать RuntimeException и вернуть null после найденного
+ByMatcher узла. Поэтому findObject/assertNull не эквивалентны исходному hasObject:
+ошибка wrapper могла скрыть найденный normal tile. Ни возможный CI PASS Source5,
+ни его артефакты не принимаются для release; publisher pins остаются inactive.
+
+Следующая узкая правка возвращает первоначальный `device.hasObject` и сохраняет
+его неизменяемый boolean как единственный вход старого assertFalse. Только если
+он true, отдельно снимается поздняя diagnostic findObject/cached-node копия;
+null/ошибка wrapper, refresh и ошибка записи не могут превратить true в PASS.
+JSON различает assertion query и второе diagnostic observation. Strict refreshed
+private-tree assertion, selector, отсутствие retries/cache-clear и product-код
+сохранены. Обязательны независимый review этой ветви и новый полный source run.
