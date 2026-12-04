@@ -44,6 +44,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import black.mouse.home.R
+import black.mouse.home.MainActivity
 import black.mouse.tvlink.TvClient
 import black.mouse.tvlink.TvEndpoint
 import kotlinx.coroutines.CancellationException
@@ -503,14 +504,20 @@ class TvActivity : FragmentActivity() {
         }
     }
 
+    private fun openHome() {
+        startActivity(Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        finish()
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable private fun TvScreen() {
         val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val background = if (dark) listOf(Color(0xFF25272B), Color(0xFF292534)) else listOf(Color(0xFFF8ECEE), Color(0xFFD2DFEC))
         Scaffold(modifier = Modifier.semantics { testTagsAsResourceId = true }, containerColor = Color.Transparent, topBar = { TopAppBar(title = { Text(text("Телевизор", "Television")) }, navigationIcon = {
             IconButton(onClick = { finish() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, text("Назад", "Back")) }
-        }, actions = { TextButton(onClick = { finish() }, modifier = Modifier.testTag("tv_browser")) {
-            Icon(Icons.Outlined.OpenInBrowser, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text(text("Браузер", "Browser"))
+        }, actions = { TextButton(onClick = ::openHome, modifier = Modifier.testTag("tv_browser")) {
+            Icon(Icons.Outlined.Home, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text(text("Дом", "Home"))
         } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) }) { insets ->
             Column(Modifier.fillMaxSize().background(Brush.verticalGradient(background)).padding(insets).imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp).testTag("tv_port").semantics { testTagsAsResourceId = true }, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -518,9 +525,11 @@ class TvActivity : FragmentActivity() {
                 Text(text("Найди фильм в Mouse и открой его на ТВ. Телевизор воспроизводит сам — телефон остаётся пультом.", "Find a film in Mouse and open it on TV. The TV handles playback; your phone is the remote."), lineHeight = 22.sp)
                 if (message.isNotEmpty()) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .65f)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        val playback = stateLabel()
+                        val hasSeparateMessage = !connected || message != playback
                         if (busy || discovering) LinearProgressIndicator(Modifier.fillMaxWidth().padding(bottom = 10.dp))
-                        Text(message, modifier = Modifier.testTag("tv_status"), lineHeight = 21.sp)
-                        if (connected) Text(stateLabel(), Modifier.padding(top = 8.dp).testTag("tv_playback_state"), fontWeight = FontWeight.Medium)
+                        if (hasSeparateMessage) Text(message, modifier = Modifier.testTag("tv_status"), lineHeight = 21.sp)
+                        if (connected) Text(playback, Modifier.padding(top = if (hasSeparateMessage) 8.dp else 0.dp).testTag("tv_playback_state"), fontWeight = FontWeight.Medium)
                     }
                 }
                 if (connected && selectedDlna == null || bluetoothState == "connected") RemoteControls()
@@ -706,7 +715,7 @@ class TvActivity : FragmentActivity() {
             RemoteKey("down", Icons.Outlined.KeyboardArrowDown, text("Вниз", "Down"))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 RemoteKey("back", Icons.AutoMirrored.Outlined.ArrowBack, text("Назад на ТВ", "Back on TV"))
-                RemoteKey("home", Icons.Outlined.Home, text("Главная Mouse TV", "Mouse TV home"))
+                RemoteKey("home", Icons.Outlined.Home, if (controlViaBluetooth) text("Главный экран ТВ", "TV home screen") else text("Дом Mouse TV", "Mouse TV Home"))
             }
         }
     }

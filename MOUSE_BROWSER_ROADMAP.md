@@ -14,7 +14,7 @@
 
 ## Состояние
 
-Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source8f15366d: Mac47280830046 write/read, реальный Glass/вкладки/стык цветов PASS; двусторонние кадры PASS, fullscreen-icon FAIL. Подписка на native state исправлена,17/17 проверок PASS; нужен native прогон. Android47280830073 FAIL40/41: видимый popup иногда без дерева доступности, причина не доказана; сессии/фокус совпадают с58. TV47280830066 SUCCESS8/8; cross47280830143 FAIL до сценария на чтении installed APK, причина неизвестна; добавлена диагностика ошибки. Нужен новый общий прогон. ID-сервер e23ee615/run47260681269 SUCCESS, внешний probe PASS. Pins неактивны; история/bytes — в задаче/Git.
+Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source2e03776: TV47284494055 SUCCESS8/8; cross47284494120 SUCCESS, secure PIN-lock/видео/пульт. Mac47284494117/2: Glass/вкладки/стык/кадры/fullscreen-вход PASS; ранняя проверка значка выхода FAIL. Проверка теперь ждёт native leave в прежнем сроке,23/23 локально PASS. Android47284494127 FAIL39/41: Дом6/restart PASS; уточняются queued-decode fixture и цвет кадра Порта. Причина прежнего popup неизвестна. Исправлены остатки «Браузер» и возврат ТВ в существующий Дом. Нужен новый общий прогон. ID-сервер e23ee615 развёрнут, свежий probe PASS. Pins неактивны; история/bytes — в задаче/Git.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 

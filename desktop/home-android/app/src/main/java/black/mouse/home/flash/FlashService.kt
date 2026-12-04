@@ -139,7 +139,7 @@ open class FlashService : Service() {
         val builder = Notification.Builder(this, channel)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
             .setContentTitle(if (sharing) "Порт · показ Дома" else "Флэш · передача файлов")
-            .setContentText(if (sharing) "Сеанс показа активен · можно остановить здесь" else "Можно пользоваться браузером или выключить экран")
+            .setContentText(if (sharing) "Сеанс показа активен · можно остановить здесь" else "Можно пользоваться Домом или выключить экран")
             .setContentIntent(content)
             .setOnlyAlertOnce(true)
             .setOngoing(true)

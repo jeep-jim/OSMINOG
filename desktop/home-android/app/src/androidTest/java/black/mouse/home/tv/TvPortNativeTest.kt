@@ -168,6 +168,19 @@ class TvPortNativeTest {
             ready
         }
         val currentProfile = requireNotNull(context.getSharedPreferences("mouse-home-preferences", 0).getString("profile", null))
+        lateinit var homeOwner: MainActivity
+        lateinit var originalRooms: List<String>
+        lateinit var originalWindows: List<String>
+        lateinit var originalRoom: String
+        lateinit var originalWindow: String
+        instrumentation.runOnMainSync {
+            homeOwner = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().single()
+            originalRooms = homeOwner.home.rooms.map { it.id }
+            originalWindows = homeOwner.home.windows.map { it.id }
+            originalRoom = homeOwner.home.activeRoomId
+            originalWindow = homeOwner.home.activeWindowId
+        }
         context.startActivity(Intent(context, PortEntryActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("profileKey", currentProfile))
         val tvChoice = requireNotNull(device.wait(Until.findObject(By.res(context.packageName, "port_television")), 15000))
         assertNotNull(device.findObject(By.res(context.packageName, "port_home_share")))
@@ -179,6 +192,42 @@ class TvPortNativeTest {
         assertFalse(device.hasObject(By.textContains("Mouse Port")))
         capture("home59-tv-retired-phone", JSONObject().put("oldPhoneServicesAbsent", true).put("oldPhonePermissionsAbsent", true)
             .put("tvEntryVisible", true).put("newIsolatedHomePort", true).put("portComponentsNonExported", true))
+        device.pressBack()
+        val returnedChoice = requireNotNull(device.wait(Until.findObject(By.res(context.packageName, "port_television")), 15000))
+        assertNotNull(device.findObject(By.res(context.packageName, "port_home_share")))
+        returnedChoice.click()
+        assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 15000))
+        val homeButton = action("tv_browser")
+        assertTrue("The local return action is named Home",
+            homeButton.findObject(By.text("Дом")) != null || homeButton.findObject(By.text("Home")) != null)
+        homeButton.click()
+        eventually("Home returns to the existing owner, bypassing the Port chooser") {
+            var restored = false
+            instrumentation.runOnMainSync {
+                val ownerResumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .any { it === homeOwner }
+                val childrenClosed = listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED).all { stage ->
+                    ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage)
+                        .none { it is TvActivity || it is PortEntryActivity }
+                }
+                restored = ownerResumed && childrenClosed
+            }
+            restored
+        }
+        instrumentation.runOnMainSync {
+            assertEquals(currentProfile, homeOwner.home.profileKey)
+            assertEquals(originalRooms, homeOwner.home.rooms.map { it.id })
+            assertEquals(originalWindows, homeOwner.home.windows.map { it.id })
+            assertEquals(originalRoom, homeOwner.home.activeRoomId)
+            assertEquals(originalWindow, homeOwner.home.activeWindowId)
+            for (stage in listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)) {
+                assertTrue("The Home action clears the intermediate TV and Port chooser activities",
+                    ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage)
+                        .none { it is TvActivity || it is PortEntryActivity })
+            }
+        }
+        capture("home59-tv-home-return", JSONObject().put("backReturnsToPortChooser", true)
+            .put("homeReturnsToExistingOwner", true).put("roomAndWindowSelectionPreserved", true))
     }
 
     @Test fun realPhoneUiPairsSendsLinkAndDpadThenReconnectsAfterScreenOff() {

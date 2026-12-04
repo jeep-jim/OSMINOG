@@ -235,6 +235,68 @@ class FlashNativeInteropTest {
         val rgb = image.getJSONArray("rgb")
         return (0..2).all { kotlin.math.abs(rgb.getInt(it) - expected[it]) <= 12 }
     }
+    private fun portPixelState(value: JSONObject): JSONObject {
+        // Copy only bounded fixture observations. Never persist invitations,
+        // SAS, account identities, SDP, candidate addresses or image payloads.
+        val result = JSONObject()
+        for (key in listOf("running", "stunOnly")) if (value.opt(key) is Boolean) result.put(key, value.getBoolean(key))
+        for (key in listOf("sent", "received", "maxFrame", "maxBuffer", "openChannels")) {
+            val number = value.opt(key)
+            if ((number is Int || number is Long) && (number as Number).toLong() in 0L..9007199254740991L) result.put(key, number)
+        }
+        val home = value.optJSONObject("home") ?: JSONObject()
+        val safeHome = JSONObject()
+        for (key in listOf("session", "acceptReady", "startReady", "localSharing"))
+            if (home.opt(key) is Boolean) safeHome.put(key, home.getBoolean(key))
+        for (side in listOf("local", "peer")) {
+            val image = home.optJSONObject(side) ?: JSONObject()
+            val safeImage = JSONObject().put("present", image.optBoolean("present"))
+            for (key in listOf("width", "height")) if (image.optInt(key) in 1..1920) safeImage.put(key, image.getInt(key))
+            val rgb = image.optJSONArray("rgb")
+            if (rgb != null && rgb.length() == 3 && (0..2).all { rgb.optInt(it, -1) in 0..255 })
+                safeImage.put("rgb", JSONArray((0..2).map(rgb::getInt)))
+            safeHome.put(side, safeImage)
+        }
+        result.put("home", safeHome)
+        val direct = value.optJSONArray("direct") ?: JSONArray()
+        val safeDirect = JSONArray()
+        for (index in 0 until minOf(direct.length(), 8)) {
+            val pair = direct.optJSONObject(index) ?: continue
+            val item = JSONObject()
+            for (key in listOf("local", "remote"))
+                if (pair.optString(key) in setOf("host", "srflx", "prflx", "relay")) item.put(key, pair.getString(key))
+            safeDirect.put(item)
+        }
+        return result.put("direct", safeDirect)
+    }
+    private fun portCanvasObservation(): JSONObject = evaluate("""(()=>{
+        const allowed=(value,values)=>values.includes(value)?value:'unknown',sample=side=>{
+            const canvas=document.getElementById('home-'+side+'-canvas'),label=document.getElementById('home-'+side+'-empty');
+            if(!canvas||!label)return {available:false};
+            const rect=canvas.getBoundingClientRect(),style=getComputedStyle(canvas);
+            const reasons={'Собеседник приостановил показ':'remote-paused','Снимок временно недоступен':'decode-unavailable',
+                'Показ завершён':'ended','Собеседник пока не показывает Дом':'not-sharing','Ты пока не показываешь Дом':'not-sharing',
+                'Собеседник пока не показывает комнату':'not-sharing','Ты пока не показываешь комнату':'not-sharing',
+                'The other person is not sharing a room yet':'not-sharing','You are not sharing a room yet':'not-sharing',
+                'Твой показ остановлен':'local-stopped','Вернись к текущему столу':'return-home','Вернись в текущую комнату':'return-home',
+                'Return to the current room':'return-home','Открой сайт в своём Доме':'return-home',
+                'Показ на паузе: вернись к столу':'local-paused','Показ на паузе: вернись в комнату':'local-paused',
+                'Sharing paused: return to the room':'local-paused','Показ на паузе: открой сайт в Доме':'local-paused'};
+            return {available:true,hidden:canvas.hidden,width:canvas.width,height:canvas.height,
+                bounds:[rect.x,rect.y,rect.width,rect.height].map(x=>Number.isFinite(x)?Math.round(x):null),
+                display:allowed(style.display,['none','block','inline','inline-block','flex']),
+                visibility:allowed(style.visibility,['visible','hidden','collapse']),
+                emptyHidden:label.hidden,emptyReason:reasons[label.textContent]||'unknown'};
+        };return {observedAtMs:Math.round(performance.now()),visible:document.visibilityState==='visible',focused:document.hasFocus(),
+            selection:allowed(document.documentElement.dataset.portSelection,['local','peer','both']),
+            connected:document.documentElement.dataset.portConnected==='true',errorVisible:!document.getElementById('error').hidden,
+            rtc:{peers:__home54.pcs.slice(-4).map(pc=>({connection:allowed(pc.connectionState,['new','connecting','connected','disconnected','failed','closed']),
+                    ice:allowed(pc.iceConnectionState,['new','checking','connected','completed','disconnected','failed','closed']),
+                    signaling:allowed(pc.signalingState,['stable','have-local-offer','have-remote-offer','have-local-pranswer','have-remote-pranswer','closed'])})),
+                channels:__home54.channels.slice(-4).map(channel=>({state:allowed(channel.readyState,['connecting','open','closing','closed']),
+                    bufferedBytes:Number.isSafeInteger(channel.bufferedAmount)&&channel.bufferedAmount>=0?channel.bufferedAmount:null}))},
+            local:sample('local'),peer:sample('peer')};
+        })()""")
     private fun viewerObservation(phase: String): JSONObject = onMain {
         val decor = activity.window.decorView
         val insets = androidx.core.view.ViewCompat.getRootWindowInsets(decor)
@@ -392,13 +454,37 @@ class FlashNativeInteropTest {
             device.takeScreenshot(File(evidence, "home59-port-viewer-transition-failed.png"))
             throw failure
         }
-        assertFalse(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
-        evaluate("(()=>{document.querySelector('[data-port-select=local]').click();return {ok:true};})()")
-        assertEquals("local", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
-        assertFalse(onMain { HomeShareProvider.sharing }); assertEquals(0L, state().getLong("sent"))
-        evaluate("(()=>{document.querySelector('[data-port-select=peer]').click();return {ok:true};})()")
-        assertEquals("peer", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
-        assertTrue(homeColor(state(), "peer", intArrayOf(183, 28, 28)))
+        val pixelObservations = JSONArray()
+        fun observePixels(phase: String, observed: JSONObject, includeDesktop: Boolean = false) {
+            check(pixelObservations.length() < 8)
+            val entry = viewerObservation(phase).put("android", portPixelState(observed))
+                .put("renderer", runCatching { portCanvasObservation() }.getOrElse { JSONObject().put("available", false) })
+            if (includeDesktop) entry.put("desktop", runCatching { portPixelState(desktop("state")) }.getOrElse { JSONObject().put("available", false) })
+            pixelObservations.put(entry)
+            File(evidence, "home59-port-viewer-pixels.json").writeText(JSONObject().put("fixture", true)
+                .put("expectedPeerRgb", JSONArray(listOf(183, 28, 28))).put("rgbTolerance", 12)
+                .put("observations", pixelObservations).toString(2))
+        }
+        var assertedPeerState: JSONObject? = null
+        try {
+            assertFalse(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
+            observePixels("before-local-selection", state())
+            evaluate("(()=>{document.querySelector('[data-port-select=local]').click();return {ok:true};})()")
+            assertEquals("local", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
+            assertFalse(onMain { HomeShareProvider.sharing }); assertEquals(0L, state().getLong("sent"))
+            observePixels("local-selected", state())
+            evaluate("(()=>{document.querySelector('[data-port-select=peer]').click();return {ok:true};})()")
+            assertEquals("peer", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
+            val selectedPeer = state()
+            assertedPeerState = selectedPeer
+            // Diagnose exactly the sample used by the unchanged immediate pixel
+            // assertion. Observation does not retry or wait for a later frame.
+            observePixels("peer-selected", selectedPeer)
+            assertTrue(homeColor(selectedPeer, "peer", intArrayOf(183, 28, 28)))
+        } catch (failure: Throwable) {
+            runCatching { observePixels("pixel-assertion-failed", assertedPeerState ?: state(), includeDesktop = true) }
+            throw failure
+        }
         capture("home59-port-viewer", JSONObject().put("fixture", true).put("nativeFullscreenAndBack", true)
             .put("viewerSwitchDoesNotGrantCapture", true).put("realPeerPixels", true))
 
