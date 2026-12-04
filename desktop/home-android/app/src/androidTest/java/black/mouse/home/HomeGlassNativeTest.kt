@@ -14,6 +14,8 @@ import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inspector.WindowInspector
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -66,6 +68,7 @@ class HomeGlassNativeTest {
     private var diagnosticDumpRemaining = 1024 * 1024
     private val searchSelections = JSONArray()
     private val contrastSettleAttempts = JSONArray()
+    private var passwordObservation: JSONObject? = null
     private fun <T> onMain(block: () -> T): T {
         val value = AtomicReference<T>(); instrumentation.runOnMainSync { value.set(block()) }; return value.get()
     }
@@ -260,11 +263,14 @@ class HomeGlassNativeTest {
             input.text = dummy
             assertNotNull(device.findObject(By.desc("Show password")))
             click("account_password_toggle")
-            assertTrue(device.wait(Until.hasObject(By.text(dummy)), 5000))
+            assertTrue("The same account field must reveal its synthetic input and expose the matching eye state",
+                awaitPasswordState(requireNotNull(fixtureProfile), dummy, revealed = true, timeout = 5000))
             assertNotNull(device.findObject(By.desc("Hide password")))
             device.pressHome(); device.waitForIdle(500)
             context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
-            assertTrue("A backgrounded password must be masked again", device.wait(Until.hasObject(By.desc("Show password")), 15000))
+            assertTrue("A backgrounded password must be masked again",
+                awaitPasswordState(requireNotNull(fixtureProfile), dummy, revealed = false, timeout = 15000))
+            assertNotNull(device.findObject(By.desc("Show password")))
             onMain { assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0) }
             facts.put("passwordEyeVerified", true).put("passwordMaskedOnBackground", true).put("passwordWindowSecure", true)
             val dialogFlags = onMain {
@@ -301,6 +307,105 @@ class HomeGlassNativeTest {
             }
             assertEquals(originalWindows, onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } })
         }
+    }
+
+    /** A text-only accessibility match is not a completed password-eye state.
+     * Read only booleans/counts from this test's secured guest account dialog;
+     * the synthetic text is compared in memory and never retained in evidence.
+     */
+    private fun accountFixtureIsCurrent(profile: String): Boolean = onMain {
+        if (phase != "account-password" || activity.home.profileKey != profile || activity.home.privateMode ||
+            activity.account.state.value.phase != "guest" || !activity.accountReady || activity.startupLocked ||
+            activity.isFinishing || activity.isDestroyed ||
+            activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0) return@onMain false
+        if (Build.VERSION.SDK_INT < 29) return@onMain false
+        val dialog = WindowInspector.getGlobalWindowViews().singleOrNull {
+            it !== activity.window.decorView && it.isShown && it.hasWindowFocus()
+        } ?: return@onMain false
+        val flags = (dialog.layoutParams as? WindowManager.LayoutParams)?.flags ?: return@onMain false
+        flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+    }
+
+    @Suppress("DEPRECATION") // Recycle platform accessibility handles on supported pre-33 devices.
+    private fun observePasswordState(profile: String, dummy: String, deadline: Long): JSONObject {
+        val proof = JSONObject().put("ownershipVerified", false).put("observedAtElapsedRealtime", SystemClock.elapsedRealtime())
+        if (!accountFixtureIsCurrent(profile)) return proof
+        val windows = instrumentation.uiAutomation.windows
+        val queue = ArrayDeque<Triple<AccessibilityNodeInfo, Boolean, Boolean>>()
+        var complete = true
+        var visited = 0
+        var fields = 0
+        var editors = 0
+        var toggles = 0
+        try {
+            val focused = windows.filter { it.isFocused && it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+            proof.put("focusedApplicationWindows", focused.size)
+            if (focused.size != 1) return proof
+            val root = focused.single().root ?: return proof
+            if (root.packageName?.toString() != context.packageName) { root.recycle(); return proof }
+            queue.add(Triple(root, false, false))
+            while (queue.isNotEmpty() && visited < 256 && SystemClock.elapsedRealtime() < deadline) {
+                val (node, parentField, parentToggle) = queue.removeFirst()
+                try {
+                    visited++
+                    if (node.packageName?.toString() != context.packageName) continue
+                    val tag = node.viewIdResourceName
+                    if ((tag == "account_password" || tag == "account_password_toggle") && !node.refresh()) { complete = false; break }
+                    val inField = parentField || tag == "account_password"
+                    val inToggle = parentToggle || tag == "account_password_toggle"
+                    if (tag == "account_password") fields++
+                    if (tag == "account_password_toggle") {
+                        toggles++
+                        proof.put("toggleVisible", node.isVisibleToUser).put("toggleEnabled", node.isEnabled)
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            proof.put("visibleState", node.stateDescription?.toString() == "Password visible")
+                                .put("hiddenState", node.stateDescription?.toString() == "Password hidden")
+                        }
+                    }
+                    if (inField && node.className?.toString() == "android.widget.EditText") {
+                        editors++
+                        proof.put("editorVisible", node.isVisibleToUser).put("editorEnabled", node.isEnabled)
+                            .put("editorIsPassword", node.isPassword).put("syntheticInputMatches", node.text?.toString() == dummy)
+                    }
+                    if (inToggle) {
+                        if (node.contentDescription?.toString() == "Hide password") proof.put("hideLabel", true)
+                        if (node.contentDescription?.toString() == "Show password") proof.put("showLabel", true)
+                    }
+                    if (node.childCount > 256 - visited - queue.size) { complete = false; break }
+                    for (index in 0 until node.childCount) node.getChild(index)?.let { queue.add(Triple(it, inField, inToggle)) }
+                } finally { node.recycle() }
+            }
+            if (queue.isNotEmpty() || SystemClock.elapsedRealtime() >= deadline) complete = false
+        } finally {
+            while (queue.isNotEmpty()) queue.removeFirst().first.recycle()
+            windows.forEach { it.recycle() }
+        }
+        return proof.put("ownershipVerified", accountFixtureIsCurrent(profile)).put("complete", complete)
+            .put("nodesVisited", visited).put("fieldCount", fields).put("editorCount", editors).put("toggleCount", toggles)
+    }
+
+    private fun passwordStateMatches(proof: JSONObject, revealed: Boolean): Boolean {
+        if (!proof.optBoolean("ownershipVerified") || !proof.optBoolean("complete") ||
+            proof.optInt("focusedApplicationWindows") != 1 || proof.optInt("fieldCount") != 1 ||
+            proof.optInt("editorCount") != 1 || proof.optInt("toggleCount") != 1 ||
+            !proof.optBoolean("editorVisible") || !proof.optBoolean("editorEnabled") ||
+            !proof.optBoolean("toggleVisible") || !proof.optBoolean("toggleEnabled") || !proof.has("editorIsPassword")) return false
+        return if (revealed) !proof.getBoolean("editorIsPassword") && proof.optBoolean("syntheticInputMatches") &&
+            proof.optBoolean("hideLabel") && !proof.optBoolean("showLabel") && proof.optBoolean("visibleState") && !proof.optBoolean("hiddenState")
+        else proof.getBoolean("editorIsPassword") &&
+            proof.optBoolean("showLabel") && !proof.optBoolean("hideLabel") && proof.optBoolean("hiddenState") && !proof.optBoolean("visibleState")
+    }
+
+    private fun awaitPasswordState(profile: String, dummy: String, revealed: Boolean, timeout: Long): Boolean {
+        val deadline = SystemClock.elapsedRealtime() + timeout
+        while (SystemClock.elapsedRealtime() < deadline) {
+            val proof = observePasswordState(profile, dummy, minOf(deadline, SystemClock.elapsedRealtime() + 1000))
+                .put("expectedRevealed", revealed)
+            passwordObservation = proof
+            if (passwordStateMatches(proof, revealed) && SystemClock.elapsedRealtime() < deadline) return true
+            SystemClock.sleep(100)
+        }
+        return false
     }
 
     private fun awaitPageBarContrast(before: Long, darkIcons: Boolean? = null) {
@@ -903,6 +1008,7 @@ class HomeGlassNativeTest {
             diagnostic.put("addressFocused", it.isFocused).put("addressBounds", bounds(it.visibleBounds))
         } }
         diagnostic.put("contrastSettleAttempts", contrastSettleAttempts)
+        passwordObservation?.let { diagnostic.put("passwordObservation", it) }
         facts.put("failureDiagnostics", diagnostic)
         val mayCapture = runCatching { onMain {
             (phase.startsWith("http-") || phase.startsWith("https-")) && fixtureProfile != null &&
