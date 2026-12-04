@@ -1,26 +1,24 @@
 <resources>
-    <style name="HomeTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="HomeThemeBase" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:enforceNavigationBarContrast">false</item>
-        <item name="android:enforceStatusBarContrast">false</item>
         <item name="android:colorAccent">#595475</item>
         <item name="android:windowBackground">#F5F5F7</item>
     </style>
-    <style name="HomeThemeDark" parent="android:style/Theme.Material.NoActionBar">
+    <style name="HomeTheme" parent="HomeThemeBase" />
+    <style name="HomeThemeDarkBase" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:enforceNavigationBarContrast">false</item>
-        <item name="android:enforceStatusBarContrast">false</item>
         <item name="android:colorAccent">#D0C9EB</item>
         <item name="android:windowBackground">#111217</item>
     </style>
+    <style name="HomeThemeDark" parent="HomeThemeDarkBase" />
 </resources>

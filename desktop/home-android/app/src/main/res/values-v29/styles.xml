@@ -1,0 +1,10 @@
+<resources>
+    <style name="HomeTheme" parent="HomeThemeBase">
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+    </style>
+    <style name="HomeThemeDark" parent="HomeThemeDarkBase">
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+    </style>
+</resources>
