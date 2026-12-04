@@ -186,12 +186,12 @@ static bool nativeInputProbeAllowed(){
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-647-welcome-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-656-flash-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-658-flash-smoke"]||
-   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||
-   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"]||
-   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-smoke"]||
-   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-read"]||
-   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||
-   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-connections-smoke"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-connections-read"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-smoke"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-read"])||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-631-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-633-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-634-smoke"]||
@@ -218,8 +218,8 @@ static bool nativePresentationProbeAllowed(){
  const char* ci=std::getenv("CI"),*profile=std::getenv("MOUSE_TEST_PROFILE");
  return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
-   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||
-   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]);
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-smoke"])||
+   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-read"]));
 }
 static void presentationViews(napi_env e,NSView* view,napi_value list,uint32_t& count,int depth,int parent){
  if(!view||depth>6||count>=64)return;
@@ -251,7 +251,7 @@ static void materialViews(napi_env e,NSView* view,napi_value list,uint32_t& coun
 // other windows, permission request or UI mutation is involved.
 static napi_value testMaterial(napi_env e,napi_callback_info info){
  if(!nativeInputProbeAllowed()||!NSThread.isMainThread||
-    !([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"])){napi_throw_error(e,nullptr,"Material probe is installed Mac59 CI-only on the main thread");return nullptr;}
+    !(([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"])||([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"]))){napi_throw_error(e,nullptr,"Material probe is installed Mac59 CI-only on the main thread");return nullptr;}
  napi_value result,views;napi_create_object(e,&result);napi_create_array(e,&views);uint32_t count=0;unsigned visited=0;bool truncated=false;
  boolean(e,result,"attached",mouseWindow!=nil);boolean(e,result,"reducedTransparency",NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency);boolean(e,result,"captureAlreadyAllowed",CGPreflightScreenCaptureAccess());
  number(e,result,"pid",NSProcessInfo.processInfo.processIdentifier);number(e,result,"windowNumber",mouseWindow.windowNumber);

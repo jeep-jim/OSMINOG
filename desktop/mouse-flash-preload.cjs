@@ -6,7 +6,6 @@ if (process.platform === 'darwin') actions.add('open-received-folder');
 if (process.platform === 'darwin') actions.add('open-surface');
 for (const action of ['account-devices', 'account-send', 'account-presence', 'account-incoming', 'account-verify']) actions.add(action);
 if (process.platform === 'darwin') for (const action of ['account-request-create','account-requests','account-request-decision','account-request-cancel','account-request-bind','account-policy']) actions.add(action);
-if (process.platform !== 'darwin') for (const action of ['home-share-ready','home-share-start','home-share-frame','home-share-stop','home-share-end']) actions.add(action);
 if (process.isMainFrame) contextBridge.exposeInMainWorld('MouseFlashNative', Object.freeze({
   ...(process.platform === 'darwin' ? {onPause(callback) {
     if (typeof callback !== 'function' || !/^mouse:flash-native:[a-f0-9]{32}$/.test(channel || '')) throw Error('Invalid Flash pause listener');

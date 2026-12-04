@@ -3,12 +3,12 @@
 (function(root){
  'use strict';
  function create({document:doc,config,call,run,state,prepare,join,bind,stop,selectFiles,onError,onPendingChange}){
-  const $=id=>doc.getElementById(id),enabled=config.connectionRequests?.version===1,port=config.surface==='port';
+  const $=id=>doc.getElementById(id),enabled=config.connectionRequests?.version===1;
   const area=$('id-connection'),incoming=$('id-incoming-list'),outgoing=$('id-request-status'),recent=$('id-recent-list');
   if(!area||!enabled)return null;
   let stopped=false,timer=null,polling=false,pending=null,reachable=null,policy={codeOnlyUntil:0,declinedTargetCount:0},chosen=null,epoch=0;
   const handled=new Set(),requests=new Map();
-  const now=()=>Date.now(),targetPurpose=port?'screen':'files';
+  const now=()=>Date.now(),targetPurpose='files';
   const current=ticket=>!stopped&&ticket===epoch,guard=ticket=>({isCurrent:()=>current(ticket)});
   area.hidden=false;$('id-account-required').hidden=!!config.account;$('id-controls').hidden=!config.account;
   $('id-own-number').value=config.account?String(config.account.accountId):'';
@@ -42,14 +42,14 @@
   function line(parent,text,tag='span'){const node=doc.createElement(tag);node.textContent=text;parent.append(node);return node;}
   function peerLabel(parent,peer){const text=doc.createElement('span');text.className='id-peer-label';line(text,peer.name,'strong');line(text,'Mouse ID '+peer.accountId,'small');parent.append(text);}
   function message(text){outgoing.textContent=text;outgoing.hidden=!text;}
-  function intent(){return port||state().mode==='send'?'send':'receive';}
+  function intent(){return state().mode==='send'?'send':'receive';}
   async function send(peer){
    if(pending||state().running)throw Error('Завершите текущее соединение перед новым запросом.');
    if(policyView())throw Error($('id-policy').textContent);
    chosen=peer;const direction=intent(),ticket=begin(),lifecycle=guard(ticket);let prepared=false;
    try{
-    let invite;if(port||direction==='send'){
-     if(!port&&!state().hasSource){await selectFiles(lifecycle);if(!current(ticket))return;}
+    let invite;if(direction==='send'){
+     if(!state().hasSource){await selectFiles(lifecycle);if(!current(ticket))return;}
      invite=await prepare(peer,targetPurpose,null,lifecycle);prepared=true;if(!current(ticket))return;
     }
     const result=await call('account-request-create',{accountId:peer.accountId,deviceId:peer.deviceId,purpose:targetPurpose,intent:direction,...(invite?{invite}:{})});
@@ -64,8 +64,8 @@
    if(!/^[1-9][0-9]{0,15}$/.test(String(id))||!Number.isSafeInteger(Number(id)))throw Error('Введите Mouse ID собеседника.');
    $('id-devices').replaceChildren();message('Ищем доступные устройства…');
    const result=await call('account-devices',{accountId:Number(id)});if(!current(ticket))return;
-   const devices=(result.devices||[]).filter(p=>!Array.isArray(p.capabilities)||p.capabilities.includes(targetPurpose==='screen'?'screen':'files'));
-   if(!devices.length){message('Устройство сейчас недоступно. Откройте '+(port?'Порт':'Флэш')+' на другом устройстве и повторите.');return;}
+   const devices=(result.devices||[]).filter(p=>!Array.isArray(p.capabilities)||p.capabilities.includes('files'));
+   if(!devices.length){message('Устройство сейчас недоступно. Откройте Флэш на другом устройстве и повторите.');return;}
    const same=devices.find(peer=>peer.deviceId===deviceId);
    if(same||devices.length===1){await send(same||devices[0]);return;}
    message('Выберите устройство');
@@ -78,7 +78,7 @@
   }
   async function accept(item){
    if(stopped)return;
-   if(item.purpose!==targetPurpose){await call('open-surface',{surface:item.purpose==='screen'?'port':'files'});return;}
+   if(item.purpose!==targetPurpose)throw Error('Доступна только передача файлов.');
    if(state().running||pending)throw Error('Сначала завершите текущее соединение.');
    chosen=item.peer;const ticket=begin(),lifecycle=guard(ticket);let prepared=false;
    try{
@@ -99,8 +99,8 @@
    for(const item of requests.values()){
     if(handled.has(item.requestId)||item.expiresAt<=now())continue;
     const li=doc.createElement('li'),buttons=doc.createElement('div'),acceptButton=doc.createElement('button'),decline=doc.createElement('button');
-    peerLabel(li,item.peer);line(li,item.purpose==='screen'?'Хочет подключиться к показу Дома':item.intent==='receive'?'Просит отправить файлы':'Хочет отправить файлы','p');
-    acceptButton.type=decline.type='button';acceptButton.className='primary';decline.className='secondary';acceptButton.textContent=item.purpose!==targetPurpose?(item.purpose==='screen'?'Открыть Порт':'Открыть Флэш'):item.intent==='receive'&&item.purpose==='files'?'Выбрать файлы и принять':'Принять';decline.textContent='Отклонить';buttons.className='id-request-actions';
+    peerLabel(li,item.peer);line(li,item.intent==='receive'?'Просит отправить файлы':'Хочет отправить файлы','p');
+    acceptButton.type=decline.type='button';acceptButton.className='primary';decline.className='secondary';acceptButton.textContent=item.intent==='receive'?'Выбрать файлы и принять':'Принять';decline.textContent='Отклонить';buttons.className='id-request-actions';
     acceptButton.addEventListener('click',()=>run(()=>accept(item)));decline.addEventListener('click',()=>run(async()=>{const result=await call('account-request-decision',{requestId:item.requestId,decision:'decline'});policyView(result.policy);handled.add(item.requestId);requests.delete(item.requestId);drawIncoming();}));buttons.append(acceptButton,decline);li.append(buttons);incoming.append(li);
    }
    $('id-incoming').hidden=incoming.children.length===0;controls();
@@ -109,7 +109,7 @@
    if(stopped||polling||!config.account)return;polling=true;
    try{
     await call('account-presence');const result=await call('account-requests');if(stopped)return;reachable=true;policyView(result.policy);
-    requests.clear();for(const item of (result.incoming||[]).slice(0,20))requests.set(item.requestId,item);drawIncoming();
+    requests.clear();for(const item of (result.incoming||[]).filter(item=>item.purpose==='files').slice(0,20))requests.set(item.requestId,item);drawIncoming();
     if(pending&&!state().busy){
      const prior=pending,ticket=epoch,row=(result.outgoing||[]).find(item=>item.requestId===prior.requestId);
      const terminal=row&&row.status!=='pending'?row:!row&&prior.expiresAt<=now()?{status:'expired'}:null;

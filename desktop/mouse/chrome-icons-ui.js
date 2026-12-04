@@ -2,8 +2,8 @@
 (() => {
  if(globalThis.MouseNative?.platform!=='darwin')return;
  const icons=globalThis.MouseChromeIcons,doc=document;
- const actions={back:'back',forward:'forward',reload:'reload','ai-back':'back','ai-forward':'forward','ai-reload':'reload','ai-preview-back':'back','ai-preview-forward':'forward','ai-preview-reload':'reload',history:'history',bookmarks:'bookmark',bookmark:'bookmark',downloads:'download',flash:'flash',port:'port',screenshot:'capture',settings:'settings',theme:'theme','new-tab':'add','split-x':'splitX','split-y':'splitY','new-desktop':'addWindow',desktops:'windows','open-document':'folder'};
- const ids={'new-tab':'add','emoji-button':'emoji','global-zoom-button':'text','temperature-button':'temperature','input-language-more':'down','settings-profile-flash':'flash','settings-profile-port':'port','mouse-account-flash':'flash','desk-history-button':'history','desk-history-back':'back','desk-history-forward':'forward','desks-close':'close','desk-add':'add','library-close':'close','library-list':'menu','library-grid':'grid','mouse-extensions-button':'extensions','update-minimize':'minimize','update-close':'close'};
+ const actions={back:'back',forward:'forward',reload:'reload','ai-back':'back','ai-forward':'forward','ai-reload':'reload','ai-preview-back':'back','ai-preview-forward':'forward','ai-preview-reload':'reload',history:'history',bookmarks:'bookmark',bookmark:'bookmark',downloads:'download',flash:'flash',screenshot:'capture',settings:'settings',theme:'theme','new-tab':'add','split-x':'splitX','split-y':'splitY','new-desktop':'addWindow',desktops:'windows','open-document':'folder'};
+ const ids={'new-tab':'add','emoji-button':'emoji','global-zoom-button':'text','temperature-button':'temperature','input-language-more':'down','settings-profile-flash':'flash','mouse-account-flash':'flash','desk-history-button':'history','desk-history-back':'back','desk-history-forward':'forward','desks-close':'close','desk-add':'add','library-close':'close','library-list':'menu','library-grid':'grid','mouse-extensions-button':'extensions','update-minimize':'minimize','update-close':'close'};
  const settings={overview:'windows',surfaces:'theme',appearance:'theme',workspace:'windows',privacy:'shield',key:'key',capture:'capture',downloads:'download',documents:'document',about:'info',imports:'download',settings:'settings',search:'search',chevron:'forward',close:'close',check:'check',update:'download'};
  const rules=[['[data-pane-action=back]','back'],['[data-pane-action=forward]','forward'],['[data-pane-action=reload]','reload'],['.pane-address-copy','copy'],['.pane-address-menu','more'],['.tab-close','close'],['#flash-sidebar-close','close'],['#return-to-grid','grid'],['.mouse-quick-close','close'],['.settings-close','close'],['.desk-preview-close','close'],['.desk-history-heading button','close']];
  function replace(svg,name){
@@ -18,6 +18,9 @@
    if(button.id==='global-zoom-button'||/^[+×✕✖›‹←→↻↺⚡◷⌕☆↓]$/.test(button.textContent.trim()))button.textContent='';
    button.prepend(svg);
   }else replace(svg,name);
+  if(button.id==='global-zoom-button'&&!button.querySelector('.mouse-text-plus')){
+   const plus=doc.createElement('span');plus.className='mouse-text-plus';plus.setAttribute('aria-hidden','true');plus.innerHTML=icons.svg('add');button.append(plus);
+  }
   if(name==='reload')svg.classList.add('mouse-reload-glyph');
  }
  function apply(){

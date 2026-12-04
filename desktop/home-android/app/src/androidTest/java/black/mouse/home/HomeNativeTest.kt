@@ -353,7 +353,7 @@ class HomeNativeTest {
         press("home_forward")
         waitText("Mouse fixture second page")
         val before = fixture.count("/two")
-        press("home_reload")
+        press("menu_reload")
         eventually("Reload must perform an actual document request") { fixture.count("/two") > before }
         screenshot("02-real-web-page")
         address(fixture.url("/popup"))

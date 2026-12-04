@@ -12,7 +12,7 @@ class ConnectionInbox{
  async runtime(){
   const generation=this.generation;this.live(generation);if(this.accounts)return this.accounts;
   const identity=await this.getIdentity();this.live(generation);
-  this.accounts=new FlashAccounts({provider:this.provider,identity,broker:this.broker,connectionDirectory:this.directory,capabilities:['files','screen'],
+  this.accounts=new FlashAccounts({provider:this.provider,identity,broker:this.broker,connectionDirectory:this.directory,capabilities:['files'],
    assertLive:()=>this.live(generation),isListening:()=>this.canListen(),ownsInvite:()=>false});
   return this.accounts;
  }
@@ -26,7 +26,7 @@ class ConnectionInbox{
     const [,value]=await Promise.all([accounts.presence(),accounts.connections.list()]);this.live(generation);
     // The main chrome needs only a verified request summary. Invitation
     // fragments remain inside the dedicated connection window/native store.
-    const incoming=value.incoming.map(({requestId,purpose,intent,expiresAt,peer})=>({requestId,purpose,intent,expiresAt,peer}));
+    const incoming=value.incoming.filter(item=>item.purpose==='files').map(({requestId,purpose,intent,expiresAt,peer})=>({requestId,purpose,intent,expiresAt,peer}));
     return this.publish({available:true,incoming,policy:value.policy,error:''});
    }catch(error){if(!this.disposed&&generation===this.generation&&this.canUse())return this.publish({available:false,incoming:[],policy:null,error:String(error.message||'Подключение по Mouse ID недоступно.').slice(0,300)});return this.state();}
   })();
@@ -37,7 +37,7 @@ class ConnectionInbox{
   if(action==='state'){if(Object.keys(payload).length)throw Error('Некорректный запрос состояния.');if(!this.canUse())this.clear();return this.state();}
   if(action==='refresh'){if(Object.keys(payload).length)throw Error('Некорректный запрос состояния.');return this.refresh();}
   this.live(this.generation);
-  if(action==='open-surface'){if(Object.keys(payload).length!==1||!['port','files'].includes(payload.surface))throw Error('Неизвестное окно подключения.');return this.openSurface(payload.surface);}
+  if(action==='open-surface'){if(Object.keys(payload).length!==1||payload.surface!=='files')throw Error('Неизвестное окно подключения.');return this.openSurface(payload.surface);}
   if(action==='decline'){
    if(Object.keys(payload).length!==1||!REQUEST.test(payload.requestId))throw Error('Некорректное подключение.');
    const accounts=await this.runtime();if(!accounts.connections)throw Error('Подключение по Mouse ID недоступно.');

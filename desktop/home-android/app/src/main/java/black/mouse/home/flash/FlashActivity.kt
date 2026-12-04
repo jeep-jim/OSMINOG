@@ -23,7 +23,6 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import black.mouse.home.R
 
 /** Compact visible host. The foreground service owns active transfer state. */
@@ -33,9 +32,6 @@ open class FlashActivity : Activity() {
     private var runtime: FlashRuntime? = null
     private var bound = false
     private lateinit var body: LinearLayout
-    private lateinit var header: LinearLayout
-    internal var viewerFullscreen = false
-        private set
     private var pendingPicker: Triple<Int, Int, Intent?>? = null
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
@@ -50,7 +46,7 @@ open class FlashActivity : Activity() {
                 pendingPicker = null
             } catch (error: Exception) {
                 AlertDialog.Builder(this@FlashActivity).setMessage(error.message ?: "Не удалось открыть Флэш.")
-                    .setPositiveButton("Закрыть") { _, _ -> finish() }.show()
+                    .setPositiveButton("Закрыть") { _, _ -> finish() }.create().also { black.mouse.home.ui.showGlassDialog(this@FlashActivity, it) }
             }
         }
         override fun onServiceDisconnected(name: ComponentName?) { runtime = null; finish() }
@@ -68,6 +64,7 @@ open class FlashActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
@@ -80,7 +77,6 @@ open class FlashActivity : Activity() {
             insets
         }
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), 0, dp(16), 0) }
-        header = bar
         val ru = getSharedPreferences("mouse-home-preferences", MODE_PRIVATE).getString("language", "ru") == "ru"
         bar.addView(ImageButton(this).apply {
             setImageResource(R.drawable.home_back); imageTintList = ColorStateList.valueOf(foreground)
@@ -88,10 +84,10 @@ open class FlashActivity : Activity() {
             setBackgroundColor(Color.TRANSPARENT); minimumWidth = 0
             setPadding(dp(12), dp(12), dp(12), dp(12)); setOnClickListener { requestClose() }
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
-        bar.addView(TextView(this).apply { text = if (surface == "port") (if (ru) "Порт" else "Port") else (if (ru) "Флэш" else "Flash"); textSize = 18f; setTextColor(foreground); gravity = Gravity.CENTER_VERTICAL; typeface = android.graphics.Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        bar.addView(TextView(this).apply { text = (if (ru) "Флэш" else "Flash"); textSize = 18f; setTextColor(foreground); gravity = Gravity.CENTER_VERTICAL; typeface = android.graphics.Typeface.DEFAULT_BOLD }, LinearLayout.LayoutParams(0, dp(48), 1f))
         layout.addView(bar)
         body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        body.addView(TextView(this).apply { text = if (surface == "port") (if (ru) "Открываем Порт…" else "Opening Port…") else (if (ru) "Подготавливаем передачу…" else "Preparing transfer…"); setTextColor(foreground); setPadding(dp(16), dp(20), dp(16), 0) })
+        body.addView(TextView(this).apply { text = (if (ru) "Подготавливаем передачу…" else "Preparing transfer…"); setTextColor(foreground); setPadding(dp(16), dp(20), dp(16), 0) })
         layout.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(layout)
         bound = bindService(Intent(this, surfaceService).putExtras(intent), connection, Context.BIND_AUTO_CREATE)
@@ -109,29 +105,12 @@ open class FlashActivity : Activity() {
             AlertDialog.Builder(this).setTitle("Приостановить передачу?")
                 .setMessage("Для передачи в фоне разрешите уведомления Mouse. Полученные части сохранены, их можно продолжить позже.")
                 .setNegativeButton("Продолжить", null)
-                .setPositiveButton("Приостановить") { _, _ -> session.requestPause(); finish() }.show()
+                .setPositiveButton("Приостановить") { _, _ -> session.requestPause(); finish() }.create().also { black.mouse.home.ui.showGlassDialog(this@FlashActivity, it) }
         } else finish()
     }
 
     @Deprecated("Back returns to the browser; active background transfers remain in the notification")
-    override fun onBackPressed() { if (viewerFullscreen) setViewerFullscreen(false) else requestClose() }
-
-    internal fun setViewerFullscreen(enabled: Boolean): Boolean {
-        check(surface == "port")
-        viewerFullscreen = enabled
-        header.visibility = if (enabled) android.view.View.GONE else android.view.View.VISIBLE
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            if (enabled) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
-        }
-        runtime?.viewerStateChanged(enabled)
-        return viewerFullscreen
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && viewerFullscreen) WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.systemBars())
-    }
+    override fun onBackPressed() { requestClose() }
 
     @Deprecated("A single SAF result host keeps compatibility with API 26")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

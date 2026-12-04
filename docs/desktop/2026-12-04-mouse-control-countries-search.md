@@ -138,4 +138,6 @@ Desktop подготовка включает единый каталог, ре�
 
 ## Проверки следующего source-кандидата
 
+Исходники сохранены в ветке `mouse/control-search-password-20261204`, commit **`2c30456617a6473ce8f395cae0b1ec8a3f35d867`**, [draft PR241](https://github.com/jeep-jim/OSMINOG/pull/241) к продуктовой `mouse/home-avatar-collection`. Все29 записанных файлов (24 source/test +5 docs) прочитаны обратно из GitHub и совпали побайтно. Draft не является выпущенной сборкой.
+
 [Манифест и границы проверки](evidence/mouse-regional-search-password-source.json):24 продуктовых/тестовых файла; Node59 search/sync и13 account-ui PASS, два старых Electron wrapper исключены только из локальной команды из-за отсутствия runtime. Android JVM:12-provider contract и128 комбинаций с настоящим прежним validator PASS; TV Java/JUnit7/7 PASS. Production Android sync validator побайтно прежний. Full native/Compose и live-server sync этой новой правки не проводились. Предыдущие release59 checks не распространяются на изменённый source.

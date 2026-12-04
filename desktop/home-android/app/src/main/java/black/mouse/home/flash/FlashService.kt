@@ -20,15 +20,14 @@ import java.util.UUID
 open class FlashService : Service() {
     internal open val surface: String get() = "files"
     internal open val surfaceActivity: Class<out FlashActivity> get() = FlashActivity::class.java
-    private val channel: String get() = if (surface == "port") "mouse-port-share" else CHANNEL
-    private val notificationId: Int get() = if (surface == "port") 6591 else NOTIFICATION
+    private val channel: String get() = CHANNEL
+    private val notificationId: Int get() = NOTIFICATION
     inner class LocalBinder : Binder() { val service: FlashService get() = this@FlashService }
     private val binder = LocalBinder()
     internal var runtime: FlashRuntime? = null
         private set
     internal var foreground = false
         private set
-    private var shareHeld = false
     private var wakeLock: PowerManager.WakeLock? = null
     private var lastProgress = 0L
     private var transferred = 0L
@@ -38,8 +37,8 @@ open class FlashService : Service() {
         super.onCreate()
         running.add(this)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(channel, if (surface == "port") "Показ Дома в Порте" else "Передача файлов Флэш", NotificationManager.IMPORTANCE_LOW).apply {
-                description = if (surface == "port") "Согласованные сеансы показа Дома" else "Активные передачи между вашими устройствами"
+            NotificationChannel(channel, "Передача файлов Флэш", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Активные передачи между вашими устройствами"
                 setShowBadge(false)
             })
     }
@@ -71,15 +70,7 @@ open class FlashService : Service() {
     }
 
     internal fun setTransferActive(active: Boolean): Boolean {
-        return updateForeground(active || shareHeld)
-    }
-
-    internal fun setShareActive(active: Boolean): Boolean {
-        shareHeld = active
-        val promoted = updateForeground(active || runtime?.activeTransfer == true)
-        if (active && !promoted) shareHeld = false
-        if (foreground) getSystemService(NotificationManager::class.java).notify(notificationId, notification())
-        return promoted
+        return updateForeground(active)
     }
 
     private fun updateForeground(active: Boolean): Boolean {
@@ -125,7 +116,6 @@ open class FlashService : Service() {
 
     internal fun runtimeStopped(session: FlashRuntime) {
         if (runtime === session) runtime = null
-        shareHeld = false
         demote()
         stopSelf()
     }
@@ -135,18 +125,17 @@ open class FlashService : Service() {
             .putExtra("profileKey", runtime?.profileKey)
         val content = PendingIntent.getActivity(this, 55, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val pause = PendingIntent.getService(this, 56, Intent(this, javaClass).setAction(ACTION_PAUSE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val sharing = shareHeld && runtime?.activeTransfer != true
         val builder = Notification.Builder(this, channel)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setContentTitle(if (sharing) "Порт · показ Дома" else "Флэш · передача файлов")
-            .setContentText(if (sharing) "Сеанс показа активен · можно остановить здесь" else "Можно пользоваться Домом или выключить экран")
+            .setContentTitle("Флэш · передача файлов")
+            .setContentText("Можно пользоваться Домом или выключить экран")
             .setContentIntent(content)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .addAction(Notification.Action.Builder(null, if (sharing) "Остановить показ" else "Приостановить", pause).build())
-        if (!sharing) builder.setProgress(1000, if (total > 0) ((transferred.coerceIn(0, total) * 1000) / total).toInt() else 0, total == 0L)
+            .addAction(Notification.Action.Builder(null, "Приостановить", pause).build())
+        builder.setProgress(1000, if (total > 0) ((transferred.coerceIn(0, total) * 1000) / total).toInt() else 0, total == 0L)
         return builder.build()
     }
 

@@ -4,7 +4,7 @@ const createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const source=fs.readFileSync(path.join(__dirname,'mouse/flash/flash.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'mouse/flash/index.html'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function settled(){for(let i=0;i<4;i++)await tick();}
-async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,receivedFolder=false,releaseGate=null,homeShare={version:1,capture:true},flashPerformance=null,transferAPI=null,surface=null,connectionUIAPI=null,clock=performance,onCall=null,cryptoAPI={},timerAPI=null,rtcPeer=undefined}={}){
+async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,receivedFolder=false,releaseGate=null,flashPerformance=null,transferAPI=null,surface=null,connectionUIAPI=null,clock=performance,onCall=null,cryptoAPI={},timerAPI=null,rtcPeer=undefined}={}){
   const document=createDOM(),make=document.createElement,calls=[],events=new Map();
   function decorate(element){
     element.classList={contains:name=>element.className.split(/\s+/).includes(name),add:name=>{if(!element.classList.contains(name))element.className+=' '+name;},remove:name=>{element.className=element.className.split(/\s+/).filter(item=>item!==name).join(' ');},toggle:(name,value)=>value?element.classList.add(name):element.classList.remove(name)};
@@ -16,7 +16,7 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
   const N={call:async(action,payload={})=>{
     calls.push({action,payload});
     if(onCall){const result=await onCall(action,payload);if(result!==undefined)return result;}
-    if(action==='config')return{device:{deviceId:'a'.repeat(32),name:'Synthetic desktop',publicKey:'cHVibGlj'},broker:'https://mouse.black',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,panel:true,theme:'light',account,nativeTransferLifecycle,receivedFolder,homeShare,flashPerformance,surface};
+    if(action==='config')return{device:{deviceId:'a'.repeat(32),name:'Synthetic desktop',publicKey:'cHVibGlj'},broker:'https://mouse.black',stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,panel:true,theme:'light',account,nativeTransferLifecycle,receivedFolder,flashPerformance,surface};
     if(action==='list-resumable')return history;if(action==='list-completed')return completed;if(action==='list-contacts')return contacts;
     if(action==='choose-source'||action==='choose-folder')return selected;
     if(action==='transfer-session-closed'){if(releaseGate)await releaseGate;return{ok:true};}
@@ -24,26 +24,21 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
     if(action==='forget-transfer'){for(const role of ['send','receive'])history[role]=history[role].filter(item=>item.transferId!==payload.transferId);completed=completed.filter(item=>item.transferId!==payload.transferId);return{ok:true};}
     if(action==='account-incoming')return{invitations:[]};if(action==='account-devices')return{devices:[]};return{ok:true};
   },onAppearance(){}};
-  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseConnectionUI:connectionUIAPI,MouseFlashCrypto:cryptoAPI,MouseHomeShare:require('./mouse/flash/home-share.js'),MouseFlashTransfer:transferAPI||{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,performance:clock,setTimeout:timerAPI?.setTimeout||(()=>1),clearTimeout:timerAPI?.clearTimeout||(()=>{}),RTCPeerConnection:rtcPeer};
+  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseConnectionUI:connectionUIAPI,MouseFlashCrypto:cryptoAPI,MouseFlashTransfer:transferAPI||{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,performance:clock,setTimeout:timerAPI?.setTimeout||(()=>1),clearTimeout:timerAPI?.clearTimeout||(()=>{}),RTCPeerConnection:rtcPeer};
   // Fixture-only access to the real renderer class; the shipped renderer has no test entry point.
-  const inspectable=source.replace('  controls();\n  (async()=>{','  globalThis.makeFixtureSession=(role,purpose)=>(session=new FlashSession(role,purpose));\n  controls();\n  (async()=>{');
+  const inspectable=source.replace('  controls();\n  (async()=>{','  globalThis.makeFixtureSession=role=>(session=new FlashSession(role));\n  controls();\n  (async()=>{');
   assert.notEqual(inspectable,source);
   vm.runInNewContext(inspectable,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected,events,session:context.makeFixtureSession,nativeCall:N.call};
 }
-test('three Flash actions open their own panels without connecting or starting capture',async()=>{
-  const f=await fixture();
-  assert.deepEqual(['send','receive','home'].map(mode=>f.$(mode+'-mode').textContent),['Отправить','Принять','Показать']);
-  for(const mode of ['receive','home','send']){
+test('Flash exposes only Send and Receive and starts without any Home Share runtime',async()=>{
+  const f=await fixture();assert.deepEqual(['send','receive'].map(mode=>f.$(mode+'-mode').textContent),['Отправить','Принять']);
+  for(const mode of ['receive','send']){
     assert.equal(f.$(mode+'-mode').disabled,false);await f.click(mode+'-mode');
-    for(const kind of ['send','receive','home']){
-      assert.equal(f.$(kind+'-panel').hidden,kind!==mode);
-      assert.equal(f.$(kind+'-mode').getAttribute('aria-pressed'),String(kind===mode));
-    }
+    for(const kind of ['send','receive']){assert.equal(f.$(kind+'-panel').hidden,kind!==mode);assert.equal(f.$(kind+'-mode').getAttribute('aria-pressed'),String(kind===mode));}
   }
-  assert.equal(f.$('home-start').disabled,true);
+  for(const id of ['home-mode','home-panel','home-session','home-start','home-accept','port-toolbar','port-fullscreen'])assert.equal(f.$(id),null);
   assert.equal(f.calls.some(call=>['signal','home-share-ready','home-share-start','home-share-frame'].includes(call.action)),false);
-  const unsupported=await fixture({homeShare:null});assert.equal(unsupported.$('home-mode').disabled,true);
-  assert.equal(unsupported.$('receive-mode').disabled,false);
+  assert.equal(f.$('error').hidden,true);assert.equal(f.session('host').purpose,'files');assert.equal(f.session('join').purpose,'files');
 });
 test('file and folder controls remain separate; closing a session clears its draft through bounded native actions',async()=>{
   const f=await fixture();await f.click('choose-source');assert.equal(f.$('source-summary').hidden,false);assert.match(f.$('source-files').textContent,/photo\.png/);assert.equal(f.$('close-session').hidden,false);
@@ -126,7 +121,6 @@ test('shorter signal polling has one bounded late-peer boost and stops after aut
   assert.equal(polls,81);assert.equal(waits.length,80);assert.equal(waits.filter(ms=>ms===250).length,24);assert.equal(waits.filter(ms=>ms===1000).length,56);
   assert.deepEqual(waits.slice(8,19),Array(11).fill(1000),'An unanswered invitation falls back to the old idle cadence');
   assert.equal(waits[19],250,'A peer joining later receives its one reserved short burst');
-  const home=f.session('join');home.purpose='mouse-home-share-v1';assert.equal(home.pollDelay(true),1000);
   const unsupported=await fixture({flashPerformance:{version:2}});assert.equal(unsupported.session('host').pollDelay(true),1000);
 });
 
@@ -189,33 +183,35 @@ test('persisted completed folders remain explicit actions while older native bri
   }
 });
 
-test('Home performance is negotiated in both directions; old peers keep the exact v1 descriptor',async()=>{
- const H=require('./mouse/flash/home-share.js'),profile=H.performanceCapabilities(),home=H.descriptor('6'.repeat(32)),manifestHash=await H.hashDescriptor(home),sdp='v=0\r\na=fingerprint:sha-256 AA\r\n';
- for(const local of [false,true])for(const remote of [false,true]){
-  const f=await fixture({homeShare:{version:1,capture:true,...(local?{performance:profile}:{})}}),s=f.session('join'),sent=[];
-  s.pc={setRemoteDescription:async()=>{},createAnswer:async()=>({type:'answer',sdp}),setLocalDescription:async()=>{},localDescription:{sdp}};
-  s.gather=async()=>{};s.startConnectionDeadline=()=>{};s.send=async value=>sent.push(value);s.makeProof=async()=>{};
-  await s.onSignal({kind:'offer',sdp,identity:{deviceId:'b'.repeat(32),name:'Owned peer',publicKey:'cHVibGlj'},manifestHash,purpose:H.PURPOSE,home,...(remote?{homePerformance:profile}:{})});
-  assert.equal(s.manifestHash,manifestHash);assert.deepEqual(s.homePerformance,local&&remote?profile:null);
-  assert.deepEqual(sent[0].homePerformance,local&&remote?profile:undefined,'The answer selects only mutually supported limits');
+test('legacy screen offers and purpose-stripped Home fields are rejected before RTC or proof work',async()=>{
+ const sdp='v=0\r\na=fingerprint:sha-256 AA\r\n',offer={kind:'offer',sdp,identity:{deviceId:'b'.repeat(32),name:'Owned peer',publicKey:'cHVibGlj'},manifestHash:'d'.repeat(64)};
+ for(const fields of [{purpose:'mouse-home-share-v1'},{purpose:'screen'},{purpose:'files'},{home:{v:1}},{home:null},{homePerformance:{version:1}},{purpose:'mouse-home-share-v1',home:{v:1},homePerformance:{version:1}}]){
+  const f=await fixture(),s=f.session('join'),work=[];s.pc={setRemoteDescription:async()=>work.push('RTC')};s.makeProof=async()=>work.push('proof');s.checkPeerAccount=async()=>work.push('account');
+  await assert.rejects(s.onSignal({...offer,...fields}),/не относится к передаче файлов/);assert.deepEqual(work,[]);assert.equal(s.offer,null);assert.equal(s.authenticated,false);assert.equal(s.engine,null);assert.equal(s.purpose,'files');
  }
- const f=await fixture({homeShare:{version:1,performance:profile}}),s=f.session('host');s.purpose=H.PURPOSE;
- await assert.rejects(s.onSignal({kind:'answer',purpose:H.PURPOSE,homePerformance:profile}),/изменил режим/,'An answer cannot enable an unoffered profile');
- s.offeredHomePerformance=profile;
- await assert.rejects(s.onSignal({kind:'answer',purpose:H.PURPOSE,homePerformance:{...profile,maxBytes:99999999}}),/не поддерживается/);
- const files=f.session('host');await assert.rejects(files.onSignal({kind:'answer',homePerformance:profile}),/Назначение приглашения/);
 });
 
-test('selected Home limits feed the signed proof without changing the immutable invitation hash',async()=>{
- const H=require('./mouse/flash/home-share.js'),profile=H.performanceCapabilities(),home=H.descriptor('7'.repeat(32)),base=await H.hashDescriptor(home),seen=[];
- const f=await fixture({homeShare:{version:1,performance:profile},cryptoAPI:{transcriptCode:async value=>{seen.push(value);return{transcriptHash:'8'.repeat(64),code:'OWNED-FIXTURE'};}}});
- const s=f.session('host');s.purpose=H.PURPOSE;s.homeDescriptor=home;s.manifestHash=base;s.peer={deviceId:'b'.repeat(32)};s.send=async()=>{};
- await s.makeProof();assert.equal(seen.at(-1).manifestHash,base);
- s.homePerformance=profile;await s.makeProof();assert.equal(seen.at(-1).manifestHash,await H.proofManifestHash(home,profile));assert.notEqual(seen.at(-1).manifestHash,base);
- assert.equal(s.manifestHash,base,'The descriptor digest must still validate against old peer offers');
+test('screen answers are refused and unextended Files offers still use the existing v1 answer',async()=>{
+ for(const fields of [{purpose:'mouse-home-share-v1'},{home:{v:1}},{homePerformance:{version:1}}]){
+  const f=await fixture(),s=f.session('host'),work=[];s.pc={setRemoteDescription:async()=>work.push('RTC')};s.makeProof=async()=>work.push('proof');s.checkPeerAccount=async()=>work.push('account');
+  await assert.rejects(s.onSignal({kind:'answer',...fields}),/Назначение приглашения/);assert.deepEqual(work,[]);assert.equal(s.answer,null);assert.equal(s.engine,null);
+ }
+ const sdp='v=0\r\na=fingerprint:sha-256 AA\r\n',f=await fixture(),s=f.session('join'),sent=[],descriptions=[];
+ s.pc={setRemoteDescription:async value=>descriptions.push(value),createAnswer:async()=>({type:'answer',sdp}),setLocalDescription:async()=>{},localDescription:{sdp}};
+ s.gather=async()=>{};s.startConnectionDeadline=()=>{};s.send=async value=>sent.push(value);let proofs=0;s.makeProof=async()=>{proofs++;};
+ await s.onSignal({kind:'offer',sdp,identity:{deviceId:'b'.repeat(32),name:'Owned peer',publicKey:'cHVibGlj'},manifestHash:'d'.repeat(64)});
+ assert.equal(descriptions.length,1);assert.equal(proofs,1);assert.equal(sent.length,1);assert.equal(sent[0].kind,'answer');assert.deepEqual(Object.keys(sent[0]).sort(),['account','identity','kind','sdp']);assert.equal(s.purpose,'files');
+});
+
+test('Files signed proof preserves the immutable manifest hash and both RTC device identities',async()=>{
+ const seen=[],f=await fixture({cryptoAPI:{transcriptCode:async value=>{seen.push(value);return{transcriptHash:'8'.repeat(64),code:'OWNED-FIXTURE'};}}});
+ for(const role of ['host','join']){
+  const s=f.session(role);s.manifestHash='7'.repeat(64);s.peer={deviceId:'b'.repeat(32)};s.invite={roomId:'fixture-room'};s.offer='fixture-offer';s.answer='fixture-answer';const sent=[];s.send=async value=>sent.push(value);await s.makeProof();
+  const proof=seen.at(-1);assert.equal(proof.manifestHash,s.manifestHash);assert.equal(proof.roomId,'fixture-room');assert.equal(proof.offer,s.offer);assert.equal(proof.answer,s.answer);
+  assert.equal(proof.hostDeviceId,role==='host'?'a'.repeat(32):s.peer.deviceId);assert.equal(proof.joinDeviceId,role==='join'?'a'.repeat(32):s.peer.deviceId);assert.equal(sent[0].kind,'proof');
+ }
  assert.equal(f.calls.filter(item=>item.action==='identity-sign').length,2);
 });
-
 
 function authChannel(){
  const listeners=new Map(),sent=[];
@@ -285,8 +281,8 @@ class LifecycleChannel extends EventTarget{
  }
  close(){if(this.readyState==='closed')return;this.readyState='closed';this.closeCalls++;this.dispatchEvent(new Event('close'));this.peer?.close();}
 }
-async function activeFileFixture({role='join',purpose='files',phase=role==='host'?'sending':'receiving',authenticated=true,nativeTransferLifecycle=false}={}){
- const rtc=rtcClock(),f=await fixture({clock:rtc.clock,timerAPI:rtc.timerAPI,rtcPeer:rtc.Peer,nativeTransferLifecycle}),s=f.session(role,purpose);
+async function activeFileFixture({role='join',phase=role==='host'?'sending':'receiving',authenticated=true,nativeTransferLifecycle=false}={}){
+ const rtc=rtcClock(),f=await fixture({clock:rtc.clock,timerAPI:rtc.timerAPI,rtcPeer:rtc.Peer,nativeTransferLifecycle}),s=f.session(role);
  s.makePeer();s.authenticated=authenticated;const channel=new LifecycleChannel();s.useChannel(channel);s.pc.channel=channel;
  const engine={phase,stopped:false,finished:false,pauseCalls:0,receive:{receiveId:'7'.repeat(32)},source:{sourceId:'8'.repeat(32)},
   async pause(){this.pauseCalls++;this.stopped=true;this.phase='paused';}};
@@ -316,9 +312,8 @@ test('duplicate disconnected and connecting events cannot extend the first Files
  assert.equal(late.s.stopped,true);assert.equal(late.engine.pauseCalls,1);assert.equal(late.rtc.pending().length,0);
 });
 
-test('Port and unapproved Files never receive grace; terminal PC and channel events still stop immediately',async()=>{
- const H=require('./mouse/flash/home-share.js');
- for(const options of [{purpose:H.PURPOSE},{authenticated:false},{phase:'host-approval'},{phase:'receiver-approval'},{phase:'choosing-destination'},{phase:'waiting-receiver'}]){
+test('unapproved Files never receive grace; terminal PC and channel events still stop immediately',async()=>{
+ for(const options of [{authenticated:false},{phase:'host-approval'},{phase:'receiver-approval'},{phase:'choosing-destination'},{phase:'waiting-receiver'}]){
   const x=await activeFileFixture(options);x.pc.change('disconnected');assert.equal(x.s.stopped,true);await settled();assert.equal(x.engine.pauseCalls,1);assert.equal(x.rtc.pending().length,0);
  }
  for(const event of ['failed','closed','channel-close','channel-error']){

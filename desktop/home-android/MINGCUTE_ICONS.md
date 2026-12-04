@@ -1,6 +1,6 @@
 # Android Home icons from MingCute
 
-The Android Home layout uses four icons from the public **MingCute Icons, Core Regular** collection by MingCute Design, matching the icon family identified in the owner's 03 December 2026 reference.
+The Android Home layout uses six icons from the public **MingCute Icons, Core Regular** collection by MingCute Design, matching the icon family identified in the owner's 03 December 2026 reference.
 
 - Official project: https://github.com/mingcute-design/mingcute-icons
 - Website: https://www.mingcute.com/
@@ -41,3 +41,7 @@ These SHA-256 digests identify the exact upstream SVG bytes, before conversion (
 The complete upstream license is 11,358 bytes, SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`.
 
 The paths and license are source checks. Rendering and installed APK checks belong to the Android UI release verification; this file does not claim they have passed.
+
+## Android60 ad protection icons
+
+`home_ad_circle` and `home_ad_circle_off` use the same pinned Core Regular 3.1.0 commit above, from `assets/svg/core/regular/business/ad_circle.svg` and `ad_circle_off.svg`. The exact SVG path data is retained in the Android vectors. The crossed AD means advertisements are blocked; tapping opens the existing per-site protection menu.

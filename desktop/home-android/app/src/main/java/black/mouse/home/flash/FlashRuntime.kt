@@ -47,9 +47,8 @@ import kotlin.coroutines.resumeWithException
 /** Isolated packaged surface. Websites never receive a bridge or file grant. */
 internal class FlashRuntime(private val owner: FlashService, val profileKey: String, intent: Intent) {
     val surface: String = owner.surface
-    private val port: Boolean get() = surface == "port"
-    private val origin: String get() = if (port) "https://port.mouse.invalid" else "https://flash.mouse.invalid"
-    private val bridgeName: String get() = if (port) "MousePortBridge" else "MouseFlashBridge"
+    private val origin: String get() = "https://flash.mouse.invalid"
+    private val bridgeName: String get() = "MouseFlashBridge"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val repository = HomeAccountRepository(owner)
     private val contextWrapper = MutableContextWrapper(owner.applicationContext)
@@ -73,10 +72,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
     @Volatile var activeTransfer = false
         private set
     @Volatile private var finishedCapability: Pair<String, String>? = null
-    private data class HomeSession(val peerDeviceId: String, val transcriptHash: String, val sessionHash: String, val profile: HomeShareProfile)
-    @Volatile private var homeSession: HomeSession? = null
-    @Volatile private var homeSessionConfirmed = false
-    val hasActiveSession: Boolean get() = activeTransfer || homeSession != null
+    val hasActiveSession: Boolean get() = activeTransfer
     val backgroundActive: Boolean get() = owner.foreground
     private val theme = intent.getStringExtra("theme")?.takeIf { it == "dark" || it == "light" } ?: "dark"
     private var stun = "stun:mouse.black:3478"
@@ -90,8 +86,8 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
             stun = value
         }
         accounts = FlashAccounts(owner, repository, signal)
-        check(surface == "files" || port)
-        if (!port) { FlashFiles.cleanAbandoned(owner); files = FlashFiles(owner, profileKey) }
+        check(surface == "files")
+        FlashFiles.cleanAbandoned(owner); files = FlashFiles(owner, profileKey)
         content = createWebView()
         content.loadUrl(origin + "/index.html")
     }
@@ -125,7 +121,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
     private fun createWebView(): WebView {
         val view = WebView(contextWrapper)
         view.id = View.generateViewId()
-        view.tag = if (port) "mouse_port_native" else "mouse_flash_native"
+        view.tag = "mouse_flash_native"
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         view.setBackgroundColor(Color.parseColor(if (theme == "light") "#F5F6FA" else "#111218"))
         view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
@@ -145,16 +141,14 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
             }
             override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse {
                 val u = request.url
-                if (u.scheme == "data") return FlashImageResource.response(u.toString(), request.method, request.isForMainFrame,
-                    homeSession?.profile ?: HomeShareProfile.LEGACY)
                 val name = u.path?.removePrefix("/")
                 val common = name?.removePrefix("flash/")
                 val asset = when {
-                    name == "index.html" -> if (port) "port/index.html" else "flash/index.html"
+                    name == "index.html" -> "flash/index.html"
                     common in ASSETS -> "flash/$common"
                     else -> null
                 }
-                if (request.method == "GET" && u.scheme == "https" && u.host == (if (port) "port.mouse.invalid" else "flash.mouse.invalid") && u.port == -1 && u.userInfo == null && u.query == null && asset != null) try {
+                if (request.method == "GET" && u.scheme == "https" && u.host == "flash.mouse.invalid" && u.port == -1 && u.userInfo == null && u.query == null && asset != null) try {
                     val mime = when { asset.endsWith(".html") -> "text/html"; asset.endsWith(".css") -> "text/css"; else -> "text/javascript" }
                     return WebResourceResponse(mime, "UTF-8", 200, "OK", mapOf("Cache-Control" to "no-store", "X-Content-Type-Options" to "nosniff", "Content-Security-Policy" to "default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"), owner.assets.open(asset))
                 } catch (_: Exception) { }
@@ -179,7 +173,6 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     val payload = Wire.`object`(parsed["payload"])
                     val result = withContext(Dispatchers.IO) {
                         checkProfile()
-                        checkSurface(action)
                         if (action == "pause") files.interruptGrant(payload)
                         // Payload blocks stay one bounded Map all the way to
                         // native I/O. Home54 copied a full block through four
@@ -194,15 +187,6 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                 } finally { pending.decrementAndGet() }
             }
         }
-    }
-
-    private fun checkSurface(action: String) {
-        if (action in FILE_ACTIONS || action in FILE_UI_ACTIONS) check(!port) { "Файлы передаются только во Флэш." }
-        if (action.startsWith("home-share-") || action in setOf("viewer-state", "viewer-fullscreen")) check(port) { "Показ Дома доступен только в Порте." }
-    }
-
-    fun viewerStateChanged(fullscreen: Boolean) {
-        if (port && !disposed) content.evaluateJavascript("globalThis.dispatchEvent(new CustomEvent('mouse-port-viewer-state',{detail:{fullscreen:$fullscreen}}));", null)
     }
 
     private suspend fun dispatchFile(action: String, p: Map<String, Any?>): Any? {
@@ -234,38 +218,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     .put("nativeTransferStatus", true).put("nativeTransferLifecycle", true)
                     .put("flashPerformance", JSONObject().put("version", 1))
                     .put("connectionRequests", JSONObject().put("version", 1))
-                    .apply {
-                        if (port) put("homeShare", JSONObject().put("version", 1).put("capture", true).put("nativePreview", false)
-                            .put("confirmedReceipts", true).put("performance", HomeShareProfile.LATEST.json()))
-                        else put("receivedFolder", true)
-                    }
-            }
-            "open-surface" -> {
-                require(p.keys().asSequence().toSet() == setOf("surface"))
-                val next = p.getString("surface"); require(next == "port" || next == "files")
-                return withContext(Dispatchers.Main) {
-                    checkProfile()
-                    val activity = checkNotNull(host.get()) { "Открой Mouse, чтобы выбрать действие." }
-                    check(!activity.isFinishing && !activity.isDestroyed && activity.hasWindowFocus())
-                    val target = if (next == "port") black.mouse.home.port.PortActivity::class.java else FlashActivity::class.java
-                    activity.startActivity(Intent(activity, target).putExtra("profileKey", profileKey).putExtra("theme", theme))
-                    JSONObject().put("ok", true)
-                }
-            }
-            "viewer-state" -> {
-                require(p.length() == 0)
-                return withContext(Dispatchers.Main) { JSONObject().put("fullscreen", host.get()?.viewerFullscreen == true) }
-            }
-            "viewer-fullscreen" -> {
-                require(p.keys().asSequence().toSet() == setOf("enabled") && p.get("enabled") is Boolean)
-                val enabled = p.getBoolean("enabled")
-                return withContext(Dispatchers.Main) {
-                    checkProfile()
-                    val activity = checkNotNull(host.get()) { "Открой Порт для просмотра." }
-                    check(!activity.isFinishing && !activity.isDestroyed && activity.hasWindowFocus())
-                    if (enabled) check(homeSession != null) { "Сначала подтвердите сеанс показа." }
-                    JSONObject().put("fullscreen", activity.setViewerFullscreen(enabled))
-                }
+                    .put("receivedFolder", true)
             }
             "identity-sign" -> return JSONObject().put("signature", repository.identity.sign(p.getString("transcriptHash"))).put("deviceId", repository.identity.deviceId)
             "identity-verify" -> {
@@ -282,11 +235,11 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
             }
             "account-devices" -> return accounts.lookup(p.getLong("accountId"))
             "account-request-create" -> {
-                require(p.getString("purpose") == (if (port) "screen" else "files"))
+                require(p.getString("purpose") == "files")
                 return accounts.requestCreate(p)
             }
             "account-requests" -> { require(p.length() == 0); return accounts.requests() }
-            "account-request-decision" -> return accounts.requestDecision(p, if (port) "screen" else "files")
+            "account-request-decision" -> return accounts.requestDecision(p, "files")
             "account-request-cancel" -> return accounts.requestCancel(p)
             "account-policy" -> { require(p.length() == 0); return accounts.requestPolicy() }
             "account-request-bind" -> {
@@ -297,7 +250,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                 check(proven[peerId] == peer.getString("publicKey") && provenTranscripts[peerId] == transcript)
                 val binding = RequestBinding(FlashConnectionProof.requestId(p.getString("requestId")), peerId, transcript, room)
                 if (requestBinding != binding) {
-                    accounts.requestBind(p, room, peer, if (port) "screen" else "files")
+                    accounts.requestBind(p, room, peer, "files")
                     checkProfile(); check(activeRoomId == room && proven[peerId] == peer.getString("publicKey") && provenTranscripts[peerId] == transcript)
                     requestBinding = binding
                 }
@@ -376,97 +329,8 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     JSONObject().put("ok", true)
                 }
             }
-            "home-share-ready" -> {
-                val approved = homeSession(p, emptySet(), requireActive = false, negotiate = true)
-                return withContext(Dispatchers.Main) {
-                    checkProfile()
-                    val activity = host.get()
-                    check(activity != null && !activity.isFinishing && !activity.isDestroyed && activity.hasWindowFocus()) { "Откройте Порт и подтвердите сеанс показа." }
-                    check(!activeTransfer && (homeSession == null || homeSession == approved)) { "Сначала завершите текущую передачу." }
-                    if (homeSession != approved) homeSessionConfirmed = false
-                    homeSession = approved
-                    if (!owner.setShareActive(true)) {
-                        homeSession = null; homeSessionConfirmed = false
-                        error("Разрешите уведомления Mouse, чтобы управлять сеансом показа из Дома.")
-                    }
-                    JSONObject().put("ok", true)
-                }
-            }
-            "home-share-start" -> {
-                val approved = homeSession(p, negotiate = true)
-                return withContext(Dispatchers.Main) {
-                    checkProfile(); check(homeSession == approved && homeSessionConfirmed) { "Сначала оба участника должны подтвердить сеанс показа." }
-                    val activity = host.get()
-                    check(activity != null && !activity.isFinishing && !activity.isDestroyed && activity.hasWindowFocus()) { "Подтвердите показ своего Дома на экране Порта." }
-                    HomeShareProvider.start(profileKey, approved.profile)
-                }
-            }
-            "home-share-frame" -> {
-                val approved = homeSession(p, setOf("grantId") + if (p.has("budgetBytes")) setOf("budgetBytes") else emptySet())
-                val budget = if (p.has("budgetBytes")) {
-                    val raw = p.get("budgetBytes")
-                    require((raw is Int || raw is Long) && (raw as Number).toLong() in 32768L..786432L)
-                    (raw as Number).toInt()
-                } else null
-                approved.profile.budget(budget)
-                val result = HomeShareProvider.frame(profileKey, Wire.id(p.getString("grantId")), budget)
-                checkProfile()
-                return if (homeSession == approved) result else JSONObject().put("ready", false).put("stopped", true)
-            }
-            "home-share-confirmed" -> {
-                val approved = homeSession(p, negotiate = true)
-                val actualSession = checkNotNull(homeSession)
-                val peer = verified[approved.peerDeviceId]
-                if (peer != null) check(proven[approved.peerDeviceId] == peer.getString("publicKey"))
-                checkProfile(); check(actualSession == approved && homeSession === actualSession)
-                if (peer != null) accounts.remember(JSONObject(peer.toString()).apply { remove("publicKey") })
-                return withContext(Dispatchers.Main) {
-                    checkProfile(); check(homeSession === actualSession)
-                    homeSessionConfirmed = true
-                    JSONObject().put("ok", true).put("remembered", peer != null)
-                }
-            }
-            "home-share-preview" -> {
-                val approved = homeSession(p, setOf("frame"))
-                val result = HomeShareProvider.preview(profileKey, if (p.isNull("frame")) null else p.getJSONObject("frame"), approved.profile)
-                checkProfile()
-                if (homeSession != approved) withContext(Dispatchers.Main) { HomeShareProvider.clearPeer(profileKey) }
-                return result
-            }
-            "home-share-stop" -> {
-                val approved = homeSession(p)
-                return withContext(Dispatchers.Main) {
-                    if (homeSession == approved) HomeShareProvider.stop(profileKey)
-                    JSONObject().put("ok", true)
-                }
-            }
-            "home-share-end" -> {
-                val approved = homeSession(p)
-                return withContext(Dispatchers.Main) {
-                    if (homeSession == approved) {
-                        HomeShareProvider.stop(profileKey); HomeShareProvider.clearPeer(profileKey)
-                        homeSession = null; homeSessionConfirmed = false; owner.setShareActive(false)
-                    }
-                    JSONObject().put("ok", true)
-                }
-            }
             else -> throw IllegalArgumentException("Unknown Flash operation")
         }
-    }
-
-    private fun homeSession(p: JSONObject, extra: Set<String> = emptySet(), requireActive: Boolean = true, negotiate: Boolean = false): HomeSession {
-        val expected = setOf("peerDeviceId", "transcriptHash", "sessionHash") + extra +
-            if (negotiate && p.has("performance")) setOf("performance") else emptySet()
-        require(p.keys().asSequence().toSet() == expected)
-        val peer = Wire.id(p.getString("peerDeviceId"))
-        val transcript = Wire.hash(p.getString("transcriptHash"))
-        val bound = Wire.hash(p.getString("sessionHash"))
-        check(proven.containsKey(peer) && provenTranscripts[peer] == transcript && HomeCrypto.hash("MouseHomeShare:v1:$transcript") == bound) { "Соединение показа не подтверждено." }
-        val profile = if (negotiate) HomeShareProfile.parse(if (p.has("performance")) p.getJSONObject("performance") else null)
-            else homeSession?.profile ?: HomeShareProfile.LEGACY
-        val approved = HomeSession(peer, transcript, bound, profile)
-        if (requireActive) check(homeSession == approved) { "Сеанс показа уже закрыт." }
-        return approved
     }
 
     private fun approvePeer(id: String) {
@@ -522,7 +386,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
     private fun serialize(value: Any?): String = when (value) { null -> "null"; is Map<*, *>, is List<*> -> Wire.json(value); else -> HomeCrypto.json(value) }
     private fun reply(id: Long, payload: String, error: Any?) {
         val failure = when (error) { null -> "null"; is JSONObject -> error.toString(); else -> JSONObject.quote(error.toString()) }
-        content.evaluateJavascript("${if (port) "MousePortReply" else "MouseFlashReply"}($id,$payload,$failure);", null)
+        content.evaluateJavascript("MouseFlashReply($id,$payload,$failure);", null)
     }
     private fun safeError(error: Exception): Any {
         if (error is AccountException) {
@@ -539,10 +403,6 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         if (!disposed) {
             if (finishedCapability != null) { shutdown(); return }
             if (activeTransfer) files.interruptActive()
-            if (port) {
-                HomeShareProvider.stop(profileKey); HomeShareProvider.clearPeer(profileKey)
-                homeSession = null; homeSessionConfirmed = false; owner.setShareActive(false)
-            }
             content.evaluateJavascript("globalThis.dispatchEvent(new Event('mouse-flash-native-pause'));", null)
         }
     }
@@ -553,8 +413,6 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
         FlashAccounts.invalidateRequests()
         activeTransfer = false
         finishedCapability = null
-        if (port) { HomeShareProvider.stop(profileKey); HomeShareProvider.clearPeer(profileKey) }
-        homeSession = null; homeSessionConfirmed = false
         proven.clear(); provenTranscripts.clear(); verified.clear(); activeRoomId = null; requestBinding = null
         if (::files.isInitialized) files.stopWrites()
         picker?.cancel(); picker = null
@@ -568,7 +426,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
     }
     companion object {
         private const val PICKER = 0x4d46
-        private val ASSETS = setOf("base.css", "mobile.css", "native.js", "crypto.js", "transfer.js", "flash.js", "home-share.js", "home-share.css", "connection-ui.js", "connection-ui.css", "port-viewer.js", "port-viewer.css", "chrome-icons.js")
+        private val ASSETS = setOf("base.css", "mobile.css", "native.js", "crypto.js", "transfer.js", "flash.js", "connection-ui.js", "connection-ui.css", "chrome-icons.js")
         private val FILE_ACTIONS = setOf("bind-peer", "read-block", "source-hash", "write-block", "complete-file", "finish", "pause")
         private val FILE_UI_ACTIONS = setOf("choose-source", "choose-folder", "resume-source", "choose-destination", "list-resumable", "list-completed", "open-received-folder", "forget-transfer", "transfer-status", "transfer-session-closed")
     }

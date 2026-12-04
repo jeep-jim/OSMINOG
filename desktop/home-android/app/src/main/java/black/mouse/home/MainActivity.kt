@@ -35,7 +35,6 @@ import black.mouse.home.engine.HomeUploadStore
 import black.mouse.home.flash.FlashActivity
 import black.mouse.home.flash.FlashDownloads
 import black.mouse.home.flash.FlashService
-import black.mouse.home.flash.HomeShareProvider
 import black.mouse.home.flash.HomeConnectionInbox
 import black.mouse.home.identity.HomeAccountRepository
 import black.mouse.home.model.HomeState
@@ -93,7 +92,6 @@ class MainActivity : FragmentActivity() {
     var notice by mutableStateOf<String?>(null)
     var openUpdatesRequested by mutableStateOf(false)
         private set
-    private var browserPresentationAllowed = false
     private var connectionInbox: HomeConnectionInbox? = null
     private lateinit var loginDelegate: VaultLoginDelegate
     private data class PendingUpload(val session: GeckoSession, val prompt: GeckoSession.PromptDelegate.FilePrompt,
@@ -146,6 +144,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         home = HomeState(this)
+        applyAppearance()
         FlashDownloads.addChangeListener(flashDownloadsChanged)
         HomeUpdater.state(this)
         account = HomeAccountRepository(this)
@@ -172,7 +171,6 @@ class MainActivity : FragmentActivity() {
         controller.onDownload = ::requestDownload
         controller.onExternalLink = ::externalLink
         controller.onContextMenu = { _, element -> showContextMenu(element) }
-        HomeShareProvider.attach(this)
         setContent { HomeScreen(this) }
         connectionInbox = HomeConnectionInbox(this).also { it.start() }
         lifecycleScope.launch { restoreHome() }
@@ -180,8 +178,6 @@ class MainActivity : FragmentActivity() {
     /** An expired historical certificate identifies recovery data; it never opens cookies/windows. */
     suspend fun restoreHome(retry: Boolean = false) {
         connectionInbox?.invalidate()
-        HomeShareProvider.stop()
-        HomeShareProvider.clearPeer()
         accountReady = false; startupLocked = true; restorationError = null
         cancelStaleUpload()
         vault?.lock(); syncEngine?.pause(); syncEngine = null
@@ -257,22 +253,14 @@ class MainActivity : FragmentActivity() {
     }
     override fun onResume() {
         super.onResume()
-        if (::home.isInitialized) HomeShareProvider.attach(this)
         if (::home.isInitialized) HomeUpdater.refresh(this)
         if (::home.isInitialized && !home.privateMode) syncEngine?.resume()
         if (::home.isInitialized) refreshFlashDownloads()
     }
-    fun allowBrowserPresentation(allowed: Boolean) {
-        browserPresentationAllowed = allowed
-    }
-    fun visibleSharedBrowser(): black.mouse.home.engine.HomeGeckoView? =
-        if (browserPresentationAllowed && accountReady && !startupLocked && home.welcomeComplete && !home.privateMode && window.decorView.hasWindowFocus())
-            controller.visibleBrowserView() else null
     override fun onDestroy() {
         connectionInbox?.close(); connectionInbox = null
         FlashDownloads.removeChangeListener(flashDownloadsChanged)
         flashDownloadsJob?.cancel()
-        HomeShareProvider.detach(this)
         // A blocking HTTPS response from this Activity must not revive a signed-out replacement.
         if (::account.isInitialized) account.setPrivateMode(true)
         pendingDownload?.body?.close(); pendingDownload = null
@@ -288,7 +276,7 @@ class MainActivity : FragmentActivity() {
         connectionInbox?.invalidate()
         cancelStaleUpload()
         account.setPrivateMode(home.privateMode)
-        if (home.privateMode) { HomeShareProvider.stop(); HomeShareProvider.clearPeer(); FlashService.stopForPrivacy(this); vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        if (home.privateMode) { FlashService.stopForPrivacy(this); vault?.lock(); syncEngine?.pause(); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         else { syncEngine?.resume(); window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         refreshFlashDownloads()
     }
@@ -342,6 +330,13 @@ class MainActivity : FragmentActivity() {
     fun applyAppearance() {
         val dark = isDarkTheme(home.theme)
         setTheme(if (dark) R.style.HomeThemeDark else R.style.HomeTheme)
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark
             isAppearanceLightNavigationBars = !dark
@@ -352,8 +347,6 @@ class MainActivity : FragmentActivity() {
         try {
             val result = if (id != null) account.signIn(id, password) else account.register(name.orEmpty(), password)
             val target = "account-${result.accountId}"
-            HomeShareProvider.stop()
-            HomeShareProvider.clearPeer()
             FlashService.stopForPrivacy(this)
             vault?.lock()
             syncEngine?.pause()
@@ -369,8 +362,6 @@ class MainActivity : FragmentActivity() {
     }
     suspend fun signOut() {
         connectionInbox?.invalidate()
-        HomeShareProvider.stop()
-        HomeShareProvider.clearPeer()
         FlashService.stopForPrivacy(this)
         syncEngine?.pause(); syncEngine = null; vault?.lock()
         account.logout()
@@ -429,25 +420,19 @@ class MainActivity : FragmentActivity() {
             .setNegativeButton(home.text("Отмена", "Cancel")) { _, _ -> field.text.clear(); if (continuation.isActive) continuation.resume(null) }
             .setOnCancelListener { field.text.clear(); if (continuation.isActive) continuation.resume(null) }.create()
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        continuation.invokeOnCancellation { field.text.clear(); dialog.dismiss() }; dialog.show()
+        continuation.invokeOnCancellation { field.text.clear(); dialog.dismiss() }; black.mouse.home.ui.showGlassDialog(this@MainActivity, dialog)
     }
     fun openFlash() {
         if (home.privateMode || !accountReady || startupLocked) return
         val dark = isDarkTheme(home.theme)
         startActivity(Intent(this, FlashActivity::class.java).putExtra("theme", if (dark) "dark" else "light").putExtra("profileKey", home.profileKey))
     }
-    fun openPort() {
+    fun openTv() {
         if (home.privateMode || !accountReady || startupLocked) return
-        startActivity(Intent(this, black.mouse.home.port.PortEntryActivity::class.java)
+        startActivity(Intent(this, black.mouse.home.tv.TvActivity::class.java)
             .putExtra("profileKey", home.profileKey)
             .putExtra("theme", if (isDarkTheme(home.theme)) "dark" else "light")
             .putExtra("url", home.current?.url?.takeIf { HomeUrls.origin(it) != null }.orEmpty()))
-    }
-    fun watchOnTv() {
-        if (home.privateMode || !accountReady || startupLocked) return
-        val url = home.current?.url?.takeIf { HomeUrls.origin(it) != null } ?: return
-        startActivity(Intent(this, black.mouse.home.tv.TvActivity::class.java)
-            .putExtra("profileKey", home.profileKey).putExtra("url", url).putExtra("sendOnConnect", true))
     }
     fun shareCurrent() {
         val url = home.current?.url?.takeIf { HomeUrls.origin(it) != null } ?: return
@@ -482,7 +467,7 @@ class MainActivity : FragmentActivity() {
                         manager.requestPinShortcut(shortcut, null)
                     }
                     notify(home.text("Приложение добавлено в Дом", "Web app added to Home"))
-                }.setNegativeButton(home.text("Отмена", "Cancel"), null).show()
+                }.setNegativeButton(home.text("Отмена", "Cancel"), null).create().also { black.mouse.home.ui.showGlassDialog(this@MainActivity, it) }
         } catch (_: Exception) { notify(home.text("У этого приложения некорректный адрес установки", "This app has an invalid installation address")) }
     }
     private fun selectUpload(session: GeckoSession, prompt: GeckoSession.PromptDelegate.FilePrompt, result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>) {
@@ -585,7 +570,7 @@ class MainActivity : FragmentActivity() {
     private fun externalLink(uri: String) {
         AlertDialog.Builder(this).setTitle(home.text("Открыть приложение?", "Open another app?")).setMessage(uri.take(240))
             .setPositiveButton(home.text("Открыть", "Open")) { _, _ -> try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) } catch (_: Exception) { notify(home.text("Подходящее приложение не найдено", "No matching app found")) } }
-            .setNegativeButton(home.text("Отмена", "Cancel"), null).show()
+            .setNegativeButton(home.text("Отмена", "Cancel"), null).create().also { black.mouse.home.ui.showGlassDialog(this@MainActivity, it) }
     }
     private fun showContextMenu(element: GeckoSession.ContentDelegate.ContextElement) {
         val url = element.linkUri ?: element.srcUri ?: return
@@ -595,6 +580,6 @@ class MainActivity : FragmentActivity() {
             0 -> controller.open(url, true)
             1 -> (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("URL", url))
             2 -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url), home.text("Поделиться", "Share")))
-        } }.show()
+        } }.create().also { black.mouse.home.ui.showGlassDialog(this@MainActivity, it) }
     }
 }

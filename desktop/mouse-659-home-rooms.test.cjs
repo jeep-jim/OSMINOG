@@ -64,13 +64,9 @@ test('window history descriptions and new appearance labels have complete Englis
  assert.equal(label('Ваши закладки и пароли из другого браузера.'),'Your bookmarks and passwords from another browser.');
  assert.equal(label('Установщик открыт. Перетащите Mouse Browser в «Программы».'),'Installer opened. Drag Mouse Browser to Applications.');
 });
-test('the separate Flash window uses Mac-only room labels from the native UI config',()=>{
- const flash=fs.readFileSync(path.join(__dirname,'mouse/flash/flash.js'),'utf8'),start=flash.indexOf('  const roomText='),end=flash.indexOf('  let accountTimer=',start);assert.ok(start>=0&&end>start);
- for(const [platform,locale,expected]of [['darwin','ru','Показать текущую комнату'],['darwin','en','Share the current room'],['win32','en','existing']]){
-  const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'existing',attrs:{},setAttribute(k,v){this.attrs[k]=v;}});return nodes.get(id);},context={config:{platform,locale},$};
-  vm.runInNewContext(flash.slice(start,end)+'\nroomLabels();globalThis.mapRoomText=roomText;',context);
-  assert.equal($('home-title').textContent,expected);
-  assert.equal(context.mapRoomText('custom-Стол-1.txt'),'custom-Стол-1.txt','File names are never renamed');
-  if(platform==='darwin'){assert.equal(context.mapRoomText('Вернись к текущему столу'),locale==='en'?'Return to the current room':'Вернись в текущую комнату');assert.equal($('home-session').attrs['aria-label'],locale==='en'?'Room sharing':'Показ комнаты');}
- }
+test('Files markup no longer loads a room-sharing viewer or capture controls',()=>{
+ const flash=fs.readFileSync(path.join(__dirname,'mouse/flash/flash.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'mouse/flash/index.html'),'utf8');
+ const scripts=[...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(match=>match[1]);
+ assert.ok(scripts.includes('flash.js'));assert.ok(scripts.includes('transfer.js'));assert.equal(scripts.some(value=>/home-share|port-viewer/.test(value)),false);
+ assert.doesNotMatch(html,/id="(?:home-mode|home-panel|home-session|port-toolbar)"/);assert.doesNotMatch(flash,/MouseHomeShare|MousePortNative|createHomeOutgoing|roomLabels\(/);
 });

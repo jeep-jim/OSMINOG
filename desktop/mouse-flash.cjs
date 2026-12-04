@@ -3,9 +3,8 @@
 const path = require('node:path');
 const os = require('node:os');
 const {pathToFileURL} = require('node:url');
-const {randomBytes,createHash} = require('node:crypto');
+const {randomBytes} = require('node:crypto');
 const {FlashFiles, FREE_LIMIT, BLOCK_BYTES, validateManifest} = require('./mouse-flash-files.cjs');
-const {HOME_PERFORMANCE, performanceProfile} = require('./mouse-home-share.cjs');
 const {trustedFrame} = require('./trust.cjs');
 const CHANNEL = 'mouse:flash-native';
 const FILE_ACTIONS = new Map([['read-block', 'readBlock'], ['source-hash', 'sourceHash'], ['bind-peer', 'bindPeer'], ['write-block', 'writeBlock'], ['complete-file', 'completeFile'], ['finish', 'finish'], ['pause', 'pause']]);
@@ -19,17 +18,17 @@ function stunOnly(values) {
   });
 }
 class FlashService {
-  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null, onReceivedFiles = null, receivedFiles = process.platform === 'darwin', homeShare = null, showHome = null, getLocale = () => 'ru', surface = process.platform === 'darwin' ? 'files' : 'legacy', openSurface = null, connectionDirectory = null}) {
-    need(['files', 'port', 'legacy'].includes(surface), 'Invalid connection surface');
+  constructor({electron, directory, canOpen = () => true, broker = null, stunServers = [], allowLoopback = false, identity = null, choosePaths = null, beforeLoad = null, account = null, getDownloadDirectory = null, onDownload = null, onReceivedFiles = null, receivedFiles = process.platform === 'darwin', getLocale = () => 'ru', surface = 'files', openSurface = null, connectionDirectory = null}) {
+    need(surface === 'files', 'Only file transfer is supported');
     this.e = electron; this.directory = directory; this.canOpen = canOpen;
     this.broker = broker; this.stunServers = stunOnly(stunServers); this.allowLoopback = allowLoopback;
     this.providedIdentity = identity; this.choosePaths = choosePaths; this.beforeLoad = beforeLoad; this.account = account;
-    this.getDownloadDirectory = getDownloadDirectory; this.onDownload = onDownload; this.onReceivedFiles = onReceivedFiles; this.receivedFiles = receivedFiles === true && surface !== 'port';
-    this.homeShare = surface === 'files' ? null : homeShare; this.showHome = showHome; this.getLocale = getLocale; this.surface = surface; this.openSurface = openSurface; this.connectionDirectory = connectionDirectory;
+    this.getDownloadDirectory = getDownloadDirectory; this.onDownload = onDownload; this.onReceivedFiles = onReceivedFiles; this.receivedFiles = receivedFiles === true;
+    this.getLocale = getLocale; this.surface = surface; this.openSurface = openSurface; this.connectionDirectory = connectionDirectory;
     this.contacts = new (require('./mouse-flash-contacts.cjs').FlashContacts)({directory});
-    this.channelPrefix = surface === 'port' ? 'mouse:port-native' : CHANNEL;
+    this.channelPrefix = CHANNEL;
     this.channel = this.channelPrefix + ':' + randomBytes(16).toString('hex');
-    this.entry = pathToFileURL(path.join(__dirname, surface === 'port' ? 'mouse/port/index.html' : 'mouse/flash/index.html')).href;
+    this.entry = pathToFileURL(path.join(__dirname, 'mouse/flash/index.html')).href;
     this.window = null; this.context = null; this.opening = null; this.stopping = null; this.disposed = false;
     this.e.ipcMain.handle(this.channel, (event, action, payload) => this.handle(event, action, payload));
   }
@@ -86,11 +85,7 @@ class FlashService {
     await this.stopping;
     need(!this.disposed && this.canOpen(), 'Flash is unavailable in this browser mode');
     const identity = await this.device();
-    let files;
-    if (this.surface === 'port') {
-      await require('node:fs/promises').mkdir(this.directory, {recursive: true, mode: 0o700});
-      files = {close: async () => {}};
-    } else files = await new FlashFiles({stateDirectory: path.join(this.directory, 'transfers'), downloadHistory: this.receivedFiles}).initialize();
+    const files = await new FlashFiles({stateDirectory: path.join(this.directory, 'transfers'), downloadHistory: this.receivedFiles}).initialize();
     let signal;
     try {
       const {NativeSignalClient} = require('./mouse-flash-signaling.cjs');
@@ -105,19 +100,19 @@ class FlashService {
       // The native channel is a capability scoped to this particular local view.
       this.e.ipcMain.removeHandler(this.channel); this.channel = this.channelPrefix + ':' + randomBytes(16).toString('hex');
       this.e.ipcMain.handle(this.channel, (event, action, payload) => this.handle(event, action, payload));
-      const webPreferences = {preload: path.join(__dirname, this.surface === 'port' ? 'mouse-port-home-preload.cjs' : 'mouse-flash-preload.cjs'), partition,
-          additionalArguments: [(this.surface === 'port' ? '--mouse-port-channel=' : '--mouse-flash-channel=') + this.channel],
+      const webPreferences = {preload: path.join(__dirname, 'mouse-flash-preload.cjs'), partition,
+          additionalArguments: ['--mouse-flash-channel=' + this.channel],
           sandbox: true, nodeIntegration: false, contextIsolation: true, webSecurity: true, webviewTag: false};
       const win = this.createHost({parentWindow, bounds, webPreferences});
       this.theme = ['light', 'dark'].includes(theme) ? theme : 'dark';
       const context = {window: win, files, identity, signal, signalIds: new Set(), sourceIds: new Set(), receiveIds: new Set(),
-        active: true, pending: 0, dialog: false, blocker: null, verifiedPeers: new Map(), provenPeers: new Map(), provenTranscripts: new Map(), downloads: new Map(), homeSession: null};
+        active: true, pending: 0, dialog: false, blocker: null, verifiedPeers: new Map(), provenPeers: new Map(), provenTranscripts: new Map(), downloads: new Map()};
       this.window = win; this.context = context;
       this.configureHost(context);
       if (this.receivedFiles) await this.recoverDownloads(context);
       context.accounts = new (require('./mouse-flash-accounts.cjs').FlashAccounts)({provider: this.account, identity, broker: this.broker,
         assertLive: () => this.assertLive(context), isListening: () => !win.parentWindow || win.visible,
-        ownsInvite: invite => context.hostRoomId === invite.roomId, connectionDirectory: this.connectionDirectory, capabilities: ['files','screen']});
+        ownsInvite: invite => context.hostRoomId === invite.roomId, connectionDirectory: this.connectionDirectory, capabilities: ['files']});
       win.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
       win.webContents.on('will-navigate', event => event.preventDefault());
       win.webContents.on('will-redirect', event => event.preventDefault());
@@ -137,7 +132,6 @@ class FlashService {
     if (context.blocker == null && this.e.powerSaveBlocker) context.blocker = this.e.powerSaveBlocker.start('prevent-app-suspension');
   }
   releaseAwake(context) {
-    if (context.homeSession && !context.homeSession.closed) return;
     if (context.blocker != null) { this.e.powerSaveBlocker.stop(context.blocker); context.blocker = null; }
   }
   downloadEvent(context, state, fileId, status, publish = true) {
@@ -222,10 +216,8 @@ class FlashService {
     } finally { context.pending--; }
   }
   async dispatch(context, action, payload) {
-    if (this.surface === 'port') need(['config', 'open-surface', 'list-contacts', 'remove-contact', 'identity-sign', 'identity-verify', 'signal', 'copy-invite', 'viewer-state', 'viewer-fullscreen'].includes(action) || action.startsWith('account-') || action.startsWith('home-share-'), 'Files are available only in Flash');
-    if (this.surface === 'files') need(!action.startsWith('home-share-') && !action.startsWith('viewer-'), 'Показ Дома доступен только в Порте.');
     if (action === 'open-surface') {
-      need(Object.keys(payload).length === 1 && ['port', 'files'].includes(payload.surface) && this.openSurface, 'Invalid connection surface request');
+      need(Object.keys(payload).length === 1 && payload.surface === 'files' && this.openSurface, 'Invalid connection surface request');
       return this.openSurface(payload.surface);
     }
     if (action === 'open-received-folder') {
@@ -235,28 +227,27 @@ class FlashService {
       return {ok: true};
     }
     if (action === 'config') return {device: context.identity.identity, broker: this.broker, stunServers: this.stunServers, surface: this.surface,
-      freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot(),homeShare:this.surface === 'files' ? null : {version:1,capture:!!this.homeShare,nativePreview:false,...(this.surface === 'port' ? {confirmedReceipts:true,performance:{...HOME_PERFORMANCE}} : {})},
+      freeLimitBytes: FREE_LIMIT, blockBytes: BLOCK_BYTES, panel: !!context.window.parentWindow, theme: this.theme, account: await context.accounts.snapshot(),
       ...(process.platform === 'darwin' ? {platform:'darwin',locale:this.getLocale()==='en'?'en':'ru',flashPerformance:{version:1}} : {}), ...(this.receivedFiles ? {receivedFolder: true} : {}), ...(context.accounts.connections ? {connectionRequests:{version:1}} : {})};
     if (['account-request-create','account-requests','account-request-decision','account-request-cancel','account-request-bind','account-policy'].includes(action)) {
       const requests = context.accounts.connections; need(requests, 'Подключение по Mouse ID сейчас недоступно. Используйте код приглашения.');
       if (action === 'account-request-create') {
-        need(this.surface === 'legacy' || payload.purpose === (this.surface === 'port' ? 'screen' : 'files'), 'Откройте нужное окно подключения.');
+        need(payload.purpose === 'files', 'Откройте нужное окно подключения.');
         return requests.create(payload);
       }
       if (action === 'account-requests') { need(!Object.keys(payload).length, 'Invalid connection inbox request'); return requests.list(); }
       if (action === 'account-policy') { need(!Object.keys(payload).length, 'Invalid connection policy request'); return requests.policy(); }
-      if (action === 'account-request-decision') return requests.decision(payload,{purpose:this.surface === 'legacy' ? null : this.surface === 'port' ? 'screen' : 'files'});
+      if (action === 'account-request-decision') return requests.decision(payload,{purpose:'files'});
       if (action === 'account-request-bind') {
         const verified=context.verifiedPeers.get(payload.peerDeviceId),proven=context.provenPeers.get(payload.peerDeviceId),roomId=context.activeRoomId;
         need(verified&&proven===verified.publicKey&&context.provenTranscripts.get(payload.peerDeviceId)===payload.transcriptHash&&context.activeRoomId,'Подключение не подтвердило этот RTC-сеанс.');
         if(context.requestBinding)need(context.requestBinding.requestId===payload.requestId&&context.requestBinding.transcriptHash===payload.transcriptHash&&context.requestBinding.peerDeviceId===payload.peerDeviceId,'RTC-сеанс уже связан с другим подключением.');
-        const result=await requests.bind(payload,{roomId,peerPublicKey:proven,purpose:this.surface === 'legacy' ? null : this.surface === 'port' ? 'screen' : 'files'});this.assertLive(context);
+        const result=await requests.bind(payload,{roomId,peerPublicKey:proven,purpose:'files'});this.assertLive(context);
         need(context.activeRoomId===roomId&&context.provenPeers.get(payload.peerDeviceId)===proven&&context.provenTranscripts.get(payload.peerDeviceId)===payload.transcriptHash&&context.verifiedPeers.get(payload.peerDeviceId)===verified,'Подключение изменилось до подтверждения RTC-сеанса.');
         context.requestBinding={requestId:payload.requestId,peerDeviceId:payload.peerDeviceId,transcriptHash:payload.transcriptHash};return result;
       }
       return requests.cancel(payload);
     }
-    if (action.startsWith('home-share-')) return this.homeAction(context, action, payload);
     if (action === 'account-devices') return context.accounts.lookup(payload.accountId);
     if (action === 'account-send') return context.accounts.send(payload);
     if (action === 'account-presence') return context.accounts.presence();
@@ -281,8 +272,8 @@ class FlashService {
     if (action === 'signal') {
       need(context.signal, 'Flash invitation service is not configured');
       const opening = ['create', 'join'].includes(payload.operation);
-      if (opening) need(context.signalIds.size === 0 && !context.signalOpening && !context.transferring && (!context.homeSession || context.homeSession.closed), 'Pause the previous Flash connection first');
-      if (opening) { context.signalOpening = true; context.verifiedPeers.clear(); context.provenPeers.clear(); context.provenTranscripts.clear(); context.homeSession=null; context.activeRoomId=null; context.requestBinding=null; }
+      if (opening) need(context.signalIds.size === 0 && !context.signalOpening && !context.transferring, 'Pause the previous Flash connection first');
+      if (opening) { context.signalOpening = true; context.verifiedPeers.clear(); context.provenPeers.clear(); context.provenTranscripts.clear(); context.activeRoomId=null; context.requestBinding=null; }
       let result;
       try { result = await context.signal.call(payload); } finally { if (opening) context.signalOpening = false; }
       if (['create', 'join'].includes(payload.operation)) {
@@ -348,67 +339,10 @@ class FlashService {
     }
     return result;
   }
-  async homeAction(context, action, payload) {
-    const supported=['home-share-ready','home-share-confirmed','home-share-start','home-share-frame','home-share-stop','home-share-end'];
-    need(supported.includes(action),'Unsupported Home sharing action');
-    const selectsPerformance=['home-share-ready','home-share-confirmed','home-share-start'].includes(action),hasPerformance=Object.hasOwn(payload,'performance'),hasBudget=Object.hasOwn(payload,'budgetBytes');
-    const fields=['peerDeviceId','transcriptHash','sessionHash',...(action==='home-share-frame'?['grantId',...(hasBudget?['budgetBytes']:[])]:[]),...(selectsPerformance&&hasPerformance?['performance']:[])];
-    need(Object.keys(payload).sort().join(',')===fields.sort().join(','),'Некорректное действие показа Дома.');
-    const profile=selectsPerformance&&hasPerformance?performanceProfile(payload.performance):null;
-    if(hasPerformance)need(profile,'Некорректный режим показа Дома.');
-    need(/^[a-f0-9]{32}$/.test(payload.peerDeviceId)&&/^[a-f0-9]{64}$/.test(payload.transcriptHash)&&/^[a-f0-9]{64}$/.test(payload.sessionHash)&&
-      context.provenPeers.has(payload.peerDeviceId)&&context.provenTranscripts.get(payload.peerDeviceId)===payload.transcriptHash&&
-      createHash('sha256').update('MouseHomeShare:v1:'+payload.transcriptHash).digest('hex')===payload.sessionHash,'Устройство не подтвердило этот сеанс показа.');
-    const visible=()=>{
-      const host=context.window,parent=host.parentWindow||host;
-      return(host.parentWindow?host.visible===true:host.isVisible?.()===true)&&parent.isFocused?.()===true;
-    };
-    let home=context.homeSession;
-    if(action==='home-share-ready'){
-      need(visible()&&!context.dialog&&!context.transferring&&!context.sourceIds.size&&!context.receiveIds.size,this.surface==='port'?'Подтверди показ в открытом Порте.':'Подтверди показ в открытом окне Флэш.');
-      need(!home||!home.closed&&home.sessionHash===payload.sessionHash&&home.peerDeviceId===payload.peerDeviceId,'Создай новое приглашение показа Дома.');
-      if(home)need(JSON.stringify(home.performance)===JSON.stringify(profile),'Режим показа изменился. Создай новое приглашение.');
-      if(!home)context.homeSession=home={peerDeviceId:payload.peerDeviceId,transcriptHash:payload.transcriptHash,sessionHash:payload.sessionHash,performance:profile,closed:false,lastFrame:-Infinity};
-      this.keepAwake(context);return{ok:true};
-    }
-    if(!home&&(action==='home-share-stop'||action==='home-share-end'))return{ok:true};
-    need(home&&home.sessionHash===payload.sessionHash&&home.peerDeviceId===payload.peerDeviceId&&home.transcriptHash===payload.transcriptHash,'Сеанс показа уже закрыт.');
-    if(selectsPerformance)need(JSON.stringify(home.performance)===JSON.stringify(profile),'Режим показа изменился. Создай новое приглашение.');
-    if(action==='home-share-confirmed'){
-      need(!home.closed,'Сеанс показа уже закрыт.');
-      if(!home.confirmed){await this.rememberPeer(context,home);this.assertLive(context);need(context.homeSession===home&&!home.closed,'Сеанс показа уже закрыт.');home.confirmed=true;}
-      return{ok:true};
-    }
-    if(action==='home-share-stop'||action==='home-share-end'){
-      this.homeShare?.stop();home.grantId=null;
-      if(action==='home-share-end'){home.closed=true;if(!context.transferring)this.releaseAwake(context);}
-      return{ok:true};
-    }
-    need(!home.closed,'Сеанс показа уже закрыт.');
-    if(action==='home-share-start'){
-      need(this.surface!=='port'||home.confirmed===true,'Сначала оба участника должны подтвердить код.');
-      need(visible()&&this.homeShare&&!context.dialog,this.surface==='port'?'Нажми «Показать мой Дом» в открытом Порте.':'Нажми «Показать мой стол» в открытом Флэше.');
-      const result=this.homeShare.start(home.performance);home.grantId=result.grantId;
-      try{
-        // The owner's explicit action reveals the existing desk. Hiding Flash
-        // keeps its authenticated renderer and RTC session alive.
-        if(this.showHome)await this.showHome();
-        this.assertLive(context);
-        need(context.homeSession===home&&!home.closed&&home.grantId===result.grantId,'Показ уже остановлен.');
-        return result;
-      }catch(error){this.homeShare.stop();home.grantId=null;throw error;}
-    }
-    need(/^[a-f0-9]{32}$/.test(payload.grantId)&&payload.grantId===home.grantId,'Показ не разрешён владельцем.');
-    if(hasBudget)need(home.performance&&Number.isSafeInteger(payload.budgetBytes)&&payload.budgetBytes>=32768&&payload.budgetBytes<=home.performance.maxBytes,'Некорректный размер кадра.');
-    const now=Date.now();if(now-home.lastFrame<(home.performance?1000/home.performance.fps:400))return{ready:false};home.lastFrame=now;
-    const result=await this.homeShare.frame(payload.grantId,hasBudget?{budgetBytes:payload.budgetBytes}:{});
-    if(home.closed||home.grantId!==payload.grantId)return{ready:false,stopped:true};
-    return result;
-  }
   pause() {
     const context = this.context;
     if (!context) return this.stopping || Promise.resolve();
-    this.interruptDownloads(context); this.homeShare?.stop(); if(context.homeSession)context.homeSession.closed=true;
+    this.interruptDownloads(context);
     // A crashed renderer must never prevent revocation of native capabilities.
     if (!context.window.isDestroyed() && !context.window.webContents.isDestroyed?.()) try { context.window.webContents.send(this.channel + ':pause', {stopped: true}); } catch {}
     context.active = false; this.context = null; this.window = null;

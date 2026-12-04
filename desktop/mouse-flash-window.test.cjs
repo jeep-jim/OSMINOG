@@ -7,7 +7,6 @@ const os=require('node:os');
 const vm=require('node:vm');
 const {EventEmitter}=require('node:events');
 const {FlashService,stunOnly}=require('./mouse-flash.cjs');
-const {assertUnissuedCaptureGrant}=require('./mouse-656-flash-smoke.cjs');
 const gate=()=>{let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve};};
 function electronFixture(){
   const handlers=new Map(),windows=[],views=[],sessions=[],clipboard=[];
@@ -39,7 +38,7 @@ async function setup(t,options={}){
   const device={identity:{deviceId:'a'.repeat(32),name:'Synthetic Mac',publicKey:'cHVibGlj'},sign:()=>({signature:'c2lnbmF0dXJl'})};
   let allowed=true;
   const Service=options.Service||FlashService;
-  const service=new Service({electron:fixture.electron,directory,identity:device,canOpen:()=>allowed,receivedFiles:false,surface:'legacy',...options});
+  const service=new Service({electron:fixture.electron,directory,identity:device,canOpen:()=>allowed,receivedFiles:false,surface:'files',...options});
   t.after(async()=>{await service.dispose();await fs.rm(directory,{recursive:true,force:true});});
   const event=()=>({sender:service.window.webContents,senderFrame:{...service.window.webContents.mainFrame}});
   return{...fixture,directory,service,event,setAllowed:value=>allowed=value};
@@ -262,75 +261,6 @@ test('contacts require native certificate binding, device-key possession and a s
   await assert.rejects(f.service.handle(f.event(),'remember-contact',{accountId:99,name:'Unverified'}),/Unsupported/);
 });
 
-test('Home capture requires exact signed transcript, explicit visible owner action and a revocable native capability',async t=>{
-  const crypto=require('node:crypto'),keys=crypto.generateKeyPairSync('ed25519'),der=keys.publicKey.export({format:'der',type:'spki'});
-  const identity={deviceId:crypto.createHash('sha256').update(der).digest('hex').slice(0,32),publicKey:der.toString('base64'),name:'Home peer'};
-  const transcriptHash='4'.repeat(64),sessionHash=crypto.createHash('sha256').update('MouseHomeShare:v1:'+transcriptHash).digest('hex');
-  const auth={peerDeviceId:identity.deviceId,transcriptHash,sessionHash},calls=[];let visible=true;
-  const homeShare={start(){calls.push('start');return{ok:true,grantId:'5'.repeat(32)};},stop(){calls.push('stop');},async frame(grant){calls.push(grant);return{ready:true};}};
-  const f=await setup(t,{homeShare,showHome:()=>{calls.push('show-home');visible=false;}});await f.service.open();f.service.window.isVisible=()=>visible;f.service.window.isFocused=()=>visible;
-  await assert.rejects(f.service.handle(f.event(),'home-share-ready',auth),/не подтвердило/);
-  const signature=crypto.sign(null,Buffer.from('MouseFlashIdentity:v1:'+transcriptHash),keys.privateKey).toString('base64');
-  await f.service.handle(f.event(),'identity-verify',{identity,transcriptHash,signature});
-  for(const bad of [{...auth,sessionHash:'8'.repeat(64)},{...auth,transcriptHash:'9'.repeat(64)},{...auth,paneId:'hidden'}])
-    await assert.rejects(f.service.handle(f.event(),'home-share-ready',bad));
-  await f.service.handle(f.event(),'home-share-ready',auth);assert.deepEqual(calls,[],'Accepting the session never starts local capture');
-  assertUnissuedCaptureGrant(f.service.context.homeSession);
-  visible=false;await assert.rejects(f.service.handle(f.event(),'home-share-start',auth),/открытом Флэше/);assert.deepEqual(calls,[]);
-  assertUnissuedCaptureGrant(f.service.context.homeSession);
-  visible=true;const permission=await f.service.handle(f.event(),'home-share-start',auth);assert.deepEqual(calls,['start','show-home']);
-  assert.equal(f.service.context.homeSession.grantId,permission.grantId);assert.throws(()=>assertUnissuedCaptureGrant(f.service.context.homeSession));
-  assert.equal(visible,false,'The native show-home callback runs only after explicit authenticated start');
-  visible=false;assert.equal((await f.service.handle(f.event(),'home-share-frame',{...auth,grantId:permission.grantId})).ready,true,'The source browser can remain foreground while Flash is hidden');
-  await assert.rejects(f.service.handle(f.event(),'home-share-frame',{...auth,grantId:'6'.repeat(32)}),/не разрешён/);
-  await f.service.handle(f.event(),'home-share-stop',auth);assert.equal(calls.at(-1),'stop');
-  assert.equal(f.service.context.homeSession.grantId,null);assert.throws(()=>assertUnissuedCaptureGrant(f.service.context.homeSession));
-  await assert.rejects(f.service.handle(f.event(),'home-share-frame',{...auth,grantId:permission.grantId}),/не разрешён/);
-  await f.service.handle(f.event(),'home-share-end',auth);visible=true;
-  await assert.rejects(f.service.handle(f.event(),'home-share-start',auth),/закрыт/);
-  await assert.rejects(f.service.handle(f.event(),'home-share-ready',auth),/новое приглашение/);
-});
-
-test('a failed desk reveal or privacy change during reveal revokes the newly granted capture',async t=>{
-  for(const boundary of ['failed-reveal','private-during-reveal']){
-    const crypto=require('node:crypto'),keys=crypto.generateKeyPairSync('ed25519'),der=keys.publicKey.export({format:'der',type:'spki'});
-    const identity={deviceId:crypto.createHash('sha256').update(der).digest('hex').slice(0,32),publicKey:der.toString('base64'),name:'Owned Home peer'};
-    const transcriptHash='7'.repeat(64),auth={peerDeviceId:identity.deviceId,transcriptHash,
-      sessionHash:crypto.createHash('sha256').update('MouseHomeShare:v1:'+transcriptHash).digest('hex')};
-    let active=false,f;
-    const homeShare={start(){active=true;return{ok:true,grantId:'5'.repeat(32)};},stop(){active=false;}};
-    f=await setup(t,{homeShare,showHome:async()=>{if(boundary==='failed-reveal')throw Error('Owned reveal failed');f.setAllowed(false);}});
-    await f.service.open();f.service.window.isVisible=()=>true;f.service.window.isFocused=()=>true;
-    const signature=crypto.sign(null,Buffer.from('MouseFlashIdentity:v1:'+transcriptHash),keys.privateKey).toString('base64');
-    await f.service.handle(f.event(),'identity-verify',{identity,transcriptHash,signature});
-    await f.service.handle(f.event(),'home-share-ready',auth);
-    await assert.rejects(f.service.handle(f.event(),'home-share-start',auth),boundary==='failed-reveal'?/Owned reveal failed/:/unavailable/);
-    assert.equal(active,false);assert.equal(f.service.context.homeSession.grantId,null);
-    f.setAllowed(true);
-    await assert.rejects(f.service.handle(f.event(),'home-share-frame',{...auth,grantId:'5'.repeat(32)}),/не разрешён/);
-  }
-});
-
-test('Port binds the exact negotiated capture profile to consent and grant, with a bounded adaptive budget',async t=>{
-  const crypto=require('node:crypto'),{HOME_PERFORMANCE}=require('./mouse-home-share.cjs'),{HomePortService}=require('./mouse-port-home.cjs');
-  const keys=crypto.generateKeyPairSync('ed25519'),der=keys.publicKey.export({format:'der',type:'spki'}),identity={deviceId:crypto.createHash('sha256').update(der).digest('hex').slice(0,32),publicKey:der.toString('base64'),name:'Port peer'};
-  const transcriptHash='6'.repeat(64),auth={peerDeviceId:identity.deviceId,transcriptHash,sessionHash:crypto.createHash('sha256').update('MouseHomeShare:v1:'+transcriptHash).digest('hex')},selected={...auth,performance:{...HOME_PERFORMANCE}},calls=[];
-  const f=await setup(t,{Service:HomePortService,homeShare:{start(profile){calls.push(['start',profile]);return{ok:true,grantId:'7'.repeat(32)};},stop(){},async frame(id,options){calls.push(['frame',id,options]);return{ready:true};}}});await f.service.open();f.service.window.focus();
-  const config=await f.service.handle(f.event(),'config',{});assert.deepEqual(config.homeShare.performance,HOME_PERFORMANCE);
-  const signature=crypto.sign(null,Buffer.from('MouseFlashIdentity:v1:'+transcriptHash),keys.privateKey).toString('base64');await f.service.handle(f.event(),'identity-verify',{identity,transcriptHash,signature});
-  for(const value of [null,{...HOME_PERFORMANCE,fps:11},{...HOME_PERFORMANCE,extra:true}])await assert.rejects(f.service.handle(f.event(),'home-share-ready',{...auth,performance:value}));
-  assert.equal(f.service.context.homeSession,null);await f.service.handle(f.event(),'home-share-ready',selected);
-  await assert.rejects(f.service.handle(f.event(),'home-share-start',selected),/оба участника/);assert.deepEqual(calls,[]);
-  for(const action of ['home-share-ready','home-share-confirmed','home-share-start'])await assert.rejects(f.service.handle(f.event(),action,auth),/Режим показа изменился/);
-  await f.service.handle(f.event(),'home-share-confirmed',selected);const grant=await f.service.handle(f.event(),'home-share-start',selected);assert.deepEqual(calls,[['start',HOME_PERFORMANCE]]);
-  for(const value of [32767,786433,32768.5,'32768',null])await assert.rejects(f.service.handle(f.event(),'home-share-frame',{...auth,grantId:grant.grantId,budgetBytes:value}),/размер кадра/);
-  assert.equal((await f.service.handle(f.event(),'home-share-frame',{...auth,grantId:grant.grantId,budgetBytes:32768})).ready,true);assert.deepEqual(calls.at(-1),['frame',grant.grantId,{budgetBytes:32768}]);
-  assert.equal((await f.service.handle(f.event(),'home-share-frame',{...auth,grantId:grant.grantId,budgetBytes:786432})).ready,false,'Native service also limits bursts to the selected profile');assert.equal(calls.length,2);
-  f.service.context.homeSession.lastFrame=Date.now()-101;assert.equal((await f.service.handle(f.event(),'home-share-frame',{...auth,grantId:grant.grantId})).ready,true);assert.deepEqual(calls.at(-1),['frame',grant.grantId,{}]);
-  await assert.rejects(f.service.handle(f.event(),'home-share-end',selected),/Некорректное действие/);await f.service.handle(f.event(),'home-share-end',auth);
-  await assert.rejects(f.service.handle(f.event(),'home-share-start',selected),/закрыт/);
-});
-
 async function downloadFixture(t,{onCompleted=null}={}){
   const {Store}=require('./storage.cjs'),{Library}=require('./mouse-library.cjs'),{DownloadActivity}=require('./mouse-download-activity.cjs'),{create}=require('./mouse-646-downloads.cjs');
   let record,library,store,callbacks=0;
@@ -396,24 +326,57 @@ test('an unrecorded durable receipt restores Downloads after a fresh file bridge
   assert.equal((await f.service.context.files.readReceipt(manifest.transferId)).historyRecorded,true);const after=await fs.stat(filename,{bigint:true});assert.equal(after.ino,before.ino);assert.equal(after.mtimeNs,before.mtimeNs);assert.deepEqual(await fs.readFile(filename),received.bytes);
 });
 
-test('new Home Port owns a separate sandboxed viewer with no file capabilities; Files rejects screen actions',async t=>{
-  const {HomePortService}=require('./mouse-port-home.cjs'),f=await setup(t,{Service:HomePortService});await f.service.open();const win=f.service.window,config=await f.service.handle(f.event(),'config',{});
-  assert.equal(config.surface,'port');assert.equal(config.homeShare.confirmedReceipts,true);assert.equal(config.receivedFolder,undefined);assert.match(f.service.channel,/^mouse:port-native:[a-f0-9]{32}$/);assert.match(win.loaded,/\/mouse\/port\/index\.html$/);assert.match(win.options.webPreferences.preload,/mouse-port-home-preload\.cjs$/);
-  assert.equal(win.options.webPreferences.sandbox,true);assert.equal(win.options.webPreferences.contextIsolation,true);assert.equal(win.options.webPreferences.nodeIntegration,false);assert.equal(win.options.fullscreenable,true);assert.ok(win.options.width>=1000&&win.options.height>=700);assert.equal('prepareReceive'in f.service.context.files,false);
-  for(const action of ['choose-source','choose-folder','choose-destination','read-block','write-block','finish','open-received-folder','list-completed'])await assert.rejects(f.service.handle(f.event(),action,{}),/only in Flash/);
-  const files=await setup(t,{surface:'files'});await files.service.open();assert.equal((await files.service.handle(files.event(),'config',{})).homeShare,null);
-  for(const action of ['home-share-ready','home-share-start','home-share-frame','viewer-fullscreen'])await assert.rejects(files.service.handle(files.event(),action,{}),/только в Порте/);
-  await assert.rejects(f.service.handle(files.event(),'viewer-state',{}),/Untrusted/);
+
+test('retired capture and viewer actions issue no capability even after a valid peer proof',async t=>{
+  const crypto=require('node:crypto'),keys=crypto.generateKeyPairSync('ed25519'),der=keys.publicKey.export({format:'der',type:'spki'});
+  const identity={deviceId:crypto.createHash('sha256').update(der).digest('hex').slice(0,32),publicKey:der.toString('base64'),name:'Verified old peer'},calls=[];
+  let selected;const f=await setup(t,{choosePaths:async()=>({canceled:false,filePaths:[selected]}),homeShare:{start(){calls.push('capture');},stop(){calls.push('stop');},frame(){calls.push('frame');}},showHome(){calls.push('reveal');},openSurface:async surface=>{calls.push(surface);return{ok:true};}});
+  selected=path.join(f.directory,'retained-file.txt');await fs.writeFile(selected,'Files remain available');await f.service.open();
+  const event=f.event(),config=await f.service.handle(event,'config',{}),transcriptHash='4'.repeat(64);
+  assert.equal(config.surface,'files');assert.equal(Object.hasOwn(config,'homeShare'),false);assert.equal(Object.hasOwn(f.service,'homeShare'),false);assert.deepEqual(f.service.context.accounts.capabilities,['files']);
+  const signature=crypto.sign(null,Buffer.from('MouseFlashIdentity:v1:'+transcriptHash),keys.privateKey).toString('base64');
+  await f.service.handle(event,'identity-verify',{identity,transcriptHash,signature});assert.equal(f.service.context.provenPeers.get(identity.deviceId),identity.publicKey);
+  const auth={peerDeviceId:identity.deviceId,transcriptHash,sessionHash:crypto.createHash('sha256').update('MouseHomeShare:v1:'+transcriptHash).digest('hex'),grantId:'5'.repeat(32)};
+  for(const action of ['home-share-ready','home-share-confirmed','home-share-start','home-share-frame','home-share-preview','home-share-stop','home-share-end','viewer-state','viewer-fullscreen']){
+    await assert.rejects(f.service.handle(event,action,auth),/Unsupported Flash action/);
+    assert.equal(f.service.context.pending,0);assert.equal(Object.hasOwn(f.service.context,'homeSession'),false);
+  }
+  for(const surface of ['port','legacy','screen'])await assert.rejects(f.service.handle(event,'open-surface',{surface}),/Invalid connection surface request/);
+  assert.deepEqual(calls,[]);assert.equal(f.service.context.blocker,null);
+  await f.service.handle(event,'open-surface',{surface:'files'});assert.deepEqual(calls,['files']);
+  const file=await f.service.handle(event,'choose-source',{});assert.equal(file.manifest.files[0].path,'retained-file.txt');assert.equal(f.service.context.sourceIds.has(file.sourceId),true);
+  await f.service.handle(event,'pause',{sourceId:file.sourceId});assert.equal(f.service.context.sourceIds.size,0);
 });
 
-test('Home Port fullscreen uses its own return frame, reports native events and Escape restores it',async t=>{
-  const {HomePortService}=require('./mouse-port-home.cjs'),f=await setup(t,{Service:HomePortService});await f.service.open();const win=f.service.window,frame=win.getBounds(),native=(action,payload={})=>f.service.handle(f.event(),action,payload);
-  assert.deepEqual(await native('viewer-state'),{fullscreen:false});await assert.rejects(native('viewer-fullscreen',{enabled:'yes'}),/Invalid/);
-  await native('viewer-fullscreen',{enabled:true});assert.equal(win.fullscreenRequested,true);const saved=f.service.context.viewerFocus.windowReturnState;
-  await native('viewer-fullscreen',{enabled:true});assert.equal(f.service.context.viewerFocus.windowReturnState,saved);
-  win.emit('will-enter-full-screen');win.full=true;win.emit('enter-full-screen');assert.deepEqual(win.lastSend,[f.service.channel+':viewer-state',{fullscreen:true}]);
-  let prevented=false;win.webContents.emit('before-input-event',{preventDefault(){prevented=true;}},{type:'keyDown',key:'Escape'});assert.equal(prevented,true);assert.equal(win.fullscreenRequested,false);
-  win.bounds={x:-416,y:-192,width:1440,height:960};win.full=false;win.emit('leave-full-screen');await new Promise(setImmediate);assert.deepEqual(win.getBounds(),frame);assert.deepEqual(await native('viewer-state'),{fullscreen:false});
-  // Native traffic-light entry also captures its own frame before AppKit moves it.
-  win.emit('will-enter-full-screen');assert.deepEqual(f.service.context.viewerFocus.windowReturnState.bounds,frame);win.full=true;win.emit('enter-full-screen');await native('viewer-fullscreen',{enabled:false});win.full=false;win.emit('leave-full-screen');await new Promise(setImmediate);assert.deepEqual(win.getBounds(),frame);
+test('retired Port or legacy surfaces are refused before native handlers or windows are created',()=>{
+  for(const surface of ['port','legacy','screen']){
+    const f=electronFixture();assert.throws(()=>new FlashService({electron:f.electron,directory:'/unused-fixture',surface}),/Only file transfer/);
+    assert.equal(f.handlers.size,0);assert.equal(f.windows.length,0);assert.equal(f.sessions.length,0);
+  }
+});
+
+test('Files request bridge rejects screen creation and binds every decision and RTC proof to files',async t=>{
+  const f=await setup(t);await f.service.open();const calls=[],context=f.service.context,event=f.event();
+  context.accounts.connections={create:async payload=>{calls.push(['create',payload]);return{ok:true};},decision:async(payload,options)=>{calls.push(['decision',payload,options]);return{ok:true};},bind:async(payload,options)=>{calls.push(['bind',payload,options]);return{ok:true};}};
+  for(const purpose of ['screen','mouse-home-share-v1',null,undefined])await assert.rejects(f.service.handle(event,'account-request-create',{accountId:2,deviceId:'b'.repeat(32),purpose,intent:'send',invite:'fixture'}),/нужное окно/);
+  assert.deepEqual(calls,[]);
+  await f.service.handle(event,'account-request-create',{accountId:2,deviceId:'b'.repeat(32),purpose:'files',intent:'receive'});assert.equal(calls[0][0],'create');assert.equal(calls[0][1].purpose,'files');
+  const input={requestId:'R'.repeat(43),decision:'accept'};await f.service.handle(event,'account-request-decision',input);assert.deepEqual(calls[1],['decision',input,{purpose:'files'}]);
+  const binding={requestId:'R'.repeat(43),peerDeviceId:'b'.repeat(32),transcriptHash:'c'.repeat(64)},verified={publicKey:'fixture-proven-key'};
+  context.verifiedPeers.set(binding.peerDeviceId,verified);context.provenPeers.set(binding.peerDeviceId,verified.publicKey);context.provenTranscripts.set(binding.peerDeviceId,binding.transcriptHash);context.activeRoomId='fixture-room';
+  await f.service.handle(event,'account-request-bind',binding);assert.deepEqual(calls[2],['bind',binding,{roomId:'fixture-room',peerPublicKey:verified.publicKey,purpose:'files'}]);
+});
+
+test('production preloads expose Files and screenshot APIs without Port or Home Share capability',async()=>{
+  const main=await fs.readFile(path.join(__dirname,'mouse-preload.cjs'),'utf8'),flash=await fs.readFile(path.join(__dirname,'mouse-flash-preload.cjs'),'utf8'),channel='mouse:flash-native:'+'a'.repeat(32);
+  for(const platform of ['darwin','win32','linux']){
+    const exposed={},calls=[],electron={contextBridge:{exposeInMainWorld:(name,value)=>{exposed[name]=value;}},ipcRenderer:{invoke:(...args)=>{calls.push(args);return Promise.resolve({ok:true});},on(){},removeListener(){}}};
+    const context={process:{platform,arch:'arm64',isMainFrame:true,argv:['--mouse-version=6.0.60','--mouse-flash-channel='+channel]},require:name=>{assert.equal(name,'electron');return electron;}};
+    vm.runInNewContext(main,context);for(const name of ['openPort','homeShare','onHomeShare'])assert.equal(name in exposed.MouseNative,false);
+    assert.equal(typeof exposed.MouseNative.capture,'function');assert.equal(typeof exposed.MouseNative.globalCapture,'function');
+    if(platform!=='linux'){assert.equal(typeof exposed.MouseNative.openFlash,'function');assert.equal(typeof exposed.MouseNative.account,'function');}
+    vm.runInNewContext(flash,{...context});assert.equal(exposed.MousePortNative,undefined);
+    for(const action of ['home-share-ready','home-share-start','home-share-frame','home-share-stop','home-share-end','viewer-state','viewer-fullscreen'])await assert.rejects(exposed.MouseFlashNative.call(action,{}),/Unsupported Flash action/);
+    assert.deepEqual(calls,[]);await exposed.MouseFlashNative.call('config');assert.deepEqual(JSON.parse(JSON.stringify(calls)),[[channel,'config',{}]]);
+  }
 });

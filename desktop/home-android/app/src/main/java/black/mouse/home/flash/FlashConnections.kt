@@ -174,7 +174,7 @@ internal class FlashConnections(
         require(input.keySet().containsAll(setOf("accountId", "deviceId", "purpose", "intent")) && (input.keySet() - setOf("accountId", "deviceId", "purpose", "intent", "invite")).isEmpty())
         val id = AccountProof.number(input.get("accountId"), 1); val device = FlashConnectionProof.deviceId(input.getString("deviceId"))
         val purpose = input.getString("purpose"); val intent = input.getString("intent")
-        require(purpose in setOf("files", "screen") && intent in setOf("send", "receive") && !(purpose == "screen" && intent == "receive"))
+        require(purpose == "files" && intent in setOf("send", "receive"))
         val own = own(); val target = choice(id, device)
         require(target.getJSONArray("capabilities").let { values -> (0 until values.length()).any { values.getString(it) == purpose } })
         val invite = if (intent == "send") input.getString("invite") else null

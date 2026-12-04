@@ -94,7 +94,7 @@
   for(const event of ['connectionstatechange','iceconnectionstatechange','signalingstatechange','icegatheringstatechange'])pc.addEventListener(event,()=>record('pc-'+event,index));
   pc.addEventListener('datachannel',event=>watch(event.channel,index));return index;
  }
- // Port prepares ICE while its native surface opens, before this fixture can
+ // Flash prepares ICE while its native surface opens, before this fixture can
  // attach. Observe those same genuine objects when they create the host channel
  // or apply the remote offer; never replace the peer or change SDP/ICE inputs.
  const createDataChannel=Original.prototype.createDataChannel,setRemoteDescription=Original.prototype.setRemoteDescription;
@@ -120,12 +120,11 @@
     }result.completed=value.completed;return result;
    }catch{return null;}
   };
-  const sample=id=>{const canvas=el(id);if(!canvas||canvas.hidden||canvas.width<2||canvas.height<2)return{present:false};const color=canvas.getContext('2d').getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;return{present:true,width:canvas.width,height:canvas.height,rgb:Array.from(color).slice(0,3)};};
   let relay='';try{MouseFlashTransfer.directCandidatePair(new Map([
    ['pair',{id:'pair',type:'candidate-pair',state:'succeeded',nominated:true,localCandidateId:'local',remoteCandidateId:'remote'}],
    ['local',{id:'local',type:'local-candidate',candidateType:'relay'}],['remote',{id:'remote',type:'remote-candidate',candidateType:'host'}]
   ]));}catch(error){relay=error.code;}
-  return {ready:!!el('local-device')?.textContent&&(feature()==='port'?enabled('id-code-create'):enabled('choose-source')),sourceReady:!el('source-summary').hidden,
+  return {ready:!!el('local-device')?.textContent&&enabled('choose-source'),sourceReady:!el('source-summary').hidden,
    createReady:create.enabled&&create.visible,createEnabled:create.enabled,createVisible:create.visible,
    chooseSourceDisabled:create.chooseSourceDisabled,createClicks:observed.createClicks,createBefore:observed.createBefore,
    invite:el('invite-text').value,sas:el('sas').textContent,hostReady:enabled('approve-host'),receiverReady:enabled('approve-receiver'),
@@ -136,8 +135,7 @@
     stats:entry.stats?{...entry.stats,pair:entry.stats.pair?{...entry.stats.pair}:null,transport:entry.stats.transport?{...entry.stats.transport}:null}:null})),rtcTimelineDropped:droppedEvents,
    fileTiming:fileTiming(),nativeCodec:{encode:typeof Uint8Array.prototype.toBase64==='function',decode:typeof Uint8Array.fromBase64==='function'},
    openChannels:observed.channels.filter(channel=>channel.readyState==='open').length,relayRejected:relay,
-   stunOnly:observed.pcs.every(pc=>pc.getConfiguration().iceServers.every(server=>(Array.isArray(server.urls)?server.urls:[server.urls]).every(url=>/^stuns?:/i.test(url)))),
-   home:{session:!!el('home-session')&&!el('home-session').hidden,acceptReady:enabled('home-accept'),startReady:enabled('home-start'),localSharing:!!el('home-stop')&&!el('home-stop').hidden,local:sample('home-local-canvas'),peer:sample('home-peer-canvas')}};
+   stunOnly:observed.pcs.every(pc=>pc.getConfiguration().iceServers.every(server=>(Array.isArray(server.urls)?server.urls:[server.urls]).every(url=>/^stuns?:/i.test(url))))};
  };
  observed.openCodeFallback=()=>{
   if(!feature())return;
@@ -148,7 +146,7 @@
  observed.createInvitationOnce=()=>{
   observed.openCodeFallback();
   const before=observed.snapshot();
-  if((feature()!=='port'&&!before.sourceReady)||!before.createReady||before.createClicks!==0)throw Error('Create invitation is not actionable exactly once: '+JSON.stringify(before));
+  if(!before.sourceReady||!before.createReady||before.createClicks!==0)throw Error('Create invitation is not actionable exactly once: '+JSON.stringify(before));
   createButton().click();
   const after=observed.snapshot();
   if(after.createClicks!==1)throw Error('Create invitation click was not dispatched exactly once: '+JSON.stringify({before,after}));

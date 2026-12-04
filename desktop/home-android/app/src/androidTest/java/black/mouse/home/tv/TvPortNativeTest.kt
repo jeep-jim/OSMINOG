@@ -17,9 +17,6 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import black.mouse.home.HomeNativeNavigation
 import black.mouse.home.MainActivity
-import black.mouse.home.port.PortActivity
-import black.mouse.home.port.PortEntryActivity
-import black.mouse.home.port.PortService
 import black.mouse.tvlink.TvProtocol
 import black.mouse.tvlink.TvServer
 import org.json.JSONObject
@@ -106,7 +103,7 @@ class TvPortNativeTest {
         instrumentation.runOnMainSync {
             for (stage in listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)) {
                 ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage)
-                    .filter { it is TvActivity || it is PortEntryActivity || it is PortActivity }.forEach { it.finish() }
+                    .filter { it is TvActivity }.forEach { it.finish() }
             }
         }
         instrumentation.waitForIdleSync()
@@ -160,18 +157,14 @@ class TvPortNativeTest {
         @Suppress("DEPRECATION")
         val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SERVICES or PackageManager.GET_PERMISSIONS or PackageManager.GET_ACTIVITIES)
         val services = info.services.orEmpty()
-        assertEquals(listOf(PortService::class.java.name), services.filter { it.name.contains(".port.") }.map { it.name })
-        val portService = services.single { it.name == PortService::class.java.name }
-        assertFalse(portService.exported)
-        if (Build.VERSION.SDK_INT >= 29) assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, portService.foregroundServiceType)
+        assertTrue("No screen-share service is packaged", services.none { it.name.contains(".port.") })
         assertFalse(services.any { it.name.endsWith("PortAccessibility") || it.name.endsWith("PortNotifications") })
         val forbidden = setOf("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION", "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE", "android.permission.READ_PHONE_STATE",
             "android.permission.BIND_ACCESSIBILITY_SERVICE", "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE")
         assertTrue(info.requestedPermissions.orEmpty().none { it in forbidden })
         assertTrue(info.activities.orEmpty().any { it.name == TvActivity::class.java.name && !it.exported })
         val portActivities = info.activities.orEmpty().filter { it.name.contains(".port.") }
-        assertEquals(setOf(PortActivity::class.java.name, PortEntryActivity::class.java.name), portActivities.map { it.name }.toSet())
-        assertTrue(portActivities.none { it.exported })
+        assertTrue("No Port chooser or screen activity is packaged", portActivities.isEmpty())
         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         HomeNativeNavigation.completeWelcomeIfShown(device)
         eventually("The ordinary Home has a restored profile before opening Port") {
@@ -196,34 +189,29 @@ class TvPortNativeTest {
             originalRoom = homeOwner.home.activeRoomId
             originalWindow = homeOwner.home.activeWindowId
         }
-        context.startActivity(Intent(context, PortEntryActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("profileKey", currentProfile))
-        val tvChoice = requireNotNull(device.wait(Until.findObject(By.res(context.packageName, "port_television")), 15000))
-        assertNotNull(device.findObject(By.res(context.packageName, "port_home_share")))
-        capture("home59-port-entry", JSONObject().put("newIsolatedHomePort", true).put("tvAndHomeChoicesVisible", true))
-        tvChoice.click()
+        HomeNativeNavigation.action(device, "home_quick_tv").click()
         assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 15000))
         assertNotNull(action("tv_scan")); assertNotNull(action("tv_find_dlna"))
         assertNotNull(action("tv_browser"))
         assertFalse(device.hasObject(By.textContains("Mouse Port")))
-        capture("home59-tv-retired-phone", JSONObject().put("oldPhoneServicesAbsent", true).put("oldPhonePermissionsAbsent", true)
-            .put("tvEntryVisible", true).put("newIsolatedHomePort", true).put("portComponentsNonExported", true))
+        capture("home60-tv-retired-screen", JSONObject().put("oldPhoneServicesAbsent", true).put("oldPhonePermissionsAbsent", true)
+            .put("tvEntryVisible", true).put("portComponentsAbsent", true).put("directHomeTvEntry", true))
         device.pressBack()
-        val returnedChoice = requireNotNull(device.wait(Until.findObject(By.res(context.packageName, "port_television")), 15000))
-        assertNotNull(device.findObject(By.res(context.packageName, "port_home_share")))
-        returnedChoice.click()
+        assertTrue(device.wait(Until.hasObject(By.res("home_address")), 15000))
+        HomeNativeNavigation.action(device, "home_quick_tv").click()
         assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 15000))
         val homeButton = action("tv_browser")
         assertTrue("The local return action is named Home",
             homeButton.findObject(By.text("Дом")) != null || homeButton.findObject(By.text("Home")) != null)
         homeButton.click()
-        eventually("Home returns to the existing owner, bypassing the Port chooser") {
+        eventually("Home returns to the existing owner, without a Port chooser") {
             var restored = false
             instrumentation.runOnMainSync {
                 val ownerResumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
                     .any { it === homeOwner }
                 val childrenClosed = listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED).all { stage ->
                     ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage)
-                        .none { it is TvActivity || it is PortEntryActivity }
+                        .none { it is TvActivity }
                 }
                 restored = ownerResumed && childrenClosed
             }
@@ -236,12 +224,12 @@ class TvPortNativeTest {
             assertEquals(originalRoom, homeOwner.home.activeRoomId)
             assertEquals(originalWindow, homeOwner.home.activeWindowId)
             for (stage in listOf(Stage.CREATED, Stage.STARTED, Stage.RESUMED, Stage.PAUSED, Stage.STOPPED)) {
-                assertTrue("The Home action clears the intermediate TV and Port chooser activities",
+                assertTrue("The Home action clears the TV activity",
                     ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage)
-                        .none { it is TvActivity || it is PortEntryActivity })
+                        .none { it is TvActivity })
             }
         }
-        capture("home59-tv-home-return", JSONObject().put("backReturnsToPortChooser", true)
+        capture("home60-tv-home-return", JSONObject().put("backReturnsToHome", true)
             .put("homeReturnsToExistingOwner", true).put("roomAndWindowSelectionPreserved", true))
     }
 

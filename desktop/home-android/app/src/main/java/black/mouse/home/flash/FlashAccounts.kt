@@ -73,7 +73,7 @@ internal class FlashAccounts(private val context: Context, private val repo: Hom
     }
     suspend fun presence(): JSONObject {
         if (!rate("presence", 30000) || snapshot() == null) return JSONObject().put("ok", true).put("listening", false)
-        return repo.request("PUT", "/flash/presence", JSONObject().put("capabilities", JSONArray().put("files").put("screen")))
+        return repo.request("PUT", "/flash/presence", JSONObject().put("capabilities", JSONArray().put("files")))
     }
     suspend fun requestCreate(input: JSONObject) = connections.create(input)
     suspend fun requests() = connections.list()

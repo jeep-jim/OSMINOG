@@ -44,7 +44,7 @@ class HomePrompts(
         val out = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
         AlertDialog.Builder(activity).setTitle(title()).setMessage(prompt.message)
             .setPositiveButton("OK") { _, _ -> complete(prompt, out) { prompt.dismiss() } }
-            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.show()
+            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
         return out
     }
     override fun onButtonPrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.ButtonPrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
@@ -53,7 +53,7 @@ class HomePrompts(
         AlertDialog.Builder(activity).setTitle(title()).setMessage(prompt.message)
             .setPositiveButton("OK") { _, _ -> complete(prompt, out) { if (active(session)) prompt.confirm(GeckoSession.PromptDelegate.ButtonPrompt.Type.POSITIVE) else prompt.dismiss() } }
             .setNegativeButton(cancel()) { _, _ -> complete(prompt, out) { prompt.dismiss() } }
-            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.show()
+            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
         return out
     }
     override fun onTextPrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.TextPrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
@@ -63,7 +63,7 @@ class HomePrompts(
         AlertDialog.Builder(activity).setTitle(title()).setMessage(prompt.message).setView(field)
             .setPositiveButton("OK") { _, _ -> complete(prompt, out) { if (active(session)) prompt.confirm(field.text.toString()) else prompt.dismiss() } }
             .setNegativeButton(cancel()) { _, _ -> complete(prompt, out) { prompt.dismiss() } }
-            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.show()
+            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
         return out
     }
     override fun onAuthPrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.AuthPrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
@@ -77,7 +77,7 @@ class HomePrompts(
                 complete(prompt, out) { if (active(session)) prompt.confirm(user.text.toString(), pass.text.toString()) else prompt.dismiss() }; pass.text.clear()
             }.setNegativeButton(cancel()) { _, _ -> pass.text.clear(); complete(prompt, out) { prompt.dismiss() } }
             .setOnCancelListener { pass.text.clear(); complete(prompt, out) { prompt.dismiss() } }.create()
-        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); dialog.show()
+        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); black.mouse.home.ui.showGlassDialog(activity, dialog)
         return out
     }
     override fun onChoicePrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.ChoicePrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
@@ -99,7 +99,7 @@ class HomePrompts(
                 complete(prompt, out) { if (active(session)) prompt.confirm(leaves[index].id) else prompt.dismiss() }; d.dismiss()
             }
         }
-        dialog.show(); return out
+        black.mouse.home.ui.showGlassDialog(activity, dialog); return out
     }
     override fun onDateTimePrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.DateTimePrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
         result(session, prompt)?.let { return it }
@@ -111,7 +111,7 @@ class HomePrompts(
                 val value = String.format(java.util.Locale.ROOT, "%02d:%02d", hour, minute)
                 complete(prompt, out) { prompt.confirm((date?.let { "${it}T" } ?: "") + value) }
             }, time.hour, time.minute, android.text.format.DateFormat.is24HourFormat(activity))
-            picker.setTitle(title()); picker.setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }; picker.show()
+            picker.setTitle(title()); picker.setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }; black.mouse.home.ui.showGlassDialog(activity, picker)
         }
         if (prompt.type == GeckoSession.PromptDelegate.DateTimePrompt.Type.TIME) showTime(null)
         else {
@@ -136,7 +136,7 @@ class HomePrompts(
             val zone = java.time.ZoneId.systemDefault()
             runCatching { picker.datePicker.minDate = parseDate(prompt.minValue.orEmpty()).atStartOfDay(zone).toInstant().toEpochMilli() }
             runCatching { picker.datePicker.maxDate = parseDate(prompt.maxValue.orEmpty()).atStartOfDay(zone).toInstant().toEpochMilli() }
-            picker.setTitle(title()); picker.setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }; picker.show()
+            picker.setTitle(title()); picker.setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }; black.mouse.home.ui.showGlassDialog(activity, picker)
         }
         return out
     }
@@ -146,7 +146,7 @@ class HomePrompts(
         val colors = arrayOf("#ffffff", "#000000", "#2854ca", "#6fa48b", "#e25757", "#e7c46d", "#9966cc", "#808080")
         AlertDialog.Builder(activity).setTitle(title()).setItems(colors) { _, index -> complete(prompt, out) { prompt.confirm(colors[index]) } }
             .setNegativeButton(cancel()) { _, _ -> complete(prompt, out) { prompt.dismiss() } }
-            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.show()
+            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
         return out
     }
     override fun onFilePrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.FilePrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
@@ -160,7 +160,7 @@ class HomePrompts(
         AlertDialog.Builder(activity).setTitle(title()).setMessage(state.text("Разрешить сайту открыть новое окно?", "Allow this site to open a new window?"))
             .setPositiveButton(state.text("Открыть", "Open")) { _, _ -> complete(prompt, out) { prompt.confirm(if (active(session)) AllowOrDeny.ALLOW else AllowOrDeny.DENY) } }
             .setNegativeButton(cancel()) { _, _ -> complete(prompt, out) { prompt.dismiss() } }
-            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.show()
+            .setOnCancelListener { complete(prompt, out) { prompt.dismiss() } }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
         return out
     }
     override fun onBeforeUnloadPrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.BeforeUnloadPrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
@@ -169,7 +169,7 @@ class HomePrompts(
         AlertDialog.Builder(activity).setTitle(title()).setMessage(state.text("Уйти со страницы? Несохранённые изменения могут потеряться.", "Leave this page? Unsaved changes may be lost."))
             .setPositiveButton(state.text("Уйти", "Leave")) { _, _ -> complete(prompt, out) { prompt.confirm(AllowOrDeny.ALLOW) } }
             .setNegativeButton(state.text("Остаться", "Stay")) { _, _ -> complete(prompt, out) { prompt.confirm(AllowOrDeny.DENY) } }
-            .setOnCancelListener { complete(prompt, out) { prompt.confirm(AllowOrDeny.DENY) } }.show()
+            .setOnCancelListener { complete(prompt, out) { prompt.confirm(AllowOrDeny.DENY) } }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
         return out
     }
     override fun onRepostConfirmPrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.RepostConfirmPrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
@@ -178,7 +178,7 @@ class HomePrompts(
         AlertDialog.Builder(activity).setTitle(title()).setMessage(state.text("Отправить данные формы повторно?", "Submit this form again?"))
             .setPositiveButton(state.text("Отправить", "Submit")) { _, _ -> complete(prompt, out) { prompt.confirm(AllowOrDeny.ALLOW) } }
             .setNegativeButton(cancel()) { _, _ -> complete(prompt, out) { prompt.confirm(AllowOrDeny.DENY) } }
-            .setOnCancelListener { complete(prompt, out) { prompt.confirm(AllowOrDeny.DENY) } }.show()
+            .setOnCancelListener { complete(prompt, out) { prompt.confirm(AllowOrDeny.DENY) } }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
         return out
     }
     override fun onSharePrompt(session: GeckoSession, prompt: GeckoSession.PromptDelegate.SharePrompt): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
@@ -230,7 +230,7 @@ class HomePermissions(
         AlertDialog.Builder(activity).setTitle(HomeUrls.origin(perm.uri) ?: origin).setMessage(state.text("Разрешить $label?", "Allow $label?"))
             .setPositiveButton(state.text("Разрешить", "Allow")) { _, _ -> out.complete(if (active(session, origin) && controller.documentEpoch == epoch) allow else deny) }
             .setNegativeButton(state.text("Запретить", "Deny")) { _, _ -> out.complete(deny) }
-            .setOnCancelListener { out.complete(deny) }.show()
+            .setOnCancelListener { out.complete(deny) }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
         return out
     }
     override fun onMediaPermissionRequest(session: GeckoSession, uri: String, video: Array<out GeckoSession.PermissionDelegate.MediaSource>?, audio: Array<out GeckoSession.PermissionDelegate.MediaSource>?, callback: GeckoSession.PermissionDelegate.MediaCallback) {
@@ -244,6 +244,6 @@ class HomePermissions(
         AlertDialog.Builder(activity).setTitle(HomeUrls.origin(uri)).setMessage(state.text("Разрешить доступ к $need?", "Allow access to $need?"))
             .setPositiveButton(state.text("Разрешить", "Allow")) { _, _ -> if (active(session, origin) && controller.documentEpoch == epoch) callback.grant(camera, mic) else callback.reject() }
             .setNegativeButton(state.text("Запретить", "Deny")) { _, _ -> callback.reject() }
-            .setOnCancelListener { callback.reject() }.show()
+            .setOnCancelListener { callback.reject() }.create().also { black.mouse.home.ui.showGlassDialog(activity, it) }
     }
 }

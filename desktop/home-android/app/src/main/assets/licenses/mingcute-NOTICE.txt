@@ -13,3 +13,5 @@ Licensed under the Apache License, Version 2.0.
 The complete license accompanies this notice in mingcute-LICENSE.txt.
 
 This attribution notice was added by Mouse; it is not an upstream NOTICE file.
+
+Android60 also converts Core Regular business/ad_circle.svg and business/ad_circle_off.svg from the same pinned upstream commit; original SVG paths retained.

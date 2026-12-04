@@ -24,7 +24,6 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import black.mouse.home.MainActivity
 import black.mouse.home.HomeNativeNavigation
-import black.mouse.home.port.PortActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -75,8 +74,8 @@ class FlashNativeInteropTest {
         launchFlash()
     }
 
-    private fun launchFlash(profileKey: String? = null, port: Boolean = false) {
-        val intent = Intent(target, if (port) PortActivity::class.java else FlashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun launchFlash(profileKey: String? = null) {
+        val intent = Intent(target, FlashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("testBroker", required("flashBroker")).putExtra("testStun", required("flashStun")).putExtra("theme", "dark")
         if (profileKey != null) intent.putExtra("profileKey", profileKey)
         activity = instrumentation.startActivitySync(intent) as FlashActivity
@@ -85,7 +84,7 @@ class FlashNativeInteropTest {
         val attachDeadline = SystemClock.elapsedRealtime() + 15000
         var attached: WebView? = null
         while (attached == null && SystemClock.elapsedRealtime() < attachDeadline) {
-            instrumentation.runOnMainSync { attached = activity.window.decorView.findViewWithTag<WebView>(if (port) "mouse_port_native" else "mouse_flash_native") }
+            instrumentation.runOnMainSync { attached = activity.window.decorView.findViewWithTag<WebView>("mouse_flash_native") }
             if (attached == null) SystemClock.sleep(50)
         }
         view = checkNotNull(attached) { "Service-owned Flash WebView did not attach" }
@@ -93,17 +92,13 @@ class FlashNativeInteropTest {
         val observation = testContext.assets.open("home54-flash-observe.js").bufferedReader().use { it.readText() }
         evaluate("(()=>{$observation;return {ok:true};})()")
         waitFor("Android Flash source chooser becomes available") { state().getBoolean("ready") }
-        val expectedSurface = if (port) "port" else "files"
-        val forbiddenAction = if (port) "list-completed" else "home-share-ready"
-        val refusal = if (port) "Файлы передаются только во Флэш." else "Показ Дома доступен только в Порте."
-        evaluate("(()=>{globalThis.__surfaceProof=null;const n=globalThis.MousePortNative||globalThis.MouseFlashNative;Promise.all([n.call('config'),n.call(${JSONObject.quote(forbiddenAction)}).then(()=>false,error=>error.message===${JSONObject.quote(refusal)})]).then(([c,blocked])=>{globalThis.__surfaceProof={surface:c.surface,blocked,oneFacade:!!globalThis.MousePortNative!==!!globalThis.MouseFlashNative,home:c.homeShare?.version===1,nativePreview:c.homeShare?.nativePreview===true,performance:c.homeShare?.performance||null};});return {ok:true};})()")
-        waitFor("The actual native surface refuses the other feature's capabilities") { evaluate("globalThis.__surfaceProof||{}").has("surface") }
+        evaluate("(()=>{globalThis.__surfaceProof=null;const n=globalThis.MouseFlashNative;const retired=['home-share-ready','home-share-start','home-share-frame','home-share-preview','viewer-fullscreen','open-surface'];Promise.all([n.call('config'),Promise.all(retired.map(action=>n.call(action,{}).then(()=>false,()=>true)))]).then(([c,rejections])=>{globalThis.__surfaceProof={surface:c.surface,retiredActionsRejected:rejections.every(Boolean),oneFacade:!!globalThis.MouseFlashNative&&!globalThis.MousePortNative&&!globalThis.MousePortBridge,screenCapabilityAbsent:!c.homeShare};});return {ok:true};})()")
+        waitFor("The installed files bridge rejects every removed screen capability") { evaluate("globalThis.__surfaceProof||{}").has("surface") }
         val surfaceProof = evaluate("globalThis.__surfaceProof")
-        assertEquals(expectedSurface, surfaceProof.getString("surface")); assertTrue(surfaceProof.getBoolean("blocked"))
-        assertTrue(surfaceProof.getBoolean("oneFacade")); assertEquals(port, surfaceProof.getBoolean("home"))
-        assertFalse(surfaceProof.getBoolean("nativePreview"))
-        if (port) assertEquals(HomeShareProfile.LATEST, HomeShareProfile.parse(surfaceProof.getJSONObject("performance")))
-        File(evidence, "home59-surface-$expectedSurface.json").writeText(surfaceProof.put("fixture", true).put("actualNativeBridge", true).toString())
+        assertEquals("files", surfaceProof.getString("surface"))
+        assertTrue(surfaceProof.getBoolean("retiredActionsRejected"))
+        assertTrue(surfaceProof.getBoolean("oneFacade")); assertTrue(surfaceProof.getBoolean("screenCapabilityAbsent"))
+        File(evidence, "home60-surface-files.json").writeText(surfaceProof.put("fixture", true).put("actualNativeBridge", true).toString())
     }
 
     @After fun closeFixture() {
@@ -408,207 +403,14 @@ class FlashNativeInteropTest {
             .put("truncated", truncated).put("nodes", nodes)
     }
 
-    @Test fun directHomeSharingRequiresIndependentOwnerConsentAndStopsAtPrivateBoundary() {
-        val device = UiDevice.getInstance(instrumentation)
-        device.wakeUp()
-        instrumentation.runOnMainSync { activity.finish(); FlashService.stopForPrivacy(target) }
-        desktop("open", JSONObject().put("surface", "port"))
-        val fixture = desktop("home-open")
-        target.startActivity(Intent(target, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
-        HomeNativeNavigation.completeWelcomeIfShown(device)
-        waitFor("The real ordinary Home must be visible before a share can be offered") {
-            val current = onMain { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().singleOrNull() }
-            if (current != null && onMain { current.accountReady && !current.startupLocked && current.home.welcomeComplete && !current.home.privateMode }) {
-                browserActivity = current; true
-            } else false
-        }
-        val home = requireNotNull(browserActivity)
-        val page = fixture.getString("pageOrigin") + "/home/blue"
-        onMain { home.controller.open(page, newWindow = true, isPrivate = false) }
-        waitFor("A genuine Gecko page is loaded and visible") { onMain { home.home.current?.url == page && !home.controller.currentStatus.loading && home.visibleSharedBrowser() != null } }
-        assertTrue(device.wait(Until.hasObject(By.textContains("Live Home blue")), 20000))
-        launchFlash(onMain { home.home.profileKey }, port = true)
-
-        desktop("home-create")
-        waitFor("Desktop creates a signed-purpose Home invitation") { desktop("state").getString("invite").isNotBlank() }
-        join(desktop("state").getString("invite")); authenticated()
-        assertTrue(state().getJSONObject("home").getBoolean("session"))
-        assertTrue(desktop("state").getJSONObject("home").getBoolean("session"))
-        click("home-accept")
-        waitFor("One acceptance cannot start either owner's Home capture") { !state().getJSONObject("home").getBoolean("acceptReady") }
-        assertEquals(0L, state().getLong("sent")); assertEquals(0L, desktop("state").getLong("sent"))
-        assertFalse(state().getJSONObject("home").getBoolean("startReady"))
-        desktop("home-accept")
-        waitFor("Both owners independently accept the authenticated Home session") {
-            state().getJSONObject("home").getBoolean("startReady") && desktop("state").getJSONObject("home").getBoolean("startReady")
-        }
-        assertEquals("Session acceptance never starts a camera or browser capture", 0L, state().getLong("sent"))
-        assertEquals(0L, desktop("state").getLong("sent"))
-        desktop("home-start")
-        waitFor("Real Electron visible-pane JPEGs reach and decode on Android over direct RTC") { homeColor(state(), "peer", intArrayOf(183, 28, 28)) }
-        assertEquals("The Android owner still has not chosen to share", 0L, state().getLong("sent"))
-        assertFalse(onMain { HomeShareProvider.sharing })
-
-        val viewerObservations = JSONArray()
-        val viewerEvidence = File(evidence, "home59-port-viewer-transitions.json")
-        fun observeViewer(phase: String, beforeBack: Boolean = false,
-                          screenshotName: String = "home59-port-viewer-before-back.png", action: JSONObject? = null) {
-            val systemUi = if (beforeBack) viewerSystemUiObservation() else null
-            val screenshot = if (beforeBack) device.takeScreenshot(File(evidence, screenshotName)) else null
-            viewerObservations.put(viewerObservation(phase).put("foregroundPackage", device.currentPackageName ?: JSONObject.NULL).apply {
-                if (beforeBack) put("systemUiBeforeBack", systemUi).put("screenshotBeforeBackCaptured", screenshot).put("screenshotFile", screenshotName)
-                if (action != null) put("systemHintAction", action)
-            })
-            viewerEvidence.writeText(JSONObject().put("fixture", true).put("observations", viewerObservations).toString(2))
-        }
-        fun sameFocusedFullscreenViewer(): Boolean = onMain {
-            val decor = activity.window.decorView
-            val insets = androidx.core.view.ViewCompat.getRootWindowInsets(decor)
-            val bars = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            activity.viewerFullscreen && !activity.isFinishing && !activity.isDestroyed && activity.hasWindowFocus() &&
-                view.isAttachedToWindow && decor.findViewWithTag<WebView>("mouse_port_native") === view &&
-                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { it === activity } &&
-                insets != null && bars != null && bars.left == 0 && bars.top == 0 && bars.right == 0 && bars.bottom == 0 &&
-                insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars()) == false &&
-                insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.navigationBars()) == false &&
-                insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == false
-        }
-        observeViewer("windowed")
-        val windowedHeight = onMain { view.height }
-        try {
-            click("port-fullscreen")
-            waitFor("The visible Port control hides the actual Android chrome and expands its WebView") {
-                onMain { activity.viewerFullscreen && view.height > windowedHeight &&
-                    androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.systemBars()) == false }
-            }
-            assertTrue(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
-            observeViewer("fullscreen-before-system-hint", beforeBack = true, screenshotName = "home59-port-viewer-system-hint.png")
-            // A fresh owned AVD presents Android's first-immersive explanation.
-            // It owns input focus, so acknowledge its actual native button before
-            // testing the app's Back. Never dismiss an unrelated dialog or use Back.
-            if (device.currentPackageName == "android" || device.hasObject(By.res("android:id/immersive_cling_title").pkg("android"))) {
-                assertEquals("Only the observed Android immersive explanation may be acknowledged", "android", device.currentPackageName)
-                for (resource in listOf("immersive_cling_icon", "immersive_cling_title", "immersive_cling_description")) {
-                    val node = requireNotNull(device.findObject(By.res("android:id/$resource").pkg("android"))) { "The exact Android immersive explanation is required" }
-                    assertFalse("The system explanation must actually be visible", node.visibleBounds.isEmpty)
-                }
-                val buttons = device.findObjects(By.res("android:id/ok").pkg("android"))
-                assertEquals("The exact system explanation has one native acknowledgement", 1, buttons.size)
-                val button = buttons.single()
-                assertTrue("The native system acknowledgement is enabled and clickable", button.isEnabled && button.isClickable)
-                val bounds = button.visibleBounds
-                assertFalse("The native system acknowledgement is visible", bounds.isEmpty)
-                val action = JSONObject().put("package", "android").put("resourceName", "android:id/ok")
-                    .put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
-                observeViewer("system-hint-verified", action = action)
-                assertTrue("A real native tap acknowledges the system explanation", device.click(bounds.centerX(), bounds.centerY()))
-                observeViewer("system-hint-tapped", action = JSONObject(action.toString()).put("nativeTapDelivered", true))
-            }
-            waitFor("The same expanded Port viewer regains native focus after the system explanation", timeout = 15000) {
-                sameFocusedFullscreenViewer() && onMain { view.height > windowedHeight }
-            }
-            observeViewer("fullscreen-before-back", beforeBack = true)
-            assertTrue("The same fullscreen viewer owns Back immediately before input", sameFocusedFullscreenViewer())
-            device.pressBack()
-            observeViewer("back-delivered")
-            waitFor("Native Back restores the same Port viewer without closing its session") {
-                onMain { !activity.viewerFullscreen && !activity.isFinishing && view.height == windowedHeight }
-            }
-            observeViewer("windowed-after-back")
-        } catch (failure: Throwable) {
-            observeViewer("fullscreen-back-failed")
-            device.takeScreenshot(File(evidence, "home59-port-viewer-transition-failed.png"))
-            throw failure
-        }
-        assertFalse(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
-        val peerObservations = JSONArray()
-        val peerEvidence = JSONObject().put("fixture", true).put("expectedRgb", JSONArray(listOf(183, 28, 28)))
-            .put("channelTolerance", 12).put("observations", peerObservations)
-        fun observePeer(phase: String, sampled: JSONObject? = null) {
-            check(peerObservations.length() < 4)
-            val selection = runCatching {
-                evaluate("({selection:document.documentElement.dataset.portSelection})").optString("selection")
-                    .takeIf { it in setOf("local", "peer", "both") }
-            }.getOrNull()
-            peerObservations.put(JSONObject().put("phase", phase).put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
-                .put("selection", selection ?: JSONObject.NULL)
-                .put("android", runCatching { peerFrameSnapshot(sampled ?: state()) }.getOrElse { JSONObject().put("available", false) })
-                .put("desktop", runCatching { peerFrameSnapshot(desktop("state")) }.getOrElse { JSONObject().put("available", false) })
-                .put("renderer", runCatching { portCanvasObservation() }.getOrElse { JSONObject().put("available", false) })
-                .put("viewer", runCatching { viewerObservation(phase).put("ownerSharing", onMain { HomeShareProvider.sharing }) }
-                    .getOrElse { JSONObject().put("available", false) }))
-        }
-        var peerFailure: Throwable? = null
-        var pixelChecks = 0
-        var matchedPeer: JSONObject? = null
-        try {
-            observePeer("before-local")
-            evaluate("(()=>{document.querySelector('[data-port-select=local]').click();return {ok:true};})()")
-            assertEquals("local", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
-            assertFalse(onMain { HomeShareProvider.sharing }); assertEquals(0L, state().getLong("sent"))
-            evaluate("(()=>{document.querySelector('[data-port-select=peer]').click();return {ok:true};})()")
-            assertEquals("peer", evaluate("({selection:document.documentElement.dataset.portSelection})").getString("selection"))
-            observePeer("peer-selected", state())
-            // Selection changes visibility only. Keep observing the real canvas
-            // until the independent receive/decode path supplies the same pixels.
-            waitFor("The selected peer canvas contains the real red Home frame", diagnosticSnapshot = ::peerFrameSnapshot) {
-                val sampled = state(); pixelChecks++
-                peerEvidence.put("lastPixelSample", peerFrameSnapshot(sampled))
-                homeColor(sampled, "peer", intArrayOf(183, 28, 28)).also { if (it) matchedPeer = sampled }
-            }
-            assertFalse(onMain { HomeShareProvider.sharing }); assertEquals(0L, state().getLong("sent"))
-            observePeer("peer-pixels-verified", checkNotNull(matchedPeer))
-            capture("home59-port-viewer", JSONObject().put("fixture", true).put("nativeFullscreenAndBack", true)
-                .put("viewerSwitchDoesNotGrantCapture", true).put("realPeerPixels", true))
-        } catch (failure: Throwable) {
-            peerFailure = failure
-            peerEvidence.put("failureScreenshotCaptured", runCatching {
-                device.takeScreenshot(File(evidence, "home59-port-peer-frame-failed.png"))
-            }.getOrDefault(false))
-            runCatching { observePeer("failed") }
-            throw failure
-        } finally {
-            peerEvidence.put("passed", peerFailure == null).put("pixelChecks", pixelChecks)
-            try { File(evidence, "home59-port-peer-frame-observations.json").writeText(peerEvidence.toString(2)) }
-            catch (failure: Throwable) { if (peerFailure == null) throw failure else peerFailure.addSuppressed(failure) }
-        }
-
-        click("home-start")
-        assertTrue("Owner consent brings the actual browser forward with a visible stop control", device.wait(Until.hasObject(By.res("home_share_stop")), 15000))
-        waitFor("Real Gecko visible pixels reach and decode on the desktop over direct RTC") { homeColor(desktop("state"), "peer", intArrayOf(23, 71, 168)) }
-        assertNull("Dedicated Port rendering does not duplicate a native floating peer preview", onMain { HomeShareProvider.previewFor(home.home.profileKey) })
-        val phone = state(); val computer = desktop("state")
-        for (value in listOf(phone, computer)) {
-            assertTrue(value.getLong("sent") > 0); assertTrue(value.getLong("received") > 0)
-            assertTrue(value.getInt("maxFrame") <= 16384); assertEquals(1, value.getInt("openChannels"))
-            val pair = value.getJSONArray("direct").getJSONObject(0)
-            assertTrue(pair.getString("local") in setOf("host", "srflx", "prflx")); assertTrue(pair.getString("remote") in setOf("host", "srflx", "prflx"))
-        }
-        assertTrue(computer.getJSONObject("native").getInt("homeFrames") > 0)
-        val receipt = JSONObject().put("fixture", true).put("physicalPhone", false).put("nativeAndroidGecko", true)
-            .put("nativeDesktopWebContents", true).put("authenticatedDirectRtc", true)
-            .put("independentAcceptance", true).put("independentCaptureOptIn", true).put("verifiedBidirectionalPixels", true)
-            .put("dedicatedPortSurface", true).put("nativeFullscreenAndBack", true).put("viewerSwitchDoesNotGrantCapture", true)
-            .put("android", phone).put("desktop", computer)
-        capture("flash-home-live", receipt)
-
-        desktop("home-stop")
-        waitFor("One owner's stop clears only that owner's incoming preview") { !state().getJSONObject("home").getJSONObject("peer").getBoolean("present") && onMain { HomeShareProvider.previewFor(home.home.profileKey) == null } }
-        assertTrue(onMain { HomeShareProvider.sharing }); assertTrue(homeColor(desktop("state"), "peer", intArrayOf(23, 71, 168)))
-        receipt.put("independentOwnerStop", true)
-        onMain { home.controller.open(fixture.getString("pageOrigin") + "/home/green", newWindow = true, isPrivate = true) }
-        waitFor("Entering an actual private Gecko window revokes the live sender and all peer previews") {
-            onMain { home.home.privateMode && !HomeShareProvider.sharing && HomeShareProvider.peerPreview == null }
-        }
-        waitFor("The remote authenticated RTC session closes and its actual canvas is cleared") {
-            val value = desktop("state")
-            if (value.getJSONObject("home").getJSONObject("peer").optBoolean("present")) assertTrue("A private green page must never appear remotely", homeColor(value, "peer", intArrayOf(23, 71, 168)))
-            !value.getBoolean("running") && !value.getJSONObject("home").getJSONObject("peer").getBoolean("present")
-        }
-        onMain { home.controller.closePrivate() }
-        assertFalse("Returning to the ordinary Home never resumes the previous consent", onMain { HomeShareProvider.sharing })
-        File(evidence, "flash-home-live.json").writeText(receipt.put("privateBoundaryClosedSession", true).put("privatePixelsExcluded", true)
-            .put("oldConsentNotRevived", true).put("desktopAfterPrivate", desktop("state")).toString(2))
+    @Test fun filesOnlyBridgeRejectsRemovedScreenCapabilities() {
+        val proof = evaluate("globalThis.__surfaceProof")
+        assertEquals("files", proof.getString("surface"))
+        assertTrue(proof.getBoolean("retiredActionsRejected"))
+        assertTrue(proof.getBoolean("oneFacade"))
+        assertTrue(proof.getBoolean("screenCapabilityAbsent"))
+        assertFalse(evaluate("({present:!!document.getElementById('home-session')||!!document.querySelector('[data-mode=home]')})").getBoolean("present"))
+        capture("home60-files-only-bridge", proof.put("passed", true))
     }
 
     @Test fun desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory() {
@@ -869,3 +671,4 @@ class FlashNativeInteropTest {
 
     companion object { private const val AUTHORITY = "black.mouse.home.test.flash.files" }
 }
+

@@ -6,9 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Mouse Flash</title>
   <link rel="stylesheet" href="flash.css">
-  <link rel="stylesheet" href="home-share.css">
   <link rel="stylesheet" href="connection-ui.css">
-  <link rel="stylesheet" href="port-viewer.css">
 </head>
 <body>
   <main>
@@ -23,7 +21,6 @@
     <nav class="modes" aria-label="Действие Флэш">
       <button id="send-mode" type="button" aria-pressed="true">Отправить</button>
       <button id="receive-mode" type="button" aria-pressed="false">Принять</button>
-      <button id="home-mode" type="button" aria-pressed="false">Показать</button>
     </nav>
     <section id="send-panel" class="card" aria-labelledby="source-title">
       <div class="section-title"><h2 id="source-title">Что отправить</h2><span id="limit" class="quiet">До 100 ГБ за передачу</span></div>
@@ -47,13 +44,7 @@
       <label for="join-text">Вставьте приглашение целиком</label>
       <textarea id="join-text" rows="4" maxlength="8192" spellcheck="false" autocomplete="off" placeholder="mouse-flash://join#…"></textarea>
       <button id="join" type="button" class="primary">Подключиться</button>
-      <p class="quiet">По приглашению можно принять файлы или присоединиться к показу.</p>
-    </section>
-    <section id="home-panel" class="card" hidden aria-labelledby="home-title">
-      <h2 id="home-title">Показать текущий стол</h2>
-      <p id="home-room-summary" class="quiet">Собеседник увидит сайты в видимых окнах этого стола. Каждый сам включает и останавливает свой показ.</p>
-      <button id="create-home-invite" type="button" class="primary">Пригласить в показ</button>
-      <p id="home-room-privacy" class="quiet">Только просмотр. Скрытые столы, приватные окна и настройки не передаются. Управление остаётся у владельца.</p>
+      <p class="quiet">По приглашению можно принять файлы.</p>
     </section>
       <div id="invite-panel" class="card invite" hidden>
         <label for="invite-text">Приглашение для одного получателя</label>
@@ -98,21 +89,6 @@
         <p class="quiet">Файлы появятся в «Загрузках».</p>
         <div class="button-row"><button id="approve-receiver" class="primary receive-button" type="button" disabled>Получить</button><button id="receive-elsewhere" class="secondary" type="button" disabled>В другую папку</button></div>
       </div>
-      <section id="home-session" hidden aria-label="Показ стола">
-        <p id="home-room-consent" class="quiet">Соединение само не включает показ. После подтверждения каждый решает, показывать ли свой стол.</p>
-        <button id="home-accept" class="primary" type="button" disabled>Принять сеанс показа</button>
-        <div class="home-preview-grid">
-          <figure class="home-preview"><figcaption>Мой показ</figcaption><div class="home-preview-content"><canvas id="home-local-canvas" aria-label="Мой текущий показ" hidden></canvas><p id="home-local-empty">Показ ещё не включён</p></div></figure>
-          <figure class="home-preview"><figcaption>Показ собеседника</figcaption><div class="home-preview-content"><canvas id="home-peer-canvas" aria-label="Текущий показ собеседника" hidden></canvas><p id="home-peer-empty">Собеседник пока не показывает</p></div></figure>
-        </div>
-        <nav id="port-toolbar" aria-label="Просмотр Дома" hidden>
-          <div class="port-switch" role="group" aria-label="Чей Дом показывать"><button type="button" data-port-select="local" aria-pressed="false">Мой Дом</button><button type="button" data-port-select="peer" aria-pressed="true">Дом собеседника</button><button type="button" data-port-select="both" aria-pressed="false">Оба</button></div>
-          <label>Режим<select id="port-fit" aria-label="Размер изображения"><option value="contain">Вписать</option><option value="cover">Заполнить</option><option value="actual">100%</option></select></label>
-          <button id="port-share" type="button">Показать мой Дом</button><button id="port-fullscreen" type="button" aria-label="На весь экран" aria-pressed="false"></button><button id="port-end" type="button">Завершить</button>
-        </nav>
-        <div class="button-row"><button id="home-start" class="primary" type="button" disabled>Показать мой стол</button><button id="home-stop" class="secondary" type="button" hidden>Остановить мой показ</button></div>
-        <p id="home-room-pause" class="quiet">Показ приостанавливается, пока стол скрыт или открыты настройки. Остановить его можно кнопкой рядом с индикатором показа.</p>
-      </section>
       <div id="progress-panel" hidden>
         <p id="progress-label" class="summary" role="status"></p><progress id="progress" max="1" value="0" aria-label="Сохранённые данные"></progress>
         <p id="progress-detail" class="quiet"></p>
@@ -128,10 +104,8 @@
   </main>
   <script src="../../mouse-flash-crypto.js"></script>
   <script src="transfer.js"></script>
-  <script src="home-share.js"></script>
   <script src="../chrome-icons.js"></script>
   <script src="connection-ui.js"></script>
-  <script src="port-viewer.js"></script>
   <script src="flash.js"></script>
 </body>
 </html>

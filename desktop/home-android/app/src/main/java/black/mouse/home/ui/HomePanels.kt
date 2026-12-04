@@ -88,7 +88,7 @@ import org.mozilla.geckoview.GeckoSession
         if (!s.privateMode) {
             MenuAction(Icons.Outlined.History, s.text("История", "History"), "home_history") { open(HomePanel.HISTORY) }
             MenuAction(Icons.Outlined.Bolt, s.text("Флэш", "Flash"), "home_flash") { open(HomePanel.NONE); activity.openFlash() }
-            MenuAction(Icons.Outlined.Tv, s.text("Порт", "Port"), "home_port") { open(HomePanel.NONE); activity.openPort() }
+            MenuAction(Icons.Outlined.Tv, s.text("ТВ", "TV"), "home_tv") { open(HomePanel.NONE); activity.openTv() }
             MenuAction(Icons.Outlined.Apps, s.text("Приложения", "Apps"), "home_apps") { open(HomePanel.APPS) }
             MenuAction(Icons.Outlined.Key, s.text("Пароли и логины", "Passwords and logins"), "home_passwords") { open(HomePanel.PASSWORDS) }
         }
@@ -98,7 +98,6 @@ import org.mozilla.geckoview.GeckoSession
             if (!s.privateMode) MenuAction(Icons.Outlined.BookmarkAdd, s.text("В избранное", "Add bookmark"), "add_bookmark") {
                 s.current?.let { s.bookmark(it.url, it.title.ifBlank { HomeUrls.host(it.url) }) }; open(HomePanel.NONE)
             }
-            if (!s.privateMode) MenuAction(Icons.Outlined.Tv, s.text("Смотреть на ТВ", "Watch on TV"), "watch_on_tv") { open(HomePanel.NONE); activity.watchOnTv() }
             MenuAction(Icons.Outlined.Share, s.text("Поделиться страницей", "Share page"), "share_page") { open(HomePanel.NONE); activity.shareCurrent() }
             MenuAction(Icons.Outlined.FindInPage, s.text("Найти на странице", "Find in page"), "find_page") { find = true }
             ToggleRow(s.text("Версия для компьютера", "Desktop version"), s.current?.desktopMode == true, "desktop_site") { c.desktopMode(it); open(HomePanel.NONE) }
@@ -123,18 +122,12 @@ import org.mozilla.geckoview.GeckoSession
             FilterChip(selected = s.language == "en", onClick = { s.chooseLanguage("en") }, label = { Text("English") })
         }
         SectionLabel(s.text("Поиск", "Search"))
-        var searchMenu by remember { mutableStateOf(false) }
         val engines = SearchEngines.choices(s.ru)
         Box(Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = { searchMenu = true }, modifier = Modifier.fillMaxWidth().testTag("search_engine"), shape = RoundedCornerShape(12.dp)) {
+            OutlinedButton(onClick = { open(HomePanel.SEARCH) }, modifier = Modifier.fillMaxWidth().testTag("search_engine"), shape = RoundedCornerShape(12.dp)) {
                 Icon(Icons.Outlined.Search, null, Modifier.size(19.dp)); Spacer(Modifier.width(10.dp))
                 Text(engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google", Modifier.weight(1f))
                 Icon(Icons.Outlined.ExpandMore, null, Modifier.size(20.dp))
-            }
-            DropdownMenu(expanded = searchMenu, onDismissRequest = { searchMenu = false }) {
-                engines.forEach { (key, label) -> DropdownMenuItem(text = { Text(label) },
-                    leadingIcon = { if (s.searchEngine == key) Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)) },
-                    onClick = { s.searchEngine = key; s.changed(); searchMenu = false }) }
             }
         }
         SectionLabel(s.text("Защита сайтов", "Site protection"))
@@ -149,6 +142,21 @@ import org.mozilla.geckoview.GeckoSession
         MenuAction(Icons.Outlined.OpenInNew, s.text("Открывать ссылки в Mouse", "Open links in Mouse"), "set_default") { activity.makeDefault() }
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
         UpdateSection(activity)
+    }
+}
+
+/** Provider selection is an app glass sheet, shared by Home and Settings. */
+@Composable internal fun SearchEnginesPanel(activity: MainActivity, done: () -> Unit) {
+    val s = activity.home
+    Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).testTag("home_search_engines")) {
+        SearchEngines.choices(s.ru).forEach { (key, label) ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("search_provider_$key")
+                .clickable { s.searchEngine = key; s.changed(); done() }.padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (s.searchEngine == key) Icons.Outlined.CheckCircle else Icons.Outlined.Search, null, Modifier.size(22.dp))
+                Spacer(Modifier.width(12.dp)); Text(label, Modifier.weight(1f), fontSize = 15.sp)
+            }
+        }
     }
 }
 
@@ -210,7 +218,7 @@ import org.mozilla.geckoview.GeckoSession
         val shownError = error.ifBlank { account.error }
         if (shownError.isNotBlank()) Text(shownError, Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
     }
-    if (logout) AlertDialog(onDismissRequest = { logout = false }, title = { Text(s.text("Выйти из Mouse ID?", "Sign out of Mouse ID?")) }, text = { Text(s.text("На этом устройстве откроется новый гостевой Дом. Данные твоего Mouse ID останутся на устройстве и появятся после следующего входа.", "A new guest Home will open. Your Mouse ID data stays on this device and returns after you sign in again.")) }, confirmButton = { TextButton(onClick = { logout = false; working = true; scope.launch { try { activity.signOut(); open(HomePanel.NONE) } catch (e: Exception) { error = HomeAccountRepository.userMessage(e) } finally { working = false } } }) { Text(s.text("Выйти", "Sign out")) } }, dismissButton = { TextButton(onClick = { logout = false }) { Text(s.text("Отмена", "Cancel")) } })
+    if (logout) GlassAlertDialog(onDismissRequest = { logout = false }, title = { Text(s.text("Выйти из Mouse ID?", "Sign out of Mouse ID?")) }, text = { Text(s.text("На этом устройстве откроется новый гостевой Дом. Данные твоего Mouse ID останутся на устройстве и появятся после следующего входа.", "A new guest Home will open. Your Mouse ID data stays on this device and returns after you sign in again.")) }, confirmButton = { TextButton(onClick = { logout = false; working = true; scope.launch { try { activity.signOut(); open(HomePanel.NONE) } catch (e: Exception) { error = HomeAccountRepository.userMessage(e) } finally { working = false } } }) { Text(s.text("Выйти", "Sign out")) } }, dismissButton = { TextButton(onClick = { logout = false }) { Text(s.text("Отмена", "Cancel")) } })
 }
 
 @Composable internal fun PasswordsPanel(activity: MainActivity) {
@@ -245,8 +253,8 @@ import org.mozilla.geckoview.GeckoSession
         }
         if (error.isNotBlank()) Text(error, Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
     }
-    revealed?.let { row -> AlertDialog(onDismissRequest = { revealed = null }, properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn), title = { Text(HomeUrls.host(row.origin)) }, text = { Column { Text(row.username); Spacer(Modifier.height(16.dp)); Text(row.password, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) } }, confirmButton = { TextButton(onClick = { revealed = null }) { Text(s.text("Закрыть", "Close")) } }) }
-    remove?.let { row -> AlertDialog(onDismissRequest = { remove = null }, title = { Text(s.text("Удалить сохранённый пароль?", "Delete saved password?")) }, text = { Text("${HomeUrls.host(row.origin)}\n${row.username}") }, confirmButton = { TextButton(onClick = { remove = null; scope.launch { try { vault.remove(row.id); refresh++ } catch (_: Exception) { error = s.text("Сначала разблокируй пароли", "Unlock passwords first") } } }) { Text(s.text("Удалить", "Delete")) } }, dismissButton = { TextButton(onClick = { remove = null }) { Text(s.text("Отмена", "Cancel")) } }) }
+    revealed?.let { row -> GlassAlertDialog(onDismissRequest = { revealed = null }, properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn), title = { Text(HomeUrls.host(row.origin)) }, text = { Column { Text(row.username); Spacer(Modifier.height(16.dp)); Text(row.password, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) } }, confirmButton = { TextButton(onClick = { revealed = null }) { Text(s.text("Закрыть", "Close")) } }) }
+    remove?.let { row -> GlassAlertDialog(onDismissRequest = { remove = null }, title = { Text(s.text("Удалить сохранённый пароль?", "Delete saved password?")) }, text = { Text("${HomeUrls.host(row.origin)}\n${row.username}") }, confirmButton = { TextButton(onClick = { remove = null; scope.launch { try { vault.remove(row.id); refresh++ } catch (_: Exception) { error = s.text("Сначала разблокируй пароли", "Unlock passwords first") } } }) { Text(s.text("Удалить", "Delete")) } }, dismissButton = { TextButton(onClick = { remove = null }) { Text(s.text("Отмена", "Cancel")) } }) }
 }
 
 @Composable internal fun SyncPanel(activity: MainActivity) {
@@ -261,7 +269,7 @@ import org.mozilla.geckoview.GeckoSession
         Button(onClick = { scope.launch { activity.synchronize() } }, enabled = state.phase != "syncing", modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("sync_now")) { if (state.phase == "syncing") CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(s.text("Синхронизировать", "Sync now")) }
         if (state.pendingRemote) OutlinedButton(onClick = { apply = true }, Modifier.fillMaxWidth().testTag("sync_apply")) { Text(s.text("Применить изменения с устройств", "Apply device changes")) }
     }
-    if (apply) AlertDialog(onDismissRequest = { apply = false }, title = { Text(s.text("Применить изменения?", "Apply changes?")) }, text = { Text(s.text("Окна будут открыты заново. Сначала сохрани текст в незавершённых формах на сайтах.", "Your windows will reload. Save text in any unfinished website forms first.")) }, confirmButton = { TextButton(onClick = { apply = false; scope.launch { activity.synchronize(apply = true) } }) { Text(s.text("Применить", "Apply")) } }, dismissButton = { TextButton(onClick = { apply = false }) { Text(s.text("Отмена", "Cancel")) } })
+    if (apply) GlassAlertDialog(onDismissRequest = { apply = false }, title = { Text(s.text("Применить изменения?", "Apply changes?")) }, text = { Text(s.text("Окна будут открыты заново. Сначала сохрани текст в незавершённых формах на сайтах.", "Your windows will reload. Save text in any unfinished website forms first.")) }, confirmButton = { TextButton(onClick = { apply = false; scope.launch { activity.synchronize(apply = true) } }) { Text(s.text("Применить", "Apply")) } }, dismissButton = { TextButton(onClick = { apply = false }) { Text(s.text("Отмена", "Cancel")) } })
 }
 
 @Composable internal fun DownloadsPanel(activity: MainActivity) {
@@ -294,7 +302,7 @@ import org.mozilla.geckoview.GeckoSession
 @Composable internal fun SitePanel(activity: MainActivity, done: () -> Unit) {
     val s = activity.home; val c = activity.controller; val url = s.current?.url.orEmpty(); val origin = HomeUrls.origin(url)
     var excluded by remember(url) { mutableStateOf(c.filter.isSiteExcluded(url)) }
-    if (origin == null) { Text(s.text("Открой сайт через строку поиска и адреса сверху.", "Open a website using the address and search field above."), Modifier.padding(vertical = 16.dp)); return }
+    if (origin == null) { Text(s.text("Открой сайт через строку поиска и адреса снизу.", "Open a website using the address and search field below."), Modifier.padding(vertical = 16.dp)); return }
     Column(Modifier.fillMaxWidth()) {
         Text(origin, Modifier.padding(vertical = 10.dp), fontWeight = FontWeight.SemiBold)
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -331,7 +339,7 @@ import org.mozilla.geckoview.GeckoSession
     val s = activity.home; val session = activity.controller.activeSession; var query by remember { mutableStateOf("") }; var result by remember { mutableStateOf("") }
     fun find(backward: Boolean) { session?.finder?.find(query, if (backward) GeckoSession.FINDER_FIND_BACKWARDS else GeckoSession.FINDER_FIND_FORWARD)?.accept({ r -> result = when { r == null -> ""; r.found -> "${r.current}/${r.total}"; else -> s.text("Не найдено", "No matches") } }, { result = "" }) }
     DisposableEffect(session) { onDispose { session?.finder?.clear() } }
-    AlertDialog(onDismissRequest = done, title = { Text(s.text("Найти на странице", "Find in page")) }, text = { Column { OutlinedTextField(query, { query = it; if (it.isNotEmpty()) find(false) }, label = { Text(s.text("Текст", "Text")) }, singleLine = true); Text(result, Modifier.padding(top = 10.dp), fontSize = 13.sp) } },
+    GlassAlertDialog(onDismissRequest = done, title = { Text(s.text("Найти на странице", "Find in page")) }, text = { Column { OutlinedTextField(query, { query = it; if (it.isNotEmpty()) find(false) }, label = { Text(s.text("Текст", "Text")) }, singleLine = true); Text(result, Modifier.padding(top = 10.dp), fontSize = 13.sp) } },
         confirmButton = { TextButton(onClick = { find(false) }, enabled = query.isNotEmpty()) { Text(s.text("Далее", "Next")) } }, dismissButton = { Row { TextButton(onClick = { find(true) }, enabled = query.isNotEmpty()) { Text(s.text("Назад", "Previous")) }; TextButton(onClick = done) { Text(s.text("Готово", "Done")) } } })
 }
 

@@ -351,13 +351,13 @@ class HomeLayoutNativeTest {
         val grid = node("home_grid").visibleBounds
         val address = node("home_address_bar").visibleBounds
         val density = onMain { activity.resources.displayMetrics.density }
-        val controls = listOf("home_menu", "home_quick_flash", "home_burrow", "home_quick_port", "home_quick_theme")
+        val controls = listOf("home_menu", "home_quick_flash", "home_burrow", "home_quick_tv", "home_quick_theme")
         val actions = controls.map { tag -> tag to node(tag).visibleBounds }
         actions.forEach { (tag, rect) ->
             assertTrue("$tag must lie inside the five-icon header", header.contains(rect))
             assertTrue("$tag must preserve a 48dp touch target", rect.width() >= 48f * density - 2 && rect.height() >= 48f * density - 2)
         }
-        actions.zipWithNext().forEach { (left, right) -> assertTrue("Header controls must follow Mouse, Flash, Home, Port, Theme order", left.second.right <= right.second.left + 1) }
+        actions.zipWithNext().forEach { (left, right) -> assertTrue("Header controls must follow Mouse, Flash, Home, TV, Theme order", left.second.right <= right.second.left + 1) }
         assertTrue("Home must be centered in the header", abs(actions[2].second.centerX() - header.centerX()) <= density * 2)
         val roomSlots = (0..4).map { node("home_room_$it").visibleBounds }
         roomSlots.forEach { assertTrue("Every room slot must remain visible", rooms.contains(it) && it.width() > 0 && it.height() >= 48f * density - 2) }
@@ -447,8 +447,8 @@ class HomeLayoutNativeTest {
             assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
             assertEquals("Home overview must preserve all stored URLs and window identities", beforeHome, windows())
             assertSame("Home overview must preserve the real Gecko session", session, onMain { activity.controller.activeSession })
-            eventually("Home overview must revoke the ordinary browser presentation grant") {
-                onMain { activity.visibleSharedBrowser() == null }
+            eventually("Home overview must detach the ordinary browser view") {
+                onMain { activity.controller.visibleBrowserView() == null }
             }
             click("home_grid_window_${window.id}")
             assertTrue("Reopening the tile must restore the live, unsent form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
@@ -492,7 +492,7 @@ class HomeLayoutNativeTest {
             File(evidence, "home57-window-preservation.json").writeText(JSONObject()
                 .put("schema", "mouse-home57-window-preservation/v1").put("fixture", true).put("actualNativeUi", true)
                 .put("addWindowCreatedOne", true).put("sameGeckoSession", true).put("unsentFormPreserved", true)
-                .put("homePreservedAllWindows", true).put("homeRevokedBrowserGrant", true)
+                .put("homePreservedAllWindows", true).put("homeDetachedBrowserView", true)
                 .put("explicitSecondRoom", addedRoom).put("originalRoom", initialRoom)
                 .put("roomSwitchPreservedWindows", true).put("privateGridExcludedNormalPage", true)
                 .put("privateNotPersisted", true).put("ordinaryWindows", ordinary.size).toString())

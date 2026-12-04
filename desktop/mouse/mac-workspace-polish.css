@@ -22,22 +22,23 @@
  border-radius:0;
 }
 
-/* Protective local backgrounds belong to whole controls, not every nested
-   button. Traffic-light hover colors and Nora's shaped paint stay intact. */
-:root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar>:is(button,select),
+/* Windows keeps its existing local control surfaces. Mac tools share the bar
+   paint, including custom gradients; only fields and tab cards own a surface. */
+:root[data-platform=win32][data-surface-top=custom] .toolbar>:is(button,select),
 :root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar input,
 :root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar #tabstrip .tab-item:not(.active),
-:root:is([data-platform=darwin],[data-platform=win32])[data-surface-bottom=custom] #statusbar :is(button,select,input,.brand,.layout-label,#status):not(#desktops-button){
+:root[data-platform=win32][data-surface-bottom=custom] #statusbar :is(button,select,input,.brand,.layout-label,#status):not(#desktops-button){
  background:var(--panel)!important;color:var(--text);border-color:var(--line);box-shadow:none;
 }
-:root:is([data-platform=darwin],[data-platform=win32])[data-surface-top=custom] .toolbar>:is(button,select):hover,
-:root:is([data-platform=darwin],[data-platform=win32])[data-surface-bottom=custom] #statusbar :is(button,select):not(#desktops-button):hover{
+:root[data-platform=win32][data-surface-top=custom] .toolbar>:is(button,select):hover,
+:root[data-platform=win32][data-surface-bottom=custom] #statusbar :is(button,select):not(#desktops-button):hover{
  background:var(--hover)!important;
 }
 :root:is([data-platform=darwin],[data-platform=win32]) .toolbar .traffic-space button{box-shadow:none}
-/* Match the native macOS traffic lights. Shapes appear on hover/focus; their
-   red/yellow/green meaning stays visible without a pointer over the group. */
-:root[data-platform=darwin] .toolbar .traffic-space button{width:12px;height:12px;min-height:12px;border-width:1px!important;border-style:solid!important;box-shadow:none;background-image:none;color:transparent}
+/* Keep all three macOS colors quietly visible; reveal full color and action
+   glyphs on pointer hover or keyboard focus within the control group. */
+:root[data-platform=darwin] .toolbar .traffic-space button{width:12px;height:12px;min-height:12px;border-width:1px!important;border-style:solid!important;box-shadow:none;background-image:none;color:transparent;opacity:.55;transition:opacity 120ms ease}
+:root[data-platform=darwin] .toolbar .traffic-space:is(:hover,:focus-within) button{opacity:1}
 :root[data-platform=darwin] .toolbar .traffic-space [data-window=quit]{background:#ff5f57;border-color:#e0443e!important}
 :root[data-platform=darwin] .toolbar .traffic-space [data-window=minimize]{background:#febc2e;border-color:#dea123!important}
 :root[data-platform=darwin] .toolbar .traffic-space [data-window=zoom]{background:#28c840;border-color:#1aab29!important}
@@ -49,24 +50,34 @@
 
 /* Mac header/footer tools share the bar's surface until hovered. Tab cards and
    the native-colour window controls keep their own distinct presentation. */
-:root[data-platform=darwin][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button){
+:root[data-platform=darwin][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab){
  background:transparent!important;box-shadow:none!important;
 }
-:root[data-platform=darwin][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button):hover{
+:root[data-platform=darwin][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):not(.tab-title,#desktops-button,#new-tab):hover{
  background:var(--hover)!important;
 }
 :root[data-platform=darwin][data-theme] :is(.toolbar,#statusbar) :is(button,select):not([data-window]):is([aria-pressed=true],[aria-expanded=true]){color:var(--accent)}
 :root[data-platform=darwin][data-theme] #statusbar :is(.layout-label,#status){background:transparent!important;box-shadow:none!important}
 /* Nora's shaped image is the icon itself; keep it without adding a rectangle. */
-:root[data-platform=darwin][data-theme] #statusbar #desktops-button{background-color:transparent!important;box-shadow:none!important}
-:root[data-platform=darwin][data-theme] #statusbar #desktops-button:hover{background-color:var(--hover)!important}
+:root[data-platform=darwin][data-theme] #statusbar #desktops-button,
+:root[data-platform=darwin][data-theme] #statusbar #desktops-button:is(:hover,:active,[aria-expanded=true]){background-color:transparent!important;box-shadow:none!important}
 
-/* The saved grid's tab cards meet the top edge and stop at its one-pixel rule. */
-:root[data-platform=darwin][data-view-mode=grid] .toolbar{padding-top:var(--chrome-inset);padding-bottom:0;border-bottom:1px solid var(--line)!important}
-:root[data-platform=darwin][data-view-mode=grid] #workspace{padding-top:0}
-:root[data-platform=darwin][data-view-mode=grid] .toolbar #tabstrip{align-self:stretch;height:auto;margin-block:0;padding-block:0;gap:1px}
-:root[data-platform=darwin][data-view-mode=grid] .toolbar #tabstrip .tab-item,
-:root[data-platform=darwin][data-view-mode=grid] .toolbar #tabstrip .tab-item>button{margin-block:0;border-radius:0}
+/* Square grid tabs meet the top edge. The space below is actual workspace
+   backdrop, matching the gaps between panes, never a painted header rule.
+   Rounded mode keeps its original 4px toolbar inset, 9px tabs and 6px gap. */
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar{padding-top:var(--chrome-inset);padding-bottom:0;border-bottom:0!important}
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] #workspace{padding-top:var(--workspace-gap)}
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip{align-self:stretch;height:auto;margin-block:0;padding-block:0;gap:1px}
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item,
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid] .toolbar #tabstrip .tab-item>button{margin-block:0;border-radius:0}
+:root[data-platform=darwin][data-pane-mode=square][data-view-mode=grid][data-theme] .toolbar #tabstrip .tab-item:not(.active){
+ background:color-mix(in srgb,var(--panel) 50%,transparent)!important;background-image:none!important;
+}
+/* Compose the existing MingCute T and plus without replacing either asset. */
+:root[data-platform=darwin] #statusbar #footer-library>#global-zoom-button{display:inline-flex;align-items:center;justify-content:center;gap:0;width:25px;min-width:25px;padding:0}
+:root[data-platform=darwin] #statusbar #global-zoom-button>.mouse-text-plus{display:inline-flex;align-items:center;width:8px;height:8px;margin-left:-2px;align-self:flex-start;margin-top:3px;pointer-events:none}
+:root[data-platform=darwin] #statusbar #global-zoom-button>.mouse-text-plus>svg{display:block;width:8px;height:8px;flex:none}
+@media(prefers-reduced-motion:reduce){:root[data-platform=darwin] .toolbar .traffic-space button{transition:none}}
 
 /* Small pane actions are one quiet row. Address/menu/copy controls keep their
    own layout and focus rules, including the independent favicon drag target. */

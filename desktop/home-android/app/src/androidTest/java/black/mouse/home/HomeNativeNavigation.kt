@@ -10,6 +10,19 @@ import org.junit.Assert.assertTrue
 /** Android-test-only navigation. Onboarding is completed using its visible owner controls. */
 object HomeNativeNavigation {
     fun action(device: UiDevice, tag: String, timeout: Long = 15000): UiObject2 {
+        val headerActions = setOf("home_menu", "home_burrow", "home_quick_flash", "home_quick_tv", "home_quick_theme", "home_toolbar")
+        if (tag in headerActions && !device.hasObject(By.res(tag))) {
+            val drawer = device.wait(Until.findObject(By.res("home_windows")), timeout)
+                ?: error("The page window count is required to reveal Home management")
+            drawer.click(); device.waitForIdle(1000)
+        }
+        if (tag == "home_back" || tag == "menu_reload") {
+            if (!device.hasObject(By.res(if (tag == "home_back") "menu_back" else tag))) {
+                action(device, "home_menu", timeout).click(); device.waitForIdle(1000)
+            }
+            return device.wait(Until.findObject(By.res(if (tag == "home_back") "menu_back" else tag)), timeout)
+                ?: error("Visible navigation action is missing: $tag")
+        }
         // The reference overview has five header actions. Its window manager is
         // reached through the visible Mouse menu; a live page also has a direct button.
         if (tag == "home_windows" && !device.hasObject(By.res(tag))) {
@@ -18,7 +31,7 @@ object HomeNativeNavigation {
             menu.click()
             device.waitForIdle(1000)
         }
-        val scrollingActions = setOf("home_downloads", "home_flash", "home_port", "home_apps", "home_passwords",
+        val scrollingActions = setOf("home_downloads", "home_flash", "home_tv", "home_apps", "home_passwords",
             "home_bookmarks", "home_history", "home_sync", "home_customize", "home_rooms", "home_settings")
         if (tag in scrollingActions) {
             assertTrue("The native menu or settings sheet must open before finding $tag", device.wait(Until.hasObject(By.res("home_sheet")), timeout))

@@ -143,6 +143,12 @@ class TvActivity : FragmentActivity() {
         sendPending = intent.getBooleanExtra("sendOnConnect", false) && mediaUrl.isNotBlank()
         intent.removeExtra("sendOnConnect")
         enableEdgeToEdge()
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (android.os.Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false; window.isStatusBarContrastEnforced = false }
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark
+        }
         setContent { MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = Color(0xFFBFB2EA)) else lightColorScheme(primary = Color(0xFF665483))) { TvScreen() } }
         lifecycleScope.launch {
             saved = try { withContext(Dispatchers.IO) { store.read() } } catch (_: Exception) { storageFailure = true; emptyList() }

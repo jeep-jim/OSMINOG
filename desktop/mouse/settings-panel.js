@@ -50,7 +50,6 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
       <span class="settings-profile-copy"><strong><code id="settings-profile-name">Твой профиль</code></strong><small id="settings-profile-id"></small></span>
      </button>
      <button id="settings-profile-flash" type="button" class="settings-profile-flash" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 2-9 12h7l-2 8 9-12h-7z"></path></svg><span id="settings-profile-flash-label">Флэш — передать файлы</span></button>
-    <button id="settings-profile-port" type="button" class="settings-profile-flash" data-settings-action="port" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"></svg><span id="settings-profile-port-label">Порт</span></button>
     </div>
     <div id="settings-sidebar-release" class="settings-sidebar-release"><span id="settings-sidebar-version"></span><button id="settings-sidebar-update" type="button" data-settings-action="updates">Проверить</button></div>
    </div>
@@ -187,7 +186,6 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   $('#settings-profile-avatar-choose').textContent=profileText('Выбрать фото','Choose photo');$('#settings-profile-avatar-remove').textContent=profileText('Убрать фото','Remove photo');
   $('#settings-profile-save').textContent=profileText('Сохранить','Save');$('#settings-profile-cancel').textContent=profileText('Отмена','Cancel');
   $('#settings-profile-local-note').textContent=accountUI&&state?.mouseId?profileText('Имя и фото сохраняются в твоём Mouse ID.','Your name and photo are saved in your Mouse ID.'):profileText('Имя и фото сохраняются на этом устройстве.','Your name and photo are saved on this device.');
-  const port=$('#settings-profile-port');port.hidden=N.platform!=='darwin'||typeof N.openPort!=='function'||privateMode;port.disabled=profileBusy||privateMode;port.setAttribute('aria-label',profileText('Порт — показать Дом','Port — share Home'));$('#settings-profile-port-label').textContent=profileText('Порт','Port');
   const flash=$('#settings-profile-flash');flash.hidden=privateMode||!state?.flashAvailable||typeof N.openFlash!=='function'&&typeof N.flashPanel!=='function';flash.disabled=profileBusy||privateMode;
   $('#settings-profile-flash-label').textContent=profileText('Флэш','Flash');flash.setAttribute('aria-label',profileText('Флэш — передать файлы','Flash — send files'));
  }
@@ -299,7 +297,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  }
  function close(){opened=false;serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;avatarPicker?.close();accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
  d.querySelector('[data-close-dialog]').onclick=close;d.addEventListener('close',()=>{if(opened)close();});
- d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['port','privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','screenshot','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
+ d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','screenshot','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
  for(const button of d.querySelectorAll('[data-settings-theme]'))button.onclick=()=>{setTheme(button.dataset.settingsTheme);sync();};$('#settings-language').onchange=e=>{setLocale(e.target.value);sync();};
  $('#settings-square-grid').onchange=e=>setAppearance({paneMode:e.target.checked?'square':'rounded'});
  $('#settings-layout').onchange=e=>run(()=>changeLayout(Number(e.target.value)));$('#settings-ai-width').oninput=e=>{m.aiWidth=Number(e.target.value);applySide();save();};

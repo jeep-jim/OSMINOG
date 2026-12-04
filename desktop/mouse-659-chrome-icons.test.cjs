@@ -39,3 +39,20 @@ test('Library decoration reuses its existing glyph SVG and stays idempotent',()=
   assert.equal(originals[index].dataset.mingcute,names[button.dataset.library]);assert.equal(originals[index].style.fill,'currentColor');assert.equal(originals[index].style.stroke,'none');
  }
 });
+
+test('T+ composes the exact text and add icons once while keeping the existing zoom button',()=>{
+ const document=createDOM();document.body.innerHTML='<button id="global-zoom-button" title="Масштаб страниц" aria-label="Масштаб страниц"><svg><path d="M0 0"/></svg></button>';
+ document.getElementById=id=>document.querySelector('#'+id);
+ const button=document.getElementById('global-zoom-button'),originalSvg=button.querySelector('svg'),originalQuery=button.querySelector.bind(button);
+ button.querySelector=selector=>selector===':scope>svg'?button.children.find(node=>node.tagName==='SVG')||null:selector===':scope>.library-glyph>svg'?null:originalQuery(selector);
+ const handler=()=>{};button.onclick=handler;
+ const context=vm.createContext({document,MouseNative:{platform:'darwin'},MouseChromeIcons:icons,MutationObserver:class{observe(){}},queueMicrotask});
+ vm.runInContext(fs.readFileSync(path.join(root,'chrome-icons-ui.js'),'utf8'),context);
+ for(let i=0;i<5;i++)context.MouseChromeIconsUI.apply();
+ assert.equal(document.getElementById('global-zoom-button'),button);assert.equal(button.onclick,handler);assert.equal(button.querySelector('svg'),originalSvg);
+ const paths=svg=>svg.querySelectorAll('path').map(node=>node.getAttribute('d')),expected=name=>[...icons.paths[name].matchAll(/\bd="([^"]+)"/g)].map(match=>match[1]);
+ assert.equal(originalSvg.dataset.mingcute,'text');assert.deepEqual(paths(originalSvg),expected('text'));
+ const plus=button.querySelector('.mouse-text-plus');assert.equal(button.querySelectorAll('.mouse-text-plus').length,1);assert.equal(button.querySelectorAll('svg').length,2);
+ assert.equal(plus.getAttribute('aria-hidden'),'true');assert.equal(plus.querySelector('svg').dataset.mingcute,'add');assert.deepEqual(paths(plus.querySelector('svg')),expected('add'));
+ assert.equal(button.getAttribute('aria-label'),'Масштаб страниц');assert.equal(button.getAttribute('title'),'Масштаб страниц');
+});

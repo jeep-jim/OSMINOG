@@ -1,5 +1,5 @@
 /* Native capability bridge exists only in the packaged, navigation-blocked view. */
-(()=>{'use strict';let next=1;const pending=new Map(),appearance=new Set(),BLOCK=1048576,port=!!globalThis.MousePortBridge,bridge=port?globalThis.MousePortBridge:globalThis.MouseFlashBridge;
+(()=>{'use strict';let next=1;const pending=new Map(),appearance=new Set(),BLOCK=1048576,bridge=globalThis.MouseFlashBridge;
  function encode(value){
   const bytes=value instanceof ArrayBuffer?new Uint8Array(value):ArrayBuffer.isView(value)?new Uint8Array(value.buffer,value.byteOffset,value.byteLength):null;
   if(!bytes||bytes.length>BLOCK)throw Error('Недопустимый блок файла.');
@@ -32,7 +32,7 @@
   if(result.length>BLOCK)throw Error('Неполный блок файла.');
   return result;
  }
- globalThis[port?'MousePortNative':'MouseFlashNative']=Object.freeze({
+ globalThis.MouseFlashNative=Object.freeze({
   call(action,payload={}){return new Promise((resolve,reject)=>{
    if(pending.size>=12)return reject(Error('Слишком много запросов Флэш.'));
    try{if(action==='write-block')payload={...payload,data:encode(payload.data)};}catch(e){reject(e);return;}
@@ -42,7 +42,7 @@
   });},
   onAppearance(fn){appearance.add(fn);return()=>appearance.delete(fn);}
  });
- globalThis[port?'MousePortReply':'MouseFlashReply']=(id,value,error)=>{
+ globalThis.MouseFlashReply=(id,value,error)=>{
   const job=pending.get(id);if(!job)return;pending.delete(id);clearTimeout(job.timer);
   if(error){
    const failure=Error(typeof error==='string'?error:typeof error.message==='string'?error.message:'Не удалось завершить действие.');
@@ -58,7 +58,7 @@
   }
   try{job.resolve(job.action==='read-block'?{...value,data:decode(value?.data)}:value);}catch(e){job.reject(e);}
  };
- globalThis[port?'MousePortAppearance':'MouseFlashAppearance']=theme=>{for(const fn of appearance)fn({theme});};
+ globalThis.MouseFlashAppearance=theme=>{for(const fn of appearance)fn({theme});};
  globalThis.MouseFlashBackground=enabled=>{
   let status=document.getElementById('background-status');
   if(!status){status=document.createElement('p');status.id='background-status';status.className='quiet background-status';status.setAttribute('role','status');document.getElementById('progress-panel')?.append(status);}

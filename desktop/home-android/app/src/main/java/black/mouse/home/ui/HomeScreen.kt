@@ -70,11 +70,12 @@ import black.mouse.home.model.SavedSite
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY, ACCOUNT, AVATARS, PASSWORDS, SYNC, DOWNLOADS, SITE, CUSTOMIZE, APPS }
+enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY, ACCOUNT, AVATARS, PASSWORDS, SYNC, DOWNLOADS, SITE, CUSTOMIZE, APPS, SEARCH }
 
 @Composable fun HomeScreen(activity: MainActivity) {
     val state = activity.home; val controller = activity.controller
     var panel by remember { mutableStateOf(HomePanel.NONE) }
+    var searchReturnPanel by remember { mutableStateOf(HomePanel.NONE) }
     var firstAvatarChoice by remember(state.profileKey) { mutableStateOf(false) }
     var avatarSaving by remember(state.profileKey) { mutableStateOf(false) }
     fun closePanel() {
@@ -92,10 +93,6 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     LaunchedEffect(activity.openUpdatesRequested, activity.accountReady, activity.startupLocked, state.welcomeComplete) {
         if (activity.openUpdatesRequested && activity.accountReady && !activity.startupLocked && state.welcomeComplete)
             panel = HomePanel.SETTINGS
-    }
-    SideEffect {
-        activity.allowBrowserPresentation(panel == HomePanel.NONE && !controller.overviewVisible && state.welcomeComplete && activity.accountReady &&
-            !activity.startupLocked && !state.privateMode && state.current?.url != HomeUrls.START)
     }
     val scope = rememberCoroutineScope()
     val account by activity.account.state.collectAsStateWithLifecycle()
@@ -137,6 +134,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
             } else BrowserChrome(activity) { target ->
                 focus.clearFocus()
                 if (target == HomePanel.WINDOWS || target == HomePanel.ROOMS) controller.captureCurrentPreview()
+                if (target == HomePanel.SEARCH) searchReturnPanel = HomePanel.NONE
                 panel = target
             }
             if (state.welcomeComplete && activity.accountReady && panel != HomePanel.NONE && (!activity.startupLocked || panel == HomePanel.ACCOUNT)) {
@@ -148,10 +146,11 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                         confirmValueChange = { it != SheetValue.Hidden || panel != HomePanel.AVATARS || !avatarSaving }),
                     sheetMaxWidth = Dp.Unspecified,
                     shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .89f),
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .68f),
                     tonalElevation = 0.dp,
                     scrimColor = Color.Black.copy(alpha = .28f),
                     dragHandle = { Box(Modifier.padding(top = 8.dp, bottom = 4.dp).size(32.dp, 3.dp).background(MaterialTheme.colorScheme.outline, RoundedCornerShape(3.dp))) }) {
+                    GlassDialogWindow()
                     val sheetView = LocalView.current
                     val lightSystemBars = MaterialTheme.colorScheme.surface.luminance() > .5f
                     SideEffect {
@@ -165,8 +164,12 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                     }
                     Column(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }
                         .then(if (chosen == HomePanel.AVATARS) Modifier.fillMaxHeight(.88f)
+                            else if (chosen == HomePanel.WINDOWS || chosen == HomePanel.ROOMS) Modifier.fillMaxHeight().statusBarsPadding()
                             else Modifier.heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .84f))
                         .testTag("home_sheet").padding(horizontal = 16.dp)) {
+                        if (chosen == HomePanel.WINDOWS || chosen == HomePanel.ROOMS) {
+                            HomeHeader(activity, controller.overviewVisible) { target -> panel = target }
+                        }
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(panelTitle(chosen, state), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             IconButton(onClick = { closePanel() }, Modifier.testTag("panel_close"), enabled = panel != HomePanel.AVATARS || !avatarSaving) { Icon(Icons.Outlined.Close, state.text("Закрыть", "Close")) }
@@ -175,7 +178,11 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                             HomePanel.ROOMS -> RoomsPanel(activity) { panel = it }
                             HomePanel.WINDOWS -> WindowsPanel(activity) { panel = it }
                             HomePanel.MENU -> MenuPanel(activity) { panel = it }
-                            HomePanel.SETTINGS -> SettingsPanel(activity) { panel = it }
+                            HomePanel.SETTINGS -> SettingsPanel(activity) {
+                                if (it == HomePanel.SEARCH) searchReturnPanel = HomePanel.SETTINGS
+                                panel = it
+                            }
+                            HomePanel.SEARCH -> SearchEnginesPanel(activity) { panel = searchReturnPanel }
                             HomePanel.BOOKMARKS -> SitesPanel(activity, state.bookmarks.toList(), true) { panel = HomePanel.NONE }
                             HomePanel.HISTORY -> SitesPanel(activity, state.history.toList(), false) { panel = HomePanel.NONE }
                             HomePanel.ACCOUNT -> AccountPanel(activity) { panel = it }
@@ -216,14 +223,14 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
         OutlinedButton(retry, Modifier.fillMaxWidth().testTag("restore_retry")) { Text(state.text("Повторить подключение", "Retry connection")) }
         TextButton({ confirmGuest = true }, Modifier.testTag("restore_guest")) { Text(state.text("Открыть гостевой Дом", "Open a guest Home")) }
     }
-    if (confirmGuest) AlertDialog(onDismissRequest = { confirmGuest = false },
+    if (confirmGuest) GlassAlertDialog(onDismissRequest = { confirmGuest = false },
         title = { Text(state.text("Открыть гостевой Дом?", "Open a guest Home?")) },
         text = { Text(state.text("На устройстве откроется новый гостевой Дом. Данные Mouse ID сохранятся и будут доступны после входа в этот аккаунт.", "A new guest Home will open on this device. Mouse ID data is preserved and becomes available after signing in to that account.")) },
         confirmButton = { TextButton({ confirmGuest = false; guest() }, Modifier.testTag("restore_guest_confirm")) { Text(state.text("Открыть", "Open")) } },
         dismissButton = { TextButton({ confirmGuest = false }) { Text(state.text("Отмена", "Cancel")) } })
 }
 
-/** The overview and live document share chrome; Home never navigates the document. */
+/** Full page and floating controls are siblings: no toolbar subtracts from the document viewport. */
 @Composable private fun BrowserChrome(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
     val focus = LocalFocusManager.current
@@ -231,28 +238,22 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     val overview = c.overviewVisible || s.current == null || s.current?.url == HomeUrls.START
     var focusSearch by remember(s.profileKey, s.privateMode) { mutableStateOf(0) }
     val keyboard = WindowInsets.isImeVisible
-    Box(Modifier.fillMaxSize().background(if (overview) homeBackdrop(s) else
-        Brush.linearGradient(listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)))) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
-            if (!c.fullScreen && !keyboard) {
-                HomeHeader(activity, overview, open)
-                if (overview) HomeRoomStrip(activity, open)
-            }
-            if (!c.fullScreen) {
-                (s.storageError ?: s.recoveryNotice)?.let { warning ->
-                    Text(warning, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(10.dp),
-                        color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 12.sp)
+    Box(Modifier.fillMaxSize().background(homeBackdrop(s))) {
+        if (overview) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
+                if (!c.fullScreen && !keyboard) { HomeHeader(activity, true, open); HomeRoomStrip(activity, open) }
+                Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
+                    key(s.profileKey, s.privateMode, s.activeRoomId) {
+                        HomeOverview(activity, onAdd = { c.newWindow(); focusSearch++ }, open = open)
+                    }
                 }
+                HomeAddressBar(activity, true, focusSearch, open)
             }
-            Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
+        } else {
+            Box(Modifier.fillMaxSize().imePadding().testTag("home_content")) {
                 val error = c.currentStatus.error
                 when {
                     c.startupError != null -> MessagePage(c.startupError!!, s.text("Повторить", "Retry")) { c.start() }
-                    overview -> key(s.profileKey, s.privateMode, s.activeRoomId) {
-                        // Each room/privacy surface owns its visible grid and scroll state.
-                        // Switching contexts must replace the native accessibility subtree too.
-                        HomeOverview(activity, onAdd = { c.newWindow(); focusSearch++ }, open = open)
-                    }
                     error != null -> MessagePage(error, s.text("Повторить", "Retry")) { c.retry() }
                     !c.ready -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     else -> {
@@ -278,7 +279,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                                         }
                                     }
                                 }
-                            } }, modifier = Modifier.fillMaxSize(),
+                            } }, modifier = Modifier.fillMaxSize().testTag("home_page_surface"),
                                 update = { view ->
                                     c.attachView(view)
                                     if (view.session !== expectedSession) { view.releaseSession(); if (expectedSession != null) view.setSession(expectedSession) }
@@ -287,25 +288,18 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                         }
                     }
                 }
-                HomeSharingOverlay(activity, Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp))
             }
             if (!c.fullScreen) {
-                if (!overview && c.currentStatus.loading)
-                    LinearProgressIndicator(progress = { c.currentStatus.progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
-                HomeAddressBar(activity, overview, focusSearch, open)
-                if (!overview && !s.privateMode && HomeUrls.origin(s.current?.url.orEmpty()) != null) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { activity.watchOnTv() }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("home_watch_tv")) {
-                            Icon(Icons.Outlined.Tv, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
-                            Text(s.text("Смотреть на ТВ", "Watch on TV"))
-                        }
-                        TextButton(onClick = { activity.openPort() }, modifier = Modifier.heightIn(min = 48.dp).testTag("home_tv_remote")) {
-                            Icon(Icons.Outlined.SettingsRemote, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp))
-                            Text(s.text("Пульт", "Remote"))
-                        }
-                    }
+                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
+                    HomeAddressBar(activity, false, focusSearch, open)
                 }
             }
+        }
+        if (!c.fullScreen) (s.storageError ?: s.recoveryNotice)?.let { warning ->
+            Text(warning, Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding()
+                .background(MaterialTheme.colorScheme.errorContainer).padding(10.dp),
+                color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 12.sp)
         }
     }
 }
@@ -339,6 +333,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
     HomePanel.SITE -> s.text("Эта страница", "This page")
     HomePanel.CUSTOMIZE -> s.text("Новое окно", "New window")
     HomePanel.APPS -> s.text("Приложения", "Apps")
+    HomePanel.SEARCH -> s.text("Поисковая система", "Search engine")
     else -> s.text("Меню", "Menu")
 }
 
@@ -351,7 +346,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = .75f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f))
                 .testTag("room_${room.id}").clickable { activity.controller.selectRoom(room.id); open(HomePanel.WINDOWS) }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.GridView, null, Modifier.size(23.dp)); Spacer(Modifier.width(13.dp))
-                Column(Modifier.weight(1f)) { Text(room.name, fontSize = 14.sp, fontWeight = FontWeight.Medium); Text("${s.windows.count { !it.privateMode && it.roomId == room.id }} " + s.text("окон", "windows"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Column(Modifier.weight(1f)) { Text(stateRoomName(s, room), fontSize = 14.sp, fontWeight = FontWeight.Medium); Text("${s.windows.count { !it.privateMode && it.roomId == room.id }} " + s.text("окон", "windows"), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(18.dp))
             }
         }
@@ -378,7 +373,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
         Text(s.text("Закрыть все окна инкогнито", "Close all incognito windows"), fontSize = 12.sp)
     }
     if (!s.privateMode && s.rooms.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        s.rooms.forEach { room -> FilterChip(selected = room.id == s.activeRoomId, onClick = { c.selectRoom(room.id) }, label = { Text(room.name, fontSize = 12.sp) }) }
+        s.rooms.forEach { room -> FilterChip(selected = room.id == s.activeRoomId, onClick = { c.selectRoom(room.id) }, label = { Text(stateRoomName(s, room), fontSize = 12.sp) }) }
     }
     LazyVerticalGrid(columns = GridCells.Adaptive(144.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 450.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
@@ -412,8 +407,8 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
             }
         }
     }
-    move?.let { w -> AlertDialog(onDismissRequest = { move = null }, title = { Text(s.text("Перенести в комнату", "Move to room")) },
-        text = { Column { s.rooms.forEach { room -> TextButton(onClick = { s.moveWindow(w.id, room.id); move = null }) { Text(room.name) } } } },
+    move?.let { w -> GlassAlertDialog(onDismissRequest = { move = null }, title = { Text(s.text("Перенести в комнату", "Move to room")) },
+        text = { Column { s.rooms.forEach { room -> TextButton(onClick = { s.moveWindow(w.id, room.id); move = null }) { Text(stateRoomName(s, room)) } } } },
         confirmButton = {}, dismissButton = { TextButton(onClick = { move = null }) { Text(s.text("Отмена", "Cancel")) } }) }
 }
 
@@ -434,6 +429,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
 
 @Composable internal fun TextEntryDialog(title: String, label: String, initial: String, dismiss: () -> Unit, save: (String) -> Unit) {
     var value by remember { mutableStateOf(initial) }
-    AlertDialog(onDismissRequest = dismiss, title = { Text(title) }, text = { OutlinedTextField(value, { value = it }, singleLine = true, label = { Text(label) }) },
+    GlassAlertDialog(onDismissRequest = dismiss, title = { Text(title) }, text = { OutlinedTextField(value, { value = it }, singleLine = true, label = { Text(label) }) },
         confirmButton = { TextButton(onClick = { if (value.isNotBlank()) save(value) }) { Text("OK") } }, dismissButton = { TextButton(onClick = dismiss) { Icon(Icons.Outlined.Close, "Close") } })
 }
+

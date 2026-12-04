@@ -37,6 +37,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.semantics.stateDescription
+import android.graphics.Rect
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -85,13 +90,13 @@ import kotlinx.coroutines.isActive
             ProfileAvatar(activity, Modifier.size(30.dp))
         }
         HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode,
-            onClick = { activity.openFlash() }) {
+            onClick = { open(HomePanel.NONE); activity.openFlash() }) {
             Icon(painterResource(R.drawable.home_flash), null, Modifier.size(28.dp), tint = ink.copy(alpha = if (s.privateMode) .38f else 1f))
         }
         HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview,
-            onClick = { focus.clearFocus(); c.showOverview() }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(34.dp, 29.dp)) }
-        HeaderAction(s.text("ТВ", "TV"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_port", enabled = !s.privateMode,
-            onClick = { activity.openPort() }) {
+            onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(34.dp, 29.dp)) }
+        HeaderAction(s.text("ТВ", "TV"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode,
+            onClick = { open(HomePanel.NONE); activity.openTv() }) {
             Icon(painterResource(R.drawable.home_cast), null, Modifier.size(28.dp), tint = ink.copy(alpha = if (s.privateMode) .38f else 1f))
         }
         HeaderAction(s.text("Тема", "Theme"), s.text("Сменить тему", "Change theme"), "home_quick_theme",
@@ -134,7 +139,7 @@ import kotlinx.coroutines.isActive
             // Existing room names/IDs stay intact. Missing rooms are created only on a tap.
             repeat(maxOf(5, s.rooms.size)) { index ->
                 val room = s.rooms.getOrNull(index)
-                val label = room?.name ?: s.text("Комната ${index + 1}", "Room ${index + 1}")
+                val label = room?.let { stateRoomName(s, it) } ?: s.text("Комната ${index + 1}", "Room ${index + 1}")
                 val active = room?.id == s.activeRoomId
                 Box(Modifier.width(width).height(48.dp).testTag("home_room_$index")
                     .semantics(mergeDescendants = true) { contentDescription = label; selected = active }
@@ -267,17 +272,22 @@ import kotlinx.coroutines.isActive
     val s = activity.home; val c = activity.controller; val page = s.current
     var value by remember { mutableStateOf("") }
     var focused by remember { mutableStateOf(false) }
-    var providers by remember { mutableStateOf(false) }
     var normalBeforePrivate by remember(s.profileKey) { mutableStateOf(s.current?.takeUnless { it.privateMode }?.id) }
     var privateBeforeNormal by remember(s.profileKey) { mutableStateOf(s.current?.takeIf { it.privateMode }?.id) }
+    var bounds by remember { mutableStateOf<Rect?>(null) }
+    val backdrop = rememberPageGlass(activity, bounds, enabled = !overview)
     val requester = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
-    val glass = if (dark) Color(0xFF5B5864).copy(alpha = .82f) else Color.White.copy(alpha = .57f)
+    val glass = if (dark) Color(0xFF29282F).copy(alpha = .48f) else Color.White.copy(alpha = .46f)
+    val edge = if (dark) Color.White.copy(alpha = .17f) else Color.White.copy(alpha = .70f)
     val ink = MaterialTheme.colorScheme.onSurface
+    val shape = RoundedCornerShape(28.dp)
     val engines = SearchEngines.choices(s.ru)
     val providerName = engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google"
+    // Read on each composition so closing the site sheet immediately refreshes the icon.
+    val adsBlocked = s.blockAds && !c.filter.isSiteExcluded(page?.url.orEmpty())
     LaunchedEffect(page?.id, page?.url, overview, focused) {
         if (!focused) value = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }.orEmpty()
     }
@@ -286,14 +296,16 @@ import kotlinx.coroutines.isActive
     }
     LaunchedEffect(focusRequest) { if (focusRequest > 0) { requester.requestFocus(); keyboard?.show() } }
     fun submit() {
-        // Search from the overview opens a new window when a live page is selected.
-        // Its existing session/form must not be replaced by the bottom Home search.
         c.open(value, newWindow = overview && page?.url != HomeUrls.START)
         focus.clearFocus(); keyboard?.hide()
     }
-    Row(Modifier.fillMaxWidth().height(72.dp).testTag("home_address_bar").padding(horizontal = if (overview) 16.dp else 8.dp, vertical = 12.dp),
+    Row(Modifier.fillMaxWidth().height(64.dp).testTag("home_address_bar")
+        .onGloballyPositioned { coordinates ->
+            val r = coordinates.boundsInWindow()
+            bounds = Rect(r.left.roundToInt(), r.top.roundToInt(), r.right.roundToInt(), r.bottom.roundToInt())
+        }.padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!focused) {
+        if (overview && !focused) {
             IconButton(onClick = {
                 c.captureCurrentPreview()
                 if (s.privateMode) privateBeforeNormal = s.activeWindowId else normalBeforePrivate = s.activeWindowId
@@ -302,33 +314,33 @@ import kotlinx.coroutines.isActive
                     ?: s.windows.lastOrNull { it.privateMode != s.privateMode && it.roomId == s.activeRoomId }
                 if (target != null) c.select(target.id) else c.newWindow(!s.privateMode)
                 c.showOverview()
-            }, Modifier.size(48.dp).clip(CircleShape).background(if (s.privateMode) MaterialTheme.colorScheme.primaryContainer else glass)
+            }, Modifier.size(48.dp).clip(CircleShape).background(glass)
                 .then(if (s.privateMode) Modifier.border(1.dp, Color(0xFFA855F7), CircleShape) else Modifier)
                 .testTag("home_private_toggle").semantics { selected = s.privateMode }) {
                 Image(painterResource(R.drawable.home_private_glasses), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
                     if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(29.dp, 18.dp))
             }
-            if (!overview && c.currentStatus.back) IconButton(onClick = { c.back() }, Modifier.size(48.dp).testTag("home_back")) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, s.text("Назад", "Back"), Modifier.size(22.dp), tint = ink)
+        } else if (!overview && !focused) {
+            IconButton({ open(HomePanel.SITE) }, Modifier.size(48.dp).clip(CircleShape)
+                .glassBackdrop(backdrop, glass).border(.7.dp, edge, CircleShape).testTag("home_site")
+                .semantics { stateDescription = s.text(if (adsBlocked) "Реклама заблокирована" else "Реклама разрешена",
+                    if (adsBlocked) "Ads blocked" else "Ads allowed") }) {
+                Icon(painterResource(if (adsBlocked) R.drawable.home_ad_circle_off else R.drawable.home_ad_circle),
+                    s.text("Защита от рекламы — меню сайта", "Ad protection — site menu"), Modifier.size(24.dp), tint = ink)
             }
         }
-        Row(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(28.dp)).background(glass)
-            .then(if (focused) Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .7f), RoundedCornerShape(28.dp)) else Modifier),
-            verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).fillMaxHeight().clip(shape)
+            .then(if (overview) Modifier.background(glass) else Modifier.glassBackdrop(backdrop, glass))
+            .border(if (focused) 1.dp else .7.dp, if (focused) MaterialTheme.colorScheme.primary.copy(alpha = .7f) else edge, shape)
+            .testTag("home_glass_backdrop"), verticalAlignment = Alignment.CenterVertically) {
             if (!focused) {
-                if (overview) Box {
-                    IconButton({ providers = true }, Modifier.size(48.dp).testTag("home_search_provider")) {
+                if (overview) {
+                    IconButton({ open(HomePanel.SEARCH) }, Modifier.size(48.dp).testTag("home_search_provider")) {
                         if (s.searchEngine == "google") Image(painterResource(R.drawable.home_google), providerName, Modifier.size(22.dp))
                         else Icon(Icons.Outlined.Search, providerName, Modifier.size(22.dp), tint = ink)
                     }
-                    DropdownMenu(expanded = providers, onDismissRequest = { providers = false }) {
-                        engines.forEach { (key, name) -> DropdownMenuItem(text = { Text(name) },
-                            leadingIcon = { if (s.searchEngine == key) Icon(Icons.Outlined.Check, null, Modifier.size(18.dp)) },
-                            onClick = { s.searchEngine = key; s.changed(); providers = false }) }
-                    }
-                } else IconButton({ open(HomePanel.SITE) }, Modifier.size(48.dp).testTag("home_site")) {
-                    Icon(if (c.currentStatus.secure) Icons.Outlined.Lock else Icons.Outlined.Info,
-                        s.text("Сведения о странице", "Page information"), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else Box(Modifier.size(40.dp).testTag("home_address_favicon"), contentAlignment = Alignment.Center) {
+                    SiteIcon(activity, page?.url.orEmpty(), Modifier.size(21.dp))
                 }
             } else Spacer(Modifier.width(16.dp))
             BasicTextField(value, { value = it }, Modifier.weight(1f).fillMaxHeight().testTag("home_address")
@@ -342,21 +354,29 @@ import kotlinx.coroutines.isActive
                         fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     field()
                 } })
-            if (focused || !overview) IconButton({ if (focused) submit() else if (c.currentStatus.loading) c.stop() else c.reload() },
-                Modifier.size(48.dp).testTag("home_reload")) {
-                Icon(if (focused) Icons.AutoMirrored.Outlined.ArrowForward else if (c.currentStatus.loading) Icons.Outlined.Close else Icons.Outlined.Refresh,
-                    if (focused) s.text("Открыть", "Open") else s.text("Обновить", "Reload"), Modifier.size(20.dp), tint = ink)
+            if (focused || !overview) IconButton({
+                if (focused) submit() else if (c.currentStatus.loading) c.stop() else { page?.let { c.close(it.id) } }
+            }, Modifier.size(48.dp).testTag("home_reload")) {
+                Icon(if (focused) Icons.AutoMirrored.Outlined.ArrowForward else Icons.Outlined.Close,
+                    if (focused) s.text("Открыть", "Open") else if (c.currentStatus.loading) s.text("Остановить загрузку", "Stop loading") else s.text("Закрыть окно", "Close window"), Modifier.size(20.dp), tint = ink)
             } else Spacer(Modifier.width(16.dp))
         }
-        if (focused) IconButton({ focus.clearFocus(); keyboard?.hide() }, Modifier.size(48.dp).testTag("home_close_search")) {
+        if (focused) IconButton({ focus.clearFocus(); keyboard?.hide() }, Modifier.size(48.dp).clip(CircleShape)
+            .glassBackdrop(backdrop, glass).testTag("home_close_search")) {
             Icon(Icons.Outlined.Close, s.text("Закрыть поиск", "Close search"), Modifier.size(22.dp), tint = ink)
-        } else if (!overview) IconButton({ c.captureCurrentPreview(); open(HomePanel.WINDOWS) }, Modifier.size(48.dp).testTag("home_windows")) {
-            Box(Modifier.size(23.dp).border(1.4.dp, ink, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
-                Text(s.windows.count { it.privateMode == s.privateMode }.coerceAtMost(999).toString(), fontSize = 11.sp,
-                    color = ink, modifier = Modifier.semantics { contentDescription = s.text("Окна", "Windows") })
-            }
+        } else if (!overview) IconButton({ c.captureCurrentPreview(); open(HomePanel.WINDOWS) }, Modifier.size(48.dp).clip(CircleShape)
+            .glassBackdrop(backdrop, glass).border(.7.dp, edge, CircleShape).testTag("home_windows")) {
+            Text(s.visibleWindows.size.coerceAtMost(999).toString(), fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                color = ink, modifier = Modifier.semantics { contentDescription = s.text("Окна текущей комнаты", "Current room windows") })
         }
     }
+}
+
+/** Translate only the old generated desk IDs/names for presentation. Storage, sync and custom names stay intact. */
+internal fun stateRoomName(state: HomeState, room: black.mouse.home.model.HomeRoom): String {
+    val number = room.id.removePrefix("desk-").toIntOrNull()
+    return if (number != null && number in 1..18 && room.id == "desk-$number" && room.name in setOf("Стол $number", "Desk $number"))
+        state.text("Комната $number", "Room $number") else room.name
 }
 
 @Composable internal fun homeBackdrop(s: HomeState): Brush {

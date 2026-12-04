@@ -77,13 +77,11 @@ test('failed or destroyed whole-window transitions retain no stale restoration',
 test('repeated actual View-menu toggles during an unfinished native transition are benign without hiding native errors',async()=>{
  const f=focus(),requests=[],before=f.win.getBounds();f.win.setFullScreen=value=>requests.push(value);
  const source=fs.readFileSync('mouse-main.cjs','utf8'),wrapper=source.match(/ const toggleWindowFullscreen=[^\n]+/)[0],menu=source.match(/isMac\?\{label:'Полный экран',[^\n]+?\}:\{role:'togglefullscreen'/)[0].split(':\{role:')[0];
- const port={window:{},toggles:0,toggleViewerFullscreen(){this.toggles++;}};
- const click=require('node:vm').runInNewContext(wrapper+'\n('+menu.replace(/^isMac\?/,'')+').click',{isMac:true,paneFocus:f.p,win:f.win,portService:port});
+ const click=require('node:vm').runInNewContext(wrapper+'\n('+menu.replace(/^isMac\?/,'')+').click',{isMac:true,paneFocus:f.p,win:f.win});
  click(null,f.win);assert.deepEqual(requests,[true]);const saved=f.p.windowReturnState;
  click(null,f.win);click(null,f.win);assert.deepEqual(requests,[true]);assert.equal(f.p.windowReturnState,saved);assert.deepEqual(saved.bounds,before);assert.throws(()=>f.p.setWindowFullscreen(true),/перехода/);
  f.win.full=true;f.win.emit('enter-full-screen');click(null,f.win);click(null,f.win);assert.deepEqual(requests,[true,false]);
  f.win.full=false;f.win.emit('leave-full-screen');click(null,f.win);assert.deepEqual(requests,[true,false]);await nextTurn();assert.deepEqual(f.win.bounds,before);
  f.win.setFullScreen=()=>{throw Error('native failure');};assert.throws(()=>click(null,f.win),/native failure/);
  const other={full:false,isFullScreen(){return this.full;},setFullScreen(value){this.full=value;}};click(null,other);assert.equal(other.full,true,'An auxiliary focused window retains the native menu behavior');
- click(null,port.window);assert.equal(port.toggles,1,'The owned Port viewer uses its frame-preserving transition controller');
 });

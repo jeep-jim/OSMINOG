@@ -7,7 +7,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import black.mouse.home.MainActivity
-import black.mouse.home.port.PortActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -46,7 +45,7 @@ internal class HomeConnectionInbox(private val activity: MainActivity) {
                                 if (dialog == null && activity.hasWindowFocus()) {
                                     for (index in 0 until incoming.length()) {
                                         val request = incoming.getJSONObject(index)
-                                        if (request.getLong("expiresAt") > now && request.getString("requestId") !in shown) { present(request, profile); break }
+                                        if (request.getString("purpose") == "files" && request.getLong("expiresAt") > now && request.getString("requestId") !in shown) { present(request, profile); break }
                                     }
                                 }
                             }
@@ -60,14 +59,13 @@ internal class HomeConnectionInbox(private val activity: MainActivity) {
         }
     }
     private fun present(request: JSONObject, profile: String) {
-        val id = request.getString("requestId"); val peer = request.getJSONObject("peer"); val screen = request.getString("purpose") == "screen"
+        val id = request.getString("requestId"); val peer = request.getJSONObject("peer")
         val receive = request.getString("intent") == "receive"
         val description = when {
-            screen -> activity.home.text("предлагает сеанс показа Дома", "invites you to a Home-sharing session")
             receive -> activity.home.text("просит отправить файлы", "asks you to send files")
             else -> activity.home.text("хочет отправить файлы", "wants to send files")
         }
-        val label = if (screen) activity.home.text("Открыть Порт", "Open Port") else activity.home.text("Открыть Флэш", "Open Flash")
+        val label = activity.home.text("Открыть Флэш", "Open Flash")
         shown[id] = request.getLong("expiresAt")
         val notice = AlertDialog.Builder(activity).setTitle(activity.home.text("Запрос подключения", "Connection request"))
             .setMessage("${peer.getString("name")} · Mouse ID ${peer.getLong("accountId")}\n$description")
@@ -75,7 +73,7 @@ internal class HomeConnectionInbox(private val activity: MainActivity) {
                 if (allowed() && activity.home.profileKey == profile) {
                     val dark = activity.home.theme == "dark" || (activity.home.theme == "system" &&
                         activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
-                    activity.startActivity(Intent(activity, if (screen) PortActivity::class.java else FlashActivity::class.java)
+                    activity.startActivity(Intent(activity, FlashActivity::class.java)
                         .putExtra("profileKey", profile).putExtra("theme", if (dark) "dark" else "light"))
                 }
             }
