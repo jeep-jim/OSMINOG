@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import binascii
 from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import http.server
@@ -95,6 +96,91 @@ def source_identity(source, run, attempt):
     need(re.fullmatch(r'[a-f0-9]{40}', source or '') and re.fullmatch(r'[1-9][0-9]*', str(run))
          and re.fullmatch(r'[1-9][0-9]*', str(attempt)), 'exact source/run/attempt required')
     return {'sha': source, 'runId': str(run), 'attempt': str(attempt)}
+
+MATERIAL_DOMAIN = 'com.apple.universalaccess'
+MATERIAL_KEY = 'reduceTransparency'
+
+def material_preference():
+    result = subprocess.run(['/usr/bin/defaults', 'export', MATERIAL_DOMAIN, '-'],
+                            check=True, capture_output=True, timeout=10)
+    need(len(result.stdout) <= 1024 * 1024, 'unbounded accessibility preferences')
+    values = plistlib.loads(result.stdout)
+    need(isinstance(values, dict), 'accessibility preference domain is not a dictionary')
+    present, value = MATERIAL_KEY in values, values.get(MATERIAL_KEY)
+    need(not present or type(value) is bool, 'Reduce Transparency preference is not a Boolean')
+    return {'keyPresent': present, 'value': value}
+
+def material_native_preference():
+    # A new AppKit process reads the effective OS setting, independently of defaults.
+    result = subprocess.run(['/usr/bin/xcrun', 'swift', '-e',
+        'import AppKit; print(NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency ? "true" : "false")'],
+        check=True, capture_output=True, timeout=30)
+    value = result.stdout.strip()
+    need(value in (b'true', b'false'), 'AppKit Reduce Transparency readback is not a Boolean')
+    return value == b'true'
+
+def material_snapshot():
+    return {**material_preference(), 'nativeReducedTransparency': material_native_preference()}
+
+def write_material_preference(value):
+    subprocess.run(['/usr/bin/defaults', 'write', MATERIAL_DOMAIN, MATERIAL_KEY, '-bool',
+                    'true' if value else 'false'], check=True, capture_output=True, timeout=10)
+
+@contextmanager
+def material_fixture(output):
+    # GitHub's disposable Mac image deliberately enables Reduce Transparency:
+    # actions/runner-images@019926a6599fc2a2d86d8a85b0ab85e507b1923f
+    # images/macos/scripts/build/configure-system.sh:19-21.
+    need(sys.platform == 'darwin' and platform.machine() == 'arm64' and os.environ.get('CI') == 'true',
+         'material fixture requires actual arm64 macOS CI')
+    need((os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_REF')) in (
+        ('jeep-jim/OSMINOG', 'refs/heads/mouse/tv59-remote-desktop-off'),
+        ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish59-tv-only')),
+        'material fixture requires the guarded source or publisher workflow')
+    execution = source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
+    original = material_snapshot()
+    receipt = {'schema': 1, 'fixtureOnly': True, 'execution': execution,
+               'domain': MATERIAL_DOMAIN, 'key': MATERIAL_KEY, 'original': original,
+               'prepared': None, 'restored': None, 'restorationVerified': False}
+    file = Path(output) / 'material-fixture.json'
+    write(file, receipt)
+    try:
+        write_material_preference(False)
+        receipt['prepared'] = material_snapshot()
+        write(file, receipt)
+        need(receipt['prepared'] == {'keyPresent': True, 'value': False, 'nativeReducedTransparency': False},
+             'CI display fixture did not disable Reduce Transparency in defaults and AppKit')
+        yield receipt
+    finally:
+        # Also restore after a partial defaults write, failed readback or app failure.
+        try:
+            if original['keyPresent']:
+                write_material_preference(original['value'])
+            elif material_preference()['keyPresent']:
+                subprocess.run(['/usr/bin/defaults', 'delete', MATERIAL_DOMAIN, MATERIAL_KEY],
+                               check=True, capture_output=True, timeout=10)
+            receipt['restored'] = material_snapshot()
+            need(receipt['restored'] == original, 'CI display preference restoration differs from its typed baseline')
+            receipt['restorationVerified'] = True
+        except Exception as error:
+            receipt['restorationError'] = str(error)
+            raise
+        finally:
+            write(file, receipt)
+
+def verify_material_fixture(output, execution):
+    material = read(Path(output) / 'material-fixture.json')
+    def snapshot(value):
+        return isinstance(value, dict) and set(value) == {'keyPresent', 'value', 'nativeReducedTransparency'} \
+            and type(value['keyPresent']) is bool and type(value['nativeReducedTransparency']) is bool \
+            and (type(value['value']) is bool if value['keyPresent'] else value['value'] is None)
+    original, prepared, restored = (material.get(key) for key in ('original', 'prepared', 'restored'))
+    need(material.get('schema') == 1 and material.get('fixtureOnly') is True and material.get('execution') == execution
+         and material.get('domain') == MATERIAL_DOMAIN and material.get('key') == MATERIAL_KEY
+         and all(snapshot(value) for value in (original, prepared, restored))
+         and prepared == {'keyPresent': True, 'value': False, 'nativeReducedTransparency': False}
+         and restored == original and material.get('restorationVerified') is True
+         and 'restorationError' not in material, 'CI display fixture lacks verified native preparation and exact restoration')
 
 def fingerprints(source_tree):
     return {name: digest(Path(source_tree) / name) for name in OWNED_FILES}
@@ -365,6 +451,7 @@ def verify(output, package=None, source_tree=None, expected=None):
         need(summary.get('package') == identity(package), 'candidate DMG differs from installed evidence')
     if source_tree:
         need(summary.get('sourceFileHashes') == fingerprints(source_tree), 'verification sources differ')
+    verify_material_fixture(output, execution)
     package_proof = read(output / 'package-inspection.json')
     need(package_proof.get('pass') is True and package_proof.get('retiredPhoneRuntimeAbsent') is True
          and package_proof.get('flashAndProfilesPresent') is True
@@ -617,18 +704,19 @@ def run(args):
         config_file = root / 'native-fixture.json'
         write(config_file, config)
         env.update({'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile), 'MOUSE_659_NATIVE_CONFIG': str(config_file)})
-        for mode, flag in [('write', '--mouse-659-tv-smoke'), ('read', '--mouse-659-tv-read')]:
-            summary['processes'][mode] = command([executable, flag], output, env, output, 'installed-' + mode, 160,
-                'MOUSE_659_TV_NATIVE_' + mode.upper() + '_PASS')
-        connection_child, connection = start_connection_fixture(tree, root, env, output)
-        env.update({'MOUSE_FLASH_BROKER': connection['broker'], 'MOUSE_FLASH_STUN': connection['stun']})
-        for mode, flag, timeout in [('write', '--mouse-659-connections-smoke', 180), ('read', '--mouse-659-connections-read', 60)]:
-            need(connection_child.poll() is None, 'owned connection fixture exited')
-            summary['processes']['connections' + mode.title()] = command([executable, flag], output, env, output, 'connections-' + mode, timeout,
-                'MOUSE_659_CONNECTIONS_' + mode.upper() + '_PASS')
-        receipt = profile / 'mouse-659-welcome-receipt.json'
-        need(receipt.is_file(), 'fresh profile did not cross the actual native welcome UI')
-        shutil.copyfile(receipt, output / receipt.name)
+        with material_fixture(output):
+            for mode, flag in [('write', '--mouse-659-tv-smoke'), ('read', '--mouse-659-tv-read')]:
+                summary['processes'][mode] = command([executable, flag], output, env, output, 'installed-' + mode, 160,
+                    'MOUSE_659_TV_NATIVE_' + mode.upper() + '_PASS')
+            connection_child, connection = start_connection_fixture(tree, root, env, output)
+            env.update({'MOUSE_FLASH_BROKER': connection['broker'], 'MOUSE_FLASH_STUN': connection['stun']})
+            for mode, flag, timeout in [('write', '--mouse-659-connections-smoke', 180), ('read', '--mouse-659-connections-read', 60)]:
+                need(connection_child.poll() is None, 'owned connection fixture exited')
+                summary['processes']['connections' + mode.title()] = command([executable, flag], output, env, output, 'connections-' + mode, timeout,
+                    'MOUSE_659_CONNECTIONS_' + mode.upper() + '_PASS')
+            receipt = profile / 'mouse-659-welcome-receipt.json'
+            need(receipt.is_file(), 'fresh profile did not cross the actual native welcome UI')
+            shutil.copyfile(receipt, output / receipt.name)
         summary['status'] = 'PASS'
         summary['finishedAt'] = datetime.now(timezone.utc).isoformat()
         summary['artifacts'] = inventory(output)

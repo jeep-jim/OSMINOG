@@ -6,11 +6,13 @@ import android.app.Instrumentation
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Rect
 import android.net.Uri
 import android.os.SystemClock
 import android.os.Build
 import android.os.PatternMatcher
 import android.provider.DocumentsContract
+import android.view.accessibility.AccessibilityNodeInfo
 import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -233,6 +235,50 @@ class FlashNativeInteropTest {
         val rgb = image.getJSONArray("rgb")
         return (0..2).all { kotlin.math.abs(rgb.getInt(it) - expected[it]) <= 12 }
     }
+    private fun viewerObservation(phase: String): JSONObject = onMain {
+        val decor = activity.window.decorView
+        val insets = androidx.core.view.ViewCompat.getRootWindowInsets(decor)
+        val bars = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        val ime = insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())
+        JSONObject().put("phase", phase).put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+            .put("fullscreen", activity.viewerFullscreen).put("finishing", activity.isFinishing).put("destroyed", activity.isDestroyed)
+            .put("windowFocused", activity.hasWindowFocus()).put("webViewAttached", view.isAttachedToWindow)
+            .put("sameAttachedWebView", decor.findViewWithTag<WebView>("mouse_port_native") === view)
+            .put("activityResumed", ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any { it === activity })
+            .put("webViewWidth", view.width).put("webViewHeight", view.height).put("decorWidth", decor.width).put("decorHeight", decor.height)
+            .put("systemBarsVisible", insets?.isVisible(androidx.core.view.WindowInsetsCompat.Type.systemBars()) ?: JSONObject.NULL)
+            .put("imeVisible", insets?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) ?: JSONObject.NULL)
+            .put("systemBarsTop", bars?.top ?: JSONObject.NULL).put("systemBarsBottom", bars?.bottom ?: JSONObject.NULL)
+            .put("imeBottom", ime?.bottom ?: JSONObject.NULL).put("focusedViewClass", activity.currentFocus?.javaClass?.name ?: JSONObject.NULL)
+    }
+    private fun viewerSystemUiObservation(): JSONObject {
+        val nodes = JSONArray()
+        var truncated = false
+        fun visit(node: AccessibilityNodeInfo, depth: Int) {
+            try {
+                if (nodes.length() >= 128 || depth > 16) { truncated = true; return }
+                val bounds = Rect().also { node.getBoundsInScreen(it) }
+                val resource = node.viewIdResourceName?.takeIf {
+                    it.matches(Regex("(?:android|com\\.android\\.systemui|com\\.android\\.inputmethod\\.latin|com\\.google\\.android\\.inputmethod\\.latin):id/[A-Za-z_][A-Za-z0-9_]{0,99}"))
+                }
+                val className = node.className?.toString()?.takeIf { it.matches(Regex("[A-Za-z_][A-Za-z0-9_.$]{0,159}")) }
+                nodes.put(JSONObject().put("className", className ?: JSONObject.NULL).put("systemResourceName", resource ?: JSONObject.NULL)
+                    .put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                    .put("visible", node.isVisibleToUser).put("clickable", node.isClickable).put("enabled", node.isEnabled))
+                for (index in 0 until node.childCount) {
+                    if (nodes.length() >= 128) { truncated = true; break }
+                    node.getChild(index)?.let { visit(it, depth + 1) }
+                }
+            } finally { node.recycle() }
+        }
+        val root = instrumentation.uiAutomation.rootInActiveWindow
+        val rootPresent = root != null
+        root?.let { visit(it, 0) }
+        // Resource IDs and geometry only: never inspect node text, descriptions,
+        // input values, page URLs, invitation contents, or the accessibility title.
+        return JSONObject().put("activeWindowPresent", rootPresent).put("nodeLimit", 128)
+            .put("truncated", truncated).put("nodes", nodes)
+    }
 
     @Test fun directHomeSharingRequiresIndependentOwnerConsentAndStopsAtPrivateBoundary() {
         val device = UiDevice.getInstance(instrumentation)
@@ -275,16 +321,36 @@ class FlashNativeInteropTest {
         assertEquals("The Android owner still has not chosen to share", 0L, state().getLong("sent"))
         assertFalse(onMain { HomeShareProvider.sharing })
 
-        val windowedHeight = onMain { view.height }
-        click("port-fullscreen")
-        waitFor("The visible Port control hides the actual Android chrome and expands its WebView") {
-            onMain { activity.viewerFullscreen && view.height > windowedHeight &&
-                androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.systemBars()) == false }
+        val viewerObservations = JSONArray()
+        val viewerEvidence = File(evidence, "home59-port-viewer-transitions.json")
+        fun observeViewer(phase: String, beforeBack: Boolean = false) {
+            val systemUi = if (beforeBack) viewerSystemUiObservation() else null
+            val screenshot = if (beforeBack) device.takeScreenshot(File(evidence, "home59-port-viewer-before-back.png")) else null
+            viewerObservations.put(viewerObservation(phase).put("foregroundPackage", device.currentPackageName ?: JSONObject.NULL).apply {
+                if (beforeBack) put("systemUiBeforeBack", systemUi).put("screenshotBeforeBackCaptured", screenshot)
+            })
+            viewerEvidence.writeText(JSONObject().put("fixture", true).put("observations", viewerObservations).toString(2))
         }
-        assertTrue(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
-        device.pressBack()
-        waitFor("Native Back restores the same Port viewer without closing its session") {
-            onMain { !activity.viewerFullscreen && !activity.isFinishing && view.height == windowedHeight }
+        observeViewer("windowed")
+        val windowedHeight = onMain { view.height }
+        try {
+            click("port-fullscreen")
+            waitFor("The visible Port control hides the actual Android chrome and expands its WebView") {
+                onMain { activity.viewerFullscreen && view.height > windowedHeight &&
+                    androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.systemBars()) == false }
+            }
+            assertTrue(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
+            observeViewer("fullscreen-before-back", beforeBack = true)
+            device.pressBack()
+            observeViewer("back-delivered")
+            waitFor("Native Back restores the same Port viewer without closing its session") {
+                onMain { !activity.viewerFullscreen && !activity.isFinishing && view.height == windowedHeight }
+            }
+            observeViewer("windowed-after-back")
+        } catch (failure: Throwable) {
+            observeViewer("fullscreen-back-failed")
+            device.takeScreenshot(File(evidence, "home59-port-viewer-transition-failed.png"))
+            throw failure
         }
         assertFalse(evaluate("({active:document.getElementById('port-fullscreen').getAttribute('aria-pressed')==='true'})").getBoolean("active"))
         evaluate("(()=>{document.querySelector('[data-port-select=local]').click();return {ok:true};})()")

@@ -2,13 +2,17 @@ package black.mouse.home
 
 import android.content.Intent
 import android.graphics.Rect
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityManager
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.ViewCompat
@@ -128,7 +132,18 @@ class HomeNativeTest {
         val result = JSONObject().put("uptimeMs", SystemClock.elapsedRealtime())
             .put("present", browser != null).put("loading", activity.controller.currentStatus.loading)
             .put("progress", activity.controller.currentStatus.progress)
+            .put("activeSessionOpen", active?.isOpen == true)
+            .put("overviewVisible", activity.controller.overviewVisible)
             .put("activeSessionIdentity", active?.let(System::identityHashCode) ?: JSONObject.NULL)
+        val manager = activity.getSystemService(AccessibilityManager::class.java)
+        result.put("accessibilityEnabled", manager?.isEnabled ?: JSONObject.NULL)
+            .put("touchExplorationEnabled", manager?.isTouchExplorationEnabled ?: JSONObject.NULL)
+            .put("automationService", runCatching {
+                instrumentation.uiAutomation.serviceInfo?.let { info ->
+                    JSONObject().put("flags", info.flags).put("eventTypes", info.eventTypes)
+                        .put("feedbackType", info.feedbackType).put("capabilities", info.capabilities)
+                } ?: JSONObject.NULL
+            }.getOrElse { JSONObject().put("readError", it.javaClass.simpleName) })
         if (browser != null) {
             result.put("view", viewValues(browser))
                 .put("sessionMatchesActive", browser.session === active)
@@ -149,6 +164,40 @@ class HomeNativeTest {
         var record: JSONObject? = null
         instrumentation.runOnMainSync { record = browserAccessibilitySnapshot(activity) }
         File(evidence, "$name.json").writeText(requireNotNull(record).toString())
+    }
+    /** A bounded observer only: no focus, provider replacement, cache clearing or input. */
+    private inner class PopupDiagnostics {
+        private val handler = Handler(Looper.getMainLooper())
+        private val token = Any()
+        private val samples = JSONArray()
+        private var started = 0L
+        private fun sample(event: String) {
+            if (samples.length() >= 10) return
+            val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull()
+            val value = JSONObject().put("event", event).put("elapsedMs", SystemClock.elapsedRealtime() - started)
+                .put("activityResumed", activity != null)
+            activity?.let {
+                value.put("activityIdentity", System.identityHashCode(it)).put("windowFocused", it.hasWindowFocus())
+                    .put("browser", browserAccessibilitySnapshot(it))
+            }
+            samples.put(value)
+        }
+        fun start() = instrumentation.runOnMainSync {
+            started = SystemClock.elapsedRealtime()
+            sample("before-click")
+            val uptime = SystemClock.uptimeMillis()
+            for (delay in listOf(100L, 500L, 1500L, 5000L, 10000L, 20000L)) {
+                handler.postAtTime({ sample("scheduled-$delay") }, token, uptime + delay)
+            }
+        }
+        fun clicked() = instrumentation.runOnMainSync { sample("click-returned") }
+        fun finish() {
+            instrumentation.runOnMainSync { handler.removeCallbacksAndMessages(token); sample("finished") }
+            File(evidence, "02a-popup-diagnostics.json").writeText(JSONObject()
+                .put("schema", 1).put("fixtureOnly", true).put("passive", true)
+                .put("native", samples).put("page", fixture.popupDiagnostics()).toString())
+        }
     }
     @Suppress("DEPRECATION")
     private fun captureSystemBarAppearance(theme: String) {
@@ -266,8 +315,13 @@ class HomeNativeTest {
         address(fixture.url("/popup"))
         waitText("Mouse popup opener")
         val windowsBefore = requireNotNull(resumedActivity()).home.windows.size
-        requireNotNull(device.wait(Until.findObject(By.text("Open test window")), 15000)).click()
-        waitText("Mouse popup document")
+        val popupDiagnostics = PopupDiagnostics()
+        popupDiagnostics.start()
+        try {
+            requireNotNull(device.wait(Until.findObject(By.text("Open test window")), 15000)).click()
+            popupDiagnostics.clicked()
+            waitText("Mouse popup document")
+        } finally { popupDiagnostics.finish() }
         captureBrowserAccessibility("02a-empty-popup-accessibility")
         assertEquals("A real user-gesture popup must create its own native window", windowsBefore + 1, requireNotNull(resumedActivity()).home.windows.size)
         requireNotNull(device.wait(Until.findObject(By.text("Continue popup")), 15000)).click()
@@ -450,6 +504,7 @@ class HomeNativeTest {
         private val server = ServerSocket(0)
         private val pool = Executors.newCachedThreadPool()
         private val counts = ConcurrentHashMap<String, Int>()
+        private val popupEvents = JSONArray()
         val probes = ConcurrentHashMap<String, String>()
         @Volatile var privateMarker = ""
         init { pool.execute { while (!server.isClosed) try {
@@ -463,6 +518,7 @@ class HomeNativeTest {
         fun url(path: String) = "http://127.0.0.1:${server.localPort}$path"
         fun count(path: String) = counts[path] ?: 0
         fun clearCounts() { counts.clear() }
+        fun popupDiagnostics(): JSONArray = synchronized(popupEvents) { JSONArray(popupEvents.toString()) }
         private fun reply(peer: Socket) = peer.use { socket ->
             socket.soTimeout = 5000
             val input = socket.getInputStream().bufferedReader(Charsets.US_ASCII)
@@ -477,6 +533,17 @@ class HomeNativeTest {
                 val phase = if (query.contains("phase=private")) "private" else "normal"
                 probes[phase] = query + " " + headers
             }
+            if (path == "/popup-observe" && target.length <= 2048) runCatching {
+                val data = Uri.parse(url(target)).getQueryParameter("data") ?: return@runCatching
+                val value = JSONObject(data)
+                require(value.keys().asSequence().toSet() == setOf("event", "focused", "visibility", "ready", "elapsedMs"))
+                require(value.getString("event") in setOf("document-close", "animation-frame", "focus", "blur", "visibilitychange", "settled", "late"))
+                require(value.get("focused") is Boolean && value.getString("visibility") in setOf("visible", "hidden"))
+                require(value.getString("ready") in setOf("loading", "interactive", "complete") && value.getLong("elapsedMs") in 0L..60000L)
+                synchronized(popupEvents) {
+                    if (popupEvents.length() < 16) popupEvents.put(value.put("observedUptimeMs", SystemClock.elapsedRealtime()))
+                }
+            }
             val script = when {
                 path == "/allowed.js" -> "document.getElementById('allowed').textContent='Allowed script ran';"
                 path == "/ads/custom_ads.js" -> "document.body.dataset.ad='unexpected';"
@@ -485,7 +552,7 @@ class HomeNativeTest {
             val content = script ?: when {
                 path == "/one" -> page("Mouse fixture first page", "<a href='/two'>Second page</a>")
                 path == "/two" -> page("Mouse fixture second page", "<a href='/one'>First page</a>")
-                path == "/popup" -> page("Mouse popup opener", "<button onclick=\"const child=window.open('about:blank','_blank');if(child){child.document.write('<!doctype html><meta name=viewport content=width=device-width><title>Mouse popup document</title><h1>Mouse popup document</h1><a href=${url("/two")}>Continue popup</a>');child.document.close();}\">Open test window</button>")
+                path == "/popup" -> popupPage()
                 path == "/filter" -> page("Mouse filter fixture", "<p id='allowed'>Waiting for control script</p><script src='/allowed.js'></script><script src='/ads/custom_ads.js'></script><video muted autoplay src='/ads/advert.mp4'></video>")
                 path.startsWith("/private/") -> page("Mouse private fixture", "<script>document.cookie='mouse_private=$privateMarker; Path=/';localStorage.setItem('mouse_private','$privateMarker');fetch('/probe?phase=private&value='+localStorage.getItem('mouse_private'));</script>")
                 path == "/check-normal" -> page("Mouse normal fixture", "<script>fetch('/probe?phase=normal&value='+localStorage.getItem('mouse_private'));</script>")
@@ -496,6 +563,24 @@ class HomeNativeTest {
             val type = if (script != null) "application/javascript" else "text/html; charset=utf-8"
             val out = socket.getOutputStream()
             out.write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${data.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray(Charsets.US_ASCII)); out.write(data); out.flush()
+        }
+        private fun popupPage(): String {
+            val document = "<!doctype html><meta name=viewport content=width=device-width><title>Mouse popup document</title><h1>Mouse popup document</h1><a href=${url("/two")}>Continue popup</a>"
+            val script = """
+                const child=window.open('about:blank','_blank');if(child){
+                  child.document.write(${JSONObject.quote(document)});child.document.close();
+                  const observed=child.document,started=Date.now();let samples=0;
+                  const report=event=>{try{if(samples>=16||child.closed||child.document!==observed)return;samples++;
+                    const data={event,focused:observed.hasFocus(),visibility:observed.visibilityState,ready:observed.readyState,elapsedMs:Date.now()-started};
+                    fetch('${url("/popup-observe")}?data='+encodeURIComponent(JSON.stringify(data))).catch(()=>{});
+                  }catch{}};
+                  child.addEventListener('focus',()=>report('focus'));child.addEventListener('blur',()=>report('blur'));
+                  observed.addEventListener('visibilitychange',()=>report('visibilitychange'));
+                  report('document-close');child.requestAnimationFrame(()=>report('animation-frame'));
+                  child.setTimeout(()=>report('settled'),1000);child.setTimeout(()=>report('late'),10000);
+                }
+            """.trimIndent()
+            return page("Mouse popup opener", "<button onclick=\"${script.replace("&", "&amp;").replace("\"", "&quot;")}\">Open test window</button>")
         }
         private fun page(title: String, body: String) = "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><title>$title</title></head><body style='font:22px sans-serif;padding:18px'><h1>$title</h1>$body</body></html>"
     }
