@@ -2,6 +2,8 @@
 """Run real Android instrumentation and preserve visible Home60 acceptance evidence."""
 import argparse
 import hashlib
+import binascii
+import zlib
 import importlib.util
 import json
 import math
@@ -249,6 +251,241 @@ def glass_rectangle(value):
     return value
 
 
+def _glass_need(value, message):
+    require_glass(value, message)
+
+
+def compositor_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def compositor_rectangle(value):
+    _glass_need(type(value) is list and len(value) == 4 and all(type(n) is int for n in value)
+                and value[0] >= 0 and value[1] >= 0 and value[2] > value[0] and value[3] > value[1],
+                'Actual nonempty compositor rectangle required')
+    return value
+
+
+def validate_compositor_metadata(row):
+    value = row.get('compositorProof')
+    _glass_need(type(value) is dict and value.get('frameCommitted') is True
+                and value.get('screenshot') == 'home60-page-' + row['theme'] + '.png',
+                'A committed actual page compositor capture is required')
+    page, address = compositor_rectangle(row['pageBounds']), compositor_rectangle(row['addressBounds'])
+    width, height = page[2:]
+    _glass_need(page[:2] == [0, 0] and 300 <= width <= 8192 and 600 <= height <= 8192,
+                'The compositor page must own the entire bounded screenshot')
+    _glass_need(type(value.get('referenceY')) is int and value['referenceY'] == height // 3,
+                'The unchanged upper-page stripe reference is required')
+    expected_y = [height * 70 // 100, height * 82 // 100, height - 8]
+    bands = value.get('pageBands')
+    _glass_need(type(bands) is list and len(bands) == 3 and [band.get('y') for band in bands] == expected_y,
+                'Both lower-page bands and the transparent navigation edge must be measured')
+    for band in bands:
+        _glass_need(type(band.get('samples')) is int and band['samples'] == 10
+                    and type(band.get('matched')) is int and 9 <= band['matched'] <= 10
+                    and compositor_number(band.get('ratio')) and band['ratio'] == band['matched'] / 10,
+                    'Exact bounded compositor page pixel counts required')
+    bounds = compositor_rectangle(value.get('glassBounds'))
+    _glass_need(address[0] <= bounds[0] < bounds[2] <= address[2]
+                and address[1] <= bounds[1] < bounds[3] <= address[3]
+                and page[0] <= address[0] < address[2] <= width
+                and page[1] <= address[1] < address[3] <= height,
+                'The sampled glass capsule must belong to the actual address controls and page')
+    _glass_need(type(value.get('glassSampleY')) is int
+                and value['glassSampleY'] == bounds[1] + (bounds[3] - bounds[1]) // 8,
+                'Use the owned blank upper interior of the real capsule')
+    points = value.get('glassSamples')
+    expected_x = [width * 35 // 100, width * 65 // 100]
+    _glass_need(type(points) is list and len(points) == 2 and [point.get('x') for point in points] == expected_x,
+                'Both spatially distinct fixture colors must appear inside the real capsule')
+    for point in points:
+        _glass_need(type(point.get('argb')) is int and -(2**31) <= point['argb'] < 2**31
+                    and bounds[0] + (bounds[2] - bounds[0]) // 5 <= point['x']
+                    < bounds[2] - (bounds[2] - bounds[0]) // 5,
+                    'The exact native ARGB sample must lie clear of capsule controls and edges')
+    surface = value.get('surface')
+    _glass_need(type(surface) is dict and all(surface.get(key) == page for key in
+                ('viewBounds', 'globalVisibleBounds', 'rootBounds', 'holderFrame'))
+                and 'clipBounds' in surface and surface['clipBounds'] in (None, page),
+                'Actual SurfaceView, holder, visible region and root must cover the full page')
+    ime = value.get('ime')
+    _glass_need(type(ime) is dict and ime.get('visible') is False and type(ime.get('bottom')) is int
+                and ime['bottom'] == 0, 'No visible or retained IME inset may crop the accepted page')
+    viewport = value.get('viewport')
+    fields = ('innerWidth', 'innerHeight', 'clientWidth', 'clientHeight', 'bodyHeight',
+              'scrollHeight', 'visualHeight', 'devicePixelRatio', 'scrollY')
+    _glass_need(type(viewport) is dict and all(compositor_number(viewport.get(key)) for key in fields),
+                'Observed live document and visual viewport numbers are required')
+    ratio = viewport['devicePixelRatio']
+    _glass_need(0 < ratio <= 8 and viewport['scrollY'] == 0 and viewport['bodyHeight'] > 0
+                and viewport['scrollHeight'] >= viewport['innerHeight'] - 2,
+                'Preserve the real short document at its original scroll position')
+    tolerance = max(4, ratio)
+    _glass_need(all(abs(viewport[key] * ratio - width) <= tolerance for key in ('innerWidth', 'clientWidth'))
+                and all(abs(viewport[key] * ratio - height) <= tolerance for key in ('innerHeight', 'clientHeight', 'visualHeight')),
+                'The live Gecko CSS viewport must match the actual full-height native page')
+
+
+def validate_system_bar_observation(value, previous_frames, expected_dark=True):
+    _glass_need(type(value) is dict and value.get('statusDarkIcons') is expected_dark
+                and value.get('navigationDarkIcons') is expected_dark,
+                'Actual system icon contrast must follow the observed website rather than the app theme')
+    _glass_need(all(compositor_number(value.get(key)) and (.6 < value[key] <= 1 if expected_dark else 0 <= value[key] < .16)
+                    for key in ('topLuminance', 'bottomLuminance')),
+                'Both actual website edges must independently prove their expected underlay')
+    _glass_need(type(value.get('framesBefore')) is int and value['framesBefore'] >= previous_frames
+                and type(value.get('frames')) is int and value['frames'] > value['framesBefore'],
+                'Each page theme requires a fresh bounded system-bar background observation')
+    _glass_need(type(value.get('samples')) is int and type(value.get('maxSamplePixels')) is int
+                and 0 < value['samples'] <= value['maxSamplePixels'] <= 64 * 8 * 2,
+                'System-bar contrast must use only the bounded two-edge pixel sample')
+    return value['frames']
+
+
+def compositor_rgb(image, x, y):
+    _glass_need(type(x) is int and type(y) is int and 0 <= x < image['width'] and 0 <= y < image['height'],
+                'Compositor sample must lie inside its actual PNG')
+    start = (y * image['width'] + x) * 4
+    rgba = image['data'][start:start + 4]
+    _glass_need(rgba[3] == 255, 'The final compositor screenshot must contain opaque actual display pixels')
+    return tuple(rgba[:3])
+
+
+def compositor_argb(rgb):
+    unsigned = (255 << 24) | (rgb[0] << 16) | (rgb[1] << 8) | rgb[2]
+    return unsigned - 2**32
+
+
+def measure_compositor_page_bands(image):
+    """Reject the actual Source9 black lower901px without relying on any receipt flag."""
+    width, height = image['width'], image['height']
+    _glass_need(300 <= width <= 8192 and 600 <= height <= 8192, 'Actual bounded native page PNG required')
+    xs = [width * (5 + 10 * index) // 100 for index in range(10)]
+    reference_y = height // 3
+    colors = [(255, 17, 17), (17, 17, 255)]
+    references = [compositor_rgb(image, x, reference_y) for x in xs]
+    def difference(a, b):
+        return max(abs(a[index] - b[index]) for index in range(3))
+    classes = [min(range(2), key=lambda index: difference(rgb, colors[index])) for rgb in references]
+    _glass_need(set(classes) == {0, 1} and all(difference(rgb, colors[kind]) <= 16
+                for rgb, kind in zip(references, classes)), 'The original sharp red/blue fixture reference is absent')
+    bands = []
+    for y in (height * 70 // 100, height * 82 // 100, height - 8):
+        matched = sum(difference(compositor_rgb(image, x, y), ref) <= 16 for x, ref in zip(xs, references))
+        _glass_need(matched >= 9, 'Actual page pixels stop before the lower page/navigation edge: y=' + str(y))
+        bands.append({'y': y, 'samples': 10, 'matched': matched, 'ratio': matched / 10})
+    return bands
+
+
+def measure_compositor_capsule(image, bounds, sample_y):
+    width = image['width']
+    xs = [width * 35 // 100, width * 65 // 100]
+    samples = [compositor_rgb(image, x, sample_y) for x in xs]
+    red, blue = samples
+    _glass_need(red[0] - red[2] >= 40 and red[0] - red[1] >= 30
+                and blue[2] - blue[0] >= 40 and blue[2] - blue[1] >= 30,
+                'The actual capsule must show both corresponding website colors, not a solid gray/purple fill')
+    left = bounds[0] + (bounds[2] - bounds[0]) // 5
+    right = bounds[2] - (bounds[2] - bounds[0]) // 5
+    _glass_need(right - left >= 32, 'A bounded unobstructed capsule sample line is required')
+    def roughness(y):
+        points = [compositor_rgb(image, x, y) for x in range(left, right)]
+        total = sum(abs(a[channel] - b[channel]) for a, b in zip(points, points[1:]) for channel in range(3))
+        return total / ((len(points) - 1) * 3)
+    original, displayed = roughness(image['height'] // 3), roughness(sample_y)
+    _glass_need(original > 1 and displayed < original * .35,
+                'Final compositor glass pixels must blur the actual sharp fixture, not merely tint it')
+    return {'glassSamples': [{'x': x, 'argb': compositor_argb(rgb)} for x, rgb in zip(xs, samples)],
+            'referenceAdjacentRgbMean': original, 'glassAdjacentRgbMean': displayed,
+            'sampleLinePixels': right - left}
+
+
+def verify_compositor_image(row, raw):
+    validate_compositor_metadata(row)
+    image = decode_compositor_png(raw)
+    _glass_need([0, 0, image['width'], image['height']] == row['pageBounds'],
+                'Compositor PNG dimensions differ from the actual full page')
+    value = row['compositorProof']
+    bands = measure_compositor_page_bands(image)
+    _glass_need(value['pageBands'] == bands, 'Reported page counts differ from the actual compositor PNG')
+    capsule = measure_compositor_capsule(image, value['glassBounds'], value['glassSampleY'])
+    _glass_need(value['glassSamples'] == capsule['glassSamples'], 'Reported capsule pixels differ from the actual compositor PNG')
+    return {'pageBands': bands, **capsule}
+
+
+def decode_compositor_png(raw):
+    """Decode bounded noninterlaced RGB8/RGBA8 PNGs, checking every CRC/filter."""
+    _glass_need(isinstance(raw, bytes) and 8 < len(raw) <= 16 * 1024**2
+         and raw[:8] == b'\x89PNG\r\n\x1a\n', 'bounded complete PNG required')
+    at, header, compressed, ended = 8, None, [], False
+    while at < len(raw):
+        _glass_need(at + 12 <= len(raw), 'truncated PNG chunk')
+        length = struct.unpack('>I', raw[at:at + 4])[0]
+        end = at + length + 12
+        _glass_need(end <= len(raw), 'truncated PNG payload')
+        kind, chunk = raw[at + 4:at + 8], raw[at + 8:at + 8 + length]
+        _glass_need(binascii.crc32(kind + chunk) & 0xffffffff == struct.unpack('>I', raw[at + 8 + length:end])[0],
+             'PNG CRC differs')
+        _glass_need(header is not None or kind == b'IHDR', 'PNG must start with IHDR')
+        if kind == b'IHDR':
+            _glass_need(header is None and length == 13, 'ambiguous PNG header')
+            width, height, depth, color, compression, filtering, interlace = struct.unpack('>IIBBBBB', chunk)
+            channels = {2: 3, 6: 4}.get(color)
+            _glass_need(channels and depth == 8 and compression == filtering == interlace == 0
+                 and 1 <= width <= 8192 and 1 <= height <= 8192 and width * height * 4 <= 64 * 1024**2,
+                 'unsupported PNG format')
+            header = width, height, channels
+        elif kind == b'IDAT':
+            compressed.append(chunk)
+        elif kind == b'IEND':
+            _glass_need(length == 0 and end == len(raw), 'invalid PNG end')
+            ended = True
+            break
+        else:
+            _glass_need(kind != b'tRNS' and (kind == b'PLTE' or kind[0] & 32), 'unsupported PNG critical chunk')
+        at = end
+    _glass_need(ended and header and compressed, 'incomplete PNG')
+    width, height, channels = header
+    stride, expected = width * channels, (width * channels + 1) * height
+    inflater = zlib.decompressobj()
+    try:
+        inflated = inflater.decompress(b''.join(compressed), expected + 1)
+    except zlib.error as error:
+        raise ValueError('Mouse glass compositor: invalid PNG deflate stream') from error
+    _glass_need(len(inflated) == expected and inflater.eof and not inflater.unused_data and not inflater.unconsumed_tail,
+         'invalid PNG deflate length')
+    rows = bytearray(stride * height)
+    for y in range(height):
+        start, row = y * (stride + 1), y * stride
+        filter_type = inflated[start]
+        _glass_need(filter_type <= 4, 'invalid PNG row filter')
+        for x in range(stride):
+            a = rows[row + x - channels] if x >= channels else 0
+            b = rows[row + x - stride] if y else 0
+            c = rows[row + x - stride - channels] if y and x >= channels else 0
+            predictor = 0
+            if filter_type == 1:
+                predictor = a
+            elif filter_type == 2:
+                predictor = b
+            elif filter_type == 3:
+                predictor = (a + b) // 2
+            elif filter_type == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                predictor = a if pa <= pb and pa <= pc else b if pb <= pc else c
+            rows[row + x] = (inflated[start + 1 + x] + predictor) & 255
+    if channels == 4:
+        data = bytes(rows)
+    else:
+        rgba = bytearray(width * height * 4)
+        for index in range(width * height):
+            rgba[index * 4:index * 4 + 3] = rows[index * 3:index * 3 + 3]
+            rgba[index * 4 + 3] = 255
+        data = bytes(rgba)
+    return {'width': width, 'height': height, 'channels': channels, 'data': data}
+
 def verify_https_favicon_proof(proof):
     value = proof.get('httpsFaviconProof')
     require_glass(type(value) is dict and value.get('pageUrl') == value.get('currentUrl') == HTTPS_PAGE
@@ -269,7 +506,9 @@ def verify_https_favicon_proof(proof):
     observations = value.get('observations')
     require_glass(type(observations) is list and [row.get('theme') for row in observations] == ['light', 'dark'],
          'Real favicon pixels must be visible in both themes')
+    previous_system_frames = 0
     for row in observations:
+        previous_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_system_frames)
         require_glass(row.get('currentUrl') == HTTPS_PAGE and row.get('securePage') is True and row.get('frameCommitted') is True
              and row.get('screenshot') == 'home60-favicon-' + row['theme'] + '.png',
              'The native favicon observation must belong to the actual secure page')
@@ -306,7 +545,10 @@ def verify_glass_proof(proof):
     verify_https_favicon_proof(proof)
     previous_page = None
     previous_frames = 0
+    previous_http_system_frames = 0
     for row in proof['themes']:
+        validate_compositor_metadata(row)
+        previous_http_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_http_system_frames, expected_dark=False)
         assert all(row.get(key) is True for key in ('pageEdgeToEdge', 'systemBarsTransparent', 'homeMenuHidden',
             'tvPageControlsAbsent', 'addressIconVisible', 'httpIconUnavailable', 'roomCountMatches', 'drawerOpensUpward', 'blurPixelsVerified'))
         assert row.get('iconKind') == 'fallback' and 'addressFaviconVisible' not in row
@@ -337,6 +579,12 @@ def verify_glass_proof(proof):
         assert math.isfinite(source) and math.isfinite(blurred) and source > 2 and 0 <= blurred < source * .35
     assert all(proof.get(key) is True for key in ('passwordEyeVerified', 'passwordMaskedOnBackground',
         'passwordWindowSecure', 'passwordDialogSecure', 'searchCatalogVerified', 'portComponentsAbsent'))
+    restored = proof.get('homeSystemBarsRestored')
+    _glass_need(type(restored) is dict and restored.get('theme') == 'dark'
+                and restored.get('statusDarkIcons') is False and restored.get('navigationDarkIcons') is False
+                and type(restored.get('samplesBefore')) is int and restored['samplesBefore'] > 0
+                and type(restored.get('samplesAfter')) is int and restored['samplesAfter'] == restored['samplesBefore'],
+                'Returning from the white page to dark Home must stop page sampling and restore native icon contrast')
     flags = proof.get('passwordDialogFlags')
     assert type(flags) is int and -(2**31) <= flags < 2**31 and flags & 8192 == 8192
     assert type(proof.get('searchProviderCount')) is int and proof['searchProviderCount'] == 12
@@ -470,8 +718,12 @@ def main():
                     observation = next(row for row in proof['httpsFaviconProof']['observations'] if row['theme'] == theme)
                     assert observation['pageBounds'][2] <= width and observation['pageBounds'][3] <= height
                 (args.output / name).write_bytes(data)
-                captured.append({'file': name, 'sha256': hashlib.sha256(data).hexdigest(),
-                                 'size': len(data), 'width': width, 'height': height})
+                record = {'file': name, 'sha256': hashlib.sha256(data).hexdigest(),
+                          'size': len(data), 'width': width, 'height': height}
+                if surface == 'page':
+                    theme_proof = next(row for row in proof['themes'] if row['theme'] == theme)
+                    record['compositor'] = verify_compositor_image(theme_proof, data)
+                captured.append(record)
         def read_favicon(name):
             data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
             (args.output / name).write_bytes(data)
@@ -567,6 +819,11 @@ def main():
         assert 'Status: ok' in launch.stdout, launch.stdout
         gate('welcome', welcome_tests)
         gate('avatars', avatar_tests)
+        # Inspect the actual compositor before slower independent groups. A failed
+        # glass gate stops here but still archives all diagnostics in finally.
+        if not gate('glass', glass_tests):
+            receipt['failedStages'] = failures
+            raise AssertionError('Native glass gate failed before remaining required groups')
         gate('layout', layout_tests)
         if gate('home', home_tests):
             gate('process-restart', process_restart)
@@ -574,7 +831,6 @@ def main():
         gate('web-files', web_file_tests)
         gate('tv-port', tv_tests)
         gate('icons', icon_tests)
-        gate('glass', glass_tests)
         gate('update-policy', update_policy_tests)
         gate('flash-durability', durability_tests)
         gate('flash-process-restart', flash_process_restart)

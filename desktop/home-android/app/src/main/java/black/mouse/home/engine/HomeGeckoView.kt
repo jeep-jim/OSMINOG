@@ -2,6 +2,9 @@ package black.mouse.home.engine
 
 import android.content.Context
 import android.graphics.Region
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityEvent
 import org.mozilla.geckoview.GeckoSession
@@ -36,6 +39,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         if (current != null && isAttachedToWindow && width > 0 && height > 0) {
             getLocationOnScreen(location)
             val sessionChanged = current !== lastSession
+            val sizeChanged = width != lastWidth || height != lastHeight
             if (sessionChanged || location[0] != lastX || location[1] != lastY || width != lastWidth || height != lastHeight) {
                 // Gecko reads its actual SurfaceView origin and updates screenOriginChanged.
                 // This does not move the view or compensate test coordinates.
@@ -44,11 +48,25 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
                 lastSession = current
                 lastX = location[0]; lastY = location[1]
                 lastWidth = width; lastHeight = height
+                if (sizeChanged) {
+                    // SurfaceView records its transparent hole into the parent
+                    // drawing. Request a fresh drawing at the new measured size
+                    // as well as the buffer resize, so an old IME-sized hole is
+                    // not retained by the surrounding Compose drawing.
+                    // Keep the same session, surface backend and IME viewport.
+                    invalidateSurfaceDrawing(this)
+                    postInvalidateOnAnimation()
+                }
                 onViewportChanged?.invoke()
                 if (sessionChanged) notifyAccessibilitySubtreeChanged(current)
             }
         }
         true
+    }
+
+    private fun invalidateSurfaceDrawing(view: View) {
+        if (view is SurfaceView) view.postInvalidateOnAnimation()
+        else if (view is ViewGroup) for (index in 0 until view.childCount) invalidateSurfaceDrawing(view.getChildAt(index))
     }
 
     /** Compose leaves AndroidView subtree notifications to the native child.

@@ -19,9 +19,11 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import black.mouse.home.model.HomeRoom
 import black.mouse.home.model.SearchEngines
@@ -37,6 +39,7 @@ import java.io.File
 import java.io.ByteArrayOutputStream
 import java.net.ServerSocket
 import java.net.URL
+import java.net.URLDecoder
 import java.security.MessageDigest
 import java.util.concurrent.Executors
 import java.util.concurrent.CountDownLatch
@@ -56,6 +59,7 @@ class HomeGlassNativeTest {
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private lateinit var activity: MainActivity
     private var phase = "startup"
+    private val searchSelections = JSONArray()
     private fun <T> onMain(block: () -> T): T {
         val value = AtomicReference<T>(); instrumentation.runOnMainSync { value.set(block()) }; return value.get()
     }
@@ -72,14 +76,37 @@ class HomeGlassNativeTest {
         val editable = if (field.className == "android.widget.EditText") field else requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
         editable.text = url; click("home_reload")
     }
-    private fun searchChoice(label: String) {
-        repeat(14) {
-            device.findObject(By.text(label))?.takeIf { it.isClickable || it.parent?.isClickable == true }?.let { it.click(); return }
-            val scroll = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
-                ?: error("Search choice not present: $label")
-            scroll.scroll(Direction.DOWN, .6f); device.waitForIdle(200)
+    private fun searchChoice(id: String, label: String) {
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        var scrolls = 0
+        var staleRetries = 0
+        while (SystemClock.elapsedRealtime() < deadline) {
+            try {
+                // The settings sheet is replaced in place. Only act on this
+                // freshly observed provider list, never a retained page scroller.
+                val list = device.findObject(By.res("home_search_engines"))
+                if (list != null && !list.visibleBounds.isEmpty) {
+                    val choice = list.findObject(By.res("search_provider_$id"))
+                    if (choice != null && choice.isEnabled && choice.isClickable && !choice.visibleBounds.isEmpty) {
+                        assertTrue("The observed provider row must contain its label", choice.text == label || choice.findObject(By.text(label)) != null)
+                        choice.click()
+                        searchSelections.put(JSONObject().put("id", id).put("scrolls", scrolls).put("staleRetries", staleRetries))
+                        return
+                    }
+                    check(scrolls < 14) { "Search choice not reachable: $id" }
+                    list.scroll(Direction.DOWN, .6f)
+                    scrolls++
+                }
+            } catch (_: StaleObjectException) {
+                // Reacquire only an accessibility node invalidated by the sheet
+                // update. Assertion failures and other errors remain fatal.
+                staleRetries++
+                check(staleRetries <= 20) { "Provider list did not settle: $id" }
+            }
+            device.waitForIdle(200)
+            SystemClock.sleep(100)
         }
-        error("Search choice not reachable: $label")
+        error("Search choice did not appear before its deadline: $id")
     }
     @Test fun pageGlassBothThemesAndPreservedControls() {
         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
@@ -114,14 +141,17 @@ class HomeGlassNativeTest {
             val expected = onMain { activity.home.visibleWindows.size }
             assertTrue(onMain { activity.home.windows.size > expected })
             val themes = JSONArray()
+            facts.put("themes", themes)
             for (theme in listOf("light", "dark")) {
                 phase = "http-$theme-blur"
                 val framesBeforeTheme = onMain { GlassDiagnostics.frames }
+                val barFramesBefore = onMain { GlassDiagnostics.barContrastSamples }
                 onMain { activity.home.chooseTheme(theme) }
                 eventually("The real bottom page pixels must be blurred") {
                     onMain { GlassDiagnostics.frames > framesBeforeTheme && GlassDiagnostics.sourceRoughness > 2 &&
                         GlassDiagnostics.blurredRoughness < GlassDiagnostics.sourceRoughness * .35 }
                 }
+                awaitPageBarContrast(barFramesBefore, darkIcons = false)
                 assertFalse("A page has no permanent Home header", device.hasObject(By.res("home_toolbar")))
                 assertFalse(device.hasObject(By.res("home_watch_tv"))); assertFalse(device.hasObject(By.res("home_tv_remote")))
                 val bar = node("home_address_bar").visibleBounds
@@ -140,11 +170,26 @@ class HomeGlassNativeTest {
                     if (Build.VERSION.SDK_INT >= 29) assertFalse(activity.window.isNavigationBarContrastEnforced)
                     assertTrue(GlassDiagnostics.maxSamplePixels <= 384 * 192)
                 }
-                assertTrue(device.takeScreenshot(File(evidence, "home60-page-$theme.png")))
                 val observation = onMain { JSONObject().put("sourceRoughness", GlassDiagnostics.sourceRoughness)
                     .put("blurredRoughness", GlassDiagnostics.blurredRoughness).put("samplePixels", GlassDiagnostics.lastBlurredPixels)
                     .put("maxSamplePixels", GlassDiagnostics.maxSamplePixels).put("frames", GlassDiagnostics.frames)
                     .put("framesBeforeTheme", framesBeforeTheme) }
+                observation.put("theme", theme).put("pageBounds", bounds(pageBounds)).put("addressBounds", bounds(bar))
+                    .put("systemBars", systemBarsProof(barFramesBefore))
+                themes.put(observation)
+                eventually("The actual fixture viewport must be reported after the IME closes") {
+                    fixture.viewport() != null && onMain { ViewCompat.getRootWindowInsets(activity.window.decorView)
+                        ?.isVisible(WindowInsetsCompat.Type.ime()) == false }
+                }
+                device.waitForIdle(500)
+                instrumentation.waitForIdleSync()
+                awaitCommittedFrame()
+                val pageFile = File(evidence, "home60-page-$theme.png")
+                assertTrue(device.takeScreenshot(pageFile))
+                val compositor = measurePageCompositor(pageFile, node("home_glass_backdrop").visibleBounds,
+                    requireNotNull(fixture.viewport()))
+                observation.put("compositorProof", compositor)
+                verifyPageCompositor(compositor, pageBounds)
                 phase = "http-$theme-drawer"
                 click("home_windows")
                 val sheet = node("home_sheet").visibleBounds
@@ -152,15 +197,34 @@ class HomeGlassNativeTest {
                 assertTrue(device.takeScreenshot(File(evidence, "home60-drawer-$theme.png")))
                 click("panel_close")
                 assertTrue(device.wait(Until.gone(By.res("home_toolbar")), 15000))
-                themes.put(observation.put("theme", theme).put("pageBounds", bounds(pageBounds)).put("addressBounds", bounds(bar))
-                    .put("drawerBounds", bounds(sheet)).put("roomWindows", expected).put("accountWindows", onMain { activity.home.windows.size })
+                observation.put("drawerBounds", bounds(sheet)).put("roomWindows", expected).put("accountWindows", onMain { activity.home.windows.size })
                     .put("pageEdgeToEdge", true).put("systemBarsTransparent", true).put("homeMenuHidden", true)
                     .put("tvPageControlsAbsent", true).put("addressIconVisible", true).put("iconKind", "fallback")
                     .put("httpIconUnavailable", true).put("pageUrl", fixture.url).put("roomCountMatches", true)
-                    .put("drawerOpensUpward", true).put("blurPixelsVerified", true))
+                    .put("drawerOpensUpward", true).put("blurPixelsVerified", true)
             }
-            facts.put("themes", themes)
             facts.put("httpsFaviconProof", verifyHttpsFavicon())
+            phase = "home-system-bars"
+            click("home_burrow")
+            eventually("Returning from the white page must restore the dark Home's own system icons") {
+                onMain {
+                    val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+                    activity.controller.overviewVisible && activity.home.theme == "dark" &&
+                        !bars.isAppearanceLightStatusBars && !bars.isAppearanceLightNavigationBars
+                }
+            }
+            // Start the no-capture interval after Home is actually visible; a
+            // permitted page sample during the preceding tap is not a leak.
+            val samplesBeforeHome = onMain { GlassDiagnostics.barContrastSamples }
+            awaitCommittedFrame()
+            SystemClock.sleep(1100)
+            onMain { assertEquals("Home must not keep sampling a hidden page", samplesBeforeHome, GlassDiagnostics.barContrastSamples) }
+            facts.put("homeSystemBarsRestored", onMain {
+                val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+                JSONObject().put("theme", activity.home.theme).put("statusDarkIcons", bars.isAppearanceLightStatusBars)
+                    .put("navigationDarkIcons", bars.isAppearanceLightNavigationBars)
+                    .put("samplesBefore", samplesBeforeHome).put("samplesAfter", GlassDiagnostics.barContrastSamples)
+            })
             phase = "room-captions"
             // New default captions are a presentation alias, never a data migration.
             onMain {
@@ -169,13 +233,15 @@ class HomeGlassNativeTest {
                 assertEquals("Стол 3", stateRoomName(activity.home, HomeRoom("custom-id", "Стол 3")))
             }
             phase = "search-providers"
+            facts.put("searchSelections", searchSelections)
             click("home_menu"); click("home_settings")
             for ((id, label) in SearchEngines.choices(false)) {
-                click("search_engine"); searchChoice(label)
+                phase = "search-provider-$id"
+                click("search_engine"); searchChoice(id, label)
                 eventually("Visible search selection must use $id") { onMain { activity.home.searchEngine == id } }
             }
             assertEquals(12, SearchEngines.choices(false).size)
-            facts.put("searchCatalogVerified", true).put("searchProviderCount", 12)
+            facts.put("searchCatalogVerified", true).put("searchProviderCount", 12).put("searchSelections", searchSelections)
             phase = "account-password"
             click("panel_close"); click("home_menu"); click("home_account")
             val password = node("account_password")
@@ -212,7 +278,7 @@ class HomeGlassNativeTest {
             facts.put("portComponentsAbsent", true).put("passed", true)
             File(evidence, "home60-glass.json").writeText(facts.toString(2))
         } catch (error: Throwable) {
-            recordFailureDiagnostics(facts, fixtureProfile, fixture.url)
+            recordFailureDiagnostics(facts, fixtureProfile, fixture.url, fixture.viewport())
             File(evidence, "home60-glass-failed.json").writeText(facts.put("passed", false).put("errorType", error.javaClass.simpleName).toString(2))
             throw error
         } finally {
@@ -224,6 +290,120 @@ class HomeGlassNativeTest {
             }
             assertEquals(originalWindows, onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } })
         }
+    }
+
+    private fun awaitPageBarContrast(before: Long, darkIcons: Boolean) {
+        eventually("Transparent system icons must follow the actual page in either app theme") {
+            onMain {
+                val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+                val luminanceCorrect = if (darkIcons) GlassDiagnostics.topLuminance > .6 && GlassDiagnostics.bottomLuminance > .6
+                    else GlassDiagnostics.topLuminance < .16 && GlassDiagnostics.bottomLuminance < .16
+                GlassDiagnostics.barContrastSamples > before && luminanceCorrect &&
+                    bars.isAppearanceLightStatusBars == darkIcons && bars.isAppearanceLightNavigationBars == darkIcons
+            }
+        }
+    }
+
+    private fun systemBarsProof(before: Long): JSONObject = onMain {
+        val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+        JSONObject().put("statusDarkIcons", bars.isAppearanceLightStatusBars).put("navigationDarkIcons", bars.isAppearanceLightNavigationBars)
+            .put("topLuminance", GlassDiagnostics.topLuminance).put("bottomLuminance", GlassDiagnostics.bottomLuminance)
+            .put("framesBefore", before).put("frames", GlassDiagnostics.barContrastSamples)
+            .put("samples", GlassDiagnostics.lastBarSamplePixels).put("maxSamplePixels", GlassDiagnostics.maxBarSamplePixels)
+    }
+
+    /** Inspect the final display, separately from the page Surface's PixelCopy.
+     * A stale transparent hole can hide a valid buffer; view bounds and a blurred
+     * buffer alone therefore cannot establish that the page is actually visible.
+     */
+    private fun measurePageCompositor(file: File, glassBounds: Rect, viewport: JSONObject): JSONObject {
+        val screen = requireNotNull(BitmapFactory.decodeFile(file.absolutePath))
+        val referenceY = screen.height / 3
+        val bands = JSONArray()
+        val glassSamples = JSONArray()
+        try {
+            for (y in listOf(screen.height * 70 / 100, screen.height * 82 / 100, screen.height - 8)) {
+                var matched = 0
+                for (index in 0 until 10) {
+                    val x = screen.width * (5 + 10 * index) / 100
+                    val reference = screen.getPixel(x, referenceY)
+                    if (stripeColor(reference) && colorDistance(reference, screen.getPixel(x, y)) <= 16) matched++
+                }
+                bands.put(JSONObject().put("y", y).put("samples", 10).put("matched", matched).put("ratio", matched / 10.0))
+            }
+            val y = glassBounds.top + glassBounds.height() / 8
+            for (percent in listOf(35, 65)) {
+                val x = screen.width * percent / 100
+                glassSamples.put(JSONObject().put("x", x).put("argb", screen.getPixel(x, y)))
+            }
+            val native = onMain { nativeCompositorGeometry() }
+            return native.put("frameCommitted", true).put("screenshot", file.name).put("referenceY", referenceY)
+                .put("pageBands", bands).put("glassBounds", bounds(glassBounds)).put("glassSampleY", y)
+                .put("glassSamples", glassSamples).put("viewport", viewport)
+        } finally { screen.recycle() }
+    }
+
+    private fun colorDistance(first: Int, second: Int): Int = maxOf(
+        abs((first ushr 16 and 255) - (second ushr 16 and 255)),
+        abs((first ushr 8 and 255) - (second ushr 8 and 255)), abs((first and 255) - (second and 255)))
+    private fun stripeColor(color: Int) = colorDistance(color, 0xFFFF1111.toInt()) <= 16 || colorDistance(color, 0xFF1111FF.toInt()) <= 16
+
+    private fun nativeCompositorGeometry(): JSONObject {
+        val browser = requireNotNull(activity.controller.visibleBrowserView())
+        fun surfaceIn(view: View): SurfaceView? {
+            if (view is SurfaceView) return view
+            if (view is ViewGroup) for (index in 0 until view.childCount) surfaceIn(view.getChildAt(index))?.let { return it }
+            return null
+        }
+        fun windowBounds(view: View): Rect {
+            val origin = IntArray(2); view.getLocationInWindow(origin)
+            return Rect(origin[0], origin[1], origin[0] + view.width, origin[1] + view.height)
+        }
+        val surface = requireNotNull(surfaceIn(browser))
+        val visible = Rect(); assertTrue(surface.getGlobalVisibleRect(visible))
+        val root = activity.window.decorView
+        val insets = requireNotNull(ViewCompat.getRootWindowInsets(root))
+        val ancestorClips = JSONArray()
+        var parent = surface.parent as? View
+        while (parent != null) {
+            ancestorClips.put(JSONObject().put("type", parent.javaClass.name).put("bounds", bounds(windowBounds(parent)))
+                .put("clipBounds", parent.clipBounds?.let(::bounds) ?: JSONObject.NULL)
+                .put("clipToOutline", parent.clipToOutline)
+                .put("clipChildren", (parent as? ViewGroup)?.clipChildren ?: JSONObject.NULL))
+            parent = parent.parent as? View
+        }
+        return JSONObject().put("surface", JSONObject().put("type", surface.javaClass.name)
+            .put("viewBounds", bounds(windowBounds(surface))).put("globalVisibleBounds", bounds(visible))
+            .put("holderFrame", bounds(surface.holder.surfaceFrame)).put("rootBounds", bounds(windowBounds(root)))
+            .put("clipBounds", surface.clipBounds?.let(::bounds) ?: JSONObject.NULL).put("ancestors", ancestorClips))
+            .put("ime", JSONObject().put("visible", insets.isVisible(WindowInsetsCompat.Type.ime()))
+                .put("bottom", insets.getInsets(WindowInsetsCompat.Type.ime()).bottom))
+    }
+
+    private fun verifyPageCompositor(proof: JSONObject, page: Rect) {
+        val bands = proof.getJSONArray("pageBands")
+        for (index in 0 until bands.length()) {
+            val band = bands.getJSONObject(index)
+            assertTrue("The final display must show the page below the former IME clip at y=${band.getInt("y")}", band.getInt("matched") >= 9)
+        }
+        val samples = proof.getJSONArray("glassSamples")
+        val red = samples.getJSONObject(0).getInt("argb")
+        val blue = samples.getJSONObject(1).getInt("argb")
+        assertTrue("The visible glass must retain the actual red backdrop at its own location",
+            (red ushr 16 and 255) - (red and 255) >= 40 && (red ushr 16 and 255) - (red ushr 8 and 255) >= 30)
+        assertTrue("The visible glass must retain the actual blue backdrop at its own location",
+            (blue and 255) - (blue ushr 16 and 255) >= 40 && (blue and 255) - (blue ushr 8 and 255) >= 30)
+        val surface = proof.getJSONObject("surface")
+        for (key in listOf("viewBounds", "globalVisibleBounds", "rootBounds", "holderFrame"))
+            assertEquals("The live surface $key must agree with the full document viewport", bounds(page).toString(), surface.getJSONArray(key).toString())
+        val ime = proof.getJSONObject("ime")
+        assertFalse(ime.getBoolean("visible")); assertEquals(0, ime.getInt("bottom"))
+        val viewport = proof.getJSONObject("viewport")
+        val scale = viewport.getDouble("devicePixelRatio")
+        assertTrue(scale.isFinite() && scale > 0)
+        for (key in listOf("innerHeight", "clientHeight", "visualHeight"))
+            assertEquals("The actual DOM $key must extend to the full native page", page.height().toDouble(), viewport.getDouble(key) * scale, maxOf(4.0, scale))
+        assertEquals(0.0, viewport.getDouble("scrollY"), .1)
     }
 
     /** A real HTTPS document exercises the unmodified site's own /favicon.ico loader.
@@ -276,9 +456,12 @@ class HomeGlassNativeTest {
             val observations = JSONArray()
             for (theme in listOf("light", "dark")) {
                 phase = "https-$theme-icon-render"
+                val barFramesBefore = onMain { GlassDiagnostics.barContrastSamples }
                 onMain { activity.home.chooseTheme(theme) }
                 device.waitForIdle(1000)
                 instrumentation.waitForIdleSync()
+                awaitCommittedFrame()
+                awaitPageBarContrast(barFramesBefore, darkIcons = true)
                 awaitCommittedFrame()
                 val currentUrl = onMain { activity.home.current?.url }
                 assertEquals(pageUrl, currentUrl)
@@ -289,10 +472,11 @@ class HomeGlassNativeTest {
                 val name = "home60-favicon-$theme.png"
                 val file = File(evidence, name)
                 assertTrue(device.takeScreenshot(file))
+                val barProof = systemBarsProof(barFramesBefore)
                 observations.put(measureDrawnFavicon(file, favicon, expected)
                     .put("theme", theme).put("currentUrl", currentUrl).put("securePage", true)
                     .put("frameCommitted", true)
-                    .put("pageBounds", bounds(page)).put("faviconBounds", bounds(favicon)).put("screenshot", name))
+                    .put("pageBounds", bounds(page)).put("faviconBounds", bounds(favicon)).put("screenshot", name).put("systemBars", barProof))
             }
             return JSONObject().put("pageUrl", pageUrl).put("currentUrl", onMain { activity.home.current?.url })
                 .put("iconUrl", iconUrl).put("httpStatus", 200).put("mime", mime)
@@ -323,7 +507,7 @@ class HomeGlassNativeTest {
         }
         val rendered = committed.await(5, TimeUnit.SECONDS)
         if (!rendered) onMain { if (Build.VERSION.SDK_INT >= 29 && observer.isAlive) observer.unregisterFrameCommitCallback(callback) }
-        assertTrue("The actual Compose foreground must commit before the favicon screenshot", rendered)
+        assertTrue("The actual Compose foreground must commit before its native screenshot", rendered)
     }
 
     /** Compare opaque colored image pixels with the actual native capture, allowing
@@ -367,7 +551,7 @@ class HomeGlassNativeTest {
      * A diagnostic screenshot is allowed only on the two known non-private fixture
      * pages, before account UI, with the ordinary focused window unprotected.
      */
-    private fun recordFailureDiagnostics(facts: JSONObject, fixtureProfile: String?, fixtureUrl: String) {
+    private fun recordFailureDiagnostics(facts: JSONObject, fixtureProfile: String?, fixtureUrl: String, viewport: JSONObject?) {
         val diagnostic = runCatching { onMain {
             val browser = activity.controller.visibleBrowserView()
             val surfaces = JSONArray()
@@ -396,6 +580,14 @@ class HomeGlassNativeTest {
                 .put("browserBounds", activity.controller.browserBounds()?.let(::bounds))
                 .put("focusedViewClass", activity.window.decorView.findFocus()?.javaClass?.name)
                 .put("imeVisible", ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true)
+                .put("barContrastSamples", GlassDiagnostics.barContrastSamples).put("barSamplePixels", GlassDiagnostics.lastBarSamplePixels)
+                .put("topLuminance", GlassDiagnostics.topLuminance).put("bottomLuminance", GlassDiagnostics.bottomLuminance)
+                .put("statusDarkIcons", WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars)
+                .put("navigationDarkIcons", WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightNavigationBars)
+                .put("fixtureViewport", viewport ?: JSONObject.NULL)
+                .put("compositorGeometry", runCatching { nativeCompositorGeometry() }.getOrElse {
+                    JSONObject().put("collectionErrorType", it.javaClass.simpleName)
+                })
         } }.getOrElse { JSONObject().put("phase", phase).put("collectionErrorType", it.javaClass.simpleName) }
         runCatching { device.findObject(By.res("home_address"))?.let {
             diagnostic.put("addressFocused", it.isFocused).put("addressBounds", bounds(it.visibleBounds))
@@ -415,6 +607,8 @@ class HomeGlassNativeTest {
     private class GlassPage {
         private val socket = ServerSocket(0)
         private val workers = Executors.newCachedThreadPool()
+        private val lastViewport = AtomicReference<String?>()
+        fun viewport(): JSONObject? = lastViewport.get()?.let(::JSONObject)
         val url get() = "http://127.0.0.1:${socket.localPort}/glass"
         init {
             workers.execute { while (!socket.isClosed) try {
@@ -423,9 +617,38 @@ class HomeGlassNativeTest {
                     val input = connection.getInputStream().bufferedReader(Charsets.US_ASCII)
                     val request = input.readLine() ?: return@use
                     var count = 0; while (count++ < 100 && !input.readLine().isNullOrEmpty()) { }
+                    val path = request.split(' ').getOrNull(1).orEmpty()
+                    if (path.startsWith("/viewport?data=") && path.length < 4096) {
+                        val report = URLDecoder.decode(path.substringAfter("/viewport?data="), "UTF-8")
+                        // These numeric values come from the fixture's real DOM,
+                        // not an injected Android viewport or a predicted size.
+                        val value = JSONObject(report)
+                        lastViewport.updateAndGet { previous ->
+                            if (previous == null || JSONObject(previous).getLong("sequence") < value.getLong("sequence")) value.toString() else previous
+                        }
+                        connection.getOutputStream().apply {
+                            write("HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray()); flush()
+                        }
+                        return@use
+                    }
                     val page = "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><title>Mouse glass fixture</title><link rel='icon' type='image/png' href='/favicon.ico'>" +
-                        "<style>html,body{margin:0;min-height:100%;background:repeating-linear-gradient(90deg,#f11 0 8px,#11f 8px 16px)}h1{margin:70px 12px;background:white;color:black;font:20px sans-serif}</style><h1>Mouse glass fixture</h1>"
-                    val image = request.split(' ').getOrNull(1) == "/favicon.ico"
+                        "<style>html,body{margin:0;min-height:100%;background:linear-gradient(90deg,transparent 0 25%,#f11 25% 45%,transparent 45% 55%,#11f 55% 75%,transparent 75% 100%),repeating-linear-gradient(90deg,#f11 0 8px,#11f 8px 16px)}h1{margin:70px 12px;background:white;color:black;font:20px sans-serif}</style><h1>Mouse glass fixture</h1>" +
+                        """<script>
+                        let sequence=0;
+                        function reportViewport(){
+                          const root=document.documentElement;
+                          const value={sequence:++sequence,innerWidth:innerWidth,innerHeight:innerHeight,
+                            clientWidth:root.clientWidth,clientHeight:root.clientHeight,bodyHeight:document.body.getBoundingClientRect().height,
+                            scrollHeight:root.scrollHeight,visualHeight:visualViewport?visualViewport.height:innerHeight,
+                            devicePixelRatio:devicePixelRatio,scrollY:scrollY};
+                          fetch('/viewport?data='+encodeURIComponent(JSON.stringify(value)),{cache:'no-store'}).catch(()=>{});
+                        }
+                        function afterLayout(){requestAnimationFrame(()=>requestAnimationFrame(reportViewport));setTimeout(reportViewport,400);}
+                        addEventListener('load',afterLayout);addEventListener('resize',afterLayout);
+                        if(visualViewport)visualViewport.addEventListener('resize',afterLayout);
+                        afterLayout();
+                        </script>""".trimIndent()
+                    val image = path == "/favicon.ico"
                     val data = if (image) {
                         val bitmap = android.graphics.Bitmap.createBitmap(16, 16, android.graphics.Bitmap.Config.ARGB_8888)
                         bitmap.eraseColor(0xFF1BB068.toInt())

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.View
@@ -21,6 +22,10 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import black.mouse.home.MainActivity
@@ -29,11 +34,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.resume
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-/** A transient, already blurred copy of only the pixels underneath the address controls.
+/** A transient blurred strip underneath the address controls, plus two tiny
+ * once-per-second edge samples for legible system icons over the actual page.
  * PixelCopy reads Gecko's SurfaceView, never the containing chrome. No full-screen
  * recording, disk cache, permission, image encoding or network path is involved.
  */
@@ -45,10 +53,30 @@ internal object GlassDiagnostics {
     var lastBlurredPixels = 0; private set
     var sourceRoughness = 0.0; private set
     var blurredRoughness = 0.0; private set
+    var barContrastSamples = 0L; private set
+    var lastBarSamplePixels = 0; private set
+    var maxBarSamplePixels = 0; private set
+    var topLuminance = 0.0; private set
+    var bottomLuminance = 0.0; private set
     internal fun copied(pixels: Int, before: Double, after: Double) {
         frames++; maxSamplePixels = maxOf(maxSamplePixels, pixels); lastBlurredPixels = pixels
         sourceRoughness = before; blurredRoughness = after
     }
+    internal fun barsSampled(pixels: Int, top: Double, bottom: Double) {
+        barContrastSamples++; lastBarSamplePixels = pixels; maxBarSamplePixels = maxOf(maxBarSamplePixels, pixels)
+        topLuminance = top; bottomLuminance = bottom
+    }
+}
+
+// Shared across effect/page restarts. Cancellation must not let a new request
+// overlap a PixelCopy that is still owned by the compositor's pending callback.
+private val pageCopyPending = AtomicBoolean(false)
+private val lastPageSampleAt = AtomicLong(0)
+private val lastBarSampleAt = AtomicLong(0)
+private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
+    val previous = clock.get()
+    val now = SystemClock.elapsedRealtime()
+    return now - previous >= interval && clock.compareAndSet(previous, now)
 }
 
 @Composable internal fun rememberPageGlass(activity: MainActivity, bounds: Rect?, enabled: Boolean): GlassFrame? {
@@ -82,7 +110,7 @@ internal object GlassDiagnostics {
                                 val scale = minOf(1f, 384f / source.width(), 192f / source.height())
                                 val width = ceil(source.width() * scale).toInt().coerceAtLeast(1)
                                 val height = ceil(source.height() * scale).toInt().coerceAtLeast(1)
-                                val bitmap = copySurface(surface, source, width, height)
+                                val bitmap = if (reserveSample(lastPageSampleAt, 200)) copySurface(surface, source, width, height) else null
                                 if (bitmap != null) {
                                     var before = 0.0; var after = 0.0
                                     val blurred = try { withContext(Dispatchers.Default) {
@@ -99,14 +127,57 @@ internal object GlassDiagnostics {
                                     } else { blurred.recycle(); frame = null }
                                 } else frame = null
                             } else frame = null
+                            // Transparent bars follow their actual page backdrop,
+                            // independently of the app's chosen theme. Read only
+                            // two tiny edge samples, at most once per second.
+                            if (valid() && reserveSample(lastBarSampleAt, 1000)) {
+                                val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+                                val topHeight = insets?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+                                val bottomHeight = insets?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+                                val windowHeight = activity.window.decorView.height
+                                val top = Rect(0, -location[1], surface.width, topHeight - location[1])
+                                val bottom = Rect(0, windowHeight - bottomHeight - location[1], surface.width, windowHeight - location[1])
+                                if (topHeight > 0 && bottomHeight > 0 &&
+                                    top.intersect(0, 0, surface.width, surface.height) && bottom.intersect(0, 0, surface.width, surface.height)) {
+                                    val topLight = sampleLuminance(surface, top)
+                                    val bottomLight = if (topLight != null && valid()) sampleLuminance(surface, bottom) else null
+                                    if (topLight != null && bottomLight != null && valid() && controller.visibleBrowserView() === view) {
+                                        WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
+                                            isAppearanceLightStatusBars = darkBarIcons(isAppearanceLightStatusBars, topLight)
+                                            isAppearanceLightNavigationBars = darkBarIcons(isAppearanceLightNavigationBars, bottomLight)
+                                        }
+                                        GlassDiagnostics.barsSampled(64 * 8 * 2, topLight, bottomLight)
+                                    }
+                                }
+                            }
                         } else frame = null
                     } else frame = null
                     delay(200)
                 }
-            } finally { frame = null }
+            } finally {
+                frame = null
+                // Home/private/background no longer uses a sampled page ink.
+                // Restore only this Activity window; app dialogs own their bars.
+                if (!activity.isFinishing && !activity.isDestroyed) activity.applyAppearance()
+            }
         }
     }
     return if (enabled && !state.privateMode) frame else null
+}
+
+// Relative luminance near .18 is where black/white contrast crosses. A small
+// dead band preserves the previous ink choice as text or video moves beneath it.
+private fun darkBarIcons(current: Boolean, luminance: Double): Boolean =
+    if (current) luminance >= .16 else luminance > .20
+
+private suspend fun sampleLuminance(surface: SurfaceView, source: Rect): Double? {
+    val bitmap = copySurface(surface, source, 64, 8) ?: return null
+    return try {
+        val pixels = IntArray(64 * 8)
+        bitmap.getPixels(pixels, 0, 64, 0, 0, 64, 8)
+        val opaque = pixels.filter { it ushr 24 >= 128 }
+        if (opaque.isEmpty()) null else opaque.sumOf { ColorUtils.calculateLuminance(it) } / opaque.size
+    } finally { bitmap.recycle() }
 }
 
 private fun findSurface(view: View): SurfaceView? {
@@ -117,13 +188,26 @@ private fun findSurface(view: View): SurfaceView? {
 
 private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, height: Int): Bitmap? =
     suspendCancellableCoroutine { continuation ->
-        val destination = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        if (!pageCopyPending.compareAndSet(false, true)) {
+            continuation.resume(null)
+            return@suspendCancellableCoroutine
+        }
+        val destination = try { Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888) }
+            catch (failure: Throwable) { pageCopyPending.set(false); throw failure }
         try {
             PixelCopy.request(surface, source, destination, { result ->
-                if (result == PixelCopy.SUCCESS && continuation.isActive) continuation.resume(destination)
+                // Release on actual native completion, including cancelled
+                // callers. Never release just because their coroutine stopped.
+                pageCopyPending.set(false)
+                if (result == PixelCopy.SUCCESS && continuation.isActive)
+                    continuation.resume(destination) { _, resource, _ -> resource?.recycle() }
                 else { destination.recycle(); if (continuation.isActive) continuation.resume(null) }
             }, Handler(Looper.getMainLooper()))
-        } catch (_: IllegalArgumentException) { destination.recycle(); if (continuation.isActive) continuation.resume(null) }
+        } catch (failure: Throwable) {
+            pageCopyPending.set(false); destination.recycle()
+            if (failure is IllegalArgumentException) { if (continuation.isActive) continuation.resume(null) }
+            else throw failure
+        }
     }
 
 /** Draw the right region of the same blurred frame in every separate glass capsule. */
