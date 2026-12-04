@@ -4,7 +4,7 @@ const createDOM=require('./testfixtures/mouse-account-dom.cjs');
 const source=fs.readFileSync(path.join(__dirname,'mouse/flash/flash.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'mouse/flash/index.html'),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function settled(){for(let i=0;i<4;i++)await tick();}
-async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,receivedFolder=false,releaseGate=null,homeShare={version:1,capture:true},flashPerformance=null,transferAPI=null,surface=null,connectionUIAPI=null,clock=performance,onCall=null,cryptoAPI={}}={}){
+async function fixture({account=null,contacts=[],history={send:[],receive:[]},completed=[],nativeTransferLifecycle=false,receivedFolder=false,releaseGate=null,homeShare={version:1,capture:true},flashPerformance=null,transferAPI=null,surface=null,connectionUIAPI=null,clock=performance,onCall=null,cryptoAPI={},timerAPI=null,rtcPeer=undefined}={}){
   const document=createDOM(),make=document.createElement,calls=[],events=new Map();
   function decorate(element){
     element.classList={contains:name=>element.className.split(/\s+/).includes(name),add:name=>{if(!element.classList.contains(name))element.className+=' '+name;},remove:name=>{element.className=element.className.split(/\s+/).filter(item=>item!==name).join(' ');},toggle:(name,value)=>value?element.classList.add(name):element.classList.remove(name)};
@@ -24,11 +24,11 @@ async function fixture({account=null,contacts=[],history={send:[],receive:[]},co
     if(action==='forget-transfer'){for(const role of ['send','receive'])history[role]=history[role].filter(item=>item.transferId!==payload.transferId);completed=completed.filter(item=>item.transferId!==payload.transferId);return{ok:true};}
     if(action==='account-incoming')return{invitations:[]};if(action==='account-devices')return{devices:[]};return{ok:true};
   },onAppearance(){}};
-  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseConnectionUI:connectionUIAPI,MouseFlashCrypto:cryptoAPI,MouseHomeShare:require('./mouse/flash/home-share.js'),MouseFlashTransfer:transferAPI||{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,performance:clock,setTimeout:()=>1,clearTimeout(){}};
+  const context={document,window:{addEventListener:(type,fn)=>events.set(type,fn)},MouseFlashNative:N,MouseConnectionUI:connectionUIAPI,MouseFlashCrypto:cryptoAPI,MouseHomeShare:require('./mouse/flash/home-share.js'),MouseFlashTransfer:transferAPI||{constants:{BLOCK_BYTES:1048576}},TextEncoder,Date,Intl,performance:clock,setTimeout:timerAPI?.setTimeout||(()=>1),clearTimeout:timerAPI?.clearTimeout||(()=>{}),RTCPeerConnection:rtcPeer};
   // Fixture-only access to the real renderer class; the shipped renderer has no test entry point.
-  const inspectable=source.replace('  controls();\n  (async()=>{','  globalThis.makeFixtureSession=role=>(session=new FlashSession(role));\n  controls();\n  (async()=>{');
+  const inspectable=source.replace('  controls();\n  (async()=>{','  globalThis.makeFixtureSession=(role,purpose)=>(session=new FlashSession(role,purpose));\n  controls();\n  (async()=>{');
   assert.notEqual(inspectable,source);
-  vm.runInNewContext(inspectable,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected,events,session:context.makeFixtureSession};
+  vm.runInNewContext(inspectable,context);await settled();return{document,calls,$:id=>document.getElementById(id),click:async id=>{document.getElementById(id).click();await settled();},selected,events,session:context.makeFixtureSession,nativeCall:N.call};
 }
 test('three Flash actions open their own panels without connecting or starting capture',async()=>{
   const f=await fixture();
@@ -259,4 +259,142 @@ test('renderer blocks every alternative start while an ID request waits and nati
  assert.equal(f.$('close-session').hidden,false);await f.click('close-session');assert.equal(cancelled,1);assert.equal(pending,false);assert.equal(f.$('id-code-create').disabled,false);
  pending=true;options.onPendingChange();f.events.get('mouse-flash-native-pause')();await settled();assert.equal(cancelled,2);assert.equal(pending,false);assert.equal(f.$('id-code-create').disabled,false);
  assert.equal(f.calls.some(row=>['signal','choose-source','home-share-start'].includes(row.action)),false);
+});
+
+// These deterministic RTC events exercise the shipped FlashSession listener;
+// they are not evidence that a particular native network outage will recover.
+function rtcClock(){
+ let now=0,next=0;const timers=new Map(),peers=[];
+ const timerAPI={setTimeout(fn,delay){const id=++next;timers.set(id,{id,fn,delay,at:now+delay});return id;},clearTimeout(id){timers.delete(id);}};
+ class Peer extends EventTarget{
+  constructor(){super();this.connectionState='connected';this.closeCalls=0;peers.push(this);}
+  change(state){this.connectionState=state;this.dispatchEvent(new Event('connectionstatechange'));}
+  close(){if(this.connectionState==='closed')return;this.closeCalls++;this.change('closed');this.channel?.close();}
+ }
+ return{clock:{now:()=>now},timerAPI,Peer,peers,pending:()=>[...timers.values()],elapse:ms=>{now+=ms;},
+  async advance(ms){now+=ms;for(const job of [...timers.values()].sort((a,b)=>a.at-b.at)){if(job.at<=now&&timers.delete(job.id))job.fn();}await settled();}};
+}
+class LifecycleChannel extends EventTarget{
+ constructor(){super();this.label=this.protocol='mouse-flash-v1';this.ordered=true;this.maxRetransmits=this.maxPacketLifeTime=null;this.readyState='open';this.bufferedAmount=0;this.bufferedAmountLowThreshold=0;this.sent=[];this.closeCalls=0;}
+ send(value){
+  assert.equal(this.readyState,'open');
+  const data=typeof value==='string'?value:(ArrayBuffer.isView(value)?new Uint8Array(value.buffer,value.byteOffset,value.byteLength):new Uint8Array(value)).slice().buffer;
+  const size=typeof data==='string'?Buffer.byteLength(data):data.byteLength;this.sent.push(data);this.bufferedAmount+=size;
+  queueMicrotask(()=>{const before=this.bufferedAmount;this.bufferedAmount-=size;if(before>this.bufferedAmountLowThreshold&&this.bufferedAmount<=this.bufferedAmountLowThreshold)this.dispatchEvent(new Event('bufferedamountlow'));
+   if(this.peer?.readyState==='open')this.peer.dispatchEvent(new MessageEvent('message',{data}));});
+ }
+ close(){if(this.readyState==='closed')return;this.readyState='closed';this.closeCalls++;this.dispatchEvent(new Event('close'));this.peer?.close();}
+}
+async function activeFileFixture({role='join',purpose='files',phase=role==='host'?'sending':'receiving',authenticated=true,nativeTransferLifecycle=false}={}){
+ const rtc=rtcClock(),f=await fixture({clock:rtc.clock,timerAPI:rtc.timerAPI,rtcPeer:rtc.Peer,nativeTransferLifecycle}),s=f.session(role,purpose);
+ s.makePeer();s.authenticated=authenticated;const channel=new LifecycleChannel();s.useChannel(channel);s.pc.channel=channel;
+ const engine={phase,stopped:false,finished:false,pauseCalls:0,receive:{receiveId:'7'.repeat(32)},source:{sourceId:'8'.repeat(32)},
+  async pause(){this.pauseCalls++;this.stopped=true;this.phase='paused';}};
+ s.engine=engine;s.onTransfer({type:'phase',phase});return{rtc,f,s,pc:s.pc,channel,engine};
+}
+const newCapabilityActions=['signal','identity-sign','account-request-bind','bind-peer','choose-destination','home-share-start','finish'];
+
+test('active Files recover on the same PC and channel with a fresh bounded window only after actual recovery',async()=>{
+ for(const [role,phase]of [['host','sending'],['join','receiving'],['host','finishing'],['join','finishing']]){
+  const {rtc,f,s,pc,channel,engine}=await activeFileFixture({role,phase});pc.change('disconnected');const first=rtc.pending()[0];assert.equal(first.delay,10000);
+  await rtc.advance(6000);engine.phase='finishing';s.onTransfer({type:'phase',phase:'finishing'});const status=f.$('connection-status').textContent;
+  pc.change('connected');assert.equal(rtc.pending().length,0);first.fn();await settled();
+  assert.equal(s.stopped,false);assert.equal(s.pc,pc);assert.equal(s.channel,channel);assert.equal(s.engine,engine);assert.equal(f.$('connection-status').textContent,status);
+  pc.change('disconnected');const second=rtc.pending()[0];assert.equal(second.at,16000,'A genuinely recovered connection may later have a separate outage');
+  first.fn();await rtc.advance(9999);assert.equal(s.stopped,false);pc.change('connected');second.fn();await settled();
+  assert.equal(s.stopped,false);assert.equal(engine.pauseCalls,0);assert.equal(pc.closeCalls,0);assert.equal(channel.closeCalls,0);assert.equal(rtc.peers.length,1);
+  assert.deepEqual(channel.sent,[]);assert.equal(f.calls.some(row=>newCapabilityActions.includes(row.action)),false);await s.stop();
+ }
+});
+
+test('duplicate disconnected and connecting events cannot extend the first Files deadline or a late connected event',async()=>{
+ const {rtc,f,s,pc,engine}=await activeFileFixture();pc.change('disconnected');const pending=rtc.pending()[0];
+ await rtc.advance(4000);pc.change('disconnected');await rtc.advance(4000);pc.change('connecting');assert.equal(rtc.pending()[0],pending);
+ await rtc.advance(1999);assert.equal(s.stopped,false);await rtc.advance(1);pending.fn();await settled();
+ assert.equal(s.stopped,true);assert.equal(engine.pauseCalls,1);assert.equal(rtc.pending().length,0);assert.equal(rtc.peers.length,1);assert.equal(f.calls.some(row=>newCapabilityActions.includes(row.action)),false);
+ const late=await activeFileFixture();late.pc.change('disconnected');const stale=late.rtc.pending()[0];late.rtc.elapse(10000);late.pc.change('connected');await settled();stale.fn();
+ assert.equal(late.s.stopped,true);assert.equal(late.engine.pauseCalls,1);assert.equal(late.rtc.pending().length,0);
+});
+
+test('Port and unapproved Files never receive grace; terminal PC and channel events still stop immediately',async()=>{
+ const H=require('./mouse/flash/home-share.js');
+ for(const options of [{purpose:H.PURPOSE},{authenticated:false},{phase:'host-approval'},{phase:'receiver-approval'},{phase:'choosing-destination'},{phase:'waiting-receiver'}]){
+  const x=await activeFileFixture(options);x.pc.change('disconnected');assert.equal(x.s.stopped,true);await settled();assert.equal(x.engine.pauseCalls,1);assert.equal(x.rtc.pending().length,0);
+ }
+ for(const event of ['failed','closed','channel-close','channel-error']){
+  const x=await activeFileFixture();x.pc.change('disconnected');const stale=x.rtc.pending()[0];
+  if(event==='channel-close')x.channel.close();else if(event==='channel-error')x.channel.dispatchEvent(new Event('error'));else x.pc.change(event);
+  assert.equal(x.s.stopped,true);assert.equal(x.rtc.pending().length,0);await settled();stale.fn();assert.equal(x.engine.pauseCalls,1);
+ }
+ const closing=await activeFileFixture();closing.pc.change('disconnected');closing.channel.readyState='closing';closing.pc.change('connected');assert.equal(closing.rtc.pending().length,1);
+ await closing.rtc.advance(10000);assert.equal(closing.s.stopped,true);
+});
+
+test('Stop and native privacy events clear Files grace before awaiting teardown; stale callbacks never stop replacements',async()=>{
+ for(const event of ['pause','mouse-flash-native-pause','pagehide']){
+  const x=await activeFileFixture();let release;const gate=new Promise(resolve=>{release=resolve;});x.engine.pause=async()=>{x.engine.pauseCalls++;await gate;x.engine.stopped=true;};
+  x.pc.change('disconnected');const stale=x.rtc.pending()[0];
+  if(event==='pause')x.f.$('pause').click();else x.f.events.get(event)();
+  assert.equal(x.s.stopped,true);assert.equal(x.rtc.pending().length,0,'Cleanup is synchronous before the native pause await');stale.fn();assert.equal(x.engine.pauseCalls,1);
+  release();await settled();assert.equal(x.channel.readyState,'closed');
+ }
+ for(const replacement of ['session','pc','channel','engine']){
+  const x=await activeFileFixture();x.pc.change('disconnected');const stale=x.rtc.pending()[0];let current=x.s;
+  if(replacement==='session')current=x.f.session('join');
+  if(replacement==='pc')x.s.pc=new x.rtc.Peer();
+  if(replacement==='channel')x.s.channel=new LifecycleChannel();
+  if(replacement==='engine')x.s.engine={...x.engine,pauseCalls:0};
+  await x.rtc.advance(10000);stale.fn();assert.equal(current.stopped,false);assert.equal(x.engine.pauseCalls,0);
+  if(replacement==='pc')for(const currentState of ['connected','disconnected','failed','closed']){
+   current.pc.connectionState=currentState;
+   for(const oldState of ['connected','disconnected','failed','closed'])x.pc.change(oldState);
+   assert.equal(current.stopped,false,'An old PC event cannot inspect or stop the replacement PC');assert.equal(x.rtc.pending().length,0);
+  }
+  await x.s.stop();if(current!==x.s)await current.stop();
+ }
+});
+
+test('completion during Files grace preserves the receiver finish-ok lifetime until sender close',async()=>{
+ const x=await activeFileFixture({nativeTransferLifecycle:true});x.pc.change('disconnected');const stale=x.rtc.pending()[0];
+ x.engine.phase='complete';x.engine.finished=true;x.s.onTransfer({type:'complete'});await settled();
+ assert.equal(x.rtc.pending().length,0);assert.equal(x.f.calls.filter(row=>row.action==='transfer-session-closed').length,0);
+ stale.fn();await x.rtc.advance(10000);assert.equal(x.s.completed,true);assert.equal(x.s.stopped,false);assert.equal(x.engine.pauseCalls,0);
+ x.channel.close();await settled();assert.equal(x.f.calls.filter(row=>row.action==='transfer-session-closed').length,1);assert.equal(x.f.calls.find(row=>row.action==='transfer-session-closed').payload.receiveId,'7'.repeat(32));
+});
+
+test('real Transfer engines retain durable capabilities and finish exact files once after a same-channel Files outage',async t=>{
+ const {FlashFiles}=require('./mouse-flash-files.cjs'),T=require('./mouse/flash/transfer.js'),fsp=fs.promises;
+ const root=await fsp.mkdtemp(path.join(require('node:os').tmpdir(),'mouse-flash-rtc-grace-')),selected=path.join(root,'Bundle'),destination=path.join(root,'Downloads');
+ const payload=Buffer.alloc(T.constants.BLOCK_BYTES+37);for(let i=0;i<payload.length;i++)payload[i]=i%251;
+ await fsp.mkdir(path.join(selected,'empty-folder'),{recursive:true});await fsp.mkdir(destination);await fsp.writeFile(path.join(selected,'data.bin'),payload);await fsp.writeFile(path.join(selected,'empty.txt'),Buffer.alloc(0));
+ const sender=await new FlashFiles({stateDirectory:path.join(root,'sender-state')}).initialize(),receiver=await new FlashFiles({stateDirectory:path.join(root,'receiver-state')}).initialize();
+ let releaseWrite,writeStarted=false,received=null;const heldWrite=new Promise(resolve=>{releaseWrite=resolve;}),source=await sender.prepareSource([selected]);
+ const hostRtc=rtcClock(),joinRtc=rtcClock(),a=new LifecycleChannel(),b=new LifecycleChannel();a.peer=b;b.peer=a;let host,join;
+ t.after(async()=>{releaseWrite();await host?.stop();await join?.stop();a.close();await Promise.allSettled([sender.close(),receiver.close()]);await fsp.rm(root,{recursive:true,force:true});});
+ const hostUi=await fixture({clock:hostRtc.clock,timerAPI:hostRtc.timerAPI,rtcPeer:hostRtc.Peer,transferAPI:T,onCall:async(action,args)=>{
+  if(action==='choose-source')return source;const method={'bind-peer':'bindPeer','read-block':'readBlock','source-hash':'sourceHash','finish':'finish','pause':'pause'}[action];if(method)return sender[method](args);
+ }});
+ const joinUi=await fixture({clock:joinRtc.clock,timerAPI:joinRtc.timerAPI,rtcPeer:joinRtc.Peer,transferAPI:T,onCall:async(action,args)=>{
+  if(action==='choose-destination'){received=await receiver.prepareReceive({...args,destination});return received;}
+  if(action==='write-block'){writeStarted=true;await heldWrite;}
+  const method={'write-block':'writeBlock','complete-file':'completeFile','finish':'finish','pause':'pause'}[action];if(method)return receiver[method](args);
+ }});
+ await hostUi.click('choose-source');host=hostUi.session('host');join=joinUi.session('join');let hostCompletions=0,joinCompletions=0;
+ for(const [s,channel]of [[host,a],[join,b]]){s.makePeer();s.authenticated=true;s.useChannel(channel);s.pc.channel=channel;}
+ host.engine=new T.Transfer({role:'host',channel:a,callNative:hostUi.nativeCall,source,peerDeviceId:'b'.repeat(32),manifestHash:source.manifestHash,onEvent:e=>{if(e.type==='complete')hostCompletions++;host.onTransfer(e);}});
+ join.engine=new T.Transfer({role:'join',channel:b,callNative:joinUi.nativeCall,peerDeviceId:'a'.repeat(32),manifestHash:source.manifestHash,onEvent:e=>{if(e.type==='complete')joinCompletions++;join.onTransfer(e);}});
+ const until=async predicate=>{const deadline=Date.now()+5000;while(!predicate()){assert.ok(Date.now()<deadline,'The bounded deterministic transfer fixture must settle');await tick();}};
+ await host.engine.approveHost();await until(()=>join.engine.phase==='receiver-approval');await join.engine.approveReceiver();await until(()=>writeStarted);
+ const contexts=[host,join].map(s=>({s,pc:s.pc,channel:s.channel,engine:s.engine})),receiveId=received.receiveId;
+ for(const x of contexts)x.pc.change('disconnected');await hostRtc.advance(6000);await joinRtc.advance(6000);
+ for(const x of contexts){assert.equal(x.s.stopped,false);assert.equal(x.s.pc,x.pc);assert.equal(x.s.channel,x.channel);assert.equal(x.s.engine,x.engine);x.pc.change('connected');}
+ releaseWrite();await until(()=>host.completed&&join.completed);
+ const folder=path.join(destination,received.folderName);for(const file of source.manifest.files){const actual=await fsp.readFile(path.join(folder,file.path));assert.deepEqual(actual,file.size?payload:Buffer.alloc(0));}
+ for(const directory of source.manifest.directories)assert.equal((await fsp.stat(path.join(folder,directory))).isDirectory(),true);
+ assert.equal(received.receiveId,receiveId);assert.equal(hostCompletions,1);assert.equal(joinCompletions,1);assert.equal((await receiver.listCompleted()).length,1);
+ assert.equal(hostUi.calls.filter(row=>row.action==='bind-peer').length,1);assert.equal(joinUi.calls.filter(row=>row.action==='choose-destination').length,1);
+ assert.deepEqual(hostUi.calls.filter(row=>row.action==='read-block').map(row=>row.payload.offset),[0,T.constants.BLOCK_BYTES]);
+ assert.equal(a.sent.filter(value=>typeof value!=='string').reduce((total,frame)=>total+T.readFrame(frame).data.length,0),payload.length,'Recovery sends no replacement payload');
+ assert.equal(hostRtc.peers.length,1);assert.equal(joinRtc.peers.length,1);assert.equal(hostRtc.pending().length,0);assert.equal(joinRtc.pending().length,0);
+ for(const ui of [hostUi,joinUi])assert.equal(ui.calls.some(row=>['signal','identity-sign','account-request-bind','home-share-start'].includes(row.action)),false);
 });

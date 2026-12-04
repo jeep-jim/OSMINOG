@@ -16,7 +16,7 @@
 
 Ветка `mouse/home-avatar-collection`, входящая1a44d826 сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
 
-Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Source536fe126: Mac47295053676 все6 native/avatar процессов PASS, geometry в workArea, Flash/Downloads/restart PASS; wholeFAIL из-за4 неверных fixture labels. Исправлены labels и новые defaults Mac-комнат; verifier сохранён, focused43/43 PASS. Android47295053827 SUCCESS43/43, оба restart PASS. TV47295053776 SUCCESS8/8; cross47295053861 SUCCESS: PIN-lock/TV video/unlock/pause/play, exact phone APK. Прежние intermittent причины Android неизвестны. Publisher reviewcdd0bd2e, pins неактивны; история в задаче. Нужен новый общий CI.
+Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Source5a51ae32: Mac47298916998 wholeSUCCESS,6 native/avatar процессов,58→59/Update/Downloads/restart PASS. Android47298917132 FAIL42/43: Files закрыл канал при disconnected; причина потери сети неизвестна. Новый fix:10с на непрерывный сбой подтверждённой Files-передачи; Stop/privacy/Port немедленны, gates прежние, local43/43 PASS. TV47298917013 SUCCESS8/8; cross47298917009 SUCCESS: PIN-lock/video/unlock, тот же phone APK. Когорта отклонена. Publishercdd0bd2e, pins inactive; история в задаче. Нужен новый общий CI.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 

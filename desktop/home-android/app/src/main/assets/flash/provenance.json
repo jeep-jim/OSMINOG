@@ -28,8 +28,8 @@
   "files": {
     "flash.js": {
       "source": "desktop/mouse/flash/flash.js",
-      "sha256": "3e5eb94283f660ea75279ace52edfe74a2a5a608a4a3c0799d959b859faf1532",
-      "packagedSha256": "83622dc45ba66cf6f80f1a31569d008e65018a98c74ccfedab6c1564ab861fd1",
+      "sha256": "f47fc95c853e89e1fc8700bfac3e4d4d95a0f5251f723beb484a959f320d289f",
+      "packagedSha256": "d475b54109e827b9b5aae9db489eb24c530b005e01e0d7cc0b957d5579dd5da4",
       "adaptation": "Five Android Home status sentences",
       "replacements": [
         {

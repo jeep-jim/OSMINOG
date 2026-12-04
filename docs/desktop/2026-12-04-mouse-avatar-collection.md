@@ -477,3 +477,90 @@ alias работает. Уже сохранённые/custom имена, ком�
 Windows/Linux padding не меняются. Real DesktopBank+locale8/8 PASS, включая
 snapshot/reload. В exact-source inventory добавлен mouse-desktops.cjs; прежние
 host assertions сохранены. Нужен новый полный запуск, прежняя когорта отклонена.
+
+## Source8: Mac/TV/cross прошли; Android завершил Files при disconnected
+
+Source `5a51ae32a8ef512b73e74603c8f9c00252d28a4d`, все runs attempt1.
+[Mac47298916998](https://github.com/jeep-jim/OSMINOG/actions/runs/47298916998)
+whole SUCCESS: contracts12/12, UI146/146, avatars61/61, Chromium10/10;
+30 круглых портретов84×84, picker помещается со scrolling при800×600.
+Все6 native/avatar процессов PASS, исходный Counter32 write+3 read совпал.
+MainGeometry108+15 observations, dropped0, все frames в workArea. Port exit976мс,
+реальные leave/frame/icon/cleanup и grants PASS. Downloads229376B сохранили
+SHA256/inode/mtime после фактического перезапуска. Production58→59 и native
+Update-button PASS:19 raw файлов,6 разных lifecycle PID.76 host/69 installed/
+46 avatar fingerprints совпали с точным source. Независимые исходные readers
+native/avatar/upgrade прошли без изменения predicates.
+
+PNG update-ready показывает96%, хотя main state уже ready100/canInstall с SHA;
+отдельного painted-ready receipt для момента PNG нет. Поэтому screenshot не
+объявляется доказательством готового renderer. Последующее native hit-testing
+нашло видимую enabled Install, trusted click и настоящее обновление подтверждены.
+Verification15824062967,4339621B:
+`9823ca1eb37aebe6f08ea239a67a470c0d3bfa9f2385a42c91a6e86da21ca55a`.
+Candidate15824028091,268182922B:
+`6cac3a683f20e3d7ef4483536951da1d387e65daf171807974b478bc8ac650f4`.
+DMG134332191B:
+`d32514041098db58e2950d02f8fc9affe80532e952fcc64f2956f169fa6e897f`.
+Все4 полных ZIP/member hashes проверены; Mac draft остаётся inactive.
+
+[Android47298917132](https://github.com/jeep-jim/OSMINOG/actions/runs/47298917132)
+whole FAILURE: build/JVM25/25/catalog5/5 PASS; lint0 errors. Native42/43:
+`FlashNativeInteropTest.desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory`
+строка641, Both endpoints acknowledge all persisted files timed out. Ошибка
+произошла до Home return/Downloads; соответствующего snapshot ещё нет. Avatar2,
+private3, popup/Home6, TV3, HomeShare3 и остальные Flash5 прошли. Отдельный Flash
+process restart6933→6971 сохранил байты/Downloads и потребовал новое согласие.
+Native15824234230,11820484B,253 members:
+`31a4f88ef43c2bc19487ecfccf21983494406d4cdc57a6bc44e593f370efc022`.
+
+Ранний Android PC0/channel0 закрыт в2528мс с0 payload после предусмотренного
+тестом owner stop: сначала existing-file refusal, затем pause, обе running=false,
+проверка неизменных owner data и0 native read, удаление только fixture-файла,
+new-transfer и новое приглашение/подтверждение. Это не автоматический reconnect.
+Ошибка относится ко второму PC1: connected4289мс, disconnected10580мс,
+channel/PC closed10590мс. На desktop disconnected7818→closed7825мс. Это разности
+внутри часов каждого endpoint; причинный порядок между устройствами не доказан.
+Android получил606208B; desktop передал в канал4181040B, при закрытии buffered
+3525649B. Счётчик send не доказывает доставку или durable сохранение.
+
+Исходный shared flash.js немедленно вызывал fail→stop→engine.pause при первом
+connectionState=disconnected. W3C допускает временное ICE disconnected с
+самостоятельным восстановлением: https://w3c.github.io/webrtc-pc/#dom-rtcicetransportstate.
+Причина потери связности и возможность восстановления конкретного Source8
+не установлены. Нельзя считать новую отсрочку доказанным исправлением этой сети.
+
+[TV47298917013](https://github.com/jeep-jim/OSMINOG/actions/runs/47298917013)
+whole SUCCESS8/8;3 ZIP/67 members и exact APK/test bindings проверены.
+Native15823920522,2085156B:
+`ecb5fb9800eba2ae78daa68912bf5398e4a62e3674b2322aab0a66d084a86d4c`.
+[Cross47298917009](https://github.com/jeep-jim/OSMINOG/actions/runs/47298917009)
+whole SUCCESS: actual phone/TV tests, secure PIN/deviceLocked, независимые
+asleep/transition=false/HAL=false; TV1.824459→3.227041с(+1.402582),2 video requests;
+реальные unlock/reconnect/pause/play PASS. ZIP15824405740,269714B,16 members:
+`8c90b8236a3e23049882490f3695c40b1a3f9894eaf092f981129585f9cfa7c7`.
+Installed phone APK совпал с отдельным Android native:
+`9a51fcc5e18f5f75703f99f822f25cabdacc28287fb9d2370b1dab2ed09c4465`.
+Это не отменяет native failure. PhysicalPhone/TV=false. Вся когорта отклонена;
+unsigned phone ZIP/pin не создавались, Mac/TV/cross drafts inactive, публикации нет.
+
+В следующем source реализовано узкое исправление:10с на один непрерывный disconnected только у Files
+после authentication и обоих согласий, в sending/receiving/finishing, с тем же
+открытым channel/PC/engine. Дубликаты disconnected/connecting не продлевают срок;
+только timely connected того же context завершает эпизод. Новый реальный outage
+получает отдельный срок, не накопительный бюджет всей большой передачи. Failed,
+closed, channel error/close, Stop/native pause/pagehide остаются немедленными;
+Port и стадии согласия исключены. Нет новых PC/invite/ICE restart/grants/resend.
+Таймер очищается до await stop и при completion; устаревшие callbacks не могут
+закрыть другой context.10с — продуктовое решение, не требование W3C. Существующие
+120с относятся к ACK/backpressure, не общему idle: fileWaits/finishWait местами
+deferred(null). Они и native deadlines/assertions сохранены, включая completion
+wait120000мс этого native-теста. Шесть новых regression cases исполняют настоящий
+FlashSession: recovery/повторный outage, immutable deadline/late connected,
+terminal/Port/consent отказ, Stop/privacy/stale context, receiver completion и
+настоящий Transfer+FlashFiles с удержанной durable записью. Последний сохранил
+точные1MiB+37B, пустой файл/каталог, один completion, прежние capabilities, один
+PC на сторону и исходные offsets без повторного payload. UI25+protocol18=43/43
+PASS, generated Android bundle/check и diff-check PASS. Это детерминированная
+проверка жизненного цикла, не доказательство восстановления сети Source8.
+Нужен новый полный exact-source CI.

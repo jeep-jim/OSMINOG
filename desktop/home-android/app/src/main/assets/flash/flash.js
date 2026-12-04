@@ -3,6 +3,7 @@
   'use strict';
   const N=globalThis.MousePortNative||globalThis.MouseFlashNative,C=globalThis.MouseFlashCrypto,T=globalThis.MouseFlashTransfer,H=globalThis.MouseHomeShare;
   const $=id=>document.getElementById(id),encoder=new TextEncoder();
+  const FILE_DISCONNECT_GRACE_MS=10000;
   let config=null,source=null,resumable={send:[],receive:[]},session=null,mode='send',busy=false,sourceNeedsResume=false,connectionUI=null,viewerUI=null;
   const roomText=text=>{
     if(config?.platform!=='darwin')return text;
@@ -213,7 +214,7 @@
       this.role=role;this.stopped=false;this.completed=false;this.authenticated=false;this.signal=null;this.box=null;this.pc=null;this.channel=null;this.engine=null;
       this.purpose=purpose;this.homePerformance=null;this.supportedHomePerformance=config?.homeShare?.performance?H.validatePerformance(config.homeShare.performance):null;this.setupStarted=performance.now();this.nativeStatusAt=-Infinity;this.nativeStatusBusy=false;this.speedAt=0;this.speedBytes=0;this.bytesPerSecond=0;
       this.after=0;this.outbound=Promise.resolve();this.peer=null;this.offer=null;this.answer=null;this.transcript=null;this.proofVerified=false;this.authSent=false;this.remoteAuth=null;this.invite=null;
-      this.timers=new Set();this.waitCancels=new Set();this.requestBinding=null;
+      this.timers=new Set();this.waitCancels=new Set();this.requestBinding=null;this.fileDisconnectWait=null;
       // Opted in by native Android/macOS only. Keep the v1 wire protocol and
       // the legacy desktop polling path unchanged on other platforms.
       this.performanceEnabled=config?.flashPerformance?.version===1&&purpose==='files';
@@ -295,14 +296,47 @@
       this.status('Подключаемся к отправителю…');this.signal=await this.signalCall('join',{broker:this.invite.broker,roomId:this.invite.roomId,joinToken:this.invite.joinToken});if(this.stopped){await this.closeSignal();this.check();}this.check();
       this.box=await C.createSignalBox({...this.invite,role:'join'});this.check();this.poll();
     }
+    clearFileDisconnectWait(){
+      const pending=this.fileDisconnectWait;if(!pending)return;
+      this.fileDisconnectWait=null;clearTimeout(pending.timer);this.timers.delete(pending.timer);
+    }
+    fileDisconnectContextCurrent(pending){
+      return session===this&&!this.stopped&&!this.completed&&this.pc===pending.pc&&this.channel===pending.channel&&this.engine===pending.engine;
+    }
+    holdFileDisconnect(){
+      // ICE disconnected can be transient. Only an already approved Files
+      // transfer keeps its existing channel briefly; Port/approval stay strict.
+      if(session!==this||this.purpose!=='files'||!this.authenticated||this.channel?.readyState!=='open'||
+        !this.engine||this.engine.stopped||this.engine.finished||!['sending','receiving','finishing'].includes(this.engine.phase))return false;
+      if(this.fileDisconnectWait)return this.fileDisconnectContextCurrent(this.fileDisconnectWait)&&performance.now()<this.fileDisconnectWait.deadlineAt;
+      const pending={pc:this.pc,channel:this.channel,engine:this.engine,deadlineAt:performance.now()+FILE_DISCONNECT_GRACE_MS,timer:null};
+      this.fileDisconnectWait=pending;
+      pending.timer=setTimeout(()=>{
+        if(this.fileDisconnectWait!==pending)return;
+        this.clearFileDisconnectWait();
+        if(this.fileDisconnectContextCurrent(pending))void this.fail(Error('Прямое соединение прервано. Для продолжения создайте новое приглашение.'));
+      },FILE_DISCONNECT_GRACE_MS);
+      this.timers.add(pending.timer);return true;
+    }
     makePeer(){
       clearTimeout(warmTimer);this.pc=warmPeer||new RTCPeerConnection({iceServers:iceServers(config.stunServers),iceTransportPolicy:'all',iceCandidatePoolSize:1});warmPeer=null;
       this.pc.addEventListener('datachannel',event=>{
         if(this.role!=='join'||this.channel){event.channel.close();this.fail(Error('Получен неожиданный канал передачи.'));return;}this.useChannel(event.channel);
       });
-      this.pc.addEventListener('connectionstatechange',()=>{
+      const pc=this.pc;
+      pc.addEventListener('connectionstatechange',()=>{
+        if(this.pc!==pc)return;
         if(this.completed){if(['failed','closed'].includes(this.pc.connectionState))this.releaseNativeTransfer();return;}
         if(this.stopped)return;
+        if(pc.connectionState==='connected'&&this.fileDisconnectWait){
+          const pending=this.fileDisconnectWait;
+          if(!this.fileDisconnectContextCurrent(pending)){this.clearFileDisconnectWait();return;}
+          // A late connected event must not extend an already expired outage.
+          if(performance.now()>=pending.deadlineAt){void this.fail(Error('Прямое соединение прервано. Для продолжения создайте новое приглашение.'));return;}
+          if(this.channel.readyState==='open')this.clearFileDisconnectWait();
+          return;
+        }
+        if(pc.connectionState==='disconnected'&&this.holdFileDisconnect())return;
         if(['failed','disconnected','closed'].includes(this.pc.connectionState))this.fail(Error('Прямое соединение прервано. Для продолжения создайте новое приглашение.'));
       });
     }
@@ -524,7 +558,7 @@
         $('progress-detail').textContent=`Проверено файлов: ${event.completedFiles.toLocaleString('ru-RU')} из ${event.fileCount.toLocaleString('ru-RU')}${this.bytesPerSecond?' · '+size(this.bytesPerSecond)+'/с':''}`;
       }
       if(event.type==='complete'){
-        this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('connection-panel').classList.add('complete');$('progress-label').textContent=this.role==='host'?'Файлы успешно отправлены':'Файлы успешно получены';
+        this.clearFileDisconnectWait();this.completed=true;$('progress-panel').hidden=false;$('progress').value=1;$('connection-panel').classList.add('complete');$('progress-label').textContent=this.role==='host'?'Файлы успешно отправлены':'Файлы успешно получены';
         this.renderTiming(true);
         $('progress-detail').textContent=this.role==='host'?'Получатель сохранил и проверил файлы.':'Открыть файлы можно в «Загрузках».';
         this.status('Передача завершена');this.closeSignal();
@@ -539,6 +573,7 @@
     }
     async stop(message='Передача приостановлена. Для продолжения создайте новое приглашение.'){
       if(this.stopped){if(this.completed)await this.releaseNativeTransfer();return;}this.stopped=true;
+      this.clearFileDisconnectWait();
       if(this.timing&&this.timing.finishedAt===null){this.timing.finishedAt=performance.now();this.renderTiming(true);}
       this.pendingPreview=null;this.hasPendingPreview=false;
       if(this.purpose===H.PURPOSE){clearPreview('local','Показ завершён');clearPreview('peer','Показ завершён');}
