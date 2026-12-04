@@ -37,6 +37,63 @@ async function fixture({surface='port',mode='home',incoming=[],contacts=[],devic
  await settle();return{doc,$,calls,flow,reply,errors,pendingChanges,ui,viewer,events,ipc,nativeChannel,click:async id=>{$(id).click();await settle();},poll:async()=>{await timers.shift()?.();await settle();}};
 }
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};}
+function installedRestoreWait(f,{onPause,deadline=165000}={}){
+ const smoke=require('./mouse-659-connections-smoke.cjs'),source=fs.readFileSync(path.join(__dirname,'mouse-659-connections-smoke.cjs'),'utf8');
+ // Exercise the installed fixture's actual wait loop under a virtual clock;
+ // neither a copied timeout nor real sleeping can hide an expanded budget.
+ const loop=source.split('\n').find(line=>line.trim().startsWith('const until='));assert.ok(loop);
+ let now=0;const pauses=[],calls=[],observations=[];
+ const until=vm.runInNewContext('(()=>{'+loop+';return until;})()',{deadline,Date:{now:()=>now},pause:async ms=>{pauses.push(ms);now+=ms;await onPause?.(now);}});
+ const before={bounds:{x:0,y:30,width:1024,height:678},contentBounds:{x:0,y:62,width:1024,height:646},fullscreen:false,maximized:false,visible:true};
+ const readDOM=async()=>({observedAt:now,visibility:f.doc.visibilityState,viewport:{width:1024,height:646},full:{pressed:f.$('port-fullscreen').getAttribute('aria-pressed'),path:f.$('port-fullscreen').querySelector('path').getAttribute('d')}});
+ const iconBefore={pressed:f.$('port-fullscreen').getAttribute('aria-pressed'),path:f.$('port-fullscreen').querySelector('path').getAttribute('d')};
+ const window=new EventEmitter();Object.assign(window,{getBounds:()=>({...before.bounds}),getContentBounds:()=>({...before.contentBounds}),isFullScreen:()=>before.fullscreen,isMaximized:()=>before.maximized,isVisible:()=>before.visible});
+ return{before,observations,pauses,calls,get now(){return now;},run:()=>smoke.restorePortFullscreen({window,until:(...args)=>{calls.push(args.slice(1));return until(...args);},click:async()=>window.emit('leave-full-screen'),geometry:readDOM,before,iconBefore,deadline,now:()=>now,observe:value=>observations.push(value)})};
+}
+
+test('installed Port return waits for both restored native frame and delayed production IPC icon',async()=>{
+ const f=await fixture({nativeViewer:true});f.doc.visibilityState='visible';
+ const waiting=installedRestoreWait(f,{onPause:now=>{if(now===80)f.ipc.emit(f.nativeChannel+':viewer-state',{}, {fullscreen:false});}});
+ f.ipc.emit(f.nativeChannel+':viewer-state',{}, {fullscreen:true});
+ assert.deepEqual((await waiting.run()).native,waiting.before);assert.equal(waiting.now,80);assert.deepEqual(waiting.pauses,[40,40]);
+ assert.deepEqual(waiting.observations.map(value=>value.renderer.full.pressed),['true','true','false']);
+ assert.ok(waiting.observations.every(value=>JSON.stringify(value.native)===JSON.stringify(waiting.before)),'The frame was already restored throughout the delayed renderer event');
+ assert.deepEqual(waiting.calls,[['Port native leave, exact fullscreen return frame and original icon',15000]],'One original-budget wait owns the combined condition');
+ assert.equal(f.calls.some(value=>value.action==='viewer-fullscreen'),false);f.viewer.destroy();
+});
+
+test('installed Port return fails at the unchanged default budget if native false never reaches the UI',async()=>{
+ const f=await fixture({nativeViewer:true}),waiting=installedRestoreWait(f);
+ f.ipc.emit(f.nativeChannel+':viewer-state',{}, {fullscreen:true});
+ await assert.rejects(waiting.run(),/Installed connections timeout: Port native leave, exact fullscreen return frame and original icon/);
+ assert.equal(waiting.now,15000);assert.equal(waiting.pauses.length,375);assert.ok(waiting.pauses.every(ms=>ms===40));
+ assert.ok(waiting.observations.every(value=>value.renderer.full.pressed==='true'));assert.equal(waiting.calls.length,1);f.viewer.destroy();
+});
+
+test('installed Port return requires the whole icon and retains the enclosing fixture deadline',async()=>{
+ const f=await fixture({nativeViewer:true}),waiting=installedRestoreWait(f,{deadline:80});
+ f.ipc.emit(f.nativeChannel+':viewer-state',{}, {fullscreen:true});f.$('port-fullscreen').setAttribute('aria-pressed','false');
+ await assert.rejects(waiting.run(),/Installed connections timeout: Port native leave, exact fullscreen return frame and original icon/);
+ assert.equal(waiting.now,80);assert.deepEqual(waiting.pauses,[40,40]);assert.equal(waiting.calls.length,1);
+ assert.ok(waiting.observations.every(value=>value.renderer.full.pressed==='false'),'aria-pressed alone cannot accept the stale restore SVG');f.viewer.destroy();
+});
+
+test('Port failure capture rejects exposed connection details and an ended or hidden viewer without reading their content',()=>{
+ const guard=require('./mouse-659-connections-smoke.cjs').portFailureCaptureGuard;
+ const node=(shown=false)=>({style:{display:shown?'block':'none',visibility:'visible'},rects:shown?[{}]:[],getClientRects(){return this.rects;},get textContent(){throw Error('Capture guard must not read private text');},get value(){throw Error('Capture guard must not read invitation values');}});
+ const ids=['id-connection','code-fallback','peer-panel','connection-panel','sas','id-code-value','id-code-input','home-session','port-toolbar'],nodes=Object.fromEntries(ids.map(id=>[id,node(['connection-panel','home-session','port-toolbar'].includes(id))]));
+ const details=ids.filter(id=>!['connection-panel','home-session','port-toolbar'].includes(id)).map(id=>nodes[id]);
+ const doc={documentElement:{dataset:{surface:'port',portConnected:'true'}},visibilityState:'visible',getElementById:id=>nodes[id],querySelectorAll:()=>details};
+ const read=()=>vm.runInNewContext('('+guard.toString()+')()',{document:doc,getComputedStyle:n=>n.style});assert.equal(read().allowed,true);
+ for(const id of ['id-connection','code-fallback','peer-panel','sas','id-code-value','id-code-input']){
+  const n=nodes[id];n.hidden=true;n.style.display='block';n.rects=[{}];assert.equal(read().allowed,false,id+' is actually visible despite its hidden attribute');n.style.display='none';n.rects=[];
+ }
+ const detail=node(true);details.push(detail);assert.equal(read().connectionDetailsHidden,false,'Other connection details must be hidden too');details.pop();
+ doc.documentElement.dataset.portConnected='false';assert.equal(read().allowed,false);doc.documentElement.dataset.portConnected='true';
+ doc.visibilityState='hidden';assert.equal(read().allowed,false);doc.visibilityState='visible';
+ nodes['port-toolbar'].style.visibility='hidden';assert.equal(read().viewerVisible,false);nodes['port-toolbar'].style.visibility='visible';nodes['home-session'].rects=[];assert.equal(read().viewerVisible,false);
+});
+
 test('one Mouse ID resolves a current device and sends a request without copying a code or approving RTC',async()=>{
  const f=await fixture();f.$('id-recipient').value='42';await f.click('id-send');
  const request=f.calls.find(c=>c.action==='account-request-create');assert.deepEqual(JSON.parse(JSON.stringify(request.payload)),{accountId:42,deviceId:peer.deviceId,purpose:'screen',intent:'send',invite:'synthetic-verified-invite'});

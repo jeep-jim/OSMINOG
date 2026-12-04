@@ -387,7 +387,7 @@ internal class FlashRuntime(private val owner: FlashService, val profileKey: Str
                     homeSession = approved
                     if (!owner.setShareActive(true)) {
                         homeSession = null; homeSessionConfirmed = false
-                        error("Разрешите уведомления Mouse, чтобы управлять сеансом показа из браузера.")
+                        error("Разрешите уведомления Mouse, чтобы управлять сеансом показа из Дома.")
                     }
                     JSONObject().put("ok", true)
                 }

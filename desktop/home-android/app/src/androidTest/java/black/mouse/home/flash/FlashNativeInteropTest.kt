@@ -259,6 +259,16 @@ class FlashNativeInteropTest {
             visible.put(name, sample)
         }
         result.put("home", visible)
+        val direct = value.optJSONArray("direct") ?: JSONArray()
+        val safeDirect = JSONArray()
+        for (index in 0 until minOf(direct.length(), 8)) {
+            val pair = direct.optJSONObject(index) ?: continue
+            val item = JSONObject()
+            for (key in listOf("local", "remote"))
+                if (pair.optString(key) in setOf("host", "srflx", "prflx", "relay")) item.put(key, pair.getString(key))
+            safeDirect.put(item)
+        }
+        result.put("direct", safeDirect)
         value.optJSONObject("native")?.let { native ->
             val counters = JSONObject()
             for (key in listOf("homeFrames", "homeBytes", "readBytes", "writtenBytes")) counters.put(key, number(native, key))
@@ -266,6 +276,34 @@ class FlashNativeInteropTest {
         }
         return result
     }
+    private fun portCanvasObservation(): JSONObject = evaluate("""(()=>{
+        const allowed=(value,values)=>values.includes(value)?value:'unknown',sample=side=>{
+            const canvas=document.getElementById('home-'+side+'-canvas'),label=document.getElementById('home-'+side+'-empty');
+            if(!canvas||!label)return {available:false};
+            const rect=canvas.getBoundingClientRect(),style=getComputedStyle(canvas);
+            const reasons={'Собеседник приостановил показ':'remote-paused','Снимок временно недоступен':'decode-unavailable',
+                'Показ завершён':'ended','Собеседник пока не показывает Дом':'not-sharing','Ты пока не показываешь Дом':'not-sharing',
+                'Собеседник пока не показывает комнату':'not-sharing','Ты пока не показываешь комнату':'not-sharing',
+                'The other person is not sharing a room yet':'not-sharing','You are not sharing a room yet':'not-sharing',
+                'Твой показ остановлен':'local-stopped','Вернись к текущему столу':'return-home','Вернись в текущую комнату':'return-home',
+                'Return to the current room':'return-home','Открой сайт в своём Доме':'return-home',
+                'Показ на паузе: вернись к столу':'local-paused','Показ на паузе: вернись в комнату':'local-paused',
+                'Sharing paused: return to the room':'local-paused','Показ на паузе: открой сайт в Доме':'local-paused'};
+            return {available:true,hidden:canvas.hidden,width:canvas.width,height:canvas.height,
+                bounds:[rect.x,rect.y,rect.width,rect.height].map(x=>Number.isFinite(x)?Math.round(x):null),
+                display:allowed(style.display,['none','block','inline','inline-block','flex']),
+                visibility:allowed(style.visibility,['visible','hidden','collapse']),
+                emptyHidden:label.hidden,emptyReason:reasons[label.textContent]||'unknown'};
+        };return {observedAtMs:Math.round(performance.now()),visible:document.visibilityState==='visible',focused:document.hasFocus(),
+            selection:allowed(document.documentElement.dataset.portSelection,['local','peer','both']),
+            connected:document.documentElement.dataset.portConnected==='true',errorVisible:!document.getElementById('error').hidden,
+            rtc:{peers:__home54.pcs.slice(-4).map(pc=>({connection:allowed(pc.connectionState,['new','connecting','connected','disconnected','failed','closed']),
+                    ice:allowed(pc.iceConnectionState,['new','checking','connected','completed','disconnected','failed','closed']),
+                    signaling:allowed(pc.signalingState,['stable','have-local-offer','have-remote-offer','have-local-pranswer','have-remote-pranswer','closed'])})),
+                channels:__home54.channels.slice(-4).map(channel=>({state:allowed(channel.readyState,['connecting','open','closing','closed']),
+                    bufferedBytes:Number.isSafeInteger(channel.bufferedAmount)&&channel.bufferedAmount>=0?channel.bufferedAmount:null}))},
+            local:sample('local'),peer:sample('peer')};
+        })()""")
     private fun viewerObservation(phase: String): JSONObject = onMain {
         val decor = activity.window.decorView
         val insets = androidx.core.view.ViewCompat.getRootWindowInsets(decor)
@@ -437,6 +475,7 @@ class FlashNativeInteropTest {
                 .put("selection", selection ?: JSONObject.NULL)
                 .put("android", runCatching { peerFrameSnapshot(sampled ?: state()) }.getOrElse { JSONObject().put("available", false) })
                 .put("desktop", runCatching { peerFrameSnapshot(desktop("state")) }.getOrElse { JSONObject().put("available", false) })
+                .put("renderer", runCatching { portCanvasObservation() }.getOrElse { JSONObject().put("available", false) })
                 .put("viewer", runCatching { viewerObservation(phase).put("ownerSharing", onMain { HomeShareProvider.sharing }) }
                     .getOrElse { JSONObject().put("available", false) }))
         }

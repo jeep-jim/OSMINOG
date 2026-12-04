@@ -213,3 +213,92 @@ state/request revision против старого IPC reply, Android DOM route 
 `25b55d122d1fc210c7be8d42dafe08ac70880e30c1af643a07696c8148f9d053`.
 Входящая история и дополнительная host error-диагностика сохранены. Новая общая
 когорта обязательна; ни один failed source не используется для подписи/публикации.
+
+## Четвёртый source-прогон: secure TV playback принят, общий выпуск закрыт
+
+Source `d626f7b56f688874964da99b51ddf72cf9154ce5`, parents3bbb0653 и2e03776a:
+
+- [Mac47287310913/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47287310913)
+  FAILURE. Public readiness с avatarPresets=1, source contracts61/61 и реальный
+  Chromium10/10 прошли. Dedicated installed avatar write/read26352/26942 PASS:
+  canonical Эрик/light, Кира/dark и Кира после рестарта;46 source fingerprints
+  совпали. Основные installed write/read27574/28257 также PASS, включая Glass.
+  Native Port теперь вошёл в fullscreen и показал правильный restore icon.
+  После второго trusted CGEvent native frame уже вернулся, но немедленная проверка
+  renderer ещё видела старый значок при document.visibilityState=hidden.
+  В этом receipt нет времени native leave, поэтому последующий repaint не доказан.
+  Следующая fixture ожидает совместное восстановление native/DOM в прежнем сроке;
+  product-код fullscreen не изменяется. Verification15819840060,3536923B:
+  `46dc072dd59b9abdd2643d1c887228a7c7eb16f2b406a345a387d9343e46f00a`.
+  Actual DMG134337106B:
+  `a276361aec1fc6d0dbb0cfce6b6ea5ffd99d1d52ac8fee33d8275b9732f88bd0`.
+  Downloads/restart и upgrade не достигнуты, accepted candidate отсутствует.
+- [Android47287310967/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47287310967)
+  FAILURE: build/JVM25/25/lint прошли, native42/43. Avatar2/2, welcome3/3,
+  Home6/6, Flash6/6 и TV3/3 PASS. Layout первый и третий методы прошли; второй
+  остановился на запрете normal tile в private grid. Причина требует отдельной
+  сверки fresh accessibility tree, PNG и последующего UiDevice наблюдения;
+  ни весь native gate, ни private boundary пока не принимаются.
+  Native15818487950,12123426B:
+  `c9d746e9c613bab415b84de69cf049f746c955b455d5729b29af862d5f195049`.
+  Installed debug SHA256
+  `d53b0f1fb0e2a6687db7141fec59dc60f94472fabbb7692af750346908eaa62c`
+  совпал с независимым cross. Unsigned package из failed cohort не принимается.
+- [TV47287310907/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47287310907)
+  SUCCESS8/8, точные методы без пропусков; все4 APK внутри candidate сверены
+  с build receipt, installed debug/test hashes совпали. Candidate15817928799,
+  6253355B:`2ffc37b5ac2e93c7b663749ce729db80d15f93ddcf4ab4b0bf46127d4fbf8342`.
+  Native15817579547,1961116B:
+  `4c2482582ace00a10500c3b2328fbb0c00b630cdf2217ab325b992616d60ecad`.
+- [Cross47287310982/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47287310982)
+  SUCCESS, exact phone/TV methods1/1+1/1. Secure PIN, device/keyguard locked и
+  независимый dumpsys Asleep/noninteractive подтверждены. При выключенном
+  заблокированном телефоне TV decoder продвинулся1.576256→2.977268секунды
+  (1.401012секунды), TV самостоятельно сделал2 video requests. Настоящий PIN-unlock,
+  reconnect, pause/play прошли; passive wake snapshot подтверждает снятый lock.
+  Полный ZIP15819915193,275874B:
+  `1c8615c91561cb74fb0ef0f6345d202c9e46d5d998a1a959279cbd6148bc3f2d`.
+  Exact installed bytes и runner/workflow/fetcher fingerprints проверены.
+  Причина прежнего adb pull обрыва Source3 остаётся неизвестной.
+
+Все перечисленные ZIP полностью проверены по archive/member SHA256. TV/cross
+offline drafts неактивны; failed whole-source нельзя заменить частичными PASS.
+AVD не доказывают физические телефон/ТВ. Public app channels по-прежнему58/TV1.0.0.
+
+Publisher review `30868592bdb7b9761c7b5a47ba52215aacc2d76c` уточняет только reader
+фактической Compose-семантики: выбранная карточка checkable=true/checked=true,
+а selected=false. Старый отказ воспроизведён на настоящем Source3 XML; новая
+проверка принимает эти bytes и отвергает checked=false или checkable=false.
+Android107 publisher tests PASS; immutable source_pin и inactive templates
+сохранены. Эта reader-правка не принимает failed Source3/4 целиком.
+
+### Подготовка следующего общего source
+
+Incoming `7eb69e1f82e2ebc7ed1d254379d098d4cebaae74` сохранён вместе с историей.
+Возврат из TV открывает тот же MainActivity/Home с прежними комнатами и окнами;
+обычный Back возвращает в Port chooser. Native TV scenario проверяет обе ветви.
+Оставшиеся пользовательские Browser labels заменены Дом/Home; technical keys
+сохранены. Повторяющийся статус TV выводится один раз. Native execution впереди.
+
+Mac fixture объединяет более строгий incoming helper с bounded диагностикой:
+listener ставится до клика, обязательны leave-full-screen, exact native frame
+до и после чтения DOM и полный исходный false/icon path. Прежние post-assertions
+сохранены. Один срок15секунд ограничен global deadline и включает click; listener
+снимается в finally.29/29 локальных проверок PASS, включая6 incoming byte-exact
+regressions. Аварийный PNG допустим только при видимом подключённом viewer и
+скрытых ID/invite/SAS/details, что проверяется до и после capture; UI не меняется.
+
+Incoming HomeShare regression удерживает реальный off-main decoder до отзыва
+его generation ticket, проверяя фактический pending decode вместо предположения
+об async suspension. Flash сохраняет прежние RGB±12, bounded wait и privacy
+assertions; входящие passive renderer/RTC enum observations добавлены к тем же
+bounded записям. Production decoder/capture/grants не подменяются.
+
+Разбор Source4 private boundary: полный refreshed tree содержит73 nodes и0
+ordinary tile; XML до cleanup также содержит0. Private model/caption/grid
+подтверждены, PNG скрыт штатным FLAG_SECURE. Позднейший UiDevice.hasObject вернул
+true, но его найденный узел не был записан. Это расхождение не доказывает ни
+утечку product UI, ни конкретную cache-причину. Следующая fixture сохраняет
+strict fresh-tree gate и одно отсутствие по тому же UiAutomator selector, добавляя
+наблюдение найденного узла; retry/cache-clear/продуктового обхода нет. Успешный
+будущий run сам по себе не будет доказательством причинного исправления этого отказа.

@@ -50,6 +50,7 @@ jobs:
         node --test desktop/mouse-645-account-click-trace.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/native-pointer-contracts.log" 2>&1
         node --test desktop/mouse-659-glass-persistence.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/glass-persistence-contracts.log" 2>&1
         node --test desktop/mouse-659-glass-capture.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/glass-capture-contracts.log" 2>&1
+        node --test desktop/mouse-659-connections-smoke.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/port-native-transition-contracts.log" 2>&1
         python3 -B -m unittest discover -s tools -p 'test_mouse659_upgrade.py' -v > "$RUNNER_TEMP/mouse59-tv-contracts/upgrade-contracts.log" 2>&1
         python3 -m py_compile tools/mouse659-macos-native.py
         node --check desktop/mouse-659-tv-smoke.cjs

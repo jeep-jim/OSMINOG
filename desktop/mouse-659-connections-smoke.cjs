@@ -4,6 +4,7 @@
 // durability and Downloads are exercised without substituting their results.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {createHash}=require('node:crypto');
+const {isDeepStrictEqual}=require('node:util');
 const {HOME_PERFORMANCE,HomeShareCapture}=require('./mouse-home-share.cjs');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 
@@ -29,10 +30,43 @@ async function readRTC(){
 }
 function portGeometry(){
  const rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},visible=node=>!node.hidden&&getComputedStyle(node).display!=='none'&&node.getClientRects().length>0;
- return{viewport:{width:innerWidth,height:innerHeight},selection:document.documentElement.dataset.portSelection,fit:document.documentElement.dataset.portFit,connected:document.documentElement.dataset.portConnected,
+ return{observedAt:Date.now(),visibility:document.visibilityState,viewport:{width:innerWidth,height:innerHeight},selection:document.documentElement.dataset.portSelection,fit:document.documentElement.dataset.portFit,connected:document.documentElement.dataset.portConnected,
   toolbar:rect(document.getElementById('port-toolbar')),figures:[...document.querySelectorAll('[data-port-preview]')].map(node=>({kind:node.dataset.portPreview,visible:visible(node),bounds:rect(node)})),
   full:{pressed:document.getElementById('port-fullscreen').getAttribute('aria-pressed'),path:document.querySelector('#port-fullscreen svg path')?.getAttribute('d')},
   otherControls:[...document.querySelectorAll('main>header,.modes,#id-connection,#code-fallback,#peer-panel,#pause')].filter(visible).length};
+}
+
+function frame(window){return{bounds:window.getBounds(),contentBounds:window.getContentBounds(),fullscreen:window.isFullScreen(),maximized:window.isMaximized(),visible:window.isVisible()};}
+async function restorePortFullscreen({window,before,iconBefore,click,geometry,until,deadline,record={},now=Date.now,observe}){
+ const started=now(),end=Math.min(deadline,started+15000);
+ Object.assign(record,{clock:'Date.now milliseconds',startedAt:started,deadlineAt:end,budgetMs:15000,events:[],samples:[]});
+ const onLeave=()=>{const event={type:'leave-full-screen',at:now(),native:frame(window)};if(record.events.length<8)record.events.push(event);else{record.lastEvent=event;record.droppedEvents=(record.droppedEvents||0)+1;}};
+ window.on('leave-full-screen',onLeave);
+ try{
+  await click();record.clickCompletedAt=now();assert.ok(now()<end,'Port fullscreen return exceeded the original deadline');
+  // AppKit can restore its frame/style mask while the transition still hides
+  // the renderer. Observe its completion event and the actual IPC-driven icon.
+  const result=await until(async()=>{
+   assert.ok(now()<end,'Port fullscreen return exceeded the original deadline');
+   const startedAt=now(),eventObserved=record.events.length>0,nativeBefore=frame(window),ui=await geometry();
+   const sample={startedAt,at:now(),eventObserved,nativeBefore,native:frame(window),renderer:{full:ui.full,viewport:ui.viewport,visibility:ui.visibility}};
+   if(record.samples.length<32)record.samples.push(sample);else record.lastSample=sample;observe?.(sample);
+   assert.ok(now()<end,'Port fullscreen return exceeded the original deadline');
+   return eventObserved&&sample.native.fullscreen===false&&isDeepStrictEqual(nativeBefore,before)&&isDeepStrictEqual(sample.native,before)
+    &&ui.full.pressed==='false'&&isDeepStrictEqual(ui.full,iconBefore)?sample:null;
+  },'Port native leave, exact fullscreen return frame and original icon',end-now());
+  record.completedAt=now();return result;
+ }finally{window.removeListener('leave-full-screen',onLeave);record.listenerRemoved=true;}
+}
+
+
+function portFailureCaptureGuard(){
+ const visible=node=>{if(!node)return false;const style=getComputedStyle(node);return style.display!=='none'&&!['hidden','collapse'].includes(style.visibility)&&node.getClientRects().length>0;};
+ const connected=document.documentElement.dataset.surface==='port'&&document.documentElement.dataset.portConnected==='true';
+ const viewerVisible=document.visibilityState==='visible'&&visible(document.getElementById('home-session'))&&visible(document.getElementById('port-toolbar'));
+ const present=['id-connection','code-fallback','peer-panel','connection-panel','sas','id-code-value','id-code-input'].every(id=>document.getElementById(id));
+ const detailsHidden=present&&[...document.querySelectorAll('main>:not(#connection-panel),#connection-panel>:not(#home-session),#id-connection,#code-fallback,#peer-panel,#sas,#id-code-value,#id-code-input')].every(node=>!visible(node));
+ return{allowed:connected&&viewerVisible&&detailsHidden,connected,viewerVisible,connectionDetailsHidden:detailsHidden};
 }
 
 module.exports=async function run({app,win,browser,store,desktopService,flashService,portService,libraryService}){
@@ -85,8 +119,7 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
  async function canvasColor(service,expected,label){
   return until(async()=>{const state=await rtc(service);if(state.error)throw Error(state.error);const p=state.peer;return p.present&&p.rgba[3]===255&&expected.every((n,index)=>Math.abs(p.rgba[index]-n)<=20)?state:null;},label,12000);
  }
- async function screenshot(name,service=null){const host=service?.window||win,image=await host.webContents.capturePage(),bytes=image.toPNG(),size=image.getSize(),file=mode+'-'+name+'.png';assert.ok(bytes.length>1000&&size.width>=300&&size.height>=300);await fs.writeFile(path.join(config.output,file),bytes);report.captures.push({name:file,sha256:sha(bytes),size:bytes.length,...size,source:'installed owned WebContents.capturePage',webContentsId:host.webContents.id});}
- function frame(window){return{bounds:window.getBounds(),contentBounds:window.getContentBounds(),fullscreen:window.isFullScreen(),maximized:window.isMaximized(),visible:window.isVisible()};}
+ async function screenshot(name,service=null,allowCapture=null){if(allowCapture&&!await allowCapture('before'))return false;const host=service?.window||win,image=await host.webContents.capturePage();if(allowCapture&&!await allowCapture('after'))return false;const bytes=image.toPNG(),size=image.getSize(),file=mode+'-'+name+'.png';assert.ok(bytes.length>1000&&size.width>=300&&size.height>=300);await fs.writeFile(path.join(config.output,file),bytes);report.captures.push({name:file,sha256:sha(bytes),size:bytes.length,...size,source:'installed owned WebContents.capturePage',webContentsId:host.webContents.id});return true;}
  async function history(afterRelaunch){
   await libraryService.flush();const rows=libraryService.library.data.downloads.filter(row=>row.source==='flash'&&row.path?.startsWith(config.downloads+path.sep));assert.equal(rows.length,1);
   const row=rows[0],bytes=await fs.readFile(row.path),stat=await fs.stat(row.path);assert.equal(row.state,'completed');assert.equal(row.received,bytes.length);assert.equal(row.total,bytes.length);assert.equal(row.filename,'mouse659-owned.txt');assert.match(row.id,/^flash:[a-f0-9]{32}:[a-f0-9]{32}$/);
@@ -147,11 +180,24 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
    });
    await stage('port-viewer-native-controls',async()=>{
     const views=[];for(const selection of ['local','peer','both']){await click('[data-port-select="'+selection+'"]',portService);const value=await serviceJS(portService,'('+portGeometry.toString()+')()');assert.equal(value.selection,selection);assert.equal(value.otherControls,0);assert.deepEqual(value.figures.filter(row=>row.visible).map(row=>row.kind),selection==='both'?['local','peer']:[selection]);assert.equal(value.toolbar.y+value.toolbar.height,value.viewport.height);views.push(value);}
-    const window=portService.window,before=frame(window),iconBefore=(await serviceJS(portService,'('+portGeometry.toString()+')()')).full;
+    const window=portService.window,before=frame(window),initialGeometry=await serviceJS(portService,'('+portGeometry.toString()+')()'),iconBefore=initialGeometry.full;
+    const transition=report.checks.viewerTransition={nativeEvents:[],domObservations:[{kind:'before',at:Date.now(),native:before,dom:{at:initialGeometry.observedAt,visibility:initialGeometry.visibility,full:iconBefore}}],droppedNative:0,droppedDOM:0};
+    const observe=(kind,value)=>{const rows=transition[kind],limit=kind==='nativeEvents'?8:24,key=kind==='nativeEvents'?'droppedNative':'droppedDOM';if(rows.length<limit)rows.push(value);else{rows[limit-1]=value;transition[key]++;}};
+    const listeners=['will-enter-full-screen','enter-full-screen','will-leave-full-screen','leave-full-screen'].map(event=>{const listener=()=>observe('nativeEvents',{event,at:Date.now(),native:frame(window)});window.on(event,listener);return[event,listener];});
+    try{
     await click('#port-fullscreen',portService);await until(()=>window.isFullScreen(),'Port actual fullscreen');await until(async()=>(await serviceJS(portService,'('+portGeometry.toString()+')()')).full.pressed==='true','Port restore icon');const expanded=frame(window),geometry=await serviceJS(portService,'('+portGeometry.toString()+')()');assert.notEqual(geometry.full.path,iconBefore.path);assert.equal(geometry.viewport.width,expanded.contentBounds.width);assert.equal(geometry.viewport.height,expanded.contentBounds.height);
-    await screenshot('port-fullscreen',portService);await click('#port-fullscreen',portService);await until(()=>JSON.stringify(frame(window))===JSON.stringify(before),'Port exact fullscreen return frame');const restored=frame(window);assert.deepEqual((await serviceJS(portService,'('+portGeometry.toString()+')()')).full,iconBefore);
+    observe('domObservations',{kind:'expanded',at:Date.now(),native:expanded,dom:{at:geometry.observedAt,visibility:geometry.visibility,full:geometry.full}});
+    await screenshot('port-fullscreen',portService);report.checks.viewerRestore={};
+    await restorePortFullscreen({window,before,iconBefore,click:()=>click('#port-fullscreen',portService),geometry:()=>serviceJS(portService,'('+portGeometry.toString()+')()'),until,deadline,record:report.checks.viewerRestore,observe:sample=>observe('domObservations',{kind:'return-poll',at:sample.at,native:sample.native,dom:{at:sample.at,visibility:sample.renderer.visibility,full:sample.renderer.full}})});
+    const restored=frame(window);assert.deepEqual(restored,before);assert.deepEqual((await serviceJS(portService,'('+portGeometry.toString()+')()')).full,iconBefore);
     await click('#port-end',portService);await until(()=>!portService.homeShare.state().active&&!peerCapture.state().active,'end revokes both capture grants');report.checks.viewer={actualCGEvent:true,views,before,expanded,restored,iconBefore,iconExpanded:geometry.full,bothGrantsRevoked:true};
     await peer.dispose();peer=null;await portService.pause();peerCapture.stop();peerHome.destroy();peerHome=null;if(peerSourceContents&&!peerSourceContents.isDestroyed())peerSourceContents.close({waitForBeforeUnload:false});peerSourceContents=null;await focus();
+    }catch(error){
+     const capture=transition.failureCapture={status:'skipped',reason:'viewer-or-connection-details-visible',observations:[]};
+     try{const saved=await screenshot('port-viewer-failed',portService,async phase=>{const guard=await serviceJS(portService,'('+portFailureCaptureGuard.toString()+')()');capture.observations.push({phase,...guard});return guard.allowed;});if(saved){capture.status='captured';delete capture.reason;}}
+     catch(captureError){capture.reason='viewer-observation-or-capture-unavailable';capture.errorName=captureError.name;}throw error;
+    }
+    finally{for(const[event,listener]of listeners)window.removeListener(event,listener);}
    });
    await stage('flash-completed-receipt',async()=>{
     const source=path.join(peerDirectory,'Owned Files');await fs.mkdir(source,{recursive:true});const bytes=Buffer.from('Mouse59 owned Flash receipt\n'.repeat(8192));await fs.writeFile(path.join(source,'mouse659-owned.txt'),bytes);
@@ -174,4 +220,4 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
  }
  app.exit(report.pass?0:1);
 };
-module.exports.observeRTC=observeRTC;module.exports.readRTC=readRTC;module.exports.portGeometry=portGeometry;
+module.exports.observeRTC=observeRTC;module.exports.readRTC=readRTC;module.exports.portGeometry=portGeometry;module.exports.restorePortFullscreen=restorePortFullscreen;module.exports.portFailureCaptureGuard=portFailureCaptureGuard;

@@ -43,7 +43,7 @@ import black.mouse.home.model.HomeLanguages
             Text(state.text("Добро пожаловать домой", "Welcome Home"), style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(12.dp))
-            Text(state.text("Твои сайты, комнаты и устройства.\nВсё в одном браузере.", "Your websites, rooms and devices.\nAll in one browser."),
+            Text(state.text("Твои сайты, комнаты и устройства.\nВсё в одном Доме.", "Your websites, rooms and devices.\nAll in your Home."),
                 style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(32.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {

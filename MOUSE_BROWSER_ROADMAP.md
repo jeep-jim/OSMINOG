@@ -14,9 +14,9 @@
 
 ## Состояние
 
-Ветка `mouse/home-avatar-collection`, входящая2e03776 сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
+Ветка `mouse/home-avatar-collection`, входящая7eb69e1f сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
 
-Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Source3bbb: Mac47284126137 avatar write/read/PNG PASS, Port restore-icon FAIL; bridge исправлен. Android47284126305 native41/43: avatar2/2, Flash6/6, TV3/3 PASS; layout fixture пропускал onboarding нового гостя, добавлен native Skip. TV47284126241 SUCCESS8/8; cross47284126068 FAIL до сценария на adb APK readback, добавлена диагностика без retry. Новый общий CI обязателен; история в задаче. Publisher reviewa59e6f11/146 tests, pins неактивны.
+Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Sourced626: Mac47287310913 avatar/restart/Glass/fullscreen-вход PASS, ранняя exit-icon проверка FAIL; ожидание native+DOM уточняется. Android47287310967 native42/43: avatar2/2, Home6/6, Flash6/6, TV3/3 PASS; private-grid запрос противоречит fresh tree, проверяется. TV47287310907 SUCCESS8/8; cross47287310982 SUCCESS: secure PIN-lock, автономное TV-видео, unlock/pause/play. Новый общий CI обязателен; история в задаче. Publisher review30868592, pins неактивны.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 

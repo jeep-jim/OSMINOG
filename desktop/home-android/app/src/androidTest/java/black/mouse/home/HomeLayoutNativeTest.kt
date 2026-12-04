@@ -175,6 +175,57 @@ class HomeLayoutNativeTest {
         assertFalse("A normal page tile must not exist in the refreshed private subtree",
             appRows.any { it.getString("tag") == "home_grid_window_$ordinaryWindowId" })
     }
+    private fun assertNoOrdinaryTileLookup(ordinaryWindowId: String) {
+        val tag = "home_grid_window_$ordinaryWindowId"
+        // UiAutomator 2.3.0 uses the same ByMatcher/getWindowRoots search for
+        // findObject and hasObject. Keep its first result as the assertion input.
+        val matched = device.findObject(By.res(tag))
+        val observation = JSONObject().put("schema", "mouse-home58-private-lookup/v1")
+            .put("fixture", true).put("singleQuery", true).put("cacheCleared", false)
+            .put("matched", matched != null).put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+            .put("nodeLimit", 3).put("refreshAffectsAssertion", false)
+        fun describe(node: AccessibilityNodeInfo): JSONObject {
+            val nativeBounds = Rect().also(node::getBoundsInScreen)
+            val row = JSONObject().put("nodeHash", node.hashCode()).put("windowId", node.windowId)
+                .put("packageMatchesApp", node.packageName?.toString() == context.packageName)
+                .put("ordinaryTagMatches", node.viewIdResourceName == tag)
+                .put("gridTagMatches", node.viewIdResourceName == "home_grid")
+                .put("className", node.className?.toString()?.takeIf { it.matches(Regex("[A-Za-z_][A-Za-z0-9_.$]{0,159}")) } ?: JSONObject.NULL)
+                .put("visible", node.isVisibleToUser).put("enabled", node.isEnabled)
+                .put("bounds", bounds(nativeBounds))
+            val window = node.window
+            try {
+                row.put("windowPresent", window != null).put("windowActive", window?.isActive ?: JSONObject.NULL)
+                    .put("windowFocused", window?.isFocused ?: JSONObject.NULL).put("windowType", window?.type ?: JSONObject.NULL)
+            } finally { window?.recycle() }
+            return row
+        }
+        if (matched != null) {
+            // Read only the pinned test library's cached node. Public UiObject2
+            // accessors refresh it before returning and would lose this sample.
+            runCatching {
+                val field = UiObject2::class.java.getDeclaredField("mCachedNode").apply { isAccessible = true }
+                val cached = requireNotNull(field.get(matched) as? AccessibilityNodeInfo)
+                val copy = AccessibilityNodeInfo.obtain(cached)
+                try {
+                    observation.put("matchedCached", describe(copy))
+                    val refreshed = copy.refresh()
+                    observation.put("matchedRefreshSucceeded", refreshed)
+                    if (refreshed) observation.put("matchedAfterRefresh", describe(copy))
+                } finally { copy.recycle() }
+            }.onFailure { observation.put("matchedReadError", it.javaClass.simpleName) }
+            runCatching {
+                val root = instrumentation.uiAutomation.rootInActiveWindow
+                observation.put("activeRootPresent", root != null)
+                if (root != null) try {
+                    observation.put("activeRootRefreshSucceeded", root.refresh()).put("activeRoot", describe(root))
+                } finally { root.recycle() }
+            }.onFailure { observation.put("rootReadError", it.javaClass.simpleName) }
+        }
+        runCatching { File(evidence, "home58-private-lookup.json").writeText(observation.toString(2)) }
+        try { assertNull("A normal page tile must not leak into the private grid", matched) }
+        finally { matched?.recycle() }
+    }
     private fun assertGridTargetsInsideViewport() {
         val grid = node("home_grid")
         val scroll = grid.findObject(By.scrollable(true)) ?: grid.takeIf { it.isScrollable }
@@ -410,7 +461,7 @@ class HomeLayoutNativeTest {
             eventually("Purple glasses must switch to a private workspace") { onMain { activity.home.privateMode } }
             assertEquals("Entering incognito must not mutate ordinary rooms or windows", ordinary, windows())
             assertFreshPrivateOverview(window.id)
-            assertFalse("A normal page tile must not leak into the private grid", device.hasObject(By.res("home_grid_window_${window.id}")))
+            assertNoOrdinaryTileLookup(window.id)
             val privateId = onMain { requireNotNull(activity.home.current).id }
             click("home_private_toggle")
             eventually("Purple glasses must return to the ordinary workspace") { onMain { !activity.home.privateMode } }

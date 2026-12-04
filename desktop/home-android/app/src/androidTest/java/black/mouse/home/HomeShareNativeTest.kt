@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -38,6 +39,8 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.Executors
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 /** Real Gecko pixels and real Android visibility/privacy. This is a provider gate, not an RTC session. */
@@ -264,12 +267,34 @@ class HomeShareNativeTest {
         assertTrue("Negotiated overlays cannot exceed the exact bounded total decoded pixel area",
             runCatching { runBlocking { HomeShareProvider.preview(grantedProfile, tooManyPixels, HomeShareProfile.LATEST) } }.isFailure)
 
-        val cleared = runBlocking {
-            withContext(Dispatchers.Main) {
-                val pending = async(start = CoroutineStart.UNDISPATCHED) { HomeShareProvider.preview(grantedProfile, valid) }
-                HomeShareProvider.clearPeer(grantedProfile)
-                pending.await()
+        // Hold this fixture's real decoder after the provider has captured its
+        // permission ticket. A small JPEG can otherwise finish before async
+        // suspends, which would correctly publish before clear rather than test
+        // a late completion. No production dispatcher or decoder is replaced.
+        val decodeEntered = CountDownLatch(1)
+        val releaseDecode = CountDownLatch(1)
+        val queuedFrame = object : JSONObject(valid.toString()) {
+            override fun getJSONArray(name: String): JSONArray {
+                val value = super.getJSONArray(name)
+                if (name == "images") {
+                    check(Looper.myLooper() != Looper.getMainLooper()) { "Fixture decoding must stay off the main thread" }
+                    decodeEntered.countDown()
+                    check(releaseDecode.await(10, TimeUnit.SECONDS)) { "Fixture decoder was not released" }
+                }
+                return value
             }
+        }
+        val cleared = runBlocking {
+            val pending = async(Dispatchers.Main) { HomeShareProvider.preview(grantedProfile, queuedFrame) }
+            try {
+                assertTrue("The real decoder must enter before permission is revoked", decodeEntered.await(10, TimeUnit.SECONDS))
+                assertFalse("The fixture holds an actual pending decode", pending.isCompleted)
+                onMain {
+                    HomeShareProvider.clearPeer(grantedProfile)
+                    assertNull("Clear removes the previous preview before decoding resumes", HomeShareProvider.previewFor(grantedProfile))
+                }
+            } finally { releaseDecode.countDown() }
+            withTimeout(10000) { pending.await() }
         }
         assertFalse("A decoded frame queued before clear must not reappear afterwards", cleared.getBoolean("ok"))
         onMain { assertNull(HomeShareProvider.previewFor(grantedProfile)) }
@@ -282,7 +307,7 @@ class HomeShareNativeTest {
         onMain { assertNull(HomeShareProvider.previewFor(grantedProfile)); activity.controller.closePrivate() }
         File(evidence, "home-share-native-preview-bounds.json").writeText(JSONObject()
             .put("fixture", true).put("providerOnly", true).put("rejectedInputs", refused)
-            .put("actualJpegDecoded", true).put("lateDecodeRevoked", true)
+            .put("actualJpegDecoded", true).put("lateDecodeRevoked", true).put("decoderHeldUntilClear", true)
             .put("explicitPauseClearsPreview", true).put("privatePreviewRefused", true)
             .put("jpegSubresourceAllowed", true).put("jpegNavigationDenied", true).put("rejectedSubresources", subresourcesRejected)
             .put("negotiatedLargeJpegDecoded", true).put("legacyLargeJpegRefused", true).put("negotiatedPixelAreaBound", true).toString())
