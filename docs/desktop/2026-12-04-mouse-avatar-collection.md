@@ -400,3 +400,80 @@ Publisher review `cdd0bd2eab574406a0bb0dd314d7f188d49b9f16` сохраняет �
 30868592 и incoming9c070ba. Объединены только release notes: TV играет при lock,
 Home capture приостанавливает новые кадры; concrete optimizations без заявления
 неизмеренного ускорения. Avatar note сохранён. Все pins остаются inactive.
+
+## Source7: native Mac прошёл; неверные метки fixture остановили host verifier
+
+Source `536fe12684fbb1265e14d236abe026c169f7a18c`, все runs attempt1.
+[Mac47295053676](https://github.com/jeep-jim/OSMINOG/actions/runs/47295053676)
+завершился FAILURE. Readiness, contracts/Chromium, package architecture/signature,
+direct Flash и оба avatar процесса24953/25231 PASS. Actual native PNG показывают
+Эрика/light, Киру/dark и Киру после restart; canonical bytes/decode/46 fingerprints
+проверены. Все четыре основные installed-процесса25527/25968/26570/27140 тоже PASS.
+Но прежний строгий host Counter обнаружил четыре неверных surface labels:
+после dispose peer=null, отсутствующий service=null совпадал с ним. Закрытие
+Flash, открытие Downloads, «Открыть папку» и закрытие Library отмечены peer,
+хотя у всех actual main webContentsId=1, posted CGEvent и matching trusted click.
+Raw receipts не исправлялись и этот запуск не принимается. Upgrade не достигнут.
+
+В mainGeometry105 write+15 read observations, dropped0, hooks сняты; все frames
+в workArea. Initial/normal bounds(0,30,1024,678). Port exit: реальный leave event
+1796372138499, исходная иконка1796372138588, полный переход1091мс; exact frame,
+listener cleanup и отзыв обоих grants PASS. Реальный файл229376B с SHA256
+`8a1680b77333d0f09734df170692faf84f6303dea8626b67f9ce059dd1abf08e`
+сохранил ID, inode, mtime, Downloads и Open folder после PID26570→27140.
+Поздний resize trigger прежнего Source6 этим успешным наблюдением не установлен.
+
+Все4 ZIP/106members,75host/68installed/46avatar fingerprints сверены с точным SHA.
+Verification15821243835,4120281B:
+`f8a7988d622d21f9250420869d3f31c305f7e7019f432dc6b2185ba9078875bb`.
+Failed build15822670074,268181723B:
+`511e970fa9267bcaec0997ea03480ecc3516d3e85ddbcab9e916dedd8b10962b`.
+DMG134332164B:
+`35c6cabad56da788158d850619fd885782c1cd66f51221f822de18a32db38d75`.
+Mac source pin не создан.
+
+[Android47295053827](https://github.com/jeep-jim/OSMINOG/actions/runs/47295053827)
+whole SUCCESS: JVM25/25, catalog5/5, lint0errors и raw native43/43 без пропусков,
+включая avatar2, Flash6, Home/popup6, layout3, TV3, HomeShare3. Final receipt
+passed=true, failedStages=[]; normal workspace/theme/process restart и отдельный
+Flash process restart/Downloads подтверждены. Последний PID7034→7070 возобновил
+2097243bytes после offset1048576 с новыми source/receive grants и согласием;
+automaticReconnect=false. Новый passive before-menu snapshot показывает один
+resumed MainActivity, ready/unlocked/welcome complete, focused attached decor,
+без fullscreen/overview/IME. Старый intermittent home_menu отказ не повторился;
+его причина и причинное исправление не объявляются установленными.
+Native15823560188,12305958B:
+`6691ade9fb1a9747908f34f46611d6473aec71b00d5e3908623d9d633408a230`.
+Exact debug APK SHA совпал с cross ниже. Source7 unsigned metadata сохранены,
+крупный unsigned ZIP и phone pin не создавались: вся когорта отклонена по Mac.
+Signed production58→59 всё ещё обязателен; source fixture659→660 его не заменяет.
+
+[TV47295053776](https://github.com/jeep-jim/OSMINOG/actions/runs/47295053776)
+whole SUCCESS8/8. Все3 ZIP/67members и exact candidate/native APK bindings проверены.
+Native15821193797,1957966B:
+`d6b36b996b98bd4b1508608ed3c31d3730b4e19010755675df429f9888dc5da0`.
+[Cross47295053861](https://github.com/jeep-jim/OSMINOG/actions/runs/47295053861)
+whole SUCCESS: actual tests1/1+1/1, secure PIN/deviceLocked и независимый asleep
+phone; TV4.173830→5.626044секунды(+1.452214),2 video requests. Actual unlock,
+reconnect/pause/play PASS. Все16members и workflow/runner/fetcher hashes проверены.
+ZIP15822255816,271128B:
+`a9355359ab6c659d6e28b81e77ace905a39d965f2f095901467913ea1c0c8462`.
+Installed phone SHA256:
+`b920842b915530cace7fee6b2f9e51ddb1f27e931b12cc8fb766fdaf8d6cc957`.
+Совпадает с отдельным Android native receipt. TV/cross drafts остаются inactive;
+physicalPhone/TV=false.
+
+Следующая source revision сохраняет incoming
+`1a44d8267dd422b2f2573a35b90183962a6a92ca`. Exact labelConnectionInput проверяет
+отсутствующий service первым, затем реальные owned identities; unknown service
+отклоняется. Меняется только label исходного input row, а не его native actions,
+events, координаты, deadlines или ожидаемый Counter. Две regression-проверки
+покрывают null/undefined, disposal, известные/неизвестные services и row identity.
+Smoke+UI35/35 PASS; stronger fullscreen/geometry/privacy guards сохранены.
+
+Также перенесено incoming исправление новых defaults неполного Mac room bank:
+номер нового имени берётся из desk ID, поэтому существующий безопасный locale
+alias работает. Уже сохранённые/custom имена, комнаты, layout/history/members и
+Windows/Linux padding не меняются. Real DesktopBank+locale8/8 PASS, включая
+snapshot/reload. В exact-source inventory добавлен mouse-desktops.cjs; прежние
+host assertions сохранены. Нужен новый полный запуск, прежняя когорта отклонена.

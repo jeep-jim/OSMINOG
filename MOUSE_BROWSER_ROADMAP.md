@@ -14,9 +14,9 @@
 
 ## Состояние
 
-Ветка `mouse/home-avatar-collection`, входящая105efc5 сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
+Ветка `mouse/home-avatar-collection`, входящая1a44d826 сохранена, main/site прежние. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена, своё фото; маскот исключён, «Сыр» не вводится.
 
-Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Sourcebb25: Mac47291618585 avatar/restart/Glass/Port fullscreen PASS, Flash pointer ниже workArea FAIL. Следующий source ограничивает constructor frame экраном; late resize причина неизвестна. Android47291618622 native42/43: avatar/private/popup PASS, после Flash не найден home_menu; причина неизвестна, добавляется диагностика. TV47291618698 SUCCESS8/8; cross47291618640 SUCCESS: secure PIN-lock/TV video/unlock/pause/play. Publisher reviewcdd0bd2e, pins неактивны. История отказов, включая непринятый088cbb13 observer, сохранена в задаче. Новый общий CI обязателен.
+Сервис6f20/47278585518 SUCCESS142/142, public avatarPresets=1. Source536fe126: Mac47295053676 все6 native/avatar процессов PASS, geometry в workArea, Flash/Downloads/restart PASS; wholeFAIL из-за4 неверных fixture labels. Исправлены labels и новые defaults Mac-комнат; verifier сохранён, focused43/43 PASS. Android47295053827 SUCCESS43/43, оба restart PASS. TV47295053776 SUCCESS8/8; cross47295053861 SUCCESS: PIN-lock/TV video/unlock/pause/play, exact phone APK. Прежние intermittent причины Android неизвестны. Publisher reviewcdd0bd2e, pins неактивны; история в задаче. Нужен новый общий CI.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 

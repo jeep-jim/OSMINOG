@@ -1,6 +1,29 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
-const {restorePortFullscreen,observeMainGeometry}=require('./mouse-659-connections-smoke.cjs');
+const {restorePortFullscreen,observeMainGeometry,labelConnectionInput}=require('./mouse-659-connections-smoke.cjs');
+
+test('main input remains main before and after peer disposal without changing its trusted evidence',()=>{
+ const services={portService:{window:{id:2}},flashService:{window:{id:3}},peer:{window:{id:4}}};
+ for(const peer of [services.peer,null,undefined]){
+  services.peer=peer;
+  for(const service of [null,undefined]){
+   const row={selector:'#downloads-button',source:'CGEvent',pid:42,webContentsId:1,posted:true,point:{x:800,y:650},events:[{type:'click',trusted:true,matches:true,selector:'#downloads-button'}]};
+   const evidence=structuredClone(row),events=row.events,point=row.point;
+   assert.equal(labelConnectionInput(row,service,services),row);assert.equal(row.surface,'main');
+   const {surface,...unchanged}=row;assert.deepEqual(unchanged,evidence);assert.equal(row.events,events);assert.equal(row.point,point);
+  }
+ }
+});
+
+test('live Port, Files and peer inputs retain their actual owned service identity',()=>{
+ const portService={window:{id:2}},flashService={window:{id:3}},peer={window:{id:4}},services={portService,flashService,peer};
+ for(const [service,surface]of [[portService,'port'],[flashService,'files'],[peer,'peer']]){
+  const row={selector:'#confirm-code',source:'CGEvent',posted:true,events:[{type:'click',trusted:true,matches:true}]},before=structuredClone(row);
+  assert.equal(labelConnectionInput(row,service,services),row);assert.deepEqual(row,{...before,surface});
+ }
+ const row={selector:'#confirm-code',source:'CGEvent',posted:false,events:[]},before=structuredClone(row);
+ assert.throws(()=>labelConnectionInput(row,{window:peer.window},services),/known owned surface/);assert.deepEqual(row,before);
+});
 
 function fixture({remaining=20000,step=1000}={}){
  let time=1000,clicks=0,reads=0;

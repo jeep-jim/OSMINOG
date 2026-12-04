@@ -2,6 +2,7 @@
 // The shipped locale module runs against its real DOM traversal contract.
 // Saved room state is read-only; these checks never rewrite a user profile.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {DesktopBank}=require('./mouse-desktops.cjs'),L=require('./mouse/layout.js');
 const source=fs.readFileSync(path.join(__dirname,'mouse/i18n.js'),'utf8');
 function fixture(platform='darwin'){
  const elements=[],document={title:'Technical bundle title',documentElement:{lang:'ru'},body:{contains:node=>elements.includes(node)||elements.some(e=>e.text===node)}};
@@ -25,6 +26,28 @@ test('only the exact saved default for the matching room id gets a display alias
  for(const [i,room]of saved.items.entries()){assert.equal(f.locale.roomName(room),'Комната '+(i+1));assert.equal(f.locale.roomName(room,{platform:'darwin',locale:'en'}),'Room '+(i+1));}
  for(const room of [{id:'desk-1',name:'Стол 2'},{id:'desk-1',name:'Стол 1 '},{id:'desk-6',name:'Стол 6'},{id:'desk-3',name:'Моя комната'},{id:'desk-4',name:'Rooms'}])assert.equal(f.locale.roomName(room,{platform:'darwin',locale:'en'}),room.name);
  assert.equal(JSON.stringify(saved),before,'Names, ids and layouts are not migrated or saved by localization');
+});
+test('a real partial Mac bank creates localizable missing rooms and preserves its saved room across reload',()=>{
+ const f=fixture(),preferences={tree:L.preset(2),slots:{p1:'owned-one',p2:'owned-two'},tabOrder:['owned-two','owned-one'],active:'p2',theme:'dark'};
+ const seed=new DesktopBank(null,preferences,'darwin');seed.assign('owned-one');seed.assign('owned-two');
+ const saved=seed.snapshot();saved.items=saved.items.filter(room=>room.id==='desk-3');saved.items[0].name='Mouse59 preserved room';const before=structuredClone(saved);
+ const bank=new DesktopBank(saved,preferences,'darwin');assert.deepEqual(saved,before);assert.equal(bank.active,'desk-3');assert.deepEqual({...bank.members},before.members);assert.deepEqual(bank.items[0],before.items[0]);
+ assert.deepEqual(bank.items.map(room=>room.id),['desk-3','desk-1','desk-2','desk-4','desk-5']);
+ for(const room of bank.items){const number=room.id.slice(5),expected=room.id==='desk-3'?room.name:null;
+  assert.equal(f.locale.roomName(room,{platform:'darwin',locale:'ru'}),expected||'Комната '+number);
+  assert.equal(f.locale.roomName(room,{platform:'darwin',locale:'en'}),expected||'Room '+number);
+ }
+ const snapshot=bank.snapshot(),reloaded=new DesktopBank(snapshot,bank.preferences(),'darwin');assert.deepEqual(reloaded.snapshot(),snapshot);assert.deepEqual(reloaded.preferences(),bank.preferences());
+});
+test('padding never renames existing default-looking custom names or changes Windows/Linux defaults',()=>{
+ const seed=new DesktopBank(null,{},'darwin').snapshot();seed.items=seed.items.filter(room=>['desk-1','desk-3'].includes(room.id));seed.items[0].name='Стол 2';seed.items[1].name='Комнаты';const before=structuredClone(seed);
+ for(const platform of ['darwin','win32','linux']){
+  const bank=new DesktopBank(seed,{},platform),f=fixture(platform);assert.deepEqual(seed,before);assert.deepEqual(bank.items.slice(0,2),before.items);assert.equal(bank.active,seed.active);
+  assert.equal(f.locale.roomName(bank.items[0],{platform,locale:'en'}),'Стол 2');assert.equal(f.locale.roomName(bank.items[1],{platform,locale:'en'}),'Комнаты');
+  const added=bank.items.slice(2);assert.deepEqual(added.map(room=>room.id),['desk-2','desk-4','desk-5']);
+  assert.deepEqual(added.map(room=>room.name),platform==='darwin'?['Стол 2','Стол 4','Стол 5']:['Стол 3','Стол 4','Стол 5']);
+  if(platform==='darwin')assert.deepEqual(added.map(room=>f.locale.roomName(room,{platform,locale:'en'})),['Room 2','Room 4','Room 5']);
+ }
 });
 test('custom room names are literal even when they match product labels',()=>{
  const f=fixture();for(const name of ['Рабочие столы','История сетки','Mouse Browser','Home','Комнаты']){const node=f.element('');f.locale.literalText(node,name);f.locale.literalAttribute(node,'aria-label',name+' — текущая комната');f.locale.apply('en');assert.equal(node.textContent,name);assert.equal(node.getAttribute('aria-label'),name+' — текущая комната');f.locale.apply('ru');assert.equal(node.textContent,name);}

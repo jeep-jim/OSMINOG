@@ -37,6 +37,12 @@ function portGeometry(){
 }
 
 function frame(window){return{bounds:window.getBounds(),contentBounds:window.getContentBounds(),fullscreen:window.isFullScreen(),maximized:window.isMaximized(),visible:window.isVisible()};}
+function labelConnectionInput(row,service,{portService,flashService,peer}){
+ // A disposed peer is null too; the absent service always means the main UI.
+ const surface=service==null?'main':service===portService?'port':service===flashService?'files':service===peer?'peer':null;
+ assert.ok(surface,'Native connection input must belong to a known owned surface');
+ row.surface=surface;return row;
+}
 function observeMainGeometry({window,screen,ownedWindows=()=>[window],record={},stage=()=>null,now=Date.now}){
  Object.assign(record,{schema:1,clock:'Date.now milliseconds',entries:[],dropped:0});let stopped=false;
  const read=fn=>{try{return fn();}catch(error){return{error:error.name};}};
@@ -128,7 +134,7 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
   await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center",inline:"nearest"});new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
   const surface=host.parentWindow?{webContents:host.webContents,contentView:parent.contentView,getBounds:()=>parent.getBounds(),isFocused:()=>parent.isFocused(),isVisible:()=>parent.isVisible(),getContentBounds:()=>{const b=parent.getContentBounds(),v=host.view.getBounds();return{x:b.x+v.x,y:b.y+v.y,width:v.width,height:v.height};}}:parent;
   const driver=require('./mouse-645-account-smoke.cjs');
-  const row=await driver.postNativeClick({selector,win:surface,nativeInput,js,until,ledger:report.nativeInputs,settlePresentation:()=>driver.nativeClickPresentation({selector,win:surface,browser:service?null:browser,js})});row.surface=service===portService?'port':service===flashService?'files':service===peer?'peer':'main';return row;
+  const row=await driver.postNativeClick({selector,win:surface,nativeInput,js,until,ledger:report.nativeInputs,settlePresentation:()=>driver.nativeClickPresentation({selector,win:surface,browser:service?null:browser,js})});return labelConnectionInput(row,service,{portService,flashService,peer});
  }
  async function installObserver(host){
   const wc=host.webContents,prefs=wc.getLastWebPreferences();assert.equal(prefs.sandbox,true);assert.equal(prefs.nodeIntegration,false);assert.equal(prefs.contextIsolation,true);
@@ -252,4 +258,4 @@ module.exports=async function run({app,win,browser,store,desktopService,flashSer
  }
  app.exit(report.pass?0:1);
 };
-module.exports.observeRTC=observeRTC;module.exports.readRTC=readRTC;module.exports.portGeometry=portGeometry;module.exports.restorePortFullscreen=restorePortFullscreen;module.exports.observeMainGeometry=observeMainGeometry;module.exports.portFailureCaptureGuard=portFailureCaptureGuard;
+module.exports.observeRTC=observeRTC;module.exports.readRTC=readRTC;module.exports.portGeometry=portGeometry;module.exports.restorePortFullscreen=restorePortFullscreen;module.exports.observeMainGeometry=observeMainGeometry;module.exports.portFailureCaptureGuard=portFailureCaptureGuard;module.exports.labelConnectionInput=labelConnectionInput;
