@@ -44,6 +44,48 @@ test('actual preparation algorithm settles a normal inset and validates renderer
  assert.deepEqual(receipt.after.minimumSize,[800,600]);
  assert.deepEqual(D.macTargetPoint(receipt.after,{ready:true,x:980,y:642,viewport:{width:1008,height:668}},receipt.after),{x:988,y:675});
 });
+// Exact failed Source7 observation: published59 kept this frame after
+// unmaximize(). No native click or updater request had been made.
+const recorded59=()=>({pid:28327,windowId:1,coordinateSpace:'quartz-screen-points',windowBounds:{x:0,y:31,width:1024,height:675},contentBounds:{x:0,y:31,width:1024,height:675},minimumSize:[800,600],fullScreen:false,simpleFullScreen:false,maximized:true,minimized:false,visible:true,zoomFactor:1,display:{id:1,bounds:{x:0,y:0,width:1024,height:768},workArea:{x:0,y:31,width:1024,height:677},scaleFactor:1}});
+function recorded59Window({stayMaximized=false}={}){
+ const vm=require('node:vm'),geometry=recorded59(),calls=[];
+ const w={id:1,isDestroyed:()=>false,getBounds:()=>geometry.windowBounds,getContentBounds:()=>geometry.contentBounds,
+  getMinimumSize:()=>geometry.minimumSize,isFullScreen:()=>geometry.fullScreen,isSimpleFullScreen:()=>geometry.simpleFullScreen,
+  isMaximized:()=>geometry.maximized,isMinimized:()=>geometry.minimized,isVisible:()=>geometry.visible,
+  unmaximize:()=>{calls.push({command:'unmaximize'});},
+  setBounds:(bounds,animate)=>{calls.push({command:'setBounds',bounds:{...bounds},animate});geometry.windowBounds={...bounds};geometry.contentBounds={...bounds};geometry.maximized=stayMaximized;},
+  webContents:{getURL:()=> 'file:///Applications/Mouse%20Browser.app/Contents/Resources/app.asar/mouse/index.html',getZoomFactor:()=>1}};
+ const operate=(command='read',requested=null)=>structuredClone(vm.runInNewContext('('+D.ownedMacWindow.toString()+')(__command,__requested)',{
+  require:name=>{if(name==='electron')return{app:{isPackaged:true,getVersion:()=> '6.0.59'},screen:{getDisplayMatching:()=>geometry.display}};if(name==='node:path')return require('node:path');throw Error('Unexpected dependency');},
+  process:{platform:'darwin',pid:geometry.pid,env:{CI:'true',MOUSE_TEST_PROFILE:'/tmp/owned-predecessor'}},__mouse637Button:{win:w},__command:command,__requested:requested}));
+ return{geometry,calls,operate};
+}
+test('recorded59 persistent zoomed frame is placed before the strict normal-mode readback',async()=>{
+ const {geometry,calls,operate}=recorded59Window(),receipt={};
+ await D.prepareMacPredecessorWindow({operate,renderer:async()=>({width:geometry.contentBounds.width,height:geometry.contentBounds.height,devicePixelRatio:1}),until:async read=>{const value=await read();assert.ok(value);return value;},receipt,pid:28327});
+ assert.deepEqual(receipt.commands,['unmaximize','set-bounds']);assert.equal(receipt.afterUnmaximize.maximized,true);
+ assert.deepEqual(receipt.afterUnmaximize.windowBounds,recorded59().windowBounds);
+ assert.deepEqual(receipt.requested,{x:8,y:39,width:1008,height:661});
+ assert.equal(receipt.after.maximized,false);assert.equal(receipt.after.fullScreen,false);assert.equal(receipt.after.simpleFullScreen,false);
+ assert.deepEqual(receipt.after.minimumSize,[800,600]);assert.equal(receipt.after.pid,28327);assert.equal(receipt.after.windowId,1);
+ assert.deepEqual(calls.at(-1),{command:'setBounds',bounds:receipt.requested,animate:false});
+ assert.deepEqual(D.macTargetPoint(receipt.after,{ready:true,x:980,y:640,viewport:{width:1008,height:661}},receipt.after),{x:988,y:679});
+});
+test('fitting never makes a still-maximized predecessor eligible for native clicks',async()=>{
+ const {geometry,operate}=recorded59Window({stayMaximized:true}),receipt={};
+ await assert.rejects(D.prepareMacPredecessorWindow({operate,renderer:async()=>({width:geometry.contentBounds.width,height:geometry.contentBounds.height}),until:async read=>read(),receipt,pid:28327}),/visible in normal mode/);
+ assert.equal(receipt.after,undefined);assert.equal(geometry.maximized,true);
+ assert.throws(()=>D.macTargetPoint(geometry,{ready:true,x:12,y:12,viewport:{width:1008,height:661}},geometry),/visible in normal mode/);
+});
+test('serialized placement still refuses fullscreen, undersized and offscreen frames',()=>{
+ for(const change of [{fullScreen:true},{simpleFullScreen:true}]){
+  const {geometry,calls,operate}=recorded59Window();Object.assign(geometry,change);
+  assert.throws(()=>operate('set-bounds',{x:8,y:39,width:1008,height:661}),/fullscreen transition/);assert.deepEqual(calls,[]);
+ }
+ for(const bounds of [{x:8,y:39,width:799,height:661},{x:8,y:39,width:1008,height:599},{x:-1,y:39,width:1008,height:661},{x:8,y:30,width:1008,height:661},{x:8,y:39,width:1017,height:661},{x:8,y:39,width:1008,height:670}]){
+  const {calls,operate}=recorded59Window();assert.throws(()=>operate('set-bounds',bounds),/unchanged minimum size/);assert.deepEqual(calls,[]);
+ }
+});
 test('maximized or invisible predecessor still fails before any native click',()=>{
  for(const changed of [{maximized:true},{visible:false}]){
   const g=recorded(),b=D.fitMacWindowBounds(g);Object.assign(g,{windowBounds:b,contentBounds:b},changed);

@@ -95,9 +95,14 @@ function ownedMacWindow(command='read',requested=null){
   if(w.isFullScreen()||w.isSimpleFullScreen())throw Error('Predecessor fullscreen transition has not finished');
   if(w.isMaximized())w.unmaximize();
  }else if(command==='set-bounds'){
-  if(w.isFullScreen()||w.isSimpleFullScreen()||w.isMaximized())throw Error('Predecessor window is not in normal mode');
+  if(w.isFullScreen()||w.isSimpleFullScreen())throw Error('Predecessor fullscreen transition has not finished');
   const area=e.screen.getDisplayMatching(w.getBounds()).workArea,min=w.getMinimumSize();
   if(!requested||!['x','y','width','height'].every(key=>Number.isSafeInteger(requested[key]))||requested.width<Math.max(1,min[0])||requested.height<Math.max(1,min[1])||requested.x<area.x||requested.y<area.y||requested.x+requested.width>area.x+area.width||requested.y+requested.height>area.y+area.height)throw Error('Requested predecessor bounds do not fit the live work area and unchanged minimum size');
+  // The published59 borderless window can retain work-area-sized normal
+  // bounds after unmaximize(). Its observed isMaximized() remains true until
+  // a smaller explicit frame is applied. Never click before the final native
+  // normal-mode and viewport checks below have read back the changed frame.
+  if(w.isMaximized())w.unmaximize();
   w.setBounds(requested,false);
  }else if(command!=='read')throw Error('Unknown predecessor window preparation command');
  const rect=value=>({x:value.x,y:value.y,width:value.width,height:value.height}),windowBounds=rect(w.getBounds()),display=e.screen.getDisplayMatching(windowBounds);
@@ -140,16 +145,16 @@ async function prepareMacPredecessorWindow({operate,renderer,until,receipt,pid})
  }
  if(receipt.lastObserved.maximized){
   receipt.commands.push('unmaximize');await operate('unmaximize');
-  await until(async()=>{const value=await read();return !value.maximized&&value;},'predecessor exits maximized mode');
+  receipt.afterUnmaximize=await read();
  }
- receipt.normal=await read();assert.deepEqual(receipt.normal.minimumSize,receipt.before.minimumSize);
- receipt.requested=fitMacWindowBounds(receipt.normal);
- if(!sameRect(receipt.normal.windowBounds,receipt.requested)){
+ receipt.beforePlacement=await read();assert.deepEqual(receipt.beforePlacement.minimumSize,receipt.before.minimumSize);
+ receipt.requested=fitMacWindowBounds(receipt.beforePlacement);
+ if(!sameRect(receipt.beforePlacement.windowBounds,receipt.requested)){
   receipt.commands.push('set-bounds');await operate('set-bounds',receipt.requested);
  }
  receipt.after=await until(async()=>{
   const first=await read();macWindowReady(first);
-  if(!sameRect(first.windowBounds,receipt.requested)||JSON.stringify(first.display)!==JSON.stringify(receipt.normal.display))return false;
+  if(!sameRect(first.windowBounds,receipt.requested)||JSON.stringify(first.display)!==JSON.stringify(receipt.beforePlacement.display))return false;
   receipt.viewport=await renderer();const second=await read();macWindowReady(second);
   return sameMacGeometry(first,second)&&viewportMatches(receipt.viewport,second)&&second;
  },'predecessor window and renderer fit live work area');

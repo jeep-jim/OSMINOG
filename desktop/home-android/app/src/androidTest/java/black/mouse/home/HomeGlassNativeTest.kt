@@ -198,7 +198,7 @@ class HomeGlassNativeTest {
         val url get() = "http://127.0.0.1:${socket.localPort}/glass"
         init {
             workers.execute { while (!socket.isClosed) try {
-                val client = socket.accept(); workers.execute { client.use { connection ->
+                val client = socket.accept(); workers.execute { try { client.use { connection ->
                     connection.soTimeout = 5000
                     val input = connection.getInputStream().bufferedReader(Charsets.US_ASCII)
                     val request = input.readLine() ?: return@use
@@ -213,6 +213,10 @@ class HomeGlassNativeTest {
                     } else page.toByteArray(Charsets.UTF_8)
                     val mime = if (image) "image/png" else "text/html; charset=utf-8"
                     connection.getOutputStream().apply { write("HTTP/1.1 200 OK\r\nContent-Type: $mime\r\nContent-Length: ${data.size}\r\nConnection: close\r\n\r\n".toByteArray()); write(data); flush() }
+                } } catch (_: java.io.IOException) {
+                    // Gecko can open a speculative socket without sending a request,
+                    // or close one while navigating. Dispose only that connection;
+                    // the real document, favicon and pixel assertions still must pass.
                 } }
             } catch (_: java.io.IOException) { break } }
         }

@@ -268,7 +268,8 @@ import kotlinx.coroutines.isActive
     }
 }
 
-@Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Int, open: (HomePanel) -> Unit) {
+@Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Boolean,
+    onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller; val page = s.current
     var value by remember { mutableStateOf("") }
     var focused by remember { mutableStateOf(false) }
@@ -294,7 +295,14 @@ import kotlinx.coroutines.isActive
     LaunchedEffect(page?.id, s.privateMode) {
         if (s.privateMode) privateBeforeNormal = page?.id else normalBeforePrivate = page?.id
     }
-    LaunchedEffect(focusRequest) { if (focusRequest > 0) { requester.requestFocus(); keyboard?.show() } }
+    LaunchedEffect(focusRequest) {
+        if (focusRequest) {
+            requester.requestFocus(); keyboard?.show()
+            // Home and page compose separate bars. A handled Add-window request
+            // must not replay when returning to Home or closing its drawer.
+            onFocusRequestConsumed()
+        }
+    }
     fun submit() {
         c.open(value, newWindow = overview && page?.url != HomeUrls.START)
         focus.clearFocus(); keyboard?.hide()

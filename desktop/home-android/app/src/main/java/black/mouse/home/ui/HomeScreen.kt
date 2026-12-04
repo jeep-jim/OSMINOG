@@ -240,7 +240,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     val focus = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val overview = c.overviewVisible || s.current == null || s.current?.url == HomeUrls.START
-    var focusSearch by remember(s.profileKey, s.privateMode) { mutableStateOf(0) }
+    var focusSearch by remember(s.profileKey, s.privateMode) { mutableStateOf(false) }
     val keyboard = WindowInsets.isImeVisible
     Box(Modifier.fillMaxSize().background(homeBackdrop(s))) {
         if (overview) {
@@ -248,10 +248,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                 if (!c.fullScreen && !keyboard) { HomeHeader(activity, true, open); HomeRoomStrip(activity, open) }
                 Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
                     key(s.profileKey, s.privateMode, s.activeRoomId) {
-                        HomeOverview(activity, onAdd = { c.newWindow(); focusSearch++ }, open = open)
+                        HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open)
                     }
                 }
-                HomeAddressBar(activity, true, focusSearch, open)
+                HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open)
             }
         } else {
             Box(Modifier.fillMaxSize().imePadding().testTag("home_content")) {
@@ -296,7 +296,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
             if (!c.fullScreen) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
-                    HomeAddressBar(activity, false, focusSearch, open)
+                    HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open)
                 }
             }
         }
