@@ -132,19 +132,26 @@ class BootReadinessTests(unittest.TestCase):
                 self.assertTrue((folder / 'boot-before-app.png').is_file())
                 self.assertTrue((folder / 'boot-display-windows.txt').is_file())
                 observed.append(('capture-platform',))
-            helper = SimpleNamespace(capture_platform=mock.Mock(side_effect=capture))
+            def keyboard(folder, avd):
+                self.assertEqual(folder, output)
+                self.assertEqual(avd, 'mouse-home60-source')
+                self.assertEqual(observed[-1], ('capture-platform',))
+                observed.append(('prepare-software-keyboard',))
+            helper = SimpleNamespace(capture_platform=mock.Mock(side_effect=capture),
+                                     prepare_software_keyboard=mock.Mock(side_effect=keyboard))
             with mock.patch.object(native, 'command', side_effect=command), \
                     mock.patch.object(native, 'platform_helper', return_value=helper), \
                     mock.patch.object(native.subprocess, 'check_output', return_value=b'\x89PNG\r\n\x1a\nsynthetic boot unit image'), \
                     mock.patch.object(native.time, 'sleep'):
                 native.prepare_emulator(output)
             helper.capture_platform.assert_called_once_with(output, 'mouse-home60-source')
-            self.assertEqual(observed[-1], ('capture-platform',))
+            helper.prepare_software_keyboard.assert_called_once_with(output, 'mouse-home60-source')
+            self.assertEqual(observed[-1], ('prepare-software-keyboard',))
             self.assertFalse(any('install' in arguments for arguments in observed))
 
     def test_platform_capture_cannot_mask_an_unresponsive_boot(self):
         with tempfile.TemporaryDirectory() as directory:
-            helper = SimpleNamespace(capture_platform=mock.Mock())
+            helper = SimpleNamespace(capture_platform=mock.Mock(), prepare_software_keyboard=mock.Mock())
             def command(*arguments, **kwargs):
                 return SimpleNamespace(stdout='1\n' if arguments[-1] == 'sys.boot_completed' else '', returncode=0)
             with mock.patch.object(native, 'command', side_effect=command), \
@@ -153,6 +160,7 @@ class BootReadinessTests(unittest.TestCase):
                     self.assertRaisesRegex(AssertionError, 'owned boot not ready'):
                 native.prepare_emulator(Path(directory))
             helper.capture_platform.assert_not_called()
+            helper.prepare_software_keyboard.assert_not_called()
 
 
 if __name__ == '__main__':

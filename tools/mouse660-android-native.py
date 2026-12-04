@@ -180,6 +180,7 @@ def prepare_emulator(output):
                 (output / 'boot-display-windows.txt').write_text(
                     command('adb', 'shell', 'dumpsys', 'window', 'displays', timeout=30).stdout)
                 platform_helper().capture_platform(output, 'mouse-home60-source')
+                platform_helper().prepare_software_keyboard(output, 'mouse-home60-source')
                 return
         time.sleep(1)
     raise AssertionError('Emulator did not become responsive before app testing')

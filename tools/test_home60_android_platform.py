@@ -49,6 +49,28 @@ def make_platform_fixture(output, expected_avd='mouse-home60-source'):
     return proof
 
 
+def make_software_keyboard_fixture(output, expected_avd='mouse-home60-source'):
+    """Synthetic settings/dumps, never evidence that an actual IME was drawn."""
+    output = Path(output)
+    if not (output / 'platform').exists():
+        make_platform_fixture(output, expected_avd)
+    platform.validate_platform(output, expected_avd)
+    directory = output / 'keyboard'
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / 'avd-name.txt').write_text(expected_avd + '\nOK\n')
+    (directory / 'runtime-properties.txt').write_text(''.join(key + '=' + value + '\n' for key, value in platform.RUNTIME_PROPERTIES.items()))
+    for name, show in (('before', 'null'), ('after', '1')):
+        (directory / (name + '.json')).write_text(json.dumps({
+            'showImeWithHardKeyboard': show + '\n',
+            'defaultInputMethod': 'com.android.inputmethod.latin/.LatinIME\n',
+            'enabledInputMethods': 'com.android.inputmethod.latin/.LatinIME;-1\n',
+        }, indent=2) + '\n')
+        (directory / ('input-method-' + name + '.txt')).write_text('Synthetic unit InputMethodManager dump; no emulator was run.\n')
+    proof = platform.measure_software_keyboard(output, expected_avd)
+    (directory / 'keyboard-precondition.json').write_text(json.dumps(proof, indent=2) + '\n')
+    return proof
+
+
 class PlatformProvenanceTests(unittest.TestCase):
     def test_exact_metadata_and_raw_runtime_binding_without_claiming_behavior_or_archive_hash(self):
         for name in sorted(platform.ALLOWED_AVDS):
@@ -279,6 +301,180 @@ class PlatformProvenanceTests(unittest.TestCase):
             self.assertFalse((root / 'output/platform/image-provenance.json').exists())
             failure = json.loads((root / 'output/platform/image-provenance-failure.json').read_text())
             self.assertIs(failure['passed'], False)
+
+
+class SoftwareKeyboardPreparationTests(unittest.TestCase):
+    PUT = ['adb', 'shell', 'settings', '--user', 'current', 'put', 'secure', 'show_ime_with_hard_keyboard', '1']
+
+    def prepare(self, output, avd='mouse-home60-source', *, before=None, after=None,
+                runtime=None, live_avd=None, dump=None, read_error=None):
+        before = {'show_ime_with_hard_keyboard': 'null\n',
+                  'default_input_method': 'com.android.inputmethod.latin/.LatinIME\n',
+                  'enabled_input_methods': 'com.android.inputmethod.latin/.LatinIME;-1\n'} | (before or {})
+        after = before | {'show_ime_with_hard_keyboard': '1\n'} | (after or {})
+        runtime = platform.RUNTIME_PROPERTIES | (runtime or {})
+        written = False
+        self.calls = []
+        def run(arguments, **kwargs):
+            nonlocal written
+            self.calls.append(arguments)
+            self.assertTrue(kwargs['check'])
+            self.assertGreater(kwargs['timeout'], 0)
+            self.assertLessEqual(kwargs['timeout'], 3)
+            if arguments == ['adb', 'emu', 'avd', 'name']:
+                value = ((avd if live_avd is None else live_avd) + '\nOK\n').encode()
+            elif arguments[:3] == ['adb', 'shell', 'getprop']:
+                value = (runtime[arguments[3]] + '\n').encode()
+            elif arguments[:7] == ['adb', 'shell', 'settings', '--user', 'current', 'get', 'secure']:
+                if arguments[-1] == read_error:
+                    raise OSError('Synthetic settings read failed')
+                value = (after if written else before)[arguments[-1]].encode()
+            elif arguments == self.PUT:
+                self.assertFalse(written, 'The setting must be written only once')
+                self.assertFalse((Path(output) / 'keyboard/keyboard-precondition.json').exists())
+                written = True
+                value = b''
+            else:
+                self.assertEqual(arguments, ['adb', 'shell', 'dumpsys', '-t', '2', 'input_method'])
+                value = b'Synthetic unit IME service state\n' if dump is None else dump
+            return SimpleNamespace(stdout=value, returncode=0)
+        with mock.patch.object(platform.subprocess, 'run', side_effect=run):
+            return platform.prepare_software_keyboard(output, avd)
+
+    def test_synthetic_roundtrip_is_bound_to_all_stage_names_and_never_claims_ui_success(self):
+        for avd in sorted(platform.ALLOWED_AVDS):
+            with self.subTest(avd=avd), tempfile.TemporaryDirectory() as output:
+                proof = make_software_keyboard_fixture(output, avd)
+                self.assertEqual(platform.validate_software_keyboard(output, avd), proof)
+                self.assertEqual(len(proof['files']), 6)
+                self.assertEqual(proof['before'], 'null')
+                self.assertEqual(proof['after'], '1')
+                self.assertIs(proof['keyboardBehaviorVerified'], False)
+                self.assertIs(proof['physicalPhoneVerified'], False)
+
+    def test_preparation_checks_current_identity_and_only_sets_current_users_one_preference(self):
+        for before in ('null', '0', '1'):
+            with self.subTest(before=before), tempfile.TemporaryDirectory() as output:
+                make_platform_fixture(output)
+                proof = self.prepare(output, before={'show_ime_with_hard_keyboard': before + '\n'})
+                self.assertEqual(proof['before'], before)
+                self.assertEqual(proof['after'], '1')
+                self.assertEqual(self.calls.count(self.PUT), 1)
+                self.assertEqual(self.calls[:8], [['adb', 'emu', 'avd', 'name']] +
+                                 [['adb', 'shell', 'getprop', key] for key in platform.RUNTIME_PROPERTIES])
+                self.assertEqual(self.calls.index(self.PUT), 12)
+                self.assertEqual(len(self.calls), 17)
+                self.assertEqual(platform.validate_software_keyboard(output, 'mouse-home60-source'), proof)
+
+    def test_foreign_current_name_or_runtime_refuses_before_any_mutation_and_removes_old_proof(self):
+        cases = [{'live_avd': 'other'}, {'runtime': {'ro.kernel.qemu': '0'}},
+                 {'runtime': {'ro.build.version.sdk': '35'}}, {'runtime': {'ro.build.fingerprint': 'different'}},
+                 {'runtime': {'sys.boot_completed': '0'}}]
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as output:
+                make_software_keyboard_fixture(output)
+                with self.assertRaisesRegex(ValueError, 'emulator name differs|runtime identity differs'):
+                    self.prepare(output, **case)
+                self.assertNotIn(self.PUT, self.calls)
+                self.assertFalse((Path(output) / 'keyboard/keyboard-precondition.json').exists())
+                self.assertIs(json.loads((Path(output) / 'keyboard/keyboard-precondition-failure.json').read_text())['passed'], False)
+
+    def test_invalid_image_proof_refuses_before_any_adb_command(self):
+        with tempfile.TemporaryDirectory() as output:
+            make_software_keyboard_fixture(output)
+            (Path(output) / 'platform/runtime-properties.txt').write_text('ro.kernel.qemu=0\n')
+            with self.assertRaisesRegex(ValueError, 'Booted emulator'):
+                self.prepare(output)
+            self.assertEqual(self.calls, [])
+            self.assertFalse((Path(output) / 'keyboard/keyboard-precondition.json').exists())
+
+    def test_bad_or_unreadable_initial_settings_refuse_before_mutation(self):
+        cases = [{'before': {'show_ime_with_hard_keyboard': '2\n'}},
+                 {'before': {'default_input_method': 'null\n'}},
+                 {'before': {'enabled_input_methods': 'prefix.com.android.inputmethod.latin/.LatinIME\n'}},
+                 {'read_error': 'show_ime_with_hard_keyboard'}]
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as output:
+                make_platform_fixture(output)
+                with self.assertRaises((ValueError, OSError)):
+                    self.prepare(output, **case)
+                self.assertNotIn(self.PUT, self.calls)
+
+    def test_failed_readback_or_changed_input_method_cannot_produce_success(self):
+        cases = [{'show_ime_with_hard_keyboard': '0\n'},
+                 {'default_input_method': 'other.ime/.Service\n', 'enabled_input_methods': 'other.ime/.Service\n'}]
+        for after in cases:
+            with self.subTest(after=after), tempfile.TemporaryDirectory() as output:
+                make_platform_fixture(output)
+                with self.assertRaisesRegex(ValueError, 'exactly 1|changed the selected'):
+                    self.prepare(output, after=after)
+                self.assertEqual(self.calls.count(self.PUT), 1)
+                self.assertFalse((Path(output) / 'keyboard/keyboard-precondition.json').exists())
+
+    def test_offline_raw_semantics_refuse_wrong_identity_after_value_and_input_method(self):
+        for kind in ('runtime', 'avd', 'after', 'default', 'enabled', 'setting-type'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as output:
+                make_software_keyboard_fixture(output)
+                directory = Path(output) / 'keyboard'
+                if kind == 'runtime':
+                    p = directory / 'runtime-properties.txt'; p.write_text(p.read_text().replace('ro.kernel.qemu=1', 'ro.kernel.qemu=0'))
+                elif kind == 'avd':
+                    (directory / 'avd-name.txt').write_text('other\nOK\n')
+                else:
+                    p = directory / 'after.json'; data = json.loads(p.read_text())
+                    if kind == 'after': data['showImeWithHardKeyboard'] = '0\n'
+                    elif kind == 'default':
+                        data['defaultInputMethod'] = 'other.ime/.Service\n'; data['enabledInputMethods'] = 'other.ime/.Service\n'
+                    elif kind == 'enabled': data['enabledInputMethods'] = 'other.ime/.Service\n'
+                    else: data['showImeWithHardKeyboard'] = 1
+                    p.write_text(json.dumps(data))
+                # Exercise the semantic reader itself: a stale sidecar digest
+                # must not make an otherwise accepted mutation appear refused.
+                with self.assertRaises(ValueError): platform.measure_software_keyboard(output, 'mouse-home60-source')
+
+    def test_wrong_stage_and_raw_dump_hash_changes_are_refused(self):
+        with tempfile.TemporaryDirectory() as output:
+            make_software_keyboard_fixture(output)
+            with self.assertRaisesRegex(ValueError, 'AVD name'):
+                platform.validate_software_keyboard(output, 'mouse-home60-signed')
+            (Path(output) / 'keyboard/input-method-after.txt').write_text('Changed synthetic dump\n')
+            with self.assertRaisesRegex(ValueError, 'Keyboard proof differs'):
+                platform.validate_software_keyboard(output, 'mouse-home60-source')
+
+    def test_duplicate_json_keys_and_bool_integer_sidecar_substitution_are_refused(self):
+        for kind in ('duplicate', 'passed', 'physical', 'behavior'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as output:
+                make_software_keyboard_fixture(output)
+                p = Path(output) / 'keyboard/keyboard-precondition.json'; value = json.loads(p.read_text())
+                if kind == 'duplicate': p.write_text('{"passed":false,' + p.read_text()[1:])
+                else:
+                    value[{'passed': 'passed', 'physical': 'physicalPhoneVerified', 'behavior': 'keyboardBehaviorVerified'}[kind]] = 1 if kind == 'passed' else 0
+                    p.write_text(json.dumps(value))
+                with self.assertRaisesRegex(ValueError, 'Duplicate|Keyboard proof differs'):
+                    platform.validate_software_keyboard(output)
+
+    def test_nonregular_raw_or_proof_files_and_oversized_dump_are_refused(self):
+        for name in ('before.json', 'input-method-after.txt', 'keyboard-precondition.json'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as output:
+                make_software_keyboard_fixture(output)
+                p = Path(output) / 'keyboard' / name; real = p.with_suffix('.original'); p.rename(real); p.symlink_to(real)
+                with self.assertRaisesRegex(ValueError, 'ordinary file'):
+                    platform.validate_software_keyboard(output)
+        with tempfile.TemporaryDirectory() as output:
+            make_platform_fixture(output)
+            with self.assertRaisesRegex(ValueError, 'oversized keyboard command output'):
+                self.prepare(output, dump=b'x' * 131073)
+            self.assertNotIn(self.PUT, self.calls)
+            self.assertFalse((Path(output) / 'keyboard/keyboard-precondition.json').exists())
+
+    def test_expired_preparation_budget_never_writes_the_setting(self):
+        with tempfile.TemporaryDirectory() as output:
+            make_platform_fixture(output)
+            with mock.patch.object(platform.time, 'monotonic', side_effect=[0, 31]), \
+                    self.assertRaisesRegex(ValueError, 'deadline exceeded'):
+                self.prepare(output)
+            self.assertEqual(self.calls, [])
+            self.assertFalse((Path(output) / 'keyboard/keyboard-precondition.json').exists())
 
 
 if __name__ == '__main__':

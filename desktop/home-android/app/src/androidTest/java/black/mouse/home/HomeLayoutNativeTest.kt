@@ -267,6 +267,9 @@ class HomeLayoutNativeTest {
     }
     private fun captureFailure(name: String, failure: Throwable) {
         // Capture before fixture cleanup changes the selected profile or Android configuration.
+        if (name == "home57-narrow-primary-failure") runCatching {
+            HomeKeyboardDiagnostics.capture(instrumentation, evidence, "narrow-keyboard")
+        }
         runCatching {
             val record = onMain {
                 val live = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Bind the owned native fixture to one official SDK image without changing it.
+"""Bind the owned native fixture to one official SDK image.
 
 This checks installed metadata and the running AVD, not the unobserved full ZIP
 or the Launcher's behavior. The separate native pixel gates still decide that.
+The separate keyboard preparation explicitly enables the on-screen IME only on
+that verified ephemeral AVD; it never changes the selected input method.
 """
 import argparse
 import hashlib
@@ -10,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import posixpath
+import re
 import stat
 import subprocess
 import time
@@ -45,6 +48,19 @@ FILE_LIMITS = {
     'avd-name.txt': 4096,
     'runtime-properties.txt': 4096,
     'context.json': 4096,
+}
+KEYBOARD_FILE_LIMITS = {
+    'runtime-properties.txt': 4096,
+    'avd-name.txt': 4096,
+    'before.json': 16384,
+    'after.json': 16384,
+    'input-method-before.txt': 131072,
+    'input-method-after.txt': 131072,
+}
+KEYBOARD_SETTINGS = {
+    'showImeWithHardKeyboard': 'show_ime_with_hard_keyboard',
+    'defaultInputMethod': 'default_input_method',
+    'enabledInputMethods': 'enabled_input_methods',
 }
 
 
@@ -244,6 +260,127 @@ def capture_platform(output, expected_avd):
     except Exception as error:
         save('image-provenance-failure.json', (json.dumps({
             'schema': 'mouse-home60-android-platform/v1', 'passed': False,
+            'expectedAvd': expected_avd, 'errorType': type(error).__name__, 'error': str(error)[:2048]}, indent=2) + '\n').encode(), 8192)
+        raise
+
+
+def keyboard_settings(data):
+    value = parse_json(data)
+    require(type(value) is dict and set(value) == set(KEYBOARD_SETTINGS) and
+            all(type(item) is str for item in value.values()), 'Invalid raw keyboard settings observation')
+    result = {key: item.strip() for key, item in value.items()}
+    require(all(item and '\n' not in item and '\r' not in item for item in result.values()),
+            'Missing or multiline keyboard setting')
+    require(result['showImeWithHardKeyboard'] in ('null', '0', '1'), 'Unexpected software keyboard setting')
+    component = r'[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+'
+    require(re.fullmatch(component, result['defaultInputMethod']) is not None, 'No active input method')
+    enabled = [item.split(';', 1)[0] for item in result['enabledInputMethods'].split(':')]
+    require(enabled and all(re.fullmatch(component, item) for item in enabled) and
+            result['defaultInputMethod'] in enabled, 'Active input method is not enabled')
+    return result
+
+
+def measure_software_keyboard(output, expected_avd=None):
+    """Verify preparation facts, never infer that a keyboard was drawn."""
+    platform = validate_platform(output, expected_avd)
+    directory = Path(output) / 'keyboard'
+    require(directory.is_dir() and not directory.is_symlink(), 'Keyboard evidence directory must be ordinary')
+    raw = {name: read_bounded(directory / name, limit) for name, limit in KEYBOARD_FILE_LIMITS.items()}
+    avd = platform['avdName']
+    require(raw['avd-name.txt'].decode('utf-8').split() == [avd, 'OK'], 'Keyboard preparation emulator name differs')
+    require(properties(raw['runtime-properties.txt'], RUNTIME_PROPERTIES) == RUNTIME_PROPERTIES,
+            'Keyboard preparation live runtime identity differs')
+
+    before, after = keyboard_settings(raw['before.json']), keyboard_settings(raw['after.json'])
+    require(after['showImeWithHardKeyboard'] == '1', 'Software keyboard precondition did not become exactly 1')
+    require(all(before[key] == after[key] for key in ('defaultInputMethod', 'enabledInputMethods')),
+            'Keyboard preparation changed the selected or enabled input methods')
+    return {
+        'schema': 'mouse-home60-software-keyboard/v1', 'passed': True,
+        'physicalPhoneVerified': False, 'keyboardBehaviorVerified': False,
+        'apiLevel': 36, 'avdName': avd,
+        'platformProofSha256': hashlib.sha256(read_bounded(Path(output) / 'platform' / 'image-provenance.json', 32768)).hexdigest(),
+        'setting': KEYBOARD_SETTINGS['showImeWithHardKeyboard'],
+        'before': before['showImeWithHardKeyboard'], 'after': after['showImeWithHardKeyboard'],
+        'activeInputMethod': after['defaultInputMethod'], 'enabledInputMethods': after['enabledInputMethods'],
+        'files': [{'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+                  for name, data in raw.items()],
+    }
+
+
+def validate_software_keyboard(output, expected_avd=None):
+    directory = Path(output) / 'keyboard'
+    require(directory.is_dir() and not directory.is_symlink(), 'Keyboard evidence directory must be ordinary')
+    recorded = parse_json(read_bounded(directory / 'keyboard-precondition.json', 32768))
+    measured = measure_software_keyboard(output, expected_avd)
+    require(json.dumps(recorded, sort_keys=True, allow_nan=False) == json.dumps(measured, sort_keys=True, allow_nan=False),
+            'Keyboard proof differs from its archived raw observations')
+    return measured
+
+
+def prepare_software_keyboard(output, expected_avd):
+    """Set one IME preference after both archived and current AVD identity checks.
+
+    Source14 had a focused visible editor but no drawn keyboard. Its prior
+    setting was not archived, so this is an explicit fixture
+    precondition, not a claim about that failure's cause or native UI success.
+    """
+    require(expected_avd in ALLOWED_AVDS, 'Unexpected keyboard preparation AVD name')
+    directory = Path(output) / 'keyboard'
+    directory.mkdir(parents=True, exist_ok=True)
+    require(not directory.is_symlink(), 'Keyboard capture directory must be ordinary')
+    (directory / 'keyboard-precondition.json').unlink(missing_ok=True)
+    deadline = time.monotonic() + 30
+
+    def save(name, data, limit=None):
+        require(0 < len(data) <= (KEYBOARD_FILE_LIMITS[name] if limit is None else limit), 'Oversized keyboard observation: ' + name)
+        destination = directory / name
+        if destination.exists() or destination.is_symlink():
+            require(stat.S_ISREG(destination.lstat().st_mode), 'Keyboard capture must not overwrite a nonregular file')
+        descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        with os.fdopen(descriptor, 'wb') as stream:
+            require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), 'Keyboard capture changed file type')
+            stream.write(data)
+
+    def command(*arguments, limit=4096, allow_empty=False):
+        remaining = deadline - time.monotonic()
+        require(remaining > 0, 'Software keyboard preparation deadline exceeded')
+        completed = subprocess.run(['adb', *arguments], check=True, timeout=min(3, remaining),
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        require((allow_empty or completed.stdout) and len(completed.stdout) <= limit,
+                'Missing or oversized keyboard command output')
+        return completed.stdout
+
+    def observe_settings():
+        values = {key: command('shell', 'settings', '--user', 'current', 'get', 'secure', name).decode('utf-8')
+                  for key, name in KEYBOARD_SETTINGS.items()}
+        return (json.dumps(values, indent=2) + '\n').encode()
+
+    try:
+        validate_platform(output, expected_avd)
+        name = command('emu', 'avd', 'name')
+        save('avd-name.txt', name)
+        require(name.decode('utf-8').split() == [expected_avd, 'OK'], 'Keyboard preparation emulator name differs')
+        observations = []
+        for key, expected in RUNTIME_PROPERTIES.items():
+            value = command('shell', 'getprop', key).decode('utf-8').strip()
+            require(value == expected, 'Keyboard preparation live runtime identity differs: ' + key)
+            observations.append(key + '=' + value)
+        save('runtime-properties.txt', ('\n'.join(observations) + '\n').encode())
+        save('before.json', observe_settings())
+        keyboard_settings(read_bounded(directory / 'before.json', KEYBOARD_FILE_LIMITS['before.json']))
+        save('input-method-before.txt', command('shell', 'dumpsys', '-t', '2', 'input_method', limit=131072))
+        # This is the only mutation: no IME selection, forced show/hide, input,
+        # app focus changes, navigation-mode changes or app preference writes.
+        command('shell', 'settings', '--user', 'current', 'put', 'secure', 'show_ime_with_hard_keyboard', '1', allow_empty=True)
+        save('after.json', observe_settings())
+        save('input-method-after.txt', command('shell', 'dumpsys', '-t', '2', 'input_method', limit=131072))
+        proof = measure_software_keyboard(output, expected_avd)
+        save('keyboard-precondition.json', (json.dumps(proof, indent=2) + '\n').encode(), 32768)
+        return validate_software_keyboard(output, expected_avd)
+    except Exception as error:
+        save('keyboard-precondition-failure.json', (json.dumps({
+            'schema': 'mouse-home60-software-keyboard/v1', 'passed': False,
             'expectedAvd': expected_avd, 'errorType': type(error).__name__, 'error': str(error)[:2048]}, indent=2) + '\n').encode(), 8192)
         raise
 

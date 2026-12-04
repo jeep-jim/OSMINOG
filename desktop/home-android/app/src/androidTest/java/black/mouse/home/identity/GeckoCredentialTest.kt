@@ -87,7 +87,7 @@ class GeckoCredentialTest {
         assertTrue(message, passed)
     }
     @Before fun setup() = runBlocking {
-        assertEquals("CI emulator API must be explicit", 35, Build.VERSION.SDK_INT)
+        assertEquals("CI emulator API must be explicit", 36, Build.VERSION.SDK_INT)
         assertTrue("Only an ephemeral Android emulator may receive the test CA", Build.HARDWARE in setOf("ranchu", "goldfish"))
         assertTrue("Native harness must provision the debug-only fixture admin", dpm.isDeviceOwnerApp(context.packageName))
         fixture = CredentialHttpsFixture(username, sitePassword)

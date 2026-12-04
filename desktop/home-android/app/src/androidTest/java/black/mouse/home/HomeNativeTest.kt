@@ -58,6 +58,9 @@ class HomeNativeTest {
     @get:Rule val failureEvidence = object : TestWatcher() {
         override fun failed(error: Throwable, description: Description) {
             val name = "failed-${description.methodName}"
+            if (description.methodName == "test01DailyNavigationAndNorka") runCatching {
+                HomeKeyboardDiagnostics.capture(instrumentation, evidence, "home-address")
+            }
             runCatching { screenshot(name) }
             val record = JSONObject().put("failure", error.javaClass.simpleName)
             val currentActivity = resumedActivity()
