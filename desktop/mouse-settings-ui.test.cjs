@@ -17,11 +17,13 @@ function dom(){
  class Element{
   constructor(tag){this.nodeType=1;this.tagName=tag.toUpperCase();this.children=[];this.parentElement=null;this.attrs={};this.dataset={};this.id='';this.className='';this.hidden=false;this.disabled=false;this.checked=false;this.open=false;this.events=new Map();this.clientWidth=1200;const styles=new Map();this.style={setProperty:(name,value)=>styles.set(name,String(value)),getPropertyValue:name=>styles.get(name)||'',removeProperty:name=>styles.delete(name)};}
   setAttribute(key,value){this.attrs[key]=String(value);if(key==='id'||key==='class')this[key==='class'?'className':'id']=String(value);else if(['hidden','disabled','checked'].includes(key))this[key]=true;else if(key.startsWith('data-'))this.dataset[key.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())]=String(value);else if(key==='value')this.value=String(value);}
-  getAttribute(key){return this.attrs[key]??null;}hasAttribute(key){return Object.hasOwn(this.attrs,key);}
+  getAttribute(key){return this.attrs[key]??(key.startsWith('data-')?this.dataset[key.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())]:undefined)??null;}hasAttribute(key){return this.getAttribute(key)!==null;}
   removeAttribute(key){delete this.attrs[key];if(['hidden','disabled','checked'].includes(key))this[key]=false;}
   get src(){return this.getAttribute('src')||'';}set src(value){this.setAttribute('src',value);}
   get firstElementChild(){return this.children.find(node=>node.nodeType===1)||null;}
-  get classList(){return{toggle:(name,force)=>{const names=new Set(this.className.split(/\s+/).filter(Boolean)),enabled=force??!names.has(name);if(enabled)names.add(name);else names.delete(name);this.className=[...names].join(' ');return enabled;}};}
+  get classList(){return{contains:name=>this.className.split(/\s+/).includes(name),toggle:(name,force)=>{const names=new Set(this.className.split(/\s+/).filter(Boolean)),enabled=force??!names.has(name);if(enabled)names.add(name);else names.delete(name);this.className=[...names].join(' ');return enabled;}};}
+  get tabIndex(){return Number(this.getAttribute('tabindex')||0);}set tabIndex(value){this.setAttribute('tabindex',String(value));}
+  get isConnected(){for(let node=this;node;node=node.parentElement)if(node===document.body)return true;return false;}
   get options(){return this.children.filter(node=>node.tagName==='OPTION');}
   get value(){return this._value??(this.tagName==='OPTION'?this.textContent:'');}set value(value){this._value=String(value);}
   get textContent(){return this.children.map(node=>node.nodeType===3?node.data:node.textContent).join('');}
@@ -37,7 +39,7 @@ function dom(){
   querySelectorAll(selector){return descendants(this).filter(node=>matches(node,selector));}querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
   closest(selector){for(let node=this;node;node=node.parentElement)if(matches(node,selector))return node;return null;}
   addEventListener(type,callback){if(!this.events.has(type))this.events.set(type,[]);this.events.get(type).push(callback);}
-  focus(){document.activeElement=this;}show(){this.open=true;}close(){this.open=false;for(const callback of this.events.get('close')||[])callback();}
+  focus(){document.activeElement=this;}show(){this.open=true;this.attrs.open='';}showModal(){this.show();}close(){this.open=false;delete this.attrs.open;for(const callback of this.events.get('close')||[])callback();}scrollIntoView(){}
  }
  document.body=new Element('body');document.documentElement=new Element('html');document.createElement=tag=>new Element(tag);
  document.querySelector=selector=>document.body.querySelector(selector);document.querySelectorAll=selector=>document.body.querySelectorAll(selector);
@@ -45,17 +47,17 @@ function dom(){
  document.body.innerHTML='<main id="workspace"></main><button id="settings-button"></button><dialog id="settings-dialog"><header></header><div class="dialog-content"></div></dialog>';
  return document;
 }
-function fixture({settings={},readState,settingsSet,profile,account,openFlash,withoutAdBlock=false,appearance=MouseAppearance.DEFAULTS}={}){
+function fixture({settings={},readState,settingsSet,profile,account,openFlash,withoutAdBlock=false,withAvatarPicker=false,appearance=MouseAppearance.DEFAULTS}={}){
  const document=dom(),model={theme:'dark',locale:'ru',appearance:MouseAppearance.normalize(appearance),tree:MouseLayout.preset(1),aiWidth:300,privateMode:false,controlSettings:{...settings}},calls=[],toneCalls=[],errors=[],stored=new Map(),storage={getItem:key=>stored.get(key)||null,setItem:(key,value)=>stored.set(key,value)};let changed;
  const N={version:'6.0.38',platform:'darwin',zoom:async()=>({factor:1}),update:async()=>({phase:'idle'}),archive:async()=>({enabled:false,count:0}),import:async()=>({bookmarksCount:0,passwords:{available:true,count:0}}),onZoom(){},onUpdate(){},onSettings(){},onLibrary(){},settings:async(action,args)=>{calls.push({action,args:{...args}});if(settingsSet)return settingsSet(action,args);return{...model.controlSettings,...args};}};
  if(profile)N.profile=profile;if(account){N.account=account;N.onAccount=()=>{};}if(openFlash)N.openFlash=openFlash;
  if(!withoutAdBlock){N.adBlockState=readState||(async()=>({enabled:false,phase:'off',lists:0,rules:0,updatedAt:null}));N.onAdBlockState=callback=>changed=callback;}
  document.documentElement.dataset.theme=model.theme;N.appearance=async value=>toneCalls.push(JSON.parse(JSON.stringify(value)));
- const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,m:model,N,settingsUI:null,roomSurfaceUI:null,glassUI:{sync:async()=>{}},toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/account-ui.js'),'utf8'),context);vm.runInContext(panel,context);vm.runInContext(locale,context);
+ const context={document,MouseAppearance:{...MouseAppearance,update:(current,changes,options)=>MouseAppearance.update(current,changes,{...options,storage,target:document.documentElement})},MouseLayout,NodeFilter:{SHOW_TEXT:4},MutationObserver:class{observe(){}},queueMicrotask,setTimeout,clearTimeout,getComputedStyle:()=>({gridTemplateColumns:'90px 90px 90px 90px 90px'}),m:model,N,settingsUI:null,roomSurfaceUI:null,glassUI:{sync:async()=>{}},toneUI:null,chromeControls:null,requestLayout(){},setStatus:message=>errors.push(message)};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/temperature.js'),'utf8'),context);vm.runInContext(surfaces,context);if(withAvatarPicker)vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/avatar-picker.js'),'utf8'),context);vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/account-ui.js'),'utf8'),context);vm.runInContext(panel,context);vm.runInContext(locale,context);
  // Exercise the shipped controller so synchronization is not reimplemented by
  // the fixture. Native pages and geometry have their own installed-app gate.
  vm.runInContext(fs.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8').match(/ function setAppearance\(changes\)\{[^\n]+/)[0],context);
- const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
+ const setAppearance=changes=>context.setAppearance(changes),ui=context.createMouseSettings({N,model,show:async dialog=>dialog.showModal(),action(){},setTheme(){},setLocale(){},setAppearance,changeLayout(){},applySide(){},save(){},zoom(){},onSidebar(){},status:message=>errors.push(message)});context.settingsUI=ui;
  function quickControls(){const container=document.createElement('div');container.innerHTML=context.MouseToneControls.markup('quick');document.body.append(container);const controls=context.MouseToneControls.create({container,prefix:'quick',model,setAppearance});context.toneUI=controls;return controls;}
  return{ui,model,calls,toneCalls,errors,document,storage,quickControls,click:selector=>{const target=document.querySelector(selector);for(const callback of document.querySelector('#settings-dialog').events.get('click')||[])callback({target});},$:selector=>document.querySelector(selector),emit:state=>changed(state),locale:value=>context.MouseLocale.apply(value)};
 }
@@ -300,4 +302,50 @@ test('tone controls translate preset and range announcements without changing cu
  for(const group of f.document.querySelectorAll('[data-tone-kind=white]'))assert.equal(group.querySelector('[data-tone-preset=paper]').textContent,'Paper');
  assert.equal(input.value,'-70');assert.equal(f.$('#settings-white-tone').value,'80');assert.equal(f.toneCalls.length,0,'localization does not write appearance or notify pages');
  f.model.locale='ru';f.ui.sync();quick.sync();assert.equal(input.getAttribute('aria-valuetext'),'Холоднее 70');assert.equal(f.document.activeElement,input);
+});
+
+function avatarFixture({photo=false,skipped=false,fail=false,held}={}){
+ const catalogue=JSON.parse(fs.readFileSync(path.join(__dirname,'../shared/mouse-avatars/manifest.json'),'utf8'));
+ const original='data:image/png;base64,aGVsbG8=';let state={name:'Mouse Test',avatar:photo?original:null,avatarPresetId:null,avatarChoicePending:!photo&&!skipped,mouseId:7,verified:true},unlocked=false;const actions=[];
+ const f=fixture({withAvatarPicker:true,profile:async(action,args={})=>{
+  actions.push({action,args:JSON.parse(JSON.stringify(args))});
+  if(action==='state')return {...state};
+  if(action==='avatar-catalog')return {...catalogue,available:true,unlockedPresetIds:catalogue.items.filter(item=>item.rarity==='common'||unlocked).map(item=>item.presetId),achievements:[{id:'two-devices',unlocked,progress:unlocked?2:1,target:2}]};
+  if(action==='skip-avatar'){state.avatarChoicePending=false;return {...state};}
+  if(action==='select-avatar'){if(held)await held.promise;if(fail)throw Error('server refused');state={...state,avatar:original,avatarPresetId:args.presetId,avatarChoicePending:false};return {...state};}
+  if(action==='choose-avatar'){state={...state,avatar:original,avatarPresetId:null,avatarChoicePending:false};return {...state};}
+  throw Error('Unexpected owned fixture action '+action);
+ }});
+ f.model.ready=true;return {...f,actions,state:()=>({...state}),unlock:()=>unlocked=true};
+}
+test('first-run avatar choice shows all thirty characters, submits only the chosen ID, and does not repeat',async()=>{
+ const f=avatarFixture();assert.equal(await f.ui.promptAvatar(),true);assert.equal(f.ui.avatarPicker.isOpen(),true);
+ assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,30);
+ assert.equal(f.$('#mouse-avatar-title').textContent,'Выбери своего Мауса.');assert.equal(f.$('#mouse-avatar-description').textContent,'Он будет жить в твоем Доме');
+ f.$('[data-preset-id="mouse-m02-tobi"]').onclick();assert.equal(f.$('[data-preset-id="mouse-m02-tobi"]').getAttribute('aria-selected'),'true');
+ await f.$('[data-avatar-action="choose"]').onclick();assert.equal(f.ui.avatarPicker.isOpen(),false);assert.equal(f.state().avatarPresetId,'mouse-m02-tobi');
+ assert.deepEqual(f.actions.filter(call=>call.action==='select-avatar'),[{action:'select-avatar',args:{presetId:'mouse-m02-tobi'}}]);assert.equal(await f.ui.promptAvatar(),false);
+});
+test('rare avatars show the real requirement, cannot submit while locked, and refresh unlocks the selection',async()=>{
+ const f=avatarFixture();await f.ui.promptAvatar();f.$('[data-preset-id="mouse-m10-lev"]').onclick();
+ assert.equal(f.$('[data-avatar-action="choose"]').disabled,true);assert.match(f.$('#mouse-avatar-detail').textContent,/двух устройствах/);assert.equal(f.$('#mouse-avatar-progress').textContent,'Устройств: 1 / 2');
+ await f.$('[data-avatar-action="choose"]').onclick();assert.equal(f.actions.some(call=>call.action==='select-avatar'),false);
+ f.$('[data-avatar-filter="rare"]').onclick();assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[data-preset-id]').length,2);
+ f.unlock();await f.$('[data-avatar-action="refresh"]').onclick();assert.equal(f.$('[data-avatar-action="choose"]').disabled,false);assert.equal(f.$('#mouse-avatar-rarity').textContent,'Редкий · открыт');
+ await f.$('[data-avatar-action="choose"]').onclick();assert.equal(f.state().avatarPresetId,'mouse-m10-lev');
+});
+test('first-run skip persists once; existing custom photos and prior skips never auto-open the picker',async()=>{
+ const f=avatarFixture();await f.ui.promptAvatar();await f.$('[data-avatar-action="cancel"]').onclick();assert.equal(f.state().avatarChoicePending,false);assert.equal(f.state().avatar,null);assert.equal(f.actions.filter(call=>call.action==='skip-avatar').length,1);
+ for(const options of [{photo:true},{skipped:true}]){const old=avatarFixture(options);assert.equal(await old.ui.promptAvatar(),false);assert.equal(old.ui.avatarPicker.isOpen(),false);assert.equal(old.actions.some(call=>call.action==='avatar-catalog'),false);}
+});
+test('selection rejection leaves the dialog open and the previous avatar unchanged',async()=>{
+ const f=avatarFixture({fail:true});await f.ui.promptAvatar();await f.$('[data-avatar-action="choose"]').onclick();
+ assert.equal(f.ui.avatarPicker.isOpen(),true);assert.equal(f.state().avatar,null);assert.match(f.$('#mouse-avatar-notice').textContent,/Прежний аватар/);assert.equal(f.$('#mouse-avatar-notice').dataset.error,'true');assert.equal(f.$('[data-avatar-action="choose"]').disabled,false);
+});
+test('avatar keyboard navigation preserves one selected option and private mode discards a late reply',async()=>{
+ const held=deferred(),f=avatarFixture({held});await f.ui.promptAvatar();const first=f.$('[data-preset-id="mouse-m01-erik"]');let prevented=false;
+ for(const handler of f.$('#mouse-avatar-picker').events.get('keydown'))handler({key:'ArrowRight',target:first,preventDefault(){prevented=true;},stopPropagation(){}});
+ assert.equal(prevented,true);assert.equal(f.document.activeElement.dataset.presetId,'mouse-m02-tobi');assert.equal(f.$('#mouse-avatar-grid').querySelectorAll('[aria-selected="true"]').length,1);
+ const saving=f.$('[data-avatar-action="choose"]').onclick();f.model.privateMode=true;f.ui.sync();assert.equal(f.ui.avatarPicker.isOpen(),false);held.resolve();await saving;
+ assert.equal(f.ui.avatarPicker.isOpen(),false);assert.equal(f.$('#settings-profile-photo').getAttribute('src'),null);assert.equal(f.$('#settings-profile-name').textContent,'Инкогнито');
 });

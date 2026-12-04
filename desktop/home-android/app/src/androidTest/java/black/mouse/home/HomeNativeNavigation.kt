@@ -36,12 +36,27 @@ object HomeNativeNavigation {
 
     fun completeWelcomeIfShown(device: UiDevice) {
         assertTrue("The app must show its welcome, browsing, or recovery surface", device.wait(Until.hasObject(
-            By.res(Regex("^(welcome_screen|home_address|home_locked_restore)$").toPattern())), 30000))
-        if (!device.hasObject(By.res("welcome_screen"))) return
-        action(device, "welcome_language_en").click()
-        assertTrue("A real language choice must be selected", device.wait(Until.hasObject(By.res("welcome_language_en").checked(true)), 15000))
-        continueAction(device, "welcome_continue").click()
+            By.res(Regex("^(welcome_screen|home_address|home_locked_restore|avatar_picker)$").toPattern())), 30000))
+        if (device.hasObject(By.res("welcome_screen"))) {
+            action(device, "welcome_language_en").click()
+            assertTrue("A real language choice must be selected", device.wait(Until.hasObject(By.res("welcome_language_en").checked(true)), 15000))
+            continueAction(device, "welcome_continue").click()
+        }
+        if (device.hasObject(By.res("home_locked_restore"))) return
+        skipAvatarChoiceIfShown(device)
         assertTrue("The explicit welcome action must open the browser", device.wait(Until.hasObject(By.res("home_address")), 30000))
+    }
+
+    fun skipAvatarChoiceIfShown(device: UiDevice) {
+        assertTrue("The app must show the optional avatar choice or browser", device.wait(Until.hasObject(
+            By.res(Regex("^(home_address|avatar_picker)$").toPattern())), 30000))
+        // The profile-specific offer loads packaged metadata off the UI thread.
+        // Wait for that bounded UI decision before navigating the retained tests.
+        device.waitForIdle(1000)
+        if (device.wait(Until.hasObject(By.res("avatar_picker")), 2500)) {
+            action(device, "avatar_skip").click()
+            assertTrue("A real Skip action closes the optional choice", device.wait(Until.gone(By.res("avatar_picker")), 15000))
+        }
     }
 
     fun continueAction(device: UiDevice, tag: String): UiObject2 {

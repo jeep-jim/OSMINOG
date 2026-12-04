@@ -106,7 +106,9 @@ async function dispatch(service, route, req, body, context) {
   const auth = service.authenticate(authorization.slice(7), context);
   switch (route) {
     case 'GET /v1/accounts/me': return service.me(auth);
+    case 'GET /v1/accounts/avatars': return service.avatars(auth);
     case 'PUT /v1/accounts/profile': return service.updateProfile(auth, body);
+    case 'PUT /v1/accounts/profile/avatar-preset': return service.selectAvatarPreset(auth, body);
     case 'GET /v1/accounts/devices': return service.devices(auth);
     case 'POST /v1/accounts/logout': if (Object.keys(body).length) fail('INVALID_REQUEST'); return service.logout(auth);
     case 'POST /v1/accounts/password': return service.changePassword(auth, body, context);

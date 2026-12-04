@@ -8,6 +8,7 @@ const {IdentityError, fail, record, integer} = require('./errors.cjs');
 const {PasswordHasher} = require('./passwords.cjs');
 const {RateLimiter} = require('./limits.cjs');
 const {avatar} = require('./avatar.cjs');
+const {AvatarCatalog, COLLECTION: AVATAR_COLLECTION, ACHIEVEMENT: AVATAR_ACHIEVEMENT, TARGET: AVATAR_TARGET} = require('./avatar-catalog.cjs');
 const {ConnectionRequests, sealedEnvelope, capabilities, PURPOSES} = require('./connections.cjs');
 const proof = require('../../desktop/mouse-account-proof.cjs');
 const {verify: verifyDevice} = require('../../desktop/mouse-flash-identity.cjs');
@@ -52,12 +53,13 @@ function cleanError(error) {
 
 class IdentityService {
   constructor({directory, issuerPrivateKey, ownerBootstrapSecret, now = Date.now, maxAccounts = 4096,
-    passwordHasher} = {}) {
+    passwordHasher, avatarCatalogDirectory} = {}) {
     if (!issuerPrivateKey || issuerPrivateKey.type !== 'private' || issuerPrivateKey.asymmetricKeyType !== 'ed25519') fail('ISSUER_UNAVAILABLE', 503);
     this.now = now; this.signer = issuerPrivateKey; this.maxAccounts = integer(maxAccounts, 2, 1000000);
     this.serverPublicKey = createPublicKey(issuerPrivateKey).export({type: 'spki', format: 'der'}).toString('base64');
     this.issuerKeyId = proof.publicKey(this.serverPublicKey).keyId;
     this.passwords = passwordHasher || new PasswordHasher();
+    this.avatarCatalog = new AvatarCatalog(avatarCatalogDirectory);
     this.rates = new RateLimiter({now}); this.challenges = new Map(); this.presence = new Map(); this.invitations = new Map(); this.closed = false;
     this.db = new DatabaseSync(privateDatabase(directory));
     this.statements = new Map();
@@ -101,6 +103,12 @@ class IdentityService {
           schema_version INTEGER NOT NULL, document TEXT NOT NULL, updated_at INTEGER NOT NULL,
           updated_by TEXT NOT NULL
         ) STRICT;
+        CREATE TABLE IF NOT EXISTS avatar_achievements (
+          account_id INTEGER NOT NULL REFERENCES accounts(id),
+          achievement_id TEXT NOT NULL CHECK(achievement_id='two-devices'),
+          earned_at INTEGER NOT NULL,
+          PRIMARY KEY(account_id, achievement_id)
+        ) STRICT;
       `);
       this.transaction(() => {
         if (!this.all('PRAGMA table_info(sessions)').some(column => column.name === 'refresh_count')) {
@@ -123,6 +131,12 @@ class IdentityService {
         const bootstrapHash = this.get('SELECT value FROM meta WHERE key=?', 'bootstrap_hash')?.value;
         if (bootstrapHash && ownerBootstrapSecret !== undefined
           && !equal(bootstrapHash, digest('MouseOwnerBootstrap:v1:' + this.registryId, proof.token(ownerBootstrapSecret)))) fail('BOOTSTRAP_MISMATCH', 503);
+        // Additive migration: grant existing accounts with two currently active
+        // registered device keys. No profile, credential or older table changes.
+        this.run(`INSERT OR IGNORE INTO avatar_achievements(account_id,achievement_id,earned_at)
+          SELECT a.id,?,? FROM accounts a JOIN devices d ON d.account_id=a.id
+          WHERE a.status='active' AND d.revoked_at IS NULL GROUP BY a.id HAVING count(*)>=?`,
+        AVATAR_ACHIEVEMENT, this.now(), AVATAR_TARGET);
       });
       this.connections = new ConnectionRequests(this);
       // SQLite creates sidecars using the database's permissions. Recheck now as
@@ -140,8 +154,12 @@ class IdentityService {
     catch (error) { this.db.exec('ROLLBACK'); throw error; }
   }
   available() { if (this.closed) fail('SERVICE_UNAVAILABLE', 503); }
-  info() { return {v: 1, registryId: this.registryId, issuerKeyId: this.issuerKeyId, serverPublicKey: this.serverPublicKey,
-    connectionRequests: {version: 1, purposes: [...PURPOSES]}}; }
+  info() {
+    let avatarPresets = 0;
+    try { this.avatarCatalog.entries(); avatarPresets = 1; } catch { /* Existing account discovery remains available if the bundle is damaged. */ }
+    return {v: 1, registryId: this.registryId, issuerKeyId: this.issuerKeyId, serverPublicKey: this.serverPublicKey,
+      connectionRequests: {version: 1, purposes: [...PURPOSES]}, avatarPresets};
+  }
   rate(context, operation, accountId) {
     const ip = context?.ip || 'internal';
     this.rates.take('requests', ip, 600, 60000);
@@ -202,6 +220,11 @@ class IdentityService {
       VALUES(?,?,?,?,?,?,?,NULL) ON CONFLICT(account_id,device_id) DO UPDATE SET
       encryption_key=excluded.encryption_key,name=excluded.name,last_seen_at=excluded.last_seen_at,revoked_at=NULL`,
     accountId, challenge.identity.deviceId, challenge.identity.publicKey, challenge.encryptionKey, challenge.identity.name, now, now);
+    // putDevice runs in the successful authentication transaction. A failed
+    // login, a repeated key, or another account's devices cannot earn this grant.
+    this.run(`INSERT OR IGNORE INTO avatar_achievements(account_id,achievement_id,earned_at)
+      SELECT ?,?,? WHERE (SELECT count(*) FROM devices WHERE account_id=? AND revoked_at IS NULL)>=?`,
+    accountId, AVATAR_ACHIEVEMENT, now, accountId, AVATAR_TARGET);
     return this.device(accountId, challenge.identity.deviceId);
   }
   certificate(account, device) {
@@ -239,6 +262,7 @@ class IdentityService {
       return this.transaction(() => {
         const current = this.account(registered.account_id);
         if (!current || current.password_version !== account.password_version) fail('AUTH_FAILED', 401);
+        this.authorizeAvatarHash(image.avatarHash, current.id);
         this.run('UPDATE accounts SET recovery_hash=?,updated_at=? WHERE id=?', digest('recovery', recoveryCode), this.now(), current.id);
         return this.issueSession(this.account(current.id), this.putDevice(current.id, challenge), recoveryCode);
       });
@@ -255,6 +279,9 @@ class IdentityService {
     try {
       return this.transaction(() => {
         if (this.get('SELECT request_hash FROM registrations WHERE request_hash=?', requestHash)) fail('REGISTRATION_RETRY', 409);
+        // A newly registered account has no earned achievement. This also
+        // closes the raw-PNG bypass through legacy clients and owner activation.
+        this.authorizeAvatarHash(image.avatarHash, null);
         let id;
         if (owner) {
           const stored = this.get('SELECT value FROM meta WHERE key=?', 'bootstrap_hash')?.value;
@@ -365,9 +392,40 @@ class IdentityService {
   updateProfile(auth, body) {
     const {account, device} = this.current(auth); record(body, ['name', 'avatar']);
     const image = avatar(body.avatar), profile = proof.normalizeAccountProfile({name: body.name, avatarHash: image.avatarHash});
-    this.run('UPDATE accounts SET name=?,avatar=?,avatar_hash=?,updated_at=? WHERE id=?', profile.name, image.avatar, image.avatarHash, this.now(), account.id);
-    const current = this.account(account.id);
-    return {account: this.publicAccount(current), certificate: this.certificate(current, device)};
+    return this.transaction(() => {
+      this.current(auth);
+      this.authorizeAvatarHash(image.avatarHash, account.id);
+      this.run('UPDATE accounts SET name=?,avatar=?,avatar_hash=?,updated_at=? WHERE id=?', profile.name, image.avatar, image.avatarHash, this.now(), account.id);
+      const current = this.account(account.id);
+      return {account: this.publicAccount(current), certificate: this.certificate(current, device)};
+    });
+  }
+  hasAvatarAchievement(accountId, achievementId) {
+    return accountId !== null && !!this.get('SELECT 1 FROM avatar_achievements WHERE account_id=? AND achievement_id=?', accountId, achievementId);
+  }
+  authorizeAvatarHash(hash, accountId) {
+    const item = this.avatarCatalog.byHash(hash);
+    if (item?.achievementId && !this.hasAvatarAchievement(accountId, item.achievementId)) fail('AVATAR_LOCKED', 403);
+  }
+  avatars(auth) {
+    const {account} = this.current(auth);
+    const items = this.avatarCatalog.entries();
+    const unlocked = this.hasAvatarAchievement(account.id, AVATAR_ACHIEVEMENT);
+    const count = this.get('SELECT count(*) AS count FROM devices WHERE account_id=? AND revoked_at IS NULL', account.id).count;
+    return {schemaVersion: 1, collection: AVATAR_COLLECTION,
+      unlockedPresetIds: items.filter(item => !item.achievementId || unlocked).map(item => item.presetId),
+      achievements: [{id: AVATAR_ACHIEVEMENT, unlocked, progress: Math.min(count, AVATAR_TARGET), target: AVATAR_TARGET}]};
+  }
+  selectAvatarPreset(auth, body) {
+    const {account, device} = this.current(auth); record(body, ['presetId']);
+    const item = this.avatarCatalog.preset(body.presetId);
+    return this.transaction(() => {
+      this.current(auth);
+      this.authorizeAvatarHash(item.avatarHash, account.id);
+      this.run('UPDATE accounts SET avatar=?,avatar_hash=?,updated_at=? WHERE id=?', item.avatar, item.avatarHash, this.now(), account.id);
+      const current = this.account(account.id);
+      return {account: this.publicAccount(current), certificate: this.certificate(current, device)};
+    });
   }
   devices(auth) {
     const {account, device} = this.current(auth);

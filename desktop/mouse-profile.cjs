@@ -28,11 +28,13 @@ function avatarBytes(value) {
 }
 function avatarHash(value) { const bytes = avatarBytes(value); return bytes ? createHash('sha256').update(bytes).digest('hex') : null; }
 class MouseProfile {
-  constructor({directory, electron, window, canUse = () => true, getIdentity, serverPublicKey = null, flashAvailable = () => false}) {
+  constructor({directory, electron, window, canUse = () => true, getIdentity, serverPublicKey = null, flashAvailable = () => false,
+    avatarCatalog = null, getAvatarAccess = null, selectAvatarPreset = null}) {
     need(path.isAbsolute(directory), 'Absolute profile directory required');
     this.directory = directory; this.e = electron; this.window = window; this.canUse = canUse; this.getIdentity = getIdentity;
     this.serverPublicKey = serverPublicKey; this.flashAvailable = flashAvailable;
-    this.value = {v: 1, name: '', avatar: null, certificate: null}; this.epoch = 0; this.picker = false; this.activeAvatarIO = new Set();
+    Object.assign(this, {avatarCatalog, getAvatarAccess, selectAvatarPreset});
+    this.value = {v: 1, name: '', avatar: null, certificate: null, avatarChoiceVersion: 0}; this.epoch = 0; this.picker = false; this.selectingAvatar = false; this.activeAvatarIO = new Set();
     this.queue = Promise.resolve(); this.lastWrite = this.queue; this.ready = this.initialize(); this.ready.catch(() => {});
   }
   async initialize() {
@@ -52,7 +54,8 @@ class MouseProfile {
         && after.dev === opened.dev && after.ino === opened.ino, 'Saved profile changed while opening');
       const stat = await handle.stat(); need(stat.isFile() && stat.size <= MAX_PROFILE_BYTES, 'Invalid saved profile');
       const saved = JSON.parse(await handle.readFile('utf8')); need(saved?.v === 1, 'Unsupported profile data');
-      this.value = {v: 1, name: profileName(saved.name, true), avatar: saved.avatar ?? null, certificate: saved.certificate ?? null};
+      this.value = {v: 1, name: profileName(saved.name, true), avatar: saved.avatar ?? null, certificate: saved.certificate ?? null,
+        avatarChoiceVersion: saved.avatarChoiceVersion === 1 ? 1 : 0};
       avatarBytes(this.value.avatar);
     } finally { await handle.close(); }
   }
@@ -74,6 +77,9 @@ class MouseProfile {
         }
       } catch { /* A draft or invalid/expired certificate never becomes a public Mouse ID. */ }
     }
+    result.avatarChoicePending = !!this.avatarCatalog && value.avatar === null && value.avatarChoiceVersion !== 1;
+    const preset = value.avatar && this.avatarCatalog?.byHash(avatarHash(value.avatar));
+    result.avatarPresetId = preset && (preset.rarity === 'common' || result.verified) ? preset.presetId : null;
     this.check(epoch); return result;
   }
   async save(change, epoch) {
@@ -94,11 +100,46 @@ class MouseProfile {
     const epoch = this.epoch; this.check(epoch); await this.ready; this.check(epoch);
     need(payload && typeof payload === 'object' && !Array.isArray(payload), 'Invalid profile request');
     if (action === 'state') return this.state();
+    if (action === 'avatar-catalog') {
+      need(this.avatarCatalog && Object.keys(payload).length === 0, 'Коллекция Маусов недоступна.');
+      let access = this.avatarCatalog.localAccess(), available = false, authenticated = false;
+      if (this.getAvatarAccess) {
+        try {
+          const remote = await this.getAvatarAccess(); this.check(epoch);
+          authenticated = remote?.authenticated === true;
+          if (remote?.access) { access = this.avatarCatalog.access(remote.access); available = true; }
+        } catch { this.check(epoch); /* Local common avatars remain usable offline. */ }
+      }
+      this.check(epoch); return {...access, items: this.avatarCatalog.items.map(item => ({...item})), available, authenticated};
+    }
+    if (action === 'skip-avatar') {
+      need(Object.keys(payload).length === 0, 'Некорректный выбор Мауса.');
+      return this.save({avatarChoiceVersion: 1}, epoch);
+    }
+    need(!this.selectingAvatar, 'Дождитесь сохранения выбранного Мауса.');
+    if (action === 'select-avatar') {
+      need(this.avatarCatalog && Object.keys(payload).length === 1 && Object.hasOwn(payload, 'presetId'), 'Некорректный выбор Мауса.');
+      need(!this.picker, 'Выбор фотографии уже открыт.');
+      const item = this.avatarCatalog.get(payload.presetId); this.selectingAvatar = true;
+      const io = Promise.resolve().then(async () => {
+        const avatar = await this.avatarCatalog.image(item.presetId); this.check(epoch); avatarBytes(avatar);
+        const selected = this.selectAvatarPreset ? await this.selectAvatarPreset(item, avatar) : null;
+        this.check(epoch);
+        if (selected) {
+          need(avatarHash(selected.avatar) === item.sha256, 'Сервис вернул другого Мауса.');
+          return this.acceptPresentation(selected, {epoch, chosen: true});
+        }
+        need(item.rarity === 'common', 'Войдите в один Mouse ID на двух устройствах, чтобы открыть этого Мауса.');
+        return this.save({avatar, certificate: null, avatarChoiceVersion: 1}, epoch);
+      });
+      this.activeAvatarIO.add(io);
+      try { return await io; } finally { this.selectingAvatar = false; this.activeAvatarIO.delete(io); }
+    }
     if (action === 'set') {
       need(Object.keys(payload).length === 1 && Object.hasOwn(payload, 'name'), 'Через настройки можно изменить только имя.');
       return this.save({name: profileName(payload.name)}, epoch);
     }
-    if (action === 'remove-avatar') return this.save({avatar: null}, epoch);
+    if (action === 'remove-avatar') return this.save({avatar: null, avatarChoiceVersion: 1}, epoch);
     if (action === 'choose-avatar') {
       need(!this.picker, 'Выбор фотографии уже открыт.'); this.picker = true;
       try {
@@ -117,13 +158,25 @@ class MouseProfile {
           need(!thumbnail.isEmpty(), 'Не удалось прочитать фотографию.');
           const data = thumbnail.toPNG(); need(data.length <= MAX_AVATAR_BYTES, 'Фотография после обработки слишком большая.');
           const avatar = PNG_PREFIX + data.toString('base64'); avatarBytes(avatar);
-          return this.save({avatar}, epoch);
+          return this.save({avatar, avatarChoiceVersion: 1}, epoch);
         });
         this.activeAvatarIO.add(io);
         try { return await io; } finally { this.activeAvatarIO.delete(io); }
       } finally { this.picker = false; }
     }
     throw new Error('Unsupported profile action');
+  }
+  // Native account responses are verified again before presentation bytes are
+  // committed. A denied reward, stale account response or privacy transition
+  // never replaces the user's current avatar.
+  async acceptPresentation(value, {epoch = this.epoch, chosen = false} = {}) {
+    this.check(epoch); await this.ready;
+    need(this.serverPublicKey && this.getIdentity && Number.isSafeInteger(value?.accountId) && value.accountId > 0, 'Недействительный профиль Mouse ID.');
+    const device = await this.getIdentity(); this.check(epoch);
+    const verified = require('./mouse-account-proof.cjs').verifyAccountCertificate({certificate: value.certificate, serverPublicKey: this.serverPublicKey, deviceId: device.identity.deviceId});
+    const name = profileName(value.name), avatar = value.avatar ?? null;
+    need(verified.ok && verified.accountId === value.accountId && verified.claims.name === name && verified.claims.avatarHash === avatarHash(avatar), 'Подпись не соответствует профилю Mouse ID.');
+    return this.save({name, avatar, certificate: value.certificate, ...(chosen ? {avatarChoiceVersion: 1} : {})}, epoch);
   }
   // Reserved for a trusted account transport. This is deliberately not an IPC action.
   async acceptCertificate(certificate) {

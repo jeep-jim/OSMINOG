@@ -70,11 +70,25 @@ import black.mouse.home.model.SavedSite
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY, ACCOUNT, PASSWORDS, SYNC, DOWNLOADS, SITE, CUSTOMIZE, APPS }
+enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY, ACCOUNT, AVATARS, PASSWORDS, SYNC, DOWNLOADS, SITE, CUSTOMIZE, APPS }
 
 @Composable fun HomeScreen(activity: MainActivity) {
     val state = activity.home; val controller = activity.controller
     var panel by remember { mutableStateOf(HomePanel.NONE) }
+    var firstAvatarChoice by remember(state.profileKey) { mutableStateOf(false) }
+    var avatarSaving by remember(state.profileKey) { mutableStateOf(false) }
+    fun closePanel() {
+        if (panel == HomePanel.AVATARS && avatarSaving) return
+        if (panel == HomePanel.AVATARS && firstAvatarChoice && canEditAvatar(activity)) {
+            try { finishAvatarIntroduction(activity) }
+            catch (error: Exception) { activity.notify(black.mouse.home.identity.HomeAccountRepository.userMessage(error)); return }
+        }
+        firstAvatarChoice = false; panel = HomePanel.NONE
+    }
+    LaunchedEffect(state.profileKey, state.privateMode, activity.startupLocked) {
+        if (panel == HomePanel.AVATARS) { firstAvatarChoice = false; panel = HomePanel.NONE }
+    }
+    AvatarOnboardingOffer(activity, panel) { firstAvatarChoice = true; panel = HomePanel.AVATARS }
     LaunchedEffect(activity.openUpdatesRequested, activity.accountReady, activity.startupLocked, state.welcomeComplete) {
         if (activity.openUpdatesRequested && activity.accountReady && !activity.startupLocked && state.welcomeComplete)
             panel = HomePanel.SETTINGS
@@ -99,7 +113,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     BackHandler(panel != HomePanel.NONE || (activity.accountReady && !activity.startupLocked &&
         (controller.fullScreen || controller.currentStatus.back || state.privateMode || (controller.overviewVisible && state.current?.url != HomeUrls.START)))) {
         when {
-            panel != HomePanel.NONE -> panel = HomePanel.NONE
+            panel != HomePanel.NONE -> closePanel()
             controller.overviewVisible && state.current?.url != HomeUrls.START -> controller.showCurrentPage()
             controller.fullScreen || controller.currentStatus.back -> controller.back()
             state.privateMode -> controller.closePrivate()
@@ -123,9 +137,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
             }
             if (state.welcomeComplete && activity.accountReady && panel != HomePanel.NONE && (!activity.startupLocked || panel == HomePanel.ACCOUNT)) {
                 val chosen = panel
-                ModalBottomSheet(onDismissRequest = { panel = HomePanel.NONE },
+                ModalBottomSheet(onDismissRequest = { closePanel() },
                     modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("home_sheet_surface"),
-                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+                        confirmValueChange = { it != SheetValue.Hidden || panel != HomePanel.AVATARS || !avatarSaving }),
                     sheetMaxWidth = Dp.Unspecified,
                     shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
                     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = .89f),
@@ -146,7 +161,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                     Column(Modifier.fillMaxWidth().semantics { testTagsAsResourceId = true }.heightIn(max = LocalConfiguration.current.screenHeightDp.dp * .84f).testTag("home_sheet").padding(horizontal = 16.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(panelTitle(chosen, state), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            IconButton(onClick = { panel = HomePanel.NONE }, Modifier.testTag("panel_close")) { Icon(Icons.Outlined.Close, state.text("Закрыть", "Close")) }
+                            IconButton(onClick = { closePanel() }, Modifier.testTag("panel_close"), enabled = panel != HomePanel.AVATARS || !avatarSaving) { Icon(Icons.Outlined.Close, state.text("Закрыть", "Close")) }
                         }
                         when (chosen) {
                             HomePanel.ROOMS -> RoomsPanel(activity) { panel = it }
@@ -156,6 +171,9 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                             HomePanel.BOOKMARKS -> SitesPanel(activity, state.bookmarks.toList(), true) { panel = HomePanel.NONE }
                             HomePanel.HISTORY -> SitesPanel(activity, state.history.toList(), false) { panel = HomePanel.NONE }
                             HomePanel.ACCOUNT -> AccountPanel(activity) { panel = it }
+                            HomePanel.AVATARS -> key(state.profileKey) { AvatarPickerPanel(activity, firstAvatarChoice,
+                                done = { val wasFirst = firstAvatarChoice; firstAvatarChoice = false; panel = if (wasFirst) HomePanel.NONE else HomePanel.ACCOUNT },
+                                dismiss = { closePanel() }, saving = { avatarSaving = it }) }
                             HomePanel.PASSWORDS -> PasswordsPanel(activity)
                             HomePanel.SYNC -> SyncPanel(activity)
                             HomePanel.DOWNLOADS -> DownloadsPanel(activity)
@@ -305,6 +323,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
     HomePanel.BOOKMARKS -> s.text("Избранное", "Bookmarks")
     HomePanel.HISTORY -> s.text("История", "History")
     HomePanel.ACCOUNT -> "Mouse ID"
+    HomePanel.AVATARS -> s.text("Твой Маус", "Your Mouse")
     HomePanel.PASSWORDS -> s.text("Пароли и логины", "Passwords and logins")
     HomePanel.SYNC -> s.text("Синхронизация", "Sync")
     HomePanel.DOWNLOADS -> s.text("Загрузки", "Downloads")

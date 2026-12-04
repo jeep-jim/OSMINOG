@@ -41,7 +41,10 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    sourceSets { main.java.srcDir '../../tv-link/src/main/java' }
+    sourceSets {
+        main.java.srcDir '../../tv-link/src/main/java'
+        main.assets.srcDir layout.buildDirectory.dir('generated/mouseAvatarAssets')
+    }
     // Built-in Kotlin inherits Java's targetCompatibility; no kotlin-android plugin.
     buildFeatures { compose true; buildConfig true }
     packaging {
@@ -51,6 +54,13 @@ android {
     }
     testOptions { unitTests.returnDefaultValues = true }
 }
+
+// The server, desktop and phone consume identical catalog PNG bytes and hashes.
+def prepareMouseAvatarAssets = tasks.register('prepareMouseAvatarAssets', Sync) {
+    from('../../../shared/mouse-avatars') { into 'mouse-avatars' }
+    into layout.buildDirectory.dir('generated/mouseAvatarAssets')
+}
+tasks.named('preBuild').configure { dependsOn prepareMouseAvatarAssets }
 
 dependencies {
     // September stable UI 1.12.1 targets API 37.0; November UI 1.13 needs 37.1.

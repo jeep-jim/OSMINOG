@@ -1,5 +1,5 @@
 'use strict';
-globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status})=>{
+globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearance,changeLayout,applySide,save,zoom,onSidebar,status,show})=>{
  const d=document.querySelector('#settings-dialog'),body=d.querySelector('.dialog-content');
  const shapes={
   overview:'<rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect>',
@@ -63,7 +63,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
    <section id="settings-account-panel" hidden></section>
    <div id="settings-profile-editor" class="settings-profile-editor" data-account-profile-editor hidden>
     <label id="settings-profile-name-label" for="settings-profile-name-input">Имя</label><input id="settings-profile-name-input" type="text" maxlength="80" autocomplete="nickname" placeholder="Твоё имя">
-    <div class="settings-profile-avatar-actions"><button id="settings-profile-avatar-choose" type="button">Выбрать фото</button><button id="settings-profile-avatar-remove" type="button" hidden>Убрать фото</button></div>
+    <div class="settings-profile-avatar-actions"><button id="settings-profile-mouse-choose" type="button">Выбрать Мауса</button><button id="settings-profile-avatar-choose" type="button">Выбрать фото</button><button id="settings-profile-avatar-remove" type="button" hidden>Убрать фото</button></div>
     <p id="settings-profile-local-note">Имя и фото сохраняются на этом устройстве.</p>
     <div class="settings-profile-editor-actions"><button id="settings-profile-save" type="button">Сохранить</button><button id="settings-profile-cancel" type="button">Отмена</button></div>
    </div>
@@ -145,7 +145,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  </div>`;
  document.querySelector('#workspace').append(d);
  const $=s=>d.querySelector(s);let opened=false,serial=0,queryTimer,credentialOffset=0,adBlockSerial=0,selectedPage='overview',lastAdBlockState;
- let profileState=null,profileSerial=0,profileBusy=false,profileEditing=false,profilePrivate=!!m.privateMode;
+ let profileState=null,profileSerial=0,profileBusy=false,profileEditing=false,profilePrivate=!!m.privateMode,avatarPrompted=false;
  $('[data-setting="blockAds"]').setAttribute('aria-describedby','settings-adblock-state');
  const surfaceSettingsUI=MouseChromeSurfaceSettings.create({dialog:d,model:m,setAppearance,setTheme});
  const toneControls=MouseToneControls.create({container:$('.mouse-tone-controls'),prefix:'settings',model:m,setAppearance});
@@ -153,14 +153,15 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  const adBlockSubscriptionsUI=globalThis.createMouseAdBlockSubscriptions?.({N,model:m,container:$('[data-settings-section=adblock-subscriptions]'),status});
  const message=(value,error=false)=>{const node=$('#settings-message');node.hidden=!value;node.textContent=value;node.dataset.error=String(error);};
  const run=fn=>Promise.resolve().then(fn).catch(e=>{message(e.message,true);status(e.message);});
- const accountUI=typeof N.account==='function'?globalThis.createMouseAccountUI?.({N,model:m,container:$('#settings-account-panel'),status,onProfile:options=>{if(options?.edit){profileEditing=true;renderProfile();$('#settings-profile-name-input').focus({preventScroll:true});}else void refreshProfile();}}):null;
+ const accountUI=typeof N.account==='function'?globalThis.createMouseAccountUI?.({N,model:m,container:$('#settings-account-panel'),status,onProfile:options=>{if(options?.avatar)return openAvatar();if(options?.edit){profileEditing=true;renderProfile();$('#settings-profile-name-input').focus({preventScroll:true});}else void refreshProfile();}}):null;
+ const avatarPicker=globalThis.createMouseAvatarPicker?.({N,model:m,show,status,onChange:value=>{if(m.privateMode)return;profileState=profileValue(value);renderProfile();}});
  if(accountUI)$('#mouse-account-profile-slot').append($('#settings-profile-editor'));
  const profileText=(ru,en)=>m.locale==='en'?en:ru;
  function profileValue(value){
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
   const name=typeof value.name==='string'?value.name.trim().slice(0,80):'';
   const avatar=typeof value.avatar==='string'&&value.avatar.length<=2*1024*1024&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(value.avatar)?value.avatar:null;
-  return{name,avatar,mouseId:value.verified===true&&Number.isSafeInteger(value.mouseId)&&value.mouseId>0?value.mouseId:null,verified:value.verified===true,flashAvailable:value.flashAvailable===true};
+  return{name,avatar,avatarPresetId:typeof value.avatarPresetId==='string'?value.avatarPresetId:null,avatarChoicePending:value.avatarChoicePending===true,mouseId:value.verified===true&&Number.isSafeInteger(value.mouseId)&&value.mouseId>0?value.mouseId:null,verified:value.verified===true,flashAvailable:value.flashAvailable===true};
  }
  function renderProfile(){
   const available=typeof N.profile==='function',privateMode=!!m.privateMode,state=privateMode?null:profileState;
@@ -179,7 +180,8 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   $('#settings-profile-editor').hidden=!opened||!profileEditing||privateMode||!state;
   $('#mouse-account-edit-profile')?.setAttribute('aria-expanded',String(profileEditing&&!privateMode));
   if(!profileEditing)$('#settings-profile-name-input').value=state?.name||'';
-  for(const id of ['settings-profile-name-input','settings-profile-avatar-choose','settings-profile-avatar-remove','settings-profile-save','settings-profile-cancel'])$('#'+id).disabled=profileBusy||privateMode||!state;
+  for(const id of ['settings-profile-name-input','settings-profile-mouse-choose','settings-profile-avatar-choose','settings-profile-avatar-remove','settings-profile-save','settings-profile-cancel'])$('#'+id).disabled=profileBusy||privateMode||!state;
+  $('#settings-profile-mouse-choose').hidden=!avatarPicker;$('#settings-profile-mouse-choose').textContent=profileText('Выбрать Мауса','Choose a Mouse');
   $('#settings-profile-avatar-remove').hidden=!avatar;
   $('#settings-profile-name-label').textContent=profileText('Имя','Name');$('#settings-profile-name-input').setAttribute('placeholder',profileText('Твоё имя','Your name'));
   $('#settings-profile-avatar-choose').textContent=profileText('Выбрать фото','Choose photo');$('#settings-profile-avatar-remove').textContent=profileText('Убрать фото','Remove photo');
@@ -191,7 +193,18 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  }
  function syncProfile(){
   if(profilePrivate!==!!m.privateMode){profilePrivate=!!m.privateMode;profileSerial++;profileBusy=false;profileEditing=false;profileState=null;if(opened&&!profilePrivate)queueMicrotask(()=>void refreshProfile());}
-  renderProfile();
+  avatarPicker?.sync();renderProfile();
+ }
+ async function openAvatar(){
+  if(!opened||m.privateMode||profileBusy||!avatarPicker)return false;
+  if(!profileState)await refreshProfile();if(!profileState||m.privateMode)return false;
+  return avatarPicker.open({profile:profileState});
+ }
+ async function promptAvatar(){
+  if(avatarPrompted||m.privateMode||!m.ready||!avatarPicker)return false;
+  avatarPrompted=true;const ticket=profileSerial;
+  try{const value=profileValue(await N.profile('state'));if(ticket!==profileSerial||m.privateMode||!value?.avatarChoicePending||value.avatar)return false;profileState=value;renderProfile();return await avatarPicker.open({profile:value,firstRun:true});}
+  catch{return false;}
  }
  async function refreshProfile(){
   if(!opened||m.privateMode||typeof N.profile!=='function'){renderProfile();return;}
@@ -284,7 +297,7 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
   selectedPage='account';$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;
   await accountUI.open({mode});return opened&&!m.privateMode;
  }
- function close(){opened=false;serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
+ function close(){opened=false;serial++;profileSerial++;profileBusy=false;if(m.privateMode)profileEditing=false;avatarPicker?.close();accountUI?.close();renderProfile();clearTimeout(queryTimer);if(d.open)d.close();onSidebar(false);document.querySelector('#settings-button')?.setAttribute('aria-expanded','false');document.querySelector('#settings-button')?.focus({preventScroll:true});}
  d.querySelector('[data-close-dialog]').onclick=close;d.addEventListener('close',()=>{if(opened)close();});
  d.addEventListener('click',e=>{const page=e.target.closest('[data-settings-page]');if(page){selectPage(page.dataset.settingsPage);if(page.dataset.settingsTarget)$('[data-settings-section='+page.dataset.settingsTarget+']')?.scrollIntoView({block:'start',behavior:'instant'});return;}const a=e.target.closest('[data-settings-action]');if(a)void run(async()=>{if(['port','privacy','desktops','new-desktop','history','bookmarks','downloads','captures','start-settings','screenshot','website','fullscreen'].includes(a.dataset.settingsAction))close();return action(a.dataset.settingsAction);});});
  for(const button of d.querySelectorAll('[data-settings-theme]'))button.onclick=()=>{setTheme(button.dataset.settingsTheme);sync();};$('#settings-language').onchange=e=>{setLocale(e.target.value);sync();};
@@ -298,10 +311,10 @@ globalThis.createMouseSettings=({N,model:m,action,setTheme,setLocale,setAppearan
  for(const b of d.querySelectorAll('[data-settings-update]'))b.onclick=()=>run(async()=>updateState(await N.update(b.dataset.settingsUpdate)));
  $('#settings-profile-open').onclick=()=>{if(m.privateMode||profileBusy||!profileState&&!accountUI)return;if(accountUI){selectedPage='account';$('#settings-search').value='';filter();$('.settings-main').scrollTop=0;renderProfile();return;}profileEditing=!profileEditing;renderProfile();if(profileEditing)$('#settings-profile-name-input').focus({preventScroll:true});};
  $('#settings-profile-save').onclick=()=>editProfile('set',{name:$('#settings-profile-name-input').value});$('#settings-profile-cancel').onclick=()=>closeProfileEditor(true);
- $('#settings-profile-avatar-choose').onclick=()=>editProfile('choose-avatar');$('#settings-profile-avatar-remove').onclick=()=>editProfile('remove-avatar');
+ $('#settings-profile-mouse-choose').onclick=()=>openAvatar();$('#settings-profile-avatar-choose').onclick=()=>editProfile('choose-avatar');$('#settings-profile-avatar-remove').onclick=()=>editProfile('remove-avatar');
  $('#settings-profile-photo').onerror=()=>{$('#settings-profile-photo').hidden=true;$('#settings-profile-initials').hidden=false;};
  $('#settings-profile-editor').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!profileBusy)closeProfileEditor(true);}else if(e.key==='Enter'&&e.target===$('#settings-profile-name-input')){e.preventDefault();void editProfile('set',{name:e.target.value});}};
  $('#settings-profile-flash').onclick=()=>run(async()=>{if(m.privateMode||!profileState?.flashAvailable)return;if(typeof N.flashPanel==='function'){close();return action('flash');}if(typeof N.openFlash==='function'){await N.openFlash();close();}});
  N.onZoom(zoomState);N.onUpdate(updateState);N.onSettings?.(sync);N.onAdBlockState?.(s=>{adBlockSerial++;adBlockState(s);});N.onLibrary(()=>{if(opened)void run(archiveState);});
- return{open,close,openAccount,selectPage,sync,isOpen:()=>opened,filter,account:accountUI};
+ return{open,close,openAccount,promptAvatar,selectPage,sync,isOpen:()=>opened,filter,account:accountUI,avatarPicker};
 };

@@ -190,6 +190,8 @@ static bool nativeInputProbeAllowed(){
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-read"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-631-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-633-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-634-smoke"]||
@@ -214,7 +216,10 @@ static bool nativeInputProbeAllowed(){
 }
 static bool nativePresentationProbeAllowed(){
  const char* ci=std::getenv("CI"),*profile=std::getenv("MOUSE_TEST_PROFILE");
- return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"];
+ return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
+  ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]);
 }
 static void presentationViews(napi_env e,NSView* view,napi_value list,uint32_t& count,int depth,int parent){
  if(!view||depth>6||count>=64)return;

@@ -1,8 +1,9 @@
 name: Mouse59 Mac Home Port and native update candidate
 'on':
   push:
-    branches: [mouse/tv59-remote-desktop-off]
+    branches: [mouse/tv59-remote-desktop-off, mouse/home-avatar-collection]
     paths:
+    - shared/mouse-avatars/**
     - desktop/**
     - tools/**
     - infra/mouse-services/**
@@ -54,6 +55,7 @@ jobs:
         node --check desktop/mouse-main.cjs
         node --check desktop/mouse-preload.cjs
         node --check desktop/mouse/browser.js
+        node --test desktop/mouse-avatar-native.test.cjs desktop/mouse-profile.test.cjs desktop/mouse-settings-ui.test.cjs desktop/mouse-659-avatar-smoke.test.cjs services/mouse-identity/test/avatar-presets.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/avatar-contracts.log" 2>&1
     - name: Verify scoped Mac material fixture and exact restoration
       run: python3 -B -m unittest discover -s tools -p 'test_mouse659_macos_material.py' -v > "$RUNNER_TEMP/mouse59-tv-contracts/material-fixture-contracts.log" 2>&1
     - name: Verify quick panel composition and stateful window controls
@@ -85,6 +87,7 @@ jobs:
           test "$(cat "$MOUSE59_USERNS_POLICY")" = 1
         fi
         PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-settings-overlay-ui-check.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/ui-shell.log" 2>&1
+        MOUSE_AVATAR_UI_OUTPUT="$RUNNER_TEMP/mouse59-tv-contracts/avatars" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-avatar-ui-check.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/avatar-renderer.log" 2>&1
         MOUSE_ROOM_RASTER=1 MOUSE_ROOM_RASTER_OUTPUT="$RUNNER_TEMP/mouse59-tv-contracts/room-raster" PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node --test desktop/mouse-room-surface.test.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/room-raster.log" 2>&1
     - uses: actions/upload-artifact@v4
       if: always()
@@ -147,6 +150,13 @@ jobs:
         MOUSE_FLASH_SMOKE_ROOT: ${{ runner.temp }}/mouse59-file-rtc-profile
         MOUSE_FLASH_EVIDENCE: ${{ github.workspace }}/desktop/mouse59-proof/mouse59-file-rtc
       run: node node_modules/electron/cli.js ../tools/mouse-flash-rtc-smoke.cjs > mouse59-proof/mouse59-file-rtc.log 2>&1
+    - name: Verify first avatar choice and saved collection in the installed Mac app
+      run: >-
+        python3 ../tools/mouse659-avatar-native.py
+        --package "$PWD/dist-mouse/Mouse-Browser-6.0.59-mac-arm64.dmg"
+        --output "$PWD/mouse59-proof/mouse59-avatars"
+        --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
+        --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
     - name: Install exact DMG and verify Home Port, native UI and profile restart
       run: >-
         python3 ../tools/mouse659-macos-native.py

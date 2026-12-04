@@ -153,6 +153,7 @@ import org.mozilla.geckoview.GeckoSession
     DisposableEffect(Unit) { activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); onDispose { password = ""; if (!s.privateMode) activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } }
     if (s.privateMode) { Text(s.text("Mouse ID доступен в обычном окне", "Mouse ID is available in a normal window")); return }
     Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
+        if (!activity.startupLocked) AvatarProfileSection(activity) { open(HomePanel.AVATARS) }
         if (account.phase == "authenticated" && !activity.startupLocked) {
             Text(account.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 10.dp))
             Text("Mouse ID ${account.accountId}", color = MaterialTheme.colorScheme.onSurfaceVariant)

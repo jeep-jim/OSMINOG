@@ -13,7 +13,7 @@ from unittest.mock import patch
 SPEC = importlib.util.spec_from_file_location('mouse659_macos_native', Path(__file__).with_name('mouse659-macos-native.py'))
 NATIVE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NATIVE)
-ENV = {'CI': 'true', 'GITHUB_REPOSITORY': 'jeep-jim/OSMINOG',
+ENV = {'CI': 'true', 'GITHUB_ACTIONS': 'true', 'RUNNER_ENVIRONMENT': 'github-hosted', 'GITHUB_REPOSITORY': 'jeep-jim/OSMINOG',
        'GITHUB_REF': 'refs/heads/mouse/tv59-remote-desktop-off', 'GITHUB_SHA': 'a' * 40,
        'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '1'}
 EXECUTION = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
@@ -75,7 +75,8 @@ class MaterialFixtureTest(unittest.TestCase):
 
     def test_prepares_before_app_and_restores_typed_true_or_false(self):
         for original in (True, False):
-            with self.subTest(original=original):
+            with self.subTest(original=original), patch.dict(os.environ, {
+                    'GITHUB_REF': 'refs/heads/mouse/home-avatar-collection' if original else ENV['GITHUB_REF']}):
                 self.preferences.values[NATIVE.MATERIAL_KEY] = original
                 with NATIVE.material_fixture(self.output):
                     self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], False)
@@ -139,7 +140,9 @@ class MaterialFixtureTest(unittest.TestCase):
                 self.fail('Non-Boolean baseline must be refused')
         self.assertEqual(self.preferences.writes, 0)
         self.preferences.calls.clear()
-        for field, value in [('CI', 'false'), ('GITHUB_REPOSITORY', 'someone/else'), ('GITHUB_REF', 'refs/heads/diagnostic')]:
+        for field, value in [('CI', 'false'), ('GITHUB_ACTIONS', 'false'), ('RUNNER_ENVIRONMENT', 'self-hosted'),
+                             ('GITHUB_ACTIONS', ''), ('RUNNER_ENVIRONMENT', ''),
+                             ('GITHUB_REPOSITORY', 'someone/else'), ('GITHUB_REF', 'refs/heads/diagnostic')]:
             with self.subTest(field=field), patch.dict(os.environ, {field: value}):
                 with self.assertRaises(ValueError):
                     with NATIVE.material_fixture(self.output):

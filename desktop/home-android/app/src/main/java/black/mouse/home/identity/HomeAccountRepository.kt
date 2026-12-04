@@ -14,7 +14,7 @@ import java.text.Normalizer
 
 data class AccountState(val accountId: Long? = null, val name: String = "", val phase: String = "guest", val error: String = "", val recoveryCode: String? = null, val busy: Boolean = false,
     /** Historical, signature/device-verified recovery binding. Never authorizes opening protected sessions while locked. */
-    val localProfileKey: String? = null)
+    val localProfileKey: String? = null, val avatar: String? = null)
 data class AccountResult(val accountId: Long, val name: String, val recoveryCode: String? = null)
 class AccountException(val code: String, override val message: String, val status: Int = 0, val response: JSONObject? = null) : Exception(message)
 
@@ -73,7 +73,7 @@ class HomeAccountRepository(context: Context) {
             val id = c.getLong("accountId")
             synchronized(generationFence) { mutable.value = AccountState(id, c.getString("name"), if (valid && !logoutPending) "authenticated" else "locked",
                 error = if (valid && !logoutPending) "" else "Сохранённый вход требует подтверждения Mouse ID. Локальные данные сохранены.",
-                recoveryCode = saved.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-$id") }
+                recoveryCode = saved.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-$id", avatar = verifiedAvatar(saved)) }
         } catch (_: Exception) {
             record = null; mutable.value = AccountState(phase = "locked", error = "Не удалось открыть сохранённый вход. Локальные данные сохранены.")
         }
@@ -115,7 +115,7 @@ class HomeAccountRepository(context: Context) {
                 commit(ticket) {
                     store.writeJson("session.json", value); store.delete("signed-out.json"); record = value
                     epoch++
-                    mutable.value = AccountState(c.getLong("accountId"), c.getString("name"), "authenticated", recoveryCode = value.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-${c.getLong("accountId")}")
+                    mutable.value = AccountState(c.getLong("accountId"), c.getString("name"), "authenticated", recoveryCode = value.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-${c.getLong("accountId")}", avatar = verifiedAvatar(value))
                 }
                 AccountResult(c.getLong("accountId"), c.getString("name"), mutable.value.recoveryCode)
             } catch (error: Exception) {
@@ -144,7 +144,7 @@ class HomeAccountRepository(context: Context) {
             if (old.has("pendingRecoveryCode")) next.put("pendingRecoveryCode", old.getString("pendingRecoveryCode"))
             commit(ticket) {
                 store.writeJson("session.json", next); record = next
-                mutable.value = AccountState(id, c.getString("name"), "authenticated", recoveryCode = next.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-$id")
+                mutable.value = AccountState(id, c.getString("name"), "authenticated", recoveryCode = next.optString("pendingRecoveryCode").ifBlank { null }, localProfileKey = "account-$id", avatar = verifiedAvatar(next))
             }
         } catch (error: Exception) {
             updateCurrent(ticket) {
@@ -154,18 +154,51 @@ class HomeAccountRepository(context: Context) {
         }
     }
     suspend fun request(method: String, path: String, body: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
+        mutex.withLock { requestLocked(method, path, body) }
+    }
+    private fun requestLocked(method: String, path: String, body: JSONObject? = null): JSONObject {
+        restoreLocal(); allowed(); val ticket = epoch
+        var current = record ?: throw AccountException("AUTH_REQUIRED", "Войдите в Mouse ID")
+        if (current.optBoolean("rejected", false)) throw AccountException("AUTH_REQUIRED", "Войдите в Mouse ID ещё раз")
+        if (current.getLong("accessExpiresAt") <= System.currentTimeMillis() + 30000 || certificate() == null) { refreshLocked(); current = requireNotNull(record) }
+        allowed(ticket)
+        try { return raw(method, path, body, current.getString("accessToken")).also { allowed(ticket) } }
+        catch (error: AccountException) {
+            updateCurrent(ticket) { if (error.status == 401) { current.put("rejected", true); store.writeJson("session.json", current); mutable.value = mutable.value.copy(phase = "locked", error = userMessage(error)) } }
+            throw error
+        }
+    }
+    /** The server decides eligibility. No local profile mutation precedes its signed response. */
+    suspend fun selectAvatarPreset(avatar: HomeAvatar): AccountState = withContext(Dispatchers.IO) {
         mutex.withLock {
             restoreLocal(); allowed(); val ticket = epoch
-            var current = record ?: throw AccountException("AUTH_REQUIRED", "Войдите в Mouse ID")
-            if (current.optBoolean("rejected", false)) throw AccountException("AUTH_REQUIRED", "Войдите в Mouse ID ещё раз")
-            if (current.getLong("accessExpiresAt") <= System.currentTimeMillis() + 30000 || certificate() == null) { refreshLocked(); current = requireNotNull(record) }
+            val expectedId = record?.getJSONObject("account")?.getLong("id") ?: throw AccountException("AUTH_REQUIRED", "Войдите в Mouse ID")
+            require(avatar.presetId.matches(Regex("mouse-[mf][0-9]{2}-[a-z]+")) && avatar.sha256.matches(Regex("[a-f0-9]{64}")))
+            val result = requestLocked("PUT", "/profile/avatar-preset", JSONObject().put("presetId", avatar.presetId))
             allowed(ticket)
-            try { raw(method, path, body, current.getString("accessToken")).also { allowed(ticket) } }
-            catch (error: AccountException) {
-                updateCurrent(ticket) { if (error.status == 401) { current.put("rejected", true); store.writeJson("session.json", current); mutable.value = mutable.value.copy(phase = "locked", error = userMessage(error)) } }
-                throw error
-            }
+            val claims = AccountProof.verifyOwn(result, identity)
+            require(claims.getLong("accountId") == expectedId && claims.getString("avatarHash") == avatar.sha256) { "Не удалось подтвердить выбранного Мауса" }
+            acceptPresentation(result, claims, ticket, expectedId)
         }
+    }
+    /** Pull signed presentation when opening a profile; workspace forms and sync payload are untouched. */
+    suspend fun refreshProfile(): AccountState = withContext(Dispatchers.IO) { mutex.withLock {
+        restoreLocal(); allowed(); val ticket = epoch
+        val expectedId = record?.getJSONObject("account")?.getLong("id") ?: throw AccountException("AUTH_REQUIRED", "Войдите в Mouse ID")
+        val result = requestLocked("GET", "/me")
+        allowed(ticket)
+        val claims = AccountProof.verifyOwn(result, identity)
+        require(claims.getLong("accountId") == expectedId)
+        acceptPresentation(result, claims, ticket, expectedId)
+    } }
+    private fun acceptPresentation(result: JSONObject, claims: JSONObject, ticket: Long, expectedId: Long): AccountState {
+        val next = JSONObject(requireNotNull(record).toString()).put("account", result.getJSONObject("account")).put("certificate", result.getJSONObject("certificate"))
+        commit(ticket) {
+            require(mutable.value.accountId == expectedId)
+            store.writeJson("session.json", next); record = next
+            mutable.value = mutable.value.copy(name = claims.getString("name"), avatar = verifiedAvatar(next), error = "")
+        }
+        return mutable.value
     }
     suspend fun acknowledgeRecovery() = withContext(Dispatchers.IO) {
         mutex.withLock { restoreLocal(); allowed(); record?.let { it.remove("pendingRecoveryCode"); store.writeJson("session.json", it); store.delete("registration.json") }; mutable.value = mutable.value.copy(recoveryCode = null) }
@@ -203,6 +236,7 @@ class HomeAccountRepository(context: Context) {
         } finally { bytes?.fill(0); connection.disconnect() }
     }
     companion object {
+        private fun verifiedAvatar(value: JSONObject): String? = value.getJSONObject("account").let { if (it.isNull("avatar")) null else it.getString("avatar") }
         fun userMessage(error: Throwable): String = if (error is AccountException) error.message else when (error) {
             is java.io.IOException -> "Не удалось соединиться с Mouse ID. Локальные данные сохранены."
             is IllegalArgumentException -> error.message?.takeIf { it.any { c -> c in 'А'..'я' } } ?: "Не удалось проверить данные Mouse ID"
@@ -213,6 +247,9 @@ class HomeAccountRepository(context: Context) {
             "PASSWORD_WEAK", "PASSWORD_POLICY", "PASSWORD_TOO_COMMON", "INVALID_PASSWORD" -> "Выберите личную фразу от 15 до 128 символов"
             "RATE_LIMITED", "AUTH_BUSY", "SERVICE_BUSY" -> "Слишком много попыток. Подождите и повторите вход."
             "DEVICE_LIMIT" -> "Достигнут лимит устройств Mouse ID"
+            "AVATAR_PRESET_INVALID" -> "Этот Маус недоступен в текущей коллекции."
+            "AVATAR_LOCKED" -> "Для этого Мауса войди в один Mouse ID на двух устройствах."
+            "AVATAR_CATALOG_UNAVAILABLE" -> "Коллекция Mouse ID сейчас недоступна. Твой прежний выбор сохранён."
             "ID_REQUESTS_CODE_ONLY" -> "ID_REQUESTS_CODE_ONLY: после двух отказов подключение по ID временно недоступно. Используйте код приглашения."
             else -> "Сервис Mouse ID не выполнил запрос. Повторите позднее."
         }

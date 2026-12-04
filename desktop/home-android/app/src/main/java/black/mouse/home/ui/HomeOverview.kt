@@ -81,7 +81,7 @@ import kotlinx.coroutines.isActive
         verticalAlignment = Alignment.CenterVertically) {
         HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu",
             onClick = { open(HomePanel.MENU) }, onLongClick = if (s.privateMode) null else ({ open(HomePanel.ACCOUNT) })) {
-            Image(painterResource(R.drawable.mouse_head), null, Modifier.size(30.dp, 27.dp), colorFilter = ColorFilter.tint(ink))
+            ProfileAvatar(activity, Modifier.size(30.dp))
         }
         HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode,
             onClick = { activity.openFlash() }) {

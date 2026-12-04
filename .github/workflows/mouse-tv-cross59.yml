@@ -1,8 +1,9 @@
 name: Mouse59 and TV1.0.1 — two installed apps and phone screen off
 on:
   push:
-    branches: [mouse/tv59-remote-desktop-off]
+    branches: [mouse/tv59-remote-desktop-off, mouse/home-avatar-collection]
     paths:
+      - shared/mouse-avatars/**
       - desktop/**
       - tools/**
       - infra/mouse-services/**

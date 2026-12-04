@@ -13,6 +13,12 @@ Package these paths with their relative layout intact:
 - `desktop/mouse-flash-identity.cjs`
 - `desktop/mouse-sync-schema.cjs`
 - `desktop/mouse/layout.js` and `desktop/mouse/appearance.js`
+- `shared/mouse-avatars/manifest.json` and `shared/mouse-avatars/png/*.png`
+
+The avatar catalog is a read-only application bundle, separate from account
+storage. Preserve its relative location; the service does not create or chmod
+its files. `GET /v1/accounts/info` reports `avatarPresets: 1` only after the
+catalog and all canonical PNG hashes validate, otherwise `avatarPresets: 0`.
 
 Set `MOUSE_ID_DATA_DIR` to an absolute, canonical, dedicated directory outside
 the checkout. First run `node services/mouse-identity/main.cjs --init` as
@@ -86,6 +92,8 @@ completion consumes its five-minute challenge, including unsuccessful attempts.
 | `POST /refresh` | `{challengeId,signature,refreshToken}`; challenge action is `refresh` |
 | `GET /me` | Current account and refreshed certificate |
 | `PUT /profile` | `{name,avatar}` → account and refreshed certificate |
+| `GET /avatars` | Current account's unlocked preset IDs and achievement progress |
+| `PUT /profile/avatar-preset` | `{presetId}` → account and refreshed certificate |
 | `GET /devices` | Current account's active devices |
 | `DELETE /devices/:deviceId` | Revokes that device's sessions and mailbox presence |
 | `POST /password` | `{password,newPassword}` → replacement session; revokes other sessions |
@@ -96,6 +104,45 @@ Session response: `{account:{id,name,avatar},certificate,accessToken,
 refreshToken,accessExpiresAt,refreshExpiresAt,recoveryCode?}`. Avatars are native
 PNG thumbnails up to 256×256 and 512 KiB. Their actual bytes' SHA-256 is signed;
 non-image metadata, invalid CRCs and trailing payload are rejected.
+
+### Avatar collection and earned presets
+
+`GET /avatars` requires the ordinary native bearer session and returns:
+
+```json
+{"schemaVersion":1,"collection":"mouse-home-avatars-v1","unlockedPresetIds":["mouse-m01-erik"],"achievements":[{"id":"two-devices","unlocked":false,"progress":1,"target":2}]}
+```
+
+The example abbreviates the ID list. A new account receives all 28 common
+presets. `mouse-m10-lev` and `mouse-f08-taya` are earned when two distinct,
+nonrevoked device identities have been authenticated to the same account. This
+checks registered cryptographic device keys, not physical-device attestation.
+Repeated login with one key, unsuccessful login and another account's devices
+do not count. `progress` is the current active-device count capped at two.
+
+The server commits the `two-devices` achievement in the successful device
+binding transaction. Once earned, it remains in SQLite after device revocation,
+logout, recovery and service restart. The additive `avatar_achievements` table
+also backfills existing accounts that currently have two nonrevoked devices;
+it does not guess historical eligibility from already revoked devices.
+
+The selection endpoint accepts only `{presetId}`. It resolves canonical bundled
+bytes, checks the authenticated account's earned grant, and returns the normal
+`{account:{id,name,avatar},certificate}` response. V2 certificate claims remain
+unchanged: clients identify an official selected preset by its signed avatar
+hash and their own canonical catalog. There is no client-controlled balance,
+currency, achievement, recipient account or unlock flag.
+
+Legacy PNG registration and profile updates use the same protected-hash check,
+so posting the canonical rare PNG does not bypass eligibility. Other photo
+uploads remain supported; visually similar or re-encoded images do not acquire
+official preset status. Existing saved photos are not removed or rewritten by
+this migration. Unknown IDs return `AVATAR_PRESET_INVALID` (400); an unearned
+rare preset returns `AVATAR_LOCKED` (403). A missing or invalid catalog returns
+`AVATAR_CATALOG_UNAVAILABLE` (503) for catalog/selection and new non-null image
+writes, preserving the previous profile. Existing account authentication and
+stored images remain available. No startup fallback silently disables the
+protected-hash check.
 
 A repeated registration with a fresh challenge, the same `registrationId`,
 device key, profile and password returns **the same account** and rotates its

@@ -12,6 +12,7 @@ import time
 import zipfile
 
 REPOSITORY = "jeep-jim/OSMINOG"
+SOURCE_BRANCHES = {"mouse/tv59-remote-desktop-off", "mouse/home-avatar-collection"}
 CONFIG = {
     "phone": {"workflow": ".github/workflows/mouse-android-home59.yml", "job": "Android Mouse source, filters, vault and APK", "artifact": "mouse-home59-test-apks", "metadata": "update-fixture.json"},
     "tv": {"workflow": ".github/workflows/mouse-tv-port59.yml", "job": "Mouse TV source, filters and APK", "artifact": "mouse-tv101-candidate", "metadata": "build.json"},
@@ -37,7 +38,7 @@ def exact_source_run(kind, source):
     while time.monotonic() < deadline:
         runs = api(f"actions/runs?head_sha={source}&event=push&per_page=100")["workflow_runs"]
         matches = [run for run in runs if run["head_sha"] == source and run["path"] == contract["workflow"]
-                   and run["head_branch"] == "mouse/tv59-remote-desktop-off" and run["event"] == "push"]
+                   and run["head_branch"] in SOURCE_BRANCHES and run["event"] == "push"]
         assert len(matches) <= 1, "Ambiguous source build; an explicit run identity is required"
         if matches:
             run = matches[0]
@@ -56,7 +57,7 @@ def validate_source_run(kind, run, source, *, allow_dispatch=False):
     contract = CONFIG[kind]
     assert run["head_sha"] == source and run["path"] == contract["workflow"]
     assert run["repository"]["full_name"] == REPOSITORY and run["head_repository"]["full_name"] == REPOSITORY
-    assert run["head_branch"] == "mouse/tv59-remote-desktop-off"
+    assert run["head_branch"] in SOURCE_BRANCHES
     assert run["event"] == "push" or (allow_dispatch and run["event"] == "workflow_dispatch"), "Unsupported source event"
 
 

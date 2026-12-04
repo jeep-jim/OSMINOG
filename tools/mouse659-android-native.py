@@ -270,6 +270,11 @@ def main():
                                                  'layout-instrumentation.txt', 3)
         receipt['referenceLayoutVerified'] = True
 
+    def avatar_tests():
+        receipt['avatarTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeAvatarNativeTest',
+                                                 'avatar-instrumentation.txt', 2)
+        receipt['avatarChoiceVerified'] = True
+
     def home_tests():
         receipt['instrumentedTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeNativeTest',
                                                        'instrumentation.txt', 6, minimum=True)
@@ -459,6 +464,7 @@ def main():
         (args.output / 'initial-launch.txt').write_text(launch.stdout)
         assert 'Status: ok' in launch.stdout, launch.stdout
         gate('welcome', welcome_tests)
+        gate('avatars', avatar_tests)
         gate('layout', layout_tests)
         if gate('home', home_tests):
             gate('process-restart', process_restart)

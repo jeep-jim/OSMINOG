@@ -3,7 +3,7 @@
 // CGEvent. They do not pre-create a completed marker or select a guest account.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs/promises'),{createHash}=require('node:crypto');
 const {pathToFileURL}=require('node:url');
-const FLAGS=new Set(['--mouse-659-tv-smoke','--mouse-659-tv-read','--mouse-659-parity-smoke','--mouse-659-parity-read','--mouse-659-flash-smoke','--mouse-645-account-smoke','--mouse-645-smoke','--mouse-645-read',
+const FLAGS=new Set(['--mouse-659-avatar-smoke','--mouse-659-avatar-read','--mouse-659-tv-smoke','--mouse-659-tv-read','--mouse-659-parity-smoke','--mouse-659-parity-read','--mouse-659-flash-smoke','--mouse-645-account-smoke','--mouse-645-smoke','--mouse-645-read',
  '--mouse-644-sync-smoke','--mouse-644-sync-read','--mouse-643-polish-smoke','--mouse-643-polish-read','--mouse-642-controls-smoke','--mouse-642-controls-read',
  '--mouse-641-workspace-smoke','--mouse-641-workspace-read','--mouse-639-adblock-smoke','--mouse-639-adblock-read','--mouse-638-feedback-smoke','--mouse-638-feedback-restore-read',
  '--mouse-637-features-smoke','--mouse-637-features-restore-read','--mouse-637-smoke','--mouse-636-retained-smoke','--mouse-636-smoke','--mouse-633-smoke','--mouse-631-smoke',

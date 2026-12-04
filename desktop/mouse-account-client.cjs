@@ -13,6 +13,7 @@ const MAX_RESPONSE=3*1024*1024;
 function failure(code,message,status){const error=Error(message);error.code=code;if(status)error.status=status;return error;}
 const messages={AUTH_FAILED:'Неверный Mouse ID, пароль или код восстановления.',AUTH_REQUIRED:'Войдите в Mouse ID.',SESSION_EXPIRED:'Войдите в Mouse ID ещё раз.',DEVICE_REVOKED:'Это устройство отключено от Mouse ID.',PASSWORD_WEAK:'Нужен пароль от 15 до 128 символов. Выберите менее распространённый пароль.',PASSWORD_POLICY:'Нужен пароль от 15 до 128 символов.',PASSWORD_TOO_COMMON:'Этот пароль слишком распространён. Выберите длинную личную фразу.',INVALID_PASSWORD:'Нужен пароль от 15 до 128 символов.',RECOVERY_FAILED:'Проверьте Mouse ID и код восстановления.',RATE_LIMITED:'Слишком много попыток. Подождите и повторите вход.',SERVICE_BUSY:'Сервис занят. Повторите через минуту.',AUTH_BUSY:'Сервис входа занят. Повторите через минуту.',ACCOUNT_CAPACITY:'Сервис Mouse ID временно достиг лимита хранения. Локальные данные сохранены.',DEVICE_LIMIT:'Достигнут лимит устройств. Отключите ненужное устройство в Mouse ID.',REGISTRATION_RETRY:'Регистрация уже обрабатывается. Повторите с теми же данными.',AVATAR_INVALID:'Не удалось принять фото. Выберите его заново в настройках.',AVATAR_MISMATCH:'Фото изменилось во время регистрации. Повторите попытку.',OWNER_UNAVAILABLE:'Mouse ID 1 уже активирован. Используйте вход.',OWNER_PROOF_REQUIRED:'Проверьте код активации владельца.'};
 Object.assign(messages,{ID_REQUESTS_CODE_ONLY:'После отказов подключение по Mouse ID временно приостановлено. Используйте код приглашения.',CONNECTION_REQUEST_EXPIRED:'Запрос подключения истёк. Создайте новый.',CONNECTION_REQUEST_CONFLICT:'По запросу подключения уже принято другое решение.'});
+Object.assign(messages,{AVATAR_PRESET_INVALID:'Такого Мауса нет в коллекции.',AVATAR_LOCKED:'Войдите в один Mouse ID на двух устройствах, чтобы открыть этого Мауса.',AVATAR_CATALOG_UNAVAILABLE:'Коллекция Маусов пока недоступна. Твой прежний аватар сохранён.'});
 function nativeJSON({origin,pathname,method,body,bearer,signal,allowLoopback=false,timeout=12000}){
  const url=new URL(pathname,origin),base=new URL(origin);
  if(url.origin!==base.origin||url.username||url.password||url.hash||url.search||!/^\/v1\/accounts\/[a-z0-9/-]+$/i.test(url.pathname)&&!/^\/v1\/accounts\/connections\/requests\/[A-Za-z0-9_-]{43}(?:\/(?:decision|cancel))?$/.test(url.pathname))throw failure('ACCOUNT_ORIGIN','Недопустимый адрес сервиса Mouse ID.');
@@ -90,16 +91,17 @@ class MouseAccountClient{
   return{identity,challengeId:challenge.challengeId,signature:identity.sign(hash).signature};
  }
  serializeStorage(callback){const pending=this.storageQueue.then(callback);this.storageQueue=pending.catch(()=>{});return pending;}
- async persist({clearSignoutIntent=false}={}){
+ async persist({clearSignoutIntent=false,guard=()=>{}}={}){
   if(!this.record||!this.tokens)throw failure('ACCOUNT_SESSION','Нет сессии Mouse ID.');
   const t=this.tokens,secret=JSON.stringify({accessToken:t.accessToken,refreshToken:t.refreshToken,accessExpiresAt:t.accessExpiresAt,refreshExpiresAt:t.refreshExpiresAt,
    ...(this.recoveryPending&&this.recoveryKey?{pendingRecoveryCode:this.recoveryKey,pendingRegistration:this.activationRegistration}:{})}),serial=this.logoutSerial,touch=this.touchIdEnabled;let saved={...this.record,v:1,storage:touch?'keychain':'os',recoveryPending:this.recoveryPending};delete saved.ciphertext;
   return this.serializeStorage(async()=>{
+   guard();
    if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
    if(touch)await this.keychain.put(saved.account.id,secret);
    else{const encrypted=await this.protect(secret);if(!Buffer.isBuffer(encrypted)||!encrypted.length)throw failure('ACCOUNT_STORAGE','Защищённое хранилище Mouse ID недоступно.');saved.ciphertext=encrypted.toString('base64');}
-   if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
-   await writePrivateJSON(this.filename,saved);
+   guard();if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
+   await writePrivateJSON(this.filename,saved,{guard});
    if(serial!==this.logoutSerial)throw failure('ACCOUNT_CANCELLED','Действие отменено.');
    // Only a new password/recovery/registration proof may remove a previous
    // sign-out intent, and only after its replacement protected session is durable.
@@ -251,6 +253,19 @@ class MouseAccountClient{
   }finally{this.busy=false;this.emit();}
  }
  async updateProfile(value){const serial=this.logoutSerial,id=this.record?.account?.id,response=await this.request('PUT','/profile',{name:profileName(value.name),avatar:value.avatar??null},{expectedAccountId:id});const claims=this.verifyOwn(response,await this.getIdentity());if(claims.accountId!==id||response.account.id!==id)throw failure('ACCOUNT_PROOF_INVALID','Сервер вернул другой Mouse ID.');if(serial!==this.logoutSerial||this.record?.account?.id!==id)throw failure('ACCOUNT_CANCELLED','Действие отменено.');this.record={...this.record,account:clone(response.account),certificate:clone(response.certificate)};await this.persist();this.emit();return this.state();}
+ async selectAvatarPreset(presetId,{expectedAvatarHash}={}){
+  if(typeof presetId!=='string'||!/^mouse-[mf]\d{2}-[a-z]+$/.test(presetId)||!/^[a-f0-9]{64}$/.test(expectedAvatarHash||''))throw failure('AVATAR_PRESET_INVALID',messages.AVATAR_PRESET_INVALID);
+  if(this.busy||this.loggingOut)throw failure('ACCOUNT_BUSY','Дождитесь предыдущего действия Mouse ID.');
+  const epoch=this.epoch,serial=this.logoutSerial,id=this.record?.account?.id;
+  if(!Number.isSafeInteger(id)||!this.snapshot())throw failure('AUTH_REQUIRED',messages.AUTH_REQUIRED,401);
+  const current=()=>{if(epoch!==this.epoch||serial!==this.logoutSerial||this.record?.account?.id!==id||!this.canUse())throw failure('ACCOUNT_CANCELLED','Действие отменено.');};current();
+  const response=await this.request('PUT','/profile/avatar-preset',{presetId},{expectedAccountId:id});current();
+  const identity=await this.getIdentity();current();const claims=this.verifyOwn(response,identity);
+  if(claims.accountId!==id||response.account.id!==id||claims.avatarHash!==expectedAvatarHash)throw failure('ACCOUNT_PROOF_INVALID','Сервис вернул другого Мауса или другой Mouse ID.');
+  const previous=this.record;this.record={...previous,account:clone(response.account),certificate:clone(response.certificate)};
+  try{await this.persist({guard:current});current();}catch(error){if(serial===this.logoutSerial&&this.record?.account?.id===id)this.record=previous;throw error;}
+  this.emit();return this.snapshot();
+ }
  async logout(){if(this.loggingOut)return this.loggingOut;this.loggingOut=this.performLogout().finally(()=>{this.loggingOut=null;});return this.loggingOut;}
  async performLogout(){
   await this.ready.catch(()=>{});

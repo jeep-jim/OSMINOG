@@ -14,7 +14,9 @@
 
 ## Состояние
 
-Ветка `mouse/tv59-remote-desktop-off`, сайт/main сохранены. Source6db1df8b: TV47274106023 SUCCESS8/8; cross47274105971 SUCCESS, secure PIN-lock/видео/возврат пульта. Mac47274105941: RTC/Downloads, восстановление настройки прозрачности и fullscreen PASS; следующий click FAIL из-за старой геометрии. Android47274105968: native40/41, Дом/popup/restart PASS; Back перехватила системная подсказка fullscreen. Исправлены ожидание геометрии Mac и штатное закрытие этой подсказки перед одним Back. Новый общий прогон обязателен; Glass/вкладки/Порт ещё не приняты, причина прежних popup FAIL неизвестна. ID-сервер e23ee615/run47260681269 SUCCESS, внешний probe PASS. Pins неактивны; история/bytes — в задаче/Git.
+Ветка `mouse/home-avatar-collection` от актуальной `mouse/tv59-remote-desktop-off`877fac97, main/site сохранены. [Коллекция/проверки](docs/desktop/2026-12-04-mouse-avatar-collection.md):30 персонажей,28 общих; Лев/Тая за второй ключ устройства одного Mouse ID. Выбор после welcome, пропуск/смена в профиле, своё фото сохранено. Главный маскот исключён. «Сыр» не вводится. Локальный совместный gate83/83; новый source/native/public прогон впереди.
+
+База6db1df8b: Mac47274105941 дошёл до fullscreen, затем FAIL старой геометрии; Android47274105968 native40/41, popup PASS, Back перехватила системная подсказка.877fac97 исправляет оба fixture; полный цикл ещё не принят. TV47274106023/cross47274105971 SUCCESS. ID-сервис e23ee615/run47260681269 SUCCESS; аватары ещё не опубликованы. История FAIL сохранена, pins неактивны.
 
 До публикации: installed Mac/phone/TV,58→59/TV1→2, secure phone lock/TV playback, профили/signers/immutable hashes/public bytes. **Mac → TV → те же sealed Android bytes.** AVD не физическая приёмка: `physicalPhoneVerified=false`, `physicalTVVerified=false`, `fullAcceptance=false`.
 
@@ -30,8 +32,7 @@ Flash: encrypted signaling/STUN/directRTC без TURN/file relay;100000000000B, 
 
 ## Опоры/отложенное
 
-[Mac/Android58](docs/desktop/2026-12-03-mouse-port-android-mac-recovery.md) опубликованы; sourcef2a89f32, [public bytes/upgrade](docs/desktop/evidence/mouse658-android-macos-public-downloads.json). Mac47091607180/2 SUCCESS5/5; Android47098759547/1 SUCCESS3/3, те же prep2 bytes. Старый физический Порт не принят. Windows56/Linux42 неизменны; прежние FAIL в задаче/Git.
-
+[Mac/Android58](docs/desktop/2026-12-03-mouse-port-android-mac-recovery.md) опубликованы: sourcef2a89f32, [public bytes/upgrade](docs/desktop/evidence/mouse658-android-macos-public-downloads.json). Mac47091607180/2 SUCCESS; Android47098759547/1 SUCCESS, те же prep2 bytes. Physical не принят. Windows56/Linux42 сохранены.
 [TV1](docs/desktop/2026-12-03-mouse-tv.md) black.mouse.tv1.0.0 опубликован; его bytes/feed сохранить до принятого1.0.1. [VIDAA удалена](docs/desktop/2026-12-03-mouse-tv-vidaa.md), b432c305/run47133843796; старые URL404, сайт/Store/CSP не возвращать. APK только Android/Google TV. DLNA — прямой media URL, не сайт.
 
 [Подсказки поиска](docs/desktop/2026-12-03-mouse-android-search-suggestions.md) следующими; новые макеты отложены. [Старое автоокно Mac](docs/desktop/2026-12-03-mouse-port-phone-initiated-connection.md) не возвращать. Прочая история в desktop/AGENTS.md/Git; [iOS отдельно](docs/desktop/2026-12-01-mouse-port-ios-architecture.md), [сайт](docs/website/2026-11-22-mouse-black-launch.md).

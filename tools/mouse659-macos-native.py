@@ -132,10 +132,12 @@ def material_fixture(output):
     # GitHub's disposable Mac image deliberately enables Reduce Transparency:
     # actions/runner-images@019926a6599fc2a2d86d8a85b0ab85e507b1923f
     # images/macos/scripts/build/configure-system.sh:19-21.
-    need(sys.platform == 'darwin' and platform.machine() == 'arm64' and os.environ.get('CI') == 'true',
-         'material fixture requires actual arm64 macOS CI')
+    need(sys.platform == 'darwin' and platform.machine() == 'arm64' and os.environ.get('CI') == 'true'
+         and os.environ.get('GITHUB_ACTIONS') == 'true' and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted',
+         'material fixture requires actual arm64 macOS on ephemeral GitHub-hosted CI')
     need((os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_REF')) in (
         ('jeep-jim/OSMINOG', 'refs/heads/mouse/tv59-remote-desktop-off'),
+        ('jeep-jim/OSMINOG', 'refs/heads/mouse/home-avatar-collection'),
         ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish59-tv-only')),
         'material fixture requires the guarded source or publisher workflow')
     execution = source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
@@ -675,7 +677,7 @@ def run(args):
     need(subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tree, text=True).strip() == args.source, 'checkout differs from source')
     execution = source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
     repository, ref = os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_REF')
-    source_run = repository == 'jeep-jim/OSMINOG' and ref == 'refs/heads/mouse/tv59-remote-desktop-off' and execution == binding
+    source_run = repository == 'jeep-jim/OSMINOG' and ref in ('refs/heads/mouse/tv59-remote-desktop-off', 'refs/heads/mouse/home-avatar-collection') and execution == binding
     publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/mouse/publish59-tv-only'
     need(source_run or publisher_run, 'only the exact source or frozen Mouse59 publisher workflow may install the fixture')
     need(not output.exists(), 'fresh evidence output required')

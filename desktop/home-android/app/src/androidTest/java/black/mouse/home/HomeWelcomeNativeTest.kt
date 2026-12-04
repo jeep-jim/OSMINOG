@@ -89,6 +89,7 @@ class HomeWelcomeNativeTest {
         assertTrue(device.wait(Until.hasObject(By.res("welcome_language_ru").checked(true)), 15000))
         capture("welcome-language-russian")
         HomeNativeNavigation.continueAction(device, "welcome_continue").click()
+        HomeNativeNavigation.skipAvatarChoiceIfShown(device)
         assertTrue(device.wait(Until.hasObject(By.res("home_address")), 30000))
         assertEquals("ru", prefs.getString("language", null))
         assertTrue(prefs.getBoolean("welcomeComplete", false))
@@ -186,6 +187,7 @@ class HomeWelcomeNativeTest {
         assertEquals("en", activity.home.language)
         capture("welcome-optional-mouse-id")
         device.pressBack()
+        HomeNativeNavigation.skipAvatarChoiceIfShown(device)
         assertTrue("The account form can be closed to browse without registering", device.wait(Until.hasObject(By.res("home_address")), 30000))
     }
 }

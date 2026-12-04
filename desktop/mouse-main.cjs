@@ -26,6 +26,11 @@ function log(s){fs.appendFileSync(logFile,new Date().toISOString()+' '+s+'\n');c
 if(test&&process.argv.includes('--mouse-645-account-smoke'))log('MOUSE_645_ACCOUNT_STARTUP '+JSON.stringify({pid:process.pid,ownsProfile,accountId:profileContext.active,isolated:profileContext.directory!==profileContext.base}));
 if(isWindows&&ownsProfile)try{require('./mouse-profile-context.cjs').prepareWindowsEncryption(profileContext.base,profileContext.directory,require('./mouse-platform.node'));}catch(error){log('STARTUP_FAILED '+error.stack);if(!test)dialog.showErrorBox('Mouse ID — защищённый профиль','Не удалось открыть защищённый профиль.\n'+error.message+'\nЖурнал: '+logFile);app.exit(1);}
 function relaunchAccount(){const result=app.relaunch();if(test&&process.argv.includes('--mouse-645-account-smoke'))log('MOUSE_645_ACCOUNT_RELAUNCH '+JSON.stringify({pid:process.pid,result:result===true?'true':result===false?'false':'unspecified'}));return result;}
+async function writeAccountPresentation(directory,current){
+ const {readPrivateJSON,writePrivateJSON}=require('./mouse-profile-context.cjs'),filename=path.join(directory,'mouse-profile','profile.json');
+ const previous=await readPrivateJSON(filename,1024*1024);
+ await writePrivateJSON(filename,{v:1,name:current.name,avatar:current.avatar,certificate:current.certificate,avatarChoiceVersion:previous?.avatarChoiceVersion===1?1:0});
+}
 let paneFocus;
 let welcomeWindow,onboardingService,passwordVault,passwordManager,localAuth,releaseStartupWindows=null;
 let win,browser,store,exitController,libraryService,overlayGate,startService,globalCapture,privateMode,localCaptures,desktopService,pageZoom,imageDrag,progress,progressBridge,documentService,documentPreparation,documentClosing,settingsService,importService,adBlock,adBlockExceptions,workspaceGestures,inputLanguage,flashService,portService,connectionInbox,profileService,accountClient,accountSync,accountKeychain;
@@ -108,7 +113,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
      const target=new Store(profileContext.directoryFor(id)),targetSync=new sync.MouseConfigSync({store:target,account:accountClient});
      try{const result=await targetSync.tick({apply:true});if(['error','retry'].includes(result.phase))throw Error('Не удалось получить настройки Mouse ID. Повторите вход.');}finally{await targetSync.stop();}
      const current=accountClient.snapshot();if(!current||current.accountId!==id)throw Error('Вход в Mouse ID прерван.');
-     await require('./mouse-profile-context.cjs').writePrivateJSON(path.join(profileContext.directoryFor(id),'mouse-profile','profile.json'),{v:1,name:current.name,avatar:current.avatar,certificate:current.certificate});
+     await writeAccountPresentation(profileContext.directoryFor(id),current);
      await onboardingService?.save({completed:true});await profileContext.select(id);relaunchAccount();app.exit(0);return;
     }
     accountTransitionId=id;
@@ -121,7 +126,7 @@ if(ownsProfile)app.whenReady().then(async()=>{
     await exitController.request({beforeQuit:async()=>{
      win.hide();const targetSync=new sync.MouseConfigSync({store:target,account:accountClient});const result=await targetSync.tick({apply:true});await targetSync.stop();if(['error','retry'].includes(result.phase))throw Error('Не удалось получить настройки Mouse ID. Повторите вход или синхронизацию.');
      const current=accountClient.snapshot();if(!current||current.accountId!==id)throw Error('Вход в Mouse ID прерван.');
-     const presentation={v:1,name:current.name,avatar:current.avatar,certificate:current.certificate};await require('./mouse-profile-context.cjs').writePrivateJSON(path.join(profileContext.directoryFor(id),'mouse-profile','profile.json'),presentation);
+     await writeAccountPresentation(profileContext.directoryFor(id),current);
      const previous=profileContext.active;await profileContext.select(id);try{relaunchAccount();}catch(error){await profileContext.select(previous);throw error;}
     }});if(!exitController.isClosing()){accountSync?.start();throw Error('Переключение профиля отменено.');}
     }finally{if(!exitController?.isClosing())accountTransitionId=null;}
@@ -201,10 +206,26 @@ if(ownsProfile)app.whenReady().then(async()=>{
   ipcMain.handle('mouse:connection-inbox',(event,action,payload)=>{trusted(event);return connectionInbox.call(action,payload);});
   connectionInbox.start();app.once('will-quit',()=>connectionInbox.dispose());
  }
- if(isMac||isWindows)profileService=new (require('./mouse-profile.cjs').MouseProfile)({directory:path.join(app.getPath('userData'),'mouse-profile'),electron:require('electron'),window:win,canUse:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing(),flashAvailable:()=>!!flashService,serverPublicKey:accountConfig.serverPublicKey,getIdentity:getDeviceIdentity});
+ if(isMac||isWindows)profileService=new (require('./mouse-profile.cjs').MouseProfile)({directory:path.join(app.getPath('userData'),'mouse-profile'),electron:require('electron'),window:win,canUse:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&!accountProfileLocked,flashAvailable:()=>!!flashService,serverPublicKey:accountConfig.serverPublicKey,getIdentity:getDeviceIdentity,
+  avatarCatalog:require('./mouse-avatar-catalog.cjs').createAvatarCatalog(),
+  getAvatarAccess:async()=>{const current=accountClient.snapshot();if(!current||current.accountId!==profileContext.active)return{authenticated:false};return{authenticated:true,access:await accountClient.request('GET','/avatars',undefined,{expectedAccountId:current.accountId})};},
+  selectAvatarPreset:async(item)=>{const current=accountClient.snapshot();if(!current){if(profileContext.active!==null)throw Error('Войдите в Mouse ID, чтобы изменить Мауса.');return null;}if(current.accountId!==profileContext.active)throw Error('Сначала завершите вход в Mouse ID.');return accountClient.selectAvatarPreset(item.presetId,{expectedAvatarHash:item.sha256});}});
  if(profileService){
   const accountExport=require('./mouse-account-export.cjs').create({client:accountClient,clipboard:require('electron').clipboard,getDirectory:()=>app.getPath('downloads'),onDownload:event=>{if(!libraryService?.recordNativeDownload(event))throw Error('Загрузки сейчас недоступны.');},isAvailable:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&!accountProfileLocked});
-  ipcMain.handle('mouse:profile',async(event,action,payload)=>{trusted(event);const state=await profileService.call(action,payload);if(['set','choose-avatar','remove-avatar'].includes(action)&&!state.canceled&&accountClient.snapshot()){await accountClient.updateProfile(state);await profileService.acceptCertificate(accountClient.snapshot().certificate);}return profileService.state();});
+  let profileEditing=false;
+  ipcMain.handle('mouse:profile',async(event,action,payload={})=>{
+   trusted(event);
+   if(action==='avatar-catalog')return profileService.call(action,payload);
+   if(action==='state'){
+    // Refresh/login responses already carry a verified presentation. Adopt it
+    // without replacing live forms, windows, or the profile's onboarding mark.
+    if(!profileEditing){await profileService.ready;const current=accountClient.snapshot();if(current?.accountId===profileContext.active&&JSON.stringify(current.certificate)!==JSON.stringify(profileService.value.certificate))await profileService.acceptPresentation(current);}
+    return profileService.call(action,payload);
+   }
+   if(profileEditing)throw Error('Дождитесь сохранения профиля.');profileEditing=true;
+   try{const state=await profileService.call(action,payload);if(['set','choose-avatar','remove-avatar'].includes(action)&&!state.canceled&&accountClient.snapshot()){await accountClient.updateProfile(state);await profileService.acceptCertificate(accountClient.snapshot().certificate);}return profileService.state();}
+   finally{profileEditing=false;}
+  });
   ipcMain.handle('mouse:account',async(event,action,payload={})=>{trusted(event);if((exitController.isClosing()||accountProfileLocked)&&action!=='state')throw Error('Переключение профиля уже выполняется.');if(typeof action!=='string'||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload))>16384)throw Error('Некорректный запрос Mouse ID');if(['copy-recovery','download-recovery'].includes(action))return accountExport.run(action);if(action==='sync-now'){if(accountClient.recoveryPending)throw Error('Сначала сохраните код восстановления.');const id=accountClient.snapshot()?.accountId;if(!id)throw Error('Войдите в Mouse ID.');if(profileContext.active!==id){await accountClient.onActivate(id);return accountClient.state();}if(accountSync){await accountSync.tick();if(!accountSync.state().pendingRemote)return accountClient.state();}await accountClient.onActivate(id);return accountClient.state();}try{return await accountClient.operation(action,payload,action==='register'?await profileService.state():{});}catch(error){if(error.code==='ACCOUNT_SIGNOUT_BLOCKED'){accountProfileLocked=false;accountSync?.start();show();await releaseDocumentsUI();}throw error;}});
   ipcMain.handle('mouse:open-flash',event=>{trusted(event);win.webContents.send('mouse:menu','flash');return{ok:true};});
   if(isMac)ipcMain.handle('mouse:open-port',event=>{trusted(event);return connectionOptions.openSurface('port');});
@@ -360,6 +381,11 @@ browser.mouseAdBlockExceptions=adBlockExceptions;browser.mouseAdBlockEnabled=()=
  await win.webContents.executeJavaScript("new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{const s=document.documentElement.dataset.mouseReady;if(s==='true'){clearInterval(t);resolve()}else if(s==='error'||++n>300){clearInterval(t);reject(Error('Mouse UI failed to start'))}},100)})");
  log('MOUSE_READY '+app.getVersion());
  if(accountClient){accountSync=new (require('./mouse-config-sync.cjs').MouseConfigSync)({store,account:accountClient,canSync:()=>!privateMode?.current&&!privateMode?.busy&&!exitController.isClosing()&&profileContext.active===accountClient.snapshot()?.accountId,beforeRead:async()=>{await browser.save();await libraryService.flush();await desktopService.flush();},onState:state=>accountClient.setSync(state)});accountSync.start();if(!test)void accountClient.restore().then(()=>accountSync.tick());app.once('will-quit',()=>{accountClient.dispose();void accountSync.stop();});}
+ if(test&&isMac&&app.getVersion()==='6.0.59'){
+  const avatarSmoke=require('./mouse-659-avatar-smoke.cjs'),avatarContext={app,win,profileService,profileContext};
+  await avatarSmoke.normal(avatarContext);
+  if(process.argv.some(flag=>['--mouse-659-avatar-smoke','--mouse-659-avatar-read'].includes(flag))){await avatarSmoke.run(avatarContext);return;}
+ }
  if(test&&isMac&&app.getVersion()==='6.0.59'&&process.argv.some(flag=>['--mouse-659-tv-smoke','--mouse-659-tv-read'].includes(flag)))await require('./mouse-659-tv-smoke.cjs')({app,win,browser,store,privateMode,desktopService,flashService,portService,libraryService});
  if(test&&isMac&&app.getVersion()==='6.0.59'&&process.argv.some(flag=>['--mouse-659-connections-smoke','--mouse-659-connections-read'].includes(flag)))await require('./mouse-659-connections-smoke.cjs')({app,win,browser,store,desktopService,flashService,portService,libraryService});
  if(test&&(isMac||isWindows)&&process.argv.includes('--mouse-647-welcome-smoke'))await require('./mouse-647-welcome-smoke.cjs').normal({app,win,onboarding:onboardingService,profileContext,account:accountClient});

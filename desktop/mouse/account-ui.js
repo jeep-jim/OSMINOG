@@ -8,7 +8,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   <div id="mouse-account-notice" class="mouse-account-alert" role="status" aria-live="polite" hidden></div>
   <section id="mouse-account-intro" class="mouse-account-card">
    <h3>Mouse ID</h3><p>Войди, чтобы переносить настройки между устройствами.</p>
-   <div class="mouse-account-actions"><button type="button" data-account-mode="login" data-primary>Войти</button><button type="button" data-account-mode="register">Создать Mouse ID</button></div>
+   <div class="mouse-account-actions"><button type="button" data-account-mode="login" data-primary>Войти</button><button type="button" data-account-mode="register">Создать Mouse ID</button><button type="button" id="mouse-account-choose-mouse">Выбрать Мауса</button></div>
   </section>
   <section id="mouse-account-form-card" class="mouse-account-card" hidden>
    <form id="mouse-account-login" autocomplete="off" hidden><h3>Войти в Mouse</h3>
@@ -18,7 +18,7 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
    </form>
    <form id="mouse-account-register" autocomplete="off" hidden><h3>Создать Mouse ID</h3>
     ${field('mouse-register-name','Имя','text','maxlength="80" required autocomplete="nickname"')}
-    <small>Фото можно добавить сейчас или позже.</small><button type="button" id="mouse-register-avatar">Выбрать фото</button>
+    <small>Фото можно добавить сейчас или позже.</small><div class="mouse-account-actions"><button type="button" id="mouse-register-mouse">Выбрать Мауса</button><button type="button" id="mouse-register-avatar">Выбрать фото</button></div>
     ${field('mouse-register-password','Пароль','password','required autocomplete="off" aria-describedby="mouse-password-help"')}
     <small id="mouse-password-help">От 15 до 128 символов. Подойдёт длинная фраза.</small>
     ${field('mouse-register-confirm','Повторить пароль','password','required autocomplete="off"')}
@@ -73,6 +73,8 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
   for(const button of container.querySelectorAll('[data-account-mode="guest"],[data-account-mode="login"]'))if(button.closest('form'))button.disabled=false;
   for(const input of container.querySelectorAll('input'))if(!input.closest('[data-account-profile-editor]'))input.disabled=working||!available;
   $('#mouse-account-edit-profile').disabled=working;for(const id of ['ack','copy','download'])$('#mouse-recovery-'+id).disabled=working||!recoveryPending;
+  $('#mouse-register-mouse').textContent=tr('Выбрать Мауса','Choose a Mouse');$('#mouse-register-mouse').hidden=typeof globalThis.createMouseAvatarPicker!=='function';
+  $('#mouse-account-choose-mouse').textContent=tr('Выбрать Мауса','Choose a Mouse');$('#mouse-account-choose-mouse').hidden=typeof globalThis.createMouseAvatarPicker!=='function';$('#mouse-account-choose-mouse').disabled=working||typeof N.profile!=='function';
   renderDevices();
  }
  function cancelPending(){if(busy&&state?.phase!=='authenticated'&&['register','login','recover','unlock'].includes(pendingAction)&&!recoveryPending)void N.account('cancel').catch(()=>{});pendingAction='';}
@@ -107,7 +109,8 @@ globalThis.createMouseAccountUI=({N,model:m,container,onProfile,status})=>{
  $('#mouse-touch-unlock').onclick=()=>{clearSecrets();void run('unlock',{touchId:true});};$('#mouse-touch-enabled').onchange=event=>run('set-touch-id',{enabled:event.target.checked});
  $('#mouse-sync-now').onclick=()=>run('sync-now');$('#mouse-account-refresh-devices').onclick=()=>run('devices');$('#mouse-recovery-ack').onclick=()=>run('ack-recovery');
  $('#mouse-recovery-copy').onclick=()=>run('copy-recovery');$('#mouse-recovery-download').onclick=()=>run('download-recovery');
- $('#mouse-account-edit-profile').onclick=()=>onProfile?.({edit:true});$('#mouse-register-avatar').onclick=async()=>{if(busy||m.privateMode||typeof N.profile!=='function')return;try{await N.profile('choose-avatar');onProfile?.();}catch(e){notice(e.message,true);}};
+ $('#mouse-account-edit-profile').onclick=()=>onProfile?.({edit:true});$('#mouse-register-mouse').onclick=()=>{if(!busy&&!m.privateMode&&typeof N.profile==='function')return onProfile?.({avatar:true});};$('#mouse-register-avatar').onclick=async()=>{if(busy||m.privateMode||typeof N.profile!=='function')return;try{await N.profile('choose-avatar');onProfile?.();}catch(e){notice(e.message,true);}};
+ $('#mouse-account-choose-mouse').onclick=()=>{if(!busy&&!m.privateMode&&typeof N.profile==='function')return onProfile?.({avatar:true});};
  container.addEventListener('keydown',event=>{if(event.key==='Escape'&&!busy&&['login','register','recover'].includes(mode)){event.preventDefault();event.stopPropagation();select('guest');}});
  N.onAccount?.(value=>{if(opened&&!m.privateMode)apply(value);});
  function sync(){if(m.privateMode){close({discard:true});return;}render();}

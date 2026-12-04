@@ -1,8 +1,8 @@
-name: Mouse59 — verified ID requests and isolated service deployment
+name: Mouse59 — identity, avatar rewards and isolated service deployment
 on:
   push:
-    branches: ['mouse/659-connections']
-    paths: ['services/mouse-identity/**','infra/mouse-services/**','desktop/mouse-account-proof.cjs','desktop/mouse-sync-schema.cjs','tools/mouse-flash-broker.cjs','tools/mouse-flash-stun-service.cjs','.github/workflows/mouse-services59.yml']
+    branches: ['mouse/659-connections', 'mouse/659-avatar-services']
+    paths: ['services/mouse-identity/**','shared/mouse-avatars/**','infra/mouse-services/**','desktop/mouse-account-proof.cjs','desktop/mouse-sync-schema.cjs','tools/mouse-flash-broker.cjs','tools/mouse-flash-stun-service.cjs','.github/workflows/mouse-services59.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
       - name: Real SQLite, account proofs, HTTP limits and production STUN
-        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-client.test.cjs desktop/mouse-config-sync.test.cjs desktop/mouse-profile-context.test.cjs tools/test-mouse-flash-broker.cjs tools/test-mouse-flash-stun-service.cjs
+        run: node --test --test-concurrency=2 services/mouse-identity/test/*.test.cjs desktop/mouse-account-client.test.cjs desktop/mouse-avatar-native.test.cjs desktop/mouse-config-sync.test.cjs desktop/mouse-profile-context.test.cjs tools/test-mouse-flash-broker.cjs tools/test-mouse-flash-stun-service.cjs
       - name: Package only service code and the pinned Linux Node runtime
         run: python3 infra/mouse-services/make-bundle.py --source "$GITHUB_SHA" --node "$(command -v node)" --output "$RUNNER_TEMP/mouse-services.tar.gz"
       - uses: actions/upload-artifact@v4
@@ -67,7 +67,7 @@ jobs:
           grep -q '^MOUSE_645_SERVICES_READY ' "$RUNNER_TEMP/mouse-services-receipt.txt"
           curl --fail --silent --show-error --head --max-time 20 https://mouse.black/ > "$RUNNER_TEMP/mouse-services-website-head.txt"
       - name: Record public HTTPS and direct UDP reachability without account mutations
-        run: python3 -B infra/mouse-services/public-probe.py --require-ready --require-connections --output "$RUNNER_TEMP/mouse-services-public-probe.json"
+        run: python3 -B infra/mouse-services/public-probe.py --require-ready --require-connections --require-avatars --output "$RUNNER_TEMP/mouse-services-public-probe.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
