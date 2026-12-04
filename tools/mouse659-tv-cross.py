@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two installed AVD apps: real phone UI -> real TV decoder -> phone display off.
+"""Two installed AVD apps: real phone UI -> TV decoder -> secure phone lock.
 
 The AVD host TCP forward is a CI transport only, not a product ADB dependency.
 Pairing keys stay in temporary files and are removed before evidence is exported.
@@ -21,6 +21,7 @@ PHONE_PACKAGE = "black.mouse.home.debug"
 TV_PACKAGE = "black.mouse.tv.debug"
 PHONE_TEST = "black.mouse.home.tv.TvCrossDeviceTest#actualPhoneUiPairsSendsMediaSleepsAndControlsActualTvAfterWake"
 TV_TEST = "black.mouse.tv.TvCrossReceiverTest#actualPhoneScreenOffLeavesActualTvDecoderRunning"
+PRIVATE_FIXTURE_VALUES = set()
 
 
 def digest(path):
@@ -29,7 +30,10 @@ def digest(path):
 
 
 def redact(value):
-    return re.sub(r"mouse-tv://pair[^\s\"'<>]*", "[TV pairing secret redacted]", value)
+    value = re.sub(r"mouse-tv://pair[^\s\"'<>]*", "[TV pairing secret redacted]", value)
+    for private in PRIVATE_FIXTURE_VALUES:
+        value = value.replace(private, "[owned AVD credential redacted]")
+    return value
 
 
 def run(argv, timeout=60, check=True, input_bytes=None):
@@ -45,6 +49,8 @@ class Device:
         assert re.fullmatch(r"emulator-[0-9]+", serial)
         assert package in (PHONE_PACKAGE, TV_PACKAGE), "Only the two installed debug fixture packages are allowed"
         self.serial, self.package = serial, package
+        self.fixture_pin = None
+        self.prior_lock_disabled = self.prior_lock_timeout = None
 
     def adb(self, *args, timeout=60, check=True, input_bytes=None):
         return run(["adb", "-s", self.serial, *args], timeout=timeout, check=check, input_bytes=input_bytes)
@@ -52,6 +58,52 @@ class Device:
     def power_snapshot(self, timeout):
         return subprocess.run(["adb", "-s", self.serial, "shell", "dumpsys", "power"],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+
+    def configure_phone_keyguard(self):
+        # Never clear or replace a pre-existing credential. This fixture is
+        # restricted to the fresh phone AVD created by this exact CI workflow.
+        assert self.package == PHONE_PACKAGE and os.environ.get("GITHUB_ACTIONS") == "true", "Owned Actions phone AVD required"
+        assert self.adb("shell", "getprop", "ro.kernel.qemu").strip() == b"1", "Physical devices are not allowed"
+        assert self.adb("shell", "getprop", "ro.boot.qemu.avd_name").strip() == b"mouse_cross_phone", "Unowned AVD name"
+        assert self.adb("shell", "am", "get-current-user").strip() == b"0", "Only the fresh primary AVD user is allowed"
+        empty = self.adb("shell", "locksettings", "verify", "--user", "0").decode().strip()
+        assert empty == "Lock credential verified successfully", "Refusing an existing secure credential"
+        self.prior_lock_disabled = self.adb("shell", "locksettings", "get-disabled", "--user", "0").decode().strip()
+        self.prior_lock_timeout = self.adb("shell", "settings", "get", "secure", "lock_screen_lock_after_timeout").decode().strip()
+        assert self.prior_lock_disabled in ("true", "false")
+        assert self.prior_lock_timeout == "null" or re.fullmatch(r"[0-9]{1,10}", self.prior_lock_timeout)
+        self.fixture_pin = str(100000 + secrets.randbelow(900000))
+        PRIVATE_FIXTURE_VALUES.add(self.fixture_pin)
+        self.adb("shell", "locksettings", "set-disabled", "--user", "0", "false")
+        self.adb("shell", "settings", "put", "secure", "lock_screen_lock_after_timeout", "0")
+        self._credential_command("set")
+        return self.fixture_pin
+
+    def _credential_command(self, operation):
+        assert operation in ("set", "clear") and self.fixture_pin and re.fullmatch(r"[0-9]{6}", self.fixture_pin)
+        # Android's set-pin prints the PIN on success. Suppress its output at
+        # the device, and send the private value on stdin, never host argv.
+        commands = {
+            "set": 'locksettings set-pin --user 0 "$mouse_cross_pin" >/dev/null 2>&1 && locksettings verify --user 0 --old "$mouse_cross_pin" >/dev/null 2>&1',
+            "clear": 'locksettings clear --user 0 --old "$mouse_cross_pin" >/dev/null 2>&1',
+        }
+        script = "IFS= read -r mouse_cross_pin && " + commands[operation]
+        output = self.adb("shell", "-T", "sh", "-c", shlex.quote(script),
+                          input_bytes=(self.fixture_pin + "\n").encode("ascii"), timeout=20)
+        assert not output, "Credential fixture must not echo private data"
+
+    def clear_phone_keyguard(self):
+        if self.fixture_pin is None:
+            return
+        # This only authenticates with the PIN this run set. It cannot clear
+        # an unknown credential, including after a partially failed setup.
+        self._credential_command("clear")
+        self.fixture_pin = None
+        if self.prior_lock_timeout == "null":
+            self.adb("shell", "settings", "delete", "secure", "lock_screen_lock_after_timeout")
+        else:
+            self.adb("shell", "settings", "put", "secure", "lock_screen_lock_after_timeout", self.prior_lock_timeout)
+        self.adb("shell", "locksettings", "set-disabled", "--user", "0", self.prior_lock_disabled)
 
     def remote_dir(self, nonce):
         assert re.fullmatch(r"[a-f0-9]{32}", nonce), "Exact fixture nonce required"
@@ -266,6 +318,7 @@ def main():
             receipt["phone"] = phone.install(args.phone_apks / "app-debug.apk", args.phone_apks / "app-debug-androidTest.apk", temporary)
             receipt["tv"] = tv.install(args.tv_apks / "app-debug.apk", args.tv_apks / "app-debug-androidTest.apk", temporary)
             receipt["twoInstalledApps"] = True
+            unlock_pin = phone.configure_phone_keyguard()
             tv_stream = tv_log.open("wb"); streams.append(tv_stream); tv_process = tv.start_test(TV_TEST, nonce, tv_stream); processes.append(tv_process)
             wait_state(tv, nonce, {"pairing"}, tv_process, 90)
             secret = tv.read_json(tv.remote_dir(nonce) + "/pairing-private.json")
@@ -278,12 +331,13 @@ def main():
             forward = int(tv.adb("forward", "tcp:0", "tcp:" + str(target_port)).decode().strip())
             query["host"], query["port"] = ["10.0.2.2"], [str(forward)]
             pairing = urlunsplit((parsed.scheme, parsed.netloc, "", urlencode({key: value[0] for key, value in query.items()}), ""))
-            config = {"nonce": nonce, "pairingUri": pairing, "mediaUrl": secret["mediaUrl"]}
+            config = {"nonce": nonce, "pairingUri": pairing, "mediaUrl": secret["mediaUrl"], "unlockPin": unlock_pin}
             put_private(phone, phone.remote_dir(nonce) + "/config-private.json", config, temporary, True)
-            del secret, config, pairing, query
+            del secret, config, pairing, query, unlock_pin
             phone_stream = phone_log.open("wb"); streams.append(phone_stream); phone_process = phone.start_test(PHONE_TEST, nonce, phone_stream); processes.append(phone_process)
             phone_off = wait_state(phone, nonce, {"screen-off"}, phone_process, 180)
             assert phone_off.get("proof", {}).get("phoneDisplayOff") is True and phone_off["proof"]["phonePowerInteractive"] is False
+            assert phone_off["proof"].get("phoneKeyguardLocked") is True and phone_off["proof"].get("phoneSecureKeyguardConfigured") is True, "Actual secure phone lock required"
             receipt["phonePowerReadback"] = wait_phone_asleep(phone, args.output, phone_process)
             receipt["phoneDisplayOffVerified"] = True
             put_private(tv, tv.remote_dir(nonce) + "/phone-off.marker", nonce, temporary)
@@ -294,9 +348,11 @@ def main():
             receipt["tvPlaybackWhilePhoneOff"] = proof
             put_private(phone, phone.remote_dir(nonce) + "/tv-continued.marker", nonce, temporary)
             complete_phone = wait_state(phone, nonce, {"complete"}, phone_process, 120)
-            for name in ("phoneDisplayOff", "reconnectedAfterWake", "actualTvPauseObserved", "actualTvPlayObserved"):
+            for name in ("phoneDisplayOff", "phoneKeyguardLocked", "phoneSecureKeyguardConfigured",
+                         "phoneKeyguardUnlockedAfterWake", "reconnectedAfterWake", "actualTvPauseObserved", "actualTvPlayObserved"):
                 assert complete_phone["proof"][name] is True
             receipt["phoneAfterWake"] = complete_phone["proof"]
+            receipt["phoneKeyguardLockedVerified"] = True
             assert phone_process.wait(timeout=30) == 0
             put_private(tv, tv.remote_dir(nonce) + "/finish.marker", nonce, temporary)
             wait_state(tv, nonce, {"complete"}, tv_process, 30)
@@ -328,9 +384,18 @@ def main():
             if forward is not None:
                 try: tv.adb("forward", "--remove", "tcp:" + str(forward), timeout=15, check=False)
                 except (subprocess.TimeoutExpired, OSError): pass
+            cleanup_error = None
+            try:
+                phone.clear_phone_keyguard()
+            except Exception as error:
+                cleanup_error = error
+                receipt["passed"] = False
+                receipt["failure"] = (receipt.get("failure", "") + "; owned AVD keyguard cleanup failed").lstrip("; ")
             for original, name in ((phone_log, "phone-instrumentation.txt"), (tv_log, "tv-instrumentation.txt")):
                 if original.is_file(): (args.output / name).write_text(redact(original.read_text(errors="replace")))
             (args.output / "cross.json").write_text(json.dumps(receipt, indent=2) + "\n")
+            if cleanup_error is not None:
+                raise RuntimeError("Owned AVD keyguard cleanup failed; no release acceptance") from None
     print(json.dumps(receipt, indent=2))
 
 

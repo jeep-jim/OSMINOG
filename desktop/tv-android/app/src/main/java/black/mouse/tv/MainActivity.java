@@ -1273,17 +1273,32 @@ public final class MainActivity extends Activity {
     private final class Pointer extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float x, y;
+        private boolean positioned;
         Pointer(android.content.Context context) { super(context); setClickable(false); setFocusable(false); }
-        void center() { x = getWidth() / 2f; y = getHeight() / 2f; invalidate(); }
+        // The phone cursor can keep this legacy drawing View GONE, so it may
+        // never have been laid out. Coordinates belong to the actual WebView
+        // receiving the input, not to the visibility of its cursor overlay.
+        private int viewportWidth() { return browser == null ? 0 : browser.getWidth(); }
+        private int viewportHeight() { return browser == null ? 0 : browser.getHeight(); }
+        void center() {
+            int width = viewportWidth(), height = viewportHeight();
+            positioned = width > 0 && height > 0;
+            if (positioned) { x = width / 2f; y = height / 2f; invalidate(); }
+        }
+        private boolean ensurePosition() { if (!positioned) center(); return positioned; }
         void absolute(float nextX, float nextY) {
-            x = Math.max(0, Math.min(getWidth(), nextX));
-            y = Math.max(0, Math.min(getHeight(), nextY));
+            int width = viewportWidth(), height = viewportHeight();
+            if (width <= 0 || height <= 0) return;
+            x = Math.max(0, Math.min(width, nextX));
+            y = Math.max(0, Math.min(height, nextY));
+            positioned = true;
             setVisibility(View.VISIBLE); invalidate();
         }
-        void relative(float dx, float dy) { absolute(x + dx, y + dy); }
+        void relative(float dx, float dy) { if (ensurePosition()) absolute(x + dx, y + dy); }
         void move(int key, int repeats) {
+            if (!ensurePosition()) return;
             float step = dp(repeats > 12 ? 30 : repeats > 4 ? 18 : 10);
-            float edge = dp(24), bottom = getHeight() - edge;
+            float edge = dp(24), bottom = viewportHeight() - edge;
             if (key == KeyEvent.KEYCODE_DPAD_LEFT) x -= step;
             if (key == KeyEvent.KEYCODE_DPAD_RIGHT) x += step;
             if (key == KeyEvent.KEYCODE_DPAD_UP) {
@@ -1292,11 +1307,12 @@ public final class MainActivity extends Activity {
             if (key == KeyEvent.KEYCODE_DPAD_DOWN) {
                 if (y >= bottom - 1) browser.scrollBy(0, dp(repeats > 4 ? 120 : 70)); else y += step;
             }
-            x = Math.max(dp(8), Math.min(getWidth() - dp(8), x));
+            x = Math.max(dp(8), Math.min(viewportWidth() - dp(8), x));
             y = Math.max(edge, Math.min(bottom, y));
             setVisibility(View.VISIBLE); invalidate();
         }
         void click() {
+            if (!ensurePosition()) return;
             long now = SystemClock.uptimeMillis();
             MotionEvent down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0);
             MotionEvent up = MotionEvent.obtain(now, now + 40, MotionEvent.ACTION_UP, x, y, 0);

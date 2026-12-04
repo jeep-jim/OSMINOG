@@ -21,6 +21,7 @@ import black.mouse.tvlink.TvEndpoint;
 import black.mouse.tvlink.Wire;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -72,6 +73,7 @@ public final class TvPortTest {
         assertEquals("Phone cursor appears immediately on the TV home screen",View.VISIBLE,visibility(R.id.remote_pointer_overlay));
         Map<String,Object> accepted=client.command(Wire.randomId(),"openUrl",Wire.obj("url",fixture.url("/tap"),"fullscreen",true));assertEquals("accepted",accepted.get("status"));
         assertNotNull(device.wait(Until.findObject(By.text("PORT_TARGET")),15000));assertEquals("Full page occupies the TV",View.GONE,visibility(R.id.tv_toolbar));
+        recordCursorViewport();
         client.command(Wire.randomId(),"key",Wire.obj("key","left"));client.command(Wire.randomId(),"key",Wire.obj("key","right"));
         client.command(Wire.randomId(),"key",Wire.obj("key","ok"));await(()->fixture.clicks.get()>0,"Encrypted remote OK reaches real WebView hit testing");
         client.command(Wire.randomId(),"openUrl",Wire.obj("url",fixture.url("/pointer"),"fullscreen",true));
@@ -159,6 +161,19 @@ public final class TvPortTest {
     }
     private int visibility(int id){AtomicInteger value=new AtomicInteger();instrumentation.runOnMainSync(()->value.set(activity.findViewById(id).getVisibility()));return value.get();}
     private int scrollY(){AtomicInteger value=new AtomicInteger();instrumentation.runOnMainSync(()->value.set(activity.findViewById(R.id.web_content).getScrollY()));return value.get();}
+    private void recordCursorViewport()throws Exception{
+        AtomicReference<Map<String,Object>> snapshot=new AtomicReference<>();
+        instrumentation.runOnMainSync(()->{
+            View browser=activity.findViewById(R.id.web_content),legacy=activity.findViewById(R.id.pointer_overlay),remote=activity.findViewById(R.id.remote_pointer_overlay);
+            snapshot.set(Wire.obj("schema",1,"browserWidth",browser.getWidth(),"browserHeight",browser.getHeight(),
+                "legacyPointerWidth",legacy.getWidth(),"legacyPointerHeight",legacy.getHeight(),"legacyPointerVisibility",legacy.getVisibility(),"remotePointerVisibility",remote.getVisibility()));
+        });
+        Map<String,Object> geometry=snapshot.get();File dir=new File(target.getExternalFilesDir(null),"tv-evidence");assertTrue(dir.isDirectory()||dir.mkdirs());
+        try(FileOutputStream output=new FileOutputStream(new File(dir,"phone-dpad-viewport.json"))){output.write(Wire.json(geometry).getBytes(StandardCharsets.UTF_8));}
+        assertTrue("Real WebView has a positive input viewport",((Number)geometry.get("browserWidth")).intValue()>0&&((Number)geometry.get("browserHeight")).intValue()>0);
+        // The hidden drawing overlay can have zero dimensions. Its measurements
+        // are evidence, never the coordinate reference for real page input.
+    }
     private double videoTime()throws Exception{
         CompletableFuture<Double> value=new CompletableFuture<>();instrumentation.runOnMainSync(()->{WebView browser=activity.findViewById(R.id.web_content);browser.evaluateJavascript("document.querySelector('video').currentTime",raw->{try{value.complete(Double.parseDouble(raw));}catch(Exception error){value.completeExceptionally(error);}});});return value.get(5,TimeUnit.SECONDS);
     }

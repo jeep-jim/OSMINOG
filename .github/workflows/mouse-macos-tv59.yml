@@ -63,7 +63,24 @@ jobs:
       run: |
         npm install --prefix "$RUNNER_TEMP/mouse59-playwright" --package-lock=false --ignore-scripts playwright@1.62.1
         "$RUNNER_TEMP/mouse59-playwright/node_modules/.bin/playwright" install --with-deps chromium
-        node tools/mouse-settings-overlay-ui-check.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/ui-shell.log" 2>&1
+        MOUSE59_CHROMIUM="$(node -e 'process.stdout.write(require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath())')"
+        test -x "$MOUSE59_CHROMIUM"
+        # Ubuntu 24.04 restricts user namespaces for downloaded executables.
+        # Permit only this exact Chromium binary to create its own sandbox;
+        # retain the global restriction and chromiumSandbox:true in the gate.
+        # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
+        MOUSE59_USERNS_POLICY=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+        if test -f "$MOUSE59_USERNS_POLICY" && test "$(cat "$MOUSE59_USERNS_POLICY")" = 1; then
+          case "$MOUSE59_CHROMIUM" in
+            "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome) ;;
+            *) echo 'Unexpected Playwright executable path' >&2; exit 1 ;;
+          esac
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile mouse59-playwright "%s" flags=(unconfined) {\n  userns,\n}\n' "$MOUSE59_CHROMIUM" > "$RUNNER_TEMP/mouse59-tv-contracts/chromium-apparmor.profile"
+          sudo install -m 0644 "$RUNNER_TEMP/mouse59-tv-contracts/chromium-apparmor.profile" /etc/apparmor.d/mouse59-playwright
+          sudo apparmor_parser -r /etc/apparmor.d/mouse59-playwright
+          test "$(cat "$MOUSE59_USERNS_POLICY")" = 1
+        fi
+        PLAYWRIGHT_EXECUTABLE="$MOUSE59_CHROMIUM" node tools/mouse-settings-overlay-ui-check.cjs > "$RUNNER_TEMP/mouse59-tv-contracts/ui-shell.log" 2>&1
     - uses: actions/upload-artifact@v4
       if: always()
       with:

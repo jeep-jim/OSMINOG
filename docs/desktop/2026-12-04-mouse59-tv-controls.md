@@ -125,3 +125,65 @@ but no source Actions runs were present when checked. Their absence is not a
 success or a known diagnosis. Fresh source builds, installed checks, signing,
 production upgrades, publication and website byte verification are outstanding.
 No new installer or public channel was published at this checkpoint.
+
+## Source 2a3ba59b: first installed verification and corrections
+
+All four push workflows started for
+`2a3ba59b9ce09270c43e3338a18cce6417fb772c`, attempt1. Cross-app run47243364748
+completed SUCCESS; Android build job144739693450 passed compile/lint/unit gates
+and its installed job was still running at this checkpoint. This revision is
+not accepted for publication because the following independent gates failed.
+
+Mac run47243364819 passed public readiness and the Port/profile4, UI69,
+update-driver7 and Python12 checks. Its full DOM step failed before opening
+the application: downloaded Chromium reported `No usable sandbox!` on the
+Ubuntu24.04 runner. Installed arm64 job144743955972 was skipped. The correction
+adds a scoped AppArmor profile for the exact resolved Playwright executable,
+keeps `chromiumSandbox:true` and the global restriction enabled, and passes the
+same executable to the checker. YAML and actual shell syntax were checked;
+launch and UI success still require the next run. Chromium documents this
+executable-specific approach at
+https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md.
+
+TV run47243364716 built successfully, then installed tests passed7/8. The
+failure was `TvPortTest.localApprovalAndSocketDpadOpenRealPageInFullscreen`:
+remote OK did not hit the actual WebView HTTP fixture after the phone cursor
+appeared. Artifact15793980376 is1054386bytes, SHA256
+`14c88cdd995732718632d781252cea6ad5a4a8f89372686e1ea746d4b2fb700a`.
+The legacy pointer used its own drawing-view dimensions although the new
+cursor can keep that view GONE before layout. Input is dispatched into the
+WebView, so coordinates now use the actual WebView dimensions and pending
+initial centering waits for a positive viewport. An explicit initialized flag
+preserves valid zero edge coordinates. The original real HTTP-click assertion
+is unchanged; a main-thread geometry receipt now records both views before
+the first D-pad action. The failed artifact did not record dimensions, so a
+zero-size overlay is a source-supported diagnosis, not an observed value.
+
+Both corrections received independent review. Failed runs remain part of the
+history; neither a successful cross run nor a local syntax check substitutes
+for new same-source Mac, phone, TV and cross acceptance. Release pins remain
+inactive and public versions are unchanged at this checkpoint.
+
+The cross SUCCESS above has a precise limit. Artifact15793041618 is294506bytes,
+SHA256 `8d866fdfa388fbbbc8b4ec6f5a1519f255cabeffbeab8e08e2dca333c5a77834`.
+It records display off and PowerManager noninteractive, with the TV decoder
+advancing from3.768337s to5.176607s, followed by reconnect/pause/play. However,
+`phoneKeyguardLocked=false` and `phoneSecureKeyguardConfigured=false`; this is
+not evidence of a phone protected by a configured secure keyguard. The next
+same-source cross gate therefore also requires a real configured lock, continued
+TV decoding during that lock, genuine system unlock and renewed control.
+Publisher review commit `67df42cb13ee08c1737f8e7716416e11669f7348` refuses old
+display-only evidence and requires strict lock/unlock booleans while preserving
+the existing playback, APK and instrumentation checks. Its15 refusal/upgrade
+tests passed locally and received independent review; all pins remain inactive.
+
+Android run47243364728 subsequently completed SUCCESS in both build and installed
+job144744883331. The next source preserves those product bytes while rebuilding
+its changed cross instrumentation. The secure-lock fixture is limited to the
+fresh Actions AVD `mouse_cross_phone`, verifies that no credential exists before
+setting its per-run private PIN, and refuses physical/other devices. Native
+assertions require KeyguardManager device/keyguard lock throughout the TV decoder
+observation. Unlock uses the actual SystemUI PIN keypad; the configured credential
+remains present until the host cleanup after proof completion. Seven focused
+host refusal/cleanup/redaction checks and three source identity checks passed;
+Kotlin compilation and actual secure-lock playback require the new CI run.

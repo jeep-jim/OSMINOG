@@ -44,7 +44,12 @@ class TvCrossDeviceTest {
             val pairing = config.getString("pairingUri")
             TvEndpoint.parseQr(pairing)
             val media = config.getString("mediaUrl")
+            val unlockPin = config.getString("unlockPin")
+            require(unlockPin.matches(Regex("[0-9]{6}"))) { "Invalid private AVD credential fixture" }
             privateConfig.delete()
+            val keyguard = requireNotNull(context.getSystemService(KeyguardManager::class.java))
+            assertTrue("Owned AVD has the secure PIN fixture", keyguard.isDeviceSecure)
+            assertFalse("Owned phone starts unlocked", keyguard.isDeviceLocked)
             context.startActivity(Intent(context, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra("profileKey", profile).putExtra("url", media))
             assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 20000))
@@ -62,18 +67,23 @@ class TvCrossDeviceTest {
             eventually("TV reports actual media playback to actual phone UI", 30000) { playback("playing") }
             state(directory, nonce, "playing")
             device.sleep()
-            eventually("Phone display is actually off", 10000) {
-                !(context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive && !device.isScreenOn
+            eventually("Phone display is off and secure keyguard actually locks the device", 15000) {
+                !(context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive && !device.isScreenOn &&
+                    keyguard.isKeyguardLocked && keyguard.isDeviceLocked && keyguard.isDeviceSecure
             }
-            val keyguard = context.getSystemService(KeyguardManager::class.java)
             val off = JSONObject().put("phoneDisplayOff", true).put("phonePowerInteractive", false)
-                .put("phoneKeyguardLocked", keyguard?.isKeyguardLocked == true)
-                .put("phoneSecureKeyguardConfigured", keyguard?.isDeviceSecure == true)
+                .put("phoneKeyguardLocked", keyguard.isKeyguardLocked)
+                .put("phoneDeviceLocked", keyguard.isDeviceLocked)
+                .put("phoneSecureKeyguardConfigured", keyguard.isDeviceSecure)
             state(directory, nonce, "screen-off", off)
-            eventually("TV confirms decoding continued while this phone stayed asleep", 90000) { continueMarker.isFile }
+            eventually("TV confirms decoding continued while this phone stayed securely locked", 90000) {
+                assertSecurelyAsleep(keyguard)
+                continueMarker.isFile
+            }
             assertEquals(nonce, continueMarker.readText().trim())
-            assertFalse("Phone stayed asleep during TV observation", (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive)
-            device.wakeUp(); device.pressMenu()
+            assertSecurelyAsleep(keyguard)
+            unlockThroughSystemPinUi(keyguard, unlockPin)
+            off.put("phoneKeyguardUnlockedAfterWake", true)
             action("tv_playback_state")
             eventually("Remembered actual TV reconnects after phone wake", 30000) { playback("playing") }
             action("tv_pause").click(); action("tv_playback_state")
@@ -93,6 +103,46 @@ class TvCrossDeviceTest {
             }
             runCatching { TvPairStore(context, profile).read().forEach { TvPairStore(context, profile).forget(it.deviceId) } }
         }
+    }
+    private fun assertSecurelyAsleep(keyguard: KeyguardManager) {
+        assertFalse("Phone stays noninteractive through TV decoding observation", (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive)
+        assertFalse("Phone display stays off through TV decoding observation", device.isScreenOn)
+        assertTrue("Keyguard stays showing through TV decoding observation", keyguard.isKeyguardLocked)
+        assertTrue("Actual authentication remains required through TV decoding observation", keyguard.isDeviceLocked)
+        assertTrue("Secure credential remains configured", keyguard.isDeviceSecure)
+    }
+    private fun unlockThroughSystemPinUi(keyguard: KeyguardManager, pin: String) {
+        device.wakeUp()
+        eventually("Waking the display does not unlock the secure keyguard", 10000) {
+            device.isScreenOn && keyguard.isKeyguardLocked && keyguard.isDeviceLocked
+        }
+        val zeroKey = By.res("com.android.systemui", "key0")
+        repeat(3) {
+            if (device.findObject(zeroKey) == null) {
+                device.swipe(device.displayWidth / 2, device.displayHeight * 4 / 5,
+                    device.displayWidth / 2, device.displayHeight / 5, 24)
+                device.wait(Until.hasObject(zeroKey), 1500)
+            }
+        }
+        assertTrue("The real system PIN keypad is visible", device.wait(Until.hasObject(zeroKey), 5000))
+        for (digit in pin) {
+            val key = requireNotNull(device.findObject(By.res("com.android.systemui", "key$digit"))) {
+                "The system PIN keypad has the required digit key"
+            }
+            key.click()
+        }
+        // Some system images auto-confirm a complete PIN. Otherwise use the
+        // actual keypad's Enter button; never dismiss keyguard through ADB.
+        if (keyguard.isDeviceLocked) {
+            val enter = device.wait(Until.findObject(By.res("com.android.systemui", "key_enter")), 5000)
+            if (keyguard.isDeviceLocked) {
+                requireNotNull(enter) { "The system PIN keypad has its Enter button" }.click()
+            }
+        }
+        eventually("Real PIN entry unlocks the device", 15000) {
+            !keyguard.isKeyguardLocked && !keyguard.isDeviceLocked && device.isScreenOn
+        }
+        assertTrue("Successful unlock preserves the configured secure credential", keyguard.isDeviceSecure)
     }
     private fun playback(kind: String): Boolean {
         val text = device.findObject(By.res("tv_playback_state"))?.text.orEmpty()
