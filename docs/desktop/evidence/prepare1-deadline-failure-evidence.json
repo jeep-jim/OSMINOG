@@ -1,0 +1,113 @@
+{
+  "schema": "mouse-home61-preparation-deadline-failure/v1",
+  "repository": "jeep-jim/OSMINOG-Releases",
+  "run": 47538099114,
+  "attempt": 1,
+  "publisher": "6392e20ff98e3e4d36c97f053e1aaabad5a4d318",
+  "wholeRunConclusion": "failure",
+  "failedJob": {
+    "id": 145730227148,
+    "name": "Sign and verify production60 to Mouse61",
+    "conclusion": "failure"
+  },
+  "artifact": {
+    "job": 145730227148,
+    "id": 15941256832,
+    "size": 309132444,
+    "sha256": "e378a4666d5a32673146a990ed5837589736d37474fbe8d70711880837c4ad3b",
+    "run": 47538099114,
+    "attempt": 1,
+    "source": "6392e20ff98e3e4d36c97f053e1aaabad5a4d318",
+    "name": "mouse-home61-signed-preflight-1",
+    "archiveCRCVerified": true
+  },
+  "artifactMemberCount": 681,
+  "artifactReview": "/tmp/android61-ci/prepare1-signed.review.json",
+  "failure": {
+    "exception": "ValueError",
+    "message": "Avatar offer, Skip and baseline Home must share the original 60-second deadline",
+    "reader": "tools/mouse661-android-upgrade.py",
+    "function": "verify_baseline_avatar_transition",
+    "line": 277,
+    "publisher": "6392e20ff98e3e4d36c97f053e1aaabad5a4d318",
+    "numericPredicate": "all(type(action[name]) in (int, float) for name in fields) and 0 < action[\"budgetSeconds\"] <= 60 and 0 <= action[\"tapStartedSeconds\"] <= action[\"tapCompletedSeconds\"] <= action[\"homeVisibleSeconds\"] < action[\"budgetSeconds\"]",
+    "checks": {
+      "numericTypes": true,
+      "positiveBudget": true,
+      "budgetAtMost60": false,
+      "orderedWithinBudget": true
+    },
+    "predicateResult": false
+  },
+  "rawAction": {
+    "member": "signed/upgrade60/baseline-avatar-skip.json",
+    "size": 616,
+    "sha256": "663a74f0373b0544eb2c17c1ef2a3abd5278cc8c2c3a21864f7037798e9682de",
+    "value": {
+      "schema": "mouse-home60-baseline-avatar-skip/v1",
+      "package": "black.mouse.home",
+      "control": "avatar_skip",
+      "bounds": [
+        42,
+        2095,
+        457,
+        2221
+      ],
+      "command": [
+        "shell",
+        "input",
+        "tap",
+        "249",
+        "2158"
+      ],
+      "beforeXmlSha256": "29e2538eab829c512d8f5504952fe0ee65b6e31f73490c94d6f20dbc644696b6",
+      "beforePngSha256": "ffa13edfb94c2b65eac65ed60779ec3eddadcabacb157cee8e7bb2ac95b87ad0",
+      "budgetSeconds": 60.000000000000114,
+      "tapStartedSeconds": 6.285545553999896,
+      "returnCode": 0,
+      "tapCompletedSeconds": 6.310801986999991,
+      "homeVisibleSeconds": 10.992616098999974
+    }
+  },
+  "signedCandidate": {
+    "filename": "Mouse-Home-6.0.61-Android.apk",
+    "size": 272877814,
+    "sha256": "96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22",
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "unsignedSha256": "cf4e5702b1c52e4478471f23a298956cae841fe7a73973d259ca30fa104af3a6",
+    "payloadUnchangedAfterSigning": true
+  },
+  "signedCandidateMembers": {
+    "release/Mouse-Home-6.0.61-Android.apk": {
+      "size": 272877814,
+      "sha256": "96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22"
+    }
+  },
+  "executionReceiptClaims": {
+    "signedPassed": true,
+    "upgradePassed": true,
+    "inAppUpdaterUsed": false,
+    "upgradeMethod": "adb install -r exact signed APK on isolated owned AVD"
+  },
+  "rawFiles": {
+    "prepare1-terminal-run.json": {
+      "size": 12646,
+      "sha256": "7c919dbbd0f9df3e3146b121c9d93a2185de2661feadbc5de1aed940f165634b"
+    },
+    "prepare1-terminal-jobs.json": {
+      "size": 6215,
+      "sha256": "bf70c48b9b9a98485d363a1b4befd9996e635e49b64b6ff51456bf5a3fd3becb"
+    },
+    "prepare1-terminal-artifacts.json": {
+      "size": 763,
+      "sha256": "0058a1306652eff00da0afe92c01bfe5e6d535175432d06a79fbaeeed49d2f61"
+    },
+    "prepare1-signed-job.log": {
+      "size": 80110,
+      "sha256": "62a12d6747ceca9ce5d36cff4fac4c2187760d183fd632a9489bdf60a3b42b38"
+    }
+  },
+  "preparationAccepted": false,
+  "published": false,
+  "evidenceModified": false
+}

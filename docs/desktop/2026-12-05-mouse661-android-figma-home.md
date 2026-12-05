@@ -1,10 +1,16 @@
 # Mouse 6.0.61 — Android, Дом по Figma и безопасные края
 
+## Текущий статус
+
+**Android6.0.61/code661 опубликован06.12.2026 как public prerelease. Source17, подписанный Prepare3, Publication1 и original final review приняты.** Продуктовый source `d63693a888a6fbbf08028ba05af4a2cd4cda4cfb`, [run47533931518/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47533931518) — whole-run SUCCESS. Локальные reviews source18/R2 и source19/R3 проверяют тот же source, run, attempt и архивы; нового CI приложения за этими именами нет.
+
+Prepare1/run47538099114 и Prepare2/run47541244515 завершились FAILURE и сохранены ниже. Prepare3 — publisher `7fcf1c7640c6f91e85d3bd22f5fb8bbeec083da2`, [run47545701373/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47545701373), sourcePrefix `source19` — **whole-run SUCCESS, original review PASS**. Signed job завершён06.12.2026 в00:31:51 KRAT (05.12.2026 17:31:51 UTC). Publisher `ff5f30195d96ef5d008f54cc8d6de92d7786f109`, [run47548895310/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47548895310) завершён **whole-run SUCCESS,3/3 jobs**. Public release470525081 опубликован06.12.2026 в00:43:08 KRAT, `prerelease=true`. Независимый original final review подтвердил public bytes/feed/site **PASS**; принят05.12.2026 в17:51:53.366081 UTC (06.12.2026 00:51:53.366081 KRAT). Последовательность фактов и ограничения приведены в разделах «Принятый Source17 и локальные reviews», «Подписанная подготовка» и «Публикация» в конце документа.
+
 ## Поручение и исходники
 
 05.12.2026 KRAT владелец попросил продолжить **только Android** после проверки опубликованного6.0.60. Входные материалы: `Mouse.fig`, скриншот сломанного Флэша `image(20261205-040850).webp`, большой макет/границы `image(20261205-044211).webp`. Сайт АвтоЦена на скриншоте — пример страницы; его код, доступы, runtime и публикация не относятся к задаче.
 
-Продуктовая база: `jeep-jim/OSMINOG`, source `9641b69d560d044e3833b3259818e9432f78d31a`, tree `0abe0279e48b0051ea3b5454fcdd07ce617ed28f`. Новая ветка `mouse/android61-figma-home`; Android6.0.61/code661; isolated debug updater662/6.0.62. Свежий documentation main при начале работы: `31487f951b06783ae70ced36b88c31e5cb72b02c`, потомок завершённого60 документационного SHA4ecfc38. Текущие опубликованные Mac/Android6.0.60 bytes не заменяются.
+Продуктовая база: `jeep-jim/OSMINOG`, source `9641b69d560d044e3833b3259818e9432f78d31a`, tree `0abe0279e48b0051ea3b5454fcdd07ce617ed28f`. Новая ветка `mouse/android61-figma-home`; Android6.0.61/code661; isolated debug updater662/6.0.62. Свежий documentation main при начале работы: `31487f951b06783ae70ced36b88c31e5cb72b02c`, потомок завершённого60 документационного SHA4ecfc38. Исторические опубликованные bytes Mac/Android6.0.60 сохраняются; текущий Android6.0.61 указан в итоговом разделе.
 
 Figma URL прочитан с приложенного изображения и подтверждён авторизованным read-only доступом: [Mouse, node1045:12](https://www.figma.com/design/DcVFeyqbf7HTDyMbS4PyPT/margeleT?node-id=1045-12). SHA256 загруженного `.fig`: `05787a859842ca75c73c9763c8f43e96bec7f5e5da71b9211b220d7616551914`; ZIP CRC проверены. Доступ к слоям теперь есть, прежнее ограничение задачи60 не переносится на61. Онлайн-документ не редактировался.
 
@@ -14,8 +20,11 @@ Figma URL прочитан с приложенного изображения и
 - **Дом.** Оригинальный Figma vector833:1153 экспортирован в SVG и PNG3x, без перерисовки, перекрашивания или изменения пропорций90:65. «Дом» всегда над иконкой; «Пульт» и «Свет» под своими иконками. Все10 исходных статических иконок размещены локально, [точная provenance](../../desktop/home-android/design/figma-assets.json). Inter из официального Google Fonts упакован локально с OFL; чтение сети для шрифта не требуется.
 - **Комнаты.** Только выбранная плашка показывает «Комната N», остальные — номера. Полные собственные имена остаются в управлении комнатами и accessibility; metadata не переписывается. Существующие IDs и custom names не переписываются. Стрелки переключают существующие комнаты, в том числе восстановленные сверх текущего лимита создания5; выбранная подпись прокручивается в видимость.
 - **Окна.** Максимум12 страниц в сетке3×4. Пока страниц меньше12, первый свободный слот — «Окно»; при12 страницах все12 плиток заняты страницами. Создание также доступно из поиска/меню. Существующие страницы сверх12 не закрываются: нижняя стрелка открывает полупрозрачный список строк с favicon и названием. Источник — текущая комната/режим; приватные и обычные окна не смешиваются. Заголовок и favicon размещены над живым превью, настройки — справа от поиска.
-- **Края страницы (текущий кандидат Source7).** Внешний Gecko host сохраняет полный/IME-resized размер для проверенного recovery21. Внутренняя Surface физически совпадает с clear document viewport: от реальных status/cutout/side insets до начала32dp fade над адресной строкой. Dynamic toolbar отключён: постоянная панель не должна увеличивать scroll range. Настоящая последняя строка страницы продолжается в защищённую область и размывается прежним progressive blur. Первый/последний DOM controls, поворот и IME требуют нового native прогона. В полноэкранном режиме browser insets отключены.
+- **Края страницы.** Внешний Gecko host сохраняет полный/IME-resized размер для проверенного recovery21. Внутренняя Surface физически совпадает с clear document viewport: от реальных status/cutout/side insets до начала32dp fade над адресной строкой. Dynamic toolbar отключён: постоянная панель не должна увеличивать scroll range. Настоящая последняя строка страницы продолжается в защищённую область и размывается прежним progressive blur. Первый/последний DOM controls, поворот и IME приняты полным Source17; точные12 native cases и provenance приведены ниже. В полноэкранном режиме browser insets отключены.
 - **Blur.** Ограниченные PixelCopy полосы самой Gecko Surface, три степени настоящего blur, без перехвата ввода. Верхняя полоска заканчивается у начала документа; нижняя начинается перед адресной панелью. Лимиты384×192 +384×96, один запрос одновременно, ≤5 циклов/с; samples для contrast≤1/с. Profile/document/window/lifecycle/private/FLAG_SECURE guards сохранены. Никаких захвата полного экрана, записи на диск или отправки этих transient изображений.
+
+- **Финальная шапка Mouse3 и углы.** Из доступного Mouse3(1).fig перенесены дополнительные отступы и материал общей капсулы/пяти комнат. [Экспорт](evidence/mouse661-figma-header-v3-extraction.json) и [позднее уточнение владельца](evidence/mouse661-room-capsule-radius40.json) разделены: внешняя капсула976×120 использует r40, внутренние комнаты r30. Масштаб `W/1080`; clip и материал получают одинаковый внешний радиус. White10%, blur/преломление/блик используют только собственный статический фон Home; эквивалентность Figma GLASS shader не заявляется. Исходный FIG с r60 не переписан.
+- **Поиск и Пульт.** Все12 оригинальных search icons и11 адаптеров подсказок вошли в принятый Source17. Yahoo! JAPAN — самостоятельный ручной поиск без удалённых подсказок и подмены другим провайдером. Native fixture проверяет UI/IME/race/dispatch; это не гарантия текущей доступности каждого внешнего сервиса. Текст телефонного Пульта и соответствующие native contrast checks проверены в обеих темах; TV APK этим поручением не выпускается.
 
 ## Приёмка
 
@@ -27,7 +36,11 @@ Figma URL прочитан с приложенного изображения и
 4. HomePageBoundaryNativeTest:12 реальных native случаев portrait/landscape × light/dark × short/long/fixed. Первые/последние/закреплённые DOM controls нажимаются через native accessibility; свои HTTP fixtures докладывают реальные click counters, viewport и scroll. Два portrait-long случая повторяют IME/open/close, сохранение session и действующее последнее нажатие.
 5. Перед релизом: подписанный candidate661, actual production660→661 сохранение профиля, строгий source/byte/signer seal. Затем те же bytes в новом release, только Android feed и собственный сайт; Mac60/Windows/Linux/TV leaves сохраняются.
 
-## Проверено до первого CI
+## История реализации и отказов Source1–16
+
+Все ожидания «нужен новый run», «ещё не принято», «доступ ожидается» и технические кандидаты в этом разделе отражают состояние **соответствующего исторического этапа**. Они сохранены вместе с исходными failures, метриками, ограничениями и evidence. Текущий принятый source — Source17 в отдельном разделе ниже; он не превращает прежние FAILURE в SUCCESS. Повторно полученные Mouse2(1)/Mouse3(1) не означают, что первоначальные недоступные вложения были прочитаны.
+
+### Проверено до первого CI
 
 - Оригинальные10 PNG/SVG совпали с экспортом Figma по полным SHA256; исходная норка просмотрена. Значения light gradient перенесены из исходных stop floats.
 - 25 focused JVM cases: recovery21(12), insets5, blur3, progressive5 — PASS; recovery21 state machine сохранена.
@@ -35,9 +48,9 @@ Figma URL прочитан с приложенного изображения и
 - Flash bundle provenance и4 retained bridge cases — PASS. Локального настоящего Chromium и Android SDK/Compose runtime нет; эти проверки ожидают CI.
 - Независимый review обнаружил ранний recycle временного MotionEvent до Gecko delayed replay. Исправлено владение копией; source-level review повторно прошёл. Изменение не объявлено проверенным на устройстве до CI.
 
-**Статус:** исходники в работе; новый APK ещё не опубликован. Будущие фактические source/native/publisher run IDs, failures и окончательные hashes будут добавлены ниже. Физические телефоны владельца в этой среде недоступны; их приёмка остаётся отдельной.
+**Исторический статус перед первым CI:** исходники были в работе; новый APK не был опубликован, фактические run IDs и результаты ещё ожидались. Последующие source/native/publisher результаты записаны в этой хронологии и текущих разделах ниже. Физические телефоны владельца в этой среде недоступны; их приёмка остаётся отдельной.
 
-## Дополнения владельца во время работы
+### Дополнения владельца во время работы
 
 Скриншоты `image(20261205-052630).webp` и `image(20261205-052636).webp`: требуются оригинальные иконки каждого из12 поисковиков, подсказки выбранного поисковика над строкой ввода и клавиатурой. Скриншот `image(20261205-053546).webp`: обычный текст телефонного Пульта остаётся чёрным в тёмной теме; нужен корректный контраст в обеих темах. Это входит в тот же Android61, исходники остальных платформ не меняются.
 
@@ -47,7 +60,7 @@ Figma URL прочитан с приложенного изображения и
 
 Build/lint/unit и package binding прошли. Native run47484262011/1, job145565363814: welcome3 + avatars2 PASS, glass остановился на реальных edge pixels. Artifact15917848573, ZIP5,762,595B/SHA256 `6bd534ed51f050f0bd8da9ec9b5ca2323bdd2cd1638bcc2f73c27f6e966b565f`, CRC/full SHA проверены. Исходная Surface была смещена на128px, но сохранила высоту2400px; document bottom2150px вместо address top2106−fade84=2022px. В capture под документом видна белая полоса. Геометрия/семплирование исправляются; этот source не принят и не публикуется. Оба реальных Home screenshots просмотрены: исходная норка/подписи/плитки перенесены, поле `My Home` в strip заменяется только в представлении на «Комната1» согласно прямому макету; собственное имя и metadata сохраняются.
 
-## Подготовлено для Source2
+### Историческая подготовка Source2
 
 - Surface получает fitted padding перед измерением дочернего MATCH_PARENT, с одним ограниченным повторным измерением. Внешняя геометрия host и suffix состояния восстановления Source21 побайтно сохранены. Нижняя стеклянная область продолжает последнюю реальную строку документа; белый очищенный toolbar-tail не попадает в PixelCopy/определение контраста. 30 focused JVM cases PASS; независимый review по фактическому Source1 JSON/PNG PASS. Native результат всё ещё требуется.
 - Поиск: все12 оригинальных логотипов локально, [источники](evidence/mouse661-search-provider-icons.json). При вводе список над строкой/IME; смена поисковика сохраняет запрос; отмена/смена запроса, профиля, окна и приватности отбрасывает прежний ответ и прежнее нажатие. Подсказки не запрашиваются из инкогнито, защищённых/фоновых полей, URL/email/подобных ключам строк. 14 JVM tests PASS с точными зависимостями; Android UI проверяется отдельным настоящим native test.
@@ -147,7 +160,7 @@ Boundary Source8: [полные наблюдения и правка](evidence/m
 
 Owner captures Source8: [изменение ожидания кадра](evidence/mouse661-source8-owner-frame-review.json), [независимый review](evidence/mouse661-source8-owner-frame-peer.json). До сохранения light/dark PNG проверяются фактический Compose text color, system-bar appearance, committed frames и измеренные пиксели системных областей в пределах прежнего15s срока. Проверка сохраняет все обычные окна, но исключает служебный START из списка пользовательских страниц. Прежние test bodies/геометрия не ослаблены. Это статическая приёмка; новые Android screenshots ещё требуются.
 
-### Новый макет шапки — ожидается доступ к оригиналу
+### Новый макет шапки — историческое ожидание доступа перед Source9
 
 Владелец прислал `image(20261205-085617).webp`: общая стеклянная плашка комнат, норка на её верхней границе, «Дом» над ней; отдельно указал градиентную полоску. Следующее вложение `Mouse2.fig` недоступно: его содержимое не прочитано и не перенесено. Запрошена повторная загрузка или точная ссылка на Figma frame. До получения оригинала текущие исправления Source8 не считаются приёмкой новой шапки. Остальные Android исправления и native проверки продолжаются.
 
@@ -194,7 +207,7 @@ Source11 добавляет ограниченный host-журнал до пе
 
 В source workflow старый `-gpu swiftshader_indirect` заменён на документированный `-gpu software`; API36/default/x86_64, Pixel6/KVM, wipe/no-snapshot и все прикладные проверки сохранены. [Первичные материалы и границы вывода](evidence/mouse661-source10-emulator-research.json): [Android graphics configuration](https://developer.android.com/studio/run/emulator-acceleration), [Emulator release notes](https://developer.android.com/studio/releases/emulator). Старый режим deprecated с36.4.9; software выбирает актуальный программный backend. Это контролируемая смена конфигурации, а не доказанное исправление причины Source9/10. Новый полный build/native run обязателен до подписи и публикации.
 
-### Восстановление после обрыва чата и Mouse3
+### Восстановление после обрыва чата — историческое ожидание Mouse3 перед Source12
 
 Владелец поручил закончить Android и прислал Mouse3.fig с дополнительными правками отступов и стекла. Mouse3.fig и image(20261205-110633).webp помечены недоступными; выбранные вложения не удалось прочитать. Повторная загрузка запрошена. Размеры и эффекты нового макета не установлены, перенос Mouse3 не заявляется; продуктовые исходники пока соответствуют Mouse2(1).fig.
 
@@ -238,7 +251,9 @@ Updater реально проверил и скачал fixture661→662: `actua
 
 Source `11c44c067d9ecd21edfafc4965f7567f87a62059`, tree `7c24d81e69d3e6c42e3109efd51050d30348be67`; [run47524191330/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47524191330). Build145686896817 SUCCESS, native145687916423 FAILURE. [Привязанные наблюдения](evidence/mouse661-source14-native-failure.json): native artifact15935206044,7,229,787B/SHA256 `8f7cf7e62bea0f028f02a207f29805c2be3cd6bc9c1209a0fd756d7c30679e30`, все91 member SHA/CRC проверены. Welcome3/avatar2 прошли, HomeGlassNativeTest завершён `OK (1 test)`. Затем строгий Python reader отказал: `Both protected edge sample rows and fixed fixture texture range must be explicit`. Остальные native группы, включая новый updater fix, в этом run не выполнялись.
 
-В обеих темах записано topY7: producer использует statusBars.height63/8. Измеренная геометрия документа и неизменённый reader используют protected top128 с display cutout, поэтому требуют строку16. System dump подтверждает оба размера. Диагностическое чтение исходных PNG на y16 даёт top roughness0.2135416667(light)/0.2161458333(dark), при clear7.4375; fixture palette сохранена. Это не исправление исходного evidence и не приёмка failed run. На светлом PNG часы/системные значки также обрезаны по frame63; причина не приписывается приложению, будущие успешные source/signed screenshots требуют просмотра.
+В обеих темах записано topY7: producer использует statusBars.height63/8. Измеренная геометрия документа и неизменённый reader используют protected top128 с display cutout, поэтому требуют строку16. System dump подтверждает оба размера. Диагностическое чтение исходных PNG на y16 даёт top roughness0.2135416667(light)/0.2161458333(dark), при clear7.4375; fixture palette сохранена. Это не исправление исходного evidence и не приёмка failed run. В Source14 обрезание часов/системных значков было видно уже на штатном Android Launcher до установки Home: `boot-before-app.png`, SHA256 `5c032504ed309ab69e6412993596dc6d0b8305be3ea4c79b930987f3bd7506f1`. Оба `boot-window-0.xml`/`boot-window-1.xml` подтверждают `com.android.launcher3` и имеют SHA256 `9b925e795915b241fd407b28b0f91b6456b7401150244bd355806bc8ecf46353`; `boot-display-windows.txt`, SHA256 `7cac7633747980bb2af30b87d2632f1d99eba47c58792e3e58ea66b8d06fd854`, уже содержит statusBars `[0,0][1080,63]` и displayCutout `[0,0][1080,128]`. Эти кадры фиксируют состояние среды до приложения; системная причина не установлена. В просмотренных `home61-owner-grid-light.png` Source15 (SHA256 `78daaefd7c746d57bdf2c3266f01955c920710557fa524b04828bd226a2403fa`) и Source16 (SHA256 `1f7ba22c4fe4b51c9502cb7a5fbb5ad1b5531a19b2a2dfe9b728ecccdc74eebe`) часы полные. Это не обобщение на весь run: ранний Source16 `home61-page-light.png`, SHA256 `a2668b3d4bac671b9f8c525de22b45ec70a765c4876a7a99dc6cf18d69a4191b`, всё ещё показывает обрезание. Исправление SystemUI или продукта по этому различию не заявляется; Source14/15/16 сохраняют исходные FAILURE.
+
+Источник Source14 — artifact15935206044/run47524191330; owner Source15 — artifact15936566731/run47525573241; owner/page Source16 — artifact15937948860/run47530302090. Все указанные PNG реально просмотрены. Baseline members привязаны к исходным member maps; отсутствие обрезания относится только к названным кадрам. Четыре конкретных page/owner PNG принятого Source17 просмотрены отдельно; их наблюдения и SHA приведены ниже. Это не устанавливает системную причину прежнего обрезания.
 
 Source15 меняет только topY в native test producer: берёт его из уже измеренного native.browserInsets.top, то есть той же защищённой области. Pixel assertions, thresholds, native runner, строгие readers и продуктовый код сохранены. Нужен новый полный build/native run, затем подпись и production660→661.
 
@@ -273,4 +288,131 @@ Updater теперь полностью PASSED: реальные Check/Download/
 
 Новая boundary-диагностика зафиксировала правильные Activity/profile/controller и точный URL в focused editor, но currentURL остаётся mouse://start, overview=true, сессии/browser нет, ошибок загрузки нет. Клавиатура открыта (imeBottom901); bar.bottom1499=2400−901, Open bounds `[775,1352,901,1478]`. XML/PNG просмотрены. Неудачная точка нажатия не записана; гонка с перемещением панели/кешем accessibility — обоснованный механизм, а не измеренная координата.
 
-Source17 синхронизирует подготовку единственного Go tap: общий15s budget, точный focused URL, фактический IME, панель над клавиатурой и два одинаковых свежих измерения. Нажатие одно, direct controller navigation и повторная отправка не используются. Прежняя проверка viewport30s и все12 boundary cases сохраняются; нужен новый полный run, затем подписанная подготовка/публикация.
+Source17 синхронизирует подготовку единственного Go tap: общий15s budget, точный focused URL, фактический IME, панель над клавиатурой и два одинаковых свежих измерения. Нажатие одно, direct controller navigation и повторная отправка не используются. Прежняя проверка viewport30s и все12 boundary cases сохраняются. На этом историческом этапе требовался новый полный run; его фактический итог записан в Source17 ниже. Подписанная подготовка/публикация рассматриваются отдельно.
+
+## Принятый Source17 и локальные reviews
+
+Продуктовый source `d63693a888a6fbbf08028ba05af4a2cd4cda4cfb`, tree `3ca2dc5d607cefa5342bc7b3b875eef8f9b65b8e`, ветка `mouse/android61-figma-home`; [run47533931518/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47533931518) — **whole-run SUCCESS**. Build job145717042380 и native job145718532919 завершились SUCCESS. Native завершён05.12.2026 в22:41:55 KRAT (15:41:55 UTC). Приняты12 page-boundary cases,4 layout tests и8 Flash renderer cases; также пройдены обязательные native группы source run. Debug updater661→662 остаётся отдельным fixture и не заменяет подписанное production660→661 обновление.
+
+Native artifact15939782151:26578078B/SHA256 `5cad2a7e0a124eb5809b1fe1f4e7d6bab24d98e7591854a33572941f0da2c6e5`,373 members. Принятие связывает целый actual run/attempt, build/native artifacts и полный архив; визуальные наблюдения ниже не подменяют этот review.
+
+| Локальный review | Bytes | SHA256 | Область |
+|---|---:|---|---|
+| `source17-complete-review.json` | 157456 | `b9a97e4f0152080874987b0a6aa7d517b13b756f8be5f093524a3be0da1437a4` | Первый принятый review Source17, восстановленный frozen scaffold R1. |
+| `source18-complete-review.json` | 157440 | `ed22aaddef269fce194df7ec09adce31705d9c6d609a8bd3212ec45826d6a69e` | Повторный review тех же source/run/attempt/архивов под R2. |
+| `source19-complete-review.json` | 157440 | `ebf239276bdc518364cf8e07e64d3496bfa08f15cb593f88ba9efbff5935b261` | Текущий принятый review тех же source/run/attempt/архивов под R3. |
+
+Source18 и Source19 — локальные review prefixes, **не новые CI приложения**. Текущий source19 привязан к `release61-frozen-r3-manifest.json`,8645B/SHA256 `45a29031614ab2698ea2bc0edb8f436b74602c52fc118c149dcc0b200f7d997e`. Точные bindings manifests/reviews и принятая publication acceptance приведены в [итоговом evidence](evidence/mouse661-final-publication.json).
+
+### Scoped визуальная проверка Source17
+
+Из native artifact15939782151 реально просмотрены следующие PNG из `screens/home54-evidence/`, каждый1080×2400. Полные bytes/SHA сверены с member map. Наблюдения относятся только к этим кадрам AVD.
+
+| Файл | Bytes | SHA256 | Наблюдение |
+|---|---:|---|---|
+| `home61-owner-grid-light.png` | 184407 | `71394463466e7bbdc3f29df44a38c46cf7b907d77c0e787cf1e78d85745d49e8` | Часы 3:18 и системные значки полные; подпись «Комната 1», пять кнопок комнат, 12 окон и нижняя панель видны целиком; пересечения соседних рамок не наблюдаются. |
+| `home61-owner-grid-dark.png` | 193588 | `2930245c78eda2f81ebb7bcf1c856028ae7866e9d0e8a2580b6399684cf2c497` | Часы 3:18 и системные значки полные; подпись выбранной комнаты, 12 окон, наружная капсула и нижние элементы видны целиком. |
+| `home61-page-light.png` | 175714 | `98685ded54a90c9b45bf947270b5db06e4370382366e39d758511e6301d318d2` | Часы 3:12 и системные значки полные; заголовок fixture, адресная панель и три системные кнопки навигации не обрезаны. |
+| `home61-page-dark.png` | 174938 | `f78912df74432a0df55772eb699fa05e84b1d20e6f25afea0bdfebfa01592a3b` | Часы 3:12 и системные значки полные; адресная панель, её кнопки и системная навигация видны целиком. |
+
+Видимый контур внешней капсулы согласован с реализацией r40; самостоятельное численное измерение радиуса по PNG не заявляется. Системная причина прежнего clipping не установлена. Эти четыре кадра не подтверждают все кадры run, физический телефон, физический Hisense/TV или signed preparation.
+
+## Подписанная подготовка
+
+### Prepare1 — FAILURE; отдельный frozen R2
+
+Prepare1 publisher `6392e20ff98e3e4d36c97f053e1aaabad5a4d318`, [run47538099114/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47538099114) — **whole-run FAILURE**. Исходный `verify_baseline_avatar_transition` отклонил `budgetSeconds=60.000000000000114` при неизменном условии `0 < budgetSeconds <= 60`; остальные части этого численного предиката истинны. `homeVisibleSeconds=10.992616098999974` (около10.9926с), то есть зафиксированный переход в Home укладывался в номинальные60с. Execution receipts сообщают о выполненном signed smoke и live upgrade методом `adb install -r` на изолированном AVD; это не заменяет отказ whole-run review и не означает принятую подготовку. Исходные evidence не изменены, публикации нет.
+
+Точное failure evidence: [Prepare1 failure evidence](evidence/prepare1-deadline-failure-evidence.json), 3979B/SHA256 `f06f439345429d98c065b588f2a0a7cf38c52b653bb93d20ca946917a1720995`. Signed artifact15941256832:309132444B/SHA256 `e378a4666d5a32673146a990ed5837589736d37474fbe8d70711880837c4ad3b`,681 members.
+
+Frozen R2: commit `c66ac42b58c110da1c70cf5682e6fd6afdec34b2`, tree `df860175d9d383b24853158942fd1255999d7e19`; `release61-frozen-r2-manifest.json`,8810B/SHA256 `73389abdea4a26c99ed2120579c50af3def6668032d883afc35a1448cc4bf9ac`. Только запись producer изменена на `min(60.0, end - started)`; все acceptance functions/live deadlines неизменны. Пять focused regression tests PASS. В workflow добавлен один push.path для producer; topology/gates сохранены. Это отдельная revision scaffold, а не переоценка отказных bytes Prepare1.
+
+### Prepare2 — FAILURE; отдельный frozen R3
+
+Prepare2 publisher `1c762c1e5312dca9debcc76d7cf4791f4e8d7f11`, [run47541244515/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47541244515) — **whole-run FAILURE**. Preflight job145739768914 — SUCCESS; signed job145740005242 завершился FAILURE на production-upgrade шаге. Отдельный signed smoke receipt содержит `passed=true`; это не принятие whole run. Отказ `ValueError: Actual browser did not report preserved origin state: a` произошёл при начальном seed-a baseline660, до установки кандидата661 в upgrade-сценарии. Seal не выполнен.
+
+До единственного Go свежий XML уже содержит только41 из ожидаемых57 ASCII-символов URL; после Go адрес тот же. Это точный префикс с отсутствующими последними16 символами. `failure-window.png` и XML показывают страницу «No fixture resource», а не прежний Home; IME на кадре закрыта. HTTP404 выведен из точного тела ответа неизменного fixture handler, а не из записанных response headers. `http.json` содержит `events=[]`; соответствующая unmatched-path ветка handler не пишет событие, поэтому пустой журнал не означает отсутствия запроса. Ответственный за потерю символов компонент не установлен. R2 budget record уже равен60.0; Home зафиксирован через13.280827816999818с. Старый численный отказ не повторился, но сохранение данных660→661 не принято.
+
+Точное failure evidence: [Prepare2 failure evidence](evidence/prepare2-truncated-address-failure-evidence.json),6234B/SHA256 `014f6f0e7bac55661bc07fb37a4fca525b0f684eb924f87dfcc565d04567c97e`. Signed artifact15942531387:306590652B/SHA256 `be4be05534ccdc61508e227f7dda44a7424d3bc6b65b81adfb7a7b88b13a7bb9`,590 members; полный ZIP/member CRC проверен. Исходные JSON/XML/PNG и отказ не изменены.
+
+Frozen R3: commit `e40145eff2e071db459daa37015f160b8b936de7`, tree `592c20bd21e1bda255e346955696a90f227ab948`; `release61-frozen-r3-manifest.json`,8645B/SHA256 `45a29031614ab2698ea2bc0edb8f436b74602c52fc118c149dcc0b200f7d997e`. Изменены только `tools/mouse661-android-upgrade.py` и существующий `tools/test_mouse661_android_contract.py`; набор scaffold остаётся28 файлов. Во frozen snapshot оба pins disabled; запуск Prepare3 — отдельная активация. R2 и его исходные evidence сохранены.
+
+Новый producer `submit_fixture_url` проверяет уникальный принадлежащий приложению enabled/focused EditText перед Ctrl+A и вводом. Он отправляет заранее разбитый URL по4 ASCII-символа, каждую часть ровно один раз; следующая часть разрешена только после свежего exact accumulated-prefix readback. Перед единственным Go обязательны точный полный URL, owned/enabled/clickable Go внутри текущей адресной панели и две одинаковые свежие геометрии. Весь ввод и Go ограничены одним абсолютным бюджетом не более60с внутри прежних18мин. При mismatch/timeout ввод прекращается; повторов частей или Go нет. Сохраняются небольшие actual action ledger/XML. Для57 символов прямой успешный путь содержит15 частей и20 свежих чтений, без дополнительных успешных polling/captures.
+
+Caller `open_url` заменяет только прежний ввод/Go на helper, затем вызывает прежний `check_page`. Reader functions, BrowserFixture, check_page60, HTTP/cookies/localStorage/preservation criteria и прежние deadlines неизменны; workflow не менялся относительноR2. Семь focused regression cases `FixtureUrlInput` — **7/7 PASS** (0.411с): exact chunks; truncated/mismatching prefix; foreign/focus ambiguity; deadline/one-Go refusal, включая фактическую форму41/57 (ожидается44 после11 частей, наблюдается41 — следующие части и Go запрещены). Полный набор и signed preparation этим локальным результатом не заменяются. На этапе freeze R3 Prepare3 ещё ожидал whole-run review; последующее фактическое принятие записано ниже.
+
+### Prepare3 — whole-run SUCCESS, original review PASS
+
+Publisher `7fcf1c7640c6f91e85d3bd22f5fb8bbeec083da2`, tree `b0ffc56ba1607888b1a90f34c2d25a261fa17bf1`; [run47545701373/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47545701373), sourcePrefix `source19`, frozen R3. Оба actual jobs завершились SUCCESS: preflight145753718649 и signed145753928042. Signed job завершён05.12.2026 в17:31:51 UTC, то есть06.12.2026 в00:31:51 Asia/Krasnoyarsk. Это время завершения подготовки, не дата публикации.
+
+Исходный строгий `prepare3-complete-review.json`:490640B/SHA256 `799b805f28c16c43645c650994659a48dc155f99ccf45e756fe10a96ca413b6a`, `wholePreparationPassed=true`. Review связал полный raw API run/jobs/artifacts, повторно выполнил исходные source/preparation provenance и signed acceptance readers, проверил signature/alignment/manifest/payload и sealed receipt. Исходные входы остались неизменными; исключённый unsigned member восстанавливался только в частной копии. Source19 review и R3 manifest не менялись.
+
+Signed artifact15943953956 `mouse-home61-signed-preflight-1`:309283620B/SHA256 `bb8e6dd4a3d2ccbadc0eb7461ce687e881e404ea640a89c10ca6741c888d6a95`,760 файлов. Проверены полный ZIP/CRC, точные members и извлечённые bytes. Reviewed final pin:208176B/SHA256 `f9f407a412cf0e4bff752c8b76c17f7242faacb509511d92b38021f36306bc48`.
+
+| Принятые подготовленные bytes | Значение |
+|---|---|
+| APK | `Mouse-Home-6.0.61-Android.apk`,272877814B |
+| APK SHA256 | `96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22` |
+| Signer SHA256 | `d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf` |
+| Исходный unsigned APK SHA256 | `cf4e5702b1c52e4478471f23a298956cae841fe7a73973d259ca30fa104af3a6` |
+| Payload после подписи | Не изменён; принят исходным reader. |
+| Fresh signed smoke | PASS; реально установлен signed APK, Home/явный welcome/avatar/process restart проверены. |
+| Production660→661 | PASS; actual `adb install -r` точного signed APK на изолированном API36 AVD. Это не in-app updater. |
+| Preservation | Приняты прежний UID/package/signer, два window IDs/URL, cookies, localStorage, bookmark, theme/language и завершённые welcome/avatar introduction; после границы проверка read-only. |
+
+Signed smoke receipt `signed/receipt.json`:1290B/SHA256 `bb3e3cedcf7a46b9a02bc8cd13b69874e533cf540cd8f52d52a236460b759e4b`; production upgrade receipt `signed/upgrade60/receipt.json`:1978B/SHA256 `d75fe26842ad13926150e1fe520f14877e8c7eabddf523a8ac45c7560990a5ac`. Их flags приняты через исходный whole-run review, а не отдельно вместо него. Неизменный preparation review содержит `published=false`, `feedAdvanced=false`, `physicalPhoneVerified=false`, `physicalTvVerified=false`, `fullAcceptance=false`. Первые два flags фиксируют завершённую фазу подготовки до публикации; они не описывают последующий public release. Физическая/full acceptance по-прежнему не заявляется.
+
+#### Реальные R3 input ledgers
+
+Оба57-символьных URL baseline660 введены по15 заранее определённых частей (14×4 и1×1 символ) и проверены по20 свежим XML-наблюдениям на URL. Каждый из15 actual prefixes точен, editor owned/enabled/focused; до единственного Go полная строка подтверждена двумя свежими одинаковыми геометриями. По одному focus, Ctrl+A и Go, без повторного ввода частей. A завершён за48.252820532999976с, B за50.99484561300005с при неизменном budget60.0. Это фактические timings данного AVD, не обещание времени на телефоне.
+
+`seed-input-a.json`:17365B/SHA256 `22234cb2a86902eff33cdc9b0bce7c61569cf28c3690732d9270a4cce348fade`; `seed-input-b.json`:17365B/SHA256 `7044d015b669da673cd9e070daf77b00f39fa3b033859ffd5d03e2cd9baf2877`, оба под `signed/upgrade60/`. Независимый read-only observation review сверил все40 raw XML/SHA, actual text/focus/ownership и финальную геометрию Go. Этот наблюдательный разбор не заменяет original acceptance review.
+
+#### Scoped визуальная проверка подписанного Prepare3
+
+[Наблюдательный отчёт](evidence/prepare3-signed-visual-review.json):10489B/SHA256 `a763ef6d39eb8250745087a9438722e2e63723b269997ec299e9df2fb82f8d6e`. Каждый из семи исходных PNG открыт отдельно; bytes/SHA сверены с map artifact15943953956. Все кадры1080×2400. Ниже — только наблюдения этих AVD кадров.
+
+| Member | Bytes | SHA256 | Наблюдение |
+|---|---:|---|---|
+| `signed/01-signed-home.png` | 135581 | `72d15353621ceab377a2a42473fb4e50db9b5aefff35b289cf7af9fc2ac354c7` | Светлый Home overview: персонаж, полная подпись Room 1, кнопки комнат2–5,12 пустых слотов (первый Window), капсула и нижний поиск видны целиком. Часы, системные значки и навигация не обрезаны. |
+| `signed/04-signed-restart.png` | 136132 | `7a711fe049008b8604b3a4352599b0558361b3bacbfd8a853f2fe3ad6b4e1797` | Светлый Home overview после перезапуска показывает того же видимого персонажа, Room 1 и пустую сетку. Часы, системные значки, капсула, поиск и навигация видны целиком. |
+| `signed/upgrade60/old-windows.png` | 351903 | `fe756fc2ecf43e4f332799024308ce147f0dfd905d3eeb1f02aae3f065adafe0` | Тёмный список Windows содержит две карточки Upgrade55-A-03ce51db и Upgrade55-B-03ce51db; в обоих превью Seeded … OK, выделена B. Заголовки карточек сокращены многоточием. Часы, системные значки и навигация полные. |
+| `signed/upgrade60/new-windows.png` | 317092 | `07a9c645e4f3e6251e7edcfb515fa14002d6d432bb6171adf21afa43f20b072f` | Тёмный список Windows содержит карточки A и B; выделена B, её превью показывает Restored Upgrade55-B-03ce51db OK. У A в этом кадре globe+127.0.0.1 вместо превью страницы; восстановленная страница A этим PNG не подтверждается. Заголовки карточек сокращены многоточием. Часы, системные значки и навигация полные. |
+| `signed/upgrade60/old-appearance.png` | 347238 | `b2266433975eb1e67329c31f0a9793b5c2dbd3c70148fc236a18baa42fc681ea` | Settings показывает выбранные Dark и English, поиск Google и включённый Block ads and trackers. Эти видимые элементы, часы, системные значки и навигация не обрезаны. |
+| `signed/upgrade60/new-appearance.png` | 448112 | `d0417d24d6306933fd4352cf82a3aa3dcdf258dde927589ab0239ad87a88c42e` | Settings показывает те же выбранные Dark и English, поиск Google и включённый Block ads and trackers. Эти видимые элементы, часы, системные значки и навигация не обрезаны. |
+| `signed/upgrade60/new-restored-home.png` | 105313 | `e965bcba24fb739b8b76b0f60bd5d22919ecf6ef51475535bcfedc9e108c601c` | Несмотря на имя файла, это браузерная fixture B, а не Home overview. Видны Upgrade55-B-03ce51db и Restored Upgrade55-B-03ce51db OK; адресное поле показывает хвост URL. Часы, системные значки, нижние контролы и системная навигация полные. |
+
+`new-restored-home.png` показывает **восстановленную браузерную fixture B**, а не Home overview. В `new-windows.png` восстановленная B видна, но A представлена globe/127.0.0.1 placeholder; этот кадр не доказывает восстановление страницы A. Полная data-preservation acceptance основана на исходных raw readers, а не на этом превью. Внешний контур согласован с реализацией r40; отдельное численное измерение радиуса по PNG не заявляется, исходный FIG r60 и поздний override различаются.
+
+Часы/системные значки/навигация полные на семи перечисленных кадрах. Наблюдения не распространяются на все кадры run или физические телефоны/TV. Четыре scoped PNG отказного Prepare1 и диагностический Prepare2 failure-window остаются историческими наблюдениями, не заменяют результаты Prepare3 и не меняют прежние FAILURE.
+
+## Публикация — принята06.12.2026 KRAT
+
+Publisher `ff5f30195d96ef5d008f54cc8d6de92d7786f109`, tree `05b4fa92af468c28b557843ee7cde2b1bf751052`; [run47548895310/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47548895310) — **whole-run SUCCESS**. Source19/Prepare3 bindings неизменны. Preflight145763783416, publisher145764054569 и website145765708201 завершились SUCCESS; последний website job завершён05.12.2026 в17:45:17 UTC, то есть06.12.2026 в00:45:17 KRAT.
+
+Public [release470525081](https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-home-android-v6.0.61), tag `mouse-home-android-v6.0.61`: `draft=false`, **`prerelease=true`**, target `ff5f30195d96ef5d008f54cc8d6de92d7786f109`. API `published_at=2026-12-05T17:43:08Z` преобразован в **06.12.2026 00:43:08 Asia/Krasnoyarsk**. Это дата public release, а не подготовки или окончания website job.
+
+| Public asset | Asset ID | Bytes | SHA256 |
+|---|---:|---:|---|
+| [Mouse-Home-6.0.61-Android.apk](https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/Mouse-Home-6.0.61-Android.apk) | 837613175 | 272877814 | `96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22` |
+| [mouse-home61-evidence.zip](https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/mouse-home61-evidence.zip) | 837613715 | 37703154 | `6ec6814a33a9caff0c302c7b63668ba1cd2505bf6a117be69521ec12d60a81b8` |
+| [SHA256SUMS.txt](https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/SHA256SUMS.txt) | 837613628 | 272 | `e3d80571b26ae255ff1bdf9773753eff25b53736a1ec31fc9f782d530b15d60c` |
+| [verification.json](https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/verification.json) | 837613846 | 207684 | `c6582078aedc5cd719c7bc96f8e1ed5ebf62c9afb805bcecf945f3518db0f2f0` |
+
+Публичный APK имеет те же272877814B/SHA256 `96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22`, что принятый Prepare3; immutable verification сохраняет signer `d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf`. Publisher receipt фиксирует anonymous full GET всех четырёх assets и Android feed commit `666b3dd43fb14687b51d0bc63e4d8e7501b39f71`, expected parent `ebcfb80f0705cb03d8c39f350c3cdde8ad923a22`, единственный изменённый leaf `channels/mouse/home-android.json`. Original final review повторно принял anonymous full GET всех четырёх assets, точную подпись/payload и совпадение с Prepare3. Полные Git trees подтвердили сохранение всех остальных leaves; свежий `main` совпал с публикационным feed commit `666b3dd43fb14687b51d0bc63e4d8e7501b39f71`.
+
+Publisher artifact15945026935:320274171B/SHA256 `9d78f11cbac71712ff239817df68866508bc53181760f1a50b151c4637d8cf6f`,389 members. Website artifact15945555422:155697B/SHA256 `1259dda0b89375b8d14d1027a55a8019577ec1a9de5b49d2acf7f96ea9eda9b2`,21 members. Оба полных ZIP/member maps/CRC проверены. Publisher receipt4205B/SHA256 `d35b5037fb297246a8e2ae6130911f139753f1648e329a137ed382aec574e4f0`; website CI receipt21071B/SHA256 `780399ae03e9a444df3481044c2c3efcda50437065bf076cab31463242000229`.
+
+Website CI receipt сообщает `passed=true`: полный APK GET с того же домена без redirect, HEAD/prefix/suffix Range, RU/EN cards/catalog и сохранение optional/desktop metadata. Его `finishedAt=2026-12-05T17:45:14.548488Z` предшествует завершению всего workflow. Независимая проверка сайта отдельно повторена после завершения всего run, как зафиксировано ниже.
+
+**Original final review — PASS.** `publish1-complete-review.json`:16157B/SHA256 `a52542c4f8de98a0de2969d20fb755892e95b97e9e59d9ce27950dada75c910a`, `reviewedAt=2026-12-05T17:51:53.366081Z`. Приняты весь actual run/attempt и3 jobs, source/preparation provenance replay, неизменный sealed preparation/original receipt, актуальная signature/payload, actual signed660→661, четыре anonymous full public GET и public evidence bundle762 members. Подтверждены единственный Android feed leaf, сохранность всех остальных leaves и точное совпадение текущего `main` с feed commit на момент review. Исходные review inputs/checkpoints не изменялись.
+
+Свежий website receipt после whole run:20135B/SHA256 `eb51fe48814bbf6c2a809a1c4690a0f4e4e92e3e93c6b03416a02b732024a666`, `startedAt=2026-12-05T17:50:08.025914Z`, `finishedAt=2026-12-05T17:51:50.063973Z`, `passed=true`, `stage=complete`. Start позже завершения workflow17:45:17 UTC. Выполнен один полный GET272877814B с SHA256 `96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22`, HEAD и prefix/suffix Range; тот же домен, без redirect. RU/EN cards и catalog указывают6.0.61 и точный APK. Metadata Mac6.0.60/Windows6.0.56/Linux6.0.42/AndroidTV1.0.1 совпала до/после; installers этих платформ не запрашивались. Log20529B/SHA256 `163b9670bfdbe8856d9a4bec160d2dd87ebac4bae3adf3c1d7aeaf8e6afc7d4d`. Это HTTP/content acceptance, не новая визуальная или физическая проверка сайта/устройства.
+
+Полные bindings и phase-specific результаты — в [итоговом evidence](evidence/mouse661-final-publication.json). `published=true`, `feedAdvanced=true`; **`physicalPhoneVerified=false`, `physicalTvVerified=false`, `fullAcceptance=false`**. Public release остаётся prerelease. Подготовка, CI, публикация и независимый final review приняты в своих областях; прежние Source1–16 и Prepare1/2 FAILURE сохранены.
+
+## Границы принятого результата
+
+В этой задаче изменяется только Android. Mac/Windows/Linux/iOS/TV APK не выпускались по поручению61; опубликованные базовые bytes60 и остальные каналы сохраняются. Поиск:12 оригинальных icons/11 adapters, Yahoo! JAPAN остаётся ручным поиском без подмены. Fixture/исторические API-ответы не гарантируют текущую доступность поисковых сервисов. Профили/комнаты/окна/consent/Flash/privacy и прежние signers/packages/update paths остаются предметом исходных строгих gates.
+
+Source/native CI и AVD не являются физической приёмкой телефона владельца или Hisense/TV: `physicalPhoneVerified=false`, `physicalTvVerified=false`; полный пользовательский physical acceptance не заявляется. Debug661→662 отделён от production660→661. Причина прежнего обрезания SystemUI не установлена; pixel-equivalent Figma/Android GLASS shader не заявляется. История всех отказов Source1–16 и Prepare1/2 сохранена.

@@ -1,0 +1,305 @@
+{
+  "schema": "mouse-home61-signed-visual-observations/v1",
+  "observationOnly": true,
+  "wholePreparationAcceptanceClaimed": false,
+  "publicationAcceptanceClaimed": false,
+  "repository": "jeep-jim/OSMINOG-Releases",
+  "run": 47545701373,
+  "attempt": 1,
+  "publisher": "7fcf1c7640c6f91e85d3bd22f5fb8bbeec083da2",
+  "archive": {
+    "artifact": 15943953956,
+    "size": 309283620,
+    "sha256": "bb8e6dd4a3d2ccbadc0eb7461ce687e881e404ea640a89c10ca6741c888d6a95",
+    "members": 760,
+    "review": {
+      "path": "/tmp/android61-ci/prepare3-signed.review.json",
+      "size": 125252,
+      "sha256": "63f6cade2b1578f074f5b5529d1ed2e16edffd7c8c62f597005e2d1981b564e2"
+    }
+  },
+  "method": "The seven original PNG files were each visually opened separately. Their sizes/SHA256 were checked against the archived member map. Both bound ledgers were read; all40 referenced raw XML files were parsed, their digests checked, and actual editor text/focus/ownership plus final enabled/clickable stable Go geometry compared with ledger observations. No Android test or acceptance reader was run for this observation report.",
+  "pngs": [
+    {
+      "member": "signed/01-signed-home.png",
+      "size": 135581,
+      "sha256": "72d15353621ceab377a2a42473fb4e50db9b5aefff35b289cf7af9fc2ac354c7",
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "displayedClock": "5:17",
+      "observation": "Светлый Home overview: персонаж, полная подпись Room 1, кнопки комнат2–5,12 пустых слотов (первый Window), капсула и нижний поиск видны целиком. Часы, системные значки и навигация не обрезаны."
+    },
+    {
+      "member": "signed/04-signed-restart.png",
+      "size": 136132,
+      "sha256": "7a711fe049008b8604b3a4352599b0558361b3bacbfd8a853f2fe3ad6b4e1797",
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "displayedClock": "5:18",
+      "observation": "Светлый Home overview после перезапуска показывает того же видимого персонажа, Room 1 и пустую сетку. Часы, системные значки, капсула, поиск и навигация видны целиком."
+    },
+    {
+      "member": "signed/upgrade60/old-windows.png",
+      "size": 351903,
+      "sha256": "fe756fc2ecf43e4f332799024308ce147f0dfd905d3eeb1f02aae3f065adafe0",
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "displayedClock": "5:26",
+      "observation": "Тёмный список Windows содержит две карточки Upgrade55-A-03ce51db и Upgrade55-B-03ce51db; в обоих превью Seeded … OK, выделена B. Заголовки карточек сокращены многоточием. Часы, системные значки и навигация полные."
+    },
+    {
+      "member": "signed/upgrade60/new-windows.png",
+      "size": 317092,
+      "sha256": "07a9c645e4f3e6251e7edcfb515fa14002d6d432bb6171adf21afa43f20b072f",
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "displayedClock": "5:27",
+      "observation": "Тёмный список Windows содержит карточки A и B; выделена B, её превью показывает Restored Upgrade55-B-03ce51db OK. У A в этом кадре globe+127.0.0.1 вместо превью страницы; восстановленная страница A этим PNG не подтверждается. Заголовки карточек сокращены многоточием. Часы, системные значки и навигация полные."
+    },
+    {
+      "member": "signed/upgrade60/old-appearance.png",
+      "size": 347238,
+      "sha256": "b2266433975eb1e67329c31f0a9793b5c2dbd3c70148fc236a18baa42fc681ea",
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "displayedClock": "5:24",
+      "observation": "Settings показывает выбранные Dark и English, поиск Google и включённый Block ads and trackers. Эти видимые элементы, часы, системные значки и навигация не обрезаны."
+    },
+    {
+      "member": "signed/upgrade60/new-appearance.png",
+      "size": 448112,
+      "sha256": "d0417d24d6306933fd4352cf82a3aa3dcdf258dde927589ab0239ad87a88c42e",
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "displayedClock": "5:28",
+      "observation": "Settings показывает те же выбранные Dark и English, поиск Google и включённый Block ads and trackers. Эти видимые элементы, часы, системные значки и навигация не обрезаны."
+    },
+    {
+      "member": "signed/upgrade60/new-restored-home.png",
+      "size": 105313,
+      "sha256": "e965bcba24fb739b8b76b0f60bd5d22919ecf6ef51475535bcfedc9e108c601c",
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "displayedClock": "5:27",
+      "observation": "Несмотря на имя файла, это браузерная fixture B, а не Home overview. Видны Upgrade55-B-03ce51db и Restored Upgrade55-B-03ce51db OK; адресное поле показывает хвост URL. Часы, системные значки, нижние контролы и системная навигация полные."
+    }
+  ],
+  "inputLedgers": [
+    {
+      "member": "signed/upgrade60/seed-input-a.json",
+      "size": 17365,
+      "sha256": "22234cb2a86902eff33cdc9b0bce7c61569cf28c3690732d9270a4cce348fade",
+      "page": "a",
+      "expectedUrl": "http://127.0.0.1:38937/a/03ce51db82fcfa50a65a8c246fd6f2cb",
+      "expectedLength": 57,
+      "chunkSize": 4,
+      "chunkCount": 15,
+      "chunkLengths": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "prefixLengths": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        57
+      ],
+      "actions": {
+        "focus": 1,
+        "selectAll": 1,
+        "chunks": 15,
+        "go": 1,
+        "allReturnCodesZero": true
+      },
+      "goAttempted": true,
+      "submitted": true,
+      "budgetSeconds": 60.0,
+      "completedSeconds": 48.252820532999976,
+      "goAction": {
+        "kind": "go",
+        "command": [
+          "shell",
+          "input",
+          "tap",
+          "838",
+          "1415"
+        ],
+        "timeoutSeconds": 11.791085350000003,
+        "startedSeconds": 48.20891685400011,
+        "returnCode": 0,
+        "completedSeconds": 48.24579163500016,
+        "combinedOutput": ""
+      },
+      "observations": 20,
+      "rawXmlReadbackFindings": {
+        "checked": 20,
+        "bindings": "The20 observations[].xml/xmlSha256 records in this exact bound ledger; files are under signed/upgrade60/ and also match the archived member map.",
+        "allXmlSha256MatchLedger": true,
+        "allActualEditorTextsMatchLedger": true,
+        "uniqueEditorOwnedBy": "black.mouse.home",
+        "exactEnabledFocusedPrefixes": 15,
+        "finalExactFullUrlSamples": 2,
+        "consecutiveStableSamples": [
+          1,
+          2
+        ],
+        "barBounds": [
+          0,
+          1331,
+          1080,
+          1499
+        ],
+        "goBounds": [
+          775,
+          1352,
+          901,
+          1478
+        ],
+        "goOwnedEnabledClickableAndStable": true
+      }
+    },
+    {
+      "member": "signed/upgrade60/seed-input-b.json",
+      "size": 17365,
+      "sha256": "7044d015b669da673cd9e070daf77b00f39fa3b033859ffd5d03e2cd9baf2877",
+      "page": "b",
+      "expectedUrl": "http://127.0.0.1:38937/b/03ce51db82fcfa50a65a8c246fd6f2cb",
+      "expectedLength": 57,
+      "chunkSize": 4,
+      "chunkCount": 15,
+      "chunkLengths": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "prefixLengths": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        57
+      ],
+      "actions": {
+        "focus": 1,
+        "selectAll": 1,
+        "chunks": 15,
+        "go": 1,
+        "allReturnCodesZero": true
+      },
+      "goAttempted": true,
+      "submitted": true,
+      "budgetSeconds": 60.0,
+      "completedSeconds": 50.99484561300005,
+      "goAction": {
+        "kind": "go",
+        "command": [
+          "shell",
+          "input",
+          "tap",
+          "838",
+          "1415"
+        ],
+        "timeoutSeconds": 9.079182506999814,
+        "startedSeconds": 50.920819416000086,
+        "returnCode": 0,
+        "completedSeconds": 50.993357033000166,
+        "combinedOutput": ""
+      },
+      "observations": 20,
+      "rawXmlReadbackFindings": {
+        "checked": 20,
+        "bindings": "The20 observations[].xml/xmlSha256 records in this exact bound ledger; files are under signed/upgrade60/ and also match the archived member map.",
+        "allXmlSha256MatchLedger": true,
+        "allActualEditorTextsMatchLedger": true,
+        "uniqueEditorOwnedBy": "black.mouse.home",
+        "exactEnabledFocusedPrefixes": 15,
+        "finalExactFullUrlSamples": 2,
+        "consecutiveStableSamples": [
+          1,
+          2
+        ],
+        "barBounds": [
+          0,
+          1331,
+          1080,
+          1499
+        ],
+        "goBounds": [
+          775,
+          1352,
+          901,
+          1478
+        ],
+        "goOwnedEnabledClickableAndStable": true
+      }
+    }
+  ],
+  "rawXmlFilesRead": 40,
+  "limits": [
+    "Observations apply only to these seven AVD frames; no physical phone or TV acceptance is claimed.",
+    "No independent numeric corner-radius measurement was made from the PNGs.",
+    "The new-windows PNG shows only a placeholder for window A; its restored page is not visually established by that frame.",
+    "The filename new-restored-home.png depicts fixture B, not the Home overview.",
+    "Signed preparation acceptance belongs to the original strict review; this report does not replace its provenance, signature, payload, preservation or whole-run checks."
+  ]
+}

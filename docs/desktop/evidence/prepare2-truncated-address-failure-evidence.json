@@ -1,0 +1,175 @@
+{
+  "schema": "mouse-home61-preparation-truncated-address-failure/v1",
+  "repository": "jeep-jim/OSMINOG-Releases",
+  "run": 47541244515,
+  "attempt": 1,
+  "publisher": "1c762c1e5312dca9debcc76d7cf4791f4e8d7f11",
+  "wholeRunConclusion": "failure",
+  "artifact": {
+    "job": 145740005242,
+    "id": 15942531387,
+    "size": 306590652,
+    "sha256": "be4be05534ccdc61508e227f7dda44a7424d3bc6b65b81adfb7a7b88b13a7bb9",
+    "run": 47541244515,
+    "attempt": 1,
+    "source": "1c762c1e5312dca9debcc76d7cf4791f4e8d7f11",
+    "name": "mouse-home61-signed-preflight-1",
+    "archiveCRCVerified": true
+  },
+  "artifactMemberCount": 590,
+  "artifactReview": "/tmp/android61-ci/prepare2-signed.review.json",
+  "failure": {
+    "exception": "ValueError",
+    "message": "Actual browser did not report preserved origin state: a",
+    "phase": "initial baseline660 seed-a",
+    "stack": [
+      "run_upgrade:670",
+      "open_url:627",
+      "check_page:618"
+    ]
+  },
+  "address": {
+    "expected": "http://127.0.0.1:36875/a/ca9e24f7d29c5de0c532728f1af1879e",
+    "expectedLength": 57,
+    "observedBeforeGo": "http://127.0.0.1:36875/a/ca9e24f7d29c5de0",
+    "observedAfterGo": "http://127.0.0.1:36875/a/ca9e24f7d29c5de0",
+    "observedLength": 41,
+    "isExactPrefix": true,
+    "missingSuffix": "c532728f1af1879e",
+    "missingLength": 16
+  },
+  "beforeGo": {
+    "readback": "signed/upgrade60/ui-hierarchy-19.json",
+    "matchesCurrentWindowXml": true,
+    "editor": {
+      "resource-id": "home_address",
+      "package": "black.mouse.home",
+      "class": "android.widget.EditText",
+      "focused": "true",
+      "enabled": "true",
+      "bounds": "[74,1352][775,1478]"
+    },
+    "submitControl": {
+      "resource-id": "home_reload",
+      "package": "black.mouse.home",
+      "enabled": "true",
+      "clickable": "true",
+      "bounds": "[775,1352][901,1478]"
+    },
+    "submitDescription": [
+      "Open"
+    ]
+  },
+  "afterGo": {
+    "readback": "signed/upgrade60/ui-hierarchy-20.json",
+    "matchesFailureWindowXml": true,
+    "editorFocused": "false",
+    "observedPageBody": "No fixture resource",
+    "responseStatusInferredFromImmutableFixtureHandler": 404,
+    "handlerPath": "tools/mouse661-android-upgrade.py",
+    "handlerPublisher": "1c762c1e5312dca9debcc76d7cf4791f4e8d7f11",
+    "handlerLine": 429,
+    "inferenceBasis": "Captured WebView and failure PNG contain the exact response body emitted by the immutable fixture handler with HTTP 404 for an unmatched path; this early-return branch does not append an HTTP fixture event."
+  },
+  "httpObservation": {
+    "events": [],
+    "sealedAt": null,
+    "readOnlyAfterBoundary": false,
+    "emptyEventsDoNotMeanNoRequest": true
+  },
+  "candidateInstallInUpgradeScenario": {
+    "notReachedBeforeSeedException": true,
+    "installCallEvidenceLine": 692,
+    "absentMembers": [
+      "signed/upgrade60/install61-over60.txt",
+      "signed/upgrade60/installed61-apk.json",
+      "signed/upgrade60/after-package.txt"
+    ],
+    "doesNotDescribeSeparateSignedSmoke": true,
+    "installResultWriteLine": 693
+  },
+  "r2AvatarBudget": {
+    "rawAction": {
+      "schema": "mouse-home60-baseline-avatar-skip/v1",
+      "package": "black.mouse.home",
+      "control": "avatar_skip",
+      "bounds": [
+        42,
+        2095,
+        457,
+        2221
+      ],
+      "command": [
+        "shell",
+        "input",
+        "tap",
+        "249",
+        "2158"
+      ],
+      "beforeXmlSha256": "29e2538eab829c512d8f5504952fe0ee65b6e31f73490c94d6f20dbc644696b6",
+      "beforePngSha256": "f9de55a96f2a7e8f10305fcdd39808e83b4cb0f2e68c5356db12cb775d0ac6a5",
+      "budgetSeconds": 60.0,
+      "tapStartedSeconds": 8.330542892999802,
+      "returnCode": 0,
+      "tapCompletedSeconds": 8.372974878999912,
+      "homeVisibleSeconds": 13.280827816999818
+    },
+    "strictNumericPredicate": true,
+    "scope": "Individual baseline avatar transition only; whole preparation failed."
+  },
+  "candidate": {
+    "filename": "Mouse-Home-6.0.61-Android.apk",
+    "size": 272877814,
+    "sha256": "96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22",
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "unsignedSha256": "cf4e5702b1c52e4478471f23a298956cae841fe7a73973d259ca30fa104af3a6",
+    "payloadUnchangedAfterSigning": true
+  },
+  "rawMemberBindings": {
+    "signed/upgrade60/current-window.xml": {
+      "size": 16025,
+      "sha256": "7300a6a270e5d11c729a96735b0d52d3f776d60671d7ff9f8eee772dd9f322ee"
+    },
+    "signed/upgrade60/failure-window.xml": {
+      "size": 9394,
+      "sha256": "42910027684a36db93ddec12b63bbd14fa4213e9c3d3e21b156f51611bfd8204"
+    },
+    "signed/upgrade60/failure-window.png": {
+      "size": 51430,
+      "sha256": "0c4ec9f7d9585671bd09bee4a0d6d23adcea90a46fbff4112d54d2439cf1314b"
+    },
+    "signed/upgrade60/failure.json": {
+      "size": 223,
+      "sha256": "91fdb86baf0b3c11d8bc1baad0f7a7d74c86df46eb6448c260091a2e9e0a71cb"
+    },
+    "signed/upgrade60/http.json": {
+      "size": 469,
+      "sha256": "fc27f130f78d6bb16d809ec8316b64325908dc7ce2f7946b1acc7afd5f2964b0"
+    },
+    "signed/upgrade60/receipt.json": {
+      "size": 1203,
+      "sha256": "ea5a2a6fdaff1d0ee74bd9facdd377375d155df5c1381a1ed3ddf7e3a37aa9af"
+    },
+    "signed/upgrade60/ui-hierarchy-19.json": {
+      "size": 18414,
+      "sha256": "63b88fcbc906587ad67fd89b3a9af5b63fe6c61faf84cfe4fdfb58a2dfbed998"
+    },
+    "signed/upgrade60/ui-hierarchy-20.json": {
+      "size": 11144,
+      "sha256": "2246f3b93d5c715e484637e89f83cc5f492e10755052d384bcc089da9065f9b4"
+    },
+    "signed/upgrade60/baseline-avatar-skip.json": {
+      "size": 602,
+      "sha256": "709b860a754b69116342d662f147d1a89cae411c2ecd78709a86e9bdf4c36615"
+    },
+    "signed/receipt.json": {
+      "size": 1290,
+      "sha256": "2d525feec26196517c5c2ec8dec4ad4a038fa5665fe96e517cb29e120a3c415d"
+    }
+  },
+  "componentResponsibleForMissingCharacters": null,
+  "causalAttribution": "The captured editor and subsequently loaded address are shorter than the fixture URL. These artifacts do not identify whether loss occurred in ADB, IME, the app, or another delivery layer.",
+  "preparationAccepted": false,
+  "published": false,
+  "evidenceModified": false
+}

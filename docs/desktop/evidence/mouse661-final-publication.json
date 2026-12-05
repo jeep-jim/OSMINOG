@@ -1,0 +1,1236 @@
+{
+  "schema": "mouse661-final-publication/v1",
+  "status": "published-public-prerelease-accepted",
+  "version": "6.0.61",
+  "versionCode": 661,
+  "source": {
+    "accepted": true,
+    "commit": "d63693a888a6fbbf08028ba05af4a2cd4cda4cfb",
+    "tree": "3ca2dc5d607cefa5342bc7b3b875eef8f9b65b8e",
+    "run": 47533931518,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47533931518",
+    "jobs": [
+      {
+        "id": 145717042380,
+        "conclusion": "success",
+        "completedAtUTC": "2026-12-05T15:08:01Z"
+      },
+      {
+        "id": 145718532919,
+        "conclusion": "success",
+        "completedAtUTC": "2026-12-05T15:41:55Z"
+      }
+    ],
+    "review": {
+      "path": "/tmp/android61-ci/source19-complete-review.json",
+      "size": 157440,
+      "sha256": "ebf239276bdc518364cf8e07e64d3496bfa08f15cb593f88ba9efbff5935b261"
+    },
+    "acceptedChecks": {
+      "pageBoundaryCases": 12,
+      "layoutTests": 4,
+      "flashLayoutCases": 8
+    },
+    "nativeArchive": {
+      "artifact": 15939782151,
+      "size": 26578078,
+      "sha256": "5cad2a7e0a124eb5809b1fe1f4e7d6bab24d98e7591854a33572941f0da2c6e5",
+      "members": 373
+    },
+    "reviewedPngs": [
+      {
+        "path": "/tmp/android61-ci/source17-native/screens/home54-evidence/home61-owner-grid-light.png",
+        "size": 184407,
+        "sha256": "71394463466e7bbdc3f29df44a38c46cf7b907d77c0e787cf1e78d85745d49e8",
+        "observation": "Часы 3:18 и системные значки полные; подпись «Комната 1», пять кнопок комнат, 12 окон и нижняя панель видны целиком; пересечения соседних рамок не наблюдаются."
+      },
+      {
+        "path": "/tmp/android61-ci/source17-native/screens/home54-evidence/home61-owner-grid-dark.png",
+        "size": 193588,
+        "sha256": "2930245c78eda2f81ebb7bcf1c856028ae7866e9d0e8a2580b6399684cf2c497",
+        "observation": "Часы 3:18 и системные значки полные; подпись выбранной комнаты, 12 окон, наружная капсула и нижние элементы видны целиком."
+      },
+      {
+        "path": "/tmp/android61-ci/source17-native/screens/home54-evidence/home61-page-light.png",
+        "size": 175714,
+        "sha256": "98685ded54a90c9b45bf947270b5db06e4370382366e39d758511e6301d318d2",
+        "observation": "Часы 3:12 и системные значки полные; заголовок fixture, адресная панель и три системные кнопки навигации не обрезаны."
+      },
+      {
+        "path": "/tmp/android61-ci/source17-native/screens/home54-evidence/home61-page-dark.png",
+        "size": 174938,
+        "sha256": "f78912df74432a0df55772eb699fa05e84b1d20e6f25afea0bdfebfa01592a3b",
+        "observation": "Часы 3:12 и системные значки полные; адресная панель, её кнопки и системная навигация видны целиком."
+      }
+    ],
+    "previousReviews": [
+      {
+        "path": "/tmp/android61-ci/source17-complete-review.json",
+        "size": 157456,
+        "sha256": "b9a97e4f0152080874987b0a6aa7d517b13b756f8be5f093524a3be0da1437a4"
+      },
+      {
+        "path": "/tmp/android61-ci/source18-complete-review.json",
+        "size": 157440,
+        "sha256": "ed22aaddef269fce194df7ec09adce31705d9c6d609a8bd3212ec45826d6a69e"
+      }
+    ],
+    "applicationCiPrefix": "source17",
+    "localReviewPrefix": "source19",
+    "newApplicationCiRun": false
+  },
+  "design": {
+    "outerCapsuleRadius": 40,
+    "innerRoomRadius": 30,
+    "coordinateScale": "W/1080",
+    "originalFigmaOuterRadiusPreserved": 60,
+    "radiusEvidence": "mouse661-room-capsule-radius40.json",
+    "pngRadiusIndependentlyMeasured": false
+  },
+  "preparation": {
+    "status": "accepted",
+    "publisher": "7fcf1c7640c6f91e85d3bd22f5fb8bbeec083da2",
+    "run": 47545701373,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47545701373",
+    "review": {
+      "path": "/tmp/android61-ci/prepare3-complete-review.json",
+      "size": 490640,
+      "sha256": "799b805f28c16c43645c650994659a48dc155f99ccf45e756fe10a96ca413b6a"
+    },
+    "signedArtifact": {
+      "job": 145753928042,
+      "id": 15943953956,
+      "size": 309283620,
+      "sha256": "bb8e6dd4a3d2ccbadc0eb7461ce687e881e404ea640a89c10ca6741c888d6a95",
+      "run": 47545701373,
+      "attempt": 1,
+      "source": "7fcf1c7640c6f91e85d3bd22f5fb8bbeec083da2",
+      "name": "mouse-home61-signed-preflight-1",
+      "archiveCRCVerified": true,
+      "members": 760,
+      "memberMapReview": {
+        "path": "/tmp/android61-ci/prepare3-signed.review.json",
+        "size": 125252,
+        "sha256": "63f6cade2b1578f074f5b5529d1ed2e16edffd7c8c62f597005e2d1981b564e2"
+      },
+      "archive": {
+        "path": "/workspace/scratch/87c5f2f2ab2d/android61-release-artifacts/prepare3/prepare3-signed.zip",
+        "size": 309283620,
+        "sha256": "bb8e6dd4a3d2ccbadc0eb7461ce687e881e404ea640a89c10ca6741c888d6a95"
+      }
+    },
+    "seal": {
+      "accepted": true,
+      "receipt": {
+        "member": "signed-preflight.json",
+        "size": 126832,
+        "sha256": "43bd9fb2459ccc3332e609e16b96e1ab1b1efb2c09d59be321f6f30a143543a8"
+      },
+      "reviewedFinalPin": {
+        "path": "/tmp/android61-ci/prepare3-reviewed-final-pin.json",
+        "size": 208176,
+        "sha256": "f9f407a412cf0e4bff752c8b76c17f7242faacb509511d92b38021f36306bc48"
+      },
+      "sourcePinUnchanged": true,
+      "originalInputsUnchanged": true
+    },
+    "signedSmokeAccepted": true,
+    "production660to661PreservationAccepted": true,
+    "reviewedPngs": [
+      {
+        "member": "signed/01-signed-home.png",
+        "size": 135581,
+        "sha256": "72d15353621ceab377a2a42473fb4e50db9b5aefff35b289cf7af9fc2ac354c7",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "displayedClock": "5:17",
+        "observation": "Светлый Home overview: персонаж, полная подпись Room 1, кнопки комнат2–5,12 пустых слотов (первый Window), капсула и нижний поиск видны целиком. Часы, системные значки и навигация не обрезаны."
+      },
+      {
+        "member": "signed/04-signed-restart.png",
+        "size": 136132,
+        "sha256": "7a711fe049008b8604b3a4352599b0558361b3bacbfd8a853f2fe3ad6b4e1797",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "displayedClock": "5:18",
+        "observation": "Светлый Home overview после перезапуска показывает того же видимого персонажа, Room 1 и пустую сетку. Часы, системные значки, капсула, поиск и навигация видны целиком."
+      },
+      {
+        "member": "signed/upgrade60/old-windows.png",
+        "size": 351903,
+        "sha256": "fe756fc2ecf43e4f332799024308ce147f0dfd905d3eeb1f02aae3f065adafe0",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "displayedClock": "5:26",
+        "observation": "Тёмный список Windows содержит две карточки Upgrade55-A-03ce51db и Upgrade55-B-03ce51db; в обоих превью Seeded … OK, выделена B. Заголовки карточек сокращены многоточием. Часы, системные значки и навигация полные."
+      },
+      {
+        "member": "signed/upgrade60/new-windows.png",
+        "size": 317092,
+        "sha256": "07a9c645e4f3e6251e7edcfb515fa14002d6d432bb6171adf21afa43f20b072f",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "displayedClock": "5:27",
+        "observation": "Тёмный список Windows содержит карточки A и B; выделена B, её превью показывает Restored Upgrade55-B-03ce51db OK. У A в этом кадре globe+127.0.0.1 вместо превью страницы; восстановленная страница A этим PNG не подтверждается. Заголовки карточек сокращены многоточием. Часы, системные значки и навигация полные."
+      },
+      {
+        "member": "signed/upgrade60/old-appearance.png",
+        "size": 347238,
+        "sha256": "b2266433975eb1e67329c31f0a9793b5c2dbd3c70148fc236a18baa42fc681ea",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "displayedClock": "5:24",
+        "observation": "Settings показывает выбранные Dark и English, поиск Google и включённый Block ads and trackers. Эти видимые элементы, часы, системные значки и навигация не обрезаны."
+      },
+      {
+        "member": "signed/upgrade60/new-appearance.png",
+        "size": 448112,
+        "sha256": "d0417d24d6306933fd4352cf82a3aa3dcdf258dde927589ab0239ad87a88c42e",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "displayedClock": "5:28",
+        "observation": "Settings показывает те же выбранные Dark и English, поиск Google и включённый Block ads and trackers. Эти видимые элементы, часы, системные значки и навигация не обрезаны."
+      },
+      {
+        "member": "signed/upgrade60/new-restored-home.png",
+        "size": 105313,
+        "sha256": "e965bcba24fb739b8b76b0f60bd5d22919ecf6ef51475535bcfedc9e108c601c",
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "displayedClock": "5:27",
+        "observation": "Несмотря на имя файла, это браузерная fixture B, а не Home overview. Видны Upgrade55-B-03ce51db и Restored Upgrade55-B-03ce51db OK; адресное поле показывает хвост URL. Часы, системные значки, нижние контролы и системная навигация полные."
+      }
+    ],
+    "prefix": "prepare3",
+    "sourcePrefix": "source19",
+    "tree": "b0ffc56ba1607888b1a90f34c2d25a261fa17bf1",
+    "observedWorkflowStatus": "completed",
+    "accepted": true,
+    "checkpoint": {
+      "path": "/tmp/android61-ci/prepare3.json",
+      "size": 1668,
+      "sha256": "b5a59227c20b80cfc2fec54a29a8c6029a05a10605bbe07112b39ab823bd9fe8"
+    },
+    "wholeRunConclusion": "success",
+    "jobs": [
+      {
+        "id": 145753718649,
+        "name": "preflight",
+        "conclusion": "success",
+        "completedAtUTC": "2026-12-05T17:05:26Z",
+        "completedAtKRAT": "2026-12-06T00:05:26+07:00"
+      },
+      {
+        "id": 145753928042,
+        "name": "Sign and verify production60 to Mouse61",
+        "conclusion": "success",
+        "completedAtUTC": "2026-12-05T17:31:51Z",
+        "completedAtKRAT": "2026-12-06T00:31:51+07:00"
+      }
+    ],
+    "candidate": {
+      "filename": "Mouse-Home-6.0.61-Android.apk",
+      "size": 272877814,
+      "sha256": "96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22",
+      "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+      "unsignedSha256": "cf4e5702b1c52e4478471f23a298956cae841fe7a73973d259ca30fa104af3a6",
+      "payloadUnchangedAfterSigning": true
+    },
+    "signedSmokeReceipt": {
+      "member": "signed/receipt.json",
+      "size": 1290,
+      "sha256": "bb3e3cedcf7a46b9a02bc8cd13b69874e533cf540cd8f52d52a236460b759e4b"
+    },
+    "productionUpgradeReceipt": {
+      "member": "signed/upgrade60/receipt.json",
+      "size": 1978,
+      "sha256": "d75fe26842ad13926150e1fe520f14877e8c7eabddf523a8ac45c7560990a5ac"
+    },
+    "upgradeMethod": "adb install -r exact signed APK on isolated owned API36 AVD",
+    "inAppUpdaterUsed": false,
+    "checks": {
+      "wholeTwoJobsPassed": true,
+      "completeRawApiLists": true,
+      "completeZipAndMemberCRCVerified": true,
+      "exactExtractedMembersVerified": true,
+      "sourceAndPreparationProvenanceReplayed": true,
+      "signedAcceptanceReplayed": true,
+      "signatureAlignmentManifestPayloadVerified": true,
+      "sealedReceiptReplayed": true,
+      "unsignedRestoredOnlyInPrivateCopy": true,
+      "originalInputsUnchanged": true
+    },
+    "visualReview": {
+      "path": "/tmp/android61-analysis/prepare3-signed-visual-review.json",
+      "size": 10489,
+      "sha256": "a763ef6d39eb8250745087a9438722e2e63723b269997ec299e9df2fb82f8d6e",
+      "relativeEvidencePath": "prepare3-signed-visual-review.json",
+      "observationOnly": true,
+      "doesNotReplaceAcceptanceReview": true
+    },
+    "inputLedgers": [
+      {
+        "member": "signed/upgrade60/seed-input-a.json",
+        "size": 17365,
+        "sha256": "22234cb2a86902eff33cdc9b0bce7c61569cf28c3690732d9270a4cce348fade",
+        "page": "a",
+        "expectedUrl": "http://127.0.0.1:38937/a/03ce51db82fcfa50a65a8c246fd6f2cb",
+        "expectedLength": 57,
+        "chunkSize": 4,
+        "chunkCount": 15,
+        "chunkLengths": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          1
+        ],
+        "prefixLengths": [
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          44,
+          48,
+          52,
+          56,
+          57
+        ],
+        "actions": {
+          "focus": 1,
+          "selectAll": 1,
+          "chunks": 15,
+          "go": 1,
+          "allReturnCodesZero": true
+        },
+        "goAttempted": true,
+        "submitted": true,
+        "budgetSeconds": 60.0,
+        "completedSeconds": 48.252820532999976,
+        "goAction": {
+          "kind": "go",
+          "command": [
+            "shell",
+            "input",
+            "tap",
+            "838",
+            "1415"
+          ],
+          "timeoutSeconds": 11.791085350000003,
+          "startedSeconds": 48.20891685400011,
+          "returnCode": 0,
+          "completedSeconds": 48.24579163500016,
+          "combinedOutput": ""
+        },
+        "observations": 20,
+        "rawXmlReadbackFindings": {
+          "checked": 20,
+          "bindings": "The20 observations[].xml/xmlSha256 records in this exact bound ledger; files are under signed/upgrade60/ and also match the archived member map.",
+          "allXmlSha256MatchLedger": true,
+          "allActualEditorTextsMatchLedger": true,
+          "uniqueEditorOwnedBy": "black.mouse.home",
+          "exactEnabledFocusedPrefixes": 15,
+          "finalExactFullUrlSamples": 2,
+          "consecutiveStableSamples": [
+            1,
+            2
+          ],
+          "barBounds": [
+            0,
+            1331,
+            1080,
+            1499
+          ],
+          "goBounds": [
+            775,
+            1352,
+            901,
+            1478
+          ],
+          "goOwnedEnabledClickableAndStable": true
+        }
+      },
+      {
+        "member": "signed/upgrade60/seed-input-b.json",
+        "size": 17365,
+        "sha256": "7044d015b669da673cd9e070daf77b00f39fa3b033859ffd5d03e2cd9baf2877",
+        "page": "b",
+        "expectedUrl": "http://127.0.0.1:38937/b/03ce51db82fcfa50a65a8c246fd6f2cb",
+        "expectedLength": 57,
+        "chunkSize": 4,
+        "chunkCount": 15,
+        "chunkLengths": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          1
+        ],
+        "prefixLengths": [
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          44,
+          48,
+          52,
+          56,
+          57
+        ],
+        "actions": {
+          "focus": 1,
+          "selectAll": 1,
+          "chunks": 15,
+          "go": 1,
+          "allReturnCodesZero": true
+        },
+        "goAttempted": true,
+        "submitted": true,
+        "budgetSeconds": 60.0,
+        "completedSeconds": 50.99484561300005,
+        "goAction": {
+          "kind": "go",
+          "command": [
+            "shell",
+            "input",
+            "tap",
+            "838",
+            "1415"
+          ],
+          "timeoutSeconds": 9.079182506999814,
+          "startedSeconds": 50.920819416000086,
+          "returnCode": 0,
+          "completedSeconds": 50.993357033000166,
+          "combinedOutput": ""
+        },
+        "observations": 20,
+        "rawXmlReadbackFindings": {
+          "checked": 20,
+          "bindings": "The20 observations[].xml/xmlSha256 records in this exact bound ledger; files are under signed/upgrade60/ and also match the archived member map.",
+          "allXmlSha256MatchLedger": true,
+          "allActualEditorTextsMatchLedger": true,
+          "uniqueEditorOwnedBy": "black.mouse.home",
+          "exactEnabledFocusedPrefixes": 15,
+          "finalExactFullUrlSamples": 2,
+          "consecutiveStableSamples": [
+            1,
+            2
+          ],
+          "barBounds": [
+            0,
+            1331,
+            1080,
+            1499
+          ],
+          "goBounds": [
+            775,
+            1352,
+            901,
+            1478
+          ],
+          "goOwnedEnabledClickableAndStable": true
+        }
+      }
+    ],
+    "rawXmlFilesReadInObservationReview": 40,
+    "physicalPhoneVerified": false,
+    "physicalTvVerified": false,
+    "fullAcceptance": false,
+    "phaseFlags": {
+      "published": false,
+      "feedAdvanced": false,
+      "physicalPhoneVerified": false,
+      "physicalTvVerified": false,
+      "fullAcceptance": false,
+      "scope": "Immutable accepted preparation report before later publication."
+    }
+  },
+  "publication": {
+    "status": "accepted",
+    "publisher": "ff5f30195d96ef5d008f54cc8d6de92d7786f109",
+    "run": 47548895310,
+    "attempt": 1,
+    "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47548895310",
+    "review": {
+      "path": "/tmp/android61-ci/publish1-complete-review.json",
+      "size": 16157,
+      "sha256": "a52542c4f8de98a0de2969d20fb755892e95b97e9e59d9ce27950dada75c910a"
+    },
+    "releaseUrl": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-home-android-v6.0.61",
+    "apkUrl": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/Mouse-Home-6.0.61-Android.apk",
+    "apkSize": 272877814,
+    "apkSha256": "96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22",
+    "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+    "feedCommit": "666b3dd43fb14687b51d0bc63e4d8e7501b39f71",
+    "samePreparedBytesAccepted": true,
+    "publicAssetsAccepted": true,
+    "siteAccepted": true,
+    "publishedDateKRAT": "06.12.2026",
+    "tree": "05b4fa92af468c28b557843ee7cde2b1bf751052",
+    "prefix": "publish1",
+    "sourcePrefix": "source19",
+    "preparationPrefix": "prepare3",
+    "observedWorkflowStatus": "completed",
+    "accepted": true,
+    "checkpoint": {
+      "path": "/tmp/android61-ci/publish1.json",
+      "size": 1811,
+      "sha256": "bd85afff3e61f629a4bfbd0920a7bb4d0c4589199b464c6006828db9d0b6e554"
+    },
+    "publishedDateTimeZone": "Asia/Krasnoyarsk",
+    "wholeRunConclusion": "success",
+    "jobs": [
+      {
+        "id": 145763783416,
+        "name": "preflight",
+        "conclusion": "success",
+        "completedAtUTC": "2026-12-05T17:38:09Z"
+      },
+      {
+        "id": 145764054569,
+        "name": "Publish exact prepared Mouse61 Android",
+        "conclusion": "success",
+        "completedAtUTC": "2026-12-05T17:43:38Z"
+      },
+      {
+        "id": 145765708201,
+        "name": "Verify public Mouse Android website delivery",
+        "conclusion": "success",
+        "completedAtUTC": "2026-12-05T17:45:17Z"
+      }
+    ],
+    "publishedAtUTC": "2026-12-05T17:43:08Z",
+    "publishedAtKRAT": "2026-12-06T00:43:08+07:00",
+    "publishedDateBasis": "GitHub release published_at, converted with Asia/Krasnoyarsk",
+    "releaseObservedPublished": true,
+    "release": {
+      "id": 470525081,
+      "tag_name": "mouse-home-android-v6.0.61",
+      "target_commitish": "ff5f30195d96ef5d008f54cc8d6de92d7786f109",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-05T17:43:08Z",
+      "html_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/tag/mouse-home-android-v6.0.61"
+    },
+    "publicAssets": [
+      {
+        "id": 837613175,
+        "name": "Mouse-Home-6.0.61-Android.apk",
+        "size": 272877814,
+        "sha256": "96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/Mouse-Home-6.0.61-Android.apk",
+        "state": "uploaded"
+      },
+      {
+        "id": 837613715,
+        "name": "mouse-home61-evidence.zip",
+        "size": 37703154,
+        "sha256": "6ec6814a33a9caff0c302c7b63668ba1cd2505bf6a117be69521ec12d60a81b8",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/mouse-home61-evidence.zip",
+        "state": "uploaded"
+      },
+      {
+        "id": 837613628,
+        "name": "SHA256SUMS.txt",
+        "size": 272,
+        "sha256": "e3d80571b26ae255ff1bdf9773753eff25b53736a1ec31fc9f782d530b15d60c",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/SHA256SUMS.txt",
+        "state": "uploaded"
+      },
+      {
+        "id": 837613846,
+        "name": "verification.json",
+        "size": 207684,
+        "sha256": "c6582078aedc5cd719c7bc96f8e1ed5ebf62c9afb805bcecf945f3518db0f2f0",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/verification.json",
+        "state": "uploaded"
+      }
+    ],
+    "publisherArtifact": {
+      "job": 145764054569,
+      "id": 15945026935,
+      "size": 320274171,
+      "sha256": "9d78f11cbac71712ff239817df68866508bc53181760f1a50b151c4637d8cf6f",
+      "run": 47548895310,
+      "attempt": 1,
+      "source": "ff5f30195d96ef5d008f54cc8d6de92d7786f109",
+      "name": "mouse-home61-publisher-1",
+      "archiveCRCVerified": true,
+      "members": 389,
+      "memberMapReview": {
+        "path": "/tmp/android61-ci/publish1-publisher.review.json",
+        "size": 60042,
+        "sha256": "e8e5c55ad9238d723a6b96322edae8061c7024d3e4dd2c3e0cfd3baeaef8dd5f"
+      }
+    },
+    "websiteArtifact": {
+      "job": 145765708201,
+      "id": 15945555422,
+      "size": 155697,
+      "sha256": "1259dda0b89375b8d14d1027a55a8019577ec1a9de5b49d2acf7f96ea9eda9b2",
+      "run": 47548895310,
+      "attempt": 1,
+      "source": "ff5f30195d96ef5d008f54cc8d6de92d7786f109",
+      "name": "mouse-home61-website-1",
+      "archiveCRCVerified": true,
+      "members": 21,
+      "memberMapReview": {
+        "path": "/tmp/android61-ci/publish1-website.review.json",
+        "size": 3820,
+        "sha256": "ef52da68742c9de682c13a7cbf3c775f28e964dbb74c1e157d52ab6f53dfa080"
+      }
+    },
+    "publisherReceipt": {
+      "path": "/tmp/android61-ci/publish1-publisher/receipt.json",
+      "size": 4205,
+      "sha256": "d35b5037fb297246a8e2ae6130911f139753f1648e329a137ed382aec574e4f0"
+    },
+    "ciWebsiteReceipt": {
+      "path": "/tmp/android61-ci/publish1-website/mouse-home61-website-evidence/receipt.json",
+      "size": 21071,
+      "sha256": "780399ae03e9a444df3481044c2c3efcda50437065bf076cab31463242000229",
+      "passed": true,
+      "startedAt": "2026-12-05T17:43:53.939561Z",
+      "finishedAt": "2026-12-05T17:45:14.548488Z",
+      "scope": "CI website proof before whole workflow completion; not the required fresh final read-only replay."
+    },
+    "rawTerminalApiFiles": {
+      "publish1-terminal-run.json": {
+        "path": "/tmp/android61-ci/publish1-terminal-run.json",
+        "size": 12698,
+        "sha256": "e8e7727a9a015b53864a0e6fe38d5416508a2b7687fac37bcdcc87aeb8cf4c16"
+      },
+      "publish1-terminal-jobs.json": {
+        "path": "/tmp/android61-ci/publish1-terminal-jobs.json",
+        "size": 7286,
+        "sha256": "7dc9767bfab2a5e29d25c3c6284b0fec5cf83df636b390c97ea4bc7ed254ba18"
+      },
+      "publish1-terminal-artifacts.json": {
+        "path": "/tmp/android61-ci/publish1-terminal-artifacts.json",
+        "size": 1476,
+        "sha256": "49af5189057de9540af76a8031c5cbe5cf145ce0772925394c5df02cf12a2a56"
+      }
+    },
+    "feedObservedInPublisherReceipt": {
+      "commit": "666b3dd43fb14687b51d0bc63e4d8e7501b39f71",
+      "expectedParent": "ebcfb80f0705cb03d8c39f350c3cdde8ad923a22",
+      "onlyChangedPath": "channels/mouse/home-android.json",
+      "allOtherLeavesPreserved": true,
+      "previousFeed": {
+        "path": "channels/mouse/home-android.json",
+        "gitBlobSha": "c03444ff7b75ed7a9b0a87ab64681476e5d55c3f",
+        "size": 1671,
+        "sha256": "8bd39a2a366e2070107119bfd7a708a3aceaaab6c2c157a984248402af4bd56a",
+        "version": "6.0.60",
+        "versionCode": 660,
+        "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf"
+      },
+      "previousFeedVerified": true,
+      "publicReadback": {
+        "size": 1723,
+        "sha256": "30024175b44737d10ceb6c072a6a9df513a5c67929fc3ec9f67fca9b17444dc9",
+        "anonymousFullGet": true
+      },
+      "feed": {
+        "schema": 1,
+        "platform": "android",
+        "arch": "universal",
+        "applicationId": "black.mouse.home",
+        "versionCode": 661,
+        "version": "6.0.61",
+        "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/mouse-home-android-v6.0.61/Mouse-Home-6.0.61-Android.apk",
+        "size": 272877814,
+        "digest": "sha256:96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22",
+        "minSdk": 26,
+        "targetSdk": 35,
+        "signerSha256": "d0f552cda0525bb67de53c8dabd5452f3ad84afe5f0bc2746d506f310f4497bf",
+        "source": "d63693a888a6fbbf08028ba05af4a2cd4cda4cfb",
+        "sourceRun": 47533931518,
+        "sourceAttempt": 1,
+        "publishedAt": "2026-12-05T17:43:08Z",
+        "prerelease": true,
+        "physicalPhoneVerified": false,
+        "fullAcceptance": false,
+        "actualSignedApkEmulatorVerified": true,
+        "notes": "Android: обновлён Дом по макету владельца и размещение дополнительных окон.\nAndroid: исправлены переносы и доступность действий в истории Флэш.\nAndroid: содержимое страниц и крайние элементы учитывают системные области и нижнюю строку адреса; края используют измеряемое размытие.\nAndroid: исправлена читаемость текста Пульта в светлой и тёмной теме.\nAndroid: добавлены оригинальные значки 12 поисковых провайдеров и поддержка подсказок 11 провайдеров; Yahoo! JAPAN сохраняет ручной поиск без недоступного адаптера подсказок."
+      }
+    },
+    "finalFreshWebsiteReceipt": {
+      "path": "/tmp/android61-ci/publish1-site-current-7ub4pc4z/receipt.json",
+      "size": 20135,
+      "sha256": "eb51fe48814bbf6c2a809a1c4690a0f4e4e92e3e93c6b03416a02b732024a666",
+      "passed": true,
+      "stage": "complete",
+      "startedAt": "2026-12-05T17:50:08.025914Z",
+      "finishedAt": "2026-12-05T17:51:50.063973Z",
+      "startedAfterWholeRunCompleted": true,
+      "apk": {
+        "size": 272877814,
+        "sha256": "96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22",
+        "seconds": 48.382,
+        "fullGets": 1,
+        "headVerified": true,
+        "prefixAndSuffixRangesVerified": true,
+        "sameDomainNoRedirect": true
+      },
+      "cards": {
+        "ru": {
+          "href": "/downloads/Mouse-Home-6.0.61-Android.apk",
+          "download": "Mouse-Home-6.0.61-Android.apk",
+          "version": "6.0.61",
+          "size": 60910,
+          "sha256": "0691298505f6b7be80b7bf5c5cc27eea0d113b7d555aa1388133af8cdb33b9bb"
+        },
+        "en": {
+          "href": "/downloads/Mouse-Home-6.0.61-Android.apk",
+          "download": "Mouse-Home-6.0.61-Android.apk",
+          "version": "6.0.61",
+          "size": 57217,
+          "sha256": "a8130630ad3f9cadd4bafb4aada957313deebf5fb7ed1f0c2bb954ef6522d251"
+        }
+      },
+      "catalogPolls": [
+        {
+          "attempt": 1,
+          "startedAt": "2026-12-05T17:50:30.109728Z",
+          "state": "exact"
+        }
+      ],
+      "requestCount": 18,
+      "optionalMetadataPreserved": true,
+      "desktopMetadataPreserved": true,
+      "optionalDownloadsBefore": {
+        "androidTv": {
+          "platform": "androidTv",
+          "version": "1.0.1",
+          "filename": "Mouse-TV-1.0.1-Android.apk",
+          "url": "/downloads/Mouse-TV-1.0.1-Android.apk",
+          "size": 1471713,
+          "sha256": "66e2fd71ff35bb66b7326b554471146fbcaaca8c6d9b3038cff43347f3277407"
+        }
+      },
+      "optionalDownloadsAfter": {
+        "androidTv": {
+          "platform": "androidTv",
+          "version": "1.0.1",
+          "filename": "Mouse-TV-1.0.1-Android.apk",
+          "url": "/downloads/Mouse-TV-1.0.1-Android.apk",
+          "size": 1471713,
+          "sha256": "66e2fd71ff35bb66b7326b554471146fbcaaca8c6d9b3038cff43347f3277407"
+        }
+      },
+      "desktopBefore": {
+        "macos": {
+          "platform": "macos",
+          "version": "6.0.60",
+          "filename": "Mouse-Browser-6.0.60-mac-arm64.dmg",
+          "url": "/downloads/Mouse-Browser-6.0.60-mac-arm64.dmg",
+          "size": 134298170,
+          "sha256": "b423a583633f0bfbe93c358e45e2410f02acbe3fc07f4cc191b4fd46fc722c64"
+        },
+        "windows": {
+          "platform": "windows",
+          "version": "6.0.56",
+          "filename": "Mouse-Browser-6.0.56-Windows-x64.exe",
+          "url": "/downloads/Mouse-Browser-6.0.56-Windows-x64.exe",
+          "size": 123386906,
+          "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+        },
+        "linux": {
+          "platform": "linux",
+          "version": "6.0.42",
+          "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "size": 128892006,
+          "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+        }
+      },
+      "desktopAfter": {
+        "macos": {
+          "platform": "macos",
+          "version": "6.0.60",
+          "filename": "Mouse-Browser-6.0.60-mac-arm64.dmg",
+          "url": "/downloads/Mouse-Browser-6.0.60-mac-arm64.dmg",
+          "size": 134298170,
+          "sha256": "b423a583633f0bfbe93c358e45e2410f02acbe3fc07f4cc191b4fd46fc722c64"
+        },
+        "windows": {
+          "platform": "windows",
+          "version": "6.0.56",
+          "filename": "Mouse-Browser-6.0.56-Windows-x64.exe",
+          "url": "/downloads/Mouse-Browser-6.0.56-Windows-x64.exe",
+          "size": 123386906,
+          "sha256": "baa29c268f0dbe51eea00318dfb4e0529e042a2eae4e6173e0d4f88013fafb3a"
+        },
+        "linux": {
+          "platform": "linux",
+          "version": "6.0.42",
+          "filename": "Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "url": "/downloads/Mouse-Browser-6.0.42-Linux-x64.AppImage",
+          "size": 128892006,
+          "sha256": "47663773e021d28b0d0ac97cc3689f6c5f3ce0d20975d88dbcef91480de38fde"
+        }
+      },
+      "optionalInstallerRequests": 0,
+      "desktopInstallerRequests": 0,
+      "publicationOperations": 0
+    },
+    "published": true,
+    "feedAdvanced": true,
+    "finalFreshWebsiteLog": {
+      "path": "/tmp/android61-ci/publish1-site-current-7ub4pc4z.log",
+      "size": 20529,
+      "sha256": "163b9670bfdbe8856d9a4bec160d2dd87ebac4bae3adf3c1d7aeaf8e6afc7d4d"
+    },
+    "reviewedAtUTC": "2026-12-05T17:51:53.366081Z",
+    "reviewedAtKRAT": "2026-12-06T00:51:53.366081+07:00",
+    "publicReadback": {
+      "release": 470525081,
+      "tag": "mouse-home-android-v6.0.61",
+      "publicAssets": {
+        "Mouse-Home-6.0.61-Android.apk": {
+          "size": 272877814,
+          "sha256": "96095953b6eae27f8b55b9de13e69b1cdf8c9413b05806ff075e930b31f7cd22",
+          "anonymousFullGet": true
+        },
+        "SHA256SUMS.txt": {
+          "size": 272,
+          "sha256": "e3d80571b26ae255ff1bdf9773753eff25b53736a1ec31fc9f782d530b15d60c",
+          "anonymousFullGet": true
+        },
+        "mouse-home61-evidence.zip": {
+          "size": 37703154,
+          "sha256": "6ec6814a33a9caff0c302c7b63668ba1cd2505bf6a117be69521ec12d60a81b8",
+          "anonymousFullGet": true
+        },
+        "verification.json": {
+          "size": 207684,
+          "sha256": "c6582078aedc5cd719c7bc96f8e1ed5ebf62c9afb805bcecf945f3518db0f2f0",
+          "anonymousFullGet": true
+        }
+      },
+      "publicFeed": {
+        "size": 1723,
+        "sha256": "30024175b44737d10ceb6c072a6a9df513a5c67929fc3ec9f67fca9b17444dc9",
+        "anonymousFullGet": true
+      },
+      "feedCommit": "666b3dd43fb14687b51d0bc63e4d8e7501b39f71",
+      "feedParent": "ebcfb80f0705cb03d8c39f350c3cdde8ad923a22",
+      "onlyChangedPath": "channels/mouse/home-android.json",
+      "allOtherLeavesPreservedAtPublication": true,
+      "currentMainCommit": "666b3dd43fb14687b51d0bc63e4d8e7501b39f71",
+      "currentMainEqualsPublicationFeedCommit": true
+    },
+    "publicEvidenceBundleMembers": 762,
+    "reviewChecks": {
+      "readOnlyReview": true,
+      "readerBytesBoundBeforeImport": true,
+      "sourcePinUnchanged": true,
+      "wholePublicationRunPassed": true,
+      "allThreeFinalJobsPassed": true,
+      "sealedPreparationUnchanged": true,
+      "sourceAndPreparationProvenanceReplayed": true,
+      "originalSealedReceiptVerified": true,
+      "currentActualSignatureAndPayloadVerified": true,
+      "actualSigned60To61UpgradeVerified": true,
+      "freshWebsiteStartedAfterWholeRunCompleted": true,
+      "websiteVerified": true
+    },
+    "provenanceReplay": {
+      "rawApiBindings": {
+        "source": {
+          "repos/jeep-jim/OSMINOG/actions/runs/47533931518/attempts/1": {
+            "path": "/tmp/android61-ci/source19-terminal-run.json",
+            "size": 12140,
+            "sha256": "fa6b5f09acc8ff779a317f5cb07661ca44acdd30cf6ce06fe8efd1eefcc6884a"
+          },
+          "repos/jeep-jim/OSMINOG/actions/runs/47533931518/attempts/1/jobs?per_page=100": {
+            "path": "/tmp/android61-ci/source19-terminal-jobs.json",
+            "size": 10579,
+            "sha256": "10065020e39a996fe1bfc9a60fc132a38ccf5b576124e962676a7765ea2069fe"
+          },
+          "repos/jeep-jim/OSMINOG/actions/runs/47533931518/artifacts?per_page=100": {
+            "path": "/tmp/android61-ci/source19-terminal-artifacts.json",
+            "size": 3571,
+            "sha256": "6148bcf955a3045868f7a5735ed5846bb6198e9bf770247c02c67fa9f37f3baa"
+          }
+        },
+        "preparation": {
+          "repos/jeep-jim/OSMINOG-Releases/actions/runs/47545701373/attempts/1": {
+            "path": "/tmp/android61-ci/prepare3-terminal-run.json",
+            "size": 12668,
+            "sha256": "133f585a4013ba175515b7046be1b619a260469b1921a3fa437386d292658929"
+          },
+          "repos/jeep-jim/OSMINOG-Releases/actions/runs/47545701373/attempts/1/jobs?per_page=100": {
+            "path": "/tmp/android61-ci/prepare3-terminal-jobs.json",
+            "size": 6215,
+            "sha256": "faeae6cb1e46901658d39ae74609b5fcd799a7fcdb7cf6558b6f015e19ea4748"
+          },
+          "repos/jeep-jim/OSMINOG-Releases/actions/runs/47545701373/artifacts?per_page=100": {
+            "path": "/tmp/android61-ci/prepare3-terminal-artifacts.json",
+            "size": 763,
+            "sha256": "24a305fb32be8b073f0078c26f9653485214c56038f14ea37e6cfc4afd5cb685"
+          }
+        }
+      },
+      "workflowBindings": {
+        "source": {
+          "path": "/tmp/android61-ci/source19-workflow.yml",
+          "size": 8661,
+          "sha256": "4a2029d8003b157e041d81d2706de0c95b7cc2bfda34fdf2d8e62494d98dbb78"
+        },
+        "preparation": {
+          "path": "/tmp/android61-ci/prepare3-workflow.yml",
+          "size": 7481,
+          "sha256": "aa75058ab7321932a2bd350d31640748fab5de590b2cb525f7c3194bf002f3cd"
+        }
+      },
+      "source": {
+        "sha": "d63693a888a6fbbf08028ba05af4a2cd4cda4cfb",
+        "run": 47533931518,
+        "attempt": 1
+      },
+      "preparation": {
+        "sha": "7fcf1c7640c6f91e85d3bd22f5fb8bbeec083da2",
+        "run": 47545701373,
+        "attempt": 1
+      },
+      "replayedReaders": [
+        "publisher.provenance",
+        "preflight.provenance"
+      ]
+    },
+    "actualApiObservations": {
+      "repos/jeep-jim/OSMINOG-Releases/actions/runs/47548895310/attempts/1": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-001.json",
+        "size": 12698,
+        "sha256": "e8e7727a9a015b53864a0e6fe38d5416508a2b7687fac37bcdcc87aeb8cf4c16",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/runs/47548895310/attempts/1",
+        "observedAt": "2026-12-05T17:46:38.808290Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/actions/runs/47548895310/attempts/1/jobs?per_page=100": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-002.json",
+        "size": 7286,
+        "sha256": "7dc9767bfab2a5e29d25c3c6284b0fec5cf83df636b390c97ea4bc7ed254ba18",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/runs/47548895310/attempts/1/jobs?per_page=100",
+        "observedAt": "2026-12-05T17:46:42.420244Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/actions/runs/47548895310/artifacts?per_page=100": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-003.json",
+        "size": 1476,
+        "sha256": "49af5189057de9540af76a8031c5cbe5cf145ce0772925394c5df02cf12a2a56",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/actions/runs/47548895310/artifacts?per_page=100",
+        "observedAt": "2026-12-05T17:46:45.413659Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/git/commits/ff5f30195d96ef5d008f54cc8d6de92d7786f109": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-004.json",
+        "size": 1180,
+        "sha256": "6551507fe4ab9263b3f9235604257743e4047116c1081655dea3a06a1c9b21c7",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/ff5f30195d96ef5d008f54cc8d6de92d7786f109",
+        "observedAt": "2026-12-05T17:46:48.573796Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/contents/.github/workflows/publish-mouse661-android-home.yml?ref=ff5f30195d96ef5d008f54cc8d6de92d7786f109": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-005.json",
+        "size": 9735,
+        "sha256": "d4153f142f1c8df84901227fe28a9f7242999947f06ecde329949f2f3549d75b",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/contents/.github/workflows/publish-mouse661-android-home.yml?ref=ff5f30195d96ef5d008f54cc8d6de92d7786f109",
+        "observedAt": "2026-12-05T17:46:51.947980Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/contents/tools/mouse661-android-pin.json?ref=ff5f30195d96ef5d008f54cc8d6de92d7786f109": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-006.json",
+        "size": 287969,
+        "sha256": "95dd7a5d2ddd5e61b015f2b24621ff3746ab8e34dfb3f8d8c2106d657b037c45",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/contents/tools/mouse661-android-pin.json?ref=ff5f30195d96ef5d008f54cc8d6de92d7786f109",
+        "observedAt": "2026-12-05T17:46:57.941345Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/releases/tags/mouse-home-android-v6.0.61": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-007.json",
+        "size": 11554,
+        "sha256": "380fe1dbad85e1a9f7abb72cc131d731ec7f1b673c3ae60e95cea3675dcc509f",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/releases/tags/mouse-home-android-v6.0.61",
+        "observedAt": "2026-12-05T17:49:06.036221Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/git/ref/tags/mouse-home-android-v6.0.61": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-008.json",
+        "size": 421,
+        "sha256": "bf90a4682af179fd6451497e72d3656c98a083365ed5be8688d29db9576e20d3",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/tags/mouse-home-android-v6.0.61",
+        "observedAt": "2026-12-05T17:49:08.584298Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/git/commits/ebcfb80f0705cb03d8c39f350c3cdde8ad923a22": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-009.json",
+        "size": 2342,
+        "sha256": "1676fe124cb716e94597a3930a290284e518d8ba0e89f626e2bcdba3a107ded6",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/ebcfb80f0705cb03d8c39f350c3cdde8ad923a22",
+        "observedAt": "2026-12-05T17:49:15.461468Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/git/commits/666b3dd43fb14687b51d0bc63e4d8e7501b39f71": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-010.json",
+        "size": 2342,
+        "sha256": "ffaf873e2aad18ef426bd057583d837ef3bdb74ec3de5ede8826949f1c58d777",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/commits/666b3dd43fb14687b51d0bc63e4d8e7501b39f71",
+        "observedAt": "2026-12-05T17:49:18.171536Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/git/trees/c70202fcd18ecef9e88266b379a5cd0d05a280eb?recursive=1": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-011.json",
+        "size": 1456083,
+        "sha256": "a23cd9a2a0933f72f9203b0e3713ae419e7a0556c563d9a8ed8ca21884cf8c77",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/c70202fcd18ecef9e88266b379a5cd0d05a280eb?recursive=1",
+        "observedAt": "2026-12-05T17:49:23.007787Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/git/trees/9bbfe87ee8c88f62d5446624c6e415b463188217?recursive=1": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-012.json",
+        "size": 1456083,
+        "sha256": "890a632bacf2b60cc2da0abc8b7cb25126c291e17b33bd090c89e8d4dddee371",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/trees/9bbfe87ee8c88f62d5446624c6e415b463188217?recursive=1",
+        "observedAt": "2026-12-05T17:49:26.079321Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/contents/channels/mouse/home-android.json?ref=ebcfb80f0705cb03d8c39f350c3cdde8ad923a22": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-013.json",
+        "size": 3447,
+        "sha256": "c4650deaef3f32b20ae51f7e89beadef01ecb906a33b93fd191216297aaad220",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/contents/channels/mouse/home-android.json?ref=ebcfb80f0705cb03d8c39f350c3cdde8ad923a22",
+        "observedAt": "2026-12-05T17:49:28.581390Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/contents/channels/mouse/home-android.json?ref=666b3dd43fb14687b51d0bc63e4d8e7501b39f71": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-014.json",
+        "size": 3521,
+        "sha256": "e6f4f562f139da6c04422db5c465e43a5fc44646bee513b42cd4facf6b223ff2",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/contents/channels/mouse/home-android.json?ref=666b3dd43fb14687b51d0bc63e4d8e7501b39f71",
+        "observedAt": "2026-12-05T17:49:31.547895Z",
+        "anonymous": true
+      },
+      "repos/jeep-jim/OSMINOG-Releases/git/ref/heads/main": {
+        "path": "/tmp/android61-ci/publish1-review-observations-cadqsae2/api-015.json",
+        "size": 348,
+        "sha256": "9beea67a0ac86ad467ed1f8e33a644d5f98b8211e21bca9af7a2b540a721b2e6",
+        "url": "https://api.github.com/repos/jeep-jim/OSMINOG-Releases/git/ref/heads/main",
+        "observedAt": "2026-12-05T17:51:53.365686Z",
+        "anonymous": true
+      }
+    },
+    "checkpointScope": "Immutable final-review input checkpoint recorded before read-only acceptance; its prior false acceptance flags do not describe this accepted final outcome.",
+    "physicalPhoneVerified": false,
+    "physicalTvVerified": false,
+    "fullAcceptance": false
+  },
+  "scope": {
+    "searchProviderIcons": 12,
+    "searchSuggestionAdapters": 11,
+    "yahooJapan": "manual search; remote suggestions unavailable",
+    "sourceUpdater": "debug fixture661→662; not signed production660→661",
+    "physicalPhoneVerified": false,
+    "physicalTvVerified": false,
+    "systemUIRootCauseEstablished": false,
+    "visualReviewScope": "Four listed Source17 PNGs, seven bound Prepare3 PNGs and separately scoped failed-preparation frames. new-restored-home is fixture B; new-windows does not visually establish restored A. No all-frame, numeric-radius or physical-device acceptance claim."
+  },
+  "readerManifest": {
+    "path": "/tmp/android61-analysis/release61-frozen-r3-manifest.json",
+    "size": 8645,
+    "sha256": "45a29031614ab2698ea2bc0edb8f436b74602c52fc118c149dcc0b200f7d997e",
+    "frozenCommit": "e40145eff2e071db459daa37015f160b8b936de7",
+    "frozenTree": "592c20bd21e1bda255e346955696a90f227ab948",
+    "revision": 3,
+    "fileCount": 28,
+    "changedPaths": [
+      "tools/mouse661-android-upgrade.py",
+      "tools/test_mouse661_android_contract.py"
+    ],
+    "producer": "submit_fixture_url; planned four-ASCII-character chunks sent once, fresh exact accumulated-prefix after each; owned enabled focused editor; exact URL and two stable contained Go geometries before one Go",
+    "inputBudgetSecondsMaximum": 60,
+    "globalBudgetMinutesUnchanged": 18,
+    "checkPageBudgetSecondsUnchanged": 60,
+    "acceptanceFunctionsUnchanged": true,
+    "browserFixtureUnchanged": true,
+    "liveDeadlinesUnchanged": true,
+    "focusedRegressionTestsPassed": 7,
+    "focusedRegressionTestClass": "FixtureUrlInput",
+    "focusedRegressionTestSeconds": 0.411,
+    "actualTruncationRegression": "Expected prefix 44 after 11 chunks, observed 41 of 57: no subsequent chunks and no Go.",
+    "workflowChange": "None relative to R2; both pins disabled in frozen R3 snapshot; Prepare3 activation is separate."
+  },
+  "failedPreparations": [
+    {
+      "run": 47538099114,
+      "attempt": 1,
+      "publisher": "6392e20ff98e3e4d36c97f053e1aaabad5a4d318",
+      "wholeRunConclusion": "failure",
+      "preparationAccepted": false,
+      "evidence": {
+        "path": "/tmp/android61-analysis/prepare1-deadline-failure-evidence.json",
+        "size": 3979,
+        "sha256": "f06f439345429d98c065b588f2a0a7cf38c52b653bb93d20ca946917a1720995",
+        "relativeEvidencePath": "prepare1-deadline-failure-evidence.json"
+      },
+      "budgetSeconds": 60.000000000000114,
+      "homeVisibleSeconds": 10.992616098999974,
+      "executionReceiptClaimsOnly": {
+        "signedPassed": true,
+        "upgradePassed": true,
+        "inAppUpdaterUsed": false,
+        "upgradeMethod": "adb install -r exact signed APK on isolated owned AVD"
+      },
+      "published": false
+    },
+    {
+      "prefix": "prepare2",
+      "sourcePrefix": "source18",
+      "run": 47541244515,
+      "attempt": 1,
+      "publisher": "1c762c1e5312dca9debcc76d7cf4791f4e8d7f11",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47541244515",
+      "wholeRunConclusion": "failure",
+      "preparationAccepted": false,
+      "published": false,
+      "evidence": {
+        "path": "/tmp/android61-analysis/prepare2-truncated-address-failure-evidence.json",
+        "size": 6234,
+        "sha256": "014f6f0e7bac55661bc07fb37a4fca525b0f684eb924f87dfcc565d04567c97e",
+        "relativeEvidencePath": "prepare2-truncated-address-failure-evidence.json"
+      },
+      "artifact": {
+        "job": 145740005242,
+        "id": 15942531387,
+        "size": 306590652,
+        "sha256": "be4be05534ccdc61508e227f7dda44a7424d3bc6b65b81adfb7a7b88b13a7bb9",
+        "run": 47541244515,
+        "attempt": 1,
+        "source": "1c762c1e5312dca9debcc76d7cf4791f4e8d7f11",
+        "name": "mouse-home61-signed-preflight-1",
+        "archiveCRCVerified": true,
+        "members": 590
+      },
+      "failure": {
+        "exception": "ValueError",
+        "message": "Actual browser did not report preserved origin state: a",
+        "phase": "initial baseline660 seed-a",
+        "stack": [
+          "run_upgrade:670",
+          "open_url:627",
+          "check_page:618"
+        ]
+      },
+      "address": {
+        "expected": "http://127.0.0.1:36875/a/ca9e24f7d29c5de0c532728f1af1879e",
+        "expectedLength": 57,
+        "observedBeforeGo": "http://127.0.0.1:36875/a/ca9e24f7d29c5de0",
+        "observedAfterGo": "http://127.0.0.1:36875/a/ca9e24f7d29c5de0",
+        "observedLength": 41,
+        "isExactPrefix": true,
+        "missingSuffix": "c532728f1af1879e",
+        "missingLength": 16
+      },
+      "candidateInstallInUpgradeScenario": {
+        "notReachedBeforeSeedException": true,
+        "installCallEvidenceLine": 692,
+        "absentMembers": [
+          "signed/upgrade60/install61-over60.txt",
+          "signed/upgrade60/installed61-apk.json",
+          "signed/upgrade60/after-package.txt"
+        ],
+        "doesNotDescribeSeparateSignedSmoke": true,
+        "installResultWriteLine": 693
+      },
+      "componentResponsibleForMissingCharacters": null,
+      "httpObservation": {
+        "events": [],
+        "sealedAt": null,
+        "readOnlyAfterBoundary": false,
+        "emptyEventsDoNotMeanNoRequest": true
+      },
+      "responseStatusInferredFromImmutableFixtureHandler": 404,
+      "signedSmokeReceiptPassed": true,
+      "production660to661PreservationAccepted": false,
+      "sealStepSkipped": true,
+      "reviewedFailurePng": {
+        "path": "/tmp/android61-ci/prepare2-signed/signed/upgrade60/failure-window.png",
+        "size": 51430,
+        "sha256": "0c4ec9f7d9585671bd09bee4a0d6d23adcea90a46fbff4112d54d2439cf1314b",
+        "observation": "Baseline660 after Go: shortened URL, No fixture resource, IME closed; not a signed661 preservation acceptance."
+      },
+      "originalEvidenceModified": false
+    }
+  ],
+  "previousReaderManifests": [
+    {
+      "path": "/tmp/android61-analysis/release61-frozen-r2-manifest.json",
+      "size": 8810,
+      "sha256": "73389abdea4a26c99ed2120579c50af3def6668032d883afc35a1448cc4bf9ac",
+      "frozenCommit": "c66ac42b58c110da1c70cf5682e6fd6afdec34b2",
+      "frozenTree": "df860175d9d383b24853158942fd1255999d7e19",
+      "revision": 2,
+      "producerExpression": "min(60.0, end - started)",
+      "acceptanceFunctionsUnchanged": true,
+      "liveDeadlinesUnchanged": true,
+      "focusedRegressionTestsPassed": 5,
+      "workflowChange": "One push.path added; job topology and gates unchanged."
+    }
+  ],
+  "published": true,
+  "feedAdvanced": true,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "fullAcceptance": false,
+  "acceptanceScope": "Complete source/build/native, signed preparation, exact public assets/feed and fresh post-whole-run website review; physical phone/TV and full physical acceptance remain false."
+}
