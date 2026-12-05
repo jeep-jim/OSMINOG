@@ -21,6 +21,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -28,6 +31,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -163,14 +167,22 @@ import org.mozilla.geckoview.GeckoSession
 @Composable internal fun AccountPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle(); val scope = rememberCoroutineScope()
     var register by remember { mutableStateOf(false) }; var id by remember { mutableStateOf(account.accountId?.toString().orEmpty()) }; var name by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }; var passwordVisible by remember { mutableStateOf(false) }; var error by remember { mutableStateOf("") }; var working by remember { mutableStateOf(false) }; var logout by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf(TextFieldValue()) }; var passwordVisible by remember { mutableStateOf(false) }; var error by remember { mutableStateOf("") }; var working by remember { mutableStateOf(false) }; var logout by remember { mutableStateOf(false) }
+    var passwordFocused by remember { mutableStateOf(false) }
+    var restorePasswordFocus by remember { mutableStateOf(false) }
+    var passwordFieldGeneration by remember { mutableIntStateOf(0) }
     DisposableEffect(activity) {
         activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) passwordVisible = false }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                restorePasswordFocus = false
+                if (passwordVisible) { passwordFieldGeneration++; password = password.copy(composition = null); passwordVisible = false }
+            }
+        }
         activity.lifecycle.addObserver(observer)
-        onDispose { activity.lifecycle.removeObserver(observer); passwordVisible = false; password = ""; if (!s.privateMode) activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+        onDispose { activity.lifecycle.removeObserver(observer); passwordFieldGeneration++; restorePasswordFocus = false; passwordVisible = false; password = TextFieldValue(); if (!s.privateMode) activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
     }
-    LaunchedEffect(account.phase) { passwordVisible = false }
+    LaunchedEffect(account.phase) { passwordFieldGeneration++; restorePasswordFocus = false; password = password.copy(composition = null); passwordVisible = false }
     if (s.privateMode) { Text(s.text("Mouse ID доступен в обычном окне", "Mouse ID is available in a normal window")); return }
     Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState())) {
         if (!activity.startupLocked) AvatarProfileSection(activity) { open(HomePanel.AVATARS) }
@@ -192,28 +204,58 @@ import org.mozilla.geckoview.GeckoSession
             if (register) OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth().testTag("account_name"), singleLine = true, label = { Text(s.text("Имя", "Name")) })
             else OutlinedTextField(id, { id = it.filter(Char::isDigit).take(16) }, Modifier.fillMaxWidth().testTag("account_id"), singleLine = true, label = { Text("Mouse ID") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             Spacer(Modifier.height(10.dp))
-            OutlinedTextField(password, { password = it.take(128) }, Modifier.fillMaxWidth().testTag("account_password"), singleLine = true,
-                label = { Text(s.text("Пароль Mouse ID", "Mouse ID password")) },
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !working && !account.busy,
-                        modifier = Modifier.testTag("account_password_toggle").semantics { stateDescription = if (passwordVisible) s.text("Пароль показан", "Password visible") else s.text("Пароль скрыт", "Password hidden") }) {
-                        Icon(if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            if (passwordVisible) s.text("Скрыть пароль", "Hide password") else s.text("Показать пароль", "Show password"))
+            // Compose Foundation 1.12.1 retains its initial password semantics
+            // when visualTransformation changes. Recreate this field's node only;
+            // keep entered text and the cursor above the key. Replacing an input
+            // session commits IME composition without changing those values.
+            val fieldRevealed = passwordVisible
+            val fieldGeneration = passwordFieldGeneration
+            key(fieldGeneration, fieldRevealed) {
+                val passwordFocusRequester = remember { FocusRequester() }
+                LaunchedEffect(Unit) {
+                    if (fieldGeneration != passwordFieldGeneration) return@LaunchedEffect
+                    val restore = restorePasswordFocus
+                    restorePasswordFocus = false
+                    if (restore && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        passwordFocusRequester.requestFocus()
                     }
-                })
+                }
+                OutlinedTextField(password, { value ->
+                    // The disposed field can send a final onBlur callback. It
+                    // must never restore input cleared by submit or a mode switch.
+                    if (fieldGeneration == passwordFieldGeneration && fieldRevealed == passwordVisible) {
+                        password = value.copy(text = value.text.take(128))
+                    }
+                }, Modifier.fillMaxWidth().testTag("account_password")
+                        .focusRequester(passwordFocusRequester).onFocusChanged {
+                            if (fieldGeneration == passwordFieldGeneration) passwordFocused = it.isFocused
+                        },
+                    singleLine = true, label = { Text(s.text("Пароль Mouse ID", "Mouse ID password")) },
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        IconButton(onClick = {
+                            restorePasswordFocus = passwordFocused && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                            passwordFieldGeneration++; password = password.copy(composition = null)
+                            passwordVisible = !passwordVisible
+                        }, enabled = !working && !account.busy,
+                            modifier = Modifier.testTag("account_password_toggle").semantics { stateDescription = if (passwordVisible) s.text("Пароль показан", "Password visible") else s.text("Пароль скрыт", "Password hidden") }) {
+                            Icon(if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                if (passwordVisible) s.text("Скрыть пароль", "Hide password") else s.text("Показать пароль", "Show password"))
+                        }
+                    })
+            }
             if (register) Text(s.text("Личная фраза от 15 до 128 символов. Этот же пароль защищает сохранённые логины на устройстве.", "Use a personal phrase of 15–128 characters. The same password protects saved logins on this device."), Modifier.padding(top = 8.dp), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = {
-                val chars = password.toCharArray(); passwordVisible = false; password = ""; error = ""; working = true
+                val chars = password.text.toCharArray(); passwordFieldGeneration++; restorePasswordFocus = false; passwordVisible = false; password = TextFieldValue(); error = ""; working = true
                 val number = id.toLongOrNull(); val registering = register
                 scope.launch { try { activity.authenticate(if (registering) null else number, if (registering) name else null, chars) }
                     catch (e: Exception) { error = HomeAccountRepository.userMessage(e) }
                     finally { chars.fill('\u0000'); working = false } }
-            }, enabled = !working && !account.busy && password.isNotBlank() && (if (register) name.isNotBlank() else id.toLongOrNull()?.let { it > 0 } == true), modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("account_submit")) {
+            }, enabled = !working && !account.busy && password.text.isNotBlank() && (if (register) name.isNotBlank() else id.toLongOrNull()?.let { it > 0 } == true), modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("account_submit")) {
                 if (working) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(if (register) s.text("Создать Mouse ID", "Create Mouse ID") else s.text("Войти", "Sign in"))
             }
-            TextButton(onClick = { register = !register; error = ""; passwordVisible = false; password = "" }, enabled = !working) { Text(if (register) s.text("У меня уже есть Mouse ID", "I already have a Mouse ID") else s.text("Создать Mouse ID", "Create Mouse ID")) }
+            TextButton(onClick = { register = !register; error = ""; passwordFieldGeneration++; restorePasswordFocus = false; passwordVisible = false; password = TextFieldValue() }, enabled = !working) { Text(if (register) s.text("У меня уже есть Mouse ID", "I already have a Mouse ID") else s.text("Создать Mouse ID", "Create Mouse ID")) }
         }
         val shownError = error.ifBlank { account.error }
         if (shownError.isNotBlank()) Text(shownError, Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.error, fontSize = 13.sp)

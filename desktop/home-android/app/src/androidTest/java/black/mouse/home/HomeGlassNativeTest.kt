@@ -30,6 +30,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.graphics.ColorUtils
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
 import black.mouse.home.model.HomeRoom
 import black.mouse.home.model.SearchEngines
 import black.mouse.home.engine.HomeIconDecoder
@@ -69,6 +75,7 @@ class HomeGlassNativeTest {
     private val searchSelections = JSONArray()
     private val contrastSettleAttempts = JSONArray()
     private var passwordObservation: JSONObject? = null
+    private val passwordTestCaret = 5
     private fun <T> onMain(block: () -> T): T {
         val value = AtomicReference<T>(); instrumentation.runOnMainSync { value.set(block()) }; return value.get()
     }
@@ -260,7 +267,18 @@ class HomeGlassNativeTest {
             val password = node("account_password")
             val input = if (password.className == "android.widget.EditText") password else requireNotNull(password.findObject(By.clazz("android.widget.EditText")))
             val dummy = "Mouse-glass-test-123"
+            input.click(); device.waitForIdle(500)
             input.text = dummy
+            val caretDeadline = SystemClock.elapsedRealtime() + 5000
+            var caretApplied = false
+            while (!caretApplied && SystemClock.elapsedRealtime() < caretDeadline) {
+                caretApplied = passwordLayoutState(requireNotNull(fixtureProfile), dummy,
+                    minOf(caretDeadline, SystemClock.elapsedRealtime() + 1000), selectCaret = true).optBoolean("selectionActionApplied")
+                if (!caretApplied) SystemClock.sleep(100)
+            }
+            assertTrue("The owned synthetic field must accept a non-end caret", caretApplied)
+            assertTrue("The password must initially render masked and preserve its non-end caret",
+                awaitPasswordState(requireNotNull(fixtureProfile), dummy, revealed = false, timeout = 5000))
             assertNotNull(device.findObject(By.desc("Show password")))
             click("account_password_toggle")
             assertTrue("The same account field must reveal its synthetic input and expose the matching eye state",
@@ -392,8 +410,75 @@ class HomeGlassNativeTest {
             while (queue.isNotEmpty()) queue.removeFirst().first.recycle()
             windows.forEach { it.recycle() }
         }
+        proof.put("renderedField", passwordLayoutState(profile, dummy, deadline))
         return proof.put("ownershipVerified", accountFixtureIsCurrent(profile)).put("complete", complete)
             .put("nodesVisited", visited).put("fieldCount", fields).put("editorCount", editors).put("toggleCount", toggles)
+    }
+
+    /** Inspect the actual text layout only inside this secured synthetic account
+     * dialog. No text, node dump or screenshot leaves this in-memory comparison.
+     */
+    private fun passwordLayoutState(profile: String, dummy: String, deadline: Long, selectCaret: Boolean = false): JSONObject {
+        val proof = JSONObject().put("complete", false)
+        if (!accountFixtureIsCurrent(profile) || SystemClock.elapsedRealtime() >= deadline) return proof
+        onMain {
+            val dialog = WindowInspector.getGlobalWindowViews().singleOrNull {
+                it !== activity.window.decorView && it.isShown && it.hasWindowFocus()
+            } ?: return@onMain
+            val viewQueue = ArrayDeque<View>().apply { add(dialog) }
+            val owners = mutableListOf<ViewRootForTest>()
+            var viewCount = 0
+            while (viewQueue.isNotEmpty() && viewCount < 256 && SystemClock.elapsedRealtime() < deadline) {
+                val view = viewQueue.removeFirst(); viewCount++
+                if (view is ViewRootForTest) owners.add(view)
+                if (view is ViewGroup) {
+                    if (view.childCount > 256 - viewCount - viewQueue.size) return@onMain
+                    for (index in 0 until view.childCount) viewQueue.add(view.getChildAt(index))
+                }
+            }
+            if (viewQueue.isNotEmpty() || owners.size != 1 || SystemClock.elapsedRealtime() >= deadline) return@onMain
+            val owner = owners.single()
+            if (!owner.isLifecycleInResumedState || owner.hasPendingMeasureOrLayout) return@onMain
+            val nodes = ArrayDeque<Pair<SemanticsNode, Boolean>>().apply { add(owner.semanticsOwner.unmergedRootSemanticsNode to false) }
+            var count = 0
+            var fields = 0
+            val editors = mutableListOf<SemanticsNode>()
+            while (nodes.isNotEmpty() && count < 256 && SystemClock.elapsedRealtime() < deadline) {
+                val (node, parentField) = nodes.removeFirst(); count++
+                val config = node.config
+                val tagged = config.getOrNull(SemanticsProperties.TestTag) == "account_password"
+                if (tagged) fields++
+                val inField = parentField || tagged
+                if (inField && config.contains(SemanticsProperties.InputText) &&
+                    config.contains(SemanticsProperties.TextSelectionRange) && config.contains(SemanticsActions.GetTextLayoutResult)) editors.add(node)
+                val children = node.children
+                if (children.size > 256 - count - nodes.size) return@onMain
+                for (child in children) nodes.add(child to inField)
+            }
+            proof.put("nodesVisited", count).put("fieldCount", fields).put("editorCount", editors.size)
+            if (nodes.isNotEmpty() || fields != 1 || editors.size != 1 || SystemClock.elapsedRealtime() >= deadline) return@onMain
+            val config = editors.single().config
+            val inputMatches = config.getOrNull(SemanticsProperties.InputText)?.text == dummy
+            proof.put("inputMatches", inputMatches)
+            if (selectCaret) {
+                val applied = inputMatches && config.getOrNull(SemanticsProperties.Focused) == true &&
+                    config.getOrNull(SemanticsActions.SetSelection)?.action?.invoke(passwordTestCaret, passwordTestCaret, false) == true
+                proof.put("selectionActionApplied", applied)
+            }
+            val layouts = mutableListOf<TextLayoutResult>()
+            val available = config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true && layouts.size == 1
+            proof.put("layoutAvailable", available)
+            if (available) {
+                val rendered = layouts.single().layoutInput.text.text
+                proof.put("revealed", rendered == dummy).put("masked", rendered == "\u2022".repeat(dummy.length))
+            }
+            val selection = config.getOrNull(SemanticsProperties.TextSelectionRange)
+            proof.put("caretPreserved", selection != null && selection.start == passwordTestCaret && selection.end == passwordTestCaret)
+                .put("focused", config.getOrNull(SemanticsProperties.Focused) == true)
+                .put("complete", SystemClock.elapsedRealtime() < deadline)
+        }
+        if (!accountFixtureIsCurrent(profile)) proof.put("complete", false)
+        return proof
     }
 
     private fun passwordStateMatches(proof: JSONObject, revealed: Boolean): Boolean {
@@ -402,10 +487,15 @@ class HomeGlassNativeTest {
             proof.optInt("editorCount") != 1 || proof.optInt("toggleCount") != 1 ||
             !proof.optBoolean("editorVisible") || !proof.optBoolean("editorEnabled") ||
             !proof.optBoolean("toggleVisible") || !proof.optBoolean("toggleEnabled") || !proof.has("editorIsPassword")) return false
+        val rendered = proof.optJSONObject("renderedField") ?: return false
+        if (!rendered.optBoolean("complete") || !rendered.optBoolean("layoutAvailable") ||
+            !rendered.optBoolean("inputMatches") || !rendered.optBoolean("caretPreserved")) return false
         return if (revealed) !proof.getBoolean("editorIsPassword") && proof.optBoolean("syntheticInputMatches") &&
-            proof.optBoolean("hideLabel") && !proof.optBoolean("showLabel") && proof.optBoolean("visibleState") && !proof.optBoolean("hiddenState")
+            proof.optBoolean("hideLabel") && !proof.optBoolean("showLabel") && proof.optBoolean("visibleState") && !proof.optBoolean("hiddenState") &&
+            rendered.optBoolean("revealed") && !rendered.optBoolean("masked") && rendered.optBoolean("focused")
         else proof.getBoolean("editorIsPassword") &&
-            proof.optBoolean("showLabel") && !proof.optBoolean("hideLabel") && proof.optBoolean("hiddenState") && !proof.optBoolean("visibleState")
+            proof.optBoolean("showLabel") && !proof.optBoolean("hideLabel") && proof.optBoolean("hiddenState") && !proof.optBoolean("visibleState") &&
+            rendered.optBoolean("masked") && !rendered.optBoolean("revealed")
     }
 
     private fun awaitPasswordState(profile: String, dummy: String, revealed: Boolean, timeout: Long): Boolean {
