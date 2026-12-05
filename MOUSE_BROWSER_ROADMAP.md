@@ -6,7 +6,7 @@
 
 Ветка `mouse/ui60-port-retirement`, source `9641b69d560d044e3833b3259818e9432f78d31a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source21: Mac47459702377/1 whole SUCCESS; Android47459702327/1 native выполняется, build SUCCESS. Полный ZIP/native review переносится в отдельный GitHub audit после отключения рабочей среды. Код21 сохранён;12 JVM cases PASS, предыдущие failures — в задаче. Pins NOT_READY; подпись/публикация60 не начаты.
+Source21: Android47459702327/1 + Mac47459702377/1 whole SUCCESS; полный архивный audit47462772901/1 PASS. Android41tests, пароль/avatar/updater PASS; Mac native/59upgrade PASS. Подготовка подписи47463421646/1, publisher7b3d09a выполняется. Новые пакеты ещё не опубликованы; предыдущие failures сохранены.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
