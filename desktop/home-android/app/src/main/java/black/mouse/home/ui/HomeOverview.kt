@@ -237,11 +237,14 @@ import kotlinx.coroutines.isActive
                         .clip(RoundedCornerShape(pillSize * (30f / 80f)))
                         .homeMaterialGlass(pillSize * (30f / 80f), nested = true).padding(horizontal = 6.dp),
                         contentAlignment = Alignment.Center) {
-                        Text(label, Modifier.testTag("home_room_label_$index"), style = labelStyle,
+                        // Use the same paragraph layout for sizing, drawing and accessibility.
+                        // Compose's String fast path reconstructs semantics with the wider pill
+                        // constraints, so its reported overflow can differ from the drawn caption.
+                        Text(AnnotatedString(label), Modifier.testTag("home_room_label_$index"), style = labelStyle,
                             color = if (dark) {
                                 if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                             } else if (active) Color(0xFF525151) else Color(0xFFAFA4AE),
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            softWrap = false, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

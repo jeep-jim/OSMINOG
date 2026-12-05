@@ -1,0 +1,115 @@
+{
+  "schema": "mouse-home61-source12-native-failure/v1",
+  "source": "fd7dda0f63815558ff597be50f0c4fdfe2f995f7",
+  "tree": "08d2cb39bc874c20063189631dc5a5867847971b",
+  "run": 47516278450,
+  "attempt": 1,
+  "buildJob": 145662428835,
+  "nativeJob": 145664309977,
+  "buildConclusion": "success",
+  "nativeConclusion": "failure",
+  "wholeRunConclusion": "failure",
+  "nativeJobDurationSeconds": 1790,
+  "nativeArchive": {
+    "id": 15932617273,
+    "size": 23601531,
+    "sha256": "f6cbdbaeb20ffe211dc29cf7b3cc4e024c7796f774a9e989f77b2b6b5ab1685b"
+  },
+  "members": 331,
+  "archiveCRCVerified": true,
+  "failedStages": [
+    "layout",
+    "update-button"
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "debugApkSha256": "a9411e8e5d5a5759b564d0d09fe7a8993275a46bc6c4d85c8c334bda01bcd50d",
+  "rawApiAndJobLog": {
+    "source12-terminal-run.json": {
+      "size": 11839,
+      "sha256": "4b3831ecdc22aa5d7a3895f2ac8a0dc4794bcbb5a4199bbd34b1a129c89235ac"
+    },
+    "source12-terminal-jobs.json": {
+      "size": 10579,
+      "sha256": "1ad4a187e832cf3db8672821c25d511eb95f27ce68d3fc85290d00312a995d95"
+    },
+    "source12-terminal-artifacts.json": {
+      "size": 3571,
+      "sha256": "8a336a5b00f0b4ae18b3d46c0b336105b626e6d1cadc5c3e0187787bb6eae247"
+    },
+    "source12-native-job.log": {
+      "size": 51346,
+      "sha256": "1d27c8b28e5471fe07814f993365b1fdc9c5413331c939cc217cf5473d041499"
+    }
+  },
+  "evidenceMembers": {
+    "receipt.json": {
+      "size": 29161,
+      "sha256": "cb750e44227dbceb17ee2f471f2308cfdbcd00e969d004f9d851c8cd9cc8c7a3"
+    },
+    "layout-instrumentation.txt": {
+      "size": 5730,
+      "sha256": "d94d988bf997ccc84a0ec43d2fa5f7b92a1bc1bda95b65a228fa74e0333712a4"
+    },
+    "layout-failure.txt": {
+      "size": 5017,
+      "sha256": "da024336250556b8da8ec6bbbd8955071ce9fbda2d3fcc9b1f5c704bf135a9ad"
+    },
+    "update-button-failure.txt": {
+      "size": 177,
+      "sha256": "2a00860a37aceec8fb3d371ba34251435500381c7fcb8f426b76d214c79c9231"
+    },
+    "update-native-install.json": {
+      "size": 1073,
+      "sha256": "32891ed648b3f870e7281634ceb87bd7046edaea56d9f9db20668068963f357a"
+    },
+    "update-instrumentation.txt": {
+      "size": 712,
+      "sha256": "9861195ffafb27203f8c89f4998de01548161cf3a5c96c6c254161de9ab8bedf"
+    },
+    "final-window.xml": {
+      "size": 21303,
+      "sha256": "285302067acf6f6643abef3b1e2520cf83ca9c987654c84b160ee4b0ba41c927"
+    },
+    "screens/home54-evidence/home61-owner-grid-light.png": {
+      "size": 184887,
+      "sha256": "f96de4fa715ec8f5fb045ecc694f3af718b90b76546b57c6e838b9c81ca72aca"
+    },
+    "screens/home54-evidence/home61-owner-grid-dark.png": {
+      "size": 194488,
+      "sha256": "d6438114f0ad6727e560ec328bff7824a6d49444f1ca0fc77a6407521249b36b"
+    },
+    "screens/home54-evidence/home57-narrow-primary-failure.png": {
+      "size": 78991,
+      "sha256": "8d2dd32133f85d377a5bfc73c7aa956e55792ce5af1289699920b62fa4bc446a"
+    }
+  },
+  "observations": {
+    "layout": "test01 and test03 report hasVisualOverflow for the selected caption; test02 and owner test04 pass. The narrow PNG visibly retains the complete Room 1 label. Actual runtime paragraph widths were not recorded.",
+    "textSourceFinding": "Compose 1.12.1 ParagraphLayoutCache reconstructs the semantics MultiParagraph using prevConstraints maximum dimensions but retains the previous layoutSize. AnnotatedString uses the stored drawing layout. Source13 uses the latter without changing geometry or assertions.",
+    "updater": "After one Home menu tap, the immediate fresh hierarchy read returns null root. The final hierarchy contains the owned home_settings action. No system installer confirmation was reached. Source13 enables the existing bounded fresh-read recovery for this exact transition.",
+    "jobBudget": "The failed run used 1790 seconds before completing actual installation; Source13 permits 40 minutes overall while preserving every per-operation deadline."
+  },
+  "nativeReceiptAssertions": {
+    "physicalPhoneVerified": false,
+    "avatarChoiceVerified": true,
+    "glassPageNativeVerified": true,
+    "searchAndPasswordEyeVerified": true,
+    "pageSafeAreasVerified": true,
+    "searchProviderIconsVerified": true,
+    "searchSuggestionsFixtureVerified": true,
+    "searchLiveProviderAvailabilityVerified": false,
+    "credentialSaveFillVerified": true,
+    "webFileInteractionsVerified": true,
+    "tvThemeContrastVerified": true,
+    "tvSenderNativeFixtureVerified": true,
+    "physicalTvVerified": false,
+    "directFlashVerified": true,
+    "receivedFlashDownloadsVerified": true
+  },
+  "sourceAccepted": false,
+  "signed": false,
+  "published": false,
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false
+}

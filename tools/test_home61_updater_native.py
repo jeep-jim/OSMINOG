@@ -144,8 +144,9 @@ class NativeHierarchyReadbackTests(unittest.TestCase):
                 patch.object(native.time, 'sleep', side_effect=lambda seconds: now.__setitem__(0, now[0] + seconds)):
             return native.fresh_hierarchy(command, Path(directory), 'owned', deadline, recover)
 
-    def test_activity_recovery_is_limited_to_five_boundaries_and_their_existing_budgets(self):
-        reviewed = {'update-menu-button': 60, 'update-restored-home': 60, 'update-unknown-sources-before': 60,
+    def test_activity_recovery_is_limited_to_six_boundaries_and_their_existing_budgets(self):
+        reviewed = {'update-menu-button': 60, 'update-settings-button': 60,
+                    'update-restored-home': 60, 'update-unknown-sources-before': 60,
                     'update-install-return-ready': 60, 'update-system-confirmation': 90}
         self.assertEqual(native.ACTIVITY_READBACK_TIMEOUTS, reviewed)
         with patch.object(native.time, 'monotonic', return_value=100):
@@ -154,7 +155,7 @@ class NativeHierarchyReadbackTests(unittest.TestCase):
                 for changed in (timeout - 1, timeout + 1):
                     with self.subTest(name=name, timeout=changed), self.assertRaisesRegex(AssertionError, 'Unreviewed'):
                         native.readback_deadline(name, changed, True)
-            for name in ('update-settings-button', 'update-restored-menu-button', 'update-unknown-sources-after',
+            for name in ('update-restored-settings-button', 'update-restored-menu-button', 'update-unknown-sources-after',
                          'update-install-ready', 'update-current-window', 'other'):
                 with self.subTest(name=name), self.assertRaisesRegex(AssertionError, 'Unreviewed'):
                     native.readback_deadline(name, 60, True)

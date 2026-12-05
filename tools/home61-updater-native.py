@@ -18,6 +18,7 @@ INSTALLERS = {'com.android.packageinstaller', 'com.google.android.packageinstall
               'com.android.permissioncontroller', 'com.google.android.permissioncontroller'}
 ACTIVITY_READBACK_TIMEOUTS = {
     'update-menu-button': 60,
+    'update-settings-button': 60,
     'update-restored-home': 60,
     'update-unknown-sources-before': 60,
     'update-install-return-ready': 60,
@@ -352,7 +353,11 @@ def verify_update(output, apks, command):
         # Keep the same process and 60s budget, retrying only fresh hierarchy reads.
         click(wait_for('update-menu-button', lambda root: home_action(root, 'home_menu'),
                        timeout=60, recover_transition=True))
-        click(wait_for('update-settings-button', lambda root: home_action(root, 'home_settings')))
+        # Source12's first read after opening Menu returned a null root; its
+        # final hierarchy exposed the owned Settings action. Re-read only this
+        # transition within the same budget, without tapping Menu again.
+        click(wait_for('update-settings-button', lambda root: home_action(root, 'home_settings'),
+                       timeout=60, recover_transition=True))
         click(scroll_action('update_install', 'update-install-ready'))
         # Source11 observed a null accessibility root while the first Install
         # opened Android Settings; its final snapshot showed the exact owned
