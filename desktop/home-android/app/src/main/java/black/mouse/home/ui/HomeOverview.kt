@@ -401,8 +401,9 @@ private fun selectHomeRoom(activity: MainActivity, index: Int) {
     val suggestionEngine = s.searchEngine
     val suggestions = rememberSearchSuggestions(activity, suggestionQuery, focused, userEdited, suggestionsEnabled)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
+      val availableSuggestionHeight = (maxHeight - 64.dp).coerceIn(0.dp, 232.dp)
       Column(Modifier.fillMaxWidth()) {
-        HomeSearchSuggestions(activity, suggestions.rows, (maxHeight - 64.dp).coerceIn(0.dp, 232.dp)) { text ->
+        HomeSearchSuggestions(activity, suggestions.rows, availableSuggestionHeight) { text ->
             if (focused && suggestionsEnabled && editor.text == suggestionQuery &&
                 s.searchEngine == suggestionEngine && suggestions.accepts(text)) submit(text)
         }

@@ -56,3 +56,7 @@ Build/lint/unit и package binding прошли. Native run47484262011/1, job145
 - Телефонный Пульт: Scaffold явно использует цвет onBackground текущей темы, полупрозрачные Surface — onSurface/onSurfaceVariant. Новый regression в прежнем3-test TvPortNativeTest измеряет6 заголовков/описаний в2 темах, настоящий TextLayoutResult и12 PNG-областей с контрастом≥4.5. Независимый PNG reader:4 refusal/positive cases PASS; native execution ожидает Source2.
 
 Source2 остаётся кандидатом до новых build/native/upgrade/sign/public checks; публикации61 на этом этапе нет.
+
+### Source2: отказ компиляции, native не запускался
+
+Source `325460991ba568f5c19c44ae51a4c86e7940eba8`, tree `d516735043e9341dff5b905dbb1f4fac6ac10ad7`; [run47487141672/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47487141672), build job145571289066 — FAILURE. Flash и все новые Python evidence gates прошли. Kotlin остановился в `HomeOverview.kt:405`: implicit receiver `maxHeight` скрыт внутренним Column scope. Native job пропущен, исправление Surface ещё не принято. Source3 сохраняет рассчитанный лимит высоты в BoxWithConstraints до входа в Column; геометрия и проверки не изменяются.
