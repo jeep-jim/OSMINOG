@@ -923,7 +923,7 @@ class HomeGlassNativeTest {
                 glassSamples.put(JSONObject().put("x", x).put("argb", screen.getPixel(x, y)))
             }
             val native = onMain { nativeCompositorGeometry() }
-            val (status, navigation) = systemBarBounds()
+            val (_, navigation) = systemBarBounds()
             val edgeSampleLeft = screen.width * 10 / 100
             val edgeSampleRight = screen.width * 22 / 100
             fun roughnessAt(row: Int): Double {
@@ -948,7 +948,9 @@ class HomeGlassNativeTest {
             val clearRoughness = roughnessAt(clearBottom)
             val edgeY = navigation.centerY()
             val edgeRoughness = roughnessAt(edgeY)
-            val topY = status.top + maxOf(1, status.height() / 8)
+            // Match the measured document's protected status/cutout area.
+            // statusBars alone can be shorter than the display cutout.
+            val topY = maxOf(1, native.getJSONObject("browserInsets").getInt("top") / 8)
             val topRoughness = roughnessAt(topY)
             assertTrue("The displayed clear fixture texture must be measurable", clearRoughness > 2)
             assertTrue("The actual navigation-edge pixels must contain progressive blur", edgeRoughness < clearRoughness * .55)

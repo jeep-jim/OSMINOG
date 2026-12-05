@@ -1,0 +1,108 @@
+{
+  "schema": "mouse-home61-source14-native-failure/v1",
+  "repository": "jeep-jim/OSMINOG",
+  "source": "11c44c067d9ecd21edfafc4965f7567f87a62059",
+  "tree": "7c24d81e69d3e6c42e3109efd51050d30348be67",
+  "run": 47524191330,
+  "attempt": 1,
+  "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47524191330",
+  "buildJob": 145686896817,
+  "nativeJob": 145687916423,
+  "buildConclusion": "success",
+  "wholeRunConclusion": "failure",
+  "nativeArchive": {
+    "id": 15935206044,
+    "name": "mouse-home61-native-1",
+    "size": 7229787,
+    "sha256": "8f7cf7e62bea0f028f02a207f29805c2be3cd6bc9c1209a0fd756d7c30679e30"
+  },
+  "members": 91,
+  "completeArchiveAndMemberHashesVerified": true,
+  "failedStages": [
+    "glass"
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "nativeInstrumentation": {
+    "welcomeTests": 3,
+    "avatarTests": 2,
+    "glassTests": 1,
+    "glassResult": "OK (1 test)"
+  },
+  "readerFailure": "AssertionError: Both protected edge sample rows and fixed fixture texture range must be explicit",
+  "observations": [
+    {
+      "theme": "light",
+      "recordedTopY": 7,
+      "browserInsetsTop": 128,
+      "requiredTopY": 16,
+      "recordedTopRoughness": 0.15625,
+      "clearRoughness": 7.4375,
+      "bottomRoughness": 0.3802083333333333,
+      "diagnosticPngRoughnessAtRequiredRow": 0.21354166666666666,
+      "diagnosticPixelsNotSubstitutedIntoNativeEvidence": true
+    },
+    {
+      "theme": "dark",
+      "recordedTopY": 7,
+      "browserInsetsTop": 128,
+      "requiredTopY": 16,
+      "recordedTopRoughness": 0.15625,
+      "clearRoughness": 7.4375,
+      "bottomRoughness": 0.3802083333333333,
+      "diagnosticPngRoughnessAtRequiredRow": 0.21614583333333334,
+      "diagnosticPixelsNotSubstitutedIntoNativeEvidence": true
+    }
+  ],
+  "systemStatusFrame": [
+    0,
+    0,
+    1080,
+    63
+  ],
+  "displayCutoutTop": 128,
+  "pngVisualObservation": "Source14 light screenshot visibly clips the system clock and status glyphs at the status frame bottom y63. The cause is not attributed to application code; successful later source and signed screenshots must be inspected.",
+  "source15Change": "Only the native test measurement takes topY from the same observed browserInsets.top status/cutout area already required by the unchanged strict reader. Product and reader bytes are unchanged.",
+  "workspaceRecovery": {
+    "originalScratchUnavailable": true,
+    "source14RemoteUnchanged": true,
+    "frozenReleaseTreeRestoredExactly": "d29762f5da4551c7806211327ddfff027b815946",
+    "archivedFrozenCommit": "8e3c344243aeb0c2add7575c9d68633ff66201aa",
+    "readerBytesChanged": false
+  },
+  "evidenceMembers": {
+    "receipt.json": {
+      "size": 469,
+      "sha256": "bc56c75fcdbdee1c982c749d4894a9732c2b3a5730da705bec16843a7ca87787"
+    },
+    "glass-failure.txt": {
+      "size": 97,
+      "sha256": "2213a8098e9e6ef6d070a26b6e9685ee32f850929b0a4abda099dba3c6d08c5a"
+    },
+    "glass-instrumentation.txt": {
+      "size": 754,
+      "sha256": "4371205b2ae9c21819c4ffe67f0a4941a3707850d4b6c375d6b25461a9df4731"
+    },
+    "screens/home54-evidence/home61-glass.json": {
+      "size": 65011,
+      "sha256": "d2cbfe92bd6f54cb00ab2464714090859a2386dcb1212e926f4702df8db7b722"
+    },
+    "screens/home54-evidence/home61-page-light.png": {
+      "size": 175416,
+      "sha256": "29b8fffb5a446c09aadc301e99efbf8e29e488a1f1d2d0b66122eb0638333e3c"
+    },
+    "screens/home54-evidence/home61-page-dark.png": {
+      "size": 174921,
+      "sha256": "277b33e18de1a910d1af95889ecf0e45863f070df8ac436c823dc345d7cdd82d"
+    },
+    "screens/home54-evidence/home61-system-http-light-displays.txt": {
+      "size": 18472,
+      "sha256": "3eb58d47880d4b9d52e3a65a5fe3c549b42c1ecb9da1b74b426d706606fb995e"
+    }
+  },
+  "sourceAccepted": false,
+  "signed": false,
+  "published": false,
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false
+}
