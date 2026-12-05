@@ -4,7 +4,7 @@
 
 ## Android61 в работе
 
-База — опубликованный60; ветка `mouse/android61-figma-home`, Android6.0.61/code661, isolated updater fixture662. Новые bytes не опубликованы. Source3: build PASS, native contrast FAIL; Source4 исправляет PixelCopy. YahooJP: без доступного API подсказок.
+База — опубликованный60; ветка `mouse/android61-figma-home`, Android6.0.61/code661, isolated updater fixture662. Новые bytes не опубликованы. Source4: build/blur/контраст PASS, stale UI test FAIL; Source5 чинит observer. YahooJP: без доступного API подсказок.
 
 Оригинальные иконки извлечены из доступного Figma: Дом с подписью сверху; Пульт/Свет снизу; «Комната N» только у выбранной комнаты; стрелки влево/вправо; 12 окон, остальные через нижнюю стрелку компактными строками. Flash: устранить перекрытие формы и текст по букве. Страница: статус/cutout, последний элемент над blur/поиском; прозрачные края с настоящим progressive blur. Профили, комнаты, окна, consent/Flash и клавиатурное восстановление сохранять. Приёмка — реальные Android bounds/taps/scroll/IME, обе темы, поворот, узкая ширина и увеличенный текст; CI не равно физическому телефону.
 

@@ -25,6 +25,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -267,11 +268,11 @@ class HomeGlassNativeTest {
             facts.put("searchCatalogVerified", true).put("searchProviderCount", 12).put("searchSelections", searchSelections)
             phase = "account-password"
             click("panel_close"); click("home_menu"); click("home_account")
-            val password = node("account_password")
-            val input = if (password.className == "android.widget.EditText") password else requireNotNull(password.findObject(By.clazz("android.widget.EditText")))
             val dummy = "Mouse-glass-test-123"
-            input.click(); device.waitForIdle(500)
-            input.text = dummy
+            val inputDeadline = SystemClock.elapsedRealtime() + 15000
+            withPasswordEditor(requireNotNull(fixtureProfile), inputDeadline) { it.click() }
+            device.waitForIdle(500)
+            withPasswordEditor(requireNotNull(fixtureProfile), inputDeadline) { it.text = dummy }
             val caretDeadline = SystemClock.elapsedRealtime() + 5000
             var caretApplied = false
             while (!caretApplied && SystemClock.elapsedRealtime() < caretDeadline) {
@@ -337,7 +338,7 @@ class HomeGlassNativeTest {
      * Read only booleans/counts from this test's secured guest account dialog;
      * the synthetic text is compared in memory and never retained in evidence.
      */
-    private fun accountFixtureIsCurrent(profile: String): Boolean = onMain {
+    private fun accountFixtureIsCurrent(profile: String, editorBounds: Rect? = null): Boolean = onMain {
         if (phase != "account-password" || activity.home.profileKey != profile || activity.home.privateMode ||
             activity.account.state.value.phase != "guest" || !activity.accountReady || activity.startupLocked ||
             activity.isFinishing || activity.isDestroyed ||
@@ -347,7 +348,50 @@ class HomeGlassNativeTest {
             it !== activity.window.decorView && it.isShown && it.hasWindowFocus()
         } ?: return@onMain false
         val flags = (dialog.layoutParams as? WindowManager.LayoutParams)?.flags ?: return@onMain false
+        if (editorBounds != null) {
+            val location = IntArray(2)
+            dialog.getLocationOnScreen(location)
+            val dialogBounds = Rect(location[0], location[1], location[0] + dialog.width, location[1] + dialog.height)
+            if (editorBounds.isEmpty || !dialogBounds.contains(editorBounds)) return@onMain false
+        }
         flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+    }
+
+    /** A dialog or IME update can replace the accessibility node after lookup.
+     * In pinned UiAutomator 2.3.0, click/setText refresh before their action and
+     * throw StaleObjectException only before it. Keep these operations separate:
+     * a stale text lookup must never repeat a completed focus click.
+     */
+    private fun withPasswordEditor(profile: String, deadline: Long, action: (UiObject2) -> Unit) {
+        var staleRetries = 0
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (!accountFixtureIsCurrent(profile)) { SystemClock.sleep(100); continue }
+            val handles = mutableListOf<UiObject2>()
+            try {
+                val fields = device.findObjects(By.pkg(context.packageName).res("account_password"))
+                handles.addAll(fields)
+                check(fields.size <= 1) { "The owned account password field must be unique" }
+                val field = fields.singleOrNull()
+                if (field != null) {
+                    val editors = if (field.className == "android.widget.EditText") listOf(field)
+                        else field.findObjects(By.pkg(context.packageName).clazz("android.widget.EditText")).also { handles.addAll(it) }
+                    check(editors.size <= 1) { "The owned password field must contain one editor" }
+                    val editor = editors.singleOrNull()
+                    if (editor != null && editor.isEnabled && accountFixtureIsCurrent(profile, editor.visibleBounds) &&
+                        SystemClock.elapsedRealtime() < deadline) {
+                        action(editor)
+                        return
+                    }
+                }
+            } catch (_: StaleObjectException) {
+                staleRetries++
+                check(staleRetries <= 20) { "The owned password editor did not settle" }
+            } finally {
+                handles.forEach { it.recycle() }
+            }
+            SystemClock.sleep(100)
+        }
+        fail("The current secured account dialog must expose its password editor before the deadline")
     }
 
     @Suppress("DEPRECATION") // Recycle platform accessibility handles on supported pre-33 devices.
@@ -531,9 +575,8 @@ class HomeGlassNativeTest {
      */
     private fun verifyPasswordModeClear(profile: String, dummy: String, result: JSONObject) {
         assertTrue("The mode-clear action must stay in the secured fixture", accountFixtureIsCurrent(profile))
-        val field = node("account_password")
-        val input = if (field.className == "android.widget.EditText") field else requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
-        input.click(); device.waitForIdle(500)
+        withPasswordEditor(profile, SystemClock.elapsedRealtime() + 15000) { it.click() }
+        device.waitForIdle(500)
         val selector = By.pkg(context.packageName).text("Create Mouse ID")
         var scrolls = 0
         while (device.findObjects(selector).singleOrNull()?.visibleBounds?.isEmpty != false && scrolls < 3) {

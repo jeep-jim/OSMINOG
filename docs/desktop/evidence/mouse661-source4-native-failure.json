@@ -1,0 +1,2308 @@
+{
+  "schema": "mouse-home61-rejected-source/v1",
+  "source": "bc9554129cf973a1398fb180c6f2b83f9f1bec8c",
+  "tree": "938cce0c1d6ed4fd2beee0516b81f847c91ebb21",
+  "run": 47489147657,
+  "attempt": 1,
+  "nativeJob": 145579339468,
+  "artifact": 15919719813,
+  "artifactBytes": 7243477,
+  "artifactSha256": "a7c535af165051e288696e566975ab238431405fbcc124909506f8bab91ae5d7",
+  "artifactFullDigestAndCrcVerified": true,
+  "published": false,
+  "native": {
+    "schema": "mouse-home-android-native/v1",
+    "source": "bc9554129cf973a1398fb180c6f2b83f9f1bec8c",
+    "run": "47489147657",
+    "attempt": "1",
+    "physicalPhoneVerified": false,
+    "passed": false,
+    "apkSha256": "b173aa699c64ac9b4635fb4ceb125f3440ca33ab6d17133b74405c286c52fabc",
+    "welcomeTests": 3,
+    "avatarTests": 2,
+    "avatarChoiceVerified": true,
+    "failedStages": [
+      "glass"
+    ]
+  },
+  "glass": {
+    "schema": "mouse-home61-glass/v1",
+    "fixture": true,
+    "physicalPhoneVerified": false,
+    "themes": [
+      {
+        "sourceRoughness": 13.671018276762402,
+        "blurredRoughness": 1.0635335073977372,
+        "samplePixels": 51840,
+        "maxSamplePixels": 51840,
+        "frames": 6,
+        "framesBeforeTheme": 2,
+        "theme": "light",
+        "pageBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "systemBars": {
+          "statusDarkIcons": false,
+          "navigationDarkIcons": false,
+          "topLuminance": 0.02345426151639203,
+          "bottomLuminance": 0.02345426151639203,
+          "framesBefore": 1,
+          "frames": 3,
+          "samples": 128,
+          "maxSamplePixels": 128
+        },
+        "compositorProof": {
+          "browserInsets": {
+            "top": 128,
+            "left": 0,
+            "right": 0,
+            "bottom": 378,
+            "systemTop": 128,
+            "systemLeft": 0,
+            "systemRight": 0,
+            "fade": 84
+          },
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "surface": {
+            "type": "org.mozilla.gecko.MagnifiableSurfaceView",
+            "viewBounds": [
+              0,
+              128,
+              1080,
+              2400
+            ],
+            "globalVisibleBounds": [
+              0,
+              128,
+              1080,
+              2400
+            ],
+            "holderFrame": [
+              0,
+              0,
+              1080,
+              2272
+            ],
+            "rootBounds": [
+              0,
+              0,
+              1080,
+              2400
+            ],
+            "clipBounds": null,
+            "ancestors": [
+              {
+                "type": "black.mouse.home.engine.HomeGeckoView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "androidx.compose.ui.viewinterop.ViewFactoryHolder",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.AndroidViewsHandler",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.AndroidComposeView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.ComposeView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "android.widget.FrameLayout",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "android.widget.FrameLayout",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "com.android.internal.policy.DecorView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": true,
+                "clipChildren": true
+              }
+            ],
+            "imeRecovery": {
+              "requests": 1,
+              "last": {
+                "width": 1080,
+                "reducedHeight": 1499,
+                "restoredHeight": 2400,
+                "imeBottom": 0
+              }
+            }
+          },
+          "ime": {
+            "visible": false,
+            "bottom": 0
+          },
+          "frameCommitted": true,
+          "screenshot": "home61-page-light.png",
+          "referenceY": 800,
+          "pageBands": [
+            {
+              "y": 1680,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            },
+            {
+              "y": 1968,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            },
+            {
+              "y": 2014,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            }
+          ],
+          "glassBounds": [
+            179,
+            2127,
+            901,
+            2253
+          ],
+          "glassSampleY": 2142,
+          "glassSamples": [
+            {
+              "x": 378,
+              "argb": -33154
+            },
+            {
+              "x": 702,
+              "argb": -8487169
+            }
+          ],
+          "viewport": {
+            "sequence": 8,
+            "innerWidth": 414,
+            "innerHeight": 726,
+            "clientWidth": 414,
+            "clientHeight": 726,
+            "bodyHeight": 26.449996948242188,
+            "scrollHeight": 726,
+            "visualHeight": 726.0333251953125,
+            "devicePixelRatio": 2.608695652173913,
+            "scrollY": 0
+          },
+          "edgeProof": {
+            "clearY": 2014,
+            "edgeY": 2337,
+            "fadePx": 84,
+            "sampleLeft": 108,
+            "sampleRight": 237,
+            "fixturePaletteVerified": true,
+            "topY": 16,
+            "topRoughness": 0.21614583333333334,
+            "clearRoughness": 7.4375,
+            "edgeRoughness": 0.3802083333333333,
+            "edgeFrames": 7,
+            "maxSamplePixels": 69504,
+            "passed": true
+          }
+        },
+        "drawerBounds": [
+          0,
+          168,
+          1080,
+          2274
+        ],
+        "roomWindows": 1,
+        "accountWindows": 3,
+        "pageSurfaceUnderGlass": true,
+        "documentSafeAreas": true,
+        "systemBarsTransparent": true,
+        "homeMenuHidden": true,
+        "tvPageControlsAbsent": true,
+        "addressIconVisible": true,
+        "iconKind": "fallback",
+        "httpIconUnavailable": true,
+        "pageUrl": "http://127.0.0.1:39341/glass",
+        "roomCountMatches": true,
+        "drawerOpensUpward": true,
+        "blurPixelsVerified": true
+      },
+      {
+        "sourceRoughness": 13.671018276762402,
+        "blurredRoughness": 1.0635335073977372,
+        "samplePixels": 51840,
+        "maxSamplePixels": 51840,
+        "frames": 12,
+        "framesBeforeTheme": 9,
+        "theme": "dark",
+        "pageBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "systemBars": {
+          "statusDarkIcons": false,
+          "navigationDarkIcons": false,
+          "topLuminance": 0.14882096832213584,
+          "bottomLuminance": 0.14882096832213584,
+          "framesBefore": 5,
+          "frames": 6,
+          "samples": 128,
+          "maxSamplePixels": 128
+        },
+        "compositorProof": {
+          "browserInsets": {
+            "top": 128,
+            "left": 0,
+            "right": 0,
+            "bottom": 378,
+            "systemTop": 128,
+            "systemLeft": 0,
+            "systemRight": 0,
+            "fade": 84
+          },
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "surface": {
+            "type": "org.mozilla.gecko.MagnifiableSurfaceView",
+            "viewBounds": [
+              0,
+              128,
+              1080,
+              2400
+            ],
+            "globalVisibleBounds": [
+              0,
+              128,
+              1080,
+              2400
+            ],
+            "holderFrame": [
+              0,
+              0,
+              1080,
+              2272
+            ],
+            "rootBounds": [
+              0,
+              0,
+              1080,
+              2400
+            ],
+            "clipBounds": null,
+            "ancestors": [
+              {
+                "type": "black.mouse.home.engine.HomeGeckoView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "androidx.compose.ui.viewinterop.ViewFactoryHolder",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.AndroidViewsHandler",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.AndroidComposeView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.ComposeView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "android.widget.FrameLayout",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "android.widget.FrameLayout",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "com.android.internal.policy.DecorView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": true,
+                "clipChildren": true
+              }
+            ],
+            "imeRecovery": {
+              "requests": 1,
+              "last": {
+                "width": 1080,
+                "reducedHeight": 1499,
+                "restoredHeight": 2400,
+                "imeBottom": 0
+              }
+            }
+          },
+          "ime": {
+            "visible": false,
+            "bottom": 0
+          },
+          "frameCommitted": true,
+          "screenshot": "home61-page-dark.png",
+          "referenceY": 800,
+          "pageBands": [
+            {
+              "y": 1680,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            },
+            {
+              "y": 1968,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            },
+            {
+              "y": 2014,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            }
+          ],
+          "glassBounds": [
+            179,
+            2127,
+            901,
+            2253
+          ],
+          "glassSampleY": 2142,
+          "glassSamples": [
+            {
+              "x": 378,
+              "argb": -6743009
+            },
+            {
+              "x": 702,
+              "argb": -14869349
+            }
+          ],
+          "viewport": {
+            "sequence": 8,
+            "innerWidth": 414,
+            "innerHeight": 726,
+            "clientWidth": 414,
+            "clientHeight": 726,
+            "bodyHeight": 26.449996948242188,
+            "scrollHeight": 726,
+            "visualHeight": 726.0333251953125,
+            "devicePixelRatio": 2.608695652173913,
+            "scrollY": 0
+          },
+          "edgeProof": {
+            "clearY": 2014,
+            "edgeY": 2337,
+            "fadePx": 84,
+            "sampleLeft": 108,
+            "sampleRight": 237,
+            "fixturePaletteVerified": true,
+            "topY": 16,
+            "topRoughness": 0.21614583333333334,
+            "clearRoughness": 7.4375,
+            "edgeRoughness": 0.3802083333333333,
+            "edgeFrames": 13,
+            "maxSamplePixels": 69504,
+            "passed": true
+          }
+        },
+        "drawerBounds": [
+          0,
+          168,
+          1080,
+          2274
+        ],
+        "roomWindows": 1,
+        "accountWindows": 3,
+        "pageSurfaceUnderGlass": true,
+        "documentSafeAreas": true,
+        "systemBarsTransparent": true,
+        "homeMenuHidden": true,
+        "tvPageControlsAbsent": true,
+        "addressIconVisible": true,
+        "iconKind": "fallback",
+        "httpIconUnavailable": true,
+        "pageUrl": "http://127.0.0.1:39341/glass",
+        "roomCountMatches": true,
+        "drawerOpensUpward": true,
+        "blurPixelsVerified": true
+      }
+    ],
+    "debugWindowDumps": [
+      {
+        "file": "home61-system-http-light-displays.txt",
+        "bytes": 18628,
+        "limit": 131072,
+        "truncated": false,
+        "startedElapsedRealtime": 179692,
+        "finishedElapsedRealtime": 179709,
+        "appearanceBefore": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 179692
+        },
+        "appearanceAfter": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 179709
+        }
+      },
+      {
+        "file": "home61-system-http-light-windows.txt",
+        "bytes": 43773,
+        "limit": 131072,
+        "truncated": false,
+        "startedElapsedRealtime": 179709,
+        "finishedElapsedRealtime": 179727,
+        "appearanceBefore": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 179709
+        },
+        "appearanceAfter": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 179727
+        }
+      },
+      {
+        "file": "home61-system-http-light-layers.txt",
+        "bytes": 48009,
+        "limit": 131072,
+        "truncated": false,
+        "startedElapsedRealtime": 179728,
+        "finishedElapsedRealtime": 179744,
+        "appearanceBefore": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 179728
+        },
+        "appearanceAfter": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 179744
+        }
+      }
+    ],
+    "httpsFaviconProof": {
+      "pageUrl": "https://www.google.com/robots.txt",
+      "currentUrl": "https://www.google.com/robots.txt",
+      "iconUrl": "https://www.google.com/favicon.ico",
+      "httpStatus": 200,
+      "mime": "image/x-icon",
+      "networkBytes": 5430,
+      "networkSha256": "6da5620880159634213e197fafca1dde0272153be3e4590818533fab8d040770",
+      "bitmapWidth": 32,
+      "bitmapHeight": 32,
+      "bitmapPixelsSha256": "aad59f38c04e3614400c1114444c1b09bb4896a0212d5c2b2ad8141553a26b23",
+      "bitmapMatchesNetworkIcon": true,
+      "securePage": true,
+      "redirectsFollowed": false,
+      "observations": [
+        {
+          "drawnSizePx": 55,
+          "sampledPixels": 867,
+          "matchedPixels": 867,
+          "matchRatio": 1,
+          "theme": "light",
+          "currentUrl": "https://www.google.com/robots.txt",
+          "securePage": true,
+          "frameCommitted": true,
+          "pageBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "faviconBounds": [
+            179,
+            2138,
+            284,
+            2243
+          ],
+          "screenshot": "home61-favicon-light.png",
+          "systemBars": {
+            "statusDarkIcons": true,
+            "navigationDarkIcons": true,
+            "topLuminance": 1,
+            "bottomLuminance": 1,
+            "framesBefore": 8,
+            "frames": 11,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "pageBackdrop": {
+            "statusBounds": [
+              0,
+              0,
+              1080,
+              128
+            ],
+            "navigationBounds": [
+              0,
+              2274,
+              1080,
+              2400
+            ],
+            "x": 1076,
+            "topSamples": [
+              {
+                "y": 8,
+                "argb": -1
+              },
+              {
+                "y": 24,
+                "argb": -1
+              },
+              {
+                "y": 40,
+                "argb": -1
+              },
+              {
+                "y": 56,
+                "argb": -1
+              },
+              {
+                "y": 72,
+                "argb": -1
+              },
+              {
+                "y": 88,
+                "argb": -1
+              },
+              {
+                "y": 104,
+                "argb": -1
+              },
+              {
+                "y": 120,
+                "argb": -1
+              }
+            ],
+            "bottomSamples": [
+              {
+                "y": 2281,
+                "argb": -1
+              },
+              {
+                "y": 2297,
+                "argb": -1
+              },
+              {
+                "y": 2313,
+                "argb": -1
+              },
+              {
+                "y": 2329,
+                "argb": -1
+              },
+              {
+                "y": 2344,
+                "argb": -1
+              },
+              {
+                "y": 2360,
+                "argb": -1
+              },
+              {
+                "y": 2376,
+                "argb": -1
+              },
+              {
+                "y": 2392,
+                "argb": -1
+              }
+            ],
+            "topLuminance": 1,
+            "bottomLuminance": 1
+          },
+          "contrastSettleAttempts": [
+            {
+              "phase": "https-light-icon-render",
+              "startedElapsedRealtime": 193013,
+              "finishedElapsedRealtime": 193376,
+              "sampleBeforeCapture": {
+                "statusDarkIcons": false,
+                "navigationDarkIcons": false,
+                "topLuminance": 0.011755742222798252,
+                "bottomLuminance": 0.011462354939643751,
+                "framesBefore": 8,
+                "frames": 9,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "sampleAfterCapture": {
+                "statusDarkIcons": false,
+                "navigationDarkIcons": false,
+                "topLuminance": 0.011755742222798252,
+                "bottomLuminance": 0.011462354939643751,
+                "framesBefore": 8,
+                "frames": 9,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "displayedTopLuminance": 0.06523420805304635,
+              "displayedBottomLuminance": 1,
+              "sampleStable": true,
+              "aligned": false,
+              "consecutiveAlignedSamples": 0
+            },
+            {
+              "phase": "https-light-icon-render",
+              "startedElapsedRealtime": 193598,
+              "finishedElapsedRealtime": 193963,
+              "sampleBeforeCapture": {
+                "statusDarkIcons": true,
+                "navigationDarkIcons": true,
+                "topLuminance": 1,
+                "bottomLuminance": 1,
+                "framesBefore": 8,
+                "frames": 10,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "sampleAfterCapture": {
+                "statusDarkIcons": true,
+                "navigationDarkIcons": true,
+                "topLuminance": 1,
+                "bottomLuminance": 1,
+                "framesBefore": 8,
+                "frames": 10,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "displayedTopLuminance": 1,
+              "displayedBottomLuminance": 1,
+              "sampleStable": true,
+              "aligned": true,
+              "consecutiveAlignedSamples": 1
+            },
+            {
+              "phase": "https-light-icon-render",
+              "startedElapsedRealtime": 194722,
+              "finishedElapsedRealtime": 195010,
+              "sampleBeforeCapture": {
+                "statusDarkIcons": true,
+                "navigationDarkIcons": true,
+                "topLuminance": 1,
+                "bottomLuminance": 1,
+                "framesBefore": 8,
+                "frames": 11,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "sampleAfterCapture": {
+                "statusDarkIcons": true,
+                "navigationDarkIcons": true,
+                "topLuminance": 1,
+                "bottomLuminance": 1,
+                "framesBefore": 8,
+                "frames": 11,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "displayedTopLuminance": 1,
+              "displayedBottomLuminance": 1,
+              "sampleStable": true,
+              "aligned": true,
+              "consecutiveAlignedSamples": 2
+            }
+          ]
+        },
+        {
+          "drawnSizePx": 55,
+          "sampledPixels": 867,
+          "matchedPixels": 867,
+          "matchRatio": 1,
+          "theme": "dark",
+          "currentUrl": "https://www.google.com/robots.txt",
+          "securePage": true,
+          "frameCommitted": true,
+          "pageBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "faviconBounds": [
+            179,
+            2138,
+            284,
+            2243
+          ],
+          "screenshot": "home61-favicon-dark.png",
+          "systemBars": {
+            "statusDarkIcons": false,
+            "navigationDarkIcons": false,
+            "topLuminance": 0.011462354939643751,
+            "bottomLuminance": 0.011462354939643751,
+            "framesBefore": 11,
+            "frames": 13,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "pageBackdrop": {
+            "statusBounds": [
+              0,
+              0,
+              1080,
+              128
+            ],
+            "navigationBounds": [
+              0,
+              2274,
+              1080,
+              2400
+            ],
+            "x": 1076,
+            "topSamples": [
+              {
+                "y": 8,
+                "argb": -14935262
+              },
+              {
+                "y": 24,
+                "argb": -14935262
+              },
+              {
+                "y": 40,
+                "argb": -14935262
+              },
+              {
+                "y": 56,
+                "argb": -14935262
+              },
+              {
+                "y": 72,
+                "argb": -14935262
+              },
+              {
+                "y": 88,
+                "argb": -14935262
+              },
+              {
+                "y": 104,
+                "argb": -14935262
+              },
+              {
+                "y": 120,
+                "argb": -14935262
+              }
+            ],
+            "bottomSamples": [
+              {
+                "y": 2281,
+                "argb": -14935262
+              },
+              {
+                "y": 2297,
+                "argb": -14935262
+              },
+              {
+                "y": 2313,
+                "argb": -14935262
+              },
+              {
+                "y": 2329,
+                "argb": -14935262
+              },
+              {
+                "y": 2344,
+                "argb": -14935262
+              },
+              {
+                "y": 2360,
+                "argb": -14935262
+              },
+              {
+                "y": 2376,
+                "argb": -14935262
+              },
+              {
+                "y": 2392,
+                "argb": -14935262
+              }
+            ],
+            "topLuminance": 0.011462354939643739,
+            "bottomLuminance": 0.011462354939643739
+          },
+          "contrastSettleAttempts": [
+            {
+              "phase": "https-dark-icon-render",
+              "startedElapsedRealtime": 195756,
+              "finishedElapsedRealtime": 196058,
+              "sampleBeforeCapture": {
+                "statusDarkIcons": false,
+                "navigationDarkIcons": false,
+                "topLuminance": 0.011462354939643751,
+                "bottomLuminance": 0.011462354939643751,
+                "framesBefore": 11,
+                "frames": 12,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "sampleAfterCapture": {
+                "statusDarkIcons": false,
+                "navigationDarkIcons": false,
+                "topLuminance": 0.011462354939643751,
+                "bottomLuminance": 0.011462354939643751,
+                "framesBefore": 11,
+                "frames": 12,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "displayedTopLuminance": 0.011462354939643739,
+              "displayedBottomLuminance": 0.011462354939643739,
+              "sampleStable": true,
+              "aligned": true,
+              "consecutiveAlignedSamples": 1
+            },
+            {
+              "phase": "https-dark-icon-render",
+              "startedElapsedRealtime": 196804,
+              "finishedElapsedRealtime": 197044,
+              "sampleBeforeCapture": {
+                "statusDarkIcons": false,
+                "navigationDarkIcons": false,
+                "topLuminance": 0.011462354939643751,
+                "bottomLuminance": 0.011462354939643751,
+                "framesBefore": 11,
+                "frames": 13,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "sampleAfterCapture": {
+                "statusDarkIcons": false,
+                "navigationDarkIcons": false,
+                "topLuminance": 0.011462354939643751,
+                "bottomLuminance": 0.011462354939643751,
+                "framesBefore": 11,
+                "frames": 13,
+                "samples": 128,
+                "maxSamplePixels": 128
+              },
+              "displayedTopLuminance": 0.011462354939643739,
+              "displayedBottomLuminance": 0.011462354939643739,
+              "sampleStable": true,
+              "aligned": true,
+              "consecutiveAlignedSamples": 2
+            }
+          ]
+        }
+      ],
+      "debugWindowDumps": [
+        {
+          "file": "home61-system-https-dark-displays.txt",
+          "bytes": 18629,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 197088,
+          "finishedElapsedRealtime": 197098,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 197088
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 197099
+          }
+        },
+        {
+          "file": "home61-system-https-dark-windows.txt",
+          "bytes": 43773,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 197099,
+          "finishedElapsedRealtime": 197116,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 197099
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 197116
+          }
+        },
+        {
+          "file": "home61-system-https-dark-layers.txt",
+          "bytes": 48012,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 197116,
+          "finishedElapsedRealtime": 197124,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 197116
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 197124
+          }
+        }
+      ]
+    },
+    "pageContrastProof": [
+      {
+        "theme": "light",
+        "pageTone": "dark",
+        "pageUrl": "http://127.0.0.1:39341/contrast/dark",
+        "frameCommitted": true,
+        "pageBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "screenshot": "home61-contrast-light-dark.png",
+        "systemBars": {
+          "statusDarkIcons": false,
+          "navigationDarkIcons": false,
+          "topLuminance": 0,
+          "bottomLuminance": 0,
+          "framesBefore": 14,
+          "frames": 15,
+          "samples": 128,
+          "maxSamplePixels": 128
+        },
+        "pageBackdrop": {
+          "statusBounds": [
+            0,
+            0,
+            1080,
+            128
+          ],
+          "navigationBounds": [
+            0,
+            2274,
+            1080,
+            2400
+          ],
+          "x": 1076,
+          "topSamples": [
+            {
+              "y": 8,
+              "argb": -16777216
+            },
+            {
+              "y": 24,
+              "argb": -16777216
+            },
+            {
+              "y": 40,
+              "argb": -16777216
+            },
+            {
+              "y": 56,
+              "argb": -16777216
+            },
+            {
+              "y": 72,
+              "argb": -16777216
+            },
+            {
+              "y": 88,
+              "argb": -16777216
+            },
+            {
+              "y": 104,
+              "argb": -16777216
+            },
+            {
+              "y": 120,
+              "argb": -16777216
+            }
+          ],
+          "bottomSamples": [
+            {
+              "y": 2281,
+              "argb": -16777216
+            },
+            {
+              "y": 2297,
+              "argb": -16777216
+            },
+            {
+              "y": 2313,
+              "argb": -16777216
+            },
+            {
+              "y": 2329,
+              "argb": -16777216
+            },
+            {
+              "y": 2344,
+              "argb": -16777216
+            },
+            {
+              "y": 2360,
+              "argb": -16777216
+            },
+            {
+              "y": 2376,
+              "argb": -16777216
+            },
+            {
+              "y": 2392,
+              "argb": -16777216
+            }
+          ],
+          "topLuminance": 0,
+          "bottomLuminance": 0
+        },
+        "systemBarPixels": {
+          "statusBounds": [
+            0,
+            0,
+            1080,
+            128
+          ],
+          "navigationBounds": [
+            0,
+            2274,
+            1080,
+            2400
+          ],
+          "backgroundArgb": -16777216,
+          "hierarchy": "home61-contrast-light-dark.xml",
+          "glyphs": [
+            {
+              "role": "status-clock",
+              "resourceId": "com.android.systemui:id/clock",
+              "bounds": [
+                50,
+                43,
+                155,
+                86
+              ],
+              "sampledPixels": 4515,
+              "inkPixels": 645,
+              "backgroundPixels": 3574
+            },
+            {
+              "role": "status-icons",
+              "resourceId": "com.android.systemui:id/system_icons",
+              "bounds": [
+                876,
+                35,
+                1016,
+                93
+              ],
+              "sampledPixels": 8120,
+              "inkPixels": 1493,
+              "backgroundPixels": 6405
+            },
+            {
+              "role": "navigation-back",
+              "resourceId": "com.android.launcher3:id/back",
+              "bounds": [
+                165,
+                2279,
+                352,
+                2395
+              ],
+              "sampledPixels": 21692,
+              "inkPixels": 1036,
+              "backgroundPixels": 20551
+            },
+            {
+              "role": "navigation-home",
+              "resourceId": "com.android.launcher3:id/home",
+              "bounds": [
+                434,
+                2279,
+                644,
+                2395
+              ],
+              "sampledPixels": 24360,
+              "inkPixels": 1481,
+              "backgroundPixels": 22770
+            },
+            {
+              "role": "navigation-recents",
+              "resourceId": "com.android.launcher3:id/recent_apps",
+              "bounds": [
+                726,
+                2279,
+                913,
+                2395
+              ],
+              "sampledPixels": 21692,
+              "inkPixels": 1505,
+              "backgroundPixels": 20044
+            }
+          ]
+        },
+        "debugWindowDumps": [
+          {
+            "file": "home61-system-contrast-light-dark-displays.txt",
+            "bytes": 18629,
+            "limit": 131072,
+            "truncated": false,
+            "startedElapsedRealtime": 201905,
+            "finishedElapsedRealtime": 201917,
+            "appearanceBefore": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 201905
+            },
+            "appearanceAfter": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 201919
+            }
+          },
+          {
+            "file": "home61-system-contrast-light-dark-windows.txt",
+            "bytes": 43773,
+            "limit": 131072,
+            "truncated": false,
+            "startedElapsedRealtime": 201919,
+            "finishedElapsedRealtime": 201951,
+            "appearanceBefore": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 201920
+            },
+            "appearanceAfter": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 201951
+            }
+          },
+          {
+            "file": "home61-system-contrast-light-dark-layers.txt",
+            "bytes": 48054,
+            "limit": 131072,
+            "truncated": false,
+            "startedElapsedRealtime": 201952,
+            "finishedElapsedRealtime": 201968,
+            "appearanceBefore": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 201952
+            },
+            "appearanceAfter": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 201968
+            }
+          },
+          {
+            "file": "home61-system-contrast-light-dark-fingerprint.txt",
+            "bytes": 85,
+            "limit": 131072,
+            "truncated": false,
+            "startedElapsedRealtime": 201971,
+            "finishedElapsedRealtime": 202007,
+            "appearanceBefore": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 201971
+            },
+            "appearanceAfter": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 202007
+            }
+          },
+          {
+            "file": "home61-system-contrast-light-dark-systemui.txt",
+            "bytes": 1565,
+            "limit": 131072,
+            "truncated": false,
+            "startedElapsedRealtime": 202007,
+            "finishedElapsedRealtime": 202055,
+            "appearanceBefore": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 202007
+            },
+            "appearanceAfter": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 202056
+            }
+          },
+          {
+            "file": "home61-system-contrast-light-dark-taskbar.txt",
+            "bytes": 27861,
+            "limit": 131072,
+            "truncated": false,
+            "startedElapsedRealtime": 202057,
+            "finishedElapsedRealtime": 202075,
+            "appearanceBefore": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 202057
+            },
+            "appearanceAfter": {
+              "requestedStatusDarkIcons": false,
+              "requestedNavigationDarkIcons": false,
+              "imeVisible": false,
+              "imeBottom": 0,
+              "windowFlags": -2122252032,
+              "elapsedRealtime": 202076
+            }
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "pageTone": "light",
+        "pageUrl": "http://127.0.0.1:39341/contrast/light",
+        "frameCommitted": true,
+        "pageBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "screenshot": "home61-contrast-light-light.png",
+        "systemBars": {
+          "statusDarkIcons": true,
+          "navigationDarkIcons": true,
+          "topLuminance": 1,
+          "bottomLuminance": 1,
+          "framesBefore": 17,
+          "frames": 18,
+          "samples": 128,
+          "maxSamplePixels": 128
+        },
+        "pageBackdrop": {
+          "statusBounds": [
+            0,
+            0,
+            1080,
+            128
+          ],
+          "navigationBounds": [
+            0,
+            2274,
+            1080,
+            2400
+          ],
+          "x": 1076,
+          "topSamples": [
+            {
+              "y": 8,
+              "argb": -1
+            },
+            {
+              "y": 24,
+              "argb": -1
+            },
+            {
+              "y": 40,
+              "argb": -1
+            },
+            {
+              "y": 56,
+              "argb": -1
+            },
+            {
+              "y": 72,
+              "argb": -1
+            },
+            {
+              "y": 88,
+              "argb": -1
+            },
+            {
+              "y": 104,
+              "argb": -1
+            },
+            {
+              "y": 120,
+              "argb": -1
+            }
+          ],
+          "bottomSamples": [
+            {
+              "y": 2281,
+              "argb": -1
+            },
+            {
+              "y": 2297,
+              "argb": -1
+            },
+            {
+              "y": 2313,
+              "argb": -1
+            },
+            {
+              "y": 2329,
+              "argb": -1
+            },
+            {
+              "y": 2344,
+              "argb": -1
+            },
+            {
+              "y": 2360,
+              "argb": -1
+            },
+            {
+              "y": 2376,
+              "argb": -1
+            },
+            {
+              "y": 2392,
+              "argb": -1
+            }
+          ],
+          "topLuminance": 1,
+          "bottomLuminance": 1
+        },
+        "systemBarPixels": {
+          "statusBounds": [
+            0,
+            0,
+            1080,
+            128
+          ],
+          "navigationBounds": [
+            0,
+            2274,
+            1080,
+            2400
+          ],
+          "backgroundArgb": -1,
+          "hierarchy": "home61-contrast-light-light.xml",
+          "glyphs": [
+            {
+              "role": "status-clock",
+              "resourceId": "com.android.systemui:id/clock",
+              "bounds": [
+                50,
+                43,
+                155,
+                86
+              ],
+              "sampledPixels": 4515,
+              "inkPixels": 534,
+              "backgroundPixels": 3658
+            },
+            {
+              "role": "status-icons",
+              "resourceId": "com.android.systemui:id/system_icons",
+              "bounds": [
+                876,
+                35,
+                1016,
+                93
+              ],
+              "sampledPixels": 8120,
+              "inkPixels": 1474,
+              "backgroundPixels": 6410
+            },
+            {
+              "role": "navigation-back",
+              "resourceId": "com.android.launcher3:id/back",
+              "bounds": [
+                165,
+                2279,
+                352,
+                2395
+              ],
+              "sampledPixels": 21692,
+              "inkPixels": 1019,
+              "backgroundPixels": 20552
+            },
+            {
+              "role": "navigation-home",
+              "resourceId": "com.android.launcher3:id/home",
+              "bounds": [
+                434,
+                2279,
+                644,
+                2395
+              ],
+              "sampledPixels": 24360,
+              "inkPixels": 1469,
+              "backgroundPixels": 22783
+            },
+            {
+              "role": "navigation-recents",
+              "resourceId": "com.android.launcher3:id/recent_apps",
+              "bounds": [
+                726,
+                2279,
+                913,
+                2395
+              ],
+              "sampledPixels": 21692,
+              "inkPixels": 1499,
+              "backgroundPixels": 20047
+            }
+          ]
+        }
+      },
+      {
+        "theme": "dark",
+        "pageTone": "dark",
+        "pageUrl": "http://127.0.0.1:39341/contrast/dark",
+        "frameCommitted": true,
+        "pageBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "screenshot": "home61-contrast-dark-dark.png",
+        "systemBars": {
+          "statusDarkIcons": false,
+          "navigationDarkIcons": false,
+          "topLuminance": 0,
+          "bottomLuminance": 0,
+          "framesBefore": 19,
+          "frames": 20,
+          "samples": 128,
+          "maxSamplePixels": 128
+        },
+        "pageBackdrop": {
+          "statusBounds": [
+            0,
+            0,
+            1080,
+            128
+          ],
+          "navigationBounds": [
+            0,
+            2274,
+            1080,
+            2400
+          ],
+          "x": 1076,
+          "topSamples": [
+            {
+              "y": 8,
+              "argb": -16777216
+            },
+            {
+              "y": 24,
+              "argb": -16777216
+            },
+            {
+              "y": 40,
+              "argb": -16777216
+            },
+            {
+              "y": 56,
+              "argb": -16777216
+            },
+            {
+              "y": 72,
+              "argb": -16777216
+            },
+            {
+              "y": 88,
+              "argb": -16777216
+            },
+            {
+              "y": 104,
+              "argb": -16777216
+            },
+            {
+              "y": 120,
+              "argb": -16777216
+            }
+          ],
+          "bottomSamples": [
+            {
+              "y": 2281,
+              "argb": -16777216
+            },
+            {
+              "y": 2297,
+              "argb": -16777216
+            },
+            {
+              "y": 2313,
+              "argb": -16777216
+            },
+            {
+              "y": 2329,
+              "argb": -16777216
+            },
+            {
+              "y": 2344,
+              "argb": -16777216
+            },
+            {
+              "y": 2360,
+              "argb": -16777216
+            },
+            {
+              "y": 2376,
+              "argb": -16777216
+            },
+            {
+              "y": 2392,
+              "argb": -16777216
+            }
+          ],
+          "topLuminance": 0,
+          "bottomLuminance": 0
+        },
+        "systemBarPixels": {
+          "statusBounds": [
+            0,
+            0,
+            1080,
+            128
+          ],
+          "navigationBounds": [
+            0,
+            2274,
+            1080,
+            2400
+          ],
+          "backgroundArgb": -16777216,
+          "hierarchy": "home61-contrast-dark-dark.xml",
+          "glyphs": [
+            {
+              "role": "status-clock",
+              "resourceId": "com.android.systemui:id/clock",
+              "bounds": [
+                50,
+                43,
+                155,
+                86
+              ],
+              "sampledPixels": 4515,
+              "inkPixels": 645,
+              "backgroundPixels": 3574
+            },
+            {
+              "role": "status-icons",
+              "resourceId": "com.android.systemui:id/system_icons",
+              "bounds": [
+                876,
+                35,
+                1016,
+                93
+              ],
+              "sampledPixels": 8120,
+              "inkPixels": 1493,
+              "backgroundPixels": 6405
+            },
+            {
+              "role": "navigation-back",
+              "resourceId": "com.android.launcher3:id/back",
+              "bounds": [
+                165,
+                2279,
+                352,
+                2395
+              ],
+              "sampledPixels": 21692,
+              "inkPixels": 1036,
+              "backgroundPixels": 20551
+            },
+            {
+              "role": "navigation-home",
+              "resourceId": "com.android.launcher3:id/home",
+              "bounds": [
+                434,
+                2279,
+                644,
+                2395
+              ],
+              "sampledPixels": 24360,
+              "inkPixels": 1481,
+              "backgroundPixels": 22770
+            },
+            {
+              "role": "navigation-recents",
+              "resourceId": "com.android.launcher3:id/recent_apps",
+              "bounds": [
+                726,
+                2279,
+                913,
+                2395
+              ],
+              "sampledPixels": 21692,
+              "inkPixels": 1505,
+              "backgroundPixels": 20044
+            }
+          ]
+        }
+      },
+      {
+        "theme": "dark",
+        "pageTone": "light",
+        "pageUrl": "http://127.0.0.1:39341/contrast/light",
+        "frameCommitted": true,
+        "pageBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "screenshot": "home61-contrast-dark-light.png",
+        "systemBars": {
+          "statusDarkIcons": true,
+          "navigationDarkIcons": true,
+          "topLuminance": 1,
+          "bottomLuminance": 1,
+          "framesBefore": 21,
+          "frames": 22,
+          "samples": 128,
+          "maxSamplePixels": 128
+        },
+        "pageBackdrop": {
+          "statusBounds": [
+            0,
+            0,
+            1080,
+            128
+          ],
+          "navigationBounds": [
+            0,
+            2274,
+            1080,
+            2400
+          ],
+          "x": 1076,
+          "topSamples": [
+            {
+              "y": 8,
+              "argb": -1
+            },
+            {
+              "y": 24,
+              "argb": -1
+            },
+            {
+              "y": 40,
+              "argb": -1
+            },
+            {
+              "y": 56,
+              "argb": -1
+            },
+            {
+              "y": 72,
+              "argb": -1
+            },
+            {
+              "y": 88,
+              "argb": -1
+            },
+            {
+              "y": 104,
+              "argb": -1
+            },
+            {
+              "y": 120,
+              "argb": -1
+            }
+          ],
+          "bottomSamples": [
+            {
+              "y": 2281,
+              "argb": -1
+            },
+            {
+              "y": 2297,
+              "argb": -1
+            },
+            {
+              "y": 2313,
+              "argb": -1
+            },
+            {
+              "y": 2329,
+              "argb": -1
+            },
+            {
+              "y": 2344,
+              "argb": -1
+            },
+            {
+              "y": 2360,
+              "argb": -1
+            },
+            {
+              "y": 2376,
+              "argb": -1
+            },
+            {
+              "y": 2392,
+              "argb": -1
+            }
+          ],
+          "topLuminance": 1,
+          "bottomLuminance": 1
+        },
+        "systemBarPixels": {
+          "statusBounds": [
+            0,
+            0,
+            1080,
+            128
+          ],
+          "navigationBounds": [
+            0,
+            2274,
+            1080,
+            2400
+          ],
+          "backgroundArgb": -1,
+          "hierarchy": "home61-contrast-dark-light.xml",
+          "glyphs": [
+            {
+              "role": "status-clock",
+              "resourceId": "com.android.systemui:id/clock",
+              "bounds": [
+                50,
+                43,
+                155,
+                86
+              ],
+              "sampledPixels": 4515,
+              "inkPixels": 534,
+              "backgroundPixels": 3658
+            },
+            {
+              "role": "status-icons",
+              "resourceId": "com.android.systemui:id/system_icons",
+              "bounds": [
+                876,
+                35,
+                1016,
+                93
+              ],
+              "sampledPixels": 8120,
+              "inkPixels": 1474,
+              "backgroundPixels": 6410
+            },
+            {
+              "role": "navigation-back",
+              "resourceId": "com.android.launcher3:id/back",
+              "bounds": [
+                165,
+                2279,
+                352,
+                2395
+              ],
+              "sampledPixels": 21692,
+              "inkPixels": 1019,
+              "backgroundPixels": 20552
+            },
+            {
+              "role": "navigation-home",
+              "resourceId": "com.android.launcher3:id/home",
+              "bounds": [
+                434,
+                2279,
+                644,
+                2395
+              ],
+              "sampledPixels": 24360,
+              "inkPixels": 1469,
+              "backgroundPixels": 22783
+            },
+            {
+              "role": "navigation-recents",
+              "resourceId": "com.android.launcher3:id/recent_apps",
+              "bounds": [
+                726,
+                2279,
+                913,
+                2395
+              ],
+              "sampledPixels": 21692,
+              "inkPixels": 1499,
+              "backgroundPixels": 20047
+            }
+          ]
+        }
+      }
+    ],
+    "homeSystemBarsRestored": {
+      "theme": "dark",
+      "statusDarkIcons": false,
+      "navigationDarkIcons": false,
+      "samplesBefore": 22,
+      "samplesAfter": 22
+    },
+    "searchSelections": [
+      {
+        "id": "google",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "yandex",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "duckduckgo",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "bing",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "baidu",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "naver",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "seznam",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "coccoc",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "ecosia",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "brave",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "yahoo",
+        "scrolls": 0,
+        "staleRetries": 0
+      },
+      {
+        "id": "yahoo-jp",
+        "scrolls": 0,
+        "staleRetries": 0
+      }
+    ],
+    "searchCatalogVerified": true,
+    "searchProviderCount": 12,
+    "failureDiagnostics": {
+      "phase": "account-password",
+      "frames": 51,
+      "sourceRoughness": 0,
+      "blurredRoughness": 0,
+      "samplePixels": 51840,
+      "maxSamplePixels": 51840,
+      "privateMode": false,
+      "windowFlags": -2122243840,
+      "windowSecure": true,
+      "activityFocused": false,
+      "accountReady": true,
+      "startupLocked": false,
+      "overviewVisible": true,
+      "fixtureProfileActive": true,
+      "hasBrowserView": false,
+      "surfaces": [],
+      "imeVisible": false,
+      "barContrastSamples": 22,
+      "barSamplePixels": 128,
+      "topLuminance": 1,
+      "bottomLuminance": 1,
+      "statusDarkIcons": false,
+      "navigationDarkIcons": false,
+      "fixtureViewport": null,
+      "compositorGeometry": {
+        "collectionErrorType": "IllegalArgumentException"
+      },
+      "contrastSettleAttempts": [
+        {
+          "phase": "https-light-icon-render",
+          "startedElapsedRealtime": 193013,
+          "finishedElapsedRealtime": 193376,
+          "sampleBeforeCapture": {
+            "statusDarkIcons": false,
+            "navigationDarkIcons": false,
+            "topLuminance": 0.011755742222798252,
+            "bottomLuminance": 0.011462354939643751,
+            "framesBefore": 8,
+            "frames": 9,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "sampleAfterCapture": {
+            "statusDarkIcons": false,
+            "navigationDarkIcons": false,
+            "topLuminance": 0.011755742222798252,
+            "bottomLuminance": 0.011462354939643751,
+            "framesBefore": 8,
+            "frames": 9,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "displayedTopLuminance": 0.06523420805304635,
+          "displayedBottomLuminance": 1,
+          "sampleStable": true,
+          "aligned": false,
+          "consecutiveAlignedSamples": 0
+        },
+        {
+          "phase": "https-light-icon-render",
+          "startedElapsedRealtime": 193598,
+          "finishedElapsedRealtime": 193963,
+          "sampleBeforeCapture": {
+            "statusDarkIcons": true,
+            "navigationDarkIcons": true,
+            "topLuminance": 1,
+            "bottomLuminance": 1,
+            "framesBefore": 8,
+            "frames": 10,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "sampleAfterCapture": {
+            "statusDarkIcons": true,
+            "navigationDarkIcons": true,
+            "topLuminance": 1,
+            "bottomLuminance": 1,
+            "framesBefore": 8,
+            "frames": 10,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "displayedTopLuminance": 1,
+          "displayedBottomLuminance": 1,
+          "sampleStable": true,
+          "aligned": true,
+          "consecutiveAlignedSamples": 1
+        },
+        {
+          "phase": "https-light-icon-render",
+          "startedElapsedRealtime": 194722,
+          "finishedElapsedRealtime": 195010,
+          "sampleBeforeCapture": {
+            "statusDarkIcons": true,
+            "navigationDarkIcons": true,
+            "topLuminance": 1,
+            "bottomLuminance": 1,
+            "framesBefore": 8,
+            "frames": 11,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "sampleAfterCapture": {
+            "statusDarkIcons": true,
+            "navigationDarkIcons": true,
+            "topLuminance": 1,
+            "bottomLuminance": 1,
+            "framesBefore": 8,
+            "frames": 11,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "displayedTopLuminance": 1,
+          "displayedBottomLuminance": 1,
+          "sampleStable": true,
+          "aligned": true,
+          "consecutiveAlignedSamples": 2
+        },
+        {
+          "phase": "https-dark-icon-render",
+          "startedElapsedRealtime": 195756,
+          "finishedElapsedRealtime": 196058,
+          "sampleBeforeCapture": {
+            "statusDarkIcons": false,
+            "navigationDarkIcons": false,
+            "topLuminance": 0.011462354939643751,
+            "bottomLuminance": 0.011462354939643751,
+            "framesBefore": 11,
+            "frames": 12,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "sampleAfterCapture": {
+            "statusDarkIcons": false,
+            "navigationDarkIcons": false,
+            "topLuminance": 0.011462354939643751,
+            "bottomLuminance": 0.011462354939643751,
+            "framesBefore": 11,
+            "frames": 12,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "displayedTopLuminance": 0.011462354939643739,
+          "displayedBottomLuminance": 0.011462354939643739,
+          "sampleStable": true,
+          "aligned": true,
+          "consecutiveAlignedSamples": 1
+        },
+        {
+          "phase": "https-dark-icon-render",
+          "startedElapsedRealtime": 196804,
+          "finishedElapsedRealtime": 197044,
+          "sampleBeforeCapture": {
+            "statusDarkIcons": false,
+            "navigationDarkIcons": false,
+            "topLuminance": 0.011462354939643751,
+            "bottomLuminance": 0.011462354939643751,
+            "framesBefore": 11,
+            "frames": 13,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "sampleAfterCapture": {
+            "statusDarkIcons": false,
+            "navigationDarkIcons": false,
+            "topLuminance": 0.011462354939643751,
+            "bottomLuminance": 0.011462354939643751,
+            "framesBefore": 11,
+            "frames": 13,
+            "samples": 128,
+            "maxSamplePixels": 128
+          },
+          "displayedTopLuminance": 0.011462354939643739,
+          "displayedBottomLuminance": 0.011462354939643739,
+          "sampleStable": true,
+          "aligned": true,
+          "consecutiveAlignedSamples": 2
+        }
+      ]
+    },
+    "passed": false,
+    "errorType": "StaleObjectException"
+  },
+  "originalGlassSha256": "7382bc85fd0f2b209a49ee0e9cf36612dacc8dbcafdfc06f575962ad09dfe510",
+  "failure": "AssertionError: INSTRUMENTATION_STATUS: class=black.mouse.home.HomeGlassNativeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=\nblack.mouse.home.HomeGlassNativeTest:\nINSTRUMENTATION_STATUS: test=pageGlassBothThemesAndPreservedControls\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: class=black.mouse.home.HomeGlassNativeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stack=androidx.test.uiautomator.StaleObjectException\n\tat androidx.test.uiautomator.UiObject2.getAccessibilityNodeInfo(UiObject2.java:1018)\n\tat androidx.test.uiautomator.UiObject2.getClassName(UiObject2.java:365)\n\tat black.mouse.home.HomeGlassNativeTest.pageGlassBothThemesAndPreservedControls(HomeGlassNativeTest.kt:271)\n\nINSTRUMENTATION_STATUS: stream=\nError in pageGlassBothThemesAndPreservedControls(black.mouse.home.HomeGlassNativeTest):\nandroidx.test.uiautomator.StaleObjectException\n\tat androidx.test.uiautomator.UiObject2.getAccessibilityNodeInfo(UiObject2.java:1018)\n\tat androidx.test.uiautomator.UiObject2.getClassName(UiObject2.java:365)\n\tat black.mouse.home.HomeGlassNativeTest.pageGlassBothThemesAndPreservedControls(HomeGlassNativeTest.kt:271)\n\nINSTRUMENTATION_STATUS: test=pageGlassBothThemesAndPreservedControls\nINSTRUMENTATION_STATUS_CODE: -2\nINSTRUMENTATION_RESULT: stream=\n\nTime: 78.793\nThere was 1 failure:\n1) pageGlassBothThemesAndPreservedControls(black.mouse.home.HomeGlassNativeTest)\nandroidx.test.uiautomator.StaleObjectException\n\tat androidx.test.uiautomator.UiObject2.getAccessibilityNodeInfo(UiObject2.java:1018)\n\tat androidx.test.uiautomator.UiObject2.getClassName(UiObject2.java:365)\n\tat black.mouse.home.HomeGlassNativeTest.pageGlassBothThemesAndPreservedControls(HomeGlassNativeTest.kt:271)\n\nFAILURES!!!\nTests run: 1,  Failures: 1\n\n\nINSTRUMENTATION_CODE: -1\n\n"
+}
