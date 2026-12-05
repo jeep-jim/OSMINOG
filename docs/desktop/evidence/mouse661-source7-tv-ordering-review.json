@@ -1,0 +1,193 @@
+{
+  "schema": "mouse-home61-source7-tv-ready-order-independent-review/v1",
+  "reviewedAt": "2026-12-05T08:47:19.162959+00:00",
+  "source": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+  "sourceTree": "a27da3e206097d2234321f604809e6c44a6eef80",
+  "localEquivalentCommit": "524fe87677590ed734cd6c699a712f5520de76b9",
+  "run": 47497627511,
+  "attempt": 1,
+  "nativeJob": 145606472957,
+  "status": "CONCRETE_STATIC_ORDERING_BUG; ACTUAL_FAILURE_CAUSE_NOT_TRACED",
+  "actualEvidence": {
+    "instrumentation": {
+      "path": "/tmp/android61-ci/source7-native/tv-port-instrumentation.txt",
+      "size": 3603,
+      "sha256": "63d092d8ea37654e3e564a97e58901b622b045d02fd73365b5f45a4857141d5b"
+    },
+    "runtimeErrors": {
+      "path": "/tmp/android61-ci/source7-native/runtime-errors.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "nativeArchiveVerification": {
+      "path": "/tmp/android61-ci/source7-native.review.json",
+      "size": 53982,
+      "sha256": "2b492287e6a7c8b5493a3acc1499acc789a0f9a928604dd22fd40a7605b09bad"
+    },
+    "testsRun": 3,
+    "testsFailed": 1,
+    "failedTest": "realPhoneUiPairsSendsLinkAndDpadThenReconnectsAfterScreenOff",
+    "failure": "Connecting must reveal the actual receiver cursor",
+    "failureLine": 392,
+    "priorAssertionsReached": [
+      "actual encrypted pairing connected=1 and grants=1",
+      "approved pairing persisted in secure store"
+    ],
+    "noArchivedFailureCursorStateOrCommandLedger": true
+  },
+  "sourceRecords": [
+    {
+      "path": "desktop/home-android/app/build.gradle",
+      "size": 4407,
+      "sha256": "2d1c1e3da6de56251396394a9536e4f6b72b9850f6ecf84a613cb1fcad96c49d",
+      "gitBlob": "b287da60f769885d2ab66e283bd17785c0bae5c0"
+    },
+    {
+      "path": "desktop/home-android/app/src/main/java/black/mouse/home/tv/TvActivity.kt",
+      "size": 55281,
+      "sha256": "f4ef09667b83bdd1fde16199686d2dbea80176be166751ee53e6d7ce07116f82",
+      "gitBlob": "19472bbca8f25f46cd018c378da58f5e32f781d8"
+    },
+    {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/tv/TvPortNativeTest.kt",
+      "size": 30868,
+      "sha256": "418e11793e1fff87271458cc165596b08f48d16cd6d7af0ba532af2661b7e353",
+      "gitBlob": "aeac7b968fabaf49e6e19f800c2c5ede6f48b416"
+    },
+    {
+      "path": "desktop/tv-link/src/main/java/black/mouse/tvlink/TvClient.java",
+      "size": 8665,
+      "sha256": "4895d48efe6c8a02df5c84924724cc074e5712a2619a78bc6c149996220609ed",
+      "gitBlob": "f84b1dfd161ec5a965ebe62436e17513b88661e2"
+    },
+    {
+      "path": "desktop/tv-link/src/main/java/black/mouse/tvlink/TvServer.java",
+      "size": 13751,
+      "sha256": "6664ad8a768915fef4d4cc13228a97403a6f6d501abef212af9be8ea2d9bdcd9",
+      "gitBlob": "ff7a6cca4f7299007f25e03bab9dba5a75178e5f"
+    }
+  ],
+  "packagedRuntimeVersions": [
+    {
+      "member": "META-INF/kotlinx_coroutines_android.version",
+      "value": "1.10.1",
+      "size": 6,
+      "sha256": "6b56de731bba7d2a340b35e1f8639e880663c2192541e4ab81895bf0e1f11798"
+    },
+    {
+      "member": "META-INF/kotlinx_coroutines_core.version",
+      "value": "1.10.1",
+      "size": 6,
+      "sha256": "6b56de731bba7d2a340b35e1f8639e880663c2192541e4ab81895bf0e1f11798"
+    },
+    {
+      "member": "META-INF/androidx.lifecycle_lifecycle-runtime.version",
+      "value": "2.11.0",
+      "size": 7,
+      "sha256": "f526f5e7f214e4916c51e16a61fb1be5d530d67e44c65d86db25b8416463b10c"
+    },
+    {
+      "member": "META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory",
+      "value": "kotlinx.coroutines.android.AndroidDispatcherFactory",
+      "size": 52,
+      "sha256": "a1ea77ea8f93f419256b6e66f29713f950d8d6e90442b608d880a48003b5eb72"
+    }
+  ],
+  "primarySources": [
+    {
+      "url": "https://raw.githubusercontent.com/Kotlin/kotlinx.coroutines/1.10.1/ui/kotlinx-coroutines-android/src/HandlerDispatcher.kt",
+      "path": "/tmp/android61-analysis/source7-tv-ordering/HandlerDispatcher-1.10.1.kt",
+      "httpStatus": 200,
+      "size": 8491,
+      "sha256": "6bd1b65863c9df78a8c9c993d55fa158aa48142f9ee38765655bf5d8c91ba862"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/core/java/android/app/Activity.java?format=TEXT",
+      "path": "/tmp/android61-analysis/source7-tv-ordering/Activity-android16-release.java",
+      "httpStatus": 200,
+      "size": 446205,
+      "sha256": "1b9327a6b634673de3d436d93593ae64c9d35c154b55234e48292498ee5a08e7"
+    },
+    {
+      "url": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/core/java/android/os/MessageQueue.java?format=TEXT",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common/2.11.0/lifecycle-common-2.11.0-sources.jar",
+      "path": "/tmp/android61-analysis/source7-tv-ordering/lifecycle-common-2.11.0-sources.jar",
+      "httpStatus": 200,
+      "size": 16917,
+      "sha256": "d572784d8d298417abed7a7cd3ee238372af767090d2c3b1da5f4b9ab17226fc"
+    },
+    {
+      "url": "https://developer.android.com/reference/android/os/Handler#createAsync(android.os.Looper)",
+      "finding": "Asynchronous handler messages bypass synchronization barriers; ordering with other handlers is not guaranteed."
+    }
+  ],
+  "sourceChain": [
+    {
+      "source": "TvClient.java",
+      "lineStart": 54,
+      "lineEnd": 58,
+      "finding": "Validated ready capabilities are delivered synchronously to Listener.onEvent on the IO connecting thread before connect returns."
+    },
+    {
+      "source": "TvActivity.kt",
+      "lineStart": 257,
+      "lineEnd": 285,
+      "finding": "Only posted runOnUiThread ready callback sets pointerSupported. The withContext completion reads that mutable defaultfalse, selects buttons mode and skips its only pointer(show) call when callback has not run."
+    },
+    {
+      "source": "Activity-android16-release.java",
+      "lineStart": 963,
+      "finding": "Activity owns a normal new Handler; runOnUiThread from a non-UI caller posts to it at8154–8158."
+    },
+    {
+      "source": "lifecycle-2.11.0-Lifecycle.kt",
+      "lineStart": 299,
+      "lineEnd": 315,
+      "finding": "Lifecycle scope uses SupervisorJob plus Dispatchers.Main.immediate."
+    },
+    {
+      "source": "HandlerDispatcher-1.10.1.kt",
+      "lineStart": 48,
+      "lineEnd": 53,
+      "finding": "Android Main dispatcher creates an asynchronous handler; API28+ uses Handler.createAsync at88, and dispatch posts to that handler at133."
+    },
+    {
+      "source": "TvActivity.kt",
+      "lineStart": 262,
+      "lineEnd": 270,
+      "finding": "The later ready UI callback updates support/state only; it never sends an omitted initial show, so the early decision is not repaired by waiting longer."
+    }
+  ],
+  "allowedExecution": [
+    "A normal main-queue synchronization barrier is present while IO connect emits ready.",
+    "runOnUiThread enqueues the normal ready callback behind that barrier.",
+    "connect returns and its Main.immediate continuation is enqueued through the coroutine asynchronous handler.",
+    "The continuation may execute first, observe pointerSupported=false, and omit the one initial pointer(show).",
+    "The ready callback may execute later and set pointerSupported=true without revealing the receiver cursor."
+  ],
+  "recommendedNarrowFix": {
+    "owner": "root; no product file changed by this review",
+    "scope": "Phone TvActivity.connect only; no shared transport/protocol/receiver changes",
+    "method": "Capture the validated ready pointer capability synchronously in a fresh per-connect AtomicBoolean before posting UI state. After connect returns and existing epoch/visible guards pass, assign pointerSupported from that snapshot before choosing remoteMode and calling pointer(show).",
+    "constraints": [
+      "Keep posted UI callback on main and retain owner guards",
+      "Remove capability ownership from the delayed UI callback",
+      "Keep a single initial pointer(show) call",
+      "Preserve old pairing, secure storage, pointer movement/click/scroll, D-pad, URL-send and screen-off reconnect assertions and deadlines"
+    ]
+  },
+  "limitations": [
+    "The actualSource7 log does not contain handler ordering, pointerSupported, remoteMode or a command ledger at failure; it cannot prove this allowed execution occurred in that run.",
+    "No race reproduction or new emulator execution was performed; upcoming source CI must verify the unchanged real cursor assertion.",
+    "Android16 MessageQueue source URL returned404; no claim relies on that unavailable file. Official Handler contract and exact packaged coroutine/lifecycle sources establish the ordering boundary.",
+    "This is not caused by the Compose LaunchedEffect testclock identified in Search: lifecycleScope dispatches through Android Main, and the pointer send precedes its first32ms delay."
+  ],
+  "productEdited": false,
+  "nativeRerun": false,
+  "nativeAccepted": false,
+  "wholeSourceAccepted": false,
+  "publishReady": false
+}

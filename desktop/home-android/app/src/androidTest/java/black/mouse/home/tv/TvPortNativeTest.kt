@@ -95,7 +95,38 @@ class TvPortNativeTest {
             val remaining = until - SystemClock.elapsedRealtime()
             if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
         }
+        recordTimeout(message)
         fail(message)
+    }
+    private fun recordTimeout(message: String) {
+        // Failure-only facts from this isolated receiver. Never capture a typed
+        // pairing grant, screen pixels, hierarchy text, URLs or stored keys.
+        runCatching {
+            val owned = onMain {
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<TvActivity>().singleOrNull()?.intent?.getStringExtra("profileKey") == profile
+            }
+            val controls = JSONArray()
+            if (owned) {
+                if (Build.VERSION.SDK_INT >= 34) instrumentation.uiAutomation.clearCache()
+                for (tag in listOf("tv_touchpad", "tv_mode_touchpad", "tv_mode_buttons", "tv_disconnect")) {
+                    val node = device.findObject(By.res(tag).pkg(context.packageName))
+                    try {
+                        controls.put(JSONObject().put("tag", tag).put("present", node != null)
+                            .put("enabled", node?.isEnabled ?: false).put("selected", node?.isSelected ?: false))
+                    } finally { node?.recycle() }
+                }
+            }
+            val observedCommands = JSONArray(commands.map { command ->
+                JSONObject().put("action", command["action"]).put("operation", command["operation"])
+            })
+            val facts = JSONObject().put("schema", "mouse-home61-tv-timeout/v1").put("fixture", true)
+                .put("message", message).put("screenOn", device.isScreenOn).put("ownedActivityResumed", owned)
+                .put("connections", connected.get()).put("acceptedConnections", acceptedConnections.get())
+                .put("approvals", approvals.get()).put("commands", observedCommands).put("controls", controls)
+                .put("physicalPhoneVerified", false).put("physicalTvVerified", false)
+            File(evidence, "home61-tv-timeout-${SystemClock.elapsedRealtime()}.json").writeText(facts.toString(2))
+        }
     }
     private fun hideIme() {
         instrumentation.runOnMainSync {

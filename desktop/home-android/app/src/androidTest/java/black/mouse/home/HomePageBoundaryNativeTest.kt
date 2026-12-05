@@ -45,6 +45,7 @@ class HomePageBoundaryNativeTest {
     private val context = instrumentation.targetContext
     private val device = UiDevice.getInstance(instrumentation)
     private lateinit var activity: MainActivity
+    private var lastControlObservation: JSONObject? = null
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private fun <T> onMain(block: () -> T): T {
         val result = AtomicReference<T>()
@@ -106,6 +107,7 @@ class HomePageBoundaryNativeTest {
                 for (theme in listOf("light", "dark")) for (kind in listOf("short", "long", "fixed")) {
                     phase = "$orientation-$theme-$kind"
                     val caseId = phase
+                    lastControlObservation = null
                     onMain { activity.home.chooseTheme(theme) }
                     open(server.url(caseId, kind))
                     eventually("The owned page must report its actual viewport after the URL keyboard closes") {
@@ -132,7 +134,7 @@ class HomePageBoundaryNativeTest {
                     val targetKey = if (kind == "fixed") "fixed" else "last"
                     val targetLabel = if (kind == "fixed") "Fixed native control" else "Last native control"
                     var swipes = 0
-                    while (kind == "long" && !pageControlIsFullyClear(targetLabel) && swipes < 10) {
+                    while (kind == "long" && !pageControlIsFullyClear(server, caseId, targetKey, targetLabel) && swipes < 10) {
                         val viewport = rect(geometry().getJSONArray("documentBounds"))
                         assertTrue("A real clear viewport is required for a native swipe", viewport.height() > 120)
                         device.swipe(viewport.centerX(), viewport.bottom - viewport.height() / 8,
@@ -143,7 +145,9 @@ class HomePageBoundaryNativeTest {
                     }
                     if (kind == "long") {
                         assertTrue("The long document requires actual scrolling", swipes > 0)
-                        eventually("The last normal-flow element must reach the clear viewport above chrome") { pageControlIsFullyClear(targetLabel) }
+                        eventually("The last normal-flow element must reach the clear viewport above chrome") {
+                            pageControlIsFullyClear(server, caseId, targetKey, targetLabel)
+                        }
                     }
                     row.put("swipes", swipes).put("last", tapPageControl(server, caseId, targetKey, targetLabel))
                     if (kind == "long") {
@@ -179,12 +183,20 @@ class HomePageBoundaryNativeTest {
                                 geometryMatches(restored, requireNotNull(server.report(caseId))) &&
                                 onMain { activity.controller.activeSession === boundSession }
                         }
-                        row.put("ime", JSONObject().put("reduced", requireNotNull(reduced)).put("reducedDom", requireNotNull(reducedDom))
+                        val ime = JSONObject().put("reduced", requireNotNull(reduced)).put("reducedDom", requireNotNull(reducedDom))
                             .put("restored", geometry())
                             .put("restoredDom", requireNotNull(server.report(caseId)))
                             .put("sessionIdentityBefore", sessionIdentityBefore)
                             .put("sessionIdentityAfter", onMain { System.identityHashCode(requireNotNull(activity.controller.activeSession)) })
-                            .put("sameSession", true).put("last", tapPageControl(server, caseId, targetKey, targetLabel)).put("passed", true))
+                            .put("sameSession", true).put("swipes", 0)
+                        // Keep the actual reduced/restored observations even if the next tap fails.
+                        row.put("ime", ime)
+                        // The responsive 160vh fixture can reflow while the IME changes the viewport.
+                        // Verify that its end is reachable again; do not assume it retained scrollY.
+                        scrollToDocumentEnd(server, caseId, targetKey, targetLabel) { ime.put("swipes", it) }
+                        assertTrue("Native scrolling after IME must retain the restored session",
+                            onMain { activity.controller.activeSession === boundSession })
+                        ime.put("last", tapPageControl(server, caseId, targetKey, targetLabel)).put("passed", true)
                     }
                     val screenshot = "home61-boundary-$caseId.png"
                     assertTrue("Only this owned public fixture can be captured", captureAllowed(requireNotNull(fixtureProfile), server.url(caseId, kind)))
@@ -200,6 +212,7 @@ class HomePageBoundaryNativeTest {
             proof.put("passed", false).put("phase", phase).put("errorType", failure.javaClass.simpleName)
                 .put("lastDom", runCatching { server.report(phase.removeSuffix("-ime")) }.getOrNull() ?: JSONObject.NULL)
                 .put("geometry", runCatching { geometry() }.getOrElse { JSONObject().put("unavailable", true) })
+                .put("lastControlObservation", lastControlObservation ?: JSONObject.NULL)
             File(evidence, "home61-boundaries-failed.json").writeText(proof.toString(2))
             throw failure
         } finally {
@@ -214,28 +227,74 @@ class HomePageBoundaryNativeTest {
         }
     }
 
-    private fun pageControlIsFullyClear(label: String): Boolean {
+    private fun physicalDomBounds(native: JSONObject, dom: JSONObject, key: String): Rect {
+        val bounds = dom.getJSONObject("elements").getJSONArray(key)
+        val surface = rect(native.getJSONArray("surfaceBounds"))
+        val scale = dom.getDouble("devicePixelRatio")
+        return Rect((surface.left + bounds.getDouble(0) * scale).roundToInt(),
+            (surface.top + bounds.getDouble(1) * scale).roundToInt(),
+            (surface.left + bounds.getDouble(2) * scale).roundToInt(),
+            (surface.top + bounds.getDouble(3) * scale).roundToInt())
+    }
+
+    private fun pageControlIsFullyClear(server: BoundaryPages, caseId: String, key: String, label: String): Boolean {
+        val native = geometry()
+        val dom = server.report(caseId) ?: return false
+        val actualDom = physicalDomBounds(native, dom, key)
+        val observation = JSONObject().put("id", caseId).put("key", key).put("native", native).put("dom", dom)
+            .put("domBounds", array(actualDom))
+        lastControlObservation = observation
         freshTree()
         val button = device.findObject(By.text(label).pkg(context.packageName)) ?: return false
-        if (!button.isEnabled || !button.isClickable) return false
         val bounds = button.visibleBounds
-        return !bounds.isEmpty && rect(geometry().getJSONArray("documentBounds")).contains(bounds)
+        observation.put("nativeBounds", array(bounds))
+        // UiObject2.visibleBounds is clipped to the scrollable ancestor. It cannot
+        // establish that the whole DOM element fits inside the clear document.
+        val document = rect(native.getJSONArray("documentBounds"))
+        return button.isEnabled && button.isClickable && !bounds.isEmpty && geometryMatches(native, dom) &&
+            document.contains(bounds) && document.contains(actualDom) && actualDom.contains(bounds.centerX(), bounds.centerY())
+    }
+
+    private fun scrollToDocumentEnd(server: BoundaryPages, caseId: String, key: String, label: String, onSwipe: (Int) -> Unit) {
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        var swipes = 0
+        while (SystemClock.elapsedRealtime() < deadline && swipes < 10) {
+            val clear = pageControlIsFullyClear(server, caseId, key, label)
+            val dom = requireNotNull(server.report(caseId))
+            if (clear && abs(dom.getDouble("scrollHeight") - dom.getDouble("scrollY") - dom.getDouble("visualHeight")) <= 4) break
+            val viewport = rect(geometry().getJSONArray("documentBounds"))
+            assertTrue("A real clear viewport is required for a native swipe after IME", viewport.height() > 120)
+            if (SystemClock.elapsedRealtime() >= deadline) break
+            val swiped = device.swipe(viewport.centerX(), viewport.bottom - viewport.height() / 8,
+                viewport.centerX(), viewport.top + viewport.height() / 8, 24)
+            swipes++
+            onSwipe(swipes)
+            assertTrue("Android must perform the bounded native swipe after IME", swiped)
+            val idleBudget = minOf(500L, deadline - SystemClock.elapsedRealtime())
+            if (idleBudget > 0) device.waitForIdle(idleBudget)
+            val pause = minOf(150L, deadline - SystemClock.elapsedRealtime())
+            if (pause > 0) SystemClock.sleep(pause)
+        }
+        assertTrue("The complete last control must be reachable within the bounded native scroll after IME",
+            pageControlIsFullyClear(server, caseId, key, label))
+        val reached = requireNotNull(server.report(caseId))
+        assertTrue("The normal document end must remain reachable after IME",
+            reached.getDouble("scrollY") > 0 &&
+                abs(reached.getDouble("scrollHeight") - reached.getDouble("scrollY") - reached.getDouble("visualHeight")) <= 4)
+        assertTrue("Native scrolling after IME must complete within its 15-second budget",
+            SystemClock.elapsedRealtime() <= deadline)
     }
 
     private fun tapPageControl(server: BoundaryPages, caseId: String, key: String, label: String): JSONObject {
-        eventually("The actual native $key control must be fully clear and enabled") { pageControlIsFullyClear(label) }
+        eventually("The actual native $key control must be fully clear and enabled") { pageControlIsFullyClear(server, caseId, key, label) }
         freshTree()
         val button = requireNotNull(device.findObject(By.text(label).pkg(context.packageName)))
         val nativeBounds = button.visibleBounds
         val native = geometry()
         val domBefore = requireNotNull(server.report(caseId))
-        val domBounds = domBefore.getJSONObject("elements").getJSONArray(key)
-        val surface = rect(native.getJSONArray("surfaceBounds"))
-        val scale = domBefore.getDouble("devicePixelRatio")
-        val actualDom = Rect((surface.left + domBounds.getDouble(0) * scale).roundToInt(),
-            (surface.top + domBounds.getDouble(1) * scale).roundToInt(),
-            (surface.left + domBounds.getDouble(2) * scale).roundToInt(),
-            (surface.top + domBounds.getDouble(3) * scale).roundToInt())
+        val actualDom = physicalDomBounds(native, domBefore, key)
+        lastControlObservation = JSONObject().put("id", caseId).put("key", key).put("native", native).put("dom", domBefore)
+            .put("domBounds", array(actualDom)).put("nativeBounds", array(nativeBounds))
         assertTrue("The whole real DOM control must be above blur/chrome and below the status/cutout", rect(native.getJSONArray("documentBounds")).contains(actualDom))
         assertTrue("Native accessibility must point at the real DOM control", actualDom.contains(nativeBounds.centerX(), nativeBounds.centerY()))
         val previousClicks = domBefore.getJSONObject("clicks").getInt(key)

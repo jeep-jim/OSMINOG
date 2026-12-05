@@ -2,13 +2,19 @@ package black.mouse.home
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Rect
+import android.os.Build
 import android.os.SystemClock
+import android.util.Xml
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.graphics.ColorUtils
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -22,6 +28,10 @@ import androidx.test.uiautomator.Until
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.graphics.toArgb
 import black.mouse.home.model.HomeUrls
 import org.json.JSONArray
 import org.json.JSONObject
@@ -35,6 +45,7 @@ import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+import org.xmlpull.v1.XmlPullParser
 import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
@@ -43,6 +54,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 
 /** The owner's center layout, exercised through real Compose/Gecko/Android controls. */
 @RunWith(AndroidJUnit4::class)
@@ -116,6 +129,197 @@ class HomeLayoutNativeTest {
         device.waitForIdle(1000)
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
+    }
+
+    private data class OwnerFrameState(val width: Int, val height: Int, val uiMode: Int, val densityDpi: Int,
+        val title: Rect, val grid: Rect, val status: Rect, val navigation: Rect, val ink: Int,
+        val statusDarkIcons: Boolean, val navigationDarkIcons: Boolean)
+
+    /** Source7's two named themes were the same light PNG. State/recomposition
+     * alone cannot prove a new displayed frame or SystemUI's asynchronous tint.
+     */
+    private fun captureOwnerTheme(name: String, theme: String, pages: List<String>): JSONObject {
+        val owner = current()
+        val profile = onMain { owner.home.profileKey }
+        val room = onMain { owner.home.activeRoomId }
+        val retained = windows()
+        val dark = theme == "dark"
+        check(theme == "light" || dark)
+        // Exact selected HeaderAction ink and dusk backdrop constants in
+        // HomeOverview.kt/MouseHomeTheme, not fitted from a failed screenshot.
+        val expectedInk = if (dark) 0xFFF0F0F4.toInt() else 0xFF525151.toInt()
+        val expectedTop = if (dark) 0xFF25272C.toInt() else android.graphics.Color.WHITE
+        val expectedBottom = if (dark) 0xFF282632.toInt() else 0xFFBFC9D9.toInt()
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        val attempts = JSONArray()
+        val proof = JSONObject().put("theme", theme).put("screenshot", "$name.png").put("hierarchy", "$name.xml")
+            .put("expectedTextArgb", expectedInk).put("expectedTopArgb", expectedTop).put("expectedBottomArgb", expectedBottom)
+            .put("backgroundTolerance", 16).put("titleInkTolerance", 18).put("attempts", attempts)
+        var previous: OwnerFrameState? = null
+        var consecutive = 0
+        fun owns() = !owner.isFinishing && !owner.isDestroyed &&
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull() === owner &&
+            owner.home.profileKey == profile && owner.home.activeRoomId == room && !owner.home.privateMode &&
+            owner.home.background == "dusk" && owner.home.theme == theme &&
+            owner.home.visibleWindows.filter { it.url != HomeUrls.START }.map { it.id }.toSet() == pages.toSet() &&
+            owner.home.windows.filterNot { it.privateMode }.map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted() == retained &&
+            owner.accountReady && !owner.startupLocked && owner.controller.ready && owner.controller.overviewVisible &&
+            owner.hasWindowFocus() && owner.window.decorView.isAttachedToWindow && owner.window.decorView.isShown &&
+            owner.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+        fun observe(): OwnerFrameState? {
+            if (!onMain { owns() }) return null
+            val text = compose.onNodeWithTag("home_burrow_label", useUnmergedTree = true).assertTextEquals("Дом")
+            val layouts = mutableListOf<TextLayoutResult>()
+            text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> assertTrue(action(layouts)) }
+            if (layouts.size != 1) return null
+            val color = layouts.single().layoutInput.style.color
+            if (color == androidx.compose.ui.graphics.Color.Unspecified || color.alpha != 1f || color.toArgb() != expectedInk) return null
+            fun rect(value: androidx.compose.ui.geometry.Rect) = Rect(floor(value.left).toInt(), floor(value.top).toInt(),
+                ceil(value.right).toInt(), ceil(value.bottom).toInt())
+            val title = rect(text.fetchSemanticsNode().boundsInRoot)
+            val grid = rect(compose.onNodeWithTag("home_grid", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot)
+            return onMain {
+                if (!owns()) return@onMain null
+                val view = owner.window.decorView
+                val content = owner.findViewById<android.view.View>(android.R.id.content)
+                val offset = IntArray(2).also(content::getLocationOnScreen)
+                val insets = ViewCompat.getRootWindowInsets(view) ?: return@onMain null
+                val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+                val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                val bars = WindowCompat.getInsetsController(owner.window, view)
+                if (view.isLayoutRequested || content.isLayoutRequested || offset[0] != 0 || offset[1] != 0 ||
+                    content.width != view.width || content.height != view.height || top <= 0 || bottom <= 0 ||
+                    insets.isVisible(WindowInsetsCompat.Type.ime()) || insets.getInsets(WindowInsetsCompat.Type.ime()).bottom != 0 ||
+                    bars.isAppearanceLightStatusBars != !dark || bars.isAppearanceLightNavigationBars != !dark) return@onMain null
+                val screen = Rect(0, 0, view.width, view.height)
+                if (title.isEmpty || grid.isEmpty || !screen.contains(title) || !screen.contains(grid)) return@onMain null
+                OwnerFrameState(view.width, view.height, owner.resources.configuration.uiMode, owner.resources.configuration.densityDpi,
+                    title, grid, Rect(0, 0, view.width, top), Rect(0, view.height - bottom, view.width, view.height),
+                    color.toArgb(), bars.isAppearanceLightStatusBars, bars.isAppearanceLightNavigationBars)
+            }
+        }
+        fun committed(): Boolean {
+            val latch = CountDownLatch(1)
+            val callback = Runnable { latch.countDown() }
+            val observer = onMain {
+                if (!owns()) return@onMain null
+                val view = owner.window.decorView
+                check(Build.VERSION.SDK_INT >= 29 && view.isHardwareAccelerated)
+                view.viewTreeObserver.also { it.registerFrameCommitCallback(callback); view.postInvalidateOnAnimation() }
+            } ?: return false
+            try {
+                return latch.await((deadline - SystemClock.elapsedRealtime()).coerceIn(0, 5000), TimeUnit.MILLISECONDS)
+            } finally { onMain { if (observer.isAlive) observer.unregisterFrameCommitCallback(callback) } }
+        }
+        fun distance(first: Int, second: Int) = maxOf(
+            abs(android.graphics.Color.red(first) - android.graphics.Color.red(second)),
+            abs(android.graphics.Color.green(first) - android.graphics.Color.green(second)),
+            abs(android.graphics.Color.blue(first) - android.graphics.Color.blue(second)))
+        fun pixels(bitmap: Bitmap, hierarchy: File, state: OwnerFrameState): JSONObject {
+            check(bitmap.width == state.width && bitmap.height == state.height)
+            var matches = true
+            fun backdrop(area: Rect, expected: Int): JSONArray {
+                val samples = JSONArray()
+                for (index in 0 until 8) {
+                    val x = bitmap.width - 4
+                    val y = area.top + area.height() * (index * 2 + 1) / 16
+                    val argb = bitmap.getPixel(x, y)
+                    matches = matches && (argb ushr 24) == 255 && distance(argb, expected) <= 16
+                    samples.put(JSONObject().put("x", x).put("y", y).put("argb", argb))
+                }
+                return samples
+            }
+            val top = backdrop(state.status, expectedTop)
+            val bottom = backdrop(state.navigation, expectedBottom)
+            var titleInk = 0
+            for (y in state.title.top until state.title.bottom) for (x in state.title.left until state.title.right)
+                if (distance(bitmap.getPixel(x, y), state.ink) <= 18) titleInk++
+            matches = matches && titleInk >= 8
+            val resources = linkedMapOf("clock" to "com.android.systemui:id/clock", "status-icons" to "com.android.systemui:id/system_icons",
+                "back" to "com.android.launcher3:id/back", "home" to "com.android.launcher3:id/home", "recents" to "com.android.launcher3:id/recent_apps")
+            val observed = mutableMapOf<String, MutableList<Rect>>()
+            val parser = Xml.newPullParser()
+            hierarchy.reader().use { input ->
+                parser.setInput(input)
+                while (parser.eventType != XmlPullParser.END_DOCUMENT) {
+                    if (parser.eventType == XmlPullParser.START_TAG && parser.name == "node") {
+                        val id = parser.getAttributeValue(null, "resource-id")
+                        if (id in resources.values && parser.getAttributeValue(null, "visible-to-user") == "true") {
+                            val match = requireNotNull(Regex("\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]")
+                                .matchEntire(parser.getAttributeValue(null, "bounds")))
+                            val values = match.groupValues.drop(1).map(String::toInt)
+                            observed.getOrPut(id) { mutableListOf() }.add(Rect(values[0], values[1], values[2], values[3]))
+                        }
+                    }
+                    parser.next()
+                }
+            }
+            val glyphs = JSONArray()
+            for ((role, resource) in resources) {
+                val rect = observed[resource]?.singleOrNull()
+                val bar = if (role in setOf("clock", "status-icons")) state.status else state.navigation
+                var ink = 0
+                val bounded = rect != null && !rect.isEmpty && bar.contains(rect)
+                if (bounded && rect != null) for (y in rect.top until rect.bottom) for (x in rect.left until rect.right) {
+                    val color = bitmap.getPixel(x, y)
+                    if ((color ushr 24) == 255 && (if (dark) ColorUtils.calculateLuminance(color) > .6
+                        else ColorUtils.calculateLuminance(color) < .16)) ink++
+                }
+                matches = matches && bounded && ink >= 8
+                glyphs.put(JSONObject().put("role", role).put("resourceId", resource)
+                    .put("bounds", rect?.let(::bounds) ?: JSONObject.NULL).put("inkPixels", ink))
+            }
+            return JSONObject().put("matches", matches).put("titleBounds", bounds(state.title)).put("titleArgb", state.ink)
+                .put("titleInkPixels", titleInk).put("gridBounds", bounds(state.grid)).put("width", state.width).put("height", state.height)
+                .put("uiMode", state.uiMode).put("densityDpi", state.densityDpi)
+                .put("statusBounds", bounds(state.status)).put("navigationBounds", bounds(state.navigation))
+                .put("statusDarkIcons", state.statusDarkIcons).put("navigationDarkIcons", state.navigationDarkIcons)
+                .put("topSamples", top).put("bottomSamples", bottom).put("glyphs", glyphs)
+        }
+        while (SystemClock.elapsedRealtime() < deadline && attempts.length() < 16) {
+            compose.waitForIdle()
+            if (SystemClock.elapsedRealtime() >= deadline) break
+            val before = observe()
+            if (before == null || SystemClock.elapsedRealtime() >= deadline || !committed()) {
+                previous = null; consecutive = 0
+                val remaining = deadline - SystemClock.elapsedRealtime()
+                if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+                continue
+            }
+            if (SystemClock.elapsedRealtime() >= deadline || !onMain { owns() }) break
+            check(Build.VERSION.SDK_INT >= 34)
+            instrumentation.uiAutomation.clearCache()
+            val hierarchy = File.createTempFile("owner-theme-", ".xml", context.cacheDir)
+            var bitmap: Bitmap? = null
+            try {
+                device.dumpWindowHierarchy(hierarchy)
+                if (SystemClock.elapsedRealtime() >= deadline || !onMain { owns() }) break
+                val frame = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                bitmap = frame
+                val after = observe()
+                assertTrue("Only the same current public owner fixture may retain a screenshot", onMain { owns() })
+                val measured = pixels(frame, hierarchy, before)
+                val aligned = after == before && measured.getBoolean("matches")
+                consecutive = if (aligned) { if (previous == before) consecutive + 1 else 1 } else 0
+                previous = if (aligned) before else null
+                measured.put("stateStable", after == before).put("consecutiveMatchingFrames", consecutive)
+                    .put("finishedElapsedMs", SystemClock.elapsedRealtime())
+                attempts.put(measured)
+                if (consecutive >= 2 && SystemClock.elapsedRealtime() < deadline) {
+                    assertTrue(onMain { owns() })
+                    File(evidence, "$name.png").outputStream().use { output ->
+                        assertTrue(frame.compress(Bitmap.CompressFormat.PNG, 100, output))
+                    }
+                    hierarchy.copyTo(File(evidence, "$name.xml"), overwrite = true)
+                    assertTrue("The exact matched frame must remain owned and finish within the same deadline",
+                        onMain { owns() } && SystemClock.elapsedRealtime() < deadline)
+                    return proof.put("passed", true).put("frameCommitted", true).put("matchingFrames", consecutive)
+                }
+            } finally { bitmap?.recycle(); hierarchy.delete() }
+        }
+        File(evidence, "$name-theme-failed.json").writeText(proof.put("passed", false).toString(2))
+        error("Two committed owner-theme frames and both real system-bar glyph palettes must agree within15seconds")
     }
     private fun awaitCommittedFrame() {
         val committed = CountDownLatch(1)
@@ -694,7 +898,8 @@ class HomeLayoutNativeTest {
             for (id in pages.drop(12)) assertFalse("Extra pages must not grow the room grid",
                 device.hasObject(By.res("home_grid_window_$id")))
             assertFalse("A full twelve-page grid must not displace a page with an Add placeholder", device.hasObject(By.res("home_grid_add")))
-            capture("home61-owner-grid-light")
+            val ownerFrames = JSONArray()
+            ownerFrames.put(captureOwnerTheme("home61-owner-grid-light", "light", pages))
             val before = windows()
             click("home_overflow")
             assertTrue(await(Until.hasObject(By.res("home_overflow_list")), 10000))
@@ -715,8 +920,11 @@ class HomeLayoutNativeTest {
             device.pressBack()
             assertTrue(await(Until.hasObject(By.res("home_grid")), 10000))
             onMain { activity.home.chooseTheme("dark") }
-            compose.waitForIdle()
-            capture("home61-owner-grid-dark")
+            ownerFrames.put(captureOwnerTheme("home61-owner-grid-dark", "dark", pages))
+            File(evidence, "home61-owner-theme-frames.json").writeText(JSONObject()
+                .put("schema", "mouse-home61-owner-theme-frames/v1").put("fixture", true)
+                .put("physicalPhoneVerified", false).put("physicalTvVerified", false)
+                .put("observations", ownerFrames).put("passed", true).toString(2))
             File(evidence, "home61-owner-design.json").writeText(JSONObject()
                 .put("schema", "mouse-home61-owner-design/v1").put("fixture", true).put("actualNativeUi", true)
                 .put("originalFigmaNode", "833:1153").put("homeTitleAboveIcon", true)

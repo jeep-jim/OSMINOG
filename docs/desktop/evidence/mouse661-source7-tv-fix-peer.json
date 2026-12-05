@@ -1,0 +1,84 @@
+{
+  "schema": "mouse-home61-source7-tv-fix-independent-peer/v1",
+  "reviewedAt": "2026-12-05T08:48:07.407940+00:00",
+  "verdict": "PASS_STATIC",
+  "sourceBefore": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+  "localBefore": "524fe87677590ed734cd6c699a712f5520de76b9",
+  "files": [
+    {
+      "path": "desktop/home-android/app/src/main/java/black/mouse/home/tv/TvActivity.kt",
+      "size": 55690,
+      "sha256": "f083ea0c557cc5713d563c2673e38bb7caed55b228ccf8e001a8f71d857298f5"
+    },
+    {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/tv/TvPortNativeTest.kt",
+      "size": 32894,
+      "sha256": "e0a045d05a23172bea6ad698635e677f5bfe49e5c111b93a8eaaf17279d3cff5"
+    }
+  ],
+  "diagnosisReport": {
+    "path": "/tmp/android61-analysis/source7-tv-ordering-independent-review.json",
+    "size": 9144,
+    "sha256": "7d8d655b0850895336bfb6eab17ea1601e724d27cbb811ce75dfe3e2327bf387"
+  },
+  "checks": {
+    "exactFrozenHashes": true,
+    "completeTwoFileDiffRead": true,
+    "synchronousValidatedReadyCapabilityCapture": true,
+    "perConnectionAtomicOwnership": true,
+    "noUiStateMutatedFromIoCallback": true,
+    "epochAndVisibleGuardBeforeConsumption": true,
+    "pointerStateSetBeforeModeAndSingleInitialShow": true,
+    "lateUiReadyCallbackCannotReassignCapability": true,
+    "unchangedSharedTransportReceiverAndProtocol": true,
+    "allThreeTestBodiesByteIdentical": true,
+    "eventuallyByteIdenticalApartFromFailureDiagnostic": true,
+    "allHelpersAfterHideImeByteIdentical": true,
+    "wholeProductOutsideConnectAndImportByteIdentical": true,
+    "failureOnlyDiagnosticOriginalFailRetained": true,
+    "diagnosticOwnedProfileGuardAndSanitizedFields": true
+  },
+  "preservedTestSuffix": {
+    "size": 13720,
+    "sha256": "88b04978b7650e54da9a2bae7e4b058f296ce6985a401e073851149ab6018dfc",
+    "tests": 3
+  },
+  "diagnostics": {
+    "calledAfterOldDeadlineOnly": true,
+    "doesNotConvertFailureToSuccess": true,
+    "ownedUiFields": [
+      "fixed tag",
+      "present",
+      "enabled",
+      "selected"
+    ],
+    "fixtureFields": [
+      "assertion message",
+      "screen on",
+      "owned activity resumed",
+      "connection counters",
+      "approval count",
+      "command action",
+      "command operation"
+    ],
+    "excluded": [
+      "QR or pairing grant",
+      "stored keys",
+      "URLs",
+      "hierarchy text",
+      "screenshots",
+      "command payloads"
+    ],
+    "diagnosticFailureDoesNotMaskOriginalAssertion": true
+  },
+  "limitations": [
+    "Static source review only; no Android compile or new native execution by reviewer.",
+    "Actual Source7 failure chronology remains unrecorded. The patch removes the independently demonstrated permitted handler-ordering failure.",
+    "Existing three native tests, including actual receiver pointer/show, remain mandatory for next source CI.",
+    "Failure diagnostics may be absent if collection itself fails; they never relax original failure."
+  ],
+  "productEditedByReviewer": false,
+  "nativeAccepted": false,
+  "wholeSourceAccepted": false,
+  "publishReady": false
+}

@@ -188,8 +188,9 @@ def verify_boundaries(proof):
         if has_ime:
             ime = row['ime']
             object_keys(ime, ('reduced', 'reducedDom', 'restored', 'restoredDom', 'sessionIdentityBefore',
-                              'sessionIdentityAfter', 'sameSession', 'last', 'passed'), case_id + '.ime')
+                              'sessionIdentityAfter', 'sameSession', 'swipes', 'last', 'passed'), case_id + '.ime')
             require(ime['passed'] is True and ime['sameSession'] is True, case_id + ': native same-session assertion required')
+            integer(ime['swipes'], case_id + '.ime.swipes', 0, 10)
             for identity in ('sessionIdentityBefore', 'sessionIdentityAfter'):
                 integer(ime[identity], case_id + '.' + identity, -2147483648, 2147483647)
             require(ime['sessionIdentityBefore'] == ime['sessionIdentityAfter'], case_id + ': keyboard replaced the observed session')

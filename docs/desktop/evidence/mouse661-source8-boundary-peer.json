@@ -1,0 +1,92 @@
+{
+  "schema": "mouse-home61-source8-boundary-independent-peer/v1",
+  "reviewedAt": "2026-12-05T08:49:55.805755+00:00",
+  "verdict": "PASS_STATIC",
+  "sourceBefore": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+  "localBefore": "524fe87677590ed734cd6c699a712f5520de76b9",
+  "files": [
+    {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomePageBoundaryNativeTest.kt",
+      "size": 33393,
+      "sha256": "32a723099364f570b2c458657b5f8c81429734076272b4aa8b868724108a230d"
+    },
+    {
+      "path": "tools/home61-boundary-evidence.py",
+      "size": 14764,
+      "sha256": "be2121a466aba7e58f2661f59f18c4f82ef8096d5b2c617d31f242383b86f3d5"
+    },
+    {
+      "path": "tools/test_home61_boundary_evidence.py",
+      "size": 16545,
+      "sha256": "92b0590d110427802d00aabf66bade8e1aec43dc9d52513303a50ae6a7091e91"
+    }
+  ],
+  "actualSource7Evidence": {
+    "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-boundaries-failed.json",
+    "size": 7803,
+    "sha256": "b4b36e1f7a247ed517ccbaf254cf97a390ec2b8b7b73096a76967112d817b0d7",
+    "phase": "portrait-light-long-ime",
+    "surfaceBounds": [
+      0,
+      128,
+      1080,
+      2022
+    ],
+    "documentBounds": [
+      0,
+      128,
+      1080,
+      2022
+    ],
+    "lastWholeDomPhysicalBounds": [
+      31,
+      1962,
+      1049,
+      2098
+    ],
+    "overflowPixels": 76,
+    "beforeImeLastTapPassed": true,
+    "firstLongScrollCount": 1,
+    "lastDomClicks": {
+      "first": 1,
+      "last": 1,
+      "fixed": 0
+    }
+  },
+  "preservedSpans": {
+    "eventuallyByteIdentical": true,
+    "geometryCaptureServerSuffixByteIdentical": true,
+    "wholeControlAssertionRealClickAndCounterTailByteIdentical": true,
+    "imeReductionRestoreOwnerGatesByteIdentical": true,
+    "allReaderFunctionsExceptClosedImeAdditionAstIdentical": true,
+    "allExistingReaderTestMethodsAstIdentical": true
+  },
+  "reviewFindings": [
+    "Pinned UiAutomator2.3.0 getVisibleBounds passes trimScrollableParent=true to AccessibilityNodeInfoHelper; clipped bounds alone cannot establish whole DOM visibility.",
+    "New readiness predicate requires complete independent DOM bounds and fresh native accessibility bounds inside the actual physical document, retains geometry agreement and checks native center against DOM.",
+    "Post-IME reachability performs at most10 real UiDevice swipes in the independently measured clear viewport, each successful gesture recorded; no JavaScript scrolling or synthetic tap substitutes were added.",
+    "The new15-second phase rejects success after its deadline, including final predicates. Same session, full restored geometry, positive scroll and <=4CSS end distance remain mandatory.",
+    "Reduced/restored snapshots are written before recovery scrolling. The final actual click is still issued once and must increase the exact page counter by one; both original last-click and new post-IME click records remain required.",
+    "The reader only adds mandatory strict integer ime.swipes0..10 to its closed IME schema. All original12 case,2IME, source geometry, DOM sequence, complete control and exact click-counter checks remain.",
+    "Three added focused reader tests cover explicit bounded swipe counts, reflow without assuming automatic scroll position retention, and exactSource7 clipped-native/full-DOM mismatch. All preexisting reader test methods are AST-identical.",
+    "Failure-only lastControlObservation contains only the owned public fixture native/DOM coordinates and counters; it does not capture user content."
+  ],
+  "verification": {
+    "completeDiffRead": true,
+    "pythonAstParse": true,
+    "protectedSpanAndHashComparisons": true,
+    "testsRunByReviewer": false,
+    "authorReportedFocusedTests": 22,
+    "androidCompileByReviewer": false,
+    "nativeExecutionByReviewer": false
+  },
+  "limitations": [
+    "Source7 remains failed. The corrected post-IME scrolling path has not yet run on a device.",
+    "The existing general eventually helper remains byte-identical; this review does not claim a broader timeout refactor.",
+    "Final release reader copies must match these new source helper/test bytes before source acceptance."
+  ],
+  "productEdited": false,
+  "nativeAccepted": false,
+  "wholeSourceAccepted": false,
+  "publishReady": false
+}

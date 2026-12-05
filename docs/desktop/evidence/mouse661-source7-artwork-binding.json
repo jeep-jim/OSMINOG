@@ -1,0 +1,678 @@
+{
+  "schema": "mouse-home61-source-apk-artwork-binding/v2",
+  "source": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+  "tree": "a27da3e206097d2234321f604809e6c44a6eef80",
+  "localEquivalentCommit": "524fe87677590ed734cd6c699a712f5520de76b9",
+  "run": 47497627511,
+  "attempt": 1,
+  "job": 145604210045,
+  "passed": true,
+  "scope": "Actual unsigned archive and packaged artwork only; no new native, rendered UI or release acceptance.",
+  "nativeExecuted": false,
+  "renderedUiVerified": false,
+  "physicalPhoneVerified": false,
+  "signingTriggered": false,
+  "publicationTriggered": false,
+  "wholeRunAccepted": false,
+  "sourceCheckpoint": {
+    "path": "/tmp/android61-ci/source7.json",
+    "bytes": 1066,
+    "sha256": "1165d11f66014c5c3e44567aa1eaa9097e60e1bead4985bb601a875063c98e99"
+  },
+  "reviewer": {
+    "path": "/tmp/android61-ci/review_artwork.py",
+    "bytes": 19907,
+    "sha256": "54fe45e8e058f55478c64c6b7253a917b338bd91209c9cc43ee5b6a3c03e90dd"
+  },
+  "gitIdentity": {
+    "remoteCommitTree": "a27da3e206097d2234321f604809e6c44a6eef80",
+    "localEquivalentCommitTree": "a27da3e206097d2234321f604809e6c44a6eef80",
+    "readOnlyGitObjectVerification": true,
+    "lazyGitFetchDisabled": true
+  },
+  "baseline": {
+    "source4Binding": {
+      "path": "/tmp/android61-ci/source4-artwork-binding.json",
+      "bytes": 22010,
+      "sha256": "ae54a22118c8a09a8e9ba38fb6114327e8cd45bd0da853eeb7040f1da3c2b0a1"
+    },
+    "source6PartialReview": {
+      "path": "/tmp/android61-ci/source6-partial-review.json",
+      "bytes": 22091,
+      "sha256": "00bbd8de27580915b4e9ad2aa267b73679a01d1a060c16304f3ee804334ace85"
+    },
+    "retainedSource6Apk": {
+      "path": "/tmp/android61-ci/source6-unsigned/Mouse-Home-6.0.61-Android-unsigned.apk",
+      "bytes": 272846410,
+      "sha256": "9c28dae947efe47ed4428a6713c5034578bd74b7c1a80a64bb7c4e2ff8408411"
+    },
+    "source6NativeAccepted": false
+  },
+  "unsignedArchive": {
+    "review": {
+      "path": "/tmp/android61-ci/source7-unsigned.review.json",
+      "bytes": 1013,
+      "sha256": "a33aaaad8f65a112a13b959021a159355110e8322fec6f5d54012012e1753a11"
+    },
+    "archive": {
+      "path": "/tmp/android61-ci/source7-unsigned.zip",
+      "bytes": 271488908,
+      "sha256": "fa8fe2251e719a64f40913210f3ac43400e9585bc82280b9293ebc46b1d5526b"
+    },
+    "artifactId": 15923407208,
+    "producerJob": 145604210045,
+    "memberCount": 5,
+    "completeArchiveHashVerified": true,
+    "completeArchiveCRCVerified": true,
+    "completeMemberMapAndExtractedBytesVerified": true,
+    "files": {
+      "Mouse-Home-6.0.61-Android-unsigned.apk": {
+        "size": 272846358,
+        "sha256": "fb4c1bbef5404356d3563576884b5519695173941dce3359dcaed48a49b37cd1",
+        "crc32": "2f44d42e"
+      },
+      "SHA256SUMS.txt": {
+        "size": 105,
+        "sha256": "b93ab123ebb6c91b6a52780a14782f3a68f5ddce202df239f701f52720da8ce9",
+        "crc32": "a42cd809"
+      },
+      "badging.txt": {
+        "size": 6463,
+        "sha256": "859d8b8c5f7ce76d1bf3df6a5b7911fc72cf36763c3a1c3b339b7e21dfd71cd2",
+        "crc32": "1223f0ba"
+      },
+      "build.json": {
+        "size": 998,
+        "sha256": "7fd5adf2aab972b0762ab5c47d31263c28c99454851d6b474e05add544d49f55",
+        "crc32": "62e64f54"
+      },
+      "manifest.txt": {
+        "size": 79776,
+        "sha256": "573b594319e382a4d7e193994a0040f3516371f952d16edf45245df2e7ba0db4",
+        "crc32": "ac87ded0"
+      }
+    }
+  },
+  "apk": {
+    "path": "/tmp/android61-ci/source7-unsigned/Mouse-Home-6.0.61-Android-unsigned.apk",
+    "bytes": 272846358,
+    "sha256": "fb4c1bbef5404356d3563576884b5519695173941dce3359dcaed48a49b37cd1",
+    "sameFullSHA256AsSource6": false
+  },
+  "parser": {
+    "path": "/tmp/android61-ci/source3-original-artwork.py",
+    "bytes": 13717,
+    "sha256": "11f5d37304c96708e0391d4cc1d52ab8ef57545da1adaea12def375b80556baf",
+    "functions": [
+      "chunks",
+      "resource_files",
+      "string_pool"
+    ],
+    "historicalTopLevelProgramExecuted": false
+  },
+  "resources": [
+    {
+      "symbol": "drawable/home_burrow_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_burrow_figma.png",
+        "gitBlob": "ead15c42f2e7f51cb1d29362af2d48a31f14fc2e",
+        "bytes": 23219,
+        "sha256": "ae8bba6094835df29bb16ce4d49f0c36381044b834a7a1e244790e4a43c78df1",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_burrow_figma",
+        "resourceId": "0x7f08007a",
+        "density": 65535,
+        "member": "res/V7.png",
+        "bytes": 22151,
+        "sha256": "d5d996488a5907ce357c0a008dd0afe6b291e2eb33f4aa370fddb3849e54a3af",
+        "crc32": "0ac1f20b"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_settings_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_settings_figma.png",
+        "gitBlob": "d9dabbba8bd2b988ed626f317edd602a2997076b",
+        "bytes": 5780,
+        "sha256": "400d8660b87e749f7748991546e221ce00ba9bd6e34449cee2941b6bde497bb6",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_settings_figma",
+        "resourceId": "0x7f080085",
+        "density": 65535,
+        "member": "res/G9.png",
+        "bytes": 2861,
+        "sha256": "d5fc24a56f8573fe48820b5039606bae6fecb41799ec4d60a2c7609a0c16784d",
+        "crc32": "3ab8380b"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_chevron_left_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_left_figma.png",
+        "gitBlob": "19d82ece09d48835ef2c0599a6e3ce7be0b35b03",
+        "bytes": 815,
+        "sha256": "ed072dce6e58f18d8e3ae90d83630e95992554fc27c707387ea29ec5bb418af5",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_chevron_left_figma",
+        "resourceId": "0x7f08007e",
+        "density": 65535,
+        "member": "res/ud.png",
+        "bytes": 517,
+        "sha256": "39d18a823470817f9aff3e3aa1d9c3308ba809032c23c35f535c0c0c9eea4a83",
+        "crc32": "99ba79ab"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_chevron_right_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_right_figma.png",
+        "gitBlob": "640a339d009771335c496443485be0bd936b85a5",
+        "bytes": 834,
+        "sha256": "af53d2ddd4958cc257f668d000a4849e929fddd7b09baa5ef64d1f7dcb158e7c",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_chevron_right_figma",
+        "resourceId": "0x7f08007f",
+        "density": 65535,
+        "member": "res/zG.png",
+        "bytes": 533,
+        "sha256": "7fc60f7343e2e4063ce4df507e8946df8bc0be00f48419274069a5eea7caa80f",
+        "crc32": "786191e8"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_chevron_down_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_down_figma.png",
+        "gitBlob": "f72df7342743fb5c6919683b381ffda9f369cb82",
+        "bytes": 799,
+        "sha256": "00f0a838801b6ceaf29df192159e2d87656df3774162d920dbc96bf2e0ed807a",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_chevron_down_figma",
+        "resourceId": "0x7f08007d",
+        "density": 65535,
+        "member": "res/6h.png",
+        "bytes": 569,
+        "sha256": "7fa41579098b807ffe78075c56be1d39a80b0d2c744e62fef75b2ff37c61b3c9",
+        "crc32": "8cc7c8ea"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_flash_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_flash_figma.png",
+        "gitBlob": "9d336fd85c2dffcb5dc0a8904c4a81edd52de48a",
+        "bytes": 2611,
+        "sha256": "bf062f39e1e19529057c325930944d168c7637d28e44d10dc90e1b08119be7d0",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_flash_figma",
+        "resourceId": "0x7f080081",
+        "density": 65535,
+        "member": "res/B_.png",
+        "bytes": 1400,
+        "sha256": "6e5f78710df26acfe4eb6573c1e4e55ef2576753ff10f15d613bfb78a98fae57",
+        "crc32": "70c32303"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_cast_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_cast_figma.png",
+        "gitBlob": "0f038fad9c4073dfd31b43cb8784444373971757",
+        "bytes": 4586,
+        "sha256": "9515bfa313d74285ac5e52a14e0b2e16168501277f5583aa8ff5915566f2f3fe",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_cast_figma",
+        "resourceId": "0x7f08007c",
+        "density": 65535,
+        "member": "res/BX.png",
+        "bytes": 2193,
+        "sha256": "efe9fae033f97d6960af5995744d4137f39909942686cd1c2c9beff32a02af1f",
+        "crc32": "5a275bf3"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_theme_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_theme_figma.png",
+        "gitBlob": "825f2b44b730dddfbbb73cc308322e4f66bc7079",
+        "bytes": 6007,
+        "sha256": "75cb741087decc41747273d32601eb540091dd2b21d0154d09606934871f7ec1",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_theme_figma",
+        "resourceId": "0x7f080087",
+        "density": 65535,
+        "member": "res/fb.png",
+        "bytes": 3059,
+        "sha256": "fab159d8480da7dc22dbbd5ba2278fd5ce0339916cc2e443df048a4985616fef",
+        "crc32": "b9dfb7e1"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_add_window_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_add_window_figma.png",
+        "gitBlob": "1580c1ef4514d5266bdd6d2df5f13ccfd072822a",
+        "bytes": 2640,
+        "sha256": "1e7f8a5db15a6fb32171d3b3aee59295b3d1b3ad6dbb0acc16b38b78cacf28d3",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_add_window_figma",
+        "resourceId": "0x7f080078",
+        "density": 65535,
+        "member": "res/m5.png",
+        "bytes": 1463,
+        "sha256": "7b18958e33767ace7db2eb7db17e9f8777fea19ff614554418a3a23f533756bb",
+        "crc32": "7085e2f5"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_private_glasses_figma",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/home_private_glasses_figma.png",
+        "gitBlob": "f90eefe3ed997ba9b7a6890e9079480e731f80e3",
+        "bytes": 765,
+        "sha256": "516b11baff44d91e721d0f5d110e709f6c0af18725dbb1c40237ead34998c2c3",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_private_glasses_figma",
+        "resourceId": "0x7f080084",
+        "density": 65535,
+        "member": "res/2Q.png",
+        "bytes": 430,
+        "sha256": "102e994da389eb196e46a56a1ec2233a30f365f2cb5720b3c1306c1270818a09",
+        "crc32": "4158bf94"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_yandex",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_yandex.png",
+        "gitBlob": "5fab3c04f4100705b232b3315c341cc1505f9ee4",
+        "bytes": 2205,
+        "sha256": "d17b570ee9dd4ba532cf3f06910af53624d324f8257fd6b594396c900f92bb15",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_yandex",
+        "resourceId": "0x7f0800ab",
+        "density": 65535,
+        "member": "res/uX.png",
+        "bytes": 2205,
+        "sha256": "d17b570ee9dd4ba532cf3f06910af53624d324f8257fd6b594396c900f92bb15",
+        "crc32": "9ea1b444"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_duckduckgo",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_duckduckgo.png",
+        "gitBlob": "1f14188f18c52b1c5c81fa600c16b94c63f05019",
+        "bytes": 3576,
+        "sha256": "f6e52a35e8854ebf14c9b8442302f6f7d5d0063f0215b7210edf4676d7fd7369",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_duckduckgo",
+        "resourceId": "0x7f0800a5",
+        "density": 65535,
+        "member": "res/lm.png",
+        "bytes": 3576,
+        "sha256": "f6e52a35e8854ebf14c9b8442302f6f7d5d0063f0215b7210edf4676d7fd7369",
+        "crc32": "ff7c32b5"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_bing",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_bing.png",
+        "gitBlob": "facc153219422677f688dfad41c64555aa27318a",
+        "bytes": 997,
+        "sha256": "1654162ad911b9ade89c11d77b29d6cc02cfe5ffbe6a22149edabb5cbbe072c0",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_bing",
+        "resourceId": "0x7f0800a2",
+        "density": 65535,
+        "member": "res/NT.png",
+        "bytes": 969,
+        "sha256": "deddee3aa69d7ede5af6bbcdbeb06cc842b065674f26686e65a9625184c4dd63",
+        "crc32": "45f66416"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_baidu",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_baidu.png",
+        "gitBlob": "cc61abc5dca6c8d55ac07d1f0fa7ec4a5650c3ad",
+        "bytes": 2678,
+        "sha256": "03ac5a691ad84731658aa412864e9e924622278b342ad48096680645a482abe9",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_baidu",
+        "resourceId": "0x7f0800a1",
+        "density": 65535,
+        "member": "res/Ro.png",
+        "bytes": 1886,
+        "sha256": "4c9e6d45c81bb44f0fdac68a9380a6394eaa5ae787307e75ebd0c5446bc13d1f",
+        "crc32": "2b9ba655"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_naver",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_naver.png",
+        "gitBlob": "39915912e5d1b4de82d2aa2ccb7b3c3dbfec0e30",
+        "bytes": 3428,
+        "sha256": "4ce9f6bffb9673ce818a6d9a0a1c8db61625f1220e6d7b5762a5c4166e1f42e2",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_naver",
+        "resourceId": "0x7f0800a7",
+        "density": 65535,
+        "member": "res/N_.png",
+        "bytes": 406,
+        "sha256": "6806cb3f9f323cae9bd17864c1ebdad517a1421b34ce07d7cfa79e8629b851b0",
+        "crc32": "6fbf8180"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_seznam",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_seznam.png",
+        "gitBlob": "563f4b6159a8764eec15d5b561574427ccd67597",
+        "bytes": 8696,
+        "sha256": "35989d0f0a84914810cb86be754e9780931ffbbe8e0f84e8b419a4663a52b23f",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_seznam",
+        "resourceId": "0x7f0800a8",
+        "density": 65535,
+        "member": "res/vG.png",
+        "bytes": 8483,
+        "sha256": "7493fbf63f71817b474d3ccd1e68d3c07f30a7f46abe1ed7e805283be209675c",
+        "crc32": "d5f277ea"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_coccoc",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_coccoc.png",
+        "gitBlob": "9fb1a96de625dc759a87eb0e8c36fb437e4479b3",
+        "bytes": 20402,
+        "sha256": "c1f73d147d74e87245fa5010d8f77c0f604f6f0df9c05f123bcd853063d4b086",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_coccoc",
+        "resourceId": "0x7f0800a4",
+        "density": 65535,
+        "member": "res/Wd.png",
+        "bytes": 19262,
+        "sha256": "d43ad3f33ffec660bfd3f121d5638a7901d7958df44d6c5133de8ad6fad7d3bc",
+        "crc32": "7dd239d6"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_ecosia",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_ecosia.png",
+        "gitBlob": "14ce4b59f33b74c2ae574bbf9ccffb70d3b3e310",
+        "bytes": 772,
+        "sha256": "70aab44892423fe459a926fce2e48c9692dd43060157d3d2cccc7d03fbbf1eab",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_ecosia",
+        "resourceId": "0x7f0800a6",
+        "density": 65535,
+        "member": "res/HD.png",
+        "bytes": 772,
+        "sha256": "70aab44892423fe459a926fce2e48c9692dd43060157d3d2cccc7d03fbbf1eab",
+        "crc32": "4e21a269"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_brave",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_brave.png",
+        "gitBlob": "9df8023d2a5c9ff1740a015cf31652eb90a3d53c",
+        "bytes": 3312,
+        "sha256": "639fd1f8f253f1758c6bdd53e4216d27f39b6427c4ddad12c07bbbd12bb0a2c9",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_brave",
+        "resourceId": "0x7f0800a3",
+        "density": 65535,
+        "member": "res/dS.png",
+        "bytes": 3312,
+        "sha256": "639fd1f8f253f1758c6bdd53e4216d27f39b6427c4ddad12c07bbbd12bb0a2c9",
+        "crc32": "6702a69a"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_yahoo",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_yahoo.png",
+        "gitBlob": "08156224dd1f2a21626ed7f0788bfddbcba388c8",
+        "bytes": 664,
+        "sha256": "c67819dc0ced5eab8731dfd011ddb5490c9c8797e3b0047aab3ad557cc60f244",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_yahoo",
+        "resourceId": "0x7f0800a9",
+        "density": 65535,
+        "member": "res/AI.png",
+        "bytes": 614,
+        "sha256": "9b202af900ee82e11b8de9f079ea4e1f8e5b9ee640748498ca5475769f71c1af",
+        "crc32": "c30a1278"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/search_provider_yahoo_jp",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_yahoo_jp.png",
+        "gitBlob": "bb02d9c2e15f918e65c0a026748049890262a8be",
+        "bytes": 1212,
+        "sha256": "44c5fdd4456b27195af27cc021e288dbbb21bc7098aa31e231b8a00bced6020b",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/search_provider_yahoo_jp",
+        "resourceId": "0x7f0800aa",
+        "density": 65535,
+        "member": "res/R7.png",
+        "bytes": 1212,
+        "sha256": "44c5fdd4456b27195af27cc021e288dbbb21bc7098aa31e231b8a00bced6020b",
+        "crc32": "ed6e6b00"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "font/inter_variable",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/font/inter_variable.ttf",
+        "gitBlob": "047c92f6e2212473dc436020afed689527076d44",
+        "bytes": 876576,
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "font/inter_variable",
+        "resourceId": "0x7f090000",
+        "density": 0,
+        "member": "res/W4.ttf",
+        "bytes": 876576,
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+        "crc32": "132e8ac8"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    },
+    {
+      "symbol": "drawable/home_google",
+      "source": {
+        "path": "desktop/home-android/app/src/main/res/drawable/home_google.xml",
+        "gitBlob": "588e1dce6a20dafdd2196f30687dedcdba261f8a",
+        "bytes": 1576,
+        "sha256": "cf629e784e66c555650d8d0c048d3504976abc70433f3c4a28a60d9ee4bab7c0",
+        "sourceGitBlobUnchanged": true
+      },
+      "apk": {
+        "symbol": "drawable/home_google",
+        "resourceId": "0x7f080082",
+        "density": 0,
+        "member": "res/Y11.xml",
+        "bytes": 1380,
+        "sha256": "890bf189ac1dccc847f719238fe0b3405700c44365ec8eda5001783c6e18e939",
+        "crc32": "c732dc9e"
+      },
+      "mappingEqualToSource6AndSource4": true,
+      "bytesEqualToSource6AndSource4": true,
+      "memberCRCVerified": true
+    }
+  ],
+  "resourcesTable": {
+    "bytes": 951444,
+    "sha256": "ede730448a3c90deb5474109d7743ed1b2f1dc5fa39add4df0685988f8db9515",
+    "package": "black.mouse.home",
+    "fileValueCount": 505,
+    "reparsedCurrentApk": true,
+    "reparsedRetainedSource6": true,
+    "bytesEqualToSource6AndSource4": true
+  },
+  "sourceManifests": [
+    {
+      "path": "desktop/home-android/design/figma-assets.json",
+      "gitBlob": "41ee9ccfc124b815b643dc2aa67739215d9cbc2a",
+      "bytes": 5802,
+      "sha256": "8d89a53e7166bd297a21abf0a4feca6d61ea620e6437c5fdc5851ce0c2d622c4",
+      "sourceGitBlobUnchanged": true
+    },
+    {
+      "path": "docs/desktop/evidence/mouse661-search-provider-icons.json",
+      "gitBlob": "a875394d1c572252bb48b6aaa6f75841cd902ec7",
+      "bytes": 16069,
+      "sha256": "b0c547a5268be1329daa35d8e97ebe3938cba73e358a1ea10402500d6903baac",
+      "sourceGitBlobUnchanged": true
+    }
+  ],
+  "counts": {
+    "exactResourceBindings": 23,
+    "figmaPngs": 10,
+    "providerPngs": 11,
+    "interFont": 1,
+    "googleVector": 1,
+    "sourceResourceBlobsUnchanged": 23,
+    "sourceManifestsUnchanged": 2
+  },
+  "inheritedPixelConclusions": {
+    "figmaExactRGBA": 10,
+    "providerExactRGBA": 9,
+    "providerVisiblePixelsAndAlphaEqual": 11,
+    "fullyTransparentRgbOnlyDifferencesFromOriginal": [
+      {
+        "id": "bing",
+        "pixels": 619
+      },
+      {
+        "id": "naver",
+        "pixels": 4
+      }
+    ],
+    "interOriginalBytesEqual": true,
+    "googleOriginalFourPathsAndFills": "Previously source-reviewed; compiled member unchanged; binary vector geometry not re-audited."
+  },
+  "limits": [
+    "PNG decoding and binary-vector geometry are not repeated; identical complete member bytes and source blobs preserve the pinned prior conclusions.",
+    "Source6 was a partial build/artwork acceptance and failed whole native acceptance; no Source6 native success is inherited.",
+    "This report verifies the complete unsigned outer ZIP CRC/map and selected APK resource member CRCs; it does not execute Android or claim new rendered-pixel acceptance.",
+    "Whole-source run/job/API provenance and all current native groups must also pass the separate complete source reviewer."
+  ]
+}

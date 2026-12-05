@@ -1,0 +1,260 @@
+{
+  "schema": "mouse-home61-source7-native-failure/v1",
+  "source": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+  "tree": "a27da3e206097d2234321f604809e6c44a6eef80",
+  "localEquivalentCommit": "524fe87677590ed734cd6c699a712f5520de76b9",
+  "run": 47497627511,
+  "attempt": 1,
+  "buildJob": 145604210045,
+  "nativeJob": 145606472957,
+  "buildConclusion": "success",
+  "nativeConclusion": "failure",
+  "wholeRunConclusion": "failure",
+  "nativeArchive": {
+    "id": 15924655524,
+    "size": 22173549,
+    "sha256": "08adcc5b88496e0daa519456806cce96495d1aa347a88c9a30ef283f4701406f"
+  },
+  "members": 331,
+  "archiveCRCVerified": true,
+  "receipt": {
+    "file": "/tmp/android61-ci/source7-native/receipt.json",
+    "size": 24957,
+    "sha256": "f0877986b753ffb8e95cb201a28bed306e2adcaef25ebc8451b95bd29ff5aa5c"
+  },
+  "debugApkSha256": "34c547585efb3ecb0ef31f42925a354f953b46f4d774b641c7dc9d8b764049c9",
+  "failedStages": [
+    "page-boundaries",
+    "tv-port"
+  ],
+  "instrumentation": {
+    "avatar-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/avatar-instrumentation.txt",
+        "size": 1480,
+        "sha256": "32785a51a1934b2d2b2993806603bd4b22cc7ef8977639f4809e31aa9cdeb320"
+      },
+      "passed": true,
+      "count": 2,
+      "failures": 0
+    },
+    "boundaries-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/boundaries-instrumentation.txt",
+        "size": 2298,
+        "sha256": "54eb6686d46dd351e86f49a80683b6acdb93a682d223be593bbe4c0c22354f98"
+      },
+      "passed": false,
+      "count": 1,
+      "failures": 1
+    },
+    "credential-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/credential-instrumentation.txt",
+        "size": 2151,
+        "sha256": "37f4709ec559bf9bc28885efc772f1795657a884d82f63fe1467c1f132e7901e"
+      },
+      "passed": true,
+      "count": 3,
+      "failures": 0
+    },
+    "flash-durability-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/flash-durability-instrumentation.txt",
+        "size": 2233,
+        "sha256": "0142af5ac28a29674b7538923adaa04591f2e426c3554805a680f056b4acabef"
+      },
+      "passed": true,
+      "count": 3,
+      "failures": 0
+    },
+    "flash-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/flash-instrumentation.txt",
+        "size": 4224,
+        "sha256": "bb908a0057c9548bf1cfd5caca9b738b004a360df628ae9d890dca37f5fa079a"
+      },
+      "passed": true,
+      "count": 6,
+      "failures": 0
+    },
+    "flash-process-prepare-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/flash-process-prepare-instrumentation.txt",
+        "size": 754,
+        "sha256": "9d82fedd8e427d376524c30c2047cf732be4ade1ee1088cf61c3b04971fa3686"
+      },
+      "passed": true,
+      "count": 1,
+      "failures": 0
+    },
+    "flash-process-restore-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/flash-process-restore-instrumentation.txt",
+        "size": 750,
+        "sha256": "57206fe0c36f3664603afed304f5242f5a0b707ef50c65b5c8ded01487777fd6"
+      },
+      "passed": true,
+      "count": 1,
+      "failures": 0
+    },
+    "glass-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/glass-instrumentation.txt",
+        "size": 753,
+        "sha256": "c1124f92caf8e60346f6f4cb3293cf83ec95597fd712fcdd51bd3620025a721c"
+      },
+      "passed": true,
+      "count": 1,
+      "failures": 0
+    },
+    "icon-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/icon-instrumentation.txt",
+        "size": 2069,
+        "sha256": "b7af6b878269017b45b8d603f8d51f1169abfe855f8413c12564f5af70ce14e9"
+      },
+      "passed": true,
+      "count": 3,
+      "failures": 0
+    },
+    "layout-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/layout-instrumentation.txt",
+        "size": 2650,
+        "sha256": "579f29dafbfdc52057dd65fec2999a74665bada04e7d9ee880f98cee28d06fe8"
+      },
+      "passed": true,
+      "count": 4,
+      "failures": 0
+    },
+    "search-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/search-instrumentation.txt",
+        "size": 776,
+        "sha256": "1e261c6f59305887320f649b4eac716d7f01a3f70f13f093371b7b65841bf2e3"
+      },
+      "passed": true,
+      "count": 1,
+      "failures": 0
+    },
+    "tv-port-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/tv-port-instrumentation.txt",
+        "size": 3603,
+        "sha256": "63d092d8ea37654e3e564a97e58901b622b045d02fd73365b5f45a4857141d5b"
+      },
+      "passed": false,
+      "count": 3,
+      "failures": 1
+    },
+    "update-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/update-instrumentation.txt",
+        "size": 712,
+        "sha256": "64fea622fc932d60c37292541b9a4d23befaef890d9f8e94cec065883fe0338f"
+      },
+      "passed": true,
+      "count": 1,
+      "failures": 0
+    },
+    "update-policy-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/update-policy-instrumentation.txt",
+        "size": 2241,
+        "sha256": "719eb1f31d2573047f8a024f4eb63fcbeb344f2c7c345aae293d71c87c194775"
+      },
+      "passed": true,
+      "count": 3,
+      "failures": 0
+    },
+    "web-file-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/web-file-instrumentation.txt",
+        "size": 1447,
+        "sha256": "68fb4b75191f5b7fb4c4d3c91afcc9f762f8c3a070b9f905d20b26e89d4f6162"
+      },
+      "passed": true,
+      "count": 2,
+      "failures": 0
+    },
+    "welcome-instrumentation.txt": {
+      "record": {
+        "file": "/tmp/android61-ci/source7-native/welcome-instrumentation.txt",
+        "size": 2086,
+        "sha256": "17c332b0991b49855f433b29d021e3f4964cc41869979a29364962e13c5a82d4"
+      },
+      "passed": true,
+      "count": 3,
+      "failures": 0
+    }
+  },
+  "terminalApi": [
+    {
+      "file": "/tmp/android61-ci/source7-terminal-run.json",
+      "size": 11837,
+      "sha256": "a29bc54084647cb512cc15f1940292e93be8854bcb286a41b8c0f462ca2ded3a"
+    },
+    {
+      "file": "/tmp/android61-ci/source7-terminal-jobs.json",
+      "size": 10379,
+      "sha256": "b849d8497feedd749e490a96c8953ece1117a9123464b192ff556406cf58a6d8"
+    },
+    {
+      "file": "/tmp/android61-ci/source7-terminal-artifacts.json",
+      "size": 3572,
+      "sha256": "82bdc3d1d641da7d0e3d63a17d2507dbcde146d8ade4cdda4c0de87cf9dc2ef0"
+    }
+  ],
+  "rawJobLogs": [
+    {
+      "file": "/tmp/android61-ci/source7-build.log",
+      "size": 226799,
+      "sha256": "6b2aaccb4ab9117c7e68e19249155ac397288a9b9b3836868bfa68175e709797"
+    },
+    {
+      "file": "/tmp/android61-ci/source7-native.log",
+      "size": 56447,
+      "sha256": "ca3729ba5c37cfdbb3a7531d3a7851866bbbf414227f6af42140905a3adeed81"
+    }
+  ],
+  "failureObservations": {
+    "boundaries": {
+      "raw": {
+        "file": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-boundaries-failed.json",
+        "size": 7803,
+        "sha256": "b4b36e1f7a247ed517ccbaf254cf97a390ec2b8b7b73096a76967112d817b0d7"
+      },
+      "assertion": "The whole real DOM control must be above blur/chrome and below the status/cutout",
+      "testLine": 187,
+      "phase": "after IME restore; first long-page reachability and end-distance assertions already passed",
+      "fullBoundaryAcceptance": false
+    },
+    "tv": {
+      "assertion": "Connecting must reveal the actual receiver cursor",
+      "testLine": 392,
+      "encryptedPairingAndSecureStoreAssertionsPassedBeforeFailure": true,
+      "exactPointerFailureCausalityNotRecorded": true,
+      "fullTvAcceptance": false
+    }
+  },
+  "partialSearch": {
+    "testCount": 1,
+    "providerCount": 12,
+    "adapterCount": 11,
+    "unavailableProviders": [
+      "yahoo-jp"
+    ],
+    "liveProviderAvailabilityVerified": false
+  },
+  "partialDirectFlash": {
+    "testCount": 6,
+    "directFlashVerified": true,
+    "receivedFlashDownloadsVerified": true
+  },
+  "sourceAccepted": false,
+  "signed": false,
+  "published": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false
+}

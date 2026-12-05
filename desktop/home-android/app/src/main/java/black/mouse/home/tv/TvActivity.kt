@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.URI
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 
@@ -253,16 +254,21 @@ class TvActivity : FragmentActivity() {
         val ticket = epoch.get()
         lifecycleScope.launch {
             try {
+                // Capture the authenticated handshake before posting its UI event.
+                // Coroutine resumption and Activity's Handler need not run in order.
+                val readyPointer = AtomicBoolean(false)
                 val connection = withContext(Dispatchers.IO) {
                     TvClient.connect(endpoint, "Mouse Android", object : TvClient.Listener {
                         override fun onConnecting(pending: TvClient) {
                             if (epoch.get() == ticket && visible) client = pending else pending.close()
                         }
-                        override fun onEvent(event: Map<String, Any>) { runOnUiThread {
+                        override fun onEvent(event: Map<String, Any>) {
+                            if (event["type"] == "ready") readyPointer.set((event["capabilities"] as? List<*>)?.contains("pointer") == true)
+                            runOnUiThread {
                             if (epoch.get() != ticket || !visible) return@runOnUiThread
                             when (event["type"]) {
                                 "pairing" -> message = text("Подтверди подключение на телевизоре.", "Approve this connection on the TV.")
-                                "ready" -> { pointerSupported = (event["capabilities"] as? List<*>)?.contains("pointer") == true; updateState(event["state"]) }
+                                "ready" -> updateState(event["state"])
                                 "state" -> updateState(event["state"])
                                 "disconnected", "error" -> { stopAirMouse(); connected = false; busy = false; message = text("Связь с пультом прервалась. Просмотр на ТВ продолжает работать самостоятельно.", "Remote connection lost. Playback on the TV runs independently.") }
                             }
@@ -276,6 +282,7 @@ class TvActivity : FragmentActivity() {
                 val name = (device["name"] as? String)?.take(128)?.ifBlank { "Mouse TV" } ?: "Mouse TV"
                 val approved = TvPairStore.Pair(id, name, endpoint)
                 resumePair = approved
+                pointerSupported = readyPointer.get()
                 client = connection; title = name; connected = true; busy = false; updateState(connection.state())
                 controlViaBluetooth = false; remoteMode = if (pointerSupported) "touchpad" else "buttons"
                 if (pointerSupported) pointer("show")

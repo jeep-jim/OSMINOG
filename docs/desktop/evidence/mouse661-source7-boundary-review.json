@@ -1,0 +1,669 @@
+{
+  "schema": "mouse-home61-source7-boundary-followup/v1",
+  "status": "TEST_ONLY_CANDIDATE_PREPARED",
+  "source7Accepted": false,
+  "source": {
+    "remoteCommit": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+    "localEquivalentCommit": "524fe87677590ed734cd6c699a712f5520de76b9",
+    "tree": "a27da3e206097d2234321f604809e6c44a6eef80",
+    "run": 47497627511,
+    "attempt": 1,
+    "job": 145606472957
+  },
+  "parentVerifiedArchive": {
+    "job": 145606472957,
+    "id": 15924655524,
+    "size": 22173549,
+    "sha256": "08adcc5b88496e0daa519456806cce96495d1aa347a88c9a30ef283f4701406f",
+    "run": 47497627511,
+    "attempt": 1,
+    "source": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+    "name": "mouse-home61-native-1",
+    "archiveCRCVerified": true
+  },
+  "archiveMemberCount": 331,
+  "archiveReview": {
+    "path": "/tmp/android61-ci/source7-native.review.json",
+    "bytes": 53982,
+    "sha256": "2b492287e6a7c8b5493a3acc1499acc789a0f9a928604dd22fd40a7605b09bad"
+  },
+  "failureFile": {
+    "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-boundaries-failed.json",
+    "bytes": 7803,
+    "sha256": "b4b36e1f7a247ed517ccbaf254cf97a390ec2b8b7b73096a76967112d817b0d7"
+  },
+  "instrumentationFile": {
+    "path": "/tmp/android61-ci/source7-native/boundaries-instrumentation.txt",
+    "bytes": 2298,
+    "sha256": "54eb6686d46dd351e86f49a80683b6acdb93a682d223be593bbe4c0c22354f98"
+  },
+  "rawFailure": {
+    "schema": "mouse-home61-boundaries/v1",
+    "fixture": true,
+    "physicalPhoneVerified": false,
+    "cases": [
+      {
+        "id": "portrait-light-short",
+        "orientation": "portrait",
+        "theme": "light",
+        "kind": "short",
+        "initialNative": {
+          "hostBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "surfaceBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "holderFrame": [
+            0,
+            0,
+            1080,
+            1894
+          ],
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "safeTop": 128,
+          "safeLeft": 0,
+          "safeRight": 0,
+          "bottomProtection": 378,
+          "fadePx": 84,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "surfaceValid": true,
+          "sessionBound": true,
+          "addressBounds": [
+            0,
+            2106,
+            1080,
+            2274
+          ]
+        },
+        "initialDom": {
+          "id": "portrait-light-short",
+          "sequence": 6,
+          "devicePixelRatio": 2.608695652173913,
+          "innerHeight": 726,
+          "clientHeight": 726,
+          "visualHeight": 726.0333251953125,
+          "scrollHeight": 726,
+          "scrollY": 0,
+          "clicks": {
+            "first": 0,
+            "last": 0,
+            "fixed": 0
+          },
+          "elements": {
+            "first": [
+              12,
+              6,
+              402,
+              58
+            ],
+            "last": [
+              12,
+              215.1999969482422,
+              402,
+              267.1999969482422
+            ]
+          }
+        },
+        "first": {
+          "nativeBounds": [
+            31,
+            144,
+            1049,
+            279
+          ],
+          "domBounds": [
+            31,
+            144,
+            1049,
+            279
+          ],
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "clicksBefore": 0,
+          "clicksAfter": 1,
+          "passed": true
+        },
+        "swipes": 0,
+        "last": {
+          "nativeBounds": [
+            31,
+            689,
+            1049,
+            825
+          ],
+          "domBounds": [
+            31,
+            689,
+            1049,
+            825
+          ],
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "clicksBefore": 0,
+          "clicksAfter": 1,
+          "passed": true
+        },
+        "finalNative": {
+          "hostBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "surfaceBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "holderFrame": [
+            0,
+            0,
+            1080,
+            1894
+          ],
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "safeTop": 128,
+          "safeLeft": 0,
+          "safeRight": 0,
+          "bottomProtection": 378,
+          "fadePx": 84,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "surfaceValid": true,
+          "sessionBound": true,
+          "addressBounds": [
+            0,
+            2106,
+            1080,
+            2274
+          ]
+        },
+        "finalDom": {
+          "id": "portrait-light-short",
+          "sequence": 10,
+          "devicePixelRatio": 2.608695652173913,
+          "innerHeight": 726,
+          "clientHeight": 726,
+          "visualHeight": 726.0333251953125,
+          "scrollHeight": 726,
+          "scrollY": 0,
+          "clicks": {
+            "first": 1,
+            "last": 1,
+            "fixed": 0
+          },
+          "elements": {
+            "first": [
+              12,
+              6,
+              402,
+              58
+            ],
+            "last": [
+              12,
+              215.1999969482422,
+              402,
+              267.1999969482422
+            ]
+          }
+        },
+        "screenshot": "home61-boundary-portrait-light-short.png",
+        "passed": true
+      },
+      {
+        "id": "portrait-light-long",
+        "orientation": "portrait",
+        "theme": "light",
+        "kind": "long",
+        "initialNative": {
+          "hostBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "surfaceBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "holderFrame": [
+            0,
+            0,
+            1080,
+            1894
+          ],
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "safeTop": 128,
+          "safeLeft": 0,
+          "safeRight": 0,
+          "bottomProtection": 378,
+          "fadePx": 84,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "surfaceValid": true,
+          "sessionBound": true,
+          "addressBounds": [
+            0,
+            2106,
+            1080,
+            2274
+          ]
+        },
+        "initialDom": {
+          "id": "portrait-light-long",
+          "sequence": 10,
+          "devicePixelRatio": 2.608695652173913,
+          "innerHeight": 726,
+          "clientHeight": 726,
+          "visualHeight": 726.0333251953125,
+          "scrollHeight": 1284,
+          "scrollY": 0,
+          "clicks": {
+            "first": 0,
+            "last": 0,
+            "fixed": 0
+          },
+          "elements": {
+            "first": [
+              12,
+              6,
+              402,
+              58
+            ],
+            "last": [
+              12,
+              1231.6500244140625,
+              402,
+              1283.6500244140625
+            ]
+          }
+        },
+        "first": {
+          "nativeBounds": [
+            31,
+            144,
+            1049,
+            279
+          ],
+          "domBounds": [
+            31,
+            144,
+            1049,
+            279
+          ],
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "clicksBefore": 0,
+          "clicksAfter": 1,
+          "passed": true
+        },
+        "swipes": 1,
+        "last": {
+          "nativeBounds": [
+            31,
+            1886,
+            1049,
+            2022
+          ],
+          "domBounds": [
+            31,
+            1886,
+            1049,
+            2022
+          ],
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "clicksBefore": 0,
+          "clicksAfter": 1,
+          "passed": true
+        }
+      }
+    ],
+    "passed": false,
+    "phase": "portrait-light-long-ime",
+    "errorType": "AssertionError",
+    "lastDom": {
+      "id": "portrait-light-long",
+      "sequence": 68,
+      "devicePixelRatio": 2.608695652173913,
+      "innerHeight": 726,
+      "clientHeight": 726,
+      "visualHeight": 726.0333251953125,
+      "scrollHeight": 1284,
+      "scrollY": 528.6333618164062,
+      "clicks": {
+        "first": 1,
+        "last": 1,
+        "fixed": 0
+      },
+      "elements": {
+        "first": [
+          12,
+          -522.63330078125,
+          402,
+          -470.63330078125
+        ],
+        "last": [
+          12,
+          703.0166625976562,
+          402,
+          755.0166625976562
+        ]
+      }
+    },
+    "geometry": {
+      "hostBounds": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "surfaceBounds": [
+        0,
+        128,
+        1080,
+        2022
+      ],
+      "holderFrame": [
+        0,
+        0,
+        1080,
+        1894
+      ],
+      "documentBounds": [
+        0,
+        128,
+        1080,
+        2022
+      ],
+      "rootBounds": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "safeTop": 128,
+      "safeLeft": 0,
+      "safeRight": 0,
+      "bottomProtection": 378,
+      "fadePx": 84,
+      "imeVisible": false,
+      "imeBottom": 0,
+      "surfaceValid": true,
+      "sessionBound": true,
+      "addressBounds": [
+        0,
+        2106,
+        1080,
+        2274
+      ]
+    }
+  },
+  "rawInstrumentationLog": "INSTRUMENTATION_STATUS: class=black.mouse.home.HomePageBoundaryNativeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=\nblack.mouse.home.HomePageBoundaryNativeTest:\nINSTRUMENTATION_STATUS: test=nativeSafeAreasKeepPageControlsReachable\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: class=black.mouse.home.HomePageBoundaryNativeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stack=java.lang.AssertionError: The whole real DOM control must be above blur/chrome and below the status/cutout\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat black.mouse.home.HomePageBoundaryNativeTest.tapPageControl(HomePageBoundaryNativeTest.kt:239)\n\tat black.mouse.home.HomePageBoundaryNativeTest.nativeSafeAreasKeepPageControlsReachable(HomePageBoundaryNativeTest.kt:187)\n\nINSTRUMENTATION_STATUS: stream=\nError in nativeSafeAreasKeepPageControlsReachable(black.mouse.home.HomePageBoundaryNativeTest):\njava.lang.AssertionError: The whole real DOM control must be above blur/chrome and below the status/cutout\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat black.mouse.home.HomePageBoundaryNativeTest.tapPageControl(HomePageBoundaryNativeTest.kt:239)\n\tat black.mouse.home.HomePageBoundaryNativeTest.nativeSafeAreasKeepPageControlsReachable(HomePageBoundaryNativeTest.kt:187)\n\nINSTRUMENTATION_STATUS: test=nativeSafeAreasKeepPageControlsReachable\nINSTRUMENTATION_STATUS_CODE: -2\nINSTRUMENTATION_RESULT: stream=\n\nTime: 36.153\nThere was 1 failure:\n1) nativeSafeAreasKeepPageControlsReachable(black.mouse.home.HomePageBoundaryNativeTest)\njava.lang.AssertionError: The whole real DOM control must be above blur/chrome and below the status/cutout\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat black.mouse.home.HomePageBoundaryNativeTest.tapPageControl(HomePageBoundaryNativeTest.kt:239)\n\tat black.mouse.home.HomePageBoundaryNativeTest.nativeSafeAreasKeepPageControlsReachable(HomePageBoundaryNativeTest.kt:187)\n\nFAILURES!!!\nTests run: 1,  Failures: 1\n\n\nINSTRUMENTATION_CODE: -1\n",
+  "observed": {
+    "completedCaseIds": [
+      "portrait-light-short"
+    ],
+    "longCaseBeforeImeSwipes": 1,
+    "longCaseBeforeImeLastTap": {
+      "nativeBounds": [
+        31,
+        1886,
+        1049,
+        2022
+      ],
+      "domBounds": [
+        31,
+        1886,
+        1049,
+        2022
+      ],
+      "documentBounds": [
+        0,
+        128,
+        1080,
+        2022
+      ],
+      "clicksBefore": 0,
+      "clicksAfter": 1,
+      "passed": true
+    },
+    "fullPhysicalSurfaceAndDocument": [
+      0,
+      128,
+      1080,
+      2022
+    ],
+    "hostAndRoot": [
+      0,
+      0,
+      1080,
+      2400
+    ],
+    "holderFrame": [
+      0,
+      0,
+      1080,
+      1894
+    ],
+    "imeVisibleAtFailure": false,
+    "physicalLastUnrounded": [
+      31.304347826086957,
+      1961.9565111243207,
+      1048.695652173913,
+      2097.608685037364
+    ],
+    "physicalLastRounded": [
+      31,
+      1962,
+      1049,
+      2098
+    ],
+    "physicalBottomOverflow": 75.60868503736401,
+    "scrollEndDistanceCss": 29.33331298828125,
+    "calculation": "window coordinate = actual surface origin + DOM getBoundingClientRect coordinate * recorded devicePixelRatio; round as Kotlin roundToInt",
+    "diagnosis": "The physical viewport is correctly restored, but the final DOM button is partly outside it. The wait predicate used clipped UiObject2.visibleBounds as proof of complete visibility. The strict full-DOM assertion correctly rejected the later tap.",
+    "priorPhysicalSurfaceFixScope": "The observed portrait/light/long pre-IME case reached the end and delivered its first last-button click. This does not establish the remaining matrix or IME acceptance."
+  },
+  "primaryApi": {
+    "dependency": "androidx.test.uiautomator:uiautomator:2.3.0",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/test/uiautomator/uiautomator/2.3.0/uiautomator-2.3.0-sources.jar",
+    "archive": {
+      "path": "/tmp/android61-analysis/uiautomator-2.3.0-sources.jar",
+      "bytes": 94344,
+      "sha256": "e2073bbf776baf17ffe232e2eb38a158d93a4d5911eff48a1a5bb9025f8d005a"
+    },
+    "sources": [
+      {
+        "path": "/tmp/android61-analysis/UiObject2-2.3.0.java",
+        "bytes": 46153,
+        "sha256": "18c7e4d05b7854cc48c3dd8fe4417af0b86737bb036449d294f88e694f6966fa",
+        "jarEntry": "androidx/test/uiautomator/UiObject2.java",
+        "exactJarBytes": true
+      },
+      {
+        "path": "/tmp/android61-analysis/AccessibilityNodeInfoHelper-2.3.0.java",
+        "bytes": 4445,
+        "sha256": "e549e30ff7b4f395706f5fe23a42aa81b7725008a1db11834ad25237e9750288",
+        "jarEntry": "androidx/test/uiautomator/AccessibilityNodeInfoHelper.java",
+        "exactJarBytes": true
+      }
+    ],
+    "finding": "UiObject2.getVisibleBounds calls getVisibleBoundsInScreen with trimScrollableParent=true; the helper intersects bounds with display, window and the first scrollable ancestor."
+  },
+  "changes": {
+    "files": [
+      {
+        "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomePageBoundaryNativeTest.kt",
+        "before": {
+          "path": "/tmp/android61-analysis/source7-boundary-before/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomePageBoundaryNativeTest.kt",
+          "bytes": 29226,
+          "sha256": "9b7ea45782f791d320658ca9b6575def6f1698c13c91fec81de4490586fef00b"
+        },
+        "after": {
+          "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomePageBoundaryNativeTest.kt",
+          "bytes": 33393,
+          "sha256": "32a723099364f570b2c458657b5f8c81429734076272b4aa8b868724108a230d"
+        }
+      },
+      {
+        "path": "tools/home61-boundary-evidence.py",
+        "before": {
+          "path": "/tmp/android61-analysis/source7-boundary-before/tools/home61-boundary-evidence.py",
+          "bytes": 14687,
+          "sha256": "03280dd59d4b50212c3cacb221a8dc72b4ff7dc94ffda29d4d252fbc385977db"
+        },
+        "after": {
+          "path": "/tmp/android61-source/tools/home61-boundary-evidence.py",
+          "bytes": 14764,
+          "sha256": "be2121a466aba7e58f2661f59f18c4f82ef8096d5b2c617d31f242383b86f3d5"
+        }
+      },
+      {
+        "path": "tools/test_home61_boundary_evidence.py",
+        "before": {
+          "path": "/tmp/android61-analysis/source7-boundary-before/tools/test_home61_boundary_evidence.py",
+          "bytes": 14239,
+          "sha256": "7f562fdf15d84d0661ef176b900c28712dbd0a3501704f8cf0f1a6fc74d92134"
+        },
+        "after": {
+          "path": "/tmp/android61-source/tools/test_home61_boundary_evidence.py",
+          "bytes": 16545,
+          "sha256": "92b0590d110427802d00aabf66bade8e1aec43dc9d52513303a50ae6a7091e91"
+        }
+      }
+    ],
+    "productEdited": false,
+    "wait": "Require actual whole DOM bounds and native bounds inside the measured physical document, with the native center inside the DOM element and geometry agreement.",
+    "postIme": "After unchanged same-session/full-host restoration, allow at most 10 actual Android swipes within a 15-second acceptance budget. The complete last control and actual scroll-end distance must pass before the unchanged single real tap.",
+    "newMandatoryPassField": {
+      "path": "cases[portrait-long].ime.swipes",
+      "type": "integer excluding bool",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "snapshots": "Store reduced/restored native and DOM observations before any new swipe/tap; restoredDom remains pre-swipe. Store the latest full native/DOM observation only in the failure record.",
+    "unchangedByteSections": {
+      "eventuallyDeadline": true,
+      "geometryCapturePrivacyFixtureHtmlAndOwnedServer": true,
+      "strictTapAssertionsAndSingleClick": true,
+      "imeAppearAndRestoreAssertions": true
+    },
+    "protectedFilesExactToSource7": [
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/engine/HomeGeckoView.kt",
+        "bytes": 16811,
+        "sha256": "d513917c9067f95bf8852869305a47be31c4c089430b60ef7442b312dbc58b80"
+      },
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlass.kt",
+        "bytes": 18261,
+        "sha256": "700ed66a1ff33880e67e9c7345e1c740c22ec24b87f4903a55c767f84290bcf8"
+      },
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlassPixels.kt",
+        "bytes": 4759,
+        "sha256": "a78b5db96bcba3929149262571ea0194917b42c06d73df3efafc2be1b3f023ba"
+      },
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+        "bytes": 94120,
+        "sha256": "4c79a15e549138ea6fb35855e294d1f05705188ea7871358baaa2dc19ba91809"
+      },
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeTest.kt",
+        "bytes": 45436,
+        "sha256": "7e062c995348aceb1ccf80734c673c2c9af9b808b1eecf9be83b590ab7565767"
+      }
+    ]
+  },
+  "validation": {
+    "command": "python3 -B -m unittest discover -s tools -p test_home61_boundary_evidence.py -v",
+    "exitCode": 0,
+    "testsRun": 22,
+    "runnerReportedSeconds": 0.036,
+    "result": "OK",
+    "recordSource": "Observed functions.exec result; suite was not rerun to produce this report.",
+    "newTests": [
+      "post-IME swipe count integer/missing/out-of-range refusals",
+      "responsive pre-swipe restoration allowed only with strict final end/tap proof",
+      "actual Source7 DOM rectangle refuses a clipped-native-bounds counterexample"
+    ],
+    "gitDiffCheck": true,
+    "patch": {
+      "path": "/tmp/android61-analysis/source7-boundary-followup/source8-boundary.patch",
+      "bytes": 16757,
+      "sha256": "6b6be90aef4d76f0c513f54db7e22f0ffa969d2cef757aa433debaa1e6930306"
+    },
+    "androidCompileExecutedLocally": false,
+    "newNativeExecution": false
+  },
+  "limits": [
+    "Source7 failed: one completed boundary case and a partial second case are recorded, not twelve successful cases or two successful IME cases.",
+    "The failing Source7 row did not retain its reduced/restored IME snapshots because the tap threw before row.put completed. Their exact intermediate numeric values are unavailable.",
+    "No failure PNG/XML was produced for the long IME phase; only the completed short boundary screenshot exists. The failing native accessibility rectangle was not serialized.",
+    "The responsive 160vh fixture and post-resize scroll offset do not establish an automatic bottom-position restoration product requirement or the exact reflow event chronology.",
+    "The added Python fixtures and clipped-rectangle counterexample are synthetic reader tests; they do not execute Android or prove native acceptance.",
+    "A new complete Android compilation/native CI result remains mandatory. No signing, publication, remote ref change or physical-phone verification was performed."
+  ]
+}

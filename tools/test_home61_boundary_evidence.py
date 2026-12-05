@@ -75,7 +75,7 @@ def fixture():
                     row['ime'] = {'reduced': reduced, 'reducedDom': reduced_dom,
                                   'restored': copy.deepcopy(first_native), 'restoredDom': restored_dom,
                                   'sessionIdentityBefore': 12345678, 'sessionIdentityAfter': 12345678,
-                                  'sameSession': True, 'last': tap(first_native, final, key, 1), 'passed': True}
+                                  'sameSession': True, 'swipes': 0, 'last': tap(first_native, final, key, 1), 'passed': True}
                 cases.append(row)
     return {'schema': 'mouse-home61-boundaries/v1', 'fixture': True, 'physicalPhoneVerified': False,
             'cases': cases, 'passed': True}
@@ -191,6 +191,44 @@ class BoundaryEvidence(unittest.TestCase):
         self.reject(lambda p: p['cases'][1].pop('ime'))
         self.reject(lambda p: p['cases'][0].update(ime=copy.deepcopy(p['cases'][1]['ime'])))
         self.reject(lambda p: p['cases'][4]['ime'].update(passed=False))
+
+    def test_post_ime_native_swipes_are_explicit_bounded_integers(self):
+        for count in (0, 1, 10):
+            proof = fixture()
+            proof['cases'][1]['ime']['swipes'] = count
+            with self.subTest(accepted=count): self.assertTrue(reader.verify_boundaries(proof)['passed'])
+        for count in (-1, 11, True, False, 1.0, '1', None):
+            with self.subTest(refused=count): self.reject(lambda p: p['cases'][1]['ime'].update(swipes=count))
+        self.reject(lambda p: p['cases'][1]['ime'].pop('swipes'))
+
+    def test_post_ime_scroll_is_reachability_without_assuming_automatic_scroll_retention(self):
+        proof = fixture()
+        ime = proof['cases'][1]['ime']
+        ime['swipes'] = 1
+        # Synthetic responsive-page resize: the pre-swipe restored snapshot is
+        # no longer at the end, but an actual later swipe/tap must reach it.
+        restored = ime['restoredDom']
+        restored['scrollY'] -= 30
+        for box in restored['elements'].values():
+            box[1] += 30; box[3] += 30
+        self.assertTrue(reader.verify_boundaries(proof)['passed'])
+        proof['cases'][1]['finalDom']['scrollY'] -= 30
+        with self.assertRaisesRegex(AssertionError, 'document end'):
+            reader.verify_boundaries(proof)
+
+    def test_source7_clipped_native_bounds_do_not_prove_the_complete_dom_control_is_clear(self):
+        # Exact source7 failing DOM/viewport values, not a device execution.
+        geometry = {'surfaceBounds': [0, 128, 1080, 2022], 'documentBounds': [0, 128, 1080, 2022]}
+        report = {'devicePixelRatio': 2.608695652173913,
+                  'elements': {'last': [12, 703.0166625976562, 402, 755.0166625976562]}}
+        whole = reader.physical_dom(report, geometry, 'last')
+        self.assertEqual(whole, [31, 1962, 1049, 2098])
+        clipped = [whole[0], whole[1], whole[2], geometry['documentBounds'][3]]
+        self.assertTrue(reader.contains(geometry['documentBounds'], clipped))
+        value = {'nativeBounds': clipped, 'domBounds': whole, 'documentBounds': geometry['documentBounds'],
+                 'clicksBefore': 1, 'clicksAfter': 2, 'passed': True}
+        with self.assertRaisesRegex(AssertionError, 'complete control'):
+            reader.verify_tap(value, geometry, whole, 1, 2, 'source7')
 
     def test_keyboard_requires_actual_reduction_and_independent_visual_report(self):
         self.reject(lambda p: p['cases'][1]['ime']['reduced'].update(imeBottom=0))

@@ -1,0 +1,636 @@
+{
+  "schema": "mouse-home61-source8-owner-frame-peer/v1",
+  "verdict": "PASS_STATIC",
+  "candidate": {
+    "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeLayoutNativeTest.kt",
+    "bytes": 65142,
+    "sha256": "029834a1989e7a2aafeca74617b618d01c586d26f3b4313429059cba5a1c0d98"
+  },
+  "baseline": {
+    "path": "/tmp/android61-analysis/source7-owner-frame/HomeLayoutNativeTest.before.kt",
+    "bytes": 50616,
+    "sha256": "f9385df94270b298f6c60b9ad13bfebf0fba2f93c20a3949f8a511905ecf2684"
+  },
+  "patch": {
+    "path": "/tmp/android61-analysis/source7-owner-frame/owner-frame.patch",
+    "bytes": 17634,
+    "sha256": "9b075f22ae4b350c2ece56ccddd3394e2a163c1b122fe9a0e10855188e475ada"
+  },
+  "scope": "Independent read-only peer of HomeLayoutNativeTest.kt captureOwnerTheme and the two test04 capture substitutions/additive receipt. Product header/theme/layout not edited.",
+  "resolvedBlocker": {
+    "oldCandidateSHA256": "2d25025a3fde96a8bc1ba16911f9216ae9e29a0279a6517ec172cad6bb696eaa",
+    "finding": "visibleWindows includes the guest START window in addition to15 page windows; equality with pages would always fail.",
+    "correction": "Use the same HomeUrls.START exclusion as RoomWindowLayout, while retaining exact all-normal-window IDs/roomIDs/URLs equality.",
+    "resolved": true
+  },
+  "sourceChecks": {
+    "sameResumedActivityProfileRoomAndFifteenPageIDs": true,
+    "allWindowSnapshotUnchanged": true,
+    "publicFocusedReadyUnlockedAttachedOverviewAndNonsecureBeforeAfterCapture": true,
+    "sameBudgetMilliseconds": 15000,
+    "boundedPixelAttempts": 16,
+    "minimumMatchingFrames": 2,
+    "actualFrameCommitCallback": true,
+    "resolvedComposeTitleColorAndBounds": true,
+    "actualWindowSystemBarAppearanceFlags": true,
+    "hierarchyBoundUniqueVisibleGlyphs": [
+      "com.android.systemui:id/clock",
+      "com.android.systemui:id/system_icons",
+      "com.android.launcher3:id/back",
+      "com.android.launcher3:id/home",
+      "com.android.launcher3:id/recent_apps"
+    ],
+    "eightSamplesPerSystemBar": true,
+    "titleAndEverySelectedGlyphAtLeastEightInkPixels": true,
+    "postWriteOwnershipAndDeadlineRecheck": true,
+    "temporaryBitmapRecycledAndHierarchyDeleted": true,
+    "sleepIsOnlyBoundedRetryPause": true,
+    "gitDiffCheck": true
+  },
+  "originalCode": [
+    {
+      "method": "test01ReferenceGridAndBothThemes",
+      "byteIdentical": true,
+      "sha256": "ea8d30f9e473f166e8745f88f6ce07b8891c292e34f97d4c75bf36eecf7285f8"
+    },
+    {
+      "method": "test02WindowsRoomsFormsAndPrivateBoundary",
+      "byteIdentical": true,
+      "sha256": "eb5fcb0b6da44c561a9b31dd536ed1f87517a80ca725b7b16795dada3658edb1"
+    },
+    {
+      "method": "test03NarrowLargeTextAndKeyboard",
+      "byteIdentical": true,
+      "sha256": "c1f96b1d3a5dde3a40255913548ea56ffc2f18bf28dda2b6e9adb7ed498bca2b"
+    },
+    {
+      "method": "test04OwnerFigmaLabelsArrowsAndTwelveWindowOverflow",
+      "allOriginalAssertionsAndActionsExactAfterReplacingOnlyCaptureCallsAndRemovingAdditiveReceipt": true
+    }
+  ],
+  "paletteAuthority": [
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeOverview.kt",
+      "bytes": 34302,
+      "sha256": "f916a15121fe70020b8968f8b981746734f37104315df46e5fbcc12625a88fb8"
+    },
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeTheme.kt",
+      "bytes": 4213,
+      "sha256": "545b2ad27c48050dbb81394adc4556e6aa2dec81a5509cb5bd9bf581f8442a90"
+    }
+  ],
+  "toleranceAuthority": [
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+      "bytes": 94120,
+      "sha256": "4c79a15e549138ea6fb35855e294d1f05705188ea7871358baaa2dc19ba91809"
+    },
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/tv/TvPortNativeTest.kt",
+      "bytes": 32894,
+      "sha256": "e0a045d05a23172bea6ad698635e677f5bfe49e5c111b93a8eaaf17279d3cff5"
+    }
+  ],
+  "archivedPixelObservations": [
+    {
+      "basename": "home61-owner-grid-light",
+      "expectedTheme": "light",
+      "image": {
+        "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-owner-grid-light.png",
+        "bytes": 181415,
+        "sha256": "ccc6cacfd00aac62cbdbf3fb2a7a557f27d95d44693e1595f3bca4bca4af1cc1"
+      },
+      "hierarchy": {
+        "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-owner-grid-light.xml",
+        "bytes": 95994,
+        "sha256": "8dc4112211f804c565c9b177c8024505a8bd05a9af151be9bbbf6293f8ef9029"
+      },
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "topSamples": [
+        [
+          254,
+          254,
+          254
+        ],
+        [
+          254,
+          253,
+          254
+        ],
+        [
+          253,
+          252,
+          253
+        ],
+        [
+          253,
+          251,
+          252
+        ],
+        [
+          252,
+          251,
+          252
+        ],
+        [
+          252,
+          250,
+          251
+        ],
+        [
+          252,
+          249,
+          250
+        ],
+        [
+          251,
+          248,
+          250
+        ]
+      ],
+      "bottomSamples": [
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ]
+      ],
+      "expectedTop": [
+        255,
+        255,
+        255
+      ],
+      "expectedBottom": [
+        191,
+        201,
+        217
+      ],
+      "backgroundTolerance": 16,
+      "backgroundMatches": true,
+      "glyphs": [
+        {
+          "role": "clock",
+          "resourceId": "com.android.systemui:id/clock",
+          "bounds": [
+            50,
+            43,
+            155,
+            86
+          ],
+          "inkPixels": 568,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "status-icons",
+          "resourceId": "com.android.systemui:id/system_icons",
+          "bounds": [
+            880,
+            35,
+            1016,
+            93
+          ],
+          "inkPixels": 1661,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "back",
+          "resourceId": "com.android.launcher3:id/back",
+          "bounds": [
+            165,
+            2279,
+            352,
+            2395
+          ],
+          "inkPixels": 1020,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "home",
+          "resourceId": "com.android.launcher3:id/home",
+          "bounds": [
+            434,
+            2279,
+            644,
+            2395
+          ],
+          "inkPixels": 1475,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "recents",
+          "resourceId": "com.android.launcher3:id/recent_apps",
+          "bounds": [
+            726,
+            2279,
+            913,
+            2395
+          ],
+          "inkPixels": 1499,
+          "observedExpectedInk": true
+        }
+      ],
+      "scope": "Read-only replay of palette/glyph subset against already archived Source7 pixels; no native guard or Compose execution."
+    },
+    {
+      "basename": "home61-owner-grid-dark",
+      "expectedTheme": "dark",
+      "image": {
+        "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-owner-grid-dark.png",
+        "bytes": 181415,
+        "sha256": "ccc6cacfd00aac62cbdbf3fb2a7a557f27d95d44693e1595f3bca4bca4af1cc1"
+      },
+      "hierarchy": {
+        "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-owner-grid-dark.xml",
+        "bytes": 95994,
+        "sha256": "8dc4112211f804c565c9b177c8024505a8bd05a9af151be9bbbf6293f8ef9029"
+      },
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "topSamples": [
+        [
+          254,
+          254,
+          254
+        ],
+        [
+          254,
+          253,
+          254
+        ],
+        [
+          253,
+          252,
+          253
+        ],
+        [
+          253,
+          251,
+          252
+        ],
+        [
+          252,
+          251,
+          252
+        ],
+        [
+          252,
+          250,
+          251
+        ],
+        [
+          252,
+          249,
+          250
+        ],
+        [
+          251,
+          248,
+          250
+        ]
+      ],
+      "bottomSamples": [
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ],
+        [
+          191,
+          201,
+          217
+        ]
+      ],
+      "expectedTop": [
+        37,
+        39,
+        44
+      ],
+      "expectedBottom": [
+        40,
+        38,
+        50
+      ],
+      "backgroundTolerance": 16,
+      "backgroundMatches": false,
+      "glyphs": [
+        {
+          "role": "clock",
+          "resourceId": "com.android.systemui:id/clock",
+          "bounds": [
+            50,
+            43,
+            155,
+            86
+          ],
+          "inkPixels": 3739,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "status-icons",
+          "resourceId": "com.android.systemui:id/system_icons",
+          "bounds": [
+            880,
+            35,
+            1016,
+            93
+          ],
+          "inkPixels": 6067,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "back",
+          "resourceId": "com.android.launcher3:id/back",
+          "bounds": [
+            165,
+            2279,
+            352,
+            2395
+          ],
+          "inkPixels": 0,
+          "observedExpectedInk": false
+        },
+        {
+          "role": "home",
+          "resourceId": "com.android.launcher3:id/home",
+          "bounds": [
+            434,
+            2279,
+            644,
+            2395
+          ],
+          "inkPixels": 0,
+          "observedExpectedInk": false
+        },
+        {
+          "role": "recents",
+          "resourceId": "com.android.launcher3:id/recent_apps",
+          "bounds": [
+            726,
+            2279,
+            913,
+            2395
+          ],
+          "inkPixels": 0,
+          "observedExpectedInk": false
+        }
+      ],
+      "scope": "Read-only replay of palette/glyph subset against already archived Source7 pixels; no native guard or Compose execution."
+    },
+    {
+      "basename": "home57-reference-dark",
+      "expectedTheme": "dark",
+      "image": {
+        "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home57-reference-dark.png",
+        "bytes": 127787,
+        "sha256": "70509582c0f4e8786be14482a060ebdf19f5e886812e82a7e84d85a4f95febfd"
+      },
+      "hierarchy": {
+        "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home57-reference-dark.xml",
+        "bytes": 70619,
+        "sha256": "3c7ae2ce01549614050064bc829b8f9722205ed2ef1fd1bd136185b0a9b40835"
+      },
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "topSamples": [
+        [
+          37,
+          39,
+          44
+        ],
+        [
+          37,
+          39,
+          44
+        ],
+        [
+          37,
+          39,
+          44
+        ],
+        [
+          37,
+          39,
+          44
+        ],
+        [
+          37,
+          38,
+          44
+        ],
+        [
+          37,
+          38,
+          44
+        ],
+        [
+          37,
+          38,
+          44
+        ],
+        [
+          37,
+          38,
+          44
+        ]
+      ],
+      "bottomSamples": [
+        [
+          40,
+          38,
+          50
+        ],
+        [
+          40,
+          38,
+          50
+        ],
+        [
+          40,
+          38,
+          50
+        ],
+        [
+          40,
+          38,
+          50
+        ],
+        [
+          39,
+          38,
+          49
+        ],
+        [
+          39,
+          38,
+          49
+        ],
+        [
+          39,
+          38,
+          49
+        ],
+        [
+          40,
+          38,
+          50
+        ]
+      ],
+      "expectedTop": [
+        37,
+        39,
+        44
+      ],
+      "expectedBottom": [
+        40,
+        38,
+        50
+      ],
+      "backgroundTolerance": 16,
+      "backgroundMatches": true,
+      "glyphs": [
+        {
+          "role": "clock",
+          "resourceId": "com.android.systemui:id/clock",
+          "bounds": [
+            50,
+            43,
+            155,
+            86
+          ],
+          "inkPixels": 668,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "status-icons",
+          "resourceId": "com.android.systemui:id/system_icons",
+          "bounds": [
+            876,
+            35,
+            1016,
+            93
+          ],
+          "inkPixels": 1681,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "back",
+          "resourceId": "com.android.launcher3:id/back",
+          "bounds": [
+            165,
+            2279,
+            352,
+            2395
+          ],
+          "inkPixels": 1036,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "home",
+          "resourceId": "com.android.launcher3:id/home",
+          "bounds": [
+            434,
+            2279,
+            644,
+            2395
+          ],
+          "inkPixels": 1481,
+          "observedExpectedInk": true
+        },
+        {
+          "role": "recents",
+          "resourceId": "com.android.launcher3:id/recent_apps",
+          "bounds": [
+            726,
+            2279,
+            913,
+            2395
+          ],
+          "inkPixels": 1505,
+          "observedExpectedInk": true
+        }
+      ],
+      "scope": "Read-only replay of palette/glyph subset against already archived Source7 pixels; no native guard or Compose execution."
+    }
+  ],
+  "limits": [
+    "No local Android/Compose compilation or native instrumentation execution was performed.",
+    "Archived subset replay does not execute new frame commits, ownership gates or the complete new guard.",
+    "The two frames must independently match the expected palette and identical observed state; their entire PNG byte streams are not required to be identical.",
+    "system_icons is observed as one native container; this guard does not establish the color of each individual WiFi/mobile/battery/notification glyph.",
+    "Palette constants are verified against the current source. The incoming owner Figma/header changes will require another source comparison if these constants change.",
+    "Existing test01–03 are byte-identical; test04 retains all previous assertions/actions and changes its two theme captures plus additive frame receipt only."
+  ]
+}

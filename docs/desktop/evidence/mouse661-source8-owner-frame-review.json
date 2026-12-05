@@ -1,0 +1,133 @@
+{
+  "schema": "mouse-home61-source8-owner-frame-change/v1",
+  "scope": "Android native test-only; HomeLayoutNativeTest",
+  "changedFile": {
+    "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeLayoutNativeTest.kt",
+    "size": 65142,
+    "sha256": "029834a1989e7a2aafeca74617b618d01c586d26f3b4313429059cba5a1c0d98",
+    "gitBlob": "8822afba3430a2767e5928f5fd893305e86963af"
+  },
+  "baseline": {
+    "path": "/tmp/android61-analysis/source7-owner-frame/HomeLayoutNativeTest.before.kt",
+    "size": 50616,
+    "sha256": "f9385df94270b298f6c60b9ad13bfebf0fba2f93c20a3949f8a511905ecf2684",
+    "gitBlob": "0c5e225cae35a70c82d828f404917b2809f80e3d"
+  },
+  "diff": {
+    "path": "/tmp/android61-analysis/source7-owner-frame/owner-frame.patch",
+    "size": 17634,
+    "sha256": "9b075f22ae4b350c2ece56ccddd3394e2a163c1b122fe9a0e10855188e475ada",
+    "gitBlob": "e1b9b8cab4ef4d464e9ef5fe2ad300fda24cb8d6"
+  },
+  "independentPeer": {
+    "path": "/tmp/android61-analysis/source8-owner-frame-independent-peer.json",
+    "size": 15423,
+    "sha256": "f12592b52d1b84e848735a189ca0a376a88f334d927d96c4822466a0af3e12d4",
+    "gitBlob": "89141486959de4d129844a8d686765f88bb31ade"
+  },
+  "actualFinding": {
+    "source": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+    "run": 47497627511,
+    "attempt": 1,
+    "lightAndNamedDarkIdentical": true,
+    "size": 181415,
+    "sha256": "ccc6cacfd00aac62cbdbf3fb2a7a557f27d95d44693e1595f3bca4bca4af1cc1",
+    "actualVisibleTheme": "light",
+    "partialReview": {
+      "path": "/tmp/android61-analysis/source7-passed-components-review.json",
+      "size": 74164,
+      "sha256": "c422c1c4f15acd29a464029b144676711295a62576d6c9d85bc2f2ed0c894e59",
+      "gitBlob": "e6a4b3d758e27cdff719b3afeb8f51524884cc00"
+    }
+  },
+  "guard": {
+    "sharedDeadlineMs": 15000,
+    "maximumCapturedObservations": 16,
+    "matchingCommittedFrames": 2,
+    "sameOwnedResumedActivity": true,
+    "samePublicGuestProfileAndRoom": true,
+    "exactFifteenNonStartPageIds": true,
+    "allNormalWindowsAndUrlsRetained": true,
+    "overviewFocusedAndUnlocked": true,
+    "imeHiddenAndZeroBottom": true,
+    "secureFlagOff": true,
+    "actualTextLayoutColor": true,
+    "actualRequestedSystemBarFlags": true,
+    "actualFrameCommitCallback": true,
+    "actualScreenshotAndHierarchy": true,
+    "exactGeometryAndStateBeforeAfter": true,
+    "samplesPerSystemBar": 8,
+    "systemGlyphRoles": [
+      "clock",
+      "status-icons",
+      "back",
+      "home",
+      "recents"
+    ],
+    "minimumInkPixelsPerRole": 8,
+    "minimumTitleInkPixels": 8,
+    "postWriteOwnershipAndDeadline": true
+  },
+  "palette": {
+    "authoritativeSources": [
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeOverview.kt",
+        "size": 34302,
+        "sha256": "f916a15121fe70020b8968f8b981746734f37104315df46e5fbcc12625a88fb8",
+        "gitBlob": "ea76b52f84fdaeeabc29f6c1eac7fca7cd633737"
+      },
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeTheme.kt",
+        "size": 4213,
+        "sha256": "545b2ad27c48050dbb81394adc4556e6aa2dec81a5509cb5bd9bf581f8442a90",
+        "gitBlob": "124cc4ac2a7160b31f564512718db09dd35bdd1c"
+      }
+    ],
+    "lightSelectedTitleArgb": "FF525151",
+    "darkSelectedTitleArgb": "FFF0F0F4",
+    "lightTopArgb": "FFFFFFFF",
+    "lightBottomArgb": "FFBFC9D9",
+    "lightBottomFloatRgb": [
+      0.748152196,
+      0.787366867,
+      0.850110352
+    ],
+    "lightBottomRgbTimes255": [
+      190.77880998,
+      200.778551085,
+      216.77813976
+    ],
+    "lightBottomRoundedChannels": [
+      191,
+      201,
+      217
+    ],
+    "darkTopArgb": "FF25272C",
+    "darkBottomArgb": "FF282632",
+    "backgroundRgbTolerance": 16,
+    "backgroundToleranceLineage": "Existing HomeGlassNativeTest.verifyPageBackdrop colorDistance<=16",
+    "titleInkRgbTolerance": 18,
+    "titleToleranceLineage": "Existing TvPortNativeTest/unchanged TV contrast reader",
+    "darkGlyphMaximumLuminance": 0.16,
+    "lightGlyphMinimumLuminance": 0.6,
+    "glyphThresholdLineage": "Existing HomeGlassNativeTest.measureSystemGlyphs"
+  },
+  "evidenceOutput": "screens/home54-evidence/home61-owner-theme-frames.json",
+  "oldOwnerEvidenceSchemaUnchanged": true,
+  "nativeTestCount": 4,
+  "legacyTests01To03ByteUnchangedPerPeer": true,
+  "allTest04ExistingAssertionsRetainedPerPeer": true,
+  "gitDiffWhitespaceCheckPassed": true,
+  "androidCompilePerformed": false,
+  "nativeExecutionPerformed": false,
+  "nativeAcceptance": false,
+  "productChanges": false,
+  "releaseActivation": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "limitations": [
+    "Actual future CI must compile and execute this producer guard.",
+    "System-icons is observed as the actual native aggregate container, not every individual Wi-Fi/battery glyph.",
+    "The incoming new Figma/header is unavailable and has not been implemented or accepted. Its future color changes require a new comparison to the rendered-source constants."
+  ]
+}
