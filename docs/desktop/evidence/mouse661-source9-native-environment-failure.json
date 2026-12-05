@@ -1,0 +1,208 @@
+{
+  "schema": "mouse61-source-native-environment-failure/v1",
+  "source": "310a8e093bdbe7ca34bce0df4a2be6bb85493dca",
+  "sourceTree": "d718c0965eaeb46086d9ec06fd92248c5f024ee7",
+  "run": 47506113001,
+  "attempt": 1,
+  "workflow": ".github/workflows/mouse-android-home61.yml",
+  "branch": "mouse/android61-figma-home",
+  "status": "completed",
+  "conclusion": "failure",
+  "terminalRunUpdatedAt": "2026-12-05T09:58:30Z",
+  "jobs": [
+    {
+      "id": 145630651340,
+      "name": "Android Mouse source, filters, vault and APK",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-05T09:48:19Z",
+      "completed_at": "2026-12-05T09:55:11Z"
+    },
+    {
+      "id": 145632469490,
+      "name": "Actual Android TV controller and retained Home",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-05T09:55:14Z",
+      "completed_at": "2026-12-05T09:58:29Z"
+    }
+  ],
+  "terminalApiBindings": {
+    "source9-terminal-run.json": {
+      "file": "/tmp/android61-ci/source9-terminal-run.json",
+      "size": 13167,
+      "sha256": "84159a9ce358c959b6cded364750707146d79e852cde5f452178d134e0eea7bc"
+    },
+    "source9-terminal-jobs.json": {
+      "file": "/tmp/android61-ci/source9-terminal-jobs.json",
+      "size": 14965,
+      "sha256": "fade89192e1fb559e3f4004f2f13ea174c716107ef99404a457fc3ea41e94975"
+    },
+    "source9-terminal-artifacts.json": {
+      "file": "/tmp/android61-ci/source9-terminal-artifacts.json",
+      "size": 4398,
+      "sha256": "81fd7abd5cdbc053660202a46241e694179d7df533874e6a9ca89af4723563c4"
+    }
+  },
+  "nativeArtifact": {
+    "id": 15926758804,
+    "name": "mouse-home61-native-1",
+    "job": 145632469490,
+    "size": 1760698,
+    "sha256": "f51a0121a0b3de3c7b6b65a5bf811618504a4c0aaf3403c45eb7c128e13af5d7",
+    "createdAt": "2026-12-05T09:58:27Z",
+    "updatedAt": "2026-12-05T09:58:27Z",
+    "memberCount": 36,
+    "collectionFullCRCVerified": true,
+    "collectionReview": {
+      "file": "/tmp/android61-ci/source9-native.review.json",
+      "size": 5403,
+      "sha256": "eaab9902b56a07fc1f85a09224b5037df953b563acf37e3910f311be7e413a6c"
+    },
+    "completeMemberMapSha256": "532b66541164dd8edf61ad5f69dc851ec8ff5b502e9bee54496783645e1b3305",
+    "memberMapEncoding": "UTF-8 json.dumps(review.files, sort_keys=True, separators=(comma,colon)); complete map retained in collectionReview"
+  },
+  "nativeJobLog": {
+    "file": "/tmp/android61-ci/source9-native.log",
+    "size": 54950,
+    "sha256": "7b0f25b8650d82fab2793c28b3e5ed92e7e454b6e13bbfe139ac04312bc5dbd9"
+  },
+  "essentialRawBindings": {
+    "welcome-instrumentation.txt": {
+      "size": 376,
+      "sha256": "e73f2af5f033b25a3589a1dd41e9b1bf471014ccd7fa65ba2f0d40965ade8f6a"
+    },
+    "welcome-failure.txt": {
+      "size": 393,
+      "sha256": "dc75f46929d6a6d40e419b1bb0909481b65dbfa2475835935f01e773d0d6fbb7"
+    },
+    "avatar-instrumentation.txt": {
+      "size": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    },
+    "avatars-failure.txt": {
+      "size": 37,
+      "sha256": "2a0249e8581209531ab717c8e0ad01484510d308c67431ab6fa1400cfa1b8f56"
+    },
+    "glass-instrumentation.txt": {
+      "size": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    },
+    "glass-failure.txt": {
+      "size": 37,
+      "sha256": "2a0249e8581209531ab717c8e0ad01484510d308c67431ab6fa1400cfa1b8f56"
+    },
+    "initial-launch.txt": {
+      "size": 210,
+      "sha256": "a0b6f942d64c84776873fc58864908590aaa83a5e63e682843a114f1e28f89c3"
+    },
+    "emulator-ready.json": {
+      "size": 55,
+      "sha256": "c55accbbaf86d3276184fce2804d50581dd2a060acb9f8dbd475e0f1e65733a2"
+    },
+    "boot-home-readiness.json": {
+      "size": 374,
+      "sha256": "8876f1f145d09a13459d0d4d2f29cd5dc3f16584c04d4a9256c121bb4d904a9e"
+    },
+    "boot-last-anr.txt": {
+      "size": 88,
+      "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+    },
+    "boot-logcat.txt": {
+      "size": 2780510,
+      "sha256": "811b8f8bc7008b104a85d4f4be36148084efa217a3aef0ae92e2151a03a51b67"
+    },
+    "final-window.xml": {
+      "size": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    },
+    "final-display-windows.txt": {
+      "size": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    }
+  },
+  "observed": {
+    "bootResponsiveDumps": 2,
+    "bootLauncherRecovered": false,
+    "bootAnrReport": "No ANR has occurred since boot; this is a pre-application observation.",
+    "initialApplicationLaunch": {
+      "status": "ok",
+      "launchState": "COLD",
+      "totalTimeMs": 2452
+    },
+    "welcome": {
+      "startedMethod": "test01LanguageChoicePreservesExistingHomeAndSurvivesRestart",
+      "startStatusCode": 1,
+      "terminalTestResultPresent": false,
+      "productAssertionStackPresent": false
+    },
+    "avatars": {
+      "instrumentationStarted": false,
+      "rawOutput": "adb: device offline\n"
+    },
+    "glass": {
+      "instrumentationStarted": false,
+      "rawOutput": "adb: device offline\n"
+    },
+    "laterGroupsStarted": false,
+    "timelineUTC": [
+      {
+        "time": "2026-12-05T09:57:05.7186755Z",
+        "event": "Emulator booted"
+      },
+      {
+        "time": "2026-12-05T09:57:32.9577078Z",
+        "event": "QEMU warning: I/O thread spun for 1000 iterations; not a proven cause"
+      },
+      {
+        "time": "2026-12-05T09:57:56.1674108Z",
+        "event": "Outer runner marks incomplete Welcome instrumentation as failed"
+      },
+      {
+        "time": "2026-12-05T09:57:56.1697289Z",
+        "event": "Avatar invocation returns device offline"
+      },
+      {
+        "time": "2026-12-05T09:57:56.1721150Z",
+        "event": "Glass invocation returns device offline"
+      },
+      {
+        "time": "2026-12-05T09:58:26.2764525Z",
+        "event": "Failure cleanup logcat command timed out after30s"
+      },
+      {
+        "time": "2026-12-05T09:58:26.2927027Z",
+        "event": "Emulator console TCP5554 connection refused at teardown"
+      }
+    ],
+    "bootLogLastTimestamp": "2026-12-05T09:57:09.687Z",
+    "bootLogScope": "Captured before application installation and launch; cannot establish application state at later device loss.",
+    "runtimeErrorsAndReceiptAbsent": "The cleanup logcat timeout occurred before their writes in the finally block."
+  },
+  "assessment": {
+    "classification": "Emulator/device availability lost during first native test; no completed product-test result",
+    "availabilityLossCause": "unknown",
+    "hostOomProven": false,
+    "emulatorExitReasonProven": false,
+    "applicationTriggerExcluded": false,
+    "nativeTestsAccepted": 0,
+    "nativeGroupsAccepted": 0,
+    "newHeaderRenderedVerified": false,
+    "sourceAccepted": false,
+    "wholeAcceptance": false
+  },
+  "recommendation": {
+    "action": "Preserve this failure and obtain a fresh complete source workflow run with unchanged product/test/workflow bytes. All build/native/Flash artifacts must belong to the new same run and attempt.",
+    "productFixJustifiedByThisEvidence": false,
+    "thresholdOrTimeoutChangesRequired": false,
+    "executionOrMutationPerformedByThisReview": false
+  },
+  "limits": [
+    "No host emulator exit code, core dump, host OOM report or post-launch runtime log was captured.",
+    "The early boot log has no application coverage.",
+    "The QEMU I/O-thread warning also occurs in Source7, which continued through later native groups; it does not by itself establish the failure cause.",
+    "This report records a failed attempt and cannot be used as native or source acceptance."
+  ]
+}

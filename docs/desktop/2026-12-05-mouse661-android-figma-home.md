@@ -169,3 +169,14 @@ Android сохраняет прежний читаемый11sp текст, си�
 В существующей native приёмке дополнены фактические проверки стыка норка/линия/капсула, нормализованной ширины и отсутствия clipping/ellipsis полного room caption, в том числе при360dp/fontScale1.3. Прежние четыре layout scenarios, arrow round-trip,12 grid/3 overflow, все window IDs, privacy и обе темы сохранены. Исходники подготовлены; новый Android compile/native run ещё необходим.
 
 [Независимый static peer новой шапки](evidence/mouse661-source9-header-peer.json) подтвердил исходные gradient stops, ширину/отступы, стык элементов, reusable original assets, сохранение private/actions/grid/overflow и совместимость существующих вызовов. Это не заменяет будущие Android compilation и native screenshots.
+
+
+### Source9: сборка PASS, эмулятор потерян до native-приёмки
+
+Source `310a8e093bdbe7ca34bce0df4a2be6bb85493dca`, tree `d718c0965eaeb46086d9ec06fd92248c5f024ee7`; [run47506113001/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47506113001). Build145630651340 SUCCESS, native145632469490 FAILURE. [Полный разбор доступности устройства](evidence/mouse661-source9-native-environment-failure.json). Native artifact15926758804:1,760,698B/SHA256 `f51a0121a0b3de3c7b6b65a5bf811618504a4c0aaf3403c45eb7c128e13af5d7`; все36 members прочитаны и проверены SHA/CRC. Ни одна native-группа не принята.
+
+Компиляция, unit/lint, реальный Chromium Flash и упаковка прошли. Unsigned APK272,850,226B/SHA256 `e1c9db56b0679f769f4e471af468b6f04a8867c5833e4ffd2655c0667d77e211`; полный ZIP/5 members и23 оригинальных ресурсных привязки проверены. Новая спецификация шапки соответствует извлечённому FIG, но это не подтверждение её фактической отрисовки.
+
+Начальный Activity launch успешен. Первый Welcome test выдал только START; последующего assertion/completion нет. Avatar/Glass получили `adb: device offline`, emulator console5554 недоступна при завершении. Причина потери устройства неизвестна; host OOM/exit/core данных нет, а boot logcat заканчивается до запуска приложения. Предупреждение QEMU само по себе причину не устанавливает. Итоговый logcat timeout также не позволил записать финальную receipt.
+
+Следующий Source10 содержит только эту историю и индекс исходников Android design: продукт, native tests, runner, workflow и readers остаются побайтно прежними. Требуется новый полный build/native run с новым source identity и полным набором своих артефактов. Частичный повтор native со старыми build bytes не используется. Подпись,660→661 и публикация не начаты.
