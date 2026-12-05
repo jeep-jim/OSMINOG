@@ -261,3 +261,16 @@ Boundary test остановился на первом portrait-light-short до
 Updater реально установил fixture661→662 через Android UI: точные APK bytes, смена процесса и прежний UID подтверждены; профиль, окна, закладки, тема, язык, welcome и sentinel сохранены. После нажатия Menu новое чтение hierarchy16 вернуло null root. Поздний final-window содержит owned Settings `[42,1470,1038,1596]`; PNG просмотрен. Для этого одного перехода после установки включены существующие ограниченные свежие чтения внутри прежних60s, без повторного Menu/Install.19/19 host tests прошли. Подписанный production660→661 этим fixture не заменяется.
 
 Source16 объединяет диагностические изменения с поздним указанием внешнего радиуса40; требуется полный новый source/native, затем production-подпись, проверка обновления и публикация.
+
+
+### Source16: внешний радиус40 и updater подтверждены; первый URL не отправлен
+
+Source `cf4b218b997af5ac28ae3d3bba84037e0b8314f5`, tree `b81102e319e11c692b1fc6252e4740f5542f8290`; [run47530302090/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47530302090). Build145705744503 SUCCESS, native145707781391 FAILURE только по page-boundaries. [Привязанные факты](evidence/mouse661-source16-native-failure.json): native artifact15937948860,25,293,293B/SHA256 `b62575ab88ca28a226e381b0d38fc341f71f7478546fabfbdca5d795f480f1b4`, все350 файлов/CRC проверены. Native job занял23m34s; общий timeout не причина.
+
+Радиус40 внешней капсулы входит в production unsigned APK272,864,522B/SHA256 `cf4e5702b1c52e4478471f23a298956cae841fe7a73973d259ca30fa104af3a6`. Светлый/тёмный owner-grid PNG просмотрены; layout4/4 и glass прошли. Это визуальная сверка реальных PNG и исходного радиуса, не отдельное автоматическое пиксельное измерение40.
+
+Updater теперь полностью PASSED: реальные Check/Download/Settings permission/Install/system confirmation, точная замена661→662, UID и семь проверок сохранения данных, повторное открытие Settings с6.0.62. Это успешный debug fixture; подписанный production660→661 ещё требуется.
+
+Новая boundary-диагностика зафиксировала правильные Activity/profile/controller и точный URL в focused editor, но currentURL остаётся mouse://start, overview=true, сессии/browser нет, ошибок загрузки нет. Клавиатура открыта (imeBottom901); bar.bottom1499=2400−901, Open bounds `[775,1352,901,1478]`. XML/PNG просмотрены. Неудачная точка нажатия не записана; гонка с перемещением панели/кешем accessibility — обоснованный механизм, а не измеренная координата.
+
+Source17 синхронизирует подготовку единственного Go tap: общий15s budget, точный focused URL, фактический IME, панель над клавиатурой и два одинаковых свежих измерения. Нажатие одно, direct controller navigation и повторная отправка не используются. Прежняя проверка viewport30s и все12 boundary cases сохраняются; нужен новый полный run, затем подписанная подготовка/публикация.

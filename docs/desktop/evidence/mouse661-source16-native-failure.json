@@ -1,0 +1,136 @@
+{
+  "schema": "mouse61-source-native-failure/v1",
+  "source": "cf4b218b997af5ac28ae3d3bba84037e0b8314f5",
+  "tree": "b81102e319e11c692b1fc6252e4740f5542f8290",
+  "run": 47530302090,
+  "attempt": 1,
+  "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47530302090",
+  "build": {
+    "job": 145705744503,
+    "conclusion": "success"
+  },
+  "native": {
+    "job": 145707781391,
+    "conclusion": "failure",
+    "artifact": 15937948860,
+    "size": 25293293,
+    "sha256": "b62575ab88ca28a226e381b0d38fc341f71f7478546fabfbdca5d795f480f1b4",
+    "fileCount": 350,
+    "completeArchiveAndCrcVerified": true,
+    "failedStages": [
+      "page-boundaries"
+    ],
+    "diagnosticsComplete": true,
+    "diagnosticFailures": []
+  },
+  "boundFiles": {
+    "receipt.json": {
+      "size": 27262,
+      "sha256": "459eca4275cb31b633892bfd521c23db5c18f855861e3824525f3f6ee796c5c3"
+    },
+    "boundaries-instrumentation.txt": {
+      "size": 2271,
+      "sha256": "9d9b5e34ae343ea746dede5630d474270c4346016202948a8d0583acc3ddb095"
+    },
+    "screens/home54-evidence/home61-boundaries-failed.json": {
+      "size": 2274,
+      "sha256": "e43ececfa8c9782f6cd15390188519c5822469cf0b47b3a9931132034c8fa89c"
+    },
+    "screens/home54-evidence/home61-boundaries-failed.xml": {
+      "size": 62081,
+      "sha256": "1b9c580251b90cb57bece118c84faa4537ca1b74952ad3b9c5f93ed0aa27ae7a"
+    },
+    "screens/home54-evidence/home61-boundaries-failed.png": {
+      "size": 134239,
+      "sha256": "5f29f9125ae9929ddce1fcf50d93fbadd49c4f2ed545267933adefa85a63acc4"
+    },
+    "update-native-install.json": {
+      "size": 1780,
+      "sha256": "e7532da5cebe16adec2ac2ef91479739c7405f909f2acf6c574aa6e646dc4ae7"
+    },
+    "screens/home54-evidence/home61-owner-grid-light.png": {
+      "size": 184914,
+      "sha256": "1f7ba22c4fe4b51c9502cb7a5fbb5ad1b5531a19b2a2dfe9b728ecccdc74eebe"
+    },
+    "screens/home54-evidence/home61-owner-grid-dark.png": {
+      "size": 193971,
+      "sha256": "2526c20ceccf857fb3ae4274dcb1a52fb2ca8579a770d2872b040a58aae3c245"
+    }
+  },
+  "pageBoundaries": {
+    "phase": "portrait-light-short",
+    "completedCases": 0,
+    "error": "The owned page must report its actual viewport after the URL keyboard closes",
+    "state": {
+      "expectedFixtureProfileMatches": true,
+      "controllerReady": true,
+      "overview": true,
+      "currentURL": "mouse://start",
+      "loading": false,
+      "error": null,
+      "visibleBrowser": false,
+      "activeSessionPresent": false,
+      "imeVisible": true,
+      "imeBottom": 901,
+      "accountReady": true,
+      "startupLocked": false,
+      "privateMode": false,
+      "windowFocused": true
+    },
+    "cachedIsActiveResumed": true,
+    "editorContainsExactExpectedUrl": true,
+    "editorFocused": true,
+    "openButtonBounds": [
+      775,
+      1352,
+      901,
+      1478
+    ],
+    "addressBarBounds": [
+      0,
+      1331,
+      1080,
+      1499
+    ],
+    "rootScreenBottom": 2400,
+    "imeBottom": 901,
+    "keyboardTop": 1499,
+    "pageNavigationObserved": false,
+    "actualFailedTapCoordinatesRecorded": false,
+    "failurePngAndXmlInspected": true,
+    "inference": "Immediate submission can race the moving address bar and cached accessibility bounds while IME opens; the failed tap coordinate was not recorded, so a specific missed coordinate is not asserted",
+    "nextChange": "Bound first submission setup by one 15-second deadline; require exact focused URL, actual IME, aligned address bar and two identical fresh button/bar observations before one native Go tap. Keep the existing 30-second viewport acceptance and all twelve cases."
+  },
+  "updateButton": {
+    "passed": true,
+    "actualSettingsCheck": true,
+    "actualSettingsDownload": true,
+    "unknownSourcesGrantedThroughUI": true,
+    "actualInstallButton": true,
+    "actualSystemConfirmation": true,
+    "packageReplacedBySystemInstaller": true,
+    "installedApkSHA256": "9413d76c0addf6a7624df7796b618fca94f713a284d8e66aa9968a154ebd37f6",
+    "installedApkSize": 298694801,
+    "uidPreserved": true,
+    "actualSettingsUpdateVerified": true,
+    "updatePreservesHome": true,
+    "profilePreserved": true,
+    "windowsPreserved": true,
+    "bookmarksPreserved": true,
+    "themePreserved": true,
+    "languagePreserved": true,
+    "welcomePreserved": true,
+    "sentinelPreserved": true
+  },
+  "ownerRadius40": {
+    "implemented": true,
+    "source": "mouse661-room-capsule-radius40.json",
+    "lightAndDarkNativePngInspected": true,
+    "standalonePixelRadiusMeasurementClaimed": false
+  },
+  "sourceAccepted": false,
+  "signed": false,
+  "published": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false
+}

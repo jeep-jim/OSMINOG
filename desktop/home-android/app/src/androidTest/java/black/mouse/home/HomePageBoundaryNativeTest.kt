@@ -15,7 +15,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.ui.BROWSER_GLASS_FADE_DP
 import org.json.JSONArray
@@ -47,6 +49,7 @@ class HomePageBoundaryNativeTest {
     private val device = UiDevice.getInstance(instrumentation)
     private lateinit var activity: MainActivity
     private var lastControlObservation: JSONObject? = null
+    private var lastNavigationObservation: JSONObject? = null
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private fun <T> onMain(block: () -> T): T {
         val result = AtomicReference<T>()
@@ -62,12 +65,67 @@ class HomePageBoundaryNativeTest {
     private fun rect(a: JSONArray) = Rect(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3))
     private fun action(tag: String) = HomeNativeNavigation.action(device, tag)
     private fun open(url: String) {
-        val field = action("home_address")
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        lastNavigationObservation = JSONObject().put("expectedUrl", url).put("tapAttempted", false)
+        val field = HomeNativeNavigation.action(device, "home_address", (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+        assertTrue("The input deadline must own the address tap", SystemClock.elapsedRealtime() < deadline)
         field.click()
         val editor = if (field.className == "android.widget.EditText") field else
             requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
+        assertTrue("The input deadline must own the address replacement", SystemClock.elapsedRealtime() < deadline)
         editor.text = url
-        action("home_reload").click()
+        var previous: List<Int>? = null
+        while (SystemClock.elapsedRealtime() < deadline) {
+            freshTree()
+            var readyGo: UiObject2? = null
+            try {
+                val fieldNow = device.findObjects(By.pkg(context.packageName).res("home_address")).singleOrNull()
+                val editorNow = if (fieldNow?.className == "android.widget.EditText") fieldNow else
+                    fieldNow?.findObject(By.clazz("android.widget.EditText"))
+                val bar = device.findObjects(By.pkg(context.packageName).res("home_address_bar")).singleOrNull()?.visibleBounds ?: Rect()
+                val go = device.findObjects(By.pkg(context.packageName).res("home_reload")).singleOrNull()
+                val goBounds = go?.visibleBounds ?: Rect()
+                val ime = onMain {
+                    val root = activity.window.decorView
+                    val origin = IntArray(2); root.getLocationOnScreen(origin)
+                    val insets = ViewCompat.getRootWindowInsets(root)
+                    val bottom = insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+                    intArrayOf(if (insets?.isVisible(WindowInsetsCompat.Type.ime()) == true) 1 else 0,
+                        bottom, origin[1] + root.height - bottom, if (activity.hasWindowFocus()) 1 else 0)
+                }
+                val exactText = editorNow?.text == url
+                val focused = editorNow?.isFocused == true
+                val openAction = go != null && go.isEnabled && go.isClickable && go.findObject(By.desc("Open")) != null
+                val ready = ime[0] == 1 && ime[1] > 0 && ime[3] == 1 && exactText && focused && openAction &&
+                    !bar.isEmpty && !goBounds.isEmpty && bar.contains(goBounds) && abs(bar.bottom - ime[2]) <= 1
+                val measured = listOf(ime[1], ime[2], bar.left, bar.top, bar.right, bar.bottom,
+                    goBounds.left, goBounds.top, goBounds.right, goBounds.bottom)
+                val stable = ready && previous == measured
+                lastNavigationObservation = JSONObject().put("expectedUrl", url).put("observedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                    .put("editorMatches", exactText).put("editorFocused", focused).put("openAction", openAction)
+                    .put("imeVisible", ime[0] == 1).put("imeBottom", ime[1]).put("imeTop", ime[2]).put("windowFocused", ime[3] == 1)
+                    .put("addressBarBounds", array(bar)).put("goBounds", array(goBounds))
+                    .put("consecutiveStableSamples", if (stable) 2 else if (ready) 1 else 0).put("tapAttempted", false)
+                previous = if (ready) measured else null
+                if (stable) readyGo = go
+            } catch (stale: StaleObjectException) {
+                previous = null
+                lastNavigationObservation = JSONObject().put("expectedUrl", url).put("tapAttempted", false)
+                    .put("observationError", stale.javaClass.name)
+            }
+            if (readyGo != null) {
+                assertTrue("The input deadline must own the single stable Go tap", SystemClock.elapsedRealtime() < deadline)
+                lastNavigationObservation!!.put("tapAttempted", true).put("tapAtElapsedRealtime", SystemClock.elapsedRealtime())
+                // This is the only submit; a gesture failure never retries navigation.
+                readyGo.click()
+                lastNavigationObservation!!.put("tapReturned", true)
+                assertTrue("The single Go tap must finish within the input deadline", SystemClock.elapsedRealtime() < deadline)
+                return
+            }
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+        }
+        fail("The focused address and Open control must settle above the actual IME within the input deadline")
     }
     private fun freshTree() {
         check(Build.VERSION.SDK_INT >= 34) { "This native boundary gate requires the public fresh-tree API" }
@@ -110,6 +168,7 @@ class HomePageBoundaryNativeTest {
                     phase = "$orientation-$theme-$kind"
                     val caseId = phase
                     lastControlObservation = null
+                    lastNavigationObservation = null
                     onMain { activity.home.chooseTheme(theme) }
                     val fixtureUrl = server.url(caseId, kind)
                     expectedFixtureUrl = fixtureUrl
@@ -231,6 +290,7 @@ class HomePageBoundaryNativeTest {
                     .put("failureState", runCatching { failureState(fixtureProfile, expectedFixtureUrl) }
                         .onFailure { diagnosticError("failureState", it) }.getOrNull() ?: JSONObject.NULL)
                     .put("lastControlObservation", lastControlObservation ?: JSONObject.NULL)
+                    .put("lastNavigationObservation", lastNavigationObservation ?: JSONObject.NULL)
                 val allowed = runCatching { failureCaptureAllowed(fixtureProfile, expectedFixtureUrl) }
                     .onFailure { diagnosticError("captureGuard", it) }.getOrDefault(false)
                 proof.put("failureCaptureAllowed", allowed)
