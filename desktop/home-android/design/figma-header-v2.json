@@ -1,0 +1,2857 @@
+{
+  "schema": "mouse-home61-owner-header-local-fig/v1",
+  "source": {
+    "uploadedName": "Mouse2(1).fig",
+    "actualFile": {
+      "path": "/tmp/android61-analysis/new-header/Mouse2-1.fig",
+      "bytes": 3239520,
+      "sha256": "da25a2c9c08038f88c4181e834e4704fe463edfe19dfa029bec49e2e066a4ea9"
+    },
+    "exportMeta": {
+      "client_meta": {
+        "background_color": {
+          "r": 0.11764705926179886,
+          "g": 0.11764705926179886,
+          "b": 0.11764705926179886,
+          "a": 1
+        },
+        "thumbnail_size": {
+          "width": 192,
+          "height": 400
+        },
+        "render_coordinates": {
+          "x": 0,
+          "y": 0,
+          "width": 1249,
+          "height": 2605
+        }
+      },
+      "file_name": "Mouse",
+      "developer_related_links": [],
+      "exported_at": "2026-12-05T08:58:16.772Z"
+    },
+    "sourceMode": "Full local .fig ZIP and embedded Kiwi schema/data; no inferred remote file key.",
+    "localGuidsAreNotClaimedAsLiveMcpNodeIds": true,
+    "liveFileKey": null,
+    "liveDesignContextRetrieved": false
+  },
+  "coordinates": {
+    "units": "Authored Figma units, not Android dp or physical-device pixels.",
+    "outerMockupLocalGuid": "2001:2",
+    "outerMockupXYWH": [
+      0,
+      0,
+      1249,
+      2605
+    ],
+    "homeBackgroundLocalGuid": "2001:4",
+    "homeBackgroundAbsoluteXYWH": [
+      84,
+      182,
+      1080,
+      2354
+    ],
+    "normalizationWidth": 1080,
+    "normalizationFormula": "For target Home width W, uniformly scaled authored dimensions use W/1080; subtract background origin (84,182) before positioning. Dynamic layout and accessibility are implementation decisions.",
+    "capsuleWidthRatio": 0.9037037037037037,
+    "capsuleMargins": [
+      53,
+      51
+    ],
+    "note": "Do not normalize the header to the1249-wide outer phone mockup or vectorData.normalizedSize."
+  },
+  "capsule": {
+    "localGuid": "2006:4",
+    "name": "Rectangle 15316",
+    "type": "ROUNDED_RECTANGLE",
+    "parentLocalGuid": "2001:2",
+    "boundsInHomeBackgroundXYWH": [
+      53,
+      251,
+      976,
+      120
+    ],
+    "centerInHomeBackground": [
+      541.0,
+      311.0
+    ],
+    "normalizedByHomeWidthXYWH": [
+      0.049074074074074076,
+      0.2324074074074074,
+      0.9037037037037037,
+      0.1111111111111111
+    ],
+    "sourceTransform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 137,
+      "m10": 0,
+      "m11": 1,
+      "m12": 433
+    },
+    "visible": true,
+    "opacity": 1,
+    "cornerRadius": 60,
+    "fillPaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 1
+        },
+        "opacity": 0.10000000149011612,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 1,
+          "c1": 1,
+          "c2": 1,
+          "c3": 0.10000000149011612
+        }
+      }
+    ],
+    "effects": [
+      {
+        "type": "GLASS",
+        "offset": {
+          "x": 0,
+          "y": 4
+        },
+        "radius": 4,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "spread": 0,
+        "showShadowBehindNode": false,
+        "color": {
+          "r": 0,
+          "g": 0,
+          "b": 0,
+          "a": 0.25
+        },
+        "secondaryColor": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0
+        },
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0,
+          "c1": 0,
+          "c2": 0,
+          "c3": 0.25
+        },
+        "secondaryAuthoredColor": {
+          "space": "DEFAULT",
+          "c0": 1,
+          "c1": 1,
+          "c2": 1,
+          "c3": 0
+        },
+        "refractionRadius": 25,
+        "specularAngle": -45,
+        "specularIntensity": 0.800000011920929,
+        "bevelSize": 1,
+        "chromaticAberration": 0.5,
+        "reflectionDistance": 0,
+        "refractionIntensity": 0.800000011920929
+      }
+    ],
+    "strokeWeight": 1,
+    "strokeAlign": "INSIDE"
+  },
+  "gradientStrip": {
+    "localGuid": "2004:2",
+    "name": "Line 1",
+    "type": "VECTOR",
+    "parentLocalGuid": "0:1",
+    "boundsInHomeBackgroundXYWH": [
+      53.5,
+      250.49991476278592,
+      975.0,
+      8.523721407982521e-05
+    ],
+    "centerInHomeBackground": [
+      541.0,
+      250.49995738139296
+    ],
+    "normalizedByHomeWidthXYWH": [
+      0.04953703703703704,
+      0.23194436552109807,
+      0.9027777777777778,
+      7.892334637020853e-08
+    ],
+    "sourceTransform": {
+      "m00": 1,
+      "m01": 8.742278367890322e-08,
+      "m02": 137.5,
+      "m10": -8.742278367890322e-08,
+      "m11": 1,
+      "m12": 432.5
+    },
+    "visible": true,
+    "opacity": 1,
+    "strokePaints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "stops": [
+          {
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 0
+            },
+            "position": 0
+          },
+          {
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "position": 0.44711488485336304
+          },
+          {
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "position": 0.5480773448944092
+          },
+          {
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 0
+            },
+            "position": 1
+          }
+        ],
+        "transform": {
+          "m00": 0.998975396156311,
+          "m01": 0,
+          "m02": 0.0005122951697558165,
+          "m10": 0,
+          "m11": 1,
+          "m12": -0.4999999403953552
+        },
+        "stopsVar": [
+          {
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 0
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 0
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 0,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0
+            }
+          },
+          {
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 0.686274528503418,
+                  "g": 0.6431372761726379,
+                  "b": 0.6823529601097107,
+                  "a": 1
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 0.44711488485336304,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          },
+          {
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 0.686274528503418,
+                  "g": 0.6431372761726379,
+                  "b": 0.6823529601097107,
+                  "a": 1
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 0.5480773448944092,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          },
+          {
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 0
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 0
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 1,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0
+            }
+          }
+        ],
+        "interpolationColorSpace": "DEFAULT",
+        "interpolationHueMethod": "INCREASING",
+        "authoredStops": [
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0
+            },
+            "position": 0
+          },
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            },
+            "position": 0.44711488485336304
+          },
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            },
+            "position": 0.5480773448944092
+          },
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0
+            },
+            "position": 1
+          }
+        ]
+      }
+    ],
+    "strokeWeight": 1,
+    "strokeAlign": "CENTER",
+    "strokeCap": "ROUND",
+    "centerlineEndpointsInHome": [
+      [
+        53.5,
+        250.5
+      ],
+      [
+        1028.5,
+        250.49991476278592
+      ]
+    ],
+    "direction": "Left to right; no significant authored vertical gradient component.",
+    "storedNearHorizontalRotationRadians": -8.742278367890299e-08,
+    "stops": [
+      {
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0
+        },
+        "position": 0
+      },
+      {
+        "color": {
+          "r": 0.686274528503418,
+          "g": 0.6431372761726379,
+          "b": 0.6823529601097107,
+          "a": 1
+        },
+        "position": 0.44711488485336304
+      },
+      {
+        "color": {
+          "r": 0.686274528503418,
+          "g": 0.6431372761726379,
+          "b": 0.6823529601097107,
+          "a": 1
+        },
+        "position": 0.5480773448944092
+      },
+      {
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0
+        },
+        "position": 1
+      }
+    ],
+    "gradientTransform": {
+      "m00": 0.998975396156311,
+      "m01": 0,
+      "m02": 0.0005122951697558165,
+      "m10": 0,
+      "m11": 1,
+      "m12": -0.4999999403953552
+    },
+    "strokePaint": {
+      "type": "GRADIENT_LINEAR",
+      "opacity": 1,
+      "visible": true,
+      "blendMode": "NORMAL",
+      "stops": [
+        {
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 0
+          },
+          "position": 0
+        },
+        {
+          "color": {
+            "r": 0.686274528503418,
+            "g": 0.6431372761726379,
+            "b": 0.6823529601097107,
+            "a": 1
+          },
+          "position": 0.44711488485336304
+        },
+        {
+          "color": {
+            "r": 0.686274528503418,
+            "g": 0.6431372761726379,
+            "b": 0.6823529601097107,
+            "a": 1
+          },
+          "position": 0.5480773448944092
+        },
+        {
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 0
+          },
+          "position": 1
+        }
+      ],
+      "transform": {
+        "m00": 0.998975396156311,
+        "m01": 0,
+        "m02": 0.0005122951697558165,
+        "m10": 0,
+        "m11": 1,
+        "m12": -0.4999999403953552
+      },
+      "stopsVar": [
+        {
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 0
+          },
+          "colorVar": {
+            "value": {
+              "colorValue": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 0
+              }
+            },
+            "dataType": "COLOR",
+            "resolvedDataType": "COLOR"
+          },
+          "position": 0,
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 1,
+            "c1": 1,
+            "c2": 1,
+            "c3": 0
+          }
+        },
+        {
+          "color": {
+            "r": 0.686274528503418,
+            "g": 0.6431372761726379,
+            "b": 0.6823529601097107,
+            "a": 1
+          },
+          "colorVar": {
+            "value": {
+              "colorValue": {
+                "r": 0.686274528503418,
+                "g": 0.6431372761726379,
+                "b": 0.6823529601097107,
+                "a": 1
+              }
+            },
+            "dataType": "COLOR",
+            "resolvedDataType": "COLOR"
+          },
+          "position": 0.44711488485336304,
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 0.686274528503418,
+            "c1": 0.6431372761726379,
+            "c2": 0.6823529601097107,
+            "c3": 1
+          }
+        },
+        {
+          "color": {
+            "r": 0.686274528503418,
+            "g": 0.6431372761726379,
+            "b": 0.6823529601097107,
+            "a": 1
+          },
+          "colorVar": {
+            "value": {
+              "colorValue": {
+                "r": 0.686274528503418,
+                "g": 0.6431372761726379,
+                "b": 0.6823529601097107,
+                "a": 1
+              }
+            },
+            "dataType": "COLOR",
+            "resolvedDataType": "COLOR"
+          },
+          "position": 0.5480773448944092,
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 0.686274528503418,
+            "c1": 0.6431372761726379,
+            "c2": 0.6823529601097107,
+            "c3": 1
+          }
+        },
+        {
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 0
+          },
+          "colorVar": {
+            "value": {
+              "colorValue": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 0
+              }
+            },
+            "dataType": "COLOR",
+            "resolvedDataType": "COLOR"
+          },
+          "position": 1,
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 1,
+            "c1": 1,
+            "c2": 1,
+            "c3": 0
+          }
+        }
+      ],
+      "interpolationColorSpace": "DEFAULT",
+      "interpolationHueMethod": "INCREASING",
+      "authoredStops": [
+        {
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 1,
+            "c1": 1,
+            "c2": 1,
+            "c3": 0
+          },
+          "position": 0
+        },
+        {
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 0.686274528503418,
+            "c1": 0.6431372761726379,
+            "c2": 0.6823529601097107,
+            "c3": 1
+          },
+          "position": 0.44711488485336304
+        },
+        {
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 0.686274528503418,
+            "c1": 0.6431372761726379,
+            "c2": 0.6823529601097107,
+            "c3": 1
+          },
+          "position": 0.5480773448944092
+        },
+        {
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 1,
+            "c1": 1,
+            "c2": 1,
+            "c3": 0
+          },
+          "position": 1
+        }
+      ]
+    },
+    "sourceGeometryIsZeroHeightLine": true,
+    "gradientEndpointScope": "The listed endpoints are the actual line centerline from its node size/transform. The paint transform and normalized stops are retained exactly; physical shader handle positions for a zero-height stroked line are not independently rendered here."
+  },
+  "burrow": {
+    "localGuid": "2001:31",
+    "name": "Union",
+    "type": "VECTOR",
+    "parentLocalGuid": "2001:3",
+    "boundsInHomeBackgroundXYWH": [
+      496,
+      185,
+      90,
+      65
+    ],
+    "centerInHomeBackground": [
+      541.0,
+      217.5
+    ],
+    "normalizedByHomeWidthXYWH": [
+      0.45925925925925926,
+      0.1712962962962963,
+      0.08333333333333333,
+      0.06018518518518518
+    ],
+    "sourceTransform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 580,
+      "m10": 0,
+      "m11": 1,
+      "m12": 367
+    },
+    "visible": true,
+    "opacity": 1,
+    "fillPaints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "stops": [
+          {
+            "color": {
+              "r": 0.0954270139336586,
+              "g": 0.09527916461229324,
+              "b": 0.09527916461229324,
+              "a": 1
+            },
+            "position": 0
+          },
+          {
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "position": 1
+          }
+        ],
+        "transform": {
+          "m00": 6.123234262925839e-17,
+          "m01": 1,
+          "m02": 0,
+          "m10": -1,
+          "m11": 6.123234262925839e-17,
+          "m12": 1
+        },
+        "stopsVar": [
+          {
+            "color": {
+              "r": 0.0954270139336586,
+              "g": 0.09527916461229324,
+              "b": 0.09527916461229324,
+              "a": 1
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 0.0954270139336586,
+                  "g": 0.09527916461229324,
+                  "b": 0.09527916461229324,
+                  "a": 1
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 0,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.0954270139336586,
+              "c1": 0.09527916461229324,
+              "c2": 0.09527916461229324,
+              "c3": 1
+            }
+          },
+          {
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 0.686274528503418,
+                  "g": 0.6431372761726379,
+                  "b": 0.6823529601097107,
+                  "a": 1
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 1,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "interpolationColorSpace": "DEFAULT",
+        "interpolationHueMethod": "INCREASING",
+        "authoredStops": [
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.0954270139336586,
+              "c1": 0.09527916461229324,
+              "c2": 0.09527916461229324,
+              "c3": 1
+            },
+            "position": 0
+          },
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            },
+            "position": 1
+          }
+        ]
+      }
+    ],
+    "strokePaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 0.686274528503418,
+          "g": 0.6431372761726379,
+          "b": 0.6823529601097107,
+          "a": 1
+        },
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0.686274528503418,
+          "c1": 0.6431372761726379,
+          "c2": 0.6823529601097107,
+          "c3": 1
+        }
+      }
+    ],
+    "strokeWeight": 6,
+    "strokeAlign": "INSIDE"
+  },
+  "homeTitle": {
+    "localGuid": "2001:194",
+    "name": "Дом",
+    "type": "TEXT",
+    "parentLocalGuid": "2001:3",
+    "boundsInHomeBackgroundXYWH": [
+      515,
+      139,
+      53,
+      29
+    ],
+    "centerInHomeBackground": [
+      541.5,
+      153.5
+    ],
+    "normalizedByHomeWidthXYWH": [
+      0.47685185185185186,
+      0.1287037037037037,
+      0.049074074074074076,
+      0.026851851851851852
+    ],
+    "sourceTransform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 599,
+      "m10": 0,
+      "m11": 1,
+      "m12": 321
+    },
+    "visible": true,
+    "opacity": 1,
+    "fillPaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 0.32156863808631897,
+          "g": 0.3176470696926117,
+          "b": 0.3176470696926117,
+          "a": 1
+        },
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0.32156863808631897,
+          "c1": 0.3176470696926117,
+          "c2": 0.3176470696926117,
+          "c3": 1
+        }
+      }
+    ],
+    "strokeWeight": 1,
+    "strokeAlign": "OUTSIDE",
+    "fontName": {
+      "family": "Inter",
+      "style": "Bold",
+      "postscript": "Inter-Bold"
+    },
+    "fontSize": 24,
+    "lineHeight": {
+      "value": 100,
+      "units": "PERCENT"
+    },
+    "textAlignHorizontal": "CENTER",
+    "textAlignVertical": "CENTER",
+    "characters": "Дом"
+  },
+  "join": {
+    "burrowBottomInHome": 250,
+    "capsuleTopInHome": 251,
+    "nominalLineCenterY": 250.5,
+    "lineStrokeWidth": 1,
+    "derivedRelation": "The one-unit stroke occupies approximately y250..251 between the burrow bottom and capsule top; there is no intentionally empty one-unit gap.",
+    "nominalCentersInHome": {
+      "burrow": 541,
+      "capsule": 541,
+      "line": 541,
+      "homeTitle": 541.5
+    },
+    "titleBottomInHome": 168,
+    "burrowTopInHome": 185,
+    "titleToBurrowGap": 17
+  },
+  "headerControls": [
+    {
+      "role": "mouse-id",
+      "icon": {
+        "localGuid": "2001:32",
+        "name": "Group 38332",
+        "type": "FRAME",
+        "parentLocalGuid": "2001:3",
+        "boundsInHomeBackgroundXYWH": [
+          109,
+          146,
+          68.35951232910156,
+          61.03671646118164
+        ],
+        "centerInHomeBackground": [
+          143.17975616455078,
+          176.51835823059082
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.10092592592592593,
+          0.13518518518518519,
+          0.06329584474916812,
+          0.05651547820479782
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 193,
+          "m10": 0,
+          "m11": 1,
+          "m12": 328
+        },
+        "visible": true,
+        "opacity": 1,
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:190",
+        "name": "id: 2",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:3",
+        "boundsInHomeBackgroundXYWH": [
+          118,
+          217,
+          49,
+          29
+        ],
+        "centerInHomeBackground": [
+          142.5,
+          231.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.10925925925925926,
+          0.20092592592592592,
+          0.04537037037037037,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 202,
+          "m10": 0,
+          "m11": 1,
+          "m12": 399
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Regular",
+          "postscript": ""
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "id: 2"
+      },
+      "contentScope": "dynamic avatar/ID"
+    },
+    {
+      "role": "flash",
+      "icon": {
+        "localGuid": "2001:232",
+        "name": "usb-flash-disk-core-regular",
+        "type": "FRAME",
+        "parentLocalGuid": "2001:229",
+        "boundsInHomeBackgroundXYWH": [
+          303,
+          139,
+          78,
+          78
+        ],
+        "centerInHomeBackground": [
+          342.0,
+          178.0
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.28055555555555556,
+          0.1287037037037037,
+          0.07222222222222222,
+          0.07222222222222222
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 139,
+          "m10": 0,
+          "m11": 1,
+          "m12": 0
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": false,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:192",
+        "name": "Флэш",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:3",
+        "boundsInHomeBackgroundXYWH": [
+          308,
+          217,
+          66,
+          29
+        ],
+        "centerInHomeBackground": [
+          341.0,
+          231.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.2851851851851852,
+          0.20092592592592592,
+          0.06111111111111111,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 392,
+          "m10": 0,
+          "m11": 1,
+          "m12": 399
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Regular",
+          "postscript": ""
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "Флэш"
+      },
+      "contentScope": "original existing asset/label"
+    },
+    {
+      "role": "home",
+      "icon": {
+        "localGuid": "2001:31",
+        "name": "Union",
+        "type": "VECTOR",
+        "parentLocalGuid": "2001:3",
+        "boundsInHomeBackgroundXYWH": [
+          496,
+          185,
+          90,
+          65
+        ],
+        "centerInHomeBackground": [
+          541.0,
+          217.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.45925925925925926,
+          0.1712962962962963,
+          0.08333333333333333,
+          0.06018518518518518
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 580,
+          "m10": 0,
+          "m11": 1,
+          "m12": 367
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "GRADIENT_LINEAR",
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "stops": [
+              {
+                "color": {
+                  "r": 0.0954270139336586,
+                  "g": 0.09527916461229324,
+                  "b": 0.09527916461229324,
+                  "a": 1
+                },
+                "position": 0
+              },
+              {
+                "color": {
+                  "r": 0.686274528503418,
+                  "g": 0.6431372761726379,
+                  "b": 0.6823529601097107,
+                  "a": 1
+                },
+                "position": 1
+              }
+            ],
+            "transform": {
+              "m00": 6.123234262925839e-17,
+              "m01": 1,
+              "m02": 0,
+              "m10": -1,
+              "m11": 6.123234262925839e-17,
+              "m12": 1
+            },
+            "stopsVar": [
+              {
+                "color": {
+                  "r": 0.0954270139336586,
+                  "g": 0.09527916461229324,
+                  "b": 0.09527916461229324,
+                  "a": 1
+                },
+                "colorVar": {
+                  "value": {
+                    "colorValue": {
+                      "r": 0.0954270139336586,
+                      "g": 0.09527916461229324,
+                      "b": 0.09527916461229324,
+                      "a": 1
+                    }
+                  },
+                  "dataType": "COLOR",
+                  "resolvedDataType": "COLOR"
+                },
+                "position": 0,
+                "authoredColor": {
+                  "space": "DEFAULT",
+                  "c0": 0.0954270139336586,
+                  "c1": 0.09527916461229324,
+                  "c2": 0.09527916461229324,
+                  "c3": 1
+                }
+              },
+              {
+                "color": {
+                  "r": 0.686274528503418,
+                  "g": 0.6431372761726379,
+                  "b": 0.6823529601097107,
+                  "a": 1
+                },
+                "colorVar": {
+                  "value": {
+                    "colorValue": {
+                      "r": 0.686274528503418,
+                      "g": 0.6431372761726379,
+                      "b": 0.6823529601097107,
+                      "a": 1
+                    }
+                  },
+                  "dataType": "COLOR",
+                  "resolvedDataType": "COLOR"
+                },
+                "position": 1,
+                "authoredColor": {
+                  "space": "DEFAULT",
+                  "c0": 0.686274528503418,
+                  "c1": 0.6431372761726379,
+                  "c2": 0.6823529601097107,
+                  "c3": 1
+                }
+              }
+            ],
+            "interpolationColorSpace": "DEFAULT",
+            "interpolationHueMethod": "INCREASING",
+            "authoredStops": [
+              {
+                "authoredColor": {
+                  "space": "DEFAULT",
+                  "c0": 0.0954270139336586,
+                  "c1": 0.09527916461229324,
+                  "c2": 0.09527916461229324,
+                  "c3": 1
+                },
+                "position": 0
+              },
+              {
+                "authoredColor": {
+                  "space": "DEFAULT",
+                  "c0": 0.686274528503418,
+                  "c1": 0.6431372761726379,
+                  "c2": 0.6823529601097107,
+                  "c3": 1
+                },
+                "position": 1
+              }
+            ]
+          }
+        ],
+        "strokePaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 6,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:194",
+        "name": "Дом",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:3",
+        "boundsInHomeBackgroundXYWH": [
+          515,
+          139,
+          53,
+          29
+        ],
+        "centerInHomeBackground": [
+          541.5,
+          153.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.47685185185185186,
+          0.1287037037037037,
+          0.049074074074074076,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 599,
+          "m10": 0,
+          "m11": 1,
+          "m12": 321
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.32156863808631897,
+              "g": 0.3176470696926117,
+              "b": 0.3176470696926117,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.32156863808631897,
+              "c1": 0.3176470696926117,
+              "c2": 0.3176470696926117,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Bold",
+          "postscript": "Inter-Bold"
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "Дом"
+      },
+      "contentScope": "original existing asset/label"
+    },
+    {
+      "role": "remote",
+      "icon": {
+        "localGuid": "2001:236",
+        "name": "cast-core-regular",
+        "type": "FRAME",
+        "parentLocalGuid": "2001:229",
+        "boundsInHomeBackgroundXYWH": [
+          700,
+          139,
+          78,
+          78
+        ],
+        "centerInHomeBackground": [
+          739.0,
+          178.0
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.6481481481481481,
+          0.1287037037037037,
+          0.07222222222222222,
+          0.07222222222222222
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 536,
+          "m10": 0,
+          "m11": 1,
+          "m12": 0
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": false,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:191",
+        "name": "Пульт",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:3",
+        "boundsInHomeBackgroundXYWH": [
+          705,
+          217,
+          69,
+          29
+        ],
+        "centerInHomeBackground": [
+          739.5,
+          231.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.6527777777777778,
+          0.20092592592592592,
+          0.06388888888888888,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 789,
+          "m10": 0,
+          "m11": 1,
+          "m12": 399
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Regular",
+          "postscript": ""
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "Пульт"
+      },
+      "contentScope": "original existing asset/label"
+    },
+    {
+      "role": "theme",
+      "icon": {
+        "localGuid": "2001:234",
+        "name": "progress-50-core-regular",
+        "type": "FRAME",
+        "parentLocalGuid": "2001:229",
+        "boundsInHomeBackgroundXYWH": [
+          900,
+          139,
+          78,
+          78
+        ],
+        "centerInHomeBackground": [
+          939.0,
+          178.0
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.8333333333333334,
+          0.1287037037037037,
+          0.07222222222222222,
+          0.07222222222222222
+        ],
+        "sourceTransform": {
+          "m00": -1,
+          "m01": 0,
+          "m02": 814,
+          "m10": 0,
+          "m11": 1,
+          "m12": 0
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": false,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:193",
+        "name": "Свет",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:3",
+        "boundsInHomeBackgroundXYWH": [
+          910,
+          217,
+          58,
+          29
+        ],
+        "centerInHomeBackground": [
+          939.0,
+          231.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.8425925925925926,
+          0.20092592592592592,
+          0.053703703703703705,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 994,
+          "m10": 0,
+          "m11": 1,
+          "m12": 399
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Regular",
+          "postscript": ""
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "Свет"
+      },
+      "contentScope": "original existing asset/label"
+    }
+  ],
+  "roomSlots": [
+    {
+      "number": 1,
+      "selected": false,
+      "background": {
+        "localGuid": "2001:173",
+        "name": "Rectangle 15288",
+        "type": "ROUNDED_RECTANGLE",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          103,
+          271,
+          80,
+          80
+        ],
+        "centerInHomeBackground": [
+          143.0,
+          311.0
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.09537037037037037,
+          0.25092592592592594,
+          0.07407407407407407,
+          0.07407407407407407
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 187,
+          "m10": 0,
+          "m11": 1,
+          "m12": 453
+        },
+        "visible": true,
+        "opacity": 1,
+        "cornerRadius": 30,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 0.20000000298023224,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0.20000000298023224
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:179",
+        "name": "1",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          136,
+          297,
+          12,
+          29
+        ],
+        "centerInHomeBackground": [
+          142.0,
+          311.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.1259259259259259,
+          0.275,
+          0.011111111111111112,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 220,
+          "m10": 0,
+          "m11": 1,
+          "m12": 479
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Bold",
+          "postscript": "Inter-Bold"
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "1"
+      }
+    },
+    {
+      "number": 2,
+      "selected": false,
+      "background": {
+        "localGuid": "2001:175",
+        "name": "Rectangle 15290",
+        "type": "ROUNDED_RECTANGLE",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          301,
+          271,
+          80,
+          80
+        ],
+        "centerInHomeBackground": [
+          341.0,
+          311.0
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.27870370370370373,
+          0.25092592592592594,
+          0.07407407407407407,
+          0.07407407407407407
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 385,
+          "m10": 0,
+          "m11": 1,
+          "m12": 453
+        },
+        "visible": true,
+        "opacity": 1,
+        "cornerRadius": 30,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 0.20000000298023224,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0.20000000298023224
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:181",
+        "name": "2",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          333,
+          297,
+          16,
+          29
+        ],
+        "centerInHomeBackground": [
+          341.0,
+          311.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.30833333333333335,
+          0.275,
+          0.014814814814814815,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 417,
+          "m10": 0,
+          "m11": 1,
+          "m12": 479
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Bold",
+          "postscript": "Inter-Bold"
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "2"
+      }
+    },
+    {
+      "number": 3,
+      "selected": true,
+      "background": {
+        "localGuid": "2001:174",
+        "name": "Rectangle 15291",
+        "type": "ROUNDED_RECTANGLE",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          451,
+          271,
+          180,
+          80
+        ],
+        "centerInHomeBackground": [
+          541.0,
+          311.0
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.41759259259259257,
+          0.25092592592592594,
+          0.16666666666666666,
+          0.07407407407407407
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 535,
+          "m10": 0,
+          "m11": 1,
+          "m12": 453
+        },
+        "visible": true,
+        "opacity": 1,
+        "cornerRadius": 30,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 0.5,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0.5
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:182",
+        "name": "Комната 3",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          478,
+          297,
+          125,
+          29
+        ],
+        "centerInHomeBackground": [
+          540.5,
+          311.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.4425925925925926,
+          0.275,
+          0.11574074074074074,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 562,
+          "m10": 0,
+          "m11": 1,
+          "m12": 479
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.32156863808631897,
+              "g": 0.3176470696926117,
+              "b": 0.3176470696926117,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.32156863808631897,
+              "c1": 0.3176470696926117,
+              "c2": 0.3176470696926117,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Bold",
+          "postscript": "Inter-Bold"
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "Комната 3"
+      }
+    },
+    {
+      "number": 4,
+      "selected": false,
+      "background": {
+        "localGuid": "2001:177",
+        "name": "Rectangle 15315",
+        "type": "ROUNDED_RECTANGLE",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          700,
+          271,
+          80,
+          80
+        ],
+        "centerInHomeBackground": [
+          740.0,
+          311.0
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.6481481481481481,
+          0.25092592592592594,
+          0.07407407407407407,
+          0.07407407407407407
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 784,
+          "m10": 0,
+          "m11": 1,
+          "m12": 453
+        },
+        "visible": true,
+        "opacity": 1,
+        "cornerRadius": 30,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 0.20000000298023224,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0.20000000298023224
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:183",
+        "name": "4",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          731,
+          297,
+          17,
+          29
+        ],
+        "centerInHomeBackground": [
+          739.5,
+          311.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.6768518518518518,
+          0.275,
+          0.01574074074074074,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 815,
+          "m10": 0,
+          "m11": 1,
+          "m12": 479
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Bold",
+          "postscript": "Inter-Bold"
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "4"
+      }
+    },
+    {
+      "number": 5,
+      "selected": false,
+      "background": {
+        "localGuid": "2001:178",
+        "name": "Rectangle 15293",
+        "type": "ROUNDED_RECTANGLE",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          896,
+          271,
+          80,
+          80
+        ],
+        "centerInHomeBackground": [
+          936.0,
+          311.0
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.8296296296296296,
+          0.25092592592592594,
+          0.07407407407407407,
+          0.07407407407407407
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 980,
+          "m10": 0,
+          "m11": 1,
+          "m12": 453
+        },
+        "visible": true,
+        "opacity": 1,
+        "cornerRadius": 30,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 0.20000000298023224,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 0.20000000298023224
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "INSIDE"
+      },
+      "label": {
+        "localGuid": "2001:184",
+        "name": "5",
+        "type": "TEXT",
+        "parentLocalGuid": "2001:2",
+        "boundsInHomeBackgroundXYWH": [
+          930,
+          297,
+          16,
+          29
+        ],
+        "centerInHomeBackground": [
+          938.0,
+          311.5
+        ],
+        "normalizedByHomeWidthXYWH": [
+          0.8611111111111112,
+          0.275,
+          0.014814814814814815,
+          0.026851851851851852
+        ],
+        "sourceTransform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 1014,
+          "m10": 0,
+          "m11": 1,
+          "m12": 479
+        },
+        "visible": true,
+        "opacity": 1,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.686274528503418,
+              "g": 0.6431372761726379,
+              "b": 0.6823529601097107,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.686274528503418,
+              "c1": 0.6431372761726379,
+              "c2": 0.6823529601097107,
+              "c3": 1
+            }
+          }
+        ],
+        "strokeWeight": 1,
+        "strokeAlign": "OUTSIDE",
+        "fontName": {
+          "family": "Inter",
+          "style": "Bold",
+          "postscript": "Inter-Bold"
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "value": 100,
+          "units": "PERCENT"
+        },
+        "textAlignHorizontal": "CENTER",
+        "textAlignVertical": "CENTER",
+        "characters": "5"
+      }
+    }
+  ],
+  "homeBackdrop": {
+    "localGuid": "2001:4",
+    "name": "image 608",
+    "type": "ROUNDED_RECTANGLE",
+    "parentLocalGuid": "2001:3",
+    "boundsInHomeBackgroundXYWH": [
+      0,
+      0,
+      1080,
+      2354
+    ],
+    "centerInHomeBackground": [
+      540.0,
+      1177.0
+    ],
+    "normalizedByHomeWidthXYWH": [
+      0.0,
+      0.0,
+      1.0,
+      2.1796296296296296
+    ],
+    "sourceTransform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 84,
+      "m10": 0,
+      "m11": 1,
+      "m12": 182
+    },
+    "visible": true,
+    "opacity": 1,
+    "fillPaints": [
+      {
+        "type": "GRADIENT_LINEAR",
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "stops": [
+          {
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "position": 0
+          },
+          {
+            "color": {
+              "r": 0.9158176183700562,
+              "g": 0.8483105301856995,
+              "b": 0.880456805229187,
+              "a": 1
+            },
+            "position": 0.3029109239578247
+          },
+          {
+            "color": {
+              "r": 0.7481521964073181,
+              "g": 0.7873668670654297,
+              "b": 0.8501103520393372,
+              "a": 1
+            },
+            "position": 0.6827222108840942
+          }
+        ],
+        "transform": {
+          "m00": 6.123234262925839e-17,
+          "m01": 1,
+          "m02": 0,
+          "m10": -1,
+          "m11": 6.123234262925839e-17,
+          "m12": 1
+        },
+        "stopsVar": [
+          {
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 0,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 1
+            }
+          },
+          {
+            "color": {
+              "r": 0.9158176183700562,
+              "g": 0.8483105301856995,
+              "b": 0.880456805229187,
+              "a": 1
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 0.9158176183700562,
+                  "g": 0.8483105301856995,
+                  "b": 0.880456805229187,
+                  "a": 1
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 0.3029109239578247,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.9158176183700562,
+              "c1": 0.8483105301856995,
+              "c2": 0.880456805229187,
+              "c3": 1
+            }
+          },
+          {
+            "color": {
+              "r": 0.7481521964073181,
+              "g": 0.7873668670654297,
+              "b": 0.8501103520393372,
+              "a": 1
+            },
+            "colorVar": {
+              "value": {
+                "colorValue": {
+                  "r": 0.7481521964073181,
+                  "g": 0.7873668670654297,
+                  "b": 0.8501103520393372,
+                  "a": 1
+                }
+              },
+              "dataType": "COLOR",
+              "resolvedDataType": "COLOR"
+            },
+            "position": 0.6827222108840942,
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.7481521964073181,
+              "c1": 0.7873668670654297,
+              "c2": 0.8501103520393372,
+              "c3": 1
+            }
+          }
+        ],
+        "interpolationColorSpace": "DEFAULT",
+        "interpolationHueMethod": "DECREASING",
+        "authoredStops": [
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 1,
+              "c1": 1,
+              "c2": 1,
+              "c3": 1
+            },
+            "position": 0
+          },
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.9158176183700562,
+              "c1": 0.8483105301856995,
+              "c2": 0.880456805229187,
+              "c3": 1
+            },
+            "position": 0.3029109239578247
+          },
+          {
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.7481521964073181,
+              "c1": 0.7873668670654297,
+              "c2": 0.8501103520393372,
+              "c3": 1
+            },
+            "position": 0.6827222108840942
+          }
+        ]
+      }
+    ],
+    "strokeWeight": 1,
+    "strokeAlign": "INSIDE"
+  },
+  "allRenderedChangesVersusPreviousLocalFile": [
+    {
+      "localGuid": "2001:31",
+      "name": "Union",
+      "changedFields": [
+        "transform"
+      ],
+      "oldHomeBoundsXYWH": [
+        495,
+        175,
+        90,
+        65
+      ],
+      "newHomeBoundsXYWH": [
+        496,
+        185,
+        90,
+        65
+      ]
+    },
+    {
+      "localGuid": "2001:173",
+      "name": "Rectangle 15288",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        103,
+        299,
+        80,
+        80
+      ],
+      "newHomeBoundsXYWH": [
+        103,
+        271,
+        80,
+        80
+      ]
+    },
+    {
+      "localGuid": "2001:174",
+      "name": "Rectangle 15291",
+      "changedFields": [
+        "transform",
+        "editInfo",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        451,
+        299,
+        180,
+        80
+      ],
+      "newHomeBoundsXYWH": [
+        451,
+        271,
+        180,
+        80
+      ]
+    },
+    {
+      "localGuid": "2001:175",
+      "name": "Rectangle 15290",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        301,
+        299,
+        80,
+        80
+      ],
+      "newHomeBoundsXYWH": [
+        301,
+        271,
+        80,
+        80
+      ]
+    },
+    {
+      "localGuid": "2001:177",
+      "name": "Rectangle 15315",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        700,
+        298,
+        80,
+        80
+      ],
+      "newHomeBoundsXYWH": [
+        700,
+        271,
+        80,
+        80
+      ]
+    },
+    {
+      "localGuid": "2001:178",
+      "name": "Rectangle 15293",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        896,
+        299,
+        80,
+        80
+      ],
+      "newHomeBoundsXYWH": [
+        896,
+        271,
+        80,
+        80
+      ]
+    },
+    {
+      "localGuid": "2001:179",
+      "name": "1",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        136,
+        324,
+        12,
+        29
+      ],
+      "newHomeBoundsXYWH": [
+        136,
+        297,
+        12,
+        29
+      ]
+    },
+    {
+      "localGuid": "2001:181",
+      "name": "2",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        333,
+        324,
+        16,
+        29
+      ],
+      "newHomeBoundsXYWH": [
+        333,
+        297,
+        16,
+        29
+      ]
+    },
+    {
+      "localGuid": "2001:182",
+      "name": "Комната 3",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        478,
+        324,
+        125,
+        29
+      ],
+      "newHomeBoundsXYWH": [
+        478,
+        297,
+        125,
+        29
+      ]
+    },
+    {
+      "localGuid": "2001:183",
+      "name": "4",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        731,
+        324,
+        17,
+        29
+      ],
+      "newHomeBoundsXYWH": [
+        731,
+        297,
+        17,
+        29
+      ]
+    },
+    {
+      "localGuid": "2001:184",
+      "name": "5",
+      "changedFields": [
+        "transform",
+        "parentIndex"
+      ],
+      "oldHomeBoundsXYWH": [
+        930,
+        324,
+        16,
+        29
+      ],
+      "newHomeBoundsXYWH": [
+        930,
+        297,
+        16,
+        29
+      ]
+    },
+    {
+      "localGuid": "2001:194",
+      "name": "Дом",
+      "changedFields": [
+        "transform"
+      ],
+      "oldHomeBoundsXYWH": [
+        514,
+        139,
+        53,
+        29
+      ],
+      "newHomeBoundsXYWH": [
+        515,
+        139,
+        53,
+        29
+      ]
+    },
+    {
+      "localGuid": "2004:2",
+      "name": "Line 1",
+      "added": true,
+      "newHomeBoundsXYWH": [
+        53.5,
+        250.49991476278592,
+        975.0,
+        8.523721407982521e-05
+      ]
+    },
+    {
+      "localGuid": "2006:4",
+      "name": "Rectangle 15316",
+      "added": true,
+      "newHomeBoundsXYWH": [
+        53,
+        251,
+        976,
+        120
+      ]
+    }
+  ],
+  "metadataOnlyChangedLocalGuids": [
+    "0:1",
+    "2001:2",
+    "2001:3",
+    "2001:229"
+  ],
+  "additionalExistingVisibleLayer": {
+    "node": {
+      "localGuid": "2001:176",
+      "name": "Rectangle 15292",
+      "type": "ROUNDED_RECTANGLE",
+      "parentLocalGuid": "2001:3",
+      "boundsInHomeBackgroundXYWH": [
+        701,
+        299,
+        80,
+        80
+      ],
+      "centerInHomeBackground": [
+        741.0,
+        339.0
+      ],
+      "normalizedByHomeWidthXYWH": [
+        0.649074074074074,
+        0.27685185185185185,
+        0.07407407407407407,
+        0.07407407407407407
+      ],
+      "sourceTransform": {
+        "m00": 1,
+        "m01": 0,
+        "m02": 785,
+        "m10": 0,
+        "m11": 1,
+        "m12": 481
+      },
+      "visible": true,
+      "opacity": 1,
+      "cornerRadius": 30,
+      "fillPaints": [
+        {
+          "type": "SOLID",
+          "color": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "opacity": 0.20000000298023224,
+          "visible": true,
+          "blendMode": "NORMAL",
+          "authoredColor": {
+            "space": "DEFAULT",
+            "c0": 1,
+            "c1": 1,
+            "c2": 1,
+            "c3": 0.20000000298023224
+          }
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeAlign": "INSIDE"
+    },
+    "unchangedFromOld": true,
+    "note": "The source retains a second80×80 white20% rectangle behind room4 at(701,299), below its new primary tile(700,271). It was not silently removed or classified as an intended new control."
+  },
+  "assetReuseProof": {
+    "path": "/tmp/android61-analysis/new-header/design/asset-reuse-proof.json",
+    "bytes": 10726,
+    "sha256": "0ff4982a25776237f16093844d1efccb2826d6d980846d537ddae3bc35835b82"
+  },
+  "limits": [
+    "No live Figma URL or live MCP node IDs were inferred from the screenshot.",
+    "No product or remote Figma design was edited; the old figma-assets.json remains untouched.",
+    "The GLASS fields are exact encoded source properties. Their native Android rendering equivalence has not been established.",
+    "The file supplies this light design; a new authored dark header variant is not present in these changes.",
+    "The exact local export thumbnail was viewed. No new high-resolution Figma render was obtained from a live file.",
+    "Reference Kiwi decoding consumed every schema/data byte and passed semantic encode/decode round-trip. Re-encoded wire bytes differ from the original, so byte-identical serialization is not claimed."
+  ]
+}

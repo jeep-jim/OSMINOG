@@ -4,7 +4,7 @@
 
 ## Android61 в работе
 
-База60; `mouse/android61-figma-home`,6.0.61/code661, fixture662. Не опубликован. Source7 build/search/Flash/glass/Home PASS; boundaries/TV FAIL. Source8: IME observer, TV ready state, owner theme capture. Новая шапка: Mouse2.fig недоступен, нужен исходник. YahooJP — ручной поиск.
+База60; `mouse/android61-figma-home`,6.0.61/code661, fixture662. Не опубликован. Source8 build PASS, glass FAIL (переходный кадр). Source9: актуальный Mouse2(1).fig, шапка/градиент, ожидание кадра; IME/TV ещё требуют native. YahooJP — ручной поиск.
 
 Оригинальные иконки извлечены из доступного Figma: Дом с подписью сверху; Пульт/Свет снизу; «Комната N» только у выбранной комнаты; стрелки влево/вправо; 12 окон, остальные через нижнюю стрелку компактными строками. Flash: устранить перекрытие формы и текст по букве. Страница: статус/cutout, последний элемент над blur/поиском; прозрачные края с настоящим progressive blur. Профили, комнаты, окна, consent/Flash и клавиатурное восстановление сохранять. Приёмка — реальные Android bounds/taps/scroll/IME, обе темы, поворот, узкая ширина и увеличенный текст; CI не равно физическому телефону.
 

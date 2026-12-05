@@ -1,0 +1,102 @@
+{
+  "schema": "mouse61-source9-glass-capture-independent-peer/v1",
+  "reviewedAt": "2026-12-05T09:37:08.643995+00:00",
+  "verdict": "PASS_STATIC",
+  "baseline": {
+    "path": "/tmp/android61-analysis/source8-glass-transition/HomeGlassNativeTest.before.kt",
+    "size": 94120,
+    "sha256": "4c79a15e549138ea6fb35855e294d1f05705188ea7871358baaa2dc19ba91809"
+  },
+  "candidate": {
+    "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+    "size": 95852,
+    "sha256": "4811b1bdbf8dd64d0304fe365da77c29379b9376e6a59b10f3d6fda5e6f36988"
+  },
+  "exactDiff": {
+    "path": "/tmp/android61-analysis/source8-glass-transition/source9-glass-capture.patch",
+    "size": 7295,
+    "sha256": "64984a848422d71d1470304128f330bfe1108829cb0a11fbf460c4f9e6327598"
+  },
+  "actualSource8PixelReport": {
+    "path": "/tmp/android61-analysis/source8-glass-visual-raw-independent-review.json",
+    "size": 19381,
+    "sha256": "dd6c1fc94c138dabb57b52c4c0264cf25f8ffcbe2a465796360632544a90fef1"
+  },
+  "protectedSpans": {
+    "entirePrefixBeforeCaptureDataClass": {
+      "bytes": 46365,
+      "sha256": "d017fc05277f1eba56b13eb7f90449f80aec649968e87dfbf326d9026360d626",
+      "byteIdentical": true
+    },
+    "systemGlyphDefinitionsAndMeasurement": {
+      "byteIdentical": true
+    },
+    "controlledFinalAssertionsAndWholeRemainingFile": {
+      "bytes": 37758,
+      "sha256": "0e93c1b25b2ec4dc3d41bf226406dbfe9517bc5e4f3b645cd457c7db3a6c647a",
+      "byteIdentical": true
+    }
+  },
+  "checks": {
+    "completeActualDiffMatchesSavedPatch": true,
+    "sixExplicitAllowedPhases": [
+      "https-light-icon-render",
+      "https-dark-icon-render",
+      "http-contrast-light-dark",
+      "http-contrast-light-light",
+      "http-contrast-dark-dark",
+      "http-contrast-dark-light"
+    ],
+    "httpsExactKnownUrlAndSecureState": true,
+    "httpExactInstanceLoopbackPortAndIntendedTone": true,
+    "sameThemeProfileUrlAndPhaseThroughoutCapture": true,
+    "focusPrivateFlagSecureAndReadyGuardsBeforeAfterScreenshot": true,
+    "same30000MillisecondAcceptanceBudget": true,
+    "lateSuccessRejectedAfterBlockingWork": true,
+    "strictlyFreshSampleEpochs": true,
+    "sameSampleBeforeAfterScreenshot": true,
+    "twoConsecutiveAlignedCapturedPalettes": true,
+    "controlledToneMandatory": true,
+    "xmlAndPngFromSameAcceptedIteration": true,
+    "finalColorDistance16Preserved": true,
+    "finalGlyphInkAtLeast16Preserved": true,
+    "finalBackgroundMajorityPreserved": true,
+    "transparentSystemBarAssertionsPreserved": true,
+    "finalAssertionsNeverRetried": true,
+    "boundedAttemptLedger64": true
+  },
+  "apiReview": {
+    "newPlatformApis": false,
+    "existingUiDeviceDumpAndScreenshotCallsReused": true,
+    "nullableFixtureHierarchyAndToneBranchesReviewed": true,
+    "PairCovarianceAndNullableBooleanJsonOverloadReviewed": true,
+    "androidCompilePerformed": false
+  },
+  "schemaParity": {
+    "sourceReader": {
+      "path": "/tmp/android61-source/tools/mouse661-android-native.py",
+      "size": 77072,
+      "sha256": "e7c7452867f765f8120724c6f8588808604d0417739a12235d6e76ef1cc235a0"
+    },
+    "releaseReader": {
+      "path": "/tmp/android61-release-plan/tools/mouse661-android-glass.py",
+      "size": 44596,
+      "sha256": "3abf76c983d8b0a5c08e72f4e0c80970557da230dd7d6b9fa620c9f62ff9f00f"
+    },
+    "existingControlledAndHttpsRowsDoNotRejectAdditiveAttemptFields": true,
+    "systemBarsBackdropGlyphAndSuccessSchemasUnchanged": true,
+    "finalOriginalPixelAndHierarchyReadersRemainMandatory": true
+  },
+  "limits": [
+    "Static source review only. No unit suite, Android compile, native run, or original acceptance reader was executed.",
+    "Thirty seconds bounds acceptance; an in-flight platform observation can finish later but cannot produce a passing return after the deadline.",
+    "The successful final screenshot replaces intermediate screenshot files, while bounded attempt facts retain observed palette/sample alignment. Final pixel/glyph assertions still fail immediately and are not used as retry conditions.",
+    "The recorded Source8 failure remains a failure. A new native run must confirm this Source9 test-only correction.",
+    "New Mouse2 header work is separate and is not covered by this peer."
+  ],
+  "productEdited": false,
+  "readerEdited": false,
+  "sourceAccepted": false,
+  "nativeAccepted": false,
+  "publicationAccepted": false
+}

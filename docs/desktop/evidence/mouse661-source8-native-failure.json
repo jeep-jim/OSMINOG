@@ -1,0 +1,481 @@
+{
+  "schema": "mouse61-source8-native-failure-triage/v1",
+  "source": "54bf531a4602e2301743beac10d7d7f63e6fe75f",
+  "tree": "160970ffde961b3863a84a8c4e498d3e8e836ee2",
+  "localEquivalentCommit": "c8464969eedaf44b2b50081c048081e3eddff646",
+  "run": 47502898053,
+  "attempt": 1,
+  "wholeRunStatus": "completed",
+  "wholeRunConclusion": "failure",
+  "runUpdatedAt": "2026-12-05T09:21:53Z",
+  "jobs": [
+    {
+      "id": 145620678361,
+      "name": "Android Mouse source, filters, vault and APK",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T09:11:01Z",
+      "completedAt": "2026-12-05T09:17:36Z",
+      "failedSteps": []
+    },
+    {
+      "id": 145622509350,
+      "name": "Actual Android TV controller and retained Home",
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-05T09:17:39Z",
+      "completedAt": "2026-12-05T09:21:53Z",
+      "failedSteps": [
+        {
+          "number": 8,
+          "name": "Run reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d"
+        }
+      ]
+    }
+  ],
+  "exactTerminalApi": {
+    "run": {
+      "path": "/tmp/android61-ci/source8-terminal-run.json",
+      "size": 11849,
+      "sha256": "bd14c0521c5eadb0d3d153ebed20a0c7786cfe0b59abed897df8315f4063ec27"
+    },
+    "jobs": {
+      "path": "/tmp/android61-ci/source8-terminal-jobs.json",
+      "size": 10378,
+      "sha256": "c01bc96a95b76937ea42eeaaf0ef22f0439b2665986923fc134ecfb5f2c0087d"
+    },
+    "artifacts": {
+      "path": "/tmp/android61-ci/source8-terminal-artifacts.json",
+      "size": 3570,
+      "sha256": "7e1fb4f483b86ddea453b81ba61fadfd67d5d5bb8df5ae30e054a193abddc6aa"
+    }
+  },
+  "apiPaginationComplete": true,
+  "nativeJobLog": {
+    "path": "/tmp/android61-ci/source8-native.log",
+    "size": 53323,
+    "sha256": "d11ebdbf49cfe5a7d1d1e4716919df5ba3187e5be27b8c410bafebf7976caf5c"
+  },
+  "nativeArchive": {
+    "id": 15925957372,
+    "name": "mouse-home61-native-1",
+    "size": 7189092,
+    "sha256": "432d739a71a1d2a36a84bb0fea0419b3f0bbc32fe8113e2b3ed747d54823eabe",
+    "createdAt": "2026-12-05T09:21:51Z",
+    "updatedAt": "2026-12-05T09:21:51Z",
+    "expired": false,
+    "path": "/tmp/android61-ci/source8-native.zip",
+    "extraction": "/tmp/android61-ci/source8-native",
+    "completeMemberCount": 91,
+    "fullArchiveDigestVerified": true,
+    "completeArchiveCrcAndSafeExtractionVerified": true,
+    "map": {
+      "path": "/tmp/android61-ci/source8-native.review.json",
+      "size": 15021,
+      "sha256": "053d0ea5d33e7467a7e00dc3bf28dece182b07f2c45d4152263aa97b52ef9ef0"
+    },
+    "unchangedCollector": {
+      "path": "/tmp/android61-ci/read_archive.py",
+      "size": 2795,
+      "sha256": "0051992f8d97a2bb48e63ca02cc5dee85605f604fd2f2a96be5efa9acc66ded1"
+    }
+  },
+  "rawEvidence": {
+    "receipt.json": {
+      "path": "/tmp/android61-ci/source8-native/receipt.json",
+      "size": 391,
+      "sha256": "f6a1d6e02ee65df095a2ce932832c0d82b7ad226a8dcf435e57fdfa03eeb6b74"
+    },
+    "glass-instrumentation.txt": {
+      "path": "/tmp/android61-ci/source8-native/glass-instrumentation.txt",
+      "size": 2631,
+      "sha256": "4572eab85ba20f4b1c9eeeb2b8a9c7185e39cd81c6aa6a698a4690eba296b183"
+    },
+    "glass-failure.txt": {
+      "path": "/tmp/android61-ci/source8-native/glass-failure.txt",
+      "size": 2648,
+      "sha256": "403368fd5e5168ceb530b973c566919c3c7680b3691dd4945a8b118829e6ef14"
+    },
+    "welcome-instrumentation.txt": {
+      "path": "/tmp/android61-ci/source8-native/welcome-instrumentation.txt",
+      "size": 2086,
+      "sha256": "9c16552e952f296d61f75c65bd6a23c59f65f4e66385ccaafd8f51d8b919c727"
+    },
+    "avatar-instrumentation.txt": {
+      "path": "/tmp/android61-ci/source8-native/avatar-instrumentation.txt",
+      "size": 1480,
+      "sha256": "6ca51efb83b8c5503bf5abeef48bfa7dcb531f90f2643a0032e44acb3fb155fe"
+    },
+    "screens/home54-evidence/home61-glass-failed.json": {
+      "path": "/tmp/android61-ci/source8-native/screens/home54-evidence/home61-glass-failed.json",
+      "size": 58713,
+      "sha256": "00b083c9331106f063152d283a3136985143ec68ca29187bd6239b6abe260472"
+    },
+    "screens/home54-evidence/home61-contrast-light-light.png": {
+      "path": "/tmp/android61-ci/source8-native/screens/home54-evidence/home61-contrast-light-light.png",
+      "size": 52381,
+      "sha256": "63021aac65608b267f94f85f5ab8db6fdbf82cdc30d95fedcb2c0ed519075dbc"
+    },
+    "screens/home54-evidence/home61-contrast-light-light.xml": {
+      "path": "/tmp/android61-ci/source8-native/screens/home54-evidence/home61-contrast-light-light.xml",
+      "size": 29127,
+      "sha256": "79cdbd34b3e3c2a0ab4dd99075901d97f1d7415cddf6d8d5490054b3d9ee2378"
+    },
+    "screens/home54-evidence/home61-glass-failure.png": {
+      "path": "/tmp/android61-ci/source8-native/screens/home54-evidence/home61-glass-failure.png",
+      "size": 45681,
+      "sha256": "bf75d317bfd18b805af1c6c93cb4ccc223ec24d112a59fdd1d597eea18e8525e"
+    }
+  },
+  "reachedGroups": {
+    "welcome": {
+      "tests": 3,
+      "conclusion": "success"
+    },
+    "avatar": {
+      "tests": 2,
+      "conclusion": "success"
+    },
+    "glass": {
+      "tests": 1,
+      "conclusion": "failure"
+    }
+  },
+  "remainingRequiredGroupsUnreached": true,
+  "newOwnerThemeGuardUnreached": true,
+  "firstNativeFailure": {
+    "assertion": "Requested ink must follow the captured page edge expected:<false> but was:<true>",
+    "class": "black.mouse.home.HomeGlassNativeTest",
+    "method": "pageGlassBothThemesAndPreservedControls",
+    "assertionLocation": "verifyPageBackdrop:695",
+    "callLocations": [
+      "verifyControlledContrast:860",
+      "pageGlassBothThemesAndPreservedControls:230"
+    ],
+    "phase": "http-contrast-light-light",
+    "instrumentationDurationSeconds": 44.494
+  },
+  "capturedMismatch": {
+    "theme": "light",
+    "pageTone": "light",
+    "sampledBars": {
+      "statusDarkIcons": true,
+      "navigationDarkIcons": true,
+      "topLuminance": 1,
+      "bottomLuminance": 1,
+      "framesBefore": 13,
+      "frames": 14,
+      "samples": 128,
+      "maxSamplePixels": 128
+    },
+    "actualBackdrop": {
+      "statusBounds": [
+        0,
+        0,
+        1080,
+        128
+      ],
+      "navigationBounds": [
+        0,
+        2274,
+        1080,
+        2400
+      ],
+      "x": 1076,
+      "topSamples": [
+        {
+          "y": 8,
+          "argb": -1
+        },
+        {
+          "y": 24,
+          "argb": -1
+        },
+        {
+          "y": 40,
+          "argb": -1
+        },
+        {
+          "y": 56,
+          "argb": -1
+        },
+        {
+          "y": 72,
+          "argb": -1
+        },
+        {
+          "y": 88,
+          "argb": -1
+        },
+        {
+          "y": 104,
+          "argb": -1
+        },
+        {
+          "y": 120,
+          "argb": -1
+        }
+      ],
+      "bottomSamples": [
+        {
+          "y": 2281,
+          "argb": -14013906
+        },
+        {
+          "y": 2297,
+          "argb": -14013906
+        },
+        {
+          "y": 2313,
+          "argb": -14013906
+        },
+        {
+          "y": 2329,
+          "argb": -14013906
+        },
+        {
+          "y": 2344,
+          "argb": -14013906
+        },
+        {
+          "y": 2360,
+          "argb": -14013906
+        },
+        {
+          "y": 2376,
+          "argb": -14013906
+        },
+        {
+          "y": 2392,
+          "argb": -14013906
+        }
+      ],
+      "topLuminance": 1,
+      "bottomLuminance": 0.023454261516392044
+    },
+    "firstCaptureBottomArgb": "FF2A2A2E",
+    "firstCaptureBottomLuminance": 0.023454261516392044,
+    "laterDiagnosticScreenshot": "home61-glass-failure.png",
+    "laterDiagnosticSampledBars": {
+      "barContrastSamples": 14,
+      "topLuminance": 1,
+      "bottomLuminance": 1,
+      "statusDarkIcons": true,
+      "navigationDarkIcons": true
+    },
+    "correctSurfaceBounds": [
+      0,
+      128,
+      1080,
+      2022
+    ],
+    "correctSurfaceHolder": [
+      0,
+      0,
+      1080,
+      1894
+    ],
+    "imeVisible": false,
+    "actualVisualObservation": "First capture has a white page/status region and a dark lower378px; later failure capture has white lower378px. Both actual PNGs were viewed.",
+    "glyphCountLimitation": "The first dark lower background is itself counted as dark ink under the expected white-page classifier; whole-rectangle ink counts do not prove visible glyph area.",
+    "independentExactPixelsAndHierarchy": {
+      "path": "/tmp/android61-analysis/source8-glass-visual-raw-independent-review.json",
+      "size": 19381,
+      "sha256": "dd6c1fc94c138dabb57b52c4c0264cf25f8ffcbe2a465796360632544a90fef1"
+    }
+  },
+  "source7Comparison": {
+    "source": "2db38540480fdefd47bf5975d68c647ab55d5c93",
+    "glassProof": {
+      "path": "/tmp/android61-ci/source7-native/home61-glass.json",
+      "size": 52994,
+      "sha256": "92147e33150c89ca766eca27a5a61f4b6da47098c9fa53ae3cfe46c207ef1647"
+    },
+    "glassProofPassed": true,
+    "sameCaseSampledBars": {
+      "statusDarkIcons": true,
+      "navigationDarkIcons": true,
+      "topLuminance": 1,
+      "bottomLuminance": 1,
+      "framesBefore": 16,
+      "frames": 17,
+      "samples": 128,
+      "maxSamplePixels": 128
+    },
+    "sameCaseBackdrop": {
+      "statusBounds": [
+        0,
+        0,
+        1080,
+        128
+      ],
+      "navigationBounds": [
+        0,
+        2274,
+        1080,
+        2400
+      ],
+      "x": 1076,
+      "topSamples": [
+        {
+          "y": 8,
+          "argb": -1
+        },
+        {
+          "y": 24,
+          "argb": -1
+        },
+        {
+          "y": 40,
+          "argb": -1
+        },
+        {
+          "y": 56,
+          "argb": -1
+        },
+        {
+          "y": 72,
+          "argb": -1
+        },
+        {
+          "y": 88,
+          "argb": -1
+        },
+        {
+          "y": 104,
+          "argb": -1
+        },
+        {
+          "y": 120,
+          "argb": -1
+        }
+      ],
+      "bottomSamples": [
+        {
+          "y": 2281,
+          "argb": -1
+        },
+        {
+          "y": 2297,
+          "argb": -1
+        },
+        {
+          "y": 2313,
+          "argb": -1
+        },
+        {
+          "y": 2329,
+          "argb": -1
+        },
+        {
+          "y": 2344,
+          "argb": -1
+        },
+        {
+          "y": 2360,
+          "argb": -1
+        },
+        {
+          "y": 2376,
+          "argb": -1
+        },
+        {
+          "y": 2392,
+          "argb": -1
+        }
+      ],
+      "topLuminance": 1,
+      "bottomLuminance": 1
+    },
+    "source7WholeNativeAccepted": false,
+    "unchangedSourceFiles": [
+      {
+        "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+        "source7EqualsSource8": true,
+        "size": 94120,
+        "sha256": "4c79a15e549138ea6fb35855e294d1f05705188ea7871358baaa2dc19ba91809"
+      },
+      {
+        "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlass.kt",
+        "source7EqualsSource8": true,
+        "size": 18261,
+        "sha256": "700ed66a1ff33880e67e9c7345e1c740c22ec24b87f4903a55c767f84290bcf8"
+      },
+      {
+        "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlassPixels.kt",
+        "source7EqualsSource8": true,
+        "size": 4759,
+        "sha256": "a78b5db96bcba3929149262571ea0194917b42c06d73df3efafc2be1b3f023ba"
+      },
+      {
+        "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeScreen.kt",
+        "source7EqualsSource8": true,
+        "size": 38588,
+        "sha256": "40aa62fdc30bb21e6e48aadd6c526e92144697b75ed914f931352e8b91d0fae5"
+      },
+      {
+        "path": "desktop/home-android/app/src/main/java/black/mouse/home/engine/HomeGeckoView.kt",
+        "source7EqualsSource8": true,
+        "size": 16811,
+        "sha256": "d513917c9067f95bf8852869305a47be31c4c089430b60ef7442b312dbc58b80"
+      },
+      {
+        "path": "tools/mouse661-android-native.py",
+        "source7EqualsSource8": true,
+        "size": 77072,
+        "sha256": "e7c7452867f765f8120724c6f8588808604d0417739a12235d6e76ef1cc235a0"
+      }
+    ]
+  },
+  "finding": {
+    "observed": "The one-shot controlled HTTP capture used a white edge sample/request epoch while the final displayed bottom backdrop was still dark; the later diagnostic frame had converged to white.",
+    "codeGap": "verifyControlledContrast waited for a new sampled contrast and one committed frame, without the two captured-palette convergence observations already used for HTTPS.",
+    "inferenceOnly": "The asynchronous bottom/top PixelCopy, CPU blur and Compose display ordering can account for the mixed frame, but exact per-copy timing and its duration were not measured.",
+    "notEstablished": "A persistent product geometry or palette defect is not established by this capture; source7 and source8 glass product/test bytes are identical."
+  },
+  "checkpointUpdate": {
+    "before": {
+      "path": "/tmp/android61-ci/source8-before-terminal.json",
+      "size": 830,
+      "sha256": "bd4a63be76f0b9b6ea4627f5efc192402905094c34d2edf19bf07d44cee968e0"
+    },
+    "terminalSnapshot": {
+      "path": "/tmp/android61-ci/source8-terminal-checkpoint.json",
+      "size": 1027,
+      "sha256": "996b4725674578f001b3484abcdb98d9d06dfcc987a4f055c0ff7438270edcfe"
+    },
+    "readerManifestPreserved": {
+      "path": "/tmp/android61-analysis/release61-source8-verified-scaffold-manifest.json",
+      "size": 9358,
+      "sha256": "14ac31ef3f016cb36e80882ef18af2f707f3cdebec482c35382023033d64c3c9"
+    },
+    "newHeaderPending": true,
+    "sourceAccepted": false,
+    "nativeVerified": false
+  },
+  "followup": {
+    "authorizedByRoot": "Source9 HomeGlassNativeTest-only bounded HTTP captured-frame convergence, preserving all final pixel/contrast assertions",
+    "candidate": {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+      "size": 95852,
+      "sha256": "4811b1bdbf8dd64d0304fe365da77c29379b9376e6a59b10f3d6fda5e6f36988"
+    },
+    "diff": {
+      "path": "/tmp/android61-analysis/source8-glass-transition/source9-glass-capture.patch",
+      "size": 7295,
+      "sha256": "64984a848422d71d1470304128f330bfe1108829cb0a11fbf460c4f9e6327598"
+    },
+    "staticPeerPending": true
+  },
+  "productCodeEdited": false,
+  "source8EvidenceModified": false,
+  "newNativeExecutionPerformed": false,
+  "unsignedApkDownloadedByThisTask": false,
+  "signingTriggered": false,
+  "releaseActivated": false,
+  "publicationPerformed": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "sourceAccepted": false,
+  "newHeaderVerified": false
+}

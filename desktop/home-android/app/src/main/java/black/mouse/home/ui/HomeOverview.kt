@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -37,6 +38,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -46,6 +49,7 @@ import androidx.compose.ui.semantics.stateDescription
 import android.graphics.Rect
 import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
@@ -62,6 +66,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
@@ -80,31 +86,33 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.isActive
 
 /** Owner's center reference: five tools, rooms, twelve window slots, bottom search. */
-@Composable internal fun HomeHeader(activity: MainActivity, overview: Boolean, open: (HomePanel) -> Unit) {
+@Composable internal fun HomeHeader(activity: MainActivity, overview: Boolean, attachToRooms: Boolean = false,
+    open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
     val account by activity.account.state.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
     val caption = if (s.privateMode) s.text("Инкогнито", "Incognito")
         else if (account.phase == "authenticated" && account.accountId != null) "id: ${account.accountId}" else "Mouse ID"
-    val height = if (LocalConfiguration.current.fontScale > 1.3f) 84.dp else 72.dp
-    Row(Modifier.fillMaxWidth().height(height).testTag("home_toolbar").padding(horizontal = 12.dp, vertical = 6.dp),
+    val height = if (LocalConfiguration.current.fontScale > 1.3f) 84.dp else if (attachToRooms) 62.dp else 72.dp
+    Row(Modifier.fillMaxWidth().height(height).testTag("home_toolbar")
+        .padding(horizontal = 12.dp, vertical = if (attachToRooms) 0.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu",
+        HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu", docked = attachToRooms,
             onClick = { open(HomePanel.MENU) }, onLongClick = if (s.privateMode) null else ({ open(HomePanel.ACCOUNT) })) {
             ProfileAvatar(activity, Modifier.size(30.dp))
         }
-        HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode,
+        HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode, docked = attachToRooms,
             onClick = { open(HomePanel.NONE); activity.openFlash() }) {
             Image(painterResource(R.drawable.home_flash_figma), null, Modifier.size(28.dp), alpha = if (s.privateMode) .38f else 1f)
         }
-        HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview, labelAbove = true,
+        HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview, labelAbove = true, docked = attachToRooms,
             onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(36.dp, 26.dp)) }
-        HeaderAction(s.text("Пульт", "Remote"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode,
+        HeaderAction(s.text("Пульт", "Remote"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode, docked = attachToRooms,
             onClick = { open(HomePanel.NONE); activity.openTv() }) {
             Image(painterResource(R.drawable.home_cast_figma), null, Modifier.size(28.dp), alpha = if (s.privateMode) .38f else 1f)
         }
-        HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme",
+        HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme", docked = attachToRooms,
             onClick = { s.chooseTheme(if (dark) "light" else "dark") }, onLongClick = { open(HomePanel.SETTINGS) }) {
             Image(painterResource(R.drawable.home_theme_figma), null, Modifier.size(28.dp))
         }
@@ -112,11 +120,13 @@ import kotlinx.coroutines.isActive
 }
 
 @Composable private fun RowScope.HeaderAction(label: String, description: String, tag: String, enabled: Boolean = true,
-    isSelected: Boolean = false, labelAbove: Boolean = false, onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable () -> Unit) {
+    isSelected: Boolean = false, labelAbove: Boolean = false, docked: Boolean = false,
+    onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable () -> Unit) {
     Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).testTag(tag)
         .semantics(mergeDescendants = true) { contentDescription = description; selected = isSelected }
         .combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = if (docked) Arrangement.Bottom else Arrangement.Center) {
         val dark = MaterialTheme.colorScheme.background.luminance() < .3f
         val captionInk = if (dark) {
             if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
@@ -127,9 +137,13 @@ import kotlinx.coroutines.isActive
                 fontSize = 11.sp, lineHeight = 14.sp, fontWeight = if (labelAbove) FontWeight.Bold else FontWeight.Normal,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (labelAbove) { caption(); Spacer(Modifier.height(3.dp)) }
-        Box(Modifier.height(30.dp).testTag("${tag}_icon"), contentAlignment = Alignment.Center) { icon() }
+        if (labelAbove) { caption(); Spacer(Modifier.height(if (docked) 10.dp else 3.dp)) }
+        // The original burrow's base meets the authored line directly. Other
+        // tools retain their icon/caption order and the same caption baseline.
+        Box(Modifier.height(if (docked && labelAbove) 26.dp else 30.dp).testTag("${tag}_icon"),
+            contentAlignment = Alignment.Center) { icon() }
         if (!labelAbove) { Spacer(Modifier.height(4.dp)); caption() }
+        if (docked && !labelAbove) Spacer(Modifier.height(2.dp))
     }
 }
 
@@ -146,13 +160,46 @@ import kotlinx.coroutines.isActive
     }
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
     val fontScale = LocalConfiguration.current.fontScale
+    val density = LocalDensity.current
+    val textMeasurer = rememberTextMeasurer()
+    val selectedLabel = s.text("Комната ${s.rooms.indexOfFirst { it.id == s.activeRoomId }.coerceAtLeast(0) + 1}",
+        "Room ${s.rooms.indexOfFirst { it.id == s.activeRoomId }.coerceAtLeast(0) + 1}")
+    val labelStyle = LocalTextStyle.current.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
+    val measuredLabel = textMeasurer.measure(AnnotatedString(selectedLabel), labelStyle, softWrap = false, maxLines = 1)
+    val labelWidth = with(density) { measuredLabel.size.width.toDp() }
+    val labelHeight = with(density) { measuredLabel.size.height.toDp() }
     val activeRoomRequester = remember { BringIntoViewRequester() }
-    BoxWithConstraints(Modifier.fillMaxWidth().testTag("home_rooms_strip").padding(horizontal = 8.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("home_rooms_strip")) {
+        // Mouse2(1).fig, local nodes2004:2/2006:4, normalized to the1080-wide
+        // Home background. The one-unit round stroke bridges burrow and capsule.
+        val left = maxWidth * (53f / 1080f)
+        val right = maxWidth * (51f / 1080f)
+        val capsuleWidth = maxWidth - left - right
+        val bridgeHeight = maxWidth / 1080f
+        val capsuleHeight = (maxWidth * (120f / 1080f)).coerceAtLeast(48.dp)
+            .coerceAtLeast((labelHeight + 16.dp) * 1.5f)
+        val pillSize = capsuleHeight * (80f / 120f)
         val gap = 4.dp
-        val selectedWidth = 88.dp * fontScale.coerceAtLeast(1f)
-        val width = ((maxWidth - selectedWidth - gap * 4) / 4).coerceAtLeast(48.dp)
-        LaunchedEffect(s.activeRoomId, maxWidth, fontScale) { activeRoomRequester.bringIntoView() }
-        Row(Modifier.horizontalScroll(rememberScrollState()).height(48.dp), horizontalArrangement = Arrangement.spacedBy(gap),
+        // Measure the real localized caption: its room number must never be
+        // clipped when Android text scaling or a longer translation is used.
+        val selectedWidth = (pillSize * (180f / 80f)).coerceAtLeast(labelWidth + 12.dp)
+        val width = ((capsuleWidth - selectedWidth - gap * 4) / 4).coerceAtLeast(48.dp)
+        val shape = RoundedCornerShape(capsuleHeight / 2)
+        val edge = Color.White.copy(alpha = if (dark) .22f else .66f)
+        LaunchedEffect(s.activeRoomId, maxWidth, fontScale, selectedLabel) { activeRoomRequester.bringIntoView() }
+        Column(Modifier.fillMaxWidth().padding(start = left, end = right)) {
+          Spacer(Modifier.fillMaxWidth().height(bridgeHeight).testTag("home_rooms_gradient").drawBehind {
+              val brush = Brush.horizontalGradient(0f to Color.White.copy(alpha = 0f),
+                  .447114885f to Color(0xFFAFA4AE), .548077345f to Color(0xFFAFA4AE),
+                  1f to Color.White.copy(alpha = 0f))
+              drawLine(brush, Offset(size.height / 2, size.height / 2),
+                  Offset(size.width - size.height / 2, size.height / 2),
+                  strokeWidth = size.height, cap = StrokeCap.Round)
+          })
+          Box(Modifier.fillMaxWidth().height(capsuleHeight).testTag("home_rooms_capsule").clip(shape)
+              .background(Color.White.copy(alpha = .10f))
+              .border(.7.dp, Brush.linearGradient(listOf(edge, edge.copy(alpha = .03f), edge.copy(alpha = .10f))), shape)) {
+          Row(Modifier.horizontalScroll(rememberScrollState()).height(capsuleHeight), horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically) {
             // Existing room names/IDs stay intact. Missing rooms are created only on a tap.
             repeat(maxOf(5, s.rooms.size)) { index ->
@@ -162,7 +209,7 @@ import kotlinx.coroutines.isActive
                 // The compact strip follows the owner's numeric room labels.
                 // Stored/custom names remain in room management and accessibility.
                 val label = if (active) s.text("Комната ${index + 1}", "Room ${index + 1}") else (index + 1).toString()
-                Box(Modifier.width(if (active) selectedWidth else width).height(48.dp).testTag("home_room_$index")
+                Box(Modifier.width(if (active) selectedWidth else width).height(capsuleHeight).testTag("home_room_$index")
                     .then(if (active) Modifier.bringIntoViewRequester(activeRoomRequester) else Modifier)
                     .semantics(mergeDescendants = true) { contentDescription = name; selected = active }
                     .combinedClickable(role = Role.Tab,
@@ -178,12 +225,11 @@ import kotlinx.coroutines.isActive
                         }, onLongClick = { open(HomePanel.ROOMS) }), contentAlignment = Alignment.Center) {
                     val color = if (active) {
                         if (dark) Color.White.copy(alpha = .18f) else Color.White.copy(alpha = .50f)
-                    } else if (dark) Color.White.copy(alpha = .04f) else Color.White.copy(alpha = .10f)
-                    Box(Modifier.widthIn(max = if (active) selectedWidth else 40.dp).fillMaxWidth().heightIn(min = 34.dp)
-                        .clip(RoundedCornerShape(12.dp)).background(color).padding(horizontal = 6.dp, vertical = 8.dp),
+                    } else if (dark) Color.White.copy(alpha = .04f) else Color.White.copy(alpha = .20f)
+                    Box(Modifier.width(if (active) selectedWidth else pillSize).height(pillSize)
+                        .clip(RoundedCornerShape(pillSize * (30f / 80f))).background(color).padding(horizontal = 6.dp),
                         contentAlignment = Alignment.Center) {
-                        Text(label, Modifier.testTag("home_room_label_$index"), fontSize = 11.sp, lineHeight = 14.sp,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                        Text(label, Modifier.testTag("home_room_label_$index"), style = labelStyle,
                             color = if (dark) {
                                 if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                             } else if (active) Color(0xFF525151) else Color(0xFFAFA4AE),
@@ -191,6 +237,8 @@ import kotlinx.coroutines.isActive
                     }
                 }
             }
+          }
+          }
         }
     }
 }

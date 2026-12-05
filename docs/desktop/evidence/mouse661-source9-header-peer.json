@@ -1,0 +1,295 @@
+{
+  "schema": "mouse-home61-header-static-independent-review/v1",
+  "verdict": "PASS_STATIC",
+  "baselineLocalCommit": "c8464969eedaf44b2b50081c048081e3eddff646",
+  "reviewedFiles": [
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeOverview.kt",
+      "bytes": 37511,
+      "sha256": "eb94cce81351a981b4e5abbc2bdad19a78cb1430c71143ab41efd42492ec5240"
+    },
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeScreen.kt",
+      "bytes": 38682,
+      "sha256": "4a377bfbfbaf01577039a7c45ed62b9ca7ae47d627f3fa9828ec5ffa6f2d3a32"
+    },
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeLayoutNativeTest.kt",
+      "bytes": 67870,
+      "sha256": "0c8545a4d6d60803862acb158e19ca4578eff15daa41bd7d10e96bacab011052"
+    }
+  ],
+  "designSpec": {
+    "path": "/tmp/android61-analysis/new-header/design/header-spec.json",
+    "bytes": 68664,
+    "sha256": "1e2100f4518e015926bfb0bc4a2a7187a051d4209ca6397251c061551e434d00"
+  },
+  "designSource": {
+    "path": "/tmp/android61-analysis/new-header/Mouse2-1.fig",
+    "bytes": 3239520,
+    "sha256": "da25a2c9c08038f88c4181e834e4704fe463edfe19dfa029bec49e2e066a4ea9"
+  },
+  "reviewedOriginalThumbnail": {
+    "path": "/tmp/android61-analysis/new-header/mouse2-thumbnail.png",
+    "bytes": 65576,
+    "sha256": "a56a9d2a203f00c0f9739f15d770e7d2200d4a9b626c0be4f6b1677a44f029f8"
+  },
+  "checks": {
+    "newDefaultParameterCompatibleWithBothActualHeaderCallSites": true,
+    "newComposeImportsAndOverloadsHaveNoIdentifiedStaticBlocker": true,
+    "capsuleWidthAndMarginsMatchAuthored976_1080_53_51": true,
+    "gradientFourStopsMatchAuthoredFloatPositionsAndAFA4AE": true,
+    "oneAuthoredUnitRoundStrokeUsesHomeWidthOver1080": true,
+    "dockedBurrowBottomThenStrokeThenCapsuleIsContiguous": true,
+    "roomHitHeightAtLeast48DpAndOtherSlotWidthsAtLeast48Dp": true,
+    "selectedTextMeasuredUsingSame11Sp14SpBoldStyleAndPadding": true,
+    "captionHeightAdaptsWithoutReducingOriginalFontSize": true,
+    "horizontalOverflowAndActiveBringIntoViewRemainPresent": true,
+    "originalOwnerFrameGuardByteIdentical": true,
+    "privateBranchAndStoredRoomSelectionCreationActionsByteIdentical": true,
+    "gridOverflowSearchSuffixByteIdentical": true,
+    "all10OriginalPngAndSvgBytesUnchanged": true,
+    "newNativeCaptionGetTextLayoutGateReachedByExistingNormalAndNarrowTests": true,
+    "newNativeAttachmentAndWidthGatesAdditive": true,
+    "diffCheckPassed": true
+  },
+  "geometry": {
+    "normalizationWidth": 1080,
+    "leftMargin": 53,
+    "rightMargin": 51,
+    "capsuleWidth": 976,
+    "strokeWidth": 1,
+    "gradientStops": [
+      {
+        "position": 0,
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0
+        }
+      },
+      {
+        "position": 0.44711488485336304,
+        "color": {
+          "r": 0.686274528503418,
+          "g": 0.6431372761726379,
+          "b": 0.6823529601097107,
+          "a": 1
+        }
+      },
+      {
+        "position": 0.5480773448944092,
+        "color": {
+          "r": 0.686274528503418,
+          "g": 0.6431372761726379,
+          "b": 0.6823529601097107,
+          "a": 1
+        }
+      },
+      {
+        "position": 1,
+        "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0
+        }
+      }
+    ],
+    "atHomeWidth360Dp": {
+      "leftMarginDp": 17.666666666666668,
+      "rightMarginDp": 17.0,
+      "capsuleWidthDp": 325.3333333333333,
+      "nominalStrokeDp": 0.3333333333333333,
+      "headerEachHitWidthDp": 67.2
+    },
+    "responsiveRules": "Capsule height is max(authored 120*W/1080,48dp,1.5*(measured caption height+16dp)); pill height is 2/3 capsule; selected width is max(2.25*pill height,measured caption width+12dp). Four other widths floor at48dp; horizontal scrolling remains enabled."
+  },
+  "preservedSpans": [
+    {
+      "name": "overview_grid_overflow_search_suffix",
+      "bytes": 21837,
+      "sha256": "521b47b38a198bcc8a31f9dbff761c114e1066529d7049460d7e08b79323afd8",
+      "byteIdenticalToSource8": true
+    },
+    {
+      "name": "private_room_branch",
+      "bytes": 488,
+      "sha256": "bc9538708644d08622982c58f83b20d42e2c5c3cece1df14a3b632c089842e74",
+      "byteIdenticalToSource8": true
+    },
+    {
+      "name": "room_select_create_actions",
+      "bytes": 723,
+      "sha256": "5b5de3e5da94bd6976b8e20cb10d39719c9eb145492377b52621ae1799afabe7",
+      "byteIdenticalToSource8": true
+    },
+    {
+      "name": "existing_owner_frame_capture_guard_and_helpers",
+      "bytes": 29440,
+      "sha256": "81a83860cb178962670bb28b763ed9effac66de27be7bac8dc3bd4a4a566f9ff",
+      "byteIdenticalToSource8": true
+    },
+    {
+      "name": "window_room_form_private_test",
+      "bytes": 6119,
+      "sha256": "eb5fcb0b6da44c561a9b31dd536ed1f87517a80ca725b7b16795dada3658edb1",
+      "byteIdenticalToSource8": true
+    },
+    {
+      "name": "narrow360dp_font1_3_configuration_keyboard_test",
+      "bytes": 9490,
+      "sha256": "c1f96b1d3a5dde3a40255913548ea56ffc2f18bf28dda2b6e9adb7ed498bca2b",
+      "byteIdenticalToSource8": true
+    }
+  ],
+  "assets": [
+    {
+      "name": "Union",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_burrow_figma.png",
+        "bytes": 23219,
+        "sha256": "ae8bba6094835df29bb16ce4d49f0c36381044b834a7a1e244790e4a43c78df1"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-burrow-figma.svg",
+        "bytes": 988,
+        "sha256": "db13d95041ac919f52b8448475fd32003525ff4ca463b36d1a45f487c7fc4cdb"
+      }
+    },
+    {
+      "name": "settings-5-core-regular",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_settings_figma.png",
+        "bytes": 5780,
+        "sha256": "400d8660b87e749f7748991546e221ce00ba9bd6e34449cee2941b6bde497bb6"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-settings-figma.svg",
+        "bytes": 3749,
+        "sha256": "cab0086b3b85fc732a1b610e02cb3dbd6db2e4d8493f651486b230b70e9944c7"
+      }
+    },
+    {
+      "name": "Group 38341",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_left_figma.png",
+        "bytes": 815,
+        "sha256": "ed072dce6e58f18d8e3ae90d83630e95992554fc27c707387ea29ec5bb418af5"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-chevron-left-figma.svg",
+        "bytes": 475,
+        "sha256": "6ef811616990c7c8670feda4d383c3aa8d940592a23573d13d64bfe8d786dd7c"
+      }
+    },
+    {
+      "name": "Group 38340",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_right_figma.png",
+        "bytes": 834,
+        "sha256": "af53d2ddd4958cc257f668d000a4849e929fddd7b09baa5ef64d1f7dcb158e7c"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-chevron-right-figma.svg",
+        "bytes": 517,
+        "sha256": "fd54bbf1aa1e2a52837748c51b1977ddda7c6c3ddd122ea6d9b522559a37871b"
+      }
+    },
+    {
+      "name": "Group 38342",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_down_figma.png",
+        "bytes": 799,
+        "sha256": "00f0a838801b6ceaf29df192159e2d87656df3774162d920dbc96bf2e0ed807a"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-chevron-down-figma.svg",
+        "bytes": 478,
+        "sha256": "e03014060cc8c37bb8a3747351e7db6450854536377a95bd629b97bd64975750"
+      }
+    },
+    {
+      "name": "usb-flash-disk-core-regular",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_flash_figma.png",
+        "bytes": 2611,
+        "sha256": "bf062f39e1e19529057c325930944d168c7637d28e44d10dc90e1b08119be7d0"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-flash-figma.svg",
+        "bytes": 830,
+        "sha256": "db831201a76a92829c8fad470fcbd4f08fd6038f367ccb84f98394b24751d49f"
+      }
+    },
+    {
+      "name": "cast-core-regular",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_cast_figma.png",
+        "bytes": 4586,
+        "sha256": "9515bfa313d74285ac5e52a14e0b2e16168501277f5583aa8ff5915566f2f3fe"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-cast-figma.svg",
+        "bytes": 2224,
+        "sha256": "fa0e0d0890b2b6803b9a223c2b43e4276290624958c90f76f04fac0a238838fb"
+      }
+    },
+    {
+      "name": "progress-50-core-regular",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_theme_figma.png",
+        "bytes": 6007,
+        "sha256": "75cb741087decc41747273d32601eb540091dd2b21d0154d09606934871f7ec1"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-theme-figma.svg",
+        "bytes": 1191,
+        "sha256": "df0874d7b3fbefc7cbe4e30add4095ff5b7790e7136b11bd1aad009c5c6be587"
+      }
+    },
+    {
+      "name": "classify-add-2-core-regular",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_add_window_figma.png",
+        "bytes": 2640,
+        "sha256": "1e7f8a5db15a6fb32171d3b3aee59295b3d1b3ad6dbb0acc16b38b78cacf28d3"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-add-window-figma.svg",
+        "bytes": 1695,
+        "sha256": "7bad37e0181244ff1b01544e711ddf053ee8d7ca2f5937490ab3796634c13689"
+      }
+    },
+    {
+      "name": "Group 38333",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_private_glasses_figma.png",
+        "bytes": 765,
+        "sha256": "516b11baff44d91e721d0f5d110e709f6c0af18725dbb1c40237ead34998c2c3"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-private-glasses-figma.svg",
+        "bytes": 2174,
+        "sha256": "52394c3c19af19eba6612ac575683c6155e0923658da3372db66fb66a0a1388d"
+      }
+    }
+  ],
+  "explicitAdaptations": [
+    "Original36x26dp burrow size and11sp labels retained for Android readability; 90:65 original image aspect preserved.",
+    "Capsule minimum48dp and font-driven height replace fixed authored120-unit height when necessary.",
+    "The white10% capsule uses the existing native glass rim as an explicit approximation; authored Figma GLASS shader equivalence is not claimed.",
+    "No second interactive room4 is created from the unchanged extra decorative rectangle in the FIG.",
+    "Dark appearance uses existing app contrast colors; the local FIG supplies no new authored dark variant."
+  ],
+  "limits": {
+    "androidCompileExecuted": false,
+    "androidNativeExecuted": false,
+    "newHeaderNativeAccepted": false,
+    "wholeSourceAccepted": false,
+    "publicationReady": false,
+    "pixelEquivalentToFigmaGlassClaimed": false
+  },
+  "scope": "Read-only source/spec/thumbnail review and original-byte verification. No product edits, tests, compilation, signing, publication or remote mutations."
+}

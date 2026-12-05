@@ -1,0 +1,370 @@
+{
+  "schema": "mouse-home61-header-asset-reuse/v1",
+  "method": "Compare the exact old/new embedded nodes and all183 prior blobs; correlate the prior authenticated MCP node name/geometry to old local export; verify all10 packaged PNG/SVG digests against the unchanged original manifest.",
+  "manifestUnchanged": {
+    "path": "/tmp/android61-source/desktop/home-android/design/figma-assets.json",
+    "bytes": 5802,
+    "sha256": "8d89a53e7166bd297a21abf0a4feca6d61ea620e6437c5fdc5851ce0c2d622c4"
+  },
+  "originalEmbeddedBlobCount": 183,
+  "allOriginalEmbeddedBlobsByteEqual": true,
+  "addedBlobIndices": [
+    183,
+    184,
+    185,
+    186
+  ],
+  "all19EmbeddedImagesByteEqual": true,
+  "assets": [
+    {
+      "originalMcpNodeId": "833:1153",
+      "localGuid": "2001:31",
+      "name": "Union",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        495,
+        175,
+        90,
+        65
+      ],
+      "newHomeBoundsXYWH": [
+        496,
+        185,
+        90,
+        65
+      ],
+      "subtreeNodeCount": 1,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": "root placement",
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_burrow_figma.png",
+        "bytes": 23219,
+        "sha256": "ae8bba6094835df29bb16ce4d49f0c36381044b834a7a1e244790e4a43c78df1"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-burrow-figma.svg",
+        "bytes": 988,
+        "sha256": "db13d95041ac919f52b8448475fd32003525ff4ca463b36d1a45f487c7fc4cdb"
+      },
+      "originalPngDimensions": [
+        270,
+        195
+      ]
+    },
+    {
+      "originalMcpNodeId": "903:4",
+      "localGuid": "2001:187",
+      "name": "settings-5-core-regular",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        934,
+        2054,
+        78,
+        78
+      ],
+      "newHomeBoundsXYWH": [
+        934,
+        2054,
+        78,
+        78
+      ],
+      "subtreeNodeCount": 2,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_settings_figma.png",
+        "bytes": 5780,
+        "sha256": "400d8660b87e749f7748991546e221ce00ba9bd6e34449cee2941b6bde497bb6"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-settings-figma.svg",
+        "bytes": 3749,
+        "sha256": "cab0086b3b85fc732a1b610e02cb3dbd6db2e4d8493f651486b230b70e9944c7"
+      },
+      "originalPngDimensions": [
+        234,
+        234
+      ]
+    },
+    {
+      "originalMcpNodeId": "937:303",
+      "localGuid": "2001:11",
+      "name": "Group 38341",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        3,
+        1160,
+        48,
+        48
+      ],
+      "newHomeBoundsXYWH": [
+        3,
+        1160,
+        48,
+        48
+      ],
+      "subtreeNodeCount": 3,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_left_figma.png",
+        "bytes": 815,
+        "sha256": "ed072dce6e58f18d8e3ae90d83630e95992554fc27c707387ea29ec5bb418af5"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-chevron-left-figma.svg",
+        "bytes": 475,
+        "sha256": "6ef811616990c7c8670feda4d383c3aa8d940592a23573d13d64bfe8d786dd7c"
+      },
+      "originalPngDimensions": [
+        144,
+        144
+      ]
+    },
+    {
+      "originalMcpNodeId": "937:300",
+      "localGuid": "2001:5",
+      "name": "Group 38340",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        1030,
+        1160,
+        48,
+        48
+      ],
+      "newHomeBoundsXYWH": [
+        1030,
+        1160,
+        48,
+        48
+      ],
+      "subtreeNodeCount": 3,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_right_figma.png",
+        "bytes": 834,
+        "sha256": "af53d2ddd4958cc257f668d000a4849e929fddd7b09baa5ef64d1f7dcb158e7c"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-chevron-right-figma.svg",
+        "bytes": 517,
+        "sha256": "fd54bbf1aa1e2a52837748c51b1977ddda7c6c3ddd122ea6d9b522559a37871b"
+      },
+      "originalPngDimensions": [
+        144,
+        144
+      ]
+    },
+    {
+      "originalMcpNodeId": "1040:3",
+      "localGuid": "2001:8",
+      "name": "Group 38342",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        516,
+        1962,
+        48,
+        48
+      ],
+      "newHomeBoundsXYWH": [
+        516,
+        1962,
+        48,
+        48
+      ],
+      "subtreeNodeCount": 3,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_chevron_down_figma.png",
+        "bytes": 799,
+        "sha256": "00f0a838801b6ceaf29df192159e2d87656df3774162d920dbc96bf2e0ed807a"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-chevron-down-figma.svg",
+        "bytes": 478,
+        "sha256": "e03014060cc8c37bb8a3747351e7db6450854536377a95bd629b97bd64975750"
+      },
+      "originalPngDimensions": [
+        144,
+        144
+      ]
+    },
+    {
+      "originalMcpNodeId": "833:1330",
+      "localGuid": "2001:232",
+      "name": "usb-flash-disk-core-regular",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        303,
+        139,
+        78,
+        78
+      ],
+      "newHomeBoundsXYWH": [
+        303,
+        139,
+        78,
+        78
+      ],
+      "subtreeNodeCount": 2,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_flash_figma.png",
+        "bytes": 2611,
+        "sha256": "bf062f39e1e19529057c325930944d168c7637d28e44d10dc90e1b08119be7d0"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-flash-figma.svg",
+        "bytes": 830,
+        "sha256": "db831201a76a92829c8fad470fcbd4f08fd6038f367ccb84f98394b24751d49f"
+      },
+      "originalPngDimensions": [
+        234,
+        234
+      ]
+    },
+    {
+      "originalMcpNodeId": "833:1334",
+      "localGuid": "2001:236",
+      "name": "cast-core-regular",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        700,
+        139,
+        78,
+        78
+      ],
+      "newHomeBoundsXYWH": [
+        700,
+        139,
+        78,
+        78
+      ],
+      "subtreeNodeCount": 2,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_cast_figma.png",
+        "bytes": 4586,
+        "sha256": "9515bfa313d74285ac5e52a14e0b2e16168501277f5583aa8ff5915566f2f3fe"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-cast-figma.svg",
+        "bytes": 2224,
+        "sha256": "fa0e0d0890b2b6803b9a223c2b43e4276290624958c90f76f04fac0a238838fb"
+      },
+      "originalPngDimensions": [
+        234,
+        234
+      ]
+    },
+    {
+      "originalMcpNodeId": "833:1332",
+      "localGuid": "2001:234",
+      "name": "progress-50-core-regular",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        900,
+        139,
+        78,
+        78
+      ],
+      "newHomeBoundsXYWH": [
+        900,
+        139,
+        78,
+        78
+      ],
+      "subtreeNodeCount": 2,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_theme_figma.png",
+        "bytes": 6007,
+        "sha256": "75cb741087decc41747273d32601eb540091dd2b21d0154d09606934871f7ec1"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-theme-figma.svg",
+        "bytes": 1191,
+        "sha256": "df0874d7b3fbefc7cbe4e30add4095ff5b7790e7136b11bd1aad009c5c6be587"
+      },
+      "originalPngDimensions": [
+        234,
+        234
+      ]
+    },
+    {
+      "originalMcpNodeId": "833:1328",
+      "localGuid": "2001:230",
+      "name": "classify-add-2-core-regular",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        164,
+        575,
+        78,
+        78
+      ],
+      "newHomeBoundsXYWH": [
+        164,
+        575,
+        78,
+        78
+      ],
+      "subtreeNodeCount": 2,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_add_window_figma.png",
+        "bytes": 2640,
+        "sha256": "1e7f8a5db15a6fb32171d3b3aee59295b3d1b3ad6dbb0acc16b38b78cacf28d3"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-add-window-figma.svg",
+        "bytes": 1695,
+        "sha256": "7bad37e0181244ff1b01544e711ddf053ee8d7ca2f5937490ab3796634c13689"
+      },
+      "originalPngDimensions": [
+        234,
+        234
+      ]
+    },
+    {
+      "originalMcpNodeId": "833:1292",
+      "localGuid": "2001:196",
+      "name": "Group 38333",
+      "originalMcpGeometryMatchesOldLocalExport": true,
+      "originalHomeBoundsXYWH": [
+        65.75,
+        2080,
+        74.25,
+        27
+      ],
+      "newHomeBoundsXYWH": [
+        65.75,
+        2080.0,
+        74.25,
+        27.0
+      ],
+      "subtreeNodeCount": 33,
+      "artworkAndPaintPropertiesUnchanged": true,
+      "onlyChange": null,
+      "png": {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/res/drawable-nodpi/home_private_glasses_figma.png",
+        "bytes": 765,
+        "sha256": "516b11baff44d91e721d0f5d110e709f6c0af18725dbb1c40237ead34998c2c3"
+      },
+      "svg": {
+        "path": "/tmp/android61-source/desktop/home-android/design/home-private-glasses-figma.svg",
+        "bytes": 2174,
+        "sha256": "52394c3c19af19eba6612ac575683c6155e0923658da3372db66fb66a0a1388d"
+      },
+      "originalPngDimensions": [
+        223,
+        81
+      ]
+    }
+  ]
+}

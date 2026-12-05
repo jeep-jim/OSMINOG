@@ -714,19 +714,38 @@ class HomeGlassNativeTest {
 
     private data class CapturedPageBars(val bars: JSONObject, val backdrop: JSONObject, val attempts: JSONArray)
 
-    /** Gecko's preferred-color-scheme repaint is asynchronous. A new sampled
-     * buffer alone may still precede the new displayed palette. Require actual
+    /** Document/theme repaint and copied glass can reach the display separately.
+     * A new sampled buffer alone may still precede the displayed palette. Require
      * committed screenshots to converge, without retrying any final assertion.
      */
-    private fun captureSettledPageBars(before: Long, file: File, profile: String, url: String): CapturedPageBars {
+    private fun captureSettledPageBars(before: Long, file: File, profile: String, url: String,
+                                       controlledFixture: GlassPage? = null, hierarchy: File? = null): CapturedPageBars {
+        val expectedPhase = phase
+        val expectation: Pair<String, Boolean?> = when (expectedPhase) {
+            "https-light-icon-render" -> "light" to null
+            "https-dark-icon-render" -> "dark" to null
+            "http-contrast-light-dark" -> "light" to false
+            "http-contrast-light-light" -> "light" to true
+            "http-contrast-dark-dark" -> "dark" to false
+            "http-contrast-dark-light" -> "dark" to true
+            else -> error("Only the exact HTTPS icon and owned HTTP contrast phases may be captured")
+        }
+        val (expectedTheme, expectedDarkIcons) = expectation
+        val controlledTone = expectedDarkIcons?.let { if (it) "light" else "dark" }
+        if (controlledTone == null) {
+            check(controlledFixture == null && hierarchy == null && url == "https://www.google.com/robots.txt")
+        } else {
+            check(controlledFixture != null && hierarchy != null && url == controlledFixture.contrastUrl(controlledTone))
+        }
         val deadline = SystemClock.elapsedRealtime() + 30000
         val attempts = JSONArray()
         var lastAttemptedSample = before
         var stablePalette: Pair<Boolean, Boolean>? = null
         var consecutive = 0
         fun fixtureIsCurrent() = onMain {
-            phase.startsWith("https-") && activity.home.profileKey == profile &&
+            phase == expectedPhase && activity.home.theme == expectedTheme && activity.home.profileKey == profile &&
                 activity.home.current?.url == url && !activity.home.privateMode &&
+                (expectedDarkIcons != null || activity.controller.currentStatus.secure) &&
                 activity.accountReady && !activity.startupLocked && activity.hasWindowFocus() &&
                 activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
         }
@@ -742,6 +761,12 @@ class HomeGlassNativeTest {
             if (sample <= lastAttemptedSample) continue
             lastAttemptedSample = sample
             val started = SystemClock.elapsedRealtime()
+            if (hierarchy != null) {
+                assertTrue("Only the current owned page hierarchy may be captured", fixtureIsCurrent())
+                device.dumpWindowHierarchy(hierarchy)
+                assertTrue("The owned short fixture hierarchy must stay bounded", hierarchy.length() in 1L..262144L)
+            }
+            if (SystemClock.elapsedRealtime() >= deadline) break
             assertTrue("The owned page must still be focused immediately before capture", fixtureIsCurrent())
             assertTrue(device.takeScreenshot(file))
             val last = systemBarsProof(before)
@@ -752,7 +777,9 @@ class HomeGlassNativeTest {
                 first.getBoolean("navigationDarkIcons") == last.getBoolean("navigationDarkIcons") &&
                 first.getDouble("topLuminance") == last.getDouble("topLuminance") &&
                 first.getDouble("bottomLuminance") == last.getDouble("bottomLuminance")
-            val aligned = sameSample &&
+            val intendedTone = expectedDarkIcons == null ||
+                (first.getBoolean("statusDarkIcons") == expectedDarkIcons && first.getBoolean("navigationDarkIcons") == expectedDarkIcons)
+            val aligned = sameSample && intendedTone &&
                 capturedPaletteMatches(backdrop.getDouble("topLuminance"), first.getDouble("topLuminance"), first.getBoolean("statusDarkIcons")) &&
                 capturedPaletteMatches(backdrop.getDouble("bottomLuminance"), first.getDouble("bottomLuminance"), first.getBoolean("navigationDarkIcons"))
             val palette = backdrop.getDouble("topLuminance").let { it > .6 } to
@@ -762,6 +789,7 @@ class HomeGlassNativeTest {
             val observation = JSONObject().put("phase", phase).put("startedElapsedRealtime", started)
                 .put("finishedElapsedRealtime", SystemClock.elapsedRealtime())
                 .put("sampleBeforeCapture", first).put("sampleAfterCapture", last)
+                .put("expectedDarkIcons", expectedDarkIcons ?: JSONObject.NULL).put("intendedTone", intendedTone)
                 .put("displayedTopLuminance", backdrop.getDouble("topLuminance"))
                 .put("displayedBottomLuminance", backdrop.getDouble("bottomLuminance"))
                 .put("sampleStable", sameSample).put("aligned", aligned).put("consecutiveAlignedSamples", consecutive)
@@ -839,22 +867,19 @@ class HomeGlassNativeTest {
                     ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == false }
             }
             val before = onMain { GlassDiagnostics.barContrastSamples }
-            awaitPageBarContrast(before, darkIcons = tone == "light")
-            device.waitForIdle(500); instrumentation.waitForIdleSync(); awaitCommittedFrame()
             val stem = "home61-contrast-$theme-$tone"
             val hierarchy = File(evidence, "$stem.xml")
-            device.dumpWindowHierarchy(hierarchy)
-            assertTrue("The owned short fixture hierarchy must stay bounded", hierarchy.length() in 1L..262144L)
             val image = File(evidence, "$stem.png")
-            assertTrue(device.takeScreenshot(image))
+            val capture = captureSettledPageBars(before, image, fixtureProfile, url, fixture, hierarchy)
             val background = if (tone == "light") android.graphics.Color.WHITE else android.graphics.Color.BLACK
-            val barProof = systemBarsProof(before)
-            val backdrop = measurePageBackdrop(image)
+            val barProof = capture.bars
+            val backdrop = capture.backdrop
             val glyphs = measureSystemGlyphs(image, hierarchy, background)
             val page = onMain { requireNotNull(activity.controller.browserBounds()) }
             val row = JSONObject().put("theme", theme).put("pageTone", tone).put("pageUrl", url)
                 .put("frameCommitted", true).put("pageBounds", bounds(page)).put("screenshot", image.name)
                 .put("systemBars", barProof).put("pageBackdrop", backdrop).put("systemBarPixels", glyphs)
+                .put("contrastSettleAttempts", capture.attempts)
             observations.put(row)
             if (theme == "light" && tone == "dark") row.put("debugWindowDumps", recordFixtureWindows("contrast-light-dark", fixtureProfile, url))
             verifyPageBackdrop(backdrop, barProof, background)

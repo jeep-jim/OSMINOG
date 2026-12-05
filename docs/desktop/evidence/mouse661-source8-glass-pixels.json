@@ -1,0 +1,848 @@
+{
+  "schema": "mouse61-source8-glass-capture-independent-review/v1",
+  "reviewedAt": "2026-12-05T09:32:34.948495+00:00",
+  "verdict": "ACTUAL_CAPTURE_MISMATCH_CONFIRMED; NOT_ACCEPTED",
+  "source": "54bf531a4602e2301743beac10d7d7f63e6fe75f",
+  "run": 47502898053,
+  "attempt": 1,
+  "nativeArtifact": {
+    "id": 15925957372,
+    "job": 145622509350,
+    "name": "mouse-home61-native-1",
+    "size": 7189092,
+    "sha256": "432d739a71a1d2a36a84bb0fea0419b3f0bbc32fe8113e2b3ed747d54823eabe"
+  },
+  "archiveReview": {
+    "path": "/tmp/android61-ci/source8-native.review.json",
+    "size": 15021,
+    "sha256": "053d0ea5d33e7467a7e00dc3bf28dece182b07f2c45d4152263aa97b52ef9ef0"
+  },
+  "rawFailureProof": {
+    "path": "/tmp/android61-ci/source8-native/screens/home54-evidence/home61-glass-failed.json",
+    "size": 58713,
+    "sha256": "00b083c9331106f063152d283a3136985143ec68ca29187bd6239b6abe260472"
+  },
+  "instrumentation": {
+    "path": "/tmp/android61-ci/source8-native/glass-instrumentation.txt",
+    "size": 2631,
+    "sha256": "4572eab85ba20f4b1c9eeeb2b8a9c7185e39cd81c6aa6a698a4690eba296b183"
+  },
+  "actualPhase": "http-contrast-light-light",
+  "assertion": "Requested ink must follow the captured page edge expected:<false> but was:<true>",
+  "assertionLine": 695,
+  "failingBranch": "bottom/navigation",
+  "images": [
+    {
+      "path": "/tmp/android61-ci/source8-native/screens/home54-evidence/home61-contrast-light-dark.png",
+      "size": 45416,
+      "sha256": "6a109ed167f3055aaffb94b323a033edf1ff6c948e8bde92eacbf016dbc4428c",
+      "width": 1080,
+      "height": 2400,
+      "edgeSamples": [
+        {
+          "x": 1076,
+          "y": 8,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 120,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 128,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2014,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2021,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2022,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2273,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2281,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2337,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2392,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2399,
+          "rgb": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "navigationColors": [
+        {
+          "rgb": [
+            0,
+            0,
+            0
+          ],
+          "pixels": 131628,
+          "luminance": 0.0
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 3914,
+          "luminance": 1.0
+        },
+        {
+          "rgb": [
+            254,
+            254,
+            254
+          ],
+          "pixels": 47,
+          "luminance": 0.9911020971138298
+        }
+      ]
+    },
+    {
+      "path": "/tmp/android61-ci/source8-native/screens/home54-evidence/home61-contrast-light-light.png",
+      "size": 52381,
+      "sha256": "63021aac65608b267f94f85f5ab8db6fdbf82cdc30d95fedcb2c0ed519075dbc",
+      "width": 1080,
+      "height": 2400,
+      "edgeSamples": [
+        {
+          "x": 1076,
+          "y": 8,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 120,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 128,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2014,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2021,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2022,
+          "rgb": [
+            42,
+            42,
+            46
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2273,
+          "rgb": [
+            42,
+            42,
+            46
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2281,
+          "rgb": [
+            42,
+            42,
+            46
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2337,
+          "rgb": [
+            42,
+            42,
+            46
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2392,
+          "rgb": [
+            42,
+            42,
+            46
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2399,
+          "rgb": [
+            42,
+            42,
+            46
+          ]
+        }
+      ],
+      "navigationColors": [
+        {
+          "rgb": [
+            42,
+            42,
+            46
+          ],
+          "pixels": 131669,
+          "luminance": 0.023454261516392044
+        },
+        {
+          "rgb": [
+            102,
+            102,
+            102
+          ],
+          "pixels": 3963,
+          "luminance": 0.13286832155381798
+        },
+        {
+          "rgb": [
+            64,
+            64,
+            67
+          ],
+          "pixels": 94,
+          "luminance": 0.051620280461018436
+        }
+      ]
+    },
+    {
+      "path": "/tmp/android61-ci/source8-native/screens/home54-evidence/home61-glass-failure.png",
+      "size": 45681,
+      "sha256": "bf75d317bfd18b805af1c6c93cb4ccc223ec24d112a59fdd1d597eea18e8525e",
+      "width": 1080,
+      "height": 2400,
+      "edgeSamples": [
+        {
+          "x": 1076,
+          "y": 8,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 120,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 128,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2014,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2021,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2022,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2273,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2281,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2337,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2392,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2399,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        }
+      ],
+      "navigationColors": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 131629,
+          "luminance": 1.0
+        },
+        {
+          "rgb": [
+            102,
+            102,
+            102
+          ],
+          "pixels": 3914,
+          "luminance": 0.13286832155381798
+        },
+        {
+          "rgb": [
+            103,
+            103,
+            103
+          ],
+          "pixels": 51,
+          "luminance": 0.13563332965520566
+        }
+      ]
+    },
+    {
+      "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-contrast-light-light.png",
+      "size": 45075,
+      "sha256": "7054bff2de193c12a1e350e1d1f3d711043ee831f89a23f9166544d366a50e2d",
+      "width": 1080,
+      "height": 2400,
+      "edgeSamples": [
+        {
+          "x": 1076,
+          "y": 8,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 120,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 128,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2014,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2021,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2022,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2273,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2281,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2337,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2392,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        {
+          "x": 1076,
+          "y": 2399,
+          "rgb": [
+            255,
+            255,
+            255
+          ]
+        }
+      ],
+      "navigationColors": [
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 131629,
+          "luminance": 1.0
+        },
+        {
+          "rgb": [
+            102,
+            102,
+            102
+          ],
+          "pixels": 3914,
+          "luminance": 0.13286832155381798
+        },
+        {
+          "rgb": [
+            103,
+            103,
+            103
+          ],
+          "pixels": 51,
+          "luminance": 0.13563332965520566
+        }
+      ]
+    }
+  ],
+  "observations": {
+    "failedCaptureDocumentAndStatusColor": "#FFFFFF",
+    "failedCaptureProtectedAndNavigationColor": "#2A2A2E",
+    "failedCaptureNavigationGlyphCoreColor": "#666666",
+    "failedCaptureTopLuminance": 1.0,
+    "failedCaptureBottomLuminance": 0.023454261516392044,
+    "requestedStatusDarkIcons": true,
+    "requestedNavigationDarkIcons": true,
+    "sampledSurfaceTopLuminance": 1,
+    "sampledSurfaceBottomLuminance": 1,
+    "sampleEpochBefore": 13,
+    "sampleEpochAfter": 14,
+    "all16ArchivedPixelSamplesRecomputedExactly": true,
+    "all5GlyphCountsAndUniqueXmlBoundsRecomputedExactly": true,
+    "failedVsLaterPngDifference": {
+      "unchangedTopRows": 2022,
+      "firstChangedRow": 2022,
+      "lastChangedRow": 2399,
+      "changedRowCount": 378,
+      "laterBottomColor": "#FFFFFF"
+    },
+    "dominantGlyphContrastFormula": "(max(relativeLuminance1, relativeLuminance2)+0.05)/(min(relativeLuminance1, relativeLuminance2)+0.05)",
+    "failedDominantGlyphContrast": 2.489553604905675,
+    "laterDominantGlyphContrast": 5.741836481454148
+  },
+  "actualGeometry": {
+    "browserInsets": {
+      "top": 128,
+      "left": 0,
+      "right": 0,
+      "bottom": 378,
+      "systemTop": 128,
+      "systemLeft": 0,
+      "systemRight": 0,
+      "fade": 84
+    },
+    "documentBounds": [
+      0,
+      128,
+      1080,
+      2022
+    ],
+    "surface": {
+      "type": "org.mozilla.gecko.MagnifiableSurfaceView",
+      "viewBounds": [
+        0,
+        128,
+        1080,
+        2022
+      ],
+      "globalVisibleBounds": [
+        0,
+        128,
+        1080,
+        2022
+      ],
+      "holderFrame": [
+        0,
+        0,
+        1080,
+        1894
+      ],
+      "rootBounds": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "clipBounds": null,
+      "ancestors": [
+        {
+          "type": "black.mouse.home.engine.HomeGeckoView",
+          "bounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "clipToOutline": false,
+          "clipChildren": true
+        },
+        {
+          "type": "androidx.compose.ui.viewinterop.ViewFactoryHolder",
+          "bounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "clipToOutline": false,
+          "clipChildren": false
+        },
+        {
+          "type": "androidx.compose.ui.platform.AndroidViewsHandler",
+          "bounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "clipToOutline": false,
+          "clipChildren": false
+        },
+        {
+          "type": "androidx.compose.ui.platform.AndroidComposeView",
+          "bounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "clipToOutline": false,
+          "clipChildren": false
+        },
+        {
+          "type": "androidx.compose.ui.platform.ComposeView",
+          "bounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "clipToOutline": false,
+          "clipChildren": false
+        },
+        {
+          "type": "android.widget.FrameLayout",
+          "bounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "clipToOutline": false,
+          "clipChildren": true
+        },
+        {
+          "type": "android.widget.FrameLayout",
+          "bounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "clipToOutline": false,
+          "clipChildren": true
+        },
+        {
+          "type": "com.android.internal.policy.DecorView",
+          "bounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "clipToOutline": true,
+          "clipChildren": true
+        }
+      ],
+      "imeRecovery": {
+        "requests": 4,
+        "last": {
+          "width": 1080,
+          "reducedHeight": 1499,
+          "restoredHeight": 2400,
+          "imeBottom": 901
+        }
+      }
+    },
+    "ime": {
+      "visible": false,
+      "bottom": 0
+    }
+  },
+  "failureState": {
+    "privateMode": false,
+    "windowSecure": false,
+    "activityFocused": true,
+    "accountReady": true,
+    "startupLocked": false,
+    "overviewVisible": false,
+    "fixtureProfileActive": true,
+    "imeVisible": false,
+    "addressFocused": false,
+    "frames": 42,
+    "barContrastSamples": 14,
+    "topLuminance": 1,
+    "bottomLuminance": 1,
+    "statusDarkIcons": true,
+    "navigationDarkIcons": true
+  },
+  "source7Comparison": {
+    "proof": {
+      "path": "/tmp/android61-ci/source7-native/screens/home54-evidence/home61-glass.json",
+      "size": 52994,
+      "sha256": "92147e33150c89ca766eca27a5a61f4b6da47098c9fa53ae3cfe46c207ef1647"
+    },
+    "glassGroupPassed": true,
+    "wholeSourceRunAccepted": false,
+    "lightLightBars": {
+      "statusDarkIcons": true,
+      "navigationDarkIcons": true,
+      "topLuminance": 1,
+      "bottomLuminance": 1,
+      "framesBefore": 16,
+      "frames": 17,
+      "samples": 128,
+      "maxSamplePixels": 128
+    },
+    "lightLightBackdropTop": 1,
+    "lightLightBackdropBottom": 1,
+    "unchangedSourceFiles": [
+      {
+        "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+        "size": 94120,
+        "sha256": "4c79a15e549138ea6fb35855e294d1f05705188ea7871358baaa2dc19ba91809",
+        "source7EqualsSource8": true
+      },
+      {
+        "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlass.kt",
+        "size": 18261,
+        "sha256": "700ed66a1ff33880e67e9c7345e1c740c22ec24b87f4903a55c767f84290bcf8",
+        "source7EqualsSource8": true
+      },
+      {
+        "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlassPixels.kt",
+        "size": 4759,
+        "sha256": "a78b5db96bcba3929149262571ea0194917b42c06d73df3efafc2be1b3f023ba",
+        "source7EqualsSource8": true
+      },
+      {
+        "path": "desktop/home-android/app/src/main/java/black/mouse/home/engine/HomeGeckoView.kt",
+        "size": 16811,
+        "sha256": "d513917c9067f95bf8852869305a47be31c4c089430b60ef7442b312dbc58b80",
+        "source7EqualsSource8": true
+      }
+    ]
+  },
+  "interpretation": [
+    "The assertion correctly rejects the bottom of the actual controlled capture: its dark displayed backdrop disagrees with the requested dark ink and the independently sampled white Surface.",
+    "The image contains a fully sized white page up to the independently observed Surface.bottom2022. This is not evidence of the earlier truncated Surface geometry.",
+    "The later failure screenshot has the same upper2022 pixel rows but a white lower378 rows. The mismatch is not persistent across these two archived captures; the later image cannot replace the failed one.",
+    "The raw navigation ink count equals every pixel in each bounding box because both dark background and glyph meet the dark threshold. The counts do not mean the whole rectangle is a glyph; the zero white-background count and backdrop assertion prevent false acceptance.",
+    "The writer reads systemBarsProof after takeScreenshot. It does not record a controlled-case sample-before/sample-after or edge-frame epoch pair. GlassDiagnostics.frames42 is a glass-copy counter, while barContrastSamples14 is a separate bar-sample counter; their numbers cannot establish a shared epoch.",
+    "Source7 and Source8 use byte-identical glass test, compositor and viewport files. The saved Source7 light/light capture is white through both bars and its glass group passed; this does not override Source8 failure."
+  ],
+  "limits": [
+    "This is read-only archived PNG/XML/JSON/source triage; no product or test edits, reruns, downloads, or original acceptance reader execution.",
+    "The records do not establish how long the mismatch lasted or which specific internal frame was committed at capture.",
+    "The exact rendering-order cause remains for the separate ordering analysis; no unsupported recurrence or GPU failure is asserted.",
+    "New Mouse2 header is still pending and is not part of this retained-artwork/glass finding."
+  ],
+  "newHeaderVerified": false,
+  "nativeAccepted": false,
+  "sourceAccepted": false,
+  "publishReady": false
+}

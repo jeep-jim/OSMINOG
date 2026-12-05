@@ -150,3 +150,22 @@ Owner captures Source8: [изменение ожидания кадра](evidenc
 ### Новый макет шапки — ожидается доступ к оригиналу
 
 Владелец прислал `image(20261205-085617).webp`: общая стеклянная плашка комнат, норка на её верхней границе, «Дом» над ней; отдельно указал градиентную полоску. Следующее вложение `Mouse2.fig` недоступно: его содержимое не прочитано и не перенесено. Запрошена повторная загрузка или точная ссылка на Figma frame. До получения оригинала текущие исправления Source8 не считаются приёмкой новой шапки. Остальные Android исправления и native проверки продолжаются.
+
+
+### Source8: компиляция PASS, переходный кадр в glass FAIL
+
+Source `54bf531a4602e2301743beac10d7d7f63e6fe75f`, tree `160970ffde961b3863a84a8c4e498d3e8e836ee2`; [run47502898053/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47502898053). Build145620678361 SUCCESS; native145622509350 FAILURE. [Полные наблюдения](evidence/mouse661-source8-native-failure.json), [независимый пересчёт пикселей](evidence/mouse661-source8-glass-pixels.json). Native15925957372:7,189,092B/SHA256 `432d739a71a1d2a36a84bb0fea0419b3f0bbc32fe8113e2b3ed747d54823eabe`; все91 member SHA/CRC проверены. Welcome3/avatar2 прошли. Остальные группы после первого glass, включая новые boundary/TV/owner-frame правки, не выполнялись. Source8 не принят, не подписан и не опубликован.
+
+Controlled light/light screenshot сохранил белые страницу и верх, но тёмные нижние378px; Surface sample и запрошенные иконки уже соответствовали белому. Поздний diagnostic PNG отличается только нижними378 строками: они стали белыми. Геометрия правильная; относящийся к glass/viewport код побайтно прежний. Точная длительность и порядок callback не записаны. Source9 применяет уже существующее ограниченное ожидание двух свежих согласованных rendered кадров к четырём точным HTTP fixture cases. Прежние30s, intended tone, privacy/ownership, окончательные color/glyph/transparency asserts сохраняются; итоговые asserts не повторяются. [Независимый static peer](evidence/mouse661-source9-glass-capture-peer.json).
+
+### Актуальный исходник шапки получен — Source9
+
+Повторное вложение `Mouse2(1).fig` удалось получить отдельно после ошибки автоматической загрузки. Фактически прочитаны3,239,520B/SHA256 `da25a2c9c08038f88c4181e834e4704fe463edfe19dfa029bec49e2e066a4ea9`;23 ZIP entries прошли полное чтение/CRC. Встроенная Kiwi schema и154,012B payload декодированы полностью:428 узлов. Это новый доступный файл, а не утверждение о прочтении ранее недоступного `Mouse2.fig`. [Происхождение](evidence/mouse661-figma-header-v2-extraction.json), [точная спецификация](../../desktop/home-android/design/figma-header-v2.md), [числа и матрицы](../../desktop/home-android/design/figma-header-v2.json).
+
+Новая общая капсула:976/1080 ширины Home, отступы53/51, белый10%, радиус половины высоты. Линия: прозрачный белый → `#AFA4AE` на0.44711488485336304 → тот же цвет на0.5480773448944092 → прозрачный белый; толщина1/1080 ширины Home, round caps. Она соединяет основание оригинальной норки с верхом капсулы. [Исходные10 PNG/SVG и все19 embedded images не изменились](evidence/mouse661-figma-header-v2-asset-reuse.json); старый asset manifest сохранён.
+
+Android сохраняет прежний читаемый11sp текст, системные safe areas и minimum48dp targets. Полная локализованная подпись выбранной комнаты измеряется через TextLayout; капсула увеличивается при необходимости, остальные комнаты показывают только цифры. Native GLASS rim использует имеющийся стиль карточек; это адаптация эффекта Figma, а не якобы записанный в исходнике белый stroke. Сохранённый в редакторе дополнительный старый фон комнаты4 не становится вторым control. Отдельно сохранены все его исходные свойства в спецификации. Перенос не заявлен побайтовой эквивалентностью Figma GLASS renderer.
+
+В существующей native приёмке дополнены фактические проверки стыка норка/линия/капсула, нормализованной ширины и отсутствия clipping/ellipsis полного room caption, в том числе при360dp/fontScale1.3. Прежние четыре layout scenarios, arrow round-trip,12 grid/3 overflow, все window IDs, privacy и обе темы сохранены. Исходники подготовлены; новый Android compile/native run ещё необходим.
+
+[Независимый static peer новой шапки](evidence/mouse661-source9-header-peer.json) подтвердил исходные gradient stops, ширину/отступы, стык элементов, reusable original assets, сохранение private/actions/grid/overflow и совместимость существующих вызовов. Это не заменяет будущие Android compilation и native screenshots.

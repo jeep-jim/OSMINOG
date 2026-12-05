@@ -1,0 +1,149 @@
+{
+  "schema": "mouse-home61-new-header-extraction/v1",
+  "source": {
+    "uploadedName": "Mouse2(1).fig",
+    "actualFile": {
+      "path": "/tmp/android61-analysis/new-header/Mouse2-1.fig",
+      "bytes": 3239520,
+      "sha256": "da25a2c9c08038f88c4181e834e4704fe463edfe19dfa029bec49e2e066a4ea9"
+    },
+    "exportMeta": {
+      "client_meta": {
+        "background_color": {
+          "r": 0.11764705926179886,
+          "g": 0.11764705926179886,
+          "b": 0.11764705926179886,
+          "a": 1
+        },
+        "thumbnail_size": {
+          "width": 192,
+          "height": 400
+        },
+        "render_coordinates": {
+          "x": 0,
+          "y": 0,
+          "width": 1249,
+          "height": 2605
+        }
+      },
+      "file_name": "Mouse",
+      "developer_related_links": [],
+      "exported_at": "2026-12-05T08:58:16.772Z"
+    },
+    "sourceMode": "Full local .fig ZIP and embedded Kiwi schema/data; no inferred remote file key.",
+    "localGuidsAreNotClaimedAsLiveMcpNodeIds": true,
+    "liveFileKey": null,
+    "liveDesignContextRetrieved": false
+  },
+  "zipMembers": 23,
+  "regularFiles": 22,
+  "directoryMembers": 1,
+  "fullMemberReadsAndCrc": true,
+  "newCanvas": {
+    "path": "/tmp/android61-analysis/new-header/design/archive/canvas.fig",
+    "bytes": 73929,
+    "sha256": "6f2638a8e7c64fd51fbf069e86407d57723ac993bf5dea6aea68364dfdde023c"
+  },
+  "oldCanvas": {
+    "path": "/tmp/android61-design/canvas.fig",
+    "bytes": 73484,
+    "sha256": "023e354642281454e6c5d71aaa13b9ffce957892ad9dea03709063bec54be3f7"
+  },
+  "oldArchiveInventory": {
+    "path": "/tmp/android61-design/source-archive-inventory.json",
+    "bytes": 6303,
+    "sha256": "849345d90d7b535411c9e844c110cc6c8c0479840d13348ac1e49abdc8f92ddd"
+  },
+  "schemaSameBytes": true,
+  "decodeReview": [
+    {
+      "prefix": ".",
+      "schemaDefinitions": 675,
+      "messageFields": [
+        "type",
+        "sessionID",
+        "ackID",
+        "originFileKey",
+        "nodeChangeOrder",
+        "nodeChanges",
+        "blobs"
+      ],
+      "nodeChanges": 428,
+      "decodedBytesConsumed": 154012,
+      "payloadBytes": 154012,
+      "roundTripSemanticEqual": true,
+      "roundTripWireBytesEqual": false,
+      "decodedFile": "/tmp/android61-analysis/new-header/design/decoded-message.json",
+      "decodedFileBytes": 861273,
+      "decodedFileSHA256": "6a83d85f72ca23df91f6d53e8f28bfe7831646a691e5e31fe58972f5b5916866"
+    },
+    {
+      "prefix": "baseline",
+      "schemaDefinitions": 675,
+      "messageFields": [
+        "type",
+        "sessionID",
+        "ackID",
+        "originFileKey",
+        "nodeChangeOrder",
+        "nodeChanges",
+        "blobs"
+      ],
+      "nodeChanges": 426,
+      "decodedBytesConsumed": 152431,
+      "payloadBytes": 152431,
+      "roundTripSemanticEqual": true,
+      "roundTripWireBytesEqual": false,
+      "decodedFile": "/tmp/android61-analysis/new-header/design/baseline/decoded-message.json",
+      "decodedFileBytes": 850275,
+      "decodedFileSHA256": "2cef594ab95d483170907ba23d047ddfbec8250fd1c3b34f30a87589b9d2c554"
+    }
+  ],
+  "decoderProvenance": {
+    "path": "/tmp/android61-analysis/new-header/design/kiwi-tool-provenance.json",
+    "bytes": 3573,
+    "sha256": "119616ff212e92b34981455f42b2b886bab9102a1e4545c9a57843d7a78c4429"
+  },
+  "decoder": {
+    "path": "/tmp/android61-analysis/new-header/design/decode-canvas.cjs",
+    "bytes": 2767,
+    "sha256": "c40da7d27b2321fd80434b49ae3d024d3b8f9150585f4f5fb3b057b5937608cc"
+  },
+  "specBuilder": {
+    "path": "/tmp/android61-analysis/new-header/design/extract-header-spec.py",
+    "bytes": 14301,
+    "sha256": "8b82d547503b96f65175800ae3f6c24c37bebcb9180f2fb6cafe598f0b6bb66f"
+  },
+  "headerSpec": {
+    "path": "/tmp/android61-analysis/new-header/design/header-spec.json",
+    "bytes": 68664,
+    "sha256": "1e2100f4518e015926bfb0bc4a2a7187a051d4209ca6397251c061551e434d00"
+  },
+  "nodeSnapshot": {
+    "path": "/tmp/android61-analysis/new-header/design/header-node-snapshot.json",
+    "bytes": 72721,
+    "sha256": "c895ddf0a3834c1c48e2e3a4f3b1a7849caf00139f932cfa4fbfd8b9a87eb1cc"
+  },
+  "assetReuseProof": {
+    "path": "/tmp/android61-analysis/new-header/design/asset-reuse-proof.json",
+    "bytes": 10726,
+    "sha256": "0ff4982a25776237f16093844d1efccb2826d6d980846d537ddae3bc35835b82"
+  },
+  "originalManifestAfter": {
+    "path": "/tmp/android61-source/desktop/home-android/design/figma-assets.json",
+    "bytes": 5802,
+    "sha256": "8d89a53e7166bd297a21abf0a4feca6d61ea620e6437c5fdc5851ce0c2d622c4"
+  },
+  "originalManifestNotModified": true,
+  "sourceLinks": [
+    "https://github.com/evanw/kiwi/blob/master/examples/js.md",
+    "https://madebyevan.com/figma/fig-file-parser/"
+  ],
+  "scope": {
+    "productEdited": false,
+    "remoteDesignMutated": false,
+    "liveMcpContextRead": false,
+    "originalMissingMouse2FigRead": false,
+    "actualReuploadedMouse2_1FigRead": true
+  }
+}

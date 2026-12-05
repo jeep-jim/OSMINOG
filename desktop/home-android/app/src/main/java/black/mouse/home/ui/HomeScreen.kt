@@ -282,7 +282,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     Box(Modifier.fillMaxSize().background(homeBackdrop(s))) {
         if (overview) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
-                if (!c.fullScreen && !keyboard) { HomeHeader(activity, true, open); HomeRoomStrip(activity, open) }
+                if (!c.fullScreen && !keyboard) {
+                    HomeHeader(activity, true, attachToRooms = !s.privateMode, open = open)
+                    HomeRoomStrip(activity, open)
+                }
                 Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
                     key(s.profileKey, s.privateMode, s.activeRoomId) {
                         HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open)

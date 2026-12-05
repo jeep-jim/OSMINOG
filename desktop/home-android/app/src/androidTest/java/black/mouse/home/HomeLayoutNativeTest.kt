@@ -588,6 +588,18 @@ class HomeLayoutNativeTest {
         val roomSlots = (0..4).map { node("home_room_$it").visibleBounds }
         roomSlots.forEach { assertTrue("Every room slot must remain visible", rooms.contains(it) && it.width() > 0 && it.height() >= 48f * density - 2) }
         roomSlots.zipWithNext().forEach { (left, right) -> assertTrue("Room controls must not overlap", left.right <= right.left + 1) }
+        val selectedRoom = onMain { activity.home.rooms.indexOfFirst { it.id == activity.home.activeRoomId } }
+        assertTrue("The selected room must belong to the fixture", selectedRoom >= 0)
+        val expectedCaption = onMain { activity.home.text("Комната ${selectedRoom + 1}", "Room ${selectedRoom + 1}") }
+        val captionLayouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithTag("home_room_label_$selectedRoom", useUnmergedTree = true)
+            .assertTextEquals(expectedCaption)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { get -> assertTrue(get(captionLayouts)) }
+        assertEquals("The actual selected room caption must expose its rendered layout", 1, captionLayouts.size)
+        val captionLayout = captionLayouts.single()
+        assertEquals("The complete room caption and number must be rendered", expectedCaption, captionLayout.layoutInput.text.text)
+        assertEquals("The selected room caption must fit one line", 1, captionLayout.lineCount)
+        assertFalse("The selected room caption must not clip or ellipsize, including at large text scale", captionLayout.hasVisualOverflow)
         assertTrue("The order must be header, rooms, grid, bottom search", header.bottom <= rooms.top && rooms.bottom <= grid.top && grid.bottom <= address.top)
         val glasses = node("home_private_toggle").visibleBounds
         assertTrue("Purple glasses must be in the bottom search row", address.contains(glasses))
@@ -600,6 +612,7 @@ class HomeLayoutNativeTest {
             .put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight)
             .put("headerControls", JSONArray(actions.map { (tag, rect) -> JSONObject().put("tag", tag).put("bounds", bounds(rect)) }))
             .put("roomSlots", JSONArray(roomSlots.map(::bounds)))
+            .put("selectedRoomCaption", expectedCaption).put("selectedRoomCaptionUnclipped", true)
             .put("topRoomGridBottomSearchOrder", true).put("minimumTouchTargetsVerified", true)
     }
 
@@ -876,6 +889,15 @@ class HomeLayoutNativeTest {
             val asset = compose.onNodeWithTag("home_burrow_asset", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             assertTrue("The owner's Home title must be above the original burrow icon", label.bottom <= icon.top)
             assertEquals("The original 90:65 burrow must retain its aspect ratio", 90.0 / 65, asset.width.toDouble() / asset.height, .02)
+            val rooms = compose.onNodeWithTag("home_rooms_strip", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val rail = compose.onNodeWithTag("home_rooms_capsule", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val line = compose.onNodeWithTag("home_rooms_gradient", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertTrue("The original burrow must meet the gradient stroke", abs(asset.bottom - line.top) <= 1.1f)
+            assertTrue("The gradient stroke must meet the shared room capsule", abs(line.bottom - rail.top) <= 1.1f)
+            assertTrue("The authored stroke must span the capsule", abs(line.left - rail.left) <= 1f && abs(line.right - rail.right) <= 1f)
+            assertEquals("The shared capsule must retain the authored 976/1080 width", 976.0 / 1080.0,
+                rail.width.toDouble() / rooms.width, 2.0 / rooms.width)
+            assertTrue("The authored one-unit stroke must scale with the Home width", abs(line.height - rooms.width / 1080f) <= 1f)
             compose.onNodeWithTag("home_quick_tv_label", useUnmergedTree = true).assertTextEquals("Пульт")
             compose.onNodeWithTag("home_quick_theme_label", useUnmergedTree = true).assertTextEquals("Свет")
             for (index in 1..4) compose.onNodeWithTag("home_room_label_$index", useUnmergedTree = true)
@@ -930,6 +952,10 @@ class HomeLayoutNativeTest {
                 .put("originalFigmaNode", "833:1153").put("homeTitleAboveIcon", true)
                 .put("homeTitleBounds", JSONArray(listOf(label.left,label.top,label.right,label.bottom)))
                 .put("homeIconBounds", JSONArray(listOf(asset.left,asset.top,asset.right,asset.bottom)))
+                .put("headerFigmaExportSha256", "da25a2c9c08038f88c4181e834e4704fe463edfe19dfa029bec49e2e066a4ea9")
+                .put("roomCapsuleBounds", JSONArray(listOf(rail.left,rail.top,rail.right,rail.bottom)))
+                .put("gradientLineBounds", JSONArray(listOf(line.left,line.top,line.right,line.bottom)))
+                .put("burrowMeetsGradient", true).put("sharedRoomCapsule", true)
                 .put("remoteCaption", "Пульт").put("selectedRoomOnlyCaption", true)
                 .put("roomArrowRoundTrip", true).put("gridWindowIds", JSONArray(pages.take(12)))
                 .put("overflowWindowIds", JSONArray(pages.drop(12))).put("overflowRows", JSONArray(rows.map(::bounds)))
