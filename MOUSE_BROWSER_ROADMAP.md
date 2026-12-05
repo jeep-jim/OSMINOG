@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `3e0db7bd088da0877164925c1ab2d9e35773f8e7`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `9641b69d560d044e3833b3259818e9432f78d31a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source20: Mac47456089865/1 и полный raw-review PASS. Android47456089881/1 FAILURE: avatar2/2 PASS; glass выявил обрезку страницы после IME. Password/updater ещё не достигнуты. Исправляется восстановление Surface; исходные pixel gates сохраняются. Publisher38 exact +2 проверенных workflow; pins NOT_READY, выпуск60 не начат.
+Source21: Android47459702327/1 и Mac47459702377/1 выполняются. Surface recovery привязан к реальному восстановлению viewport;12 JVM cases PASS, native ещё pending. Source20: Mac full PASS, Android avatar PASS/actual compositor FAIL сохранены в задаче. Publisher38 exact +2 проверенных workflow; pins NOT_READY, выпуск60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
