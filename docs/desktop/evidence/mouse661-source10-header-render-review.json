@@ -1,0 +1,192 @@
+{
+  "schema": "mouse61-source10-header-render-static-triage/v1",
+  "verdict": "NO_CONFIRMED_PRODUCT_DEFECT",
+  "scope": "Read-only Source8-to9 production-delta review for measure/draw/allocation hazards; Source9 and10 bytes identical. This is not a rendered/native/source acceptance.",
+  "sources": {
+    "source8": "54bf531a4602e2301743beac10d7d7f63e6fe75f",
+    "source9": "310a8e093bdbe7ca34bce0df4a2be6bb85493dca",
+    "source10": "70623391ea93bafb680df652366fd87abf8ae652",
+    "reviewedFiles": [
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeOverview.kt",
+        "bytes": 37511,
+        "sha256": "eb94cce81351a981b4e5abbc2bdad19a78cb1430c71143ab41efd42492ec5240"
+      },
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeScreen.kt",
+        "bytes": 38682,
+        "sha256": "4a377bfbfbaf01577039a7c45ed62b9ca7ae47d627f3fa9828ec5ffa6f2d3a32"
+      },
+      {
+        "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeWelcomeNativeTest.kt",
+        "bytes": 12032,
+        "sha256": "54e627f8d3c4ada29958b326a56bc41073fa7a94919bdbea416e9f52807c563a"
+      }
+    ]
+  },
+  "pinnedComposePrimarySources": [
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/ui-text-android-1.12.1-sources.jar",
+      "bytes": 348725,
+      "sha256": "f40f267cc1bbf7315e37916d6baf818dd7791b42db6dc238303a8b48471aa292",
+      "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-text-android/1.12.1/ui-text-android-1.12.1-sources.jar"
+    },
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/ui-graphics-android-1.12.1-sources.jar",
+      "bytes": 283523,
+      "sha256": "f488fa1e995113d6acf9011f66d347f8f0fb12db303460adab72f923de747591",
+      "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-graphics-android/1.12.1/ui-graphics-android-1.12.1-sources.jar"
+    },
+    {
+      "path": "/tmp/android61-provider-assets/compose-ui-android-1.12.1-sources.jar",
+      "bytes": 1026746,
+      "sha256": "8ddde80690da97cd840c6f8f59c608701f9e42c245f12f0eabc1434db57e0273"
+    }
+  ],
+  "extractedPrimaryFiles": [
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/sources/androidMain/androidx/compose/ui/graphics/AndroidCanvas.android.kt",
+      "bytes": 12837,
+      "sha256": "df0078b5d8fb39ba8bfb95a02f30916e00a26db71de693856361bcdbc51fd112"
+    },
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/sources/androidMain/androidx/compose/ui/graphics/AndroidShader.android.kt",
+      "bytes": 10235,
+      "sha256": "b66173a07ad20be0154254818e7940027d6fd3de91e9ac6fa486e7bc1d446f54"
+    },
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/sources/commonMain/androidx/compose/ui/graphics/Brush.kt",
+      "bytes": 34249,
+      "sha256": "bbc4159dd45372543e06a3d2fdd03f322b6c93afb5a4639c6bc34c20c20b026d"
+    },
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/sources/commonMain/androidx/compose/ui/graphics/drawscope/CanvasDrawScope.kt",
+      "bytes": 26569,
+      "sha256": "441359a324b58d84fd94424c16fe8f6a69259785932913f3ab20eb28f4752836"
+    },
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/sources/commonMain/androidx/compose/ui/graphics/drawscope/DrawScope.kt",
+      "bytes": 45296,
+      "sha256": "4320f3ecd66b03831b45488d2ee735ba76ebfcb5daaee3e3b23a2451223d46e7"
+    },
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/sources/commonMain/androidx/compose/ui/text/TextMeasurer.kt",
+      "bytes": 21952,
+      "sha256": "9cac398ac66ba1ffb9e7faf9025fa5a38ec28a89ba60919b8fbb1bea82c9f4a8"
+    },
+    {
+      "path": "/tmp/android61-analysis/source10-header-render-review/sources/commonMain/androidx/compose/ui/text/TextMeasurerHelper.kt",
+      "bytes": 2263,
+      "sha256": "5f32c18db1806a9aaf916ca37fbf8060958abe2f2af2e0535bcb37b7211d076c"
+    }
+  ],
+  "observations": [
+    {
+      "area": "finite viewport constraints",
+      "finding": "Room strip BoxWithConstraints is under a fillMaxSize window-sized Box/Column, not a horizontal scroller. The added horizontalScroll is its bounded capsule descendant. maxWidth is not derived from measured child width; capsule/line sizes have no child-to-parent feedback write."
+    },
+    {
+      "area": "gradient and zero-size path",
+      "finding": "Four sorted stops are finite in[0,1]. Endpoints are derived from finite DrawScope size with no division by height. Pinned1.12.1 Brush.horizontalGradient uses the documented Infinity sentinel; LinearGradient.createShader substitutes size.width. ShaderBrush.applyTo checks size.isEmpty and clears the shader rather than constructing a degenerate shader."
+    },
+    {
+      "area": "recorded emulator dimensions",
+      "finding": "Actual Source10 device-display.txt says1080x2400,420dpi. At full1080px Home width the authored W/1080 line is nominally1physicalpx. This is a size conversion, not an observed header bounds/pixel proof."
+    },
+    {
+      "area": "text measurement",
+      "finding": "rememberTextMeasurer1.12.1 remembers by resolver,density,layoutDirection,cacheSize and defaults to8 cached layouts. measure caches fixed short single-line selectedLabel. With unbounded default constraints, layout uses finite intrinsic text width, not Infinity as paragraph width. Cache mutations are ordinary bounded LRU operations; product code adds no Compose/Home state write from measure."
+    },
+    {
+      "area": "recomposition/scroll lifetime",
+      "finding": "LaunchedEffect retains prior activeRoomId,maxWidth,fontScale keys and adds selectedLabel with value equality. bringIntoView remains the same one-shot suspend action. No new while loop, animation clock, postInvalidate, or state-writing size callback appears in the delta. Room controls are created by the existing repeat bound, not by a new growing list."
+    },
+    {
+      "area": "per-draw allocation",
+      "finding": "The new drawBehind creates a small four-stop Brush per draw. This prevents brush reuse across draws, but the delta holds no growing collection and the brush construction does not schedule another draw. This is not evidence of unbounded retention or a VM/GPU crash; no allocation profile was collected."
+    },
+    {
+      "area": "drawing API path",
+      "finding": "Pinned CanvasDrawScope forwards to AndroidCanvas.drawLine and Android LinearGradient; the new header code adds no custom GLES, Surface lifecycle, bitmap expansion, RenderEffect loop or shader source."
+    },
+    {
+      "area": "first Welcome result",
+      "finding": "Source10 welcome-instrumentation.txt has test01 start(code1), then stream dot and status code0. The full3-test summary is absent. Avatar/glass then say adb:device offline. This differs from Source9 start-only and does not support a deterministic immediate first-Home failure on every launch."
+    }
+  ],
+  "actualRawEvidence": [
+    {
+      "path": "/tmp/android61-ci/source10-native/device-display.txt",
+      "bytes": 47,
+      "sha256": "925449c6b316d88de96b075ab0f867bebf11df5c6e89e79b3b03ed55eb04b1a9"
+    },
+    {
+      "path": "/tmp/android61-ci/source10-native/emulator-ready.json",
+      "bytes": 55,
+      "sha256": "c55accbbaf86d3276184fce2804d50581dd2a060acb9f8dbd475e0f1e65733a2"
+    },
+    {
+      "path": "/tmp/android61-ci/source10-native/welcome-instrumentation.txt",
+      "bytes": 713,
+      "sha256": "668fc42e8137eef1e39b1b88f48271b1427d5c90527c71b304fc85fe82d1aaff"
+    },
+    {
+      "path": "/tmp/android61-ci/source10-native/welcome-failure.txt",
+      "bytes": 730,
+      "sha256": "cf2e32060c27c8c1402be452c39e2b4e61848b97fa8f95f4002a97367a4cfedb"
+    },
+    {
+      "path": "/tmp/android61-ci/source10-native/avatar-instrumentation.txt",
+      "bytes": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    },
+    {
+      "path": "/tmp/android61-ci/source10-native/glass-instrumentation.txt",
+      "bytes": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    }
+  ],
+  "recommendedDiagnosticMarkers": {
+    "implementationOwner": "root",
+    "notImplementedByThisReview": true,
+    "collection": "Stream a bounded dedicated logcat tag to the host before instrumentation starts, because later adb pull cannot recover a VM that has become unavailable. Use diagnostic log lines, not fake INSTRUMENTATION_STATUS_CODE values that could contaminate test-result parsing.",
+    "phases": [
+      "test01-start",
+      "before-closeHome",
+      "after-closeHome",
+      "before-first-launch",
+      "first-launch-returned",
+      "welcome-visible",
+      "language-selected",
+      "before-continue-click",
+      "after-continue-click",
+      "avatar-choice-returned",
+      "home-address-visible",
+      "before-restart",
+      "restart-home-visible",
+      "test01-finished",
+      "test02-start",
+      "test02-launch-returned"
+    ],
+    "fields": [
+      "phase enum",
+      "monotonic elapsedRealtime",
+      "process id if useful",
+      "optional boolean accountReady/startupLocked/controllerReady/welcomeComplete/overviewVisible",
+      "optional numeric view width and height"
+    ],
+    "privacy": "Do not log profile/account IDs, URLs, grants, user text or unrestricted screenshots. Keep only fixed phase names and bounded primitive diagnostics. Do not require main-thread state collection for the pre-launch marker: that would hide a blocked main thread.",
+    "hostCorrelation": "Pair these markers with host timestamp, adb state and emulator PID/exit status already owned by the harness; preserve all original test assertions and deadlines."
+  },
+  "conclusion": "No concrete product defect justifying a speculative header change was found. Underlying VM/ADB loss remains undetermined by this review. Existing test01 status0 is retained as an individual case result only; full Welcome/native/source remain unaccepted.",
+  "limits": {
+    "productEdited": false,
+    "testsEdited": false,
+    "testsExecuted": 0,
+    "androidCompileExecuted": false,
+    "androidNativeExecuted": false,
+    "newHeaderRenderedAccepted": false,
+    "wholeSourceAccepted": false,
+    "vmCrashRootCauseProven": false
+  }
+}

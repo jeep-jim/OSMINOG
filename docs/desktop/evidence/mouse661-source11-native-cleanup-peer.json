@@ -1,0 +1,132 @@
+{
+  "schema": "mouse61-source11-native-cleanup-independent-peer/v1",
+  "verdict": "PASS_STATIC",
+  "baselineCommit": "f52f997d40624d31fe65a7e202c71db31bea5fdd",
+  "reviewedFiles": [
+    {
+      "path": "/tmp/android61-source/tools/mouse661-android-native.py",
+      "bytes": 80545,
+      "sha256": "2b2b2d2ca15958199e4e419c860bff311ee774967b066f60b859638052d000f4"
+    },
+    {
+      "path": "/tmp/android61-source/tools/test_home61_native_cleanup.py",
+      "bytes": 10039,
+      "sha256": "f0592a14476028f97bc5a46fa58de874b6573d25de486a65dd581aa3dfe2b92c"
+    },
+    {
+      "path": "/tmp/android61-source/.github/workflows/mouse-android-home61.yml",
+      "bytes": 8507,
+      "sha256": "328e41bdeba90d7d3b4e5db440e560c7a5f0f14db4ad19153f91b2b025d5094b"
+    }
+  ],
+  "originalIssueClosed": {
+    "issue": "Initial receipt, collection JSON and final receipt write errors could mask an existing native exception or prevent final receipt attempt.",
+    "fixed": "All three writes are independently guarded by observe(record=False); errors initialized first; collection JSON failure does not skip final receipt; diagnostic errors rethrow only without active primary.",
+    "coveredByNewFaultCases": [
+      "test_collection_record_write_failure_still_attempts_final_receipt",
+      "test_final_receipt_write_failure_keeps_pending_false_and_primary",
+      "test_initial_receipt_write_failure_preserves_primary_and_continues"
+    ]
+  },
+  "checks": {
+    "astParsedWithoutExecution": true,
+    "unchangedTopLevelHelpers": [
+      "_glass_need",
+      "command",
+      "compositor_argb",
+      "compositor_number",
+      "compositor_rectangle",
+      "compositor_rgb",
+      "contrast_argb_rgb",
+      "contrast_bar_bounds",
+      "contrast_dark_icons",
+      "contrast_luminance",
+      "contrast_median",
+      "decode_compositor_png",
+      "glass_rectangle",
+      "instrument_group",
+      "measure_compositor_capsule",
+      "measure_compositor_edges",
+      "measure_compositor_page_bands",
+      "measure_page_backdrop",
+      "platform_helper",
+      "prepare_emulator",
+      "require_glass",
+      "validate_compositor_metadata",
+      "validate_controlled_contrast",
+      "validate_page_backdrop",
+      "validate_system_bar_observation",
+      "validate_system_glyph_metadata",
+      "verify_compositor_image",
+      "verify_controlled_contrast_image",
+      "verify_favicon_files",
+      "verify_flash",
+      "verify_glass_proof",
+      "verify_https_favicon_proof",
+      "verify_page_backdrop_image",
+      "wait_for_launcher_home"
+    ],
+    "unchangedNestedMainGates": [
+      "avatar_tests",
+      "boundary_tests",
+      "credential_tests",
+      "durability_tests",
+      "flash_process_restart",
+      "flash_tests",
+      "gate",
+      "glass_tests",
+      "home_tests",
+      "icon_tests",
+      "layout_tests",
+      "process_restart",
+      "search_tests",
+      "tv_tests",
+      "update_button_tests",
+      "update_policy_tests",
+      "web_file_tests",
+      "welcome_tests"
+    ],
+    "originalDiagnosticCommandsArgumentsAndTimeoutsPreserved": true,
+    "pendingReceiptIsFalseBeforeCaptures": true,
+    "originalFailureIdentityPreservedForCaughtDiagnosticErrors": true,
+    "otherwiseSuccessfulNativeRunFailsIfDiagnosticExceptionOccurs": true,
+    "boundedEnvironmentCaptureCannotTurnFailedNativeIntoPass": true,
+    "fixedOperationNamesAndExceptionClassOnlyInNewCollectionRecord": true,
+    "workflowExactOnlyUnitStepAndGpuTokenDelta": true,
+    "workflowDiagnosticTestsRunBeforeAppCompile": true
+  },
+  "cleanupCasesRead": [
+    "test_bounded_environment_capture_is_not_a_native_pass",
+    "test_collection_record_write_failure_still_attempts_final_receipt",
+    "test_early_pull_timeout_does_not_skip_later_capture_or_receipt",
+    "test_final_receipt_write_failure_keeps_pending_false_and_primary",
+    "test_initial_receipt_write_failure_preserves_primary_and_continues",
+    "test_original_assertion_survives_the_observed_logcat_timeout",
+    "test_success_preserves_native_result_after_all_original_operations",
+    "test_timeout_after_success_still_fails_and_writes_receipt",
+    "test_unexpected_environment_capture_error_prevents_acceptance"
+  ],
+  "reportedAuthorRun": {
+    "tests": 9,
+    "outcome": "PASS",
+    "seconds": 0.006,
+    "source": "Root report; peer did not rerun tests"
+  },
+  "findings": [],
+  "limits": {
+    "peerTestsExecuted": 0,
+    "driverExecuted": false,
+    "androidCompileExecuted": false,
+    "nativeExecuted": false,
+    "environmentHelperImplementationReviewedHere": false,
+    "productionHeaderChanged": false,
+    "source11Accepted": false,
+    "signingTriggered": false,
+    "publicationTriggered": false
+  },
+  "notes": [
+    "A storage failure can still prevent a valid on-disk final JSON; final write is attempted and the whole execution remains failed. No successful complete source acceptance is inferred from missing or partial evidence.",
+    "check=False exit codes remain recorded with the original optional diagnostic-command semantics. Native gates and their whole-run requirement remain unchanged.",
+    "The environment start/stop API is integrated; its implementation is a separate pending peer."
+  ]
+}

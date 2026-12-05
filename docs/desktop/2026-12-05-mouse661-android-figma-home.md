@@ -180,3 +180,22 @@ Source `310a8e093bdbe7ca34bce0df4a2be6bb85493dca`, tree `d718c0965eaeb46086d9ec0
 Начальный Activity launch успешен. Первый Welcome test выдал только START; последующего assertion/completion нет. Avatar/Glass получили `adb: device offline`, emulator console5554 недоступна при завершении. Причина потери устройства неизвестна; host OOM/exit/core данных нет, а boot logcat заканчивается до запуска приложения. Предупреждение QEMU само по себе причину не устанавливает. Итоговый logcat timeout также не позволил записать финальную receipt.
 
 Следующий Source10 содержит только эту историю и индекс исходников Android design: продукт, native tests, runner, workflow и readers остаются побайтно прежними. Требуется новый полный build/native run с новым source identity и полным набором своих артефактов. Частичный повтор native со старыми build bytes не используется. Подпись,660→661 и публикация не начаты.
+
+
+### Source10: повторная потеря устройства; Source11 собирает причину
+
+Source `70623391ea93bafb680df652366fd87abf8ae652`, tree `b427e55a334ea5f0a8b0a70e114c67beb504aa44`; [run47507466330/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47507466330). Build145634919287 SUCCESS, native145635715766 FAILURE. [Точные наблюдения](evidence/mouse661-source10-native-environment-failure.json): native artifact15927398818,1,922,500B/SHA256 `e1c3364aeabe560a355bde9d65d889241f841230a74ba3ea71e90aaba7956a7c`, все36 members SHA/CRC проверены. Первый Welcome testcase завершился со status0; полного результата группы из3 тестов нет. Ни одна native-группа не принята.
+
+До запуска native runner записан ANR Quickstep Launcher и ошибки ColorBuffer/texture. Позднее устройство offline и emulator console недоступна. Точная причина его исчезновения не установлена; аналогичный ColorBuffer встречался в Source7, который продолжил последующие группы. [Узкий review нового rendering-кода](evidence/mouse661-source10-header-render-review.json) не выявил конкретного дефекта, связывающего изменения шапки с этим обрывом. Это не исключает влияния приложения и не заменяет нативную приёмку.
+
+Source10 unsigned APK побайтно совпал с Source9:272,850,226B/SHA256 `e1c9db56b0679f769f4e471af468b6f04a8867c5833e4ffd2655c0667d77e211`; оба полных архивных набора и23 исходных ресурса проверены отдельно. Прежние failed attempts сохранены.
+
+Source11 добавляет ограниченный host-журнал до первого запуска приложения и независимый сбор завершающей диагностики. Ошибка чтения или записи диагностического файла не подменяет исходный native failure; итоговая receipt записывается отдельной попыткой. При ошибке диагностики после иначе успешного выполнения workflow остаётся неуспешным. [Static peer cleanup](evidence/mouse661-source11-native-cleanup-peer.json):34 прежних top-level helpers и18 nested gate functions AST-identical.9 focused cleanup tests прошли; это локальные проверки обработки ошибок, не Android execution.
+
+В source workflow старый `-gpu swiftshader_indirect` заменён на документированный `-gpu software`; API36/default/x86_64, Pixel6/KVM, wipe/no-snapshot и все прикладные проверки сохранены. [Первичные материалы и границы вывода](evidence/mouse661-source10-emulator-research.json): [Android graphics configuration](https://developer.android.com/studio/run/emulator-acceleration), [Emulator release notes](https://developer.android.com/studio/releases/emulator). Старый режим deprecated с36.4.9; software выбирает актуальный программный backend. Это контролируемая смена конфигурации, а не доказанное исправление причины Source9/10. Новый полный build/native run обязателен до подписи и публикации.
+
+### Восстановление после обрыва чата и Mouse3
+
+Владелец поручил закончить Android и прислал Mouse3.fig с дополнительными правками отступов и стекла. Mouse3.fig и image(20261205-110633).webp помечены недоступными; выбранные вложения не удалось прочитать. Повторная загрузка запрошена. Размеры и эффекты нового макета не установлены, перенос Mouse3 не заявляется; продуктовые исходники пока соответствуют Mouse2(1).fig.
+
+Незакоммиченные изменения Source11 восстановлены из сохранённой рабочей копии: её базовое дерево b427e55a334ea5f0a8b0a70e114c67beb504aa44 полностью совпадает с удалённым70623391ea93bafb680df652366fd87abf8ae652. Свежие локальные проверки:9 cleanup и21 environment tests прошли; прикладные native-проверки не изменены. YahooJP остаётся без удалённых подсказок, а капсула комнат использует полупрозрачную заливку/градиентную рамку без эквивалентного Figma GLASS shader; эти ограничения не скрываются до новой визуальной приёмки.

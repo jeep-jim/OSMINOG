@@ -66,6 +66,8 @@ jobs:
         run: python3 -B tools/test_home61_tv_contrast_evidence.py -q
       - name: Verify native search evidence rejects stale providers and obscured suggestions
         run: python3 -B tools/test_home61_search_evidence.py -q
+      - name: Verify bounded native diagnostics preserve failed execution
+        run: python3 -B -m unittest discover -s tools -p 'test_home61_native_*.py' -v
       - name: Compile, unit test and lint the actual app
         working-directory: desktop/home-android
         run: gradle --no-daemon --stacktrace --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
@@ -134,7 +136,7 @@ jobs:
           profile: pixel_6
           avd-name: mouse-home60-source
           force-avd-creation: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -wipe-data -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
+          emulator-options: -no-window -gpu software -noaudio -wipe-data -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: python3 -B tools/mouse661-android-native.py --apks "$RUNNER_TEMP/mouse-home61-apks" --output "$RUNNER_TEMP/mouse-home61-native"
       - uses: actions/upload-artifact@v4
         if: always()

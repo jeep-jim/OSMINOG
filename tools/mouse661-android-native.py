@@ -14,6 +14,7 @@ import shutil
 import signal
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.parse
@@ -847,6 +848,79 @@ def verify_glass_proof(proof):
     assert type(proof.get('searchProviderCount')) is int and proof['searchProviderCount'] == 12
 
 
+def finish_native_diagnostics(output, package, receipt, failures, environment):
+    """Preserve the original failure and receipt even when an AVD disappears."""
+    primary_failure = sys.exc_info()[0] is not None
+    passed_before_collection = receipt.get('passed') is True and not primary_failure
+    receipt['passed'] = False
+    receipt['failedStages'] = list(failures)
+    receipt['diagnosticsComplete'] = False
+    receipt_path = output / 'receipt.json'
+    observations, errors = [], []
+
+    def observe(name, operation, record=True):
+        row = {'operation': name}
+        if record:
+            observations.append(row)
+        try:
+            value = operation()
+            row['completed'] = True
+            if isinstance(value, subprocess.CompletedProcess):
+                row['exitCode'] = value.returncode
+        except Exception as error:
+            # Fixed operation names and exception classes; no command arguments,
+            # URLs, exception payloads or process memory enter this extra record.
+            row.update(completed=False, errorType=type(error).__name__)
+            errors.append({'operation': name, 'errorType': type(error).__name__})
+
+    observe('initial-receipt', lambda: receipt_path.write_text(json.dumps(receipt, indent=2) + '\n'), record=False)
+    if environment is not None:
+        def stop_environment():
+            report = environment.stop()
+            assert type(report) is dict and type(report.get('errors')) is list
+            if report['errors']:
+                raise RuntimeError('Bounded native environment capture failed')
+        observe('stop-environment-capture', stop_environment)
+
+    observe('screens-directory', lambda: (output / 'screens').mkdir(exist_ok=True))
+    observe('pull-native-screens', lambda: command(
+        'adb', 'pull', '/sdcard/Android/data/' + package + '/files/home54-evidence',
+        str(output / 'screens'), check=False))
+    observe('dump-final-hierarchy', lambda: command(
+        'adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse54-final.xml', check=False))
+    observe('read-final-hierarchy', lambda: (output / 'final-window.xml').write_text(command(
+        'adb', 'shell', 'cat', '/sdcard/mouse54-final.xml', check=False).stdout))
+
+    def screenshot():
+        capture = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, timeout=30)
+        if capture.stdout.startswith(b'\x89PNG\r\n\x1a\n'):
+            (output / 'final-window.png').write_bytes(capture.stdout)
+        return capture
+    observe('final-screenshot', screenshot)
+    observe('final-display', lambda: (output / 'final-display-windows.txt').write_text(command(
+        'adb', 'shell', 'dumpsys', 'window', 'displays', timeout=30, check=False).stdout))
+    observe('final-runtime-errors', lambda: (output / 'runtime-errors.txt').write_text(command(
+        'adb', 'logcat', '-d', '-s', 'AndroidRuntime:E', 'Gecko:E', timeout=30, check=False).stdout))
+
+    observe('diagnostic-collection-record', lambda: (output / 'diagnostic-collection.json').write_text(json.dumps({
+        'schema': 'mouse-home61-native-diagnostic-collection/v1',
+        'primaryFailureActive': primary_failure, 'observations': observations,
+        'errors': errors, 'physicalPhoneVerified': False,
+    }, indent=2) + '\n'), record=False)
+    receipt['diagnosticFailures'] = errors
+    receipt['diagnosticsComplete'] = not errors
+    if errors and 'diagnostics' not in receipt['failedStages']:
+        receipt['failedStages'].append('diagnostics')
+    receipt['passed'] = passed_before_collection and not errors
+    observe('final-receipt', lambda: receipt_path.write_text(json.dumps(receipt, indent=2) + '\n'), record=False)
+    if errors:
+        receipt['passed'] = False
+        receipt['diagnosticsComplete'] = False
+    if errors and not primary_failure:
+        raise AssertionError('Native diagnostic collection failed: ' + ', '.join(row['operation'] for row in errors))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apks', type=Path, required=True)
@@ -863,6 +937,7 @@ def main():
                'physicalPhoneVerified': False, 'passed': False,
                'apkSha256': hashlib.sha256(application[0].read_bytes()).hexdigest()}
     failures = []
+    environment = None
     def gate(name, operation):
         try:
             operation()
@@ -1172,6 +1247,12 @@ def main():
         command('adb', 'install', '-r', '-t', str(application[0]))
         command('adb', 'install', '-r', '-t', str(tests[0]))
         command('adb', 'logcat', '-c')
+        spec = importlib.util.spec_from_file_location('home61_native_environment',
+                                                      Path(__file__).with_name('home61-native-environment.py'))
+        environment_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(environment_module)
+        environment = environment_module.NativeEnvironmentCapture(args.output / 'environment', serial='emulator-5554')
+        environment.start()
         launch = command('adb', 'shell', 'am', 'start', '-W', '-n', package + '/black.mouse.home.MainActivity')
         (args.output / 'initial-launch.txt').write_text(launch.stdout)
         assert 'Status: ok' in launch.stdout, launch.stdout
@@ -1202,18 +1283,7 @@ def main():
         assert not failures, 'Native gates failed: ' + ', '.join(failures)
         receipt['passed'] = True
     finally:
-        (args.output / 'screens').mkdir(exist_ok=True)
-        command('adb', 'pull', '/sdcard/Android/data/' + package + '/files/home54-evidence',
-                str(args.output / 'screens'), check=False)
-        command('adb', 'shell', 'uiautomator', 'dump', '/sdcard/mouse54-final.xml', check=False)
-        (args.output / 'final-window.xml').write_text(command('adb', 'shell', 'cat', '/sdcard/mouse54-final.xml', check=False).stdout)
-        capture = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
-        if capture.stdout.startswith(b'\x89PNG\r\n\x1a\n'): (args.output / 'final-window.png').write_bytes(capture.stdout)
-        (args.output / 'final-display-windows.txt').write_text(
-            command('adb', 'shell', 'dumpsys', 'window', 'displays', timeout=30, check=False).stdout)
-        log = command('adb', 'logcat', '-d', '-s', 'AndroidRuntime:E', 'Gecko:E', timeout=30, check=False).stdout
-        (args.output / 'runtime-errors.txt').write_text(log)
-        (args.output / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+        finish_native_diagnostics(args.output, package, receipt, failures, environment)
     print(json.dumps(receipt))
 
 

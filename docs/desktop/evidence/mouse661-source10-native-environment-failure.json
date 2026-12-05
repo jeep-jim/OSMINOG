@@ -1,0 +1,318 @@
+{
+  "schema": "mouse61-source-native-environment-failure/v2",
+  "source": "70623391ea93bafb680df652366fd87abf8ae652",
+  "sourceTree": "b427e55a334ea5f0a8b0a70e114c67beb504aa44",
+  "run": 47507466330,
+  "attempt": 1,
+  "workflow": ".github/workflows/mouse-android-home61.yml",
+  "branch": "mouse/android61-figma-home",
+  "status": "completed",
+  "conclusion": "failure",
+  "terminalRunUpdatedAt": "2026-12-05T10:10:45Z",
+  "jobs": [
+    {
+      "id": 145634919287,
+      "name": "Android Mouse source, filters, vault and APK",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-05T10:04:27Z",
+      "completed_at": "2026-12-05T10:07:18Z"
+    },
+    {
+      "id": 145635715766,
+      "name": "Actual Android TV controller and retained Home",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-05T10:07:21Z",
+      "completed_at": "2026-12-05T10:10:45Z"
+    }
+  ],
+  "terminalApiBindings": {
+    "source10-terminal-run.json": {
+      "file": "/tmp/android61-ci/source10-terminal-run.json",
+      "size": 13156,
+      "sha256": "3eba498dde12f6c751b7e6cf55055122d6c6b19366ef35a2661b09417eb97f13"
+    },
+    "source10-terminal-jobs.json": {
+      "file": "/tmp/android61-ci/source10-terminal-jobs.json",
+      "size": 14965,
+      "sha256": "9e3d7a69188783f2c3c181dd95d6ee4606ec20caed13754cc60fd55b7fb3fe46"
+    },
+    "source10-terminal-artifacts.json": {
+      "file": "/tmp/android61-ci/source10-terminal-artifacts.json",
+      "size": 4398,
+      "sha256": "e177ea3dc38fe2cf2192cd5439f3defce089c773aa3456c637ea7a3804faa840"
+    }
+  },
+  "nativeArtifact": {
+    "id": 15927398818,
+    "name": "mouse-home61-native-1",
+    "job": 145635715766,
+    "size": 1922500,
+    "sha256": "e1c3364aeabe560a355bde9d65d889241f841230a74ba3ea71e90aaba7956a7c",
+    "createdAt": "2026-12-05T10:10:42Z",
+    "updatedAt": "2026-12-05T10:10:42Z",
+    "memberCount": 36,
+    "collectionFullCRCVerified": true,
+    "collectionReview": {
+      "file": "/tmp/android61-ci/source10-native.review.json",
+      "size": 5405,
+      "sha256": "94596ab353bb306d35897eaacbf5508203fd2705dadae40f2a92ab9ae116643f"
+    },
+    "completeMemberMapSha256": "5b61c6a8d63c45301c32a196a5407d32cb452872cf68ce10d7c2d20698c412a8",
+    "memberMapEncoding": "UTF-8 json.dumps(review.files, sort_keys=True, separators=(comma,colon)); complete map retained in collectionReview"
+  },
+  "essentialRawBindings": {
+    "welcome-instrumentation.txt": {
+      "size": 713,
+      "sha256": "668fc42e8137eef1e39b1b88f48271b1427d5c90527c71b304fc85fe82d1aaff"
+    },
+    "welcome-failure.txt": {
+      "size": 730,
+      "sha256": "cf2e32060c27c8c1402be452c39e2b4e61848b97fa8f95f4002a97367a4cfedb"
+    },
+    "avatar-instrumentation.txt": {
+      "size": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    },
+    "avatars-failure.txt": {
+      "size": 37,
+      "sha256": "2a0249e8581209531ab717c8e0ad01484510d308c67431ab6fa1400cfa1b8f56"
+    },
+    "glass-instrumentation.txt": {
+      "size": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    },
+    "glass-failure.txt": {
+      "size": 37,
+      "sha256": "2a0249e8581209531ab717c8e0ad01484510d308c67431ab6fa1400cfa1b8f56"
+    },
+    "initial-launch.txt": {
+      "size": 210,
+      "sha256": "079d47add3ab2aec752cc4c64f905696c74cfb4e7602cc6e8594be3cfbdc465e"
+    },
+    "emulator-ready.json": {
+      "size": 55,
+      "sha256": "c55accbbaf86d3276184fce2804d50581dd2a060acb9f8dbd475e0f1e65733a2"
+    },
+    "boot-home-readiness.json": {
+      "size": 374,
+      "sha256": "1ec3c81d751900025fa1a6d7e0311db06a9e97f755def1f869e4a482e52e77bc"
+    },
+    "boot-last-anr.txt": {
+      "size": 9329,
+      "sha256": "3460108da7aa316c2acd0c5c12c908b027055828366759f968a2109195a7cfa0"
+    },
+    "boot-logcat.txt": {
+      "size": 3672497,
+      "sha256": "580157bc93c91ccad46db275c34261481b4b6d905e2f77837d9a9c8701313fa4"
+    },
+    "final-window.xml": {
+      "size": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    },
+    "final-display-windows.txt": {
+      "size": 20,
+      "sha256": "a7d0391f2b9ecc7dc302d6ca042251f413b26e1f1ee29d396e7db3df0701640f"
+    }
+  },
+  "observed": {
+    "initialApplicationLaunch": {
+      "status": "ok",
+      "launchState": "COLD",
+      "totalTimeMs": 2028
+    },
+    "bootResponsiveDumps": 2,
+    "bootLauncherRecovered": false,
+    "preApplicationLauncherAnr": {
+      "timeUTC": "2026-12-05T10:09:32Z",
+      "package": "com.android.launcher3",
+      "reason": "Input dispatching timed out (Application does not have a focused window)."
+    },
+    "preApplicationHostGraphicsErrors": [
+      {
+        "timeUTC": "2026-12-05T10:09:33.0991979Z",
+        "message": "Failed to find ColorBuffer: 42"
+      },
+      {
+        "timeUTC": "2026-12-05T10:09:33.0993085Z",
+        "message": "Failed to bind to texture: invalid color buffer."
+      }
+    ],
+    "nativePythonStartedUTC": "2026-12-05T10:09:34.7383758Z",
+    "welcome": {
+      "method": "test01LanguageChoicePreservesExistingHomeAndSurvivesRestart",
+      "startStatusCode": 1,
+      "observedCompletionStatusCode": 0,
+      "observedStream": ".",
+      "successfulMethodStatusesObserved": 1,
+      "wholeGroupOkPresent": false,
+      "nextMethodStartPresent": false,
+      "productAssertionStackPresent": false
+    },
+    "avatarsAndGlass": "Each raw instrumentation output is exactly adb: device offline followed by newline; neither test group started.",
+    "laterGroupsStarted": false,
+    "outerWelcomeGateFailedUTC": "2026-12-05T10:10:10.4377062Z",
+    "cleanupLogcatTimeoutSeconds": 30,
+    "console5554RefusedUTC": "2026-12-05T10:10:40.6222918Z",
+    "runtimeErrorsAndReceiptAbsent": "finally logcat timeout precedes their writes; original failure is retained in per-group logs and host traceback."
+  },
+  "comparison": {
+    "source8": {
+      "source": "54bf531a4602e2301743beac10d7d7f63e6fe75f",
+      "checkpoint": {
+        "file": "/tmp/android61-ci/source8.json",
+        "size": 1027,
+        "sha256": "996b4725674578f001b3484abcdb98d9d06dfcc987a4f055c0ff7438270edcfe"
+      },
+      "nativeJobLog": {
+        "file": "/tmp/android61-ci/source8-native.log",
+        "size": 53323,
+        "sha256": "d11ebdbf49cfe5a7d1d1e4716919df5ba3187e5be27b8c410bafebf7976caf5c"
+      },
+      "welcomeInstrumentation": {
+        "file": "/tmp/android61-ci/source8-native/welcome-instrumentation.txt",
+        "size": 2086,
+        "sha256": "9c16552e952f296d61f75c65bd6a23c59f65f4e66385ccaafd8f51d8b919c727"
+      },
+      "welcomeSuccessMethodStatusCount": 3,
+      "welcomeGroupSuccessSummary": [
+        "OK (3 tests)"
+      ],
+      "bootAnrReport": {
+        "file": "/tmp/android61-ci/source8-native/boot-last-anr.txt",
+        "size": 88,
+        "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+      },
+      "bootAnrPresent": false,
+      "bootLogLastLine": "12-05 09:19:23.802   983  1482 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1",
+      "bootLogContainsAppPackage": false
+    },
+    "source9": {
+      "source": "310a8e093bdbe7ca34bce0df4a2be6bb85493dca",
+      "checkpoint": {
+        "file": "/tmp/android61-ci/source9.json",
+        "size": 1144,
+        "sha256": "2b8f31002b8ef208003a6cb00938da9f1b6fa358cd43810f5886bab918aaf216"
+      },
+      "nativeJobLog": {
+        "file": "/tmp/android61-ci/source9-native.log",
+        "size": 54950,
+        "sha256": "7b0f25b8650d82fab2793c28b3e5ed92e7e454b6e13bbfe139ac04312bc5dbd9"
+      },
+      "welcomeInstrumentation": {
+        "file": "/tmp/android61-ci/source9-native/welcome-instrumentation.txt",
+        "size": 376,
+        "sha256": "e73f2af5f033b25a3589a1dd41e9b1bf471014ccd7fa65ba2f0d40965ade8f6a"
+      },
+      "welcomeSuccessMethodStatusCount": 0,
+      "welcomeGroupSuccessSummary": [],
+      "bootAnrReport": {
+        "file": "/tmp/android61-ci/source9-native/boot-last-anr.txt",
+        "size": 88,
+        "sha256": "42cf4931006fd0ff42d3522af31f9346431b409aa22a793ecc16b5aedeed28a1"
+      },
+      "bootAnrPresent": false,
+      "bootLogLastLine": "12-05 09:57:09.687  1723  1723 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok",
+      "bootLogContainsAppPackage": false
+    },
+    "source10": {
+      "source": "70623391ea93bafb680df652366fd87abf8ae652",
+      "checkpoint": {
+        "file": "/tmp/android61-ci/source10.json",
+        "size": 1025,
+        "sha256": "b69fca39e1ba085cacf7ba43a9e6a78c3efb79129b042ce690bad5ff67909832"
+      },
+      "nativeJobLog": {
+        "file": "/tmp/android61-ci/source10-native.log",
+        "size": 55016,
+        "sha256": "4c41c56d01bc28ee4fa0d62f7369f58dee444dfa929857046b6f49cb5948e3f7"
+      },
+      "welcomeInstrumentation": {
+        "file": "/tmp/android61-ci/source10-native/welcome-instrumentation.txt",
+        "size": 713,
+        "sha256": "668fc42e8137eef1e39b1b88f48271b1427d5c90527c71b304fc85fe82d1aaff"
+      },
+      "welcomeSuccessMethodStatusCount": 1,
+      "welcomeGroupSuccessSummary": [],
+      "bootAnrReport": {
+        "file": "/tmp/android61-ci/source10-native/boot-last-anr.txt",
+        "size": 9329,
+        "sha256": "3460108da7aa316c2acd0c5c12c908b027055828366759f968a2109195a7cfa0"
+      },
+      "bootAnrPresent": true,
+      "bootLogLastLine": "12-05 10:09:36.353   637  1862 I wm_set_resumed_activity: [0,com.android.launcher3/.uioverrides.QuickstepLauncher,realStartActivityLocked - onActivityStateChanged]",
+      "bootLogContainsAppPackage": false
+    }
+  },
+  "byteIdenticalPlatformRecordsAcross8_9_10": {
+    "platform/source.properties": {
+      "size": 319,
+      "sha256": "1a6e7c0b326c24c28ba501aa5ada247dd9fb0f087b662865f7bc649991fe74d1"
+    },
+    "platform/package.xml": {
+      "size": 18683,
+      "sha256": "02f7acac4d02d5a2379dac7ec6e5ac52c7a390891782070f822bb6eb803cc58e"
+    },
+    "platform/build.prop": {
+      "size": 5281,
+      "sha256": "565447ab254aa5f2b974186471c28d10cfcab25c346470673d9f7b4d3ac0ac0b"
+    },
+    "platform/avd-config.ini": {
+      "size": 3816,
+      "sha256": "c40b8b0dae699998182121c2af9e9bf3689a35480de042e3225fbd5e849caa81"
+    },
+    "platform/runtime-properties.txt": {
+      "size": 263,
+      "sha256": "97df8e99621d98e0d52719e852b77616664f08db23feb1fc316c21e9d16eec0c"
+    }
+  },
+  "byteIdenticalCodeAcross8_9_10": {
+    ".github/workflows/mouse-android-home61.yml": {
+      "size": 8359,
+      "sha256": "e6d4e2b8da83c2b24029ac40d4e1898f265c19bb346ad508605120503d678325"
+    },
+    "tools/mouse661-android-native.py": {
+      "size": 77072,
+      "sha256": "e7c7452867f765f8120724c6f8588808604d0417739a12235d6e76ef1cc235a0"
+    },
+    "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeWelcomeNativeTest.kt": {
+      "size": 12032,
+      "sha256": "54e627f8d3c4ada29958b326a56bc41073fa7a94919bdbea416e9f52807c563a"
+    },
+    "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeNavigation.kt": {
+      "size": 9076,
+      "sha256": "5e962fd47fad08480e58d2d76e8129876ccfb779347c02795332d807ffc35f9c"
+    }
+  },
+  "assessment": {
+    "classification": "Repeated emulator/device availability loss; this attempt also contains proven pre-application launcher ANR and host graphics errors.",
+    "availabilityLossCause": "unknown",
+    "preApplicationGraphicsErrorProvenToCauseFinalLoss": false,
+    "hostOomProven": false,
+    "emulatorExitReasonProven": false,
+    "applicationTriggerExcluded": false,
+    "nativeGroupsAccepted": 0,
+    "nativeTestsAcceptedByCanonicalGroupGate": 0,
+    "successfulMethodStatusIsWholeNativeAcceptance": false,
+    "newHeaderRenderedVerified": false,
+    "sourceAccepted": false,
+    "wholeAcceptance": false
+  },
+  "recommendation": {
+    "action": "Add bounded failure-preserving host/ADB diagnostics before the next complete source run; do not repeat blindly or alter product/acceptance thresholds on this evidence.",
+    "plannedDiagnosticScope": "Owned emulator PID and birth identity/status, bounded crash metadata, existing AndroidRuntime:E and Gecko:E streaming logcat before initial app launch, independent cleanup errors and unconditional receipt persistence.",
+    "productFixJustifiedByThisEvidence": false,
+    "thresholdOrNativeDeadlineChangesRequired": false,
+    "codeOrRepositoryEditedByThisReview": false,
+    "rerunPerformedByThisReview": false
+  },
+  "limits": [
+    "One Welcome method completion is directly observed in Source10; no complete Welcome group or other native group is accepted.",
+    "Pre-app logs establish pre-app symptoms but not the cause of the later loss of emulator availability.",
+    "No host process exit code, core dump or post-launch runtime log was captured.",
+    "Source8/9/10 platform and bootstrap code equality does not prove identical transient emulator state."
+  ]
+}

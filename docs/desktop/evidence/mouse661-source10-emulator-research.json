@@ -1,0 +1,405 @@
+{
+  "schema": "mouse61-source10-emulator-primary-research/v1",
+  "researchedAtUtc": "2026-12-05T10:16:50.211468+00:00",
+  "source": "70623391ea93bafb680df652366fd87abf8ae652",
+  "run": 47507466330,
+  "attempt": 1,
+  "nativeJob": 145635715766,
+  "scope": "Read-only primary-source research; no application, test, workflow or release edits.",
+  "observed": {
+    "log": {
+      "path": "/tmp/android61-ci/source10-native.log",
+      "bytes": 55016,
+      "sha256": "4c41c56d01bc28ee4fa0d62f7369f58dee444dfa929857046b6f49cb5948e3f7"
+    },
+    "workflow": {
+      "path": "/tmp/android61-ci/source10-workflow.yml",
+      "bytes": 8359,
+      "sha256": "e6d4e2b8da83c2b24029ac40d4e1898f265c19bb346ad508605120503d678325"
+    },
+    "emulatorVersion": "37.3.10.0",
+    "emulatorBuild": 16970787,
+    "apiLevel": 36,
+    "target": "default",
+    "arch": "x86_64",
+    "avd": "mouse-home60-source",
+    "gpuArgument": "swiftshader_indirect",
+    "selectedVulkan": "swiftshader",
+    "selectedGles": "swiftshader",
+    "events": [
+      {
+        "line": 243,
+        "text": "2026-12-05T10:08:00.6257855Z   script: python3 -B tools/mouse661-android-native.py --apks \"$RUNNER_TEMP/mouse-home61-apks\" --output \"$RUNNER_TEMP/mouse-home61-native\""
+      },
+      {
+        "line": 278,
+        "text": "2026-12-05T10:08:00.6785592Z python3 -B tools/mouse661-android-native.py --apks \"$RUNNER_TEMP/mouse-home61-apks\" --output \"$RUNNER_TEMP/mouse-home61-native\""
+      },
+      {
+        "line": 303,
+        "text": "2026-12-05T10:08:44.1975898Z INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)"
+      },
+      {
+        "line": 305,
+        "text": "2026-12-05T10:08:44.1977471Z INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-36/default/x86_64/"
+      },
+      {
+        "line": 322,
+        "text": "2026-12-05T10:08:44.3070785Z INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader"
+      },
+      {
+        "line": 332,
+        "text": "2026-12-05T10:08:44.9578180Z INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2398"
+      },
+      {
+        "line": 523,
+        "text": "2026-12-05T10:09:26.8792611Z Emulator booted."
+      },
+      {
+        "line": 525,
+        "text": "2026-12-05T10:09:33.0991979Z ERROR        | Failed to find ColorBuffer: 42"
+      },
+      {
+        "line": 526,
+        "text": "2026-12-05T10:09:33.0993085Z ERROR        | Failed to bind to texture: invalid color buffer."
+      },
+      {
+        "line": 532,
+        "text": "2026-12-05T10:09:34.7383758Z [command]/usr/bin/sh -c python3 -B tools/mouse661-android-native.py --apks \"$RUNNER_TEMP/mouse-home61-apks\" --output \"$RUNNER_TEMP/mouse-home61-native\""
+      },
+      {
+        "line": 533,
+        "text": "2026-12-05T10:10:10.4377062Z Native gate failed: welcome"
+      },
+      {
+        "line": 534,
+        "text": "2026-12-05T10:10:10.4404841Z Native gate failed: avatars"
+      },
+      {
+        "line": 535,
+        "text": "2026-12-05T10:10:10.4425928Z Native gate failed: glass"
+      },
+      {
+        "line": 562,
+        "text": "2026-12-05T10:10:40.6222918Z error: could not connect to TCP port 5554: Connection refused"
+      }
+    ],
+    "comparisonLogs": [
+      {
+        "source": "source7",
+        "log": {
+          "path": "/tmp/android61-ci/source7-native.log",
+          "bytes": 56447,
+          "sha256": "ca3729ba5c37cfdbb3a7531d3a7851866bbbf414227f6af42140905a3adeed81"
+        },
+        "events": [
+          {
+            "line": 303,
+            "text": "2026-12-05T08:18:54.4283241Z INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)"
+          },
+          {
+            "line": 322,
+            "text": "2026-12-05T08:18:54.4805220Z INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader"
+          },
+          {
+            "line": 541,
+            "text": "2026-12-05T08:26:17.5096255Z ERROR        | Failed to find ColorBuffer: 997"
+          },
+          {
+            "line": 542,
+            "text": "2026-12-05T08:26:17.5175092Z ERROR        | Failed to bind to texture: invalid color buffer."
+          },
+          {
+            "line": 543,
+            "text": "2026-12-05T08:26:18.3348752Z Native gate failed: page-boundaries"
+          },
+          {
+            "line": 544,
+            "text": "2026-12-05T08:28:08.4785478Z ERROR        | Failed to find ColorBuffer: 1169"
+          },
+          {
+            "line": 545,
+            "text": "2026-12-05T08:28:08.4822264Z ERROR        | Failed to bind to texture: invalid color buffer."
+          },
+          {
+            "line": 546,
+            "text": "2026-12-05T08:28:26.0581248Z ERROR        | Failed to find ColorBuffer: 1222"
+          },
+          {
+            "line": 547,
+            "text": "2026-12-05T08:28:26.0582833Z ERROR        | Failed to bind to texture: invalid color buffer."
+          },
+          {
+            "line": 548,
+            "text": "2026-12-05T08:28:45.0458593Z ERROR        | Failed to find ColorBuffer: 1268"
+          },
+          {
+            "line": 549,
+            "text": "2026-12-05T08:28:45.0465072Z ERROR        | Failed to bind to texture: invalid color buffer."
+          },
+          {
+            "line": 550,
+            "text": "2026-12-05T08:31:10.3345304Z ERROR        | Failed to find ColorBuffer: 1535"
+          },
+          {
+            "line": 551,
+            "text": "2026-12-05T08:31:10.3354812Z ERROR        | Failed to bind to texture: invalid color buffer."
+          },
+          {
+            "line": 552,
+            "text": "2026-12-05T08:31:22.6012422Z ERROR        | Failed to find ColorBuffer: 1561"
+          },
+          {
+            "line": 553,
+            "text": "2026-12-05T08:31:22.6024568Z ERROR        | Failed to bind to texture: invalid color buffer."
+          },
+          {
+            "line": 554,
+            "text": "2026-12-05T08:31:44.0921208Z ERROR        | Failed to find ColorBuffer: 1600"
+          },
+          {
+            "line": 555,
+            "text": "2026-12-05T08:31:44.0926574Z ERROR        | Failed to bind to texture: invalid color buffer."
+          },
+          {
+            "line": 556,
+            "text": "2026-12-05T08:33:34.4844898Z Native gate failed: tv-port"
+          }
+        ]
+      },
+      {
+        "source": "source8",
+        "log": {
+          "path": "/tmp/android61-ci/source8-native.log",
+          "bytes": 53323,
+          "sha256": "d11ebdbf49cfe5a7d1d1e4716919df5ba3187e5be27b8c410bafebf7976caf5c"
+        },
+        "events": [
+          {
+            "line": 303,
+            "text": "2026-12-05T09:18:42.0601740Z INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)"
+          },
+          {
+            "line": 322,
+            "text": "2026-12-05T09:18:42.1278331Z INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader"
+          },
+          {
+            "line": 526,
+            "text": "2026-12-05T09:21:43.4894662Z Native gate failed: glass"
+          }
+        ]
+      },
+      {
+        "source": "source9",
+        "log": {
+          "path": "/tmp/android61-ci/source9-native.log",
+          "bytes": 54950,
+          "sha256": "7b0f25b8650d82fab2793c28b3e5ed92e7e454b6e13bbfe139ac04312bc5dbd9"
+        },
+        "events": [
+          {
+            "line": 303,
+            "text": "2026-12-05T09:56:22.8653454Z INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)"
+          },
+          {
+            "line": 322,
+            "text": "2026-12-05T09:56:23.3471444Z INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader"
+          },
+          {
+            "line": 532,
+            "text": "2026-12-05T09:57:56.1674108Z Native gate failed: welcome"
+          },
+          {
+            "line": 533,
+            "text": "2026-12-05T09:57:56.1697289Z Native gate failed: avatars"
+          },
+          {
+            "line": 534,
+            "text": "2026-12-05T09:57:56.1721150Z Native gate failed: glass"
+          }
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "android-acceleration",
+      "url": "https://developer.android.com/studio/run/emulator-acceleration",
+      "browserRef": "turn143689854view0",
+      "scope": "Current official CLI modes",
+      "facts": [
+        "swiftshader_indirect is deprecated starting with36.4.9.",
+        "Current software choices include software, lavapipe, swiftshader and swangle. software selects a suitable software backend; auto is the general recommendation, software is recommended for auto/host problems."
+      ],
+      "doesNotProve": "No guarantee that replacing a mode fixes this particular VM loss."
+    },
+    {
+      "id": "android-release-notes",
+      "url": "https://developer.android.com/studio/releases/emulator",
+      "browserRef": "turn143689854view1",
+      "scope": "37.3.10 and36.4.9 release entries",
+      "facts": [
+        "37.3.10 Stable was released2026-11-19.",
+        "36.4.9 Stable introduced -gpu software and made Lavapipe the default graphics software renderer.",
+        "No ColorBuffer entry was found in the inspected release-note page."
+      ],
+      "doesNotProve": "No reviewed release note identifies the observed Linux/API36/37.3.10 failure or a matching fix."
+    },
+    {
+      "id": "android-troubleshooting",
+      "url": "https://developer.android.com/studio/run/emulator-troubleshooting",
+      "browserRef": "turn813109410view3",
+      "scope": "Documented graphics workarounds",
+      "facts": [
+        "The page mentions -feature -Vulkan for specific Vulkan DLL, snapshot and Chrome rendering problems."
+      ],
+      "doesNotProve": "These conditions are not established for this Gecko-based run, so this is not a justified Vulkan-disable recommendation."
+    },
+    {
+      "id": "runner-readme",
+      "url": "https://github.com/ReactiveCircus/android-emulator-runner",
+      "browserRef": "turn823544421view4",
+      "scope": "Runner configuration",
+      "facts": [
+        "The README still lists swiftshader_indirect in default emulator-options and supports an optional emulator-build input."
+      ],
+      "doesNotProve": "An action default is not a release-specific endorsement, and a pinned action does not itself pin its downloaded emulator."
+    },
+    {
+      "id": "runner-pinned-action",
+      "url": "https://github.com/ReactiveCircus/android-emulator-runner/blob/a421e43855164a8197daf9d8d40fe71c6996bb0d/action.yml",
+      "scope": "Actual pinned action source",
+      "facts": [
+        "The exact action defines stable as its default channel and leaves emulator-build optional."
+      ]
+    },
+    {
+      "id": "runner-pinned-installer",
+      "url": "https://github.com/ReactiveCircus/android-emulator-runner/blob/a421e43855164a8197daf9d8d40fe71c6996bb0d/src/sdk-installer.ts",
+      "scope": "Actual pinned installer source",
+      "facts": [
+        "The installer requests emulator via sdkmanager/channel; an explicit emulator-build optionally replaces the binary."
+      ]
+    },
+    {
+      "id": "runner-pinned-manager",
+      "url": "https://github.com/ReactiveCircus/android-emulator-runner/blob/a421e43855164a8197daf9d8d40fe71c6996bb0d/src/emulator-manager.ts",
+      "scope": "Actual pinned launcher source",
+      "facts": [
+        "The launcher backgrounds the emulator, waits for sys.boot_completed=1, sends keyevent82 and configures animation settings before returning.",
+        "That boot check is not a guarantee of later emulator process or framework availability."
+      ]
+    },
+    {
+      "id": "related-official-issue-index",
+      "url": "https://issuetracker.google.com/issues?q=status%3Aopen+componentid%3A192727&s=created_time%3Adesc",
+      "browserRef": "turn468157456search1",
+      "scope": "Limited title/status evidence only",
+      "facts": [
+        "The public search index lists issue583903265 about37.2.x Linux headless SIGSEGV during a WebView workload, mentioning both swiftshader_indirect and software."
+      ],
+      "limitations": [
+        "https://issuetracker.google.com/issues/583903265 returned Sign in; comments, resolution and actual workaround were not accessible.",
+        "Different version and renderer workload; cannot identify our failure or a fix."
+      ]
+    },
+    {
+      "id": "older-runner-reports",
+      "urls": [
+        "https://github.com/ReactiveCircus/android-emulator-runner/issues/358",
+        "https://github.com/ReactiveCircus/android-emulator-runner/issues/432"
+      ],
+      "browserRefs": [
+        "turn143689854view3",
+        "turn352586366search3"
+      ],
+      "scope": "Historical user reports in the upstream repository",
+      "facts": [
+        "Similar ColorBuffer text appears in older issue reports with different API levels and failure outcomes."
+      ],
+      "doesNotProve": "No established37.3.10 root cause or matching workaround."
+    },
+    {
+      "id": "public-emulator-source-limitation",
+      "url": "https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android/android-ui/modules/aemu-gl-init/src/android/opengl/emugl_config.cpp",
+      "browserRef": "turn468157456view2",
+      "scope": "Inspected but not used as an exact binary proof",
+      "limitations": [
+        "This branch was not bound to build16970787, so its GPU routing is not asserted to be the actual37.3.10 implementation."
+      ]
+    }
+  ],
+  "conclusions": [
+    {
+      "kind": "fact",
+      "text": "Source10 emits its first ColorBuffer error before the actual native-driver launch. Later welcome/avatars/glass fail; at cleanup the console connection to5554 is refused. The precise time and cause of the VM becoming unavailable are not recorded."
+    },
+    {
+      "kind": "fact",
+      "text": "Source7 used the same emulator version/build and selected backends; repeated ColorBuffer/invalid-texture errors were followed by later test activity. The text alone is not a fatal-crash signature."
+    },
+    {
+      "kind": "unknown",
+      "text": "The reviewed evidence has no captured host exit signal, crash backtrace or kernel OOM event identifying why the VM became unavailable."
+    },
+    {
+      "kind": "inference",
+      "text": "Modernizing the deprecated GPU option to documented -gpu software is a defensible controlled configuration trial, not a proven repair. The next startup must record the actually selected GLES/Vulkan backends."
+    },
+    {
+      "kind": "inference",
+      "text": "Using -gpu swiftshader may retain the same selected backend already observed. Do not present an option spelling change as an established backend or causal fix."
+    }
+  ],
+  "boundedNextStepProposal": {
+    "applied": false,
+    "gpuOnlyCandidate": "software",
+    "preserve": [
+      "API36",
+      "default/x86_64 image",
+      "pixel_6 profile",
+      "KVM",
+      "all native groups and current assertions",
+      "cold/wiped/no-snapshot configuration",
+      "same source-to-artifact and whole-run acceptance rules"
+    ],
+    "requiredEvidence": [
+      "bounded pre/post host process and console state",
+      "host crashdata if created",
+      "host memory/OOM evidence if accessible",
+      "actual resolved renderer names and emulator build",
+      "all current native and source readers on a fresh whole run"
+    ],
+    "avoid": [
+      "unsupported version downgrade",
+      "assuming ColorBuffer caused the VM exit",
+      "changing native acceptance thresholds",
+      "claiming application correctness from emulator unavailability",
+      "disabling Vulkan without a matching diagnosed condition"
+    ]
+  },
+  "pinnedRunnerFiles": {
+    "action.yml": {
+      "path": "/tmp/android61-analysis/source10-emulator-research/pinned-runner/action.yml",
+      "bytes": 3980,
+      "sha256": "a7c4de9a466ae7d70a599ffdc5a27b2bccadd7b2d602e24b44f8b490cb7bbdfe"
+    },
+    "src/emulator-manager.ts": {
+      "path": "/tmp/android61-analysis/source10-emulator-research/pinned-runner/src/emulator-manager.ts",
+      "bytes": 5396,
+      "sha256": "1e9ca00c20d35d925440afc1ce82303c42cddc4c1ac196da65e39209ef87696f"
+    },
+    "src/sdk-installer.ts": {
+      "path": "/tmp/android61-analysis/source10-emulator-research/pinned-runner/src/sdk-installer.ts",
+      "bytes": 3985,
+      "sha256": "b96a07a6a63a950dfc91b4c314ae1f89f19cb2d0954e259681ec0543487af62f"
+    }
+  },
+  "sourceAccepted": false,
+  "nativeVerified": false,
+  "applicationExonerated": false,
+  "configurationChanged": false,
+  "sdkDownloaded": false,
+  "workflowTriggered": false,
+  "published": false
+}
