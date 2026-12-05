@@ -35,6 +35,31 @@ class NativeUpdaterHostTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             native.home_action(screen(correct, correct), 'update_install')
 
+    def test_source13_install_center_must_be_revealed_inside_scroll_viewport(self):
+        # Source13 update-install-ready.xml: centre y2262 was below the actual
+        # ScrollView bottom2242. The popup wrapper bottom1742 was not a clip.
+        root = ET.Element('hierarchy')
+        wrapper = ET.SubElement(root, 'node', {'resource-id': 'home_sheet_surface',
+            'class': 'android.view.View', 'bounds': '[0,0][1080,1742]', 'scrollable': 'false'})
+        viewport = ET.SubElement(wrapper, 'node', {'class': 'android.widget.ScrollView',
+            'bounds': '[42,824][1038,2242]', 'scrollable': 'true'})
+        install = ET.SubElement(viewport, 'node', {'package': native.PACKAGE,
+            'resource-id': 'update_install', 'enabled': 'true', 'bounds': '[42,2199][1038,2325]'})
+        self.assertIsNone(native.home_action(root, 'update_install'))
+        # A synthetic fresh read after scrolling reveals the original control;
+        # its centre may still lie outside the non-clipping popup wrapper.
+        install.set('bounds', '[42,2060][1038,2186]')
+        self.assertIs(native.home_action(root, 'update_install'), install)
+
+    def test_scroll_clipping_cannot_hide_an_ambiguous_owned_action(self):
+        root = screen({'package': native.PACKAGE, 'resource-id': 'update_install'})
+        viewport = ET.SubElement(root, 'node', {'class': 'android.widget.ScrollView',
+            'bounds': '[42,824][1038,2242]', 'scrollable': 'true'})
+        ET.SubElement(viewport, 'node', {'package': native.PACKAGE, 'resource-id': 'update_install',
+            'enabled': 'true', 'bounds': '[42,2199][1038,2325]'})
+        with self.assertRaisesRegex(AssertionError, 'Ambiguous Home action'):
+            native.home_action(root, 'update_install')
+
     def test_source_permission_switch_requires_android_settings_and_matching_page(self):
         # Exact independent uiautomator snapshot from source5 run46703805385,
         # job142849136094. It failed the former widget-only class selector.

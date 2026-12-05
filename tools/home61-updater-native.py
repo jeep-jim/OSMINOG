@@ -53,7 +53,23 @@ def home_action(root, tag):
             if right > left and bottom > top:
                 found.append(node)
     assert len(found) <= 1, 'Ambiguous Home action: ' + tag
-    return found[0] if found else None
+    if not found:
+        return None
+    node = found[0]
+    left, top, right, bottom = rect(node)
+    x, y = (left + right) // 2, (top + bottom) // 2
+    parents = {child: parent for parent in root.iter() for child in parent}
+    ancestor = parents.get(node)
+    while ancestor is not None:
+        # Source13 exposed Install while its centre was below the ScrollView.
+        # Ordinary Compose popup wrappers can report bounds that do not contain
+        # their visible children; only scrollable viewports clip this action.
+        if ancestor.get('scrollable') == 'true':
+            left, top, right, bottom = rect(ancestor)
+            if not (left <= x < right and top <= y < bottom):
+                return None
+        ancestor = parents.get(ancestor)
+    return node
 
 
 def permission_switch(root, application_label):

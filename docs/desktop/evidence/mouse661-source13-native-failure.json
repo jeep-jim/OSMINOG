@@ -1,0 +1,144 @@
+{
+  "schema": "mouse-home61-source13-native-failure/v1",
+  "repository": "jeep-jim/OSMINOG",
+  "branch": "mouse/android61-figma-home",
+  "source": "64e453703410be700747e4cdc277a8c460a7d0a3",
+  "tree": "115754406b0469ee5f468bf3374c291e1ccabb0c",
+  "run": 47520202631,
+  "attempt": 1,
+  "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47520202631",
+  "buildJob": 145674642131,
+  "nativeJob": 145676911954,
+  "buildConclusion": "success",
+  "nativeConclusion": "failure",
+  "wholeRunConclusion": "failure",
+  "nativeArchive": {
+    "id": 15934445291,
+    "name": "mouse-home61-native-1",
+    "size": 24404465,
+    "sha256": "81271caf29b9f5976fd5dda13198371074e1bff694433caa22767ccb32b37c28"
+  },
+  "members": 363,
+  "archiveCRCVerified": true,
+  "failedStages": [
+    "update-button"
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "debugApkSha256": "3058cad7c6111926e12ee9ac7f8d4627575ca18e6cdb768babceb6e1256f64fa",
+  "layout": {
+    "tests": 4,
+    "result": "OK (4 tests)",
+    "referenceLayoutVerified": true,
+    "ownerDesignVerified": true,
+    "headerFigmaRevision": "Mouse3(1).fig"
+  },
+  "updater": {
+    "fixture": true,
+    "publicRelease": false,
+    "applicationId": "black.mouse.home.debug",
+    "fromCode": 661,
+    "toCode": 662,
+    "passed": false,
+    "actualSettingsCheck": true,
+    "actualSettingsDownload": true,
+    "verifiedReady": true,
+    "installPermissionInitiallyGranted": false,
+    "selectedHierarchy": "update-install-ready.xml",
+    "control": "update_install",
+    "controlBounds": [
+      42,
+      2199,
+      1038,
+      2325
+    ],
+    "scrollAncestorClass": "android.widget.ScrollView",
+    "scrollAncestorBounds": [
+      42,
+      824,
+      1038,
+      2242
+    ],
+    "visibleIntersection": [
+      42,
+      2199,
+      1038,
+      2242
+    ],
+    "helperTapPoint": [
+      540,
+      2262
+    ],
+    "tapBeyondScrollBottomPx": 20,
+    "tapDerivation": "Pinned Source13 tools/home61-updater-native.py click(node) taps the integer center of the selected bounds. home_action accepts nonempty bounds without checking ancestor clipping; scroll_action therefore stops before revealing this button.",
+    "actualScreenshotReviewed": "update-install-ready.png",
+    "screenshotObservation": "Only the top edge of the Install control is visible at the bottom of the Settings scroll area.",
+    "laterHierarchies": [
+      "update-current-window.xml",
+      "final-window.xml"
+    ],
+    "laterHierarchyObservation": "Both still show update_install with the same bounds inside the same Settings ScrollView; successful system installation permission was not established.",
+    "terminalFailure": {
+      "type": "TimeoutExpired",
+      "command": "adb shell uiautomator dump /sdcard/mouse61-update-window.xml",
+      "timeoutSeconds": 1.287673469000083
+    },
+    "diagnosis": "The helper-selected tap point lies 20 px below the scroll viewport. The terminal hierarchy timeout occurred while awaiting the following screen; it does not establish an installer or application failure."
+  },
+  "nativeReceiptAssertions": {
+    "glassPageNativeVerified": true,
+    "pageSafeAreasVerified": true,
+    "searchProviderIconsVerified": true,
+    "searchSuggestionsFixtureVerified": true,
+    "searchLiveProviderAvailabilityVerified": false,
+    "tvThemeContrastVerified": true,
+    "tvSenderNativeFixtureVerified": true,
+    "directFlashVerified": true,
+    "receivedFlashDownloadsVerified": true
+  },
+  "evidenceMembers": {
+    "receipt.json": {
+      "size": 29324,
+      "sha256": "f78425fb1936346e8c09c0644f13a8e66e31096ca4f3e5c4a080c2e88f7935b0"
+    },
+    "layout-instrumentation.txt": {
+      "size": 2651,
+      "sha256": "accb1619c53808212952c3a9d801d1f68cbc0f03b3744d24f7596d220806c713"
+    },
+    "home61-owner-design.json": {
+      "size": 1931,
+      "sha256": "4440baa6c880dd7079d5f2e51ec5debff2467ca542a784f9ec6ac9a23aa19676"
+    },
+    "update-button-failure.txt": {
+      "size": 145,
+      "sha256": "12642ca693d88e992647a27dbc2cdc5e05217647b7f038a98e28ae66177b272a"
+    },
+    "update-native-install.json": {
+      "size": 1073,
+      "sha256": "f622d47d1108c23c364b8109e2431ff146f18b29944b3e6af7763b74217f37e6"
+    },
+    "update-install-ready.png": {
+      "size": 469483,
+      "sha256": "6c04cd877cca698be4ba1c15d3609c8a273fbe8e2b1fc5fc5908a2f214d18551"
+    },
+    "update-install-ready.xml": {
+      "size": 16096,
+      "sha256": "c67efce9fb0a2c756f687603bddd395a3033905910c406e49eb16ad611c36bce"
+    },
+    "update-current-window.xml": {
+      "size": 16152,
+      "sha256": "9e045d4bb0d2129e2c811f780e9742c8e0d214459148f981121865f7d303e489"
+    },
+    "final-window.xml": {
+      "size": 16152,
+      "sha256": "9e045d4bb0d2129e2c811f780e9742c8e0d214459148f981121865f7d303e489"
+    }
+  },
+  "nextStep": "Source14: target-visibility helper fix and independent review are complete; 19/19 focused helper tests passed locally. Require a new complete source/native run. Actual installation, preservation and production-signed 660-to-661 gates remain required.",
+  "sourceAccepted": false,
+  "signed": false,
+  "published": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "fullAcceptance": false
+}
