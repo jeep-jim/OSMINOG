@@ -243,3 +243,21 @@ Source `11c44c067d9ecd21edfafc4965f7567f87a62059`, tree `7c24d81e69d3e6c42e3109e
 Source15 меняет только topY в native test producer: берёт его из уже измеренного native.browserInsets.top, то есть той же защищённой области. Pixel assertions, thresholds, native runner, строгие readers и продуктовый код сохранены. Нужен новый полный build/native run, затем подпись и production660→661.
 
 Во время Source14 рабочий executor был заменён, прежний scratch стал недоступен. Удалённый source/run сохранён;28 подготовленных release-файлов восстановлены из сохранённых bytes. Полный Git tree `d29762f5da4551c7806211327ddfff027b815946` точно совпал с исходным; архивный commit `8e3c344243aeb0c2add7575c9d68633ff66201aa` сохраняет эти bytes с отключёнными pins. Старый local commit body/manifest не объявляются восстановленными; новая recovery-привязка документирует происхождение. Это не подписание и не публикация.
+
+
+### Дополнение владельца: внешние углы40
+
+После Mouse3 владелец прислал скриншот с выделенной общей капсулой976×120 и радиусом40 у всех четырёх углов. [Привязка изображения и точные значения](evidence/mouse661-room-capsule-radius40.json). Source16 использует `Home width * 40 / 1080` одновременно для clip и материала стекла; прежние внутренние30, отступы, размеры и48dp targets сохранены. Исходные FIG nodes/radius60 остаются неизменённой записью экспорта; позднее прямое указание владельца отдельно переопределяет внешний радиус. Два существующих outer-material fixtures получают40 вместо60, их assertions сохранены.
+
+Source15 остаётся проверкой предыдущих исправлений, а финальный кандидат требует новой сборки и полного native run уже с этой правкой. Source16 ещё не подписан и не опубликован; native layout assertions сами по себе не измеряют радиус углов.
+
+
+### Source15: стекло и layout прошли; первый viewport и последний Menu readback отказали
+
+Source `c76fa87afa486022f9821482f7411a23c0ea7ecf`, tree `5025ddb1b4ccc1844169e8a8857a58dfe00fbc96`; [run47525573241/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47525573241). Build145691263786 SUCCESS, native145692449495 FAILURE. [Факты и member hashes](evidence/mouse661-source15-native-failure.json): native artifact15936566731,23,919,309B/SHA256 `6cc08bb7d94a6fd86f65ad64756b18224ba11405aadb1b706468f2b68cc01aec`; все343 файла/CRC проверены. `failedStages=[page-boundaries,update-button]`, диагностика полная. Строгая проверка glass теперь прошла с topY16/protectedTop128 в обеих темах; layout4/4, поиск на fixture, Пульт и Флэш прошли. Это не приёмка whole run.
+
+Boundary test остановился на первом portrait-light-short до проверки геометрии: cases пусты, lastDom=null, geometry.unavailable=true. Исходное исключение geometry и failure PNG/XML не сохранены. Причина в продукте не установлена; поздний final-window относится уже к updater. Source16 добавляет только диагностику отказа до восстановления профиля, сохраняя критерии,30s и единственное открытие URL.
+
+Updater реально установил fixture661→662 через Android UI: точные APK bytes, смена процесса и прежний UID подтверждены; профиль, окна, закладки, тема, язык, welcome и sentinel сохранены. После нажатия Menu новое чтение hierarchy16 вернуло null root. Поздний final-window содержит owned Settings `[42,1470,1038,1596]`; PNG просмотрен. Для этого одного перехода после установки включены существующие ограниченные свежие чтения внутри прежних60s, без повторного Menu/Install.19/19 host tests прошли. Подписанный production660→661 этим fixture не заменяется.
+
+Source16 объединяет диагностические изменения с поздним указанием внешнего радиуса40; требуется полный новый source/native, затем production-подпись, проверка обновления и публикация.

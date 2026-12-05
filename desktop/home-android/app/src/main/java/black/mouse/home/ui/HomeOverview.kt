@@ -194,7 +194,9 @@ import kotlinx.coroutines.isActive
         // clipped when Android text scaling or a longer translation is used.
         val selectedWidth = (pillSize * (180f / 80f)).coerceAtLeast(labelWidth + 12.dp)
         val width = ((capsuleWidth - selectedWidth - gap * 4) / 4).coerceAtLeast(48.dp)
-        val shape = RoundedCornerShape(capsuleHeight / 2)
+        // Owner's later screenshot sets all four outer corners to 40 Figma units.
+        val capsuleRadius = maxWidth * (40f / 1080f)
+        val shape = RoundedCornerShape(capsuleRadius)
         LaunchedEffect(s.activeRoomId, maxWidth, fontScale, selectedLabel) { activeRoomRequester.bringIntoView() }
         Column(Modifier.fillMaxWidth().padding(start = left, end = right)) {
           Spacer(Modifier.fillMaxWidth().height(bridgeHeight).testTag("home_rooms_gradient").drawBehind {
@@ -206,7 +208,7 @@ import kotlinx.coroutines.isActive
                   strokeWidth = size.height, cap = StrokeCap.Round)
           })
           Box(Modifier.fillMaxWidth().height(capsuleHeight).testTag("home_rooms_capsule").clip(shape)
-              .homeMaterialGlass(capsuleHeight / 2)) {
+              .homeMaterialGlass(capsuleRadius)) {
           Row(Modifier.horizontalScroll(rememberScrollState()).height(capsuleHeight), horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically) {
             // Existing room names/IDs stay intact. Missing rooms are created only on a tap.

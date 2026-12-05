@@ -16,6 +16,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import black.mouse.home.model.HomeUrls
 import black.mouse.home.ui.BROWSER_GLASS_FADE_DP
 import org.json.JSONArray
 import org.json.JSONObject
@@ -95,6 +96,7 @@ class HomePageBoundaryNativeTest {
             .put("physicalPhoneVerified", false).put("cases", cases)
         var phase = "fixture-profile"
         var fixtureProfile: String? = null
+        var expectedFixtureUrl: String? = null
         try {
             onMain { activity.controller.switchProfile(activity.home.newGuest()); activity.home.chooseLanguage("en") }
             HomeNativeNavigation.skipAvatarChoiceIfShown(device)
@@ -109,7 +111,9 @@ class HomePageBoundaryNativeTest {
                     val caseId = phase
                     lastControlObservation = null
                     onMain { activity.home.chooseTheme(theme) }
-                    open(server.url(caseId, kind))
+                    val fixtureUrl = server.url(caseId, kind)
+                    expectedFixtureUrl = fixtureUrl
+                    open(fixtureUrl)
                     eventually("The owned page must report its actual viewport after the URL keyboard closes") {
                         server.report(caseId) != null && onMain {
                             val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
@@ -209,11 +213,38 @@ class HomePageBoundaryNativeTest {
             proof.put("passed", true)
             File(evidence, "home61-boundaries.json").writeText(proof.toString(2))
         } catch (failure: Throwable) {
-            proof.put("passed", false).put("phase", phase).put("errorType", failure.javaClass.simpleName)
-                .put("lastDom", runCatching { server.report(phase.removeSuffix("-ime")) }.getOrNull() ?: JSONObject.NULL)
-                .put("geometry", runCatching { geometry() }.getOrElse { JSONObject().put("unavailable", true) })
-                .put("lastControlObservation", lastControlObservation ?: JSONObject.NULL)
-            File(evidence, "home61-boundaries-failed.json").writeText(proof.toString(2))
+            val diagnosticErrors = JSONArray()
+            fun diagnosticError(operation: String, error: Throwable) {
+                diagnosticErrors.put(JSONObject().put("operation", operation).put("errorType", error.javaClass.name)
+                    .put("errorMessage", error.message ?: JSONObject.NULL))
+            }
+            runCatching {
+                proof.put("passed", false).put("phase", phase).put("errorType", failure.javaClass.simpleName)
+                    .put("errorMessage", failure.message ?: JSONObject.NULL).put("diagnosticErrors", diagnosticErrors)
+                    .put("lastDom", runCatching { server.report(phase.removeSuffix("-ime")) }
+                        .onFailure { diagnosticError("lastDom", it) }.getOrNull() ?: JSONObject.NULL)
+                    .put("geometry", runCatching { geometry() }.getOrElse {
+                        diagnosticError("geometry", it)
+                        JSONObject().put("unavailable", true).put("errorType", it.javaClass.name)
+                            .put("errorMessage", it.message ?: JSONObject.NULL)
+                    })
+                    .put("failureState", runCatching { failureState(fixtureProfile, expectedFixtureUrl) }
+                        .onFailure { diagnosticError("failureState", it) }.getOrNull() ?: JSONObject.NULL)
+                    .put("lastControlObservation", lastControlObservation ?: JSONObject.NULL)
+                val allowed = runCatching { failureCaptureAllowed(fixtureProfile, expectedFixtureUrl) }
+                    .onFailure { diagnosticError("captureGuard", it) }.getOrDefault(false)
+                proof.put("failureCaptureAllowed", allowed)
+                if (allowed) for (extension in listOf("xml", "png")) {
+                    val target = File(evidence, "home61-boundaries-failed.$extension")
+                    runCatching {
+                        check(failureCaptureAllowed(fixtureProfile, expectedFixtureUrl))
+                        if (extension == "png") check(device.takeScreenshot(target)) else device.dumpWindowHierarchy(target)
+                        check(failureCaptureAllowed(fixtureProfile, expectedFixtureUrl))
+                        proof.put("failureCapture_$extension", target.name)
+                    }.onFailure { target.delete(); diagnosticError("capture_$extension", it) }
+                }
+                File(evidence, "home61-boundaries-failed.json").writeText(proof.toString(2))
+            }.onFailure { failure.addSuppressed(it) }
             throw failure
         } finally {
             server.close()
@@ -225,6 +256,43 @@ class HomePageBoundaryNativeTest {
             }
             assertEquals(originalWindows, onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } })
         }
+    }
+
+    private fun failureState(profile: String?, expectedUrl: String?): JSONObject = onMain {
+        val resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+            .filterIsInstance<MainActivity>()
+        val active = resumed.singleOrNull()
+        fun describe(owner: MainActivity): JSONObject {
+            val owned = profile != null && owner.home.profileKey == profile
+            val value = JSONObject().put("identity", System.identityHashCode(owner)).put("isDestroyed", owner.isDestroyed)
+                .put("isFinishing", owner.isFinishing).put("expectedFixtureProfileMatches", owned)
+            if (owned) {
+                val view = owner.controller.visibleBrowserView()
+                val insets = ViewCompat.getRootWindowInsets(owner.window.decorView)
+                value.put("profile", owner.home.profileKey).put("controllerReady", owner.controller.ready)
+                    .put("overview", owner.controller.overviewVisible).put("currentURL", owner.home.current?.url ?: JSONObject.NULL)
+                    .put("loading", owner.controller.currentStatus.loading).put("error", owner.controller.currentStatus.error ?: JSONObject.NULL)
+                    .put("visibleBrowser", view != null).put("activeSessionPresent", owner.controller.activeSession != null)
+                    .put("visibleSessionMatches", view != null && view.session === owner.controller.activeSession)
+                    .put("imeVisible", insets?.isVisible(WindowInsetsCompat.Type.ime()) ?: JSONObject.NULL)
+                    .put("imeBottom", insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: JSONObject.NULL)
+                    .put("accountReady", owner.accountReady).put("startupLocked", owner.startupLocked)
+                    .put("privateMode", owner.home.privateMode).put("windowFocused", owner.hasWindowFocus())
+            }
+            return value
+        }
+        JSONObject().put("expectedFixtureUrl", expectedUrl ?: JSONObject.NULL).put("resumedActivityCount", resumed.size)
+            .put("cachedIsActiveResumed", active === activity).put("cachedActivity", describe(activity))
+            .put("activeResumedActivity", active?.let { describe(it) } ?: JSONObject.NULL)
+    }
+
+    private fun failureCaptureAllowed(profile: String?, expectedUrl: String?): Boolean = onMain {
+        val active = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+            .filterIsInstance<MainActivity>().singleOrNull()
+        active != null && profile != null && active.home.profileKey == profile &&
+            (active.home.current?.url == HomeUrls.START || expectedUrl != null && active.home.current?.url == expectedUrl) &&
+            active.accountReady && !active.startupLocked && !active.home.privateMode && active.hasWindowFocus() &&
+            !active.isDestroyed && !active.isFinishing && active.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
     }
 
     private fun physicalDomBounds(native: JSONObject, dom: JSONObject, key: String): Rect {

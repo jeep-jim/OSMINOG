@@ -1,0 +1,36 @@
+{
+  "schema": "mouse61-owner-design-override/v1",
+  "date": "2026-12-05",
+  "source": "Later direct owner instruction with an attached Figma screenshot",
+  "screenshot": {
+    "filename": "image(20261205-140630).webp",
+    "size": 45796,
+    "sha256": "dd6e0666b26778fa3a5e19c7d5d36ac71b57d591fe6ff9b8556e69497aec7b0a",
+    "width": 2047,
+    "height": 733,
+    "visuallyInspected": true
+  },
+  "target": {
+    "element": "Outer room-selector capsule",
+    "figmaNode": "2006:4",
+    "absoluteBounds": [137, 453, 976, 120],
+    "homeRelativeBounds": [53, 271, 976, 120],
+    "cornerRadii": [40, 40, 40, 40],
+    "whiteFillOpacity": 0.1,
+    "effect": "Glass"
+  },
+  "implementation": {
+    "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeOverview.kt",
+    "radiusFormula": "Home width * 40 / 1080",
+    "sameRadiusForClippingAndMaterial": true,
+    "innerRoomRadiusChanged": false,
+    "originalFigExtractionChanged": false
+  },
+  "validation": {
+    "existingOuterMaterialFixturesUseRadius40": true,
+    "existingAssertionsChanged": false,
+    "sourceBuildRequired": true,
+    "nativeRunRequired": true,
+    "published": false
+  }
+}

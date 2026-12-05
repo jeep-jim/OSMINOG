@@ -39,7 +39,9 @@ The unchanged legacy background `2001:176` remains visible in the source at `[70
 
 ## GLASS and line
 
-The common capsule retains white `0.10000000149011612`, radius60, width976 and height120. Its recorded GLASS effect is unchanged; the five new room backgrounds copy it exactly:
+**Later owner override, 2026-12-05:** the supplied `image(20261205-140630).webp` selects outer capsule `2006:4` at absolute `[137,453,976,120]` and shows **40 for all four corner radii**. Android uses `40 * W / 1080` for both clipping and its glass material. The five inner room backgrounds retain their 30-unit radii. This instruction supersedes only the outer radius; the original FIG extraction below and in JSON remains unchanged. [Screenshot binding](../../../docs/desktop/evidence/mouse661-room-capsule-radius40.json).
+
+The original FIG capsule records white `0.10000000149011612`, radius60, width976 and height120. Its recorded GLASS effect is unchanged; the five new room backgrounds copy it exactly:
 
 | Effect property | Value |
 |---|---|

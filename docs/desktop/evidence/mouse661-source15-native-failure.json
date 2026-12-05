@@ -1,0 +1,133 @@
+{
+  "schema": "mouse61-source-native-failure/v1",
+  "source": "c76fa87afa486022f9821482f7411a23c0ea7ecf",
+  "tree": "5025ddb1b4ccc1844169e8a8857a58dfe00fbc96",
+  "run": 47525573241,
+  "attempt": 1,
+  "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47525573241",
+  "build": {
+    "job": 145691263786,
+    "conclusion": "success"
+  },
+  "native": {
+    "job": 145692449495,
+    "conclusion": "failure",
+    "artifact": 15936566731,
+    "size": 23919309,
+    "sha256": "6cc08bb7d94a6fd86f65ad64756b18224ba11405aadb1b706468f2b68cc01aec",
+    "fileCount": 343,
+    "completeArchiveAndCrcVerified": true,
+    "failedStages": [
+      "page-boundaries",
+      "update-button"
+    ],
+    "diagnosticsComplete": true,
+    "diagnosticFailures": []
+  },
+  "boundFiles": {
+    "receipt.json": {
+      "size": 27036,
+      "sha256": "eeaa5467189db6e7136d643798c893c89e0024d2d564c02fa67d3b409535f52e"
+    },
+    "screens/home54-evidence/home61-boundaries-failed.json": {
+      "size": 298,
+      "sha256": "8366a283895fd00ef369830a9f276b08f0c187b5cf69cd39687a64a5fcfbcf4c"
+    },
+    "page-boundaries-failure.txt": {
+      "size": 2288,
+      "sha256": "56a171f24cf7b80d77cf92368fdf34cf0590e729b623cf70416c7139384b97bb"
+    },
+    "boundaries-instrumentation.txt": {
+      "size": 2271,
+      "sha256": "dca7ced731c4b913a45cc95cab0d32d7dd3429ed51ee7c528207d73127365583"
+    },
+    "update-button-failure.txt": {
+      "size": 177,
+      "sha256": "2a00860a37aceec8fb3d371ba34251435500381c7fcb8f426b76d214c79c9231"
+    },
+    "update-native-install.json": {
+      "size": 1488,
+      "sha256": "eeedc2c4e41fa955576193b70191e7424761cdf3aa560d4d20e11c562bdfefd8"
+    },
+    "update-hierarchy-16-readback.json": {
+      "size": 267,
+      "sha256": "930f8428d056f380801c1462161cad30ec20659ff403a2fd65723b68dbc83dfa"
+    },
+    "update-preserved-home.json": {
+      "size": 2326,
+      "sha256": "99f3c6e4285bdb0d8dcfb2489e606c5dd8fc2464d4806f12df8a2c1c6a88282e"
+    },
+    "final-window.xml": {
+      "size": 21303,
+      "sha256": "285302067acf6f6643abef3b1e2520cf83ca9c987654c84b160ee4b0ba41c927"
+    },
+    "final-window.png": {
+      "size": 411838,
+      "sha256": "1542c709839a12c21b5cf9bfebb63647454a985c1d904fc5cc1688b9df07d7ae"
+    }
+  },
+  "pageBoundaries": {
+    "phase": "portrait-light-short",
+    "completedCases": 0,
+    "lastDom": null,
+    "geometryUnavailable": true,
+    "failure": "The owned page must report its actual viewport after the URL keyboard closes",
+    "productCauseEstablished": false,
+    "failureScreenshotAvailable": false,
+    "laterFinalWindowBelongsToUpdater": true,
+    "nextChange": "Failure-only state/exception and guarded screenshot/hierarchy diagnostics before profile restoration; original assertions, timeout and navigation remain unchanged"
+  },
+  "updateButton": {
+    "failedTransition": "update-restored-settings-button",
+    "readback": "update-hierarchy-16-readback.json",
+    "actualError": "null root node returned by UiTestAutomationBridge; fresh XML missing",
+    "finalOwnedSettingsBounds": [
+      42,
+      1470,
+      1038,
+      1596
+    ],
+    "finalScreenshotViewed": true,
+    "actualInstalledFacts": {
+      "actualInstallButton": true,
+      "actualSystemConfirmation": true,
+      "packageReplacedBySystemInstaller": true,
+      "installedApkSHA256": "8b41670293f1ceeb51eca165bd1fd61a7caaf663517f0f4e03e62c53ac47d15b",
+      "installedApkSize": 298694957,
+      "uidPreserved": true
+    },
+    "preservation": {
+      "profilePreserved": true,
+      "windowsPreserved": true,
+      "bookmarksPreserved": true,
+      "themePreserved": true,
+      "languagePreserved": true,
+      "welcomePreserved": true,
+      "sentinelPreserved": true
+    },
+    "fix": "Allow fresh read recovery only for this observed post-install Menu-to-Settings transition, within its existing 60-second deadline and existing at-most-three reads per fresh_hierarchy call; do not replay Menu or Install",
+    "localHostTests": {
+      "command": "python3 -B -m unittest discover -s tools -p 'test_home61_updater_native.py' -v",
+      "tests": 19,
+      "passed": true
+    }
+  },
+  "otherObservedResults": {
+    "glassPageNativeVerified": true,
+    "layoutTests": 4,
+    "referenceLayoutVerified": true,
+    "ownerDesignVerified": true,
+    "searchProviderIconsVerified": true,
+    "searchSuggestionsFixtureVerified": true,
+    "searchProviderCount": 12,
+    "searchSuggestionAdapterCount": 11,
+    "tvThemeContrastVerified": true,
+    "directFlashVerified": true
+  },
+  "newOwnerRadiusOverride": "mouse661-room-capsule-radius40.json",
+  "sourceAccepted": false,
+  "signed": false,
+  "published": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false
+}

@@ -7,7 +7,7 @@ class HomeRoomGlassPixelsTest {
     @Test fun nestedMaterialsKeepTheTwoAuthoredTenPercentFillsAndDirectionalLight() {
         val plan = HomeRoomGlassPixels.plan(976f, 120f, 1080f)
         val source = IntArray(plan.sourceWidth * plan.sourceHeight) { 0xFF808080.toInt() }
-        val outer = HomeRoomGlassPixels.render(source, plan, 60f, nested = false)
+        val outer = HomeRoomGlassPixels.render(source, plan, 40f, nested = false)
         val nested = HomeRoomGlassPixels.render(source, plan, 60f, nested = true)
         val middle = plan.height / 2 * plan.width + plan.width / 2
         assertEquals(0xFF8D8D8D.toInt(), outer[middle])
@@ -26,7 +26,7 @@ class HomeRoomGlassPixelsTest {
             val stripe = if (it % plan.sourceWidth / 2 % 2 == 0) 220 else 40
             (255 shl 24) or (red shl 16) or (stripe shl 8) or 60
         }
-        val output = HomeRoomGlassPixels.render(source, plan, 60f, nested = false)
+        val output = HomeRoomGlassPixels.render(source, plan, 40f, nested = false)
         val row = plan.height / 2
         val a = output[row * plan.width + plan.width / 4]
         val b = output[row * plan.width + plan.width * 3 / 4]

@@ -20,6 +20,7 @@ ACTIVITY_READBACK_TIMEOUTS = {
     'update-menu-button': 60,
     'update-settings-button': 60,
     'update-restored-home': 60,
+    'update-restored-settings-button': 60,
     'update-unknown-sources-before': 60,
     'update-install-return-ready': 60,
     'update-system-confirmation': 90,
@@ -435,7 +436,11 @@ def verify_update(output, apks, command):
         preservation = preserved_home(data, prefs, expected, sentinel)
         (output / 'update-preserved-home.json').write_text(json.dumps(preservation, ensure_ascii=False, indent=2) + '\n')
         click(wait_for('update-restored-menu-button', lambda root: home_action(root, 'home_menu')))
-        click(wait_for('update-restored-settings-button', lambda root: home_action(root, 'home_settings')))
+        # Source15 installed and preserved the workspace, then the first read
+        # after Menu returned a null root. Its final snapshot exposed Settings.
+        # Re-read this same transition without another Menu tap or extra time.
+        click(wait_for('update-restored-settings-button', lambda root: home_action(root, 'home_settings'),
+                       timeout=60, recover_transition=True))
         scroll_action('update_check', 'update-restored-settings')
         restored_settings = hierarchy('update-restored-settings', capture=True)
         assert any('6.0.62' in node.get('text', '') for node in restored_settings.iter('node') if node.get('package') == PACKAGE)
