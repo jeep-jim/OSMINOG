@@ -1,0 +1,19 @@
+{
+  "schema": "mouse60-reviewed-audit-output/v1",
+  "repository": "jeep-jim/OSMINOG-Releases",
+  "publisher": "dc3c8e1c7f9d90b61c185d791e395f34f5a3af89",
+  "workflow": ".github/workflows/audit-mouse660-android-publication.yml",
+  "branch": "mouse/audit60-android-publication",
+  "run": 47471118945,
+  "attempt": 1,
+  "job": 145519642795,
+  "jobName": "android-publication-artifact",
+  "artifact": {
+    "id": 15911752997,
+    "name": "mouse60-android-publication-audit-1",
+    "size": 68815941,
+    "sha256": "d78e7731c319621afa578456da8124bd60ef081c2a2721105b17800afb88d2e9"
+  },
+  "member": "android-publication-review.json",
+  "reportSHA256": "61980fa1be9df754e7e0f732042402a1d3a35ca1619df573d25b0820a4437347"
+}
