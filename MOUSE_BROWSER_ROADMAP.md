@@ -6,7 +6,7 @@
 
 Ветка `mouse/ui60-port-retirement`, source `634d0ea7fdfd0c3fcf2b40c15e54e191fcef6843`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source18: Android 47449479440/1 и Mac 47449479609/1 выполняются; исправлена свежесть accessibility-наблюдения глазика. Source17: Mac SUCCESS, Android FAILURE account-password. Publisher: восстановлены 38 exact файлов tree599a0f; два final workflow восстановлены заново и проверены отдельно. Pins NOT_READY; выпуск60 не начат.
+Source18: Mac47449479609/1 whole SUCCESS, полный DMG/native/upgrade/avatar PASS. Android47449479440/1 FAILURE: глазик/label обновились, isPassword остался true; подтверждён дефект semantics в Compose1.12.1. Готовится узкое исправление с сохранением текста/курсора. Publisher38 exact +2 отдельно проверенных workflow; pins NOT_READY, выпуск60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
