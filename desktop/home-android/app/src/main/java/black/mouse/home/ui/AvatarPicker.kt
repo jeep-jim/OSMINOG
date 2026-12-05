@@ -56,24 +56,28 @@ internal fun canEditAvatar(activity: MainActivity, profile: String = activity.ho
 }
 
 /** Runs only after the existing native account gate and never replaces an existing photo. */
-@Composable internal fun AvatarOnboardingOffer(activity: MainActivity, panel: HomePanel, offer: () -> Unit) {
+@Composable internal fun AvatarOnboardingOffer(activity: MainActivity, panel: HomePanel, offer: (String) -> Unit) {
     val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle()
     val profile = s.profileKey
-    var offered by remember(profile) { mutableStateOf(false) }
+    var handled by remember(profile) { mutableStateOf(false) }
     val show by rememberUpdatedState(offer)
     LaunchedEffect(profile, s.welcomeComplete, activity.accountReady, activity.startupLocked, s.privateMode,
         account.phase, account.accountId, account.avatar, panel) {
-        if (offered || !s.welcomeComplete || panel != HomePanel.NONE || !canEditAvatar(activity, profile)) return@LaunchedEffect
+        if (handled || !s.welcomeComplete || panel != HomePanel.NONE || !canEditAvatar(activity, profile)) return@LaunchedEffect
         try {
             val (catalog, choice) = withContext(Dispatchers.IO) {
                 val catalog = HomeAvatarCatalog.load(activity)
                 catalog to HomeAvatarChoiceStore(activity, profile).read(catalog)
             }
             if (!canEditAvatar(activity, profile)) return@LaunchedEffect
-            if (choice.completed || choice.presetId != null || account.avatar != null) {
+            if (choice.completed || choice.presetId != null || activity.account.state.value.avatar != null) {
                 if (!choice.completed) HomeAvatarChoiceStore(activity, profile).complete(catalog)
-                offered = true
-            } else { offered = true; show() }
+                handled = true
+            } else {
+                // Opening a sheet is not a completed choice. A privacy/owner
+                // transition may close it before the owner selects or skips.
+                show(profile)
+            }
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { /* A catalog/storage failure must not block ordinary browsing. The profile picker can retry. */ }
     }

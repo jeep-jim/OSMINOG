@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.os.Build
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -49,7 +50,7 @@ class HomeAvatarNativeTest {
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
     }
     /** Failure-only metadata from profiles created by this test. No account, page, or text payloads. */
-    private fun captureChoiceFailure(firstProfile: String, secondProfile: String, catalog: HomeAvatarCatalog) {
+    private fun captureChoiceFailure(firstProfile: String, secondProfile: String, catalog: HomeAvatarCatalog): Boolean {
         val proof = JSONObject().put("schema", 1).put("failureOnly", true)
         val owned = setOf(firstProfile, secondProfile)
         var eligible = false
@@ -97,6 +98,16 @@ class HomeAvatarNativeTest {
         val bytes = proof.toString().toByteArray(Charsets.UTF_8)
         check(bytes.size <= 4096)
         File(evidence, "avatars-failure-state.json").writeBytes(bytes)
+        return eligible
+    }
+    private fun awaitAvatarVisibility(visible: Boolean, timeout: Long): Boolean {
+        val deadline = SystemClock.elapsedRealtime() + timeout
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (Build.VERSION.SDK_INT >= 34 && !instrumentation.uiAutomation.clearCache()) return false
+            if (device.hasObject(By.res("avatar_picker")) == visible && SystemClock.elapsedRealtime() < deadline) return true
+            SystemClock.sleep(100)
+        }
+        return false
     }
     private fun eventually(message: String, condition: () -> Boolean) {
         val end = SystemClock.elapsedRealtime() + 30000
@@ -148,6 +159,27 @@ class HomeAvatarNativeTest {
             assertEquals("guest", first.account.state.value.phase); assertEquals(firstProfile, first.home.profileKey)
             assertTrue("Blank first-run profiles offer the native collection", device.wait(Until.hasObject(By.res("avatar_picker")), 30000))
             assertFalse(HomeNativeNavigation.action(device, "avatar_choose").isEnabled)
+            // The modal blocks menu input. Exercise the real controller's
+            // privacy boundary while this owned first choice is still pending.
+            instrumentation.runOnMainSync {
+                assertEquals(firstProfile, first.home.profileKey)
+                assertTrue(canEditAvatar(first))
+                first.controller.newWindow(privateMode = true)
+                assertTrue(first.home.privateMode)
+            }
+            assertTrue("Private context removes the pending avatar picker", awaitAvatarVisibility(false, 15000))
+            assertFalse("A privacy transition is not an explicit skip", HomeAvatarChoiceStore(context, firstProfile).read(catalog).completed)
+            instrumentation.runOnMainSync {
+                first.controller.closePrivate()
+                assertFalse(first.home.privateMode)
+                assertEquals(firstProfile, first.home.profileKey)
+            }
+            assertTrue("An unhandled first choice returns to its same eligible owner", awaitAvatarVisibility(true, 30000))
+            assertFalse(HomeAvatarChoiceStore(context, firstProfile).read(catalog).completed)
+            File(evidence, "avatar-pending-choice-boundary.json").writeText(JSONObject()
+                .put("schema", "mouse-avatar-pending-choice-boundary/v1").put("fixture", true).put("controllerDriven", true)
+                .put("privatePickerRemoved", true).put("pendingChoicePreserved", true).put("sameProfileRestored", true)
+                .put("pickerReturned", true).put("physicalDeviceVerified", false).toString())
             capture("avatars-first-choice-light")
             click("avatar_mouse-m01-erik")
             assertTrue(HomeNativeNavigation.action(device, "avatar_choose").isEnabled)
@@ -191,8 +223,8 @@ class HomeAvatarNativeTest {
                 .put("restartPreserved", true).put("separateGuestProfile", true).put("rareGuestDisabled", true)
                 .put("incognitoAccountHidden", true).put("lightAndDark", true).toString())
         } catch (failure: Throwable) {
-            runCatching { captureChoiceFailure(firstProfile, secondProfile, catalog) }
-            runCatching { capture("avatars-failure") }
+            val captureAllowed = runCatching { captureChoiceFailure(firstProfile, secondProfile, catalog) }.getOrDefault(false)
+            if (captureAllowed) runCatching { capture("avatars-failure") }
             throw failure
         }
         finally {

@@ -75,28 +75,41 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
 
 @Composable fun HomeScreen(activity: MainActivity) {
     val state = activity.home; val controller = activity.controller
+    val account by activity.account.state.collectAsStateWithLifecycle()
     var panel by remember { mutableStateOf(HomePanel.NONE) }
     var searchReturnPanel by remember { mutableStateOf(HomePanel.NONE) }
+    var avatarOwner by remember { mutableStateOf<String?>(null) }
     var firstAvatarChoice by remember(state.profileKey) { mutableStateOf(false) }
     var avatarSaving by remember(state.profileKey) { mutableStateOf(false) }
+    fun openAvatarPicker(profile: String, firstChoice: Boolean) {
+        if (!canEditAvatar(activity, profile) || firstChoice &&
+            (panel != HomePanel.NONE || !state.welcomeComplete || activity.account.state.value.avatar != null)) return
+        avatarOwner = profile; firstAvatarChoice = firstChoice; panel = HomePanel.AVATARS
+    }
     fun closePanel() {
         if (panel == HomePanel.AVATARS && avatarSaving) return
-        if (panel == HomePanel.AVATARS && firstAvatarChoice && canEditAvatar(activity)) {
+        val owner = avatarOwner
+        if (panel == HomePanel.AVATARS && firstAvatarChoice && owner != null && canEditAvatar(activity, owner)) {
             try { finishAvatarIntroduction(activity) }
             catch (error: Exception) { activity.notify(black.mouse.home.identity.HomeAccountRepository.userMessage(error)); return }
         }
-        firstAvatarChoice = false; panel = HomePanel.NONE
+        firstAvatarChoice = false; avatarOwner = null; panel = HomePanel.NONE
     }
-    LaunchedEffect(state.profileKey, state.privateMode, activity.startupLocked) {
-        if (panel == HomePanel.AVATARS) { firstAvatarChoice = false; panel = HomePanel.NONE }
+    LaunchedEffect(state.profileKey, state.privateMode, activity.startupLocked, activity.accountReady,
+        account.phase, account.accountId, avatarOwner) {
+        val owner = avatarOwner
+        // Initial composition and restoration unlock must not close a newly
+        // valid offer. Only invalidate the picker belonging to an unsafe owner.
+        if (panel == HomePanel.AVATARS && (owner == null || !canEditAvatar(activity, owner))) {
+            firstAvatarChoice = false; avatarOwner = null; panel = HomePanel.NONE
+        }
     }
-    AvatarOnboardingOffer(activity, panel) { firstAvatarChoice = true; panel = HomePanel.AVATARS }
+    AvatarOnboardingOffer(activity, panel) { profile -> openAvatarPicker(profile, firstChoice = true) }
     LaunchedEffect(activity.openUpdatesRequested, activity.accountReady, activity.startupLocked, state.welcomeComplete) {
         if (activity.openUpdatesRequested && activity.accountReady && !activity.startupLocked && state.welcomeComplete)
             panel = HomePanel.SETTINGS
     }
     val scope = rememberCoroutineScope()
-    val account by activity.account.state.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(panel) {
@@ -138,7 +151,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                 if (target == HomePanel.SEARCH) searchReturnPanel = HomePanel.NONE
                 panel = target
             }
-            if (state.welcomeComplete && activity.accountReady && panel != HomePanel.NONE && (!activity.startupLocked || panel == HomePanel.ACCOUNT)) {
+            if (state.welcomeComplete && activity.accountReady && panel != HomePanel.NONE && (!activity.startupLocked || panel == HomePanel.ACCOUNT) &&
+                (panel != HomePanel.AVATARS || avatarOwner?.let { canEditAvatar(activity, it) } == true)) {
                 val chosen = panel
               key(chosen == HomePanel.AVATARS) {
                 ModalBottomSheet(onDismissRequest = { closePanel() },
@@ -189,9 +203,11 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                             HomePanel.SEARCH -> SearchEnginesPanel(activity) { panel = searchReturnPanel }
                             HomePanel.BOOKMARKS -> SitesPanel(activity, state.bookmarks.toList(), true) { panel = HomePanel.NONE }
                             HomePanel.HISTORY -> SitesPanel(activity, state.history.toList(), false) { panel = HomePanel.NONE }
-                            HomePanel.ACCOUNT -> AccountPanel(activity) { panel = it }
+                            HomePanel.ACCOUNT -> AccountPanel(activity) {
+                                if (it == HomePanel.AVATARS) openAvatarPicker(state.profileKey, firstChoice = false) else panel = it
+                            }
                             HomePanel.AVATARS -> key(state.profileKey) { AvatarPickerPanel(activity, firstAvatarChoice,
-                                done = { val wasFirst = firstAvatarChoice; firstAvatarChoice = false; panel = if (wasFirst) HomePanel.NONE else HomePanel.ACCOUNT },
+                                done = { val wasFirst = firstAvatarChoice; firstAvatarChoice = false; avatarOwner = null; panel = if (wasFirst) HomePanel.NONE else HomePanel.ACCOUNT },
                                 dismiss = { closePanel() }, saving = { avatarSaving = it }, modifier = Modifier.weight(1f)) }
                             HomePanel.PASSWORDS -> PasswordsPanel(activity)
                             HomePanel.SYNC -> SyncPanel(activity)

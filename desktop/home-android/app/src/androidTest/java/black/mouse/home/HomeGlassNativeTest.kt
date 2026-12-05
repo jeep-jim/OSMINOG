@@ -302,6 +302,9 @@ class HomeGlassNativeTest {
             }
             assertTrue("The password dialog itself must prevent capture", dialogFlags and WindowManager.LayoutParams.FLAG_SECURE != 0)
             facts.put("passwordDialogSecure", true).put("passwordDialogFlags", dialogFlags)
+            val modeClear = JSONObject()
+            facts.put("passwordModeClear", modeClear)
+            verifyPasswordModeClear(requireNotNull(fixtureProfile), dummy, modeClear)
             // No screenshot of the account field, even with a synthetic password.
             device.pressBack(); device.pressBack()
             phase = "removed-components"
@@ -442,12 +445,17 @@ class HomeGlassNativeTest {
             val nodes = ArrayDeque<Pair<SemanticsNode, Boolean>>().apply { add(owner.semanticsOwner.unmergedRootSemanticsNode to false) }
             var count = 0
             var fields = 0
+            var accountIds = 0
+            var accountNames = 0
             val editors = mutableListOf<SemanticsNode>()
             while (nodes.isNotEmpty() && count < 256 && SystemClock.elapsedRealtime() < deadline) {
                 val (node, parentField) = nodes.removeFirst(); count++
                 val config = node.config
-                val tagged = config.getOrNull(SemanticsProperties.TestTag) == "account_password"
+                val tag = config.getOrNull(SemanticsProperties.TestTag)
+                val tagged = tag == "account_password"
                 if (tagged) fields++
+                if (tag == "account_id") accountIds++
+                if (tag == "account_name") accountNames++
                 val inField = parentField || tagged
                 if (inField && config.contains(SemanticsProperties.InputText) &&
                     config.contains(SemanticsProperties.TextSelectionRange) && config.contains(SemanticsActions.GetTextLayoutResult)) editors.add(node)
@@ -456,10 +464,13 @@ class HomeGlassNativeTest {
                 for (child in children) nodes.add(child to inField)
             }
             proof.put("nodesVisited", count).put("fieldCount", fields).put("editorCount", editors.size)
+                .put("signInMode", accountIds == 1 && accountNames == 0)
+                .put("registrationMode", accountNames == 1 && accountIds == 0)
             if (nodes.isNotEmpty() || fields != 1 || editors.size != 1 || SystemClock.elapsedRealtime() >= deadline) return@onMain
             val config = editors.single().config
-            val inputMatches = config.getOrNull(SemanticsProperties.InputText)?.text == dummy
-            proof.put("inputMatches", inputMatches)
+            val inputText = config.getOrNull(SemanticsProperties.InputText)?.text
+            val inputMatches = inputText == dummy
+            proof.put("inputMatches", inputMatches).put("inputEmpty", inputText != null && inputText.isEmpty())
             if (selectCaret) {
                 val applied = inputMatches && config.getOrNull(SemanticsProperties.Focused) == true &&
                     config.getOrNull(SemanticsActions.SetSelection)?.action?.invoke(passwordTestCaret, passwordTestCaret, false) == true
@@ -471,9 +482,11 @@ class HomeGlassNativeTest {
             if (available) {
                 val rendered = layouts.single().layoutInput.text.text
                 proof.put("revealed", rendered == dummy).put("masked", rendered == "\u2022".repeat(dummy.length))
+                    .put("layoutEmpty", rendered.isEmpty())
             }
             val selection = config.getOrNull(SemanticsProperties.TextSelectionRange)
             proof.put("caretPreserved", selection != null && selection.start == passwordTestCaret && selection.end == passwordTestCaret)
+                .put("caretAtStart", selection != null && selection.start == 0 && selection.end == 0)
                 .put("focused", config.getOrNull(SemanticsProperties.Focused) == true)
                 .put("complete", SystemClock.elapsedRealtime() < deadline)
         }
@@ -508,6 +521,58 @@ class HomeGlassNativeTest {
             SystemClock.sleep(100)
         }
         return false
+    }
+
+    /** A focused old input session must not write its password back when the
+     * real account-mode control clears and replaces the field.
+     */
+    private fun verifyPasswordModeClear(profile: String, dummy: String, result: JSONObject) {
+        assertTrue("The mode-clear action must stay in the secured fixture", accountFixtureIsCurrent(profile))
+        val field = node("account_password")
+        val input = if (field.className == "android.widget.EditText") field else requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
+        input.click(); device.waitForIdle(500)
+        val selector = By.pkg(context.packageName).text("Create Mouse ID")
+        var scrolls = 0
+        while (device.findObjects(selector).singleOrNull()?.visibleBounds?.isEmpty != false && scrolls < 3) {
+            assertTrue("Scrolling must remain inside the secured account fixture", accountFixtureIsCurrent(profile))
+            val scroll = node("home_sheet").findObjects(By.scrollable(true)).singleOrNull()
+                ?: error("The owned account form must expose its mode control")
+            scroll.scroll(Direction.DOWN, .4f); scrolls++; device.waitForIdle(200)
+        }
+        val focusDeadline = SystemClock.elapsedRealtime() + 5000
+        var focused = false
+        while (!focused && SystemClock.elapsedRealtime() < focusDeadline) {
+            val before = passwordLayoutState(profile, dummy, minOf(focusDeadline, SystemClock.elapsedRealtime() + 1000))
+            result.put("beforeSwitch", before).put("scrolls", scrolls)
+            focused = before.optBoolean("complete") && before.optBoolean("layoutAvailable") && before.optBoolean("inputMatches") &&
+                before.optBoolean("masked") && !before.optBoolean("revealed") && before.optBoolean("focused") && before.optBoolean("signInMode")
+            if (!focused) SystemClock.sleep(100)
+        }
+        assertTrue("The mode switch must replace a focused, nonempty sign-in password", focused)
+        assertTrue("The mode control must belong to the secured fixture", accountFixtureIsCurrent(profile))
+        val mode = device.findObjects(selector).singleOrNull()
+            ?: error("The sign-in form must expose exactly one Create Mouse ID control")
+        assertTrue("The account-mode control must be visible and enabled", mode.isEnabled && !mode.visibleBounds.isEmpty)
+        mode.click(); device.waitForIdle(500)
+        val deadline = SystemClock.elapsedRealtime() + 5000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            val proof = observePasswordState(profile, dummy, minOf(deadline, SystemClock.elapsedRealtime() + 1000))
+                .put("expectedCleared", true)
+            passwordObservation = proof
+            result.put("afterSwitch", proof)
+            val rendered = proof.optJSONObject("renderedField")
+            val cleared = proof.optBoolean("ownershipVerified") && proof.optBoolean("complete") &&
+                proof.optInt("focusedApplicationWindows") == 1 && proof.optInt("fieldCount") == 1 &&
+                proof.optInt("editorCount") == 1 && proof.optInt("toggleCount") == 1 &&
+                proof.optBoolean("editorVisible") && proof.optBoolean("editorEnabled") && proof.optBoolean("editorIsPassword") &&
+                proof.optBoolean("toggleVisible") && proof.optBoolean("toggleEnabled") &&
+                proof.optBoolean("showLabel") && !proof.optBoolean("hideLabel") && proof.optBoolean("hiddenState") && !proof.optBoolean("visibleState") &&
+                rendered != null && rendered.optBoolean("complete") && rendered.optBoolean("layoutAvailable") &&
+                rendered.optBoolean("registrationMode") && rendered.optBoolean("inputEmpty") && rendered.optBoolean("layoutEmpty") && rendered.optBoolean("caretAtStart")
+            if (cleared && SystemClock.elapsedRealtime() < deadline) { result.put("passed", true); return }
+            SystemClock.sleep(100)
+        }
+        fail("Switching to registration must clear the owned password value and actual layout, with masking and security retained")
     }
 
     private fun awaitPageBarContrast(before: Long, darkIcons: Boolean? = null) {

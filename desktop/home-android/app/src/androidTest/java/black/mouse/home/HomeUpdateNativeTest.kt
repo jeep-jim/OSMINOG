@@ -55,20 +55,52 @@ class HomeUpdateNativeTest {
         assertTrue(message, condition())
     }
 
+    private fun refreshUpdaterAccessibility() {
+        // Compose does not send content-change events to UiAutomator-only
+        // services. Query the current action instead of the client's pre-check
+        // or pre-download descendants; this changes no updater or app state.
+        assertTrue("The native updater read requires the public cache API", Build.VERSION.SDK_INT >= 34)
+        assertTrue("The updater client's accessibility cache must clear", instrumentation.uiAutomation.clearCache())
+    }
+
+    private fun currentUpdaterAction(tag: String): UiObject2? {
+        val caption = when (tag) {
+            "update_check" -> "Check for updates"
+            "update_download" -> "Download update"
+            "update_install" -> "Install update"
+            else -> error("Unexpected updater action: $tag")
+        }
+        refreshUpdaterAccessibility()
+        val action = device.findObjects(By.res(tag).pkg(context.packageName)).singleOrNull() ?: return null
+        val bounds = action.visibleBounds
+        if (!action.isEnabled || !action.isClickable || bounds.width() <= 0 || bounds.height() <= 0) return null
+        // The label must belong to this exact owned action, not another window
+        // or a status message elsewhere in the Settings sheet.
+        if (!action.hasObject(By.pkg(context.packageName).text(caption))) return null
+        return action
+    }
+
     private fun visible(tag: String): UiObject2 {
         repeat(12) {
-            device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
-            val scroll = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
+            currentUpdaterAction(tag)?.let { return it }
+            val scroll = device.findObjects(By.pkg(context.packageName).scrollable(true))
+                .maxByOrNull { it.visibleBounds.height() }
                 ?: error("Settings action is not visible or scrollable: $tag")
             scroll.scroll(Direction.DOWN, .65f)
             device.waitForIdle(1000)
         }
-        return HomeNativeNavigation.action(device, tag)
+        var action: UiObject2? = null
+        eventually("Visible native control missing: $tag", 15000) {
+            action = currentUpdaterAction(tag)
+            action != null
+        }
+        return requireNotNull(action)
     }
 
     private fun capture(name: String) {
         device.waitForIdle(1000)
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
+        refreshUpdaterAccessibility()
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
     }
 
