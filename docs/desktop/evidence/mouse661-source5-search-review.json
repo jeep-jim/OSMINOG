@@ -1,0 +1,56 @@
+{
+  "schema": "mouse61-source5-search-observer-review/v1",
+  "source5": "e0e5c321e7ded56305885ce139f6cba55a4e30ac",
+  "source5Run": 47490984729,
+  "failurePhase": "provider-google",
+  "observedFailure": "The actual address editor must own the replacement and Android keyboard",
+  "observedRequestCount": 0,
+  "observedAcceptedProviderCases": 0,
+  "failureScreenCapturedBeforeRestoration": false,
+  "staticMechanism": "createEmptyComposeRule owns a frame clock, but startup/avatar UiAutomator waits did not synchronize it; exact causal ordering was not captured in Source5",
+  "changes": [
+    "Pass Compose waitForIdle to shared native welcome/avatar navigation",
+    "Pump Compose on every bounded condition poll",
+    "Observe actual editor focus and Android IME after a real tap, before SetText, under one original15-second deadline",
+    "Require main Android window focus when provider sheet closes",
+    "Reject conditions completing outside the original deadline",
+    "Record owned fixture diagnostics before restoring profile; screenshot only unlocked nonprivate ordinary Home START"
+  ],
+  "file": {
+    "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeSearchNativeTest.kt",
+    "size": 37652,
+    "sha256": "6087bba89d8ee65ae937c95ad2a972dc80d93fd5d83b6156bdef10bfa40d9164"
+  },
+  "preserved": {
+    "providerOrder12": true,
+    "adapterSet11": true,
+    "twoThemeGeometry": true,
+    "queryAndProviderRaceAssertions": true,
+    "privateBlurEmptySuppression": true,
+    "queryProviderProfileWindowOwnership": true,
+    "twoActualDispatchCases": true,
+    "profileThemeLanguageEngineWindowsRestoration": true,
+    "releaseCodeChanged": false
+  },
+  "exactDependencySources": [
+    {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-test-android/1.12.1/ui-test-android-1.12.1-sources.jar",
+      "size": 220376,
+      "sha256": "4d717fe2140cc95878df19d830c297ff65e3a1c6128be52873f66062d7c70636",
+      "selectedFiles": [
+        "commonMain/androidx/compose/ui/test/TextActions.kt"
+      ]
+    },
+    {
+      "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-test/1.12.1/ui-test-1.12.1-sources.jar",
+      "size": 167043,
+      "sha256": "5c876cb7f53391d6b026874193f16701bdf204a7a611b7cdc8c787206399feaa",
+      "selectedFiles": [
+        "commonMain/androidx/compose/ui/test/TextActions.kt"
+      ]
+    }
+  ],
+  "androidCompilation": false,
+  "actualNativeVerified": false,
+  "wholeSourceAcceptance": false
+}

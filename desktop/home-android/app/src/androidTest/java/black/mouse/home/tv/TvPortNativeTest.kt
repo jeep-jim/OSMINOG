@@ -24,6 +24,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -67,6 +68,7 @@ class TvPortNativeTest {
     private val approvals = AtomicInteger()
     private val connected = AtomicInteger()
     private val acceptedConnections = AtomicInteger()
+    private var pairingInputWritten = false
     private val tvId = UUID.randomUUID().toString().replace("-", "")
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
 
@@ -78,8 +80,22 @@ class TvPortNativeTest {
 
     private fun eventually(message: String, timeout: Long = 15000, predicate: () -> Boolean) {
         val until = SystemClock.elapsedRealtime() + timeout
-        while (!predicate() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
-        assertTrue(message, predicate())
+        fun observed(): Boolean {
+            // Foreground UI state needs the rule's clock; screen-off/STOPPED TCP
+            // assertions must still observe the real lifecycle without a UI root.
+            if (device.isScreenOn && onMain {
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .any { it is TvActivity || it is MainActivity }
+            }) settleTvUi()
+            return predicate()
+        }
+        while (SystemClock.elapsedRealtime() < until) {
+            val ready = observed()
+            if (ready && SystemClock.elapsedRealtime() < until) return
+            val remaining = until - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+        }
+        fail(message)
     }
     private fun hideIme() {
         instrumentation.runOnMainSync {
@@ -87,21 +103,57 @@ class TvPortNativeTest {
                 androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime())
             }
         }
+        settleTvUi()
         device.waitForIdle(500)
     }
+    private fun settleTvUi() {
+        // The contrast rule owns Compose's frame clock for all three tests.
+        // UiAutomator waits alone do not apply pending state such as manual=true.
+        compose.waitForIdle()
+        assertTrue("Fresh public accessibility is required on the owned API36 emulator", Build.VERSION.SDK_INT >= 34)
+        assertTrue("The current TV accessibility tree must be readable", instrumentation.uiAutomation.clearCache())
+    }
+    private fun visibleAction(tag: String): UiObject2? = try {
+        device.findObject(By.res(tag).pkg(context.packageName))?.takeIf {
+            it.isEnabled && it.visibleBounds.width() > 0 && it.visibleBounds.height() > 0
+        }
+    } catch (_: StaleObjectException) { null }
     private fun action(tag: String): UiObject2 {
-        device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
+        settleTvUi()
+        visibleAction(tag)?.let { return it }
         repeat(7) {
             scrollPage(down = false)
+            settleTvUi()
             device.waitForIdle(300)
-            device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
+            visibleAction(tag)?.let { return it }
         }
         repeat(9) {
-            device.findObject(By.res(tag))?.takeIf { it.visibleBounds.height() > 0 }?.let { return it }
+            settleTvUi()
+            visibleAction(tag)?.let { return it }
             scrollPage(down = true)
+            settleTvUi()
             device.waitForIdle(500)
         }
-        return device.wait(Until.findObject(By.res(tag)), 10000) ?: error("Visible TV control missing: $tag")
+        val deadline = SystemClock.elapsedRealtime() + 10000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            settleTvUi()
+            if (SystemClock.elapsedRealtime() >= deadline) break
+            visibleAction(tag)?.let { if (SystemClock.elapsedRealtime() < deadline) return it }
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+        }
+        // Capture only this isolated pre-input fixture, never a typed pairing grant.
+        if (!pairingInputWritten && tag == "tv_pairing_link" && onMain {
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<TvActivity>().singleOrNull()?.let {
+                    it.intent.getStringExtra("profileKey") == profile && it.hasWindowFocus() &&
+                        it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE == 0
+                } == true
+        }) runCatching {
+            capture("tv-native-action-missing-${SystemClock.elapsedRealtime()}",
+                JSONObject().put("missingTag", tag).put("beforePairingInput", true))
+        }
+        error("Visible TV control missing: $tag")
     }
     private fun scrollPage(down: Boolean) {
         // The central touchpad deliberately consumes drags. Use the page gutter.
@@ -110,9 +162,11 @@ class TvPortNativeTest {
         device.swipe(x, if (down) bottom else top, x, if (down) top else bottom, 16)
     }
     private fun launch(url: String = "", send: Boolean = false) {
+        pairingInputWritten = false
         context.startActivity(Intent(context, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("profileKey", profile).putExtra("url", url).putExtra("sendOnConnect", send))
-        assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 15000))
+        assertTrue(HomeNativeNavigation.await(device, Until.hasObject(By.res("tv_port").pkg(context.packageName)),
+            15000, settle = compose::waitForIdle))
     }
     private fun finishPort() {
         instrumentation.runOnMainSync {
@@ -149,13 +203,16 @@ class TvPortNativeTest {
     }
     private fun pair(link: String) {
         action("tv_manual").click()
-        action("tv_pairing_link").text = link
+        val input = action("tv_pairing_link")
+        pairingInputWritten = true
+        input.text = link
         hideIme()
         action("tv_pair").click()
         eventually("The installed phone must complete encrypted pairing") { connected.get() == 1 && grants.size == 1 }
         eventually("Approved pairing must be remembered securely") { runCatching { TvPairStore(context, profile).read().size == 1 }.getOrDefault(false) }
     }
     private fun capture(name: String, facts: JSONObject) {
+        settleTvUi()
         device.waitForIdle(1000)
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
@@ -257,7 +314,7 @@ class TvPortNativeTest {
         val portActivities = info.activities.orEmpty().filter { it.name.contains(".port.") }
         assertTrue("No Port chooser or screen activity is packaged", portActivities.isEmpty())
         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
-        HomeNativeNavigation.completeWelcomeIfShown(device)
+        HomeNativeNavigation.completeWelcomeIfShown(device, settle = compose::waitForIdle)
         eventually("The ordinary Home has a restored profile before opening Port") {
             var ready = false
             instrumentation.runOnMainSync {
@@ -280,17 +337,20 @@ class TvPortNativeTest {
             originalRoom = homeOwner.home.activeRoomId
             originalWindow = homeOwner.home.activeWindowId
         }
-        HomeNativeNavigation.action(device, "home_quick_tv").click()
-        assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 15000))
+        HomeNativeNavigation.action(device, "home_quick_tv", settle = compose::waitForIdle).click()
+        assertTrue(HomeNativeNavigation.await(device, Until.hasObject(By.res("tv_port").pkg(context.packageName)),
+            15000, settle = compose::waitForIdle))
         assertNotNull(action("tv_scan")); assertNotNull(action("tv_find_dlna"))
         assertNotNull(action("tv_browser"))
         assertFalse(device.hasObject(By.textContains("Mouse Port")))
         capture("home60-tv-retired-screen", JSONObject().put("oldPhoneServicesAbsent", true).put("oldPhonePermissionsAbsent", true)
             .put("tvEntryVisible", true).put("portComponentsAbsent", true).put("directHomeTvEntry", true))
         device.pressBack()
-        assertTrue(device.wait(Until.hasObject(By.res("home_address")), 15000))
-        HomeNativeNavigation.action(device, "home_quick_tv").click()
-        assertTrue(device.wait(Until.hasObject(By.res("tv_port")), 15000))
+        assertTrue(HomeNativeNavigation.await(device, Until.hasObject(By.res("home_address").pkg(context.packageName)),
+            15000, settle = compose::waitForIdle))
+        HomeNativeNavigation.action(device, "home_quick_tv", settle = compose::waitForIdle).click()
+        assertTrue(HomeNativeNavigation.await(device, Until.hasObject(By.res("tv_port").pkg(context.packageName)),
+            15000, settle = compose::waitForIdle))
         val homeButton = action("tv_browser")
         assertTrue("The local return action is named Home",
             homeButton.findObject(By.text("Дом")) != null || homeButton.findObject(By.text("Home")) != null)

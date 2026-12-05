@@ -1,0 +1,13 @@
+{
+  "schema": "mouse61-source5-independent-glass-review/v1",
+  "source": "e0e5c321e7ded56305885ce139f6cba55a4e30ac",
+  "run": 47490984729,
+  "attempt": 1,
+  "wholeRunPassed": false,
+  "nativeAccepted": false,
+  "glassRawReaderPassed": true,
+  "passwordModeClearRawReaderPassed": true,
+  "rawProofSha256": "4198752aa8982a42296e009080093d923b8c5cee702ea2431eaeda4dd4513036",
+  "screenshotCount": 10,
+  "physicalPhoneVerified": false
+}

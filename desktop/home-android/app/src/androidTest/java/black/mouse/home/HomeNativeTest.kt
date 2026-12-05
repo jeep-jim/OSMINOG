@@ -10,6 +10,7 @@ import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import android.view.SurfaceView
 import android.view.Window
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityManager
@@ -28,6 +29,7 @@ import androidx.test.uiautomator.Until
 import androidx.test.uiautomator.StaleObjectException
 import black.mouse.home.vault.LocalPasswordVault
 import black.mouse.home.vault.SiteLogin
+import black.mouse.home.ui.BROWSER_GLASS_FADE_DP
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -46,6 +48,7 @@ import java.net.Socket
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 /** Actual Gecko navigation/network requests and actual Android Keystore, no production auth bypass. */
 @RunWith(AndroidJUnit4::class)
@@ -279,13 +282,41 @@ class HomeNativeTest {
         File(evidence, "09-theme-$theme-bars.json").writeText(record.toString())
     }
     private fun address(url: String, captureKeyboard: Boolean = false) {
-        val field = node("home_address")
-        field.click()
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        val owner = requireNotNull(resumedActivity())
+        val profile = owner.home.profileKey
+        node("home_address", (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0)).click()
+        device.waitForIdle(1000)
+        var focusedWithKeyboard = false
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (Build.VERSION.SDK_INT >= 34)
+                assertTrue("The address observation must use the current native tree", instrumentation.uiAutomation.clearCache())
+            val focused = device.wait(Until.hasObject(By.pkg(context.packageName).res("home_address")
+                .clazz("android.widget.EditText").focused(true)), 0L)
+            var ownedKeyboard = false
+            instrumentation.runOnMainSync {
+                val insets = ViewCompat.getRootWindowInsets(owner.window.decorView)
+                ownedKeyboard = !owner.isFinishing && !owner.isDestroyed && owner.home.profileKey == profile &&
+                    owner.accountReady && !owner.startupLocked && owner.window.decorView.hasWindowFocus() &&
+                    insets?.isVisible(WindowInsetsCompat.Type.ime()) == true &&
+                    ((insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0) > 0)
+            }
+            if (focused && ownedKeyboard && SystemClock.elapsedRealtime() < deadline) {
+                focusedWithKeyboard = true; break
+            }
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+        }
+        assertTrue("The real address tap must focus its owned editor and Android keyboard before input", focusedWithKeyboard)
+        // The IME/viewport transition can replace the node acquired before the tap.
+        val field = node("home_address", (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
         val editable = if (field.className == "android.widget.EditText") field
-                       else field.findObject(By.clazz("android.widget.EditText")) ?: device.findObject(By.clazz("android.widget.EditText"))
+                       else field.findObject(By.pkg(context.packageName).clazz("android.widget.EditText"))
         requireNotNull(editable) { "Address must expose an editable text field" }.text = url
         assertTrue("The focused address must contain the owner's exact input before submission",
-            device.wait(Until.hasObject(By.res("home_address").clazz("android.widget.EditText").focused(true).text(url)), 15000))
+            HomeNativeNavigation.await(device, Until.hasObject(By.pkg(context.packageName).res("home_address")
+                .clazz("android.widget.EditText").focused(true).text(url)),
+                (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0)))
         if (captureKeyboard) {
             val activity = requireNotNull(resumedActivity())
             var keyboardInset = 0
@@ -324,9 +355,13 @@ class HomeNativeTest {
         press("new_window")
     }
     private fun eventually(message: String, condition: () -> Boolean) {
-        val until = SystemClock.elapsedRealtime() + 20000
-        while (!condition() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
-        assertTrue(message, condition())
+        val deadline = SystemClock.elapsedRealtime() + 20000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (condition() && SystemClock.elapsedRealtime() < deadline) return
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+        }
+        throw AssertionError(message)
     }
     private fun resumedActivity(): MainActivity? {
         var activity: MainActivity? = null
@@ -337,16 +372,59 @@ class HomeNativeTest {
         return activity
     }
 
+    private fun pageCoordinatesMatch(url: String): Boolean {
+        val activity = resumedActivity() ?: return false
+        if (Build.VERSION.SDK_INT >= 34)
+            assertTrue("Page coordinates must use the current native tree", instrumentation.uiAutomation.clearCache())
+        fun actualBounds(selector: androidx.test.uiautomator.BySelector): Rect? {
+            val nodes = device.findObjects(selector)
+            return try { nodes.singleOrNull()?.visibleBounds?.let(::Rect) }
+            finally { nodes.forEach { it.recycle() } }
+        }
+        val content = actualBounds(By.pkg(context.packageName).res("home_content")) ?: return false
+        val page = actualBounds(By.pkg(context.packageName).clazz("android.webkit.WebView")) ?: return false
+        val address = actualBounds(By.pkg(context.packageName).res("home_address_bar")) ?: return false
+        fun bounds(view: View): Rect {
+            val at = IntArray(2); view.getLocationOnScreen(at)
+            return Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+        fun surfaces(view: View): Sequence<SurfaceView> = sequence {
+            if (view is SurfaceView) yield(view)
+            if (view is ViewGroup) for (index in 0 until view.childCount) yieldAll(surfaces(view.getChildAt(index)))
+        }
+        var matches = false
+        instrumentation.runOnMainSync {
+            val browser = activity.controller.visibleBrowserView() ?: return@runOnMainSync
+            val session = activity.controller.activeSession ?: return@runOnMainSync
+            val root = activity.window.decorView
+            if (activity.isFinishing || activity.isDestroyed || !activity.accountReady || activity.startupLocked ||
+                activity.home.privateMode || activity.home.current?.url != url || activity.controller.overviewVisible ||
+                !root.hasWindowFocus() || !browser.isAttachedToWindow || !browser.isShown || browser.session !== session) return@runOnMainSync
+            val surface = surfaces(browser).singleOrNull() ?: return@runOnMainSync
+            val insets = ViewCompat.getRootWindowInsets(root) ?: return@runOnMainSync
+            if (insets.isVisible(WindowInsetsCompat.Type.ime()) || insets.getInsets(WindowInsetsCompat.Type.ime()).bottom != 0) return@runOnMainSync
+            val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val rootBounds = bounds(root); val host = bounds(browser); val frame = bounds(surface)
+            // The accessibility document is inside the measured native Surface,
+            // below real system insets and above the actual address/fade region.
+            // Do not derive its expected size from browserInsets implementation state.
+            val document = Rect(frame).apply { bottom = address.top - (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt() }
+            matches = surface.holder.surface.isValid && surface.isShown &&
+                surface.holder.surfaceFrame.width() == frame.width() && surface.holder.surfaceFrame.height() == frame.height() &&
+                content == host && rootBounds.contains(host) && host.contains(frame) && host.contains(page) && rootBounds.contains(address) &&
+                frame.top == rootBounds.top + safe.top && frame.left == rootBounds.left + safe.left &&
+                frame.right == rootBounds.right - safe.right && frame.bottom == host.bottom && host.bottom == rootBounds.bottom &&
+                document.width() > 0 && document.height() > 0 && frame.contains(document) && page == document
+        }
+        return matches
+    }
+
     @Test fun test01DailyNavigationAndNorka() {
         screenshot("01-new-window")
         address(fixture.url("/one"), captureKeyboard = true)
         waitText("Mouse fixture first page")
-        eventually("HTML accessibility coordinates must match the actual native content position") {
-            runCatching {
-                val content = device.findObject(By.res("home_content"))?.visibleBounds
-                val web = device.findObject(By.clazz("android.webkit.WebView"))?.visibleBounds
-                content != null && web != null && content == web
-            }.getOrDefault(false)
+        eventually("HTML accessibility coordinates must match the actual safe native page rectangle") {
+            try { pageCoordinatesMatch(fixture.url("/one")) } catch (_: StaleObjectException) { false }
         }
         address(fixture.url("/two"))
         waitText("Mouse fixture second page")

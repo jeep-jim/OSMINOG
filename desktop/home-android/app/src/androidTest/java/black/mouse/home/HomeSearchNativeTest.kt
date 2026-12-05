@@ -50,6 +50,7 @@ class HomeSearchNativeTest {
     private lateinit var activity: MainActivity
     private var fixtureProfile: String? = null
     private var phase = "startup"
+    private var lastTyped = ""
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private val providers = listOf("google", "yandex", "duckduckgo", "bing", "baidu", "naver", "seznam",
         "coccoc", "ecosia", "brave", "yahoo", "yahoo-jp")
@@ -61,10 +62,19 @@ class HomeSearchNativeTest {
         return requireNotNull(result).getOrThrow()
     }
 
+    private fun beforeDeadline(deadline: Long, condition: () -> Boolean): Boolean {
+        while (SystemClock.elapsedRealtime() < deadline) {
+            compose.waitForIdle()
+            if (SystemClock.elapsedRealtime() >= deadline) break
+            if (condition() && SystemClock.elapsedRealtime() < deadline) return true
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(80, remaining))
+        }
+        return false
+    }
+
     private fun eventually(message: String, condition: () -> Boolean) {
-        val until = SystemClock.elapsedRealtime() + 15000
-        while (!condition() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(80)
-        assertTrue(message, condition())
+        assertTrue(message, beforeDeadline(SystemClock.elapsedRealtime() + 15000, condition))
     }
 
     private fun current(): MainActivity = onMain {
@@ -75,7 +85,7 @@ class HomeSearchNativeTest {
     private fun launch() {
         context.startActivity(Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        HomeNativeNavigation.completeWelcomeIfShown(device)
+        HomeNativeNavigation.completeWelcomeIfShown(device, settle = compose::waitForIdle)
         eventually("The real unlocked Home must be ready") {
             runCatching { val live = current(); onMain { live.accountReady && !live.startupLocked && live.controller.ready } }.getOrDefault(false)
         }
@@ -105,13 +115,25 @@ class HomeSearchNativeTest {
 
     private fun type(text: String) {
         check(owned(allowPrivate = true))
-        if (!editor().getBoolean("focused")) field().performTouchInput { click() }
-        field().performTextReplacement(text)
-        eventually("The actual address editor must own the replacement and Android keyboard") {
-            val value = editor()
-            value.getString("text") == text && value.getBoolean("focused") && onMain {
-                ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        lastTyped = text
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        fun awaitEditor(message: String, matches: (JSONObject) -> Boolean) {
+            fun ready() = owned(allowPrivate = true) && matches(editor()) && onMain {
+                activity.hasWindowFocus() && activity.window.decorView.hasWindowFocus() &&
+                    ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
             }
+            assertTrue(message, beforeDeadline(deadline, ::ready))
+        }
+        if (!editor().getBoolean("focused")) field().performTouchInput { click() }
+        // A Compose SetText action alone does not establish Android IME ownership.
+        // Observe the result of the real tap before replacing the fixture text.
+        awaitEditor("The real address tap must focus its editor and open the Android keyboard") {
+            it.getBoolean("focused")
+        }
+        assertTrue("The original input deadline must still own the replacement", SystemClock.elapsedRealtime() < deadline)
+        field().performTextReplacement(text)
+        awaitEditor("The actual address editor must own the replacement and Android keyboard") {
+            it.getString("text") == text && it.getBoolean("focused")
         }
     }
 
@@ -163,7 +185,8 @@ class HomeSearchNativeTest {
         assertTrue("The picker must label this exact provider", expectedLabel in texts)
         row.performTouchInput { click() }
         eventually("An actual picker tap must select the requested engine and close its sheet") {
-            onMain { activity.home.searchEngine == engine } && absent("home_search_engines")
+            onMain { activity.home.searchEngine == engine && activity.hasWindowFocus() &&
+                activity.window.decorView.hasWindowFocus() } && absent("home_search_engines")
         }
         if (before.getBoolean("focused")) {
             eventually("Changing provider while editing must preserve the query and focus") {
@@ -251,6 +274,39 @@ class HomeSearchNativeTest {
         assertTrue(device.takeScreenshot(File(evidence, name)))
     }
 
+    /** Capture an owned fixture failure before its finally block restores and
+     * finishes Home. Never substitute this diagnostic for any acceptance gate.
+     */
+    private fun failedEditorSnapshot(proof: JSONObject) {
+        val observation = JSONObject().put("phase", phase)
+        proof.put("failureObservation", observation)
+        runCatching {
+            val mine = owned(allowPrivate = true)
+            observation.put("ownedFixtureProfile", mine)
+            if (!mine) return@runCatching
+            val state = editor()
+            observation.put("textMatchesLastInput", state.getString("text") == lastTyped)
+                .put("textLength", state.getString("text").length).put("focused", state.getBoolean("focused"))
+            val safeCapture = onMain {
+                val secure = activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+                observation.put("activityWindowFocused", activity.hasWindowFocus())
+                    .put("decorWindowFocused", activity.window.decorView.hasWindowFocus())
+                    .put("imeVisible", ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true)
+                    .put("privateMode", activity.home.privateMode).put("secure", secure)
+                    .put("overview", activity.controller.overviewVisible)
+                !secure && !activity.home.privateMode && activity.controller.overviewVisible &&
+                    activity.home.current?.url == HomeUrls.START && activity.hasWindowFocus()
+            }
+            observation.put("editorBounds", array(bounds("home_address")))
+                .put("pickerAbsent", absent("home_search_engines"))
+            if (safeCapture) {
+                observation.put("screenshot", "home61-search-failed.png")
+                    .put("screenshotSaved", device.takeScreenshot(File(evidence, "home61-search-failed.png")))
+                device.dumpWindowHierarchy(File(evidence, "home61-search-failed.xml"))
+            }
+        }.onFailure { observation.put("diagnosticErrorType", it.javaClass.simpleName) }
+    }
+
     private fun dispatch(engine: String, query: String, suggestion: Boolean): JSONObject {
         val selected = if (suggestion) FixtureTransport.rows(engine, query).first() else query
         val expected = requireNotNull(HomeUrls.address(selected, engine))
@@ -308,7 +364,7 @@ class HomeSearchNativeTest {
                         activity.controller.switchProfile(activity.home.newGuest())
                         activity.home.chooseTheme("light"); activity.home.chooseLanguage("en")
                     }
-                    HomeNativeNavigation.skipAvatarChoiceIfShown(device)
+                    HomeNativeNavigation.skipAvatarChoiceIfShown(device, settle = compose::waitForIdle)
                     fixtureProfile = onMain { activity.home.profileKey }
                     for (engine in providers) {
                         phase = "provider-$engine"
@@ -413,7 +469,9 @@ class HomeSearchNativeTest {
                     tap("home_close_search"); tap("home_private_toggle")
                     eventually("The real incognito control must return to the ordinary Home") { onMain { !activity.home.privateMode } }
                 } catch (failure: Throwable) {
-                    primary = failure; throw failure
+                    primary = failure
+                    failedEditorSnapshot(proof)
+                    throw failure
                 } finally {
                     transport.releaseAll()
                     try {

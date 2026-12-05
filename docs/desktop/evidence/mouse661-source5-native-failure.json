@@ -1,0 +1,104 @@
+{
+  "schema": "mouse661-source5-native-failure/v1",
+  "source": "e0e5c321e7ded56305885ce139f6cba55a4e30ac",
+  "run": 47490984729,
+  "attempt": 1,
+  "buildJob": 145583411262,
+  "buildConclusion": "success",
+  "nativeJob": 145584576140,
+  "nativeConclusion": "failure",
+  "wholeRunConclusion": "failure",
+  "sourceAccepted": false,
+  "nativeArtifact": {
+    "id": 15921785646,
+    "name": "mouse-home61-native-1",
+    "size": 16206393,
+    "sha256": "4c8488e7d2bbf652f53882fc3ec6483a8240ca31b62d55542a3958489245fc46",
+    "archiveCRCVerified": true
+  },
+  "memberCount": 274,
+  "failedStages": [
+    "layout",
+    "page-boundaries",
+    "search",
+    "home",
+    "tv-port"
+  ],
+  "nativeFlags": {
+    "physicalPhoneVerified": false,
+    "passed": false,
+    "avatarChoiceVerified": true,
+    "glassPageNativeVerified": true,
+    "screenSharingRemoved": true,
+    "searchAndPasswordEyeVerified": true,
+    "credentialSaveFillVerified": true,
+    "webFileInteractionsVerified": true,
+    "flashCheckpointSurvivesProcessDeath": true,
+    "flashResumeRequiresNewConsent": true,
+    "receivedFlashDownloadsSurviveProcessDeath": true,
+    "directFlashVerified": true,
+    "retiredScreenBridgeRefused": true,
+    "receivedFlashDownloadsVerified": true,
+    "actualSettingsUpdateVerified": true,
+    "updatePreservesHome": true,
+    "updateFixtureOnly": true
+  },
+  "completedGroupCounts": {
+    "welcomeTests": 3,
+    "avatarTests": 2,
+    "glassTests": 1,
+    "credentialTests": 3,
+    "webFileTests": 2,
+    "iconDecodeTests": 3,
+    "updatePolicyTests": 3,
+    "flashDurabilityTests": 3,
+    "flashProcessRestartTests": 2,
+    "flashNativeTests": 6,
+    "updateButtonTests": 1
+  },
+  "rawLogFiles": {
+    "layout-instrumentation.txt": {
+      "size": 10385,
+      "sha256": "227640141b336ce2f833b6dd61dd70beb99a9fd10d8c3c1448c535498767bef4"
+    },
+    "boundaries-instrumentation.txt": {
+      "size": 3239,
+      "sha256": "294c1ac477d82b1c1b7d1d2a596b70177c4281d7183f73b0957c89674465ab05"
+    },
+    "search-instrumentation.txt": {
+      "size": 3435,
+      "sha256": "5e46ba00170d2f88b7284a3de5b920dceaa53d639e9b9fd34ce29ac312cdee18"
+    },
+    "instrumentation.txt": {
+      "size": 6050,
+      "sha256": "10c36c4e27cbf0591b29ba4ddacd148bc688966cb0e84e6484796a982965e42d"
+    },
+    "tv-port-instrumentation.txt": {
+      "size": 6055,
+      "sha256": "dd0892d8bec5f936dfc9b6e3bd692c4a1479c6a47256b324e21f1d45813d619c"
+    },
+    "runtime-errors.txt": {
+      "size": 2198,
+      "sha256": "65f93e94923f77827e4e8ddedc7fba27bd47ff6000fc251bc0d26b7ea35cf7cf"
+    },
+    "receipt.json": {
+      "size": 23962,
+      "sha256": "f0b7be0ac874dc7c53d3b5e32f6c6b0ee93fc4da489cbac7bbf4d344cc656d55"
+    },
+    "home61-glass.json": {
+      "size": 54094,
+      "sha256": "4198752aa8982a42296e009080093d923b8c5cee702ea2431eaeda4dd4513036"
+    }
+  },
+  "observedFailures": {
+    "layout": "tests01-03: missing welcome/browsing/recovery surface; test04: missing home_room_next, then avatar Skip cleanup failure",
+    "page-boundaries": "uncaught java.net.SocketTimeoutException in BoundaryPages worker at request-line read, HomePageBoundaryNativeTest.kt:307",
+    "search": "first Google query: address replacement/focus/actual Android IME predicate failed; no transport requests or accepted cases",
+    "home": "see original instrumentation.txt and failed-test01DailyNavigationAndNorka/failed-test06NormalWorkspacePreparedForProcessRestart evidence",
+    "tv-port": "tests1,3 missing tv_pairing_link; test2 missing welcome/browsing/recovery surface; theme contrast phase not reached"
+  },
+  "source6Pending": true,
+  "signingTriggered": false,
+  "publicationTriggered": false,
+  "physicalPhoneVerified": false
+}

@@ -1,0 +1,124 @@
+{
+  "schema": "mouse-home61-source6-search-peer-review/v1",
+  "result": "PASS",
+  "file": {
+    "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeSearchNativeTest.kt",
+    "size": 37652,
+    "sha256": "6087bba89d8ee65ae937c95ad2a972dc80d93fd5d83b6156bdef10bfa40d9164"
+  },
+  "source5": "e0e5c321e7ded56305885ce139f6cba55a4e30ac",
+  "source5Run": 47490984729,
+  "source5Attempt": 1,
+  "scope": [
+    "Compose synchronization during readiness and every eventual predicate",
+    "real Android focus and IME before SetText",
+    "one absolute input deadline through tap and final text observation",
+    "picker-close native window focus",
+    "owned pre-restoration failure diagnostics",
+    "retained acceptance and deterministic transport"
+  ],
+  "actualSource5Evidence": {
+    "file": {
+      "path": "/tmp/android61-ci/source5-native/screens/home54-evidence/home61-search-failed.json",
+      "size": 1025,
+      "sha256": "816cd8e5eb755310ad7198f39d216a3b171b6cb1af4427c994a5de46e6fd1e45"
+    },
+    "phase": "provider-google",
+    "cases": 0,
+    "requests": 0,
+    "passed": false
+  },
+  "resolvedFinding": {
+    "finding": "The first draft could evaluate and accept a condition after its deadline because ready() ran before the time guard and once again after the loop. This affected the claimed shared input budget.",
+    "resolution": "beforeDeadline advances Compose, checks the original absolute deadline before the condition, checks it again before accepting success, bounds sleep by remaining time, and returns false without a final outside-deadline observation. Both type stages share the same deadline; SetText has an explicit still-before-deadline guard."
+  },
+  "checks": {
+    "composePumpBeforeEveryEventualPredicate": true,
+    "pickerFocusPredicateCannotShortCircuitAwayPump": true,
+    "oneInputBudgetMs": 15000,
+    "newDeadlineBetweenFocusAndText": false,
+    "acceptsLatePredicate": false,
+    "realTouchBeforeSetTextWhenNotAlreadyFocused": true,
+    "actualWindowAndDecorFocusRequired": true,
+    "actualImeInsetsRequiredBeforeAndAfterSetText": true,
+    "source12_1SetTextAloneDoesNotAssertAndroidIme": true,
+    "composeSyncCalledOutsideAndroidMainThread": true,
+    "noNewLifecycleStopOrInvisibleRootWait": true,
+    "diagnosticBeforeRestoration": true,
+    "diagnosticRequiresOwnedGuest": true,
+    "privateAndSecureScreenshotBlocked": true,
+    "externalPageScreenshotBlocked": true,
+    "diagnosticEditorTextSerialized": false,
+    "diagnosticFailureCannotReplaceOriginalFailure": true,
+    "providersRetained": 12,
+    "adaptersRetained": 11,
+    "unavailableProvider": "yahoo-jp",
+    "themeCasesRetained": 2,
+    "nativeDispatchesRetained": 2,
+    "queryProviderBlurLateResponseAssertionsRetained": true,
+    "emptyAndPrivateSuppressionAssertionsRetained": true,
+    "restorationAssertionsRetained": true,
+    "rawSuccessSchemaAndWriterScopeUnchanged": true,
+    "unchangedBlocks": [
+      {
+        "block": "geometryAndProviderLogo",
+        "bytes": 1827,
+        "sha256": "b5cd5d4165698cfe13ff5e366e8f70c49d62d8878d72ddf33acc74c02548530b"
+      },
+      {
+        "block": "suggestionGeometryAndCapture",
+        "bytes": 4908,
+        "sha256": "f1696ebe88b072b878925f4b248f7f269eaaa1015bcbacf19338c482fc38ad91"
+      },
+      {
+        "block": "dispatchAndSuppression",
+        "bytes": 2476,
+        "sha256": "e57b9b10da7418c681d21e83ac8eea0dfc687b468db3b93d784c8955fb436382"
+      },
+      {
+        "block": "requestLedgerAndDeterministicTransport",
+        "bytes": 4982,
+        "sha256": "5ac077a6bfe6abaef9f9dc0885cc8268e410163e83d1dbc37f52fdd271078260"
+      }
+    ],
+    "diffWhitespacePassed": true
+  },
+  "sources": {
+    "officialSynchronization": "https://developer.android.com/develop/ui/compose/testing/synchronization",
+    "dependencyVersions": {
+      "path": "/tmp/android61-analysis/compose-test-input/versions.json",
+      "size": 306,
+      "sha256": "0eb069c70e9378e19a581749ee5d7aba5d9904edf1dc75a3d0e92d4f5565448b"
+    },
+    "officialArchives": [
+      {
+        "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-test-android/1.12.1/ui-test-android-1.12.1-sources.jar",
+        "size": 220376,
+        "sha256": "4d717fe2140cc95878df19d830c297ff65e3a1c6128be52873f66062d7c70636",
+        "selectedFiles": [
+          "commonMain/androidx/compose/ui/test/TextActions.kt"
+        ]
+      },
+      {
+        "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-test/1.12.1/ui-test-1.12.1-sources.jar",
+        "size": 167043,
+        "sha256": "5c876cb7f53391d6b026874193f16701bdf204a7a611b7cdc8c787206399feaa",
+        "selectedFiles": [
+          "commonMain/androidx/compose/ui/test/TextActions.kt"
+        ]
+      }
+    ],
+    "exactTextActions": {
+      "path": "/tmp/android61-analysis/compose-test-input/ui-test-android/commonMain/androidx/compose/ui/test/TextActions.kt",
+      "size": 5061,
+      "sha256": "8557c845e08e5887be120c2988effac2f85c7ed0709f4963199bd43c9b5e3943"
+    }
+  },
+  "reviewerEditedSource": false,
+  "unitTestsRerun": false,
+  "androidCompilationPerformed": false,
+  "nativeExecutionPerformed": false,
+  "nativeAcceptanceClaimed": false,
+  "releaseReady": false,
+  "remainingGate": "New exact-source compile and installed native acceptance are required. Static review does not convert Source5 failure into success."
+}

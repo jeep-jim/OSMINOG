@@ -15,6 +15,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.SearchCondition
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -90,13 +91,27 @@ class HomeLayoutNativeTest {
             onMain { live.all { it.isDestroyed } } && resumed() == null
         }
     }
-    private fun eventually(message: String, timeout: Long = 30000, condition: () -> Boolean) {
-        val until = SystemClock.elapsedRealtime() + timeout
-        while (!condition() && SystemClock.elapsedRealtime() < until) SystemClock.sleep(100)
-        assertTrue(message, condition())
+    private fun settleCompose() {
+        // Configuration cleanup intentionally has no resumed Home/root.
+        if (resumed() != null) compose.waitForIdle()
     }
-    private fun node(tag: String) = HomeNativeNavigation.action(device, tag)
-    private fun click(tag: String) { node(tag).click(); device.waitForIdle(1000) }
+    private fun eventually(message: String, timeout: Long = 30000, condition: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + timeout
+        var passed = false
+        while (SystemClock.elapsedRealtime() < deadline) {
+            settleCompose()
+            if (SystemClock.elapsedRealtime() >= deadline) break
+            passed = condition() && SystemClock.elapsedRealtime() < deadline
+            if (passed) break
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+        }
+        assertTrue(message, passed)
+    }
+    private fun await(condition: SearchCondition<Boolean>, timeout: Long) =
+        HomeNativeNavigation.await(device, condition, timeout, settle = ::settleCompose)
+    private fun node(tag: String, timeout: Long = 15000) = HomeNativeNavigation.action(device, tag, timeout, settle = ::settleCompose)
+    private fun click(tag: String) { node(tag).click(); settleCompose(); device.waitForIdle(1000) }
     private fun capture(name: String) {
         device.waitForIdle(1000)
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
@@ -309,7 +324,7 @@ class HomeLayoutNativeTest {
     private fun windows() = onMain { activity.home.windows.filterNot { it.privateMode }
         .map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted() }
     private fun ready() {
-        HomeNativeNavigation.completeWelcomeIfShown(device)
+        HomeNativeNavigation.completeWelcomeIfShown(device, settle = ::settleCompose)
         eventually("The actual unlocked Home must be ready") {
             runCatching { val a = current(); onMain { a.accountReady && !a.startupLocked && a.controller.ready } }.getOrDefault(false)
         }
@@ -330,8 +345,8 @@ class HomeLayoutNativeTest {
         }
         // This newly created profile has its own optional first choice, independently
         // of the restored profile handled by launchHome(). Use the visible Skip.
-        HomeNativeNavigation.skipAvatarChoiceIfShown(device)
-        assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
+        HomeNativeNavigation.skipAvatarChoiceIfShown(device, settle = ::settleCompose)
+        assertTrue(await(Until.hasObject(By.res("home_grid")), 15000))
     }
 
     @After fun restoreExistingWorkspace() {
@@ -405,10 +420,10 @@ class HomeLayoutNativeTest {
         capture("home57-reference-light")
         click("home_menu")
         click("home_account")
-        assertTrue("Mouse ID must remain accessible through its visible native menu", device.wait(Until.hasObject(
+        assertTrue("Mouse ID must remain accessible through its visible native menu", await(Until.hasObject(
             By.res(Regex("^(account_id|account_logout)$").toPattern())), 15000))
         device.pressBack()
-        assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
+        assertTrue(await(Until.hasObject(By.res("home_grid")), 15000))
         File(evidence, "home57-reference-layout.json").writeText(layout
             .put("schema", "mouse-home57-reference-layout/v1").put("fixture", true).put("actualNativeUi", true)
             .put("gridColumns", 3).put("gridRows", 4).put("visibleGridSlots", 12)
@@ -418,13 +433,18 @@ class HomeLayoutNativeTest {
     }
 
     private fun address(url: String) {
-        val field = node("home_address")
-        field.click()
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        click("home_address")
+        assertTrue("The real address tap must focus its editor before replacing text", await(
+            Until.hasObject(By.pkg(context.packageName).res("home_address").focused(true)),
+            (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0)))
+        val field = node("home_address", (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
         val editable = if (field.className == "android.widget.EditText") field
             else requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
         editable.text = url
-        assertTrue(device.wait(Until.hasObject(By.res("home_address").focused(true).text(url)), 15000))
-        node("home_reload").click()
+        assertTrue(await(Until.hasObject(By.pkg(context.packageName).res("home_address").focused(true).text(url)),
+            (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0)))
+        click("home_reload")
     }
 
     @Test fun test02WindowsRoomsFormsAndPrivateBoundary() {
@@ -435,7 +455,7 @@ class HomeLayoutNativeTest {
             click("home_grid_add")
             eventually("The first tile must create one actual window") { onMain { activity.home.windows.size == initialWindows.size + 1 } }
             address(fixture.url)
-            assertTrue("The actual Gecko document must render", device.wait(Until.hasObject(By.text("Mouse retained form")), 25000))
+            assertTrue("The actual Gecko document must render", await(Until.hasObject(By.text("Mouse retained form")), 25000))
             val marker = "kept-${UUID.randomUUID()}"
             val input = requireNotNull(device.wait(Until.findObject(By.clazz("android.widget.EditText").text("original")), 15000))
             input.click()
@@ -451,14 +471,14 @@ class HomeLayoutNativeTest {
             val session = onMain { requireNotNull(activity.controller.activeSession) }
             val beforeHome = windows()
             click("home_burrow")
-            assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
+            assertTrue(await(Until.hasObject(By.res("home_grid")), 15000))
             assertEquals("Home overview must preserve all stored URLs and window identities", beforeHome, windows())
             assertSame("Home overview must preserve the real Gecko session", session, onMain { activity.controller.activeSession })
             eventually("Home overview must detach the ordinary browser view") {
                 onMain { activity.controller.visibleBrowserView() == null }
             }
             click("home_grid_window_${window.id}")
-            assertTrue("Reopening the tile must restore the live, unsent form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
+            assertTrue("Reopening the tile must restore the live, unsent form", await(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
             assertSame("Opening a tile must reuse its existing Gecko session", session, onMain { activity.controller.activeSession })
             click("home_burrow")
             click("home_room_1")
@@ -468,7 +488,7 @@ class HomeLayoutNativeTest {
             click("home_room_0")
             assertEquals(initialRoom, onMain { activity.home.activeRoomId })
             click("home_grid_window_${window.id}")
-            assertTrue("Switching rooms must preserve the unsent form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
+            assertTrue("Switching rooms must preserve the unsent form", await(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
             click("home_burrow")
             val ordinary = windows()
             click("home_private_toggle")
@@ -484,13 +504,13 @@ class HomeLayoutNativeTest {
             val persisted = File(context.filesDir, "home/${onMain { activity.home.profileKey }}.json").readText()
             assertFalse("The transient private window must never enter the persisted workspace", persisted.contains(privateId))
             click("home_grid_window_${window.id}")
-            assertTrue("Returning from private mode must keep the ordinary form", device.wait(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
+            assertTrue("Returning from private mode must keep the ordinary form", await(Until.hasObject(By.clazz("android.widget.EditText").text(marker)), 15000))
             capture("home57-preserved-form")
             click("home_burrow")
-            assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 15000))
-            assertTrue(device.wait(Until.hasObject(By.res("home_grid_window_${window.id}")), 15000))
+            assertTrue(await(Until.hasObject(By.res("home_grid")), 15000))
+            assertTrue(await(Until.hasObject(By.res("home_grid_window_${window.id}")), 15000))
             assertTrue("The live page must leave the foreground before capturing its overview",
-                device.wait(Until.gone(By.clazz("android.widget.EditText").text(marker)), 15000))
+                await(Until.gone(By.clazz("android.widget.EditText").text(marker)), 15000))
             awaitCommittedFrame()
             capture("home57-populated-grid")
             assertFalse("The overview screenshot must not reuse the preceding live-page frame",
@@ -541,8 +561,8 @@ class HomeLayoutNativeTest {
             referenceControls()
             val completeSlotHeight = node("home_grid_slot_0").visibleBounds.height()
             fun lastFullyVisible(): Boolean {
-                val last = device.findObject(By.res("home_grid_slot_11"))?.visibleBounds ?: return false
                 val visibleGrid = node("home_grid").visibleBounds
+                val last = device.findObject(By.res("home_grid_slot_11"))?.visibleBounds ?: return false
                 return last.width() > 0 && last.height() >= completeSlotHeight - 2 && visibleGrid.contains(last)
             }
             var lastVisible = lastFullyVisible()
@@ -670,14 +690,14 @@ class HomeLayoutNativeTest {
             }
             compose.waitForIdle()
             for (id in pages.take(12)) assertTrue("Each of the twelve pages must have a visible grid tile",
-                device.wait(Until.hasObject(By.res("home_grid_window_$id")), 10000))
+                await(Until.hasObject(By.res("home_grid_window_$id")), 10000))
             for (id in pages.drop(12)) assertFalse("Extra pages must not grow the room grid",
                 device.hasObject(By.res("home_grid_window_$id")))
             assertFalse("A full twelve-page grid must not displace a page with an Add placeholder", device.hasObject(By.res("home_grid_add")))
             capture("home61-owner-grid-light")
             val before = windows()
             click("home_overflow")
-            assertTrue(device.wait(Until.hasObject(By.res("home_overflow_list")), 10000))
+            assertTrue(await(Until.hasObject(By.res("home_overflow_list")), 10000))
             val rows = pages.drop(12).map { node("home_overflow_window_$it").visibleBounds }
             rows.zipWithNext().forEach { (first, next) -> assertTrue("Overflow rows must stack without overlap", first.bottom <= next.top) }
             assertTrue("Each compact row must be wider than it is tall", rows.all { it.width() > it.height() * 2 })
@@ -691,9 +711,9 @@ class HomeLayoutNativeTest {
             assertEquals("Overflow selection must retain every original window and URL", before, windows())
             click("home_windows"); click("home_burrow")
             click("home_settings")
-            assertTrue("The bottom settings icon must open the actual settings sheet", device.wait(Until.hasObject(By.res("home_sheet")), 10000))
+            assertTrue("The bottom settings icon must open the actual settings sheet", await(Until.hasObject(By.res("home_sheet")), 10000))
             device.pressBack()
-            assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 10000))
+            assertTrue(await(Until.hasObject(By.res("home_grid")), 10000))
             onMain { activity.home.chooseTheme("dark") }
             compose.waitForIdle()
             capture("home61-owner-grid-dark")

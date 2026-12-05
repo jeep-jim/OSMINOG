@@ -1,0 +1,157 @@
+{
+  "schema": "mouse-home61-source5-boundary-review/v1",
+  "reviewedUtc": "2026-12-05T07:21:31.172186+00:00",
+  "source": "7739aa32e1697f837b97d26ff3a58a801cf87ae8",
+  "source5Archive": {
+    "id": 15921785646,
+    "size": 16206393,
+    "sha256": "4c8488e7d2bbf652f53882fc3ec6483a8240ca31b62d55542a3958489245fc46",
+    "run": 47490984729,
+    "attempt": 1,
+    "source": "e0e5c321e7ded56305885ce139f6cba55a4e30ac",
+    "name": "mouse-home61-native-1",
+    "archiveCRCVerified": true
+  },
+  "source5ArchiveReview": {
+    "path": "/tmp/android61-ci/source5-native.review.json",
+    "size": 44676,
+    "sha256": "bb64b2a9c3336f1cfe343465fd0516832ac83278fc4da9bd6535ae683b157927"
+  },
+  "actualFailure": {
+    "type": "SocketTimeoutException",
+    "message": "Read timed out",
+    "frame": "HomePageBoundaryNativeTest$BoundaryPages.lambda$0$0(HomePageBoundaryNativeTest.kt:307)",
+    "instrumentationResult": "Process crashed",
+    "requestPhase": "first request-line BufferedReader.readLine",
+    "causeSupportedBySource": "The per-connection task has no exception handler. The enclosing IOException catch is on the different accept-loop task and cannot catch this worker exception.",
+    "specificBrowserReasonForOpeningIdleConnection": "not established by this trace",
+    "files": [
+      {
+        "path": "/tmp/android61-ci/source5-native/boundaries-instrumentation.txt",
+        "size": 3239,
+        "sha256": "294c1ac477d82b1c1b7d1d2a596b70177c4281d7183f73b0957c89674465ab05"
+      },
+      {
+        "path": "/tmp/android61-ci/source5-native/page-boundaries-failure.txt",
+        "size": 3256,
+        "sha256": "29f179c7c9ccd680036f64e5ce29a4df7e0a749ad5c42e76543a4c98ae9990bd"
+      }
+    ]
+  },
+  "partialEvidence": {
+    "boundaryJsonFiles": 0,
+    "screenshots": [
+      {
+        "path": "/tmp/android61-ci/source5-native/screens/home54-evidence/home61-boundary-portrait-light-short.png",
+        "size": 54889,
+        "sha256": "3490e27782e674253def585c853ab9a94beafbf3bb582f915c4e0ef6ad24ee42",
+        "width": 1080,
+        "height": 2400,
+        "pngFramingAndAll11ChunkCrcVerified": true,
+        "visuallyInspected": true
+      }
+    ],
+    "visualObservation": "The retained portrait/light/short image shows both First native control and Last native control above the address bar; the first is below the system status area.",
+    "all12CasesVerified": false,
+    "imeCasesVerified": false,
+    "numericDomAndTapCountsIndependentlyVerified": false
+  },
+  "change": {
+    "file": {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomePageBoundaryNativeTest.kt",
+      "size": 29103,
+      "sha256": "73f608c5da46566b8652c219c78d65df21f91fdc54b9411aeca0d60a4d7980ae"
+    },
+    "productionFilesChanged": false,
+    "sharedNavigationChanged": false,
+    "listener": "127.0.0.1 ephemeral port",
+    "maxOwnedConnections": 16,
+    "fixedThreadCountIncludingAcceptor": 17,
+    "readTimeoutMsBefore": 5000,
+    "totalRequestDeadlineMsAfter": 5000,
+    "requestLineLimit": 8256,
+    "requestTargetLimit": 8192,
+    "headerLineLimit": 8192,
+    "totalHeaderBytesLimit": 16384,
+    "headerLineCountLimit": 64,
+    "expectedTimeoutDisconnectHandledPerConnection": true,
+    "unexpectedHandlerErrorsSurfaceOnInstrumentationCaller": true,
+    "allAcceptedSocketsOwnedAndClosedDuringShutdown": true,
+    "failureJsonLastDomReadCannotMaskOriginalFailure": true
+  },
+  "preserved": {
+    "requiredCases": 12,
+    "requiredImeCases": 2,
+    "originalAssertionLines": 13,
+    "allOriginalAssertionLinesUnchanged": true,
+    "blocks": {
+      "actualCaseLoop": {
+        "unchanged": true,
+        "bytes": 9211,
+        "sha256": "3a2a6f6218a45f787f2d9c25792348278c1ad2b7a6ecdf719d4dc2501fdfe468"
+      },
+      "nativeGeometryAndTapAssertions": {
+        "unchanged": true,
+        "bytes": 5525,
+        "sha256": "2031fa6e400700dd566187dda4af7c987fcd50ea09c1e097f30599193ff904ab"
+      },
+      "fixturePageHtml": {
+        "unchanged": true,
+        "bytes": 2399,
+        "sha256": "d328a4ea4c0350b8d76ee1a36a57e5712faa011e1de4d43b9de8e3e82fc537c7"
+      }
+    },
+    "acceptanceDeadlinesUnchanged": true,
+    "htmlCssAndJavascriptUnchanged": true,
+    "geometryAndTapCriteriaUnchanged": true
+  },
+  "focusedRegression": {
+    "review": {
+      "path": "/tmp/android61-analysis/boundary-fixture-regression/review.json",
+      "size": 2832,
+      "sha256": "24f99dc3c3826e20104520a1f898a7925646e9278eedaef7b5cb80f6efb21a73"
+    },
+    "compileLog": {
+      "path": "/tmp/android61-analysis/boundary-fixture-regression/compile.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "runLog": {
+      "path": "/tmp/android61-analysis/boundary-fixture-regression/run.log",
+      "size": 544,
+      "sha256": "ae4a9de265bf767e240c8ac6ce51bb6db5cdc1e6f8b532b8bf0f50354eef81bf"
+    },
+    "exactFixtureBodyCopiedWithoutEdits": true,
+    "compilerVersion": "2.4.21",
+    "jvmTarget": 17,
+    "result": {
+      "schema": "mouse-home61-boundary-socket-regression/v1",
+      "androidExecuted": false,
+      "idleAndPartialConnectionsExpiredWithoutCrash": true,
+      "closeUnblocksOwnedPendingRead": true,
+      "clientCancellationContained": true,
+      "actualPageServed": true,
+      "uncaughtWorkerErrors": 0,
+      "nativeAcceptance": false,
+      "closeElapsedMs": 0,
+      "latestReportSequencePreserved": true,
+      "passed": true,
+      "totalRequestDeadlineMsObserved": 5006,
+      "checksPassed": 7,
+      "oversizedRequestRejected": true,
+      "unexpectedHandlerFailureSurfacedOnCaller": true
+    },
+    "fullAndroidCompilationClaimed": false
+  },
+  "reviewStatus": {
+    "gitDiffCheckPassed": true,
+    "independentPeerPending": true,
+    "nativeRetestPassed": false
+  },
+  "limits": [
+    "Source5 recorded a process crash rather than a boundary geometry assertion.",
+    "The retained single screenshot cannot replace missing raw DOM/native/click JSON or prove 12 cases and 2 IME transitions.",
+    "Local tests execute the actual fixture server body over real JVM localhost sockets, not the Android UI.",
+    "Full unchanged boundary acceptance still requires the next exact-source native run."
+  ]
+}

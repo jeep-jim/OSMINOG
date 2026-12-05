@@ -1,0 +1,247 @@
+{
+  "schema": "mouse-home61-source5-layout-home-fix-review/v1",
+  "source": "e0e5c321e7ded56305885ce139f6cba55a4e30ac",
+  "sourceTree": "cfd4f61535148dc7597972a3bc60468ed477c012",
+  "localBase": "7739aa32e1697f837b97d26ff3a58a801cf87ae8",
+  "run": 47490984729,
+  "attempt": 1,
+  "nativeArchive": {
+    "job": 145584576140,
+    "id": 15921785646,
+    "size": 16206393,
+    "sha256": "4c8488e7d2bbf652f53882fc3ec6483a8240ca31b62d55542a3958489245fc46",
+    "run": 47490984729,
+    "attempt": 1,
+    "source": "e0e5c321e7ded56305885ce139f6cba55a4e30ac",
+    "name": "mouse-home61-native-1",
+    "archiveCRCVerified": true
+  },
+  "observedFailures": [
+    {
+      "group": "layout",
+      "tests": [
+        "test01ReferenceGridAndBothThemes",
+        "test02WindowsRoomsFormsAndPrivateBoundary",
+        "test03NarrowLargeTextAndKeyboard"
+      ],
+      "actualFailure": "completeWelcomeIfShown: The app must show its welcome, browsing, or recovery surface; failures occur in setup",
+      "imageReview": "Actual first failure shows the loading spinner; XML has no Home controls. Exact screenshot was visually inspected."
+    },
+    {
+      "group": "layout",
+      "test": "test04OwnerFigmaLabelsArrowsAndTwelveWindowOverflow",
+      "actualFailure": "home_room_next missing; restoration then fails because real Skip does not close the optional choice",
+      "imageReview": "Actual failure screenshot and XML show the avatar choice modal covering Home. Exact screenshot was visually inspected."
+    },
+    {
+      "group": "home",
+      "test": "test01DailyNavigationAndNorka",
+      "actualFailure": "The focused address must contain the owner's exact input before submission",
+      "actualState": "Entered fixture /one URL is visible, but actual editor is not focused and model URL is still previous boundary fixture. No navigation submission occurred before failure."
+    },
+    {
+      "group": "home",
+      "test": "test06NormalWorkspacePreparedForProcessRestart",
+      "actualFailure": "Preserved ordinary windows count >=2 assertion failed",
+      "interpretation": "Earlier test01 aborted before its popup/newWindow actions; preserve this downstream assertion unchanged."
+    }
+  ],
+  "diagnosis": {
+    "layout": "Source61 introduced createEmptyComposeRule while setup/actions awaited only UIAutomator; those waits do not advance the Compose test clock. Async restoration/avatar recompositions can remain pending. The paused-clock mechanism is supported by exact pinned source and actual rendered loading/modal failure frames; the exact callback ordering in this run was not instrumented.",
+    "home": "Old helper clicked then immediately set text through a pre-click handle before requiring native focus/IME readiness; actual failure has unfocused entered text. Test now waits for the existing owned editor and real IME before writing, retaining exact input assertion. No product failure or focus fix is claimed from this test-only correction.",
+    "obsoleteCoordinateExpectation": "Full home_content==WebView rectangle equality does not describe Android61 safe native viewport. Actual Source5 restart XML has host [0,0,1080,2400], WebView [0,128,1080,2022], address [0,2106,1080,2274]. At density 2.625, 32dp fade is84px, giving document bottom2106-84=2022."
+  },
+  "changes": {
+    "navigation": "Optional settle callback on each observation, public UiAutomation cache refresh and package-scoped selectors. Public UIAutomator wait(condition,0L) makes one observation after Compose synchronization. Existing readiness/language/avatar predicates retained, with main-window focus required after real dismissal. Direct visible Android61 Settings may be chosen without requiring a pre-existing sheet. Existing wait budgets and bounded scroll counts retained; action lookups share an absolute deadline.",
+    "layout": "Pass Compose synchronization through shared navigation and every boolean UIA wait; pump model conditions when a resumed Home exists, while cleanup without a root does not wait for Compose. Actual address tap must produce focused editor before text; same15s budget. Reject conditions that finish after original deadline.",
+    "home": "One15s budget covers actual tap, unique owned focus+visible IME prerequisite, fresh editor lookup, text replacement and unchanged exact focused-input check. Existing keyboard/chrome evidence block and real Open click unchanged. Native coordinates compare actual accessibility page against measured root/safe insets/Surface/holder/address minus32dp fade. This replaces obsolete full-host equality while retaining exact correspondence and containment. Existing20s eventually now rejects late success without an extra final predicate."
+  },
+  "verification": {
+    "gitDiffCheck": true,
+    "layoutOriginalNamedAssertionsRetained": true,
+    "homeTests02ThroughEndByteIdentical": true,
+    "homeOrdinaryWindowCountAtLeast2Unchanged": true,
+    "homeKeyboardEvidenceAndOpenActionByteIdentical": true,
+    "testCounts": {
+      "HomeNativeNavigation.kt": 0,
+      "HomeLayoutNativeTest.kt": 4,
+      "HomeNativeTest.kt": 6
+    },
+    "exactPinnedUIAutomatorPublicZeroTimeoutSourceReviewed": true,
+    "exactPinnedComposeWaitForIdleSourceReviewed": true,
+    "androidCompileExecuted": false,
+    "newNativeRunExecuted": false,
+    "noProductEdits": true,
+    "noSourceCommitOrRemoteMutation": true,
+    "independentRootPeer": "PASS: all three final file diffs reviewed before source commit; no concrete blocker reported"
+  },
+  "primaryReferences": [
+    {
+      "url": "https://developer.android.com/develop/ui/compose/testing/synchronization",
+      "purpose": "Compose actions/assertions synchronize and advance its default test clock; raw waits do not drive pending recomposition."
+    },
+    {
+      "path": "/tmp/android61-analysis/uiautomator-2.3.0-sources.jar",
+      "size": 94344,
+      "sha256": "e2073bbf776baf17ffe232e2eb38a158d93a4d5911eff48a1a5bb9025f8d005a",
+      "members": [
+        "androidx/test/uiautomator/WaitMixin.java",
+        "androidx/test/uiautomator/SearchCondition.java",
+        "androidx/test/uiautomator/Searchable.java"
+      ],
+      "purpose": "Public zero-timeout wait applies condition once; direct apply exposes package-private Searchable."
+    },
+    {
+      "path": "/tmp/android61-analysis/compose-test-input/ui-test-android-sources.jar",
+      "size": 220376,
+      "sha256": "4d717fe2140cc95878df19d830c297ff65e3a1c6128be52873f66062d7c70636",
+      "member": "androidMain/androidx/compose/ui/test/ComposeUiTest.android.kt",
+      "purpose": "waitForIdle waits for roots, drives idlingStrategy and waits for the next frame; waitUntil advances default clock per poll."
+    }
+  ],
+  "rawEvidence": [
+    {
+      "path": "/tmp/android61-ci/source5-native/layout-instrumentation.txt",
+      "size": 10385,
+      "sha256": "227640141b336ce2f833b6dd61dd70beb99a9fd10d8c3c1448c535498767bef4"
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/layout-failure.txt",
+      "size": 5017,
+      "sha256": "31312d0b8a0000c5f2555ce18b1af28d2ec0131c2af4d0b2a2b39977f4556d7d"
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/instrumentation.txt",
+      "size": 6050,
+      "sha256": "10c36c4e27cbf0591b29ba4ddacd148bc688966cb0e84e6484796a982965e42d"
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/screens/home54-evidence/home57-failed-test01ReferenceGridAndBothThemes.xml",
+      "size": 20773,
+      "sha256": "33391bcbae14e8d32ae26081d6b84967bb89cbde3b436dad68c4c76c26fefa96",
+      "appNodes": 7,
+      "selectedNodes": []
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/screens/home54-evidence/home57-failed-test02WindowsRoomsFormsAndPrivateBoundary.xml",
+      "size": 20772,
+      "sha256": "54feb385bc91c5730b7403662dff147ca751eaee1ef773ee1b33a4071d8d8480",
+      "appNodes": 7,
+      "selectedNodes": []
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/screens/home54-evidence/home57-failed-test03NarrowLargeTextAndKeyboard.xml",
+      "size": 20770,
+      "sha256": "db80f56b30c0d560802cbec72402f069ca7a7be5d448a1d0899467898dae9c23",
+      "appNodes": 7,
+      "selectedNodes": []
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/screens/home54-evidence/home57-failed-test04OwnerFigmaLabelsArrowsAndTwelveWindowOverflow.xml",
+      "size": 65558,
+      "sha256": "6f4c44f0882ad8878c1b152748f62b6c6c732947269b6ebcaa522a34a19b9bfb",
+      "appNodes": 109,
+      "selectedNodes": [
+        {
+          "resource-id": "avatar_picker",
+          "class": "android.view.View",
+          "bounds": "[42,434][1038,2242]",
+          "focused": "false"
+        },
+        {
+          "resource-id": "avatar_skip",
+          "class": "android.view.View",
+          "bounds": "[42,2095][457,2221]",
+          "focused": "false"
+        }
+      ]
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/screens/home54-evidence/failed-test01DailyNavigationAndNorka.xml",
+      "size": 29020,
+      "sha256": "a9c64e3bbbf12bd8edf76a127ac966e7544ee69f872c6677a1f2dbf49cb59997",
+      "appNodes": 26,
+      "selectedNodes": [
+        {
+          "resource-id": "home_content",
+          "class": "android.view.View",
+          "bounds": "[0,0][1080,2400]",
+          "focused": "false"
+        },
+        {
+          "resource-id": "home_address_bar",
+          "class": "android.view.View",
+          "bounds": "[0,2106][1080,2274]",
+          "focused": "false"
+        },
+        {
+          "resource-id": "home_address",
+          "class": "android.widget.EditText",
+          "bounds": "[284,2127][775,2253]",
+          "focused": "false"
+        }
+      ]
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/screens/home54-evidence/failed-test06NormalWorkspacePreparedForProcessRestart.xml",
+      "size": 30075,
+      "sha256": "402404e231ea739f776afbfde66266309294128da443cbea4d2b1c3953ef4b8e",
+      "appNodes": 28,
+      "selectedNodes": [
+        {
+          "resource-id": "home_content",
+          "class": "android.view.View",
+          "bounds": "[0,0][1080,2400]",
+          "focused": "false"
+        },
+        {
+          "resource-id": "",
+          "class": "android.webkit.WebView",
+          "bounds": "[0,128][1080,2022]",
+          "focused": "true"
+        },
+        {
+          "resource-id": "home_address_bar",
+          "class": "android.view.View",
+          "bounds": "[0,2106][1080,2274]",
+          "focused": "false"
+        },
+        {
+          "resource-id": "home_address",
+          "class": "android.widget.EditText",
+          "bounds": "[284,2127][775,2253]",
+          "focused": "false"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeNavigation.kt",
+      "size": 9076,
+      "sha256": "5e962fd47fad08480e58d2d76e8129876ccfb779347c02795332d807ffc35f9c"
+    },
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeLayoutNativeTest.kt",
+      "size": 50616,
+      "sha256": "f9385df94270b298f6c60b9ad13bfebf0fba2f93c20a3949f8a511905ecf2684"
+    },
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeTest.kt",
+      "size": 45495,
+      "sha256": "71c918a9b6e6de5b57bbbb1b3ca981d075d9f5ffff03ab4dd03acdf32ecf7f9c"
+    }
+  ],
+  "diff": {
+    "path": "/tmp/android61-analysis/source5-layout-home.patch",
+    "size": 35999,
+    "sha256": "03d063a55111f6e878266c569eb465c9c1de82b863244fb4e90c58197643d023"
+  },
+  "nativeAccepted": false,
+  "publishReady": false,
+  "limitations": [
+    "This is a local reviewed candidate against actual failed Source5 evidence; new Android compilation and native execution are pending.",
+    "No callback chronology was captured, so the precise first-frame/avatar timing is not claimed as directly observed.",
+    "The old coordinate equality had not yet been reached in Source5 test01; the contradiction is independently demonstrated by actual later Source5 native hierarchy and explicit61 safe-area requirements."
+  ]
+}

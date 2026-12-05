@@ -22,10 +22,16 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.BufferedInputStream
+import java.io.EOFException
 import java.io.File
+import java.io.IOException
 import java.net.ServerSocket
+import java.net.Socket
+import java.net.SocketTimeoutException
 import java.net.URLDecoder
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -192,7 +198,7 @@ class HomePageBoundaryNativeTest {
             File(evidence, "home61-boundaries.json").writeText(proof.toString(2))
         } catch (failure: Throwable) {
             proof.put("passed", false).put("phase", phase).put("errorType", failure.javaClass.simpleName)
-                .put("lastDom", server.report(phase.removeSuffix("-ime")) ?: JSONObject.NULL)
+                .put("lastDom", runCatching { server.report(phase.removeSuffix("-ime")) }.getOrNull() ?: JSONObject.NULL)
                 .put("geometry", runCatching { geometry() }.getOrElse { JSONObject().put("unavailable", true) })
             File(evidence, "home61-boundaries-failed.json").writeText(proof.toString(2))
             throw failure
@@ -290,48 +296,125 @@ class HomePageBoundaryNativeTest {
     }
 
     private class BoundaryPages {
-        private val socket = ServerSocket(0)
-        private val workers = Executors.newCachedThreadPool()
+        private val socket = ServerSocket(0, 16, java.net.InetAddress.getByName("127.0.0.1"))
+        private val workers = Executors.newFixedThreadPool(17)
+        private val connections = mutableSetOf<Socket>()
+        private val failure = AtomicReference<Exception?>()
+        @Volatile private var closed = false
         private val reports = java.util.concurrent.ConcurrentHashMap<String, String>()
-        fun url(id: String, kind: String) = "http://127.0.0.1:${socket.localPort}/page/$id/$kind"
-        fun report(id: String) = reports[id]?.let(::JSONObject)
+        private fun checkHealthy() {
+            failure.get()?.let { throw IllegalStateException("The owned boundary fixture request failed", it) }
+        }
+        fun url(id: String, kind: String): String {
+            checkHealthy()
+            return "http://127.0.0.1:${socket.localPort}/page/$id/$kind"
+        }
+        fun report(id: String): JSONObject? { checkHealthy(); return reports[id]?.let(::JSONObject) }
         init {
             workers.execute {
                 try {
-                    while (!socket.isClosed) {
+                    while (!closed) {
                         val accepted = socket.accept()
-                        workers.execute {
-                            accepted.use { connection ->
-                                connection.soTimeout = 5000
-                                val reader = connection.getInputStream().bufferedReader()
-                                val request = reader.readLine().orEmpty()
-                                while (!reader.readLine().isNullOrEmpty()) { }
-                                val path = request.split(' ').getOrNull(1).orEmpty()
-                                if (path.startsWith("/report?data=") && path.length <= 8192) {
-                                    val raw = URLDecoder.decode(path.substringAfter("/report?data="), "UTF-8")
-                                    val parsed = JSONObject(raw)
-                                    val id = parsed.getString("id")
-                                    if (id.matches(Regex("(portrait|landscape)-(light|dark)-(short|long|fixed)"))) reports.compute(id) { _, previous ->
-                                        if (previous == null || parsed.getInt("sequence") > JSONObject(previous).getInt("sequence")) raw else previous
+                        val owned = synchronized(connections) {
+                            if (closed || connections.size >= 16) false else connections.add(accepted)
+                        }
+                        if (!owned) { runCatching { accepted.close() }; continue }
+                        try {
+                            workers.execute {
+                                try {
+                                    accepted.let { connection ->
+                                        val reader = RequestReader(connection)
+                                        val request = reader.line(8256) ?: return@let
+                                        val parts = request.split(' ')
+                                        if (parts.size != 3 || parts[0] != "GET" || parts[2] !in setOf("HTTP/1.0", "HTTP/1.1") ||
+                                            !parts[1].startsWith('/') || parts[1].length > 8192) throw BadRequest()
+                                        var headerBytes = 0
+                                        var headersComplete = false
+                                        for (index in 0 until 64) {
+                                            val header = reader.line(8192) ?: throw EOFException()
+                                            headerBytes += header.length + 2
+                                            if (headerBytes > 16384) throw BadRequest()
+                                            if (header.isEmpty()) { headersComplete = true; break }
+                                            if (header.indexOf(':') <= 0) throw BadRequest()
+                                        }
+                                        if (!headersComplete) throw BadRequest()
+                                        handle(connection, parts[1])
                                     }
-                                    respond(connection, "ok", "text/plain")
-                                } else if (path.startsWith("/page/")) {
-                                    val fields = path.split('/')
-                                    val id = fields.getOrNull(2).orEmpty(); val kind = fields.getOrNull(3).orEmpty()
-                                    check(id.matches(Regex("(portrait|landscape)-(light|dark)-(short|long|fixed)")))
-                                    check(kind in setOf("short", "long", "fixed"))
-                                    respond(connection, html(id, kind), "text/html; charset=utf-8")
-                                } else respond(connection, "", "text/plain")
+                                } catch (_: SocketTimeoutException) {
+                                    // A browser may open a connection without sending a request.
+                                    // Only this owned connection expires; it must not kill instrumentation.
+                                } catch (_: BadRequest) {
+                                    runCatching { respond(accepted, "", "text/plain", "400 Bad Request") }
+                                } catch (_: IOException) {
+                                    // Client cancellation/close is independent of DOM acceptance.
+                                } catch (problem: Exception) {
+                                    failure.compareAndSet(null, problem)
+                                } finally {
+                                    runCatching { accepted.close() }
+                                    synchronized(connections) { connections.remove(accepted) }
+                                }
                             }
+                        } catch (problem: RejectedExecutionException) {
+                            runCatching { accepted.close() }
+                            synchronized(connections) { connections.remove(accepted) }
+                            if (!closed) failure.compareAndSet(null, problem)
                         }
                     }
-                } catch (_: java.io.IOException) { }
+                } catch (problem: Exception) {
+                    if (!closed) failure.compareAndSet(null, problem)
+                }
             }
         }
-        private fun respond(connection: java.net.Socket, value: String, type: String) {
+
+        private class BadRequest : IOException()
+        private class RequestReader(private val connection: Socket) {
+            private val input = BufferedInputStream(connection.getInputStream())
+            private val deadline = System.nanoTime() + 5_000_000_000L
+            private var timeout = 5000
+            init { connection.soTimeout = timeout }
+            private fun read(): Int {
+                val remaining = deadline - System.nanoTime()
+                if (remaining <= 0) throw SocketTimeoutException("Boundary fixture request deadline")
+                val millis = ((remaining + 999_999L) / 1_000_000L).coerceIn(1L, 5000L).toInt()
+                if (millis != timeout) { connection.soTimeout = millis; timeout = millis }
+                return input.read()
+            }
+            fun line(limit: Int): String? {
+                val value = StringBuilder()
+                while (true) {
+                    val byte = read()
+                    if (byte < 0) { if (value.isEmpty()) return null else throw EOFException() }
+                    if (byte == 13) {
+                        if (read() != 10) throw BadRequest()
+                        return value.toString()
+                    }
+                    if ((byte != 9 && byte !in 32..126) || value.length >= limit) throw BadRequest()
+                    value.append(byte.toChar())
+                }
+            }
+        }
+
+        private fun handle(connection: Socket, path: String) {
+            if (path.startsWith("/report?data=") && path.length <= 8192) {
+                val raw = URLDecoder.decode(path.substringAfter("/report?data="), "UTF-8")
+                val parsed = JSONObject(raw)
+                val id = parsed.getString("id")
+                if (id.matches(Regex("(portrait|landscape)-(light|dark)-(short|long|fixed)"))) reports.compute(id) { _, previous ->
+                    if (previous == null || parsed.getInt("sequence") > JSONObject(previous).getInt("sequence")) raw else previous
+                }
+                respond(connection, "ok", "text/plain")
+            } else if (path.startsWith("/page/")) {
+                val fields = path.split('/')
+                val id = fields.getOrNull(2).orEmpty(); val kind = fields.getOrNull(3).orEmpty()
+                check(id.matches(Regex("(portrait|landscape)-(light|dark)-(short|long|fixed)")))
+                check(kind in setOf("short", "long", "fixed"))
+                respond(connection, html(id, kind), "text/html; charset=utf-8")
+            } else respond(connection, "", "text/plain")
+        }
+        private fun respond(connection: Socket, value: String, type: String, status: String = "200 OK") {
             val bytes = value.toByteArray(Charsets.UTF_8)
             connection.getOutputStream().apply {
-                write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${bytes.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
+                write("HTTP/1.1 $status\r\nContent-Type: $type\r\nContent-Length: ${bytes.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
                 write(bytes); flush()
             }
         }
@@ -359,6 +442,15 @@ class HomePageBoundaryNativeTest {
                 if(visualViewport)visualViewport.addEventListener('resize',settled);settled();
                 </script>""".trimIndent()
         }
-        fun close() { socket.close(); workers.shutdownNow() }
+        fun close() {
+            val owned = synchronized(connections) {
+                if (closed) return
+                closed = true
+                connections.toList().also { connections.clear() }
+            }
+            runCatching { socket.close() }
+            owned.forEach { runCatching { it.close() } }
+            workers.shutdownNow()
+        }
     }
 }

@@ -1,0 +1,108 @@
+{
+  "schema": "mouse-home61-source5-tv-review/v1",
+  "source": "e0e5c321e7ded56305885ce139f6cba55a4e30ac",
+  "run": 47490984729,
+  "attempt": 1,
+  "job": 145584576140,
+  "nativeConclusion": "failure",
+  "nativeRetestPassed": false,
+  "actualEvidence": [
+    {
+      "path": "/tmp/android61-ci/source5-native/tv-port-instrumentation.txt",
+      "size": 6055,
+      "sha256": "dd0892d8bec5f936dfc9b6e3bd692c4a1479c6a47256b324e21f1d45813d619c"
+    },
+    {
+      "path": "/tmp/android61-ci/source5-native/tv-port-failure.txt",
+      "size": 5017,
+      "sha256": "1aa1b16e10531b6c56fae9f6f98163460795d57d17926122cdbe5a67ae1a4316"
+    }
+  ],
+  "actualFailures": [
+    {
+      "test": "realPhoneUiPairsSendsLinkAndDpadThenReconnectsAfterScreenOff",
+      "failure": "Visible TV control missing: tv_pairing_link",
+      "location": "TvPortNativeTest.pair:152"
+    },
+    {
+      "test": "phoneControlServicesAndPermissionsAreRemoved",
+      "failure": "The app must show its welcome, browsing, or recovery surface",
+      "location": "HomeNativeNavigation.completeWelcomeIfShown:51"
+    },
+    {
+      "test": "savedPairOpensRequestedLinkOnceAndInvalidQrNeverConnects",
+      "failure": "Visible TV control missing: tv_pairing_link",
+      "location": "TvPortNativeTest.pair:152"
+    }
+  ],
+  "evidenceLimitation": "The verified source5 archive has only the two TV text logs. No TV failure PNG/XML or contrast observations were captured; exact visible pairing state is not claimed.",
+  "diagnosis": {
+    "newComposeRuleSinceAccepted60": true,
+    "manualStateChangesBeforeUiAutomatorOnlyWait": true,
+    "source5TvActionAdvancedComposeClock": false,
+    "contrastFunctionReachedInSource5": false,
+    "mechanism": "The new Compose test rule owns the virtual frame clock. Existing UiAutomator-only polling did not synchronize pending recomposition after manual=true, asynchronous Home restoration, or scrolling.",
+    "classification": "Code and documented test-runtime mechanism consistent with actual missing controls; direct TV screenshot confirmation and corrected native acceptance pending.",
+    "primarySource": "https://developer.android.com/develop/ui/compose/testing/synchronization"
+  },
+  "change": {
+    "file": {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/tv/TvPortNativeTest.kt",
+      "size": 30868,
+      "sha256": "418e11793e1fff87271458cc165596b08f48d16cd6d7af0ba532af2661b7e353"
+    },
+    "beforeSha256": "ffdcf394ba03582901222408b2e2a33050e012c1cba0f29690677a11f65f31c4",
+    "scope": "Android test driver only; no production or protocol edits",
+    "actions": "Synchronize Compose before package-scoped fresh accessibility observations, after IME changes, and around existing gutter scrolling; retry only stale observations.",
+    "statePredicates": "Synchronize before every predicate when the display is on and MainActivity/TvActivity is RESUMED. Background/screen-off TCP and real lifecycle assertions continue without requiring a visible Compose root.",
+    "sharedNavigation": "Use HomeNativeNavigation settle=compose::waitForIdle and its fixed-deadline await for all four readiness waits.",
+    "failureCapture": "Owned focused nonsecure isolated guest only, missing pairing field before any input was written. Captures do not run after a typed pairing grant.",
+    "deadlineCorrection": "Both foreground predicate success and the final action lookup must complete before their original absolute deadline, even if Compose synchronization consumed time. No outside-deadline predicate is accepted."
+  },
+  "checks": {
+    "allThreeTestMethodsRetained": [
+      "phoneControlServicesAndPermissionsAreRemoved",
+      "realPhoneUiPairsSendsLinkAndDpadThenReconnectsAfterScreenOff",
+      "savedPairOpensRequestedLinkOnceAndInvalidQrNeverConnects"
+    ],
+    "contrastFunctionByteIdentical": true,
+    "contrastFunctionBytes": 5865,
+    "contrastObservationsRequired": 12,
+    "tvProductByteIdentical": true,
+    "tvProduct": {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/tv/TvActivity.kt",
+      "size": 55281,
+      "sha256": "f4ef09667b83bdd1fde16199686d2dbea80176be166751ee53e6d7ce07116f82"
+    },
+    "existingAssertionsRetained": [
+      "real encrypted pairing",
+      "saved profile-specific grant",
+      "exactly one explicit URL",
+      "D-pad and pointer commands",
+      "screen-off closes control",
+      "wake reconnects without new approval",
+      "STOPPED interrupts four-second discovery",
+      "same Activity resumes",
+      "no playback-stop invention",
+      "invalid old-phone QR never connects",
+      "existing Home owner/rooms/windows preserved",
+      "removed phone services/permissions remain absent"
+    ],
+    "existingBudgetsRetained": {
+      "eventuallyMs": 15000,
+      "actionFinalWaitMs": 10000,
+      "readinessWaitMs": 15000,
+      "upSwipes": 7,
+      "downSwipes": 9,
+      "interruptedDiscoveryMaxMs": 3999
+    },
+    "diffWhitespacePassed": true,
+    "broadTestsRerun": false,
+    "androidCompilePerformedLocally": false,
+    "nativePerformedLocally": false,
+    "sharedHelperOwnedBy": "mac_acceptance",
+    "sharedHelperSignatureChecked": true
+  },
+  "publicationReady": false,
+  "remoteMutationPerformed": false
+}
