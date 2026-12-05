@@ -1,0 +1,109 @@
+name: Mouse60 exact source artifact audit
+on:
+  push:
+    branches: [mouse/audit60-source21]
+    paths:
+      - .github/workflows/mouse-source60-audit.yml
+      - tools/mouse660-source-audit-android.py
+      - tools/mouse660-source-audit-macos.py
+      - tools/mouse660-source-audit-workflows.py
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mouse60-source21-artifact-audit
+  cancel-in-progress: false
+jobs:
+  source-artifacts:
+    if: github.repository == 'jeep-jim/OSMINOG'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9641b69d560d044e3833b3259818e9432f78d31a
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG-Releases
+          ref: c4430039bb223d9113181dfba611190ae1aa33cb
+          path: publisher
+          persist-credentials: false
+      - name: Verify immutable source and original publisher identities
+        id: identity
+        shell: bash
+        run: |
+          test "$(git -C source rev-parse HEAD)" = 9641b69d560d044e3833b3259818e9432f78d31a
+          test "$(git -C source rev-parse 'HEAD^{tree}')" = 0abe0279e48b0051ea3b5454fcdd07ce617ed28f
+          test "$(git -C publisher rev-parse HEAD)" = c4430039bb223d9113181dfba611190ae1aa33cb
+          test "$(git -C publisher rev-parse 'HEAD^{tree}')" = 599a0f087caa9b81941be8fb79ce5532fa4bad76
+          test -z "$(git -C source status --porcelain)"
+          test -z "$(git -C publisher status --porcelain)"
+          python3 -B -m py_compile audit/tools/mouse660-source-audit-macos.py audit/tools/mouse660-source-audit-android.py
+      - name: Replay complete Mac package and original native evidence readers
+        id: macos
+        run: python3 -B audit/tools/mouse660-source-audit-macos.py --source source --publisher publisher --output evidence/mac
+      - name: Replay complete Android package and original native evidence readers
+        if: always() && steps.identity.outcome == 'success'
+        run: python3 -B audit/tools/mouse660-source-audit-android.py --source-root source --publisher-root publisher --output evidence/android --macos-review evidence/mac/mac-review.json
+      - name: Preserve full source audit records without publication
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse60-source21-audit-${{ github.run_attempt }}
+          path: |
+            evidence/
+            !evidence/**/*.zip
+            !evidence/**/*.apk
+            !evidence/**/*.dmg
+          if-no-files-found: warn
+          retention-days: 14
+  workflow-drafts:
+    if: github.repository == 'jeep-jim/OSMINOG'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG-Releases
+          ref: c4430039bb223d9113181dfba611190ae1aa33cb
+          path: publisher
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: jeep-jim/OSMINOG-Releases
+          ref: a0c3f643d3c7d9bd903b47c27fafa00b22afee0a
+          fetch-depth: 2
+          path: publisher-proposal
+          persist-credentials: false
+      - name: Prepare temporary YAML parser
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mouse60-workflow-review"
+          "$RUNNER_TEMP/mouse60-workflow-review/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.2
+      - name: Verify disabled templates and only the reviewed workflow changes
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/mouse60-workflow-review/bin/python" -B audit/tools/mouse660-source-audit-workflows.py --publisher-proposal publisher-proposal --publisher-original publisher --output evidence/workflows
+      - name: Preserve focused workflow review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mouse60-source21-workflow-review-${{ github.run_attempt }}
+          path: evidence/workflows/
+          if-no-files-found: warn
+          retention-days: 14
