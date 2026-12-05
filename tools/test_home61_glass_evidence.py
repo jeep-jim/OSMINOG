@@ -359,6 +359,9 @@ class GlassFailStop(unittest.TestCase):
             (apks/'app-debug.apk').write_bytes(b'explicit unit APK placeholder')
             (apks/'app-debug-androidTest.apk').write_bytes(b'explicit unit instrumentation placeholder')
             commands=[];classes=[]
+            environment=mock.Mock()
+            environment.stop.return_value={'errors':[]}
+            environment_class=mock.Mock(return_value=environment)
             def observed_command(*args,**kwargs):
                 commands.append(args)
                 value=''
@@ -373,9 +376,14 @@ class GlassFailStop(unittest.TestCase):
             with mock.patch('sys.argv',['native','--apks',str(apks),'--output',str(output)]), \
                  mock.patch.object(native,'prepare_emulator'),mock.patch.object(native,'command',side_effect=observed_command), \
                  mock.patch.object(native,'instrument_group',side_effect=observed_group), \
+                 mock.patch.object(native,'native_environment_helper',return_value=SimpleNamespace(NativeEnvironmentCapture=environment_class)), \
                  mock.patch.object(native.subprocess,'run',return_value=SimpleNamespace(stdout=b'\x89PNG\r\n\x1a\nfixture',returncode=0)), \
+                 mock.patch.object(native.subprocess,'Popen',side_effect=AssertionError('Unit orchestrator cannot start external processes')), \
                  contextlib.redirect_stdout(io.StringIO()),self.assertRaisesRegex(AssertionError,'before remaining required groups'):
                 native.main()
+            environment_class.assert_called_once_with(output/'environment',serial='emulator-5554')
+            environment.start.assert_called_once_with()
+            environment.stop.assert_called_once_with()
             self.assertEqual([name.rsplit('.',1)[-1] for name in classes],['HomeWelcomeNativeTest','HomeAvatarNativeTest','HomeGlassNativeTest'])
             receipt=json.loads((output/'receipt.json').read_text())
             self.assertIs(receipt['passed'],False);self.assertEqual(receipt['failedStages'],['glass'])

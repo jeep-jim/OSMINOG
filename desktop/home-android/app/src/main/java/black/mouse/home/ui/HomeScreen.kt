@@ -279,7 +279,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         pageBounds?.let { page -> (page.bottom - bar.top + fadePx).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
     } ?: fallbackBottom
     val glassFrames = rememberBrowserGlass(activity, addressBounds, enabled = !overview && !c.fullScreen)
-    Box(Modifier.fillMaxSize().background(homeBackdrop(s))) {
+    HomeGlassBackground(homeBackdrop(s), Modifier.fillMaxSize()) {
         if (overview) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
                 if (!c.fullScreen && !keyboard) {
@@ -288,7 +288,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                 }
                 Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
                     key(s.profileKey, s.privateMode, s.activeRoomId) {
-                        HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open)
+                        HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open,
+                            headerDocked = !c.fullScreen && !keyboard && !s.privateMode)
                     }
                 }
                 HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open,

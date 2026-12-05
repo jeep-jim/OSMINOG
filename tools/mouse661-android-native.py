@@ -77,6 +77,14 @@ def platform_helper():
     return module
 
 
+def native_environment_helper():
+    spec = importlib.util.spec_from_file_location('home61_native_environment',
+                                                  Path(__file__).with_name('home61-native-environment.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def prepare_emulator(output):
     """Require a responsive owned AVD before interpreting app test results."""
     deadline = time.monotonic() + 120
@@ -1247,11 +1255,7 @@ def main():
         command('adb', 'install', '-r', '-t', str(application[0]))
         command('adb', 'install', '-r', '-t', str(tests[0]))
         command('adb', 'logcat', '-c')
-        spec = importlib.util.spec_from_file_location('home61_native_environment',
-                                                      Path(__file__).with_name('home61-native-environment.py'))
-        environment_module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(environment_module)
-        environment = environment_module.NativeEnvironmentCapture(args.output / 'environment', serial='emulator-5554')
+        environment = native_environment_helper().NativeEnvironmentCapture(args.output / 'environment', serial='emulator-5554')
         environment.start()
         launch = command('adb', 'shell', 'am', 'start', '-W', '-n', package + '/black.mouse.home.MainActivity')
         (args.output / 'initial-launch.txt').write_text(launch.stdout)

@@ -26,6 +26,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performSemanticsAction
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.graphics.toArgb
 import black.mouse.home.model.HomeUrls
+import black.mouse.home.ui.HomeGlassMaterialReady
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -70,6 +72,7 @@ class HomeLayoutNativeTest {
     private var originalTheme = "system"
     private var originalLanguage = "en"
     private var originalWindows = emptyList<String>()
+    private val headerFigmaExportSha256 = "a7af805b8359851624eed941281a9d68e4b1ec8dfbc45aea552d1768d7c0a5ad"
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     @get:Rule val failures = object : TestWatcher() {
         override fun failed(error: Throwable, description: Description) {
@@ -133,7 +136,7 @@ class HomeLayoutNativeTest {
 
     private data class OwnerFrameState(val width: Int, val height: Int, val uiMode: Int, val densityDpi: Int,
         val title: Rect, val grid: Rect, val status: Rect, val navigation: Rect, val ink: Int,
-        val statusDarkIcons: Boolean, val navigationDarkIcons: Boolean)
+        val statusDarkIcons: Boolean, val navigationDarkIcons: Boolean, val readyGlassMaterials: Int)
 
     /** Source7's two named themes were the same light PNG. State/recomposition
      * alone cannot prove a new displayed frame or SystemUI's asynchronous tint.
@@ -153,8 +156,9 @@ class HomeLayoutNativeTest {
         val deadline = SystemClock.elapsedRealtime() + 15000
         val attempts = JSONArray()
         val proof = JSONObject().put("theme", theme).put("screenshot", "$name.png").put("hierarchy", "$name.xml")
+            .put("headerFigmaRevision", "Mouse3(1).fig").put("headerFigmaExportSha256", headerFigmaExportSha256)
             .put("expectedTextArgb", expectedInk).put("expectedTopArgb", expectedTop).put("expectedBottomArgb", expectedBottom)
-            .put("backgroundTolerance", 16).put("titleInkTolerance", 18).put("attempts", attempts)
+            .put("backgroundTolerance", 16).put("titleInkTolerance", 18).put("expectedReadyGlassMaterials", 6).put("attempts", attempts)
         var previous: OwnerFrameState? = null
         var consecutive = 0
         fun owns() = !owner.isFinishing && !owner.isDestroyed &&
@@ -169,6 +173,13 @@ class HomeLayoutNativeTest {
             owner.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
         fun observe(): OwnerFrameState? {
             if (!onMain { owns() }) return null
+            // The capsule and five room materials must use this background and
+            // geometry before the existing committed-frame/pixel checks run.
+            val readyGlassMaterials = compose.onAllNodes(
+                SemanticsMatcher.expectValue(HomeGlassMaterialReady, true), useUnmergedTree = true)
+                .fetchSemanticsNodes().size
+            proof.put("lastObservedReadyGlassMaterials", readyGlassMaterials)
+            if (readyGlassMaterials != 6) return null
             val text = compose.onNodeWithTag("home_burrow_label", useUnmergedTree = true).assertTextEquals("Дом")
             val layouts = mutableListOf<TextLayoutResult>()
             text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> assertTrue(action(layouts)) }
@@ -196,7 +207,7 @@ class HomeLayoutNativeTest {
                 if (title.isEmpty || grid.isEmpty || !screen.contains(title) || !screen.contains(grid)) return@onMain null
                 OwnerFrameState(view.width, view.height, owner.resources.configuration.uiMode, owner.resources.configuration.densityDpi,
                     title, grid, Rect(0, 0, view.width, top), Rect(0, view.height - bottom, view.width, view.height),
-                    color.toArgb(), bars.isAppearanceLightStatusBars, bars.isAppearanceLightNavigationBars)
+                    color.toArgb(), bars.isAppearanceLightStatusBars, bars.isAppearanceLightNavigationBars, readyGlassMaterials)
             }
         }
         fun committed(): Boolean {
@@ -273,6 +284,7 @@ class HomeLayoutNativeTest {
             return JSONObject().put("matches", matches).put("titleBounds", bounds(state.title)).put("titleArgb", state.ink)
                 .put("titleInkPixels", titleInk).put("gridBounds", bounds(state.grid)).put("width", state.width).put("height", state.height)
                 .put("uiMode", state.uiMode).put("densityDpi", state.densityDpi)
+                .put("readyGlassMaterials", state.readyGlassMaterials)
                 .put("statusBounds", bounds(state.status)).put("navigationBounds", bounds(state.navigation))
                 .put("statusDarkIcons", state.statusDarkIcons).put("navigationDarkIcons", state.navigationDarkIcons)
                 .put("topSamples", top).put("bottomSamples", bottom).put("glyphs", glyphs)
@@ -315,6 +327,7 @@ class HomeLayoutNativeTest {
                     assertTrue("The exact matched frame must remain owned and finish within the same deadline",
                         onMain { owns() } && SystemClock.elapsedRealtime() < deadline)
                     return proof.put("passed", true).put("frameCommitted", true).put("matchingFrames", consecutive)
+                        .put("readyGlassMaterials", before.readyGlassMaterials).put("currentGlassMaterialsReady", true)
                 }
             } finally { bitmap?.recycle(); hierarchy.delete() }
         }
@@ -571,6 +584,31 @@ class HomeLayoutNativeTest {
         assertEquals("Layout fixtures must preserve every pre-existing normal window", originalWindows, windows())
     }
 
+    private fun headerV3Geometry(): JSONObject {
+        val density = onMain { activity.resources.displayMetrics.density }
+        val home = compose.onNodeWithTag("home_burrow_asset", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val strip = compose.onNodeWithTag("home_rooms_strip", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val captions = listOf("home_menu_label", "home_quick_flash_label", "home_quick_tv_label", "home_quick_theme_label")
+            .map { tag -> tag to compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        // Mouse3 lowers only the central Home and rooms by20 source units.
+        // Its burrow base is270; the other four captions still end at246.
+        // Allow2dp for the readable11sp adaptation and physical-pixel rounding.
+        val expectedGap = strip.width * (24f / 1080f)
+        val tolerance = 2f * density
+        captions.forEach { (tag, rect) ->
+            assertTrue("$tag must retain the common non-Home caption baseline",
+                abs(rect.bottom - captions.first().second.bottom) <= density)
+            assertTrue("Mouse3 Home must sit below $tag by the authored relative drop",
+                abs((home.bottom - rect.bottom) - expectedGap) <= tolerance)
+        }
+        return JSONObject().put("headerFigmaRevision", "Mouse3(1).fig")
+            .put("headerFigmaExportSha256", headerFigmaExportSha256).put("homeWidthPx", strip.width)
+            .put("burrowBottomPx", home.bottom).put("expectedCaptionToBurrowBasePx", expectedGap)
+            .put("tolerancePx", tolerance).put("nonHomeCaptions", JSONArray(captions.map { (tag, rect) ->
+                JSONObject().put("tag", tag).put("bounds", JSONArray(listOf(rect.left,rect.top,rect.right,rect.bottom)))
+            })).put("relativeHomeDropVerified", true)
+    }
+
     private fun referenceControls(): JSONObject {
         val header = node("home_toolbar").visibleBounds
         val rooms = node("home_rooms_strip").visibleBounds
@@ -612,6 +650,7 @@ class HomeLayoutNativeTest {
             .put("screenWidth", device.displayWidth).put("screenHeight", device.displayHeight)
             .put("headerControls", JSONArray(actions.map { (tag, rect) -> JSONObject().put("tag", tag).put("bounds", bounds(rect)) }))
             .put("roomSlots", JSONArray(roomSlots.map(::bounds)))
+            .put("headerV3Geometry", headerV3Geometry())
             .put("selectedRoomCaption", expectedCaption).put("selectedRoomCaptionUnclipped", true)
             .put("topRoomGridBottomSearchOrder", true).put("minimumTouchTargetsVerified", true)
     }
@@ -892,6 +931,7 @@ class HomeLayoutNativeTest {
             val rooms = compose.onNodeWithTag("home_rooms_strip", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             val rail = compose.onNodeWithTag("home_rooms_capsule", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             val line = compose.onNodeWithTag("home_rooms_gradient", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val headerV3 = headerV3Geometry()
             assertTrue("The original burrow must meet the gradient stroke", abs(asset.bottom - line.top) <= 1.1f)
             assertTrue("The gradient stroke must meet the shared room capsule", abs(line.bottom - rail.top) <= 1.1f)
             assertTrue("The authored stroke must span the capsule", abs(line.left - rail.left) <= 1f && abs(line.right - rail.right) <= 1f)
@@ -952,7 +992,8 @@ class HomeLayoutNativeTest {
                 .put("originalFigmaNode", "833:1153").put("homeTitleAboveIcon", true)
                 .put("homeTitleBounds", JSONArray(listOf(label.left,label.top,label.right,label.bottom)))
                 .put("homeIconBounds", JSONArray(listOf(asset.left,asset.top,asset.right,asset.bottom)))
-                .put("headerFigmaExportSha256", "da25a2c9c08038f88c4181e834e4704fe463edfe19dfa029bec49e2e066a4ea9")
+                .put("headerFigmaExportSha256", headerFigmaExportSha256).put("headerFigmaRevision", "Mouse3(1).fig")
+                .put("headerV3Geometry", headerV3)
                 .put("roomCapsuleBounds", JSONArray(listOf(rail.left,rail.top,rail.right,rail.bottom)))
                 .put("gradientLineBounds", JSONArray(listOf(line.left,line.top,line.right,line.bottom)))
                 .put("burrowMeetsGradient", true).put("sharedRoomCapsule", true)

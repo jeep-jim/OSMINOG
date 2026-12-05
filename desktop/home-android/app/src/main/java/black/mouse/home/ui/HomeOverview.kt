@@ -71,6 +71,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -94,37 +95,46 @@ import kotlinx.coroutines.isActive
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
     val caption = if (s.privateMode) s.text("Инкогнито", "Incognito")
         else if (account.phase == "authenticated" && account.accountId != null) "id: ${account.accountId}" else "Mouse ID"
-    val height = if (LocalConfiguration.current.fontScale > 1.3f) 84.dp else if (attachToRooms) 62.dp else 72.dp
-    Row(Modifier.fillMaxWidth().height(height).testTag("home_toolbar")
-        .padding(horizontal = 12.dp, vertical = if (attachToRooms) 0.dp else 6.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu", docked = attachToRooms,
-            onClick = { open(HomePanel.MENU) }, onLongClick = if (s.privateMode) null else ({ open(HomePanel.ACCOUNT) })) {
-            ProfileAvatar(activity, Modifier.size(30.dp))
-        }
-        HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode, docked = attachToRooms,
-            onClick = { open(HomePanel.NONE); activity.openFlash() }) {
-            Image(painterResource(R.drawable.home_flash_figma), null, Modifier.size(28.dp), alpha = if (s.privateMode) .38f else 1f)
-        }
-        HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview, labelAbove = true, docked = attachToRooms,
-            onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(36.dp, 26.dp)) }
-        HeaderAction(s.text("Пульт", "Remote"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode, docked = attachToRooms,
-            onClick = { open(HomePanel.NONE); activity.openTv() }) {
-            Image(painterResource(R.drawable.home_cast_figma), null, Modifier.size(28.dp), alpha = if (s.privateMode) .38f else 1f)
-        }
-        HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme", docked = attachToRooms,
-            onClick = { s.chooseTheme(if (dark) "light" else "dark") }, onLongClick = { open(HomePanel.SETTINGS) }) {
-            Image(painterResource(R.drawable.home_theme_figma), null, Modifier.size(28.dp))
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Mouse3 moves only the central Home action and the attached room strip.
+        // The other four tools retain their original vertical position.
+        val dockDrop = if (attachToRooms) maxWidth * (20f / 1080f) else 0.dp
+        val captionGapAdjustment = if (attachToRooms) maxWidth / 1080f else 0.dp
+        val height = (if (LocalConfiguration.current.fontScale > 1.3f) 84.dp else if (attachToRooms) 62.dp else 72.dp) + dockDrop
+        Row(Modifier.fillMaxWidth().height(height).testTag("home_toolbar")
+            .padding(horizontal = 12.dp, vertical = if (attachToRooms) 0.dp else 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu", docked = attachToRooms, dockDrop = dockDrop,
+                onClick = { open(HomePanel.MENU) }, onLongClick = if (s.privateMode) null else ({ open(HomePanel.ACCOUNT) })) {
+                ProfileAvatar(activity, Modifier.size(30.dp))
+            }
+            HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode, docked = attachToRooms, dockDrop = dockDrop,
+                onClick = { open(HomePanel.NONE); activity.openFlash() }) {
+                Image(painterResource(R.drawable.home_flash_figma), null, Modifier.size(28.dp), alpha = if (s.privateMode) .38f else 1f)
+            }
+            HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview, labelAbove = true, docked = attachToRooms,
+                captionGapAdjustment = captionGapAdjustment,
+                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(36.dp, 26.dp)) }
+            HeaderAction(s.text("Пульт", "Remote"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode, docked = attachToRooms, dockDrop = dockDrop,
+                onClick = { open(HomePanel.NONE); activity.openTv() }) {
+                Image(painterResource(R.drawable.home_cast_figma), null, Modifier.size(28.dp), alpha = if (s.privateMode) .38f else 1f)
+            }
+            HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme", docked = attachToRooms, dockDrop = dockDrop,
+                onClick = { s.chooseTheme(if (dark) "light" else "dark") }, onLongClick = { open(HomePanel.SETTINGS) }) {
+                Image(painterResource(R.drawable.home_theme_figma), null, Modifier.size(28.dp))
+            }
         }
     }
 }
 
 @Composable private fun RowScope.HeaderAction(label: String, description: String, tag: String, enabled: Boolean = true,
     isSelected: Boolean = false, labelAbove: Boolean = false, docked: Boolean = false,
+    dockDrop: Dp = 0.dp, captionGapAdjustment: Dp = 0.dp,
     onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable () -> Unit) {
     Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).testTag(tag)
         .semantics(mergeDescendants = true) { contentDescription = description; selected = isSelected }
-        .combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick),
+        .combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+        .padding(bottom = dockDrop),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (docked) Arrangement.Bottom else Arrangement.Center) {
         val dark = MaterialTheme.colorScheme.background.luminance() < .3f
@@ -137,7 +147,7 @@ import kotlinx.coroutines.isActive
                 fontSize = 11.sp, lineHeight = 14.sp, fontWeight = if (labelAbove) FontWeight.Bold else FontWeight.Normal,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (labelAbove) { caption(); Spacer(Modifier.height(if (docked) 10.dp else 3.dp)) }
+        if (labelAbove) { caption(); Spacer(Modifier.height(if (docked) (10.dp - captionGapAdjustment).coerceAtLeast(0.dp) else 3.dp)) }
         // The original burrow's base meets the authored line directly. Other
         // tools retain their icon/caption order and the same caption baseline.
         Box(Modifier.height(if (docked && labelAbove) 26.dp else 30.dp).testTag("${tag}_icon"),
@@ -170,7 +180,7 @@ import kotlinx.coroutines.isActive
     val labelHeight = with(density) { measuredLabel.size.height.toDp() }
     val activeRoomRequester = remember { BringIntoViewRequester() }
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("home_rooms_strip")) {
-        // Mouse2(1).fig, local nodes2004:2/2006:4, normalized to the1080-wide
+        // Mouse3(1).fig, local nodes2004:2/2006:4, normalized to the1080-wide
         // Home background. The one-unit round stroke bridges burrow and capsule.
         val left = maxWidth * (53f / 1080f)
         val right = maxWidth * (51f / 1080f)
@@ -185,7 +195,6 @@ import kotlinx.coroutines.isActive
         val selectedWidth = (pillSize * (180f / 80f)).coerceAtLeast(labelWidth + 12.dp)
         val width = ((capsuleWidth - selectedWidth - gap * 4) / 4).coerceAtLeast(48.dp)
         val shape = RoundedCornerShape(capsuleHeight / 2)
-        val edge = Color.White.copy(alpha = if (dark) .22f else .66f)
         LaunchedEffect(s.activeRoomId, maxWidth, fontScale, selectedLabel) { activeRoomRequester.bringIntoView() }
         Column(Modifier.fillMaxWidth().padding(start = left, end = right)) {
           Spacer(Modifier.fillMaxWidth().height(bridgeHeight).testTag("home_rooms_gradient").drawBehind {
@@ -197,8 +206,7 @@ import kotlinx.coroutines.isActive
                   strokeWidth = size.height, cap = StrokeCap.Round)
           })
           Box(Modifier.fillMaxWidth().height(capsuleHeight).testTag("home_rooms_capsule").clip(shape)
-              .background(Color.White.copy(alpha = .10f))
-              .border(.7.dp, Brush.linearGradient(listOf(edge, edge.copy(alpha = .03f), edge.copy(alpha = .10f))), shape)) {
+              .homeMaterialGlass(capsuleHeight / 2)) {
           Row(Modifier.horizontalScroll(rememberScrollState()).height(capsuleHeight), horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically) {
             // Existing room names/IDs stay intact. Missing rooms are created only on a tap.
@@ -223,11 +231,11 @@ import kotlinx.coroutines.isActive
                             }
                             c.showOverview()
                         }, onLongClick = { open(HomePanel.ROOMS) }), contentAlignment = Alignment.Center) {
-                    val color = if (active) {
-                        if (dark) Color.White.copy(alpha = .18f) else Color.White.copy(alpha = .50f)
-                    } else if (dark) Color.White.copy(alpha = .04f) else Color.White.copy(alpha = .20f)
+                    // All five Mouse3 rooms, including the selected one, have
+                    // the same ten-percent white fill and individual glass.
                     Box(Modifier.width(if (active) selectedWidth else pillSize).height(pillSize)
-                        .clip(RoundedCornerShape(pillSize * (30f / 80f))).background(color).padding(horizontal = 6.dp),
+                        .clip(RoundedCornerShape(pillSize * (30f / 80f)))
+                        .homeMaterialGlass(pillSize * (30f / 80f), nested = true).padding(horizontal = 6.dp),
                         contentAlignment = Alignment.Center) {
                         Text(label, Modifier.testTag("home_room_label_$index"), style = labelStyle,
                             color = if (dark) {
@@ -243,7 +251,8 @@ import kotlinx.coroutines.isActive
     }
 }
 
-@Composable internal fun HomeOverview(activity: MainActivity, onAdd: () -> Unit, open: (HomePanel) -> Unit) {
+@Composable internal fun HomeOverview(activity: MainActivity, onAdd: () -> Unit, open: (HomePanel) -> Unit,
+    headerDocked: Boolean = false) {
     val s = activity.home; val c = activity.controller
     val gridState = rememberLazyGridState()
     val itemViewConfiguration = LocalViewConfiguration.current
@@ -285,15 +294,18 @@ import kotlinx.coroutines.isActive
     val edge = if (dark) Color.White.copy(alpha = .20f) else Color.White.copy(alpha = .66f)
     val focus = LocalFocusManager.current
     Column(Modifier.fillMaxSize()) {
-      BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("home_grid").padding(top = 10.dp)) {
+      BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("home_grid")) {
+        // The source grid did not move when the center header dropped. Consume
+        // that drop from its existing gap; retain a nonnegative gap in landscape.
+        val topInset = if (headerDocked) (10.dp - maxWidth * (20f / 1080f)).coerceAtLeast(0.dp) else 10.dp
         val gap = 12.dp
         val side = 24.dp
         val tileWidth = (maxWidth - side * 2 - gap * 2) / 3
-        val tileHeight = ((maxHeight - gap * 3) / 4).coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * (350f / 300f))
+        val tileHeight = ((maxHeight - topInset - gap * 3) / 4).coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * (350f / 300f))
         // Only the scroll viewport clamps expanded touch bounds at its physical edge.
         // Every item restores the owner's configuration and its normal touch targets.
         CompositionLocalProvider(LocalViewConfiguration provides viewportViewConfiguration) {
-            LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState, modifier = Modifier.fillMaxSize().padding(horizontal = side).clipToBounds(),
+            LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState, modifier = Modifier.fillMaxSize().padding(start = side, end = side, top = topInset).clipToBounds(),
                 horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
                 items(slots, key = { index -> if (index == 0 && layout.showAddTile) "add"
                     else windows.getOrNull(index - if (layout.showAddTile) 1 else 0)?.id ?: "empty_$index" }) { index ->
@@ -325,12 +337,12 @@ import kotlinx.coroutines.isActive
         }
         if (!s.privateMode) {
             val index = s.rooms.indexOfFirst { it.id == s.activeRoomId }.coerceAtLeast(0)
-            RoomArrow(activity, previous = true, enabled = index > 0, Modifier.align(Alignment.CenterStart)) {
+            RoomArrow(activity, previous = true, enabled = index > 0, Modifier.align(Alignment.CenterStart).offset(y = topInset / 2)) {
                 focus.clearFocus(); selectHomeRoom(activity, index - 1)
             }
             RoomArrow(activity, previous = false,
                 enabled = index + 1 < s.rooms.size || (index < 4 && s.rooms.size < 5 && s.windows.size < 1000),
-                Modifier.align(Alignment.CenterEnd)) {
+                Modifier.align(Alignment.CenterEnd).offset(y = topInset / 2)) {
                 focus.clearFocus(); selectHomeRoom(activity, index + 1)
             }
         }
