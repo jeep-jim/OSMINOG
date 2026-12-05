@@ -1,21 +1,20 @@
 package black.mouse.home.ui
 
-/** Surface-local source and destination rows. The expanded Gecko toolbar is
- * outside the document: its cleared buffer pixels are never a page backdrop.
+/** Surface-local source and destination rows. The physical surface ends at the
+ * clear document edge; only its last real row is extended into protected chrome.
  */
 internal data class PageEdgeStrip(val sourceTop: Int, val sourceBottom: Int, val targetTop: Int, val targetBottom: Int)
 
 internal fun bottomPageEdge(surfaceHeight: Int, bottomOverlay: Int): PageEdgeStrip? {
-    require(surfaceHeight > 0 && bottomOverlay in 0 until surfaceHeight)
+    require(surfaceHeight > 0 && bottomOverlay >= 0 && bottomOverlay <= Int.MAX_VALUE - surfaceHeight)
     if (bottomOverlay == 0) return null
-    val documentBottom = surfaceHeight - bottomOverlay
-    return PageEdgeStrip(documentBottom - 1, documentBottom, documentBottom, surfaceHeight)
+    return PageEdgeStrip(surfaceHeight - 1, surfaceHeight, surfaceHeight, surfaceHeight + bottomOverlay)
 }
 
 /** Three separable box passes approximate a Gaussian. Linear work and bounded memory. */
 internal object GlassPixels {
     /** Continue the actual edge row into protected chrome without sampling the
-     * engine's blank toolbar tail or stretching visible document controls.
+     * unrelated chrome pixels or stretching visible document controls.
      */
     fun extendEdgeRow(row: IntArray, height: Int): IntArray {
         require(row.isNotEmpty() && height > 0)

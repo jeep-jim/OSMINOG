@@ -101,12 +101,12 @@ def compositor_metadata(row):
     bounds = [width // 6, address[1] + 8, width * 5 // 6, address[3] - 8]
     top, fade = height // 30, 32
     document = [0, top, width, address[1] - fade]
-    surface = [0, top, width, height]
+    surface = document[:]
     value = dict(frameCommitted=True, screenshot='home61-page-' + row['theme'] + '.png', referenceY=height // 3,
                  pageBands=[dict(y=y, samples=10, matched=10, ratio=1.0) for y in (height * 70 // 100, height * 82 // 100, document[3] - 8)],
                  glassBounds=bounds, glassSampleY=bounds[1] + (bounds[3] - bounds[1]) // 8,
                  glassSamples=[dict(x=width * 35 // 100, argb=-32768), dict(x=width * 65 // 100, argb=-8355585)],
-                 surface=dict(viewBounds=surface,globalVisibleBounds=surface,rootBounds=row['pageBounds'],holderFrame=[0,0,width,height-top]),
+                 surface=dict(viewBounds=surface,globalVisibleBounds=surface,rootBounds=row['pageBounds'],holderFrame=[0,0,width,document[3]-top]),
                  documentBounds=document,
                  browserInsets=dict(top=top,left=0,right=0,bottom=height-address[1]+fade,systemTop=top,systemLeft=0,systemRight=0,fade=fade),
                  edgeProof=dict(fadePx=fade,clearY=document[3]-8,topY=max(1,top//8),edgeY=(height+address[3])//2,
@@ -201,7 +201,7 @@ def proof():
              roomWindows=2,accountWindows=3,frames=5,framesBeforeTheme=0,samplePixels=60000,maxSamplePixels=73728,
              sourceRoughness=32.0,blurredRoughness=4.0)
     row.update(pageUrl='http://127.0.0.1:12345/glass',iconKind='fallback',httpIconUnavailable=True)
-    for key in ('pageSurfaceUnderGlass','documentSafeAreas','systemBarsTransparent','homeMenuHidden','tvPageControlsAbsent','addressIconVisible',
+    for key in ('pageEdgeBackdropFromSurface','documentSafeAreas','systemBarsTransparent','homeMenuHidden','tvPageControlsAbsent','addressIconVisible',
                 'roomCountMatches','drawerOpensUpward','blurPixelsVerified'):row[key]=True
     value=dict(schema='mouse-home61-glass/v1',fixture=True,physicalPhoneVerified=False,passed=True,
                themes=[dict(row,theme='light'),dict(row,theme='dark',frames=10,framesBeforeTheme=5)],searchProviderCount=12,passwordDialogFlags=8192,
@@ -316,6 +316,22 @@ class CompositorRefusals(unittest.TestCase):
                                    ('viewport', 'devicePixelRatio', float('nan'))]:
             bad = copy.deepcopy(row); bad['compositorProof'][group][key] = value
             with self.subTest(group=group,key=key), self.assertRaises(ERROR): C.validate_compositor_metadata(bad)
+
+    def test_full_surface_behind_permanent_chrome_cannot_pass_with_a_correct_document_claim(self):
+        row = small_page_proof()
+        value = row['compositorProof']; page = row['pageBounds']
+        for key in ('viewBounds', 'globalVisibleBounds'):
+            value['surface'][key] = [value['browserInsets']['left'], value['browserInsets']['top'],
+                                     page[2] - value['browserInsets']['right'], page[3]]
+        value['surface']['holderFrame'] = [0, 0, page[2], page[3] - value['browserInsets']['top']]
+        with self.assertRaisesRegex(ERROR, 'surface/holder'):
+            C.validate_compositor_metadata(row)
+
+    def test_document_must_equal_the_physical_clear_surface_without_double_inset(self):
+        row = small_page_proof()
+        row['compositorProof']['documentBounds'][3] -= row['compositorProof']['browserInsets']['bottom']
+        with self.assertRaisesRegex(ERROR, 'visible document'):
+            C.validate_compositor_metadata(row)
 
     def test_system_bar_contrast_uses_fresh_bounded_website_samples(self):
         C.validate_system_bar_observation(system_bars(0), 0)

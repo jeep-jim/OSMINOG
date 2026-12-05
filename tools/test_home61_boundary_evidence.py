@@ -17,8 +17,8 @@ def native(orientation, reduced=False):
     w, h = (1080, 2400) if orientation == 'portrait' else (2400, 1080)
     left, right, top = (0, 0, 48) if orientation == 'portrait' else (36, 24, 48)
     bottom = h - (720 if reduced else 0)
-    return {'hostBounds': [0, 0, w, bottom], 'surfaceBounds': [left, top, w - right, bottom],
-            'holderFrame': [0, 0, w - left - right, bottom - top],
+    return {'hostBounds': [0, 0, w, bottom], 'surfaceBounds': [left, top, w - right, bottom - 240],
+            'holderFrame': [0, 0, w - left - right, bottom - top - 240],
             'documentBounds': [left, top, w - right, bottom - 240], 'rootBounds': [0, 0, w, h],
             'safeTop': top, 'safeLeft': left, 'safeRight': right, 'bottomProtection': 240, 'fadePx': 64,
             'imeVisible': reduced, 'imeBottom': 720 if reduced else 0, 'surfaceValid': True, 'sessionBound': True,
@@ -137,6 +137,28 @@ class BoundaryEvidence(unittest.TestCase):
             with self.subTest(field=field):
                 self.reject(lambda p: p['cases'][0]['initialNative'].__setitem__(field, p['cases'][0]['initialNative'][field] + 1))
         self.reject(lambda p: p['cases'][0]['initialNative']['documentBounds'].__setitem__(3, 2399))
+
+    def test_source6_full_surface_scroll_port_is_refused_even_with_an_accurate_holder(self):
+        # Exact failed source6 native dimensions, not an Android execution fixture.
+        geometry = {'hostBounds': [0, 0, 1080, 2400], 'surfaceBounds': [0, 128, 1080, 2400],
+                    'holderFrame': [0, 0, 1080, 2272], 'documentBounds': [0, 128, 1080, 2022],
+                    'rootBounds': [0, 0, 1080, 2400], 'safeTop': 128, 'safeLeft': 0, 'safeRight': 0,
+                    'bottomProtection': 378, 'fadePx': 84, 'imeVisible': False, 'imeBottom': 0,
+                    'surfaceValid': True, 'sessionBound': True, 'addressBounds': [0, 2106, 1080, 2274]}
+        with self.assertRaisesRegex(AssertionError, 'physical surface'):
+            reader.verify_native(geometry, 'portrait', 'source6')
+        geometry['surfaceBounds'][3] = 2022
+        geometry['holderFrame'][3] = 1894
+        reader.verify_native(geometry, 'portrait', 'synthetic corrected surface')
+
+    def test_document_cannot_hide_an_extra_inset_inside_the_physical_surface(self):
+        self.reject(lambda p: p['cases'][0]['initialNative']['documentBounds'].__setitem__(3, 1920))
+        proof = fixture()
+        reduced = proof['cases'][1]['ime']['reduced']
+        reduced['surfaceBounds'][3] = reduced['hostBounds'][3]
+        reduced['holderFrame'][3] = reader.height(reduced['surfaceBounds'])
+        with self.assertRaises(AssertionError):
+            reader.verify_boundaries(proof)
 
     def test_all_full_dom_height_measures_are_checked(self):
         for stage in ('initialDom', 'finalDom'):

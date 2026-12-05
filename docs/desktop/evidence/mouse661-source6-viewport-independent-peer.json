@@ -1,0 +1,336 @@
+{
+  "schema": "mouse61-source6-viewport-independent-peer/v1",
+  "verdict": "PASS_STATIC",
+  "source": "a4c03cb8177d174f1e9cc043621a63bacef9a3e4",
+  "run": 47494224350,
+  "attempt": 1,
+  "actualNativeOutcome": "failure",
+  "localSource6Commit": "3e67a52c97f05c1cfc0f5a1bbd13c326ed8f7869",
+  "localSource6Tree": "e83166420f945e5e64b05b602dcce46bc6875a37",
+  "manifest": {
+    "path": "/tmp/android61-analysis/source6-boundary-tests/frozen-manifest.json",
+    "bytes": 5496,
+    "sha256": "6a6b95d250b17871c3e3ea0b3770d7599b6e6f9f6ae653bd1b9e44a0c8ee98a8"
+  },
+  "reviewedPatch": {
+    "bytes": 32631,
+    "sha256": "4f651f09283145bdb506e4ab701746f2180e29f9b7b6e1c6bec11a4824b55e93",
+    "matchesFrozenPatchBytes": true
+  },
+  "files": [
+    {
+      "path": "desktop/home-android/app/src/main/java/black/mouse/home/engine/HomeGeckoView.kt",
+      "beforeBytes": 16748,
+      "beforeSha256": "8ed17f5141b9633840565bf5a7929c2c880ac8a7557a81ec6445f1fc310b9cbe",
+      "bytes": 16811,
+      "sha256": "d513917c9067f95bf8852869305a47be31c4c089430b60ef7442b312dbc58b80",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlass.kt",
+      "beforeBytes": 18272,
+      "beforeSha256": "6ed521773c809cd2568ca2cac917f0d2b1dd7a124d22bc8ca275476c0e7c04a0",
+      "bytes": 18261,
+      "sha256": "700ed66a1ff33880e67e9c7345e1c740c22ec24b87f4903a55c767f84290bcf8",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlassPixels.kt",
+      "beforeBytes": 4768,
+      "beforeSha256": "bf27257a02d95d7b316e20d0fd67d4629f3833b66663530fd10a861642d53f5e",
+      "bytes": 4759,
+      "sha256": "a78b5db96bcba3929149262571ea0194917b42c06d73df3efafc2be1b3f023ba",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomePageBoundaryNativeTest.kt",
+      "beforeBytes": 29103,
+      "beforeSha256": "73f608c5da46566b8652c219c78d65df21f91fdc54b9411aeca0d60a4d7980ae",
+      "bytes": 29226,
+      "sha256": "9b7ea45782f791d320658ca9b6575def6f1698c13c91fec81de4490586fef00b",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+      "beforeBytes": 94216,
+      "beforeSha256": "5f40df97cad6712e70138b95ef0ff6b43b03c36989f208d7e3e80c65d66a7da5",
+      "bytes": 94120,
+      "sha256": "4c79a15e549138ea6fb35855e294d1f05705188ea7871358baaa2dc19ba91809",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeTest.kt",
+      "beforeBytes": 45495,
+      "beforeSha256": "71c918a9b6e6de5b57bbbb1b3ca981d075d9f5ffff03ab4dd03acdf32ecf7f9c",
+      "bytes": 45436,
+      "sha256": "7e062c995348aceb1ccf80734c673c2c9af9b808b1eecf9be83b590ab7565767",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "desktop/home-android/app/src/test/java/black/mouse/home/ui/PageEdgeSourceTest.kt",
+      "beforeBytes": 3297,
+      "beforeSha256": "e963e6769b1ab3637e9fe9ace88198cf0fa8891dfb4ad48cf3b4a466cc84968f",
+      "bytes": 3423,
+      "sha256": "f02659fc1c4d141a9cef246697d6933dd1e0edc11248add257c286f8ffe28232",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "desktop/home-android/app/src/test/java/black/mouse/home/engine/BrowserViewportInsetsTest.kt",
+      "beforeBytes": 1821,
+      "beforeSha256": "67775638c19444e92ae9b22b538a189793221af9767d47428521af2a5427471a",
+      "bytes": 1828,
+      "sha256": "df46fc4d78628fd2fbed85044fb98821b0cbfa09f7a588d187b60a95cdcc4e13",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "tools/home61-boundary-evidence.py",
+      "beforeBytes": 14612,
+      "beforeSha256": "9a318bed31900553820fcf5ae01d7c8cf8a979d014c0c6fa2676aa5b312cacb5",
+      "bytes": 14687,
+      "sha256": "03280dd59d4b50212c3cacb221a8dc72b4ff7dc94ffda29d4d252fbc385977db",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "tools/mouse661-android-native.py",
+      "beforeBytes": 77046,
+      "beforeSha256": "d122000b4aeed49b3e4e2eb7f0f00c96f6a345fd87f4a48662b429c6abcc38e6",
+      "bytes": 77072,
+      "sha256": "e7c7452867f765f8120724c6f8588808604d0417739a12235d6e76ef1cc235a0",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "tools/test_home61_boundary_evidence.py",
+      "beforeBytes": 12756,
+      "beforeSha256": "d7214a929577d79d864ea4b0109cb16587e08c763055c04bc8873ffac60ada8e",
+      "bytes": 14239,
+      "sha256": "7f562fdf15d84d0661ef176b900c28712dbd0a3501704f8cf0f1a6fc74d92134",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    },
+    {
+      "path": "tools/test_home61_glass_evidence.py",
+      "beforeBytes": 31191,
+      "beforeSha256": "52918f6eb5b58b5d2440702818822d19f61b47e4fb2fc70b1dbcf02cace79aec",
+      "bytes": 32183,
+      "sha256": "80428f11bd78f9154e178255bc2957dd6978bfc147f52f45182213cadb889783",
+      "currentMatchesFrozenManifest": true,
+      "beforeMatchesActualSource6Checkout": true
+    }
+  ],
+  "actualRawFailure": {
+    "path": "/tmp/android61-ci/source6-native/screens/home54-evidence/home61-boundaries-failed.json",
+    "bytes": 7388,
+    "sha256": "098f1144d20260f115d997b316b0d36557cbbc00f6efec604cf391327b55fc36"
+  },
+  "actualFailurePhase": "portrait-light-long",
+  "independentlyRecomputedGeometry": {
+    "fullSurfaceHeightPx": 2272,
+    "clearDocumentHeightPx": 1894,
+    "surfaceCssHeight": 870.9333333333333,
+    "documentCssHeight": 726.0333333333333,
+    "initialLastElementBottomCss": 1515.4833984375,
+    "predictedMaximumScrollCss": 644.5500651041667,
+    "actualScrollCss": 644.5499877929688,
+    "modelMinusObservedCss": 7.731119796972052e-05,
+    "actualLastElementBottomScreenPx": 2400.000042459239,
+    "clearDocumentBottomPx": 2022
+  },
+  "mechanism": {
+    "classification": "Exact-version source-supported inference matching actual DOM and native geometry; no failed-long screenshot exists",
+    "geckoGitRevision": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+    "primaryFiles": [
+      {
+        "path": "/tmp/android61-analysis/gecko161-pinned/ScrollContainerFrame.cpp",
+        "bytes": 339782,
+        "sha256": "6c221eca6591a1fbf13ae62f7feae330b77b5ce9bd4494b8605a6337b4ace7a8",
+        "source": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/layout/generic/ScrollContainerFrame.cpp"
+      },
+      {
+        "path": "/tmp/android61-analysis/gecko161-pinned/AsyncPanZoomController.cpp",
+        "bytes": 299470,
+        "sha256": "e101dc1e1d047ea7d391c504693a5da583e4057525f88059e2aaea930e17d99f",
+        "source": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/layers/apz/src/AsyncPanZoomController.cpp"
+      },
+      {
+        "path": "/tmp/android61-analysis/gecko161-pinned/FrameMetrics.cpp",
+        "bytes": 14032,
+        "sha256": "d984757f50cdfde98ba9d7fb261ceb7e236921637c07169394c75dce4b5550ca",
+        "source": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/layers/FrameMetrics.cpp"
+      },
+      {
+        "path": "/tmp/android61-analysis/gecko161-pinned/FrameMetrics.h",
+        "bytes": 44209,
+        "sha256": "7116f1ff9aa7ebe44306624523440b745904b51b6c8e0aea4941142483053897",
+        "source": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/layers/FrameMetrics.h"
+      }
+    ],
+    "sourceLocations": [
+      "FrameMetrics.h:231-234",
+      "FrameMetrics.cpp:158-177",
+      "AsyncPanZoomController.cpp:6419-6442",
+      "ScrollContainerFrame.cpp:3940-3948,7200-7208"
+    ],
+    "finding": "The dynamic-toolbar model retains full composition in the scroll range. Permanent chrome requires the real child Surface to end at the clear document boundary."
+  },
+  "productReview": {
+    "physicalSurface": "Measured four-sided padding; dynamicToolbarMaxHeight=0 and verticalClipping=0. Insets are fitted before existing FrameLayout measurement; same nonempty clamp and at most one bounded remeasure. No SurfaceHolder fixed size, manual child layout, CSS injection, scroll compensation, reload or session replacement introduced.",
+    "outerHostImeAndTouch": "Outer host and Source6 onMeasure/touch/session/lifecycle/Source21-derived recovery suffix are byte-identical. Top/left surface-local offset remains appropriate because only the bottom edge changes. Root/orientation/session ownership and recovery at-most-once guards remain.",
+    "pixelCopy": "Expected Surface height is host minus top and bottom. Actual surface view/holder/origin must match. Source strip is [height-1,height]; its destination alone extends from document edge through measured protected chrome. Bounded bottom384x192/top384x96, progressive blur, 64x1 contrast sampling, owner/private/FLAG_SECURE/lifecycle guards unchanged.",
+    "extremeInsets": "BrowserViewportInsets still leaves a positive real child. The page-edge helper now permits bottom protection larger than document height, rejects negative values and integer overflow, and always samples a valid last row."
+  },
+  "acceptanceReview": {
+    "nativeWriterAndReaders": "Boundary and glass require Surface==document with actual holder dimensions, measured system safe areas and address/fade bottom. DOM height tolerance unchanged. Old full-height Surface geometry cannot pass via a smaller claimed document.",
+    "homeNative": "pageCoordinatesMatch retains actual unique package-scoped WebView and surface/holder observations. Host must equal measured root, page/frame equal an independently address/fade-derived document, and actual system inset edges match.",
+    "unchangedGates": "Twelve boundary cases across two themes/orientations and short/long/fixed pages; both IME same-session restore cases; all native taps, scroll-end requirement, deadlines; progressive blur and original pixel thresholds; full contrast, password/caret/mode-clear and privacy checks unchanged.",
+    "marker": "The source61 writer and reader both use pageEdgeBackdropFromSurface, replacing the now-inaccurate pageSurfaceUnderGlass. Historical60 files unchanged. Release61 copies require separately owned propagation before publication."
+  },
+  "independentByteComparisons": {
+    "outerHostMeasureTouchSessionLifecycleAndImeRecovery": {
+      "path": "desktop/home-android/app/src/main/java/black/mouse/home/engine/HomeGeckoView.kt",
+      "start": "    override fun onMeasure(",
+      "end": null,
+      "bytes": 14364,
+      "sha256": "938994d65136cbbda1e9a7a0dd7fc16e9566ea87c4efa2572a7fb19c35c171f5",
+      "byteIdentical": true
+    },
+    "samplerThresholdsAndPendingPixelCopyOwnership": {
+      "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlass.kt",
+      "start": "// Relative luminance near .18",
+      "end": null,
+      "bytes": 3216,
+      "sha256": "cc877755d0ca86d69858ee1d871fc2ea06ad57eebb43bc3114d9ba9094126c8d",
+      "byteIdentical": true
+    },
+    "passwordEyeModeClearFocusCaretAndPrivacy": {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+      "start": "            phase = \"account-password\"",
+      "end": "    private fun awaitPageBarContrast(",
+      "bytes": 24295,
+      "sha256": "119044ac1354bc95640ac7777eb408d66b8b93a0f60547a8f58b1bfefddbfac8",
+      "byteIdentical": true
+    },
+    "systemBarsContrastAndPixelMeasurementPredicates": {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+      "start": "    private fun awaitPageBarContrast(",
+      "end": "    private fun nativeCompositorGeometry(",
+      "bytes": 21110,
+      "sha256": "5b308e2d20d69c209786b214817c9dcdec340f8092e3cb69f023216005bc2013",
+      "byteIdentical": true
+    },
+    "boundaryCases12Ime2TapsScrollsAndDeadlines": {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomePageBoundaryNativeTest.kt",
+      "start": null,
+      "end": "    private fun geometry():",
+      "bytes": 15728,
+      "sha256": "7b0a9c5d95554dfde34150909b569ffaa6f2df2c9813ccd712054c65b454b0c8",
+      "byteIdentical": true
+    },
+    "boundaryCapturePrivacyAndOwnedServer": {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomePageBoundaryNativeTest.kt",
+      "start": "    private fun captureAllowed(",
+      "end": null,
+      "bytes": 10522,
+      "sha256": "c87ae0bc5e2341c708b3ed552961c3764585d64e9ecf4a74e067c97b8d2142f8",
+      "byteIdentical": true
+    },
+    "homeTest02Through06": {
+      "path": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeTest.kt",
+      "start": "    @Test fun test02RealFilterCancellation()",
+      "end": null,
+      "bytes": 16949,
+      "sha256": "7279d8c1ecfb55617c072db308dbfa36dca91c826183694426f74ac51c24864f",
+      "byteIdentical": true
+    },
+    "pageEdgeExtensionAndProgressiveBlurAlgorithm": {
+      "path": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlassPixels.kt",
+      "start": "    fun extendEdgeRow(",
+      "end": null,
+      "bytes": 3826,
+      "sha256": "bdaa87e8d84deee45c0dfc9c45cd9e5c115f3476786cd6ba49e5d9bcfc60152a",
+      "byteIdentical": true
+    }
+  },
+  "independentPythonAstComparisons": {
+    "tools/home61-boundary-evidence.py": {
+      "changedTopLevelDefinitions": [
+        "verify_native"
+      ],
+      "allOtherDefinitionsAstIdentical": true,
+      "unchangedDefinitionCount": 13
+    },
+    "tools/mouse661-android-native.py": {
+      "changedTopLevelDefinitions": [
+        "validate_compositor_metadata",
+        "verify_glass_proof"
+      ],
+      "allOtherDefinitionsAstIdentical": true,
+      "unchangedDefinitionCount": 33
+    }
+  },
+  "historical60ChangedPaths": [],
+  "existingAuthorValidationReviewed": {
+    "logs": [
+      {
+        "path": "/tmp/android61-analysis/source6-boundary-tests/python-tail.log",
+        "bytes": 4648,
+        "sha256": "5722b6245a14327e2e47ae6b302feeadb6c2223304ace11ba266630455c13803"
+      },
+      {
+        "path": "/tmp/android61-analysis/source6-boundary-tests/compile.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/tmp/android61-analysis/source6-boundary-tests/junit.log",
+        "bytes": 68,
+        "sha256": "9600abdd8ce0779231fc2215252492016dfc4f7fab7487efc91b38ad33bc24f8"
+      },
+      {
+        "path": "/tmp/android61-analysis/source6-boundary-tests/old-readers-regression.log",
+        "bytes": 1986,
+        "sha256": "257f61000f8067e8f05fcf9284692e114e7d77ded7dafe55123cb62d99572387"
+      },
+      {
+        "path": "/tmp/android61-analysis/source6-boundary-tests/old-readers-regression.json",
+        "bytes": 403,
+        "sha256": "f06ab8daf5cc9d976044834981f5691712206f6e0d416a5a660383b1af442c88"
+      },
+      {
+        "path": "/tmp/android61-analysis/source6-boundary-tests/kotlin-review.json",
+        "bytes": 3820,
+        "sha256": "2b60a71c22819c4addd90b11c1af531ba6934bf48b4e5f596d0e328f2e0f9a0b"
+      }
+    ],
+    "pythonTests": 44,
+    "pythonReportedSeconds": 11.139,
+    "jvmTests": 18,
+    "jvmJUnitReportedSeconds": 0.064,
+    "compiler": "Kotlin 2.4.21; compile log empty, author reports exit0",
+    "baselineRefusals": "Both new physical-Surface refusal tests fail against old Source6 readers because those readers accept the old geometry; current suites pass. Reviewed actual logs; not rerun by this peer."
+  },
+  "concreteBlockers": [],
+  "limits": {
+    "androidUiCompiledByPeer": false,
+    "newNativeExecution": false,
+    "physicalPhoneVerified": false,
+    "nativeAccepted": false,
+    "publishReady": false,
+    "reviewScope": "Static/hash/source and existing-log review only. New source CI must establish actual shortened Surface/DOM/IME/tap/pixel behavior. Root separately owns unrelated Home system-icon visual inspection."
+  },
+  "actions": {
+    "productEdited": false,
+    "gatesEdited": false,
+    "additionalTestsRun": false,
+    "remoteMutation": false
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "mouse61-source6-gecko-scroll-range-review/v1",
+  "source": "a4c03cb8177d174f1e9cc043621a63bacef9a3e4",
+  "run": 47494224350,
+  "attempt": 1,
+  "geckoGitRevision": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+  "geckoHgRevision": "b00bde68873aedb80bea5c3ff8eba8344b50d3b4",
+  "revisionProvenance": "/tmp/android61-analysis/gecko161-buildconfig.html from the actual Source6 APK assets/omni.ja (extracted by password_diagnosis)",
+  "primaryFiles": {
+    "ScrollContainerFrame.cpp": {
+      "path": "/tmp/android61-analysis/gecko161-pinned/ScrollContainerFrame.cpp",
+      "size": 339782,
+      "sha256": "6c221eca6591a1fbf13ae62f7feae330b77b5ce9bd4494b8605a6337b4ace7a8",
+      "source": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/layout/generic/ScrollContainerFrame.cpp"
+    },
+    "AsyncPanZoomController.cpp": {
+      "path": "/tmp/android61-analysis/gecko161-pinned/AsyncPanZoomController.cpp",
+      "size": 299470,
+      "sha256": "e101dc1e1d047ea7d391c504693a5da583e4057525f88059e2aaea930e17d99f",
+      "source": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/layers/apz/src/AsyncPanZoomController.cpp"
+    },
+    "FrameMetrics.cpp": {
+      "path": "/tmp/android61-analysis/gecko161-pinned/FrameMetrics.cpp",
+      "size": 14032,
+      "sha256": "d984757f50cdfde98ba9d7fb261ceb7e236921637c07169394c75dce4b5550ca",
+      "source": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/layers/FrameMetrics.cpp"
+    },
+    "FrameMetrics.h": {
+      "path": "/tmp/android61-analysis/gecko161-pinned/FrameMetrics.h",
+      "size": 44209,
+      "sha256": "7116f1ff9aa7ebe44306624523440b745904b51b6c8e0aea4941142483053897",
+      "source": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/layers/FrameMetrics.h"
+    }
+  },
+  "failureBytes": {
+    "path": "/tmp/android61-ci/source6-native/screens/home54-evidence/home61-boundaries-failed.json",
+    "size": 7388,
+    "sha256": "098f1144d20260f115d997b316b0d36557cbbc00f6efec604cf391327b55fc36"
+  },
+  "observed": {
+    "phase": "portrait-light-long",
+    "dpr": 2.608695652173913,
+    "surfaceHeightPx": 2272,
+    "documentHeightPx": 1894,
+    "bottomProtectionPx": 378,
+    "initialLastBottomCss": 1515.4833984375,
+    "lastBottomCss": 870.933349609375,
+    "scrollYCss": 644.5499877929688,
+    "lastClicks": 0
+  },
+  "calculations": {
+    "fullCompositionHeightCss": 870.9333333333333,
+    "clearDocumentHeightCss": 726.0333333333333,
+    "toolbarHeightCss": 144.9,
+    "fullCompositionModelMaxScrollCss": 644.5500651041667,
+    "modelMinusObservedScrollCss": 7.731119796972052e-05,
+    "lastButtonBottomInScreenPx": 2400.000042459239,
+    "lastButtonBottomMinusClearBottomPx": 378.000042459239
+  },
+  "sourceFacts": [
+    {
+      "file": "FrameMetrics.h",
+      "lines": [
+        231,
+        234
+      ],
+      "fact": "Instance CalculateScrollRange passes the full mCompositionBounds and zoom, not mCompositionSizeWithoutDynamicToolbar."
+    },
+    {
+      "file": "FrameMetrics.cpp",
+      "lines": [
+        158,
+        177
+      ],
+      "fact": "Scroll range subtracts compositionBounds.size/zoom from the scrollable rectangle, clamped at zero."
+    },
+    {
+      "file": "AsyncPanZoomController.cpp",
+      "lines": [
+        6419,
+        6442
+      ],
+      "fact": "APZ distinguishes full lvh and toolbar-excluded svh and explicitly handles bottom inputs covered by dynamic toolbar when there is insufficient scroll room by hiding the toolbar."
+    },
+    {
+      "file": "ScrollContainerFrame.cpp",
+      "lines": [
+        3940,
+        3948,
+        7200,
+        7208
+      ],
+      "fact": "The dynamic toolbar is outside the topmost window and its height is added to the root scroll port used for clipping/position-fixed reasoning."
+    }
+  ],
+  "conclusion": "The actual max scroll matches the full-Surface composition model within 0.0001 CSS px. An always-visible fixed overlay must not reserve space solely through Gecko dynamic-toolbar max height while keeping the full Surface. Physical native bottom padding with dynamicToolbarMaxHeight=0 models the visible document honestly.",
+  "implementationOwnedBy": "password_diagnosis (authorized by root)",
+  "limits": [
+    "Static exact-version engine review and numeric reproduction of the existing failure only.",
+    "The proposed native geometry fix still requires the unchanged real boundary scenarios, glass pixel proofs and lifecycle guards to pass in a new source run.",
+    "No CSS injection, artificial scroll offsets, deadline changes or acceptance-threshold changes are proposed."
+  ],
+  "sourceEditsPerformed": false
+}

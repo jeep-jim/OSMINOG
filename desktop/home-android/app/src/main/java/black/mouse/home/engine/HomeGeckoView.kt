@@ -25,9 +25,10 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     internal var browserInsets = BrowserViewportInsets(); private set
 
     /** Keep the host at the actual full/IME-resized bounds used by surface
-     * recovery. Only Gecko's child surface starts below the status/cutout area.
-     * The expanded native toolbar reduces the document's ICB/visual viewport,
-     * while the surface still paints underneath the floating address controls.
+     * recovery. The child surface is the clear document rectangle, between
+     * system safe areas and the permanent address/fade protection. Gecko's
+     * dynamic toolbar assumes that its covered area can scroll out of view;
+     * it cannot reserve space for our permanently visible chrome.
      */
     fun setBrowserInsets(topPx: Int, leftPx: Int, rightPx: Int, bottomOverlayPx: Int) {
         requestedBrowserInsets = BrowserViewportInsets(topPx, leftPx, rightPx, bottomOverlayPx)
@@ -39,10 +40,10 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         val next = requestedBrowserInsets.fit(hostWidth, hostHeight)
         if (next == browserInsets) return false
         browserInsets = next
-        setPadding(next.left, next.top, next.right, 0)
-        // Gecko161: zero clipping is a fully shown toolbar; negative values
-        // represent a hidden part. A positive bottom inset is not clipping.
-        setDynamicToolbarMaxHeight(next.bottom)
+        setPadding(next.left, next.top, next.right, next.bottom)
+        // The real surface size now defines both the viewport and scroll range.
+        // Page-edge glass extends its pixels into chrome without enlarging it.
+        setDynamicToolbarMaxHeight(0)
         setVerticalClipping(0)
         lastWidth = -1 // Re-report the child surface's changed screen origin.
         return true

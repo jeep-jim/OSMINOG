@@ -296,7 +296,7 @@ def validate_compositor_metadata(row):
                 and safe['bottom'] == height - address[1] + safe['fade'],
                 'Document bounds must protect actual system areas and the whole address fade')
     document = compositor_rectangle(value.get('documentBounds'))
-    expected_surface = [safe['left'], safe['top'], width - safe['right'], height]
+    expected_surface = [safe['left'], safe['top'], width - safe['right'], height - safe['bottom']]
     _glass_need(document == [safe['left'], safe['top'], width - safe['right'], address[1] - safe['fade']],
                 'The visible document must end at the clear edge above the floating toolbar')
     expected_y = [height * 70 // 100, height * 82 // 100, document[3] - 8]
@@ -335,7 +335,7 @@ def validate_compositor_metadata(row):
                 ('viewBounds', 'globalVisibleBounds')) and surface.get('rootBounds') == page
                 and surface.get('holderFrame') == holder
                 and 'clipBounds' in surface and surface['clipBounds'] in (None, holder),
-                'Actual surface/holder must protect the status/cutout and continue beneath glass')
+                'Actual surface/holder must equal the clear document above the protected glass area')
     ime = value.get('ime')
     _glass_need(type(ime) is dict and ime.get('visible') is False and type(ime.get('bottom')) is int
                 and ime['bottom'] == 0, 'No visible or retained IME inset may crop the accepted page')
@@ -805,7 +805,7 @@ def verify_glass_proof(proof):
     for row in proof['themes']:
         validate_compositor_metadata(row)
         previous_http_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_http_system_frames, expected_dark=False)
-        assert all(row.get(key) is True for key in ('pageSurfaceUnderGlass', 'documentSafeAreas', 'systemBarsTransparent', 'homeMenuHidden',
+        assert all(row.get(key) is True for key in ('pageEdgeBackdropFromSurface', 'documentSafeAreas', 'systemBarsTransparent', 'homeMenuHidden',
             'tvPageControlsAbsent', 'addressIconVisible', 'httpIconUnavailable', 'roomCountMatches', 'drawerOpensUpward', 'blurPixelsVerified'))
         assert row.get('iconKind') == 'fallback' and 'addressFaviconVisible' not in row
         assert type(row.get('pageUrl')) is str

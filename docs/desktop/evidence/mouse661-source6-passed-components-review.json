@@ -1,0 +1,1139 @@
+{
+  "schema": "mouse61-source6-passed-components-review/v1",
+  "source": "a4c03cb8177d174f1e9cc043621a63bacef9a3e4",
+  "sourceTree": "e83166420f945e5e64b05b602dcce46bc6875a37",
+  "run": 47494224350,
+  "attempt": 1,
+  "nativeJob": 145594743097,
+  "wholeRunConclusion": "failure",
+  "sourceAccepted": false,
+  "nativeReceiptPassed": false,
+  "failedStages": [
+    "page-boundaries",
+    "search",
+    "flash"
+  ],
+  "archive": {
+    "job": 145594743097,
+    "id": 15922907223,
+    "size": 24181229,
+    "sha256": "7573277eb7d4e9c480afbfa965c7f89da84a51e6b4412f1039751712dc05cc59",
+    "run": 47494224350,
+    "attempt": 1,
+    "source": "a4c03cb8177d174f1e9cc043621a63bacef9a3e4",
+    "name": "mouse-home61-native-1",
+    "archiveCRCVerified": true
+  },
+  "archiveMemberCount": 341,
+  "archiveVerificationByParent": true,
+  "archiveRedownloadedOrFullCRCRepeatedByThisReview": false,
+  "independentlyBoundInputCount": 103,
+  "inputs": {
+    "after-process-restart.png": {
+      "size": 68599,
+      "sha256": "294a42784cef6beb67deaa3a1ba0cfc36a47c7776e842192d5bbd1d4081cd3a8",
+      "width": 1080,
+      "height": 2400
+    },
+    "after-process-restart.xml": {
+      "size": 8500,
+      "sha256": "717b3242ca321dc2f275a6ad5c5693ed501341d46e8726ed75a01e190d179436"
+    },
+    "glass-instrumentation.txt": {
+      "size": 753,
+      "sha256": "8860b15fae60e4a98ae56c4684c99b50226eca2b8dc589489bb93828e608f3a1"
+    },
+    "home61-contrast-dark-dark.png": {
+      "size": 47706,
+      "sha256": "8d2def6673f15a1e34295066185f80fe5d5c087f0672ffa93c4a653635e6ffaa",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-contrast-dark-dark.xml": {
+      "size": 29122,
+      "sha256": "e937298a4f530ce7579e487825ea387bc645c5d497b7145b984d59270c08d4f5"
+    },
+    "home61-contrast-dark-light.png": {
+      "size": 50166,
+      "sha256": "ee22d3ef0909f80bd53c53a63044646245938d0a53c17c419761263e68c00f8d",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-contrast-dark-light.xml": {
+      "size": 29126,
+      "sha256": "03d8e31f78fd829cc8f807fe7af545557a485eaf41199c89f48689666a90c613"
+    },
+    "home61-contrast-light-dark.png": {
+      "size": 45905,
+      "sha256": "897e3b8988be4a73574b59cec12ab7d76351e28f7cfc705e21b9322a30a9ca9d",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-contrast-light-dark.xml": {
+      "size": 29124,
+      "sha256": "d6451d6a0494bbac73d05bff10ae8fc6c3636143f59fec6c7055973467286bb6"
+    },
+    "home61-contrast-light-light.png": {
+      "size": 46285,
+      "sha256": "1f64f06db8cd96fc158b127f499902a8836dd6252ece1e1c145547ee0b3d0945",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-contrast-light-light.xml": {
+      "size": 29126,
+      "sha256": "03d8e31f78fd829cc8f807fe7af545557a485eaf41199c89f48689666a90c613"
+    },
+    "home61-drawer-dark.png": {
+      "size": 296095,
+      "sha256": "3676bdeb9a7f1ab75ba36505bafdecbf698fd7718f45a1f7f07615c64d44fd69",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-drawer-light.png": {
+      "size": 262361,
+      "sha256": "fb1b66034c9b64db0f1782a5eae057a05f8afc68f055c22d5c55438e332d24a2",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-favicon-bitmap.argb": {
+      "size": 4096,
+      "sha256": "aad59f38c04e3614400c1114444c1b09bb4896a0212d5c2b2ad8141553a26b23"
+    },
+    "home61-favicon-dark.png": {
+      "size": 353626,
+      "sha256": "4426dc91df57ba9d479fc9f927840262b756f193129b354a8515a4cef001c66c",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-favicon-light.png": {
+      "size": 308337,
+      "sha256": "3e7505b9ba9da510abb71fd4ce4b999843c5c0ff23fd636a74da6f39dc5415fe",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-favicon-network.ico": {
+      "size": 5430,
+      "sha256": "6da5620880159634213e197fafca1dde0272153be3e4590818533fab8d040770"
+    },
+    "home61-glass.json": {
+      "size": 53825,
+      "sha256": "488986c36b3fc9fa8db86ffef8d9ee71c0db573ae30aa4b8210cdae8d9c31793"
+    },
+    "home61-owner-design.json": {
+      "size": 1144,
+      "sha256": "f72a587cd4fce2e886ef8bba4a6a6fc9bcf0e12f6628ae4181fd9ebe28b210e0"
+    },
+    "home61-page-dark.png": {
+      "size": 176302,
+      "sha256": "08304e570b1e49c70d57a30fab68f98f27d5c8901a8f3fcd52eb0bdca08a934b",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-page-light.png": {
+      "size": 177783,
+      "sha256": "dddb0bac7fbb645e0d170800954124792806d21d6da86db6af7e2a8d264c712f",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-contrast.json": {
+      "size": 7899,
+      "sha256": "f926a8ea7cbe078c9ba003a176c22ba6fdfa777881059c40e1b8f9b080e8d93a"
+    },
+    "home61-tv-dark-intro_body.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-dark-intro_title.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-dark-mouse_body.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-dark-mouse_title.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-dark-other_body.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-dark-other_title.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-light-intro_body.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-light-intro_title.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-light-mouse_body.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-light-mouse_title.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-light-other_body.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "home61-tv-light-other_title.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "instrumentation.txt": {
+      "size": 3776,
+      "sha256": "9ffecfca240c9db7293a51e5ae0de07766ae1a74830ea11bf02e2408dccabca2"
+    },
+    "layout-instrumentation.txt": {
+      "size": 2651,
+      "sha256": "713481dd9576ada21d775f9c412858a5337ea80f74aceaf9d5e8a37af2d99aca"
+    },
+    "receipt.json": {
+      "size": 26401,
+      "sha256": "bbd2b008b7833b7376cc08741afbab623a99ff0be8001ebdef863d5f9ce23984"
+    },
+    "screens/home54-evidence/home57-narrow-keyboard.png": {
+      "size": 68892,
+      "sha256": "fbe42a7c0835813d120fbba6c32ce28387c24656305c5c232d47524b0c68fb83",
+      "width": 720,
+      "height": 1280
+    },
+    "screens/home54-evidence/home57-narrow-keyboard.xml": {
+      "size": 57914,
+      "sha256": "a29732e361855c91a149513fb17dd23704fb688372366dede9dba15225534f04"
+    },
+    "screens/home54-evidence/home57-narrow-large-text.png": {
+      "size": 71807,
+      "sha256": "000038f095aa2ff7c8376368b51231f313c9027dcebfdaf48bc3c224907e6036",
+      "width": 720,
+      "height": 1280
+    },
+    "screens/home54-evidence/home57-narrow-large-text.xml": {
+      "size": 66087,
+      "sha256": "5e4bef352d31e0681256812e082dc87a38599323a9d85c64e472644a0ac319e5"
+    },
+    "screens/home54-evidence/home57-populated-grid.png": {
+      "size": 151068,
+      "sha256": "8c1cd7e4a78b449c2fd30e7d89c6d313d11f2c31db6544824702359aacf132e4",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home57-populated-grid.xml": {
+      "size": 73314,
+      "sha256": "d70ff8941378c332d6747c816791de97991866fa8251dc95654be5a5c6f8b58d"
+    },
+    "screens/home54-evidence/home57-preserved-form.png": {
+      "size": 87861,
+      "sha256": "f435b0ffbc31668ded003ef72fb1dc60f8f1cb03fcb457ab61fc21dd9acecf26",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home57-preserved-form.xml": {
+      "size": 30474,
+      "sha256": "6bb2c2115a0a15b6fe0a109b25aa69dd926bd046f3148e9dba110bae82bce06a"
+    },
+    "screens/home54-evidence/home57-reference-dark.png": {
+      "size": 127640,
+      "sha256": "5bb284454a45693f2f2221f992a591be52367bfd4e2eb8c4904c250bdc2f31ed",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home57-reference-dark.xml": {
+      "size": 70619,
+      "sha256": "66b0559704994bce68146d0cb461c789474ede013fe1f6e0ddd88a8a91484a60"
+    },
+    "screens/home54-evidence/home57-reference-layout.json": {
+      "size": 1230,
+      "sha256": "293b0fa7371fb41b2c8dc8275a04d2de1283b3d4469d352f331d067ebbbfabc4"
+    },
+    "screens/home54-evidence/home57-reference-light.png": {
+      "size": 114516,
+      "sha256": "a349ad070eef19210c4f28bf95371318210ab22f4c3f7b84832ed05cdf44e9f1",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home57-reference-light.xml": {
+      "size": 70619,
+      "sha256": "66b0559704994bce68146d0cb461c789474ede013fe1f6e0ddd88a8a91484a60"
+    },
+    "screens/home54-evidence/home57-responsive-layout.json": {
+      "size": 1135,
+      "sha256": "8872852b92adc427c39b886170c882efb26871460f9d2d889caacca93f899c68"
+    },
+    "screens/home54-evidence/home57-window-preservation.json": {
+      "size": 458,
+      "sha256": "8b22139f8a23de6f6e208446e8e4244d7dfa5c8a01b0028af70887f7385ecd96"
+    },
+    "screens/home54-evidence/home59-tv-one-click.json": {
+      "size": 212,
+      "sha256": "a0a161855219d57794fd9fe3423b6d1ef88f6468ae6c3da04ea5e454469146f4"
+    },
+    "screens/home54-evidence/home59-tv-one-click.png": {
+      "size": 237018,
+      "sha256": "d0f36ba5383c73ca5f1ad6cd866a388d9e48b2a19dc90a000eccbc17dbb723d9",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home59-tv-one-click.xml": {
+      "size": 35891,
+      "sha256": "2a5845481c1934f6a233428bf2969d84bc4b4163d069ce676e9b3d6e5fb8c296"
+    },
+    "screens/home54-evidence/home59-tv-phone-control.json": {
+      "size": 639,
+      "sha256": "8fd5a321f8e6f60892b8c7eee489083fc3ae2349751822f4055a5c3adcb4adf5"
+    },
+    "screens/home54-evidence/home59-tv-phone-control.png": {
+      "size": 224716,
+      "sha256": "0647a48b78de40bc8d3e282d5b70dd67f84848d62461abd192600a4a1b8f37f9",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home59-tv-phone-control.xml": {
+      "size": 41392,
+      "sha256": "1966ef78bbca388f5d033ab640871b0140c96dc6438a0e6fdc2a6163e382e878"
+    },
+    "screens/home54-evidence/home60-tv-home-return.json": {
+      "size": 196,
+      "sha256": "e55036a1efc6f4bc27a83772067004672d9649221bb1e5df4e93bad9a4a43767"
+    },
+    "screens/home54-evidence/home60-tv-home-return.png": {
+      "size": 94025,
+      "sha256": "05c9e898deeb2a6573137be02d6479926f450c2aea00efd7c82c6779779c6559",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home60-tv-home-return.xml": {
+      "size": 29032,
+      "sha256": "ca2d3322ce6f44114cdaf0258dde8dd26a28cdcc127907cb5ded916a9a4ed337"
+    },
+    "screens/home54-evidence/home60-tv-retired-screen.json": {
+      "size": 244,
+      "sha256": "f3e222ca4843920a91b49b101a12613fc2662cbfc748049b09d721418b409bf6"
+    },
+    "screens/home54-evidence/home60-tv-retired-screen.png": {
+      "size": 269952,
+      "sha256": "bbca22e51bd6bcb7aa157cf9898073e6cd5f84cb8fec2df912296b642dac74b2",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home60-tv-retired-screen.xml": {
+      "size": 35572,
+      "sha256": "a2a34ddc9460452d3e9b490979358b0ad3eb6c086e0805b887ba6aabe8014f02"
+    },
+    "screens/home54-evidence/home61-contrast-dark-dark.png": {
+      "size": 47706,
+      "sha256": "8d2def6673f15a1e34295066185f80fe5d5c087f0672ffa93c4a653635e6ffaa",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-contrast-dark-dark.xml": {
+      "size": 29122,
+      "sha256": "e937298a4f530ce7579e487825ea387bc645c5d497b7145b984d59270c08d4f5"
+    },
+    "screens/home54-evidence/home61-contrast-dark-light.png": {
+      "size": 50166,
+      "sha256": "ee22d3ef0909f80bd53c53a63044646245938d0a53c17c419761263e68c00f8d",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-contrast-dark-light.xml": {
+      "size": 29126,
+      "sha256": "03d8e31f78fd829cc8f807fe7af545557a485eaf41199c89f48689666a90c613"
+    },
+    "screens/home54-evidence/home61-contrast-light-dark.png": {
+      "size": 45905,
+      "sha256": "897e3b8988be4a73574b59cec12ab7d76351e28f7cfc705e21b9322a30a9ca9d",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-contrast-light-dark.xml": {
+      "size": 29124,
+      "sha256": "d6451d6a0494bbac73d05bff10ae8fc6c3636143f59fec6c7055973467286bb6"
+    },
+    "screens/home54-evidence/home61-contrast-light-light.png": {
+      "size": 46285,
+      "sha256": "1f64f06db8cd96fc158b127f499902a8836dd6252ece1e1c145547ee0b3d0945",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-contrast-light-light.xml": {
+      "size": 29126,
+      "sha256": "03d8e31f78fd829cc8f807fe7af545557a485eaf41199c89f48689666a90c613"
+    },
+    "screens/home54-evidence/home61-drawer-dark.png": {
+      "size": 296095,
+      "sha256": "3676bdeb9a7f1ab75ba36505bafdecbf698fd7718f45a1f7f07615c64d44fd69",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-drawer-light.png": {
+      "size": 262361,
+      "sha256": "fb1b66034c9b64db0f1782a5eae057a05f8afc68f055c22d5c55438e332d24a2",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-favicon-bitmap.argb": {
+      "size": 4096,
+      "sha256": "aad59f38c04e3614400c1114444c1b09bb4896a0212d5c2b2ad8141553a26b23"
+    },
+    "screens/home54-evidence/home61-favicon-dark.png": {
+      "size": 353626,
+      "sha256": "4426dc91df57ba9d479fc9f927840262b756f193129b354a8515a4cef001c66c",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-favicon-light.png": {
+      "size": 308337,
+      "sha256": "3e7505b9ba9da510abb71fd4ce4b999843c5c0ff23fd636a74da6f39dc5415fe",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-favicon-network.ico": {
+      "size": 5430,
+      "sha256": "6da5620880159634213e197fafca1dde0272153be3e4590818533fab8d040770"
+    },
+    "screens/home54-evidence/home61-glass.json": {
+      "size": 53825,
+      "sha256": "488986c36b3fc9fa8db86ffef8d9ee71c0db573ae30aa4b8210cdae8d9c31793"
+    },
+    "screens/home54-evidence/home61-owner-design.json": {
+      "size": 1144,
+      "sha256": "f72a587cd4fce2e886ef8bba4a6a6fc9bcf0e12f6628ae4181fd9ebe28b210e0"
+    },
+    "screens/home54-evidence/home61-owner-grid-dark.png": {
+      "size": 193641,
+      "sha256": "3ac7d4bf84b020de6a34fefeff0630d6d94e7aee1afe5356861bf44ec519639e",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-owner-grid-dark.xml": {
+      "size": 95994,
+      "sha256": "290f0832494cd716f56662ebecdc893028be8d966a87f36042736fc992957cee"
+    },
+    "screens/home54-evidence/home61-owner-grid-light.png": {
+      "size": 180951,
+      "sha256": "a371136dfa2db2ce877a52ab5366f2868db24f4188dbc32fb65f5b7027b61d5e",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-owner-grid-light.xml": {
+      "size": 95990,
+      "sha256": "4866df7d40cb28370df1c9943b6ff887262fe4de791b438b0fb0666377632c68"
+    },
+    "screens/home54-evidence/home61-owner-overflow-light.png": {
+      "size": 448586,
+      "sha256": "ac676bef844a193e8edf7bdee683a3a4a5e11a58657ac29723f081b0f667b934",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-owner-overflow-light.xml": {
+      "size": 28777,
+      "sha256": "8bd57994df129d3645ec1227f255e749f88fcb500cf9dd886f199fe7d94f5307"
+    },
+    "screens/home54-evidence/home61-page-dark.png": {
+      "size": 176302,
+      "sha256": "08304e570b1e49c70d57a30fab68f98f27d5c8901a8f3fcd52eb0bdca08a934b",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-page-light.png": {
+      "size": 177783,
+      "sha256": "dddb0bac7fbb645e0d170800954124792806d21d6da86db6af7e2a8d264c712f",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-contrast.json": {
+      "size": 7899,
+      "sha256": "f926a8ea7cbe078c9ba003a176c22ba6fdfa777881059c40e1b8f9b080e8d93a"
+    },
+    "screens/home54-evidence/home61-tv-dark-intro_body.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-dark-intro_title.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-dark-mouse_body.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-dark-mouse_title.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-dark-other_body.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-dark-other_title.png": {
+      "size": 238249,
+      "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-light-intro_body.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-light-intro_title.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-light-mouse_body.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-light-mouse_title.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-light-other_body.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/home61-tv-light-other_title.png": {
+      "size": 243102,
+      "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+      "width": 1080,
+      "height": 2400
+    },
+    "screens/home54-evidence/restart-expectation.json": {
+      "size": 1003,
+      "sha256": "1f66581f28090780938a707cb684012acb9b1a722ef226b4e90f29c4077deb38"
+    },
+    "tv-port-instrumentation.txt": {
+      "size": 2098,
+      "sha256": "7ceb292525da9333ec1c5a0e0f11ba443991d7d7768472a0f57de0f747a6542b"
+    }
+  },
+  "readers": {
+    "mouse661-android-publish.py": {
+      "size": 93264,
+      "sha256": "677215223820c4b7f17ae935bc7024b09a7e285cf19301743fae232d2b7cf322",
+      "unchangedFromLocalScaffoldHead": true
+    },
+    "mouse661-android-layout.py": {
+      "size": 11394,
+      "sha256": "78fec36315d4f44f7eacf6e3cf6545a216db99642bdabcba7af8089eeefe06d5",
+      "unchangedFromLocalScaffoldHead": true
+    },
+    "mouse661-android-glass.py": {
+      "size": 44570,
+      "sha256": "fd54eece1e5cd248cb7232c92913e3472ab087ed56b4eab4e61a640065e77b47",
+      "unchangedFromLocalScaffoldHead": true
+    },
+    "mouse661-android-source-evidence.py": {
+      "size": 18481,
+      "sha256": "0e9fa67da762915fe3bbc2d9920bcbf1e43ef6969e926e3bb6c137f130669970",
+      "unchangedFromLocalScaffoldHead": true
+    },
+    "mouse661-android-evidence.py": {
+      "size": 33262,
+      "sha256": "72d2f808f9deb1f47b511bd14d4ac796f7aae48574c8bbce13944d0931c35d64",
+      "unchangedFromLocalScaffoldHead": true
+    },
+    "home61-tv-contrast-evidence.py": {
+      "size": 5787,
+      "sha256": "061d43ad21d34f26c95a9a6e91e56fc487e9f1e6c1e16cb27d549edbc70f8feb",
+      "unchangedFromLocalScaffoldHead": true
+    }
+  },
+  "groups": {
+    "layoutTests": {
+      "count": 4,
+      "log": "layout-instrumentation.txt",
+      "methods": [
+        "test01ReferenceGridAndBothThemes",
+        "test02WindowsRoomsFormsAndPrivateBoundary",
+        "test03NarrowLargeTextAndKeyboard",
+        "test04OwnerFigmaLabelsArrowsAndTwelveWindowOverflow"
+      ],
+      "rawPassed": true
+    },
+    "instrumentedTests": {
+      "count": 6,
+      "log": "instrumentation.txt",
+      "methods": [
+        "test01DailyNavigationAndNorka",
+        "test02RealFilterCancellation",
+        "test03PrivateSessionIsolation",
+        "test04ThemesAreUsableAndSaved",
+        "test05LocalVaultWrongPasswordOriginAndRewrap",
+        "test06NormalWorkspacePreparedForProcessRestart"
+      ],
+      "rawPassed": true
+    },
+    "tvPortTests": {
+      "count": 3,
+      "log": "tv-port-instrumentation.txt",
+      "methods": [
+        "phoneControlServicesAndPermissionsAreRemoved",
+        "realPhoneUiPairsSendsLinkAndDpadThenReconnectsAfterScreenOff",
+        "savedPairOpensRequestedLinkOnceAndInvalidQrNeverConnects"
+      ],
+      "rawPassed": true
+    },
+    "glassTests": {
+      "count": 1,
+      "log": "glass-instrumentation.txt",
+      "methods": [
+        "pageGlassBothThemesAndPreservedControls"
+      ],
+      "rawPassed": true
+    }
+  },
+  "unchangedRawReaderChecks": {
+    "referenceLayout": {
+      "referenceLayoutVerified": true,
+      "liveWindowsPreserved": true,
+      "narrowAndImeVerified": true
+    },
+    "ownerDesign": true,
+    "glass": {
+      "glassPageNativeVerified": true,
+      "screenSharingRemoved": true,
+      "searchAndPasswordEyeVerified": true
+    },
+    "passwordModeClear": true,
+    "tvContrast": true,
+    "tvSenderFixture": {
+      "oldPhonePortRetired": true,
+      "tvSenderNativeFixtureVerified": true,
+      "physicalTvVerified": false
+    }
+  },
+  "ownerDesignObserved": {
+    "homeTitleBounds": [
+      507,
+      161,
+      575,
+      198
+    ],
+    "homeIconBounds": [
+      493,
+      212,
+      588,
+      280
+    ],
+    "remoteCaption": "Пульт",
+    "homeTitleAboveIcon": true,
+    "selectedRoomOnlyCaption": true,
+    "roomArrowRoundTrip": true,
+    "overflowRows": [
+      [
+        42,
+        1787,
+        1038,
+        1914
+      ],
+      [
+        42,
+        1935,
+        1038,
+        2062
+      ],
+      [
+        42,
+        2083,
+        1038,
+        2210
+      ]
+    ],
+    "allWindowsPreserved": true,
+    "bottomSettingsOpened": true,
+    "lightAndDarkCaptured": true
+  },
+  "ownerWindowCounts": {
+    "grid": 12,
+    "overflow": 3
+  },
+  "tvContrastDetail": {
+    "schema": "mouse-home61-tv-contrast-review/v1",
+    "passed": true,
+    "observationCount": 12,
+    "physicalPhoneVerified": false,
+    "physicalTvVerified": false,
+    "screenshots": [
+      {
+        "file": "home61-tv-light-intro_title.png",
+        "size": 243102,
+        "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88"
+      },
+      {
+        "file": "home61-tv-light-intro_body.png",
+        "size": 243102,
+        "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88"
+      },
+      {
+        "file": "home61-tv-light-mouse_title.png",
+        "size": 243102,
+        "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88"
+      },
+      {
+        "file": "home61-tv-light-mouse_body.png",
+        "size": 243102,
+        "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88"
+      },
+      {
+        "file": "home61-tv-light-other_title.png",
+        "size": 243102,
+        "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88"
+      },
+      {
+        "file": "home61-tv-light-other_body.png",
+        "size": 243102,
+        "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88"
+      },
+      {
+        "file": "home61-tv-dark-intro_title.png",
+        "size": 238249,
+        "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c"
+      },
+      {
+        "file": "home61-tv-dark-intro_body.png",
+        "size": 238249,
+        "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c"
+      },
+      {
+        "file": "home61-tv-dark-mouse_title.png",
+        "size": 238249,
+        "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c"
+      },
+      {
+        "file": "home61-tv-dark-mouse_body.png",
+        "size": 238249,
+        "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c"
+      },
+      {
+        "file": "home61-tv-dark-other_title.png",
+        "size": 238249,
+        "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c"
+      },
+      {
+        "file": "home61-tv-dark-other_body.png",
+        "size": 238249,
+        "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c"
+      }
+    ]
+  },
+  "tvContrastObserved": [
+    {
+      "theme": "light",
+      "tag": "tv_intro_title",
+      "textArgb": -14869728,
+      "bounds": [
+        53,
+        333,
+        811,
+        416
+      ],
+      "sampledPixels": 62914,
+      "inkPixels": 12389,
+      "backgroundArgb": -857362,
+      "contrast": 14.45612416321017
+    },
+    {
+      "theme": "light",
+      "tag": "tv_intro_body",
+      "textArgb": -14869728,
+      "bounds": [
+        53,
+        458,
+        1027,
+        574
+      ],
+      "sampledPixels": 112984,
+      "inkPixels": 10374,
+      "backgroundArgb": -988690,
+      "contrast": 14.306549140840128
+    },
+    {
+      "theme": "light",
+      "tag": "tv_mouse_title",
+      "textArgb": -14869728,
+      "bounds": [
+        53,
+        616,
+        302,
+        679
+      ],
+      "sampledPixels": 15687,
+      "inkPixels": 2947,
+      "backgroundArgb": -1119762,
+      "contrast": 14.24993804040471
+    },
+    {
+      "theme": "light",
+      "tag": "tv_mouse_body",
+      "textArgb": -14869728,
+      "bounds": [
+        53,
+        721,
+        1027,
+        890
+      ],
+      "sampledPixels": 164606,
+      "inkPixels": 12465,
+      "backgroundArgb": -1382419,
+      "contrast": 13.945948964843797
+    },
+    {
+      "theme": "light",
+      "tag": "tv_other_title",
+      "textArgb": -14869728,
+      "bounds": [
+        53,
+        1324,
+        331,
+        1387
+      ],
+      "sampledPixels": 17514,
+      "inkPixels": 3260,
+      "backgroundArgb": -1841683,
+      "contrast": 13.576034653307095
+    },
+    {
+      "theme": "light",
+      "tag": "tv_other_body",
+      "textArgb": -14869728,
+      "bounds": [
+        53,
+        1429,
+        1027,
+        1597
+      ],
+      "sampledPixels": 163632,
+      "inkPixels": 16249,
+      "backgroundArgb": -2038547,
+      "contrast": 13.407656564091326
+    },
+    {
+      "theme": "dark",
+      "tag": "tv_intro_title",
+      "textArgb": -1646359,
+      "bounds": [
+        53,
+        333,
+        811,
+        416
+      ],
+      "sampledPixels": 62914,
+      "inkPixels": 12776,
+      "backgroundArgb": -14276819,
+      "contrast": 11.487657844638354
+    },
+    {
+      "theme": "dark",
+      "tag": "tv_intro_body",
+      "textArgb": -1646359,
+      "bounds": [
+        53,
+        458,
+        1027,
+        574
+      ],
+      "sampledPixels": 112984,
+      "inkPixels": 11040,
+      "backgroundArgb": -14276819,
+      "contrast": 11.487657844638354
+    },
+    {
+      "theme": "dark",
+      "tag": "tv_mouse_title",
+      "textArgb": -1646359,
+      "bounds": [
+        53,
+        616,
+        302,
+        679
+      ],
+      "sampledPixels": 15687,
+      "inkPixels": 3081,
+      "backgroundArgb": -14277075,
+      "contrast": 11.594206080477337
+    },
+    {
+      "theme": "dark",
+      "tag": "tv_mouse_body",
+      "textArgb": -1646359,
+      "bounds": [
+        53,
+        721,
+        1027,
+        890
+      ],
+      "sampledPixels": 164606,
+      "inkPixels": 13405,
+      "backgroundArgb": -14277074,
+      "contrast": 11.58128653790857
+    },
+    {
+      "theme": "dark",
+      "tag": "tv_other_title",
+      "textArgb": -1646359,
+      "bounds": [
+        53,
+        1324,
+        331,
+        1387
+      ],
+      "sampledPixels": 17514,
+      "inkPixels": 3425,
+      "backgroundArgb": -14211536,
+      "contrast": 11.522960805685507
+    },
+    {
+      "theme": "dark",
+      "tag": "tv_other_body",
+      "textArgb": -1646359,
+      "bounds": [
+        53,
+        1429,
+        1027,
+        1597
+      ],
+      "sampledPixels": 163632,
+      "inkPixels": 17386,
+      "backgroundArgb": -14145999,
+      "contrast": 11.4770392917296
+    }
+  ],
+  "glassGeometryObserved": [
+    {
+      "theme": "light",
+      "surfaceBounds": [
+        0,
+        128,
+        1080,
+        2400
+      ],
+      "holderFrame": [
+        0,
+        0,
+        1080,
+        2272
+      ],
+      "documentBounds": [
+        0,
+        128,
+        1080,
+        2022
+      ],
+      "browserInsets": {
+        "top": 128,
+        "left": 0,
+        "right": 0,
+        "bottom": 378,
+        "systemTop": 128,
+        "systemLeft": 0,
+        "systemRight": 0,
+        "fade": 84
+      },
+      "edgeProof": {
+        "clearY": 2014,
+        "edgeY": 2337,
+        "fadePx": 84,
+        "sampleLeft": 108,
+        "sampleRight": 237,
+        "fixturePaletteVerified": true,
+        "topY": 16,
+        "topRoughness": 0.21614583333333334,
+        "clearRoughness": 7.4375,
+        "edgeRoughness": 0.3802083333333333,
+        "edgeFrames": 5,
+        "maxSamplePixels": 69504,
+        "passed": true
+      }
+    },
+    {
+      "theme": "dark",
+      "surfaceBounds": [
+        0,
+        128,
+        1080,
+        2400
+      ],
+      "holderFrame": [
+        0,
+        0,
+        1080,
+        2272
+      ],
+      "documentBounds": [
+        0,
+        128,
+        1080,
+        2022
+      ],
+      "browserInsets": {
+        "top": 128,
+        "left": 0,
+        "right": 0,
+        "bottom": 378,
+        "systemTop": 128,
+        "systemLeft": 0,
+        "systemRight": 0,
+        "fade": 84
+      },
+      "edgeProof": {
+        "clearY": 2014,
+        "edgeY": 2337,
+        "fadePx": 84,
+        "sampleLeft": 108,
+        "sampleRight": 237,
+        "fixturePaletteVerified": true,
+        "topY": 16,
+        "topRoughness": 0.21614583333333334,
+        "clearRoughness": 7.4375,
+        "edgeRoughness": 0.3802083333333333,
+        "edgeFrames": 11,
+        "maxSamplePixels": 69504,
+        "passed": true
+      }
+    }
+  ],
+  "visualReview": {
+    "completed": true,
+    "method": "Original unmodified full PNGs opened directly with view_image; no derived or generated images",
+    "viewedImages": [
+      {
+        "file": "screens/home54-evidence/home61-owner-grid-light.png",
+        "size": 180951,
+        "sha256": "a371136dfa2db2ce877a52ab5366f2868db24f4188dbc32fb65f5b7027b61d5e",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "file": "screens/home54-evidence/home61-owner-grid-dark.png",
+        "size": 193641,
+        "sha256": "3ac7d4bf84b020de6a34fefeff0630d6d94e7aee1afe5356861bf44ec519639e",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "file": "screens/home54-evidence/home61-owner-overflow-light.png",
+        "size": 448586,
+        "sha256": "ac676bef844a193e8edf7bdee683a3a4a5e11a58657ac29723f081b0f667b934",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "file": "home61-tv-dark-intro_title.png",
+        "size": 238249,
+        "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "file": "home61-tv-dark-other_body.png",
+        "size": 238249,
+        "sha256": "9fd53f16584cc944421bb67be8055a1b0e969ea1a28683162635f2b2cbac576c",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "file": "home61-tv-light-intro_title.png",
+        "size": 243102,
+        "sha256": "636654d1f0fb72090586c3e1e1c8ba4795a0e6b81be6cadb74097f2788b1ef88",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "file": "home61-page-dark.png",
+        "size": 176302,
+        "sha256": "08304e570b1e49c70d57a30fab68f98f27d5c8901a8f3fcd52eb0bdca08a934b",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "file": "home61-page-light.png",
+        "size": 177783,
+        "sha256": "dddb0bac7fbb645e0d170800954124792806d21d6da86db6af7e2a8d264c712f",
+        "width": 1080,
+        "height": 2400
+      }
+    ],
+    "observations": [
+      "Both owner-grid captures show all twelve complete tiles in a three-column, four-row grid without overlap; Home title is above its asset, only selected room carries the Room label, and the remote entry reads Пульт.",
+      "Overflow capture shows three distinct readable rows Окно 13, Окно 14, Окно 15 below Остальные окна; the last row remains above Android navigation.",
+      "Light TV shows dark text on a pale background; dark TV shows light headings/body on a dark background. All six independently measured dark text observations exceed 11.47:1, all six light observations exceed 13.40:1.",
+      "Both controlled glass-page captures show real page colors continued and progressively softened at the top and bottom edges, visible address controls, and no white tail at the lower protected edge. This observation does not prove long-document scroll reachability."
+    ],
+    "boundedVisualNote": {
+      "file": "screens/home54-evidence/home61-owner-grid-dark.png",
+      "observation": "The status-bar Wi-Fi-shaped and overlapping-rectangle icons appear dark while the clock, signal and battery are light in this single captured frame. The reviewed dark TV and page captures show light system icons.",
+      "causeOrPersistenceEstablished": false,
+      "reportedToParent": true
+    },
+    "noGridOverflowOrTvTextClippingObservedInViewedFrames": true
+  },
+  "limits": [
+    "The source run and native receipt failed. No release/source acceptance follows from this partial review.",
+    "The page-boundary, suggestion and Flash failures are not waived or replayed as passing components.",
+    "Glass geometry/pixel acceptance does not prove long-document last-control reachability; that separate boundary group failed.",
+    "Home six-test success is bound to the original raw instrumentation. Process persistence flags were asserted in CI; the full private persisted JSON was not independently replayed here.",
+    "TV sender uses an actual encrypted local receiver fixture; no physical phone or physical television verification is claimed.",
+    "This review does not execute native apps, SDK tools, builds, signing, publication or new tests."
+  ],
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "publicationPerformed": false,
+  "sourceFilesModified": false,
+  "partialReaderReplayPassed": true,
+  "reviewDriver": {
+    "path": "/tmp/android61-analysis/review_source6_passed_components.py",
+    "sha256": "2130132004cc82d674433b0a9e8a02aab7782ba4e3de63d303c72afe9d172795"
+  }
+}

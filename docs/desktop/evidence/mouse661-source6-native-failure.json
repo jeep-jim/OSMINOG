@@ -1,0 +1,167 @@
+{
+  "schema": "mouse61-source6-native-failure/v1",
+  "source": "a4c03cb8177d174f1e9cc043621a63bacef9a3e4",
+  "tree": "e83166420f945e5e64b05b602dcce46bc6875a37",
+  "run": 47494224350,
+  "attempt": 1,
+  "wholeRunConclusion": "failure",
+  "jobs": [
+    {
+      "id": 145593589481,
+      "name": "Android Mouse source, filters, vault and APK",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-05T07:28:36Z",
+      "completed_at": "2026-12-05T07:32:53Z"
+    },
+    {
+      "id": 145594743097,
+      "name": "Actual Android TV controller and retained Home",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-05T07:32:56Z",
+      "completed_at": "2026-12-05T07:52:34Z"
+    }
+  ],
+  "nativeArtifact": {
+    "job": 145594743097,
+    "id": 15922907223,
+    "name": "mouse-home61-native-1",
+    "size": 24181229,
+    "sha256": "7573277eb7d4e9c480afbfa965c7f89da84a51e6b4412f1039751712dc05cc59"
+  },
+  "completeArchiveShaAndCrcVerified": true,
+  "memberCount": 341,
+  "receipt": {
+    "size": 26401,
+    "sha256": "bbd2b008b7833b7376cc08741afbab623a99ff0be8001ebdef863d5f9ce23984"
+  },
+  "debugApkSha256": "9bfc36d007e93895e70a1789a107de55bf36663f405134bbdf71fe757773749b",
+  "failedStages": [
+    "page-boundaries",
+    "search",
+    "flash"
+  ],
+  "actualCounts": {
+    "welcomeTests": 3,
+    "avatarTests": 2,
+    "glassTests": 1,
+    "layoutTests": 4,
+    "instrumentedTests": 6,
+    "credentialTests": 3,
+    "webFileTests": 2,
+    "tvPortTests": 3,
+    "iconDecodeTests": 3,
+    "updatePolicyTests": 3,
+    "flashDurabilityTests": 3,
+    "flashProcessRestartTests": 2,
+    "updateButtonTests": 1
+  },
+  "rawLogs": {
+    "boundaries-instrumentation.txt": {
+      "size": 2256,
+      "sha256": "f7911202966ef91d1bcdd4d2dd884230ed1f9a65c7b8a89634683219f1f9aa32",
+      "okCounts": [],
+      "failureSummaries": [
+        "Tests run: 1,  Failures: 1"
+      ]
+    },
+    "search-instrumentation.txt": {
+      "size": 3468,
+      "sha256": "b04a85fc8a2a2ab55ff7349fc2d9414acc933ffea0b20568bc1803c668405d26",
+      "okCounts": [],
+      "failureSummaries": [
+        "Tests run: 1,  Failures: 1"
+      ]
+    },
+    "flash-instrumentation.txt": {
+      "size": 5723,
+      "sha256": "2211c37d24341480566253ec80162c40de49fe8ec563f520a60336a1f512d3aa",
+      "okCounts": [],
+      "failureSummaries": [
+        "Tests run: 6,  Failures: 1"
+      ]
+    },
+    "layout-instrumentation.txt": {
+      "size": 2651,
+      "sha256": "713481dd9576ada21d775f9c412858a5337ea80f74aceaf9d5e8a37af2d99aca",
+      "okCounts": [
+        4
+      ],
+      "failureSummaries": []
+    },
+    "instrumentation.txt": {
+      "size": 3776,
+      "sha256": "9ffecfca240c9db7293a51e5ae0de07766ae1a74830ea11bf02e2408dccabca2",
+      "okCounts": [
+        6
+      ],
+      "failureSummaries": []
+    },
+    "tv-port-instrumentation.txt": {
+      "size": 2098,
+      "sha256": "7ceb292525da9333ec1c5a0e0f11ba443991d7d7768472a0f57de0f747a6542b",
+      "okCounts": [
+        3
+      ],
+      "failureSummaries": []
+    },
+    "glass-instrumentation.txt": {
+      "size": 753,
+      "sha256": "8860b15fae60e4a98ae56c4684c99b50226eca2b8dc589489bb93828e608f3a1",
+      "okCounts": [
+        1
+      ],
+      "failureSummaries": []
+    }
+  },
+  "searchObservation": {
+    "phase": "provider-google",
+    "requests": 0,
+    "casesStarted": 1,
+    "casesCompleted": 0,
+    "capture": {
+      "phase": "provider-google",
+      "ownedFixtureProfile": true,
+      "textMatchesLastInput": true,
+      "textLength": 22,
+      "focused": true,
+      "activityWindowFocused": true,
+      "decorWindowFocused": true,
+      "imeVisible": true,
+      "privateMode": false,
+      "secure": false,
+      "overview": true,
+      "editorBounds": [
+        158,
+        1352,
+        775,
+        1478
+      ],
+      "pickerAbsent": true,
+      "screenshot": "home61-search-failed.png",
+      "screenshotSaved": true
+    },
+    "restoration": {
+      "profileRestored": true,
+      "persistedProfileRestored": true,
+      "themeRestored": true,
+      "languageRestored": true,
+      "engineRestored": true,
+      "syncEngineRestored": true,
+      "ordinaryWindowsPreserved": true,
+      "ordinaryWindowCountBefore": 2,
+      "ordinaryWindowCountAfter": 2
+    }
+  },
+  "failures": {
+    "page-boundaries": "Last normal-flow element remains below clear viewport; exact geometry and pinned Gecko semantics under investigation. No successful twelve-case/IME proof exists.",
+    "search": "First Google query is visible, focused, owns Android IME and the main window, but transport request ledger is empty. Compose debounce-clock synchronization under review; no provider case accepted.",
+    "flash": "The received transfer and exact file/empty-directory checks completed; UiObject2.scroll throws StaleObjectException before injection during transition to Downloads. Remaining five direct-Flash tests passed, unified-Downloads step not accepted."
+  },
+  "sourceAccepted": false,
+  "signedPreparationStarted": false,
+  "publicationStarted": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false
+}

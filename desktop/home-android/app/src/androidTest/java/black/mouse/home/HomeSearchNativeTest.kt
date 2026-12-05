@@ -64,6 +64,10 @@ class HomeSearchNativeTest {
 
     private fun beforeDeadline(deadline: Long, condition: () -> Boolean): Boolean {
         while (SystemClock.elapsedRealtime() < deadline) {
+            // The production debounce runs on Compose's test scheduler. Idle
+            // frames alone do not advance a future delay(240), and sleeping the
+            // instrumentation thread advances only Android's separate clock.
+            compose.mainClock.advanceTimeBy(minOf(80, deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
             compose.waitForIdle()
             if (SystemClock.elapsedRealtime() >= deadline) break
             if (condition() && SystemClock.elapsedRealtime() < deadline) return true
@@ -278,7 +282,7 @@ class HomeSearchNativeTest {
      * finishes Home. Never substitute this diagnostic for any acceptance gate.
      */
     private fun failedEditorSnapshot(proof: JSONObject) {
-        val observation = JSONObject().put("phase", phase)
+        val observation = JSONObject().put("phase", phase).put("composeClockMillis", compose.mainClock.currentTime)
         proof.put("failureObservation", observation)
         runCatching {
             val mine = owned(allowPrivate = true)
@@ -325,11 +329,17 @@ class HomeSearchNativeTest {
 
     private fun quiet(transport: FixtureTransport, before: Int, kind: String, expectedQuery: String, privateMode: Boolean): JSONObject {
         val start = SystemClock.elapsedRealtime()
+        val clockStart = compose.mainClock.currentTime
         do {
+            // Negative privacy cases must observe elapsed debounce time too;
+            // a paused coroutine cannot establish that no request is emitted.
+            compose.mainClock.advanceTimeBy(80)
+            compose.waitForIdle()
             assertEquals("$kind must not contact a suggestion transport", before, transport.count())
             assertTrue("$kind must not show a remote suggestion", absent("home_search_suggestions"))
             SystemClock.sleep(80)
-        } while (SystemClock.elapsedRealtime() - start < 800)
+        } while (SystemClock.elapsedRealtime() - start < 800 || compose.mainClock.currentTime - clockStart < 800)
+        assertTrue("$kind must also observe the real debounce on the Compose clock", compose.mainClock.currentTime - clockStart >= 800)
         val value = editor()
         assertEquals(expectedQuery, value.getString("text"))
         assertEquals(privateMode, onMain { activity.home.privateMode })

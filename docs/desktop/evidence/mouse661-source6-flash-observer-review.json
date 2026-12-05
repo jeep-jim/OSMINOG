@@ -1,0 +1,193 @@
+{
+  "schema": "mouse-home61-source6-flash-observer-fix-review/v1",
+  "source": "a4c03cb8177d174f1e9cc043621a63bacef9a3e4",
+  "run": 47494224350,
+  "attempt": 1,
+  "archive": {
+    "job": 145594743097,
+    "id": 15922907223,
+    "size": 24181229,
+    "sha256": "7573277eb7d4e9c480afbfa965c7f89da84a51e6b4412f1039751712dc05cc59",
+    "run": 47494224350,
+    "attempt": 1,
+    "source": "a4c03cb8177d174f1e9cc043621a63bacef9a3e4",
+    "name": "mouse-home61-native-1",
+    "archiveCRCVerified": true
+  },
+  "localBase": "3e67a52c97f05c1cfc0f5a1bbd13c326ed8f7869",
+  "actualFailure": {
+    "test": "desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory",
+    "exception": "androidx.test.uiautomator.StaleObjectException",
+    "stack": [
+      "UiObject2.getAccessibilityNodeInfo:1018",
+      "UiObject2.scroll:762",
+      "UiObject2.scroll:739",
+      "FlashNativeInteropTest:387"
+    ],
+    "position": "After exact successful Flash/SAF transfer and received-folder action, during unified native Downloads lookup.",
+    "testsRun": 6,
+    "failures": 1,
+    "otherFiveTestsPassed": true
+  },
+  "completedEvidenceBeforeFailure": {
+    "androidComplete": true,
+    "desktopComplete": true,
+    "androidReceivedCounter": 5248356,
+    "desktopSentCounter": 5248356,
+    "receivedDownloadCount": 3,
+    "receivedFolderActionVerified": true,
+    "verifiedFiles": [
+      {
+        "path": "Desktop/desktop.bin",
+        "size": 5243053,
+        "sha256": "1c7614dacab0fb8d9fc0c755e86164b9616b13f2cd59b7fd1b2e6215017f8098"
+      },
+      {
+        "path": "Desktop/empty",
+        "directory": true
+      },
+      {
+        "path": "Desktop/empty.dat",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "Desktop/notes.txt",
+        "size": 71,
+        "sha256": "5fa15ab4edd3137d649825107c4ffc6ec1c7a6dfb051c1cbc64ef0a62838c149"
+      }
+    ],
+    "verifiedRegularFileBytes": 5243124,
+    "unifiedDownloadsCaptureExists": false,
+    "unifiedDownloadsAccepted": false
+  },
+  "observation": {
+    "sameResumedActivity": true,
+    "ready": true,
+    "startupLocked": false,
+    "private": false,
+    "profileMatchesPreference": true,
+    "mainWindowFocused": false,
+    "activeRootPresent": true,
+    "passiveNodes": 37,
+    "unavailableChildren": 3,
+    "truncated": false,
+    "formerMenuActionStillInPassiveTree": true,
+    "interpretation": "The passive UIA snapshot still exposes the former menu and some unavailable children. It is not a fresh visual proof that the actual Downloads panel failed to open; no failed-panel screenshot was archived. MainActivity lacking focus is expected while its modal sheet owns focus."
+  },
+  "concreteCause": "The observer selected an unscoped global scrollable immediately after the menu-to-Downloads action. Its cached AccessibilityNodeInfo could not refresh before scroll injection; pinned UiAutomator2.3.0 throws before performing the gesture. This does not demonstrate a failed transfer or incorrect SAF bytes.",
+  "fix": {
+    "file": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/flash/FlashNativeInteropTest.kt",
+    "scope": "Android instrumentation only; one helper replaces the old global scroll loop and final target wait.",
+    "owner": "Same unique resumed MainActivity, ready/unlocked, original profile, nonprivate and shown/attached root.",
+    "panel": "Fresh package-scoped unique home_sheet must contain current localized Downloads title and no old home_downloads menu action.",
+    "target": "Unique exact received-file tag and single scrollable descendant; actual bounds must be nonempty and inside current panel.",
+    "timeBudgetMs": 15000,
+    "maxCompletedScrolls": 8,
+    "scrollFraction": 0.6,
+    "maxStaleReacquisitions": 20,
+    "retryException": "StaleObjectException only",
+    "cache": "Public UiAutomation.clearCache on API34+ before every current-tree observation.",
+    "cleanup": "All acquired UiObject2 handles recycled in finally.",
+    "deadlinePolicy": "One absolute deadline; late positive observations rejected; gesture budget never reset. Eight successful gestures remain maximum; no additional15s wait is appended."
+  },
+  "preservation": {
+    "actualOwnerConsentAndPreApprovalZeroPayloadUnchanged": true,
+    "realSAFSelectionAndExactByteChecksUnchanged": true,
+    "emptyDirectoryAssertionUnchanged": true,
+    "receivedHistoryFileAndFolderIntentChecksUnchanged": true,
+    "unifiedDownloadsVisibilityAndFlashSourceAssertionsRetained": true,
+    "remainingFiveTestsByteIdentical": true,
+    "testNames": [
+      "filesOnlyBridgeRejectsRemovedScreenCapabilities",
+      "desktopToAndroidVerifiesRealSAFBytesAndEmptyDirectory",
+      "androidToDesktopVerifiesRealNativeBytesAndEmptyDirectory",
+      "ownerCancellationNeverPublishesAPartialFileAsComplete",
+      "seventeenFilesRecordVerifiedBytesAndSeparateConnectionFromTransferTime",
+      "serviceFinishesRealTransferAfterActivityClosesWithScreenOff"
+    ],
+    "passiveFailureDiagnosticsUnchanged": true,
+    "productOrProtocolChanges": false
+  },
+  "primarySource": {
+    "path": "/tmp/android61-analysis/uiautomator-2.3.0-sources.jar",
+    "size": 94344,
+    "sha256": "e2073bbf776baf17ffe232e2eb38a158d93a4d5911eff48a1a5bb9025f8d005a",
+    "member": "androidx/test/uiautomator/UiObject2.java",
+    "reviewedMethods": [
+      "getAccessibilityNodeInfo:1007-1021",
+      "scroll:750-785",
+      "click:515-523",
+      "recycle:143-146"
+    ],
+    "result": "Stale failure arises in refresh before the single0.6 gesture. The only other cached-node access during this scroll is getDisplayId before gesture injection; after injection no node refresh is performed."
+  },
+  "rawFiles": [
+    {
+      "path": "/tmp/android61-ci/source6-native/flash-instrumentation.txt",
+      "size": 5723,
+      "sha256": "2211c37d24341480566253ec80162c40de49fe8ec563f520a60336a1f512d3aa"
+    },
+    {
+      "path": "/tmp/android61-ci/source6-native/flash-failure.txt",
+      "size": 5017,
+      "sha256": "c133e61eb97031b5d73d8006aa0a382a9a27628320b4583f7b1650386c95d708"
+    },
+    {
+      "path": "/tmp/android61-ci/source6-native/screens/home54-evidence/home59-flash-home-return.json",
+      "size": 13636,
+      "sha256": "ed2c6bc82c2034ed6efec94e70589e71f4c3f0e2f146b6abc42c672312037d4f"
+    },
+    {
+      "path": "/tmp/android61-ci/source6-native/screens/home54-evidence/flash-desktop-to-android.json",
+      "size": 32381,
+      "sha256": "6f2dbf0f230df6cceb26d9ad908ecfac7f2cb6eccba7b7d9312d224c556af9d7"
+    },
+    {
+      "path": "/tmp/android61-ci/source6-native/screens/home54-evidence/flash-desktop-to-android.png",
+      "size": 275695,
+      "sha256": "c7d402c2356fc50599f7d485d9ec523a3395defe1121c83e0ba45b490847b603"
+    },
+    {
+      "path": "/tmp/android61-ci/source6-native/desktop-flash/flash-desktop-to-android.png",
+      "size": 54891,
+      "sha256": "9a81153896c4953a72c3190598eb32608f32407d466cca4c5de7a39b025e52a6"
+    }
+  ],
+  "visualReview": {
+    "androidCaptureViewed": true,
+    "desktopCaptureViewed": true,
+    "observed": "Both actual captures show completed transfer; Android screenshot is the Flash surface before return to Home, not a claim that unified Downloads passed."
+  },
+  "candidate": {
+    "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/flash/FlashNativeInteropTest.kt",
+    "size": 45399,
+    "sha256": "719e18d42255ee5d9fbdc814f7bbdeb269d89f6d1313b096b97027c7a66564fb"
+  },
+  "diff": {
+    "path": "/tmp/android61-analysis/source6-flash-test.patch",
+    "size": 6549,
+    "sha256": "3dd23d92ae96e9d7bc9fc3805497320aeded54ae56dde9fa6ef60cf03305839d"
+  },
+  "verification": {
+    "gitDiffCheck": true,
+    "fullTestPrefixBeforeNavigationByteIdentical": true,
+    "allCodeFromFlashSourceAssertionThroughEndByteIdentical": true,
+    "homeReturnDiagnosticsAndFilesOnlyTestByteIdentical": true,
+    "sixTestNamesUnchanged": true,
+    "exactPinnedAPIReviewed": true,
+    "localAndroidCompileExecuted": false,
+    "newNativeExecution": false,
+    "peerReview": {
+      "verdict": "PASS",
+      "reviewer": "/root/release_recovery",
+      "candidateSHA256": "719e18d42255ee5d9fbdc814f7bbdeb269d89f6d1313b096b97027c7a66564fb",
+      "scope": "Independent static read of the narrow diff and exact UiAutomator2.3 single-gesture refresh order; no native execution.",
+      "findings": [],
+      "limit": "UiAutomator scroll may block internally; late success is still refused by the original absolute deadline."
+    }
+  },
+  "nativeAccepted": false,
+  "publishReady": false,
+  "remoteMutations": false
+}

@@ -20,7 +20,9 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import black.mouse.home.MainActivity
 import black.mouse.home.HomeNativeNavigation
@@ -225,6 +227,66 @@ class FlashNativeInteropTest {
         instrumentation.runOnMainSync { result.set(runCatching(block)) }
         return result.get().getOrThrow()
     }
+    private fun receivedDownloadVisible(device: UiDevice, home: MainActivity, profile: String, tag: String): Boolean {
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        var scrolls = 0
+        var staleReads = 0
+        while (SystemClock.elapsedRealtime() < deadline) {
+            val observed = mutableListOf<UiObject2>()
+            try {
+                val owned = onMain {
+                    ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                        .filterIsInstance<MainActivity>().singleOrNull() === home &&
+                        !home.isFinishing && !home.isDestroyed && home.accountReady && !home.startupLocked &&
+                        home.home.profileKey == profile && !home.home.privateMode &&
+                        home.window.decorView.isAttachedToWindow && home.window.decorView.isShown
+                }
+                if (owned) {
+                    if (Build.VERSION.SDK_INT >= 34)
+                        assertTrue("Downloads must be observed through the current native tree", instrumentation.uiAutomation.clearCache())
+                    val sheets = device.findObjects(By.pkg(target.packageName).res("home_sheet")).also { observed.addAll(it) }
+                    val sheet = sheets.singleOrNull()
+                    val title = onMain { home.home.text("Загрузки", "Downloads") }
+                    // The previous menu also scrolls and contains a Downloads action.
+                    // Require the actual new panel before choosing any gesture target.
+                    if (sheet != null && sheet.hasObject(By.pkg(target.packageName).text(title)) &&
+                        !sheet.hasObject(By.pkg(target.packageName).res("home_downloads"))) {
+                        val panel = sheet.visibleBounds
+                        val buttons = sheet.findObjects(By.pkg(target.packageName).res(tag)).also { observed.addAll(it) }
+                        val button = buttons.singleOrNull()
+                        if (button != null) {
+                            val bounds = button.visibleBounds
+                            if (bounds.width() > 0 && bounds.height() > 0 && panel.contains(bounds) &&
+                                SystemClock.elapsedRealtime() < deadline) return true
+                        }
+                        if (scrolls < 8) {
+                            val lists = sheet.findObjects(By.pkg(target.packageName).scrollable(true)).also { observed.addAll(it) }
+                            val list = lists.singleOrNull()
+                            if (list != null) {
+                                val bounds = list.visibleBounds
+                                if (bounds.width() > 0 && bounds.height() > 0 && panel.contains(bounds) &&
+                                    SystemClock.elapsedRealtime() < deadline) {
+                                    list.scroll(Direction.DOWN, .6f)
+                                    scrolls++
+                                    val remaining = deadline - SystemClock.elapsedRealtime()
+                                    if (remaining > 0) device.waitForIdle(minOf(1000L, remaining))
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (failure: StaleObjectException) {
+                // Pinned UiAutomator2.3 refreshes the scroll node before injecting
+                // its single .6 gesture. Reacquire that obsolete observer, never
+                // repeat a completed scroll or reset the existing deadline.
+                staleReads++
+                if (staleReads > 20) throw failure
+            } finally { observed.forEach { it.recycle() } }
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100L, remaining))
+        }
+        return false
+    }
     private fun homeReturnObservation(phase: String, includeHierarchy: Boolean): JSONObject {
         val result = onMain {
             val resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).toList()
@@ -380,13 +442,8 @@ class FlashNativeInteropTest {
             HomeNativeNavigation.action(device, "home_downloads").click()
             val entry = received.first()
             val openTag = "flash_download_open_${entry.transferId}_${entry.fileId}"
-            for (attempt in 0 until 8) {
-                if (device.hasObject(By.res(openTag))) break
-                val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() }
-                if (list == null) { SystemClock.sleep(100); continue }
-                list.scroll(Direction.DOWN, .6f); device.waitForIdle(1000)
-            }
-            assertTrue("A received file appears in unified native Downloads", device.wait(Until.hasObject(By.res(openTag)), 15000))
+            assertTrue("A received file appears in unified native Downloads",
+                receivedDownloadVisible(device, requireNotNull(browserActivity), profile, openTag))
             assertTrue("The native download identifies its Flash source", device.hasObject(By.text("Flash")))
             val openIntent = history.fileIntent(entry.transferId, entry.fileId)
             val fileView = viewMonitor(requireNotNull(openIntent.data), requireNotNull(openIntent.type))

@@ -115,7 +115,7 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                             val safe = view.browserInsets
                             val hostWidth = view.width; val hostHeight = view.height
                             val surfaceWidth = hostWidth - safe.left - safe.right
-                            val surfaceHeight = hostHeight - safe.top
+                            val surfaceHeight = hostHeight - safe.top - safe.bottom
                             fun sameGeometry(): Boolean {
                                 val current = IntArray(2); surface.getLocationInWindow(current)
                                 val holder = surface.holder.surfaceFrame
@@ -137,8 +137,8 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                                 val target = Rect(location[0], location[1] + strip.targetTop,
                                     location[0] + surfaceWidth, location[1] + strip.targetBottom)
                                 // One shared bottom strip supplies both capsules and the progressive
-                                // edge. Continue the real last document row, since Gecko clears the
-                                // expanded native toolbar area below it. Top adds at most 384×96.
+                                // edge. Continue the real last surface/document row into protected
+                                // chrome outside that surface. Top adds at most 384×96.
                                 val scale = minOf(1f, 384f / target.width(), 192f / target.height())
                                 val width = ceil(target.width() * scale).toInt().coerceIn(1, 384)
                                 val height = ceil(target.height() * scale).toInt().coerceIn(1, 192)
@@ -174,7 +174,7 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                                 // The protected status region uses an extension of the actual
                                 // first page row, not an app-theme fill. Sample that same edge.
                                 val top = Rect(0, 0, surface.width, 1)
-                                val documentBottom = surfaceHeight - safe.bottom
+                                val documentBottom = surfaceHeight
                                 val bottom = Rect(0, documentBottom - 1, surface.width, documentBottom)
                                 if (topHeight > 0 && bottomHeight > 0 &&
                                     top.intersect(0, 0, surface.width, surface.height) && bottom.intersect(0, 0, surface.width, surface.height)) {

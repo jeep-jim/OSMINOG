@@ -1,0 +1,22 @@
+{
+  "schema": "mouse61-source7-flash-static-peer/v1",
+  "passed": true,
+  "file": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/flash/FlashNativeInteropTest.kt",
+  "size": 45399,
+  "sha256": "719e18d42255ee5d9fbdc814f7bbdeb269d89f6d1313b096b97027c7a66564fb",
+  "patchSha256": "3dd23d92ae96e9d7bc9fc3805497320aeded54ae56dde9fa6ef60cf03305839d",
+  "checks": [
+    "Actual DownloadsPanel LazyColumn is a descendant of home_sheet, distinct from the previous MenuPanel",
+    "Unique package-owned Downloads title and absent old home_downloads action are checked before gesture",
+    "Resumed MainActivity identity, exact nonprivate profile and fresh native cache scope observations",
+    "Single absolute 15-second budget, final success deadline guard, at most eight completed gestures and 20 stale-only retries",
+    "Pinned UiObject2 2.3.0 scroll node/getDisplayId stale reads precede the single 0.6 gesture, so stale reacquisition does not repeat a completed scroll",
+    "All owned handles recycled in finally",
+    "Existing transfer, SAF bytes, file/folder checks and remaining five test methods unchanged"
+  ],
+  "limits": [
+    "Static source/API review only; no Kotlin/Android compilation or native execution performed",
+    "An in-flight UiAutomator gesture may return after its own library timeout; a late success is rejected by the unchanged absolute budget logic"
+  ],
+  "sourceFilesModified": false
+}

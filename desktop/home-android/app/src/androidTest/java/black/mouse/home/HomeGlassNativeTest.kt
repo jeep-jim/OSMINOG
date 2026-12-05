@@ -219,7 +219,7 @@ class HomeGlassNativeTest {
                 click("panel_close")
                 assertTrue(device.wait(Until.gone(By.res("home_toolbar")), 15000))
                 observation.put("drawerBounds", bounds(sheet)).put("roomWindows", expected).put("accountWindows", onMain { activity.home.windows.size })
-                    .put("pageSurfaceUnderGlass", true).put("documentSafeAreas", true).put("systemBarsTransparent", true).put("homeMenuHidden", true)
+                    .put("pageEdgeBackdropFromSurface", true).put("documentSafeAreas", true).put("systemBarsTransparent", true).put("homeMenuHidden", true)
                     .put("tvPageControlsAbsent", true).put("addressIconVisible", true).put("iconKind", "fallback")
                     .put("httpIconUnavailable", true).put("pageUrl", fixture.url).put("roomCountMatches", true)
                     .put("drawerOpensUpward", true).put("blurPixelsVerified", true)
@@ -972,7 +972,7 @@ class HomeGlassNativeTest {
         }
         val safe = browser.browserInsets
         val systemSafe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-        val document = windowBounds(surface).apply { bottom -= safe.bottom }
+        val document = windowBounds(surface)
         return JSONObject().put("browserInsets", JSONObject().put("top", safe.top).put("left", safe.left)
             .put("right", safe.right).put("bottom", safe.bottom).put("systemTop", systemSafe.top)
             .put("systemLeft", systemSafe.left).put("systemRight", systemSafe.right)
@@ -1009,14 +1009,14 @@ class HomeGlassNativeTest {
         assertEquals(safe.getInt("systemRight"), safe.getInt("right"))
         assertTrue(safe.getInt("bottom") > 0)
         val expectedSurface = Rect(page.left + safe.getInt("left"), page.top + safe.getInt("top"),
-            page.right - safe.getInt("right"), page.bottom)
+            page.right - safe.getInt("right"), page.bottom - safe.getInt("bottom"))
         for (key in listOf("viewBounds", "globalVisibleBounds"))
-            assertEquals("The actual surface $key protects status/cutout and continues under glass", bounds(expectedSurface).toString(), surface.getJSONArray(key).toString())
+            assertEquals("The actual surface $key is the clear document above glass and below status/cutout", bounds(expectedSurface).toString(), surface.getJSONArray(key).toString())
         assertEquals(bounds(page).toString(), surface.getJSONArray("rootBounds").toString())
         assertEquals(bounds(Rect(0, 0, expectedSurface.width(), expectedSurface.height())).toString(), surface.getJSONArray("holderFrame").toString())
-        assertEquals("The actual expanded toolbar ends the document above the address controls",
-            node("home_address_bar").visibleBounds.top - safe.getInt("fade"), expectedSurface.bottom - safe.getInt("bottom"))
-        assertEquals(bounds(Rect(expectedSurface).apply { bottom -= safe.getInt("bottom") }).toString(),
+        assertEquals("The physical surface ends the document above the address controls and fade",
+            node("home_address_bar").visibleBounds.top - safe.getInt("fade"), expectedSurface.bottom)
+        assertEquals(bounds(expectedSurface).toString(),
             proof.getJSONArray("documentBounds").toString())
         val ime = proof.getJSONObject("ime")
         assertFalse(ime.getBoolean("visible")); assertEquals(0, ime.getInt("bottom"))
@@ -1024,8 +1024,8 @@ class HomeGlassNativeTest {
         val scale = viewport.getDouble("devicePixelRatio")
         assertTrue(scale.isFinite() && scale > 0)
         for (key in listOf("innerHeight", "clientHeight", "visualHeight"))
-            assertEquals("The actual DOM $key must exclude status/cutout and the expanded toolbar",
-                (expectedSurface.height() - safe.getInt("bottom")).toDouble(), viewport.getDouble(key) * scale, maxOf(4.0, scale))
+            assertEquals("The actual DOM $key must equal the physical clear surface height",
+                expectedSurface.height().toDouble(), viewport.getDouble(key) * scale, maxOf(4.0, scale))
         assertEquals(0.0, viewport.getDouble("scrollY"), .1)
     }
 

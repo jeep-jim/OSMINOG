@@ -9,7 +9,7 @@ class BrowserViewportInsetsTest {
         assertEquals(89, insets.top)
         assertEquals(241, insets.bottom)
         assertEquals(2070, 2400 - insets.top - insets.bottom)
-        assertEquals(2311, 2400 - insets.top) // The surface still extends behind chrome.
+        assertEquals(2311, 2400 - insets.top) // Available height before reserving fixed chrome.
     }
 
     @Test fun keyboardHostUsesOnlyTheMeasuredChromeOverlap() {

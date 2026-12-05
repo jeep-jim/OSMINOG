@@ -83,11 +83,12 @@ def verify_native(value, orientation, where, *, ime=False):
     else:
         require(value['imeBottom'] == 0 and host == root, where + ': hidden IME requires the full actual host')
     require(surface == [host[0] + value['safeLeft'], host[1] + value['safeTop'],
-                        host[2] - value['safeRight'], host[3]], where + ': system safe areas disagree with the surface')
+                        host[2] - value['safeRight'], host[3] - value['bottomProtection']],
+            where + ': the physical surface must exclude both system areas and protected bottom chrome')
     require(holder == [0, 0, width(surface), height(surface)], where + ': surface holder size disagrees with its view')
-    require(0 < value['fadePx'] < value['bottomProtection'] < height(surface), where + ': positive protected chrome/fade required')
-    require(document == [surface[0], surface[1], surface[2], surface[3] - value['bottomProtection']],
-            where + ': document and protected bottom disagree')
+    require(0 < value['fadePx'] < value['bottomProtection'] < height(host) - value['safeTop'],
+            where + ': positive protected chrome/fade and nonempty document required')
+    require(document == surface, where + ': the scrollable document viewport must be the actual physical surface')
     require(contains(host, address) and document[3] == address[1] - value['fadePx'],
             where + ': document must end before the measured glass fade')
     return value

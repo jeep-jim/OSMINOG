@@ -5,13 +5,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PageEdgeSourceTest {
-    @Test fun source1GeometrySamplesTheDocumentAndExtendsOnlyBelowTheClearViewport() {
-        // Actual failing source1 measurements: host2400, status128, address2106,
-        // fade84. The Surface must end at2400, not2528; clear DOM ends at2022.
+    @Test fun source6GeometryEndsThePhysicalSurfaceAtTheClearDocumentAndExtendsOnlyItsPixels() {
+        // Actual source6 failure: the long page stopped at the old Surface end
+        // 2400, below clear DOM2022. Reserve status128 and address/fade378 in the
+        // real child size; only the continued edge pixels may reach host2400.
         val safe = BrowserViewportInsets(top = 128, bottom = 378).fit(1080, 2400)
-        val surfaceHeight = 2400 - safe.top
+        val surfaceHeight = 2400 - safe.top - safe.bottom
         val edge = requireNotNull(bottomPageEdge(surfaceHeight, safe.bottom))
-        assertEquals(2272, surfaceHeight)
+        assertEquals(1894, surfaceHeight)
+        assertEquals(2022, safe.top + surfaceHeight)
         assertEquals(2021, safe.top + edge.sourceTop)
         assertEquals(2022, safe.top + edge.sourceBottom)
         assertEquals(2106 - 84, safe.top + edge.targetTop)
@@ -19,14 +21,11 @@ class PageEdgeSourceTest {
         assertEquals(1, edge.sourceBottom - edge.sourceTop)
     }
 
-    @Test fun aWhiteNativeToolbarTailCannotPolluteTheContinuedPageEdge() {
+    @Test fun onlyTheRealSurfaceEdgeFeedsTheProtectedRegionAndItsProgressiveBlur() {
         val width = 192
-        val edge = requireNotNull(bottomPageEdge(100, 40))
+        val edge = requireNotNull(bottomPageEdge(60, 40))
         val red = 0xFFFF1111.toInt(); val blue = 0xFF1111FF.toInt()
-        val surface = IntArray(width * 100) { index ->
-            if (index / width >= 60) 0xFFFFFFFF.toInt()
-            else if (index % width / 4 % 2 == 0) red else blue
-        }
+        val surface = IntArray(width * 60) { if (it % width / 4 % 2 == 0) red else blue }
         val row = surface.copyOfRange(edge.sourceTop * width, edge.sourceBottom * width)
         val continued = GlassPixels.extendEdgeRow(row, edge.targetBottom - edge.targetTop)
         assertTrue(continued.all { it == red || it == blue })
@@ -40,7 +39,7 @@ class PageEdgeSourceTest {
     }
 
     @Test fun lastDocumentRowIsUsedEvenWhenEarlierRowsDiffer() {
-        val surface = intArrayOf(0xFF000000.toInt(), 0xFF4972A1.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt())
+        val surface = intArrayOf(0xFF000000.toInt(), 0xFF4972A1.toInt())
         val edge = requireNotNull(bottomPageEdge(surface.size, 2))
         val row = surface.copyOfRange(edge.sourceTop, edge.sourceBottom)
         assertArrayEquals(intArrayOf(0xFF4972A1.toInt(), 0xFF4972A1.toInt()), GlassPixels.extendEdgeRow(row, 2))
@@ -49,14 +48,15 @@ class PageEdgeSourceTest {
 
     @Test fun fullscreenAndOnePixelDocumentStayWithinRealSurfaceBounds() {
         assertNull(bottomPageEdge(2400, 0))
-        assertEquals(PageEdgeStrip(0, 1, 1, 100), bottomPageEdge(100, 99))
+        assertEquals(PageEdgeStrip(0, 1, 1, 100), bottomPageEdge(1, 99))
+        assertEquals(PageEdgeStrip(9, 10, 10, 21), bottomPageEdge(10, 11))
         assertNull(bottomPageEdge(1, 0))
     }
 
     @Test fun invalidSourcesCannotInventAPageRow() {
         for (invalid in listOf<() -> Any?>(
             { bottomPageEdge(0, 0) }, { bottomPageEdge(10, -1) },
-            { bottomPageEdge(10, 10) }, { bottomPageEdge(10, 11) },
+            { bottomPageEdge(Int.MAX_VALUE, 1) }, { bottomPageEdge(10, Int.MAX_VALUE) },
             { GlassPixels.extendEdgeRow(intArrayOf(), 1) },
             { GlassPixels.extendEdgeRow(intArrayOf(0), 0) })) {
             try { invalid(); fail("Invalid page edge accepted") } catch (_: IllegalArgumentException) { }

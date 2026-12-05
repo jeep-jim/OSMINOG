@@ -266,7 +266,7 @@ class HomePageBoundaryNativeTest {
         val padding = view.browserInsets
         val frame = bounds(surface)
         JSONObject().put("hostBounds", array(bounds(view))).put("surfaceBounds", array(frame)).put("holderFrame", array(surface.holder.surfaceFrame))
-            .put("documentBounds", array(Rect(frame).apply { bottom -= padding.bottom })).put("rootBounds", array(bounds(root)))
+            .put("documentBounds", array(frame)).put("rootBounds", array(bounds(root)))
             .put("safeTop", safe.top).put("safeLeft", safe.left).put("safeRight", safe.right)
             .put("bottomProtection", padding.bottom).put("fadePx", (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt())
             .put("imeVisible", insets.isVisible(WindowInsetsCompat.Type.ime())).put("imeBottom", insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
@@ -284,7 +284,8 @@ class HomePageBoundaryNativeTest {
         val scale = dom.getDouble("devicePixelRatio")
         return native.getBoolean("surfaceValid") && native.getBoolean("sessionBound") && scale.isFinite() && scale > 0 &&
             surface.top == host.top + native.getInt("safeTop") && surface.left == host.left + native.getInt("safeLeft") &&
-            surface.right == host.right - native.getInt("safeRight") && surface.bottom == host.bottom &&
+            surface.right == host.right - native.getInt("safeRight") && surface.bottom == host.bottom - native.getInt("bottomProtection") &&
+            surface == document && rect(native.getJSONArray("holderFrame")) == Rect(0, 0, surface.width(), surface.height()) &&
             document.bottom == address.top - native.getInt("fadePx") &&
             listOf("innerHeight", "clientHeight", "visualHeight").all { abs(dom.getDouble(it) * scale - document.height()) <= maxOf(4.0, scale) }
     }

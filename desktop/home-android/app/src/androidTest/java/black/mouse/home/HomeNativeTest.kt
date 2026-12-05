@@ -405,7 +405,7 @@ class HomeNativeTest {
             if (insets.isVisible(WindowInsetsCompat.Type.ime()) || insets.getInsets(WindowInsetsCompat.Type.ime()).bottom != 0) return@runOnMainSync
             val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val rootBounds = bounds(root); val host = bounds(browser); val frame = bounds(surface)
-            // The accessibility document is inside the measured native Surface,
+            // The accessibility document is the measured native Surface,
             // below real system insets and above the actual address/fade region.
             // Do not derive its expected size from browserInsets implementation state.
             val document = Rect(frame).apply { bottom = address.top - (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt() }
@@ -413,8 +413,8 @@ class HomeNativeTest {
                 surface.holder.surfaceFrame.width() == frame.width() && surface.holder.surfaceFrame.height() == frame.height() &&
                 content == host && rootBounds.contains(host) && host.contains(frame) && host.contains(page) && rootBounds.contains(address) &&
                 frame.top == rootBounds.top + safe.top && frame.left == rootBounds.left + safe.left &&
-                frame.right == rootBounds.right - safe.right && frame.bottom == host.bottom && host.bottom == rootBounds.bottom &&
-                document.width() > 0 && document.height() > 0 && frame.contains(document) && page == document
+                frame.right == rootBounds.right - safe.right && host == rootBounds &&
+                document.width() > 0 && document.height() > 0 && frame == document && page == document
         }
         return matches
     }
