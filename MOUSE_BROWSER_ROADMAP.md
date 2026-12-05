@@ -14,6 +14,8 @@ Android: сайт под нижним стеклом с blur; AD/favicon/адр�
 
 Удаление включает UI/menu/IPC/runtime/capture. Flash остаётся files-only с identity/consent/grants/integrity/resume/Downloads. Обычные скриншоты сохраняются. Не возвращать отменённое ради исторических тестов. Порядок релиза соблюдён: подписанный Android → Mac и сайт → те же Android bytes. Windows/Linux/iOS/TV APK не выпускать.
 
+Desktop: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md), DNS blocked.
+
 ## Предыдущая публичная база59
 
 Mac/Android6.0.59, source `ee6a2de3dac61a6409a2b97aea9a6e386331fb60`. Mac47321634450/1 SUCCESS; TV47322271019/1 SUCCESS, TV1.0.1; Android prep47317010357/1, final47325751303/1 whole SUCCESS. [Хеши, подписи, полные проверки и история отказов](docs/desktop/evidence/mouse659-final-publication.json). Прежние пакеты сохранять; посторонние каналы не менять. CI/AVD не подтверждают работу на физических устройствах владельца.
