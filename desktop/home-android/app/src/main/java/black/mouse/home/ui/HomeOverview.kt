@@ -60,6 +60,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
@@ -157,7 +159,9 @@ import kotlinx.coroutines.isActive
                 val room = s.rooms.getOrNull(index)
                 val name = room?.let { stateRoomName(s, it) } ?: s.text("Комната ${index + 1}", "Room ${index + 1}")
                 val active = room?.id == s.activeRoomId
-                val label = if (active) name else (index + 1).toString()
+                // The compact strip follows the owner's numeric room labels.
+                // Stored/custom names remain in room management and accessibility.
+                val label = if (active) s.text("Комната ${index + 1}", "Room ${index + 1}") else (index + 1).toString()
                 Box(Modifier.width(if (active) selectedWidth else width).height(48.dp).testTag("home_room_$index")
                     .then(if (active) Modifier.bringIntoViewRequester(activeRoomRequester) else Modifier)
                     .semantics(mergeDescendants = true) { contentDescription = name; selected = active }
@@ -344,9 +348,11 @@ private fun selectHomeRoom(activity: MainActivity, index: Int) {
 
 @Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Boolean,
     onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit,
-    glassFrame: GlassFrame? = null, onBoundsChanged: (Rect) -> Unit = {}) {
+    glassFrame: GlassFrame? = null, onBoundsChanged: (Rect) -> Unit = {}, suggestionsEnabled: Boolean = true) {
     val s = activity.home; val c = activity.controller; val page = s.current
-    var value by remember { mutableStateOf("") }
+    var editor by remember(s.profileKey, page?.id) { mutableStateOf(TextFieldValue()) }
+    var userEdited by remember(s.profileKey, page?.id) { mutableStateOf(false) }
+    var resumeAfterProvider by remember(s.profileKey, page?.id) { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     var normalBeforePrivate by remember(s.profileKey) { mutableStateOf(s.current?.takeUnless { it.privateMode }?.id) }
     var privateBeforeNormal by remember(s.profileKey) { mutableStateOf(s.current?.takeIf { it.privateMode }?.id) }
@@ -363,8 +369,11 @@ private fun selectHomeRoom(activity: MainActivity, index: Int) {
     val providerName = engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google"
     // Read on each composition so closing the site sheet immediately refreshes the icon.
     val adsBlocked = s.blockAds && !c.filter.isSiteExcluded(page?.url.orEmpty())
-    LaunchedEffect(page?.id, page?.url, overview, focused) {
-        if (!focused) value = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }.orEmpty()
+    LaunchedEffect(page?.id, page?.url, overview, focused, s.profileKey) {
+        if (!focused && !resumeAfterProvider) {
+            val text = if (overview) "" else page?.url?.takeUnless { it == HomeUrls.START }.orEmpty()
+            editor = TextFieldValue(text, TextRange(text.length)); userEdited = false
+        }
     }
     LaunchedEffect(page?.id, s.privateMode) {
         if (s.privateMode) privateBeforeNormal = page?.id else normalBeforePrivate = page?.id
@@ -377,10 +386,26 @@ private fun selectHomeRoom(activity: MainActivity, index: Int) {
             onFocusRequestConsumed()
         }
     }
-    fun submit() {
-        c.open(value, newWindow = overview && page?.url != HomeUrls.START)
+    LaunchedEffect(suggestionsEnabled) {
+        if (suggestionsEnabled && resumeAfterProvider) {
+            resumeAfterProvider = false
+            requester.requestFocus(); keyboard?.show()
+        }
+    }
+    fun submit(text: String = editor.text) {
+        userEdited = false
+        c.open(text, newWindow = overview && page?.url != HomeUrls.START)
         focus.clearFocus(); keyboard?.hide()
     }
+    val suggestionQuery = editor.text
+    val suggestionEngine = s.searchEngine
+    val suggestions = rememberSearchSuggestions(activity, suggestionQuery, focused, userEdited, suggestionsEnabled)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+      Column(Modifier.fillMaxWidth()) {
+        HomeSearchSuggestions(activity, suggestions.rows, (maxHeight - 64.dp).coerceIn(0.dp, 232.dp)) { text ->
+            if (focused && suggestionsEnabled && editor.text == suggestionQuery &&
+                s.searchEngine == suggestionEngine && suggestions.accepts(text)) submit(text)
+        }
     Row(Modifier.fillMaxWidth().height(64.dp).testTag("home_address_bar")
         .onGloballyPositioned { coordinates ->
             val r = coordinates.boundsInWindow()
@@ -415,24 +440,24 @@ private fun selectHomeRoom(activity: MainActivity, index: Int) {
             .then(if (overview) Modifier.background(glass) else Modifier.glassBackdrop(backdrop, glass))
             .border(if (focused) 1.dp else .7.dp, if (focused) MaterialTheme.colorScheme.primary.copy(alpha = .7f) else edge, shape)
             .testTag("home_glass_backdrop"), verticalAlignment = Alignment.CenterVertically) {
-            if (!focused) {
-                if (overview) {
-                    IconButton({ open(HomePanel.SEARCH) }, Modifier.size(48.dp).testTag("home_search_provider")) {
-                        if (s.searchEngine == "google") Image(painterResource(R.drawable.home_google), providerName, Modifier.size(22.dp))
-                        else Icon(Icons.Outlined.Search, providerName, Modifier.size(22.dp), tint = ink)
+            if (overview || focused) {
+                    IconButton({ resumeAfterProvider = focused; open(HomePanel.SEARCH) }, Modifier.size(48.dp).testTag("home_search_provider")) {
+                        SearchEngineIcon(s.searchEngine, providerName, Modifier.size(24.dp))
                     }
-                } else Box(Modifier.size(40.dp).testTag("home_address_favicon"), contentAlignment = Alignment.Center) {
+            } else Box(Modifier.size(40.dp).testTag("home_address_favicon"), contentAlignment = Alignment.Center) {
                     SiteIcon(activity, page?.url.orEmpty(), Modifier.size(21.dp))
-                }
-            } else Spacer(Modifier.width(16.dp))
-            BasicTextField(value, { value = it }, Modifier.weight(1f).fillMaxHeight().testTag("home_address")
+            }
+            BasicTextField(editor, { next ->
+                if (next.text != editor.text) userEdited = true
+                editor = next
+            }, Modifier.weight(1f).fillMaxHeight().testTag("home_address")
                 .focusRequester(requester).onFocusChanged { focused = it.isFocused },
                 singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, color = ink),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
                 keyboardActions = KeyboardActions(onGo = { submit() }),
                 decorationBox = { field -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) Text(s.text("Поиск или адрес", "Search or address"), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (editor.text.isEmpty()) Text(s.text("Поиск или адрес", "Search or address"), color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     field()
                 } })
@@ -454,6 +479,8 @@ private fun selectHomeRoom(activity: MainActivity, index: Int) {
             Text(s.visibleWindows.size.coerceAtMost(999).toString(), fontSize = 14.sp, fontWeight = FontWeight.Medium,
                 color = ink, modifier = Modifier.semantics { contentDescription = s.text("Окна текущей комнаты", "Current room windows") })
         }
+    }
+      }
     }
 }
 

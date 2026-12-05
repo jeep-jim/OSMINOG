@@ -928,6 +928,34 @@ def main():
         receipt['pageBoundaryScreenshots'] = captures
         receipt['pageSafeAreasVerified'] = True
 
+    def search_tests():
+        receipt['searchTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeSearchNativeTest',
+                                                   'search-instrumentation.txt', 1)
+        base = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        raw = command('adb', 'shell', 'cat', base + 'home61-search.json').stdout
+        assert len(raw.encode()) <= 512 * 1024
+        spec = importlib.util.spec_from_file_location('home61_search_evidence', Path(__file__).with_name('home61-search-evidence.py'))
+        reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
+        review = reader.verify_search(json.loads(raw))
+        captures = []
+        for row in review['screenshots']:
+            name = row['name']
+            assert name in ('home61-search-light.png', 'home61-search-dark.png')
+            data = subprocess.check_output(['adb','exec-out','cat',base+name],timeout=30)
+            decoded = decode_compositor_png(data)
+            assert [decoded['width'],decoded['height']] == [row['width'],row['height']]
+            (args.output/name).write_bytes(data)
+            captures.append({'file':name,'size':len(data),'sha256':hashlib.sha256(data).hexdigest()})
+        (args.output/'home61-search.json').write_text(raw)
+        receipt['searchProviderIconsVerified'] = True
+        receipt['searchSuggestionsFixtureVerified'] = True
+        receipt['searchProviderCount'] = review['providerCount']
+        receipt['searchSuggestionAdapterCount'] = review['adapterCount']
+        receipt['searchUnavailableProviders'] = ['yahoo-jp']
+        receipt['searchLiveProviderAvailabilityVerified'] = False
+        receipt['searchEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
+        receipt['searchScreenshots'] = captures
+
     def avatar_tests():
         receipt['avatarTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeAvatarNativeTest',
                                                  'avatar-instrumentation.txt', 2)
@@ -1073,6 +1101,20 @@ def main():
     def tv_tests():
         receipt['tvPortTests'] = instrument_group(args.output, package, 'black.mouse.home.tv.TvPortNativeTest',
                                                  'tv-port-instrumentation.txt', 3)
+        base = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        raw = command('adb', 'shell', 'cat', base + 'home61-tv-contrast.json').stdout
+        spec = importlib.util.spec_from_file_location('home61_tv_contrast', Path(__file__).with_name('home61-tv-contrast-evidence.py'))
+        reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
+        def read_text_capture(name):
+            assert re.fullmatch(r'home61-tv-(light|dark)-(intro|mouse|other)_(title|body)[.]png', name)
+            data = subprocess.check_output(['adb','exec-out','cat',base+name], timeout=30)
+            (args.output/name).write_bytes(data)
+            return data
+        review = reader.verify_contrast(json.loads(raw), read_text_capture, decode_compositor_png)
+        (args.output/'home61-tv-contrast.json').write_text(raw)
+        receipt['tvThemeContrastVerified'] = True
+        receipt['tvThemeContrastSha256'] = hashlib.sha256(raw.encode()).hexdigest()
+        receipt['tvThemeContrastScreenshots'] = review['screenshots']
         receipt['oldPhonePortRetired'] = True
         receipt['tvSenderNativeFixtureVerified'] = True
         receipt['physicalTvVerified'] = False
@@ -1142,6 +1184,7 @@ def main():
             raise AssertionError('Native glass gate failed before remaining required groups')
         gate('layout', layout_tests)
         gate('page-boundaries', boundary_tests)
+        gate('search', search_tests)
         if gate('home', home_tests):
             gate('process-restart', process_restart)
         gate('credentials', credential_tests)

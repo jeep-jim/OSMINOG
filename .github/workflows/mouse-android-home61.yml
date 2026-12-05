@@ -62,6 +62,10 @@ jobs:
         run: python3 -B tools/test_home61_glass_evidence.py -q
       - name: Verify boundary evidence refuses overlapping controls and unmeasured taps
         run: python3 -B tools/test_home61_boundary_evidence.py -q
+      - name: Verify phone remote contrast rejects unreadable light and dark text
+        run: python3 -B tools/test_home61_tv_contrast_evidence.py -q
+      - name: Verify native search evidence rejects stale providers and obscured suggestions
+        run: python3 -B tools/test_home61_search_evidence.py -q
       - name: Compile, unit test and lint the actual app
         working-directory: desktop/home-android
         run: gradle --no-daemon --stacktrace --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8' -Pkotlin.compiler.execution.strategy=in-process --init-script "$GITHUB_WORKSPACE/tools/mouse650-ci-repositories.init.gradle" :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease

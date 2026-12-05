@@ -525,16 +525,23 @@ class TvActivity : FragmentActivity() {
     @Composable private fun TvScreen() {
         val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val background = if (dark) listOf(Color(0xFF25272B), Color(0xFF292534)) else listOf(Color(0xFFF8ECEE), Color(0xFFD2DFEC))
-        Scaffold(modifier = Modifier.semantics { testTagsAsResourceId = true }, containerColor = Color.Transparent, topBar = { TopAppBar(title = { Text(text("Телевизор", "Television")) }, navigationIcon = {
+        // Transparent is not a Material palette color, so contentColorFor cannot
+        // infer its foreground. Provide the actual theme foreground explicitly
+        // for every plain heading/body beneath the custom gradient.
+        Scaffold(modifier = Modifier.semantics { testTagsAsResourceId = true }, containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground, topBar = { TopAppBar(title = { Text(text("Телевизор", "Television")) }, navigationIcon = {
             IconButton(onClick = { finish() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, text("Назад", "Back")) }
         }, actions = { TextButton(onClick = ::openHome, modifier = Modifier.testTag("tv_browser")) {
             Icon(Icons.Outlined.Home, null, Modifier.size(20.dp)); Spacer(Modifier.width(6.dp)); Text(text("Дом", "Home"))
         } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) }) { insets ->
             Column(Modifier.fillMaxSize().background(Brush.verticalGradient(background)).padding(insets).imePadding()
                 .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp).testTag("tv_port").semantics { testTagsAsResourceId = true }, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(if (connected) title else if (bluetoothState == "connected") bluetoothName else text("Кино на большом экране", "Films on the big screen"), fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-                Text(text("Найди фильм в Mouse и открой его на ТВ. Телевизор воспроизводит сам — телефон остаётся пультом.", "Find a film in Mouse and open it on TV. The TV handles playback; your phone is the remote."), lineHeight = 22.sp)
-                if (message.isNotEmpty()) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .65f)) {
+                Text(if (connected) title else if (bluetoothState == "connected") bluetoothName else text("Кино на большом экране", "Films on the big screen"),
+                    modifier = Modifier.testTag("tv_intro_title"), fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+                Text(text("Найди фильм в Mouse и открой его на ТВ. Телевизор воспроизводит сам — телефон остаётся пультом.", "Find a film in Mouse and open it on TV. The TV handles playback; your phone is the remote."),
+                    modifier = Modifier.testTag("tv_intro_body"), lineHeight = 22.sp)
+                if (message.isNotEmpty()) Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .65f),
+                    contentColor = MaterialTheme.colorScheme.onSurface) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         val playback = stateLabel()
                         val hasSeparateMessage = !connected || message != playback
@@ -572,8 +579,9 @@ class TvActivity : FragmentActivity() {
                     }
                     if (resumePair != null) TextButton(onClick = ::forget, enabled = !busy) { Text(text("Забыть этот телевизор", "Forget this TV")) }
                 } else {
-                    Text("Mouse TV", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
-                    Text(text("На Android TV или Google TV открой Mouse TV → «Подключить телефон». Телефон и ТВ должны быть в одной сети.", "On Android TV or Google TV, open Mouse TV → Connect phone. The phone and TV must be on the same network."), lineHeight = 21.sp)
+                    Text("Mouse TV", modifier = Modifier.testTag("tv_mouse_title"), fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+                    Text(text("На Android TV или Google TV открой Mouse TV → «Подключить телефон». Телефон и ТВ должны быть в одной сети.", "On Android TV or Google TV, open Mouse TV → Connect phone. The phone and TV must be on the same network."),
+                        modifier = Modifier.testTag("tv_mouse_body"), lineHeight = 21.sp)
                     Button(onClick = ::scan, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("tv_scan")) {
                         Icon(Icons.Outlined.QrCodeScanner, null); Spacer(Modifier.width(10.dp)); Text(text("Сканировать QR на ТВ", "Scan TV QR"))
                     }
@@ -592,8 +600,9 @@ class TvActivity : FragmentActivity() {
                     }
                     if (busy) TextButton(onClick = { disconnectControl(false); sendPending = false; message = text("Подключение отменено.", "Connection cancelled.") }) { Text(text("Отменить подключение", "Cancel connection")) }
                     HorizontalDivider()
-                    Text(text("Другой телевизор", "Another TV"), fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
-                    Text(text("Найти встроенный приёмник видео в этой сети. Он принимает прямые видеоссылки; открытие сайтов и пульт Mouse TV доступны через приложение Mouse TV.", "Find a built-in video receiver on this network. It accepts direct video links. Website opening and the Mouse TV remote use the Mouse TV app."), lineHeight = 21.sp)
+                    Text(text("Другой телевизор", "Another TV"), modifier = Modifier.testTag("tv_other_title"), fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
+                    Text(text("Найти встроенный приёмник видео в этой сети. Он принимает прямые видеоссылки; открытие сайтов и пульт Mouse TV доступны через приложение Mouse TV.", "Find a built-in video receiver on this network. It accepts direct video links. Website opening and the Mouse TV remote use the Mouse TV app."),
+                        modifier = Modifier.testTag("tv_other_body"), lineHeight = 21.sp)
                     OutlinedButton(onClick = ::discoverMediaReceivers, enabled = !discovering && !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("tv_find_dlna")) {
                         Icon(Icons.Outlined.WifiFind, null); Spacer(Modifier.width(10.dp)); Text(text("Найти приёмник видео", "Find a video receiver"))
                     }
@@ -648,6 +657,7 @@ class TvActivity : FragmentActivity() {
 
     @Composable private fun Touchpad() {
         Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .7f),
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().height(190.dp).testTag("tv_touchpad").pointerInput(controlViaBluetooth, connected) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)

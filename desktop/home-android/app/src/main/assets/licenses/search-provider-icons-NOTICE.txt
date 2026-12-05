@@ -1,0 +1,19 @@
+Search-provider identifiers
+
+The provider marks identify Google, Yandex, DuckDuckGo, Microsoft Bing, Baidu,
+Naver, Seznam, Cốc Cốc, Ecosia, Brave Search, Yahoo and Yahoo! JAPAN respectively.
+Their names, trademarks and artwork belong to their respective owners.
+
+The assets were obtained from the providers' public websites or the original
+asset hosts referenced by those websites. Images are displayed in their original
+colors and proportions. Some original ICO frames are losslessly stored as PNG
+for Android. No generated or redrawn logo is used.
+
+These identifiers are separate from the MingCute Apache-2.0 icon collection.
+They do not imply endorsement of Mouse. This notice records attribution and
+does not grant a license to the provider trademarks.
+
+Exact original URLs, SHA-256 hashes and transformations are recorded in the
+source repository's desktop/home-android/SEARCH_PROVIDER_ICON_SOURCES.md and
+docs/desktop/evidence/mouse661-search-provider-icons.json.
+Google's existing detailed notice is in google-NOTICE.txt.

@@ -111,29 +111,52 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                         val surface = findSurface(view)
                         if (surface != null && surface.holder.surface.isValid) {
                             val location = IntArray(2); surface.getLocationInWindow(location)
-                            val fade = (BROWSER_GLASS_FADE_DP * activity.resources.displayMetrics.density).roundToInt()
-                            val source = Rect(0, area.top - location[1] - fade, surface.width, surface.height)
-                            if (source.intersect(0, 0, surface.width, surface.height)) {
+                            val hostLocation = IntArray(2); view.getLocationInWindow(hostLocation)
+                            val safe = view.browserInsets
+                            val hostWidth = view.width; val hostHeight = view.height
+                            val surfaceWidth = hostWidth - safe.left - safe.right
+                            val surfaceHeight = hostHeight - safe.top
+                            fun sameGeometry(): Boolean {
+                                val current = IntArray(2); surface.getLocationInWindow(current)
+                                val holder = surface.holder.surfaceFrame
+                                return surfaceWidth > 0 && surfaceHeight > 0 &&
+                                    view.browserInsets == safe && view.width == hostWidth && view.height == hostHeight &&
+                                    surface.width == surfaceWidth && surface.height == surfaceHeight &&
+                                    holder.width() == surfaceWidth && holder.height() == surfaceHeight &&
+                                    location[0] == hostLocation[0] + safe.left && location[1] == hostLocation[1] + safe.top &&
+                                    current.contentEquals(location)
+                            }
+                            if (!sameGeometry()) {
+                                frames = BrowserGlassFrames()
+                                delay(200)
+                                continue
+                            }
+                            val strip = bottomPageEdge(surfaceHeight, safe.bottom)
+                            if (strip != null) {
+                                val source = Rect(0, strip.sourceTop, surfaceWidth, strip.sourceBottom)
+                                val target = Rect(location[0], location[1] + strip.targetTop,
+                                    location[0] + surfaceWidth, location[1] + strip.targetBottom)
                                 // One shared bottom strip supplies both capsules and the progressive
-                                // edge. Top adds at most 384×96; one request remains in flight at a time.
-                                val scale = minOf(1f, 384f / source.width(), 192f / source.height())
-                                val width = ceil(source.width() * scale).toInt().coerceIn(1, 384)
-                                val height = ceil(source.height() * scale).toInt().coerceIn(1, 192)
-                                val bitmap = if (reserveSample(lastPageSampleAt, 200)) copySurface(surface, source, width, height) else null
+                                // edge. Continue the real last document row, since Gecko clears the
+                                // expanded native toolbar area below it. Top adds at most 384×96.
+                                val scale = minOf(1f, 384f / target.width(), 192f / target.height())
+                                val width = ceil(target.width() * scale).toInt().coerceIn(1, 384)
+                                val height = ceil(target.height() * scale).toInt().coerceIn(1, 192)
+                                val bitmap = if (reserveSample(lastPageSampleAt, 200)) copySurface(surface, source, width, 1) else null
                                 if (bitmap != null) {
                                     var before = 0.0; var after = 0.0
                                     val rendered = try { withContext(Dispatchers.Default) {
-                                        val pixels = IntArray(width * height)
-                                        bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+                                        val row = IntArray(width)
+                                        bitmap.getPixels(row, 0, width, 0, 0, width, 1)
+                                        val pixels = GlassPixels.extendEdgeRow(row, height)
                                         before = GlassPixels.roughness(pixels, width, height)
                                         val edge = Bitmap.createBitmap(GlassPixels.progressive(pixels, width, height, false), width, height, Bitmap.Config.ARGB_8888)
                                         GlassPixels.blur(pixels, width, height, 7)
                                         after = GlassPixels.roughness(pixels, width, height)
                                         Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888) to edge
                                     } } finally { bitmap.recycle() }
-                                    val top = if (valid()) copyTopEdge(surface, location[0], location[1]) else null
-                                    if (valid() && controller.visibleBrowserView() === view) {
-                                        val target = Rect(source).apply { offset(location[0], location[1]) }
+                                    val top = if (valid() && sameGeometry()) copyTopEdge(surface, location[0], location[1]) else null
+                                    if (valid() && sameGeometry() && controller.visibleBrowserView() === view) {
                                         frames = BrowserGlassFrames(GlassFrame(rendered.first.asImageBitmap(), target), top,
                                             GlassFrame(rendered.second.asImageBitmap(), Rect(target)))
                                         GlassDiagnostics.copied(width * height, before, after)
@@ -144,20 +167,20 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                             // Transparent bars follow their actual page backdrop,
                             // independently of the app's chosen theme. Read only
                             // two tiny edge samples, at most once per second.
-                            if (valid() && reserveSample(lastBarSampleAt, 1000)) {
+                            if (valid() && sameGeometry() && reserveSample(lastBarSampleAt, 1000)) {
                                 val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
                                 val topHeight = insets?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
                                 val bottomHeight = insets?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
-                                val windowHeight = activity.window.decorView.height
                                 // The protected status region uses an extension of the actual
                                 // first page row, not an app-theme fill. Sample that same edge.
                                 val top = Rect(0, 0, surface.width, 1)
-                                val bottom = Rect(0, windowHeight - bottomHeight - location[1], surface.width, windowHeight - location[1])
+                                val documentBottom = surfaceHeight - safe.bottom
+                                val bottom = Rect(0, documentBottom - 1, surface.width, documentBottom)
                                 if (topHeight > 0 && bottomHeight > 0 &&
                                     top.intersect(0, 0, surface.width, surface.height) && bottom.intersect(0, 0, surface.width, surface.height)) {
                                     val topLight = sampleLuminance(surface, top)
-                                    val bottomLight = if (topLight != null && valid()) sampleLuminance(surface, bottom) else null
-                                    if (topLight != null && bottomLight != null && valid() && controller.visibleBrowserView() === view) {
+                                    val bottomLight = if (topLight != null && valid() && sameGeometry()) sampleLuminance(surface, bottom) else null
+                                    if (topLight != null && bottomLight != null && valid() && sameGeometry() && controller.visibleBrowserView() === view) {
                                         WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
                                             isAppearanceLightStatusBars = darkBarIcons(isAppearanceLightStatusBars, topLight)
                                             isAppearanceLightNavigationBars = darkBarIcons(isAppearanceLightNavigationBars, bottomLight)
@@ -195,10 +218,7 @@ private suspend fun copyTopEdge(surface: SurfaceView, x: Int, y: Int): GlassFram
     val blurred = try { withContext(Dispatchers.Default) {
         val sample = IntArray(width)
         source.getPixels(sample, 0, width, 0, 0, width, 1)
-        val pixels = IntArray(width * height)
-        for (row in 0 until height) {
-            sample.copyInto(pixels, row * width)
-        }
+        val pixels = GlassPixels.extendEdgeRow(sample, height)
         Bitmap.createBitmap(GlassPixels.progressive(pixels, width, height, true), width, height, Bitmap.Config.ARGB_8888)
     } } finally { source.recycle() }
     return GlassFrame(blurred.asImageBitmap(), Rect(x, 0, x + surface.width, targetHeight))

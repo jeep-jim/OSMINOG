@@ -3,8 +3,20 @@ package black.mouse.home.tv
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.SystemClock
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.core.graphics.ColorUtils
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleCallback
@@ -20,9 +32,11 @@ import black.mouse.home.MainActivity
 import black.mouse.tvlink.TvProtocol
 import black.mouse.tvlink.TvServer
 import org.json.JSONObject
+import org.json.JSONArray
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
+import org.junit.Rule
 import org.junit.runner.RunWith
 import java.io.File
 import java.net.Inet4Address
@@ -42,6 +56,7 @@ import java.util.function.Consumer
 /** Installed phone UI against an actual encrypted TCP fixture, not a physical-TV claim. */
 @RunWith(AndroidJUnit4::class)
 class TvPortNativeTest {
+    @get:Rule val compose = createEmptyComposeRule()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val device = UiDevice.getInstance(instrumentation)
@@ -147,6 +162,82 @@ class TvPortNativeTest {
         facts.put("fixture", true).put("physicalPhoneVerified", false).put("physicalTvVerified", false)
         File(evidence, "$name.json").writeText(facts.toString(2))
     }
+
+    private fun verifyRemoteTextInBothThemes(home: MainActivity) {
+        val originalTheme = onMain { home.home.theme }
+        val rows = JSONArray()
+        val proof = JSONObject().put("schema", "mouse-home61-tv-contrast/v1").put("fixture", true)
+            .put("physicalPhoneVerified", false).put("physicalTvVerified", false).put("observations", rows)
+        val tags = listOf("tv_intro_title", "tv_intro_body", "tv_mouse_title", "tv_mouse_body", "tv_other_title", "tv_other_body")
+        try {
+            for (theme in listOf("light", "dark")) {
+                onMain { home.home.chooseTheme(theme) }
+                launch()
+                compose.waitForIdle()
+                val dark = onMain {
+                    val owner = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                        .filterIsInstance<TvActivity>().single()
+                    assertEquals("Only the isolated remote fixture may be captured", profile, owner.intent.getStringExtra("profileKey"))
+                    owner.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+                }
+                assertEquals("The phone remote follows the saved Home appearance", theme == "dark", dark)
+                val gradient = if (dark) listOf(0xFF25272B.toInt(), 0xFF292534.toInt())
+                    else listOf(0xFFF8ECEE.toInt(), 0xFFD2DFEC.toInt())
+                for (tag in tags) {
+                    val text = compose.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { action -> assertTrue(action(layouts)) }
+                    assertEquals("Observe the actual laid-out native text", 1, layouts.size)
+                    val color = layouts.single().layoutInput.style.color
+                    assertTrue("Every plain remote label needs a resolved opaque foreground", color != Color.Unspecified && color.alpha == 1f)
+                    val argb = color.toArgb()
+                    val ratios = gradient.map { ColorUtils.calculateContrast(argb, it) }
+                    assertTrue("$theme $tag must contrast with the complete real gradient", ratios.all { it >= 4.5 })
+                    assertTrue("Fresh public accessibility is required on the owned API36 emulator", Build.VERSION.SDK_INT >= 34)
+                    instrumentation.uiAutomation.clearCache()
+                    val bounds = requireNotNull(device.findObject(By.res(tag).pkg(context.packageName))).visibleBounds
+                    val name = "home61-tv-$theme-${tag.removePrefix("tv_")}.png"
+                    assertTrue(device.takeScreenshot(File(evidence, name)))
+                    val bitmap = requireNotNull(BitmapFactory.decodeFile(File(evidence, name).absolutePath))
+                    val observation = try {
+                        assertTrue("The whole observed text rectangle belongs to the screenshot", bounds.left >= 0 && bounds.top >= 0 &&
+                            bounds.right <= bitmap.width && bounds.bottom <= bitmap.height && bounds.width() > 0 && bounds.height() > 0)
+                        var ink = 0
+                        val backgrounds = mutableMapOf<Int, Int>()
+                        for (y in bounds.top until bounds.bottom) for (x in bounds.left until bounds.right) {
+                            val pixel = bitmap.getPixel(x, y)
+                            val distance = maxOf(kotlin.math.abs(android.graphics.Color.red(pixel) - android.graphics.Color.red(argb)),
+                                kotlin.math.abs(android.graphics.Color.green(pixel) - android.graphics.Color.green(argb)),
+                                kotlin.math.abs(android.graphics.Color.blue(pixel) - android.graphics.Color.blue(argb)))
+                            if (distance <= 18) ink++ else backgrounds[pixel] = (backgrounds[pixel] ?: 0) + 1
+                        }
+                        val background = requireNotNull(backgrounds.maxByOrNull { it.value })
+                        val contrast = ColorUtils.calculateContrast(argb, background.key)
+                        assertTrue("The screenshot must contain the resolved glyph ink", ink >= 8)
+                        assertTrue("The observed background and glyph ink must be readable", background.value >= 8 && contrast >= 4.5)
+                        JSONObject().put("theme", theme).put("tag", tag).put("darkConfiguration", dark)
+                            .put("textArgb", argb).put("gradientArgb", JSONArray(gradient)).put("gradientContrast", JSONArray(ratios))
+                            .put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                            .put("screenshot", name).put("screenshotWidth", bitmap.width).put("screenshotHeight", bitmap.height)
+                            .put("sampledPixels", bounds.width() * bounds.height()).put("inkPixels", ink)
+                            .put("backgroundArgb", background.key).put("backgroundPixels", background.value).put("contrast", contrast)
+                    } finally { bitmap.recycle() }
+                    rows.put(observation)
+                }
+                finishPort()
+            }
+            assertEquals(12, rows.length())
+            proof.put("passed", true)
+            File(evidence, "home61-tv-contrast.json").writeText(proof.toString(2))
+        } catch (failure: Throwable) {
+            proof.put("passed", false).put("failure", failure.javaClass.simpleName)
+            File(evidence, "home61-tv-contrast-failed.json").writeText(proof.toString(2))
+            throw failure
+        } finally {
+            finishPort()
+            onMain { home.home.chooseTheme(originalTheme) }
+        }
+    }
     @After fun cleanup() {
         device.wakeUp(); device.pressMenu()
         finishPort(); receiver?.close()
@@ -231,6 +322,7 @@ class TvPortNativeTest {
         }
         capture("home60-tv-home-return", JSONObject().put("backReturnsToHome", true)
             .put("homeReturnsToExistingOwner", true).put("roomAndWindowSelectionPreserved", true))
+        verifyRemoteTextInBothThemes(homeOwner)
     }
 
     @Test fun realPhoneUiPairsSendsLinkAndDpadThenReconnectsAfterScreenOff() {

@@ -151,7 +151,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                     retry = { scope.launch { activity.restoreHome(retry = true) } },
                     signIn = { panel = HomePanel.ACCOUNT },
                     guest = { scope.launch { try { activity.signOut() } catch (e: Exception) { activity.notify(black.mouse.home.identity.HomeAccountRepository.userMessage(e)) } } })
-            } else BrowserChrome(activity) { target ->
+            } else BrowserChrome(activity, suggestionsEnabled = panel == HomePanel.NONE) { target ->
                 focus.clearFocus()
                 if (target == HomePanel.WINDOWS || target == HomePanel.ROOMS) controller.captureCurrentPreview()
                 if (target == HomePanel.SEARCH) searchReturnPanel = HomePanel.NONE
@@ -258,7 +258,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
 }
 
 /** The surface can continue behind glass; Gecko receives the real visible document bounds. */
-@Composable private fun BrowserChrome(activity: MainActivity, open: (HomePanel) -> Unit) {
+@Composable private fun BrowserChrome(activity: MainActivity, suggestionsEnabled: Boolean, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
     val focus = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -288,7 +288,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open)
                     }
                 }
-                HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open)
+                HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open,
+                    suggestionsEnabled = suggestionsEnabled)
             }
         } else {
             Box(Modifier.fillMaxSize().imePadding().testTag("home_content").onGloballyPositioned {
@@ -340,7 +341,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
                     HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
-                        glassFrame = glassFrames.address, onBoundsChanged = { addressBounds = it })
+                        glassFrame = glassFrames.address, onBoundsChanged = { addressBounds = it },
+                        suggestionsEnabled = suggestionsEnabled)
                 }
             }
         }
@@ -423,7 +425,7 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
     }
     if (!s.privateMode && s.rooms.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         s.rooms.forEachIndexed { index, room -> FilterChip(selected = room.id == s.activeRoomId, onClick = { c.selectRoom(room.id) },
-            label = { Text(if (room.id == s.activeRoomId) stateRoomName(s, room) else (index + 1).toString(), fontSize = 12.sp) },
+            label = { Text(if (room.id == s.activeRoomId) s.text("Комната ${index + 1}", "Room ${index + 1}") else (index + 1).toString(), fontSize = 12.sp) },
             modifier = Modifier.semantics { contentDescription = stateRoomName(s, room) }) }
     }
     LazyVerticalGrid(columns = GridCells.Adaptive(144.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 450.dp),

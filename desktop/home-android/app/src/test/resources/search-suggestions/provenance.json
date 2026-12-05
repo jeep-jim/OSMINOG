@@ -1,0 +1,143 @@
+{
+  "schema": "mouse-home61-suggestion-provider-observations/v1",
+  "reviewedOn": "2026-12-05",
+  "query": "mouse",
+  "method": "HTTPS GET from development host",
+  "androidExecuted": false,
+  "fixtureResponsesAreNotLiveAvailabilityProof": true,
+  "successes": [
+    {
+      "provider": "google",
+      "url": "https://www.google.com/complete/search?client=firefox&q=mouse&hl=en",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 285,
+      "sha256": "2f6e4662f595fceec1cf830400ee7c28e6450f99413ebcb0f9275fef4d38be5c",
+      "file": "google.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "duckduckgo",
+      "url": "https://ac.duckduckgo.com/ac/?q=mouse&type=list",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 128,
+      "sha256": "9c1eeef7132803372e7ff60131555a8e19ebc558c1bad60a9429394fc2fc2867",
+      "file": "duckduckgo.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "yandex",
+      "url": "https://suggest.yandex.ru/suggest-ff.cgi?part=mouse",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 200,
+      "sha256": "b90727a4ea1fecec2531274f7b3541c5023daaa726d36e41a8611118cfa3d1e2",
+      "file": "yandex.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "baidu",
+      "url": "https://www.baidu.com/su?ie=utf-8&action=opensearch&wd=mouse",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 175,
+      "sha256": "ab679735bfecc91d999a90ae4974836332793ec5ac06d9207b9581f0a51528b9",
+      "file": "baidu.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "naver",
+      "url": "https://ac.search.naver.com/nx/ac?of=os&ie=utf-8&oe=utf-8&q=mouse",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 1100,
+      "sha256": "ec5d5d87e1cf1a202434fc491753f0bc150243b7ac20be90d341d854d4c6e498",
+      "file": "naver.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "seznam",
+      "url": "https://suggest.seznam.cz/fulltext_ff?phrase=mouse",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 871,
+      "sha256": "b7586d1c59faf5b1f532e5c92494bc89e4f6f954acf6fd7ec06560ad1cbb20c6",
+      "file": "seznam.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "coccoc",
+      "url": "https://coccoc.com/composer/autocomplete?of=b&q=mouse",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 620,
+      "sha256": "40c35ab2d065773ab3f2c86ba0192f4b25f1e424e2ee62bfc26ac076555c7371",
+      "file": "coccoc.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "ecosia",
+      "url": "https://ac.ecosia.org/autocomplete?type=list&q=mouse",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 130,
+      "sha256": "9518a65039871c2e973e4e9d8e675a47503b67c49ef0cdcf0f1a1e6bcf3aa20d",
+      "file": "ecosia.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "brave",
+      "url": "https://search.brave.com/api/suggest?q=mouse",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 119,
+      "sha256": "e24c7799aa1a96381b91bf73921b9c150d1c4f0162d36739363b9d6f4135b7a4",
+      "file": "brave.json",
+      "queryBoundOpenSearch": true
+    },
+    {
+      "provider": "yahoo",
+      "url": "https://search.yahoo.com/sugg/os?output=fxjson&fr=opensearch&command=mouse",
+      "redirectsFollowed": false,
+      "status": 200,
+      "size": 161,
+      "sha256": "6be1dba963c06658481b508656e6fc0361c10a6ac9912ff1c96fa0ebc820966e",
+      "file": "yahoo.json",
+      "queryBoundOpenSearch": true
+    }
+  ],
+  "documentedButEmpty": {
+    "provider": "bing",
+    "url": "https://www.bing.com/osjson.aspx?query=mouse",
+    "observedStatus": 204,
+    "responseBytes": 0
+  },
+  "unsupported": {
+    "provider": "yahoo-jp",
+    "reason": "No current verified accessible keyless suggestion endpoint; never fall back to global Yahoo or another provider.",
+    "observed": [
+      {
+        "url": "https://asprov.search.yahoo.co.jp/AssistSearchService/V2/webassistSearch?output=fxjson&p=mouse",
+        "status": 503
+      },
+      {
+        "url": "https://api.search.yahoo.co.jp/AssistSearchService/V2/webassistSearch?output=fxjson&p=mouse",
+        "status": 503
+      },
+      {
+        "url": "https://search.yahooapis.jp/AssistSearchService/V2/webassistSearch?output=fxjson&p=mouse",
+        "status": 401
+      }
+    ],
+    "partnerAppIdsUsed": false
+  },
+  "primaryBrowserSource": "https://searchfox.org/firefox-main/source/services/settings/dumps/main/search-config-v2.json",
+  "browserSnapshot": "04739ed7 from2026-12-03; Yahoo Japan has search only, no suggestions URL",
+  "requestHeaders": {
+    "Accept": "application/json, application/x-suggestions+json",
+    "Accept-Encoding": "identity",
+    "Cache-Control": "no-store"
+  },
+  "redirectsFollowed": false
+}

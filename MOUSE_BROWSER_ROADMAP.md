@@ -1,20 +1,18 @@
 # Mouse — рабочая сводка
 
-05.12.2026 KRAT. **Поручение61 — только Android: исправить Флэш, повторить Дом из Mouse.fig и защитить системные края страницы.** [Задача и проверка](docs/desktop/2026-12-05-mouse661-android-figma-home.md). Mac/Windows/Linux/iOS/TV не менять и не выпускать.
+05.12.2026 KRAT. **Поручение61 — только Android: Флэш, Дом из Mouse.fig, безопасные края, иконки/подсказки12 поисковиков и читаемый тёмный Пульт.** [Задача и проверка](docs/desktop/2026-12-05-mouse661-android-figma-home.md). Mac/Windows/Linux/iOS/TV не менять и не выпускать.
 
 ## Android61 в работе
 
-База — опубликованный source60 `9641b69d560d044e3833b3259818e9432f78d31a`; новая ветка `mouse/android61-figma-home`, Android6.0.61/code661, isolated updater fixture662. Новые bytes ещё не опубликованы.
+База — опубликованный60; ветка `mouse/android61-figma-home`, Android6.0.61/code661, isolated updater fixture662. Новые bytes не опубликованы. Source1: build PASS/native glass FAIL; source2 исправляет Surface. YahooJP: без доступного API подсказок.
 
-Оригинальные иконки извлечены из доступного Figma: Дом с подписью сверху; Пульт/Свет снизу; имя только выбранной комнаты; стрелки влево/вправо; 12 окон, остальные через нижнюю стрелку компактными строками. Flash: устранить перекрытие формы и текст по букве. Страница: статус/cutout, последний элемент над blur/поиском; прозрачные края с настоящим progressive blur. Профили, комнаты, окна, consent/Flash и клавиатурное восстановление сохранять. Приёмка — реальные Android bounds/taps/scroll/IME, обе темы, поворот, узкая ширина и увеличенный текст; CI не равно физическому телефону.
+Оригинальные иконки извлечены из доступного Figma: Дом с подписью сверху; Пульт/Свет снизу; «Комната N» только у выбранной комнаты; стрелки влево/вправо; 12 окон, остальные через нижнюю стрелку компактными строками. Flash: устранить перекрытие формы и текст по букве. Страница: статус/cutout, последний элемент над blur/поиском; прозрачные края с настоящим progressive blur. Профили, комнаты, окна, consent/Flash и клавиатурное восстановление сохранять. Приёмка — реальные Android bounds/taps/scroll/IME, обе темы, поворот, узкая ширина и увеличенный текст; CI не равно физическому телефону.
 
 ## Опубликованный релиз60
 
 Ветка `mouse/ui60-port-retirement`, source `9641b69d560d044e3833b3259818e9432f78d31a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
 Source21: Mac47467106644/1 + audit47468637487/1 PASS; Android47469164140/1 + audit47471118945/1 PASS. Оба релиза6.0.60, сайт, подпись и сохранение профиля приняты в CI/AVD. История failures сохранена; physical acceptance не заявлена.
-
-Android60: стеклянная панель страницы, AD/favicon/адрес/крестик/счётчик; верхнее меню в Доме. Детали и опубликованные ограничения — в задаче60.
 
 Удаление включает UI/menu/IPC/runtime/capture. Flash остаётся files-only с identity/consent/grants/integrity/resume/Downloads. Обычные скриншоты сохраняются. Не возвращать отменённое ради исторических тестов. Порядок релиза соблюдён: подписанный Android → Mac и сайт → те же Android bytes. Windows/Linux/iOS/TV APK не выпускать.
 
@@ -31,7 +29,7 @@ Desktop: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-l
 [Control, страны, поиск и экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md).
 
 - Сайт без $3 опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7, run47327400290 SUCCESS. 72 перевода; сейчас 5 комнат/12 окон, 18 комнат/Сыр обозначены разработкой. Public HTML/5 загрузок проверены, визуально — RU desktop/light. [Доказательства](docs/desktop/evidence/mouse-free-site-publication.json).
-- Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android autocomplete и настоящий native preview ещё открыты. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
+- Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android autocomplete включён в61; native preview пока открыт. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
 - Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Права/отзыв устройств/recovery/audit ещё не реализованы; ID1 автоматически не активировать.
 - Новая вкладка: страна → категории → сайты/иконки/партнёрки; draft/preview/publish/rollback, GLOBAL fallback/cache. Сохранять личные закладки/скрытия и явный выбор поиска.
 - Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.

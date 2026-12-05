@@ -1,0 +1,408 @@
+{
+  "schema": "mouse-home61-search-provider-icons/v1",
+  "retrievedAtUtc": "2026-12-05T05:34:12.895567+00:00",
+  "scope": "Android search-provider identification; original provider artwork; bundled offline; no runtime icon requests",
+  "knownProviderCount": 12,
+  "artworkGenerated": false,
+  "originalColorsPreserved": true,
+  "unknownOnlyGenericSearchIcon": true,
+  "display": {
+    "contentScale": "Fit",
+    "tint": null,
+    "background": "#FFFFFF",
+    "cornerRadiusDp": 4,
+    "internalPaddingDp": 2,
+    "defaultOuterSizeDp": 24,
+    "callerMaySetSize": true,
+    "testTag": "search_icon_${providerId}"
+  },
+  "sources": [
+    {
+      "id": "google",
+      "name": "Google",
+      "sourceURL": "https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg",
+      "retrievedURL": "https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg",
+      "httpStatus": 200,
+      "contentType": "image/svg+xml",
+      "discoveryURL": "https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg",
+      "discovery": "existing versioned official Google SVG; re-fetched and exact SHA256 rechecked",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/google.svg",
+        "bytes": 742,
+        "sha256": "ed9087d76cdc6d1c53698f6068f79872e77e87c8d012c0cfdad13b05b6ccb37c"
+      },
+      "sourceFormat": "SVG",
+      "pixelSize": [
+        24,
+        24
+      ],
+      "visiblePathsEqual": true,
+      "transformation": "Existing VectorDrawable wrapper; all four visible SVG paths and fills exactly equal; invisible fill=none extent omitted.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable/home_google.xml",
+        "bytes": 1576,
+        "sha256": "cf629e784e66c555650d8d0c048d3504976abc70433f3c4a28a60d9ee4bab7c0"
+      }
+    },
+    {
+      "id": "yandex",
+      "name": "Yandex",
+      "sourceURL": "https://yastatic.net/s3/home-static/_/f0/f0597b6727cc67dceebc4e3a87caf571.png",
+      "retrievedURL": "https://yastatic.net/s3/home-static/_/f0/f0597b6727cc67dceebc4e3a87caf571.png",
+      "httpStatus": 200,
+      "contentType": "image/png",
+      "discoveryURL": "https://ya.ru/",
+      "discovery": "public page rel=icon sizes=192x192",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/yandex.png",
+        "bytes": 2205,
+        "sha256": "d17b570ee9dd4ba532cf3f06910af53624d324f8257fd6b594396c900f92bb15"
+      },
+      "sourceFormat": "PNG",
+      "pixelSize": [
+        192,
+        192
+      ],
+      "rgbaSHA256": "9adc02d1cc9346541175464896866940b024fa71c69000ca090a7d14f20b70e8",
+      "decodedPixelsUnchanged": true,
+      "transformation": "None; original PNG bytes copied verbatim.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_yandex.png",
+        "bytes": 2205,
+        "sha256": "d17b570ee9dd4ba532cf3f06910af53624d324f8257fd6b594396c900f92bb15"
+      }
+    },
+    {
+      "id": "duckduckgo",
+      "name": "DuckDuckGo",
+      "sourceURL": "https://duckduckgo.com/static-assets/favicons/DDG-iOS-icon_152x152.png",
+      "retrievedURL": "https://duckduckgo.com/static-assets/favicons/DDG-iOS-icon_152x152.png",
+      "httpStatus": 200,
+      "contentType": "image/png",
+      "discoveryURL": "https://duckduckgo.com/",
+      "discovery": "homepage rel=apple-touch-icon sizes=152x152",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/duckduckgo.png",
+        "bytes": 3576,
+        "sha256": "f6e52a35e8854ebf14c9b8442302f6f7d5d0063f0215b7210edf4676d7fd7369"
+      },
+      "sourceFormat": "PNG",
+      "pixelSize": [
+        152,
+        152
+      ],
+      "rgbaSHA256": "9e74327806b81027b2116535f28ccbb93c5c85e7fe8ed7fec2caf6e12a28e544",
+      "decodedPixelsUnchanged": true,
+      "transformation": "None; original PNG bytes copied verbatim.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_duckduckgo.png",
+        "bytes": 3576,
+        "sha256": "f6e52a35e8854ebf14c9b8442302f6f7d5d0063f0215b7210edf4676d7fd7369"
+      }
+    },
+    {
+      "id": "bing",
+      "name": "Microsoft Bing",
+      "sourceURL": "https://www.bing.com/sa/simg/favicon-2x.ico",
+      "retrievedURL": "https://www.bing.com/sa/simg/favicon-2x.ico",
+      "httpStatus": 200,
+      "contentType": "image/x-icon",
+      "discoveryURL": "https://www.bing.com/sa/simg/favicon-2x.ico",
+      "discovery": "official Bing favicon endpoint; blue gradient b artwork",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/bing.ico",
+        "bytes": 4286,
+        "sha256": "5b2c34b3c4e8dd898b664dba6c3786e2ff9869eff55d673aa48361f11325ed07"
+      },
+      "sourceFormat": "ICO",
+      "availableIconSizes": [
+        [
+          32,
+          32
+        ]
+      ],
+      "selectedIconSize": [
+        32,
+        32
+      ],
+      "pixelSize": [
+        32,
+        32
+      ],
+      "rgbaSHA256": "d77841533abb7caa08e610b9c16d23fb09ea6959cb8f8c5df969f1b449e3918d",
+      "decodedPixelsUnchanged": true,
+      "transformation": "Largest embedded ICO frame decoded losslessly as RGBA PNG at the original dimensions; no resampling, recoloring, cropping or redrawing.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_bing.png",
+        "bytes": 997,
+        "sha256": "1654162ad911b9ade89c11d77b29d6cc02cfe5ffbe6a22149edabb5cbbe072c0"
+      }
+    },
+    {
+      "id": "baidu",
+      "name": "Baidu",
+      "sourceURL": "https://www.baidu.com/favicon.ico",
+      "retrievedURL": "https://www.baidu.com/favicon.ico",
+      "httpStatus": 200,
+      "contentType": "image/x-icon",
+      "discoveryURL": "https://www.baidu.com/",
+      "discovery": "homepage rel=shortcut icon",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/baidu.ico",
+        "bytes": 16958,
+        "sha256": "c70088079fe9441a726c66ce0e73ae38315ec80051d3dd542c41b82fa0a1993a"
+      },
+      "sourceFormat": "ICO",
+      "availableIconSizes": [
+        [
+          64,
+          64
+        ]
+      ],
+      "selectedIconSize": [
+        64,
+        64
+      ],
+      "pixelSize": [
+        64,
+        64
+      ],
+      "rgbaSHA256": "fa4e88d7153b484c4056008582e1cf6bae057e4ade05418778e6fb40b987f251",
+      "decodedPixelsUnchanged": true,
+      "transformation": "Largest embedded ICO frame decoded losslessly as RGBA PNG at the original dimensions; no resampling, recoloring, cropping or redrawing.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_baidu.png",
+        "bytes": 2678,
+        "sha256": "03ac5a691ad84731658aa412864e9e924622278b342ad48096680645a482abe9"
+      }
+    },
+    {
+      "id": "naver",
+      "name": "Naver",
+      "sourceURL": "https://s.pstatic.net/static/www/nFavicon96.png",
+      "retrievedURL": "https://s.pstatic.net/static/www/nFavicon96.png",
+      "httpStatus": 200,
+      "contentType": "image/png",
+      "discoveryURL": "https://www.naver.com/",
+      "discovery": "homepage rel=apple-touch-icon-precomposed",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/naver.png",
+        "bytes": 3428,
+        "sha256": "4ce9f6bffb9673ce818a6d9a0a1c8db61625f1220e6d7b5762a5c4166e1f42e2"
+      },
+      "sourceFormat": "PNG",
+      "pixelSize": [
+        96,
+        96
+      ],
+      "rgbaSHA256": "1bda5b8add62faac5afc9d1f8fc157a30e726e1cd41584854b944231e38c048c",
+      "decodedPixelsUnchanged": true,
+      "transformation": "None; original PNG bytes copied verbatim.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_naver.png",
+        "bytes": 3428,
+        "sha256": "4ce9f6bffb9673ce818a6d9a0a1c8db61625f1220e6d7b5762a5c4166e1f42e2"
+      }
+    },
+    {
+      "id": "seznam",
+      "name": "Seznam",
+      "sourceURL": "https://d32-a.sdn.cz/d_32/c_static_qH_A/nPx0D3Tir8BjpuetojId6lA6/a751/media/img/seznam-icons/favicon-192x192.png",
+      "retrievedURL": "https://d32-a.sdn.cz/d_32/c_static_qH_A/nPx0D3Tir8BjpuetojId6lA6/a751/media/img/seznam-icons/favicon-192x192.png",
+      "httpStatus": 200,
+      "contentType": "image/png",
+      "discoveryURL": "https://www.seznam.cz/",
+      "discovery": "homepage rel=icon sizes=192x192",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/seznam.png",
+        "bytes": 8696,
+        "sha256": "35989d0f0a84914810cb86be754e9780931ffbbe8e0f84e8b419a4663a52b23f"
+      },
+      "sourceFormat": "PNG",
+      "pixelSize": [
+        192,
+        192
+      ],
+      "rgbaSHA256": "cb40d771c424ff9b036b88852b4a8ccd9e1133892212a619fee9523f13d4dde2",
+      "decodedPixelsUnchanged": true,
+      "transformation": "None; original PNG bytes copied verbatim.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_seznam.png",
+        "bytes": 8696,
+        "sha256": "35989d0f0a84914810cb86be754e9780931ffbbe8e0f84e8b419a4663a52b23f"
+      }
+    },
+    {
+      "id": "coccoc",
+      "name": "Cốc Cốc",
+      "sourceURL": "https://coccoc.com/search-static/icon.ico",
+      "retrievedURL": "https://coccoc.com/search-static/icon.ico",
+      "httpStatus": 200,
+      "contentType": "image/x-icon",
+      "discoveryURL": "https://coccoc.com/search",
+      "discovery": "search page rel=icon; PNG bytes served at an .ico URL",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/coccoc.ico",
+        "bytes": 20402,
+        "sha256": "c1f73d147d74e87245fa5010d8f77c0f604f6f0df9c05f123bcd853063d4b086"
+      },
+      "sourceFormat": "PNG",
+      "pixelSize": [
+        200,
+        200
+      ],
+      "rgbaSHA256": "62cc354c6d37b5154b6f07abbb1d223f5721271816cc6ecffcc1ca99b882d64f",
+      "decodedPixelsUnchanged": true,
+      "transformation": "None; original PNG bytes copied verbatim under the Android .png extension.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_coccoc.png",
+        "bytes": 20402,
+        "sha256": "c1f73d147d74e87245fa5010d8f77c0f604f6f0df9c05f123bcd853063d4b086"
+      }
+    },
+    {
+      "id": "ecosia",
+      "name": "Ecosia",
+      "sourceURL": "https://www.ecosia.org/static/icons/apple-touch-icon.png",
+      "retrievedURL": "https://www.ecosia.org/static/icons/apple-touch-icon.png",
+      "httpStatus": 200,
+      "contentType": "image/png",
+      "discoveryURL": "https://www.ecosia.org/",
+      "discovery": "homepage rel=apple-touch-icon",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/ecosia.png",
+        "bytes": 772,
+        "sha256": "70aab44892423fe459a926fce2e48c9692dd43060157d3d2cccc7d03fbbf1eab"
+      },
+      "sourceFormat": "PNG",
+      "pixelSize": [
+        180,
+        180
+      ],
+      "rgbaSHA256": "fa77d0d79500dc973df7854348c0f6404e45519a89579f17b3030ac88e6e7764",
+      "decodedPixelsUnchanged": true,
+      "transformation": "None; original PNG bytes copied verbatim.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_ecosia.png",
+        "bytes": 772,
+        "sha256": "70aab44892423fe459a926fce2e48c9692dd43060157d3d2cccc7d03fbbf1eab"
+      }
+    },
+    {
+      "id": "brave",
+      "name": "Brave Search",
+      "sourceURL": "https://cdn.search.brave.com/serp/v3/_app/immutable/assets/favicon-96x96.whEolsYu.png",
+      "retrievedURL": "https://cdn.search.brave.com/serp/v3/_app/immutable/assets/favicon-96x96.whEolsYu.png",
+      "httpStatus": 200,
+      "contentType": "image/png",
+      "discoveryURL": "https://search.brave.com/",
+      "discovery": "homepage rel=icon sizes=96x96",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/brave.png",
+        "bytes": 3312,
+        "sha256": "639fd1f8f253f1758c6bdd53e4216d27f39b6427c4ddad12c07bbbd12bb0a2c9"
+      },
+      "sourceFormat": "PNG",
+      "pixelSize": [
+        96,
+        96
+      ],
+      "rgbaSHA256": "ffbd604abb38ff7c02126bcb24ec7cadc2aad6ca8cd73b94295d343edbff454a",
+      "decodedPixelsUnchanged": true,
+      "transformation": "None; original PNG bytes copied verbatim.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_brave.png",
+        "bytes": 3312,
+        "sha256": "639fd1f8f253f1758c6bdd53e4216d27f39b6427c4ddad12c07bbbd12bb0a2c9"
+      }
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo",
+      "sourceURL": "https://www.yahoo.com/favicon.ico",
+      "retrievedURL": "https://www.yahoo.com/favicon.ico",
+      "httpStatus": 200,
+      "contentType": "image/vnd.microsoft.icon",
+      "discoveryURL": "https://www.yahoo.com/favicon.ico",
+      "discovery": "official Yahoo favicon endpoint; PNG bytes served at an .ico URL",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/yahoo.ico",
+        "bytes": 664,
+        "sha256": "c67819dc0ced5eab8731dfd011ddb5490c9c8797e3b0047aab3ad557cc60f244"
+      },
+      "sourceFormat": "PNG",
+      "pixelSize": [
+        48,
+        48
+      ],
+      "rgbaSHA256": "b7345097dda44730b9579d86bc5bfa20ff03f0d2375b6ea260612e17040b9a5a",
+      "decodedPixelsUnchanged": true,
+      "transformation": "None; original PNG bytes copied verbatim under the Android .png extension.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_yahoo.png",
+        "bytes": 664,
+        "sha256": "c67819dc0ced5eab8731dfd011ddb5490c9c8797e3b0047aab3ad557cc60f244"
+      }
+    },
+    {
+      "id": "yahoo-jp",
+      "name": "Yahoo! JAPAN",
+      "sourceURL": "https://s.yimg.jp/c/icon/s/bsc/2.0/favicon.ico",
+      "retrievedURL": "https://s.yimg.jp/c/icon/s/bsc/2.0/favicon.ico",
+      "httpStatus": 200,
+      "contentType": "image/x-icon",
+      "discoveryURL": "https://www.yahoo.co.jp/",
+      "discovery": "official Yahoo Japan favicon CDN asset",
+      "original": {
+        "path": "desktop/home-android/artwork/search-provider-icons/yahoo-jp.ico",
+        "bytes": 34686,
+        "sha256": "b3c8a7aa2bc429aa15a764574d7c7d54f2672628dff75ca830a5db4cbc878b3d"
+      },
+      "sourceFormat": "ICO",
+      "availableIconSizes": [
+        [
+          16,
+          16
+        ],
+        [
+          24,
+          24
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          48,
+          48
+        ],
+        [
+          64,
+          64
+        ]
+      ],
+      "selectedIconSize": [
+        64,
+        64
+      ],
+      "pixelSize": [
+        64,
+        64
+      ],
+      "rgbaSHA256": "9b70bb4db0811ce6ec23adf3a5bec8d0de60b55dfeb26251f7b2001b17b6c2e8",
+      "decodedPixelsUnchanged": true,
+      "transformation": "Largest embedded ICO frame decoded losslessly as RGBA PNG at the original dimensions; no resampling, recoloring, cropping or redrawing.",
+      "androidResource": {
+        "path": "desktop/home-android/app/src/main/res/drawable-nodpi/search_provider_yahoo_jp.png",
+        "bytes": 1212,
+        "sha256": "44c5fdd4456b27195af27cc021e288dbbb21bc7098aa31e231b8a00bced6020b"
+      }
+    }
+  ],
+  "limitations": [
+    "This is original asset provenance and static rendering integration. Native light/dark UI rendering still requires source61 CI.",
+    "The Yandex public entry returned a challenge page that itself declared the selected public Yandex favicon. No challenge was solved and no authenticated content was accessed.",
+    "Yahoo Japan HTML and search favicon endpoint returned403 in the executor; the separate public official s.yimg.jp favicon asset downloaded with HTTP200. No region or identity bypass was used.",
+    "Bing is the original32x32 blue-gradient b favicon served by its official favicon-2x endpoint. The current homepage magnifying-glass favicon is not used as the provider mark."
+  ]
+}

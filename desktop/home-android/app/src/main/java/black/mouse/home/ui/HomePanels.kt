@@ -157,8 +157,10 @@ import org.mozilla.geckoview.GeckoSession
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("search_provider_$key")
                 .clickable { s.searchEngine = key; s.changed(); done() }.padding(horizontal = 12.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (s.searchEngine == key) Icons.Outlined.CheckCircle else Icons.Outlined.Search, null, Modifier.size(22.dp))
+                SearchEngineIcon(key, null, Modifier.size(24.dp))
                 Spacer(Modifier.width(12.dp)); Text(label, Modifier.weight(1f), fontSize = 15.sp)
+                if (s.searchEngine == key) Icon(Icons.Outlined.CheckCircle,
+                    s.text("Выбрано", "Selected"), Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
             }
         }
     }

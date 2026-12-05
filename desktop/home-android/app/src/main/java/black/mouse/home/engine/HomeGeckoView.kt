@@ -34,10 +34,10 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         applyBrowserInsets()
     }
 
-    private fun applyBrowserInsets() {
-        if (width <= 0 || height <= 0) return
-        val next = requestedBrowserInsets.fit(width, height)
-        if (next == browserInsets) return
+    private fun applyBrowserInsets(hostWidth: Int = width, hostHeight: Int = height): Boolean {
+        if (hostWidth <= 0 || hostHeight <= 0) return false
+        val next = requestedBrowserInsets.fit(hostWidth, hostHeight)
+        if (next == browserInsets) return false
         browserInsets = next
         setPadding(next.left, next.top, next.right, 0)
         // Gecko161: zero clipping is a fully shown toolbar; negative values
@@ -45,6 +45,23 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         setDynamicToolbarMaxHeight(next.bottom)
         setVerticalClipping(0)
         lastWidth = -1 // Re-report the child surface's changed screen origin.
+        return true
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // Insets can arrive before this host has its first size. FrameLayout
+        // must see them before measuring Gecko's MATCH_PARENT SurfaceView;
+        // applying them only in onSizeChanged moves an already full-height
+        // child below the status area without shortening its actual buffer.
+        if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED &&
+            MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+            applyBrowserInsets(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        // AT_MOST/UNSPECIFIED parents may resolve to a smaller actual host.
+        // One bounded remeasure keeps the child and fitted insets consistent.
+        if (applyBrowserInsets(measuredWidth, measuredHeight))
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     /** Gecko's PanZoomController explicitly requires surface-local coordinates.

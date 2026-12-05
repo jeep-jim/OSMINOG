@@ -1,0 +1,2652 @@
+{
+  "exampleOnly": true,
+  "executed": false,
+  "notAcceptanceEvidence": true,
+  "description": "Synthetic schema illustration for strict-reader development. Every rectangle, request observation and success flag in proofShape is illustrative, not a measured native result.",
+  "writerSHA256": "5020449fcdbd5bcba1726155b28c3c560999c61859aa05ac2da6233acd0a1a57",
+  "proofShape": {
+    "schema": "mouse-home61-search/v1",
+    "fixture": true,
+    "actualNativeUi": true,
+    "deterministicTransport": true,
+    "liveProviderAvailabilityVerified": false,
+    "physicalPhoneVerified": false,
+    "providers": [
+      "google",
+      "yandex",
+      "duckduckgo",
+      "bing",
+      "baidu",
+      "naver",
+      "seznam",
+      "coccoc",
+      "ecosia",
+      "brave",
+      "yahoo",
+      "yahoo-jp"
+    ],
+    "adapters": [
+      "google",
+      "yandex",
+      "duckduckgo",
+      "bing",
+      "baidu",
+      "naver",
+      "seznam",
+      "coccoc",
+      "ecosia",
+      "brave",
+      "yahoo"
+    ],
+    "cases": [
+      {
+        "engine": "google",
+        "query": "mouse61 fixture google",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_google",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Google",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": false,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_google",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture google",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 1,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "google",
+          "query": "mouse61 fixture google",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture google google alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_google",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture google google beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_google",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture google google a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_google",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "yandex",
+        "query": "mouse61 fixture yandex",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_yandex",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Yandex",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_yandex",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture yandex",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 2,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "yandex",
+          "query": "mouse61 fixture yandex",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture yandex yandex alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_yandex",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture yandex yandex beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_yandex",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture yandex yandex a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_yandex",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "duckduckgo",
+        "query": "mouse61 fixture duckduckgo",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_duckduckgo",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "DuckDuckGo",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_duckduckgo",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture duckduckgo",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 3,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "duckduckgo",
+          "query": "mouse61 fixture duckduckgo",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture duckduckgo duckduckgo alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_duckduckgo",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture duckduckgo duckduckgo beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_duckduckgo",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture duckduckgo duckduckgo a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_duckduckgo",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "bing",
+        "query": "mouse61 fixture bing",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_bing",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Bing",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_bing",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture bing",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 4,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "bing",
+          "query": "mouse61 fixture bing",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture bing bing alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_bing",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture bing bing beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_bing",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture bing bing a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_bing",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "baidu",
+        "query": "mouse61 fixture baidu",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_baidu",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Baidu",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_baidu",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture baidu",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 5,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "baidu",
+          "query": "mouse61 fixture baidu",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture baidu baidu alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_baidu",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture baidu baidu beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_baidu",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture baidu baidu a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_baidu",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "naver",
+        "query": "mouse61 fixture naver",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_naver",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Naver",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_naver",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture naver",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 6,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "naver",
+          "query": "mouse61 fixture naver",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture naver naver alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_naver",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture naver naver beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_naver",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture naver naver a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_naver",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "seznam",
+        "query": "mouse61 fixture seznam",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_seznam",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Seznam",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_seznam",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture seznam",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 7,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "seznam",
+          "query": "mouse61 fixture seznam",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture seznam seznam alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_seznam",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture seznam seznam beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_seznam",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture seznam seznam a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_seznam",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "coccoc",
+        "query": "mouse61 fixture coccoc",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_coccoc",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Cốc Cốc",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_coccoc",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture coccoc",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 8,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "coccoc",
+          "query": "mouse61 fixture coccoc",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture coccoc coccoc alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_coccoc",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture coccoc coccoc beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_coccoc",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture coccoc coccoc a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_coccoc",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "ecosia",
+        "query": "mouse61 fixture ecosia",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_ecosia",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Ecosia",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_ecosia",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture ecosia",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 9,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "ecosia",
+          "query": "mouse61 fixture ecosia",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture ecosia ecosia alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_ecosia",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture ecosia ecosia beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_ecosia",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture ecosia ecosia a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_ecosia",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "brave",
+        "query": "mouse61 fixture brave",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_brave",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Brave Search",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_brave",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture brave",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 10,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "brave",
+          "query": "mouse61 fixture brave",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture brave brave alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_brave",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture brave brave beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_brave",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture brave brave a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_brave",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "yahoo",
+        "query": "mouse61 fixture yahoo",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_yahoo",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Yahoo",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_yahoo",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture yahoo",
+          "focused": true
+        },
+        "adapterSupported": true,
+        "requestId": 11,
+        "suggestions": {
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "imeVisible": true,
+          "imeTop": 1500,
+          "density": 2.5,
+          "fontScale": 1.0,
+          "theme": "light",
+          "engine": "yahoo",
+          "query": "mouse61 fixture yahoo",
+          "panelBounds": [
+            30,
+            940,
+            1050,
+            1340
+          ],
+          "addressBounds": [
+            0,
+            1340,
+            1080,
+            1500
+          ],
+          "editorBounds": [
+            250,
+            1360,
+            850,
+            1480
+          ],
+          "rows": [
+            {
+              "index": 0,
+              "text": "mouse61 fixture yahoo yahoo alpha",
+              "bounds": [
+                30,
+                950,
+                1050,
+                1060
+              ],
+              "logoTag": "search_icon_yahoo",
+              "logoBounds": [
+                65,
+                975,
+                110,
+                1020
+              ],
+              "textBounds": [
+                140,
+                970,
+                950,
+                1040
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 1,
+              "text": "mouse61 fixture yahoo yahoo beta",
+              "bounds": [
+                30,
+                1060,
+                1050,
+                1170
+              ],
+              "logoTag": "search_icon_yahoo",
+              "logoBounds": [
+                65,
+                1085,
+                110,
+                1130
+              ],
+              "textBounds": [
+                140,
+                1080,
+                950,
+                1150
+              ],
+              "lineCount": 1
+            },
+            {
+              "index": 2,
+              "text": "mouse61 fixture yahoo yahoo a longer suggestion that must stay inside the visible search panel",
+              "bounds": [
+                30,
+                1170,
+                1050,
+                1330
+              ],
+              "logoTag": "search_icon_yahoo",
+              "logoBounds": [
+                65,
+                1195,
+                110,
+                1240
+              ],
+              "textBounds": [
+                140,
+                1190,
+                950,
+                1310
+              ],
+              "lineCount": 2
+            }
+          ],
+          "aboveAddress": true,
+          "aboveIme": true,
+          "noOverflow": true
+        },
+        "noFallback": true,
+        "passed": true
+      },
+      {
+        "engine": "yahoo-jp",
+        "query": "mouse61 fixture yahoo-jp",
+        "picker": {
+          "rowBounds": [
+            40,
+            350,
+            1040,
+            470
+          ],
+          "logoBounds": [
+            70,
+            380,
+            120,
+            430
+          ],
+          "logoTag": "search_icon_yahoo-jp",
+          "viewportBounds": [
+            40,
+            300,
+            1040,
+            1300
+          ],
+          "label": "Yahoo! JAPAN",
+          "queryBefore": "",
+          "queryAfter": "",
+          "focusedBefore": true,
+          "nativeClick": true
+        },
+        "selectedLogo": {
+          "tag": "search_icon_yahoo-jp",
+          "bounds": [
+            150,
+            1390,
+            200,
+            1440
+          ],
+          "providerBounds": [
+            120,
+            1360,
+            240,
+            1480
+          ]
+        },
+        "editor": {
+          "text": "mouse61 fixture yahoo-jp",
+          "focused": true
+        },
+        "adapterSupported": false,
+        "requestId": null,
+        "suggestions": null,
+        "unsupported": {
+          "kind": "no-adapter",
+          "requestCountBefore": 11,
+          "requestCountAfter": 11,
+          "observedMillis": 800,
+          "inputMatchesFixture": true,
+          "focused": true,
+          "privateMode": false,
+          "secure": false,
+          "suggestionsAbsent": true,
+          "passed": true
+        },
+        "noFallback": true,
+        "passed": true
+      }
+    ],
+    "themes": [
+      {
+        "rootBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "imeVisible": true,
+        "imeTop": 1500,
+        "density": 2.5,
+        "fontScale": 1.0,
+        "theme": "light",
+        "engine": "google",
+        "query": "mouse61 fixture google",
+        "panelBounds": [
+          30,
+          940,
+          1050,
+          1340
+        ],
+        "addressBounds": [
+          0,
+          1340,
+          1080,
+          1500
+        ],
+        "editorBounds": [
+          250,
+          1360,
+          850,
+          1480
+        ],
+        "rows": [
+          {
+            "index": 0,
+            "text": "mouse61 fixture google google alpha",
+            "bounds": [
+              30,
+              950,
+              1050,
+              1060
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              975,
+              110,
+              1020
+            ],
+            "textBounds": [
+              140,
+              970,
+              950,
+              1040
+            ],
+            "lineCount": 1
+          },
+          {
+            "index": 1,
+            "text": "mouse61 fixture google google beta",
+            "bounds": [
+              30,
+              1060,
+              1050,
+              1170
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              1085,
+              110,
+              1130
+            ],
+            "textBounds": [
+              140,
+              1080,
+              950,
+              1150
+            ],
+            "lineCount": 1
+          },
+          {
+            "index": 2,
+            "text": "mouse61 fixture google google a longer suggestion that must stay inside the visible search panel",
+            "bounds": [
+              30,
+              1170,
+              1050,
+              1330
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              1195,
+              110,
+              1240
+            ],
+            "textBounds": [
+              140,
+              1190,
+              950,
+              1310
+            ],
+            "lineCount": 2
+          }
+        ],
+        "aboveAddress": true,
+        "aboveIme": true,
+        "noOverflow": true,
+        "screenshot": "home61-search-light.png"
+      },
+      {
+        "rootBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "imeVisible": true,
+        "imeTop": 1500,
+        "density": 2.5,
+        "fontScale": 1.0,
+        "theme": "dark",
+        "engine": "google",
+        "query": "mouse61 dark layout",
+        "panelBounds": [
+          30,
+          940,
+          1050,
+          1340
+        ],
+        "addressBounds": [
+          0,
+          1340,
+          1080,
+          1500
+        ],
+        "editorBounds": [
+          250,
+          1360,
+          850,
+          1480
+        ],
+        "rows": [
+          {
+            "index": 0,
+            "text": "mouse61 dark layout google alpha",
+            "bounds": [
+              30,
+              950,
+              1050,
+              1060
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              975,
+              110,
+              1020
+            ],
+            "textBounds": [
+              140,
+              970,
+              950,
+              1040
+            ],
+            "lineCount": 1
+          },
+          {
+            "index": 1,
+            "text": "mouse61 dark layout google beta",
+            "bounds": [
+              30,
+              1060,
+              1050,
+              1170
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              1085,
+              110,
+              1130
+            ],
+            "textBounds": [
+              140,
+              1080,
+              950,
+              1150
+            ],
+            "lineCount": 1
+          },
+          {
+            "index": 2,
+            "text": "mouse61 dark layout google a longer suggestion that must stay inside the visible search panel",
+            "bounds": [
+              30,
+              1170,
+              1050,
+              1330
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              1195,
+              110,
+              1240
+            ],
+            "textBounds": [
+              140,
+              1190,
+              950,
+              1310
+            ],
+            "lineCount": 2
+          }
+        ],
+        "aboveAddress": true,
+        "aboveIme": true,
+        "noOverflow": true,
+        "screenshot": "home61-search-dark.png"
+      }
+    ],
+    "dispatch": [
+      {
+        "engine": "yahoo-jp",
+        "query": "mouse61 fixture yahoo-jp",
+        "method": "manual",
+        "selectedText": "mouse61 fixture yahoo-jp",
+        "expectedUrl": "https://search.yahoo.co.jp/search?p=mouse61+fixture+yahoo-jp&ei=UTF-8",
+        "actualUrl": "https://search.yahoo.co.jp/search?p=mouse61+fixture+yahoo-jp&ei=UTF-8",
+        "nativeClick": true,
+        "passed": true
+      },
+      {
+        "engine": "google",
+        "query": "mouse61 dark layout",
+        "method": "suggestion",
+        "selectedText": "mouse61 dark layout google alpha",
+        "expectedUrl": "https://www.google.com/search?q=mouse61+dark+layout+google+alpha",
+        "actualUrl": "https://www.google.com/search?q=mouse61+dark+layout+google+alpha",
+        "nativeClick": true,
+        "passed": true
+      }
+    ],
+    "queryRace": {
+      "oldRequestId": 13,
+      "newRequestId": 14,
+      "oldQuery": "mouse61 old query",
+      "newQuery": "mouse61 new query",
+      "engine": "google",
+      "visible": {
+        "rootBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "imeVisible": true,
+        "imeTop": 1500,
+        "density": 2.5,
+        "fontScale": 1.0,
+        "theme": "dark",
+        "engine": "google",
+        "query": "mouse61 new query",
+        "panelBounds": [
+          30,
+          940,
+          1050,
+          1340
+        ],
+        "addressBounds": [
+          0,
+          1340,
+          1080,
+          1500
+        ],
+        "editorBounds": [
+          250,
+          1360,
+          850,
+          1480
+        ],
+        "rows": [
+          {
+            "index": 0,
+            "text": "mouse61 new query google alpha",
+            "bounds": [
+              30,
+              950,
+              1050,
+              1060
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              975,
+              110,
+              1020
+            ],
+            "textBounds": [
+              140,
+              970,
+              950,
+              1040
+            ],
+            "lineCount": 1
+          },
+          {
+            "index": 1,
+            "text": "mouse61 new query google beta",
+            "bounds": [
+              30,
+              1060,
+              1050,
+              1170
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              1085,
+              110,
+              1130
+            ],
+            "textBounds": [
+              140,
+              1080,
+              950,
+              1150
+            ],
+            "lineCount": 1
+          },
+          {
+            "index": 2,
+            "text": "mouse61 new query google a longer suggestion that must stay inside the visible search panel",
+            "bounds": [
+              30,
+              1170,
+              1050,
+              1330
+            ],
+            "logoTag": "search_icon_google",
+            "logoBounds": [
+              65,
+              1195,
+              110,
+              1240
+            ],
+            "textBounds": [
+              140,
+              1190,
+              950,
+              1310
+            ],
+            "lineCount": 2
+          }
+        ],
+        "aboveAddress": true,
+        "aboveIme": true,
+        "noOverflow": true
+      },
+      "passed": true
+    },
+    "providerRace": {
+      "oldRequestId": 15,
+      "newRequestId": 16,
+      "oldEngine": "google",
+      "newEngine": "bing",
+      "query": "mouse61 provider switch",
+      "picker": {
+        "rowBounds": [
+          40,
+          350,
+          1040,
+          470
+        ],
+        "logoBounds": [
+          70,
+          380,
+          120,
+          430
+        ],
+        "logoTag": "search_icon_bing",
+        "viewportBounds": [
+          40,
+          300,
+          1040,
+          1300
+        ],
+        "label": "Bing",
+        "queryBefore": "mouse61 provider switch",
+        "queryAfter": "mouse61 provider switch",
+        "focusedBefore": true,
+        "nativeClick": true
+      },
+      "visible": {
+        "rootBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "imeVisible": true,
+        "imeTop": 1500,
+        "density": 2.5,
+        "fontScale": 1.0,
+        "theme": "dark",
+        "engine": "bing",
+        "query": "mouse61 provider switch",
+        "panelBounds": [
+          30,
+          940,
+          1050,
+          1340
+        ],
+        "addressBounds": [
+          0,
+          1340,
+          1080,
+          1500
+        ],
+        "editorBounds": [
+          250,
+          1360,
+          850,
+          1480
+        ],
+        "rows": [
+          {
+            "index": 0,
+            "text": "mouse61 provider switch bing alpha",
+            "bounds": [
+              30,
+              950,
+              1050,
+              1060
+            ],
+            "logoTag": "search_icon_bing",
+            "logoBounds": [
+              65,
+              975,
+              110,
+              1020
+            ],
+            "textBounds": [
+              140,
+              970,
+              950,
+              1040
+            ],
+            "lineCount": 1
+          },
+          {
+            "index": 1,
+            "text": "mouse61 provider switch bing beta",
+            "bounds": [
+              30,
+              1060,
+              1050,
+              1170
+            ],
+            "logoTag": "search_icon_bing",
+            "logoBounds": [
+              65,
+              1085,
+              110,
+              1130
+            ],
+            "textBounds": [
+              140,
+              1080,
+              950,
+              1150
+            ],
+            "lineCount": 1
+          },
+          {
+            "index": 2,
+            "text": "mouse61 provider switch bing a longer suggestion that must stay inside the visible search panel",
+            "bounds": [
+              30,
+              1170,
+              1050,
+              1330
+            ],
+            "logoTag": "search_icon_bing",
+            "logoBounds": [
+              65,
+              1195,
+              110,
+              1240
+            ],
+            "textBounds": [
+              140,
+              1190,
+              950,
+              1310
+            ],
+            "lineCount": 2
+          }
+        ],
+        "aboveAddress": true,
+        "aboveIme": true,
+        "noOverflow": true
+      },
+      "queryPreserved": true,
+      "passed": true
+    },
+    "suppression": {
+      "empty": {
+        "kind": "empty",
+        "requestCountBefore": 16,
+        "requestCountAfter": 16,
+        "observedMillis": 800,
+        "inputMatchesFixture": true,
+        "focused": true,
+        "privateMode": false,
+        "secure": false,
+        "suggestionsAbsent": true,
+        "passed": true
+      },
+      "blur": {
+        "kind": "blur",
+        "requestCountBefore": 17,
+        "requestCountAfter": 17,
+        "observedMillis": 800,
+        "inputMatchesFixture": true,
+        "focused": false,
+        "privateMode": false,
+        "secure": false,
+        "suggestionsAbsent": true,
+        "passed": true,
+        "oldRequestId": 17
+      },
+      "private": {
+        "kind": "private",
+        "requestCountBefore": 17,
+        "requestCountAfter": 17,
+        "observedMillis": 800,
+        "inputMatchesFixture": true,
+        "focused": true,
+        "privateMode": true,
+        "secure": true,
+        "suggestionsAbsent": true,
+        "passed": true
+      }
+    },
+    "restoration": {
+      "profileRestored": true,
+      "persistedProfileRestored": true,
+      "themeRestored": true,
+      "languageRestored": true,
+      "engineRestored": true,
+      "syncEngineRestored": true,
+      "ordinaryWindowsPreserved": true,
+      "ordinaryWindowCountBefore": 2,
+      "ordinaryWindowCountAfter": 2
+    },
+    "requests": [
+      {
+        "id": 1,
+        "engine": "google",
+        "query": "mouse61 fixture google",
+        "url": "https://www.google.com/complete/search?client=firefox&hl=en&q=mouse61+fixture+google",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 2,
+        "engine": "yandex",
+        "query": "mouse61 fixture yandex",
+        "url": "https://suggest.yandex.ru/suggest-ff.cgi?part=mouse61+fixture+yandex",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 3,
+        "engine": "duckduckgo",
+        "query": "mouse61 fixture duckduckgo",
+        "url": "https://ac.duckduckgo.com/ac/?type=list&q=mouse61+fixture+duckduckgo",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 4,
+        "engine": "bing",
+        "query": "mouse61 fixture bing",
+        "url": "https://www.bing.com/osjson.aspx?query=mouse61+fixture+bing",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 5,
+        "engine": "baidu",
+        "query": "mouse61 fixture baidu",
+        "url": "https://www.baidu.com/su?ie=utf-8&action=opensearch&wd=mouse61+fixture+baidu",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 6,
+        "engine": "naver",
+        "query": "mouse61 fixture naver",
+        "url": "https://ac.search.naver.com/nx/ac?of=os&ie=utf-8&oe=utf-8&q=mouse61+fixture+naver",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 7,
+        "engine": "seznam",
+        "query": "mouse61 fixture seznam",
+        "url": "https://suggest.seznam.cz/fulltext_ff?phrase=mouse61+fixture+seznam",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 8,
+        "engine": "coccoc",
+        "query": "mouse61 fixture coccoc",
+        "url": "https://coccoc.com/composer/autocomplete?of=b&q=mouse61+fixture+coccoc",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 9,
+        "engine": "ecosia",
+        "query": "mouse61 fixture ecosia",
+        "url": "https://ac.ecosia.org/autocomplete?type=list&q=mouse61+fixture+ecosia",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 10,
+        "engine": "brave",
+        "query": "mouse61 fixture brave",
+        "url": "https://search.brave.com/api/suggest?q=mouse61+fixture+brave",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 11,
+        "engine": "yahoo",
+        "query": "mouse61 fixture yahoo",
+        "url": "https://search.yahoo.com/sugg/os?output=fxjson&fr=opensearch&command=mouse61+fixture+yahoo",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 12,
+        "engine": "google",
+        "query": "mouse61 dark layout",
+        "url": "https://www.google.com/complete/search?client=firefox&hl=en&q=mouse61+dark+layout",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 13,
+        "engine": "google",
+        "query": "mouse61 old query",
+        "url": "https://www.google.com/complete/search?client=firefox&hl=en&q=mouse61+old+query",
+        "held": true,
+        "cancelled": true,
+        "cancelledBeforeDelivery": true,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 14,
+        "engine": "google",
+        "query": "mouse61 new query",
+        "url": "https://www.google.com/complete/search?client=firefox&hl=en&q=mouse61+new+query",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 15,
+        "engine": "google",
+        "query": "mouse61 provider switch",
+        "url": "https://www.google.com/complete/search?client=firefox&hl=en&q=mouse61+provider+switch",
+        "held": true,
+        "cancelled": true,
+        "cancelledBeforeDelivery": true,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 16,
+        "engine": "bing",
+        "query": "mouse61 provider switch",
+        "url": "https://www.bing.com/osjson.aspx?query=mouse61+provider+switch",
+        "held": false,
+        "cancelled": true,
+        "cancelledBeforeDelivery": false,
+        "delivered": true,
+        "returned": true
+      },
+      {
+        "id": 17,
+        "engine": "bing",
+        "query": "mouse61 blurred query",
+        "url": "https://www.bing.com/osjson.aspx?query=mouse61+blurred+query",
+        "held": true,
+        "cancelled": true,
+        "cancelledBeforeDelivery": true,
+        "delivered": true,
+        "returned": true
+      }
+    ],
+    "passed": true
+  }
+}
