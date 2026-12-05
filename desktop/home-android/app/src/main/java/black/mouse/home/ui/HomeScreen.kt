@@ -2,6 +2,7 @@
 package black.mouse.home.ui
 
 import android.view.View
+import android.graphics.Rect
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.BasicTextField
@@ -41,10 +42,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -68,10 +72,12 @@ import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
 import black.mouse.home.model.SavedSite
+import black.mouse.home.model.RoomWindowLayout
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY, ACCOUNT, AVATARS, PASSWORDS, SYNC, DOWNLOADS, SITE, CUSTOMIZE, APPS, SEARCH }
+enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS, HISTORY, ACCOUNT, AVATARS, PASSWORDS, SYNC, DOWNLOADS, SITE, CUSTOMIZE, APPS, SEARCH }
 
 @Composable fun HomeScreen(activity: MainActivity) {
     val state = activity.home; val controller = activity.controller
@@ -195,6 +201,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                         when (chosen) {
                             HomePanel.ROOMS -> RoomsPanel(activity) { panel = it }
                             HomePanel.WINDOWS -> WindowsPanel(activity) { panel = it }
+                            HomePanel.OVERFLOW -> OverflowWindowsPanel(activity) { panel = it }
                             HomePanel.MENU -> MenuPanel(activity) { panel = it }
                             HomePanel.SETTINGS -> SettingsPanel(activity) {
                                 if (it == HomePanel.SEARCH) searchReturnPanel = HomePanel.SETTINGS
@@ -250,7 +257,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
         dismissButton = { TextButton({ confirmGuest = false }) { Text(state.text("Отмена", "Cancel")) } })
 }
 
-/** Full page and floating controls are siblings: no toolbar subtracts from the document viewport. */
+/** The surface can continue behind glass; Gecko receives the real visible document bounds. */
 @Composable private fun BrowserChrome(activity: MainActivity, open: (HomePanel) -> Unit) {
     val s = activity.home; val c = activity.controller
     val focus = LocalFocusManager.current
@@ -258,6 +265,20 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
     val overview = c.overviewVisible || s.current == null || s.current?.url == HomeUrls.START
     var focusSearch by remember(s.profileKey, s.privateMode) { mutableStateOf(false) }
     val keyboard = WindowInsets.isImeVisible
+    val density = LocalDensity.current
+    var addressBounds by remember(s.profileKey, overview) { mutableStateOf<Rect?>(null) }
+    var pageBounds by remember(s.profileKey, overview) { mutableStateOf<Rect?>(null) }
+    val topSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.statusBars.getTop(density), WindowInsets.displayCutout.getTop(density))
+    val leftSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.systemBars.getLeft(density, androidx.compose.ui.unit.LayoutDirection.Ltr),
+        WindowInsets.displayCutout.getLeft(density, androidx.compose.ui.unit.LayoutDirection.Ltr))
+    val rightSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.systemBars.getRight(density, androidx.compose.ui.unit.LayoutDirection.Ltr),
+        WindowInsets.displayCutout.getRight(density, androidx.compose.ui.unit.LayoutDirection.Ltr))
+    val fadePx = with(density) { BROWSER_GLASS_FADE_DP.dp.roundToPx() }
+    val fallbackBottom = with(density) { 64.dp.roundToPx() } + fadePx + if (keyboard) 0 else WindowInsets.navigationBars.getBottom(density)
+    val bottomOverlay = if (c.fullScreen) 0 else addressBounds?.let { bar ->
+        pageBounds?.let { page -> (page.bottom - bar.top + fadePx).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
+    } ?: fallbackBottom
+    val glassFrames = rememberBrowserGlass(activity, addressBounds, enabled = !overview && !c.fullScreen)
     Box(Modifier.fillMaxSize().background(homeBackdrop(s))) {
         if (overview) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
@@ -270,7 +291,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                 HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open)
             }
         } else {
-            Box(Modifier.fillMaxSize().imePadding().testTag("home_content")) {
+            Box(Modifier.fillMaxSize().imePadding().testTag("home_content").onGloballyPositioned {
+                val bounds = it.boundsInWindow()
+                pageBounds = Rect(bounds.left.roundToInt(), bounds.top.roundToInt(), bounds.right.roundToInt(), bounds.bottom.roundToInt())
+            }) {
                 val error = c.currentStatus.error
                 when {
                     c.startupError != null -> MessagePage(c.startupError!!, s.text("Повторить", "Retry")) { c.start() }
@@ -283,6 +307,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                         key(expectedSession) {
                             AndroidView(factory = { context -> HomeGeckoView(context).apply {
                                 importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                                setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay)
                                 c.attachView(this)
                                 // Replacing a focused page host can otherwise move Android
                                 // focus into the bottom address editor. Hand it to the newly
@@ -303,16 +328,19 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
                                 update = { view ->
                                     c.attachView(view)
                                     if (view.session !== expectedSession) { view.releaseSession(); if (expectedSession != null) view.setSession(expectedSession) }
+                                    view.setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay)
                                 },
                                 onReset = null, onRelease = { view -> c.detachView(view); view.releaseSession() })
                         }
                     }
                 }
             }
+            if (!c.fullScreen) PageEdgeGlass(glassFrames, Modifier.matchParentSize())
             if (!c.fullScreen) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
-                    HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open)
+                    HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
+                        glassFrame = glassFrames.address, onBoundsChanged = { addressBounds = it })
                 }
             }
         }
@@ -342,6 +370,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, SETTINGS, BOOKMARKS, HISTORY,
 private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
     HomePanel.ROOMS -> s.text("Мои комнаты", "My rooms")
     HomePanel.WINDOWS -> s.text("Окна", "Windows")
+    HomePanel.OVERFLOW -> s.text("Остальные окна", "More windows")
     HomePanel.SETTINGS -> s.text("Настройки", "Settings")
     HomePanel.BOOKMARKS -> s.text("Избранное", "Bookmarks")
     HomePanel.HISTORY -> s.text("История", "History")
@@ -393,7 +422,9 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
         Text(s.text("Закрыть все окна инкогнито", "Close all incognito windows"), fontSize = 12.sp)
     }
     if (!s.privateMode && s.rooms.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        s.rooms.forEach { room -> FilterChip(selected = room.id == s.activeRoomId, onClick = { c.selectRoom(room.id) }, label = { Text(stateRoomName(s, room), fontSize = 12.sp) }) }
+        s.rooms.forEachIndexed { index, room -> FilterChip(selected = room.id == s.activeRoomId, onClick = { c.selectRoom(room.id) },
+            label = { Text(if (room.id == s.activeRoomId) stateRoomName(s, room) else (index + 1).toString(), fontSize = 12.sp) },
+            modifier = Modifier.semantics { contentDescription = stateRoomName(s, room) }) }
     }
     LazyVerticalGrid(columns = GridCells.Adaptive(144.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 450.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
@@ -430,6 +461,31 @@ private fun panelTitle(panel: HomePanel, s: HomeState): String = when (panel) {
     move?.let { w -> GlassAlertDialog(onDismissRequest = { move = null }, title = { Text(s.text("Перенести в комнату", "Move to room")) },
         text = { Column { s.rooms.forEach { room -> TextButton(onClick = { s.moveWindow(w.id, room.id); move = null }) { Text(stateRoomName(s, room)) } } } },
         confirmButton = {}, dismissButton = { TextButton(onClick = { move = null }) { Text(s.text("Отмена", "Cancel")) } }) }
+}
+
+@Composable internal fun OverflowWindowsPanel(activity: MainActivity, open: (HomePanel) -> Unit) {
+    val s = activity.home
+    val windows = RoomWindowLayout.from(s.visibleWindows).overflow
+    if (windows.isEmpty()) Text(s.text("Все окна помещаются в комнате", "All windows fit in the room"),
+        Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp).testTag("home_overflow_list"),
+        verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+        items(windows, key = { it.id }) { window ->
+            val shape = RoundedCornerShape(24.dp)
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = .40f))
+                .border(.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = .30f), shape)
+                .testTag("home_overflow_window_${window.id}")
+                .combinedClickable(onClick = { activity.controller.select(window.id); open(HomePanel.NONE) },
+                    onLongClick = { open(HomePanel.WINDOWS) })
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SiteIcon(activity, window.url, Modifier.size(20.dp))
+                Text(window.title.ifBlank { HomeUrls.host(window.url) }, Modifier.weight(1f), fontSize = 14.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
 }
 
 @Composable internal fun SitesPanel(activity: MainActivity, sites: List<SavedSite>, bookmarks: Boolean, done: () -> Unit) {

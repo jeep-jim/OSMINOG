@@ -1,0 +1,364 @@
+package black.mouse.home
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.Build
+import android.os.SystemClock
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import black.mouse.home.ui.BROWSER_GLASS_FADE_DP
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.net.ServerSocket
+import java.net.URLDecoder
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** Owned HTTP fixtures report their own DOM geometry and click events. The
+ * runner only taps/swipes through Android; it never injects styles or scripts.
+ */
+@RunWith(AndroidJUnit4::class)
+class HomePageBoundaryNativeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private lateinit var activity: MainActivity
+    private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+    private fun <T> onMain(block: () -> T): T {
+        val result = AtomicReference<T>()
+        instrumentation.runOnMainSync { result.set(block()) }
+        return result.get()
+    }
+    private fun eventually(message: String, condition: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + 30000
+        while (SystemClock.elapsedRealtime() < deadline && !condition()) SystemClock.sleep(100)
+        assertTrue(message, condition())
+    }
+    private fun array(r: Rect) = JSONArray(listOf(r.left, r.top, r.right, r.bottom))
+    private fun rect(a: JSONArray) = Rect(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3))
+    private fun action(tag: String) = HomeNativeNavigation.action(device, tag)
+    private fun open(url: String) {
+        val field = action("home_address")
+        field.click()
+        val editor = if (field.className == "android.widget.EditText") field else
+            requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
+        editor.text = url
+        action("home_reload").click()
+    }
+    private fun freshTree() {
+        check(Build.VERSION.SDK_INT >= 34) { "This native boundary gate requires the public fresh-tree API" }
+        assertTrue("Android accessibility cache must clear before observing the current page", instrumentation.uiAutomation.clearCache())
+    }
+
+    @Test fun nativeSafeAreasKeepPageControlsReachable() {
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        eventually("Home must restore before native boundaries") {
+            onMain {
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<MainActivity>().singleOrNull()?.let {
+                        activity = it
+                        it.accountReady && !it.startupLocked && it.controller.ready
+                    } == true
+            }
+        }
+        val originalProfile = onMain { activity.home.profileKey }
+        val originalTheme = onMain { activity.home.theme }
+        val originalLanguage = onMain { activity.home.language }
+        val originalWindows = onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } }
+        val server = BoundaryPages()
+        val cases = JSONArray()
+        val proof = JSONObject().put("schema", "mouse-home61-boundaries/v1").put("fixture", true)
+            .put("physicalPhoneVerified", false).put("cases", cases)
+        var phase = "fixture-profile"
+        var fixtureProfile: String? = null
+        try {
+            onMain { activity.controller.switchProfile(activity.home.newGuest()); activity.home.chooseLanguage("en") }
+            HomeNativeNavigation.skipAvatarChoiceIfShown(device)
+            fixtureProfile = onMain { activity.home.profileKey }
+            for (orientation in listOf("portrait", "landscape")) {
+                if (orientation == "portrait") device.setOrientationNatural() else device.setOrientationLeft()
+                eventually("The real host must rotate") {
+                    onMain { (activity.window.decorView.width > activity.window.decorView.height) == (orientation == "landscape") }
+                }
+                for (theme in listOf("light", "dark")) for (kind in listOf("short", "long", "fixed")) {
+                    phase = "$orientation-$theme-$kind"
+                    val caseId = phase
+                    onMain { activity.home.chooseTheme(theme) }
+                    open(server.url(caseId, kind))
+                    eventually("The owned page must report its actual viewport after the URL keyboard closes") {
+                        server.report(caseId) != null && onMain {
+                            val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+                            activity.home.profileKey == fixtureProfile && !activity.home.privateMode &&
+                                activity.controller.currentStatus.loading == false &&
+                                insets != null && !insets.isVisible(WindowInsetsCompat.Type.ime()) &&
+                                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom == 0
+                        }
+                    }
+                    var native = geometry()
+                    eventually("The engine must apply the measured native document viewport") {
+                        native = geometry()
+                        geometryMatches(native, requireNotNull(server.report(caseId)))
+                    }
+                    val row = JSONObject().put("id", caseId).put("orientation", orientation).put("theme", theme).put("kind", kind)
+                        .put("initialNative", native).put("initialDom", requireNotNull(server.report(caseId)))
+                    cases.put(row)
+                    val first = tapPageControl(server, caseId, "first", "First native control")
+                    row.put("first", first)
+                    val initial = requireNotNull(server.report(caseId))
+                    assertEquals("Opening the fixture starts at the beginning", 0.0, initial.getDouble("scrollY"), 1.0)
+                    val targetKey = if (kind == "fixed") "fixed" else "last"
+                    val targetLabel = if (kind == "fixed") "Fixed native control" else "Last native control"
+                    var swipes = 0
+                    while (kind == "long" && !pageControlIsFullyClear(targetLabel) && swipes < 10) {
+                        val viewport = rect(geometry().getJSONArray("documentBounds"))
+                        assertTrue("A real clear viewport is required for a native swipe", viewport.height() > 120)
+                        device.swipe(viewport.centerX(), viewport.bottom - viewport.height() / 8,
+                            viewport.centerX(), viewport.top + viewport.height() / 8, 24)
+                        device.waitForIdle(500)
+                        SystemClock.sleep(150)
+                        swipes++
+                    }
+                    if (kind == "long") {
+                        assertTrue("The long document requires actual scrolling", swipes > 0)
+                        eventually("The last normal-flow element must reach the clear viewport above chrome") { pageControlIsFullyClear(targetLabel) }
+                    }
+                    row.put("swipes", swipes).put("last", tapPageControl(server, caseId, targetKey, targetLabel))
+                    if (kind == "long") {
+                        val reached = requireNotNull(server.report(caseId))
+                        assertTrue("Normal document flow must scroll", reached.getDouble("scrollY") > 0)
+                        assertTrue("The document end must be reachable without browser UI overlap",
+                            abs(reached.getDouble("scrollHeight") - reached.getDouble("scrollY") - reached.getDouble("visualHeight")) <= 4)
+                    }
+                    if (orientation == "portrait" && kind == "long") {
+                        phase = "$caseId-ime"
+                        val boundSession = onMain { requireNotNull(activity.controller.activeSession) }
+                        val sessionIdentityBefore = System.identityHashCode(boundSession)
+                        val beforeImeSequence = requireNotNull(server.report(caseId)).getInt("sequence")
+                        action("home_address").click()
+                        var reduced: JSONObject? = null
+                        var reducedDom: JSONObject? = null
+                        eventually("The actual address keyboard and fresh reduced visual viewport must appear") {
+                            val current = geometry()
+                            val dom = requireNotNull(server.report(caseId))
+                            val scale = dom.getDouble("devicePixelRatio")
+                            val matched = current.getBoolean("imeVisible") && current.getInt("imeBottom") > 0 &&
+                                rect(current.getJSONArray("hostBounds")).height() < rect(current.getJSONArray("rootBounds")).height() &&
+                                dom.getInt("sequence") > beforeImeSequence &&
+                                abs(dom.getDouble("visualHeight") * scale - rect(current.getJSONArray("documentBounds")).height()) <= maxOf(4.0, scale)
+                            if (matched) { reduced = current; reducedDom = dom }
+                            matched
+                        }
+                        device.pressBack()
+                        eventually("The same session must restore the full host after IME hides") {
+                            val restored = geometry()
+                            !restored.getBoolean("imeVisible") && restored.getInt("imeBottom") == 0 &&
+                                restored.getJSONArray("hostBounds").toString() == restored.getJSONArray("rootBounds").toString() &&
+                                geometryMatches(restored, requireNotNull(server.report(caseId))) &&
+                                onMain { activity.controller.activeSession === boundSession }
+                        }
+                        row.put("ime", JSONObject().put("reduced", requireNotNull(reduced)).put("reducedDom", requireNotNull(reducedDom))
+                            .put("restored", geometry())
+                            .put("restoredDom", requireNotNull(server.report(caseId)))
+                            .put("sessionIdentityBefore", sessionIdentityBefore)
+                            .put("sessionIdentityAfter", onMain { System.identityHashCode(requireNotNull(activity.controller.activeSession)) })
+                            .put("sameSession", true).put("last", tapPageControl(server, caseId, targetKey, targetLabel)).put("passed", true))
+                    }
+                    val screenshot = "home61-boundary-$caseId.png"
+                    assertTrue("Only this owned public fixture can be captured", captureAllowed(requireNotNull(fixtureProfile), server.url(caseId, kind)))
+                    assertTrue(device.takeScreenshot(File(evidence, screenshot)))
+                    row.put("finalNative", geometry()).put("finalDom", requireNotNull(server.report(caseId)))
+                        .put("screenshot", screenshot).put("passed", true)
+                }
+            }
+            assertEquals(12, cases.length())
+            proof.put("passed", true)
+            File(evidence, "home61-boundaries.json").writeText(proof.toString(2))
+        } catch (failure: Throwable) {
+            proof.put("passed", false).put("phase", phase).put("errorType", failure.javaClass.simpleName)
+                .put("lastDom", server.report(phase.removeSuffix("-ime")) ?: JSONObject.NULL)
+                .put("geometry", runCatching { geometry() }.getOrElse { JSONObject().put("unavailable", true) })
+            File(evidence, "home61-boundaries-failed.json").writeText(proof.toString(2))
+            throw failure
+        } finally {
+            server.close()
+            device.setOrientationNatural(); device.unfreezeRotation()
+            onMain {
+                if (activity.home.privateMode) activity.controller.closePrivate()
+                activity.controller.switchProfile(originalProfile)
+                activity.home.chooseTheme(originalTheme); activity.home.chooseLanguage(originalLanguage)
+            }
+            assertEquals(originalWindows, onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } })
+        }
+    }
+
+    private fun pageControlIsFullyClear(label: String): Boolean {
+        freshTree()
+        val button = device.findObject(By.text(label).pkg(context.packageName)) ?: return false
+        if (!button.isEnabled || !button.isClickable) return false
+        val bounds = button.visibleBounds
+        return !bounds.isEmpty && rect(geometry().getJSONArray("documentBounds")).contains(bounds)
+    }
+
+    private fun tapPageControl(server: BoundaryPages, caseId: String, key: String, label: String): JSONObject {
+        eventually("The actual native $key control must be fully clear and enabled") { pageControlIsFullyClear(label) }
+        freshTree()
+        val button = requireNotNull(device.findObject(By.text(label).pkg(context.packageName)))
+        val nativeBounds = button.visibleBounds
+        val native = geometry()
+        val domBefore = requireNotNull(server.report(caseId))
+        val domBounds = domBefore.getJSONObject("elements").getJSONArray(key)
+        val surface = rect(native.getJSONArray("surfaceBounds"))
+        val scale = domBefore.getDouble("devicePixelRatio")
+        val actualDom = Rect((surface.left + domBounds.getDouble(0) * scale).roundToInt(),
+            (surface.top + domBounds.getDouble(1) * scale).roundToInt(),
+            (surface.left + domBounds.getDouble(2) * scale).roundToInt(),
+            (surface.top + domBounds.getDouble(3) * scale).roundToInt())
+        assertTrue("The whole real DOM control must be above blur/chrome and below the status/cutout", rect(native.getJSONArray("documentBounds")).contains(actualDom))
+        assertTrue("Native accessibility must point at the real DOM control", actualDom.contains(nativeBounds.centerX(), nativeBounds.centerY()))
+        val previousClicks = domBefore.getJSONObject("clicks").getInt(key)
+        button.click()
+        eventually("A physical Android tap must reach the expected DOM control") {
+            server.report(caseId)?.getJSONObject("clicks")?.getInt(key) == previousClicks + 1
+        }
+        return JSONObject().put("nativeBounds", array(nativeBounds)).put("domBounds", array(actualDom))
+            .put("documentBounds", native.getJSONArray("documentBounds"))
+            .put("clicksBefore", previousClicks).put("clicksAfter", previousClicks + 1).put("passed", true)
+    }
+
+    private fun geometry(): JSONObject = onMain {
+        val view = requireNotNull(activity.controller.visibleBrowserView())
+        fun surfaceIn(parent: View): SurfaceView? {
+            if (parent is SurfaceView) return parent
+            if (parent is ViewGroup) for (index in 0 until parent.childCount) surfaceIn(parent.getChildAt(index))?.let { return it }
+            return null
+        }
+        fun bounds(view: View): Rect {
+            val at = IntArray(2); view.getLocationInWindow(at)
+            return Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+        }
+        val surface = requireNotNull(surfaceIn(view))
+        val root = activity.window.decorView
+        val insets = requireNotNull(ViewCompat.getRootWindowInsets(root))
+        val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        val padding = view.browserInsets
+        val frame = bounds(surface)
+        JSONObject().put("hostBounds", array(bounds(view))).put("surfaceBounds", array(frame)).put("holderFrame", array(surface.holder.surfaceFrame))
+            .put("documentBounds", array(Rect(frame).apply { bottom -= padding.bottom })).put("rootBounds", array(bounds(root)))
+            .put("safeTop", safe.top).put("safeLeft", safe.left).put("safeRight", safe.right)
+            .put("bottomProtection", padding.bottom).put("fadePx", (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt())
+            .put("imeVisible", insets.isVisible(WindowInsetsCompat.Type.ime())).put("imeBottom", insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+            .put("surfaceValid", surface.holder.surface.isValid).put("sessionBound", view.session === activity.controller.activeSession)
+    }.also {
+        freshTree()
+        it.put("addressBounds", array(action("home_address_bar").visibleBounds))
+    }
+
+    private fun geometryMatches(native: JSONObject, dom: JSONObject): Boolean {
+        val surface = rect(native.getJSONArray("surfaceBounds"))
+        val host = rect(native.getJSONArray("hostBounds"))
+        val document = rect(native.getJSONArray("documentBounds"))
+        val address = rect(native.getJSONArray("addressBounds"))
+        val scale = dom.getDouble("devicePixelRatio")
+        return native.getBoolean("surfaceValid") && native.getBoolean("sessionBound") && scale.isFinite() && scale > 0 &&
+            surface.top == host.top + native.getInt("safeTop") && surface.left == host.left + native.getInt("safeLeft") &&
+            surface.right == host.right - native.getInt("safeRight") && surface.bottom == host.bottom &&
+            document.bottom == address.top - native.getInt("fadePx") &&
+            listOf("innerHeight", "clientHeight", "visualHeight").all { abs(dom.getDouble(it) * scale - document.height()) <= maxOf(4.0, scale) }
+    }
+
+    private fun captureAllowed(profile: String, url: String) = onMain {
+        activity.home.profileKey == profile && !activity.home.privateMode && activity.home.current?.url == url &&
+            activity.accountReady && !activity.startupLocked && activity.hasWindowFocus() &&
+            activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+    }
+
+    private class BoundaryPages {
+        private val socket = ServerSocket(0)
+        private val workers = Executors.newCachedThreadPool()
+        private val reports = java.util.concurrent.ConcurrentHashMap<String, String>()
+        fun url(id: String, kind: String) = "http://127.0.0.1:${socket.localPort}/page/$id/$kind"
+        fun report(id: String) = reports[id]?.let(::JSONObject)
+        init {
+            workers.execute {
+                try {
+                    while (!socket.isClosed) {
+                        val accepted = socket.accept()
+                        workers.execute {
+                            accepted.use { connection ->
+                                connection.soTimeout = 5000
+                                val reader = connection.getInputStream().bufferedReader()
+                                val request = reader.readLine().orEmpty()
+                                while (!reader.readLine().isNullOrEmpty()) { }
+                                val path = request.split(' ').getOrNull(1).orEmpty()
+                                if (path.startsWith("/report?data=") && path.length <= 8192) {
+                                    val raw = URLDecoder.decode(path.substringAfter("/report?data="), "UTF-8")
+                                    val parsed = JSONObject(raw)
+                                    val id = parsed.getString("id")
+                                    if (id.matches(Regex("(portrait|landscape)-(light|dark)-(short|long|fixed)"))) reports.compute(id) { _, previous ->
+                                        if (previous == null || parsed.getInt("sequence") > JSONObject(previous).getInt("sequence")) raw else previous
+                                    }
+                                    respond(connection, "ok", "text/plain")
+                                } else if (path.startsWith("/page/")) {
+                                    val fields = path.split('/')
+                                    val id = fields.getOrNull(2).orEmpty(); val kind = fields.getOrNull(3).orEmpty()
+                                    check(id.matches(Regex("(portrait|landscape)-(light|dark)-(short|long|fixed)")))
+                                    check(kind in setOf("short", "long", "fixed"))
+                                    respond(connection, html(id, kind), "text/html; charset=utf-8")
+                                } else respond(connection, "", "text/plain")
+                            }
+                        }
+                    }
+                } catch (_: java.io.IOException) { }
+            }
+        }
+        private fun respond(connection: java.net.Socket, value: String, type: String) {
+            val bytes = value.toByteArray(Charsets.UTF_8)
+            connection.getOutputStream().apply {
+                write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${bytes.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
+                write(bytes); flush()
+            }
+        }
+        private fun html(id: String, kind: String): String {
+            val tall = if (kind == "long") "160vh" else "20vh"
+            val fixed = if (kind == "fixed") "<button id='fixed'>Fixed native control</button>" else ""
+            return """<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>
+                <title>Mouse native boundaries</title><style>
+                html,body{margin:0;padding:0;background:#e4eef5;color:#102436;font:16px sans-serif}
+                button{display:block;box-sizing:border-box;width:calc(100% - 24px);height:52px;margin:6px 12px;border:2px solid #14527a;border-radius:8px;background:#fff;color:#102436;font:16px sans-serif}
+                #spacer{height:$tall;background:repeating-linear-gradient(#e4eef5 0 60px,#bfd8e9 60px 120px)}
+                #fixed{position:fixed;bottom:0;left:0}#last{margin-bottom:0}
+                </style><button id='first'>First native control</button><div id='spacer'></div><button id='last'>Last native control</button>$fixed
+                <script>
+                const clicks={first:0,last:0,fixed:0};let sequence=0;
+                function report(){const root=document.documentElement;const elements={};
+                  for(const id of ['first','last','fixed']){const e=document.getElementById(id);if(e){const r=e.getBoundingClientRect();elements[id]=[r.left,r.top,r.right,r.bottom];}}
+                  const value={id:'$id',sequence:++sequence,devicePixelRatio:devicePixelRatio,innerHeight:innerHeight,
+                    clientHeight:root.clientHeight,visualHeight:visualViewport?visualViewport.height:innerHeight,
+                    scrollHeight:root.scrollHeight,scrollY:scrollY,clicks:clicks,elements:elements};
+                  fetch('/report?data='+encodeURIComponent(JSON.stringify(value)),{cache:'no-store'}).catch(()=>{});}
+                function settled(){requestAnimationFrame(()=>requestAnimationFrame(report));setTimeout(report,300);}
+                for(const id of ['first','last','fixed']){const e=document.getElementById(id);if(e)e.addEventListener('click',()=>{clicks[id]++;settled();});}
+                addEventListener('load',settled);addEventListener('resize',settled);addEventListener('scroll',settled);
+                if(visualViewport)visualViewport.addEventListener('resize',settled);settled();
+                </script>""".trimIndent()
+        }
+        fun close() { socket.close(); workers.shutdownNow() }
+    }
+}

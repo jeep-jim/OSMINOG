@@ -2,6 +2,7 @@ package black.mouse.home.engine
 
 import android.content.Context
 import android.graphics.Region
+import android.view.MotionEvent
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
@@ -9,6 +10,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.PanZoomController
 
 /** Keep Gecko's screen coordinates in sync with its position inside Compose.
  * AndroidViewHolder consumes gatherTransparentRegion instead of forwarding it to
@@ -17,6 +20,53 @@ import org.mozilla.geckoview.GeckoView
  */
 class HomeGeckoView(context: Context) : GeckoView(context) {
     var onViewportChanged: (() -> Unit)? = null
+    init { setBackgroundColor(android.graphics.Color.TRANSPARENT) }
+    private var requestedBrowserInsets = BrowserViewportInsets()
+    internal var browserInsets = BrowserViewportInsets(); private set
+
+    /** Keep the host at the actual full/IME-resized bounds used by surface
+     * recovery. Only Gecko's child surface starts below the status/cutout area.
+     * The expanded native toolbar reduces the document's ICB/visual viewport,
+     * while the surface still paints underneath the floating address controls.
+     */
+    fun setBrowserInsets(topPx: Int, leftPx: Int, rightPx: Int, bottomOverlayPx: Int) {
+        requestedBrowserInsets = BrowserViewportInsets(topPx, leftPx, rightPx, bottomOverlayPx)
+        applyBrowserInsets()
+    }
+
+    private fun applyBrowserInsets() {
+        if (width <= 0 || height <= 0) return
+        val next = requestedBrowserInsets.fit(width, height)
+        if (next == browserInsets) return
+        browserInsets = next
+        setPadding(next.left, next.top, next.right, 0)
+        // Gecko161: zero clipping is a fully shown toolbar; negative values
+        // represent a hidden part. A positive bottom inset is not clipping.
+        setDynamicToolbarMaxHeight(next.bottom)
+        setVerticalClipping(0)
+        lastWidth = -1 // Re-report the child surface's changed screen origin.
+    }
+
+    /** Gecko's PanZoomController explicitly requires surface-local coordinates.
+     * MotionEvent.offsetLocation preserves raw screen positions and all pointers;
+     * forwarding unadjusted host coordinates would overwrite the surface origin
+     * and move real page taps by the safe-area inset.
+     */
+    private inline fun <T> inSurfaceCoordinates(event: MotionEvent, action: (MotionEvent) -> T): T {
+        if (paddingLeft == 0 && paddingTop == 0) return action(event)
+        val local = MotionEvent.obtain(event)
+        local.offsetLocation(-paddingLeft.toFloat(), -paddingTop.toFloat())
+        // Gecko161 can retain this exact event in its pre-compositor queue.
+        // Ownership therefore leaves this call: an immediate recycle would
+        // invalidate delayed input. MotionEvent's native allocation is released
+        // when the engine no longer retains this owned copy and GC collects it.
+        return action(local)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean = inSurfaceCoordinates(event) { super.onTouchEvent(it) }
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean = inSurfaceCoordinates(event) { super.onGenericMotionEvent(it) }
+    override fun onTouchEventForDetailResult(event: MotionEvent): GeckoResult<PanZoomController.InputResultDetail> =
+        inSurfaceCoordinates(event) { super.onTouchEventForDetailResult(it) }
     private val location = IntArray(2)
     private val region = Region()
     private var lastX = Int.MIN_VALUE
@@ -122,6 +172,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        applyBrowserInsets()
         bindRecoverySession(session)
         if (session != null && isAttachedToWindow) observeImeViewport()
     }

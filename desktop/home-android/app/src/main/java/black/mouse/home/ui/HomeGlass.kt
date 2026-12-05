@@ -10,10 +10,12 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -40,12 +42,14 @@ import kotlin.coroutines.resume
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-/** A transient blurred strip underneath the address controls, plus two tiny
- * once-per-second edge samples for legible system icons over the actual page.
+/** Transient bounded page-edge strips shared by chrome and progressive blur,
+ * plus two tiny once-per-second samples for legible system icons.
  * PixelCopy reads Gecko's SurfaceView, never the containing chrome. No full-screen
  * recording, disk cache, permission, image encoding or network path is involved.
  */
 internal data class GlassFrame(val image: ImageBitmap, val bounds: Rect)
+internal data class BrowserGlassFrames(val address: GlassFrame? = null, val top: GlassFrame? = null, val bottom: GlassFrame? = null)
+internal const val BROWSER_GLASS_FADE_DP = 32
 
 internal object GlassDiagnostics {
     var frames = 0L; private set
@@ -58,6 +62,8 @@ internal object GlassDiagnostics {
     var maxBarSamplePixels = 0; private set
     var topLuminance = 0.0; private set
     var bottomLuminance = 0.0; private set
+    var edgeFrames = 0L; private set
+    var maxEdgeSamplePixels = 0; private set
     internal fun copied(pixels: Int, before: Double, after: Double) {
         frames++; maxSamplePixels = maxOf(maxSamplePixels, pixels); lastBlurredPixels = pixels
         sourceRoughness = before; blurredRoughness = after
@@ -66,6 +72,7 @@ internal object GlassDiagnostics {
         barContrastSamples++; lastBarSamplePixels = pixels; maxBarSamplePixels = maxOf(maxBarSamplePixels, pixels)
         topLuminance = top; bottomLuminance = bottom
     }
+    internal fun edgesCopied(pixels: Int) { edgeFrames++; maxEdgeSamplePixels = maxOf(maxEdgeSamplePixels, pixels) }
 }
 
 // Shared across effect/page restarts. Cancellation must not let a new request
@@ -79,11 +86,11 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
     return now - previous >= interval && clock.compareAndSet(previous, now)
 }
 
-@Composable internal fun rememberPageGlass(activity: MainActivity, bounds: Rect?, enabled: Boolean): GlassFrame? {
+@Composable internal fun rememberBrowserGlass(activity: MainActivity, bounds: Rect?, enabled: Boolean): BrowserGlassFrames {
     val state = activity.home
     val controller = activity.controller
     val page = state.current
-    var frame by remember(state.profileKey, page?.id, page?.url, state.privateMode, enabled) { mutableStateOf<GlassFrame?>(null) }
+    var frames by remember(state.profileKey, page?.id, page?.url, state.privateMode, enabled) { mutableStateOf(BrowserGlassFrames()) }
     val latestBounds by rememberUpdatedState(bounds)
     LaunchedEffect(activity, state.profileKey, page?.id, page?.url, state.privateMode, enabled) {
         if (!enabled || state.privateMode) return@LaunchedEffect
@@ -104,29 +111,36 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                         val surface = findSurface(view)
                         if (surface != null && surface.holder.surface.isValid) {
                             val location = IntArray(2); surface.getLocationInWindow(location)
-                            val source = Rect(area).apply { offset(-location[0], -location[1]); inset(-24, -24) }
+                            val fade = (BROWSER_GLASS_FADE_DP * activity.resources.displayMetrics.density).roundToInt()
+                            val source = Rect(0, area.top - location[1] - fade, surface.width, surface.height)
                             if (source.intersect(0, 0, surface.width, surface.height)) {
-                                // At most 384 × 192 pixels, one request in flight, at most five per second.
+                                // One shared bottom strip supplies both capsules and the progressive
+                                // edge. Top adds at most 384×96; one request remains in flight at a time.
                                 val scale = minOf(1f, 384f / source.width(), 192f / source.height())
-                                val width = ceil(source.width() * scale).toInt().coerceAtLeast(1)
-                                val height = ceil(source.height() * scale).toInt().coerceAtLeast(1)
+                                val width = ceil(source.width() * scale).toInt().coerceIn(1, 384)
+                                val height = ceil(source.height() * scale).toInt().coerceIn(1, 192)
                                 val bitmap = if (reserveSample(lastPageSampleAt, 200)) copySurface(surface, source, width, height) else null
                                 if (bitmap != null) {
                                     var before = 0.0; var after = 0.0
-                                    val blurred = try { withContext(Dispatchers.Default) {
+                                    val rendered = try { withContext(Dispatchers.Default) {
                                         val pixels = IntArray(width * height)
                                         bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
                                         before = GlassPixels.roughness(pixels, width, height)
+                                        val edge = Bitmap.createBitmap(GlassPixels.progressive(pixels, width, height, false), width, height, Bitmap.Config.ARGB_8888)
                                         GlassPixels.blur(pixels, width, height, 7)
                                         after = GlassPixels.roughness(pixels, width, height)
-                                        Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+                                        Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888) to edge
                                     } } finally { bitmap.recycle() }
+                                    val top = if (valid()) copyTopEdge(surface, location[0], location[1]) else null
                                     if (valid() && controller.visibleBrowserView() === view) {
-                                        frame = GlassFrame(blurred.asImageBitmap(), Rect(source).apply { offset(location[0], location[1]) })
+                                        val target = Rect(source).apply { offset(location[0], location[1]) }
+                                        frames = BrowserGlassFrames(GlassFrame(rendered.first.asImageBitmap(), target), top,
+                                            GlassFrame(rendered.second.asImageBitmap(), Rect(target)))
                                         GlassDiagnostics.copied(width * height, before, after)
-                                    } else { blurred.recycle(); frame = null }
-                                } else frame = null
-                            } else frame = null
+                                        if (top != null) GlassDiagnostics.edgesCopied(top.image.width * top.image.height + width * height)
+                                    } else { rendered.first.recycle(); rendered.second.recycle(); frames = BrowserGlassFrames() }
+                                }
+                            } else frames = BrowserGlassFrames()
                             // Transparent bars follow their actual page backdrop,
                             // independently of the app's chosen theme. Read only
                             // two tiny edge samples, at most once per second.
@@ -135,7 +149,9 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                                 val topHeight = insets?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
                                 val bottomHeight = insets?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
                                 val windowHeight = activity.window.decorView.height
-                                val top = Rect(0, -location[1], surface.width, topHeight - location[1])
+                                // The protected status region uses an extension of the actual
+                                // first page row, not an app-theme fill. Sample that same edge.
+                                val top = Rect(0, 0, surface.width, 1)
                                 val bottom = Rect(0, windowHeight - bottomHeight - location[1], surface.width, windowHeight - location[1])
                                 if (topHeight > 0 && bottomHeight > 0 &&
                                     top.intersect(0, 0, surface.width, surface.height) && bottom.intersect(0, 0, surface.width, surface.height)) {
@@ -150,19 +166,53 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                                     }
                                 }
                             }
-                        } else frame = null
-                    } else frame = null
+                        } else frames = BrowserGlassFrames()
+                    } else frames = BrowserGlassFrames()
                     delay(200)
                 }
             } finally {
-                frame = null
+                frames = BrowserGlassFrames()
                 // Home/private/background no longer uses a sampled page ink.
                 // Restore only this Activity window; app dialogs own their bars.
                 if (!activity.isFinishing && !activity.isDestroyed) activity.applyAppearance()
             }
         }
     }
-    return if (enabled && !state.privateMode) frame else null
+    return if (enabled && !state.privateMode) frames else BrowserGlassFrames()
+}
+
+/** Extend only the page's edge into the status/cutout protection. Rows that
+ * overlap actual page content keep their original position. The top sample is
+ * bounded separately and never captures the containing window/chrome.
+ */
+private suspend fun copyTopEdge(surface: SurfaceView, x: Int, y: Int): GlassFrame? {
+    if (y <= 0) return null
+    val targetHeight = y
+    val scale = minOf(1f, 384f / surface.width, 96f / targetHeight)
+    val width = ceil(surface.width * scale).toInt().coerceIn(1, 384)
+    val height = ceil(targetHeight * scale).toInt().coerceIn(1, 96)
+    val source = copySurface(surface, Rect(0, 0, surface.width, 1), width, 1) ?: return null
+    val blurred = try { withContext(Dispatchers.Default) {
+        val sample = IntArray(width)
+        source.getPixels(sample, 0, width, 0, 0, width, 1)
+        val pixels = IntArray(width * height)
+        for (row in 0 until height) {
+            sample.copyInto(pixels, row * width)
+        }
+        Bitmap.createBitmap(GlassPixels.progressive(pixels, width, height, true), width, height, Bitmap.Config.ARGB_8888)
+    } } finally { source.recycle() }
+    return GlassFrame(blurred.asImageBitmap(), Rect(x, 0, x + surface.width, targetHeight))
+}
+
+/** Pure drawing layer: it cannot take focus, consume touches or move the page. */
+@Composable internal fun PageEdgeGlass(frames: BrowserGlassFrames, modifier: Modifier = Modifier) {
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    Box(modifier.onGloballyPositioned { origin = it.positionInWindow() }.drawBehind {
+        for (frame in listOfNotNull(frames.top, frames.bottom)) {
+            drawImage(frame.image, dstOffset = IntOffset((frame.bounds.left - origin.x).roundToInt(), (frame.bounds.top - origin.y).roundToInt()),
+                dstSize = IntSize(frame.bounds.width(), frame.bounds.height()))
+        }
+    })
 }
 
 // Relative luminance near .18 is where black/white contrast crosses. A small

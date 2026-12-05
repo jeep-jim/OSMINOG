@@ -18,6 +18,9 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertTextEquals
 import black.mouse.home.model.HomeUrls
 import org.json.JSONArray
 import org.json.JSONObject
@@ -44,6 +47,7 @@ import kotlin.math.abs
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class HomeLayoutNativeTest {
+    @get:Rule val compose = createEmptyComposeRule()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val device = UiDevice.getInstance(instrumentation)
@@ -635,6 +639,75 @@ class HomeLayoutNativeTest {
                 if (primary == null) throw cleanup else primary.addSuppressed(cleanup)
             }
         }
+    }
+
+    @Test fun test04OwnerFigmaLabelsArrowsAndTwelveWindowOverflow() {
+        val fixture = FormPage()
+        try {
+            onMain { activity.home.chooseLanguage("ru"); activity.home.chooseTheme("light") }
+            compose.waitForIdle()
+            val label = compose.onNodeWithTag("home_burrow_label", useUnmergedTree = true)
+                .assertTextEquals("Дом").fetchSemanticsNode().boundsInRoot
+            val icon = compose.onNodeWithTag("home_burrow_icon", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val asset = compose.onNodeWithTag("home_burrow_asset", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertTrue("The owner's Home title must be above the original burrow icon", label.bottom <= icon.top)
+            assertEquals("The original 90:65 burrow must retain its aspect ratio", 90.0 / 65, asset.width.toDouble() / asset.height, .02)
+            compose.onNodeWithTag("home_quick_tv_label", useUnmergedTree = true).assertTextEquals("Пульт")
+            compose.onNodeWithTag("home_quick_theme_label", useUnmergedTree = true).assertTextEquals("Свет")
+            for (index in 1..4) compose.onNodeWithTag("home_room_label_$index", useUnmergedTree = true)
+                .assertTextEquals((index + 1).toString())
+            val initialRoom = onMain { activity.home.activeRoomId }
+            click("home_room_next")
+            eventually("Right arrow must select the next actual room") { onMain { activity.home.activeRoomId != initialRoom } }
+            compose.onNodeWithTag("home_room_label_1", useUnmergedTree = true).assertTextEquals("Комната 2")
+            compose.onNodeWithTag("home_room_label_0", useUnmergedTree = true).assertTextEquals("1")
+            click("home_room_previous")
+            eventually("Left arrow must return to the same room ID") { onMain { activity.home.activeRoomId == initialRoom } }
+            val pages = onMain {
+                (1..15).map { index -> activity.home.newWindow(url = fixture.url + "?window=$index").also { window ->
+                    activity.home.updateWindow(window.id) { it.copy(title = "Окно $index") }
+                }.id }.also { activity.controller.showOverview() }
+            }
+            compose.waitForIdle()
+            for (id in pages.take(12)) assertTrue("Each of the twelve pages must have a visible grid tile",
+                device.wait(Until.hasObject(By.res("home_grid_window_$id")), 10000))
+            for (id in pages.drop(12)) assertFalse("Extra pages must not grow the room grid",
+                device.hasObject(By.res("home_grid_window_$id")))
+            assertFalse("A full twelve-page grid must not displace a page with an Add placeholder", device.hasObject(By.res("home_grid_add")))
+            capture("home61-owner-grid-light")
+            val before = windows()
+            click("home_overflow")
+            assertTrue(device.wait(Until.hasObject(By.res("home_overflow_list")), 10000))
+            val rows = pages.drop(12).map { node("home_overflow_window_$it").visibleBounds }
+            rows.zipWithNext().forEach { (first, next) -> assertTrue("Overflow rows must stack without overlap", first.bottom <= next.top) }
+            assertTrue("Each compact row must be wider than it is tall", rows.all { it.width() > it.height() * 2 })
+            for (id in pages.take(12)) assertFalse("The overflow list must contain only pages beyond twelve",
+                device.hasObject(By.res("home_overflow_window_$id")))
+            capture("home61-owner-overflow-light")
+            click("home_overflow_window_${pages[12]}")
+            eventually("Tapping a compact overflow row must select that exact stored window") {
+                onMain { activity.home.activeWindowId == pages[12] && !activity.controller.overviewVisible }
+            }
+            assertEquals("Overflow selection must retain every original window and URL", before, windows())
+            click("home_windows"); click("home_burrow")
+            click("home_settings")
+            assertTrue("The bottom settings icon must open the actual settings sheet", device.wait(Until.hasObject(By.res("home_sheet")), 10000))
+            device.pressBack()
+            assertTrue(device.wait(Until.hasObject(By.res("home_grid")), 10000))
+            onMain { activity.home.chooseTheme("dark") }
+            compose.waitForIdle()
+            capture("home61-owner-grid-dark")
+            File(evidence, "home61-owner-design.json").writeText(JSONObject()
+                .put("schema", "mouse-home61-owner-design/v1").put("fixture", true).put("actualNativeUi", true)
+                .put("originalFigmaNode", "833:1153").put("homeTitleAboveIcon", true)
+                .put("homeTitleBounds", JSONArray(listOf(label.left,label.top,label.right,label.bottom)))
+                .put("homeIconBounds", JSONArray(listOf(asset.left,asset.top,asset.right,asset.bottom)))
+                .put("remoteCaption", "Пульт").put("selectedRoomOnlyCaption", true)
+                .put("roomArrowRoundTrip", true).put("gridWindowIds", JSONArray(pages.take(12)))
+                .put("overflowWindowIds", JSONArray(pages.drop(12))).put("overflowRows", JSONArray(rows.map(::bounds)))
+                .put("selectedOverflowWindowId", pages[12]).put("allWindowsPreserved", true)
+                .put("bottomSettingsOpened", true).put("lightAndDarkCaptured", true).toString())
+        } finally { fixture.close() }
     }
 
     private class FormPage {

@@ -1,0 +1,176 @@
+{
+  "schema": "mouse-home61-owner-figma-assets/v1",
+  "sourceUrl": "https://www.figma.com/design/DcVFeyqbf7HTDyMbS4PyPT/margeleT?node-id=1045-12",
+  "fileKey": "DcVFeyqbf7HTDyMbS4PyPT",
+  "homeNodeId": "1045:12",
+  "inputFigSha256": "05787a859842ca75c73c9763c8f43e96bec7f5e5da71b9211b220d7616551914",
+  "method": "Unmodified SVG_STRING and 3x PNG from Figma node.exportAsync",
+  "assets": [
+    {
+      "nodeId": "833:1153",
+      "resource": "app/src/main/res/drawable-nodpi/home_burrow_figma.png",
+      "svg": "design/home-burrow-figma.svg",
+      "pngWidth": 270,
+      "pngHeight": 195,
+      "pngSha256": "ae8bba6094835df29bb16ce4d49f0c36381044b834a7a1e244790e4a43c78df1",
+      "svgSha256": "db13d95041ac919f52b8448475fd32003525ff4ca463b36d1a45f487c7fc4cdb",
+      "untinted": true
+    },
+    {
+      "nodeId": "903:4",
+      "resource": "app/src/main/res/drawable-nodpi/home_settings_figma.png",
+      "svg": "design/home-settings-figma.svg",
+      "pngWidth": 234,
+      "pngHeight": 234,
+      "pngSha256": "400d8660b87e749f7748991546e221ce00ba9bd6e34449cee2941b6bde497bb6",
+      "svgSha256": "cab0086b3b85fc732a1b610e02cb3dbd6db2e4d8493f651486b230b70e9944c7",
+      "untinted": true
+    },
+    {
+      "nodeId": "937:303",
+      "resource": "app/src/main/res/drawable-nodpi/home_chevron_left_figma.png",
+      "svg": "design/home-chevron-left-figma.svg",
+      "pngWidth": 144,
+      "pngHeight": 144,
+      "pngSha256": "ed072dce6e58f18d8e3ae90d83630e95992554fc27c707387ea29ec5bb418af5",
+      "svgSha256": "6ef811616990c7c8670feda4d383c3aa8d940592a23573d13d64bfe8d786dd7c",
+      "untinted": true
+    },
+    {
+      "nodeId": "937:300",
+      "resource": "app/src/main/res/drawable-nodpi/home_chevron_right_figma.png",
+      "svg": "design/home-chevron-right-figma.svg",
+      "pngWidth": 144,
+      "pngHeight": 144,
+      "pngSha256": "af53d2ddd4958cc257f668d000a4849e929fddd7b09baa5ef64d1f7dcb158e7c",
+      "svgSha256": "fd54bbf1aa1e2a52837748c51b1977ddda7c6c3ddd122ea6d9b522559a37871b",
+      "untinted": true
+    },
+    {
+      "nodeId": "1040:3",
+      "resource": "app/src/main/res/drawable-nodpi/home_chevron_down_figma.png",
+      "svg": "design/home-chevron-down-figma.svg",
+      "pngWidth": 144,
+      "pngHeight": 144,
+      "pngSha256": "00f0a838801b6ceaf29df192159e2d87656df3774162d920dbc96bf2e0ed807a",
+      "svgSha256": "e03014060cc8c37bb8a3747351e7db6450854536377a95bd629b97bd64975750",
+      "untinted": true
+    },
+    {
+      "nodeId": "833:1330",
+      "resource": "app/src/main/res/drawable-nodpi/home_flash_figma.png",
+      "svg": "design/home-flash-figma.svg",
+      "pngWidth": 234,
+      "pngHeight": 234,
+      "pngSha256": "bf062f39e1e19529057c325930944d168c7637d28e44d10dc90e1b08119be7d0",
+      "svgSha256": "db831201a76a92829c8fad470fcbd4f08fd6038f367ccb84f98394b24751d49f",
+      "untinted": true
+    },
+    {
+      "nodeId": "833:1334",
+      "resource": "app/src/main/res/drawable-nodpi/home_cast_figma.png",
+      "svg": "design/home-cast-figma.svg",
+      "pngWidth": 234,
+      "pngHeight": 234,
+      "pngSha256": "9515bfa313d74285ac5e52a14e0b2e16168501277f5583aa8ff5915566f2f3fe",
+      "svgSha256": "fa0e0d0890b2b6803b9a223c2b43e4276290624958c90f76f04fac0a238838fb",
+      "untinted": true
+    },
+    {
+      "nodeId": "833:1332",
+      "resource": "app/src/main/res/drawable-nodpi/home_theme_figma.png",
+      "svg": "design/home-theme-figma.svg",
+      "pngWidth": 234,
+      "pngHeight": 234,
+      "pngSha256": "75cb741087decc41747273d32601eb540091dd2b21d0154d09606934871f7ec1",
+      "svgSha256": "df0874d7b3fbefc7cbe4e30add4095ff5b7790e7136b11bd1aad009c5c6be587",
+      "untinted": true
+    },
+    {
+      "nodeId": "833:1328",
+      "resource": "app/src/main/res/drawable-nodpi/home_add_window_figma.png",
+      "svg": "design/home-add-window-figma.svg",
+      "pngWidth": 234,
+      "pngHeight": 234,
+      "pngSha256": "1e7f8a5db15a6fb32171d3b3aee59295b3d1b3ad6dbb0acc16b38b78cacf28d3",
+      "svgSha256": "7bad37e0181244ff1b01544e711ddf053ee8d7ca2f5937490ab3796634c13689",
+      "untinted": true
+    },
+    {
+      "nodeId": "833:1292",
+      "resource": "app/src/main/res/drawable-nodpi/home_private_glasses_figma.png",
+      "svg": "design/home-private-glasses-figma.svg",
+      "pngWidth": 223,
+      "pngHeight": 81,
+      "pngSha256": "516b11baff44d91e721d0f5d110e709f6c0af18725dbb1c40237ead34998c2c3",
+      "svgSha256": "52394c3c19af19eba6612ac575683c6155e0923658da3372db66fb66a0a1388d",
+      "untinted": true
+    }
+  ],
+  "layout": {
+    "columns": 3,
+    "rows": 4,
+    "maxPageTiles": 12,
+    "sourceTileSize": [
+      300,
+      350
+    ],
+    "sourceTileRadius": 40,
+    "sourceGaps": [
+      38,
+      30
+    ],
+    "selectedRoomSourceSize": [
+      180,
+      80
+    ],
+    "roomSourceSize": [
+      80,
+      80
+    ],
+    "lightBackgroundStops": [
+      [
+        0,
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        0.3029109239578247,
+        [
+          0.9158176184,
+          0.8483105302,
+          0.8804568052
+        ]
+      ],
+      [
+        0.6827222108840942,
+        [
+          0.7481521964,
+          0.7873668671,
+          0.850110352
+        ]
+      ]
+    ]
+  },
+  "dynamicContent": [
+    "avatar",
+    "Mouse ID",
+    "rooms",
+    "favicon",
+    "window title",
+    "page preview",
+    "overflow count"
+  ],
+  "verification": "Native rendered verification pending",
+  "font": {
+    "family": "Inter",
+    "resource": "app/src/main/res/font/inter_variable.ttf",
+    "source": "https://github.com/google/fonts/blob/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+    "gitBlob": "047c92f6e2212473dc436020afed689527076d44",
+    "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "license": "app/src/main/assets/licenses/inter-OFL.txt"
+  }
+}

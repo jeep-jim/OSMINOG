@@ -2,6 +2,35 @@ package black.mouse.home.ui
 
 /** Three separable box passes approximate a Gaussian. Linear work and bounded memory. */
 internal object GlassPixels {
+    /** Blend three actual blur radii by distance from the protected edge. The
+     * clear end is exactly the source; the protected end is the strongest blur.
+     * Three bounded work buffers plus the source, independent of screen size.
+     */
+    fun progressive(source: IntArray, width: Int, height: Int, edgeAtTop: Boolean): IntArray {
+        require(width > 0 && height > 0 && source.size == width * height)
+        val gentle = source.copyOf().also { blur(it, width, height, 3) }
+        val strong = source.copyOf().also { blur(it, width, height, 9) }
+        for (y in 0 until height) {
+            val distance = if (height == 1) 1f else if (edgeAtTop) 1f - y.toFloat() / (height - 1) else y.toFloat() / (height - 1)
+            val strength = distance * distance * (3f - 2f * distance)
+            val blend = if (strength < .5f) strength * 2f else (strength - .5f) * 2f
+            for (x in 0 until width) {
+                val index = y * width + x
+                val first = if (strength < .5f) source[index] else gentle[index]
+                val second = if (strength < .5f) gentle[index] else strong[index]
+                var color = 0
+                for (channel in 0..3) {
+                    val shift = channel * 8
+                    val a = first ushr shift and 255
+                    val b = second ushr shift and 255
+                    color = color or ((a + (b - a) * blend).toInt().coerceIn(0, 255) shl shift)
+                }
+                strong[index] = color
+            }
+        }
+        return strong
+    }
+
     fun roughness(pixels: IntArray, width: Int, height: Int): Double {
         if (width < 2 || height < 1) return 0.0
         var total = 0L

@@ -5,6 +5,7 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -69,6 +72,7 @@ import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
 import black.mouse.home.model.SearchEngines
+import black.mouse.home.model.RoomWindowLayout
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.isActive
@@ -79,7 +83,6 @@ import kotlinx.coroutines.isActive
     val account by activity.account.state.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
-    val ink = MaterialTheme.colorScheme.onSurfaceVariant
     val caption = if (s.privateMode) s.text("Инкогнито", "Incognito")
         else if (account.phase == "authenticated" && account.accountId != null) "id: ${account.accountId}" else "Mouse ID"
     val height = if (LocalConfiguration.current.fontScale > 1.3f) 84.dp else 72.dp
@@ -91,31 +94,40 @@ import kotlinx.coroutines.isActive
         }
         HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode,
             onClick = { open(HomePanel.NONE); activity.openFlash() }) {
-            Icon(painterResource(R.drawable.home_flash), null, Modifier.size(28.dp), tint = ink.copy(alpha = if (s.privateMode) .38f else 1f))
+            Image(painterResource(R.drawable.home_flash_figma), null, Modifier.size(28.dp), alpha = if (s.privateMode) .38f else 1f)
         }
-        HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview,
-            onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(34.dp, 29.dp)) }
-        HeaderAction(s.text("ТВ", "TV"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode,
+        HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview, labelAbove = true,
+            onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { BurrowIcon(Modifier.size(36.dp, 26.dp)) }
+        HeaderAction(s.text("Пульт", "Remote"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode,
             onClick = { open(HomePanel.NONE); activity.openTv() }) {
-            Icon(painterResource(R.drawable.home_cast), null, Modifier.size(28.dp), tint = ink.copy(alpha = if (s.privateMode) .38f else 1f))
+            Image(painterResource(R.drawable.home_cast_figma), null, Modifier.size(28.dp), alpha = if (s.privateMode) .38f else 1f)
         }
-        HeaderAction(s.text("Тема", "Theme"), s.text("Сменить тему", "Change theme"), "home_quick_theme",
+        HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme",
             onClick = { s.chooseTheme(if (dark) "light" else "dark") }, onLongClick = { open(HomePanel.SETTINGS) }) {
-            Icon(painterResource(R.drawable.home_theme), null, Modifier.size(28.dp), tint = ink)
+            Image(painterResource(R.drawable.home_theme_figma), null, Modifier.size(28.dp))
         }
     }
 }
 
 @Composable private fun RowScope.HeaderAction(label: String, description: String, tag: String, enabled: Boolean = true,
-    isSelected: Boolean = false, onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable () -> Unit) {
+    isSelected: Boolean = false, labelAbove: Boolean = false, onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable () -> Unit) {
     Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).testTag(tag)
         .semantics(mergeDescendants = true) { contentDescription = description; selected = isSelected }
         .combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) { icon() }
-        Spacer(Modifier.height(4.dp))
-        Text(label, color = (if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-            .copy(alpha = if (enabled) 1f else .38f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+        val captionInk = if (dark) {
+            if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+        } else if (isSelected) Color(0xFF525151) else Color(0xFFAFA4AE)
+        val caption: @Composable () -> Unit = {
+            Text(label, Modifier.testTag("${tag}_label"),
+                color = captionInk.copy(alpha = if (enabled) 1f else .38f),
+                fontSize = 11.sp, lineHeight = 14.sp, fontWeight = if (labelAbove) FontWeight.Bold else FontWeight.Normal,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (labelAbove) { caption(); Spacer(Modifier.height(3.dp)) }
+        Box(Modifier.height(30.dp).testTag("${tag}_icon"), contentAlignment = Alignment.Center) { icon() }
+        if (!labelAbove) { Spacer(Modifier.height(4.dp)); caption() }
     }
 }
 
@@ -131,18 +143,24 @@ import kotlinx.coroutines.isActive
         return
     }
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
-    val largeText = LocalConfiguration.current.fontScale > 1.3f
-    BoxWithConstraints(Modifier.fillMaxWidth().testTag("home_rooms_strip").padding(horizontal = 16.dp)) {
-        val width = ((maxWidth - 24.dp) / 5).coerceAtLeast(if (largeText) 84.dp else 56.dp)
-        Row(Modifier.horizontalScroll(rememberScrollState()).height(48.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+    val fontScale = LocalConfiguration.current.fontScale
+    val activeRoomRequester = remember { BringIntoViewRequester() }
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("home_rooms_strip").padding(horizontal = 8.dp)) {
+        val gap = 4.dp
+        val selectedWidth = 88.dp * fontScale.coerceAtLeast(1f)
+        val width = ((maxWidth - selectedWidth - gap * 4) / 4).coerceAtLeast(48.dp)
+        LaunchedEffect(s.activeRoomId, maxWidth, fontScale) { activeRoomRequester.bringIntoView() }
+        Row(Modifier.horizontalScroll(rememberScrollState()).height(48.dp), horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically) {
             // Existing room names/IDs stay intact. Missing rooms are created only on a tap.
             repeat(maxOf(5, s.rooms.size)) { index ->
                 val room = s.rooms.getOrNull(index)
-                val label = room?.let { stateRoomName(s, it) } ?: s.text("Комната ${index + 1}", "Room ${index + 1}")
+                val name = room?.let { stateRoomName(s, it) } ?: s.text("Комната ${index + 1}", "Room ${index + 1}")
                 val active = room?.id == s.activeRoomId
-                Box(Modifier.width(width).height(48.dp).testTag("home_room_$index")
-                    .semantics(mergeDescendants = true) { contentDescription = label; selected = active }
+                val label = if (active) name else (index + 1).toString()
+                Box(Modifier.width(if (active) selectedWidth else width).height(48.dp).testTag("home_room_$index")
+                    .then(if (active) Modifier.bringIntoViewRequester(activeRoomRequester) else Modifier)
+                    .semantics(mergeDescendants = true) { contentDescription = name; selected = active }
                     .combinedClickable(role = Role.Tab,
                         enabled = room != null || (s.rooms.size < 5 && s.windows.size + index + 1 - s.rooms.size < 1000),
                         onClick = {
@@ -155,12 +173,16 @@ import kotlinx.coroutines.isActive
                             c.showOverview()
                         }, onLongClick = { open(HomePanel.ROOMS) }), contentAlignment = Alignment.Center) {
                     val color = if (active) {
-                        if (dark) Color(0xFF595A60) else Color.White.copy(alpha = .8f)
-                    } else if (dark) Color(0xFF1D1F22).copy(alpha = .72f) else Color.White.copy(alpha = .30f)
-                    Box(Modifier.fillMaxWidth().heightIn(min = 34.dp).clip(RoundedCornerShape(12.dp)).background(color).padding(horizontal = 4.dp, vertical = 8.dp),
+                        if (dark) Color.White.copy(alpha = .18f) else Color.White.copy(alpha = .50f)
+                    } else if (dark) Color.White.copy(alpha = .04f) else Color.White.copy(alpha = .10f)
+                    Box(Modifier.widthIn(max = if (active) selectedWidth else 40.dp).fillMaxWidth().heightIn(min = 34.dp)
+                        .clip(RoundedCornerShape(12.dp)).background(color).padding(horizontal = 6.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center) {
-                        Text(label, fontSize = 11.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(label, Modifier.testTag("home_room_label_$index"), fontSize = 11.sp, lineHeight = 14.sp,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            color = if (dark) {
+                                if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                            } else if (active) Color(0xFF525151) else Color(0xFFAFA4AE),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -202,38 +224,46 @@ import kotlinx.coroutines.isActive
             }
     }
     // A new/empty document is represented by the add slot, never a fake website tile.
-    val windows = s.visibleWindows.filter { it.url != HomeUrls.START }
-    val slots = maxOf(12, ((windows.size + 1 + 2) / 3) * 3)
+    val layout = RoomWindowLayout.from(s.visibleWindows)
+    val windows = layout.tiles
+    val slots = RoomWindowLayout.CAPACITY
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
-    val empty = if (dark) Color(0xFF202124).copy(alpha = .78f) else Color.White.copy(alpha = .26f)
-    val add = if (dark) Color(0xFF45454F).copy(alpha = .72f) else Color.White.copy(alpha = .54f)
+    val empty = Color.White.copy(alpha = if (dark) .045f else .20f)
+    val add = Color.White.copy(alpha = if (dark) .08f else .10f)
     val edge = if (dark) Color.White.copy(alpha = .20f) else Color.White.copy(alpha = .66f)
     val focus = LocalFocusManager.current
-    BoxWithConstraints(Modifier.fillMaxSize().testTag("home_grid").padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 12.dp)) {
-        val gap = 10.dp
-        val tileWidth = (maxWidth - gap * 2) / 3
-        val tileHeight = ((maxHeight - gap * 3) / 4).coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * 1.50f)
+    Column(Modifier.fillMaxSize()) {
+      BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().testTag("home_grid").padding(top = 10.dp)) {
+        val gap = 12.dp
+        val side = 24.dp
+        val tileWidth = (maxWidth - side * 2 - gap * 2) / 3
+        val tileHeight = ((maxHeight - gap * 3) / 4).coerceAtLeast(tileWidth * 1.10f).coerceAtMost(tileWidth * (350f / 300f))
         // Only the scroll viewport clamps expanded touch bounds at its physical edge.
         // Every item restores the owner's configuration and its normal touch targets.
         CompositionLocalProvider(LocalViewConfiguration provides viewportViewConfiguration) {
-            LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState, modifier = Modifier.fillMaxSize().clipToBounds(),
+            LazyVerticalGrid(columns = GridCells.Fixed(3), state = gridState, modifier = Modifier.fillMaxSize().padding(horizontal = side).clipToBounds(),
                 horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
-                items(slots, key = { index -> if (index == 0) "add" else windows.getOrNull(index - 1)?.id ?: "empty_$index" }) { index ->
+                items(slots, key = { index -> if (index == 0 && layout.showAddTile) "add"
+                    else windows.getOrNull(index - if (layout.showAddTile) 1 else 0)?.id ?: "empty_$index" }) { index ->
                     CompositionLocalProvider(LocalViewConfiguration provides itemViewConfiguration) {
-                        val window = windows.getOrNull(index - 1)
+                        val window = windows.getOrNull(index - if (layout.showAddTile) 1 else 0)
                         Box(Modifier.fillMaxWidth().height(tileHeight).testTag("home_grid_slot_$index")) {
                             if (window != null) HomeWindowTile(activity, window,
                                 onClick = { focus.clearFocus(); c.select(window.id) }, onLongClick = { open(HomePanel.WINDOWS) })
                             else {
-                                val first = index == 0
-                                val shape = RoundedCornerShape(24.dp)
+                                val first = index == 0 && layout.showAddTile
+                                val shape = RoundedCornerShape(16.dp)
                                 Box(Modifier.fillMaxSize().clip(shape).background(if (first) add else empty)
                                     .then(if (first) Modifier.border(.7.dp, Brush.linearGradient(listOf(edge, edge.copy(alpha = .03f), edge.copy(alpha = .1f))), shape) else Modifier)
                                     .testTag(if (first) "home_grid_add" else "home_grid_empty_$index")
                                     .semantics { contentDescription = s.text("Новое окно", "New window") }
                                     .combinedClickable(role = Role.Button, enabled = s.windows.size < 1000, onClick = onAdd),
                                     contentAlignment = Alignment.Center) {
-                                    if (first) Icon(painterResource(R.drawable.home_add_window), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    if (first) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Image(painterResource(R.drawable.home_add_window_figma), null, Modifier.size(30.dp))
+                                        Text(s.text("Окно", "Window"), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold,
+                                            color = Color.White)
+                                    }
                                 }
                             }
                         }
@@ -241,42 +271,86 @@ import kotlinx.coroutines.isActive
                 }
             }
         }
+        if (!s.privateMode) {
+            val index = s.rooms.indexOfFirst { it.id == s.activeRoomId }.coerceAtLeast(0)
+            RoomArrow(activity, previous = true, enabled = index > 0, Modifier.align(Alignment.CenterStart)) {
+                focus.clearFocus(); selectHomeRoom(activity, index - 1)
+            }
+            RoomArrow(activity, previous = false,
+                enabled = index + 1 < s.rooms.size || (index < 4 && s.rooms.size < 5 && s.windows.size < 1000),
+                Modifier.align(Alignment.CenterEnd)) {
+                focus.clearFocus(); selectHomeRoom(activity, index + 1)
+            }
+        }
+      }
+      Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
+        IconButton(onClick = { focus.clearFocus(); open(HomePanel.OVERFLOW) },
+            enabled = layout.overflow.isNotEmpty(), modifier = Modifier.size(48.dp, 40.dp).testTag("home_overflow")) {
+            Image(painterResource(R.drawable.home_chevron_down_figma),
+                s.text("Остальные окна: ${layout.overflow.size}", "More windows: ${layout.overflow.size}"),
+                Modifier.size(20.dp), alpha = if (layout.overflow.isEmpty()) .35f else .85f)
+        }
+      }
+    }
+}
+
+private fun selectHomeRoom(activity: MainActivity, index: Int) {
+    val state = activity.home
+    // Older/synced profiles may already own more rooms than today's creation cap.
+    if (index < 0 || state.privateMode || (index >= state.rooms.size && index >= 5)) return
+    while (state.rooms.size <= index && state.rooms.size < 5 && state.windows.size < 1000)
+        state.addRoom(state.text("Комната ${state.rooms.size + 1}", "Room ${state.rooms.size + 1}"))
+    state.rooms.getOrNull(index)?.let { activity.controller.selectRoom(it.id) }
+    activity.controller.showOverview()
+}
+
+@Composable private fun RoomArrow(activity: MainActivity, previous: Boolean, enabled: Boolean,
+    modifier: Modifier, onClick: () -> Unit) {
+    val s = activity.home
+    Box(modifier.size(24.dp, 48.dp).testTag(if (previous) "home_room_previous" else "home_room_next")
+        .semantics { contentDescription = s.text(if (previous) "Предыдущая комната" else "Следующая комната",
+            if (previous) "Previous room" else "Next room") }
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Image(painterResource(if (previous) R.drawable.home_chevron_left_figma else R.drawable.home_chevron_right_figma), null,
+            Modifier.size(17.dp), alpha = if (enabled) .75f else .18f)
     }
 }
 
 @Composable private fun HomeWindowTile(activity: MainActivity, window: HomeWindow, onClick: () -> Unit, onLongClick: () -> Unit) {
-    val s = activity.home
     val preview = activity.controller.previews[window.id]
-    val active = window.id == s.activeWindowId
-    val shape = RoundedCornerShape(24.dp)
+    val active = window.id == activity.home.activeWindowId
+    val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    val shape = RoundedCornerShape(16.dp)
     val title = window.title.ifBlank { HomeUrls.host(window.url) }
-    Box(Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .65f))
+    Column(Modifier.fillMaxSize().clip(shape).background(Color.White.copy(alpha = .30f))
         .border(if (active) 1.dp else .5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = if (active) .32f else .06f), shape)
         .testTag("home_grid_window_${window.id}")
         .semantics(mergeDescendants = true) { contentDescription = title; selected = active }
         .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)) {
-        if (preview != null) Image(preview.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
-        else Box(Modifier.fillMaxSize().padding(bottom = 34.dp), contentAlignment = Alignment.Center) {
-            SiteIcon(activity, window.url, Modifier.size(28.dp))
+        Row(Modifier.fillMaxWidth().heightIn(min = 24.dp).padding(horizontal = 8.dp).testTag("home_grid_title_${window.id}"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            SiteIcon(activity, window.url, Modifier.size(12.dp))
+            Text(title, color = if (dark) MaterialTheme.colorScheme.onSurface else Color(0xFF525151),
+                fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (preview == null) .3f else .83f))))
-            .padding(start = 10.dp, end = 10.dp, top = 18.dp, bottom = 12.dp)) {
-            Text(title, color = if (preview != null) Color.White else MaterialTheme.colorScheme.onSurface,
-                fontSize = 11.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.weight(1f).fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
+            .clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = .35f)), contentAlignment = Alignment.Center) {
+            if (preview != null) Image(preview.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+            else SiteIcon(activity, window.url, Modifier.size(28.dp))
         }
     }
 }
 
 @Composable internal fun HomeAddressBar(activity: MainActivity, overview: Boolean, focusRequest: Boolean,
-    onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit) {
+    onFocusRequestConsumed: () -> Unit, open: (HomePanel) -> Unit,
+    glassFrame: GlassFrame? = null, onBoundsChanged: (Rect) -> Unit = {}) {
     val s = activity.home; val c = activity.controller; val page = s.current
     var value by remember { mutableStateOf("") }
     var focused by remember { mutableStateOf(false) }
     var normalBeforePrivate by remember(s.profileKey) { mutableStateOf(s.current?.takeUnless { it.privateMode }?.id) }
     var privateBeforeNormal by remember(s.profileKey) { mutableStateOf(s.current?.takeIf { it.privateMode }?.id) }
-    var bounds by remember { mutableStateOf<Rect?>(null) }
-    val backdrop = rememberPageGlass(activity, bounds, enabled = !overview)
+    val backdrop = glassFrame
     val requester = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -310,7 +384,7 @@ import kotlinx.coroutines.isActive
     Row(Modifier.fillMaxWidth().height(64.dp).testTag("home_address_bar")
         .onGloballyPositioned { coordinates ->
             val r = coordinates.boundsInWindow()
-            bounds = Rect(r.left.roundToInt(), r.top.roundToInt(), r.right.roundToInt(), r.bottom.roundToInt())
+            onBoundsChanged(Rect(r.left.roundToInt(), r.top.roundToInt(), r.right.roundToInt(), r.bottom.roundToInt()))
         }.padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (overview && !focused) {
@@ -325,8 +399,8 @@ import kotlinx.coroutines.isActive
             }, Modifier.size(48.dp).clip(CircleShape).background(glass)
                 .then(if (s.privateMode) Modifier.border(1.dp, Color(0xFFA855F7), CircleShape) else Modifier)
                 .testTag("home_private_toggle").semantics { selected = s.privateMode }) {
-                Image(painterResource(R.drawable.home_private_glasses), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
-                    if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(29.dp, 18.dp))
+                Image(painterResource(R.drawable.home_private_glasses_figma), s.text(if (s.privateMode) "Вернуться к обычным окнам" else "Открыть инкогнито",
+                    if (s.privateMode) "Return to normal windows" else "Open incognito"), Modifier.size(29.dp, 11.dp), contentScale = ContentScale.Fit)
             }
         } else if (!overview && !focused) {
             IconButton({ open(HomePanel.SITE) }, Modifier.size(48.dp).clip(CircleShape)
@@ -372,7 +446,10 @@ import kotlinx.coroutines.isActive
         if (focused) IconButton({ focus.clearFocus(); keyboard?.hide() }, Modifier.size(48.dp).clip(CircleShape)
             .glassBackdrop(backdrop, glass).testTag("home_close_search")) {
             Icon(Icons.Outlined.Close, s.text("Закрыть поиск", "Close search"), Modifier.size(22.dp), tint = ink)
-        } else if (!overview) IconButton({ c.captureCurrentPreview(); open(HomePanel.WINDOWS) }, Modifier.size(48.dp).clip(CircleShape)
+        } else if (overview) IconButton({ open(HomePanel.SETTINGS) }, Modifier.size(48.dp).clip(CircleShape)
+            .background(glass).border(.7.dp, edge, CircleShape).testTag("home_settings")) {
+            Image(painterResource(R.drawable.home_settings_figma), s.text("Настройки", "Settings"), Modifier.size(26.dp))
+        } else IconButton({ c.captureCurrentPreview(); open(HomePanel.WINDOWS) }, Modifier.size(48.dp).clip(CircleShape)
             .glassBackdrop(backdrop, glass).border(.7.dp, edge, CircleShape).testTag("home_windows")) {
             Text(s.visibleWindows.size.coerceAtMost(999).toString(), fontSize = 14.sp, fontWeight = FontWeight.Medium,
                 color = ink, modifier = Modifier.semantics { contentDescription = s.text("Окна текущей комнаты", "Current room windows") })
@@ -389,6 +466,11 @@ internal fun stateRoomName(state: HomeState, room: black.mouse.home.model.HomeRo
 
 @Composable internal fun homeBackdrop(s: HomeState): Brush {
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    if (!dark && s.background == "dusk" && !s.privateMode) return Brush.verticalGradient(
+        0f to Color.White,
+        .302910924f to Color(.915817618f, .848310530f, .880456805f),
+        .682722211f to Color(.748152196f, .787366867f, .850110352f),
+        1f to Color(.748152196f, .787366867f, .850110352f))
     val colors = if (s.background == "plain" || s.privateMode) listOf(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.background)
     else if (dark) when (s.background) {
         "sea" -> listOf(Color(0xFF233239), Color(0xFF1D303B))
