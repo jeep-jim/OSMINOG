@@ -48,7 +48,7 @@
 
 ## Проверки и текущий статус
 
-**Последний результат, 05.12 KRAT:** Source19 `9cb22e81d0f240c76b78d9f2e2369c81ea9d987a`: Android47452085431/1 whole FAILURE; build SUCCESS, native glass PASS, два сбоя — avatars и update-button. Mac47452085440/1 whole FAILURE на HTTPS readiness, contracts SUCCESS, native skipped. Исправления двух оставшихся Android отказов готовятся; дополнительный native mode-clear test сохранён в commit d0b833a без обновления source ref. Подпись и публикация60 не начаты.
+**Последний результат, 05.12 KRAT:** Source20 `3e0db7bd088da0877164925c1ab2d9e35773f8e7` отправлен в Android47456089881/1 и Mac47456089865/1. Исправлены владение/повторный показ незавершённого avatar choice и чтение обновляемой updater-кнопки; добавлены privacy interruption/reoffer и focused password mode-clear regressions. Все5 файлов прошли root/peer review; exact tree локально и через GitHub совпадает. Полные CI/native проверки Source20 ещё выполняются. Source19 glass PASS, оба whole-run FAILURE сохранены ниже. Подпись и публикация60 не начаты.
 
 Реализация и проверка продолжаются. Публичного60 выпуска пока нет. Коммит, Node/JVM тест или сборка сами по себе не означают установленную проверку.
 
@@ -426,3 +426,22 @@ Glass JUnit OK(1 test), status0,82.963s. Exact Source19 assertions подтве�
 Avatar failure — HomeAvatarNativeTest:149, первый незавершённый профиль не показал collection за прежние30s. Failure-only state подтверждает единственный resumed Home, нужный сохранённый guest, ready/unlocked/welcome, canEdit=true, choice.completed=false/preset=null, catalog30; PNG/XML показывают Home без picker. Код содержит возможную гонку: родитель безусловно закрывает AVATARS при initial/unlock effect, а child уже помечает offered=true. Точный порядок callbacks этого запуска не записан; не объявлять его наблюдавшейся причиной. Исправление связывает окно с текущим владельцем и оставляет незавершённый выбор доступным после безопасного восстановления.
 
 Updater failure — phase=available, candidate661 принят, но visible(update_download) не найден. Actual PNG показывает Download update; снятый позже XML содержит прежние update_check/Check for updates, уже обновлённый status661. Это не ожидание сети. Pinned Compose1.12.1 не отправляет change events UiAutomator-only service, а тест не очищал descendant cache. Готовится test-only public UiAutomation.clearCache boundary для точных package/tag/caption и fresh hierarchy; исходные deadlines, actual clicks, state/hash/signer/preservation assertions сохраняются. Ни один этот partial PASS не разрешает подпись: нужен следующий exactsource и два полностью успешных native workflows.
+
+
+### Source20: единый кандидат с avatar lifecycle fix и свежим updater observation
+
+Активирован `3e0db7bd088da0877164925c1ab2d9e35773f8e7`, parent `9cb22e81d0f240c76b78d9f2e2369c81ea9d987a`, tree `3cc755b5ce0eee46888a3aa54df4a8f61b3ff021`; ref `mouse/ui60-port-retirement` прочитан обратно, локальный checkout exactsource чистый. [Android47456089881/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47456089881), [Mac47456089865/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47456089865) запущены автоматически на этом SHA; предыдущие failures не перезаписаны.
+
+Изменены только5 Android файлов,173 additions/24 deletions. HomeScreen привязывает automatic/manual avatar picker к profile owner; callback после IO повторно проверяет текущий panel/welcome/avatar/canEdit. Immediate render guard и lifecycle effect скрывают только чужой/недоступный/private/locked picker, не закрывая валидный выбор при initial/unlock. AvatarOnboardingOffer отмечает handled только после сохранённого выбора или прежнего avatar, поэтому interrupted choice остаётся pending. Explicit Skip/close сохраняет completed только для совпадающего доступного owner. Native test проверяет реальный controller private transition при открытом first-choice modal, отсутствие окна без completed, возврат тому же owner; прежние реальные UI selection/skip/restart/separate-home/rarity/incognito проверки сохранены. Новые boolean-only факты вынесены в `avatar-pending-choice-boundary.json`; закрытый7-key `avatar-native-choice.json` writer byte-identical Source19.
+
+Updater test очищает публичный UiAutomation cache перед каждым чтением и XML capture, требует ровно одну enabled/clickable/visible action с exact package/tag и собственным caption. Build<34 или failed clear отклоняются. Original12 scrolls/.65f/1s и final15s неизменны; весь prepareRealUpdate body, actual clicks, candidate/state/download/hash/signer/preservation checks byte-identical. Production updater не изменён. Frozen password mode-clear test из prepared d0b833a включён без изменения его bytes: focused nonempty masked input → реальный Create Mouse ID → registration mode, пустые InputText/actual layout, caret0, mask/owner/FLAG_SECURE; нет регистрации аккаунта или submit.
+
+| Файл | SHA256 |
+|---|---|
+| HomeScreen.kt | `53d6374d14e8bc7e73e5b9f09e1010ac42cc7ebffb5eeb954c893e76f00065fa` |
+| AvatarPicker.kt | `1382e765438b25c0727cac1a6b81e759f496b81a9937ba4ddf040a853b61dc12` |
+| HomeAvatarNativeTest.kt | `e441db5e16e7d3078801f107ff3b127112957c2b11ff347a9fa98b8d41caabe2` |
+| HomeUpdateNativeTest.kt | `a6dd6a22d9e860c84cc76194de188ca2c2cbbeb2a5c80e73ec236f5038f5c5da` |
+| HomeGlassNativeTest.kt | `1b9b2f418b0fbec81ddee68023a03217c6a64d7c65ca8c1c2e817620ffe2e3c3` |
+
+Root и независимый peer review PASS, diff--check PASS; patch25601B/SHA256 `24f7815b053dab52841d191b7e3d67e05755b23723ed24c72d7fb492ed076cf0`, review SHA256 `90edcde1f47dec73d7b29bed7a85243c1db5ee42494fb591807941f4f98fbfa2`. Original publisher38 и reconstructed2 unchanged. Новый source требует обе целые successful workflow attempts, полного raw artifact/package/native review и затем прежнего prepare→Mac→Android порядка; ни local review, ни Source19 partial glass PASS не дают release authorization anchor. Физическая приёмка остаётся отдельной.

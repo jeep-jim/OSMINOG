@@ -4,9 +4,9 @@
 
 ## Текущий кандидат60
 
-Ветка `mouse/ui60-port-retirement`, source `9cb22e81d0f240c76b78d9f2e2369c81ea9d987a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Ветка `mouse/ui60-port-retirement`, source `3e0db7bd088da0877164925c1ab2d9e35773f8e7`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source19: Android47452085431/1 FAILURE: glass PASS, сбои avatars/update-button; Mac47452085440/1 FAILURE на HTTPS readiness, native skipped. Исправляются потеря первого выбора аватара и старый кэш UI в updater-тесте. Mode-clear regression d0b833a подготовлена без ref. Publisher38 exact +2 проверенных workflow; pins NOT_READY, выпуск60 не начат.
+Source20: Android47456089881/1 и Mac47456089865/1 запущены. Исправлены потеря первого выбора аватара и кэш UI updater-теста; добавлены native privacy-reoffer и password mode-clear. Source19 glass PASS, whole FAILURE сохранён в задаче. Publisher38 exact +2 проверенных workflow; pins NOT_READY, выпуск60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 
