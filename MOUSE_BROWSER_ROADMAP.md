@@ -6,7 +6,7 @@
 
 Ветка `mouse/ui60-port-retirement`, source `9cb22e81d0f240c76b78d9f2e2369c81ea9d987a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Source19: Android47452085431/1 и Mac47452085440/1 выполняются. Локальный обход дефекта password semantics Compose1.12.1 сохраняет текст/курсор и блокирует старые callbacks; native-тест усилен actual layout/caret. Source18: Mac whole SUCCESS, Android FAILURE. Publisher38 exact +2 проверенных workflow; pins NOT_READY, выпуск60 не начат.
+Source19: Android47452085431/1 build SUCCESS, native выполняется; Mac47452085440/1 FAILURE из-за HTTPS timeout, native skipped. Password fix с текстом/курсором скомпилирован. Native mode-clear test проверен; commit d0b833a подготовлен без ref. Publisher38 exact +2 проверенных workflow; pins NOT_READY, выпуск60 не начат.
 
 Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
 

@@ -48,7 +48,7 @@
 
 ## Проверки и текущий статус
 
-**Последний результат, 05.12 KRAT:** Source19 `9cb22e81d0f240c76b78d9f2e2369c81ea9d987a`: Android47452085431/1 и Mac47452085440/1 выполняются. Исправляется установленный дефект password semantics закреплённого Compose1.12.1, с сохранением текста/курсора и защитой от старых callbacks. Native-проверка дополнена actual layout/средним курсором. Source18 Mac whole SUCCESS, Android whole FAILURE сохранены ниже. Подпись и публикация60 не начаты.
+**Последний результат, 05.12 KRAT:** Source19 `9cb22e81d0f240c76b78d9f2e2369c81ea9d987a`: Android47452085431/1 build SUCCESS, native выполняется; Mac47452085440/1 whole FAILURE на HTTPS readiness, contracts SUCCESS, native skipped. Дополнительный тест настоящей очистки пароля при переключении формы проверен и сохранён в commit d0b833a без обновления source ref. Подпись и публикация60 не начаты.
 
 Реализация и проверка продолжаются. Публичного60 выпуска пока нет. Коммит, Node/JVM тест или сборка сами по себе не означают установленную проверку.
 
@@ -404,3 +404,14 @@ Native-тест теперь сначала фокусирует настоящ�
 Frozen SHA256: HomePanels.kt `85199a41c2e4776e5498d8b2fa4f02ddbeb15a99a4f22dfbf1baf7f789e55e08`; HomeGlassNativeTest.kt `3d8bc42557c76418bb3a58dcf97e142c4e1cd43a204418f6d3e364bcb38e8c46`. Independent final review и git diff --check PASS; используемые public APIs сверены с exact ui1.12.1 sources. Два существующих desktop account/vault test файла дали26/26 PASS,0 skips; это не проверка новой Android runtime-реализации. Локальная Kotlin/Android компиляция не выполнялась.
 
 [Android47452085431/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47452085431) и [Mac47452085440/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47452085440) реально in_progress на exact9cb22e81. Actual compile/native/raw artifact acceptance ещё обязательны. Source18 Mac package не используется как доказательство изменённого19; оба новых workflow требуют полного SUCCESS. Signed preparation/publishing60 по-прежнему не начаты.
+
+
+### Source19: Mac HTTPS failure, Android build PASS, подготовленная mode-clear regression
+
+Mac47452085440/1 whole FAILURE: public145456174281 FAILURE, contracts145456174554 SUCCESS, native145457132839 SKIPPED. Три GET к mouse.black (/, /v1/accounts/info, /v1/rooms) получили TimeoutError после прежних15s; HTTP error/status, неверный issuer или protocol rejection не наблюдались. UDP STUN ответил40B с первой попытки. Readiness15902708974/505B/SHA256 `141d46000645efad1c41ade29a4c25a9221bd50a7346e7959af8252de421822b` и contracts15902951265/4729881B/SHA256 `781f43d4e00ec200ea190639242e7927cda805c07f0c76caaec52c92f1d8972a` полностью скачаны, CRC и1/49 members проверены. Candidate/native отсутствуют. Позднейший local probe00:10:35UTC получил website200, identity200 с pinned issuer/connections/avatars, broker404 NOT_FOUND; локальный UDP дал DNS gaierror−3, поэтому local ready=false и не заменяет CI. Нового successful Mac19 attempt нет; consumer требует все обязательные jobs одной принятой попытки.
+
+Android build145456174378 SUCCESS: actual compile/unit/lint/debug/release/test APK и fixture661 завершены; native145458852298 ещё выполняется. Unsigned artifact15904065257:270914526B/SHA256 `126b1e1c27d13f461ab2fc02a293d0af0eac7467d8ba416a48f3ba228ad2d159` по REST; большой ZIP19 пока не скачивался. Компиляция не подменяет native acceptance.
+
+Prepared review commit `d0b833a77874c714a2ffd2fc1d7800ce45ed4dfe`, tree `169e2a22c4a422da8c0af38a82bbaf587b363c0a`, parent9cb22e81: сохранён Git object, active ref не менялся, CI не запускался. Только HomeGlassNativeTest.kt,68 additions/3 deletions. Frozen SHA256 `1b9b2f418b0fbec81ddee68023a03217c6a64d7c65ca8c1c2e817620ffe2e3c3`; patch SHA256 `69f0a146b61f6e52154c7d9e6a260c458b97379127e30c4f89d6254629658393`. Production, прежний matcher, один eye tap и5s/15s неизменны.
+
+Regression проверяет конкретный stale onBlur риск, найденный в keyed-field workaround: после прежних remask/secure checks снова фокусирует непустой masked sign-in input, затем нажимает настоящий уникальный Create Mouse ID control. После переключения требуются registration mode, пустые InputText и actual layout, caret0, password semantics/Show label/hidden state и прежние owned secure guards. До3 scroll только внутри своей формы; обход≤256 nodes, только booleans/counts и последние before/after observations, без account screenshots/текстов. Аккаунт не создаётся, пароль не отправляется. Root+peer review, exact public UiAutomator2.3.0 API check и git diff --check PASS; выполнение regression на устройстве ещё впереди. Android19 не прерывался; следующий source выбирается после его фактического результата.
