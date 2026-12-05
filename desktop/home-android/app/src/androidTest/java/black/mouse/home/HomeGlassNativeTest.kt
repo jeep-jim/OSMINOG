@@ -1136,6 +1136,24 @@ class HomeGlassNativeTest {
     private fun recordFailureDiagnostics(facts: JSONObject, fixtureProfile: String?, fixtureUrls: Set<String>, viewport: JSONObject?) {
         val diagnostic = runCatching { onMain {
             val browser = activity.controller.visibleBrowserView()
+            // Numeric transition history belongs only to this test's public
+            // page. It never includes session/profile identifiers or content.
+            val recoveryTrace = if (browser != null &&
+                browser.session != null && browser.session === activity.controller.activeSession &&
+                browser.isAttachedToWindow && browser.isShown && !activity.controller.overviewVisible &&
+                (phase.startsWith("http-") || phase.startsWith("https-")) && fixtureProfile != null &&
+                activity.home.profileKey == fixtureProfile && !activity.home.privateMode && activity.hasWindowFocus() &&
+                activity.accountReady && !activity.startupLocked && !activity.isFinishing && !activity.isDestroyed &&
+                activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 &&
+                activity.home.current?.url in fixtureUrls) JSONArray().apply {
+                browser.surfaceRecoveryTrace.takeLast(16).forEach { row ->
+                    put(JSONObject().put("eventCode", row.eventCode)
+                        .put("width", row.width).put("height", row.height)
+                        .put("rootWidth", row.rootWidth).put("rootHeight", row.rootHeight)
+                        .put("imeVisible", row.imeVisible).put("imeBottom", row.imeBottom)
+                        .put("eligible", row.eligible).put("armed", row.armed))
+                }
+            } else null
             val surfaces = JSONArray()
             val queue = ArrayDeque<View>()
             if (browser != null) queue.add(browser)
@@ -1170,6 +1188,7 @@ class HomeGlassNativeTest {
                 .put("compositorGeometry", runCatching { nativeCompositorGeometry() }.getOrElse {
                     JSONObject().put("collectionErrorType", it.javaClass.simpleName)
                 })
+                .also { if (recoveryTrace != null) it.put("surfaceRecoveryTrace", recoveryTrace) }
         } }.getOrElse { JSONObject().put("phase", phase).put("collectionErrorType", it.javaClass.simpleName) }
         runCatching { device.findObject(By.res("home_address"))?.let {
             diagnostic.put("addressFocused", it.isFocused).put("addressBounds", bounds(it.visibleBounds))

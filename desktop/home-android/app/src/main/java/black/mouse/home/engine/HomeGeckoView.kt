@@ -30,6 +30,9 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     private var pendingSurfaceRecovery: Runnable? = null
     internal var surfaceRecoveryRequests = 0; private set
     internal var lastSurfaceRecovery: ImeSurfaceRecoveryPlan? = null; private set
+    private val recoveryTrace = ArrayDeque<ImeSurfaceRecoveryObservation>(16)
+    private var lastGeometryObservation: ImeSurfaceRecoveryObservation? = null
+    internal val surfaceRecoveryTrace: List<ImeSurfaceRecoveryObservation> get() = recoveryTrace.toList()
     private val accessibilityChange = Runnable {
         val expected = pendingAccessibilitySession
         pendingAccessibilitySession = null
@@ -62,7 +65,10 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
                 val plan = surfaceRecovery.takeRestored(
                     insets.isVisible(WindowInsetsCompat.Type.ime()), insets.getInsets(WindowInsetsCompat.Type.ime()).bottom,
                     width, height, rootView.width, rootView.height, isShown && hasWindowFocus())
-                if (plan != null) scheduleSurfaceRecovery(current, plan)
+                if (plan != null) {
+                    recordSurfaceRecovery(4, insets)
+                    scheduleSurfaceRecovery(current, plan)
+                }
             }
         }
         true
@@ -72,6 +78,9 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         if (recoverySession === current) return
         cancelSurfaceRecovery()
         recoverySession = current
+        recoveryTrace.clear()
+        lastGeometryObservation = null
+        recordSurfaceRecovery(2)
     }
 
     private fun cancelSurfaceRecovery() {
@@ -81,9 +90,28 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     }
 
     private fun observeImeViewport(observed: WindowInsetsCompat? = ViewCompat.getRootWindowInsets(this)) {
-        val insets = observed ?: return
-        surfaceRecovery.observe(insets.isVisible(WindowInsetsCompat.Type.ime()), insets.getInsets(WindowInsetsCompat.Type.ime()).bottom,
-            width, height, rootView.width, rootView.height)
+        // The actual reduced viewport can arrive after Compose has consumed
+        // the IME insets, or before root insets are available to this child.
+        if (surfaceRecovery.observe(width, height, rootView.width, rootView.height,
+                observed?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: -1)) {
+            pendingSurfaceRecovery?.let(::removeCallbacks)
+            pendingSurfaceRecovery = null
+        }
+        recordSurfaceRecovery(1, observed)
+    }
+
+    private fun recordSurfaceRecovery(eventCode: Int, insets: WindowInsetsCompat? = ViewCompat.getRootWindowInsets(this)) {
+        val observation = ImeSurfaceRecoveryObservation(eventCode, width, height, rootView.width, rootView.height,
+            insets?.let { if (it.isVisible(WindowInsetsCompat.Type.ime())) 1 else 0 } ?: -1,
+            insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: -1,
+            if (session != null && isAttachedToWindow && isShown && hasWindowFocus()) 1 else 0,
+            if (surfaceRecovery.isArmed) 1 else 0)
+        if (eventCode == 1) {
+            if (observation == lastGeometryObservation) return
+            lastGeometryObservation = observation
+        } else if (recoveryTrace.lastOrNull() == observation) return
+        if (recoveryTrace.size == 16) recoveryTrace.removeFirst()
+        recoveryTrace.addLast(observation)
     }
 
     override fun setSession(session: GeckoSession) {
@@ -100,7 +128,7 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
 
     override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
         // An initial page can attach while the URL keyboard is already closing.
-        // Record the real visible IME event before the first page pre-draw too.
+        // Record the actual viewport before the first page pre-draw too.
         bindRecoverySession(session)
         if (session != null) {
             observeImeViewport(WindowInsetsCompat.toWindowInsetsCompat(insets, this))
@@ -110,23 +138,30 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     }
 
     private fun scheduleSurfaceRecovery(expected: GeckoSession, plan: ImeSurfaceRecoveryPlan) {
-        // The gate consumed this observed IME cycle before posting anything.
-        // Surface changes caused by recovery itself cannot request it again.
+        // Reserve first; a temporary focus/insets change after posting must
+        // not lose the observed restoration. Commit only at the final guard.
         val recovery = Runnable {
             pendingSurfaceRecovery = null
             val insets = ViewCompat.getRootWindowInsets(this)
+            if (session === expected && recoverySession === expected && isAttachedToWindow) observeImeViewport(insets)
             if (session === expected && recoverySession === expected && isAttachedToWindow && isShown && hasWindowFocus() &&
                 width == plan.width && height == plan.restoredHeight && rootView.width == plan.width && rootView.height == plan.restoredHeight &&
-                insets != null && !insets.isVisible(WindowInsetsCompat.Type.ime()) && insets.getInsets(WindowInsetsCompat.Type.ime()).bottom == 0) {
+                insets != null && surfaceRecovery.commitRestored(plan,
+                    insets.isVisible(WindowInsetsCompat.Type.ime()), insets.getInsets(WindowInsetsCompat.Type.ime()).bottom,
+                    width, height, rootView.width, rootView.height, true)) {
                 surfaceRecoveryRequests++
                 lastSurfaceRecovery = plan
+                recordSurfaceRecovery(6, insets)
                 // Gecko's public recovery replaces only its owned Surface and
                 // reports a fresh surfaceChanged; it keeps the page/session.
                 requestNewSurface()
-            }
+            } else recordSurfaceRecovery(7, insets)
         }
         pendingSurfaceRecovery = recovery
-        if (!post(recovery)) pendingSurfaceRecovery = null
+        if (post(recovery)) recordSurfaceRecovery(5) else {
+            pendingSurfaceRecovery = null
+            recordSurfaceRecovery(8)
+        }
     }
 
     /** Compose leaves AndroidView subtree notifications to the native child.
@@ -155,41 +190,63 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
         pendingAccessibilitySession = null
         cancelSurfaceRecovery()
         recoverySession = null
+        recordSurfaceRecovery(3)
         lastSession = null
         super.onDetachedFromWindow()
     }
 }
 
-/** Pure state: a real visible IME and reduced viewport are both required. */
+/** Pure state: an actual reduced viewport must restore under the same root. */
 internal data class ImeSurfaceRecoveryPlan(val width: Int, val reducedHeight: Int, val restoredHeight: Int, val imeBottom: Int)
+/** Bounded geometry/lifecycle facts only; no page, account or session identifiers. */
+internal data class ImeSurfaceRecoveryObservation(
+    val eventCode: Int, val width: Int, val height: Int, val rootWidth: Int, val rootHeight: Int,
+    val imeVisible: Int, val imeBottom: Int, val eligible: Int, val armed: Int)
 internal class ImeSurfaceRecoveryGate {
-    private var imeObserved = false
     private var fullWidth = 0
     private var fullHeight = 0
     private var reducedHeight = 0
     private var imeBottom = 0
-    fun reset() { imeObserved = false; fullWidth = 0; fullHeight = 0; reducedHeight = 0; imeBottom = 0 }
-    fun observe(visible: Boolean, bottom: Int, width: Int, height: Int, rootWidth: Int, rootHeight: Int) {
-        if (rootWidth <= 0 || rootHeight <= 0) return
-        if (fullWidth != 0 && (rootWidth != fullWidth || rootHeight != fullHeight)) reset()
-        if (visible) {
-            // Compose may already have consumed the IME padding, while the
-            // dispatched visibility is still the real observed visible event.
-            imeObserved = true
-            fullWidth = rootWidth; fullHeight = rootHeight; imeBottom = maxOf(imeBottom, bottom)
+    private var reservedPlan: ImeSurfaceRecoveryPlan? = null
+    val isArmed: Boolean get() = reducedHeight > 0
+    fun reset() { fullWidth = 0; fullHeight = 0; reducedHeight = 0; imeBottom = 0; reservedPlan = null }
+
+    /** Returns true when a previously reserved callback must be cancelled. */
+    fun observe(width: Int, height: Int, rootWidth: Int, rootHeight: Int, bottom: Int): Boolean {
+        val previousPlan = reservedPlan
+        if (rootWidth <= 0 || rootHeight <= 0 || width != rootWidth || height <= 0 || height > rootHeight) {
+            reset()
+            return previousPlan != null
         }
-        if (imeObserved && width == fullWidth && height in 1 until fullHeight)
+        if (fullWidth != 0 && (rootWidth != fullWidth || rootHeight != fullHeight)) reset()
+        fullWidth = rootWidth
+        fullHeight = rootHeight
+        if (height < fullHeight) {
             reducedHeight = if (reducedHeight == 0) height else minOf(reducedHeight, height)
+            reservedPlan = null
+        }
+        if (isArmed) imeBottom = maxOf(imeBottom, bottom)
+        return previousPlan != null && reservedPlan !== previousPlan
     }
+
     fun takeRestored(visible: Boolean, bottom: Int, width: Int, height: Int, rootWidth: Int, rootHeight: Int, eligible: Boolean): ImeSurfaceRecoveryPlan? {
-        if (visible || bottom != 0 || width != fullWidth || height != fullHeight ||
-            rootWidth != fullWidth || rootHeight != fullHeight) return null
-        // A completed hidden/full pre-draw without a reduced viewport ends the
-        // cycle too. It must not arm a later unrelated layout change.
-        if (reducedHeight == 0) { reset(); return null }
-        if (!eligible) return null
-        val plan = ImeSurfaceRecoveryPlan(fullWidth, reducedHeight, fullHeight, imeBottom)
+        observe(width, height, rootWidth, rootHeight, bottom)
+        if (!isRestored(visible, bottom, width, height, rootWidth, rootHeight, eligible)) return null
+        return reservedPlan ?: ImeSurfaceRecoveryPlan(fullWidth, reducedHeight, fullHeight, imeBottom).also { reservedPlan = it }
+    }
+
+    fun commitRestored(plan: ImeSurfaceRecoveryPlan, visible: Boolean, bottom: Int, width: Int, height: Int,
+                       rootWidth: Int, rootHeight: Int, eligible: Boolean): Boolean {
+        observe(width, height, rootWidth, rootHeight, bottom)
+        if (reservedPlan !== plan || !isRestored(visible, bottom, width, height, rootWidth, rootHeight, eligible)) return false
         reset()
-        return plan
+        return true
+    }
+
+    private fun isRestored(visible: Boolean, bottom: Int, width: Int, height: Int,
+                           rootWidth: Int, rootHeight: Int, eligible: Boolean): Boolean {
+        if (visible || bottom != 0 || width != fullWidth || height != fullHeight ||
+            rootWidth != fullWidth || rootHeight != fullHeight) return false
+        return isArmed && eligible
     }
 }
