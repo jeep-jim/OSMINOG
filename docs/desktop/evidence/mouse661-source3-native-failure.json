@@ -1,0 +1,882 @@
+{
+  "schema": "mouse-home61-rejected-source/v1",
+  "source": "06150875e8942ecaaf5b88b08fe558abf0e4e0ee",
+  "tree": "68b3f2c51b7de89480b177514ca5287cb2842687",
+  "run": 47487465988,
+  "attempt": 1,
+  "nativeJob": 145574181558,
+  "artifact": 15920005112,
+  "artifactBytes": 6155059,
+  "artifactSha256": "38e0f6a58e599461b5cac705464889152a9ea15fe4e9ce14609b24f7e48aacdb",
+  "artifactFullDigestAndCrcVerified": true,
+  "published": false,
+  "native": {
+    "schema": "mouse-home-android-native/v1",
+    "source": "06150875e8942ecaaf5b88b08fe558abf0e4e0ee",
+    "run": "47487465988",
+    "attempt": "1",
+    "physicalPhoneVerified": false,
+    "passed": false,
+    "apkSha256": "a6f6bee1803edb7f6c6294b34ee45f1b46cb8ba7ea424e3a4b6a80a503003871",
+    "welcomeTests": 3,
+    "avatarTests": 2,
+    "avatarChoiceVerified": true,
+    "failedStages": [
+      "glass"
+    ]
+  },
+  "glass": {
+    "schema": "mouse-home61-glass/v1",
+    "fixture": true,
+    "physicalPhoneVerified": false,
+    "themes": [
+      {
+        "sourceRoughness": 13.671018276762402,
+        "blurredRoughness": 1.0635335073977372,
+        "samplePixels": 51840,
+        "maxSamplePixels": 51840,
+        "frames": 6,
+        "framesBeforeTheme": 2,
+        "theme": "light",
+        "pageBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "systemBars": {
+          "statusDarkIcons": false,
+          "navigationDarkIcons": false,
+          "topLuminance": 0.02345426151639186,
+          "bottomLuminance": 0.02345426151639186,
+          "framesBefore": 1,
+          "frames": 3,
+          "samples": 1024,
+          "maxSamplePixels": 1024
+        },
+        "compositorProof": {
+          "browserInsets": {
+            "top": 128,
+            "left": 0,
+            "right": 0,
+            "bottom": 378,
+            "systemTop": 128,
+            "systemLeft": 0,
+            "systemRight": 0,
+            "fade": 84
+          },
+          "documentBounds": [
+            0,
+            128,
+            1080,
+            2022
+          ],
+          "surface": {
+            "type": "org.mozilla.gecko.MagnifiableSurfaceView",
+            "viewBounds": [
+              0,
+              128,
+              1080,
+              2400
+            ],
+            "globalVisibleBounds": [
+              0,
+              128,
+              1080,
+              2400
+            ],
+            "holderFrame": [
+              0,
+              0,
+              1080,
+              2272
+            ],
+            "rootBounds": [
+              0,
+              0,
+              1080,
+              2400
+            ],
+            "clipBounds": null,
+            "ancestors": [
+              {
+                "type": "black.mouse.home.engine.HomeGeckoView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "androidx.compose.ui.viewinterop.ViewFactoryHolder",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.AndroidViewsHandler",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.AndroidComposeView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "androidx.compose.ui.platform.ComposeView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": false
+              },
+              {
+                "type": "android.widget.FrameLayout",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "android.widget.FrameLayout",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": false,
+                "clipChildren": true
+              },
+              {
+                "type": "com.android.internal.policy.DecorView",
+                "bounds": [
+                  0,
+                  0,
+                  1080,
+                  2400
+                ],
+                "clipBounds": null,
+                "clipToOutline": true,
+                "clipChildren": true
+              }
+            ],
+            "imeRecovery": {
+              "requests": 1,
+              "last": {
+                "width": 1080,
+                "reducedHeight": 1499,
+                "restoredHeight": 2400,
+                "imeBottom": 0
+              }
+            }
+          },
+          "ime": {
+            "visible": false,
+            "bottom": 0
+          },
+          "frameCommitted": true,
+          "screenshot": "home61-page-light.png",
+          "referenceY": 800,
+          "pageBands": [
+            {
+              "y": 1680,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            },
+            {
+              "y": 1968,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            },
+            {
+              "y": 2014,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1
+            }
+          ],
+          "glassBounds": [
+            179,
+            2127,
+            901,
+            2253
+          ],
+          "glassSampleY": 2142,
+          "glassSamples": [
+            {
+              "x": 378,
+              "argb": -33154
+            },
+            {
+              "x": 702,
+              "argb": -8487169
+            }
+          ],
+          "viewport": {
+            "sequence": 8,
+            "innerWidth": 414,
+            "innerHeight": 726,
+            "clientWidth": 414,
+            "clientHeight": 726,
+            "bodyHeight": 26.449996948242188,
+            "scrollHeight": 726,
+            "visualHeight": 726.0333251953125,
+            "devicePixelRatio": 2.608695652173913,
+            "scrollY": 0
+          },
+          "edgeProof": {
+            "clearY": 2014,
+            "edgeY": 2337,
+            "fadePx": 84,
+            "sampleLeft": 108,
+            "sampleRight": 237,
+            "fixturePaletteVerified": true,
+            "topY": 16,
+            "topRoughness": 0.21614583333333334,
+            "clearRoughness": 7.4375,
+            "edgeRoughness": 0.3802083333333333,
+            "edgeFrames": 7,
+            "maxSamplePixels": 69504,
+            "passed": true
+          }
+        },
+        "drawerBounds": [
+          0,
+          168,
+          1080,
+          2274
+        ],
+        "roomWindows": 1,
+        "accountWindows": 3,
+        "pageSurfaceUnderGlass": true,
+        "documentSafeAreas": true,
+        "systemBarsTransparent": true,
+        "homeMenuHidden": true,
+        "tvPageControlsAbsent": true,
+        "addressIconVisible": true,
+        "iconKind": "fallback",
+        "httpIconUnavailable": true,
+        "pageUrl": "http://127.0.0.1:35163/glass",
+        "roomCountMatches": true,
+        "drawerOpensUpward": true,
+        "blurPixelsVerified": true
+      }
+    ],
+    "debugWindowDumps": [
+      {
+        "file": "home61-system-http-light-displays.txt",
+        "bytes": 18552,
+        "limit": 131072,
+        "truncated": false,
+        "startedElapsedRealtime": 130324,
+        "finishedElapsedRealtime": 130334,
+        "appearanceBefore": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 130325
+        },
+        "appearanceAfter": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 130334
+        }
+      },
+      {
+        "file": "home61-system-http-light-windows.txt",
+        "bytes": 43777,
+        "limit": 131072,
+        "truncated": false,
+        "startedElapsedRealtime": 130334,
+        "finishedElapsedRealtime": 130344,
+        "appearanceBefore": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 130334
+        },
+        "appearanceAfter": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 130344
+        }
+      },
+      {
+        "file": "home61-system-http-light-layers.txt",
+        "bytes": 47886,
+        "limit": 131072,
+        "truncated": false,
+        "startedElapsedRealtime": 130344,
+        "finishedElapsedRealtime": 130353,
+        "appearanceBefore": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 130344
+        },
+        "appearanceAfter": {
+          "requestedStatusDarkIcons": false,
+          "requestedNavigationDarkIcons": false,
+          "imeVisible": false,
+          "imeBottom": 0,
+          "windowFlags": -2122252032,
+          "elapsedRealtime": 130353
+        }
+      }
+    ],
+    "failureDiagnostics": {
+      "phase": "http-dark-blur",
+      "frames": 140,
+      "sourceRoughness": 13.671018276762402,
+      "blurredRoughness": 1.0635335073977372,
+      "samplePixels": 51840,
+      "maxSamplePixels": 51840,
+      "privateMode": false,
+      "windowFlags": -2122252032,
+      "windowSecure": false,
+      "activityFocused": true,
+      "accountReady": true,
+      "startupLocked": false,
+      "overviewVisible": false,
+      "fixtureProfileActive": true,
+      "hasBrowserView": true,
+      "surfaces": [
+        {
+          "type": "org.mozilla.gecko.MagnifiableSurfaceView",
+          "width": 1080,
+          "height": 2272,
+          "left": 0,
+          "top": 128,
+          "attached": true,
+          "shown": true,
+          "available": true
+        }
+      ],
+      "browserBounds": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "imeVisible": false,
+      "barContrastSamples": 30,
+      "barSamplePixels": 1024,
+      "topLuminance": 0.14882096832213665,
+      "bottomLuminance": 0.18425966341151298,
+      "statusDarkIcons": false,
+      "navigationDarkIcons": false,
+      "fixtureViewport": {
+        "sequence": 8,
+        "innerWidth": 414,
+        "innerHeight": 726,
+        "clientWidth": 414,
+        "clientHeight": 726,
+        "bodyHeight": 26.449996948242188,
+        "scrollHeight": 726,
+        "visualHeight": 726.0333251953125,
+        "devicePixelRatio": 2.608695652173913,
+        "scrollY": 0
+      },
+      "compositorGeometry": {
+        "browserInsets": {
+          "top": 128,
+          "left": 0,
+          "right": 0,
+          "bottom": 378,
+          "systemTop": 128,
+          "systemLeft": 0,
+          "systemRight": 0,
+          "fade": 84
+        },
+        "documentBounds": [
+          0,
+          128,
+          1080,
+          2022
+        ],
+        "surface": {
+          "type": "org.mozilla.gecko.MagnifiableSurfaceView",
+          "viewBounds": [
+            0,
+            128,
+            1080,
+            2400
+          ],
+          "globalVisibleBounds": [
+            0,
+            128,
+            1080,
+            2400
+          ],
+          "holderFrame": [
+            0,
+            0,
+            1080,
+            2272
+          ],
+          "rootBounds": [
+            0,
+            0,
+            1080,
+            2400
+          ],
+          "clipBounds": null,
+          "ancestors": [
+            {
+              "type": "black.mouse.home.engine.HomeGeckoView",
+              "bounds": [
+                0,
+                0,
+                1080,
+                2400
+              ],
+              "clipBounds": null,
+              "clipToOutline": false,
+              "clipChildren": true
+            },
+            {
+              "type": "androidx.compose.ui.viewinterop.ViewFactoryHolder",
+              "bounds": [
+                0,
+                0,
+                1080,
+                2400
+              ],
+              "clipBounds": null,
+              "clipToOutline": false,
+              "clipChildren": false
+            },
+            {
+              "type": "androidx.compose.ui.platform.AndroidViewsHandler",
+              "bounds": [
+                0,
+                0,
+                1080,
+                2400
+              ],
+              "clipBounds": null,
+              "clipToOutline": false,
+              "clipChildren": false
+            },
+            {
+              "type": "androidx.compose.ui.platform.AndroidComposeView",
+              "bounds": [
+                0,
+                0,
+                1080,
+                2400
+              ],
+              "clipBounds": null,
+              "clipToOutline": false,
+              "clipChildren": false
+            },
+            {
+              "type": "androidx.compose.ui.platform.ComposeView",
+              "bounds": [
+                0,
+                0,
+                1080,
+                2400
+              ],
+              "clipBounds": null,
+              "clipToOutline": false,
+              "clipChildren": false
+            },
+            {
+              "type": "android.widget.FrameLayout",
+              "bounds": [
+                0,
+                0,
+                1080,
+                2400
+              ],
+              "clipBounds": null,
+              "clipToOutline": false,
+              "clipChildren": true
+            },
+            {
+              "type": "android.widget.FrameLayout",
+              "bounds": [
+                0,
+                0,
+                1080,
+                2400
+              ],
+              "clipBounds": null,
+              "clipToOutline": false,
+              "clipChildren": true
+            },
+            {
+              "type": "com.android.internal.policy.DecorView",
+              "bounds": [
+                0,
+                0,
+                1080,
+                2400
+              ],
+              "clipBounds": null,
+              "clipToOutline": true,
+              "clipChildren": true
+            }
+          ],
+          "imeRecovery": {
+            "requests": 1,
+            "last": {
+              "width": 1080,
+              "reducedHeight": 1499,
+              "restoredHeight": 2400,
+              "imeBottom": 0
+            }
+          }
+        },
+        "ime": {
+          "visible": false,
+          "bottom": 0
+        }
+      },
+      "surfaceRecoveryTrace": [
+        {
+          "eventCode": 2,
+          "width": 0,
+          "height": 0,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": -1,
+          "imeBottom": -1,
+          "eligible": 0,
+          "armed": 0
+        },
+        {
+          "eventCode": 1,
+          "width": 0,
+          "height": 0,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 1,
+          "imeBottom": 901,
+          "eligible": 1,
+          "armed": 0
+        },
+        {
+          "eventCode": 1,
+          "width": 0,
+          "height": 0,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 1,
+          "armed": 0
+        },
+        {
+          "eventCode": 1,
+          "width": 1080,
+          "height": 1499,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 1,
+          "armed": 1
+        },
+        {
+          "eventCode": 1,
+          "width": 1080,
+          "height": 2400,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 1,
+          "armed": 1
+        },
+        {
+          "eventCode": 4,
+          "width": 1080,
+          "height": 2400,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 1,
+          "armed": 1
+        },
+        {
+          "eventCode": 5,
+          "width": 1080,
+          "height": 2400,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 1,
+          "armed": 1
+        },
+        {
+          "eventCode": 6,
+          "width": 1080,
+          "height": 2400,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 1,
+          "armed": 0
+        },
+        {
+          "eventCode": 1,
+          "width": 1080,
+          "height": 2400,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 1,
+          "armed": 0
+        },
+        {
+          "eventCode": 1,
+          "width": 1080,
+          "height": 2400,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 0,
+          "armed": 0
+        },
+        {
+          "eventCode": 1,
+          "width": 1080,
+          "height": 2400,
+          "rootWidth": 1080,
+          "rootHeight": 2400,
+          "imeVisible": 0,
+          "imeBottom": 0,
+          "eligible": 1,
+          "armed": 0
+        }
+      ],
+      "addressFocused": false,
+      "addressBounds": [
+        284,
+        2127,
+        775,
+        2253
+      ],
+      "contrastSettleAttempts": [],
+      "screenshot": "home61-glass-failure.png",
+      "debugWindowDumps": [
+        {
+          "file": "home61-system-failure-displays.txt",
+          "bytes": 18552,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 163072,
+          "finishedElapsedRealtime": 163089,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163072
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163089
+          }
+        },
+        {
+          "file": "home61-system-failure-windows.txt",
+          "bytes": 43777,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 163089,
+          "finishedElapsedRealtime": 163099,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163089
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163099
+          }
+        },
+        {
+          "file": "home61-system-failure-layers.txt",
+          "bytes": 48437,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 163099,
+          "finishedElapsedRealtime": 163109,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163099
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163109
+          }
+        },
+        {
+          "file": "home61-system-failure-fingerprint.txt",
+          "bytes": 85,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 163109,
+          "finishedElapsedRealtime": 163127,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163109
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163127
+          }
+        },
+        {
+          "file": "home61-system-failure-systemui.txt",
+          "bytes": 1565,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 163127,
+          "finishedElapsedRealtime": 163175,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163127
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163175
+          }
+        },
+        {
+          "file": "home61-system-failure-taskbar.txt",
+          "bytes": 27864,
+          "limit": 131072,
+          "truncated": false,
+          "startedElapsedRealtime": 163176,
+          "finishedElapsedRealtime": 163195,
+          "appearanceBefore": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163176
+          },
+          "appearanceAfter": {
+            "requestedStatusDarkIcons": false,
+            "requestedNavigationDarkIcons": false,
+            "imeVisible": false,
+            "imeBottom": 0,
+            "windowFlags": -2122252032,
+            "elapsedRealtime": 163195
+          }
+        }
+      ]
+    },
+    "passed": false,
+    "errorType": "AssertionError"
+  },
+  "originalGlassSha256": "86410650532c60ce7cc39e83547f8439562785d51bb09cf5277cf3e85b09ccbb",
+  "failureScreenshot": {
+    "path": "screens/home54-evidence/home61-glass-failure.png",
+    "size": 175438,
+    "sha256": "a719a2e07337b636af2be70c5f8e19ec236c0ba93cd1bcabcbdb374d1452aaec"
+  },
+  "failure": "AssertionError: INSTRUMENTATION_STATUS: class=black.mouse.home.HomeGlassNativeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=\nblack.mouse.home.HomeGlassNativeTest:\nINSTRUMENTATION_STATUS: test=pageGlassBothThemesAndPreservedControls\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: class=black.mouse.home.HomeGlassNativeTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Transparent system icons must follow the actual page in either app theme\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat black.mouse.home.HomeGlassNativeTest.eventually(HomeGlassNativeTest.kt:86)\n\tat black.mouse.home.HomeGlassNativeTest.awaitPageBarContrast(HomeGlassNativeTest.kt:582)\n\tat black.mouse.home.HomeGlassNativeTest.pageGlassBothThemesAndPreservedControls(HomeGlassNativeTest.kt:171)\n\nINSTRUMENTATION_STATUS: stream=\nError in pageGlassBothThemesAndPreservedControls(black.mouse.home.HomeGlassNativeTest):\njava.lang.AssertionError: Transparent system icons must follow the actual page in either app theme\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat black.mouse.home.HomeGlassNativeTest.eventually(HomeGlassNativeTest.kt:86)\n\tat black.mouse.home.HomeGlassNativeTest.awaitPageBarContrast(HomeGlassNativeTest.kt:582)\n\tat black.mouse.home.HomeGlassNativeTest.pageGlassBothThemesAndPreservedControls(HomeGlassNativeTest.kt:171)\n\nINSTRUMENTATION_STATUS: test=pageGlassBothThemesAndPreservedControls\nINSTRUMENTATION_STATUS_CODE: -2\nINSTRUMENTATION_RESULT: stream=\n\nTime: 48.445\nThere was 1 failure:\n1) pageGlassBothThemesAndPreservedControls(black.mouse.home.HomeGlassNativeTest)\njava.lang.AssertionError: Transparent system icons must follow the actual page in either app theme\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.assertTrue(Assert.java:42)\n\tat black.mouse.home.HomeGlassNativeTest.eventually(HomeGlassNativeTest.kt:86)\n\tat black.mouse.home.HomeGlassNativeTest.awaitPageBarContrast(HomeGlassNativeTest.kt:582)\n\tat black.mouse.home.HomeGlassNativeTest.pageGlassBothThemesAndPreservedControls(HomeGlassNativeTest.kt:171)\n\nFAILURES!!!\nTests run: 1,  Failures: 1\n\n\nINSTRUMENTATION_CODE: -1\n\n"
+}

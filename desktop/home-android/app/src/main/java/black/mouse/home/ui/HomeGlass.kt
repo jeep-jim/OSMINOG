@@ -185,7 +185,7 @@ private fun reserveSample(clock: AtomicLong, interval: Long): Boolean {
                                             isAppearanceLightStatusBars = darkBarIcons(isAppearanceLightStatusBars, topLight)
                                             isAppearanceLightNavigationBars = darkBarIcons(isAppearanceLightNavigationBars, bottomLight)
                                         }
-                                        GlassDiagnostics.barsSampled(64 * 8 * 2, topLight, bottomLight)
+                                        GlassDiagnostics.barsSampled(64 * 2, topLight, bottomLight)
                                     }
                                 }
                             }
@@ -241,10 +241,13 @@ private fun darkBarIcons(current: Boolean, luminance: Double): Boolean =
     if (current) luminance >= .16 else luminance > .20
 
 private suspend fun sampleLuminance(surface: SurfaceView, source: Rect): Double? {
-    val bitmap = copySurface(surface, source, 64, 8) ?: return null
+    // Both source rectangles are one actual document row. Keep that height:
+    // PixelCopy's linear scaling can otherwise mix the last row with Gecko's
+    // cleared toolbar pixels immediately outside the requested rectangle.
+    val bitmap = copySurface(surface, source, 64, 1) ?: return null
     return try {
-        val pixels = IntArray(64 * 8)
-        bitmap.getPixels(pixels, 0, 64, 0, 0, 64, 8)
+        val pixels = IntArray(64)
+        bitmap.getPixels(pixels, 0, 64, 0, 0, 64, 1)
         val opaque = pixels.filter { it ushr 24 >= 128 }
         if (opaque.isEmpty()) null else opaque.sumOf { ColorUtils.calculateLuminance(it) } / opaque.size
     } finally { bitmap.recycle() }

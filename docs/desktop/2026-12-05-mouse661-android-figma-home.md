@@ -60,3 +60,15 @@ Source2 остаётся кандидатом до новых build/native/upgra
 ### Source2: отказ компиляции, native не запускался
 
 Source `325460991ba568f5c19c44ae51a4c86e7940eba8`, tree `d516735043e9341dff5b905dbb1f4fac6ac10ad7`; [run47487141672/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47487141672), build job145571289066 — FAILURE. Flash и все новые Python evidence gates прошли. Kotlin остановился в `HomeOverview.kt:405`: implicit receiver `maxHeight` скрыт внутренним Column scope. Native job пропущен, исправление Surface ещё не принято. Source3 сохраняет рассчитанный лимит высоты в BoxWithConstraints до входа в Column; геометрия и проверки не изменяются.
+
+### Source3: build PASS, отказ проверки контраста полосатой fixture
+
+Source `06150875e8942ecaaf5b88b08fe558abf0e4e0ee`, tree `68b3f2c51b7de89480b177514ca5287cb2842687`; [run47487465988/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47487465988), build145572326463 SUCCESS, native145574181558 FAILURE. Compilation/unit/lint, Flash8 и package/updater-fixture прошли. Native welcome3/avatars2 прошли; glass остановился в `awaitPageBarContrast`, phase `http-dark-blur`. [Полное исходное доказательство отказа](evidence/mouse661-source3-native-failure.json).
+
+Artifact15920005112: 6,155,059B, SHA256 `38e0f6a58e599461b5cac705464889152a9ea15fe4e9ce14609b24f7e48aacdb`; полный ZIP/CRC проверены, оба фактических снимка просмотрены. В светлом проходе Surface уже имеет правильные2272px, документ128…2022px и измеренное размытие у обеих системных границ. Следующая проверка требует luminance<.16 для белых иконок, но у красно-синей полосатой страницы нижняя выборка дала.1842596634 при верхней.1488209683; requested flags обаfalse. Причина соответствия fixture этому ожиданию разбирается отдельно. Проверки границ/поиска/Пульта после glass не запускались; Source3 не принят и не опубликован.
+
+### Исправление для Source4
+
+Фактические PNG-строки y128 и y2021 одинаковы:542 красных и538 синих пикселей, средняя luminance.1474657265. Контраст считывал исходную полосу высотой1px в bitmap64×8; отображаемый blur уже считывал её без вертикального растяжения. [AOSP Android16/API36 Readback.cpp](https://github.com/aosp-mirror/platform_frameworks_base/blob/android16-release/libs/hwui/Readback.cpp) использует linear filtering при масштабировании и ограничивает draw полным buffer crop; соседняя белая строка Gecko может войти в вертикальную интерполяцию. [Измерения и явно обозначенная модель](evidence/mouse661-source3-sampler-diagnosis.json) дают.1487619003 для64×1 и.1849727278 для64×8 с белым соседом. Это объяснение по данным, не результат нового native run.
+
+Source4 меняет только выборку на64×1 и её фактический счётчик128 для двух краёв. Палитра, все пороги/сроки/geometry/blur/contrast assertions и IME recovery неизменны. Независимый peer review PASS; требуется новый полный source/native run. В собранном Source3 APK отдельно проверены10 Figma PNG (точные RGBA), Inter (точные bytes), все видимые пиксели11 новых поисковых PNG; AAPT изменил только RGB полностью прозрачных пикселей Bing/Naver. Original Google vector source и его наличие в APK подтверждены; это не claim native поиска.

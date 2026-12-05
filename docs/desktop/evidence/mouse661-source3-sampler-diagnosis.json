@@ -1,0 +1,131 @@
+{
+  "schema": "mouse-home61-bar-sampler-regression/v1",
+  "source": "06150875e8942ecaaf5b88b08fe558abf0e4e0ee",
+  "run": 47487465988,
+  "attempt": 1,
+  "runtimeApi": 36,
+  "targetSdk": 35,
+  "evidence": [
+    {
+      "path": "/tmp/android61-ci/source3-native/screens/home54-evidence/home61-glass-failure.png",
+      "size": 175438,
+      "sha256": "a719a2e07337b636af2be70c5f8e19ec236c0ba93cd1bcabcbdb374d1452aaec"
+    },
+    {
+      "path": "/tmp/android61-ci/source3-native/screens/home54-evidence/home61-glass-failed.json",
+      "size": 21444,
+      "sha256": "86410650532c60ce7cc39e83547f8439562785d51bb09cf5277cf3e85b09ccbb"
+    }
+  ],
+  "actualDocumentBounds": [
+    0,
+    128,
+    1080,
+    2022
+  ],
+  "actualRows": {
+    "firstY": 128,
+    "lastY": 2021,
+    "equal": true,
+    "width": 1080,
+    "colors": [
+      {
+        "rgb": [
+          255,
+          17,
+          17
+        ],
+        "count": 542
+      },
+      {
+        "rgb": [
+          17,
+          17,
+          255
+        ],
+        "count": 538
+      }
+    ],
+    "meanLuminance": 0.14746572645509395
+  },
+  "actualFailure": {
+    "phase": "http-dark-blur",
+    "barContrastSamples": 30,
+    "barSamplePixels": 1024,
+    "topLuminance": 0.14882096832213665,
+    "bottomLuminance": 0.18425966341151298,
+    "statusDarkIcons": false,
+    "navigationDarkIcons": false
+  },
+  "model": {
+    "classification": "inference_from_actual_pixels_and_AOSP_sampling_path",
+    "assumedAdjacentRowRgb": [
+      255,
+      255,
+      255
+    ],
+    "nativeBufferReadbackPerformed": false,
+    "oneRowLuminance": 0.14876190032340722,
+    "eightRowsWithWhiteNeighbourLuminance": 0.1849727277745497,
+    "topAbsoluteError": 5.906799872942847e-05,
+    "bottomAbsoluteError": 0.000713064363036725,
+    "unchangedDarkGate": 0.16,
+    "unchangedProductHysteresis": [
+      0.16,
+      0.2
+    ],
+    "exactGpuRoundingClaimed": false
+  },
+  "primarySource": {
+    "url": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android16-release/libs/hwui/Readback.cpp",
+    "file": {
+      "path": "/tmp/android61-analysis/Readback-android16-release.cpp",
+      "size": 17155,
+      "sha256": "caceb9b852f3f183320105e07a255d7f6069847b068b7ada1b1a77e8541bb01f"
+    },
+    "mappingLine": 233,
+    "linearFilterLine": 237,
+    "bufferCropConstraintLine": 248,
+    "drawLine": 253
+  },
+  "patch": {
+    "file": "desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlass.kt",
+    "beforeSha256": "3f58686d98a4a520e8c7a6d3c16b055ed07104737c1a03de4e1cac5a0e6a7568",
+    "afterSha256": "6ed521773c809cd2568ca2cac917f0d2b1dd7a124d22bc8ca275476c0e7c04a0",
+    "sampleWidth": 64,
+    "beforeSampleHeight": 8,
+    "afterSampleHeight": 1,
+    "beforeBothBarsPixels": 1024,
+    "afterBothBarsPixels": 128
+  },
+  "unchangedFiles": [
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/engine/HomeGeckoView.kt",
+      "size": 16748,
+      "sha256": "8ed17f5141b9633840565bf5a7929c2c880ac8a7557a81ec6445f1fc310b9cbe"
+    },
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/main/java/black/mouse/home/ui/HomeGlassPixels.kt",
+      "size": 4768,
+      "sha256": "bf27257a02d95d7b316e20d0fd67d4629f3833b66663530fd10a861642d53f5e"
+    },
+    {
+      "path": "/tmp/android61-source/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt",
+      "size": 91828,
+      "sha256": "79ea9d44d4703dd21ba6f2cd14c50ac70abd9ee453be3363692a70b3d41f00ff"
+    },
+    {
+      "path": "/tmp/android61-source/tools/mouse661-android-native.py",
+      "size": 77046,
+      "sha256": "d122000b4aeed49b3e4e2eb7f0f00c96f6a345fd87f4a48662b429c6abcc38e6"
+    },
+    {
+      "path": "/tmp/android61-source/tools/test_home61_glass_evidence.py",
+      "size": 31191,
+      "sha256": "52918f6eb5b58b5d2440702818822d19f61b47e4fb2fc70b1dbcf02cace79aec"
+    }
+  ],
+  "pixelModelChecksPassed": true,
+  "nativeRetestPassed": false,
+  "limitation": "The model reproduces the contrast shift but does not prove future Android execution; the unchanged native contrast, palette, geometry and glyph gates must pass on new source."
+}
