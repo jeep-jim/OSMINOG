@@ -272,9 +272,10 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
             s.windows.any { it.id == source.windowId && it.privateMode == source.privateMode } &&
             (overview || source.windowId != s.activeWindowId)
     }
+    val mediaHasSeek = visibleMedia?.let { it.canSeek && (it.durationMs ?: 0L) > 0L } == true
     var addressBounds by remember(s.profileKey, overview) { mutableStateOf<Rect?>(null) }
     var pageBounds by remember(s.profileKey, overview) { mutableStateOf<Rect?>(null) }
-    var mediaBounds by remember(s.profileKey, overview, visibleMedia?.sourceId) { mutableStateOf<Rect?>(null) }
+    var mediaBounds by remember(s.profileKey, overview, visibleMedia?.sourceId, mediaHasSeek) { mutableStateOf<Rect?>(null) }
     val topSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.statusBars.getTop(density), WindowInsets.displayCutout.getTop(density))
     val leftSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.systemBars.getLeft(density, androidx.compose.ui.unit.LayoutDirection.Ltr),
         WindowInsets.displayCutout.getLeft(density, androidx.compose.ui.unit.LayoutDirection.Ltr))
@@ -283,7 +284,9 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     // The owner's green mark is end-of-scroll clearance, not a painted edge.
     val footerGapPx = with(density) { 32.dp.roundToPx() }
     val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
-    val mediaFallbackPx = if (visibleMedia == null) 0 else with(density) { 68.dp.roundToPx() }
+    // Before the measured bounds arrive, reserve the same two 48dp rows plus
+    // 12dp inner and 4dp outer padding as the supported seek player.
+    val mediaFallbackPx = if (visibleMedia == null) 0 else with(density) { (if (mediaHasSeek) 112.dp else 68.dp).roundToPx() }
     val fallbackBottom = with(density) { 64.dp.roundToPx() } + footerGapPx + bottomSafe + mediaFallbackPx
     val bottomOverlay = if (c.fullScreen) 0 else addressBounds?.let { bar ->
         // Keep the entire surface behind both controls, while the real document
@@ -297,7 +300,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     // One existing bounded sample serves search and the compact player. Captures
     // remain capped at 384x192 and 5Hz; no second sampler or artwork request.
     val glassFrames = rememberBrowserGlass(activity, glassBounds, enabled = !overview && !c.fullScreen)
-    val mediaGlass = glassFrames.address?.takeIf { frame -> mediaBounds?.let { frame.bounds.contains(it) } == true }
+    val controlsGlass = rememberPageControlsGlass(glassFrames.address, addressBounds,
+        mediaBounds.takeIf { visibleMedia != null })
     HomeGlassBackground(homeBackdrop(s), Modifier.fillMaxSize()) {
         if (overview) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
@@ -366,9 +370,9 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
                     visibleMedia?.let { HomeMediaPlayer(activity, it, overview = false,
-                        glassFrame = mediaGlass, onBoundsChanged = { bounds -> mediaBounds = bounds }) }
+                        glassFrame = controlsGlass.player, onBoundsChanged = { bounds -> mediaBounds = bounds }) }
                     HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
-                        glassFrame = glassFrames.address, onBoundsChanged = { addressBounds = it },
+                        glassFrame = controlsGlass.address, onBoundsChanged = { addressBounds = it },
                         suggestionsEnabled = suggestionsEnabled)
                 }
             }

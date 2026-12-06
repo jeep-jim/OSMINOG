@@ -17,6 +17,7 @@ import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
@@ -24,6 +25,7 @@ import android.graphics.Rect
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -55,6 +57,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.abs
 
 /** Real Gecko audio clock + Android media controls. No synthetic playback callback or YouTube claim. */
 @RunWith(AndroidJUnit4::class)
@@ -99,6 +102,22 @@ class HomeMediaPlaybackNativeTest {
     private fun rect(value: JSONArray) = Rect(value.getInt(0), value.getInt(1), value.getInt(2), value.getInt(3))
     private fun tagged(tag: String) = By.pkg(context.packageName).res(tag)
     private fun action(tag: String): UiObject2 = requireNotNull(device.findObject(tagged(tag))) { "Visible native control missing: $tag" }
+    @Suppress("DEPRECATION")
+    private fun accessibilityNode(tag: String): AccessibilityNodeInfo {
+        val pending = ArrayDeque<AccessibilityNodeInfo>()
+        pending.add(requireNotNull(instrumentation.uiAutomation.rootInActiveWindow))
+        var inspected = 0
+        try {
+            while (pending.isNotEmpty() && inspected++ < 512) {
+                val node = pending.removeFirst()
+                if (node.packageName?.toString() == context.packageName && node.viewIdResourceName == tag) return node
+                try {
+                    for (index in 0 until node.childCount) if (pending.size < 512) node.getChild(index)?.let(pending::addLast)
+                } finally { node.recycle() }
+            }
+        } finally { pending.forEach { it.recycle() } }
+        error("Live native accessibility control missing: $tag")
+    }
     private fun actualText(node: UiObject2): String = buildList {
         fun collect(value: UiObject2) {
             value.text?.takeIf { it.isNotBlank() }?.let(::add)
@@ -167,6 +186,10 @@ class HomeMediaPlaybackNativeTest {
                     .put("activityForeground", media.foreground)
                     .put("controllerPlaying", state?.playing)
                     .put("controllerInterruptedOrResuming", state?.interrupted)
+                    .put("controllerHandoff", state?.handoff)
+                    .put("controllerFeatures", state?.features)
+                    .put("controllerDurationMs", state?.duration)
+                    .put("controllerPositionMs", state?.position)
                     .put("cpuWakeLockHeld", MediaPlaybackService.holdsPlaybackWakeLock(media))
             }
             File(evidence, "home62-media-playback-failed.json").writeText(JSONObject()
@@ -253,23 +276,31 @@ class HomeMediaPlaybackNativeTest {
         fun playerView(name: String, playing: Boolean): JSONObject {
             eventually("The actual glass media player must be visible and actionable", 10_000) {
                 device.hasObject(tagged("home_media_player")) && device.hasObject(tagged("home_media_source")) &&
-                    device.hasObject(tagged("home_media_toggle")) && onMain { activity.controller.media.nowPlaying?.playing == playing }
+                    device.hasObject(tagged("home_media_toggle")) && device.hasObject(tagged("home_media_seek")) &&
+                    onMain { activity.controller.media.nowPlaying?.let { it.playing == playing && it.canSeek && it.durationMs == 600_000L } == true }
             }
             val player = action("home_media_player")
             val sourceAction = action("home_media_source")
             val toggle = action("home_media_toggle")
             val stop = action("home_media_stop")
+            val seek = action("home_media_seek")
             val label = actualText(sourceAction)
             assertTrue("The real source action must identify this actual stream", label.contains("Mouse audio fixture") &&
                 label.contains("127.0.0.1") && label.contains("Mouse media fixture"))
-            assertTrue(sourceAction.isEnabled && sourceAction.isClickable && toggle.isEnabled && toggle.isClickable && stop.isEnabled && stop.isClickable)
+            val actionState = linkedMapOf("sourceEnabled" to sourceAction.isEnabled, "sourceClickable" to sourceAction.isClickable,
+                "toggleEnabled" to toggle.isEnabled, "toggleClickable" to toggle.isClickable,
+                "stopEnabled" to stop.isEnabled, "stopClickable" to stop.isClickable)
+            assertTrue("Native player action state: $actionState", actionState.values.all { it })
             val toggleLabel = actualText(toggle)
             assertTrue(if (playing) toggleLabel.contains("Pause") || toggleLabel.contains("Пауза")
                 else toggleLabel.contains("Play") || toggleLabel.contains("Воспроизвести"))
             val identity = onMain { requireNotNull(activity.controller.media.nowPlaying) }
             assertEquals(sourceId, identity.sourceId); assertEquals(windowId, identity.windowId)
+            assertTrue(identity.canSeek); assertEquals(600_000L, identity.durationMs)
+            assertTrue(seek.isEnabled); assertEquals("android.widget.SeekBar", seek.className)
             return JSONObject().put("name", name).put("sourceId", identity.sourceId).put("playingWindowId", identity.windowId)
                 .put("playing", identity.playing).put("presentation", presentation()).put("sourceText", label)
+                .put("canSeek", identity.canSeek).put("durationMs", identity.durationMs).put("seekBounds", bounds(seek.visibleBounds))
                 .put("toggleText", toggleLabel).put("playerBounds", bounds(player.visibleBounds))
                 .put("sourceBounds", bounds(sourceAction.visibleBounds)).put("toggleBounds", bounds(toggle.visibleBounds))
                 .put("addressBounds", bounds(action("home_address_bar").visibleBounds))
@@ -390,6 +421,57 @@ class HomeMediaPlaybackNativeTest {
         }
         val footer = readingFooter()
         playerSurfaces.put(playerView("other", true).put("footer", footer))
+        // Invoke the actual native Slider accessibility action once. The page's
+        // independent HTMLAudioElement clock, not a controller callback, proves
+        // that the supported seek reached this same retained source.
+        val seekNode = accessibilityNode("home_media_seek")
+        val seekAction = AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id
+        val seekRange = requireNotNull(seekNode.rangeInfo)
+        val seekActions = seekNode.actionList.map { it.id }.distinct().sorted()
+        val seekRangeBefore = JSONObject().put("type", seekRange.type).put("min", seekRange.min)
+            .put("max", seekRange.max).put("current", seekRange.current)
+        assertTrue(seekNode.isVisibleToUser && seekNode.isEnabled)
+        assertEquals("android.widget.SeekBar", seekNode.className.toString())
+        assertEquals(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT, seekRange.type)
+        assertEquals(0f, seekRange.min, 0f); assertEquals(600_000f, seekRange.max, 0f)
+        assertTrue(seekActions.contains(seekAction))
+        val seekBefore = probe()
+        val requestedPosition = if (abs(seekBefore.timeSeconds - 90.0) <= 10.0) 30_000L else 90_000L
+        val seekObservedBefore = SystemClock.elapsedRealtime()
+        assertTrue(seekObservedBefore - seekBefore.receivedAtMs in 0..5_000)
+        val seekAccepted = try {
+            seekNode.performAction(seekAction, Bundle().apply {
+                putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, requestedPosition.toFloat())
+            })
+        } finally { @Suppress("DEPRECATION") seekNode.recycle() }
+        assertTrue("The real Slider must accept its supported native set-progress action", seekAccepted)
+        eventually("The actual retained audio must reach the native Slider's requested position", 10_000) {
+            val current = probe()
+            val elapsed = (current.receivedAtMs - seekObservedBefore) / 1000.0
+            val normalProgress = (current.receivedAtMs - seekBefore.receivedAtMs) / 1000.0
+            current.sequence > seekBefore.sequence && current.receivedAtMs >= seekObservedBefore &&
+                !current.paused && !current.hidden && current.visibilityState == "visible" &&
+                current.loadId == fixtureLoadId && current.track == 0 && current.endedEvents == 0 &&
+                current.hiddenPauseEvents == hiddenPauseBaseline &&
+                current.timeSeconds >= requestedPosition / 1000.0 - .5 &&
+                current.timeSeconds <= requestedPosition / 1000.0 + elapsed + 1 &&
+                abs((current.timeSeconds - seekBefore.timeSeconds) - normalProgress) >= 8
+        }
+        val seekAfter = probe()
+        val seekObservedAfter = SystemClock.elapsedRealtime()
+        assertTrue(seekObservedAfter - seekObservedBefore in 1..15_000)
+        val seekSameSession = onMain {
+            activity.controller.sessions[windowId] === session && session.isOpen &&
+                activity.controller.media.nowPlaying?.sourceId == sourceId
+        }
+        assertTrue("Seeking must retain the exact owned source and Gecko session", seekSameSession)
+        val uiSeek = JSONObject().put("method", "native-accessibility-set-progress/v1").put("control", "home_media_seek")
+            .put("actionId", seekAction).put("actionCount", 1).put("actionAccepted", seekAccepted)
+            .put("sourceId", sourceId).put("windowId", windowId).put("sameSession", seekSameSession)
+            .put("requestedPositionMs", requestedPosition).put("durationMs", 600_000L)
+            .put("before", seekBefore.json()).put("after", seekAfter.json())
+            .put("observedBeforeMs", seekObservedBefore).put("observedAfterMs", seekObservedAfter)
+            .put("rangeBefore", seekRangeBefore).put("actionIdsBefore", JSONArray(seekActions))
         sourceReturns.put(sourceReturn("other") { action("home_media_source").click() })
         progressed("room") {
             main {
@@ -659,6 +741,7 @@ class HomeMediaPlaybackNativeTest {
             .put("audioFocus", focus)
             .put("playerUi", JSONObject().put("source", sourceIdentity).put("nativeIdentity", nativeIdentity)
                 .put("surfaces", playerSurfaces).put("sourceReturns", sourceReturns).put("transport", uiTransport)
+                .put("seek", uiSeek)
                 .put("notificationReturn", notificationReturn).put("staleSourceIntent", staleSourceIntent))
             .put("playlistHandoff", handoff)
             .put("privateMetadataRedacted", redacted).put("privateClosedCleanup", true).put("closedSessionReleased", released).toString(2))

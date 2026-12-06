@@ -21,7 +21,8 @@ class HomeMediaController(context: Context) {
         val sourceId = UUID.randomUUID().toString()
         val state = MediaPlaybackState()
         var media: MediaSession? = null
-        var features = MediaSession.Feature.NONE
+        val featureState = MediaFeatureState(INITIAL_GECKO_FEATURES)
+        val features get() = featureState.value
         var title = ""
         var artist = ""
         var album = ""
@@ -129,8 +130,11 @@ class HomeMediaController(context: Context) {
                 publish()
             }
             override fun onFeatures(s: GeckoSession, media: MediaSession, features: Long) {
-                if (!owns(s, media)) return
-                entry.features = features; publish()
+                // Feature changes belong to the browsing context and can arrive
+                // before activation or after deactivation. Cache only this owned
+                // session's real report; it does not activate or play any media.
+                if (disposed || entries[s] !== entry) return
+                entry.featureState.report(features); publish()
             }
             override fun onPlay(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
@@ -310,7 +314,9 @@ class HomeMediaController(context: Context) {
                 if (remaining > 0) { handler.postDelayed(this, remaining); return }
                 entry.handoffExpiry = null
                 entry.handoff.clear(); releaseInactiveMedia(entry); entry.updateVisibility()
-                publish(allowEmptyGrace = false)
+                // Visibility retention ends here; the service keeps its separate
+                // bounded grace so a slower next track can reuse an existing FGS.
+                publish()
             }
         }
         entry.handoffExpiry = expire
@@ -327,7 +333,7 @@ class HomeMediaController(context: Context) {
         if (entry.state.active) return
         entry.media = null
         entry.title = ""; entry.artist = ""; entry.album = ""
-        entry.duration = null; entry.position = 0L; entry.features = MediaSession.Feature.NONE
+        entry.duration = null; entry.position = 0L
     }
 
     private fun cancelResumeExpiry(entry: Entry) {
@@ -363,5 +369,16 @@ class HomeMediaController(context: Context) {
         entries.keys.toList().forEach { it.mediaSessionDelegate = null }
         entries.clear(); selected = null; nowPlaying = null; onNotice = null; disposed = true
         MediaPlaybackService.release(context, this)
+    }
+
+    private companion object {
+        // Pinned Gecko 161 MediaController.cpp (9c70d5d48c866afc2e581d6b7ff6de98a1371d99)
+        // initializes these keys without emitting supportedkeyschange. Its public
+        // Java API has no feature snapshot getter. Only these built-in commands
+        // apply before the first report; an explicit report, including NONE,
+        // replaces them exactly. Track/ad actions always require a real report.
+        val INITIAL_GECKO_FEATURES = MediaSession.Feature.PLAY or MediaSession.Feature.PAUSE or
+            MediaSession.Feature.STOP or MediaSession.Feature.SEEK_TO or
+            MediaSession.Feature.SEEK_FORWARD or MediaSession.Feature.SEEK_BACKWARD or MediaSession.Feature.FOCUS
     }
 }

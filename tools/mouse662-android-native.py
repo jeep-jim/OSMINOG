@@ -1205,7 +1205,7 @@ def main():
         assert review['transientFocusInterruptionVerified'] is True
         assert review['longLockedPlaybackVerified'] is True and review['lockedPlaybackObservationMs'] >= 360_000
         assert all(review.get(key) is True for key in ('inAppPlayerVerified', 'sourceReturnVerified',
-            'notificationSourceReturnVerified', 'staleSourceIntentRefused', 'playerFooterClearanceVerified'))
+            'notificationSourceReturnVerified', 'staleSourceIntentRefused', 'playerFooterClearanceVerified', 'inAppSeekVerified'))
         assert review['playerCaptures'] == player_captures and len(player_captures) == 10
         assert len({item['file'] for item in player_captures}) == 10
         (args.output / 'home62-media-playback.json').write_text(raw)
@@ -1219,6 +1219,7 @@ def main():
         receipt['mediaNotificationSourceReturnVerified'] = True
         receipt['mediaStaleSourceIntentRefused'] = True
         receipt['mediaPlayerFooterClearanceVerified'] = True
+        receipt['mediaInAppSeekVerified'] = True
         receipt['mediaPlayerCaptures'] = player_captures
         receipt['mediaPlaybackEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
 

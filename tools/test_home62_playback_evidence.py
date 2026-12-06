@@ -60,6 +60,18 @@ def media_proof():
                                 'sameSession': True, 'foregroundService': True, 'screenOff': True},
             'privateMetadataRedacted': True, 'privateClosedCleanup': True, 'closedSessionReleased': True}
     record['playerUi'] = player_ui()
+    # The exact UI seek below moves the first track from 12s to 90s at t=13s.
+    # Later first-track observations retain the resulting 77s clock offset;
+    # the separate natural-end cue and second track keep their own clocks.
+    def after_seek(value):
+        if isinstance(value, dict):
+            if 'timeSeconds' in value and value['track'] == 0 and value['sequence'] >= 13 and value['timeSeconds'] < 590:
+                value['timeSeconds'] += 77
+            for key, child in value.items():
+                if key != 'seek': after_seek(child)
+        elif isinstance(value, list):
+            for child in value: after_seek(child)
+    after_seek(record)
     return record
 
 
@@ -82,20 +94,21 @@ def screenshot(name, raw):
     return {'file': name, 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'width': 200, 'height': 400}
 
 
-PLAYER = [10, 285, 190, 350]
-SOURCE_BUTTON = [15, 290, 115, 345]
-TOGGLE = [120, 290, 150, 345]
+PLAYER = [10, 255, 190, 350]
+SOURCE_BUTTON = [15, 260, 115, 305]
+TOGGLE = [120, 260, 150, 305]
+SEEK = [20, 310, 180, 345]
 ADDRESS = [30, 360, 170, 390]
-FOOTER = [20, 180, 180, 230]
+FOOTER = [20, 160, 180, 210]
 
 
 def media_capture_files():
     """Synthetic image/hierarchy bytes for refusal tests, never a native claim."""
     files = {}
-    def node(parent, tag='', bounds=(0, 0, 200, 400), text='', description='', action=False):
+    def node(parent, tag='', bounds=(0, 0, 200, 400), text='', description='', action=False, clazz='android.view.View'):
         return ET.SubElement(parent, 'node', {'resource-id': tag, 'text': text, 'content-desc': description,
             'bounds': f'[{bounds[0]},{bounds[1]}][{bounds[2]},{bounds[3]}]',
-            'enabled': 'true', 'clickable': str(action).lower()})
+            'enabled': 'true', 'clickable': str(action).lower(), 'class': clazz})
     for name in ('other', 'home', 'paused', 'resumed', 'notification'):
         basename = 'home62-media-source-notification' if name == 'notification' else 'home62-media-player-' + name
         tree = ET.Element('hierarchy')
@@ -107,7 +120,8 @@ def media_capture_files():
             node(player, 'home_media_source', SOURCE_BUTTON,
                  text='Mouse audio fixture\n127.0.0.1 · Mouse media fixture', action=True)
             node(player, 'home_media_toggle', TOGGLE, description='Play' if name == 'paused' else 'Pause', action=True)
-            node(player, 'home_media_stop', [155, 290, 185, 345], description='Stop playback', action=True)
+            node(player, 'home_media_stop', [155, 260, 185, 305], description='Stop playback', action=True)
+            node(player, 'home_media_seek', SEEK, description='Seek playback', clazz='android.widget.SeekBar')
             node(root, 'home_address_bar', ADDRESS)
             if name == 'other':
                 node(root, bounds=FOOTER, text='Media reading footer', action=True)
@@ -138,6 +152,7 @@ def player_ui():
                 'presentation': presentation(other=name == 'other', overview=name != 'other'),
                 'sourceText': 'Mouse audio fixture\n127.0.0.1 · Mouse media fixture', 'toggleText': 'Pause' if playing else 'Play',
                 'playerBounds': PLAYER[:], 'sourceBounds': SOURCE_BUTTON[:], 'toggleBounds': TOGGLE[:], 'addressBounds': ADDRESS[:],
+                'canSeek': True, 'durationMs': 600000, 'seekBounds': SEEK[:],
                 'capture': capture('home62-media-player-' + name)}
     def returned(name, seq, time, events):
         other = name in ('other', 'notification')
@@ -146,7 +161,7 @@ def player_ui():
                 'presentationBefore': presentation(other=other, overview=not other), 'presentationAfter': presentation(),
                 'pageLoadsBefore': 1, 'pageLoadsAfter': 1, 'sameSession': True, 'sourcePageVisible': True, 'playerHiddenOnOwnPage': True}
     other = surface('other', True)
-    other['footer'] = {'swipes': 2, 'native': {'rootBounds': [0, 0, 200, 400], 'surfaceBounds': [0, 0, 200, 400], 'documentBounds': [0, 20, 200, 253],
+    other['footer'] = {'swipes': 2, 'native': {'rootBounds': [0, 0, 200, 400], 'surfaceBounds': [0, 0, 200, 400], 'documentBounds': [0, 20, 200, 223],
                       'playerBounds': PLAYER[:], 'addressBounds': ADDRESS[:], 'surfaceValid': True, 'sessionBound': True, 'footerGapPx': 32},
                       'domBefore': {'sequence': 10, 'clicks': 0, 'receivedAtMs': 12500, 'scrollY': 400, 'devicePixelRatio': 1, 'footer': FOOTER[:]},
                       'domAfter': {'sequence': 11, 'clicks': 1, 'receivedAtMs': 12800, 'scrollY': 400, 'devicePixelRatio': 1, 'footer': FOOTER[:]},
@@ -160,6 +175,13 @@ def player_ui():
             'subtitle': '127.0.0.1 · Mouse media fixture', 'notificationTitle': source['title'],
             'notificationText': 'Fixture artist · 127.0.0.1 · Mouse media fixture'},
             'surfaces': [other, surface('home', True)],
+            'seek': {'method': 'native-accessibility-set-progress/v1', 'control': 'home_media_seek',
+                     'actionId': 16908349, 'actionAccepted': True, 'actionCount': 1,
+                     'sourceId': source['sourceId'], 'windowId': source['windowId'], 'sameSession': True,
+                     'before': probe(12, 12), 'after': probe(13, 90), 'requestedPositionMs': 90000,
+                     'durationMs': 600000, 'observedBeforeMs': 12000, 'observedAfterMs': 13000,
+                     'rangeBefore': {'type': 1, 'min': 0, 'max': 600000, 'current': 12000},
+                     'actionIdsBefore': [64, 16908349]},
             'sourceReturns': [returned('other', 13, 13, 2), returned('home', 22, 22, 2), returned('after-controls', 436, 419, 4)],
             'notificationReturn': notification,
             'transport': {'before': probe(429, 415, hidden_events=3), 'pauseBefore': probe(430, 416, True, 4),
@@ -214,12 +236,62 @@ class MediaClockEvidence(unittest.TestCase):
         self.assertIs(review['longLockedPlaybackVerified'], True)
         self.assertEqual(review['lockedPlaybackObservationMs'], 360000)
         for key in ('inAppPlayerVerified', 'sourceReturnVerified', 'notificationSourceReturnVerified',
-                    'staleSourceIntentRefused', 'playerFooterClearanceVerified'):
+                    'staleSourceIntentRefused', 'playerFooterClearanceVerified', 'inAppSeekVerified'):
             self.assertIs(review[key], True)
         self.assertEqual([row['file'] for row in review['playerCaptures']],
                          [name + '.' + extension for name in ('home62-media-player-other', 'home62-media-player-home',
                           'home62-media-player-paused', 'home62-media-player-resumed', 'home62-media-source-notification')
                           for extension in ('png', 'xml')])
+
+    def test_seek_requires_one_real_owned_accessibility_action_and_supported_range(self):
+        for mutation in (lambda p: p['playerUi'].pop('seek'),
+                         lambda p: p['playerUi']['seek'].update(method='controller-direct'),
+                         lambda p: p['playerUi']['seek'].update(control='home_media_toggle'),
+                         lambda p: p['playerUi']['seek'].update(actionAccepted=False),
+                         lambda p: p['playerUi']['seek'].update(actionCount=2),
+                         lambda p: p['playerUi']['seek'].update(actionId=True),
+                         lambda p: p['playerUi']['seek'].update(sameSession=False),
+                         lambda p: p['playerUi']['seek'].update(sourceId='other-source'),
+                         lambda p: p['playerUi']['seek'].update(windowId='other-window'),
+                         lambda p: p['playerUi']['seek'].update(requestedPositionMs=90001),
+                         lambda p: p['playerUi']['seek'].update(durationMs=600),
+                         lambda p: p['playerUi']['seek']['rangeBefore'].update(type=0),
+                         lambda p: p['playerUi']['seek']['rangeBefore'].update(max=100),
+                         lambda p: p['playerUi']['seek']['rangeBefore'].update(current=float('nan')),
+                         lambda p: p['playerUi']['seek'].update(actionIdsBefore=[64]),
+                         lambda p: p['playerUi']['seek'].update(actionIdsBefore=[16908349, 16908349])):
+            record = media_proof(); mutation(record)
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_seek_needs_fresh_real_clock_at_target_beyond_normal_playback(self):
+        for mutation in (lambda s: s['after'].update(timeSeconds=13),
+                         lambda s: s['after'].update(timeSeconds=94),
+                         lambda s: s['before'].update(timeSeconds=89),
+                         lambda s: s['after'].update(loadId='reloaded-document'),
+                         lambda s: s['after'].update(paused=True),
+                         lambda s: s['after'].update(hiddenPauseEvents=3),
+                         lambda s: s['after'].update(sequence=12),
+                         lambda s: s['after'].update(sequence=14),
+                         lambda s: s.update(observedBeforeMs=13001),
+                         lambda s: s.update(observedAfterMs=30000),
+                         lambda s: s.update(observedAfterMs=12999)):
+            record = media_proof(); mutation(record['playerUi']['seek'])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_seek_control_comes_from_visible_nonoverlapping_original_hierarchy(self):
+        for field, value in (('enabled', 'false'), ('class', 'android.widget.ProgressBar'),
+                             ('bounds', '[20,275][180,305]')):
+            record, files = media_proof(), media_capture_files()
+            name = 'home62-media-player-other.xml'; tree = ET.fromstring(files[name])
+            node = next(n for n in tree.iter('node') if n.get('resource-id') == 'home_media_seek')
+            node.set(field, value)
+            if field == 'bounds': record['playerUi']['surfaces'][0]['seekBounds'] = [20, 275, 180, 305]
+            raw = ET.tostring(tree); files[name] = raw
+            record['playerUi']['surfaces'][0]['capture']['xml'].update(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+            with self.subTest(field=field), self.assertRaises(ValueError): review_media(record, files)
+        for key, value in (('canSeek', False), ('durationMs', 600)):
+            record = media_proof(); record['playerUi']['surfaces'][0][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError): review_media(record)
 
     def test_old_media_or_unbound_source_identity_is_refused(self):
         for mutation in (lambda p: p.pop('playerUi'), lambda p: p.pop('fixtureLoadId'),

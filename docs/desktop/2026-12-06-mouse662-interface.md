@@ -534,3 +534,97 @@ Native gate расширен реальными PNG/XML плеера на дру
 шесть минут, focus, natural playlist, private cleanup и signed661→662 обязательны.
 Локальная Kotlin2.4.21 компиляция чистой логики и28 JUnit tests пройдены; полная
 Android/Gecko компиляция и новый native run ещё требуются перед публикацией.
+
+### Завершение плеера: перемотка, читаемость стекла и отдельный срок службы
+
+Source `c72d67ac7188f5b8db1d426d5776661d117652a0`, run47618884577/1:
+build145985232954 SUCCESS; native145987813988 на момент этой записи ещё выполняется.
+Source44f/run47618128735 отменён новым push после успешного build145982862949;
+его native145984826869 отменён до harness и не создал native artifact. Это не
+результат приёмки handoff. Оба запуска сохраняются в истории.
+
+В окончательный исходный кандидат включены следующие исправления поверх c72:
+
+- Под существующим рядом плеера — одна дорожка перемотки4dp с ручкой12dp и
+  областью управления48dp. Она появляется только при поддержке seek и конечной
+  положительной длительности. Жест меняет локальную позицию; ровно одна команда
+  уходит живому источнику при завершении жеста/keyboard/accessibility commit.
+  Самостоятельного таймера, перезапуска, извлечения URL или второго плеера нет.
+- Плеер и адрес выбирают цвет текста по своим областям одного существующего
+  размытого кадра. Подпись источника использует полный цвет текста. Чистые тесты
+  проверяют противоположные чёрную/белую области, обратный порядок, дробное
+  масштабирование и отказ от непокрытого sample;4/4 JUnit PASS.
+- Пока реальные bounds ещё не получены, панель с перемоткой учитывается как112dp;
+  далее запас страницы вычисляется по фактическому верху плеера. Сетка Дома
+  остаётся в своей прокручиваемой области над панелью. GeckoSurface не уменьшается.
+- Истечение пятисекундного ожидания следующего трека освобождает видимость,
+  сохраняя отдельный ограниченный grace медиаслужбы. Уже запланированный demote
+  не продлевается; handoff не удерживает CPU lock. Явные Pause/Stop и очистка
+  владельца по-прежнему отменяют ожидание сразу.
+
+Native proof выполняет один настоящий ACTION_SET_PROGRESS на видимом Slider,
+сохраняет его реальный range/actions и независимо наблюдает скачок часов
+HTMLAudioElement к30/90с. Требуются тот же document/source/session, свежие probes,
+не менее8с перемотки сверх обычного продвижения и все10 оригинальных PNG/XML.
+Прежний HTML fixture,6мин lock, focus, natural playlist, private cleanup,
+footer/source/notification return и пределы проверки не изменены.
+
+Matching release readers опубликованы в `6fe7dc932dc4758bccbaa468a16dae46210dc092`,
+tree `80ffa94a25d07d77ae5cd7f5ebfa82ddb3238655`: source-focused34/34,
+release-focused48/48, полный release suite190/190 PASS. Заморожены928 файлов
+reader/workflow. Оба pin по-прежнему выключены; фактические disabled preflight
+run47620333913/1 и47620333946/1 SUCCESS, signing/publication/site SKIPPED.
+Новый source ещё должен пройти полную Android/native проверку; после неё нужны
+подписанное обновление661→662, независимая проверка exact bytes и публикация.
+Физический телефон и сетевое воспроизведение YouTube здесь не проверялись.
+
+### Начальные команды Gecko и время жизни capabilities
+
+Проверен именно Gecko161 из зависимости проекта, revision
+`9c70d5d48c866afc2e581d6b7ff6de98a1371d99`. Его
+[MediaController](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/mediacontrol/MediaController.cpp)
+начинает с встроенных Play/Pause/Stop/Seek/Focus; `supportedkeyschange` возникает
+только при изменении набора. [GeckoViewMediaControl](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/mobile/android/modules/geckoview/GeckoViewMediaControl.sys.mjs)
+передаёт Features только по этому событию, а публичный
+[MediaSession.java](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/mobile/android/geckoview/src/main/java/org/mozilla/geckoview/MediaSession.java)
+не имеет getter/request для начального snapshot. Поэтому отсутствие callback
+нельзя трактовать как подтверждённый NONE у обычного audio без custom handlers.
+
+До первого отчёта используется только подтверждённый встроенный набор этого
+движка. Любой реальный onFeatures, включая0/NONE, заменяет его целиком.
+Next/Previous/SkipAd без отчёта не включаются. Cache принадлежит конкретной
+owned GeckoSession, принимает её отчёты до activation/после deactivation и не
+сбрасывает неизменившиеся команды при паузе или переходе между треками. Новая
+session получает новый cache. Сам callback не объявляет playing и не вызывает
+play; команды остаются привязаны к живому источнику.
+
+Engine снимает custom actions при разрушении/деактивации document media session
+и сообщает изменившийся набор. Metadata/position имеют отдельное повторное
+уведомление при activation; их guards здесь сохранены. Длительность для Slider
+по-прежнему берётся из фактического PositionState, без значений из fixture.
+Для различия unknown/report NONE, точной замены, позднего/раннего report и
+новой owned session пройдены6 pure Kotlin/JUnit tests. Это исправление по
+проверенным исходникам; его фактическая работа также должна пройти неизменённый
+native audio fixture в окончательном source run.
+
+### Sourcec72: фактический отказ доступности кнопок, до длительного звука
+
+Run47618884577/1 завершён: build145985232954 SUCCESS,
+native145987813988 FAILURE. Единственный failed early stage — media-playback;
+Shorts, prompt, glass, layout и boundaries прошли. [Точные API/raw bindings](evidence/mouse662-source13-native.json).
+Native ZIP15975368004:25424213B, SHA256
+`5b0fd58b91d469538a8193aef9b870b3f183c24242dd3c066eb48d636b275437`;
+проверены все369 членов. JUnit24.96с, wrapper27.522с.
+
+Отказ — объединённая проверка enabled/clickable для source/toggle/stop на первой
+карточке другого окна, после успешной проверки title/host. Аудио в тот момент
+действительно шло:8.014479с из600, paused=false, visible, AndroidPLAYING,
+foreground и CPU lock действуют. Шесть UI boolean отдельно не были записаны;
+конкретную выключенную кнопку измеренно назвать нельзя. Source review выше
+подтвердил разрыв initial capabilities, влияющий на canPause/toggle, и устранил
+его. В следующем прогоне assertion печатает все шесть значений, а failure record
+содержит реальные feature mask/duration/position для точной диагностики.
+
+В c72 не достигнуты6мин lock, focus, natural handoff, private cleanup и retained
+группы; player PNG/XML ещё не созданы. Приёмка предыдущего733 по отдельным
+сценариям не заменяет новый полный прогон исправленного кандидата.

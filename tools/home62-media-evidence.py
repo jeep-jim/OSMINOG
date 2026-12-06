@@ -115,13 +115,19 @@ def verify_player_ui(proof, read_capture, decode_png, probe, ordered, visible, n
              and row.get('playing') is playing, 'The displayed player must remain bound to the same actual source')
         player, source_node, toggle, address = (tagged(tree, tag) for tag in ('home_media_player', 'home_media_source', 'home_media_toggle', 'home_address_bar'))
         stop = tagged(tree, 'home_media_stop')
-        for tag, node in (('playerBounds', player), ('sourceBounds', source_node), ('toggleBounds', toggle), ('addressBounds', address)):
+        seek_control = tagged(tree, 'home_media_seek')
+        for tag, node in (('playerBounds', player), ('sourceBounds', source_node), ('toggleBounds', toggle), ('addressBounds', address), ('seekBounds', seek_control)):
             need(rectangle(row.get(tag)) and row[tag] == node_bounds(node) and contains(frame, row[tag]), 'Reported player bounds must match the original hierarchy')
         need(contains(row['playerBounds'], row['sourceBounds']) and contains(row['playerBounds'], row['toggleBounds'])
              and contains(row['playerBounds'], node_bounds(stop)) and row['sourceBounds'][2] <= row['toggleBounds'][0]
              and row['playerBounds'][3] <= row['addressBounds'][1], 'Player controls and search must not overlap or leave the visible screen')
         need(all(node.get('clickable') == node.get('enabled') == 'true' for node in (source_node, toggle, stop)),
              'Actual enabled native player actions are required')
+        need(row.get('canSeek') is True and type(row.get('durationMs')) is int and row['durationMs'] == 600000
+             and seek_control.get('enabled') == 'true' and seek_control.get('class') == 'android.widget.SeekBar'
+             and contains(row['playerBounds'], row['seekBounds'])
+             and max(row['sourceBounds'][3], row['toggleBounds'][3], node_bounds(stop)[3]) <= row['seekBounds'][1] + 2,
+             'The supported actual seek slider must remain visible below the source and playback actions')
         need(type(row.get('sourceText')) is str and len(row['sourceText']) <= 1000
              and all(value in row['sourceText'] and value in text(source_node)
                      for value in (source['title'], source['sourceHost'], source['sourceTitle'])),
@@ -194,6 +200,45 @@ def verify_player_ui(proof, read_capture, decode_png, probe, ordered, visible, n
              and return_probes[index][0]['sequence'] >= proof['checkpoints'][checkpoint]['after']['sequence']
              and return_probes[index][1]['sequence'] <= proof['checkpoints'][following]['before']['sequence'],
              'Early source actions must follow their real visible player captures and precede the next retained transition')
+    seek = ui.get('seek')
+    need(type(seek) is dict and seek.get('method') == 'native-accessibility-set-progress/v1'
+         and seek.get('control') == 'home_media_seek'
+         and type(seek.get('actionId')) is int and seek['actionId'] == 16908349
+         and type(seek.get('actionCount')) is int and seek['actionCount'] == 1
+         and seek.get('actionAccepted') is True and seek.get('sameSession') is True
+         and seek.get('sourceId') == source['sourceId'] and seek.get('windowId') == source['windowId']
+         and type(seek.get('requestedPositionMs')) is int and seek['requestedPositionMs'] in (30000, 90000)
+         and type(seek.get('durationMs')) is int and seek['durationMs'] == 600000,
+         'One genuine supported native slider action must seek the owned source to its exact requested position')
+    range_before, action_ids = seek.get('rangeBefore'), seek.get('actionIdsBefore')
+    need(type(range_before) is dict and type(range_before.get('type')) is int and range_before['type'] == 1
+         and all(finite(range_before.get(key)) for key in ('min', 'max', 'current'))
+         and range_before['min'] == 0 and range_before['max'] == seek['durationMs']
+         and 0 <= range_before['current'] <= range_before['max']
+         and type(action_ids) is list and 1 <= len(action_ids) <= 64
+         and all(type(value) is int and value > 0 for value in action_ids)
+         and action_ids == sorted(set(action_ids)) and 16908349 in action_ids,
+         'The actual accessibility node must expose the observed media range and set-progress action')
+    seek_before, seek_after = probe(seek.get('before'), False), probe(seek.get('after'), False)
+    ordered(seek_before, seek_after, 1); visible(seek_before); visible(seek_after)
+    need(all(value['track'] == value['endedEvents'] == 0 and value['hiddenPauseEvents'] == proof['hiddenPauseBaseline']
+             for value in (seek_before, seek_after))
+         and seek_before['sequence'] >= proof['checkpoints'][0]['after']['sequence']
+         and seek_after['sequence'] <= return_probes[0][0]['sequence'],
+         'Seeking must preserve the same live first track before the real other-page source return')
+    observed_before, observed_after = seek.get('observedBeforeMs'), seek.get('observedAfterMs')
+    need(type(observed_before) is int and type(observed_after) is int
+         and 0 < observed_after - observed_before <= 15000
+         and 0 <= observed_before - seek_before['receivedAtMs'] <= 5000
+         and observed_before <= seek_after['receivedAtMs'] <= observed_after
+         and observed_after - seek_after['receivedAtMs'] <= 5000,
+         'Actual fresh media probes must bracket the bounded native slider action')
+    target_seconds = seek['requestedPositionMs'] / 1000
+    elapsed_seconds = (seek_after['receivedAtMs'] - observed_before) / 1000
+    normal_progress = (seek_after['receivedAtMs'] - seek_before['receivedAtMs']) / 1000
+    need(target_seconds - .5 <= seek_after['timeSeconds'] <= target_seconds + elapsed_seconds + 1
+         and abs((seek_after['timeSeconds'] - seek_before['timeSeconds']) - normal_progress) >= 8,
+         'The actual audio clock must reach the requested seek target, beyond ordinary playback progression')
     notification_before, notification_after = source_return(notification, 'notification')
     need(notification.get('method') == 'notification-content-intent-send-after-unlock/v1'
          and notification.get('systemUiTapVerified') is False
@@ -231,7 +276,8 @@ def verify_player_ui(proof, read_capture, decode_png, probe, ordered, visible, n
     need(closed_before == closed_after and closed_after['playingSourceId'] == '' and closed_after['windowId'] != source['windowId'],
          'A closed source action must not recreate a window, session, player or Home navigation')
     return {'inAppPlayerVerified': True, 'sourceReturnVerified': True, 'notificationSourceReturnVerified': True,
-            'staleSourceIntentRefused': True, 'playerFooterClearanceVerified': True, 'playerCaptures': captures}
+            'staleSourceIntentRefused': True, 'playerFooterClearanceVerified': True,
+            'inAppSeekVerified': True, 'playerCaptures': captures}
 
 
 def verify_media(proof, read_capture, decode_png):

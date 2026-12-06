@@ -1,0 +1,187 @@
+{
+  "schema": "mouse662-source13-native-review/v1",
+  "source": "c72d67ac7188f5b8db1d426d5776661d117652a0",
+  "tree": "4fc17acd05adbe2e06882b50f355bf3ee0a2f932",
+  "run": 47618884577,
+  "attempt": 1,
+  "workflowUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47618884577",
+  "runConclusion": "failure",
+  "sourceAccepted": false,
+  "wholeMediaAccepted": false,
+  "physicalPhoneVerified": false,
+  "jobs": [
+    {
+      "id": 145985232954,
+      "name": "Android Mouse source, filters, vault and APK",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-06T06:38:13Z",
+      "completedAt": "2026-12-06T06:48:05Z"
+    },
+    {
+      "id": 145987813988,
+      "name": "Actual Android TV controller and retained Home",
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-06T06:48:08Z",
+      "completedAt": "2026-12-06T07:05:10Z"
+    }
+  ],
+  "nativeArchive": {
+    "id": 15975368004,
+    "name": "mouse-home62-native-1",
+    "size": 25424213,
+    "sha256": "5b0fd58b91d469538a8193aef9b870b3f183c24242dd3c066eb48d636b275437",
+    "members": 369,
+    "expandedBytes": 31658734,
+    "apiDigestAndSizeMatched": true,
+    "allMemberCrcAndSha256Verified": true,
+    "extractedMembersVerified": true
+  },
+  "failedStages": [
+    "media-playback"
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "mediaFailure": {
+    "class": "black.mouse.home.HomeMediaPlaybackNativeTest",
+    "method": "actualGeckoAudioSurvivesBackgroundTransitions",
+    "exception": "java.lang.AssertionError",
+    "publishedSourceFile": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeMediaPlaybackNativeTest.kt",
+    "publishedSourceLine": 265,
+    "assertion": "sourceAction.isEnabled && sourceAction.isClickable && toggle.isEnabled && toggle.isClickable && stop.isEnabled && stop.isClickable",
+    "singleFailedBooleanNotRecorded": true,
+    "sourceTitleAndHostAssertionImmediatelyBeforePassed": true,
+    "junitSeconds": 24.96,
+    "wrapperStageSeconds": 27.522,
+    "failureReceivedAtMs": 261588,
+    "latestProbe": {
+      "sequence": 41,
+      "timeSeconds": 8.014479,
+      "paused": false,
+      "receivedAtMs": 261472,
+      "durationSeconds": 600,
+      "loadId": "db196e0a-7f96-4649-a997-9cc3e404664e",
+      "track": 0,
+      "endedEvents": 0,
+      "hidden": false,
+      "visibilityState": "visible",
+      "hiddenPauseEvents": 0
+    },
+    "recentProbeCount": 39,
+    "presentation": {
+      "overviewVisible": false,
+      "visibleBrowserView": true,
+      "activeSessionOpen": true,
+      "activityForeground": true,
+      "controllerPlaying": true,
+      "controllerInterruptedOrResuming": false,
+      "cpuWakeLockHeld": true
+    },
+    "androidPlaybackState": 3,
+    "mediaNotification": true,
+    "foregroundService": true,
+    "screenOn": true,
+    "batteryPowered": false,
+    "deviceIdleMode": false
+  },
+  "remainingEarlyUiReportedPassed": {
+    "welcomeTests": 3,
+    "avatarTests": 2,
+    "chromeTests": 1,
+    "shortsViewportTests": 1,
+    "promptPresentationTests": 1,
+    "glassTests": 1,
+    "layoutTests": 4,
+    "pageBoundaryTests": 1
+  },
+  "stageTimings": [
+    {
+      "stage": "welcome",
+      "completed": true,
+      "elapsedSeconds": 50.07
+    },
+    {
+      "stage": "avatars",
+      "completed": true,
+      "elapsedSeconds": 46.543
+    },
+    {
+      "stage": "chrome",
+      "completed": true,
+      "elapsedSeconds": 16.864
+    },
+    {
+      "stage": "shorts-viewport",
+      "completed": true,
+      "elapsedSeconds": 76.474
+    },
+    {
+      "stage": "media-playback",
+      "completed": false,
+      "elapsedSeconds": 27.522
+    },
+    {
+      "stage": "prompt-presentation",
+      "completed": true,
+      "elapsedSeconds": 21.655
+    },
+    {
+      "stage": "glass",
+      "completed": true,
+      "elapsedSeconds": 155.095
+    },
+    {
+      "stage": "layout",
+      "completed": true,
+      "elapsedSeconds": 255.707
+    },
+    {
+      "stage": "page-boundaries",
+      "completed": true,
+      "elapsedSeconds": 234.613
+    }
+  ],
+  "notReached": [
+    "media room/overview/background/locked checkpoints",
+    "six-minute locked playback observation",
+    "real transient audio-focus interruption",
+    "native and in-app pause/resume",
+    "natural next-track handoff",
+    "notification source return",
+    "stale source intent refusal",
+    "private source redaction and close cleanup",
+    "retained native groups after early UI"
+  ],
+  "playerPngXmlPresent": false,
+  "longLockedEvidencePresent": false,
+  "rawBindings": {
+    "receipt.json": {
+      "size": 44820,
+      "sha256": "52179192ce267f3302df630a87d1bb7c9b92fde185231913113ecebb17f6aca1"
+    },
+    "media-playback-instrumentation.txt": {
+      "size": 2628,
+      "sha256": "a847da591e36af2c036850f6bb4aafc9d097a9fb23ce9d2aa3b4037f6b13d911"
+    },
+    "media-playback-diagnostic-checkpoint.json": {
+      "size": 471,
+      "sha256": "33cd12d718b9baf4bf22ac4b47f6330ac2b773c59119d82eca6c5c969479fa84"
+    },
+    "screens/home54-evidence/home62-media-playback-failed.json": {
+      "size": 16037,
+      "sha256": "eac30a0e598de688fdfd6b554d7ee4ff92da297ca7842efbdda492ae25517d36"
+    },
+    "failed-stage-screens/media-playback/home54-evidence/home62-media-playback-failed.json": {
+      "size": 16037,
+      "sha256": "eac30a0e598de688fdfd6b554d7ee4ff92da297ca7842efbdda492ae25517d36"
+    }
+  },
+  "limits": [
+    "The combined assertion contains six booleans; the artifact does not identify the individual failing control or flag.",
+    "The failure snapshot does not record native capability bits or the complete now-playing model.",
+    "The audio clock advanced during the early visible/other-window phase; this failed run does not establish the later background, locked, focus or handoff behavior.",
+    "c72 precedes the required precise in-app seek producer and cannot satisfy the final frozen seek reader.",
+    "This is emulator evidence from a local media fixture, not physical-phone or actual-YouTube validation."
+  ]
+}

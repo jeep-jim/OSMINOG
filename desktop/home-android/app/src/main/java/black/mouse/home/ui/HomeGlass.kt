@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import black.mouse.home.MainActivity
@@ -216,14 +215,6 @@ internal fun Modifier.glassBackdrop(frame: GlassFrame?, tint: Color, radius: Dp 
 
 /** Reuse the already blurred capsule pixels; no extra capture is performed. */
 private fun glassForeground(pixels: IntArray): Color {
-    var red = 0L; var green = 0L; var blue = 0L
-    for (pixel in pixels) {
-        red += pixel ushr 16 and 255; green += pixel ushr 8 and 255; blue += pixel and 255
-    }
-    val count = pixels.size.toDouble().coerceAtLeast(1.0)
-    fun filled(sum: Long) = (sum / count * .9 + 25.5).roundToInt().coerceIn(0, 255)
-    val background = android.graphics.Color.rgb(filled(red), filled(green), filled(blue))
-    val dark = 0xFF202126.toInt(); val light = 0xFFF0F0F4.toInt()
-    return Color(if (ColorUtils.calculateContrast(dark, background) >= ColorUtils.calculateContrast(light, background)) dark else light)
+    return Color(PageControlsInk.foreground(pixels, pixels.size, 1))
 }
 
