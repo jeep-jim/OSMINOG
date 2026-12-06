@@ -11,3 +11,7 @@ textarea{font-size:13px;word-break:break-all;line-height:1.45;min-height:74px;pa
 #id-connection .id-target{flex-wrap:wrap}#id-connection .id-target input{flex:1 1 12rem;max-width:100%}#id-connection .id-target button{flex:1 0 auto;max-width:100%}
 @media(max-width:360px){main,:root.panel main{padding-left:8px;padding-right:8px}.card,:root.panel .card{padding:12px}.recipient-row button{width:100%}.modes button{font-size:13px}}
 @media(prefers-reduced-transparency:reduce){.card,:root.panel .card,.modes{background:var(--bg);backdrop-filter:none}}
+/* Owned Android WebView only: no tap overlay or sticky touch-hover fill.
+   Keep the shared :focus-visible outline and selected/consent states. */
+*{-webkit-tap-highlight-color:transparent}
+@media(hover:none){:root .select-files:hover:not(:disabled){background:transparent;border-color:var(--line)}:root .primary:hover:not(:disabled){filter:none}:root .secondary:hover:not(:disabled),:root .id-device:hover,:root .id-recent-peer:hover,:root .id-remove:hover{background:transparent}}

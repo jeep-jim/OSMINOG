@@ -1,16 +1,12 @@
 package black.mouse.home.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -18,8 +14,8 @@ import androidx.compose.ui.unit.dp
 import black.mouse.home.R
 
 /** Bundled provider artwork. Its original colors never follow the app's tint.
- * The light backing keeps each mark readable in either theme; labels, selection
- * state and touch targets belong to the containing search-provider control.
+ * Only the original mark is drawn here. Labels, selection, optional picker
+ * containers and touch targets belong to the containing control.
  * Original files and transformations: SEARCH_PROVIDER_ICON_SOURCES.md.
  */
 @Composable
@@ -49,8 +45,6 @@ internal fun SearchEngineIcon(
     } else {
         Image(painterResource(drawable), contentDescription,
             modifier.size(24.dp)
-                .background(Color.White, RoundedCornerShape(4.dp))
-                .padding(2.dp)
                 .testTag("search_icon_$providerId"),
             contentScale = ContentScale.Fit)
     }

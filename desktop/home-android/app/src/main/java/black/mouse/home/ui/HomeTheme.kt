@@ -60,7 +60,9 @@ private val Dark = darkColorScheme(primary = Color(0xFFD0C9EB), onPrimary = Colo
 
 @Composable fun MouseHomeTheme(theme: String, content: @Composable () -> Unit) {
     val dark = theme == "dark" || (theme == "system" && isSystemInDarkTheme())
-    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = HomeTypography, content = content)
+    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = HomeTypography) {
+        WithoutPressIndication(content)
+    }
 }
 
 /** Original owner Figma node 833:1153; preserve its aspect, stroke and gradient in every theme. */

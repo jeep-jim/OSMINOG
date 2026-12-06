@@ -273,10 +273,12 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
         WindowInsets.displayCutout.getLeft(density, androidx.compose.ui.unit.LayoutDirection.Ltr))
     val rightSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.systemBars.getRight(density, androidx.compose.ui.unit.LayoutDirection.Ltr),
         WindowInsets.displayCutout.getRight(density, androidx.compose.ui.unit.LayoutDirection.Ltr))
-    val fadePx = with(density) { BROWSER_GLASS_FADE_DP.dp.roundToPx() }
-    val fallbackBottom = with(density) { 64.dp.roundToPx() } + fadePx + if (keyboard) 0 else WindowInsets.navigationBars.getBottom(density)
+    // The owner's green mark is end-of-scroll clearance, not a painted edge.
+    val footerGapPx = with(density) { 32.dp.roundToPx() }
+    val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
+    val fallbackBottom = with(density) { 64.dp.roundToPx() } + footerGapPx + bottomSafe
     val bottomOverlay = if (c.fullScreen) 0 else addressBounds?.let { bar ->
-        pageBounds?.let { page -> (page.bottom - bar.top + fadePx).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
+        pageBounds?.let { page -> (page.bottom - bar.top + footerGapPx).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
     } ?: fallbackBottom
     val glassFrames = rememberBrowserGlass(activity, addressBounds, enabled = !overview && !c.fullScreen)
     HomeGlassBackground(homeBackdrop(s), Modifier.fillMaxSize()) {
@@ -287,7 +289,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                     HomeRoomStrip(activity, open)
                 }
                 Box(Modifier.weight(1f).fillMaxWidth().testTag("home_content")) {
-                    key(s.profileKey, s.privateMode, s.activeRoomId) {
+                    key(s.profileKey, s.privateMode) {
                         HomeOverview(activity, onAdd = { c.newWindow(); focusSearch = true }, open = open,
                             headerDocked = !c.fullScreen && !keyboard && !s.privateMode)
                     }
@@ -312,6 +314,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                         key(expectedSession) {
                             AndroidView(factory = { context -> HomeGeckoView(context).apply {
                                 importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                                onBrowserInsetsChanged = { insets, width -> c.filter.setPageInsets(insets.top, insets.bottom, width) }
                                 setBrowserInsets(topSafe, leftSafe, rightSafe, bottomOverlay)
                                 c.attachView(this)
                                 // Replacing a focused page host can otherwise move Android
@@ -340,7 +343,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                     }
                 }
             }
-            if (!c.fullScreen) PageEdgeGlass(glassFrames, Modifier.matchParentSize())
+            if (!c.fullScreen) PageEdgeFade(topSafe, bottomSafe, Modifier.matchParentSize().imePadding())
             if (!c.fullScreen) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {

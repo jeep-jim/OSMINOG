@@ -20,15 +20,16 @@ import org.mozilla.geckoview.PanZoomController
  */
 class HomeGeckoView(context: Context) : GeckoView(context) {
     var onViewportChanged: (() -> Unit)? = null
+    internal var onBrowserInsetsChanged: ((BrowserViewportInsets, Int) -> Unit)? = null
     init { setBackgroundColor(android.graphics.Color.TRANSPARENT) }
     private var requestedBrowserInsets = BrowserViewportInsets()
     internal var browserInsets = BrowserViewportInsets(); private set
 
-    /** Keep the host at the actual full/IME-resized bounds used by surface
-     * recovery. The child surface is the clear document rectangle, between
-     * system safe areas and the permanent address/fade protection. Gecko's
-     * dynamic toolbar assumes that its covered area can scroll out of view;
-     * it cannot reserve space for our permanently visible chrome.
+    /** The real website surface runs behind the edge fades and floating search.
+     * Insets describe reachable controls, not a cropped rendering rectangle.
+     * Document end spacing is supplied by the isolated built-in content script;
+     * Gecko's expanded-toolbar viewport keeps bottom-fixed controls above search;
+     * end spacing covers its larger, full-surface normal-flow scroll range.
      */
     fun setBrowserInsets(topPx: Int, leftPx: Int, rightPx: Int, bottomOverlayPx: Int) {
         requestedBrowserInsets = BrowserViewportInsets(topPx, leftPx, rightPx, bottomOverlayPx)
@@ -38,12 +39,11 @@ class HomeGeckoView(context: Context) : GeckoView(context) {
     private fun applyBrowserInsets(hostWidth: Int = width, hostHeight: Int = height): Boolean {
         if (hostWidth <= 0 || hostHeight <= 0) return false
         val next = requestedBrowserInsets.fit(hostWidth, hostHeight)
+        onBrowserInsetsChanged?.invoke(next, hostWidth - next.left - next.right)
         if (next == browserInsets) return false
         browserInsets = next
-        setPadding(next.left, next.top, next.right, next.bottom)
-        // The real surface size now defines both the viewport and scroll range.
-        // Page-edge glass extends its pixels into chrome without enlarging it.
-        setDynamicToolbarMaxHeight(0)
+        setPadding(next.left, 0, next.right, 0)
+        setDynamicToolbarMaxHeight(next.bottom)
         setVerticalClipping(0)
         lastWidth = -1 // Re-report the child surface's changed screen origin.
         return true

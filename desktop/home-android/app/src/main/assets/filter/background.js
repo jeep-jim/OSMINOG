@@ -4,6 +4,14 @@
  const SOURCES=[{id:'easylist',url:'https://easylist-downloads.adblockplus.org/easylist.txt'},{id:'ruadlist',url:'https://easylist-downloads.adblockplus.org/ruadlist.txt'}];
  const MAX_BYTES=8*1024*1024,INTERVAL=12*60*60*1000,context=new MouseFilterAdapter.RequestContext();
  let settings={enabled:true,hosts:new Set()},engine=MouseFilter.compile([MouseFilter.SEED_RULES]),port=null,texts=[],updating=false,ready=false,loading=null;
+ // This isolated extension channel only distributes native chrome dimensions.
+ // Content scripts cannot send native messages or change the filter policy.
+ let pageInsets={type:'page-insets',top:0,bottom:0,width:1};const pagePorts=new Set();
+ browser.runtime.onConnect.addListener(candidate=>{
+  if(candidate.name!=='mouse-page-insets'||candidate.sender?.id!==browser.runtime.id||candidate.sender?.frameId!==0){candidate.disconnect();return;}
+  pagePorts.add(candidate);candidate.onDisconnect.addListener(()=>pagePorts.delete(candidate));
+  try{candidate.postMessage(pageInsets);}catch{pagePorts.delete(candidate);}
+ });
  const sha=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
  function valid(text){
   if(typeof text!=='string'||new TextEncoder().encode(text).length>MAX_BYTES||!/^\uFEFF?\[Adblock(?: Plus)? [\d.]+\]/.test(text)||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text))throw Error('Invalid filter list');
@@ -66,6 +74,11 @@
   try{
    port=browser.runtime.connectNative('mouse_filters');
    port.onMessage.addListener(async value=>{
+    if(value?.type==='page-insets'&&['top','bottom','width'].every(k=>Number.isSafeInteger(value[k])&&value[k]>=0&&value[k]<=32768)&&value.width>0){
+     pageInsets={type:'page-insets',top:value.top,bottom:value.bottom,width:value.width};
+     for(const target of pagePorts)try{target.postMessage(pageInsets);}catch{pagePorts.delete(target);}
+     return;
+    }
     if(value?.type==='settings'&&Number.isSafeInteger(value.revision)&&value.revision>0&&typeof value.enabled==='boolean'&&Array.isArray(value.hosts)&&value.hosts.length<=500&&value.hosts.every(x=>typeof x==='string'&&MouseFilterAdapter.host('https://'+x)===x)){
      settings={enabled:value.enabled,hosts:new Set(value.hosts)};
      try{

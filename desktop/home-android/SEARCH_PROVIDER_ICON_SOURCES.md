@@ -7,12 +7,23 @@ unknown ID.
 
 The images are bundled with the app. Displaying a provider does not contact an
 icon service or the provider. Known marks use `Image`, no color filter, and
-`ContentScale.Fit`. A white backing, 4 dp corners and 2 dp inner spacing keep the
-original colors readable on the app's light and dark surfaces. The caller owns
-the surrounding touch target and selected-state indicator. The actual image has
+`ContentScale.Fit`. Android62 draws no backing, clipping shape or inner padding around a mark.
+Provider-owned circular artwork remains original. The caller owns the surrounding
+touch target, optional picker container and selected-state indicator. The actual image has
 the test tag `search_icon_${providerId}`.
 
-## Primary sources
+## Android62 transparency update
+
+The original transparent [DuckDuckGo 256px PNG](https://duckduckgo.com/assets/icons/meta/DDG-icon_256x256.png)
+and [Ecosia favicon](https://www.ecosia.org/favicon.ico) were fetched directly
+with HTTP200. They replace only the opaque152px/180px variants in Android resources.
+The PNG bytes are copied unchanged; the largest48px ICO frame is decoded without
+resize, recolor or crop, and its RGBA bytes match. Both source files are retained.
+[All12 current resource bindings](../../docs/desktop/evidence/mouse662-search-provider-icons.json)
+record these replacements and transparent corners. The original61 manifest and
+source files below remain as history. Android native rendering is checked separately.
+
+## Original61 primary sources
 
 These files were downloaded directly from the provider or a CDN referenced by
 its official page on 5 December 2026. The full response identities, exact URLs,

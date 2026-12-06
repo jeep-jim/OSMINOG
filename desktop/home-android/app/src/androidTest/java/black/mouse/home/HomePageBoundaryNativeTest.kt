@@ -19,7 +19,6 @@ import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import black.mouse.home.model.HomeUrls
-import black.mouse.home.ui.BROWSER_GLASS_FADE_DP
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -150,7 +149,7 @@ class HomePageBoundaryNativeTest {
         val originalWindows = onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } }
         val server = BoundaryPages()
         val cases = JSONArray()
-        val proof = JSONObject().put("schema", "mouse-home61-boundaries/v1").put("fixture", true)
+        val proof = JSONObject().put("schema", "mouse-home62-boundaries/v1").put("fixture", true)
             .put("physicalPhoneVerified", false).put("cases", cases)
         var phase = "fixture-profile"
         var fixtureProfile: String? = null
@@ -217,7 +216,7 @@ class HomePageBoundaryNativeTest {
                         val reached = requireNotNull(server.report(caseId))
                         assertTrue("Normal document flow must scroll", reached.getDouble("scrollY") > 0)
                         assertTrue("The document end must be reachable without browser UI overlap",
-                            abs(reached.getDouble("scrollHeight") - reached.getDouble("scrollY") - reached.getDouble("visualHeight")) <= 4)
+                            abs(reached.getDouble("scrollHeight") - reached.getDouble("scrollY") - rect(geometry().getJSONArray("surfaceBounds")).height() / reached.getDouble("devicePixelRatio")) <= 4)
                     }
                     if (orientation == "portrait" && kind == "long") {
                         phase = "$caseId-ime"
@@ -234,7 +233,8 @@ class HomePageBoundaryNativeTest {
                             val matched = current.getBoolean("imeVisible") && current.getInt("imeBottom") > 0 &&
                                 rect(current.getJSONArray("hostBounds")).height() < rect(current.getJSONArray("rootBounds")).height() &&
                                 dom.getInt("sequence") > beforeImeSequence &&
-                                abs(dom.getDouble("visualHeight") * scale - rect(current.getJSONArray("documentBounds")).height()) <= maxOf(4.0, scale)
+                                abs(dom.getDouble("rootPaddingBottom") * scale - current.getInt("bottomProtection")) <= maxOf(4.0, scale) &&
+                                abs(dom.getDouble("visualHeight") * scale - (rect(current.getJSONArray("surfaceBounds")).height() - current.getInt("bottomProtection"))) <= maxOf(4.0, scale)
                             if (matched) { reduced = current; reducedDom = dom }
                             matched
                         }
@@ -261,7 +261,7 @@ class HomePageBoundaryNativeTest {
                             onMain { activity.controller.activeSession === boundSession })
                         ime.put("last", tapPageControl(server, caseId, targetKey, targetLabel)).put("passed", true)
                     }
-                    val screenshot = "home61-boundary-$caseId.png"
+                    val screenshot = "home62-boundary-$caseId.png"
                     assertTrue("Only this owned public fixture can be captured", captureAllowed(requireNotNull(fixtureProfile), server.url(caseId, kind)))
                     assertTrue(device.takeScreenshot(File(evidence, screenshot)))
                     row.put("finalNative", geometry()).put("finalDom", requireNotNull(server.report(caseId)))
@@ -270,7 +270,7 @@ class HomePageBoundaryNativeTest {
             }
             assertEquals(12, cases.length())
             proof.put("passed", true)
-            File(evidence, "home61-boundaries.json").writeText(proof.toString(2))
+            File(evidence, "home62-boundaries.json").writeText(proof.toString(2))
         } catch (failure: Throwable) {
             val diagnosticErrors = JSONArray()
             fun diagnosticError(operation: String, error: Throwable) {
@@ -295,7 +295,7 @@ class HomePageBoundaryNativeTest {
                     .onFailure { diagnosticError("captureGuard", it) }.getOrDefault(false)
                 proof.put("failureCaptureAllowed", allowed)
                 if (allowed) for (extension in listOf("xml", "png")) {
-                    val target = File(evidence, "home61-boundaries-failed.$extension")
+                    val target = File(evidence, "home62-boundaries-failed.$extension")
                     runCatching {
                         check(failureCaptureAllowed(fixtureProfile, expectedFixtureUrl))
                         if (extension == "png") check(device.takeScreenshot(target)) else device.dumpWindowHierarchy(target)
@@ -303,7 +303,7 @@ class HomePageBoundaryNativeTest {
                         proof.put("failureCapture_$extension", target.name)
                     }.onFailure { target.delete(); diagnosticError("capture_$extension", it) }
                 }
-                File(evidence, "home61-boundaries-failed.json").writeText(proof.toString(2))
+                File(evidence, "home62-boundaries-failed.json").writeText(proof.toString(2))
             }.onFailure { failure.addSuppressed(it) }
             throw failure
         } finally {
@@ -389,7 +389,7 @@ class HomePageBoundaryNativeTest {
         while (SystemClock.elapsedRealtime() < deadline && swipes < 10) {
             val clear = pageControlIsFullyClear(server, caseId, key, label)
             val dom = requireNotNull(server.report(caseId))
-            if (clear && abs(dom.getDouble("scrollHeight") - dom.getDouble("scrollY") - dom.getDouble("visualHeight")) <= 4) break
+            if (clear && abs(dom.getDouble("scrollHeight") - dom.getDouble("scrollY") - rect(geometry().getJSONArray("surfaceBounds")).height() / dom.getDouble("devicePixelRatio")) <= 4) break
             val viewport = rect(geometry().getJSONArray("documentBounds"))
             assertTrue("A real clear viewport is required for a native swipe after IME", viewport.height() > 120)
             if (SystemClock.elapsedRealtime() >= deadline) break
@@ -408,7 +408,7 @@ class HomePageBoundaryNativeTest {
         val reached = requireNotNull(server.report(caseId))
         assertTrue("The normal document end must remain reachable after IME",
             reached.getDouble("scrollY") > 0 &&
-                abs(reached.getDouble("scrollHeight") - reached.getDouble("scrollY") - reached.getDouble("visualHeight")) <= 4)
+                abs(reached.getDouble("scrollHeight") - reached.getDouble("scrollY") - rect(geometry().getJSONArray("surfaceBounds")).height() / reached.getDouble("devicePixelRatio")) <= 4)
         assertTrue("Native scrolling after IME must complete within its 15-second budget",
             SystemClock.elapsedRealtime() <= deadline)
     }
@@ -423,7 +423,7 @@ class HomePageBoundaryNativeTest {
         val actualDom = physicalDomBounds(native, domBefore, key)
         lastControlObservation = JSONObject().put("id", caseId).put("key", key).put("native", native).put("dom", domBefore)
             .put("domBounds", array(actualDom)).put("nativeBounds", array(nativeBounds))
-        assertTrue("The whole real DOM control must be above blur/chrome and below the status/cutout", rect(native.getJSONArray("documentBounds")).contains(actualDom))
+        assertTrue("The whole real DOM control must be above search and below the status/cutout", rect(native.getJSONArray("documentBounds")).contains(actualDom))
         assertTrue("Native accessibility must point at the real DOM control", actualDom.contains(nativeBounds.centerX(), nativeBounds.centerY()))
         val previousClicks = domBefore.getJSONObject("clicks").getInt(key)
         button.click()
@@ -453,9 +453,10 @@ class HomePageBoundaryNativeTest {
         val padding = view.browserInsets
         val frame = bounds(surface)
         JSONObject().put("hostBounds", array(bounds(view))).put("surfaceBounds", array(frame)).put("holderFrame", array(surface.holder.surfaceFrame))
-            .put("documentBounds", array(frame)).put("rootBounds", array(bounds(root)))
+            .put("documentBounds", array(Rect(frame.left, frame.top + padding.top, frame.right, frame.bottom - padding.bottom)))
+            .put("edgeToEdge", true).put("rootBounds", array(bounds(root)))
             .put("safeTop", safe.top).put("safeLeft", safe.left).put("safeRight", safe.right)
-            .put("bottomProtection", padding.bottom).put("fadePx", (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt())
+            .put("bottomProtection", padding.bottom).put("footerGapPx", (32 * context.resources.displayMetrics.density).roundToInt())
             .put("imeVisible", insets.isVisible(WindowInsetsCompat.Type.ime())).put("imeBottom", insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
             .put("surfaceValid", surface.holder.surface.isValid).put("sessionBound", view.session === activity.controller.activeSession)
     }.also {
@@ -470,11 +471,16 @@ class HomePageBoundaryNativeTest {
         val address = rect(native.getJSONArray("addressBounds"))
         val scale = dom.getDouble("devicePixelRatio")
         return native.getBoolean("surfaceValid") && native.getBoolean("sessionBound") && scale.isFinite() && scale > 0 &&
-            surface.top == host.top + native.getInt("safeTop") && surface.left == host.left + native.getInt("safeLeft") &&
-            surface.right == host.right - native.getInt("safeRight") && surface.bottom == host.bottom - native.getInt("bottomProtection") &&
-            surface == document && rect(native.getJSONArray("holderFrame")) == Rect(0, 0, surface.width(), surface.height()) &&
-            document.bottom == address.top - native.getInt("fadePx") &&
-            listOf("innerHeight", "clientHeight", "visualHeight").all { abs(dom.getDouble(it) * scale - document.height()) <= maxOf(4.0, scale) }
+            surface.top == host.top && surface.left == host.left + native.getInt("safeLeft") &&
+            surface.right == host.right - native.getInt("safeRight") && surface.bottom == host.bottom &&
+            document.top == host.top + native.getInt("safeTop") &&
+            document.bottom == host.bottom - native.getInt("bottomProtection") &&
+            rect(native.getJSONArray("holderFrame")) == Rect(0, 0, surface.width(), surface.height()) &&
+            document.bottom == address.top - native.getInt("footerGapPx") &&
+            abs(dom.getDouble("rootPaddingTop") * scale - native.getInt("safeTop")) <= maxOf(4.0, scale) &&
+            abs(dom.getDouble("rootPaddingBottom") * scale - native.getInt("bottomProtection")) <= maxOf(4.0, scale) &&
+            abs(dom.getDouble("visualWidth") * scale - surface.width()) <= maxOf(4.0, scale) &&
+            listOf("innerHeight", "clientHeight", "visualHeight").all { abs(dom.getDouble(it) * scale - (surface.height() - native.getInt("bottomProtection"))) <= maxOf(4.0, scale) }
     }
 
     private fun captureAllowed(profile: String, url: String) = onMain {
@@ -622,12 +628,15 @@ class HomePageBoundaryNativeTest {
                   for(const id of ['first','last','fixed']){const e=document.getElementById(id);if(e){const r=e.getBoundingClientRect();elements[id]=[r.left,r.top,r.right,r.bottom];}}
                   const value={id:'$id',sequence:++sequence,devicePixelRatio:devicePixelRatio,innerHeight:innerHeight,
                     clientHeight:root.clientHeight,visualHeight:visualViewport?visualViewport.height:innerHeight,
-                    scrollHeight:root.scrollHeight,scrollY:scrollY,clicks:clicks,elements:elements};
+                    scrollHeight:root.scrollHeight,scrollY:scrollY,
+                    rootPaddingTop:parseFloat(getComputedStyle(root).paddingTop),rootPaddingBottom:parseFloat(getComputedStyle(root).paddingBottom),
+                    visualWidth:visualViewport?visualViewport.width:innerWidth,clicks:clicks,elements:elements};
                   fetch('/report?data='+encodeURIComponent(JSON.stringify(value)),{cache:'no-store'}).catch(()=>{});}
                 function settled(){requestAnimationFrame(()=>requestAnimationFrame(report));setTimeout(report,300);}
                 for(const id of ['first','last','fixed']){const e=document.getElementById(id);if(e)e.addEventListener('click',()=>{clicks[id]++;settled();});}
                 addEventListener('load',settled);addEventListener('resize',settled);addEventListener('scroll',settled);
-                if(visualViewport)visualViewport.addEventListener('resize',settled);settled();
+                if(visualViewport)visualViewport.addEventListener('resize',settled);
+                new MutationObserver(settled).observe(document.documentElement,{attributes:true,attributeFilter:['style']});settled();
                 </script>""".trimIndent()
         }
         fun close() {

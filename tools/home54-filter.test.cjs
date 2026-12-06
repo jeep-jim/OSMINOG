@@ -37,7 +37,11 @@ test('a resource or iframe cannot impersonate an excluded top site during naviga
  c.removed(1);assert.equal(c.current.size,0);assert.equal(c.pending.size,0);
 });
 test('private protection has no content-native bridge or navigation-history cache',()=>{
- const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.incognito,'spanning');assert.ok(!manifest.permissions.includes('nativeMessagingFromContent'));assert.ok(!manifest.content_scripts);
+ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));assert.equal(manifest.incognito,'spanning');assert.ok(!manifest.permissions.includes('nativeMessagingFromContent'));
+ assert.deepEqual(manifest.content_scripts,[{matches:['http://*/*','https://*/*'],js:['page-insets.js'],run_at:'document_start',all_frames:false}]);
+ assert.ok(!manifest.externally_connectable);
+ const insets=fs.readFileSync(path.join(dir,'page-insets.js'),'utf8');
+ assert.doesNotMatch(insets,/\b(fetch|XMLHttpRequest|WebSocket|sendNativeMessage|connectNative|postMessage|localStorage|sessionStorage)\s*[.(]/);
  const script=fs.readFileSync(path.join(dir,'background.js'),'utf8');assert.equal((script.match(/storage\.local\.set/g)||[]).length,1);assert.match(script,/storage\.local\.set\(\{lists:records,checkedAt:/);assert.doesNotMatch(script,/tabs\.onUpdated.*storage/);
 });
 test('bundled production filters compile and preserve media request handling',()=>{
@@ -51,13 +55,13 @@ test('bundled production filters compile and preserve media request handling',()
 
 function backgroundFixture(fetchLists){
  const sent=[],callbacks={},event=()=>({addListener:()=>{}}),port={postMessage:value=>sent.push(value),onMessage:{addListener:fn=>{callbacks.message=fn;}},onDisconnect:event()};
- const browser={storage:{local:{get:async()=>({checkedAt:Date.now()}),set:async()=>{}}},runtime:{getURL:name=>'moz-extension://fixture/'+name,connectNative:()=>port},
+ const browser={storage:{local:{get:async()=>({checkedAt:Date.now()}),set:async()=>{}}},runtime:{id:'mouse-filter@mouse.black',onConnect:{addListener:fn=>{callbacks.connect=fn;}},getURL:name=>'moz-extension://fixture/'+name,connectNative:()=>port},
   webNavigation:{onBeforeNavigate:event(),onCommitted:event(),onHistoryStateUpdated:event()},tabs:{onRemoved:event()},webRequest:{onBeforeRequest:event()},alarms:{create:()=>{},onAlarm:event()}};
  const bundledManifest={schema:1,lists:['easylist','ruadlist'].map(id=>({id,url:'https://easylist-downloads.adblockplus.org/'+id+'.txt',file:id+'.txt',bytes:Buffer.byteLength(fixtureList),sha256:crypto.createHash('sha256').update(fixtureList).digest('hex'),updatedAt:new Date().toISOString()}))};
  const fetcher=url=>url.endsWith('list-manifest.json')?Promise.resolve({ok:true,json:async()=>bundledManifest}):fetchLists(url);
  const runtime=vm.createContext({MouseFilter:mobile,MouseFilterAdapter:adapter,browser,crypto:crypto.webcrypto,TextEncoder,TextDecoder,URL,AbortController,setTimeout,clearTimeout,fetch:fetcher});
  vm.runInContext(fs.readFileSync(path.join(dir,'background.js'),'utf8'),runtime);
- return {sent,settings:revision=>callbacks.message({type:'settings',revision,enabled:true,hosts:[]})};
+ return {sent,settings:revision=>callbacks.message({type:'settings',revision,enabled:true,hosts:[]}),native:callbacks.message,connect:callbacks.connect};
 }
 const fixtureList='[Adblock Plus 2.0]\n'+Array.from({length:60},(_,i)=>'||ad'+i+'.example^').join('\n');
 test('policy acknowledgements wait for complete lists even when settings arrive concurrently',async()=>{
@@ -73,4 +77,20 @@ test('failed initial lists cannot turn into a false-ready state on a repeated na
  let broken=true;const b=backgroundFixture(async()=>{if(broken)throw Error('Bundled list unavailable');return{ok:true,text:async()=>fixtureList};});
  await b.settings(1);await b.settings(2);assert.equal(b.sent.filter(value=>value.type==='ready').length,0);assert.equal(b.sent.filter(value=>value.type==='failed').length,2);
  broken=false;await b.settings(3);assert.deepEqual(b.sent.filter(value=>value.type==='ready').map(value=>value.revision),[3]);
+});
+test('page geometry channel is top-frame only, bounded and cannot forward content to native policy',async()=>{
+ const b=backgroundFixture(async()=>({ok:true,text:async()=>fixtureList}));
+ const create=(name='mouse-page-insets',id='mouse-filter@mouse.black',frameId=0)=>{
+  const target={name,sender:{id,frameId},sent:[],disconnected:false,onDisconnect:{addListener:()=>{}},
+   onMessage:{addListener:()=>assert.fail('Content must not gain an input route to native policy')},
+   disconnect(){this.disconnected=true;},postMessage(value){this.sent.push(JSON.parse(JSON.stringify(value)));}};
+  b.connect(target);return target;
+ };
+ for(const target of [create('settings'),create('mouse-page-insets','other-addon'),create('mouse-page-insets','mouse-filter@mouse.black',1)])assert.equal(target.disconnected,true);
+ const page=create();assert.equal(page.disconnected,false);assert.deepEqual(page.sent,[{type:'page-insets',top:0,bottom:0,width:1}]);
+ const nativeBefore=JSON.stringify(b.sent);
+ await b.native({type:'page-insets',top:90,bottom:300,width:1080,ignored:'not forwarded'});
+ assert.deepEqual(page.sent.at(-1),{type:'page-insets',top:90,bottom:300,width:1080});
+ for(const invalid of [{top:-1,bottom:300,width:1080},{top:90,bottom:40000,width:1080},{top:90,bottom:300,width:0},{top:90.5,bottom:300,width:1080}])await b.native({type:'page-insets',...invalid});
+ assert.equal(page.sent.length,2);assert.equal(JSON.stringify(b.sent),nativeBefore);
 });

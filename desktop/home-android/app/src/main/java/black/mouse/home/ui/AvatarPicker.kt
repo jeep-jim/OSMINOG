@@ -244,9 +244,19 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
         }
     }
     val bitmap = loaded?.takeIf { it.first == profile && canEditAvatar(activity, profile) }?.second
-    Box(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-        if (bitmap != null) Image(bitmap.asImageBitmap(), s.text("Твой Маус", "Your Mouse"), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-        else Image(painterResource(R.drawable.mouse_head), null, Modifier.fillMaxSize().padding(4.dp), colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant))
+    ProfileAvatarArtwork(bitmap, s.text("Твой Маус", "Your Mouse"), modifier)
+}
+
+/** The empty profile uses the bare pixel mark; selected photos/avatars keep their circle. */
+@Composable internal fun ProfileAvatarArtwork(bitmap: Bitmap?, description: String?, modifier: Modifier) {
+    if (bitmap == null) {
+        Image(painterResource(R.drawable.mouse_head), null, modifier.testTag("profile_avatar_default"),
+            contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant))
+    } else {
+        Box(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
+            .testTag("profile_avatar_selected"), contentAlignment = Alignment.Center) {
+            Image(bitmap.asImageBitmap(), description, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+        }
     }
 }
 

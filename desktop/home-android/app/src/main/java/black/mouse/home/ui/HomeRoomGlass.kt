@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
@@ -110,7 +111,10 @@ internal fun Modifier.homeMaterialGlass(radius: Dp, nested: Boolean = false): Mo
     // cancelled. Old bitmap storage is left to GC because a GPU draw may own it.
     val image = frame?.takeIf { it.request == request }?.image
     onGloballyPositioned {
-        bounds = Rect(it.positionInRoot(), Size(it.size.width.toFloat(), it.size.height.toFloat()))
+        // homeBackdrop is a vertical gradient (or a solid vertical gradient).
+        // Horizontal pager motion changes neither its samples nor local optics;
+        // keep the same bounded material instead of launching12 renders per frame.
+        bounds = Rect(Offset(0f, it.positionInRoot().y), Size(it.size.width.toFloat(), it.size.height.toFloat()))
     }.semantics {
         this[HomeGlassMaterialReady] = image != null && request != null && paintedImage === image
     }.drawWithCache {

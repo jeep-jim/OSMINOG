@@ -41,7 +41,6 @@ import black.mouse.home.model.HomeRoom
 import black.mouse.home.model.SearchEngines
 import black.mouse.home.engine.HomeIconDecoder
 import black.mouse.home.ui.GlassDiagnostics
-import black.mouse.home.ui.BROWSER_GLASS_FADE_DP
 import black.mouse.home.ui.stateRoomName
 import org.json.JSONArray
 import org.json.JSONObject
@@ -141,7 +140,7 @@ class HomeGlassNativeTest {
         val originalLanguage = onMain { activity.home.language }
         val originalWindows = onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } }
         val fixture = GlassPage()
-        val facts = JSONObject().put("schema", "mouse-home61-glass/v1").put("fixture", true).put("physicalPhoneVerified", false)
+        val facts = JSONObject().put("schema", "mouse-home62-glass/v1").put("fixture", true).put("physicalPhoneVerified", false)
         var fixtureProfile: String? = null
         try {
             phase = "guest-workspace"
@@ -165,11 +164,11 @@ class HomeGlassNativeTest {
                 val framesBeforeTheme = onMain { GlassDiagnostics.frames }
                 val barFramesBefore = onMain { GlassDiagnostics.barContrastSamples }
                 onMain { activity.home.chooseTheme(theme) }
-                eventually("The real bottom page pixels must be blurred") {
+                eventually("Only the floating capsule must blur actual page pixels") {
                     onMain { GlassDiagnostics.frames > framesBeforeTheme && GlassDiagnostics.sourceRoughness > 2 &&
                         GlassDiagnostics.blurredRoughness < GlassDiagnostics.sourceRoughness * .35 }
                 }
-                awaitPageBarContrast(barFramesBefore, darkIcons = false)
+                awaitPageBarContrast(barFramesBefore, darkIcons = theme == "light")
                 assertFalse("A page has no permanent Home header", device.hasObject(By.res("home_toolbar")))
                 assertFalse(device.hasObject(By.res("home_watch_tv"))); assertFalse(device.hasObject(By.res("home_tv_remote")))
                 val bar = node("home_address_bar").visibleBounds
@@ -187,8 +186,9 @@ class HomeGlassNativeTest {
                     assertEquals(android.graphics.Color.TRANSPARENT, activity.window.navigationBarColor)
                     if (Build.VERSION.SDK_INT >= 29) assertFalse(activity.window.isNavigationBarContrastEnforced)
                     assertTrue(GlassDiagnostics.maxSamplePixels <= 384 * 192)
-                    assertTrue(GlassDiagnostics.edgeFrames > 0)
-                    assertTrue(GlassDiagnostics.maxEdgeSamplePixels <= 384 * (192 + 96))
+                    assertEquals(0L, GlassDiagnostics.edgeFrames)
+                    assertEquals(0, GlassDiagnostics.maxEdgeSamplePixels)
+                    assertEquals(0L, GlassDiagnostics.barContrastSamples)
                 }
                 val observation = onMain { JSONObject().put("sourceRoughness", GlassDiagnostics.sourceRoughness)
                     .put("blurredRoughness", GlassDiagnostics.blurredRoughness).put("samplePixels", GlassDiagnostics.lastBlurredPixels)
@@ -204,7 +204,7 @@ class HomeGlassNativeTest {
                 device.waitForIdle(500)
                 instrumentation.waitForIdleSync()
                 awaitCommittedFrame()
-                val pageFile = File(evidence, "home61-page-$theme.png")
+                val pageFile = File(evidence, "home62-page-$theme.png")
                 assertTrue(device.takeScreenshot(pageFile))
                 val compositor = measurePageCompositor(pageFile, node("home_glass_backdrop").visibleBounds,
                     requireNotNull(fixture.viewport()))
@@ -215,11 +215,11 @@ class HomeGlassNativeTest {
                 click("home_windows")
                 val sheet = node("home_sheet").visibleBounds
                 assertNotNull(node("home_toolbar")); assertTrue(sheet.top < bar.top && sheet.bottom > bar.top)
-                assertTrue(device.takeScreenshot(File(evidence, "home61-drawer-$theme.png")))
+                assertTrue(device.takeScreenshot(File(evidence, "home62-drawer-$theme.png")))
                 click("panel_close")
                 assertTrue(device.wait(Until.gone(By.res("home_toolbar")), 15000))
                 observation.put("drawerBounds", bounds(sheet)).put("roomWindows", expected).put("accountWindows", onMain { activity.home.windows.size })
-                    .put("pageEdgeBackdropFromSurface", true).put("documentSafeAreas", true).put("systemBarsTransparent", true).put("homeMenuHidden", true)
+                    .put("pageEdgesUseThemeAlpha", true).put("capsuleBackdropFromActual2DPage", true).put("documentSafeAreas", true).put("systemBarsTransparent", true).put("homeMenuHidden", true)
                     .put("tvPageControlsAbsent", true).put("addressIconVisible", true).put("iconKind", "fallback")
                     .put("httpIconUnavailable", true).put("pageUrl", fixture.url).put("roomCountMatches", true)
                     .put("drawerOpensUpward", true).put("blurPixelsVerified", true)
@@ -230,7 +230,7 @@ class HomeGlassNativeTest {
             verifyControlledContrast(fixture, requireNotNull(fixtureProfile), controlledContrast)
             phase = "home-system-bars"
             click("home_burrow")
-            eventually("Returning from the white page must restore the dark Home's own system icons") {
+            eventually("Returning Home must retain the dark theme's own system icons") {
                 onMain {
                     val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
                     activity.controller.overviewVisible && activity.home.theme == "dark" &&
@@ -317,11 +317,11 @@ class HomeGlassNativeTest {
             assertTrue(manifest.activities.orEmpty().none { it.name.contains(".port.") })
             assertTrue(manifest.services.orEmpty().none { it.name.contains(".port.") })
             facts.put("portComponentsAbsent", true).put("passed", true)
-            File(evidence, "home61-glass.json").writeText(facts.toString(2))
+            File(evidence, "home62-glass.json").writeText(facts.toString(2))
         } catch (error: Throwable) {
             recordFailureDiagnostics(facts, fixtureProfile, fixture.knownUrls(),
                 if (onMain { activity.home.current?.url == fixture.url }) fixture.viewport() else null)
-            File(evidence, "home61-glass-failed.json").writeText(facts.put("passed", false).put("errorType", error.javaClass.simpleName).toString(2))
+            File(evidence, "home62-glass-failed.json").writeText(facts.put("passed", false).put("errorType", error.javaClass.simpleName).toString(2))
             throw error
         } finally {
             fixture.close()
@@ -621,29 +621,32 @@ class HomeGlassNativeTest {
         fail("Switching to registration must clear the owned password value and actual layout, with masking and security retained")
     }
 
+    private fun edgeColor(theme: String): Int = if (theme == "dark") 0xFF25272C.toInt() else android.graphics.Color.WHITE
+    private fun edgeExtent(height: Int, safe: Int): Double = minOf(height / 3.0, maxOf(height * 70.0 / 1280.0, safe * 1.4))
+
     private fun awaitPageBarContrast(before: Long, darkIcons: Boolean? = null) {
-        eventually("Transparent system icons must follow the actual page in either app theme") {
+        assertEquals("System appearance no longer samples website pixels", 0L, before)
+        eventually("System icons must contrast with the current theme's physical edge") {
             onMain {
                 val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
-                fun matches(luminance: Double, requestedDark: Boolean): Boolean {
-                    val measuredDark = when {
-                        luminance > .6 -> true
-                        luminance < .16 -> false
-                        else -> return false
-                    }
-                    return requestedDark == measuredDark && (darkIcons == null || measuredDark == darkIcons)
-                }
-                GlassDiagnostics.barContrastSamples > before &&
-                    matches(GlassDiagnostics.topLuminance, bars.isAppearanceLightStatusBars) &&
-                    matches(GlassDiagnostics.bottomLuminance, bars.isAppearanceLightNavigationBars)
+                val expected = darkIcons ?: (activity.home.theme == "light")
+                GlassDiagnostics.barContrastSamples == 0L && bars.isAppearanceLightStatusBars == expected &&
+                    bars.isAppearanceLightNavigationBars == expected
             }
         }
     }
 
     private fun systemBarsProof(before: Long): JSONObject = onMain {
-        val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
-        JSONObject().put("statusDarkIcons", bars.isAppearanceLightStatusBars).put("navigationDarkIcons", bars.isAppearanceLightNavigationBars)
-            .put("topLuminance", GlassDiagnostics.topLuminance).put("bottomLuminance", GlassDiagnostics.bottomLuminance)
+        val view = activity.window.decorView
+        val safe = requireNotNull(ViewCompat.getRootWindowInsets(view))
+            .getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        val bars = WindowCompat.getInsetsController(activity.window, view)
+        val color = edgeColor(activity.home.theme)
+        JSONObject().put("theme", activity.home.theme).put("expectedEdgeArgb", color)
+            .put("statusDarkIcons", bars.isAppearanceLightStatusBars).put("navigationDarkIcons", bars.isAppearanceLightNavigationBars)
+            .put("systemTop", safe.top).put("systemBottom", safe.bottom)
+            .put("topExtentPx", edgeExtent(view.height, safe.top)).put("bottomExtentPx", edgeExtent(view.height, safe.bottom))
+            .put("topLuminance", ColorUtils.calculateLuminance(color)).put("bottomLuminance", ColorUtils.calculateLuminance(color))
             .put("framesBefore", before).put("frames", GlassDiagnostics.barContrastSamples)
             .put("samples", GlassDiagnostics.lastBarSamplePixels).put("maxSamplePixels", GlassDiagnostics.maxBarSamplePixels)
     }
@@ -667,11 +670,16 @@ class HomeGlassNativeTest {
         try {
             assertEquals(screen.width, status.width()); assertEquals(screen.height, navigation.bottom)
             val x = screen.width - 4
-            fun sample(area: Rect): Pair<JSONArray, Double> {
+            val appearance = systemBarsProof(0)
+            fun sample(area: Rect, top: Boolean): Pair<JSONArray, Double> {
+                val extent = appearance.getDouble(if (top) "topExtentPx" else "bottomExtentPx")
+                val opaque = minOf(area.height(), (extent / 2).toInt())
+                assertTrue(opaque >= 8)
+                val start = if (top) area.top else area.bottom - opaque
                 val colors = JSONArray()
                 val luminance = ArrayList<Double>()
                 for (index in 0 until 8) {
-                    val y = area.top + area.height() * (index * 2 + 1) / 16
+                    val y = start + opaque * (index * 2 + 1) / 16
                     val color = screen.getPixel(x, y)
                     assertEquals(255, color ushr 24)
                     colors.put(JSONObject().put("y", y).put("argb", color))
@@ -680,7 +688,7 @@ class HomeGlassNativeTest {
                 luminance.sort()
                 return colors to (luminance[3] + luminance[4]) / 2
             }
-            val top = sample(status); val bottom = sample(navigation)
+            val top = sample(status, true); val bottom = sample(navigation, false)
             return JSONObject().put("statusBounds", bounds(status)).put("navigationBounds", bounds(navigation)).put("x", x)
                 .put("topSamples", top.first).put("bottomSamples", bottom.first)
                 .put("topLuminance", top.second).put("bottomLuminance", bottom.second)
@@ -690,14 +698,14 @@ class HomeGlassNativeTest {
     private fun verifyPageBackdrop(backdrop: JSONObject, bars: JSONObject, expectedBackground: Int? = null) {
         for ((prefix, flag) in listOf("top" to "statusDarkIcons", "bottom" to "navigationDarkIcons")) {
             val luminance = backdrop.getDouble(prefix + "Luminance")
-            assertTrue("The captured page edge must have a measurable bright or dark palette", luminance > .6 || luminance < .16)
+            assertTrue("The captured theme edge must have a measurable bright or dark palette", luminance > .6 || luminance < .16)
             val darkInk = luminance > .6
-            assertEquals("Requested ink must follow the captured page edge", darkInk, bars.getBoolean(flag))
+            assertEquals("Requested ink must contrast with the captured theme edge", darkInk, bars.getBoolean(flag))
             val sampled = bars.getDouble(prefix + "Luminance")
             assertTrue("The bounded page sample must agree with the actual final-display palette", if (darkInk) sampled > .6 else sampled < .16)
             if (expectedBackground != null) {
                 val samples = backdrop.getJSONArray(prefix + "Samples")
-                for (index in 0 until samples.length()) assertTrue("The controlled page must continue beneath the transparent system bars",
+                for (index in 0 until samples.length()) assertTrue("The opaque half of the physical edge must match the current theme",
                     colorDistance(expectedBackground, samples.getJSONObject(index).getInt("argb")) <= 16)
             }
         }
@@ -721,84 +729,60 @@ class HomeGlassNativeTest {
     private fun captureSettledPageBars(before: Long, file: File, profile: String, url: String,
                                        controlledFixture: GlassPage? = null, hierarchy: File? = null): CapturedPageBars {
         val expectedPhase = phase
-        val expectation: Pair<String, Boolean?> = when (expectedPhase) {
-            "https-light-icon-render" -> "light" to null
-            "https-dark-icon-render" -> "dark" to null
-            "http-contrast-light-dark" -> "light" to false
-            "http-contrast-light-light" -> "light" to true
-            "http-contrast-dark-dark" -> "dark" to false
-            "http-contrast-dark-light" -> "dark" to true
-            else -> error("Only the exact HTTPS icon and owned HTTP contrast phases may be captured")
+        val expectedTheme = when {
+            expectedPhase.startsWith("https-light-") || expectedPhase.startsWith("http-contrast-light-") -> "light"
+            expectedPhase.startsWith("https-dark-") || expectedPhase.startsWith("http-contrast-dark-") -> "dark"
+            else -> error("Only owned icon and contrast phases may be captured")
         }
-        val (expectedTheme, expectedDarkIcons) = expectation
-        val controlledTone = expectedDarkIcons?.let { if (it) "light" else "dark" }
-        if (controlledTone == null) {
-            check(controlledFixture == null && hierarchy == null && url == "https://www.google.com/robots.txt")
-        } else {
-            check(controlledFixture != null && hierarchy != null && url == controlledFixture.contrastUrl(controlledTone))
-        }
+        val controlledTone = if (expectedPhase.startsWith("http-contrast-")) expectedPhase.substringAfterLast('-') else null
+        check(if (controlledTone == null) controlledFixture == null && hierarchy == null && url == "https://www.google.com/robots.txt"
+            else controlledFixture != null && hierarchy != null && url == controlledFixture.contrastUrl(controlledTone))
+        val expectedDark = expectedTheme == "light"
         val deadline = SystemClock.elapsedRealtime() + 30000
         val attempts = JSONArray()
-        var lastAttemptedSample = before
-        var stablePalette: Pair<Boolean, Boolean>? = null
         var consecutive = 0
         fun fixtureIsCurrent() = onMain {
             phase == expectedPhase && activity.home.theme == expectedTheme && activity.home.profileKey == profile &&
                 activity.home.current?.url == url && !activity.home.privateMode &&
-                (expectedDarkIcons != null || activity.controller.currentStatus.secure) &&
-                activity.accountReady && !activity.startupLocked && activity.hasWindowFocus() &&
+                (controlledTone != null || activity.controller.currentStatus.secure) && activity.accountReady &&
+                !activity.startupLocked && activity.hasWindowFocus() &&
                 activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
         }
         while (SystemClock.elapsedRealtime() < deadline) {
             assertTrue("Only the current public guest fixture may be captured", fixtureIsCurrent())
-            if (onMain { GlassDiagnostics.barContrastSamples } <= lastAttemptedSample) {
-                SystemClock.sleep(100); continue
-            }
             awaitCommittedFrame()
             if (SystemClock.elapsedRealtime() >= deadline) break
             val first = systemBarsProof(before)
-            val sample = first.getLong("frames")
-            if (sample <= lastAttemptedSample) continue
-            lastAttemptedSample = sample
             val started = SystemClock.elapsedRealtime()
             if (hierarchy != null) {
-                assertTrue("Only the current owned page hierarchy may be captured", fixtureIsCurrent())
+                if (hierarchy.exists()) check(hierarchy.delete())
                 device.dumpWindowHierarchy(hierarchy)
-                assertTrue("The owned short fixture hierarchy must stay bounded", hierarchy.length() in 1L..262144L)
+                assertTrue("Fresh owned system hierarchy must stay bounded", hierarchy.length() in 1L..262144L)
             }
             if (SystemClock.elapsedRealtime() >= deadline) break
-            assertTrue("The owned page must still be focused immediately before capture", fixtureIsCurrent())
+            assertTrue("The owned page must still be focused before capture", fixtureIsCurrent())
             assertTrue(device.takeScreenshot(file))
             val last = systemBarsProof(before)
             assertTrue("The owned page must remain current after capture", fixtureIsCurrent())
             val backdrop = measurePageBackdrop(file)
-            val sameSample = sample == last.getLong("frames") &&
-                first.getBoolean("statusDarkIcons") == last.getBoolean("statusDarkIcons") &&
-                first.getBoolean("navigationDarkIcons") == last.getBoolean("navigationDarkIcons") &&
-                first.getDouble("topLuminance") == last.getDouble("topLuminance") &&
-                first.getDouble("bottomLuminance") == last.getDouble("bottomLuminance")
-            val intendedTone = expectedDarkIcons == null ||
-                (first.getBoolean("statusDarkIcons") == expectedDarkIcons && first.getBoolean("navigationDarkIcons") == expectedDarkIcons)
-            val aligned = sameSample && intendedTone &&
-                capturedPaletteMatches(backdrop.getDouble("topLuminance"), first.getDouble("topLuminance"), first.getBoolean("statusDarkIcons")) &&
-                capturedPaletteMatches(backdrop.getDouble("bottomLuminance"), first.getDouble("bottomLuminance"), first.getBoolean("navigationDarkIcons"))
-            val palette = backdrop.getDouble("topLuminance").let { it > .6 } to
-                backdrop.getDouble("bottomLuminance").let { it > .6 }
-            consecutive = if (aligned) { if (palette == stablePalette) consecutive + 1 else 1 } else 0
-            stablePalette = if (aligned) palette else null
+            val sameAppearance = first.toString() == last.toString()
+            val aligned = sameAppearance && first.getLong("frames") == 0L &&
+                first.getBoolean("statusDarkIcons") == expectedDark && first.getBoolean("navigationDarkIcons") == expectedDark &&
+                capturedPaletteMatches(backdrop.getDouble("topLuminance"), first.getDouble("topLuminance"), expectedDark) &&
+                capturedPaletteMatches(backdrop.getDouble("bottomLuminance"), first.getDouble("bottomLuminance"), expectedDark)
+            consecutive = if (aligned) consecutive + 1 else 0
             val observation = JSONObject().put("phase", phase).put("startedElapsedRealtime", started)
-                .put("finishedElapsedRealtime", SystemClock.elapsedRealtime())
-                .put("sampleBeforeCapture", first).put("sampleAfterCapture", last)
-                .put("expectedDarkIcons", expectedDarkIcons ?: JSONObject.NULL).put("intendedTone", intendedTone)
+                .put("finishedElapsedRealtime", SystemClock.elapsedRealtime()).put("appearanceBeforeCapture", first)
+                .put("appearanceAfterCapture", last).put("expectedDarkIcons", expectedDark)
                 .put("displayedTopLuminance", backdrop.getDouble("topLuminance"))
                 .put("displayedBottomLuminance", backdrop.getDouble("bottomLuminance"))
-                .put("sampleStable", sameSample).put("aligned", aligned).put("consecutiveAlignedSamples", consecutive)
+                .put("appearanceStable", sameAppearance).put("aligned", aligned).put("consecutiveAlignedCaptures", consecutive)
             check(contrastSettleAttempts.length() < 64) { "Bounded contrast observation budget exceeded" }
             attempts.put(observation); contrastSettleAttempts.put(observation)
-            if (consecutive >= 2 && SystemClock.elapsedRealtime() < deadline)
-                return CapturedPageBars(first, backdrop, attempts)
+            if (consecutive >= 2 && SystemClock.elapsedRealtime() < deadline) return CapturedPageBars(first, backdrop, attempts)
+            SystemClock.sleep(100)
         }
-        error("Fresh page samples, requested ink and actual displayed backdrop did not converge before the existing 30-second deadline")
+        error("Theme appearance and fresh displayed edge pixels did not converge before the existing 30-second deadline")
     }
 
     private val systemGlyphs = linkedMapOf(
@@ -867,11 +851,11 @@ class HomeGlassNativeTest {
                     ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == false }
             }
             val before = onMain { GlassDiagnostics.barContrastSamples }
-            val stem = "home61-contrast-$theme-$tone"
+            val stem = "home62-contrast-$theme-$tone"
             val hierarchy = File(evidence, "$stem.xml")
             val image = File(evidence, "$stem.png")
             val capture = captureSettledPageBars(before, image, fixtureProfile, url, fixture, hierarchy)
-            val background = if (tone == "light") android.graphics.Color.WHITE else android.graphics.Color.BLACK
+            val background = edgeColor(theme)
             val barProof = capture.bars
             val backdrop = capture.backdrop
             val glyphs = measureSystemGlyphs(image, hierarchy, background)
@@ -880,14 +864,21 @@ class HomeGlassNativeTest {
                 .put("frameCommitted", true).put("pageBounds", bounds(page)).put("screenshot", image.name)
                 .put("systemBars", barProof).put("pageBackdrop", backdrop).put("systemBarPixels", glyphs)
                 .put("contrastSettleAttempts", capture.attempts)
+            val rendered = requireNotNull(BitmapFactory.decodeFile(image.absolutePath))
+            try {
+                val center = rendered.getPixel(rendered.width / 2, rendered.height / 2)
+                val author = if (tone == "light") android.graphics.Color.WHITE else android.graphics.Color.BLACK
+                assertTrue("The authored page palette must remain visible independently of the theme edge", colorDistance(center, author) <= 16)
+                row.put("documentCenterArgb", center)
+            } finally { rendered.recycle() }
             observations.put(row)
             if (theme == "light" && tone == "dark") row.put("debugWindowDumps", recordFixtureWindows("contrast-light-dark", fixtureProfile, url))
             verifyPageBackdrop(backdrop, barProof, background)
             val measured = glyphs.getJSONArray("glyphs")
             for (index in 0 until measured.length()) {
                 val glyph = measured.getJSONObject(index)
-                assertTrue("The actual ${glyph.getString("role")} pixels must contrast with the page", glyph.getInt("inkPixels") >= 16)
-                assertTrue("The page must remain visible around each system glyph", glyph.getInt("backgroundPixels") > glyph.getInt("sampledPixels") / 2)
+                assertTrue("The actual ${glyph.getString("role")} pixels must contrast with the theme edge", glyph.getInt("inkPixels") >= 16)
+                assertTrue("The theme edge must remain visible around each system glyph", glyph.getInt("backgroundPixels") > glyph.getInt("sampledPixels") / 2)
             }
             onMain {
                 assertEquals(android.graphics.Color.TRANSPARENT, activity.window.statusBarColor)
@@ -902,78 +893,86 @@ class HomeGlassNativeTest {
      */
     private fun measurePageCompositor(file: File, glassBounds: Rect, viewport: JSONObject): JSONObject {
         val screen = requireNotNull(BitmapFactory.decodeFile(file.absolutePath))
-        val referenceY = screen.height / 3
-        val bands = JSONArray()
-        val glassSamples = JSONArray()
         try {
             val bar = node("home_address_bar").visibleBounds
-            val clearBottom = bar.top - (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt() - 8
+            val native = onMain { nativeCompositorGeometry(bar) }
+            val document = native.getJSONArray("documentBounds")
+            val clearBottom = document.getInt(3) - 8
+            val bands = JSONArray()
             for (y in listOf(screen.height * 70 / 100, screen.height * 82 / 100, clearBottom)) {
                 var matched = 0
-                for (index in 0 until 10) {
-                    val x = screen.width * (5 + 10 * index) / 100
-                    val reference = screen.getPixel(x, referenceY)
-                    if (stripeColor(reference) && colorDistance(reference, screen.getPixel(x, y)) <= 16) matched++
-                }
+                for (index in 0 until 10) if (stripeColor(screen.getPixel(screen.width * (5 + 10 * index) / 100, y))) matched++
+                assertTrue("Sharp real page pixels must remain visible below the former IME clip", matched >= 9)
                 bands.put(JSONObject().put("y", y).put("samples", 10).put("matched", matched).put("ratio", matched / 10.0))
             }
-            val y = glassBounds.top + glassBounds.height() / 8
-            for (percent in listOf(35, 65)) {
-                val x = screen.width * percent / 100
-                glassSamples.put(JSONObject().put("x", x).put("argb", screen.getPixel(x, y)))
-            }
-            val native = onMain { nativeCompositorGeometry() }
-            val (_, navigation) = systemBarBounds()
-            val edgeSampleLeft = screen.width * 10 / 100
-            val edgeSampleRight = screen.width * 22 / 100
-            fun roughnessAt(row: Int): Double {
-                val first = edgeSampleLeft
-                val last = edgeSampleRight
-                var total = 0L
-                var pagePixels = 0
-                for (x in first until last) {
-                    val pixel = screen.getPixel(x, row)
-                    val redBlue = (pixel ushr 16 and 255) + (pixel and 255)
-                    if (redBlue in 220..330 && (pixel ushr 8 and 255) <= 40) pagePixels++
+            fun samples(y: Int): JSONArray = JSONArray().also { points ->
+                for (percent in listOf(35, 65)) {
+                    val x = screen.width * percent / 100
+                    points.put(JSONObject().put("x", x).put("argb", screen.getPixel(x, y)))
                 }
-                assertTrue("Edge samples must show the fixture page, without icon glyphs or an opaque app fill",
-                    pagePixels >= (last - first) * .95)
-                for (x in first + 1 until last) {
-                    val a = screen.getPixel(x - 1, row); val b = screen.getPixel(x, row)
-                    total += abs((a ushr 16 and 255) - (b ushr 16 and 255)) +
-                        abs((a ushr 8 and 255) - (b ushr 8 and 255)) + abs((a and 255) - (b and 255))
-                }
-                return total.toDouble() / ((last - first - 1) * 3)
             }
-            val clearRoughness = roughnessAt(clearBottom)
-            val edgeY = navigation.centerY()
-            val edgeRoughness = roughnessAt(edgeY)
-            // Match the measured document's protected status/cutout area.
-            // statusBars alone can be shorter than the display cutout.
-            val topY = maxOf(1, native.getJSONObject("browserInsets").getInt("top") / 8)
-            val topRoughness = roughnessAt(topY)
-            assertTrue("The displayed clear fixture texture must be measurable", clearRoughness > 2)
-            assertTrue("The actual navigation-edge pixels must contain progressive blur", edgeRoughness < clearRoughness * .55)
-            assertTrue("The actual status-edge pixels must contain progressive blur", topRoughness < clearRoughness * .55)
-            return native.put("frameCommitted", true).put("screenshot", file.name).put("referenceY", referenceY)
-                .put("pageBands", bands).put("glassBounds", bounds(glassBounds)).put("glassSampleY", y)
-                .put("glassSamples", glassSamples).put("viewport", viewport)
-                .put("edgeProof", JSONObject().put("clearY", clearBottom).put("edgeY", edgeY)
-                    .put("fadePx", (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt())
-                    .put("sampleLeft", edgeSampleLeft).put("sampleRight", edgeSampleRight).put("fixturePaletteVerified", true)
-                    .put("topY", topY).put("topRoughness", topRoughness)
-                    .put("clearRoughness", clearRoughness).put("edgeRoughness", edgeRoughness)
-                    .put("edgeFrames", onMain { GlassDiagnostics.edgeFrames })
-                    .put("maxSamplePixels", onMain { GlassDiagnostics.maxEdgeSamplePixels }).put("passed", true))
+            val sampleY = glassBounds.top + glassBounds.height() / 8
+            val rows = JSONArray()
+            val means = ArrayList<Double>()
+            for (percent in listOf(12, 17, 22, 27, 73, 78, 83, 88)) {
+                val y = glassBounds.top + glassBounds.height() * percent / 100
+                val points = samples(y)
+                val mean = (0 until points.length()).map { points.getJSONObject(it).getInt("argb") ushr 8 and 255 }.average()
+                means.add(mean); rows.put(JSONObject().put("y", y).put("samples", points))
+            }
+            val spread = means.maxOrNull()!! - means.minOrNull()!!
+            assertTrue("Capsule pixels must preserve the actual vertical page variation; one extended edge row is insufficient", spread >= 8)
+            val safe = native.getJSONObject("browserInsets")
+            val ratio = viewport.getDouble("devicePixelRatio")
+            val edge = JSONObject().put("schema", "mouse-home62-edge-alpha/v1").put("theme", onMain { activity.home.theme })
+                .put("colorArgb", onMain { edgeColor(activity.home.theme) })
+                .put("topExtentPx", edgeExtent(screen.height, safe.getInt("systemTop")))
+                .put("bottomExtentPx", edgeExtent(screen.height, safe.getInt("systemBottom")))
+                .put("edgeFrames", onMain { GlassDiagnostics.edgeFrames })
+                .put("maxSamplePixels", onMain { GlassDiagnostics.maxEdgeSamplePixels })
+                .put("barContrastSamples", onMain { GlassDiagnostics.barContrastSamples })
+            val measured = JSONArray()
+            val color = edge.getInt("colorArgb")
+            for (side in listOf("top", "bottom")) {
+                val extent = edge.getDouble(side + "ExtentPx")
+                for (fraction in listOf(.25, .625, .75, .875, 1.1)) {
+                    val offset = (extent * fraction).toInt()
+                    val y = if (side == "top") offset else screen.height - 1 - offset
+                    val distance = if (side == "top") y + .5 else screen.height - y - .5
+                    val alpha = (2 * (1 - distance / extent)).coerceIn(0.0, 1.0)
+                    val period = 48 * ratio
+                    val referenceY = (y - kotlin.math.floor(y / period) * period + kotlin.math.floor(screen.height * .45 / period) * period).roundToInt()
+                    val points = JSONArray(); var matched = 0
+                    for (x in 4..16) {
+                        val reference = screen.getPixel(x, referenceY)
+                        assertTrue("The reference must show the authored two-dimensional page palette", stripeColor(reference))
+                        val expected = android.graphics.Color.rgb(
+                            ((reference ushr 16 and 255) * (1 - alpha) + (color ushr 16 and 255) * alpha).roundToInt(),
+                            ((reference ushr 8 and 255) * (1 - alpha) + (color ushr 8 and 255) * alpha).roundToInt(),
+                            ((reference and 255) * (1 - alpha) + (color and 255) * alpha).roundToInt())
+                        val actual = screen.getPixel(x, y)
+                        if (colorDistance(expected, actual) <= 20) matched++
+                        points.put(JSONObject().put("x", x).put("referenceArgb", reference).put("argb", actual))
+                    }
+                    assertTrue("Physical edges must apply the actual alpha ramp to sharp page pixels, without blur strips", matched >= 12)
+                    measured.put(JSONObject().put("side", side).put("fraction", fraction).put("y", y)
+                        .put("referenceY", referenceY).put("alpha", alpha).put("samples", points).put("matched", matched))
+                }
+            }
+            return native.put("frameCommitted", true).put("screenshot", file.name).put("referenceY", screen.height / 3)
+                .put("pageBands", bands).put("glassBounds", bounds(glassBounds)).put("glassSampleY", sampleY)
+                .put("glassSamples", samples(sampleY)).put("viewport", viewport)
+                .put("underbar2D", JSONObject().put("rows", rows).put("greenSpread", spread))
+                .put("edgeProof", edge.put("rows", measured).put("passed", true))
         } finally { screen.recycle() }
     }
 
     private fun colorDistance(first: Int, second: Int): Int = maxOf(
         abs((first ushr 16 and 255) - (second ushr 16 and 255)),
         abs((first ushr 8 and 255) - (second ushr 8 and 255)), abs((first and 255) - (second and 255)))
-    private fun stripeColor(color: Int) = colorDistance(color, 0xFFFF1111.toInt()) <= 16 || colorDistance(color, 0xFF1111FF.toInt()) <= 16
+    private fun stripeColor(color: Int) = listOf(0xFFFF1111.toInt(), 0xFF1111FF.toInt(), 0xFFB3580C.toInt(), 0xFF0C58B3.toInt()).any { colorDistance(color, it) <= 16 }
 
-    private fun nativeCompositorGeometry(): JSONObject {
+    private fun nativeCompositorGeometry(address: Rect): JSONObject {
         val browser = requireNotNull(activity.controller.visibleBrowserView())
         fun surfaceIn(view: View): SurfaceView? {
             if (view is SurfaceView) return view
@@ -999,11 +998,12 @@ class HomeGlassNativeTest {
         }
         val safe = browser.browserInsets
         val systemSafe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-        val document = windowBounds(surface)
+        val visual = windowBounds(surface)
+        val document = Rect(visual.left, root.top + safe.top, visual.right, root.height - safe.bottom)
         return JSONObject().put("browserInsets", JSONObject().put("top", safe.top).put("left", safe.left)
             .put("right", safe.right).put("bottom", safe.bottom).put("systemTop", systemSafe.top)
-            .put("systemLeft", systemSafe.left).put("systemRight", systemSafe.right)
-            .put("fade", (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt()))
+            .put("systemLeft", systemSafe.left).put("systemRight", systemSafe.right).put("systemBottom", systemSafe.bottom)
+            .put("footerGap", address.top - document.bottom))
             .put("documentBounds", bounds(document))
             .put("surface", JSONObject().put("type", surface.javaClass.name)
             .put("viewBounds", bounds(windowBounds(surface))).put("globalVisibleBounds", bounds(visible))
@@ -1017,43 +1017,33 @@ class HomeGlassNativeTest {
     }
 
     private fun verifyPageCompositor(proof: JSONObject, page: Rect) {
-        val bands = proof.getJSONArray("pageBands")
-        for (index in 0 until bands.length()) {
-            val band = bands.getJSONObject(index)
-            assertTrue("The final display must show the page below the former IME clip at y=${band.getInt("y")}", band.getInt("matched") >= 9)
-        }
-        val samples = proof.getJSONArray("glassSamples")
-        val red = samples.getJSONObject(0).getInt("argb")
-        val blue = samples.getJSONObject(1).getInt("argb")
-        assertTrue("The visible glass must retain the actual red backdrop at its own location",
-            (red ushr 16 and 255) - (red and 255) >= 40 && (red ushr 16 and 255) - (red ushr 8 and 255) >= 30)
-        assertTrue("The visible glass must retain the actual blue backdrop at its own location",
-            (blue and 255) - (blue ushr 16 and 255) >= 40 && (blue and 255) - (blue ushr 8 and 255) >= 30)
         val surface = proof.getJSONObject("surface")
         val safe = proof.getJSONObject("browserInsets")
         assertEquals(safe.getInt("systemTop"), safe.getInt("top"))
         assertEquals(safe.getInt("systemLeft"), safe.getInt("left"))
         assertEquals(safe.getInt("systemRight"), safe.getInt("right"))
-        assertTrue(safe.getInt("bottom") > 0)
-        val expectedSurface = Rect(page.left + safe.getInt("left"), page.top + safe.getInt("top"),
-            page.right - safe.getInt("right"), page.bottom - safe.getInt("bottom"))
+        assertTrue(safe.getInt("bottom") > 0 && safe.getInt("footerGap") > 0)
+        val visual = Rect(page.left + safe.getInt("left"), page.top, page.right - safe.getInt("right"), page.bottom)
+        val interactive = Rect(visual.left, page.top + safe.getInt("top"), visual.right, page.bottom - safe.getInt("bottom"))
         for (key in listOf("viewBounds", "globalVisibleBounds"))
-            assertEquals("The actual surface $key is the clear document above glass and below status/cutout", bounds(expectedSurface).toString(), surface.getJSONArray(key).toString())
+            assertEquals("Physical Gecko pixels must continue through both screen edges and under the capsules", bounds(visual).toString(), surface.getJSONArray(key).toString())
         assertEquals(bounds(page).toString(), surface.getJSONArray("rootBounds").toString())
-        assertEquals(bounds(Rect(0, 0, expectedSurface.width(), expectedSurface.height())).toString(), surface.getJSONArray("holderFrame").toString())
-        assertEquals("The physical surface ends the document above the address controls and fade",
-            node("home_address_bar").visibleBounds.top - safe.getInt("fade"), expectedSurface.bottom)
-        assertEquals(bounds(expectedSurface).toString(),
-            proof.getJSONArray("documentBounds").toString())
+        assertEquals(bounds(Rect(0, 0, visual.width(), visual.height())).toString(), surface.getJSONArray("holderFrame").toString())
+        assertEquals(node("home_address_bar").visibleBounds.top - safe.getInt("footerGap"), interactive.bottom)
+        assertEquals(bounds(interactive).toString(), proof.getJSONArray("documentBounds").toString())
         val ime = proof.getJSONObject("ime")
         assertFalse(ime.getBoolean("visible")); assertEquals(0, ime.getInt("bottom"))
         val viewport = proof.getJSONObject("viewport")
         val scale = viewport.getDouble("devicePixelRatio")
         assertTrue(scale.isFinite() && scale > 0)
         for (key in listOf("innerHeight", "clientHeight", "visualHeight"))
-            assertEquals("The actual DOM $key must equal the physical clear surface height",
-                expectedSurface.height().toDouble(), viewport.getDouble(key) * scale, maxOf(4.0, scale))
+            assertEquals("The real DOM viewport must account for Gecko's dynamic toolbar while the surface remains full height",
+                (visual.height() - safe.getInt("bottom")).toDouble(), viewport.getDouble(key) * scale, maxOf(4.0, scale))
+        assertEquals(safe.getInt("top").toDouble(), viewport.getDouble("rootPaddingTop") * scale, maxOf(4.0, scale))
+        assertEquals(safe.getInt("bottom").toDouble(), viewport.getDouble("rootPaddingBottom") * scale, maxOf(4.0, scale))
         assertEquals(0.0, viewport.getDouble("scrollY"), .1)
+        assertEquals(0L, proof.getJSONObject("edgeProof").getLong("edgeFrames"))
+        assertTrue(proof.getJSONObject("underbar2D").getDouble("greenSpread") >= 8)
     }
 
     /** A real HTTPS document exercises the unmodified site's own /favicon.ico loader.
@@ -1101,8 +1091,8 @@ class HomeGlassNativeTest {
                 argb[index * 4] = (color ushr 24).toByte(); argb[index * 4 + 1] = (color ushr 16).toByte()
                 argb[index * 4 + 2] = (color ushr 8).toByte(); argb[index * 4 + 3] = color.toByte()
             }
-            File(evidence, "home61-favicon-network.ico").writeBytes(bytes)
-            File(evidence, "home61-favicon-bitmap.argb").writeBytes(argb)
+            File(evidence, "home62-favicon-network.ico").writeBytes(bytes)
+            File(evidence, "home62-favicon-bitmap.argb").writeBytes(argb)
             val observations = JSONArray()
             var windowDumps = JSONArray()
             for (theme in listOf("light", "dark")) {
@@ -1122,7 +1112,7 @@ class HomeGlassNativeTest {
                 val favicon = node("home_address_favicon").visibleBounds
                 val page = onMain { requireNotNull(activity.controller.browserBounds()) }
                 assertTrue("The visible HTTPS favicon must lie on the page's floating controls", page.contains(favicon))
-                val name = "home61-favicon-$theme.png"
+                val name = "home62-favicon-$theme.png"
                 val file = File(evidence, name)
                 val capture = captureSettledPageBars(barFramesBefore, file, fixtureProfile, pageUrl)
                 val barProof = capture.bars
@@ -1248,7 +1238,7 @@ class HomeGlassNativeTest {
                     output.toByteArray()
                 }
                 if (!allowed()) break
-                val name = "home61-system-$label-$suffix.txt"
+                val name = "home62-system-$label-$suffix.txt"
                 val kept = if (bytes.size > limit) bytes.copyOf(limit) else bytes
                 File(evidence, name).writeBytes(kept)
                 diagnosticDumpRemaining -= kept.size
@@ -1257,7 +1247,7 @@ class HomeGlassNativeTest {
                     .put("finishedElapsedRealtime", SystemClock.elapsedRealtime())
                     .put("appearanceBefore", before).put("appearanceAfter", appearance()))
             } catch (error: Exception) {
-                result.put(JSONObject().put("file", "home61-system-$label-$suffix.txt").put("errorType", error.javaClass.simpleName))
+                result.put(JSONObject().put("file", "home62-system-$label-$suffix.txt").put("errorType", error.javaClass.simpleName))
             }
         }
         return result
@@ -1337,7 +1327,7 @@ class HomeGlassNativeTest {
                 activity.home.current?.url in fixtureUrls
         } }.getOrDefault(false)
         if (mayCapture) runCatching {
-            if (device.takeScreenshot(File(evidence, "home61-glass-failure.png"))) diagnostic.put("screenshot", "home61-glass-failure.png")
+            if (device.takeScreenshot(File(evidence, "home62-glass-failure.png"))) diagnostic.put("screenshot", "home62-glass-failure.png")
             val diagnosticUrl = onMain { activity.home.current?.url.orEmpty() }
             if (fixtureProfile != null && diagnosticUrl in fixtureUrls)
                 diagnostic.put("debugWindowDumps", recordFixtureWindows("failure", fixtureProfile, diagnosticUrl))
@@ -1384,7 +1374,7 @@ class HomeGlassNativeTest {
                             "<title>Mouse contrast fixture $contrastTone</title><style>html,body{margin:0;min-height:100%;color-scheme:only light;background:$background;color:$ink}" +
                             "h1{margin:70px 12px;font:20px sans-serif}</style><h1>Mouse contrast fixture $contrastTone</h1>"
                     } else "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><title>Mouse glass fixture</title><link rel='icon' type='image/png' href='/favicon.ico'>" +
-                        "<style>html,body{margin:0;min-height:100%;background:linear-gradient(90deg,transparent 0 25%,#f11 25% 45%,transparent 45% 55%,#11f 55% 75%,transparent 75% 100%),repeating-linear-gradient(90deg,#f11 0 8px,#11f 8px 16px)}h1{margin:70px 12px;background:white;color:black;font:20px sans-serif}</style><h1>Mouse glass fixture</h1>" +
+                        "<style>html{margin:0;min-height:100%;background:repeating-linear-gradient(180deg,transparent 0 24px,rgba(0,255,0,.3) 24px 48px),linear-gradient(90deg,transparent 0 25%,#f11 25% 45%,transparent 45% 55%,#11f 55% 75%,transparent 75% 100%),repeating-linear-gradient(90deg,#f11 0 2px,#11f 2px 4px)}body{margin:0;min-height:100%;background:transparent}h1{margin:70px 12px;background:white;color:black;font:20px sans-serif}</style><h1>Mouse glass fixture</h1>" +
                         """<script>
                         let sequence=0;
                         function reportViewport(){
@@ -1392,7 +1382,9 @@ class HomeGlassNativeTest {
                           const value={sequence:++sequence,innerWidth:innerWidth,innerHeight:innerHeight,
                             clientWidth:root.clientWidth,clientHeight:root.clientHeight,bodyHeight:document.body.getBoundingClientRect().height,
                             scrollHeight:root.scrollHeight,visualHeight:visualViewport?visualViewport.height:innerHeight,
-                            devicePixelRatio:devicePixelRatio,scrollY:scrollY};
+                            devicePixelRatio:devicePixelRatio,scrollY:scrollY,
+                            rootPaddingTop:parseFloat(getComputedStyle(root).paddingTop),rootPaddingBottom:parseFloat(getComputedStyle(root).paddingBottom),
+                            visualWidth:visualViewport?visualViewport.width:innerWidth};
                           fetch('/viewport?data='+encodeURIComponent(JSON.stringify(value)),{cache:'no-store'}).catch(()=>{});
                         }
                         function afterLayout(){requestAnimationFrame(()=>requestAnimationFrame(reportViewport));setTimeout(reportViewport,400);}

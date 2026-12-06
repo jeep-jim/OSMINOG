@@ -1,0 +1,185 @@
+"""Refuse success when evidence collection fails; preserve the original error."""
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+SPEC = importlib.util.spec_from_file_location('home62_cleanup_test',
+                                             Path(__file__).with_name('mouse662-android-native.py'))
+NATIVE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(NATIVE)
+
+
+class Cleanup(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='home62-cleanup-')
+        self.addCleanup(self.temp.cleanup)
+        self.output = Path(self.temp.name)
+        self.calls = []
+
+    def command(self, *args, **kwargs):
+        self.calls.append(args)
+        return subprocess.CompletedProcess(args, 0, '<fixture/>\n')
+
+    def capture(self, *args, **kwargs):
+        return subprocess.CompletedProcess(args, 0, b'\x89PNG\r\n\x1a\nfixture')
+
+    def read_receipt(self):
+        return json.loads((self.output / 'receipt.json').read_text())
+
+    def test_success_preserves_native_result_after_all_original_operations(self):
+        receipt = {'passed': True, 'welcomeTests': 3, 'physicalPhoneVerified': False}
+        with patch.object(NATIVE, 'command', self.command), patch.object(NATIVE.subprocess, 'run', self.capture):
+            NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug', receipt, [], None)
+        result = self.read_receipt()
+        self.assertTrue(result['passed'])
+        self.assertTrue(result['diagnosticsComplete'])
+        self.assertEqual(result['welcomeTests'], 3)
+        self.assertEqual(result['failedStages'], [])
+        self.assertEqual(result['diagnosticFailures'], [])
+        self.assertEqual(len(self.calls), 5)
+        self.assertTrue((self.output / 'runtime-errors.txt').is_file())
+        self.assertTrue((self.output / 'final-window.png').is_file())
+
+    def test_original_assertion_survives_the_observed_logcat_timeout(self):
+        original = AssertionError('actual glass group failed')
+        def command(*args, **kwargs):
+            if args[:3] == ('adb', 'logcat', '-d'):
+                raise subprocess.TimeoutExpired(['adb', 'fixture-sensitive'], 30)
+            return self.command(*args, **kwargs)
+        with patch.object(NATIVE, 'command', command), patch.object(NATIVE.subprocess, 'run', self.capture):
+            with self.assertRaises(AssertionError) as raised:
+                try:
+                    raise original
+                finally:
+                    NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug',
+                                                     {'passed': False}, ['glass'], None)
+        self.assertIs(raised.exception, original)
+        result = self.read_receipt()
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['failedStages'], ['glass', 'diagnostics'])
+        self.assertEqual(result['diagnosticFailures'], [
+            {'operation': 'final-runtime-errors', 'errorType': 'TimeoutExpired'}])
+        record = (self.output / 'diagnostic-collection.json').read_text()
+        self.assertTrue(json.loads(record)['primaryFailureActive'])
+        self.assertNotIn('fixture-sensitive', record)
+
+    def test_timeout_after_success_still_fails_and_writes_receipt(self):
+        def command(*args, **kwargs):
+            if args[:3] == ('adb', 'logcat', '-d'):
+                raise subprocess.TimeoutExpired(args, 30)
+            return self.command(*args, **kwargs)
+        with patch.object(NATIVE, 'command', command), patch.object(NATIVE.subprocess, 'run', self.capture):
+            with self.assertRaisesRegex(AssertionError, 'Native diagnostic collection failed'):
+                NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug',
+                                                 {'passed': True}, [], None)
+        result = self.read_receipt()
+        self.assertFalse(result['passed'])
+        self.assertFalse(result['diagnosticsComplete'])
+        self.assertEqual(result['failedStages'], ['diagnostics'])
+
+    def test_early_pull_timeout_does_not_skip_later_capture_or_receipt(self):
+        def command(*args, **kwargs):
+            if args[:2] == ('adb', 'pull'):
+                raise subprocess.TimeoutExpired(args, 120)
+            return self.command(*args, **kwargs)
+        with patch.object(NATIVE, 'command', command), patch.object(NATIVE.subprocess, 'run', self.capture):
+            with self.assertRaisesRegex(AssertionError, 'pull-native-screens'):
+                NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug',
+                                                 {'passed': True}, [], None)
+        self.assertTrue((self.output / 'runtime-errors.txt').is_file())
+        self.assertTrue((self.output / 'final-window.png').is_file())
+        self.assertEqual(len(self.calls), 4)
+        self.assertFalse(self.read_receipt()['passed'])
+
+    def test_unexpected_environment_capture_error_prevents_acceptance(self):
+        class Environment:
+            def stop(self):
+                return {'errors': [{'kind': 'unexpected_child_exit'}]}
+        with patch.object(NATIVE, 'command', self.command), patch.object(NATIVE.subprocess, 'run', self.capture):
+            with self.assertRaisesRegex(AssertionError, 'stop-environment-capture'):
+                NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug',
+                                                 {'passed': True}, [], Environment())
+        self.assertTrue((self.output / 'runtime-errors.txt').is_file())
+        self.assertFalse(self.read_receipt()['passed'])
+
+    def test_bounded_environment_capture_is_not_a_native_pass(self):
+        class Environment:
+            def stop(self):
+                return {'errors': [], 'stopReason': 'time_limit', 'coverageComplete': False}
+        with patch.object(NATIVE, 'command', self.command), patch.object(NATIVE.subprocess, 'run', self.capture):
+            NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug',
+                                             {'passed': False}, ['welcome'], Environment())
+        result = self.read_receipt()
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['failedStages'], ['welcome'])
+
+    def test_initial_receipt_write_failure_preserves_primary_and_continues(self):
+        original = AssertionError('original native failure')
+        write_text = Path.write_text
+        receipt_writes = []
+        def write(path, *args, **kwargs):
+            if path == self.output / 'receipt.json':
+                receipt_writes.append(path)
+                if len(receipt_writes) == 1:
+                    raise OSError('fixture-private-write-error')
+            return write_text(path, *args, **kwargs)
+        with patch.object(NATIVE, 'command', self.command), patch.object(NATIVE.subprocess, 'run', self.capture), patch.object(Path, 'write_text', write):
+            with self.assertRaises(AssertionError) as raised:
+                try:
+                    raise original
+                finally:
+                    NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug',
+                                                     {'passed': False}, ['glass'], None)
+        self.assertIs(raised.exception, original)
+        self.assertEqual(len(receipt_writes), 2)
+        self.assertTrue((self.output / 'runtime-errors.txt').is_file())
+        result = self.read_receipt()
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['diagnosticFailures'], [{'operation': 'initial-receipt', 'errorType': 'OSError'}])
+        self.assertNotIn('fixture-private-write-error', (self.output / 'receipt.json').read_text())
+
+    def test_collection_record_write_failure_still_attempts_final_receipt(self):
+        write_text = Path.write_text
+        def write(path, *args, **kwargs):
+            if path == self.output / 'diagnostic-collection.json':
+                raise OSError('fixture write failed')
+            return write_text(path, *args, **kwargs)
+        with patch.object(NATIVE, 'command', self.command), patch.object(NATIVE.subprocess, 'run', self.capture), patch.object(Path, 'write_text', write):
+            with self.assertRaisesRegex(AssertionError, 'diagnostic-collection-record'):
+                NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug',
+                                                 {'passed': True}, [], None)
+        result = self.read_receipt()
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['diagnosticFailures'], [
+            {'operation': 'diagnostic-collection-record', 'errorType': 'OSError'}])
+
+    def test_final_receipt_write_failure_keeps_pending_false_and_primary(self):
+        original = AssertionError('original native failure')
+        write_text = Path.write_text
+        receipt_writes = []
+        def write(path, *args, **kwargs):
+            if path == self.output / 'receipt.json':
+                receipt_writes.append(path)
+                if len(receipt_writes) == 2:
+                    raise OSError('fixture final write failed')
+            return write_text(path, *args, **kwargs)
+        with patch.object(NATIVE, 'command', self.command), patch.object(NATIVE.subprocess, 'run', self.capture), patch.object(Path, 'write_text', write):
+            with self.assertRaises(AssertionError) as raised:
+                try:
+                    raise original
+                finally:
+                    NATIVE.finish_native_diagnostics(self.output, 'black.mouse.home.debug',
+                                                     {'passed': False}, ['glass'], None)
+        self.assertIs(raised.exception, original)
+        self.assertEqual(len(receipt_writes), 2)
+        self.assertFalse(self.read_receipt()['passed'])
+        self.assertTrue((self.output / 'diagnostic-collection.json').is_file())
+
+
+if __name__ == '__main__':
+    unittest.main()

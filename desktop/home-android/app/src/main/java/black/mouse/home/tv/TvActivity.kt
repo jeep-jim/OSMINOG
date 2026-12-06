@@ -150,7 +150,9 @@ class TvActivity : FragmentActivity() {
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark
         }
-        setContent { MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = Color(0xFFBFB2EA)) else lightColorScheme(primary = Color(0xFF665483))) { TvScreen() } }
+        setContent { MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = Color(0xFFBFB2EA)) else lightColorScheme(primary = Color(0xFF665483))) {
+            black.mouse.home.ui.WithoutPressIndication { TvScreen() }
+        } }
         lifecycleScope.launch {
             saved = try { withContext(Dispatchers.IO) { store.read() } } catch (_: Exception) { storageFailure = true; emptyList() }
             initialized = true

@@ -29,6 +29,7 @@ public final class FilterController {
     private final Map<Long,GeckoResult<Void>> policies=new HashMap<>();
     private long revision=0;
     private boolean ready=false;
+    private int pageTop=0,pageBottom=0,pageWidth=1;
     private String state="Подготавливаем защиту";
     public FilterController(Context context){this.context=context.getApplicationContext();setProfile("guest");}
     /** Account switch changes policy only. The extension never persists page URLs. */
@@ -65,7 +66,7 @@ public final class FilterController {
                         @Override public void onPortMessage(Object value,WebExtension.Port source){
                             if(source!=port||!(value instanceof JSONObject))return;
                             String type=((JSONObject)value).optString("type");
-                            if("hello".equals(type))publish();
+                            if("hello".equals(type)){publish();publishPageInsets();}
                             else if("ready".equals(type)){
                                 long appliedRevision=((JSONObject)value).optLong("revision",-1);if(appliedRevision<1||appliedRevision>revision)return;
                                 // A subscription update or an older profile ACK
@@ -78,7 +79,7 @@ public final class FilterController {
                             else if("update-failed".equals(type))state="Работают сохранённые фильтры";
                         }
                         @Override public void onDisconnect(WebExtension.Port source){if(source==port){port=null;ready=false;failPolicies();}}
-                    });publish();
+                    });publish();publishPageInsets();
                 }
             },"mouse_filters");
         },error->{if(installing==result){installing=null;state="Защита не запустилась";result.completeExceptionally(error);}});
@@ -87,6 +88,17 @@ public final class FilterController {
     private Set<String> hosts(){return new HashSet<>(prefs.getStringSet("hosts",new HashSet<>()));}
     private void failPolicies(){java.util.List<GeckoResult<Void>> waiting=new java.util.ArrayList<>(policies.values());policies.clear();for(GeckoResult<Void> pending:waiting)pending.completeExceptionally(new IllegalStateException("Не удалось применить настройку защиты. Попробуйте снова."));}
     private void publish(){publish(null);}
+    /** Ephemeral chrome geometry only. No page content, URL or profile data enters this channel. */
+    public void setPageInsets(int top,int bottom,int width){
+        if(top<0||bottom<0||width<1||top>32768||bottom>32768||width>32768)return;
+        if(pageTop==top&&pageBottom==bottom&&pageWidth==width)return;
+        pageTop=top;pageBottom=bottom;pageWidth=width;publishPageInsets();
+    }
+    private void publishPageInsets(){
+        if(port==null)return;
+        try{port.postMessage(new JSONObject().put("type","page-insets").put("top",pageTop).put("bottom",pageBottom).put("width",pageWidth));}
+        catch(Exception ignored){/* A reconnect sends the current geometry again. */}
+    }
     private void publish(GeckoResult<Void> completion){
         Runnable send=()->{
             if(port==null){if(completion!=null)completion.completeExceptionally(new IllegalStateException("Защита сайтов ещё не подключена"));return;}
