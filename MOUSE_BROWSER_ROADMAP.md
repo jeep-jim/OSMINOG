@@ -16,7 +16,7 @@ Source21: Mac47467106644/1 + audit47468637487/1 PASS; Android47469164140/1 + aud
 
 Удаление включает UI/menu/IPC/runtime/capture. Flash остаётся files-only с identity/consent/grants/integrity/resume/Downloads. Обычные скриншоты сохраняются. Не возвращать отменённое ради исторических тестов. Порядок релиза соблюдён: подписанный Android → Mac и сайт → те же Android bytes. Windows/Linux/iOS/TV APK не выпускать.
 
-База60: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md), DNS blocked.
+База сайта: Mac61/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md) 06.12 PASS, direct DNS blocked.
 
 ## Предыдущая публичная база59
 
