@@ -1,0 +1,847 @@
+{
+  "schema": "mouse-home62-source24-review/v1",
+  "source": "8846898c168c58d54d40e84e39d8bbf9659b588b",
+  "run": 47657606046,
+  "attempt": 1,
+  "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47657606046",
+  "buildJob": 146107556842,
+  "buildConclusion": "success",
+  "nativeJob": 146109662981,
+  "nativeConclusion": "failure",
+  "sourceAccepted": false,
+  "failedStages": [
+    "shorts-viewport",
+    "tv-port"
+  ],
+  "stageTimings": [
+    {
+      "stage": "welcome",
+      "completed": true,
+      "elapsedSeconds": 66.234
+    },
+    {
+      "stage": "avatars",
+      "completed": true,
+      "elapsedSeconds": 66.482
+    },
+    {
+      "stage": "chrome",
+      "completed": true,
+      "elapsedSeconds": 25.283
+    },
+    {
+      "stage": "shorts-viewport",
+      "completed": false,
+      "elapsedSeconds": 80.652
+    },
+    {
+      "stage": "media-playback",
+      "completed": true,
+      "elapsedSeconds": 494.541
+    },
+    {
+      "stage": "prompt-presentation",
+      "completed": true,
+      "elapsedSeconds": 25.731
+    },
+    {
+      "stage": "glass",
+      "completed": true,
+      "elapsedSeconds": 236.094
+    },
+    {
+      "stage": "layout",
+      "completed": true,
+      "elapsedSeconds": 368.983
+    },
+    {
+      "stage": "page-boundaries",
+      "completed": true,
+      "elapsedSeconds": 377.5
+    },
+    {
+      "stage": "search",
+      "completed": true,
+      "elapsedSeconds": 230.123
+    },
+    {
+      "stage": "home",
+      "completed": true,
+      "elapsedSeconds": 321.568
+    },
+    {
+      "stage": "process-restart",
+      "completed": true,
+      "elapsedSeconds": 9.717
+    },
+    {
+      "stage": "credentials",
+      "completed": true,
+      "elapsedSeconds": 111.721
+    },
+    {
+      "stage": "web-files",
+      "completed": true,
+      "elapsedSeconds": 50.552
+    },
+    {
+      "stage": "tv-port",
+      "completed": false,
+      "elapsedSeconds": 125.729
+    },
+    {
+      "stage": "icons",
+      "completed": true,
+      "elapsedSeconds": 2.286
+    },
+    {
+      "stage": "update-policy",
+      "completed": true,
+      "elapsedSeconds": 11.018
+    },
+    {
+      "stage": "flash-durability",
+      "completed": true,
+      "elapsedSeconds": 1.749
+    },
+    {
+      "stage": "flash-process-restart",
+      "completed": true,
+      "elapsedSeconds": 3.205
+    },
+    {
+      "stage": "flash",
+      "completed": true,
+      "elapsedSeconds": 140.872
+    },
+    {
+      "stage": "update-button",
+      "completed": true,
+      "elapsedSeconds": 130.863
+    }
+  ],
+  "passedStageCount": 19,
+  "totalStageCount": 21,
+  "artifacts": {
+    "unsigned": {
+      "id": 15990962868,
+      "size": 271575783,
+      "sha256": "88c628073bcb42f060d6fab7c719b3732df8dc9b6d1890655869db7309d1ad7a"
+    },
+    "native": {
+      "id": 15993237731,
+      "size": 48532171,
+      "sha256": "41603d8ab405aa429d2702d3f9f5c3bb6211657e74588103fcfd2a8ce95f00f2",
+      "members": 831
+    },
+    "flashLayout": {
+      "id": 15991301204,
+      "size": 1662,
+      "sha256": "675ba4167434462a3e15bcb83dac650e86b70ab17698344fc879bce1bb03fe5b"
+    }
+  },
+  "shorts": {
+    "phase": "dark-dvh",
+    "actualError": "The saved video frame observation must be fresh and agree with the actual media clock",
+    "before": {
+      "time": 0.87667,
+      "frame": {
+        "presentedFrames": 10,
+        "mediaTime": 0.75,
+        "duration": 12,
+        "phaseTime": 0.75,
+        "cycle": 0,
+        "observedAtMs": 3257.1
+      },
+      "sequence": 9,
+      "receivedAtMs": 291358
+    },
+    "after": {
+      "time": 1.570849,
+      "frame": {
+        "presentedFrames": 10,
+        "mediaTime": 0.75,
+        "duration": 12,
+        "phaseTime": 0.75,
+        "cycle": 0,
+        "observedAtMs": 3257.1
+      },
+      "sequence": 12,
+      "receivedAtMs": 292062
+    },
+    "clockDifferenceSeconds": 0.8208489999999999,
+    "allowedClockDifferenceSeconds": 0.5,
+    "captureTiming": {
+      "startedAtMs": 290406,
+      "geometryReadyAtMs": 290511,
+      "screenshotStartedAtMs": 291421,
+      "screenshotFinishedAtMs": 292182,
+      "domReadAtMs": 292182,
+      "sequenceBefore": 9,
+      "timeBefore": 0.87667
+    },
+    "screenshotDurationMs": 761,
+    "diagnosticLast": {
+      "time": 2.912786,
+      "frame": {
+        "presentedFrames": 36,
+        "mediaTime": 2.917,
+        "duration": 12,
+        "phaseTime": 2.917,
+        "cycle": 0,
+        "observedAtMs": 5450.3
+      },
+      "sequence": 19,
+      "receivedAtMs": 293646
+    },
+    "images": [
+      {
+        "file": "screens/home54-evidence/home62-shorts-viewport-dark-dvh.png",
+        "size": 63811,
+        "sha256": "531f91c299e6d22cf10c7af2da715dcf10f5f7a7b33c067d1fda2eb8a195a638",
+        "manualOriginalViewed": true,
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "samplePoints": [
+          [
+            20,
+            200
+          ],
+          [
+            20,
+            500
+          ],
+          [
+            20,
+            900
+          ],
+          [
+            20,
+            1200
+          ],
+          [
+            20,
+            1800
+          ],
+          [
+            20,
+            2100
+          ],
+          [
+            100,
+            200
+          ],
+          [
+            100,
+            500
+          ],
+          [
+            100,
+            900
+          ],
+          [
+            100,
+            1200
+          ],
+          [
+            100,
+            1800
+          ],
+          [
+            100,
+            2100
+          ],
+          [
+            540,
+            200
+          ],
+          [
+            540,
+            500
+          ],
+          [
+            540,
+            900
+          ],
+          [
+            540,
+            1200
+          ],
+          [
+            540,
+            1800
+          ],
+          [
+            540,
+            2100
+          ],
+          [
+            980,
+            200
+          ],
+          [
+            980,
+            500
+          ],
+          [
+            980,
+            900
+          ],
+          [
+            980,
+            1200
+          ],
+          [
+            980,
+            1800
+          ],
+          [
+            980,
+            2100
+          ]
+        ],
+        "rgb": [
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ],
+          [
+            128,
+            128,
+            128
+          ]
+        ],
+        "allSampledPixelsGray128": true
+      },
+      {
+        "file": "screens/home54-evidence/home62-shorts-viewport-failed.png",
+        "size": 349647,
+        "sha256": "cf9ffeffaf3d405049f32301f142321bea8ae1e9f341c6098d5f3c7b81357530",
+        "manualOriginalViewed": true,
+        "dimensions": [
+          1080,
+          2400
+        ],
+        "samplePoints": [
+          [
+            20,
+            200
+          ],
+          [
+            20,
+            500
+          ],
+          [
+            20,
+            900
+          ],
+          [
+            20,
+            1200
+          ],
+          [
+            20,
+            1800
+          ],
+          [
+            20,
+            2100
+          ],
+          [
+            100,
+            200
+          ],
+          [
+            100,
+            500
+          ],
+          [
+            100,
+            900
+          ],
+          [
+            100,
+            1200
+          ],
+          [
+            100,
+            1800
+          ],
+          [
+            100,
+            2100
+          ],
+          [
+            540,
+            200
+          ],
+          [
+            540,
+            500
+          ],
+          [
+            540,
+            900
+          ],
+          [
+            540,
+            1200
+          ],
+          [
+            540,
+            1800
+          ],
+          [
+            540,
+            2100
+          ],
+          [
+            980,
+            200
+          ],
+          [
+            980,
+            500
+          ],
+          [
+            980,
+            900
+          ],
+          [
+            980,
+            1200
+          ],
+          [
+            980,
+            1800
+          ],
+          [
+            980,
+            2100
+          ]
+        ],
+        "rgb": [
+          [
+            225,
+            48,
+            41
+          ],
+          [
+            39,
+            50,
+            184
+          ],
+          [
+            172,
+            51,
+            80
+          ],
+          [
+            91,
+            49,
+            143
+          ],
+          [
+            93,
+            48,
+            142
+          ],
+          [
+            172,
+            51,
+            80
+          ],
+          [
+            220,
+            200,
+            39
+          ],
+          [
+            39,
+            200,
+            184
+          ],
+          [
+            172,
+            201,
+            79
+          ],
+          [
+            89,
+            199,
+            141
+          ],
+          [
+            91,
+            198,
+            140
+          ],
+          [
+            172,
+            201,
+            79
+          ],
+          [
+            221,
+            114,
+            39
+          ],
+          [
+            39,
+            113,
+            182
+          ],
+          [
+            173,
+            115,
+            80
+          ],
+          [
+            90,
+            111,
+            140
+          ],
+          [
+            90,
+            113,
+            142
+          ],
+          [
+            173,
+            115,
+            80
+          ],
+          [
+            222,
+            50,
+            39
+          ],
+          [
+            40,
+            51,
+            185
+          ],
+          [
+            174,
+            51,
+            80
+          ],
+          [
+            93,
+            48,
+            143
+          ],
+          [
+            91,
+            49,
+            142
+          ],
+          [
+            174,
+            51,
+            80
+          ]
+        ],
+        "allSampledPixelsGray128": false
+      }
+    ],
+    "facts": [
+      "All4 light snapshots completed before dark-dvh failure.",
+      "After dark Start, DOM reported playing but the primary screenshot still painted gray and the removed Start control.",
+      "Postfailure original screenshot later shows real colored VP8 with Start removed; decoder/frame clock advanced by lastDom."
+    ],
+    "source22Comparison": "The same producer passed all8 captures in source22. Source24 HomeNativeNavigation shortens previously implicit UiAutomator idle waits; causality of the missed startup paint is not established."
+  },
+  "scopedSuccessfulReview": {
+    "scope": "Passed groups only; no whole-source acceptance or publication authorization is inferred.",
+    "media": {
+      "passed": true,
+      "reader": {
+        "schema": "mouse-home62-media-playback-review/v1",
+        "passed": true,
+        "localHttpFixture": true,
+        "physicalPhoneVerified": false,
+        "checkpoints": 5,
+        "nativePauseResumeVerified": true,
+        "playlistHandoffVerified": true,
+        "pageVisibilityPolicyVerified": true,
+        "transientFocusInterruptionVerified": true,
+        "longLockedPlaybackVerified": true,
+        "lockedPlaybackObservationMs": 360543,
+        "inAppPlayerVerified": true,
+        "sourceReturnVerified": true,
+        "notificationSourceReturnVerified": true,
+        "staleSourceIntentRefused": true,
+        "playerFooterClearanceVerified": true,
+        "inAppSeekVerified": true,
+        "playerCaptures": [
+          {
+            "file": "home62-media-player-other.png",
+            "size": 71240,
+            "sha256": "b1293471baa282da2b6ae30f9761e4612de3b2bdbf3abdadbc0d492d263d2cda"
+          },
+          {
+            "file": "home62-media-player-other.xml",
+            "size": 35138,
+            "sha256": "8d7f66c902c92c8a4dc1da47358f7d1ee4b79ce3db47e7cb87505fb7d77a073f"
+          },
+          {
+            "file": "home62-media-player-home.png",
+            "size": 133091,
+            "sha256": "a2903579238363667f0a35f8ee48be00f346bad360d6226bf529439bd10461e5"
+          },
+          {
+            "file": "home62-media-player-home.xml",
+            "size": 81796,
+            "sha256": "43ec5db8eac9e088dca57a998a68b999892019980f09afc9153e2652f09c871e"
+          },
+          {
+            "file": "home62-media-player-paused.png",
+            "size": 133295,
+            "sha256": "0308c870b1e6a8eab2fafea2ef529aee7191aea3a462c3e2eca578028eefb419"
+          },
+          {
+            "file": "home62-media-player-paused.xml",
+            "size": 81785,
+            "sha256": "eb4febb1555b5e64d5f0f8c858bbbf584b53d37c47c5eb6eac92830d9811bdf8"
+          },
+          {
+            "file": "home62-media-player-resumed.png",
+            "size": 132563,
+            "sha256": "7300ac49c94075938340a6bb3d7874b5b940c114b501b38fb4be7c07c48ebfb1"
+          },
+          {
+            "file": "home62-media-player-resumed.xml",
+            "size": 81785,
+            "sha256": "855d869609a6c5cc7ced3db5851e6dd9c85d3fbaf998d97e7336bd201987cbef"
+          },
+          {
+            "file": "home62-media-source-notification.png",
+            "size": 92426,
+            "sha256": "d1fcd684cbfa6e64add34e197d219813bca4b1b9e9de587043c5522561679d23"
+          },
+          {
+            "file": "home62-media-source-notification.xml",
+            "size": 32554,
+            "sha256": "79e87fcf6d8ff77d42e40f61c2348fd4366e5162786e825a38f49592fe825c60"
+          }
+        ]
+      },
+      "lockedAudio": {
+        "sampleCount": 13,
+        "observationMs": 360543,
+        "firstAudioSeconds": 104.875166,
+        "lastAudioSeconds": 465.487416,
+        "audioAdvanceSeconds": 360.61225,
+        "maxProbeAgeMs": 278,
+        "minSampleSpacingMs": 30015,
+        "maxSampleSpacingMs": 30050,
+        "sameLoadId": true,
+        "allSameSessionScreenOffFgsCpuLockBatteryPowered": true,
+        "allAndroidPlaybackPlaying": true,
+        "allNoninteractive": true,
+        "forcedDoze": false,
+        "remoteStreamingVerified": false
+      },
+      "controls": {
+        "nativePauseObservationMs": 2991,
+        "nativePauseAudioDelta": 0.0,
+        "nativeResumeAudioDelta": 1.682042000000024,
+        "focusPauseObservationMs": 2902,
+        "focusPauseAudioDelta": 0.0,
+        "focusResumeAudioDelta": 1.6596460000000093,
+        "appPauseObservationMs": 2993,
+        "appPauseAudioDelta": 0.0,
+        "appResumeAudioDelta": 1.2327919999999608,
+        "seekRequestedPositionMs": 90000,
+        "sourceReturns": 4,
+        "notificationReturnSystemUiTapVerified": false,
+        "privateMetadataRedacted": true,
+        "privateClosedCleanup": true,
+        "closedSessionReleased": true
+      }
+    },
+    "ui": {
+      "retainedLayout": {
+        "passed": true
+      },
+      "ownerLayout": {
+        "passed": true,
+        "roomSwipes": 14,
+        "roomTaps": 3,
+        "outerRadiusFigmaUnits": 40,
+        "legacyRoomCount": 6
+      },
+      "glass": {
+        "passed": true,
+        "captureCount": 10
+      },
+      "boundaries": {
+        "passed": true,
+        "caseCount": 12,
+        "captureCount": 12
+      }
+    },
+    "seconds": 78.538,
+    "visualReview": {
+      "originals": [
+        {
+          "file": "home62-media-player-home.png",
+          "size": 133091,
+          "sha256": "a2903579238363667f0a35f8ee48be00f346bad360d6226bf529439bd10461e5"
+        },
+        {
+          "file": "home62-media-player-other.png",
+          "size": 71240,
+          "sha256": "b1293471baa282da2b6ae30f9761e4612de3b2bdbf3abdadbc0d492d263d2cda"
+        },
+        {
+          "file": "home62-boundary-landscape-dark-fixed.png",
+          "size": 72523,
+          "sha256": "d7fc9d4253c270ffda32be660ad86bac80553be63f5f2f94e6f65e19b40c2450"
+        }
+      ],
+      "observations": [
+        "Home and other-page original captures show source title, host, pause, stop and seek slider.",
+        "The other-page footer is visibly above the media player and navigation capsules.",
+        "The landscape-dark-fixed original shows first, last and fixed controls above the bottom navigation capsule."
+      ],
+      "scope": "Only these three original PNGs were visually inspected; automated readers checked the remaining group evidence."
+    }
+  },
+  "tv": {
+    "failedAssertion": "pendingStoppedAt - pendingStartedAt in 0L..3999L",
+    "failedElapsedMillis": null,
+    "precedingSocketPointerDpadUrlScreenOffWakeAssertionsPassed": true,
+    "otherTestCountPassed": 2,
+    "uiautomatorVersion": "2.3.0",
+    "sourcesJarSha256": "e2073bbf776baf17ffe232e2eb38a158d93a4d5911eff48a1a5bb9025f8d005a",
+    "observedDependencyBehavior": "UiDevice.pressHome invokes implicit waitForIdle with default10000ms before HOME; exact failed delay was not recorded.",
+    "source22SuccessMillis": 2144,
+    "source22To24ProductionAndTestByteIdentical": true,
+    "soleCauseEstablished": false
+  },
+  "source23": {
+    "source": "a014f41502d238a8d34c2b7d275e508eb0df0014",
+    "run": 47656949899,
+    "conclusion": "cancelled",
+    "nativeRunCompleted": false
+  },
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false,
+  "published": false,
+  "originalFailurePreserved": true
+}

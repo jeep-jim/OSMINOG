@@ -102,15 +102,30 @@ class HomeShortsViewportNativeTest {
                 val row = JSONObject().put("theme", theme)
                 cases.put(row)
                 phase = "$theme-dvh"
+                var startPlaybackBaseline: JSONObject? = null
                 val dvh = capture(theme, "dvh", requireNotNull(profile), requireNotNull(url), fixture) {
-                    eventually("User-started video must advance into its first rendered phase") {
-                        fixture.report(theme)?.let { freshFrame(it) && !it.getBoolean("paused") &&
-                            it.getDouble("time") in .6..3.5 && frameTime(it) in .6..3.5 } == true
+                    // The first RVFC can precede Android's initial page paint.
+                    // Observe one natural cycle after the real Start action,
+                    // within this same deadline, before the one original PNG.
+                    eventually("User-started video must reach its first phase in the next natural video cycle") {
+                        fixture.report(theme)?.let {
+                            if (!freshFrame(it) || it.getBoolean("paused") || it.getInt("index") != 0 ||
+                                it.getString("mode") != "dvh") return@let false
+                            if (startPlaybackBaseline == null) {
+                                startPlaybackBaseline = it
+                                row.put("startPlaybackBaseline", it)
+                            }
+                            val baseline = requireNotNull(startPlaybackBaseline)
+                            it.getString("loadId") == baseline.getString("loadId") &&
+                                frameCycle(it) == frameCycle(baseline) + 1 &&
+                                it.getDouble("time") in .6..3.5 && frameTime(it) in .6..3.5
+                        } == true
                     }
                 }
                 row.put("dvh", dvh)
                 assertCapturedPaint(dvh, fullHeight = false)
                 val dvhDom = dvh.getJSONObject("dom")
+                assertEquals(frameCycle(requireNotNull(startPlaybackBaseline)) + 1, frameCycle(dvhDom))
                 assertEquals("dvh", dvhDom.getString("mode"))
                 val dvhVideo = dvhDom.getJSONArray("video")
                 assertEquals("A site's authored dynamic viewport must retain its CSS height",

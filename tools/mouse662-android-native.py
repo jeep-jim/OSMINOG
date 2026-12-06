@@ -1456,17 +1456,26 @@ def main():
         if not gate('chrome', chrome_tests):
             receipt['failedStages'] = failures
             raise AssertionError('Native Chrome gate failed before remaining required groups')
-        ui_passed = [gate('shorts-viewport', shorts_viewport_tests)]
+        # Source24 completed all groups and isolated two failures. Diagnose these
+        # first and stop on their original failure; success still requires every
+        # group below, including the full six-minute playback observation.
+        if not gate('shorts-viewport', shorts_viewport_tests):
+            receipt['failedStages'] = failures
+            raise AssertionError('Native Shorts gate failed before remaining required groups')
+        if not gate('tv-port', tv_tests):
+            receipt['failedStages'] = failures
+            raise AssertionError('Native TV gate failed before remaining required groups')
         # Source13 isolated the remaining failure to media. Preserve its live
         # diagnostics immediately instead of spending another eleven minutes on
         # independent UI groups after a known fatal result. A successful source
-        # still executes every original required group, in the same order.
+        # still executes every original required group.
         if not gate('media-playback', media_playback_tests):
             receipt['failedStages'] = failures
             raise AssertionError('Native media gate failed before remaining required groups')
-        ui_passed.extend(gate(name, operation) for name, operation in (
+        for name, operation in (
             ('prompt-presentation', prompt_presentation_tests),
-            ('glass', glass_tests), ('layout', layout_tests), ('page-boundaries', boundary_tests)))
+            ('glass', glass_tests), ('layout', layout_tests), ('page-boundaries', boundary_tests)):
+            gate(name, operation)
         # A UI failure is already checkpointed and remains fatal below. Continue
         # independent retained groups so this run also diagnoses Home/updating.
         gate('search', search_tests)
@@ -1474,7 +1483,6 @@ def main():
             gate('process-restart', process_restart)
         gate('credentials', credential_tests)
         gate('web-files', web_file_tests)
-        gate('tv-port', tv_tests)
         gate('icons', icon_tests)
         gate('update-policy', update_policy_tests)
         gate('flash-durability', durability_tests)

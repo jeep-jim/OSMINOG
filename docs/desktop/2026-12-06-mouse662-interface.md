@@ -1099,3 +1099,43 @@ Root и независимый static review точного diff/pinned API не
 Это actual-source host regression, не Android SDK/emulator/native acceptance.
 Нужен новый полный source/native с raw reviews, затем signed661→662 и публикация;
 новый release full gate или успешная публикация этим дополнением не заявляются.
+
+### Source24 — завершён FAILURE19/21; Source25 — точечные наблюдения
+
+Source24 `8846898c168c58d54d40e84e39d8bbf9659b588b`,
+[run47657606046/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47657606046):
+build146107556842 SUCCESS, native146109662981 FAILURE. Все21 группы выполнены;
+отказали только Shorts и TV. Source23 run47656949899 отменён до native.
+[Исходные архивы, hash bindings и scoped review](evidence/mouse662-source24-native.json).
+Native ZIP48532171B/SHA256
+`41603d8ab405aa429d2702d3f9f5c3bb6211657e74588103fcfd2a8ce95f00f2`,831 members:
+полностью скачан, сверены digest/size/CRC и все исходные members.
+
+Независимо повторены media/retained layout/owner/glass/12 boundary readers.
+Media:13 locked observations за360543ms, audio104.875166→465.487416s,
+продвижение360.612250s; pause/focus/player controls и возвраты приняты в AVD.
+Это scoped PASS, не принятие failed source и не физический TECNO/YouTube.
+
+Shorts: первый dark-dvh PNG ещё серый с Start; следующие диагностические bytes
+уже содержат видео. В исходном capture761ms actual time1.570849s, RVFC0.75s:
+gap0.820849s превышает прежний0.5s. Отказ сохраняется. Source25 после реального
+Start сохраняет первый fresh baseline и ждёт ровно следующий естественный
+12s цикл внутри прежнего20s deadline; затем один PNG и прежние pixel/freshness
+проверки. Дополнительных seek/play/retry или ослабления reader нет.
+
+TV: отказал STARTED→STOPPED0..3999ms; точное failed elapsed не было сохранено.
+Pinned UiAutomator2.3.0 pressHome вызывает implicit idle до10000ms перед HOME.
+Source25 выключает только это ожидание на второй timed HOME, восстанавливая
+исходную настройку в finally. Lifecycle/socket/3999ms/approval/URL/reconnect
+gates прежние; timing JSON пишется до assertions/cleanup. Единственная причина
+старого отказа не установлена. Production TV и старый test между22/24 идентичны;
+Source22 прошёл тот же interruption за2144ms.
+
+Runner выполняет Shorts и TV до длительных групп и останавливается при их
+отказе с исходной диагностикой. Успешный source по-прежнему требует все21 группы.
+Actual scheduler/cleanup regression12/12 PASS, включая оба новых early failures,
+retained UI failure, полный порядок21 и сохранение исходных ошибок. Exact
+embedded JS observer regression PASS; Kotlin diff/static review и whitespace
+check PASS. Локальная Android-компиляция не заявляется: обязательны новый полный
+CI/native, независимые raw/PNG review, signed661→662 и публикация. Production,
+reader thresholds, ключ/пакет/каналы не изменены, release pins выключены.

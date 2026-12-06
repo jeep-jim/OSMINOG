@@ -35,7 +35,7 @@ class Cleanup(unittest.TestCase):
     def read_receipt(self):
         return json.loads((self.output / 'receipt.json').read_text())
 
-    def test_actual_scheduler_continues_after_ui_failure_but_never_accepts_it(self):
+    def test_actual_scheduler_stops_known_blockers_and_preserves_all_success_gates(self):
         # Execute the real gate and scheduling statements without booting an AVD.
         # Stub only test operations and diagnostic transport; existing tests below
         # exercise the real checkpoint/final-collection failure behavior.
@@ -48,8 +48,10 @@ class Cleanup(unittest.TestCase):
                      and isinstance(node.value.func, ast.Name) and node.value.func.id == 'gate')
         scheduler = compile(ast.Module(body=[gate, *run.body[first:]], type_ignores=[]), NATIVE.__file__, 'exec')
         operations = [node.name for node in main.body if isinstance(node, ast.FunctionDef) and node.name != 'gate']
-        cases = (({'shorts_viewport_tests'}, True, True),
-                 ({'shorts_viewport_tests', 'home_tests'}, True, False),
+        cases = (({'shorts_viewport_tests'}, False, False),
+                 ({'tv_tests'}, False, False),
+                 ({'glass_tests'}, True, True),
+                 ({'layout_tests', 'home_tests'}, True, False),
                  ({'media_playback_tests'}, False, False),
                  ({'chrome_tests'}, False, False),
                  (set(), True, True))
@@ -82,6 +84,20 @@ class Cleanup(unittest.TestCase):
                 self.assertEqual(checkpoints, failures)
                 self.assertEqual(bool(failures), bool(rejected))
                 self.assertEqual(receipt['failedStages'], failures)
+                if rejected == {'shorts_viewport_tests'}:
+                    self.assertNotIn('tv_tests', entered)
+                    self.assertNotIn('media_playback_tests', entered)
+                if rejected == {'tv_tests'}:
+                    self.assertNotIn('media_playback_tests', entered)
+                if not rejected:
+                    expected = ['welcome_tests', 'avatar_tests', 'chrome_tests',
+                                'shorts_viewport_tests', 'tv_tests', 'media_playback_tests',
+                                'prompt_presentation_tests', 'glass_tests', 'layout_tests',
+                                'boundary_tests', 'search_tests', 'home_tests', 'process_restart',
+                                'credential_tests', 'web_file_tests', 'icon_tests',
+                                'update_policy_tests', 'durability_tests', 'flash_process_restart',
+                                'flash_tests', 'update_button_tests']
+                    self.assertEqual(entered, expected)
 
     def test_failed_stage_snapshot_cannot_claim_success_or_mutate_the_running_receipt(self):
         receipt = {'passed': True, 'welcomeTests': 3, 'physicalPhoneVerified': False}

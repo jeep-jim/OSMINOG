@@ -23,6 +23,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleCallback
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
@@ -480,10 +481,28 @@ class TvPortNativeTest {
             assertTrue("The same controller really resumes during discovery", pendingResumed.await(15, TimeUnit.SECONDS))
             assertEquals("The interrupted attempt has not established another encrypted connection", acceptedBeforeInterruption, acceptedConnections.get())
             assertEquals(0, connected.get())
-            device.pressHome()
-            assertTrue("A second real Home stops that same pending controller", pendingStopped.await(15, TimeUnit.SECONDS))
-            assertTrue("The second Home interrupts the four-second discovery wait",
-                pendingStoppedAt.get() - pendingStartedAt.get() in 0L..3999L)
+            // UiAutomator 2.3.0 waits for idle before injecting HOME. This real
+            // interruption must not wait for discovery/its progress UI to finish.
+            val configurator = Configurator.getInstance()
+            val originalIdleTimeout = configurator.getWaitForIdleTimeout()
+            configurator.setWaitForIdleTimeout(0L)
+            val homeCallStartedAt = SystemClock.elapsedRealtime()
+            val homeWindowContentEventObserved = try { device.pressHome() }
+                finally { configurator.setWaitForIdleTimeout(originalIdleTimeout) }
+            val homeCallReturnedAt = SystemClock.elapsedRealtime()
+            val stopped = pendingStopped.await(15, TimeUnit.SECONDS)
+            val startedAt = pendingStartedAt.get()
+            val stoppedAt = pendingStoppedAt.get()
+            val elapsed = stoppedAt - startedAt
+            val timing = JSONObject().put("schema", "mouse-home62-tv-discovery-interruption/v1").put("fixture", true)
+                .put("startedAtMs", startedAt).put("stoppedAtMs", stoppedAt).put("elapsedMs", elapsed)
+                .put("homeCallStartedAtMs", homeCallStartedAt).put("homeCallReturnedAtMs", homeCallReturnedAt)
+                .put("homeWindowContentEventObserved", homeWindowContentEventObserved).put("stopped", stopped)
+            // Preserve timing before either assertion and before @After cleanup.
+            // pressHome's boolean observes a content event, not key injection.
+            runCatching { File(evidence, "home62-tv-discovery-interruption.json").writeText(timing.toString(2)) }
+            assertTrue("A second real Home stops that same pending controller: $timing", stopped)
+            assertTrue("The second Home interrupts the four-second discovery wait: $timing", elapsed in 0L..3999L)
             assertEquals("No connection completed during the interrupted discovery", acceptedBeforeInterruption, acceptedConnections.get())
         } finally {
             onMain { ActivityLifecycleMonitorRegistry.getInstance().removeLifecycleCallback(observer) }
