@@ -26,6 +26,17 @@ def pixel(image, x, y):
     return image['data'][offset:offset + 3]
 
 
+def normal_flow_box(value):
+    return (type(value) is dict and value.get('overflowX') == value.get('overflowY') == 'visible'
+            and isinstance(value.get('height'), str) and re.fullmatch(r'\d+(?:\.\d+)?px', value['height'])
+            and finite(float(value['height'][:-2])) and float(value['height'][:-2]) > 0
+            and type(value.get('rect')) is list and len(value['rect']) == 4
+            and all(finite(item) for item in value['rect'])
+            and value['rect'][0] < value['rect'][2] and value['rect'][1] < value['rect'][3]
+            and type(value.get('clientHeight')) is int and value['clientHeight'] > 0
+            and type(value.get('scrollHeight')) is int and value['scrollHeight'] >= value['clientHeight'])
+
+
 def verify_shorts(proof, read_image, decode_png):
     need(type(proof) is dict and proof.get('schema') == 'mouse-home62-shorts-viewport/v1'
          and proof.get('fixture') is True and proof.get('physicalPhoneVerified') is False
@@ -89,6 +100,20 @@ def verify_shorts(proof, read_image, decode_png):
                  'actual viewport, video rectangle and control readback are required')
             need(type(dom.get('index')) is int and dom['index'] == (1 if tag == 'next' else 0),
                  'the vertical swipe must advance to the second card')
+            need(normal_flow_box(dom.get('root')) and normal_flow_box(dom.get('body'))
+                 and finite(dom.get('rootScrollY')) and abs(dom['rootScrollY']) <= 1,
+                 'the authored feed needs measured nonclipping root/body boxes and an unscrolled outer document')
+            video_height = dom['video'][3] - dom['video'][1]
+            for name in ('root', 'body'):
+                ancestor = dom[name]
+                need(float(ancestor['height'][:-2]) >= video_height - 1.5
+                     and ancestor['rect'][0] <= dom['video'][0] + 1.5
+                     and ancestor['rect'][1] <= dom['video'][1] + 1.5
+                     and ancestor['rect'][2] >= dom['video'][2] - 1.5
+                     and ancestor['rect'][3] >= dom['video'][3] - 1.5,
+                     'the measured normal-flow ancestors must contain the authored video')
+            need(tag == 'dvh' or dom['root']['scrollHeight'] > dom['root']['clientHeight'],
+                 'the full-height page must have actual root overflow beyond its layout viewport')
             decoded[tag], doms[tag], native[tag] = actual, dom, observed
             seen.add(name)
             screenshots.append({'name': name, 'width': actual['width'], 'height': actual['height']})

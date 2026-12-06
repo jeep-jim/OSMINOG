@@ -1,0 +1,265 @@
+{
+  "schema": "mouse62-shorts-root-clipping-review/v1",
+  "source": "b288891ee86ed1f017bdf076fb927ce49fc9a0ef",
+  "run": 47610612370,
+  "attempt": 1,
+  "sourceAccepted": false,
+  "physicalPhoneVerified": false,
+  "geckoRevision": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+  "observed": {
+    "phase": "light-moving-frame",
+    "native": {
+      "root": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "surface": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "bar": [
+        0,
+        2106,
+        1080,
+        2274
+      ],
+      "theme": "light"
+    },
+    "firstDom": {
+      "theme": "light",
+      "loadId": "57144bd3-4826-4ca1-9f5c-8e861eeab75f",
+      "loads": 1,
+      "sequence": 80,
+      "index": 0,
+      "time": 2.695977,
+      "paused": false,
+      "mode": "lvh",
+      "readyState": 4,
+      "video": [
+        0,
+        49.06666564941406,
+        414,
+        969.0666656494141
+      ],
+      "viewport": [
+        414,
+        775
+      ],
+      "dpr": 2.608695652173913,
+      "clicks": [
+        0,
+        0
+      ],
+      "scrollTop": 0,
+      "clientHeight": 920
+    },
+    "advancedDom": {
+      "theme": "light",
+      "loadId": "57144bd3-4826-4ca1-9f5c-8e861eeab75f",
+      "loads": 1,
+      "sequence": 105,
+      "index": 0,
+      "time": 8.351779,
+      "paused": false,
+      "mode": "lvh",
+      "readyState": 4,
+      "video": [
+        0,
+        49.06666564941406,
+        414,
+        969.0666656494141
+      ],
+      "viewport": [
+        414,
+        775
+      ],
+      "dpr": 2.608695652173913,
+      "clicks": [
+        0,
+        0
+      ],
+      "scrollTop": 0,
+      "clientHeight": 920
+    },
+    "lowerBand": {
+      "rect": [
+        0,
+        2114,
+        1080,
+        2262
+      ],
+      "xSamples": [
+        16,
+        1063
+      ],
+      "channelRanges": [
+        55,
+        55,
+        55,
+        55
+      ],
+      "temporalMeanDifference": 0
+    }
+  },
+  "calculations": {
+    "layoutViewportPhysicalPx": 2021.7391304347827,
+    "largeVideoBottomPhysicalPx": 2527.9999973462977,
+    "elapsedVideoSeconds": 5.655802
+  },
+  "sourceFacts": [
+    {
+      "file": "nsLayoutUtils.cpp",
+      "lines": [
+        8558,
+        8578
+      ],
+      "fact": "CalculateScrollableRectForFrame clamps vertical overflow:hidden scroll range to zero and then adds the scrollport height."
+    },
+    {
+      "file": "nsLayoutUtils.cpp",
+      "lines": [
+        8360,
+        8404
+      ],
+      "fact": "UpdateCompositionBoundsForRCDRSF excludes the dynamic-toolbar region unless the root scrollable content is taller than the intrinsic composition size."
+    },
+    {
+      "file": "ScrollContainerFrame.cpp",
+      "lines": [
+        4071,
+        4085
+      ],
+      "fact": "The source explicitly describes overflow:hidden root content as non-scrollable and therefore not expanded by the normal composition-size calculation."
+    },
+    {
+      "file": "nsPresContext.cpp",
+      "lines": [
+        2973,
+        2983
+      ],
+      "fact": "Without a dynamic toolbar the main-thread offset update returns; with one only offsets from negative max height through zero are valid."
+    },
+    {
+      "file": "APZCTreeManager.cpp",
+      "lines": [
+        3992,
+        4020
+      ],
+      "fact": "The compositor translates bottom-anchored fixed/sticky layers by the negative fixed margin. Main-thread CSS DOM rectangles are not changed by this calculation."
+    },
+    {
+      "file": "RemoteAccessible.cpp",
+      "lines": [
+        1034,
+        1206
+      ],
+      "fact": "Android accessible bounds derive from cached layout bounds, CSS transforms, scroll offsets and resolution; this path has no compositor fixed-margin adjustment."
+    }
+  ],
+  "fixtureContractError": "The authored html/body both use height:100%;overflow:hidden. The explicit Use full viewport action changes only the inner feed to 100lvh, leaving ancestor/root clipping enabled. An enlarged descendant DOM rectangle alone cannot require painting past the authored outer clip.",
+  "rejectedShortcut": "Setting dynamicToolbarMaxHeight to 0 and a positive verticalClipping offset would request a full layout viewport and compositor translation of bottom-fixed controls. Static source review does not establish matching accessible bounds or runtime pixels, so no such production change is made.",
+  "primarySources": {
+    "nsLayoutUtils.cpp": {
+      "sha256": "4a7c60357a5f367b73b1143e0909e485b55fc9250267f2f49ff4ff3d48f8aafd",
+      "size": 388436,
+      "repositoryPath": "layout/base/nsLayoutUtils.cpp",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/layout/base/nsLayoutUtils.cpp"
+    },
+    "ScrollContainerFrame.cpp": {
+      "sha256": "6c221eca6591a1fbf13ae62f7feae330b77b5ce9bd4494b8605a6337b4ace7a8",
+      "size": 339782,
+      "repositoryPath": "layout/generic/ScrollContainerFrame.cpp",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/layout/generic/ScrollContainerFrame.cpp"
+    },
+    "nsPresContext.cpp": {
+      "sha256": "a0473e7899607a7dabccba8c3a60f339f3486856da18a15f83f41dfac80f6ea9",
+      "size": 107128,
+      "repositoryPath": "layout/base/nsPresContext.cpp",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/layout/base/nsPresContext.cpp"
+    },
+    "APZCTreeManager.cpp": {
+      "sha256": "0748ea79000ec341c139b0ebcf19e693b0928234383e9870c39e873e3f71435b",
+      "size": 169639,
+      "repositoryPath": "gfx/layers/apz/src/APZCTreeManager.cpp",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/gfx/layers/apz/src/APZCTreeManager.cpp"
+    },
+    "RemoteAccessible.cpp": {
+      "sha256": "9c815b3e334c5c1c318ca35a3edf0aff957a283b3419b74b7d3139e748be7188",
+      "size": 95805,
+      "repositoryPath": "accessible/generic/RemoteAccessible.cpp",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/accessible/generic/RemoteAccessible.cpp"
+    },
+    "SessionAccessibility.cpp": {
+      "sha256": "eba19999d67190a47dbe6dcc862169c9876c2d88d6934800bc5dd78767ccec0c",
+      "size": 39193,
+      "repositoryPath": "accessible/android/SessionAccessibility.cpp",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/accessible/android/SessionAccessibility.cpp"
+    },
+    "SessionAccessibility.java": {
+      "sha256": "76ee5488a56cb39b6780e939c756592edfc04716bd55f1fa16881702fb0d8a78",
+      "size": 35627,
+      "repositoryPath": "mobile/android/geckoview/src/main/java/org/mozilla/geckoview/SessionAccessibility.java",
+      "url": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/mobile/android/geckoview/src/main/java/org/mozilla/geckoview/SessionAccessibility.java"
+    }
+  },
+  "limits": [
+    "This analysis explains the local fixture clipping; it is not proof of the exact layout or policies on YouTube.",
+    "The corrected author fixture still needs a new full Android native run with both themes.",
+    "No production viewport, dynamic-toolbar or accessibility coordinate policy was changed for this fixture correction."
+  ],
+  "failedProof": {
+    "file": "home62-shorts-viewport-failed.json",
+    "sha256": "3f5fe9de7d98b02ac5a457e32e8dfc6a270dc8aa996acb67c107144349985025",
+    "size": 5636,
+    "screenshots": {
+      "dvh": {
+        "file": "home62-shorts-viewport-light-dvh.png",
+        "size": 324768,
+        "sha256": "81fd071920bf179a7d9fa42bef944a8388568f1d77d8f49ee9e1d4f161765cfe",
+        "width": 1080,
+        "height": 2400
+      },
+      "first": {
+        "file": "home62-shorts-viewport-light-first.png",
+        "size": 327313,
+        "sha256": "6d5db2ab8159faf389fa1b32a0c0b0747921e8f8462cb0e221c83ef0de2a44f1",
+        "width": 1080,
+        "height": 2400
+      },
+      "advanced": {
+        "file": "home62-shorts-viewport-light-advanced.png",
+        "size": 321322,
+        "sha256": "4d67b9ac12fc7498be51bd38d36d857c2db04f22ad84863a370fb28eae8b58f7",
+        "width": 1080,
+        "height": 2400
+      }
+    }
+  },
+  "appliedCorrection": {
+    "incomingSource": "583e83e7bafbd463cb7efdcb241a59a6e660a6cb",
+    "fixture": "Preserve the incoming normal-flow html/body fix: remove the authored height:100%;overflow:hidden ancestor clip; only the feed switches between 100dvh and 100lvh. Add overscroll-behavior-y:contain so a native feed swipe does not hand off to the outer document.",
+    "evidence": "Record root/body computed height, overflow, bounds, clientHeight and scrollHeight plus rootScrollY. Native snapshots require visible ancestor overflow and an unscrolled outer document. The independent reader additionally requires measured ancestors to contain the video and actual full-mode root overflow.",
+    "unchanged": [
+      "Actual decoded VP8 source bytes and asset SHA256",
+      "Both theme cases and all 8 screenshot bindings",
+      "Authored 100dvh video-height and gray-gap pixels",
+      "Actual full-height Surface and lower-band geometry",
+      "Every lower-band channel range >= 60 and temporal RGB difference >= 40",
+      "Same document/load identity and advancing video clock",
+      "Native vertical swipe, snap and actual second-card DOM tap"
+    ],
+    "localVerification": {
+      "playbackEvidenceTests": {
+        "passed": true,
+        "count": 24
+      },
+      "fixtureJavascriptSyntaxPassed": true,
+      "gitDiffWhitespacePassed": true,
+      "androidNativeRunPerformedLocally": false
+    }
+  }
+}

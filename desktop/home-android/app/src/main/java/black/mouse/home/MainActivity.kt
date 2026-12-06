@@ -459,6 +459,12 @@ class MainActivity : FragmentActivity() {
                 "Open phone settings → Apps → Mouse → Battery."))
         }
     }
+    /** The user chooses the exemption in Android's own settings; no silent grant. */
+    fun openBatteryOptimizationSettings() {
+        try { startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+        catch (_: android.content.ActivityNotFoundException) { openBackgroundAudioSettings() }
+        catch (_: SecurityException) { openBackgroundAudioSettings() }
+    }
     fun makeDefault() {
         if (Build.VERSION.SDK_INT >= 29) {
             val roles = getSystemService(RoleManager::class.java)

@@ -44,6 +44,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import black.mouse.home.BuildConfig
 import black.mouse.home.MainActivity
 import black.mouse.home.identity.HomeAccountRepository
+import black.mouse.home.media.BackgroundAudioPowerState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.SearchEngines
 import black.mouse.home.vault.SiteLogin
@@ -137,13 +138,7 @@ import org.mozilla.geckoview.GeckoSession
         SectionLabel(s.text("Защита сайтов", "Site protection"))
         ToggleRow(s.text("Блокировать рекламу и трекеры", "Block ads and trackers"), s.blockAds, "filter_enabled", enabled = !s.privateMode) { s.blockAds = it; s.changed(); activity.controller.filter.setEnabled(it) }
         Text(s.text("Те же списки правил, что в Mouse на компьютере. Исключение для текущего сайта — в сведениях о странице.", "The same filter lists as Mouse on your computer. Site exceptions are available in page information."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SectionLabel(s.text("Музыка в фоне", "Background audio"))
-        Text(s.text("Если музыка прерывается при блокировке экрана, открой настройки Mouse на телефоне. В разделе «Батарея» разреши работу в фоне или выбери «Без ограничений».",
-            "If music stops when you lock the screen, open Mouse's settings on your phone. Under Battery, allow background activity or select Unrestricted."),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        MenuAction(Icons.Outlined.BatteryChargingFull, s.text("Батарея и работа в фоне", "Battery and background activity"), "background_audio_settings") {
-            activity.openBackgroundAudioSettings()
-        }
+        BackgroundAudioSettings(activity)
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
         if (!s.privateMode) {
             MenuAction(Icons.Outlined.AccountCircle, if (account.phase == "authenticated") "Mouse ID ${account.accountId}" else s.text("Войти в Mouse ID", "Sign in to Mouse ID"), "home_account") { open(HomePanel.ACCOUNT) }
@@ -153,6 +148,41 @@ import org.mozilla.geckoview.GeckoSession
         MenuAction(Icons.Outlined.OpenInNew, s.text("Открывать ссылки в Mouse", "Open links in Mouse"), "set_default") { activity.makeDefault() }
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
         UpdateSection(activity)
+    }
+}
+
+@Composable private fun BackgroundAudioSettings(activity: MainActivity) {
+    val s = activity.home
+    var powerState by remember(activity) { mutableStateOf(BackgroundAudioPowerState.read(activity)) }
+    DisposableEffect(activity) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) powerState = BackgroundAudioPowerState.read(activity)
+        }
+        activity.lifecycle.addObserver(observer)
+        onDispose { activity.lifecycle.removeObserver(observer) }
+    }
+    SectionLabel(s.text("Музыка в фоне", "Background audio"))
+    val power = powerState
+    Text(when {
+        power == null -> s.text("Не удалось прочитать настройки батареи Android.", "Android battery settings could not be read.")
+        power.optimizationExempt -> s.text("Mouse исключён из оптимизации батареи Android.", "Mouse is exempt from Android battery optimization.")
+        else -> s.text("Для Mouse включена оптимизация батареи Android.", "Android battery optimization is enabled for Mouse.")
+    }, Modifier.testTag("background_audio_power_status"), style = MaterialTheme.typography.bodySmall)
+    if (power?.backgroundRestricted == true) Text(s.text("Android ограничивает работу Mouse в фоне.", "Android restricts Mouse's background activity."),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    if (power?.powerSave == true) Text(s.text("На телефоне включено энергосбережение.", "Battery Saver is enabled on this phone."),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (power?.lowPowerStandby == true) Text(s.text("Включён режим экономии в ожидании: он может ограничивать сеть при выключенном экране.",
+        "Low Power Standby is enabled and may restrict network access while the screen is off."),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(s.text("Если звук обрывается после блокировки, выбери для Mouse «Без ограничений» и разреши работу в фоне. В оптимизации батареи Android выбери Mouse → «Не оптимизировать». Названия пунктов зависят от телефона.",
+        "If audio stops after locking the screen, select Unrestricted for Mouse and allow background activity. In Android battery optimization, select Mouse → Don't optimize. Menu names vary by phone."),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    MenuAction(Icons.Outlined.BatteryChargingFull, s.text("Батарея и работа в фоне", "Battery and background activity"), "background_audio_settings") {
+        activity.openBackgroundAudioSettings()
+    }
+    MenuAction(Icons.Outlined.Settings, s.text("Оптимизация батареи Android", "Android battery optimization"), "background_audio_optimization_settings") {
+        activity.openBatteryOptimizationSettings()
     }
 }
 

@@ -115,10 +115,11 @@ jobs:
     name: Actual Android TV controller and retained Home
     needs: build
     runs-on: ubuntu-22.04
-    # Source61 completed in 2031s; Source62 adds real moving-video, background
-    # media/focus and prompt groups. Source8 already spent 1428s in the early
-    # UI job prefix. Keep every operation deadline; budget the complete set.
-    timeout-minutes: 50
+    # The accepted Android61 native job used 33m51s. Android62 adds real video,
+    # background/focus/lock-screen media and prompt checks before the same
+    # retained groups. Preserve every per-operation deadline and allow the
+    # complete suite plus bounded evidence collection to finish.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}

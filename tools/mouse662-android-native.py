@@ -1026,8 +1026,12 @@ def main():
     failures = []
     environment = None
     def gate(name, operation):
+        started = time.monotonic()
+        completed = False
+        print('Native gate started:', name, flush=True)
         try:
             operation()
+            completed = True
             return True
         except Exception as error:
             failures.append(name)
@@ -1037,6 +1041,12 @@ def main():
             print('Native gate failed:', name, flush=True)
             checkpoint_failed_stage(args.output, package, receipt, failures, name)
             return False
+        finally:
+            elapsed = round(time.monotonic() - started, 3)
+            receipt.setdefault('stageTimings', []).append({
+                'stage': name, 'completed': completed, 'elapsedSeconds': elapsed})
+            print('Native gate finished:', name, 'PASS' if completed else 'FAIL',
+                  str(elapsed) + 's', flush=True)
 
     def welcome_tests():
         receipt['welcomeTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeWelcomeNativeTest',
@@ -1182,10 +1192,13 @@ def main():
         review = reader.verify_media(json.loads(raw))
         assert review['passed'] is True and review['pageVisibilityPolicyVerified'] is True
         assert review['transientFocusInterruptionVerified'] is True
+        assert review['longLockedPlaybackVerified'] is True and review['lockedPlaybackObservationMs'] >= 360_000
         (args.output / 'home62-media-playback.json').write_text(raw)
         receipt['backgroundMediaFixtureVerified'] = True
         receipt['mediaVisibilityRetentionVerified'] = True
         receipt['mediaAudioFocusVerified'] = True
+        receipt['mediaLongLockedPlaybackVerified'] = True
+        receipt['mediaLockedPlaybackObservationMs'] = review['lockedPlaybackObservationMs']
         receipt['mediaPlaybackEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
 
     def prompt_presentation_tests():

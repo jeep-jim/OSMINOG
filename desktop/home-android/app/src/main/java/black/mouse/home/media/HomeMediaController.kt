@@ -58,7 +58,13 @@ class HomeMediaController(context: Context) {
     fun onForegroundChanged(visible: Boolean) {
         if (disposed) return
         foreground = visible
+        // A retained session may never have acquired a surface (for example,
+        // select followed immediately by Home). Activity stop is still an
+        // authoritative hidden request. MediaGeckoSession keeps only actual
+        // playback or its bounded interruption active until that intent ends.
+        if (!visible) entries.keys.forEach { it.setActive(false) }
         // Becoming visible is not permission to restart a paused website.
+        // Only the displayed GeckoView restores its own session's visibility.
         if (visible) publish()
     }
 

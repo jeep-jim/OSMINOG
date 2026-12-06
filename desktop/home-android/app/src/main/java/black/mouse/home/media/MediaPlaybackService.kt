@@ -324,6 +324,9 @@ class MediaPlaybackService : Service() {
         private var running: MediaPlaybackService? = null
         private var starting = false
         private var retryAfter = 0L
+        /** Observed resource state for the real instrumented playback check. */
+        internal fun holdsPlaybackWakeLock(controller: HomeMediaController): Boolean =
+            owner === controller && running?.let { it.foreground && it.wakeLock?.isHeld == true } == true
         internal fun synchronize(context: Context, controller: HomeMediaController, allowEmptyGrace: Boolean = true) {
             val snapshot = controller.snapshot()
             if (snapshot == null) {

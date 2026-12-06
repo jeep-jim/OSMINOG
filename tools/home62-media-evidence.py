@@ -26,6 +26,8 @@ def verify_media(proof):
     def probe(value, paused):
         need(type(value) is dict and type(value.get('sequence')) is int and value['sequence'] > 0
              and finite(value.get('timeSeconds')) and value['timeSeconds'] >= 0
+             and finite(value.get('durationSeconds')) and value['durationSeconds'] >= 600
+             and value['timeSeconds'] <= value['durationSeconds']
              and value.get('paused') is paused
              and type(value.get('track')) is int and value['track'] in (0, 1)
              and type(value.get('endedEvents')) is int and value['endedEvents'] >= 0
@@ -60,6 +62,50 @@ def verify_media(proof):
         need(after['timeSeconds'] - before['timeSeconds'] >= 1.2
              and row.get('sameSession') is True and row.get('foregroundService') is True,
              'The same foreground-protected Gecko media must actually advance: ' + row['name'])
+    sustained = proof.get('longLockedPlayback')
+    need(type(sustained) is dict and type(sustained.get('minimumDurationMs')) is int
+         and sustained.get('passed') is True
+         and sustained['minimumDurationMs'] == 360000
+         and type(sustained.get('observationMs')) is int and sustained['observationMs'] >= 360000
+         and sustained.get('emulatedBatteryUnplugged') is True
+         and sustained.get('forcedDoze') is False and sustained.get('remoteStreamingVerified') is False,
+         'Locked playback must be observed for at least six actual minutes')
+    samples = sustained.get('samples')
+    need(type(samples) is list and 12 <= len(samples) <= 64,
+         'Bounded recurring actual observations must cover the locked playback interval')
+    previous = None
+    first_probe = last_probe = None
+    for row in samples:
+        need(type(row) is dict and type(row.get('observedAtMs')) is int and row['observedAtMs'] > 0
+             and all(row.get(key) is True for key in ('sameSession', 'screenOff', 'foregroundService', 'cpuWakeLockHeld', 'batteryPowered'))
+             and row.get('interactive') is False
+             and all(type(row.get(key)) is bool for key in ('deviceIdleMode', 'batteryOptimizationExempt'))
+             and type(row.get('androidPlaybackState')) is int and row['androidPlaybackState'] == 3,
+             'Every locked observation must retain the same live session, foreground playback and actual CPU wake lock')
+        current = probe(row.get('probe'), False)
+        visible(current)
+        need(current['track'] == 0 and current['endedEvents'] == 0
+             and current['hiddenPauseEvents'] == baseline
+             and 0 <= row['observedAtMs'] - current['receivedAtMs'] <= 5000,
+             'Every locked observation must contain a fresh uninterrupted first-track media probe')
+        if previous is None:
+            first_probe = current
+            locked = checkpoints[-1]['after']
+            need(current['sequence'] >= locked['sequence'] and current['receivedAtMs'] >= locked['receivedAtMs']
+                 and current['timeSeconds'] >= locked['timeSeconds'],
+                 'Sustained observation must follow the actual locked transition')
+        else:
+            elapsed = row['observedAtMs'] - previous['observedAtMs']
+            ordered(last_probe, current, 1)
+            advance = current['timeSeconds'] - last_probe['timeSeconds']
+            need(0 < elapsed <= 35000 and current['durationSeconds'] == first_probe['durationSeconds']
+                 and .9 * elapsed / 1000 <= advance <= 1.1 * elapsed / 1000 + 2,
+                 'Locked samples must regularly observe real-time audio advancement without stalls, reloads or seeks')
+        previous, last_probe = row, current
+    observation_ms = samples[-1]['observedAtMs'] - samples[0]['observedAtMs']
+    need(observation_ms == sustained['observationMs']
+         and last_probe['timeSeconds'] - first_probe['timeSeconds'] >= .9 * observation_ms / 1000,
+         'The complete locked wall-clock span and actual media clock must exceed the five-minute report')
     focus = proof.get('audioFocus')
     focus_values = {'requestedGain': 2, 'requestResult': 1, 'abandonResult': 1,
                     'androidPausedState': 2, 'androidPlayingState': 3}
@@ -68,6 +114,9 @@ def verify_media(proof):
          and type(focus.get('pauseObservationMs')) is int and focus['pauseObservationMs'] >= 2000,
          'A real granted then abandoned transient AudioManager request and native playback states are required')
     focus_before = probe(focus.get('before'), False)
+    need(focus_before['sequence'] >= last_probe['sequence'] and focus_before['receivedAtMs'] >= last_probe['receivedAtMs']
+         and focus_before['timeSeconds'] >= last_probe['timeSeconds'],
+         'Audio-focus interruption must follow the completed sustained playback interval')
     focus_pause_before, focus_pause_after = (probe(focus.get(key), True) for key in ('pauseBefore', 'pauseAfter'))
     focus_resumed = probe(focus.get('resumeAfter'), False)
     for value in (focus_before, focus_pause_before, focus_pause_after, focus_resumed):
@@ -112,13 +161,14 @@ def verify_media(proof):
     visible(before); visible(after)
     need(before['hiddenPauseEvents'] >= resume_after['hiddenPauseEvents'],
          'The natural playlist handoff must retain the observed real visibility event history')
-    need(before['track'] == before['endedEvents'] == 0 and before['timeSeconds'] >= 176
+    need(before['track'] == before['endedEvents'] == 0 and before['timeSeconds'] >= before['durationSeconds'] - 4
          and after['track'] == 1 and after['endedEvents'] >= 1 and after['timeSeconds'] >= 1.5,
          'Actual ended-event and next-track clock progression must be observed without subtracting different tracks')
     return {'schema': 'mouse-home62-media-playback-review/v1', 'passed': True,
             'localHttpFixture': True, 'physicalPhoneVerified': False, 'checkpoints': 5,
             'nativePauseResumeVerified': True, 'playlistHandoffVerified': True,
-            'pageVisibilityPolicyVerified': True, 'transientFocusInterruptionVerified': True}
+            'pageVisibilityPolicyVerified': True, 'transientFocusInterruptionVerified': True,
+            'longLockedPlaybackVerified': True, 'lockedPlaybackObservationMs': observation_ms}
 
 
 def verify_manifest(report):

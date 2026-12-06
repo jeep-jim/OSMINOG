@@ -26,6 +26,7 @@ DECODER = module('home62_png_test', 'mouse662-android-native.py' if (ROOT / 'mou
 def probe(seq, time, paused=False, hidden_events=2, hidden=None):
     hidden = paused if hidden is None else hidden
     return {'sequence': seq, 'timeSeconds': time, 'paused': paused, 'receivedAtMs': seq * 1000,
+            'durationSeconds': 600,
             'track': 0, 'endedEvents': 0, 'hidden': hidden,
             'visibilityState': 'hidden' if hidden else 'visible', 'hiddenPauseEvents': hidden_events}
 
@@ -37,16 +38,24 @@ def media_proof():
             'checkpoints': [{'name': name, 'before': probe(10 + i * 3, 10 + i * 3),
                              'after': probe(12 + i * 3, 12 + i * 3), 'sameSession': True, 'foregroundService': True}
                             for i, name in enumerate(('window', 'room', 'overview', 'background', 'locked'))],
+            'longLockedPlayback': {'passed': True, 'minimumDurationMs': 360000, 'observationMs': 360000,
+                                   'emulatedBatteryUnplugged': True, 'forcedDoze': False, 'remoteStreamingVerified': False,
+                                   'samples': [{'observedAtMs': seq * 1000, 'probe': probe(seq, seq),
+                                                'sameSession': True, 'screenOff': True, 'foregroundService': True,
+                                                'androidPlaybackState': 3, 'cpuWakeLockHeld': True,
+                                                'batteryPowered': True, 'interactive': False,
+                                                'deviceIdleMode': False, 'batteryOptimizationExempt': False}
+                                               for seq in range(30, 391, 30)]},
             'audioFocus': {'requestedGain': 2, 'requestResult': 1, 'abandonResult': 1,
-                           'before': probe(30, 25), 'pauseBefore': probe(31, 26, True, hidden=False),
-                           'pauseAfter': probe(34, 26, True, hidden=False), 'resumeAfter': probe(36, 28),
+                           'before': probe(400, 390), 'pauseBefore': probe(401, 391, True, hidden=False),
+                           'pauseAfter': probe(404, 391, True, hidden=False), 'resumeAfter': probe(406, 393),
                            'pauseObservationMs': 3000, 'androidPausedState': 2, 'androidPlayingState': 3,
                            'screenOff': True},
-            'nativeTransport': {'pauseBefore': probe(40, 29, True, 3), 'pauseAfter': probe(43, 29, True, 3),
-                                'resumeBefore': probe(43, 29, True, 3), 'resumeAfter': probe(45, 31, hidden_events=3),
+            'nativeTransport': {'pauseBefore': probe(410, 394, True, 3), 'pauseAfter': probe(413, 394, True, 3),
+                                'resumeBefore': probe(413, 394, True, 3), 'resumeAfter': probe(415, 396, hidden_events=3),
                                 'pauseObservationMs': 3000, 'androidPaused': True, 'androidPlaying': True},
-            'playlistHandoff': {'before': probe(50, 178, hidden_events=3),
-                                'after': dict(probe(55, 2, hidden_events=4), track=1, endedEvents=1),
+            'playlistHandoff': {'before': probe(420, 598, hidden_events=3),
+                                'after': dict(probe(425, 2, hidden_events=4), track=1, endedEvents=1),
                                 'sameSession': True, 'foregroundService': True, 'screenOff': True},
             'privateMetadataRedacted': True, 'privateClosedCleanup': True, 'closedSessionReleased': True}
 
@@ -80,10 +89,16 @@ def shorts_proof():
         for tag, time, sequence, index in (('dvh', 0, 1, 0), ('first', 1, 2, 0), ('advanced', 7, 3, 0), ('next', 1, 4, 1)):
             name = f'home62-shorts-viewport-{theme}-{tag}.png'
             images[name] = png(tag == 'advanced', cutoff=350 if tag == 'dvh' else None)
+            height = 350 if tag == 'dvh' else 400
+            root_box = {'rect': [0, 0, 200, height + 50], 'height': f'{height}px',
+                        'overflowX': 'visible', 'overflowY': 'visible', 'clientHeight': 350, 'scrollHeight': height + 50}
+            body_box = {'rect': [0, 0, 200, height], 'height': f'{height}px',
+                        'overflowX': 'visible', 'overflowY': 'visible', 'clientHeight': height, 'scrollHeight': height}
             row[tag] = {'dom': {'theme': theme, 'loadId': theme + '-synthetic-fixture', 'loads': 1,
                                'sequence': sequence, 'index': index, 'time': time, 'paused': tag == 'dvh', 'readyState': 4,
                                'mode': 'dvh' if tag == 'dvh' else 'lvh',
                                'video': [0, 0, 200, 350 if tag == 'dvh' else 400], 'viewport': [200, 350], 'dpr': 1,
+                               'root': root_box, 'body': body_box, 'rootScrollY': 0,
                                'clicks': [0, index], 'scrollTop': 400 * index, 'clientHeight': 400},
                         'native': {'root': [0, 0, 200, 400], 'surface': [0, 0, 200, 400],
                                    'bar': [50, 300, 150, 380], 'theme': theme},
@@ -99,6 +114,54 @@ class MediaClockEvidence(unittest.TestCase):
         self.assertEqual(review['checkpoints'], 5)
         self.assertIs(review['pageVisibilityPolicyVerified'], True)
         self.assertIs(review['transientFocusInterruptionVerified'], True)
+        self.assertIs(review['longLockedPlaybackVerified'], True)
+        self.assertEqual(review['lockedPlaybackObservationMs'], 360000)
+
+    def test_five_minute_or_unobserved_locked_playback_is_refused(self):
+        for mutation in (lambda p: p.pop('longLockedPlayback'),
+                         lambda p: p['longLockedPlayback'].update(passed=False),
+                         lambda p: p['longLockedPlayback'].update(minimumDurationMs=300000),
+                         lambda p: p['longLockedPlayback'].update(observationMs=300000),
+                         lambda p: p['longLockedPlayback'].update(emulatedBatteryUnplugged=False),
+                         lambda p: p['longLockedPlayback'].update(forcedDoze=True),
+                         lambda p: p['longLockedPlayback'].update(remoteStreamingVerified=True),
+                         lambda p: p['longLockedPlayback']['samples'].pop(),
+                         lambda p: p['longLockedPlayback'].update(samples=p['longLockedPlayback']['samples'][::2])):
+            record = media_proof(); mutation(record)
+            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+
+    def test_locked_playback_requires_actual_service_session_screen_and_wake_lock(self):
+        for field, value in (('sameSession', False), ('screenOff', False), ('foregroundService', False),
+                             ('androidPlaybackState', 2), ('androidPlaybackState', True), ('cpuWakeLockHeld', False),
+                             ('batteryPowered', False), ('interactive', True), ('deviceIdleMode', None),
+                             ('batteryOptimizationExempt', 0)):
+            record = media_proof(); record['longLockedPlayback']['samples'][6][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError): MEDIA.verify_media(record)
+
+    def test_locked_playback_refuses_stale_frozen_reloaded_hidden_and_seeked_probes(self):
+        for field, value in (('receivedAtMs', 200000), ('receivedAtMs', 210001), ('sequence', 180),
+                             ('timeSeconds', 180), ('timeSeconds', 250), ('paused', True), ('track', 1),
+                             ('endedEvents', 1), ('durationSeconds', 601), ('hiddenPauseEvents', 3),
+                             ('hidden', True), ('visibilityState', 'hidden')):
+            record = media_proof(); record['longLockedPlayback']['samples'][6]['probe'][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError): MEDIA.verify_media(record)
+
+    def test_locked_wall_clock_span_and_fresh_sample_order_are_required(self):
+        for mutation in (lambda p: p['longLockedPlayback']['samples'][6].update(observedAtMs=250000),
+                         lambda p: p['longLockedPlayback']['samples'][6].update(observedAtMs=180000),
+                         lambda p: p['longLockedPlayback']['samples'][0]['probe'].update(sequence=1),
+                         lambda p: p['audioFocus']['before'].update(sequence=1),
+                         lambda p: p['longLockedPlayback'].update(observationMs=390000)):
+            record = media_proof(); mutation(record)
+            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+
+    def test_old_short_fixture_duration_and_fabricated_media_time_are_refused(self):
+        for field, value in (('durationSeconds', 180), ('durationSeconds', float('nan')),
+                             ('durationSeconds', True), ('timeSeconds', 601)):
+            record = media_proof(); record['longLockedPlayback']['samples'][3]['probe'][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError): MEDIA.verify_media(record)
+        record = media_proof(); record['playlistHandoff']['before']['timeSeconds'] = 178
+        with self.assertRaises(ValueError): MEDIA.verify_media(record)
 
     def test_transient_focus_requires_the_actual_granted_and_abandoned_android_request(self):
         for mutation in (lambda p: p.pop('audioFocus'), lambda p: p['audioFocus'].update(requestedGain=1),
@@ -196,6 +259,22 @@ class VerticalVideoEvidence(unittest.TestCase):
         proof, images = shorts_proof()
         proof['cases'][0]['first']['dom']['video'][3] = 320
         with self.assertRaises(ValueError): self.review(proof, images)
+
+    def test_authored_ancestor_clipping_and_missing_layout_readback_are_refused(self):
+        for mutation in (lambda d: d.pop('root'), lambda d: d.pop('body'), lambda d: d.pop('rootScrollY'),
+                         lambda d: d['root'].update(overflowY='hidden'),
+                         lambda d: d['body'].update(overflowX='clip'),
+                         lambda d: d['root'].update(height='350px'),
+                         lambda d: d['body'].update(height='auto'),
+                         lambda d: d['body'].update(rect=[0, 0, 200, 350]),
+                         lambda d: d['root'].update(scrollHeight=350)):
+            proof, images = shorts_proof(); mutation(proof['cases'][0]['first']['dom'])
+            with self.assertRaises(ValueError): self.review(proof, images)
+
+    def test_native_swipe_cannot_be_satisfied_by_scrolling_the_outer_document(self):
+        for value in (40, -40, float('nan'), True):
+            proof, images = shorts_proof(); proof['cases'][0]['next']['dom']['rootScrollY'] = value
+            with self.subTest(rootScrollY=value), self.assertRaises(ValueError): self.review(proof, images)
 
     def test_stretched_or_static_lower_pixels_are_refused_even_with_claimed_pass(self):
         for flat in (True, False):

@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -12,12 +13,15 @@ import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Handler
+import android.os.BatteryManager
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import black.mouse.home.media.MediaPlaybackService
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -26,6 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mozilla.geckoview.GeckoSession
 import java.io.File
+import java.io.OutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -46,7 +51,9 @@ class HomeMediaPlaybackNativeTest {
     private val device = UiDevice.getInstance(instrumentation)
     private val notifications get() = context.getSystemService(NotificationManager::class.java)
     private val audioManager get() = context.getSystemService(AudioManager::class.java)
+    private val powerManager get() = context.getSystemService(PowerManager::class.java)
     private var competingFocus: AudioFocusRequest? = null
+    private var batteryUnpluggedForTest = false
     private lateinit var activity: MainActivity
     private lateinit var fixture: AudioFixture
     private val added = mutableListOf<String>()
@@ -78,14 +85,21 @@ class HomeMediaPlaybackNativeTest {
             val notification = mediaNotification()
             val document = JSONObject()
             if (::activity.isInitialized) main {
+                val media = activity.controller.media
+                val state = media.snapshot()
                 document.put("overviewVisible", activity.controller.overviewVisible)
                     .put("visibleBrowserView", activity.controller.visibleBrowserView() != null)
                     .put("activeSessionOpen", activity.controller.activeSession?.isOpen == true)
+                    .put("activityForeground", media.foreground)
+                    .put("controllerPlaying", state?.playing)
+                    .put("controllerInterruptedOrResuming", state?.interrupted)
+                    .put("cpuWakeLockHeld", MediaPlaybackService.holdsPlaybackWakeLock(media))
             }
             File(evidence, "home62-media-playback-failed.json").writeText(JSONObject()
                 .put("schema", "mouse-home62-media-playback-failure/v1").put("passed", false)
                 .put("assertion", message).put("receivedAtMs", SystemClock.elapsedRealtime())
                 .put("screenOn", device.isScreenOn).put("presentation", document)
+                .put("batteryPowered", batteryPowered()).put("deviceIdleMode", powerManager.isDeviceIdleMode)
                 .put("androidPlaybackState", runCatching { nativeController().playbackState?.state ?: -1 }.getOrDefault(-1))
                 .put("mediaNotification", notification != null)
                 .put("foregroundService", notification?.notification?.flags?.let { it and Notification.FLAG_FOREGROUND_SERVICE != 0 } == true)
@@ -96,6 +110,7 @@ class HomeMediaPlaybackNativeTest {
     @Test fun actualGeckoAudioSurvivesBackgroundTransitions() {
         File(evidence, "home62-media-playback.json").delete()
         File(evidence, "home62-media-playback-failed.json").delete()
+        File(evidence, "home62-media-long-locked.json").delete()
         fixture = AudioFixture()
         try { verifyActualGeckoAudio() }
         catch (failure: Throwable) {
@@ -162,8 +177,72 @@ class HomeMediaPlaybackNativeTest {
         }
         capture("home62-media-overview")
         progressed("background") { assertTrue(device.pressHome()) }
+        // Exercise the real Android battery-powered lifecycle on the emulator.
+        // Do not whitelist the app or disable idle modes to make this pass.
+        batteryUnpluggedForTest = true
+        device.executeShellCommand("dumpsys battery unplug")
+        eventually("The emulator must report an unplugged battery") { batteryPowered() }
         progressed("locked") { device.sleep(); assertFalse(device.isScreenOn) }
         val controls = nativeController()
+        val lockedSamples = JSONArray()
+        val longLocked = JSONObject().put("minimumDurationMs", 360_000).put("passed", false)
+            .put("samples", lockedSamples).put("emulatedBatteryUnplugged", true)
+            .put("forcedDoze", false).put("remoteStreamingVerified", false)
+        fun lockedSample(): JSONObject {
+            var sameSession = false
+            var cpuWakeLockHeld = false
+            main {
+                sameSession = activity.controller.sessions[windowId] === session && session.isOpen
+                cpuWakeLockHeld = MediaPlaybackService.holdsPlaybackWakeLock(activity.controller.media)
+            }
+            val notification = requireNotNull(mediaNotification())
+            val actual = probe()
+            val observedAt = SystemClock.elapsedRealtime()
+            val row = JSONObject().put("observedAtMs", observedAt).put("probe", actual.json())
+                .put("sameSession", sameSession).put("screenOff", !device.isScreenOn)
+                .put("foregroundService", notification.isOngoing &&
+                    notification.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)
+                .put("androidPlaybackState", controls.playbackState?.state ?: -1)
+                .put("cpuWakeLockHeld", cpuWakeLockHeld).put("batteryPowered", batteryPowered())
+                .put("interactive", powerManager.isInteractive).put("deviceIdleMode", powerManager.isDeviceIdleMode)
+                .put("batteryOptimizationExempt", powerManager.isIgnoringBatteryOptimizations(context.packageName))
+            lockedSamples.put(row)
+            longLocked.put("observationMs", observedAt - lockedSamples.getJSONObject(0).getLong("observedAtMs"))
+            File(evidence, "home62-media-long-locked.json").writeText(longLocked.toString(2))
+            assertTrue("The locked player must stay in its live session", sameSession)
+            assertTrue("A real media foreground service and CPU lock must protect long playback",
+                row.getBoolean("foregroundService") && cpuWakeLockHeld)
+            assertTrue("The full observation must stay battery-powered with the display off",
+                row.getBoolean("batteryPowered") && row.getBoolean("screenOff") && !row.getBoolean("interactive"))
+            assertEquals(PlaybackState.STATE_PLAYING, row.getInt("androidPlaybackState"))
+            assertTrue("Long playback requires a fresh observed audio clock", observedAt - actual.receivedAtMs in 0L..5_000L)
+            assertFalse(actual.paused); assertFalse(actual.hidden); assertEquals("visible", actual.visibilityState)
+            assertEquals(hiddenPauseBaseline, actual.hiddenPauseEvents)
+            assertEquals(0, actual.track); assertEquals(0, actual.endedEvents)
+            assertTrue(actual.durationSeconds >= 600)
+            return row
+        }
+        lockedSample()
+        val lockedStart = lockedSamples.getJSONObject(0).getLong("observedAtMs")
+        while (lockedSamples.getJSONObject(lockedSamples.length() - 1).getLong("observedAtMs") - lockedStart < 360_000) {
+            val previous = lockedSamples.getJSONObject(lockedSamples.length() - 1)
+            val before = previous.getJSONObject("probe")
+            val nextAt = previous.getLong("observedAtMs") + 30_000
+            eventually("A fresh locked audio sample must arrive after each thirty-second interval", 35_000) {
+                SystemClock.elapsedRealtime() >= nextAt && probe().let {
+                    it.sequence > before.getLong("sequence") && it.receivedAtMs >= nextAt - 1000
+                }
+            }
+            val next = lockedSample()
+            val after = next.getJSONObject("probe")
+            val elapsed = next.getLong("observedAtMs") - previous.getLong("observedAtMs")
+            val advanced = after.getDouble("timeSeconds") - before.getDouble("timeSeconds")
+            assertTrue("Every long-playback interval must be measured without gaps", elapsed in 1L..35_000L)
+            assertTrue("The same audio clock must advance continuously without seeking or restarting",
+                advanced >= elapsed / 1000.0 * .9 && advanced <= elapsed / 1000.0 * 1.1 + 2)
+        }
+        longLocked.put("passed", true)
+        File(evidence, "home62-media-long-locked.json").writeText(longLocked.toString(2))
         val focusBefore = probe()
         val requestedFocus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
@@ -232,7 +311,9 @@ class HomeMediaPlaybackNativeTest {
         main { activity.controller.select(windowId) }
         eventually("Actual playlist cue must be visible") { device.hasObject(By.text("Queue next track")) }
         device.findObject(By.text("Queue next track")).click()
-        eventually("The fixture must seek to its real first track's end") { probe().let { it.track == 0 && it.timeSeconds >= 176 && !it.paused } }
+        eventually("The fixture must seek to its real first track's end") {
+            probe().let { it.track == 0 && it.timeSeconds >= it.durationSeconds - 4 && !it.paused }
+        }
         val handoffBefore = probe()
         device.pressHome(); device.sleep()
         eventually("Natural end must hand off to the next real track with the display off", 20_000) {
@@ -278,6 +359,7 @@ class HomeMediaPlaybackNativeTest {
             .put("actualGecko", true).put("actualHtmlAudioElement", true).put("localHttpFixture", true)
             .put("visibilityPolicy", "pause-on-hidden/v1").put("hiddenPauseBaseline", hiddenPauseBaseline)
             .put("physicalPhoneVerified", false).put("checkpoints", checkpoints).put("nativeTransport", transport)
+            .put("longLockedPlayback", longLocked)
             .put("audioFocus", focus)
             .put("playlistHandoff", handoff)
             .put("privateMetadataRedacted", redacted).put("privateClosedCleanup", true).put("closedSessionReleased", released).toString(2))
@@ -285,6 +367,8 @@ class HomeMediaPlaybackNativeTest {
 
     @After fun cleanup() {
         competingFocus?.let { runCatching { audioManager.abandonAudioFocusRequest(it) } }; competingFocus = null
+        if (batteryUnpluggedForTest) runCatching { device.executeShellCommand("dumpsys battery reset") }
+        batteryUnpluggedForTest = false
         runCatching { device.wakeUp(); device.pressMenu() }
         if (::activity.isInitialized) runCatching { main {
             if (activity.home.windows.any { it.id == originalWindow }) activity.controller.select(originalWindow)
@@ -296,9 +380,14 @@ class HomeMediaPlaybackNativeTest {
         if (::fixture.isInitialized) fixture.close()
     }
 
-    private data class Probe(val sequence: Long, val timeSeconds: Double, val paused: Boolean, val receivedAtMs: Long, val track: Int, val endedEvents: Int,
+    private fun batteryPowered(): Boolean = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        ?.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1) == 0
+
+    private data class Probe(val sequence: Long, val timeSeconds: Double, val durationSeconds: Double,
+                             val paused: Boolean, val receivedAtMs: Long, val track: Int, val endedEvents: Int,
                              val hidden: Boolean, val visibilityState: String, val hiddenPauseEvents: Int) {
         fun json() = JSONObject().put("sequence", sequence).put("timeSeconds", timeSeconds).put("paused", paused).put("receivedAtMs", receivedAtMs)
+            .put("durationSeconds", durationSeconds)
             .put("track", track).put("endedEvents", endedEvents)
             .put("hidden", hidden).put("visibilityState", visibilityState).put("hiddenPauseEvents", hiddenPauseEvents)
     }
@@ -310,7 +399,7 @@ class HomeMediaPlaybackNativeTest {
         val probes = ConcurrentHashMap<String, Probe>()
         private val history = ArrayDeque<Pair<String, Probe>>()
         @Volatile private var closed = false
-        private val audio = tone()
+        private val audio = WavTone()
         init { Thread({ while (!closed) try { val client = socket.accept(); workers.execute { runCatching { serve(client) } } } catch (_: Exception) { if (closed) break } }, "mouse-media-fixture").apply { isDaemon = true; start() } }
         private fun serve(client: Socket) = client.use { peer ->
             peer.soTimeout = 5000
@@ -321,23 +410,24 @@ class HomeMediaPlaybackNativeTest {
             while (true) { val header = reader.readLine() ?: break; if (header.isEmpty()) break; headers[header.substringBefore(':').lowercase()] = header.substringAfter(':').trim() }
             val uri = URI(path)
             val query = uri.rawQuery.orEmpty().split('&').mapNotNull { part -> part.takeIf { '=' in it }?.let { it.substringBefore('=') to URLDecoder.decode(it.substringAfter('='), "UTF-8") } }.toMap()
-            var bytes: ByteArray
+            var bytes = ByteArray(0)
             var type: String
             var start = 0; var end = 0
             var code = "200 OK"; var extra = ""
             when (uri.path) {
                 "/tone.wav" -> {
-                    bytes = audio; type = "audio/wav"; end = bytes.lastIndex
+                    type = "audio/wav"; end = audio.size - 1
                     headers["range"]?.let { range ->
                         val value = range.removePrefix("bytes=").substringBefore(',')
                         start = value.substringBefore('-').toIntOrNull()?.coerceIn(0, end) ?: 0
                         end = value.substringAfter('-').toIntOrNull()?.coerceIn(start, end) ?: end
-                        code = "206 Partial Content"; extra = "Content-Range: bytes $start-$end/${bytes.size}\r\n"
+                        code = "206 Partial Content"; extra = "Content-Range: bytes $start-$end/${audio.size}\r\n"
                     }
                 }
                 "/probe" -> {
                     val tag = query["tag"].orEmpty()
                     val probe = Probe(query["sequence"]?.toLongOrNull() ?: -1, query["time"]?.toDoubleOrNull() ?: -1.0,
+                        query["duration"]?.toDoubleOrNull() ?: -1.0,
                         query["paused"] != "false", SystemClock.elapsedRealtime(), query["track"]?.toIntOrNull() ?: -1, query["ended"]?.toIntOrNull() ?: -1,
                         query["hidden"] != "false", query["visibility"].orEmpty(), query["hiddenPauses"]?.toIntOrNull() ?: -1)
                     probes.compute(tag) { _, previous ->
@@ -351,27 +441,42 @@ class HomeMediaPlaybackNativeTest {
             }
             peer.getOutputStream().use { out ->
                 out.write("HTTP/1.1 $code\r\nContent-Type: $type\r\nContent-Length: ${end - start + 1}\r\nAccept-Ranges: bytes\r\nCache-Control: no-store\r\nConnection: close\r\n$extra\r\n".toByteArray())
-                out.write(bytes, start, end - start + 1)
+                if (uri.path == "/tone.wav") audio.writeTo(out, start, end) else out.write(bytes, start, end - start + 1)
             }
         }
         private fun page(tag: String) = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
             <title>Mouse media fixture</title><style>body{margin:80px 20px;font:20px sans-serif;background:#eee;color:#111}button{font-size:22px;padding:18px}audio{display:block;width:95%}</style>
             <h1>Browser audio fixture</h1><button id="play">${if (tag == "private") "Play private fixture" else "Play media fixture"}</button><button id="queue">Queue next track</button><audio id="audio" controls preload="auto" src="/tone.wav"></audio>
-            <script>const a=document.getElementById('audio');let sequence=0,track=0,endedEvents=0,queueNext=false,hiddenPauseEvents=0;function report(){fetch('/probe?'+new URLSearchParams({tag:'$tag',sequence:++sequence,time:a.currentTime,paused:a.paused,track,ended:endedEvents,hidden:document.hidden,visibility:document.visibilityState,hiddenPauses:hiddenPauseEvents})).catch(()=>{});}
+            <script>const a=document.getElementById('audio');let sequence=0,track=0,endedEvents=0,queueNext=false,hiddenPauseEvents=0;function report(){fetch('/probe?'+new URLSearchParams({tag:'$tag',sequence:++sequence,time:a.currentTime,duration:Number.isFinite(a.duration)?a.duration:-1,paused:a.paused,track,ended:endedEvents,hidden:document.hidden,visibility:document.visibilityState,hiddenPauses:hiddenPauseEvents})).catch(()=>{});}
             document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenPauseEvents++;a.pause();}report();});
             document.getElementById('play').onclick=()=>a.play();['timeupdate','playing','pause','ended'].forEach(e=>a.addEventListener(e,report));setInterval(report,1000);
             document.getElementById('queue').onclick=()=>{queueNext=true;a.currentTime=a.duration-3;report();};
             a.addEventListener('ended',()=>{endedEvents++;report();if(queueNext){queueNext=false;track++;a.src='/tone.wav?track='+track;a.play().catch(report);}});
             navigator.mediaSession.metadata=new MediaMetadata({title:'Private fixture title must not escape',artist:'Fixture artist',album:'Fixture album'});
             </script>""".trimIndent()
-        private fun tone(): ByteArray {
-            val rate = 16000; val samples = rate * 180; val data = samples * 2
-            val wav = ByteBuffer.allocate(44 + data).order(ByteOrder.LITTLE_ENDIAN)
-            wav.put("RIFF".toByteArray()).putInt(data + 36).put("WAVEfmt ".toByteArray()).putInt(16)
-                .putShort(1.toShort()).putShort(1.toShort()).putInt(rate).putInt(rate * 2).putShort(2.toShort()).putShort(16.toShort())
-                .put("data".toByteArray()).putInt(data)
-            repeat(samples) { wav.putShort((sin(2 * Math.PI * 440 * it / rate) * 3000).toInt().toShort()) }
-            return wav.array()
+        /** Serve a ten-minute real WAV, retaining only one second of PCM. */
+        private class WavTone {
+            private val rate = 16000
+            private val dataSize = rate * 600 * 2
+            val size = 44 + dataSize
+            private val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
+                put("RIFF".toByteArray()).putInt(dataSize + 36).put("WAVEfmt ".toByteArray()).putInt(16)
+                    .putShort(1.toShort()).putShort(1.toShort()).putInt(rate).putInt(rate * 2).putShort(2.toShort()).putShort(16.toShort())
+                    .put("data".toByteArray()).putInt(dataSize)
+            }.array()
+            private val pcm = ByteBuffer.allocate(rate * 2).order(ByteOrder.LITTLE_ENDIAN).apply {
+                repeat(rate) { putShort((sin(2 * Math.PI * 440 * it / rate) * 3000).toInt().toShort()) }
+            }.array()
+            fun writeTo(out: OutputStream, start: Int, end: Int) {
+                var cursor = start
+                while (cursor <= end) {
+                    val source = if (cursor < header.size) header else pcm
+                    val offset = if (cursor < header.size) cursor else (cursor - header.size) % pcm.size
+                    val count = minOf(source.size - offset, end - cursor + 1)
+                    out.write(source, offset, count)
+                    cursor += count
+                }
+            }
         }
         @Synchronized private fun remember(tag: String, probe: Probe) {
             history.addLast(tag to probe)

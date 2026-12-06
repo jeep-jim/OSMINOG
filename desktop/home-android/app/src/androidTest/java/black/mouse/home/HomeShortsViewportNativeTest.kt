@@ -245,7 +245,15 @@ class HomeShortsViewportNativeTest {
         val bytes = file.readBytes()
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-        return JSONObject().put("dom", requireNotNull(fixture.report(theme))).put("native", native)
+        val dom = requireNotNull(fixture.report(theme))
+        assertEquals("The authored feed must own the swipe without scrolling the outer document",
+            0.0, dom.getDouble("rootScrollY"), 1.0)
+        for (name in listOf("root", "body")) {
+            val ancestor = dom.getJSONObject(name)
+            assertEquals("The authored video must not sit inside a clipping $name", "visible", ancestor.getString("overflowX"))
+            assertEquals("The authored video must not sit inside a clipping $name", "visible", ancestor.getString("overflowY"))
+        }
+        return JSONObject().put("dom", dom).put("native", native)
             .put("screenshot", JSONObject().put("file", file.name).put("size", bytes.size).put("sha256", sha256(bytes))
                 .put("width", options.outWidth).put("height", options.outHeight))
     }
@@ -352,7 +360,7 @@ class HomeShortsViewportNativeTest {
         private fun html(theme: String, loads: Int): String = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
             <title>Local vertical video fixture</title><style>
             html,body{margin:0;width:100%;background:#808080}
-            #feed{height:100dvh;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+            #feed{height:100dvh;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none}
             article{height:100%;width:100%;scroll-snap-align:start;position:relative;overflow:hidden}
             video{display:block;width:100%;height:100%;object-fit:cover}
             button{position:absolute;top:25%;left:25%;width:50%;height:52px;font:18px sans-serif;border:2px solid black;background:white;color:black}
@@ -364,13 +372,15 @@ class HomeShortsViewportNativeTest {
             const loadId='${UUID.randomUUID()}';let index=0,started=false,sequence=0,pending=false,viewportMode='dvh';
             // Keep the document in normal flow: only the authored feed is a snap scroller.
             // A viewport-sized, overflow-hidden ancestor would clip the 100lvh video.
+            // Contain scroll handoff so the normal-flow root does not steal the feed's swipe.
             function box(element){const r=element.getBoundingClientRect(),s=getComputedStyle(element);
               return {rect:[r.left,r.top,r.right,r.bottom],overflowX:s.overflowX,overflowY:s.overflowY,
                 height:s.height,clientHeight:element.clientHeight,scrollHeight:element.scrollHeight};}
             function report(){if(pending)return;pending=true;const v=videos[index],r=v.getBoundingClientRect();
               const data={theme:'$theme',loadId,loads:$loads,sequence:++sequence,index,time:v.currentTime,paused:v.paused,mode:viewportMode,
                 readyState:v.readyState,video:[r.left,r.top,r.right,r.bottom],viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,
-                root:box(document.documentElement),body:box(document.body),clicks,scrollTop:feed.scrollTop,clientHeight:feed.clientHeight};
+                root:box(document.documentElement),body:box(document.body),rootScrollY:scrollY,
+                clicks,scrollTop:feed.scrollTop,clientHeight:feed.clientHeight};
               fetch('/report?data='+encodeURIComponent(JSON.stringify(data)),{cache:'no-store'}).catch(()=>{}).finally(()=>{pending=false});}
             document.getElementById('start').onclick=()=>{started=true;videos[0].play().then(report);document.getElementById('start').remove();};
             document.getElementById('expand').onclick=()=>{viewportMode='lvh';feed.style.height='100lvh';document.getElementById('expand').remove();requestAnimationFrame(report);};
