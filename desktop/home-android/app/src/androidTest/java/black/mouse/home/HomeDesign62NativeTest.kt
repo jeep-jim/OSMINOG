@@ -1,13 +1,17 @@
 package black.mouse.home
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
 import android.util.Xml
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inspector.WindowInspector
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -35,6 +39,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.window.DialogWindowProvider
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeRoom
 import black.mouse.home.model.HomeWindow
@@ -73,6 +78,8 @@ class HomeDesign62NativeTest {
     private lateinit var activity: MainActivity
     private var fixtureProfile = ""
     private var fixtureUrl = ""
+    private var lastCaptureGuard = JSONObject()
+    private var lastCaptureUsesOverflowDialog = false
     private val headerFigmaExportSha256 = "a7af805b8359851624eed941281a9d68e4b1ec8dfbc45aea552d1768d7c0a5ad"
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private fun <T> onMain(action: () -> T): T {
@@ -107,24 +114,68 @@ class HomeDesign62NativeTest {
     private fun windows() = onMain { activity.home.windows.filterNot { it.privateMode }
         .map { "${it.id}\u0000${it.roomId}\u0000${it.url}" }.sorted() }
     private fun rooms() = onMain { activity.home.rooms.map { it.id } }
-    private fun ownsFixture() = onMain {
-        val live = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-            .filterIsInstance<MainActivity>().singleOrNull()
-        live === activity && !activity.isDestroyed && !activity.isFinishing &&
-            activity.home.profileKey == fixtureProfile && fixtureProfile.isNotEmpty() &&
-            !activity.home.privateMode && activity.home.visibleWindows.all { it.url == HomeUrls.START || it.url.startsWith(fixtureUrl) } &&
-            activity.accountReady && !activity.startupLocked && activity.controller.ready && activity.hasWindowFocus() &&
-            activity.window.decorView.isAttachedToWindow && activity.window.decorView.isShown &&
-            activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+    private fun descendants(view: View): Sequence<View> = sequence {
+        yield(view)
+        if (view is ViewGroup) for (index in 0 until view.childCount) yieldAll(descendants(view.getChildAt(index)))
     }
-    private fun capture(name: String) {
-        check(ownsFixture())
+    private fun ownsFixture(overflowDialog: Boolean = false): Boolean {
+        val overflowBounds = if (overflowDialog) runCatching {
+            device.findObjects(By.res("home_overflow_list").pkg(context.packageName)).singleOrNull()
+                ?.takeIf { it.isEnabled }?.visibleBounds?.takeUnless { it.isEmpty }
+        }.getOrNull() else null
+        val state = onMain {
+            val live = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<MainActivity>().singleOrNull()
+            val decor = activity.window.decorView
+            val checks = linkedMapOf(
+                "activeActivityMatches" to (live === activity),
+                "activityAlive" to (!activity.isDestroyed && !activity.isFinishing),
+                "fixtureProfileMatches" to (activity.home.profileKey == fixtureProfile && fixtureProfile.isNotEmpty()),
+                "normalMode" to !activity.home.privateMode,
+                "ownedVisibleUrls" to activity.home.visibleWindows.all { it.url == HomeUrls.START || it.url.startsWith(fixtureUrl) },
+                "accountReady" to activity.accountReady,
+                "unlocked" to !activity.startupLocked,
+                "controllerReady" to activity.controller.ready,
+                "activityAttached" to decor.isAttachedToWindow,
+                "activityShown" to decor.isShown,
+                "activityNonSecure" to (activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0))
+            if (overflowDialog) {
+                // The overflow ModalBottomSheet owns a focused dialog window;
+                // the underlying Activity cannot retain focus at the same time.
+                val focused = if (Build.VERSION.SDK_INT >= 29) WindowInspector.getGlobalWindowViews()
+                    .filter { it.isAttachedToWindow && it.isShown && it.hasWindowFocus() } else emptyList()
+                val root = focused.singleOrNull()?.takeUnless { it === decor }
+                val dialog = root?.let { descendants(it).filterIsInstance<DialogWindowProvider>()
+                    .map { provider -> provider.window }.distinct().singleOrNull() }
+                val location = IntArray(2)
+                root?.getLocationOnScreen(location)
+                val rootBounds = root?.let { Rect(location[0], location[1], location[0] + it.width, location[1] + it.height) }
+                val rootFlags = (root?.layoutParams as? WindowManager.LayoutParams)?.flags
+                checks["focusedDialogWindow"] = dialog != null && dialog.decorView === root
+                checks["dialogActivityMatches"] = dialog?.let { window ->
+                    generateSequence(window.context) { (it as? ContextWrapper)?.baseContext?.takeUnless { base -> base === it } }
+                        .any { it === activity }
+                } == true
+                checks["dialogNonSecure"] = dialog != null &&
+                    dialog.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 &&
+                    rootFlags != null && rootFlags and WindowManager.LayoutParams.FLAG_SECURE == 0
+                checks["ownedOverflowListInDialog"] = overflowBounds != null && rootBounds?.contains(overflowBounds) == true
+            } else checks["focusedActivity"] = activity.hasWindowFocus()
+            JSONObject(checks).put("overflowDialog", overflowDialog).put("activityFocused", activity.hasWindowFocus())
+                .put("allowed", checks.values.all { it })
+        }
+        lastCaptureGuard = state
+        return state.getBoolean("allowed")
+    }
+    private fun capture(name: String, overflowDialog: Boolean = false) {
+        lastCaptureUsesOverflowDialog = overflowDialog
+        check(ownsFixture(overflowDialog)) { "The capture must belong to the active nonsecure fixture window" }
         device.waitForIdle(1000)
-        check(ownsFixture())
+        check(ownsFixture(overflowDialog))
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
-        check(ownsFixture())
+        check(ownsFixture(overflowDialog))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
-        check(ownsFixture())
+        check(ownsFixture(overflowDialog))
     }
     private data class OwnerFrameState(val width: Int, val height: Int, val uiMode: Int, val densityDpi: Int,
         val title: Rect, val grid: Rect, val status: Rect, val navigation: Rect, val ink: Int,
@@ -547,7 +598,7 @@ class HomeDesign62NativeTest {
             rows.zipWithNext().forEach { (first, next) -> assertTrue(first.bottom <= next.top) }
             assertTrue(rows.all { it.width() > it.height() * 2 })
             pages.take(12).forEach { assertFalse(device.hasObject(By.res("home_overflow_window_$it"))) }
-            capture("home62-owner-overflow-light")
+            capture("home62-owner-overflow-light", overflowDialog = true)
             click("home_overflow_window_${pages[12]}")
             eventually("The compact overflow row selects that exact stored page") {
                 onMain { activity.home.activeWindowId == pages[12] && !activity.controller.overviewVisible }
@@ -568,8 +619,10 @@ class HomeDesign62NativeTest {
             File(evidence, "home62-owner-design.json").writeText(proof.toString(2))
         } catch (error: Throwable) {
             proof.put("errorClass", error.javaClass.name).put("errorMessage", error.message ?: JSONObject.NULL)
+                .put("captureGuard", lastCaptureGuard)
             File(evidence, "home62-owner-design-failed.json").writeText(proof.toString(2))
-            if (runCatching { ownsFixture() }.getOrDefault(false)) runCatching { capture("home62-owner-failed") }
+            if (runCatching { ownsFixture(lastCaptureUsesOverflowDialog) }.getOrDefault(false))
+                runCatching { capture("home62-owner-failed", lastCaptureUsesOverflowDialog) }
             throw error
         } finally {
             fixture.close()

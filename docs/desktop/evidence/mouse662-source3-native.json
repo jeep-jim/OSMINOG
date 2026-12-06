@@ -1,0 +1,2268 @@
+{
+  "schema": "mouse662-source3-review/v1",
+  "source3Failure": {
+    "schema": "mouse62-source-failure-evidence/v1",
+    "source": "36739853620deea5582e96e62dabb317da213e21",
+    "tree": "b0f56342fd71e24753d9725083dd32cddace895b",
+    "run": 47600830717,
+    "attempt": 1,
+    "workflow": {
+      "file": "source-workflow.yml",
+      "size": 9038,
+      "sha256": "a7cffb7085e49dd56bc567110bb054300ceb6ccdeb2e3b046a8416b5b2ae17ed"
+    },
+    "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47600830717",
+    "conclusion": "failure",
+    "sourceAccepted": false,
+    "signingOrPublicationAuthorizedByThisEvidence": false,
+    "rawApis": {
+      "terminal-run.json": {
+        "file": "terminal-run.json",
+        "size": 12037,
+        "sha256": "18905df287e2d6418b67fe29269116af3ddb0d2c81c9f6c875f5960e082fbe23"
+      },
+      "terminal-jobs.json": {
+        "file": "terminal-jobs.json",
+        "size": 11011,
+        "sha256": "c2ed43918752bd91d0a41ccea54694330654c95d714dfcc37013107ad5ef576c"
+      },
+      "terminal-artifacts.json": {
+        "file": "terminal-artifacts.json",
+        "size": 3566,
+        "sha256": "3b0c96f1f6e8552ff7846864f864d94378bc20326323ac2157f5854883811595"
+      }
+    },
+    "jobs": [
+      {
+        "id": 145928425675,
+        "name": "Android Mouse source, filters, vault and APK",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-06T02:57:55Z",
+        "completed_at": "2026-12-06T03:02:24Z",
+        "elapsedSeconds": 269
+      },
+      {
+        "id": 145929580152,
+        "name": "Actual Android TV controller and retained Home",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-12-06T03:02:26Z",
+        "completed_at": "2026-12-06T03:22:22Z",
+        "elapsedSeconds": 1196
+      }
+    ],
+    "artifacts": {
+      "unsigned": {
+        "job": 145928425675,
+        "id": 15967455787,
+        "size": 271521452,
+        "sha256": "332813ecd47961a0e4b9822d36b0d99dc174ed8f2cf9119b297d7d0a6560a2f1",
+        "memberCount": 5,
+        "memberMap": {
+          "file": "unsigned-artifact.json",
+          "size": 855,
+          "sha256": "6389f121acacecb9550dfae5de088c22e24766235bc9176e2a15b721274a2d3f"
+        },
+        "transportReview": {
+          "file": "unsigned-transport-review.json",
+          "size": 523,
+          "sha256": "246f2936c6a0fb6cd98dcb97186d8971eeb348a40e9325cd23cc7cc22faef757"
+        }
+      },
+      "native": {
+        "job": 145929580152,
+        "id": 15968055604,
+        "size": 9592925,
+        "sha256": "c339890a3676587e49c008dd299b3b7e35b60598551c5d2875015b83fda64526",
+        "memberCount": 144,
+        "memberMap": {
+          "file": "native-artifact.json",
+          "size": 23708,
+          "sha256": "77546e7757596158bd89e8c947a6b82a483f9e7615ca64598c51d0ed8da3e3d4"
+        },
+        "transportReview": {
+          "file": "native-transport-review.json",
+          "size": 520,
+          "sha256": "24c08fe0d0780589a821706c3cebb4962173b067640224021d3ca6909883941d"
+        }
+      },
+      "flashLayout": {
+        "job": 145928425675,
+        "id": 15967216968,
+        "size": 1653,
+        "sha256": "ca342ece97209bf0b8c2b3765aa29eee01b07656bfbf29628b85ac3629898093",
+        "memberCount": 2,
+        "memberMap": {
+          "file": "flash-layout-artifact.json",
+          "size": 449,
+          "sha256": "764d2d10121345a3e8940e6aac2d8d2f72ed720ca2d9c2e60326d7693252547c"
+        },
+        "transportReview": {
+          "file": "flash-layout-transport-review.json",
+          "size": 517,
+          "sha256": "ba4350356774b38a4735628e1854ad069175ca34f3c25558b943473c9f084471"
+        }
+      }
+    },
+    "debugApkSha256": "7aefd3d0d2e0323f1159cf1b62ea3c988c29d3965becd1c5f08966b1eea194d6",
+    "unsignedApk": {
+      "file": "Mouse-Home-6.0.62-Android-unsigned.apk",
+      "size": 272877986,
+      "sha256": "ab6b0768b37d3bf035e3664bece2ec0782bd7b2cc70dbdcc0f6af961691075fd"
+    },
+    "failedStages": [
+      "glass",
+      "layout",
+      "chrome"
+    ],
+    "failures": [
+      {
+        "stage": "glass",
+        "loggedAt": "2026-12-06T03:10:09.4288301Z",
+        "exception": "java.lang.AssertionError: Switching to registration must clear the owned password value and actual layout, with masking and security retained",
+        "applicationTestFrames": [
+          "at black.mouse.home.HomeGlassNativeTest.verifyPasswordModeClear(HomeGlassNativeTest.kt:727)",
+          "at black.mouse.home.HomeGlassNativeTest.pageGlassBothThemesAndPreservedControls(HomeGlassNativeTest.kt:417)"
+        ],
+        "rawInstrumentation": {
+          "file": "native/glass-instrumentation.txt",
+          "size": 2161,
+          "sha256": "229efc17e39c3ea71ba4d36f78eb9d509b746e0dbaa51b20ed863b30372db25e"
+        },
+        "failureText": {
+          "file": "native/glass-failure.txt",
+          "size": 2178,
+          "sha256": "76b5ad3aa7161d5a3cf8f0614ff74905483efc30d3e7d650db975d8cc787cf26"
+        }
+      },
+      {
+        "stage": "layout",
+        "loggedAt": "2026-12-06T03:15:46.3009869Z",
+        "exception": "java.lang.IllegalStateException: Check failed.",
+        "applicationTestFrames": [
+          "at black.mouse.home.HomeDesign62NativeTest.capture(HomeDesign62NativeTest.kt:121)",
+          "at black.mouse.home.HomeDesign62NativeTest.testHomeAlignmentMaterialAndRoomSwipes(HomeDesign62NativeTest.kt:550)"
+        ],
+        "rawInstrumentation": {
+          "file": "native/layout-instrumentation.txt",
+          "size": 3654,
+          "sha256": "d80f6aaf711ec93246bb38225dc2b3c3b84e71206b710b145ae4741dc0dbef5f"
+        },
+        "failureText": {
+          "file": "native/layout-failure.txt",
+          "size": 3671,
+          "sha256": "3584e0c5b1509acac19f9372abf44d93c68de4092e73ffe65f4f76230a58589e"
+        }
+      },
+      {
+        "stage": "chrome",
+        "loggedAt": "2026-12-06T03:15:53.9303302Z",
+        "exception": "java.lang.AssertionError: light/plain must really be held",
+        "applicationTestFrames": [
+          "at black.mouse.home.HomeChromeNativeTest.test01_heldPressBareArtworkAndKeyboardFocus$lambda$4(HomeChromeNativeTest.kt:140)",
+          "at black.mouse.home.HomeChromeNativeTest$$ExternalSyntheticLambda13.invoke(D8$$SyntheticClass:0)"
+        ],
+        "rawInstrumentation": {
+          "file": "native/chrome-instrumentation.txt",
+          "size": 23852,
+          "sha256": "54499bcb6a66a65c32bd1c6e9c9fc27686ede40971c453687940620e36bbabb0"
+        },
+        "failureText": {
+          "file": "native/chrome-failure.txt",
+          "size": 5017,
+          "sha256": "46096bd7c23f769dc24d9e551c4ec20562f9e7fa4e642e3e03fc85be74022c22"
+        }
+      }
+    ],
+    "observedFailureOnly": true,
+    "retainedGroupsStoppedAfterAllFourNewUiGroups": true,
+    "stopMessage": "Native UI gate failed before remaining required groups",
+    "diagnostics": {
+      "complete": true,
+      "failures": [],
+      "receipt": {
+        "file": "native/receipt.json",
+        "size": 2789,
+        "sha256": "f3476f1134532a623e5df8bd0b602152be20db19fdcfceb926b896b2fa04dc3d"
+      },
+      "collection": {
+        "file": "native/diagnostic-collection.json",
+        "size": 861,
+        "sha256": "a685aea4d4e99511bde17cb6d9e59d4f2e7bbdd50444502b4f0644dc2b02f04c"
+      }
+    },
+    "nativeJobLog": {
+      "file": "native-job.log",
+      "size": 49061,
+      "sha256": "c8364e909e6ade67cbcb77857a45a9134f72a1ea7bb787f2e3bae516daf8a336"
+    },
+    "failureProofs": [
+      {
+        "file": "native/screens/home54-evidence/home62-glass-failed.json",
+        "size": 134491,
+        "sha256": "7b6603404f4aa623803ae0ac91f1daf158da0ac964578b4edfbd196dad96df0e"
+      },
+      {
+        "file": "native/screens/home54-evidence/home62-owner-design-failed.json",
+        "size": 111920,
+        "sha256": "33882948cf4c59fc27994484adf51286bde8ab7ce4a73f3b6dc4b2b9bf5a8baf"
+      }
+    ],
+    "partialPasses": {
+      "buildReview": {
+        "file": "build-review.json",
+        "size": 1685,
+        "sha256": "3131bebbb7b62a8ad369109a649f74cc5401e1fb59a1b331cde335a7cc57792d"
+      },
+      "welcomeTests": 3,
+      "avatarTests": 2,
+      "retainedLayoutMethodsPassed": [
+        "test01ReferenceGridAndBothThemes",
+        "test02WindowsRoomsFormsAndPrivateBoundary",
+        "test03NarrowLargeTextAndKeyboard"
+      ],
+      "boundary": {
+        "review": {
+          "file": "partial-boundary-review.json",
+          "size": 12855,
+          "sha256": "b0037e5b86799793a47f0b9f9ff3b00ee4afc35f5ae51022185747fb5058cc4c"
+        },
+        "passed": true,
+        "caseCount": 12,
+        "imeCaseCount": 2,
+        "physicalPhoneVerified": false
+      }
+    },
+    "releaseReaderAnchor": {
+      "file": "release-reader-anchor.json",
+      "size": 3604,
+      "sha256": "168d84b40eea59fcfee65216384a660cdf40c2fb2db0b3a764eba6f85e83c6d1"
+    }
+  },
+  "partialBoundaryReview": {
+    "schema": "mouse62-partial-boundary-review/v1",
+    "source": "36739853620deea5582e96e62dabb317da213e21",
+    "tree": "b0f56342fd71e24753d9725083dd32cddace895b",
+    "run": 47600830717,
+    "attempt": 1,
+    "artifact": {
+      "job": 145929580152,
+      "id": 15968055604,
+      "size": 9592925,
+      "sha256": "c339890a3676587e49c008dd299b3b7e35b60598551c5d2875015b83fda64526"
+    },
+    "readerAnchor": {
+      "path": "release-reader-anchor.json",
+      "size": 3604,
+      "sha256": "168d84b40eea59fcfee65216384a660cdf40c2fb2db0b3a764eba6f85e83c6d1"
+    },
+    "frozenPublisherCommit": "1da946011d87af8a3d76e8ffacdf70e10205b9fd",
+    "frozenPublisherTree": "8a8b0c9c3cdda38dd4083afd83251b664c35f49b",
+    "readerFiles": {
+      "tools/mouse662-android-publish.py": {
+        "size": 94023,
+        "sha256": "1cfbd8e53a071fc9becef09f92b1b61c94481fa20a056943923c83dbdb61899f"
+      },
+      "tools/mouse662-android-source-evidence.py": {
+        "size": 18286,
+        "sha256": "005864414c658e59c97a0cbec4b75c5e09729c4136245bff4da44898b2c07eb8"
+      },
+      "tools/mouse662-android-glass.py": {
+        "size": 48257,
+        "sha256": "87760bcac639adbe5ad37d51453d79631a5556c461547d5db4219a3618d3cf86"
+      },
+      "tools/home62-boundary-evidence.py": {
+        "size": 15641,
+        "sha256": "d8265092ab21f946b200c05ef25e4ce7c01813677f529c0bbf58accbf9f8c987"
+      }
+    },
+    "receipt": {
+      "path": "native/receipt.json",
+      "size": 2789,
+      "sha256": "f3476f1134532a623e5df8bd0b602152be20db19fdcfceb926b896b2fa04dc3d"
+    },
+    "proof": {
+      "path": "native/home62-boundaries.json",
+      "size": 61769,
+      "sha256": "291f20a43e8a85a22e457a97a8e7831da3544c05aa50f6576538b303abe5d2b4"
+    },
+    "rawInstrumentation": {
+      "path": "native/boundaries-instrumentation.txt",
+      "size": 777,
+      "sha256": "9c4f36807834b17f39f3720725239171c2b068f763c7cbf047e2cc174bfa9b3b"
+    },
+    "archiveMemberVerification": true,
+    "hostAndNativeProofBytesEqual": true,
+    "all12ScreenshotReceiptAndPixelDecodeBindingsVerified": true,
+    "review": {
+      "schema": "mouse-home62-boundaries-review/v1",
+      "passed": true,
+      "caseCount": 12,
+      "imeCaseCount": 2,
+      "physicalPhoneVerified": false,
+      "screenshots": [
+        {
+          "name": "home62-boundary-portrait-light-short.png",
+          "width": 1080,
+          "height": 2400
+        },
+        {
+          "name": "home62-boundary-portrait-light-long.png",
+          "width": 1080,
+          "height": 2400
+        },
+        {
+          "name": "home62-boundary-portrait-light-fixed.png",
+          "width": 1080,
+          "height": 2400
+        },
+        {
+          "name": "home62-boundary-portrait-dark-short.png",
+          "width": 1080,
+          "height": 2400
+        },
+        {
+          "name": "home62-boundary-portrait-dark-long.png",
+          "width": 1080,
+          "height": 2400
+        },
+        {
+          "name": "home62-boundary-portrait-dark-fixed.png",
+          "width": 1080,
+          "height": 2400
+        },
+        {
+          "name": "home62-boundary-landscape-light-short.png",
+          "width": 2400,
+          "height": 1080
+        },
+        {
+          "name": "home62-boundary-landscape-light-long.png",
+          "width": 2400,
+          "height": 1080
+        },
+        {
+          "name": "home62-boundary-landscape-light-fixed.png",
+          "width": 2400,
+          "height": 1080
+        },
+        {
+          "name": "home62-boundary-landscape-dark-short.png",
+          "width": 2400,
+          "height": 1080
+        },
+        {
+          "name": "home62-boundary-landscape-dark-long.png",
+          "width": 2400,
+          "height": 1080
+        },
+        {
+          "name": "home62-boundary-landscape-dark-fixed.png",
+          "width": 2400,
+          "height": 1080
+        }
+      ]
+    },
+    "observations": [
+      {
+        "id": "portrait-light-short",
+        "surfaceBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "documentBounds": [
+          0,
+          128,
+          1080,
+          2022
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 378,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 49.0667,
+        "cssRootPaddingBottom": 144.9,
+        "domVisualHeightPx": 2021.9999363111413,
+        "surfaceMinusBottomProtectionPx": 2022,
+        "swipes": 0,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 1,
+          "fixed": 0
+        },
+        "documentEndErrorCss": null,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "portrait-light-long",
+        "surfaceBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "documentBounds": [
+          0,
+          128,
+          1080,
+          2022
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 378,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 49.0667,
+        "cssRootPaddingBottom": 144.9,
+        "domVisualHeightPx": 2021.9999363111413,
+        "surfaceMinusBottomProtectionPx": 2022,
+        "swipes": 3,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 2,
+          "fixed": 0
+        },
+        "documentEndErrorCss": 0.0333251953125,
+        "sameSessionAfterIme": true
+      },
+      {
+        "id": "portrait-light-fixed",
+        "surfaceBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "documentBounds": [
+          0,
+          128,
+          1080,
+          2022
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 378,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 49.0667,
+        "cssRootPaddingBottom": 144.9,
+        "domVisualHeightPx": 2021.9999363111413,
+        "surfaceMinusBottomProtectionPx": 2022,
+        "swipes": 0,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 0,
+          "fixed": 1
+        },
+        "documentEndErrorCss": null,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "portrait-dark-short",
+        "surfaceBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "documentBounds": [
+          0,
+          128,
+          1080,
+          2022
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 378,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 49.0667,
+        "cssRootPaddingBottom": 144.9,
+        "domVisualHeightPx": 2021.9999363111413,
+        "surfaceMinusBottomProtectionPx": 2022,
+        "swipes": 0,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 1,
+          "fixed": 0
+        },
+        "documentEndErrorCss": null,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "portrait-dark-long",
+        "surfaceBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "documentBounds": [
+          0,
+          128,
+          1080,
+          2022
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 378,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 49.0667,
+        "cssRootPaddingBottom": 144.9,
+        "domVisualHeightPx": 2021.9999363111413,
+        "surfaceMinusBottomProtectionPx": 2022,
+        "swipes": 2,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 2,
+          "fixed": 0
+        },
+        "documentEndErrorCss": 0.0333251953125,
+        "sameSessionAfterIme": true
+      },
+      {
+        "id": "portrait-dark-fixed",
+        "surfaceBounds": [
+          0,
+          0,
+          1080,
+          2400
+        ],
+        "documentBounds": [
+          0,
+          128,
+          1080,
+          2022
+        ],
+        "addressBounds": [
+          0,
+          2106,
+          1080,
+          2274
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 378,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 49.0667,
+        "cssRootPaddingBottom": 144.9,
+        "domVisualHeightPx": 2021.9999363111413,
+        "surfaceMinusBottomProtectionPx": 2022,
+        "swipes": 0,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 0,
+          "fixed": 1
+        },
+        "documentEndErrorCss": null,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "landscape-light-short",
+        "surfaceBounds": [
+          128,
+          0,
+          2274,
+          1080
+        ],
+        "documentBounds": [
+          128,
+          63,
+          2274,
+          828
+        ],
+        "addressBounds": [
+          128,
+          912,
+          2274,
+          1080
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 252,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 24.15,
+        "cssRootPaddingBottom": 96.6,
+        "domVisualHeightPx": 827.9999840777854,
+        "surfaceMinusBottomProtectionPx": 828,
+        "swipes": 0,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 1,
+          "fixed": 0
+        },
+        "documentEndErrorCss": null,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "landscape-light-long",
+        "surfaceBounds": [
+          128,
+          0,
+          2274,
+          1080
+        ],
+        "documentBounds": [
+          128,
+          63,
+          2274,
+          828
+        ],
+        "addressBounds": [
+          128,
+          912,
+          2274,
+          1080
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 252,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 24.15,
+        "cssRootPaddingBottom": 96.6,
+        "domVisualHeightPx": 827.9999840777854,
+        "surfaceMinusBottomProtectionPx": 828,
+        "swipes": 3,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 1,
+          "fixed": 0
+        },
+        "documentEndErrorCss": 0.149993896484375,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "landscape-light-fixed",
+        "surfaceBounds": [
+          128,
+          0,
+          2274,
+          1080
+        ],
+        "documentBounds": [
+          128,
+          63,
+          2274,
+          828
+        ],
+        "addressBounds": [
+          128,
+          912,
+          2274,
+          1080
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 252,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 24.15,
+        "cssRootPaddingBottom": 96.6,
+        "domVisualHeightPx": 827.9999840777854,
+        "surfaceMinusBottomProtectionPx": 828,
+        "swipes": 0,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 0,
+          "fixed": 1
+        },
+        "documentEndErrorCss": null,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "landscape-dark-short",
+        "surfaceBounds": [
+          128,
+          0,
+          2274,
+          1080
+        ],
+        "documentBounds": [
+          128,
+          63,
+          2274,
+          828
+        ],
+        "addressBounds": [
+          128,
+          912,
+          2274,
+          1080
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 252,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 24.15,
+        "cssRootPaddingBottom": 96.6,
+        "domVisualHeightPx": 827.9999840777854,
+        "surfaceMinusBottomProtectionPx": 828,
+        "swipes": 0,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 1,
+          "fixed": 0
+        },
+        "documentEndErrorCss": null,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "landscape-dark-long",
+        "surfaceBounds": [
+          128,
+          0,
+          2274,
+          1080
+        ],
+        "documentBounds": [
+          128,
+          63,
+          2274,
+          828
+        ],
+        "addressBounds": [
+          128,
+          912,
+          2274,
+          1080
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 252,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 24.15,
+        "cssRootPaddingBottom": 96.6,
+        "domVisualHeightPx": 827.9999840777854,
+        "surfaceMinusBottomProtectionPx": 828,
+        "swipes": 3,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 1,
+          "fixed": 0
+        },
+        "documentEndErrorCss": 0.149993896484375,
+        "sameSessionAfterIme": null
+      },
+      {
+        "id": "landscape-dark-fixed",
+        "surfaceBounds": [
+          128,
+          0,
+          2274,
+          1080
+        ],
+        "documentBounds": [
+          128,
+          63,
+          2274,
+          828
+        ],
+        "addressBounds": [
+          128,
+          912,
+          2274,
+          1080
+        ],
+        "footerGapPx": 84,
+        "nativeBottomProtection": 252,
+        "actualCssScale": 2.608695652173913,
+        "cssRootPaddingTop": 24.15,
+        "cssRootPaddingBottom": 96.6,
+        "domVisualHeightPx": 827.9999840777854,
+        "surfaceMinusBottomProtectionPx": 828,
+        "swipes": 0,
+        "finalDomClicks": {
+          "first": 1,
+          "last": 0,
+          "fixed": 1
+        },
+        "documentEndErrorCss": null,
+        "sameSessionAfterIme": null
+      }
+    ],
+    "wholeNativePassed": false,
+    "wholeSourceAccepted": false,
+    "physicalPhoneVerified": false
+  },
+  "wholeSourceAccepted": false,
+  "rootVisualReview": {
+    "files": [
+      "home62-owner-grid-dark.png",
+      "home62-page-light.png"
+    ],
+    "observations": [
+      "Twelve dark Home tiles, aligned outer edges and visible gap below the room capsule",
+      "Default pixel mouse and Google logo have no square or circular wrapper",
+      "Page texture continues behind all three address capsules; only physical-edge opacity fades"
+    ],
+    "limit": "These are partial visual observations; glass, layout and chrome groups failed."
+  },
+  "partialGlassReview": {
+    "schema": "mouse62-partial-glass-review/v1",
+    "scope": "Only existing page compositor, HTTPS favicon and four controlled contrast sections in failed Source3 evidence; no complete glass/source acceptance",
+    "source": "36739853620deea5582e96e62dabb317da213e21",
+    "tree": "b0f56342fd71e24753d9725083dd32cddace895b",
+    "run": 47600830717,
+    "attempt": 1,
+    "artifact": {
+      "job": 145929580152,
+      "id": 15968055604,
+      "size": 9592925,
+      "sha256": "c339890a3676587e49c008dd299b3b7e35b60598551c5d2875015b83fda64526"
+    },
+    "readerAnchor": {
+      "file": "release-reader-anchor.json",
+      "size": 3604,
+      "sha256": "168d84b40eea59fcfee65216384a660cdf40c2fb2db0b3a764eba6f85e83c6d1"
+    },
+    "frozenPublisherCommit": "1da946011d87af8a3d76e8ffacdf70e10205b9fd",
+    "reader": {
+      "file": "/workspace/scratch/87c5f2f2ab2d/mouse-releases62/tools/mouse662-android-glass.py",
+      "size": 48257,
+      "sha256": "87760bcac639adbe5ad37d51453d79631a5556c461547d5db4219a3618d3cf86"
+    },
+    "failedProof": {
+      "file": "native/screens/home54-evidence/home62-glass-failed.json",
+      "size": 134491,
+      "sha256": "7b6603404f4aa623803ae0ac91f1daf158da0ac964578b4edfbd196dad96df0e"
+    },
+    "sections": [
+      {
+        "section": "page-light",
+        "functions": [
+          "validate_system_bar_observation",
+          "verify_compositor_image"
+        ],
+        "passed": true,
+        "detail": {
+          "image": {
+            "file": "native/screens/home54-evidence/home62-page-light.png",
+            "size": 102903,
+            "sha256": "8f508240f6cc8fbcf5fcad2875dc7ed21d28b1a04dc8ea6d44006a9337de6e3f"
+          },
+          "sourceRoughness": 43.380098636495504,
+          "blurredRoughness": 1.1072961995938497,
+          "framesBeforeTheme": 7,
+          "frames": 15,
+          "measured": {
+            "pageBands": [
+              {
+                "y": 1680,
+                "samples": 10,
+                "matched": 10,
+                "ratio": 1.0
+              },
+              {
+                "y": 1968,
+                "samples": 10,
+                "matched": 10,
+                "ratio": 1.0
+              },
+              {
+                "y": 2014,
+                "samples": 10,
+                "matched": 10,
+                "ratio": 1.0
+              }
+            ],
+            "edgePixels": {
+              "rows": [
+                {
+                  "side": "top",
+                  "y": 44,
+                  "alpha": 1,
+                  "matched": 13
+                },
+                {
+                  "side": "top",
+                  "y": 112,
+                  "alpha": 0.7444196428571428,
+                  "matched": 13
+                },
+                {
+                  "side": "top",
+                  "y": 134,
+                  "alpha": 0.4988839285714284,
+                  "matched": 13
+                },
+                {
+                  "side": "top",
+                  "y": 156,
+                  "alpha": 0.2533482142857142,
+                  "matched": 13
+                },
+                {
+                  "side": "top",
+                  "y": 197,
+                  "alpha": 0,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2355,
+                  "alpha": 1,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2289,
+                  "alpha": 0.7471655328798184,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2267,
+                  "alpha": 0.4977324263038547,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2245,
+                  "alpha": 0.24829931972789088,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2205,
+                  "alpha": 0,
+                  "matched": 13
+                }
+              ],
+              "edgeCaptureFrames": 0
+            },
+            "underbar2D": {
+              "rows": [
+                {
+                  "y": 2142,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -447192
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14144007
+                    }
+                  ]
+                },
+                {
+                  "y": 2148,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -186072
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14145027
+                    }
+                  ]
+                },
+                {
+                  "y": 2154,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -54999
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14079489
+                    }
+                  ]
+                },
+                {
+                  "y": 2161,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -54999
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14079489
+                    }
+                  ]
+                },
+                {
+                  "y": 2218,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -4560603
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14325318
+                    }
+                  ]
+                },
+                {
+                  "y": 2225,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -4560603
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14325318
+                    }
+                  ]
+                },
+                {
+                  "y": 2231,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -4560859
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14325574
+                    }
+                  ]
+                },
+                {
+                  "y": 2237,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -4365019
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14326339
+                    }
+                  ]
+                }
+              ],
+              "greenSpread": 64.0
+            },
+            "glassSamples": [
+              {
+                "x": 378,
+                "argb": -447192
+              },
+              {
+                "x": 702,
+                "argb": -14144007
+              }
+            ],
+            "referenceAdjacentRgbMean": 8.146699266503667,
+            "glassAdjacentRgbMean": 0.36185819070904646,
+            "sampleLinePixels": 410
+          }
+        }
+      },
+      {
+        "section": "page-dark",
+        "functions": [
+          "validate_system_bar_observation",
+          "verify_compositor_image"
+        ],
+        "passed": true,
+        "detail": {
+          "image": {
+            "file": "native/screens/home54-evidence/home62-page-dark.png",
+            "size": 105400,
+            "sha256": "43b277c38de7f1a18bd0c642a9c556a88ab3adf1c1c3fce04ff485fa90a0a532"
+          },
+          "sourceRoughness": 43.380098636495504,
+          "blurredRoughness": 1.1072961995938497,
+          "framesBeforeTheme": 19,
+          "frames": 21,
+          "measured": {
+            "pageBands": [
+              {
+                "y": 1680,
+                "samples": 10,
+                "matched": 10,
+                "ratio": 1.0
+              },
+              {
+                "y": 1968,
+                "samples": 10,
+                "matched": 10,
+                "ratio": 1.0
+              },
+              {
+                "y": 2014,
+                "samples": 10,
+                "matched": 10,
+                "ratio": 1.0
+              }
+            ],
+            "edgePixels": {
+              "rows": [
+                {
+                  "side": "top",
+                  "y": 44,
+                  "alpha": 1,
+                  "matched": 13
+                },
+                {
+                  "side": "top",
+                  "y": 112,
+                  "alpha": 0.7444196428571428,
+                  "matched": 13
+                },
+                {
+                  "side": "top",
+                  "y": 134,
+                  "alpha": 0.4988839285714284,
+                  "matched": 13
+                },
+                {
+                  "side": "top",
+                  "y": 156,
+                  "alpha": 0.2533482142857142,
+                  "matched": 13
+                },
+                {
+                  "side": "top",
+                  "y": 197,
+                  "alpha": 0,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2355,
+                  "alpha": 1,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2289,
+                  "alpha": 0.7471655328798184,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2267,
+                  "alpha": 0.4977324263038547,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2245,
+                  "alpha": 0.24829931972789088,
+                  "matched": 13
+                },
+                {
+                  "side": "bottom",
+                  "y": 2205,
+                  "alpha": 0,
+                  "matched": 13
+                }
+              ],
+              "edgeCaptureFrames": 0
+            },
+            "underbar2D": {
+              "rows": [
+                {
+                  "y": 2142,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -447192
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14144007
+                    }
+                  ]
+                },
+                {
+                  "y": 2148,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -186072
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14145027
+                    }
+                  ]
+                },
+                {
+                  "y": 2154,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -54999
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14079489
+                    }
+                  ]
+                },
+                {
+                  "y": 2161,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -54999
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14079489
+                    }
+                  ]
+                },
+                {
+                  "y": 2218,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -4560603
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14325318
+                    }
+                  ]
+                },
+                {
+                  "y": 2225,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -4560603
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14325318
+                    }
+                  ]
+                },
+                {
+                  "y": 2231,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -4560859
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14325574
+                    }
+                  ]
+                },
+                {
+                  "y": 2237,
+                  "samples": [
+                    {
+                      "x": 378,
+                      "argb": -4365019
+                    },
+                    {
+                      "x": 702,
+                      "argb": -14326339
+                    }
+                  ]
+                }
+              ],
+              "greenSpread": 64.0
+            },
+            "glassSamples": [
+              {
+                "x": 378,
+                "argb": -447192
+              },
+              {
+                "x": 702,
+                "argb": -14144007
+              }
+            ],
+            "referenceAdjacentRgbMean": 8.146699266503667,
+            "glassAdjacentRgbMean": 0.36185819070904646,
+            "sampleLinePixels": 410
+          }
+        }
+      },
+      {
+        "section": "https-favicon-metadata-and-binaries",
+        "functions": [
+          "validate_https_favicon",
+          "verify_favicon_files"
+        ],
+        "passed": true,
+        "detail": {
+          "records": [
+            {
+              "file": "home62-favicon-network.ico",
+              "size": 5430,
+              "sha256": "6da5620880159634213e197fafca1dde0272153be3e4590818533fab8d040770"
+            },
+            {
+              "file": "home62-favicon-bitmap.argb",
+              "size": 4096,
+              "sha256": "aad59f38c04e3614400c1114444c1b09bb4896a0212d5c2b2ad8141553a26b23"
+            }
+          ],
+          "network": {
+            "pageUrl": "https://www.google.com/robots.txt",
+            "currentUrl": "https://www.google.com/robots.txt",
+            "iconUrl": "https://www.google.com/favicon.ico",
+            "httpStatus": 200,
+            "mime": "image/x-icon",
+            "networkBytes": 5430,
+            "networkSha256": "6da5620880159634213e197fafca1dde0272153be3e4590818533fab8d040770",
+            "bitmapWidth": 32,
+            "bitmapHeight": 32,
+            "bitmapPixelsSha256": "aad59f38c04e3614400c1114444c1b09bb4896a0212d5c2b2ad8141553a26b23",
+            "securePage": true,
+            "redirectsFollowed": false,
+            "bitmapMatchesNetworkIcon": true
+          },
+          "nativeMatchCounts": [
+            {
+              "theme": "light",
+              "drawnSizePx": 55,
+              "sampledPixels": 867,
+              "matchedPixels": 867,
+              "matchRatio": 1
+            },
+            {
+              "theme": "dark",
+              "drawnSizePx": 55,
+              "sampledPixels": 867,
+              "matchedPixels": 867,
+              "matchRatio": 1
+            }
+          ],
+          "matchCountsScope": "Original native screenshot-to-bitmap match counts validated by the existing reader; this partial run does not add another bitmap renderer"
+        }
+      },
+      {
+        "section": "favicon-light-edge-pixels",
+        "functions": [
+          "verify_page_backdrop_image"
+        ],
+        "passed": true,
+        "detail": {
+          "image": {
+            "file": "native/screens/home54-evidence/home62-favicon-light.png",
+            "size": 398792,
+            "sha256": "590227fa2eaebb704e83bddbcb41f57cf8529e6b090c95cb74cc1d9d646f8c2e"
+          },
+          "pageBackdrop": {
+            "statusBounds": [
+              0,
+              0,
+              1080,
+              128
+            ],
+            "navigationBounds": [
+              0,
+              2274,
+              1080,
+              2400
+            ],
+            "x": 1076,
+            "topSamples": [
+              {
+                "y": 5,
+                "argb": -1
+              },
+              {
+                "y": 16,
+                "argb": -1
+              },
+              {
+                "y": 27,
+                "argb": -1
+              },
+              {
+                "y": 38,
+                "argb": -1
+              },
+              {
+                "y": 50,
+                "argb": -1
+              },
+              {
+                "y": 61,
+                "argb": -1
+              },
+              {
+                "y": 72,
+                "argb": -1
+              },
+              {
+                "y": 83,
+                "argb": -1
+              }
+            ],
+            "topLuminance": 1.0,
+            "bottomSamples": [
+              {
+                "y": 2317,
+                "argb": -1
+              },
+              {
+                "y": 2328,
+                "argb": -1
+              },
+              {
+                "y": 2339,
+                "argb": -1
+              },
+              {
+                "y": 2350,
+                "argb": -1
+              },
+              {
+                "y": 2361,
+                "argb": -1
+              },
+              {
+                "y": 2372,
+                "argb": -1
+              },
+              {
+                "y": 2383,
+                "argb": -1
+              },
+              {
+                "y": 2394,
+                "argb": -1
+              }
+            ],
+            "bottomLuminance": 1.0
+          }
+        }
+      },
+      {
+        "section": "favicon-dark-edge-pixels",
+        "functions": [
+          "verify_page_backdrop_image"
+        ],
+        "passed": true,
+        "detail": {
+          "image": {
+            "file": "native/screens/home54-evidence/home62-favicon-dark.png",
+            "size": 425710,
+            "sha256": "89a1c1747bf9cb9cf11ee183a06f5dbc77c7767dcda6f1a707d1637eae0b2eeb"
+          },
+          "pageBackdrop": {
+            "statusBounds": [
+              0,
+              0,
+              1080,
+              128
+            ],
+            "navigationBounds": [
+              0,
+              2274,
+              1080,
+              2400
+            ],
+            "x": 1076,
+            "topSamples": [
+              {
+                "y": 5,
+                "argb": -14342356
+              },
+              {
+                "y": 16,
+                "argb": -14342356
+              },
+              {
+                "y": 27,
+                "argb": -14342356
+              },
+              {
+                "y": 38,
+                "argb": -14342356
+              },
+              {
+                "y": 50,
+                "argb": -14342356
+              },
+              {
+                "y": 61,
+                "argb": -14342356
+              },
+              {
+                "y": 72,
+                "argb": -14342356
+              },
+              {
+                "y": 83,
+                "argb": -14342356
+              }
+            ],
+            "topLuminance": 0.02026201836250683,
+            "bottomSamples": [
+              {
+                "y": 2317,
+                "argb": -14342356
+              },
+              {
+                "y": 2328,
+                "argb": -14342356
+              },
+              {
+                "y": 2339,
+                "argb": -14342356
+              },
+              {
+                "y": 2350,
+                "argb": -14342356
+              },
+              {
+                "y": 2361,
+                "argb": -14342356
+              },
+              {
+                "y": 2372,
+                "argb": -14342356
+              },
+              {
+                "y": 2383,
+                "argb": -14342356
+              },
+              {
+                "y": 2394,
+                "argb": -14342356
+              }
+            ],
+            "bottomLuminance": 0.02026201836250683
+          }
+        }
+      },
+      {
+        "section": "contrast-matrix-metadata",
+        "functions": [
+          "validate_controlled_contrast"
+        ],
+        "passed": true,
+        "detail": {
+          "lastSystemFrames": 0
+        }
+      },
+      {
+        "section": "contrast-light-dark",
+        "functions": [
+          "verify_controlled_contrast_image"
+        ],
+        "passed": true,
+        "detail": {
+          "image": {
+            "file": "native/screens/home54-evidence/home62-contrast-light-dark.png",
+            "size": 48215,
+            "sha256": "5b29f217b0bdb7afa525d09b9e812723ef0577f69e461898105fe4f5eaf26a0f"
+          },
+          "hierarchy": {
+            "file": "native/screens/home54-evidence/home62-contrast-light-dark.xml",
+            "size": 29114,
+            "sha256": "14697b3c146ffd0bf4698e3a022d7c688ecb9e8568523a58a3d1ace8367b348c"
+          },
+          "measured": {
+            "pageBackdrop": {
+              "statusBounds": [
+                0,
+                0,
+                1080,
+                128
+              ],
+              "navigationBounds": [
+                0,
+                2274,
+                1080,
+                2400
+              ],
+              "x": 1076,
+              "topSamples": [
+                {
+                  "y": 5,
+                  "argb": -1
+                },
+                {
+                  "y": 16,
+                  "argb": -1
+                },
+                {
+                  "y": 27,
+                  "argb": -1
+                },
+                {
+                  "y": 38,
+                  "argb": -1
+                },
+                {
+                  "y": 50,
+                  "argb": -1
+                },
+                {
+                  "y": 61,
+                  "argb": -1
+                },
+                {
+                  "y": 72,
+                  "argb": -1
+                },
+                {
+                  "y": 83,
+                  "argb": -1
+                }
+              ],
+              "topLuminance": 1.0,
+              "bottomSamples": [
+                {
+                  "y": 2317,
+                  "argb": -1
+                },
+                {
+                  "y": 2328,
+                  "argb": -1
+                },
+                {
+                  "y": 2339,
+                  "argb": -1
+                },
+                {
+                  "y": 2350,
+                  "argb": -1
+                },
+                {
+                  "y": 2361,
+                  "argb": -1
+                },
+                {
+                  "y": 2372,
+                  "argb": -1
+                },
+                {
+                  "y": 2383,
+                  "argb": -1
+                },
+                {
+                  "y": 2394,
+                  "argb": -1
+                }
+              ],
+              "bottomLuminance": 1.0
+            },
+            "glyphs": [
+              {
+                "role": "status-clock",
+                "resourceId": "com.android.systemui:id/clock",
+                "bounds": [
+                  50,
+                  43,
+                  155,
+                  86
+                ],
+                "sampledPixels": 4515,
+                "inkPixels": 585,
+                "backgroundPixels": 3593
+              },
+              {
+                "role": "status-icons",
+                "resourceId": "com.android.systemui:id/system_icons",
+                "bounds": [
+                  876,
+                  35,
+                  1016,
+                  93
+                ],
+                "sampledPixels": 8120,
+                "inkPixels": 1629,
+                "backgroundPixels": 6222
+              },
+              {
+                "role": "navigation-back",
+                "resourceId": "com.android.launcher3:id/back",
+                "bounds": [
+                  165,
+                  2279,
+                  352,
+                  2395
+                ],
+                "sampledPixels": 21692,
+                "inkPixels": 1019,
+                "backgroundPixels": 15503
+              },
+              {
+                "role": "navigation-home",
+                "resourceId": "com.android.launcher3:id/home",
+                "bounds": [
+                  434,
+                  2279,
+                  644,
+                  2395
+                ],
+                "sampledPixels": 24360,
+                "inkPixels": 1469,
+                "backgroundPixels": 17113
+              },
+              {
+                "role": "navigation-recents",
+                "resourceId": "com.android.launcher3:id/recent_apps",
+                "bounds": [
+                  726,
+                  2279,
+                  913,
+                  2395
+                ],
+                "sampledPixels": 21692,
+                "inkPixels": 1499,
+                "backgroundPixels": 14998
+              }
+            ],
+            "hierarchySha256": "14697b3c146ffd0bf4698e3a022d7c688ecb9e8568523a58a3d1ace8367b348c"
+          }
+        }
+      },
+      {
+        "section": "contrast-light-light",
+        "functions": [
+          "verify_controlled_contrast_image"
+        ],
+        "passed": true,
+        "detail": {
+          "image": {
+            "file": "native/screens/home54-evidence/home62-contrast-light-light.png",
+            "size": 46120,
+            "sha256": "8a2bf002764462f67576b899620399c2e048217869be10b20661f71174aa6157"
+          },
+          "hierarchy": {
+            "file": "native/screens/home54-evidence/home62-contrast-light-light.xml",
+            "size": 29117,
+            "sha256": "07c363847254019b95cee82a73897666e9ff3ce70ee481a00e034e7908d4b7bc"
+          },
+          "measured": {
+            "pageBackdrop": {
+              "statusBounds": [
+                0,
+                0,
+                1080,
+                128
+              ],
+              "navigationBounds": [
+                0,
+                2274,
+                1080,
+                2400
+              ],
+              "x": 1076,
+              "topSamples": [
+                {
+                  "y": 5,
+                  "argb": -1
+                },
+                {
+                  "y": 16,
+                  "argb": -1
+                },
+                {
+                  "y": 27,
+                  "argb": -1
+                },
+                {
+                  "y": 38,
+                  "argb": -1
+                },
+                {
+                  "y": 50,
+                  "argb": -1
+                },
+                {
+                  "y": 61,
+                  "argb": -1
+                },
+                {
+                  "y": 72,
+                  "argb": -1
+                },
+                {
+                  "y": 83,
+                  "argb": -1
+                }
+              ],
+              "topLuminance": 1.0,
+              "bottomSamples": [
+                {
+                  "y": 2317,
+                  "argb": -1
+                },
+                {
+                  "y": 2328,
+                  "argb": -1
+                },
+                {
+                  "y": 2339,
+                  "argb": -1
+                },
+                {
+                  "y": 2350,
+                  "argb": -1
+                },
+                {
+                  "y": 2361,
+                  "argb": -1
+                },
+                {
+                  "y": 2372,
+                  "argb": -1
+                },
+                {
+                  "y": 2383,
+                  "argb": -1
+                },
+                {
+                  "y": 2394,
+                  "argb": -1
+                }
+              ],
+              "bottomLuminance": 1.0
+            },
+            "glyphs": [
+              {
+                "role": "status-clock",
+                "resourceId": "com.android.systemui:id/clock",
+                "bounds": [
+                  50,
+                  43,
+                  155,
+                  86
+                ],
+                "sampledPixels": 4515,
+                "inkPixels": 585,
+                "backgroundPixels": 3593
+              },
+              {
+                "role": "status-icons",
+                "resourceId": "com.android.systemui:id/system_icons",
+                "bounds": [
+                  876,
+                  35,
+                  1016,
+                  93
+                ],
+                "sampledPixels": 8120,
+                "inkPixels": 1512,
+                "backgroundPixels": 6292
+              },
+              {
+                "role": "navigation-back",
+                "resourceId": "com.android.launcher3:id/back",
+                "bounds": [
+                  165,
+                  2279,
+                  352,
+                  2395
+                ],
+                "sampledPixels": 21692,
+                "inkPixels": 1019,
+                "backgroundPixels": 20552
+              },
+              {
+                "role": "navigation-home",
+                "resourceId": "com.android.launcher3:id/home",
+                "bounds": [
+                  434,
+                  2279,
+                  644,
+                  2395
+                ],
+                "sampledPixels": 24360,
+                "inkPixels": 1469,
+                "backgroundPixels": 22783
+              },
+              {
+                "role": "navigation-recents",
+                "resourceId": "com.android.launcher3:id/recent_apps",
+                "bounds": [
+                  726,
+                  2279,
+                  913,
+                  2395
+                ],
+                "sampledPixels": 21692,
+                "inkPixels": 1499,
+                "backgroundPixels": 20047
+              }
+            ],
+            "hierarchySha256": "07c363847254019b95cee82a73897666e9ff3ce70ee481a00e034e7908d4b7bc"
+          }
+        }
+      },
+      {
+        "section": "contrast-dark-dark",
+        "functions": [
+          "verify_controlled_contrast_image"
+        ],
+        "passed": true,
+        "detail": {
+          "image": {
+            "file": "native/screens/home54-evidence/home62-contrast-dark-dark.png",
+            "size": 49949,
+            "sha256": "7fc0b20c2f8825747453cdae20dbe46707c7a72ec65ea619cd52cfa3dc45ae6d"
+          },
+          "hierarchy": {
+            "file": "native/screens/home54-evidence/home62-contrast-dark-dark.xml",
+            "size": 29111,
+            "sha256": "2bc64c33df707886e200f62c3b0cdf24427c22dfcbb054d3d58ed2853fc388c1"
+          },
+          "measured": {
+            "pageBackdrop": {
+              "statusBounds": [
+                0,
+                0,
+                1080,
+                128
+              ],
+              "navigationBounds": [
+                0,
+                2274,
+                1080,
+                2400
+              ],
+              "x": 1076,
+              "topSamples": [
+                {
+                  "y": 5,
+                  "argb": -14342356
+                },
+                {
+                  "y": 16,
+                  "argb": -14342356
+                },
+                {
+                  "y": 27,
+                  "argb": -14342356
+                },
+                {
+                  "y": 38,
+                  "argb": -14342356
+                },
+                {
+                  "y": 50,
+                  "argb": -14342356
+                },
+                {
+                  "y": 61,
+                  "argb": -14342356
+                },
+                {
+                  "y": 72,
+                  "argb": -14342356
+                },
+                {
+                  "y": 83,
+                  "argb": -14342356
+                }
+              ],
+              "topLuminance": 0.02026201836250683,
+              "bottomSamples": [
+                {
+                  "y": 2317,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2328,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2339,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2350,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2361,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2372,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2383,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2394,
+                  "argb": -14342356
+                }
+              ],
+              "bottomLuminance": 0.02026201836250683
+            },
+            "glyphs": [
+              {
+                "role": "status-clock",
+                "resourceId": "com.android.systemui:id/clock",
+                "bounds": [
+                  50,
+                  43,
+                  155,
+                  86
+                ],
+                "sampledPixels": 4515,
+                "inkPixels": 666,
+                "backgroundPixels": 3560
+              },
+              {
+                "role": "status-icons",
+                "resourceId": "com.android.systemui:id/system_icons",
+                "bounds": [
+                  876,
+                  35,
+                  1016,
+                  93
+                ],
+                "sampledPixels": 8120,
+                "inkPixels": 1476,
+                "backgroundPixels": 6353
+              },
+              {
+                "role": "navigation-back",
+                "resourceId": "com.android.launcher3:id/back",
+                "bounds": [
+                  165,
+                  2279,
+                  352,
+                  2395
+                ],
+                "sampledPixels": 21692,
+                "inkPixels": 1036,
+                "backgroundPixels": 20551
+              },
+              {
+                "role": "navigation-home",
+                "resourceId": "com.android.launcher3:id/home",
+                "bounds": [
+                  434,
+                  2279,
+                  644,
+                  2395
+                ],
+                "sampledPixels": 24360,
+                "inkPixels": 1481,
+                "backgroundPixels": 22772
+              },
+              {
+                "role": "navigation-recents",
+                "resourceId": "com.android.launcher3:id/recent_apps",
+                "bounds": [
+                  726,
+                  2279,
+                  913,
+                  2395
+                ],
+                "sampledPixels": 21692,
+                "inkPixels": 1505,
+                "backgroundPixels": 20045
+              }
+            ],
+            "hierarchySha256": "2bc64c33df707886e200f62c3b0cdf24427c22dfcbb054d3d58ed2853fc388c1"
+          }
+        }
+      },
+      {
+        "section": "contrast-dark-light",
+        "functions": [
+          "verify_controlled_contrast_image"
+        ],
+        "passed": true,
+        "detail": {
+          "image": {
+            "file": "native/screens/home54-evidence/home62-contrast-dark-light.png",
+            "size": 50126,
+            "sha256": "c03f4ad43537c66d0a215b1715ae7fc53431c9a8511c73dee35c1cf5415eefc7"
+          },
+          "hierarchy": {
+            "file": "native/screens/home54-evidence/home62-contrast-dark-light.xml",
+            "size": 29115,
+            "sha256": "6fa1cde091fbf0e1394c761cd8ec5b11a3c91109fe69f303cbfe27c2d0a79769"
+          },
+          "measured": {
+            "pageBackdrop": {
+              "statusBounds": [
+                0,
+                0,
+                1080,
+                128
+              ],
+              "navigationBounds": [
+                0,
+                2274,
+                1080,
+                2400
+              ],
+              "x": 1076,
+              "topSamples": [
+                {
+                  "y": 5,
+                  "argb": -14342356
+                },
+                {
+                  "y": 16,
+                  "argb": -14342356
+                },
+                {
+                  "y": 27,
+                  "argb": -14342356
+                },
+                {
+                  "y": 38,
+                  "argb": -14342356
+                },
+                {
+                  "y": 50,
+                  "argb": -14342356
+                },
+                {
+                  "y": 61,
+                  "argb": -14342356
+                },
+                {
+                  "y": 72,
+                  "argb": -14342356
+                },
+                {
+                  "y": 83,
+                  "argb": -14342356
+                }
+              ],
+              "topLuminance": 0.02026201836250683,
+              "bottomSamples": [
+                {
+                  "y": 2317,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2328,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2339,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2350,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2361,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2372,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2383,
+                  "argb": -14342356
+                },
+                {
+                  "y": 2394,
+                  "argb": -14342356
+                }
+              ],
+              "bottomLuminance": 0.02026201836250683
+            },
+            "glyphs": [
+              {
+                "role": "status-clock",
+                "resourceId": "com.android.systemui:id/clock",
+                "bounds": [
+                  50,
+                  43,
+                  155,
+                  86
+                ],
+                "sampledPixels": 4515,
+                "inkPixels": 666,
+                "backgroundPixels": 3560
+              },
+              {
+                "role": "status-icons",
+                "resourceId": "com.android.systemui:id/system_icons",
+                "bounds": [
+                  876,
+                  35,
+                  1016,
+                  93
+                ],
+                "sampledPixels": 8120,
+                "inkPixels": 1476,
+                "backgroundPixels": 6353
+              },
+              {
+                "role": "navigation-back",
+                "resourceId": "com.android.launcher3:id/back",
+                "bounds": [
+                  165,
+                  2279,
+                  352,
+                  2395
+                ],
+                "sampledPixels": 21692,
+                "inkPixels": 1036,
+                "backgroundPixels": 15689
+              },
+              {
+                "role": "navigation-home",
+                "resourceId": "com.android.launcher3:id/home",
+                "bounds": [
+                  434,
+                  2279,
+                  644,
+                  2395
+                ],
+                "sampledPixels": 24360,
+                "inkPixels": 1481,
+                "backgroundPixels": 17312
+              },
+              {
+                "role": "navigation-recents",
+                "resourceId": "com.android.launcher3:id/recent_apps",
+                "bounds": [
+                  726,
+                  2279,
+                  913,
+                  2395
+                ],
+                "sampledPixels": 21692,
+                "inkPixels": 1505,
+                "backgroundPixels": 15183
+              }
+            ],
+            "hierarchySha256": "6fa1cde091fbf0e1394c761cd8ec5b11a3c91109fe69f303cbfe27c2d0a79769"
+          }
+        }
+      }
+    ],
+    "wholeGlassPassed": false,
+    "wholeSourceAccepted": false,
+    "physicalPhoneVerified": false,
+    "allRequestedPartialSectionsPassed": true
+  }
+}

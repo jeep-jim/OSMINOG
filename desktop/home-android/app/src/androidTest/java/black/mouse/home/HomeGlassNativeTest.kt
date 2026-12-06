@@ -502,7 +502,8 @@ class HomeGlassNativeTest {
 
     @Suppress("DEPRECATION") // Recycle platform accessibility handles on supported pre-33 devices.
     private fun observePasswordState(profile: String, dummy: String, deadline: Long): JSONObject {
-        val proof = JSONObject().put("ownershipVerified", false).put("observedAtElapsedRealtime", SystemClock.elapsedRealtime())
+        val started = SystemClock.elapsedRealtime()
+        val proof = JSONObject().put("ownershipVerified", false).put("observedAtElapsedRealtime", started)
         if (!accountFixtureIsCurrent(profile)) return proof
         val automation = instrumentation.uiAutomation
         // The API36 gate must query the post-tap tree, including descendants
@@ -532,11 +533,13 @@ class HomeGlassNativeTest {
                     visited++
                     if (node.packageName?.toString() != context.packageName) continue
                     val tag = node.viewIdResourceName
-                    // refresh() updates this node only; getChild() can still
-                    // return cached descendants. Read fresh editor and icon
-                    // semantics as well as the tagged field/toggle containers.
-                    if ((parentField || parentToggle || tag == "account_password" || tag == "account_password_toggle") &&
-                        !node.refresh()) { complete = false; break }
+                    // API34+ already cleared the entire accessibility cache
+                    // before obtaining this window tree. Re-refreshing each
+                    // descendant adds remote calls without making that snapshot
+                    // fresher. Older APIs still need their per-node refresh.
+                    if (Build.VERSION.SDK_INT < 34 &&
+                        (parentField || parentToggle || tag == "account_password" || tag == "account_password_toggle") &&
+                        !node.refresh()) { proof.put("nodeRefreshFailed", true); complete = false; break }
                     val inField = parentField || tag == "account_password"
                     val inToggle = parentToggle || tag == "account_password_toggle"
                     if (tag == "account_password") fields++
@@ -557,10 +560,13 @@ class HomeGlassNativeTest {
                         if (node.contentDescription?.toString() == "Hide password") proof.put("hideLabel", true)
                         if (node.contentDescription?.toString() == "Show password") proof.put("showLabel", true)
                     }
-                    if (node.childCount > 256 - visited - queue.size) { complete = false; break }
+                    if (node.childCount > 256 - visited - queue.size) {
+                        proof.put("nodeLimitReached", true); complete = false; break
+                    }
                     for (index in 0 until node.childCount) node.getChild(index)?.let { queue.add(Triple(it, inField, inToggle)) }
                 } finally { node.recycle() }
             }
+            proof.put("pendingNodes", queue.size).put("deadlineReached", SystemClock.elapsedRealtime() >= deadline)
             if (queue.isNotEmpty() || SystemClock.elapsedRealtime() >= deadline) complete = false
         } finally {
             while (queue.isNotEmpty()) queue.removeFirst().first.recycle()
@@ -568,6 +574,7 @@ class HomeGlassNativeTest {
         }
         proof.put("renderedField", passwordLayoutState(profile, dummy, deadline))
         return proof.put("ownershipVerified", accountFixtureIsCurrent(profile)).put("complete", complete)
+            .put("observationElapsedMs", SystemClock.elapsedRealtime() - started)
             .put("nodesVisited", visited).put("fieldCount", fields).put("editorCount", editors).put("toggleCount", toggles)
     }
 
@@ -667,7 +674,9 @@ class HomeGlassNativeTest {
     private fun awaitPasswordState(profile: String, dummy: String, revealed: Boolean, timeout: Long): Boolean {
         val deadline = SystemClock.elapsedRealtime() + timeout
         while (SystemClock.elapsedRealtime() < deadline) {
-            val proof = observePasswordState(profile, dummy, minOf(deadline, SystemClock.elapsedRealtime() + 1000))
+            // One complete tree/layout observation shares the unchanged overall
+            // deadline; restarting every second can starve its deeper controls.
+            val proof = observePasswordState(profile, dummy, deadline)
                 .put("expectedRevealed", revealed)
             passwordObservation = proof
             if (passwordStateMatches(proof, revealed) && SystemClock.elapsedRealtime() < deadline) return true
@@ -708,7 +717,7 @@ class HomeGlassNativeTest {
         mode.click(); device.waitForIdle(500)
         val deadline = SystemClock.elapsedRealtime() + 5000
         while (SystemClock.elapsedRealtime() < deadline) {
-            val proof = observePasswordState(profile, dummy, minOf(deadline, SystemClock.elapsedRealtime() + 1000))
+            val proof = observePasswordState(profile, dummy, deadline)
                 .put("expectedCleared", true)
             passwordObservation = proof
             result.put("afterSwitch", proof)

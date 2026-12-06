@@ -110,3 +110,40 @@ PASS; независимый review input/private-state/closed deadline не о�
 12-я плитка заканчивается y2000 до address bar y2106. Default mouse и Google без
 подложек; dark background#25262C, свободные участки стекла#3B3C41. Эти кадры не
 подтверждают ещё не выполненные свайпы, occupied tiles, held press и весь Source.
+
+### Source3 — полные результаты независимых групп
+
+Source `36739853620deea5582e96e62dabb317da213e21`, run47600830717/1:
+build145928425675 SUCCESS; native145929580152 FAILURE. Все три ZIP полностью
+проверены; [отказы и отдельный boundary review](evidence/mouse662-source3-native.json).
+Unsigned APK побайтово совпадает с Source2. Отказы glass/layout/chrome сохранены;
+диагностика полная, остальные обязательные retained gates ещё не выполнялись.
+
+Boundary независимо PASS:12 сценариев/2 IME, actual full-height Surface, DOM padding,
+настоящие first/footer/fixed taps и same-session restore. Home до отказа выполнил
+14 свайпов/3 taps, сохранил шестую существующую комнату и21 обычное окно через private.
+Это частичные результаты, не приёмка целого source.
+
+Source4 меняет только три test observers:
+
+- Glass прошёл HTTPS/favicon,4 contrast cases, каталог поиска и reveal/remask/security;
+  остановился на mode-clear. After-switch record неполный:24 nodes, complete=false,
+  toggleCount=0, renderedField.complete=false. Он не доказывает оставшийся пароль.
+  Общий deadline5 s сохранён; снят внутренний1 s restart и повторный refresh после
+  успешного API34+ clearCache. Все условия пустого input/layout, caret, masking и
+  security остаются. Добавлены только числовые/boolean причины неполного обхода.
+- Owner capture требовал фокус Activity при открытом overflow ModalBottomSheet.
+  Теперь ровно этот capture проверяет фактический focused nonsecure DialogWindowProvider,
+  принадлежащий тому же Activity, и owned overflow list. Остальные guards сохранены.
+  Source3 не записал конкретный false operand; это не выдаётся за измеренный факт.
+- Chrome observer читал State только внутри SideEffect и не подписывал composition
+  на pressed updates. Теперь .value читается при composition; actual down/up, held,
+  zero-pixel-change и release-click assertions, logos/avatar/focus остаются прежними.
+
+Product, pure readers и release pins не меняются. Source4 должен пройти новый полный
+native run, затем signed661→662 и проверку опубликованных байтов.
+
+Source4 local readiness:26/26 glass refusal/orchestration tests PASS, whitespace
+PASS, независимый peer трёх observer changes без блокеров. Source3 partial glass
+independent review:10/10 узких проверок PASS (2 compositor, HTTPS/network/ARGB,
+2 favicon PNG, contrast matrix и4 actual PNG/XML); failed whole record не подменялся.

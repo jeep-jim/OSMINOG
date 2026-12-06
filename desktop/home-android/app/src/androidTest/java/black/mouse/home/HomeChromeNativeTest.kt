@@ -68,7 +68,9 @@ class HomeChromeNativeTest {
             SideEffect { inputMode = mode; focusManager = manager }
             val sources = remember { targets.associateWith { MutableInteractionSource() } }
             targets.forEach { id ->
-                val pressed by sources.getValue(id).collectIsPressedAsState()
+                // Read during composition so interaction changes rerun this observer.
+                // A delegated read only inside SideEffect would leave held at false.
+                val pressed = sources.getValue(id).collectIsPressedAsState().value
                 SideEffect { held[id] = pressed }
             }
             val selected = remember { Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888).apply { eraseColor(photoColor) } }
