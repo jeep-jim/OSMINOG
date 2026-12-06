@@ -202,9 +202,10 @@
         "startedAtMs",
         "geometryReadyAtMs",
         "screenshotStartedAtMs",
-        "screenshotCompletedAtMs",
+        "screenshotFinishedAtMs",
         "sequenceBefore",
-        "timeBefore"
+        "timeBefore",
+        "domReadAtMs"
       ],
       "minimumClockDeltaSecondsUnchanged": 3,
       "pixelThresholdsAndSingleSwipeUnchanged": true,

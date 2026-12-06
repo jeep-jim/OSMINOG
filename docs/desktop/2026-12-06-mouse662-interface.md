@@ -873,3 +873,37 @@ tests PASS: новый regression исполняет actual scheduler+gate со 
 native запуск: source18 остаётся FAILURE,8/9 групп прошли,12 retained не достигнуты;
 исправления filter/updater из source17 ещё требуют native подтверждения. Pins
 выключены. Нужны новый полный source/native, signed661→662 и отдельная публикация.
+
+
+### Source19 отменён; Source20 CI PASS, независимая визуальная приёмка не завершена
+
+Source19 `a2e33569`/run47635923220/1: build SUCCESS, native CANCELLED после
+поступления следующей версии. Его частичный native ZIP содержит28 members,
+без итогового receipt; source19 не принят. Причина cancellation отдельно не
+установлена. Исходные API/ZIP и member ledger сохранены в рабочей коллекции.
+
+Source20 `c364366ad724350ac1f5bb6abefd3fff0fd48c6f`/run47636618415/1:
+build146041203774 и native146043124790 SUCCESS. Все21 stages completed=true,
+failedStages=[]; native41м28с. Полный ZIP15983593987:35760192B,
+SHA256 `1df6d05bafde68003fed201d67d817beffdb1845c3e716b5a47f24ff7f3e4e2f`,
+525 members, CRC/SHA/extraction/API bindings проверены. Замороженный fa3c801
+reader также принял raw suite;195 release refusal tests прошли.
+
+Однако независимый просмотр originals обнаружил расхождение PNG/DOM.
+[Точный отчёт и bindings](evidence/mouse662-source20-independent-review.json).
+Light-first ещё показывает Use full viewport и authored dvh gray:99.8739264%
+RGB-пикселей области[0,128,1080,2310) совпадают с dvh, включая gray128 при
+y2150/2200 на x16/1063. Связанный DOM уже lvh. Общий band range144/146 и
+разница55.91554 проходят старый predicate из-за цветных верхних36 строк,
+но не подтверждают полное видео во всей полосе. Dark-next PNG фиксирует
+промежуточное положение control2, тогда как DOM уже описывает settled card.
+
+Это установленный недостаток capture/readiness и полноты pixel predicate,
+не доказательство дефекта production viewport. Advanced кадры обеих тем и
+пара dark first/advanced показывают настоящее видео под капсулами. Media
+прошло360500мс lock с продвижением360.497417с; Home/process-restart и реальное
+fixture обновление662→663 с UID/данными прошли. Это не signed production661→662.
+Production APK по-прежнему SHA02a122af…95e9c1; physical/YouTube/forcedDoze claims
+не делаются. Автоматический PASS сохранён как факт, но signing approval=false
+до исправления синхронизации и проверки реально нарисованной области. Pins
+по этому source не активированы; подготовка и публикация ещё не выполнялись.

@@ -1,0 +1,576 @@
+{
+  "schema": "mouse62-independent-source-review-decision/v1",
+  "source": "c364366ad724350ac1f5bb6abefd3fff0fd48c6f",
+  "run": 47636618415,
+  "attempt": 1,
+  "ciConclusion": "success",
+  "completedStages": 21,
+  "automatedFrozenReaderPassed": true,
+  "independentUiAccepted": false,
+  "sourceApprovedForSigning": false,
+  "productionViewportBugEstablished": false,
+  "findings": [
+    {
+      "capture": "light-first",
+      "kind": "png-dom-state-mismatch",
+      "observed": "PNG retains Use full viewport, prior control placement and authored dvh gray lower area; associated DOM is already lvh.",
+      "dom": {
+        "theme": "light",
+        "loadId": "5053c71c-9019-40b3-9192-f8de70894317",
+        "loads": 1,
+        "sequence": 47,
+        "index": 0,
+        "time": 4.13897,
+        "paused": false,
+        "mode": "lvh",
+        "readyState": 4,
+        "video": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "viewport": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "root": {
+          "rect": [
+            0,
+            0,
+            414,
+            1113.9666748046875
+          ],
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "height": "920px",
+          "clientHeight": 775,
+          "scrollHeight": 1114
+        },
+        "body": {
+          "rect": [
+            0,
+            49.06666564941406,
+            414,
+            969.0666656494141
+          ],
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "height": "920px",
+          "clientHeight": 920,
+          "scrollHeight": 920
+        },
+        "rootScrollY": 0,
+        "clicks": [
+          0,
+          0
+        ],
+        "scrollTop": 0,
+        "clientHeight": 920,
+        "gesture": {
+          "touchCounts": {
+            "touchstart": 0,
+            "touchmove": 0,
+            "touchend": 0,
+            "touchcancel": 0
+          },
+          "touchEvents": [],
+          "scrollEvents": [],
+          "maxScrollTop": 0
+        }
+      },
+      "equalityToDvh": {
+        "rectHalfOpen": [
+          0,
+          128,
+          1080,
+          2310
+        ],
+        "equalRgbPixels": 2353589,
+        "pixels": 2356560,
+        "percent": 99.87392640119495
+      },
+      "samplePixels": [
+        {
+          "tag": "dvh",
+          "pixels": [
+            {
+              "x": 16,
+              "y": 2150,
+              "rgb": [
+                128,
+                128,
+                128
+              ]
+            },
+            {
+              "x": 16,
+              "y": 2200,
+              "rgb": [
+                128,
+                128,
+                128
+              ]
+            },
+            {
+              "x": 1063,
+              "y": 2150,
+              "rgb": [
+                128,
+                128,
+                128
+              ]
+            },
+            {
+              "x": 1063,
+              "y": 2200,
+              "rgb": [
+                128,
+                128,
+                128
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "first",
+          "pixels": [
+            {
+              "x": 16,
+              "y": 2150,
+              "rgb": [
+                128,
+                128,
+                128
+              ]
+            },
+            {
+              "x": 16,
+              "y": 2200,
+              "rgb": [
+                128,
+                128,
+                128
+              ]
+            },
+            {
+              "x": 1063,
+              "y": 2150,
+              "rgb": [
+                128,
+                128,
+                128
+              ]
+            },
+            {
+              "x": 1063,
+              "y": 2200,
+              "rgb": [
+                128,
+                128,
+                128
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "advanced",
+          "pixels": [
+            {
+              "x": 16,
+              "y": 2150,
+              "rgb": [
+                182,
+                49,
+                38
+              ]
+            },
+            {
+              "x": 16,
+              "y": 2200,
+              "rgb": [
+                40,
+                50,
+                221
+              ]
+            },
+            {
+              "x": 1063,
+              "y": 2150,
+              "rgb": [
+                181,
+                200,
+                38
+              ]
+            },
+            {
+              "x": 1063,
+              "y": 2200,
+              "rgb": [
+                39,
+                201,
+                220
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "next",
+          "pixels": [
+            {
+              "x": 16,
+              "y": 2150,
+              "rgb": [
+                39,
+                50,
+                184
+              ]
+            },
+            {
+              "x": 16,
+              "y": 2200,
+              "rgb": [
+                219,
+                51,
+                41
+              ]
+            },
+            {
+              "x": 1063,
+              "y": 2150,
+              "rgb": [
+                39,
+                200,
+                184
+              ]
+            },
+            {
+              "x": 1063,
+              "y": 2200,
+              "rgb": [
+                222,
+                199,
+                39
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "capture": "dark-next",
+      "kind": "png-dom-scroll-geometry-mismatch",
+      "observed": "PNG shows Card control2 around y1704..1838, while post-screenshot DOM represents settled index1 geometry near the upper card.",
+      "dom": {
+        "theme": "dark",
+        "loadId": "02be7635-ab05-40e0-b736-e1826eeeb8d7",
+        "loads": 1,
+        "sequence": 68,
+        "index": 1,
+        "time": 2.083,
+        "paused": false,
+        "mode": "lvh",
+        "readyState": 4,
+        "video": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "viewport": [
+          414,
+          775
+        ],
+        "dpr": 2.608695652173913,
+        "root": {
+          "rect": [
+            0,
+            0,
+            414,
+            1113.9666748046875
+          ],
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "height": "920px",
+          "clientHeight": 775,
+          "scrollHeight": 1114
+        },
+        "body": {
+          "rect": [
+            0,
+            49.06666564941406,
+            414,
+            969.0666656494141
+          ],
+          "overflowX": "visible",
+          "overflowY": "visible",
+          "height": "920px",
+          "clientHeight": 920,
+          "scrollHeight": 920
+        },
+        "rootScrollY": 0,
+        "clicks": [
+          0,
+          1
+        ],
+        "scrollTop": 920,
+        "clientHeight": 920,
+        "gesture": {
+          "touchCounts": {
+            "touchstart": 2,
+            "touchmove": 24,
+            "touchend": 2,
+            "touchcancel": 0
+          },
+          "touchEvents": [
+            [
+              "touchmove",
+              13327,
+              207,
+              460
+            ],
+            [
+              "touchmove",
+              13407,
+              207,
+              422
+            ],
+            [
+              "touchmove",
+              13441,
+              207,
+              378
+            ],
+            [
+              "touchmove",
+              13457,
+              207,
+              362
+            ],
+            [
+              "touchmove",
+              13483,
+              207,
+              337
+            ],
+            [
+              "touchmove",
+              13599,
+              207,
+              326
+            ],
+            [
+              "touchmove",
+              13766,
+              207,
+              307
+            ],
+            [
+              "touchmove",
+              13801,
+              207,
+              288
+            ],
+            [
+              "touchmove",
+              13828,
+              207,
+              268
+            ],
+            [
+              "touchmove",
+              13867,
+              207,
+              249
+            ],
+            [
+              "touchmove",
+              13970,
+              207,
+              230
+            ],
+            [
+              "touchmove",
+              14052,
+              207,
+              211
+            ],
+            [
+              "touchmove",
+              14393,
+              207,
+              134
+            ],
+            [
+              "touchend",
+              14424,
+              207,
+              115
+            ],
+            [
+              "touchstart",
+              15139,
+              207,
+              306
+            ],
+            [
+              "touchend",
+              15270,
+              207,
+              306
+            ]
+          ],
+          "scrollEvents": [
+            [
+              13043,
+              113.08333587646484,
+              0
+            ],
+            [
+              13266,
+              164.4499969482422,
+              0
+            ],
+            [
+              13284,
+              182.0833282470703,
+              0
+            ],
+            [
+              13323,
+              201.25,
+              0
+            ],
+            [
+              13370,
+              220.4166717529297,
+              0
+            ],
+            [
+              13408,
+              239.5833282470703,
+              0
+            ],
+            [
+              13458,
+              302.0666809082031,
+              0
+            ],
+            [
+              13756,
+              343.0833435058594,
+              0
+            ],
+            [
+              13760,
+              354.5833435058594,
+              0
+            ],
+            [
+              13974,
+              431.25,
+              0
+            ],
+            [
+              14069,
+              469.5833435058594,
+              1
+            ],
+            [
+              14111,
+              488.75,
+              1
+            ],
+            [
+              14980,
+              546.25,
+              1
+            ],
+            [
+              15020,
+              919.5999755859375,
+              1
+            ],
+            [
+              15146,
+              919.933349609375,
+              1
+            ],
+            [
+              15699,
+              920,
+              1
+            ]
+          ],
+          "maxScrollTop": 920
+        }
+      }
+    }
+  ],
+  "boundFiles": [
+    {
+      "path": "native/receipt.json",
+      "size": 52171,
+      "sha256": "a315d28e1af8c652af923f1af94c98dc747060bddca1c316d9bffbd6c7181cb6"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport.json",
+      "size": 29846,
+      "sha256": "abf1d863a6a78dc1cc2e980ac261f87e167232a1272896bf7ac34a5c4c602556"
+    },
+    {
+      "path": "source-review.json",
+      "size": 259334,
+      "sha256": "09c0ca1c9bfe6efd1b2195606e1e2935e9be8a8e7d20661cce74368e8f0b3a2f"
+    },
+    {
+      "path": "terminal-native-job.log",
+      "size": 86099,
+      "sha256": "f403a2e8ed21c4a4915c198a4c4fffc31f3b6be42a05ea670b94f9f0bf1b62b8"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-light-dvh.png",
+      "size": 351142,
+      "sha256": "58cf0e1c3468ef6a2c83e6ae1a50ac3aac994591d3f79a4dc799433b5770577a"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-light-first.png",
+      "size": 351077,
+      "sha256": "77b62dbf20bf586be85fd99aca8de6b5905ca02cd88ac34e0545a512a0859c3f"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-light-advanced.png",
+      "size": 377968,
+      "sha256": "15ac2e54abe8595bf06ac9a8a43abb3d9bbef45a12240dbad6ec8d5b3633fe6e"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-light-next.png",
+      "size": 390212,
+      "sha256": "2477164441dbd5b1af47b3fea5b1bcd39b9607b181f907544e5c2088647ac44b"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-dark-dvh.png",
+      "size": 353850,
+      "sha256": "c493787b99be692169742cce79dc6f74d39079623acec197fcdf0a112fcd393f"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-dark-first.png",
+      "size": 391554,
+      "sha256": "1b05c984179a3f46144304baed8fbd0f437e4c502cf636339468b3de0081c576"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-dark-advanced.png",
+      "size": 381232,
+      "sha256": "487a4489b5ef309e1734ddd3820902029cf5576e3668e5daeb027c0087a3e1bb"
+    },
+    {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-dark-next.png",
+      "size": 387033,
+      "sha256": "0c9b21f2f84d79b2beab8f577c6398e11b8aa4181a88575afc148e601525d02a"
+    }
+  ],
+  "nextAction": "Synchronize bounded visible-fixture capture readiness and require actual PNG full-band/control evidence; preserve production APK and all prior gates.",
+  "physicalPhoneVerified": false,
+  "pinsChanged": false
+}
