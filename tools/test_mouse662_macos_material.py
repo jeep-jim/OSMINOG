@@ -1,4 +1,5 @@
 import importlib.util
+import copy
 import json
 import os
 from pathlib import Path
@@ -313,6 +314,60 @@ class GlassPresentationVerification(unittest.TestCase):
         del value['presentation']
         with self.assertRaises(ValueError):
             NATIVE.verify_glass_presentation(value)
+
+
+class HomeOverviewEvidenceTest(unittest.TestCase):
+    def fixture(self):
+        layout = {'id': 'desk-5', 'tree': {'axis': 'y', 'ratio': .39, 'a': {'id': 'p2'}, 'b': {'id': 'p3'}},
+                  'slots': {'p2': 'a', 'p3': 'b'}, 'pins': {'p2': 'a'}, 'order': ['a', 'b', 'c']}
+        view = {'open': True, 'phase': 'open', 'fits': True, 'viewport': {'width': 1024, 'height': 678},
+                'tray': {'x': 0, 'y': 0, 'width': 700, 'height': 300},
+                'grid': {'display': 'grid', 'columns': ' '.join(['100px'] * 6), 'rows': '75px 75px',
+                         'bounds': {'x': 20, 'y': 50, 'width': 625, 'height': 155}},
+                'chips': [{'id': 'c'}], 'chipsHidden': False, 'small': [{'pane': 'p2'}, {'pane': 'p3'}],
+                'cells': [{'position': i, 'pane': ['p2', 'p3'][i] if i < 2 else '',
+                           'id': ['a', 'b'][i] if i < 2 else '', 'empty': i >= 2, 'disabled': False,
+                           'aria': 'Window ' + str(i), 'text': 'Owned page' if i < 2 else '', 'image': None,
+                           'bounds': {'x': 20 + i % 6 * 105, 'y': 50 + i // 6 * 80, 'width': 100, 'height': 75}}
+                          for i in range(12)]}
+        return layout, view
+
+    def test_raw_home_capacity_rejects_clipped_unequal_cells_and_placed_duplicates(self):
+        layout, view = self.fixture()
+        NATIVE.verify_home_capacity(view, layout, ['c'])
+        for change in (lambda v: v['cells'][4]['bounds'].update(width=101),
+                       lambda v: v['grid']['bounds'].update(height=100),
+                       lambda v: v['chips'].append({'id': 'a'}),
+                       lambda v: v['cells'][11].update(text='plus'),
+                       lambda v: v['cells'][6]['bounds'].update(y=50)):
+            changed = copy.deepcopy(view)
+            change(changed)
+            with self.assertRaises(ValueError):
+                NATIVE.verify_home_capacity(changed, layout, ['c'])
+
+    def test_raw_home_creation_rejects_extra_window_recreated_guest_or_changed_pin_geometry(self):
+        layout, _ = self.fixture()
+        layouts = [{'id': 'desk-' + str(i), 'tree': {'id': 'p1'}, 'slots': {}, 'pins': {}, 'order': []}
+                   for i in range(1, 5)] + [layout]
+        before = {'active': 'desk-3', 'ids': ['a', 'b', 'c'], 'members': dict.fromkeys(['a', 'b', 'c'], 'desk-5'),
+                  'pages': [{'id': 'a', 'webContentsId': 1}, {'id': 'b', 'webContentsId': 2}, {'id': 'c', 'webContentsId': 3}],
+                  'layouts': layouts, 'ui': {'desktopId': 'desk-3', 'classic': '', 'homeOpen': False}}
+        after = copy.deepcopy(before)
+        after.update(active='desk-5', ids=['a', 'b', 'c', 'new'], members={**before['members'], 'new': 'desk-5'},
+                     ui={'desktopId': 'desk-5', 'classic': 'new', 'homeOpen': False})
+        after['layouts'][-1].update(tree={**layout['tree'], 'b': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p3'}, 'b': {'id': 'p1'}}},
+                                    slots={**layout['slots'], 'p1': 'new'}, order=layout['order'] + ['new'])
+        value = {'before': before, 'after': after, 'created': {'id': 'new', 'desk': 'desk-5', 'pane': 'p1', 'position': 11},
+                 'tab': {'id': 'new', 'internal': True, 'url': 'mouse://start', 'lane': 'main'}}
+        NATIVE.verify_home_creation(value, 'desk-5', 'desk-3')
+        for change in (lambda v: v['after']['ids'].append('extra'),
+                       lambda v: v['after']['pages'][0].update(webContentsId=9),
+                       lambda v: v['after']['layouts'][-1].update(pins={}),
+                       lambda v: v['after']['layouts'][-1].update(tree={**layout['tree'], 'a': {'axis': 'x', 'ratio': .5, 'a': {'id': 'p2'}, 'b': {'id': 'p1'}}})):
+            changed = copy.deepcopy(value)
+            change(changed)
+            with self.assertRaises(ValueError):
+                NATIVE.verify_home_creation(changed, 'desk-5', 'desk-3')
 
 
 if __name__ == '__main__':

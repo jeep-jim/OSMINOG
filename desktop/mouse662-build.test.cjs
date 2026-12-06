@@ -5,8 +5,8 @@ const {pathToFileURL}=require('node:url');
 test('Mac62 changes only the dedicated Mac build version and guarded fixture files and preserves all Mouse60 packaging boundaries',()=>{
  const base=require('./mouse661-build.cjs'),current=require('./mouse662-build.cjs');
  assert.equal(current.extraMetadata.version,'6.0.62');assert.equal(base.extraMetadata.version,'6.0.61');
- assert.deepEqual({...current,files:current.files.slice(0,-5),extraMetadata:{...current.extraMetadata,version:base.extraMetadata.version}},base);
- assert.deepEqual(current.files.slice(-5),['mouse-662-*.cjs','!mouse-662-*.test.cjs','mouse-notebook.cjs','mouse-document-drop.cjs','mouse-document-images.cjs']);
+ assert.deepEqual({...current,files:current.files.slice(0,-6),extraMetadata:{...current.extraMetadata,version:base.extraMetadata.version}},base);
+ assert.deepEqual(current.files.slice(-6),['mouse-662-*.cjs','!mouse-662-*.test.cjs','mouse-notebook.cjs','mouse-document-drop.cjs','mouse-document-images.cjs','mouse-tray-notifications.cjs']);
  assert.equal(current.win,undefined);assert.equal(current.nsis,undefined);
  assert.equal(require('./mouse-windows-build.cjs').extraMetadata.version,'6.0.56');
  assert.equal(require('./mouse-linux-build.cjs').extraMetadata.version,'6.0.42');

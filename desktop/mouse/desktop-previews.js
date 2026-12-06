@@ -12,10 +12,47 @@ function mousePreviewFavicon(image,tab,N){
  }
  mousePreviewIcons.get(key).then(src=>{if(src&&image.isConnected&&image.dataset.iconKey===key&&image.getAttribute('src')!==src)image.src=src;});
 }
+// The Mac Home overview presents capacity, not another editable layout tree.
+// Keep real leaf order (including holes) and never promote outside tabs here.
+function mousePreviewRoomSlots(desk){
+ const panes=desk.preview?.panes||[],source=desk.tabs??desk.preview?.tabs??[...panes,...(desk.preview?.extraTabs||[])],tabs=[...new Map(source.filter(tab=>tab?.id&&tab.lane!=='side'&&!tab.previewOf).map(tab=>[tab.id,tab])).values()];
+ const byId=new Map(tabs.map(tab=>[tab.id,tab])),byPane=new Map(panes.map(pane=>[pane.pane,pane])),images=new Map(panes.filter(pane=>pane.id).map(pane=>[pane.id,pane])),leaves=MouseLayout.leaves(desk.tree),used=new Set();
+ const positions=Array.from({length:12},(_,position)=>{
+  const pane=leaves[position]||'',id=pane?(desk.slots?desk.slots[pane]:byPane.get(pane)?.id):'',tab=id&&!used.has(id)?byId.get(id):null;
+  if(!tab)return{position,pane,tab:null};
+  used.add(id);const image=images.get(id),samePage=!!image&&image.url===tab.url;
+  return{position,pane,tab:{...tab,site:tab.site||(samePage?image.site||'':''),src:samePage?image.src||'':'',capturedAt:samePage?image.capturedAt||0:0}};
+ });
+ return{positions,outside:tabs.filter(tab=>!used.has(tab.id))};
+}
+function mousePreviewRoomGrid(host,desk,{N,onSelect,onEmpty,canCreate=false,locale='ru',roomName=desk.name||''}){
+ const make=(tag,cls)=>{const node=document.createElement(tag);node.className=cls;return node;},structure='room-capacity:'+desk.id;
+ const literal=(node,value)=>{if(globalThis.MouseLocale?.literalText)MouseLocale.literalText(node,value);else if(node.textContent!==value)node.textContent=value;};
+ host.classList.add('desk-preview','desk-preview-large','desk-preview-room-grid');host.classList.remove('desk-empty');host.dataset.room=desk.id;
+ if(mousePreviewLayouts.get(host)!==structure||host.children.length!==12){
+  host.replaceChildren();mousePreviewLayouts.set(host,structure);
+  for(let position=0;position<12;position++){
+   const cell=make('button','desk-cell'),label=make('span','desk-cell-label');cell.type='button';cell.dataset.position=String(position);label.append(make('img','desk-favicon'),make('span','desk-domain'));cell.append(label,make('span','desk-page-title'));host.append(cell);
+  }
+ }
+ for(const {position,pane,tab}of mousePreviewRoomSlots(desk).positions){
+  const cell=host.children[position],label=cell.querySelector('.desk-cell-label'),title=cell.querySelector('.desk-page-title'),src=tab?.src||'';let image=cell.querySelector('.desk-page-image');
+  cell.dataset.pane=pane;cell.dataset.tab=tab?.id||'';cell.classList.toggle('desk-cell-empty',!tab);label.hidden=title.hidden=!tab;cell.disabled=tab?typeof onSelect!=='function':!canCreate;
+  if(/^data:image\/(?:jpeg|png);base64,/.test(src)){if(!image){image=make('img','desk-page-image');image.alt='';image.draggable=false;cell.prepend(image);}if(image.getAttribute('src')!==src)image.src=src;}else image?.remove();
+  const action=tab?(locale==='en'?'Open window: ':'Открыть окно: ')+(tab.title||tab.url||''):(locale==='en'?'Create window ':'Создать окно ')+(position+1)+' · '+roomName;
+  if(globalThis.MouseLocale?.literalAttribute)MouseLocale.literalAttribute(cell,'aria-label',action);else cell.setAttribute('aria-label',action);cell.title=action;
+  literal(cell.querySelector('.desk-domain'),tab?.site||tab?.title||'');literal(title,tab?.title||'');
+  if(tab)mousePreviewFavicon(cell.querySelector('.desk-favicon'),tab,N);else{const icon=cell.querySelector('.desk-favicon');icon.removeAttribute('src');delete icon.dataset.iconKey;}
+  cell.onclick=()=>tab?onSelect?.(tab.id):onEmpty?.(position);
+ }
+}
 globalThis.MouseDesktopPreview={
  favicon:mousePreviewFavicon,
+ roomSlots:mousePreviewRoomSlots,
  clearIcons(){mousePreviewIcons.clear();},
- render(host,desk,{N,large=false,tree=desk.tree}={}){
+ render(host,desk,{N,large=false,tree=desk.tree,...options}={}){
+  if(N?.platform==='darwin'&&large){mousePreviewRoomGrid(host,desk,{N,...options});return;}
+  host.classList.remove('desk-preview-room-grid');
   const panes=desk.preview?.panes||[],lookup=new Map(panes.map(p=>[p.pane,p]));
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const structure=JSON.stringify([tree,large,lookup.has('ai'),lookup.has('ai-preview')]);

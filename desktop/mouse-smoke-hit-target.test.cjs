@@ -43,6 +43,14 @@ test('an open nonmodal dialog remains clipped by its panel and a modal retains i
  assert.equal(nativeHitTarget(f.element).ready,false,'show() is not top-layer promotion');dialog.matches=s=>s===':modal';dialog.style.overflowX='auto';
  const point=nativeHitTarget(f.element);assert.equal(point.ready,true);assert.ok(point.x>=100&&point.x<109,'modal scrollport is still enforced');
 });
+test('only an open top-layer popover escapes ancestor clipping while retaining its own scrollport and exact DOM hit',()=>{
+ let opened=false,covered=false;
+ const f=fixture([rect(100,30,40,20)],{cover:()=>covered}),dialog={tagName:'DIALOG',open:true,matches:s=>s===':modal',style:{overflowX:'hidden',overflowY:'hidden'},getBoundingClientRect:()=>rect(0,0,40,100),clientLeft:0,clientTop:0,clientWidth:40,clientHeight:100};
+ f.element.parentElement={tagName:'DIV',matches:s=>s===':popover-open'&&opened,parentElement:dialog,style:{overflowX:'auto',overflowY:'hidden'},getBoundingClientRect:()=>rect(95,25,14,40),clientLeft:0,clientTop:0,clientWidth:14,clientHeight:40};
+ assert.equal(nativeHitTarget(f.element).ready,false,'ordinary descendant remains clipped by the dialog');
+ opened=true;const point=nativeHitTarget(f.element);assert.equal(point.ready,true);assert.ok(point.x>=100&&point.x<109,'popover own scrollport still clips');assert.equal(f.document.elementFromPoint(point.x,point.y),f.element);
+ covered=true;assert.equal(nativeHitTarget(f.element).ready,false,'top layer never bypasses exact elementFromPoint ownership');
+});
 test('a covered first line can use another exposed fragment of the same target',()=>{
  const f=fixture([rect(20,20,140,16),rect(20,42,60,16)],{cover:({y})=>y<40}),point=nativeHitTarget(f.element);assert.equal(point.ready,true);assert.ok(point.y>=42&&point.y<58);
 });

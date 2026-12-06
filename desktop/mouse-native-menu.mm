@@ -223,6 +223,10 @@ static bool nativePresentationProbeAllowed(){
  const char* ci=std::getenv("CI"),*profile=std::getenv("MOUSE_TEST_PROFILE");
  return ci&&std::strcmp(ci,"true")==0&&profile&&profile[0]=='/'&&
   ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-645-account-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-read"]||
    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-smoke"])||
    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-avatar-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-avatar-read"]));
 }

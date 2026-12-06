@@ -1,0 +1,47 @@
+/* Per-window site counts beside the centred Home entrance. All overflowing
+   controls remain in the same row, reachable by wheel, trackpad and keyboard. */
+:root[data-platform=darwin] #mouse-notification-tray{
+ position:absolute;left:var(--notification-tray-left,calc(50% + 28px));bottom:0;
+ width:var(--notification-tray-width,34px);height:28px;max-width:none;max-height:none;box-sizing:border-box;
+ display:flex;align-items:flex-end;gap:10px;padding:3px 6px 1px 4px;margin:0;
+ overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
+ border:0;border-radius:0;background:transparent;color:var(--text);box-shadow:none;outline:none;
+ z-index:4;isolation:isolate;-webkit-app-region:no-drag;app-region:no-drag;
+}
+:root[data-platform=darwin] #mouse-notification-tray[data-home-popover=true]{position:fixed;top:var(--notification-tray-top);bottom:auto;right:auto}
+:root[data-platform=darwin] #mouse-notification-tray::backdrop{background:transparent;pointer-events:none}
+:root[data-platform=darwin] #mouse-notification-tray[hidden]{display:none!important}
+:root[data-platform=darwin] #mouse-notification-tray>.notification-tray-window{
+ position:relative;flex:0 0 24px;display:grid;place-items:center;
+ width:24px;min-width:24px;max-width:24px;height:24px;min-height:24px;
+ margin:0;padding:0;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;
+ overflow:visible;line-height:1;cursor:pointer;-webkit-app-region:no-drag;app-region:no-drag;
+}
+:root[data-platform=darwin] #mouse-notification-tray .notification-tray-icon{
+ display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+ background:color-mix(in srgb,var(--panel) 84%,transparent);box-shadow:inset 0 0 0 1px var(--line);
+ pointer-events:none;
+}
+:root[data-platform=darwin] #mouse-notification-tray .notification-tray-favicon{
+ display:block;width:16px;height:16px;object-fit:contain;border-radius:50%;margin:0;filter:none!important;pointer-events:none;
+}
+:root[data-platform=darwin] #mouse-notification-tray .notification-tray-count{
+ position:absolute;right:-6px;top:-3px;box-sizing:border-box;min-width:14px;height:14px;padding:0 3px;
+ display:grid;place-items:center;border:0;border-radius:8px;background:#245cbd;color:#fff;
+ font:600 9px/14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;
+ white-space:nowrap;pointer-events:none;
+}
+:root[data-platform=darwin][data-theme=dark] #mouse-notification-tray .notification-tray-count{background:#8db8ff;color:#112847}
+:root[data-platform=darwin] #mouse-notification-tray>.notification-tray-window:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+:root[data-platform=darwin] #statusbar[data-notification-tray=true] #footer-right{
+ max-width:var(--notification-tools-max);min-width:0;height:100%;box-sizing:border-box;
+ overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
+}
+:root[data-platform=darwin] #statusbar[data-notification-tray=true] #footer-right>*{flex-shrink:0}
+:root[data-platform=darwin] #statusbar[data-notification-tray=true] #footer-right :is(button,select):focus-visible{outline-offset:-2px}
+:root[data-platform=darwin] #mouse-notification-tray::-webkit-scrollbar,
+:root[data-platform=darwin] #statusbar[data-notification-tray=true] #footer-right::-webkit-scrollbar{display:none;width:0;height:0}
+@media(forced-colors:active){
+ :root[data-platform=darwin] #mouse-notification-tray .notification-tray-icon{outline:1px solid ButtonText;outline-offset:-1px}
+ :root[data-platform=darwin] #mouse-notification-tray .notification-tray-count{background:Highlight;color:HighlightText;forced-color-adjust:none}
+}

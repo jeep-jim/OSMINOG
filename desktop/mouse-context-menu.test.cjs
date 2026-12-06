@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
 const {install,iconBitmap,args}=require('./mouse-context-menu.cjs'),{Library}=require('./mouse-library.cjs'),Layout=require('./mouse/layout.js');
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture(t,{privateMode=false,platform='darwin',dispose}={}){
+async function fixture(t,{privateMode=false,platform='darwin',dispose,isAvailable=()=>true}={}){
  const sent=[],handlers=new Map(),token={},saved={},store={get:async keys=>Object.fromEntries((Array.isArray(keys)?keys:[keys]).map(key=>[key,structuredClone(saved[key])])),set:async value=>Object.assign(saved,structuredClone(value))},library=await new Library(store).init();
  const wc=new EventEmitter();Object.assign(wc,{mainFrame:{processId:1,routingId:2},send:(...values)=>sent.push(values),isDestroyed:()=>false});const win=Object.assign(new EventEmitter(),{webContents:wc,isDestroyed:()=>false,getContentBounds:()=>({x:3,y:4,width:800,height:600})});
  const prefs={locale:'ru',tree:Layout.preset(2),slots:{p1:'a',p2:'home'},active:'p1'},bank={active:'desk',members:{a:'desk',b:'desk',side:'desk',home:'desk',doc:'desk',other:'other'}};
@@ -11,20 +11,20 @@ async function fixture(t,{privateMode=false,platform='darwin',dispose}={}){
  for(const id of ['a','b','side','other']){const row=descriptors.get(id),contents={audioMuted:false,isAudioMuted:()=>contents.audioMuted,setAudioMuted:value=>{contents.audioMuted=value;},getURL:()=>row.url,isDestroyed:()=>!!contents.dead,close(options){contents.dead=true;contents.closeOptions=options;}},page={...row,project:'mouse',visible:id!=='b',navigationEpoch:1,view:{webContents:contents,getVisible:()=>page.visible}};browser.tabs.set(id,page);}
  class FakeMenu extends EventEmitter{constructor(items){super();this.items=items;}popup(options){this.options=options;this.shown=true;this.emit('menu-will-show');}closePopup(){this.shown=false;this.emit('menu-will-close');}getMenuItemById(id){const find=items=>{for(const row of items){if(row.id===id)return row;if(row.submenu){const hit=find(row.submenu);if(hit)return hit;}}};return find(this.items);}static buildFromTemplate(items){return new FakeMenu(items);}}
  const images=[],nativeImage={createFromBitmap:(data,options)=>{const image={data:Buffer.from(data),...options,template:false,setTemplateImage(value){this.template=value;}};images.push(image);return image;}},ipcMain={handle:(name,fn)=>handlers.set(name,fn),removeHandler:name=>handlers.delete(name)};
- const service=await install({win,browser,store,library,ipcMain,trusted:event=>{assert.equal(event,token,'trusted shell required');},notify:()=>sent.push(['library-changed']),Menu:FakeMenu,nativeImage,platform});
+ const service=await install({win,browser,store,library,ipcMain,trusted:event=>{assert.equal(event,token,'trusted shell required');},notify:()=>sent.push(['library-changed']),isAvailable,Menu:FakeMenu,nativeImage,platform});
  t.after(()=>{browser.dispose();clearTimeout(library.timer);});return{service,browser,library,store,saved,bank,prefs,descriptors,win,wc,sent,images,handlers,open:value=>handlers.get('mouse:context-menu')(token,value),guest:(id,legacy=[])=>browser.mouseContextMenu(browser.tabs.get(id),{},legacy),item:id=>service.lastMenu.getMenuItemById(id)};
 }
 test('native Mouse menu adds current-page favorites and retains legacy link/image/edit callbacks',async t=>{
  const f=await fixture(t),calls=[],legacy=require('./context-menu.cjs').template({copyImageAt:(x,y)=>calls.push(['image',x,y]),downloadURL:url=>calls.push(['download',url]),paste:()=>calls.push(['paste'])},{linkURL:'https://a.test/file',mediaType:'image',srcURL:'https://a.test/image',x:4,y:7,isEditable:true,editFlags:{canPaste:true}},{clipboard:{writeText:value=>calls.push(['clipboard',value])},open:url=>calls.push(['open',url])});
  assert.deepEqual(f.guest('a',legacy),{shown:true,id:'a',pane:'p1'});assert.deepEqual(f.service.lastTarget,{id:'a',pane:'p1',desk:'desk',source:'guest'});
- assert.deepEqual(f.service.lastMenu.items.slice(0,7).map(item=>item.id||item.type),['mouse-context-bookmark','mouse-context-mute','separator','mouse-context-pin','mouse-context-split-x','mouse-context-split-y','mouse-context-grid']);
+ assert.deepEqual(f.service.lastMenu.items.slice(0,8).map(item=>item.id||item.type),['mouse-context-bookmark','mouse-context-mute','mouse-context-tray-notifications','separator','mouse-context-pin','mouse-context-split-x','mouse-context-split-y','mouse-context-grid']);
  f.item('mouse-context-bookmark').click();await f.library.flush();await settle();assert.equal(f.saved.quadroLibrary.bookmarks[0].url,'https://a.test/');assert.equal(f.saved.quadroLibrary.bookmarks[0].title,'Owned page');assert.ok(f.sent.some(row=>row[0]==='library-changed'));
  f.service.lastMenu.items.find(row=>row.label==='Копировать изображение').click();f.service.lastMenu.items.find(row=>row.label==='Вставить').click();f.service.lastMenu.items.find(row=>row.label==='Открыть ссылку в новой вкладке').click();await settle();assert.deepEqual(calls,[['image',4,7],['paste'],['open','https://a.test/file']]);
  f.guest('a');assert.equal(f.item('mouse-context-bookmark').enabled,false);assert.equal(f.item('mouse-context-bookmark').label,'Уже в избранном');assert.ok(f.images.every(image=>image.template));
 });
 test('home, document and empty panes offer targeted split/grid with both two-pane orientations',async t=>{
  const f=await fixture(t);assert.equal(f.open({id:'home',pane:'p2',x:42,y:90}).shown,true);assert.equal(f.item('mouse-context-bookmark').enabled,false);f.item('mouse-context-split-y').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'home',pane:'p2',action:'split-y'}]);
- f.prefs.slots.p2='doc';f.open({id:'doc',pane:'p2',x:42,y:90});f.item('mouse-context-layout-2-y').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'doc',pane:'p2',action:'layout',count:2,axis:'y'}]);assert.equal(f.item('mouse-context-grid').submenu.length,9);
+ f.prefs.slots.p2='doc';f.open({id:'doc',pane:'p2',x:42,y:90});f.item('mouse-context-layout-2-y').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'doc',pane:'p2',action:'layout',count:2,axis:'y'}]);assert.equal(f.item('mouse-context-grid').submenu.length,10);
  f.prefs.slots.p2='';f.open({pane:'p2',x:799.9,y:599.9});assert.equal(f.item('mouse-context-bookmark').enabled,false);assert.equal(f.service.lastMenu.options.x,799);f.item('mouse-context-split-x').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'',pane:'p2',action:'split-x'}]);
 });
 test('unplaced tabs remain actionable; AI side lane cannot split or replace the main layout',async t=>{
@@ -50,9 +50,9 @@ test('menu icons are small grayscale coverage bitmaps with distinct visible grid
 });
 test('layout-only popup reports its actual preset, preserves tab order and settles only when native menu closes',async t=>{
  const f=await fixture(t);let settled=false;const result=f.open({kind:'layout',x:40,y:560}).then(value=>{settled=true;return value;});await settle();assert.equal(settled,false);
- assert.equal(f.service.lastTarget.kind,'layout');assert.equal(f.service.lastMenu.items.length,9);assert.ok(f.service.lastMenu.items.every(item=>item.id.startsWith('mouse-context-layout-')));assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-2-x']);
+ assert.equal(f.service.lastTarget.kind,'layout');assert.equal(f.service.lastMenu.items.length,10);assert.ok(f.service.lastMenu.items.every(item=>item.id.startsWith('mouse-context-layout-')));assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-2-x']);
  f.item('mouse-context-layout-2-y').click();await settle();assert.deepEqual(f.sent.at(-1),['mouse:context-action',{desk:'desk',id:'',pane:'p1',action:'layout',count:2,axis:'y',preserveOrder:true}]);f.service.lastMenu.closePopup();assert.deepEqual(await result,{shown:true,closed:true});
- f.prefs.tree.ratio=.42;const custom=f.open({kind:'layout',x:40,y:560});assert.equal(f.service.lastMenu.items.filter(item=>item.checked).length,0);f.service.lastMenu.closePopup();await custom;
+ f.prefs.tree.ratio=.42;const custom=f.open({kind:'layout',x:40,y:560});assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-custom']);assert.equal(f.item('mouse-context-layout-custom').label,'Своя сетка');assert.equal(f.item('mouse-context-layout-custom').enabled,false);f.service.lastMenu.closePopup();await custom;
  for(const value of [{kind:'unknown',x:1,y:2},{kind:'layout',id:'a',x:1,y:2},{kind:'layout',pane:'p1',x:1,y:2}])assert.throws(()=>f.open(value),/Некорректная/);
 });
 test('native pin command follows the selected pane and disables actions that would change its geometry',async t=>{
@@ -75,3 +75,25 @@ test('closed native window cleanup avoids its destroyed getter and still closes 
 });
 
 test('tab mute changes only its live WebContents and a stale menu cannot mute a newly navigated page',async t=>{const f=await fixture(t);f.guest('a');const control=f.item('mouse-context-mute'),wc=f.browser.tabs.get('a').view.webContents;assert.equal(control.checked,false);control.click();await settle();assert.equal(wc.isAudioMuted(),true);assert.equal(f.browser.tabs.get('b').view.webContents.isAudioMuted(),false);f.guest('a');const stale=f.item('mouse-context-mute');f.descriptors.get('a').url='https://next.test/';stale.click();await settle();assert.equal(wc.isAudioMuted(),true);f.guest('a');f.item('mouse-context-mute').click();await settle();assert.equal(wc.isAudioMuted(),false);});
+test('Mac tray checkbox persists per site beside mute and does not alter audio or another profile',async t=>{
+ const f=await fixture(t),privateWindow=await fixture(t,{privateMode:true}),{KEY}=require('./mouse-tray-notifications.cjs');f.guest('a');const control=f.item('mouse-context-tray-notifications');assert.equal(control.type,'checkbox');assert.equal(control.checked,true);assert.equal(control.label,'Показывать уведомления в трее');control.click();await f.service.flush();
+ assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/another'),false);assert.deepEqual(f.saved[KEY],{schema:1,disabledSites:['a.test']});assert.equal(f.browser.tabs.get('a').view.webContents.isAudioMuted(),false);assert.ok(f.sent.some(row=>row[0]==='browser:state'));
+ f.guest('a');assert.equal(f.item('mouse-context-tray-notifications').checked,false);f.descriptors.get('b').url='https://a.test/second-window';f.open({id:'b',x:30,y:10});assert.equal(f.item('mouse-context-tray-notifications').checked,false);
+ privateWindow.guest('a');assert.equal(privateWindow.item('mouse-context-tray-notifications').checked,true);assert.equal(privateWindow.saved[KEY],undefined);f.prefs.locale='en';f.guest('a');assert.equal(f.item('mouse-context-tray-notifications').label,'Show notifications in tray');f.item('mouse-context-tray-notifications').click();await f.service.flush();assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),true);
+});
+test('Mac tray checkbox refuses stale URL, room, shell and privacy targets and is absent for internal pages or other platforms',async t=>{
+ let available=true;const f=await fixture(t,{isAvailable:()=>available}),{KEY}=require('./mouse-tray-notifications.cjs');
+ for(const mutate of [()=>{f.descriptors.get('a').url='https://changed.test/';},()=>{f.bank.active='other';},()=>{f.wc.emit('did-start-navigation',{},'about:blank',false,true);},()=>{available=false;}]){
+  f.bank.active='desk';f.descriptors.get('a').url='https://a.test/';available=true;f.guest('a');const item=f.item('mouse-context-tray-notifications');mutate();item.click();await settle();assert.equal(f.saved[KEY],undefined);
+ }
+ assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),false);available=true;assert.equal(f.browser.mouseTrayNotifications.enabled('https://a.test/'),true);
+ f.bank.active='desk';f.open({id:'home',pane:'p2',x:2,y:2});assert.equal(f.item('mouse-context-tray-notifications'),undefined);f.prefs.slots.p2='doc';f.open({id:'doc',pane:'p2',x:2,y:2});assert.equal(f.item('mouse-context-tray-notifications'),undefined);
+ for(const platform of ['linux','win32']){const other=await fixture(t,{platform});other.guest('a');assert.equal(other.item('mouse-context-tray-notifications'),undefined);assert.equal(other.browser.mouseTrayNotifications,undefined);assert.equal(other.item('mouse-context-layout-custom'),undefined);assert.equal(other.item('mouse-context-grid').submenu.length,9);assert.equal(other.saved[KEY],undefined);}
+});
+test('Mac grid selection follows actual preset geometry and orientation regardless of leaf IDs, with one custom indicator',async t=>{
+ const f=await fixture(t),{GRID}=require('./mouse-context-menu.cjs');
+ for(const preset of GRID){let serial=70;const rename=node=>node.id?{id:'p'+(++serial)}:{...node,a:rename(node.a),b:rename(node.b)};const tree=Layout.preset(preset.count);if(preset.count===2)tree.axis=preset.axis;f.prefs.tree=rename(tree);f.prefs.slots={};f.prefs.active=Layout.leaves(f.prefs.tree)[0];
+  const menu=f.open({kind:'layout',x:40,y:560});assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-'+preset.count+(preset.axis?'-'+preset.axis:'')]);assert.equal(f.item('mouse-context-layout-custom').enabled,false);f.service.lastMenu.closePopup();await menu;
+ }
+ for(const tree of [{axis:'x',ratio:.42,a:{id:'p71'},b:{id:'p72'}},Layout.preset(5)]){f.prefs.tree=tree;f.prefs.active=Layout.leaves(tree)[0];const menu=f.open({kind:'layout',x:40,y:560});assert.deepEqual(f.service.lastMenu.items.filter(item=>item.checked).map(item=>item.id),['mouse-context-layout-custom']);assert.equal(f.item('mouse-context-layout-custom').click,undefined);f.service.lastMenu.closePopup();await menu;}
+});

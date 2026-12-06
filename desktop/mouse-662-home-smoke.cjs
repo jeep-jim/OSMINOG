@@ -1,0 +1,142 @@
+'use strict';
+// Current Mac62 Home acceptance, inside the existing installed UI process.
+// Preparation and cleanup use an isolated room; accepted actions are native.
+const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
+const L=require('./mouse/layout.js'),copy=value=>JSON.parse(JSON.stringify(value)),sha=bytes=>createHash('sha256').update(bytes).digest('hex'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function readHome(){
+ const tray=document.querySelector('#desktop-tray'),grid=tray.querySelector('.desk-preview-room-grid'),row=tray.querySelector('.desk-peek-tabs'),rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},style=getComputedStyle(grid);
+ return{theme:MouseTest.model.theme,active:MouseTest.model.desktopId,room:grid.dataset.room,open:tray.open,phase:tray.dataset.motion,viewport:{width:innerWidth,height:innerHeight},tray:rect(tray),fits:MouseTest.desktopUI.motion.sample().fits,
+  grid:{bounds:rect(grid),display:style.display,columns:style.gridTemplateColumns,rows:style.gridTemplateRows},
+  cells:Array.from(grid.children,cell=>{const image=cell.querySelector('.desk-page-image');return{position:Number(cell.dataset.position),pane:cell.dataset.pane,id:cell.dataset.tab,empty:cell.classList.contains('desk-cell-empty'),disabled:cell.disabled,aria:cell.getAttribute('aria-label'),text:cell.textContent.trim(),bounds:rect(cell),image:image?{src:image.getAttribute('src')||'',complete:image.complete,width:image.naturalWidth,height:image.naturalHeight,fit:getComputedStyle(image).objectFit}:null};}),
+  chips:Array.from(row.children,chip=>({id:chip.dataset.tab,title:chip.title})),chipsHidden:row.hidden,
+  small:Array.from(tray.querySelector('[data-desk="'+grid.dataset.room+'"] .desk-preview').querySelectorAll('.desk-cell'),cell=>({pane:cell.dataset.pane,bounds:rect(cell)}))};
+}
+function assertCapacity(value,layout,expectedOutside){
+ const leaves=L.leaves(layout.tree),placed=leaves.map(pane=>layout.slots[pane]||'');
+ assert.equal(value.open,true);assert.equal(value.phase,'open');assert.equal(value.fits,true);assert.equal(value.grid.display,'grid');
+ assert.equal(value.grid.columns.trim().split(/\s+/).length,6);assert.equal(value.grid.rows.trim().split(/\s+/).length,2);assert.equal(value.cells.length,12);assert.ok(value.grid.bounds.height>=150);
+ assert.deepEqual(value.small.map(cell=>cell.pane),leaves,'Small cards retain the actual layout');
+ assert.deepEqual(value.chips.map(chip=>chip.id),expectedOutside);assert.equal(value.chipsHidden,expectedOutside.length===0);
+ const first=value.cells[0].bounds,second=value.cells[6].bounds;
+ assert.ok(second.y>first.y+first.height);assert.ok(value.grid.bounds.y>=value.tray.y&&value.grid.bounds.y+value.grid.bounds.height<=value.tray.y+value.tray.height+1);
+ for(const [index,cell]of value.cells.entries()){
+  assert.equal(cell.position,index);assert.equal(cell.pane,leaves[index]||'');assert.equal(cell.id,placed[index]||'');assert.equal(cell.empty,!cell.id);assert.ok(cell.aria&&cell.aria.trim());
+  assert.ok(Math.abs(cell.bounds.width-first.width)<1&&Math.abs(cell.bounds.height-first.height)<1,'Twelve equal cells');
+  assert.ok(Math.abs(cell.bounds.y-(index<6?first.y:second.y))<1&&Math.abs(cell.bounds.x-value.cells[index%6].bounds.x)<1,'Exactly two rows of six cells');
+  if(index%6)assert.ok(cell.bounds.x>=value.cells[index-1].bounds.x+value.cells[index-1].bounds.width);
+  if(!cell.id){assert.equal(cell.text,'');assert.equal(cell.image,null);assert.equal(cell.disabled,false);}else assert.ok(!expectedOutside.includes(cell.id));
+ }
+}
+function assertCreated(before,after,created,room,source){
+ assert.equal(created.desk,room);assert.equal(created.position,11);assert.ok(!before.ids.includes(created.id));assert.deepEqual(after.ids,[...before.ids,created.id].sort());
+ const old=before.layouts.find(item=>item.id===room),next=after.layouts.find(item=>item.id===room);
+ assert.equal(L.leaves(next.tree).length,L.leaves(old.tree).length+1);assert.ok(!L.leaves(old.tree).includes(created.pane));assert.deepEqual(L.remove(next.tree,created.pane),old.tree);
+ assert.deepEqual(next.slots,{...old.slots,[created.pane]:created.id});assert.deepEqual(next.pins,old.pins);assert.ok(L.preservesPins({...old,pinnedPanes:old.pins},{...next,pinnedPanes:next.pins}));assert.deepEqual(next.order,[...old.order,created.id]);
+ assert.deepEqual(after.layouts.filter(item=>item.id!==room),before.layouts.filter(item=>item.id!==room));assert.deepEqual(after.pages,before.pages);
+ assert.equal(before.active,source);assert.equal(after.active,room);assert.equal(after.ui.desktopId,room);assert.equal(after.ui.classic,created.id);assert.equal(after.ui.homeOpen,false);
+ assert.deepEqual(after.members,{...before.members,[created.id]:room});
+}
+module.exports=async function homeSmoke({app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report}){
+ assert.equal(process.platform,'darwin');assert.equal(app.getVersion(),'6.0.62');
+ const bank=desktopService.bank,original=copy(bank.snapshot()),globals=copy(bank.global),originalPrefs=await js('MouseTest.prefs()'),room='desk-5',target='desk-1',initialIds=new Set(Object.keys(bank.members)),fixtureIds=[];
+ const facts=report.checks.homeOverview={schema:1,fixtureOnly:true,actualCGEvent:true,afterRelaunch:mode==='read',room,source:original.active,views:[],cachedImages:[],nativeInputs:[],drags:[],contextMenus:[],lifecycle:{},restored:false};
+ const driver=require('./mouse-645-account-smoke.cjs'),hit=require('./mouse-smoke-hit-target.cjs').nativeHitTarget;
+ const click=async selector=>{await js('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center",inline:"nearest"})');return driver.postNativeClick({selector,win,nativeInput,js,until,ledger:facts.nativeInputs,settlePresentation:()=>driver.nativeClickPresentation({selector,win,browser,js})});};
+ const snapshot=async()=>{
+  const state=browser.state(),tabs=state.desktops.items.flatMap(d=>d.tabs);
+  const pages=[];for(const tab of [...browser.tabs.values()].sort((a,b)=>a.id.localeCompare(b.id)))pages.push({id:tab.id,webContentsId:tab.view.webContents.id,navigationEpoch:tab.navigationEpoch||0,...await tab.view.webContents.executeJavaScript('({url:location.href,timeOrigin:performance.timeOrigin,fixture:globalThis.mouse660Fixture===true})')});
+  return{active:bank.active,ids:tabs.map(tab=>tab.id).sort(),members:Object.fromEntries(tabs.map(tab=>[tab.id,bank.members[tab.id]]).sort((a,b)=>a[0].localeCompare(b[0]))),pages,layouts:bank.items.map(d=>({id:d.id,tree:copy(d.layout.tree),slots:copy(d.layout.slots),pins:L.pins(d.layout),order:[...d.layout.tabOrder]})),ui:await js('(()=>{const m=MouseTest.model;return{desktopId:m.desktopId,classic:m.classicTabId,homeOpen:document.querySelector("#desktop-tray").open}})()')};
+ };
+ const roomLayout=value=>value.layouts.find(item=>item.id===room),chip=id=>'.desk-tab-chip[data-tab="'+id+'"]';
+ const order=()=>js('Array.from(document.querySelectorAll(".desk-peek-tabs>.desk-tab-chip"),chip=>chip.dataset.tab)');
+ const open=async()=>{await click('#desktops-button');await until(()=>js('document.querySelector("#desktop-tray").dataset.motion==="open"'),'Home motion settled');await click('[data-desk="'+room+'"] .desk-preview-button');await until(()=>js('document.querySelector(".desk-preview-room-grid")?.children.length===12'),'Home capacity grid visible');};
+ const close=async()=>{await click('#desks-close');await until(()=>js('document.querySelector("#desktop-tray").hidden&&!MouseTest.desktopUI.holdsNative&&!document.querySelector(".mouse-floating-snapshot")'),'Home native surfaces released');};
+ const readyHome=async()=>{let previous;return until(async()=>{const value=await js('('+readHome.toString()+')()'),ready=value.phase==='open'&&value.fits&&value.grid.bounds.height>=150&&value.cells.filter(cell=>cell.id).every(cell=>cell.image?.complete&&cell.image.width>0),signature=JSON.stringify([value.tray,value.grid,value.cells.map(cell=>cell.bounds)]),stable=ready&&signature===previous;previous=ready?signature:undefined;return stable?value:null;},'Home capacity settled and cached pictures decoded');};
+ async function inspectContext(selector,id,pane,expected){
+  const service=libraryService.contextMenu,before=await snapshot(),previousMenu=service.lastMenu;let previous,presentation;
+  await until(async()=>{presentation=await driver.nativeClickPresentation({selector,win,browser,js});const ready=presentation.ready&&presentation.signature===previous;previous=presentation.ready?presentation.signature:undefined;return ready;},'Home native context target readiness');
+  await js(`(()=>{const owner=document.querySelector(${JSON.stringify(selector)}),events=[],record=e=>events.push({type:e.type,trusted:e.isTrusted,matches:owner===e.target||owner.contains(e.target),x:e.clientX,y:e.clientY});document.addEventListener('contextmenu',record,true);globalThis.__mouse662HomeContext={events,dispose(){document.removeEventListener('contextmenu',record,true);delete globalThis.__mouse662HomeContext;}};})()`);
+  const bounds=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),clientPoint={x:presentation.hit.x,y:presentation.hit.y},point={x:Math.round(bounds.x+clientPoint.x*zoom),y:Math.round(bounds.y+clientPoint.y*zoom)},row={selector,source:'CGEvent',pid:process.pid,clientPoint,point,contentBounds:bounds,zoom,expected,before,events:[]};facts.contextMenus.push(row);
+  try{
+   row.posted=nativeInput.testRightClick(point.x,point.y);assert.equal(row.posted,true);
+   await until(()=>service.lastMenu!==previousMenu&&service.lastTarget?.id===id&&service.lastTarget?.pane===pane,'Home actual native context menu');
+   row.events=await js('__mouse662HomeContext.events.slice()');assert.ok(row.events.some(event=>event.type==='contextmenu'&&event.trusted&&event.matches));row.target=service.lastTarget;
+   const describe=item=>({id:item.id,label:item.label,type:item.type,checked:item.checked,enabled:item.enabled});row.items=service.lastMenu.items.filter(item=>item.type!=='separator').map(describe);
+   row.layouts=service.lastMenu.getMenuItemById('mouse-context-grid').submenu.items.map(describe);
+   const toggle=row.items.find(item=>item.id==='mouse-context-tray-notifications');assert.ok(toggle&&toggle.type==='checkbox'&&toggle.checked&&toggle.enabled);assert.equal(row.layouts.length,10);assert.deepEqual(row.layouts.filter(item=>item.checked).map(item=>item.id),[expected]);
+   assert.equal(row.layouts.find(item=>item.id==='mouse-context-layout-custom').enabled,false);
+  }finally{service.lastMenu?.closePopup(win);await js('__mouse662HomeContext.dispose();true');}
+  row.after=await snapshot();assert.deepEqual(row.after,before);
+ }
+ async function drag(from,to){
+  let previous;await until(async()=>{const state=await driver.nativeClickPresentation({selector:from,win,browser,js}),ready=state.ready&&state.signature===previous;previous=state.ready?state.signature:undefined;return ready;},'Home drag source readiness');
+  const points=await js(`(()=>{const source=document.querySelector(${JSON.stringify(from)}),destination=document.querySelector(${JSON.stringify(to)}),a=(${hit.toString()})(source),b=(${hit.toString()})(destination);if(!a.ready||!b.ready)throw Error('Home drag endpoint is covered');globalThis.__mouse662HomeDrag?.dispose();const owner=source.closest('.desk-tab-chip')||source,events=[],record=e=>{if(events.length<80)events.push({type:e.type,trusted:e.isTrusted,source:owner===e.target||owner.contains(e.target),x:e.clientX,y:e.clientY,at:Date.now()});};for(const name of ['pointerdown','pointermove','pointerup'])document.addEventListener(name,record,true);globalThis.__mouse662HomeDrag={events,dispose(){for(const name of ['pointerdown','pointermove','pointerup'])document.removeEventListener(name,record,true);delete globalThis.__mouse662HomeDrag;}};return{a:{x:a.x,y:a.y},b:{x:b.x,y:b.y}}})()`);
+  const bounds=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),row={from,to,source:'CGEvent',pid:process.pid,points,contentBounds:bounds,zoom,posted:[],events:[]};facts.drags.push(row);
+  const point=p=>({x:Math.round(bounds.x+p.x*zoom),y:Math.round(bounds.y+p.y*zoom)}),a=point(points.a),b=point(points.b),post=(p,phase)=>{const posted=nativeInput.testMouse(p.x,p.y,phase);row.posted.push({...p,phase,posted});assert.equal(posted,true);};
+  try{const pointer=nativeInput.testPointer(a.x,a.y);assert.equal(pointer.postAccess,true);assert.equal(pointer.warpResult,0);await until(()=>js('document.querySelector('+JSON.stringify(from)+').matches(":hover")'),'Home real drag hover');post(a,0);for(let index=1;index<=16;index++){post({x:Math.round(a.x+(b.x-a.x)*index/16),y:Math.round(a.y+(b.y-a.y)*index/16)},1);await sleep(25);if(index===2)await until(()=>js('!!document.querySelector(".desk-chip-ghost")'),'Home native drag ghost');}}
+  finally{post(b,2);await until(()=>js('__mouse662HomeDrag.events.some(event=>event.type==="pointerup")'),'Home trusted drag release');row.events=await js('__mouse662HomeDrag.events.slice()');await js('__mouse662HomeDrag.dispose();true');}
+  assert.ok(row.events.some(event=>event.type==='pointerdown'&&event.trusted&&event.source));assert.ok(row.events.some(event=>event.type==='pointermove'&&event.trusted&&event.source));assert.ok(row.events.some(event=>event.type==='pointerup'&&event.trusted&&event.source));
+ }
+ let failure;
+ try{
+  assert.equal(bank.items.find(item=>item.id===room).layout.tabOrder.length,0);assert.equal(bank.items.find(item=>item.id===target).layout.tabOrder.length,0);
+  facts.original=await snapshot();await js('MouseTest.switchDesktop('+JSON.stringify(room)+')');
+  for(let index=0;index<6;index++){const value=await js('MouseTest.openPage('+JSON.stringify(config.url+'#home-'+index)+')');fixtureIds.push(value.id);}
+  await until(()=>fixtureIds.every(id=>{const tab=browser.tabs.get(id);return tab&&!tab.loading&&!tab.error;}),'Home owned HTTP pages loaded');
+  for(const [index,id]of fixtureIds.entries()){const tab=browser.tabs.get(id);assert.equal(await tab.view.webContents.executeJavaScript('globalThis.mouse660Fixture===true'),true);await tab.view.webContents.executeJavaScript('document.title='+JSON.stringify('Mouse62 Home window '+index));}
+  const tree={axis:'x',ratio:.63,a:{id:'p1'},b:{axis:'y',ratio:.39,a:{id:'p2'},b:{id:'p3'}}},slots=Object.fromEntries(['p1','p2','p3'].map((pane,index)=>[pane,fixtureIds[index]]));
+  await js(`(()=>{const m=MouseTest.model;m.classicTabId='';m.tree=${JSON.stringify(tree)};m.slots=${JSON.stringify(slots)};m.active='p2';MouseTest.renderTree();MouseTest.applySide();return MouseTest.save()})()`);await flush();
+  facts.prepared=await snapshot();facts.fixtureIds=[...fixtureIds];const removed=fixtureIds[0],removedPage=browser.tabs.get(removed).view.webContents;
+  await click('.pane[data-pane="p1"] [data-pane-action="remove"]');await until(()=>removedPage.isDestroyed()&&!browser.tabs.has(removed),'Home pane close destroys only its page');await js('MouseTest.pinPane("p2",true)');await flush();
+  const initial=await snapshot(),layout=roomLayout(initial),outside=fixtureIds.slice(3);assert.equal(L.leaves(layout.tree).length,2);assert.equal(layout.pins.p2,fixtureIds[1]);facts.lifecycle.paneClose={id:removed,destroyed:removedPage.isDestroyed(),after:initial};
+  for(const theme of ['dark','light']){
+   await js('MouseTest.setTheme('+JSON.stringify(theme)+')');await flush();const before=await snapshot();await open();
+   const value=await readyHome();
+   assert.equal(value.theme,theme);assert.equal(value.room,room);assertCapacity(value,layout,outside);
+   for(const cell of value.cells.filter(cell=>cell.id)){
+    const entry=desktopService.previews.cache.get(cell.id),native=browser.tabs.get(cell.id);assert.ok(entry&&desktopService.previews.valid(cell.id,entry));assert.equal(entry.page,native);assert.equal(entry.desk,room);assert.equal(cell.image.src,desktopService.previews.imageSource(cell.id,entry));assert.equal(cell.image.fit,'cover');
+    const bytes=Buffer.from(cell.image.src.split(',')[1],'base64'),name=mode+'-home-'+theme+'-'+cell.position+'.jpg';assert.ok(bytes.length>0&&bytes.length<=256*1024);assert.equal(bytes.readUInt16BE(0),0xffd8);assert.equal(cell.image.width,entry.width);assert.equal(cell.image.height,entry.height);
+    const cached={name,id:cell.id,room,url:entry.url,webContentsId:native.view.webContents.id,navigationEpoch:entry.epoch,capturedAt:entry.capturedAt,source:'DesktopPreviews RAM',size:bytes.length,sha256:sha(bytes),width:entry.width,height:entry.height};await fs.writeFile(path.join(config.output,name),bytes);facts.cachedImages.push(cached);cell.image.cache=name;cell.image.sha256=cached.sha256;delete cell.image.src;
+   }
+   const opened=await snapshot();assert.deepEqual(opened.layouts,before.layouts);assert.deepEqual(opened.members,before.members);assert.deepEqual(opened.pages,before.pages);assert.equal(opened.active,room);
+   await capture('home-'+theme);await close();const after=await snapshot();assert.deepEqual(after,before);facts.views.push({theme,before,opened,after,view:value});
+  }
+  await js('MouseTest.setTheme("dark")');await inspectContext('.pane[data-pane="p2"] .pane-icon',fixtureIds[1],'p2','mouse-context-layout-custom');await open();const initialOrder=await order();assert.deepEqual(initialOrder,outside);
+  await drag(chip(initialOrder.at(-1))+' .desk-chip-select',chip(initialOrder[0])+' .desk-chip-select');const reordered=[initialOrder.at(-1),...initialOrder.slice(0,-1)];await until(async()=>JSON.stringify(await order())===JSON.stringify(reordered),'Home outside chip order');
+  facts.lifecycle.reorder={before:initialOrder,after:await order(),state:await snapshot()};assert.deepEqual(roomLayout(facts.lifecycle.reorder.state).tree,layout.tree);assert.deepEqual(roomLayout(facts.lifecycle.reorder.state).slots,layout.slots);assert.deepEqual(roomLayout(facts.lifecycle.reorder.state).pins,layout.pins);
+  const moved=reordered.at(-1);await drag(chip(moved)+' .desk-chip-select','[data-desk="'+target+'"]');await until(()=>bank.members[moved]===target,'Home native chip transfer');await until(async()=>(await order()).length===2,'Transferred outside chip disappears');facts.lifecycle.transfer={id:moved,to:target,state:await snapshot(),order:await order()};assert.equal(bank.active,room);
+  const closed=(await order())[0],closedPage=browser.tabs.get(closed).view.webContents;await click(chip(closed)+' .desk-chip-close');await until(()=>closedPage.isDestroyed()&&!browser.tabs.has(closed),'Home native chip close');await until(async()=>(await order()).length===1,'Closed outside chip disappears');facts.lifecycle.close={id:closed,destroyed:closedPage.isDestroyed(),state:await snapshot(),order:await order()};
+  assert.deepEqual(roomLayout(facts.lifecycle.close.state).tree,layout.tree);assert.deepEqual(roomLayout(facts.lifecycle.close.state).slots,layout.slots);assert.deepEqual(roomLayout(facts.lifecycle.close.state).pins,layout.pins);assert.deepEqual(facts.lifecycle.close.state.pages,initial.pages.filter(page=>page.id!==closed));
+  await close();await js('MouseTest.switchDesktop('+JSON.stringify(original.active)+')');await flush();const beforeCreate=await snapshot();await open();const createView=await readyHome();assertCapacity(createView,roomLayout(beforeCreate),facts.lifecycle.close.order);assert.equal(createView.active,original.active);
+  // Position11 is a capacity placeholder, not a pre-created real pane.
+  for(const cell of createView.cells)if(cell.image){cell.image.sha256=sha(Buffer.from(cell.image.src.split(',')[1],'base64'));delete cell.image.src;}
+  await click('.desk-preview-room-grid>.desk-cell[data-position="11"]');await until(()=>js('MouseTest.model.desktopId==='+JSON.stringify(room)+'&&!!MouseTest.model.classicTabId&&!MouseTest.model.switching&&!document.querySelector("#desktop-tray").open'),'Home creates and opens the selected room window');await flush();
+  const afterCreate=await snapshot(),createdId=afterCreate.ids.find(id=>!beforeCreate.ids.includes(id)),createdPane=Object.keys(roomLayout(afterCreate).slots).find(pane=>roomLayout(afterCreate).slots[pane]===createdId),created={id:createdId,desk:room,pane:createdPane,position:11};assertCreated(beforeCreate,afterCreate,created,room,original.active);fixtureIds.push(createdId);
+  const tab=browser.state().tabs.find(tab=>tab.id===createdId);assert.equal(tab.internal,true);assert.equal(tab.url,'mouse://start');await capture('home-created');facts.creation={before:beforeCreate,view:createView,created,tab:{id:tab.id,internal:tab.internal,url:tab.url,lane:tab.lane},after:afterCreate};
+  // The notification is emitted by an owned guest's real title and favicon events.
+  // One native click must leave the open Home and activate this exact foreign tab.
+  const notified=browser.tabs.get(moved),notificationTitle='(7) Mouse62 owned notification';
+  await notified.view.webContents.executeJavaScript(`(()=>{const canvas=document.createElement('canvas');canvas.width=canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='#c651d8';ctx.fillRect(0,0,32,32);ctx.fillStyle='#fff';ctx.fillRect(9,9,14,14);const link=document.createElement('link');link.rel='icon';link.href=canvas.toDataURL('image/png');document.head.append(link);document.title=${JSON.stringify(notificationTitle)};})()`);
+  const notificationSelector='#mouse-notification-tray .notification-tray-window[data-tab="'+moved+'"]';
+  await until(()=>js('document.querySelector('+JSON.stringify(notificationSelector)+')?.dataset.count==="7"'),'owned title notification reached tray');await open();
+  const notification=await until(()=>js(`(()=>{const node=document.querySelector(${JSON.stringify(notificationSelector)}),image=node?.querySelector('.notification-tray-icon img'),r=node?.getBoundingClientRect(),home=document.querySelector('#desktops-button').getBoundingClientRect(),footer=document.querySelector('#statusbar').getBoundingClientRect(),badge=node?.querySelector('.notification-tray-count').getBoundingClientRect();if(!node||!image?.complete||image.naturalWidth<1||!image.getAttribute('src').startsWith('data:image/'))return null;return{room:node.dataset.room,id:node.dataset.tab,count:Number(node.dataset.count),badge:node.querySelector('.notification-tray-count').textContent,title:node.title,aria:node.getAttribute('aria-label'),image:{src:image.getAttribute('src'),width:image.naturalWidth,height:image.naturalHeight},bounds:{x:r.x,y:r.y,width:r.width,height:r.height},homeBounds:{x:home.x,y:home.y,width:home.width,height:home.height},footerBounds:{x:footer.x,y:footer.y,width:footer.width,height:footer.height},badgeBounds:{x:badge.x,y:badge.y,width:badge.width,height:badge.height},homeOpen:document.querySelector('#desktop-tray').open,insideHome:document.querySelector('#desktop-tray').contains(node),popover:node.parentElement.matches(':popover-open'),homePopover:node.parentElement.dataset.homePopover,iconLoaded:image.dataset.loaded==='true',homeBadgeHidden:document.querySelector('.desktop-total-badge').hidden,homeTitle:document.querySelector('#desktops-button').title}})()`),'owned tray favicon decoded');
+  const expectedFavicon=await js('MouseNative.favicon('+JSON.stringify(moved)+')');assert.equal(notification.image.src,expectedFavicon);notification.image.sha256=sha(Buffer.from(notification.image.src));delete notification.image.src;
+  assert.equal(notification.id,moved);assert.equal(notification.room,target);assert.equal(notification.count,7);assert.equal(notification.badge,'7');assert.ok(notification.homeOpen&&notification.homeBadgeHidden&&notification.insideHome&&notification.popover&&notification.iconLoaded);assert.equal(notification.homePopover,'true');assert.ok(notification.bounds.x>=notification.homeBounds.x+notification.homeBounds.width);assert.equal(notification.bounds.width,24);assert.equal(notification.bounds.height,24);assert.ok(notification.badgeBounds.y>=notification.footerBounds.y-1&&notification.badgeBounds.y+notification.badgeBounds.height<=notification.footerBounds.y+notification.footerBounds.height+1);
+  const beforeNotification=await snapshot();await capture('home-notification');await click(notificationSelector);await until(()=>js('MouseTest.model.desktopId==='+JSON.stringify(target)+'&&MouseTest.model.classicTabId==='+JSON.stringify(moved)+'&&!MouseTest.model.switching&&!document.querySelector("#desktop-tray").open'),'one tray click opens the exact other room window');await flush();
+  const afterNotification=await snapshot();assert.equal(afterNotification.active,target);assert.deepEqual(afterNotification.ids,beforeNotification.ids);assert.deepEqual(afterNotification.members,beforeNotification.members);assert.deepEqual(afterNotification.layouts,beforeNotification.layouts);assert.deepEqual(afterNotification.pages,beforeNotification.pages);
+  facts.notification={id:moved,room:target,title:notificationTitle,actualGuestTitle:await notified.view.webContents.executeJavaScript('document.title'),selector:notificationSelector,view:notification,before:beforeNotification,after:afterNotification};
+  await inspectContext('.pane[data-pane="p0"] .pane-icon',moved,'p1','mouse-context-layout-1');
+ }catch(error){failure=error;throw error;}
+ finally{
+  try{
+   await js('MouseTest.desktopUI.close({immediate:true})');await js('MouseTest.switchDesktop('+JSON.stringify(room)+')');
+   for(const pane of Object.keys(bank.current().layout.pinnedPanes||{}))await js('MouseTest.pinPane('+JSON.stringify(pane)+',false)');
+   for(const id of fixtureIds)if(bank.members[id])await js('MouseTest.mutateDesktopTabs("close-tab",{id:'+JSON.stringify(id)+'})');
+   await js('MouseTest.switchDesktop('+JSON.stringify(original.active)+')');await js('MouseTest.setTheme('+JSON.stringify(originalPrefs.theme)+')');
+   bank.items=copy(original.items);bank.members=Object.assign(Object.create(null),original.members);bank.active=original.active;bank.global=copy(globals);bank.recovery=original.recovery?copy(original.recovery):null;bank.historyGroups.clear();bank.historyLiveKey='';desktopService.previews.clear();browser.emit();await flush();
+   assert.deepEqual(bank.snapshot(),original);assert.deepEqual(new Set(Object.keys(bank.members)),initialIds);facts.after=await snapshot();assert.deepEqual(facts.after,facts.original);facts.restored=true;
+  }catch(error){facts.cleanupFailure={name:error.name,message:error.message};if(!failure)throw error;}
+ }
+ return facts;
+};
+module.exports.fixtures={readHome,assertCapacity,assertCreated};

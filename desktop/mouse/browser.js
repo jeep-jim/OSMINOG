@@ -173,6 +173,15 @@
  }
 
  async function activateDesktopTab({desk,id}){if(desk!==m.desktopId)await switchDesktop(desk);const t=tab(id);if(!t)throw Error('Вкладка уже закрыта');desktopUI?.close();if(t.lane==='side'){m.classicTabId='';m.aiOpen=true;m.aiId=t.previewOf&&tab(t.previewOf)?t.previewOf:id;renderAISites();renderTree();applySide();save();return;}await showClassic(id);}
+ async function createRoomWindow({desk,from,key,position}){
+  while(m.switching)await deskSwitch;
+  if(N.platform!=='darwin'||from!==m.desktopId)throw Error('Комната уже изменилась. Откройте её превью снова.');
+  const result=await mutateDesktopTabs('open-room-slot',{desk,key,position});
+  if(!result?.created||result.created.desk!==desk)throw Error('Не удалось открыть окно в комнате.');
+  await desktopUI?.close({immediate:true});
+  await activateDesktopTab({desk,id:result.created.id});
+  return result;
+ }
 
 
  // Keep the page view in its actual slot; an Electron native page can cover HTML overlays.
@@ -343,7 +352,27 @@
  aiPreviewUI=createMouseAIPreviewUI({model:m,tab,favicon,beginDrag,save,layout:requestLayout,navigate:(id,url)=>N.browser('navigate',{id,url}),move:moveAIPreview,error:setStatus});
  addressTools.bind($('#ai-preview-pane .pane-head'),()=>tab(m.aiPreviewId));
  arrangement=createMouseArrangement({N,model:m,returnToGrid,changeDesk:(id,options)=>switchDesktop(id,false,options),transfer:async args=>{m.classicTabId='';return mutateDesktopTabs('move-tab',args);},tabs:mainTabs,renderTabs,renderTree,layout:requestLayout,save,hideHints:()=>browsing.hideHints(),preview:id=>N.desktops('thumbnail',{id}),sidePreview:()=>tab(m.aiPreviewId),moveSidePreview:(id,pane)=>moveAIPreview(pane,id),error:setStatus});
- desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,applyMode,restoreLayout,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},status:setStatus});
+ desktopUI=createMouseDesktopUI({N,model:m,preferences:prefs,switchDesktop,applyMode,restoreLayout,createRoomWindow,moveTab:args=>mutateDesktopTabs('move-tab',args),closeTab:args=>mutateDesktopTabs('close-tab',args,args.id===m.aiId?{aiOpen:false}:undefined),activateTab:activateDesktopTab,layout:requestLayout,restoreNative:async()=>{await overlays.sync();await layoutNow();},status:setStatus});
+ if(N.platform==='darwin'){
+  let activation=0,refresh=0;
+  const tray=MouseNotificationTray.create({button:desktopUI.button,model:m,native:N,status:setStatus,activate:async({desk,id})=>{
+   const ticket=++activation,epoch=m.state.snapshot?.epoch,privateMode=m.privateMode;
+   const valid=()=>ticket===activation&&m.ready&&m.state.snapshot?.epoch===epoch&&m.privateMode===privateMode;
+   while(m.switching){await deskSwitch;if(!valid())return false;}
+   const from=m.desktopId,next=await N.browser('state');
+   if(!valid()||m.desktopId!==from||!stateReceiver.canAccept(next,from))return false;receiveState(next);
+   const target=m.state.desktops?.items.find(room=>room.id===desk)?.tabs?.find(window=>window.id===id&&!window.internal&&window.lane!=='side');
+   if(!target)throw Error('Это окно уже закрыто или перемещено в другую комнату.');
+   await desktopUI.close({immediate:true});roomTabsUI?.close();addressTools?.close();browsing.close();settingsUI?.close();flashUI?.close(false);await zoomUI?.close();toneUI?.close();await inputLanguageUI?.close();
+   if(!valid())return false;await activateDesktopTab({desk,id});return valid()&&m.desktopId===desk&&!!tab(id);
+  }});
+  const renderDesktop=desktopUI.render;desktopUI.render=state=>{renderDesktop(state);tray.sync(m.state);};
+  N.onPreviewsCleared?.(()=>{activation++;const ticket=++refresh,epoch=m.state.snapshot?.epoch,desk=m.desktopId;tray.clear();
+   if(m.ready)void N.browser('state').then(state=>{if(ticket===refresh&&m.state.snapshot?.epoch===epoch&&m.desktopId===desk)receiveState(state);}).catch(()=>{});
+  });
+  window.addEventListener('beforeunload',()=>{activation++;refresh++;tray.dispose();},{once:true});
+  if(N.test)desktopUI.notificationTray=tray;
+ }
  roomTabsUI=N.platform==='darwin'?MouseRoomTabs.create({N,model:m,L,tabs:mainTabs,favicon,openTab:async(id,desk)=>{if(desk===m.desktopId)await showClassic(id);},placeTab:placeRoomTab,closeTab:async(id,desk)=>{if(desk===m.desktopId)await mutateDesktopTabs('close-tab',{id});},beforeOpen:async()=>{await rememberClassicPreview();await desktopUI?.close({immediate:true});await zoomUI?.close();toneUI?.close();await inputLanguageUI?.close();addressTools?.close();browsing.close();browsing.hideHints();settingsUI.close();flashUI.close(false);},layout:requestLayout,status:setStatus}):null;
  roomSurfaceUI=N.platform==='darwin'?MouseRoomSurface.create({document,model:m,appearance:MouseAppearance,holdsNative:()=>desktopUI.holdsNative}):null;
  documentsUI=createMouseDocumentsUI({N,layout:requestLayout,status:setStatus,active:()=>selected()?.documentId||'',activate:async(id,context)=>{

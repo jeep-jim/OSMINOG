@@ -14,6 +14,22 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
   installed:{executableSha256:sha(await fs.readFile(process.execPath)),asarSha256:sha(require('original-fs').readFileSync(path.join(process.resourcesPath,'app.asar'))),nativeAddonSha256:sha(require('original-fs').readFileSync(path.join(process.resourcesPath,'app.asar.unpacked/mouse-native-menu.node')))},nativeInputs:[],keys:[],gestures:[],dialogs:[],screenshots:[],files:[],checks:{},passed:false};
  const persist=()=>fs.writeFile(path.join(config.output,'notebook-'+mode+'.json'),JSON.stringify(report,null,2)+'\n');
  const js=source=>win.webContents.executeJavaScript(source),until=async(check,label,limit=15000)=>{const end=Date.now()+limit;do{const value=await check();if(value)return value;await sleep(50);}while(Date.now()<end);throw Error('Notebook native fixture timeout: '+label);};
+ const failureDiagnostics=async()=>{
+  // Observe the already failed isolated fixture. No input, focus, layout or
+  // retry is allowed here, and these bytes never satisfy an acceptance check.
+  const diagnostics=report.failureDiagnostics={diagnosticOnly:true,startedAt:Date.now(),nativeInputIndex:report.nativeInputs.length-1};
+  const last=report.nativeInputs.at(-1),selector=last?.selector||'#mouse-notebook',point=last?.clientPoint||null;
+  const read=async(name,operation,limit=1500)=>{let timer,active=true;try{
+   const value=await Promise.race([Promise.resolve().then(()=>operation(()=>active)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error('Notebook failure diagnostic timed out: '+name),{name:'DiagnosticTimeout'})),limit);})]);
+   if(active)diagnostics[name]=value;
+  }catch(error){diagnostics[name]={error:{name:error.name,message:error.message}};}finally{active=false;clearTimeout(timer);}};
+  await Promise.all([
+   read('native',()=>require('./mouse-645-account-smoke.cjs').accountClickNativeState(win,require('./mouse-native-menu.node')),1000),
+   read('dom',()=>js(`(()=>{const selector=${JSON.stringify(selector)},point=${JSON.stringify(point)},rect=node=>{const r=node?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null},node=value=>{if(!value)return null;const s=getComputedStyle(value);return{tag:value.tagName,id:value.id,connected:value.isConnected,hidden:value.hidden===true,bounds:rect(value),style:{display:s.display,visibility:s.visibility,opacity:s.opacity,pointerEvents:s.pointerEvents,zIndex:s.zIndex,webkitAppRegion:s.webkitAppRegion}}};return{at:Date.now(),selector,point,visibility:document.visibilityState,focused:document.hasFocus(),viewport:{width:innerWidth,height:innerHeight,devicePixelRatio},quickOverlay:document.body.classList.contains('quick-overlay-open'),workspace:rect(document.querySelector('#workspace')),notebook:node(document.querySelector('#mouse-notebook')),target:node(document.querySelector(selector)),activeElement:node(document.activeElement),elementAtPoint:point?node(document.elementFromPoint(point.x,point.y)):null,pages:[...document.querySelectorAll('.pane .page-slot')].slice(0,12).map(slot=>({pane:slot.closest('.pane')?.dataset.pane,bounds:rect(slot)}))}})()`)),
+   read('image',async active=>{const image=await win.webContents.capturePage();if(!active())return null;const bytes=image.toPNG(),size=image.getSize(),name='notebook-'+mode+'-failure.png';if(bytes.length>32*1024*1024)throw Error('Notebook failure PNG exceeds diagnostic limit');await fs.writeFile(path.join(config.output,name),bytes);return{name,size:bytes.length,sha256:sha(bytes),width:size.width,height:size.height,source:'installed shell WebContents.capturePage',diagnosticOnly:true};},3000)
+  ]);
+  diagnostics.finishedAt=Date.now();
+ };
  try{
   const {screen,clipboard,nativeImage}=require('electron'),native=require('./mouse-native-menu.node'),archive=localCaptures.archive,book=notebookService.book;
   const work=screen.getPrimaryDisplay().workArea;assert.ok(work.width>=800&&work.height>=600);win.setBounds({x:work.x,y:work.y,width:Math.min(1280,work.width),height:Math.min(900,work.height)});
@@ -113,6 +129,10 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
   await flush();report.after=await book.state();report.notes=await Promise.all(report.after.notes.map(note=>book.get(note.id)));report.archiveAfter=archive.state();assert.equal(report.archiveAfter.enabled,false);assert.equal(report.archiveAfter.count,2);assert.equal(archiveBefore.enabled,false);assert.equal(report.after.notes.length,2);
   const layout=await js('(()=>{const m=MouseTest.model;return{desktopId:m.desktopId,tree:m.tree,slots:m.slots,active:m.active}})()');assert.deepEqual(layout,layoutBefore);report.checks.savedLayoutPreserved=true;
   await file('notebook-'+mode+'-profile.json',await fs.readFile(book.file),'actual isolated notes.json after flush');report.passed=true;await persist();console.log('MOUSE_662_NOTEBOOK_'+mode.toUpperCase()+'_PASS');
- }catch(error){report.failure={name:error.name,message:error.message,stack:error.stack};await persist();console.error('MOUSE_662_NOTEBOOK_FAILED',mode,error.name,error.message);app.exit(1);return;}
+ }catch(error){
+  report.failure={name:error.name,message:error.message,stack:error.stack};await persist();
+  try{await failureDiagnostics();await persist();}catch(diagnosticError){console.error('MOUSE_662_NOTEBOOK_DIAGNOSTIC_FAILED',diagnosticError.name,diagnosticError.message);}
+  console.error('MOUSE_662_NOTEBOOK_FAILED',mode,error.name,error.message);app.exit(1);return;
+ }
  app.exit(0);
 };

@@ -121,6 +121,13 @@ OWNED_FILES += ['desktop/mouse-662-documents-smoke.cjs', 'desktop/mouse-document
 OWNED_FILES += ['desktop/mouse/tone-input.css', 'desktop/mouse-input-language.test.cjs',
                 'desktop/mouse-input-correction.test.cjs', 'tools/mouse-input-anchor-ui-check.cjs',
                 'tools/mouse-settings-overlay-ui-check.cjs', 'desktop/mouse-662-input-smoke.cjs']
+OWNED_FILES += ['desktop/mouse-662-home-smoke.cjs', 'desktop/mouse-623-smoke.cjs', 'desktop/mouse/desktop-previews.js',
+                'desktop/mouse-private.cjs', 'desktop/mouse-659-home-rooms.test.cjs',
+                'desktop/mouse-tray-notifications.cjs', 'desktop/mouse-tray-notifications.test.cjs',
+                'desktop/mouse-context-menu.cjs', 'desktop/mouse-context-menu.test.cjs',
+                'desktop/mouse-context-menu-ui.test.cjs', 'desktop/mouse/notification-tray.js',
+                'desktop/mouse/notification-tray.css', 'desktop/mouse-notification-tray.test.cjs',
+                'desktop/mouse-smoke-hit-target.test.cjs', 'desktop/mouse-660-ui-smoke.test.cjs']
 
 def packaged_source_files():
     # Tests and build configuration are source-bound evidence, not app runtime.
@@ -493,6 +500,249 @@ def verify_switches_and_archive(value):
              and heading.get('paths') == tab['paths'] and screenshot.get('paths') != tab['paths'],
              'archive must use the folder icon while screenshot keeps its own capture icon')
 
+def home_leaves(tree, depth=0):
+    need(type(tree) is dict and depth < 12, 'bounded Home layout tree required')
+    if 'id' in tree:
+        need(set(tree) == {'id'} and type(tree['id']) is str and re.fullmatch(r'p[0-9]+', tree['id']), 'invalid Home pane')
+        return [tree['id']]
+    need(set(tree) == {'axis', 'ratio', 'a', 'b'} and tree['axis'] in ('x', 'y')
+         and numeric(tree['ratio']) and 0 < tree['ratio'] < 1, 'invalid Home split')
+    result = home_leaves(tree['a'], depth + 1) + home_leaves(tree['b'], depth + 1)
+    need(len(result) <= 12 and len(set(result)) == len(result), 'duplicate or excessive Home panes')
+    return result
+
+def home_remove(tree, pane):
+    if 'id' in tree:
+        return None if tree['id'] == pane else tree
+    a, b = home_remove(tree['a'], pane), home_remove(tree['b'], pane)
+    return b if a is None else a if b is None else {**tree, 'a': a, 'b': b}
+
+def home_pin_path(tree, pane):
+    if 'id' in tree:
+        return [] if tree['id'] == pane else None
+    for side in ('a', 'b'):
+        path = home_pin_path(tree[side], pane)
+        if path is not None:
+            return [[tree['axis'], tree['ratio'], side], *path]
+    return None
+
+def home_layout(snapshot, room):
+    rows = snapshot.get('layouts', [])
+    need(type(rows) is list and len(rows) == 5 and {row.get('id') for row in rows} == {'desk-' + str(i) for i in range(1, 6)},
+         'Home snapshot must retain all five rooms')
+    return next(row for row in rows if row['id'] == room)
+
+def verify_home_capacity(value, layout, outside):
+    leaves = home_leaves(layout['tree'])
+    placed = [layout['slots'].get(pane, '') for pane in leaves]
+    grid, cells, tray, viewport = value.get('grid', {}), value.get('cells', []), value.get('tray'), value.get('viewport', {})
+    need(value.get('open') is True and value.get('phase') == 'open' and value.get('fits') is True
+         and grid.get('display') == 'grid' and len(grid.get('columns', '').split()) == 6
+         and len(grid.get('rows', '').split()) == 2 and type(cells) is list and len(cells) == 12,
+         'Home must show exactly twelve settled cells in two rows of six')
+    bounds = grid.get('bounds')
+    need(rectangle(tray) and rectangle(bounds) and bounds['height'] >= 150
+         and all(numeric(viewport.get(key)) and viewport[key] > 0 for key in ('width', 'height'))
+         and tray['x'] >= -1 and tray['y'] >= -1 and tray['x'] + tray['width'] <= viewport['width'] + 1
+         and tray['y'] + tray['height'] <= viewport['height'] + 1
+         and bounds['x'] >= tray['x'] and bounds['y'] >= tray['y']
+         and bounds['x'] + bounds['width'] <= tray['x'] + tray['width'] + 1
+         and bounds['y'] + bounds['height'] <= tray['y'] + tray['height'] + 1,
+         'Home capacity preview is clipped or too short')
+    need([cell.get('pane') for cell in value.get('small', [])] == leaves,
+         'small Home card must preserve the real layout')
+    need([chip.get('id') for chip in value.get('chips', [])] == outside
+         and value.get('chipsHidden') is (not outside) and len(set(outside)) == len(outside)
+         and not set(outside) & set(placed), 'Home chips must contain only this room outside windows')
+    first, second = cells[0].get('bounds'), cells[6].get('bounds')
+    need(rectangle(first) and rectangle(second) and second['y'] > first['y'] + first['height'], 'Home second display row absent')
+    for index, cell in enumerate(cells):
+        box, tab = cell.get('bounds'), placed[index] if index < len(placed) else ''
+        need(cell.get('position') == index and cell.get('pane') == (leaves[index] if index < len(leaves) else '')
+             and cell.get('id') == tab and cell.get('empty') is (not tab) and cell.get('disabled') is False
+             and type(cell.get('aria')) is str and cell['aria'].strip() and rectangle(box), 'Home cell identity or accessibility differs')
+        need(abs(box['width'] - first['width']) < 1 and abs(box['height'] - first['height']) < 1
+             and abs(box['y'] - (first if index < 6 else second)['y']) < 1
+             and abs(box['x'] - cells[index % 6]['bounds']['x']) < 1
+             and box['x'] >= bounds['x'] and box['y'] >= bounds['y']
+             and box['x'] + box['width'] <= bounds['x'] + bounds['width'] + 1
+             and box['y'] + box['height'] <= bounds['y'] + bounds['height'] + 1,
+             'Home cells are unequal or outside the fixed display grid')
+        if index % 6:
+            previous = cells[index - 1]['bounds']
+            need(box['x'] >= previous['x'] + previous['width'], 'Home cells overlap')
+        if not tab:
+            need(cell.get('text') == '' and cell.get('image') is None, 'empty Home cells must be visually blank')
+
+def verify_home_creation(value, room, source):
+    before, after, created = (value.get(key, {}) for key in ('before', 'after', 'created'))
+    old, new = home_layout(before, room), home_layout(after, room)
+    tab, pane = created.get('id'), created.get('pane')
+    need(type(tab) is str and tab and tab not in before.get('ids', []) and created.get('desk') == room
+         and created.get('position') == 11 and after.get('ids') == sorted(before['ids'] + [tab])
+         and after.get('members') == {**before['members'], tab: room}, 'Home empty cell must create exactly one window in the selected room')
+    need(len(home_leaves(new['tree'])) == len(home_leaves(old['tree'])) + 1 and pane not in home_leaves(old['tree'])
+         and home_remove(new['tree'], pane) == old['tree'] and new.get('slots') == {**old['slots'], pane: tab}
+         and new.get('pins') == old.get('pins') and old.get('pins')
+         and all(home_pin_path(new['tree'], pin) == home_pin_path(old['tree'], pin) for pin in old['pins'])
+         and new.get('order') == old.get('order', []) + [tab], 'Home creation replaced real layout, placements, pins or tab order')
+    need([row for row in after['layouts'] if row['id'] != room] == [row for row in before['layouts'] if row['id'] != room]
+         and after.get('pages') == before.get('pages') and before.get('active') == source and after.get('active') == room
+         and after.get('ui') == {'desktopId': room, 'classic': tab, 'homeOpen': False}
+         and value.get('tab') == {'id': tab, 'internal': True, 'url': 'mouse://start', 'lane': 'main'},
+         'Home creation lost existing guests, changed another room or did not activate the new window')
+
+def verify_home_overview(value, output, mode, pid, url_sha256):
+    room, source = 'desk-5', 'desk-3'
+    need(value.get('schema') == 1 and value.get('fixtureOnly') is True and value.get('actualCGEvent') is True
+         and value.get('afterRelaunch') is (mode == 'read') and value.get('room') == room and value.get('source') == source
+         and value.get('restored') is True and value.get('after') == value.get('original') and 'cleanupFailure' not in value,
+         'Home native fixture did not restore its original rooms and pages')
+    original, prepared, lifecycle = (value.get(key, {}) for key in ('original', 'prepared', 'lifecycle'))
+    fixture = value.get('fixtureIds', [])
+    need(type(fixture) is list and len(fixture) == len(set(fixture)) == 6
+         and not set(fixture) & set(original.get('ids', [])) and prepared.get('ids') == sorted(original['ids'] + fixture),
+         'Home six-window fixture identities differ')
+    need(original.get('active') == source and home_layout(original, room).get('order') == []
+         and home_layout(original, 'desk-1').get('order') == [] and prepared.get('active') == room,
+         'Home fixture must use initially empty rooms')
+    pages = {page.get('id'): page for page in prepared.get('pages', [])}
+    need(len(pages) == len(prepared['ids']) and set(pages) == set(prepared['ids'])
+         and len({page.get('webContentsId') for page in pages.values()}) == len(pages), 'Home real guest identities absent')
+    for index, tab in enumerate(fixture):
+        page = pages[tab]
+        need(type(page.get('webContentsId')) is int and page['webContentsId'] > 0 and page.get('fixture') is True
+             and numeric(page.get('timeOrigin')) and page['timeOrigin'] > 0
+             and type(page.get('navigationEpoch')) is int and page['navigationEpoch'] >= 0
+             and page.get('url', '').endswith('#home-' + str(index))
+             and hashlib.sha256(page['url'].split('#')[0].encode()).hexdigest() == url_sha256,
+             'Home fixture page does not bind the owned HTTP origin and live guest')
+    closed_pane = lifecycle.get('paneClose', {})
+    initial = closed_pane.get('after', {})
+    layout = home_layout(initial, room)
+    need(closed_pane.get('id') == fixture[0] and closed_pane.get('destroyed') is True
+         and initial.get('ids') == sorted(set(prepared['ids']) - {fixture[0]})
+         and initial.get('pages') == [page for page in prepared['pages'] if page['id'] != fixture[0]]
+         and home_leaves(layout['tree']) == ['p2', 'p3'] and layout.get('slots') == {'p2': fixture[1], 'p3': fixture[2]}
+         and layout.get('pins') == {'p2': fixture[1]} and layout.get('order') == fixture[1:],
+         'Home pane close must preserve two placed and three outside windows with a pin')
+    views = value.get('views', [])
+    need([row.get('theme') for row in views] == ['dark', 'light'], 'Home overview requires both actual themes')
+    images = value.get('cachedImages', [])
+    expected_images = {mode + '-home-' + theme + '-' + str(position) + '.jpg' for theme in ('dark', 'light') for position in (0, 1)}
+    need(type(images) is list and len(images) == 4 and {image.get('name') for image in images} == expected_images,
+         'Home filled cells require exact cached JPEG evidence')
+    for case in views:
+        before, opened, after, view = (case.get(key, {}) for key in ('before', 'opened', 'after', 'view'))
+        need(before == initial and after == before and opened == {**before, 'ui': {**before['ui'], 'homeOpen': True}}
+             and view.get('theme') == case['theme'] and view.get('room') == room and view.get('active') == room,
+             'viewing Home changed the real rooms or existing guest identity')
+        verify_home_capacity(view, layout, fixture[3:])
+        for position, tab in enumerate(fixture[1:3]):
+            name = mode + '-home-' + case['theme'] + '-' + str(position) + '.jpg'
+            cached = next(image for image in images if image['name'] == name)
+            image, page = view['cells'][position].get('image', {}), pages[tab]
+            need(cached.get('id') == tab and cached.get('room') == room and cached.get('url') == page['url']
+                 and cached.get('webContentsId') == page['webContentsId'] and cached.get('navigationEpoch') == page['navigationEpoch']
+                 and numeric(cached.get('capturedAt')) and cached['capturedAt'] > 0 and cached.get('source') == 'DesktopPreviews RAM'
+                 and image.get('cache') == name and image.get('sha256') == cached.get('sha256')
+                 and image.get('complete') is True and image.get('fit') == 'cover' and 'src' not in image
+                 and (image.get('width'), image.get('height')) == (cached.get('width'), cached.get('height')),
+                 'Home picture is not the exact decoded RAM preview of its cell guest')
+            file = Path(output) / name
+            need(identity(file) == {key: cached.get(key) for key in ('name', 'size', 'sha256')}
+                 and jpeg_dimensions(file.read_bytes()) == (cached['width'], cached['height']), 'Home cached JPEG bytes or dimensions differ')
+    reorder, transfer, close = (lifecycle.get(key, {}) for key in ('reorder', 'transfer', 'close'))
+    expected_order = [fixture[5], fixture[3], fixture[4]]
+    need(reorder.get('before') == fixture[3:] and reorder.get('after') == expected_order
+         and transfer.get('id') == fixture[4] and transfer.get('to') == 'desk-1' and transfer.get('order') == expected_order[:2]
+         and close.get('id') == fixture[5] and close.get('destroyed') is True and close.get('order') == [fixture[3]],
+         'Home outside chip reorder, room transfer or individual close differs')
+    for case, deleted in ((reorder, []), (transfer, []), (close, [fixture[5]])):
+        state = case.get('state', {})
+        current = home_layout(state, room)
+        need(all(current.get(key) == layout.get(key) for key in ('tree', 'slots', 'pins'))
+             and state.get('active') == room and state.get('ids') == sorted(set(initial['ids']) - set(deleted))
+             and state.get('pages') == [page for page in initial['pages'] if page['id'] not in deleted],
+             'Home chip action changed a placed window, pin or surviving native guest')
+        members = {key: val for key, val in initial['members'].items() if key not in deleted}
+        if case is not reorder:
+            members[fixture[4]] = 'desk-1'
+        need(state.get('members') == members, 'Home chip action changed another room membership')
+    creation = value.get('creation', {})
+    verify_home_capacity(creation.get('view', {}), home_layout(creation.get('before', {}), room), [fixture[3]])
+    need(creation['view'].get('active') == source and creation['view'].get('room') == room, 'empty Home click must target another room')
+    verify_home_creation(creation, room, source)
+    notification = value.get('notification', {})
+    before, after, view = (notification.get(key, {}) for key in ('before', 'after', 'view'))
+    notified = fixture[4]
+    notification_selector = '#mouse-notification-tray .notification-tray-window[data-tab="' + notified + '"]'
+    need(notification.get('id') == notified and notification.get('room') == 'desk-1'
+         and notification.get('title') == notification.get('actualGuestTitle') == '(7) Mouse62 owned notification'
+         and notification.get('selector') == notification_selector and before.get('active') == room
+         and before.get('ui', {}).get('homeOpen') is True and after.get('active') == 'desk-1'
+         and after.get('ui') == {'desktopId': 'desk-1', 'classic': notified, 'homeOpen': False}
+         and all(after.get(key) == before.get(key) == creation['after'].get(key) for key in ('ids', 'members', 'layouts', 'pages')),
+         'one native notification click must activate the exact foreign room/window without changing its guests or layout')
+    image = view.get('image', {})
+    need(view.get('id') == notified and view.get('room') == 'desk-1' and view.get('count') == 7 and view.get('badge') == '7'
+         and view.get('homeOpen') is True and view.get('homeBadgeHidden') is True
+         and view.get('insideHome') is True and view.get('popover') is True and view.get('homePopover') == 'true'
+         and view.get('iconLoaded') is True
+         and type(view.get('title')) is str and notification['title'] in view['title'] and view.get('aria') == view['title']
+         and rectangle(view.get('bounds')) and rectangle(view.get('homeBounds'))
+         and view['bounds']['x'] >= view['homeBounds']['x'] + view['homeBounds']['width']
+         and view['bounds']['width'] == view['bounds']['height'] == 24
+         and rectangle(view.get('footerBounds')) and rectangle(view.get('badgeBounds'))
+         and view['badgeBounds']['y'] >= view['footerBounds']['y'] - 1
+         and view['badgeBounds']['y'] + view['badgeBounds']['height'] <= view['footerBounds']['y'] + view['footerBounds']['height'] + 1
+         and type(image.get('width')) is int and image['width'] > 0 and type(image.get('height')) is int and image['height'] > 0
+         and re.fullmatch(r'[a-f0-9]{64}', image.get('sha256', '')) and 'src' not in image,
+         'notification must be a decoded favicon with its own count, to the right of the unbadged Home button')
+    menus = value.get('contextMenus', [])
+    need([row.get('expected') for row in menus] == ['mouse-context-layout-custom', 'mouse-context-layout-1'],
+         'actual context menus must distinguish custom layout and the active preset')
+    for index, row in enumerate(menus):
+        target = {'id': fixture[1] if index == 0 else notified, 'pane': 'p2' if index == 0 else 'p1',
+                  'desk': room if index == 0 else 'desk-1', 'source': 'shell'}
+        need(row.get('source') == 'CGEvent' and row.get('pid') == pid and row.get('posted') is True
+             and row.get('before') == row.get('after') and row.get('target') == target
+             and any(event.get('type') == 'contextmenu' and event.get('trusted') is True and event.get('matches') is True
+                     for event in row.get('events', [])), 'context menu did not come from a trusted native right click on its owner')
+        items, layouts = row.get('items', []), row.get('layouts', [])
+        toggle = next((item for item in items if item.get('id') == 'mouse-context-tray-notifications'), {})
+        need(toggle == {'id': 'mouse-context-tray-notifications', 'label': 'Показывать уведомления в трее',
+                        'type': 'checkbox', 'checked': True, 'enabled': True}
+             and [item.get('id') for item in items][:4] == ['mouse-context-bookmark', 'mouse-context-mute',
+                                                         'mouse-context-tray-notifications', 'mouse-context-adblock']
+             and len(layouts) == 10 and [item.get('id') for item in layouts if item.get('checked')] == [row['expected']]
+             and all(item.get('type') == 'checkbox' for item in layouts)
+             and layouts[-1] == {'id': 'mouse-context-layout-custom', 'label': 'Своя сетка', 'type': 'checkbox',
+                                 'checked': index == 0, 'enabled': False},
+             'context notification checkbox location or active/custom layout state differs')
+    selectors = Counter({'#desktops-button': 5, '[data-desk="desk-5"] .desk-preview-button': 5, '#desks-close': 3,
+                         '.pane[data-pane="p1"] [data-pane-action="remove"]': 1,
+                         '.desk-tab-chip[data-tab="' + fixture[5] + '"] .desk-chip-close': 1,
+                         '.desk-preview-room-grid>.desk-cell[data-position="11"]': 1, notification_selector: 1})
+    inputs = value.get('nativeInputs', [])
+    need(Counter(event.get('selector') for event in inputs) == selectors, 'Home native controls were not exercised exactly once per intended action')
+    for event in inputs:
+        need(event.get('source') == 'CGEvent' and event.get('pid') == pid and event.get('posted') is True
+             and any(row.get('type') == 'click' and row.get('trusted') is True and row.get('matches') is True
+                     and row.get('selector') == event.get('selector') for row in event.get('events', [])),
+             'Home control lacks a real trusted native click on its exact target')
+    drags = value.get('drags', [])
+    expected_drags = [('.desk-tab-chip[data-tab="' + fixture[5] + '"] .desk-chip-select', '.desk-tab-chip[data-tab="' + fixture[3] + '"] .desk-chip-select'),
+                      ('.desk-tab-chip[data-tab="' + fixture[4] + '"] .desk-chip-select', '[data-desk="desk-1"]')]
+    need([(row.get('from'), row.get('to')) for row in drags] == expected_drags, 'Home native chip drag endpoints differ')
+    for row in drags:
+        need(row.get('source') == 'CGEvent' and row.get('pid') == pid and len(row.get('posted', [])) == 18
+             and [event.get('phase') for event in row['posted']] == [0] + [1] * 16 + [2]
+             and all(event.get('posted') is True and numeric(event.get('x')) and numeric(event.get('y')) for event in row['posted'])
+             and all(any(event.get('type') == kind and event.get('trusted') is True and event.get('source') is True
+                         for event in row.get('events', [])) for kind in ('pointerdown', 'pointermove', 'pointerup')),
+             'Home chip drag lacks native posting or trusted pointer ownership')
+
 def verify_glass_presentation(image):
     proof = image.get('presentation', {})
     need(proof.get('clock') == 'node performance.now milliseconds' and proof.get('budgetMs') == 5000,
@@ -766,6 +1016,8 @@ def verify(output, package=None, source_tree=None, expected=None):
         verify_room_views(outside, output, mode, checks['legacyPaneReconciled'].get('roomName'),
                           checks['profilePersistence'].get('urlSha256'))
         verify_switches_and_archive(checks.get('switchesAndArchive', {}))
+        verify_home_overview(checks.get('homeOverview', {}), output, mode, process['pid'],
+                             checks['profilePersistence'].get('urlSha256'))
         controls = checks.get('windowControls', {})
         need(all(controls.get(key) is True for key in ('actualCGEvent', 'nativeFullscreenRestored', 'paneFullscreenRestored')), 'native fullscreen/restore evidence absent')
         for key in ('green', 'pane'):
@@ -964,6 +1216,7 @@ def verify(output, package=None, source_tree=None, expected=None):
         expected_captures.update(mode + '-updater-' + theme + '-' + state + '.png' for theme in ('dark', 'light') for state in ('normal', 'details'))
         expected_captures.update(mode + '-room-tabs-' + theme + '-' + view + '.png' for theme in ('dark', 'light') for view in ('grid', 'list'))
         expected_captures.update(mode + '-switches-' + theme + '-' + state + '.png' for theme in ('dark', 'light') for state in ('normal', 'archive'))
+        expected_captures.update(mode + '-home-' + state + '.png' for state in ('dark', 'light', 'created', 'notification'))
         need(len(report['screenshots']) == len(expected_captures) and {row.get('name') for row in report['screenshots']} == expected_captures, 'scenario captures differ')
         for image in report['screenshots']:
             name = image.get('name', '')

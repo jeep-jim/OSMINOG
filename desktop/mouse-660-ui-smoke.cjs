@@ -40,7 +40,7 @@ async function waitForNativeGrid({expected,read,until,label='restored native gri
  },label,15000);
 }
 
-module.exports=async function smoke({app,win,browser,store,desktopService}){
+module.exports=async function smoke({app,win,browser,store,desktopService,libraryService}){
  const mode=process.argv.includes('--mouse-660-ui-read')?'read':'write';
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.62');
  assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&path.isAbsolute(process.env.MOUSE_660_NATIVE_CONFIG||''));
@@ -335,6 +335,9 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   await chooseTheme('dark');
   report.checks.roomTabs=await roomTabs();
   report.checks.switchesAndArchive=await switchesAndArchive();
+  const beforeHome=(await js('('+readGridLayout.toString()+')()')).layout;
+  await require('./mouse-662-home-smoke.cjs')({app,win,browser,desktopService,libraryService,js,until,nativeInput,capture,flush,config,mode,report});
+  await waitForNativeGrid({expected:beforeHome,until,label:'restored native grid after Home overview',read:async()=>({before:await nativeWorkspaceSnapshot(),dom:await js('('+readGridLayout.toString()+')()')})});
   const green='[data-window="zoom"]',pane='.pane.active [data-pane-action="fullscreen"]',initialGreen=await readIcon(green),initialPane=await readIcon(pane);
   assert.equal(initialGreen.state,'expand');assert.equal(initialPane.state,'expand');
   const greenFrameBefore=windowFrame(),greenFull=await fullscreen(green,true),greenRestored=await fullscreen(green,false,greenFrameBefore),greenFrameRestored=windowFrame();

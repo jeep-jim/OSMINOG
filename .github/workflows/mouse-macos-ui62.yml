@@ -46,7 +46,7 @@ jobs:
       run: |
         mkdir -p "$RUNNER_TEMP/mouse62-tv-contracts"
         node --test tools/mouse662-update-button.test.cjs > "$RUNNER_TEMP/mouse62-tv-contracts/update-driver.log" 2>&1
-        node --test desktop/mouse-645-account-click-trace.test.cjs desktop/mouse-639-adblock-smoke.test.cjs desktop/mouse-647-vault-native-key.test.cjs > "$RUNNER_TEMP/mouse62-tv-contracts/native-pointer-contracts.log" 2>&1
+        node --test desktop/mouse-645-account-click-trace.test.cjs desktop/mouse-639-adblock-smoke.test.cjs desktop/mouse-647-vault-native-key.test.cjs desktop/mouse-smoke-hit-target.test.cjs > "$RUNNER_TEMP/mouse62-tv-contracts/native-pointer-contracts.log" 2>&1
         node --test desktop/mouse-659-glass-persistence.test.cjs > "$RUNNER_TEMP/mouse62-tv-contracts/glass-persistence-contracts.log" 2>&1
         node --test desktop/mouse-659-glass-capture.test.cjs > "$RUNNER_TEMP/mouse62-tv-contracts/glass-capture-contracts.log" 2>&1
         node --test desktop/mouse-page-theme.test.cjs > "$RUNNER_TEMP/mouse62-tv-contracts/page-theme-contracts.log" 2>&1
@@ -77,7 +77,7 @@ jobs:
     - name: Verify quick panel composition and stateful window controls
       run: |
         cd desktop
-        node --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs mouse-room-tabs.test.cjs mouse-update-burrow.test.cjs mouse-637-update-ui-smoke.test.cjs mouse662-build.test.cjs mouse-660-ui-smoke.test.cjs > "$RUNNER_TEMP/mouse62-tv-contracts/ui-contracts.log" 2>&1
+        node --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs mouse-room-tabs.test.cjs mouse-context-menu.test.cjs mouse-context-menu-ui.test.cjs mouse-tray-notifications.test.cjs mouse-notification-tray.test.cjs mouse-update-burrow.test.cjs mouse-637-update-ui-smoke.test.cjs mouse662-build.test.cjs mouse-660-ui-smoke.test.cjs > "$RUNNER_TEMP/mouse62-tv-contracts/ui-contracts.log" 2>&1
     - name: Verify single-tab popovers, outside mouse/touch dismissal and transparent page area
       env:
         PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse62-playwright/node_modules/playwright
@@ -180,6 +180,7 @@ jobs:
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
     - name: Install exact DMG and verify Port absence, native glass UI and profile restart
+      id: installed-ui
       run: >-
         python3 ../tools/mouse662-macos-native.py
         --package "$PWD/dist-mouse/Mouse-Browser-6.0.62-mac-arm64.dmg"
@@ -187,6 +188,10 @@ jobs:
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
     - name: Verify native notebook, durable restart and full-resolution archive editing
+      # Keep notebook failure diagnostics available even if the independent new
+      # Home UI scenario fails first. Either failure still fails this whole job;
+      # candidate binding/upload requires the normal all-success condition.
+      if: ${{ !cancelled() && (steps.installed-ui.outcome == 'success' || steps.installed-ui.outcome == 'failure') }}
       run: >-
         python3 ../tools/mouse662-notebook-native.py
         --package "$PWD/dist-mouse/Mouse-Browser-6.0.62-mac-arm64.dmg"

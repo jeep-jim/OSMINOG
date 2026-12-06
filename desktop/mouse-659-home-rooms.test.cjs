@@ -70,3 +70,17 @@ test('Files markup no longer loads a room-sharing viewer or capture controls',()
  assert.ok(scripts.includes('flash.js'));assert.ok(scripts.includes('transfer.js'));assert.equal(scripts.some(value=>/home-share|port-viewer/.test(value)),false);
  assert.doesNotMatch(html,/id="(?:home-mode|home-panel|home-session|port-toolbar)"/);assert.doesNotMatch(flash,/MouseHomeShare|MousePortNative|createHomeOutgoing|roomLabels\(/);
 });
+function roomPreview(){const context={MouseLayout:L};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'mouse/desktop-previews.js'),'utf8'),context);return context.MouseDesktopPreview;}
+test('Home capacity keeps irregular leaf order and holes, with only outside main windows below',()=>{
+ const preview=roomPreview(),tree={axis:'x',ratio:.23,a:{id:'p7'},b:{axis:'y',ratio:.76,a:{id:'p2'},b:{id:'p9'}}};
+ const desk={id:'desk-2',tree,slots:{p7:'first',p9:'last'},tabs:[{id:'first',url:'https://first.test/',placed:false},{id:'outside',url:'https://outside.test/',placed:true},{id:'last',url:'https://last.test/'},{id:'side',lane:'side'},{id:'child',lane:'side',previewOf:'side'}],preview:{panes:[{pane:'p7',id:'first',url:'https://first.test/',src:'data:image/jpeg;base64,AA==',capturedAt:10},{pane:'p9',id:'last',url:'https://previous.test/',src:'data:image/jpeg;base64,AQ==',capturedAt:9}]}};
+ const before=JSON.stringify(desk),result=preview.roomSlots(desk),positions=Array.from(result.positions,entry=>({position:entry.position,pane:entry.pane,id:entry.tab?.id||''}));
+ assert.equal(positions.length,12);assert.deepEqual(positions.slice(0,3),[{position:0,pane:'p7',id:'first'},{position:1,pane:'p2',id:''},{position:2,pane:'p9',id:'last'}]);assert.ok(positions.slice(3).every(entry=>entry.pane===''&&entry.id===''));
+ assert.deepEqual(Array.from(result.outside,tab=>tab.id),['outside']);assert.equal(result.positions[0].tab.src,'data:image/jpeg;base64,AA==');assert.equal(result.positions[2].tab.src,'','Changed page URLs cannot reuse an old image');assert.equal(JSON.stringify(desk),before,'Opening the overview does not rewrite a saved layout or tab');
+});
+test('Home empty capacity never promotes background windows and a full room does not duplicate them',()=>{
+ const preview=roomPreview(),outside={id:'outside',url:'https://outside.test/'},empty={id:'desk-1',tree:L.preset(1),slots:{},tabs:[outside]},before=JSON.stringify(empty),result=preview.roomSlots(empty);
+ assert.equal(result.positions.length,12);assert.ok(result.positions.every(position=>position.tab===null));assert.equal(result.positions[0].pane,'p1');assert.ok(result.positions.slice(1).every(position=>position.pane===''));assert.deepEqual(Array.from(result.outside,tab=>tab.id),['outside']);assert.equal(JSON.stringify(empty),before);
+ const tree=L.preset(12),tabs=Array.from({length:12},(_,i)=>({id:'placed-'+i,url:'https://placed.test/'+i})),slots=Object.fromEntries(L.leaves(tree).map((pane,i)=>[pane,tabs[i].id])),full=preview.roomSlots({id:'desk-2',tree,slots,tabs:[...tabs,outside]});
+ assert.equal(full.positions.filter(position=>position.tab).length,12);assert.deepEqual(Array.from(full.outside,tab=>tab.id),['outside']);assert.ok(full.positions.every(position=>position.tab.id!=='outside'));
+});

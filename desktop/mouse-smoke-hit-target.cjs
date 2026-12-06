@@ -16,9 +16,9 @@ function nativeHitTarget(element,{xFraction=.5,yFraction=.5}={}){
    if(x){clip.left=Math.max(clip.left,left);clip.right=Math.min(clip.right,left+parent.clientWidth);}
    if(y){clip.top=Math.max(clip.top,top);clip.bottom=Math.min(clip.bottom,top+parent.clientHeight);}
   }
-  // showModal() promotes the dialog to the top layer. Its own scrollport still
-  // clips, but the panel that owns it in the DOM no longer clips its pixels.
-  if(parent.tagName==='DIALOG'&&parent.open&&parent.matches(':modal'))break;
+  // Modal dialogs and open popovers paint in the top layer. Their own
+  // scrollport still clips; DOM ancestors no longer clip those pixels.
+  if(parent.tagName==='DIALOG'&&parent.open&&parent.matches(':modal')||parent.matches?.(':popover-open'))break;
  }
  const fragments=[...element.getClientRects()].filter(r=>r.width>0&&r.height>0),rects=fragments.length?fragments:[bounds],seen=new Set();let lastHit='';
  // Native input uses integer coordinates. A one-pixel separator's rounded

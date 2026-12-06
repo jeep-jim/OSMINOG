@@ -66,6 +66,7 @@ module.exports=({win,js})=>{
   console.log('MOUSE_628_BURROW_CONTENT_FIT_CONTROLS_PASS');
  }
  async function verifyTabs({browser,bank,click,activate,root,native,until,sleep}){
+  const mac=process.platform==='darwin',initialCount=mac?6:4;
   const chip=id=>'.desk-tab-chip[data-tab="'+id+'"]';
   const snapshot=()=>js('MouseNative.desktops("previews",{preferences:MouseTest.prefs()})');
   const order=()=>js('[...document.querySelectorAll(".desk-peek-tabs>.desk-tab-chip[data-tab]")].map(e=>e.dataset.tab)');
@@ -78,18 +79,19 @@ module.exports=({win,js})=>{
   }
   try{
    await js('MouseTest.switchDesktop("desk-5")');assert.equal(browser.state().tabs.length,0,'Lifecycle fixture uses an empty desk');
-   for(let i=0;i<4;i++)await js(`MouseTest.openPage(${JSON.stringify(root+'/lifecycle/'+i)},MouseTest.model.active)`);
-   await until(()=>browser.state().tabs.length===4&&browser.state().tabs.every(t=>!browser.get(t.id).loading&&t.favicon?.endsWith('/favicon.png')),'four local pages and real favicons');
+   for(let i=0;i<initialCount;i++)await js(`MouseTest.openPage(${JSON.stringify(root+'/lifecycle/'+i)},MouseTest.model.active)`);
+   await until(()=>browser.state().tabs.length===initialCount&&browser.state().tabs.every(t=>!browser.get(t.id).loading&&t.favicon?.endsWith('/favicon.png')),'local pages and real favicons');
    // Arrange this fixture explicitly: ordinary state updates preserve empty slots.
-   await js('MouseTest.changeLayout(3);MouseLayout.leaves(MouseTest.model.tree).forEach((pane,i)=>MouseTest.model.slots[pane]=MouseTest.model.state.tabs.filter(t=>t.lane!=="side")[i].id);MouseTest.renderTree();MouseTest.applySide();MouseTest.save()');const prepared=(await snapshot()).items.find(d=>d.id==='desk-5');assert.equal(prepared.count,4);assert.equal(prepared.paneCount,3);assert.equal(prepared.hiddenCount,1);
+   await js('MouseTest.changeLayout(3);MouseLayout.leaves(MouseTest.model.tree).forEach((pane,i)=>MouseTest.model.slots[pane]=MouseTest.model.state.tabs.filter(t=>t.lane!=="side")[i].id);MouseTest.renderTree();MouseTest.applySide();MouseTest.save()');const prepared=(await snapshot()).items.find(d=>d.id==='desk-5');assert.equal(prepared.count,initialCount);assert.equal(prepared.paneCount,3);assert.equal(prepared.hiddenCount,initialCount-3);
    const records=new Map();for(const t of browser.state().tabs){const wc=browser.get(t.id).view.webContents,identity=await wc.executeJavaScript('window.identity');assert.equal(typeof identity,'number','Fixture script is loaded');records.set(t.id,{wc,identity});}
    const pane=await js('(()=>{const pane=document.querySelector(".pane").dataset.pane;return{pane,id:MouseTest.model.slots[pane]};})()'),closed=records.get(pane.id).wc;
    await click('.pane[data-pane="'+pane.pane+'"] [data-pane-action=remove]');
    await until(()=>closed.isDestroyed()&&!browser.tabs.has(pane.id),'pane close destroys its real page');
-   let all=await snapshot(),desk=all.items.find(d=>d.id==='desk-5');assert.equal(desk.count,3);assert.equal(desk.paneCount,2);assert.equal(desk.hiddenCount,1);assert.ok(!desk.preview.tabs.some(t=>t.id===pane.id));assert.equal(bank.members[pane.id],undefined);
+   let all=await snapshot(),desk=all.items.find(d=>d.id==='desk-5');assert.equal(desk.count,initialCount-1);assert.equal(desk.paneCount,2);assert.equal(desk.hiddenCount,initialCount-3);assert.ok(!desk.preview.tabs.some(t=>t.id===pane.id));assert.equal(bank.members[pane.id],undefined);
    await click('#desktops-button');await click('[data-desk="desk-5"] .desk-preview-button');
-   await until(()=>js('document.querySelectorAll(".desk-peek-tabs>.desk-tab-chip[data-tab]").length===3'),'all live tabs appear once as chips');
-   assert.match(await js('document.querySelector(".desk-peek-heading>span").textContent'),/2 окна · 1 в фоне/);
+   await until(()=>js('document.querySelectorAll(".desk-peek-tabs>.desk-tab-chip[data-tab]").length===3'),mac?'only outside windows appear once as chips':'all live tabs appear once as chips');
+   assert.match(await js('document.querySelector(".desk-peek-heading>span").textContent'),mac?/2 окна · 3 в фоне/:/2 окна · 1 в фоне/);
+   if(mac){const capacity=await js('Array.from(document.querySelectorAll(".desk-preview-room-grid>.desk-cell"),cell=>({id:cell.dataset.tab,pane:cell.dataset.pane}))');assert.equal(capacity.length,12);assert.deepEqual(capacity.map(cell=>cell.id).filter(Boolean).sort(),Object.values(desk.slots).filter(Boolean).sort());assert.ok((await order()).every(id=>!capacity.some(cell=>cell.id===id)));}
    await until(()=>js('[...document.querySelectorAll(".desk-peek-tabs .desk-chip-favicon")].length===3&&[...document.querySelectorAll(".desk-peek-tabs .desk-chip-favicon")].every(i=>i.complete&&i.naturalWidth>0&&i.currentSrc.startsWith("data:image/"))'),'real favicon pixels on every chip');
    await until(()=>js('!!document.querySelector(".desk-peek-image .desk-page-image")'),'large preview image for stability proof');
    const initial=await order(),stable=initial[0];
@@ -105,10 +107,10 @@ module.exports=({win,js})=>{
    await drag(chip(moved)+' .desk-chip-select','.desktop-card[data-desk="desk-1"]',true);
    await until(()=>bank.members[moved]==='desk-1','native cross-desktop chip move');
    assert.equal(await js('MouseTest.model.desktopId'),'desk-5','Moving a chip does not switch desktops');assert.equal(bank.active,'desk-5');
-   all=await snapshot();assert.equal(all.items.find(d=>d.id==='desk-1').count,targetCount+1);assert.equal(all.items.find(d=>d.id==='desk-5').count,2);
+   all=await snapshot();assert.equal(all.items.find(d=>d.id==='desk-1').count,targetCount+1);assert.equal(all.items.find(d=>d.id==='desk-5').count,initialCount-2);
    const remaining=await order();assert.equal(remaining.length,2);assert.ok(!remaining.includes(moved));const closedChip=remaining[0],closedChipPage=records.get(closedChip).wc;
    await click(chip(closedChip)+' .desk-chip-close');await until(()=>closedChipPage.isDestroyed()&&!browser.tabs.has(closedChip),'chip close destroys its real page');
-   all=await snapshot();desk=all.items.find(d=>d.id==='desk-5');assert.equal(desk.count,1);assert.equal(bank.members[closedChip],undefined);assert.ok(!desk.preview.tabs.some(t=>t.id===closedChip));
+   all=await snapshot();desk=all.items.find(d=>d.id==='desk-5');assert.equal(desk.count,initialCount-3);assert.equal(bank.members[closedChip],undefined);assert.ok(!desk.preview.tabs.some(t=>t.id===closedChip));
    await until(()=>js('document.querySelectorAll(".desk-peek-tabs>.desk-tab-chip[data-tab]").length===1'),'closed chip disappears from the preview');
    for(const [id,record]of records){if(id===pane.id||id===closedChip)continue;assert.equal(browser.get(id).view.webContents,record.wc);assert.equal(await record.wc.executeJavaScript('window.identity'),record.identity,'Chip operations preserve the loaded page instance');}
    result.tabLifecycle={closedPageDestroyed:true,closedCountRemoved:true,metadataNodesStable:true,chipReorder:true,chipTransfer:true,faviconsPainted:true,pageIdentityPreserved:true};

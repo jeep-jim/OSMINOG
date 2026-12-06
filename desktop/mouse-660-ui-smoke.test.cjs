@@ -67,3 +67,24 @@ test('updater baseline needs two identical qualified snapshots and resets stabil
   assert.equal(index,sequence.length);assert.equal(result,settled);
  }
 });
+
+const home=require('./mouse-662-home-smoke.cjs').fixtures,L=require('./mouse/layout.js');
+function homeFixture(){
+ const layout={id:'desk-5',tree:{axis:'y',ratio:.39,a:{id:'p2'},b:{id:'p3'}},slots:{p2:'a',p3:'b'},pins:{p2:'a'},order:['a','b','c']};
+ const view={open:true,phase:'open',fits:true,viewport:{width:1024,height:678},tray:{x:0,y:0,width:700,height:300},grid:{display:'grid',columns:'100px 100px 100px 100px 100px 100px',rows:'75px 75px',bounds:{x:20,y:50,width:625,height:155}},chips:[{id:'c'}],chipsHidden:false,small:[{pane:'p2'},{pane:'p3'}],cells:Array.from({length:12},(_,i)=>({position:i,pane:['p2','p3'][i]||'',id:['a','b'][i]||'',empty:i>1,disabled:false,aria:'Window '+i,text:i>1?'':'Owned page',image:null,bounds:{x:20+i%6*105,y:50+Math.floor(i/6)*80,width:100,height:75}}))};
+ return{layout,view};
+}
+test('Home capacity evidence rejects real-layout mirroring, placed chips and visible empty-cell labels',()=>{
+ const {layout,view}=homeFixture();home.assertCapacity(view,layout,['c']);
+ for(const mutate of [v=>v.cells[4].bounds.width=101,v=>v.cells[6].bounds.y=50,v=>v.chips.push({id:'a'}),v=>v.cells[11].text='plus']){
+  const changed=structuredClone(view);mutate(changed);assert.throws(()=>home.assertCapacity(changed,layout,['c']));
+ }
+});
+test('Home creation evidence preserves every old guest and pinned split while adding just one window',()=>{
+ const {layout}=homeFixture(),before={active:'desk-3',ids:['a','b','c'],members:{a:'desk-5',b:'desk-5',c:'desk-5'},pages:[{id:'a',webContentsId:1},{id:'b',webContentsId:2},{id:'c',webContentsId:3}],layouts:[layout],ui:{desktopId:'desk-3',classic:'',homeOpen:false}};
+ const split=L.split(layout.tree,'p3','x'),created={id:'new',desk:'desk-5',pane:split.id,position:11},after={...structuredClone(before),active:'desk-5',ids:['a','b','c','new'],members:{...before.members,new:'desk-5'},ui:{desktopId:'desk-5',classic:'new',homeOpen:false}};
+ after.layouts=[{...structuredClone(layout),tree:split.tree,slots:{...layout.slots,[split.id]:'new'},order:[...layout.order,'new']}];home.assertCreated(before,after,created,'desk-5','desk-3');
+ for(const mutate of [v=>v.ids.push('another'),v=>v.pages[0].webContentsId=99,v=>v.layouts[0].tree.ratio=.5,v=>v.layouts[0].pins={},v=>{const wrong=L.split(layout.tree,'p2','x');v.layouts[0].tree=wrong.tree;}]){
+  const changed=structuredClone(after);mutate(changed);assert.throws(()=>home.assertCreated(before,changed,created,'desk-5','desk-3'));
+ }
+});
