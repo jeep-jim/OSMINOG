@@ -21,6 +21,7 @@ import android.os.Bundle
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.util.Xml
 import android.graphics.Rect
 import android.view.SurfaceView
 import android.view.View
@@ -39,6 +40,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mozilla.geckoview.GeckoSession
+import org.xmlpull.v1.XmlPullParser
 import java.io.File
 import java.io.OutputStream
 import java.net.InetAddress
@@ -71,6 +73,7 @@ class HomeMediaPlaybackNativeTest {
     private var competingFocus: AudioFocusRequest? = null
     private var batteryUnpluggedForTest = false
     private var lastPlayerActionObservation: JSONObject? = null
+    private var lastPlayerCaptureObservation: JSONObject? = null
     private val recentSeekPositionObservations = ArrayDeque<JSONObject>()
     private lateinit var activity: MainActivity
     private lateinit var fixture: AudioFixture
@@ -96,9 +99,70 @@ class HomeMediaPlaybackNativeTest {
         return MediaController(context, requireNotNull(token) { "Real notification must contain Android MediaSession token" })
     }
     private fun probe(tag: String = "normal") = requireNotNull(fixture.probes[tag]) { "Actual HTML audio probe missing" }
+    private fun clearAccessibilityCache() {
+        // API35 is the pinned native gate. API34 exposes this public cache-only
+        // operation; it does not send any command to the app or change playback.
+        if (Build.VERSION.SDK_INT >= 34) {
+            assertTrue("The native accessibility cache must clear before a fresh hierarchy read",
+                instrumentation.uiAutomation.clearCache())
+        }
+    }
     private fun capture(name: String) {
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
+        clearAccessibilityCache()
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
+    }
+    private fun verifyPlayerCaptureXml(name: String, playing: Boolean) {
+        val file = File(evidence, "$name.xml")
+        val observation = JSONObject().put("name", name).put("observedAtMs", SystemClock.elapsedRealtime())
+            .put("expectedPlaying", playing).put("xmlBytes", file.length())
+        lastPlayerCaptureObservation = observation
+        assertTrue("The original player hierarchy must be bounded", file.length() in 1..512 * 1024L)
+        val parser = Xml.newPullParser()
+        var playerCount = 0
+        var toggleCount = 0
+        var toggleDepth = -1
+        var owned = true
+        var actionable = false
+        val label = StringBuilder()
+        file.inputStream().use { stream ->
+            parser.setInput(stream, "UTF-8")
+            var event = parser.eventType
+            while (event != XmlPullParser.END_DOCUMENT) {
+                if (event == XmlPullParser.START_TAG && parser.name == "node") {
+                    val tag = parser.getAttributeValue(null, "resource-id").orEmpty().substringAfterLast('/')
+                    if (tag == "home_media_player" || tag == "home_media_toggle") {
+                        owned = owned && parser.getAttributeValue(null, "package") == context.packageName
+                    }
+                    if (tag == "home_media_player") playerCount++
+                    if (tag == "home_media_toggle") {
+                        toggleCount++
+                        toggleDepth = parser.depth
+                        actionable = parser.getAttributeValue(null, "enabled") == "true" &&
+                            parser.getAttributeValue(null, "clickable") == "true"
+                    }
+                    if (toggleDepth >= 0 && parser.depth >= toggleDepth) {
+                        for (attribute in listOf("text", "content-desc")) {
+                            parser.getAttributeValue(null, attribute)?.takeIf { it.isNotBlank() }?.let {
+                                if (label.isNotEmpty()) label.append('\n')
+                                label.append(it)
+                            }
+                        }
+                    }
+                } else if (event == XmlPullParser.END_TAG && parser.depth == toggleDepth) {
+                    toggleDepth = -1
+                }
+                event = parser.next()
+            }
+        }
+        observation.put("playerCount", playerCount).put("toggleCount", toggleCount)
+            .put("ownedPackage", owned).put("enabledAndClickable", actionable).put("toggleText", label.toString())
+        assertEquals("One actual player must be present in the original hierarchy", 1, playerCount)
+        assertEquals("One actual toggle must be present in the original hierarchy", 1, toggleCount)
+        assertTrue("The original player hierarchy must identify owned actionable controls", owned && actionable)
+        val labels = if (playing) listOf("Pause", "Пауза") else listOf("Play", "Воспроизвести")
+        assertTrue("The original player XML must match the observed playback state without rewriting it",
+            labels.any { label.contains(it) })
     }
     private fun bounds(value: Rect) = JSONArray(listOf(value.left, value.top, value.right, value.bottom))
     private fun rect(value: JSONArray) = Rect(value.getInt(0), value.getInt(1), value.getInt(2), value.getInt(3))
@@ -219,6 +283,7 @@ class HomeMediaPlaybackNativeTest {
         }.onFailure { captures.put("pngError", it.javaClass.simpleName + ": " + it.message.orEmpty().take(300)) }
         runCatching {
             val file = File(evidence, "home62-media-playback-failed.xml")
+            clearAccessibilityCache()
             device.dumpWindowHierarchy(file)
             captures.put("xmlWritten", file.isFile).put("xmlBytes", file.length())
         }.onFailure { captures.put("xmlError", it.javaClass.simpleName + ": " + it.message.orEmpty().take(300)) }
@@ -286,6 +351,7 @@ class HomeMediaPlaybackNativeTest {
                 .put("seekControl", seekControl)
                 .put("recentSeekPositionObservations", JSONArray(recentSeekPositionObservations.toList()))
                 .put("lastPlayerActionObservation", lastPlayerActionObservation)
+                .put("lastPlayerCaptureObservation", lastPlayerCaptureObservation)
                 .put("screenOn", device.isScreenOn).put("presentation", document)
                 .put("batteryPowered", batteryPowered()).put("deviceIdleMode", powerManager.isDeviceIdleMode)
                 .put("androidPlaybackState", runCatching { nativeController().playbackState?.state ?: -1 }.getOrDefault(-1))
@@ -373,6 +439,7 @@ class HomeMediaPlaybackNativeTest {
                     device.hasObject(tagged("home_media_toggle")) && device.hasObject(tagged("home_media_seek")) &&
                     onMain { activity.controller.media.nowPlaying?.let { it.playing == playing && it.canSeek && it.durationMs == 600_000L } == true }
             }
+            clearAccessibilityCache()
             val player = action("home_media_player")
             val sourceAction = action("home_media_source")
             val toggle = action("home_media_toggle")
@@ -406,13 +473,15 @@ class HomeMediaPlaybackNativeTest {
             assertEquals(sourceId, identity.sourceId); assertEquals(windowId, identity.windowId)
             assertTrue(identity.canSeek); assertEquals(600_000L, identity.durationMs)
             assertTrue(seek.isEnabled); assertEquals("android.widget.SeekBar", seek.className)
-            return JSONObject().put("name", name).put("sourceId", identity.sourceId).put("playingWindowId", identity.windowId)
+            val result = JSONObject().put("name", name).put("sourceId", identity.sourceId).put("playingWindowId", identity.windowId)
                 .put("playing", identity.playing).put("presentation", presentation()).put("sourceText", label)
                 .put("canSeek", identity.canSeek).put("durationMs", identity.durationMs).put("seekBounds", bounds(seek.visibleBounds))
                 .put("toggleText", toggleLabel).put("playerBounds", bounds(player.visibleBounds))
                 .put("sourceBounds", bounds(sourceAction.visibleBounds)).put("toggleBounds", bounds(toggle.visibleBounds))
                 .put("addressBounds", bounds(action("home_address_bar").visibleBounds))
                 .put("capture", captureFiles("home62-media-player-$name"))
+            verifyPlayerCaptureXml("home62-media-player-$name", playing)
+            return result
         }
         fun sourceReturn(name: String, deliver: () -> Unit): JSONObject {
             val before = probe()

@@ -712,3 +712,44 @@ NowPlaying и lifecycle; failure PNG/XML по-прежнему снимаютс�
 объединении с новым Shorts reader. Успешный native proof сохраняет прежнюю форму
 этих наблюдений. Полный новый source/native и signed661→662 ещё обязательны;
 ни source15, ни этот локальный исправленный тест не разрешают включать pins.
+
+### Source16 — native media PASS, отказ независимого reader на paused XML
+
+Source `0aa0913ec573ff83ed7075291b7196515dc19fce`, run47625000506/1:
+build146004353489 SUCCESS; native146005551917 FAILURE. Оригинальный ZIP15977951346:
+19804333B, SHA256 `71aae34d127cff1d9dc075d1ca8a1ccae8cd14944badc639badf1f2cd4d28889`.
+Все296 членов проверены по CRC/SHA256 и сопоставлены с извлечёнными bytes.
+[API, исходные captures и точные результаты](evidence/mouse662-source16-native.json).
+
+Shorts прошёл native1test79.593с и host reader; полная группа115.237с. Media
+native1test также прошёл —453.719с. Новый fresh range readback наблюдал90093→91094мс
+за1303мс при независимом audio90→91.252333с. Один seek и допуски сохранены.
+Звук при выключенном экране наблюдался360568мс в13 samples, батарея отключена
+от питания эмулятора; реальный CPU lock удерживался. После этого прошли focus,
+системные и собственные Pause/Play, открытие источника, stale intent и private
+cleanup. Естественный handoff: track0/597с →track1/1.613604с после настоящего
+ended event, при выключенном экране и той же session.
+
+Whole media gate не принят. После JUnit независимый reader16dd262 отказал на
+`home62-media-player-paused.xml`: в исходном XML toggle всё ещё подписан `Pause`,
+тогда как его PNG показывает треугольник Play, raw JSON содержит `playing=false`
+и живой `toggleText=Play`; audio действительно удерживал паузу2966мс. Other,
+Home и resumed XML содержат правильный Pause. Original proof и captures не
+изменялись. Отдельный диагностический обход400 исходных predicates обнаружил
+только этот отказ; его возвращаемый verdict отброшен, это не путь к приёмке.
+
+Исправлен только сборщик native evidence. Публичный
+[UiAutomation.clearCache](https://developer.android.com/reference/android/app/UiAutomation#clearCache())
+доступен сAPI34; pinned gate работает наAPI35. Перед чтением player nodes и
+dumpWindowHierarchy cache очищается с обязательным `true`. Сразу после capture
+bounded XmlPullParser проверяет оригинальные package/tag, наличие одной player/
+toggle, enabled/clickable и подпись для фактического состояния. При расхождении
+тест завершается ошибкой и сохраняет диагностику; XML не переписывается и capture
+не подменяется. Производственный UI/звук, readers, один seek,6мин и все остальные
+пороги остаются прежними.
+
+Из-за fatal host media gate prompt/glass/layout/boundaries и retained группы
+этого run не запускались. Full source остаётся FAILURE, pins выключены. Нужны
+новый полный successful native run и signed661→662 с проверкой exact bytes;
+локальный emulator fixture не подтверждает физический TECNO, YouTube/streaming,
+forced Doze или tap в SystemUI.

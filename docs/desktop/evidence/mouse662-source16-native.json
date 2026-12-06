@@ -1,0 +1,396 @@
+{
+  "schema": "mouse662-source16-native-review/v1",
+  "source": "0aa0913ec573ff83ed7075291b7196515dc19fce",
+  "tree": "722bdbe3b58818300f810748d24bfa74a7c215b4",
+  "run": 47625000506,
+  "attempt": 1,
+  "workflowUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47625000506",
+  "runConclusion": "failure",
+  "sourceAccepted": false,
+  "wholeMediaAccepted": false,
+  "wholeShortsAccepted": true,
+  "publicationReady": false,
+  "physicalPhoneVerified": false,
+  "jobs": [
+    {
+      "id": 146004353489,
+      "name": "Android Mouse source, filters, vault and APK",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-06T07:52:40Z",
+      "completedAt": "2026-12-06T07:57:24Z"
+    },
+    {
+      "id": 146005551917,
+      "name": "Actual Android TV controller and retained Home",
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-06T07:57:27Z",
+      "completedAt": "2026-12-06T08:11:53Z"
+    }
+  ],
+  "nativeArchive": {
+    "id": 15977951346,
+    "name": "mouse-home62-native-1",
+    "size": 19804333,
+    "sha256": "71aae34d127cff1d9dc075d1ca8a1ccae8cd14944badc639badf1f2cd4d28889",
+    "members": 296,
+    "expandedBytes": 24827798,
+    "apiDigestAndSizeMatched": true,
+    "allMemberCrcAndSha256Verified": true,
+    "extractedMembersVerified": true
+  },
+  "failedStages": [
+    "media-playback"
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "mediaNativeInstrumentation": {
+    "passed": true,
+    "tests": 1,
+    "junitSeconds": 453.719
+  },
+  "mediaStage": {
+    "accepted": false,
+    "wrapperSeconds": 469.576,
+    "hostReaderError": "ValueError: Actual native toggle label must match its playing/paused state",
+    "failingSurface": "home62-media-player-paused",
+    "rawCaptureLabels": [
+      {
+        "name": "other",
+        "playing": true,
+        "jsonToggleText": "Pause",
+        "originalXmlToggleText": "Pause",
+        "toggleCount": 1
+      },
+      {
+        "name": "home",
+        "playing": true,
+        "jsonToggleText": "Pause",
+        "originalXmlToggleText": "Pause",
+        "toggleCount": 1
+      },
+      {
+        "name": "paused",
+        "playing": false,
+        "jsonToggleText": "Play",
+        "originalXmlToggleText": "Pause",
+        "toggleCount": 1
+      },
+      {
+        "name": "resumed",
+        "playing": true,
+        "jsonToggleText": "Pause",
+        "originalXmlToggleText": "Pause",
+        "toggleCount": 1
+      },
+      {
+        "name": "notification",
+        "playing": null,
+        "jsonToggleText": null,
+        "originalXmlToggleText": "",
+        "toggleCount": 0
+      }
+    ],
+    "pausedPngVisualInspection": "Play triangle is visible while the unchanged XML still labels the toggle Pause.",
+    "productionUiChangedForFix": false,
+    "followup": "Use public API34+ UiAutomation.clearCache before player-node collection and hierarchy dump, require success, and immediately validate the original captured XML package/tag/action/label without rewriting it. Preserve every reader and playback gate."
+  },
+  "lockedPlaybackObserved": {
+    "observationMs": 360568,
+    "samples": 13,
+    "actualSpanMs": 360568,
+    "audioAdvanceSeconds": 360.406271,
+    "allScreenOff": true,
+    "allBatteryPowered": true,
+    "allCpuWakeLockHeld": true,
+    "forcedDoze": false,
+    "remoteStreamingVerified": false
+  },
+  "actualSeekPositionObservations": [
+    {
+      "observedAtMs": 332566,
+      "currentMs": 90093,
+      "sourceId": "8fd942f7-1c83-418e-8b99-10d42a8b3010",
+      "sameSession": true,
+      "probe": {
+        "sequence": 63,
+        "timeSeconds": 90,
+        "paused": false,
+        "receivedAtMs": 332498,
+        "durationSeconds": 600,
+        "loadId": "caac2003-7363-490e-8e50-6f136965024e",
+        "track": 0,
+        "endedEvents": 0,
+        "hidden": false,
+        "visibilityState": "visible",
+        "hiddenPauseEvents": 0
+      }
+    },
+    {
+      "observedAtMs": 333869,
+      "currentMs": 91094,
+      "sourceId": "8fd942f7-1c83-418e-8b99-10d42a8b3010",
+      "sameSession": true,
+      "probe": {
+        "sequence": 68,
+        "timeSeconds": 91.252333,
+        "paused": false,
+        "receivedAtMs": 333825,
+        "durationSeconds": 600,
+        "loadId": "caac2003-7363-490e-8e50-6f136965024e",
+        "track": 0,
+        "endedEvents": 0,
+        "hidden": false,
+        "visibilityState": "visible",
+        "hiddenPauseEvents": 0
+      }
+    }
+  ],
+  "actualPlaylistHandoff": {
+    "before": {
+      "sequence": 1864,
+      "timeSeconds": 597,
+      "paused": false,
+      "receivedAtMs": 735754,
+      "durationSeconds": 600,
+      "loadId": "caac2003-7363-490e-8e50-6f136965024e",
+      "track": 0,
+      "endedEvents": 0,
+      "hidden": false,
+      "visibilityState": "visible",
+      "hiddenPauseEvents": 2
+    },
+    "after": {
+      "sequence": 1897,
+      "timeSeconds": 1.613604,
+      "paused": false,
+      "receivedAtMs": 742454,
+      "durationSeconds": 600,
+      "loadId": "caac2003-7363-490e-8e50-6f136965024e",
+      "track": 1,
+      "endedEvents": 1,
+      "hidden": false,
+      "visibilityState": "visible",
+      "hiddenPauseEvents": 2
+    },
+    "sameSession": true,
+    "foregroundService": true,
+    "screenOff": true
+  },
+  "actualFocusObservationMs": 2819,
+  "actualNativePauseObservationMs": 2987,
+  "actualInAppPauseObservationMs": 2966,
+  "actualStaleSourceIntent": {
+    "delivered": true,
+    "sourceId": "8fd942f7-1c83-418e-8b99-10d42a8b3010",
+    "observationMs": 1098,
+    "before": {
+      "windowId": "2bd9722e-0f72-4484-a25a-ea54f3eb17c7",
+      "roomId": "c63c76ef-2110-4e1f-ad6f-516f74603bcc",
+      "overviewVisible": false,
+      "windowCount": 4,
+      "sessionCount": 1,
+      "playingSourceId": ""
+    },
+    "after": {
+      "windowId": "2bd9722e-0f72-4484-a25a-ea54f3eb17c7",
+      "roomId": "c63c76ef-2110-4e1f-ad6f-516f74603bcc",
+      "overviewVisible": false,
+      "windowCount": 4,
+      "sessionCount": 1,
+      "playingSourceId": ""
+    },
+    "sessionRemainsClosed": true,
+    "notificationAbsent": true,
+    "pageLoads": 1
+  },
+  "nativePrivateCleanupFlags": {
+    "privateMetadataRedacted": true,
+    "privateClosedCleanup": true,
+    "closedSessionReleased": true
+  },
+  "originalMediaPredicateDiagnostic": {
+    "schema": "mouse62-original-media-predicate-diagnostic/v1",
+    "source": "0aa0913ec573ff83ed7075291b7196515dc19fce",
+    "reader": "16dd262882ffc17f1d21f33b39f9fcdb855979e9",
+    "strictReaderAccepted": false,
+    "strictReaderError": "Actual native toggle label must match its playing/paused state",
+    "diagnosticOnly": true,
+    "diagnosticReturnVerdictDiscarded": true,
+    "originalPredicatesObserved": 400,
+    "originalFailedPredicates": [
+      {
+        "line": 136,
+        "message": "Actual native toggle label must match its playing/paused state",
+        "surface": "home62-media-player-paused"
+      }
+    ],
+    "diagnosticTraversalError": null,
+    "originalProofSha256": "f8bcf3386b2d054a40c9259f344f61cdff4c377c568ea72cd3aa6ab417ae1a83",
+    "originalProofUnchanged": true,
+    "publicationReady": false
+  },
+  "shorts": {
+    "passed": true,
+    "tests": 1,
+    "junitSeconds": 79.593,
+    "hostReaderAccepted": true,
+    "wrapperSeconds": 115.237,
+    "evidenceSha256": "a577f2758c5fb77ec981e5dfdbad8e763d0fa3b45fce4c9bd7d07a92b2881e0c"
+  },
+  "stageTimings": [
+    {
+      "stage": "welcome",
+      "completed": true,
+      "elapsedSeconds": 57.88
+    },
+    {
+      "stage": "avatars",
+      "completed": true,
+      "elapsedSeconds": 55.092
+    },
+    {
+      "stage": "chrome",
+      "completed": true,
+      "elapsedSeconds": 20.249
+    },
+    {
+      "stage": "shorts-viewport",
+      "completed": true,
+      "elapsedSeconds": 115.237
+    },
+    {
+      "stage": "media-playback",
+      "completed": false,
+      "elapsedSeconds": 469.576
+    }
+  ],
+  "notReached": [
+    "prompt-presentation",
+    "glass",
+    "layout",
+    "page-boundaries",
+    "retained native groups after early UI"
+  ],
+  "originalMediaCaptures": [
+    {
+      "file": "home62-media-player-other.png",
+      "size": 70998,
+      "sha256": "36b6812a193b143d7cf4be91e48212189cb7382c5b25845e56291a1c4c221c6c"
+    },
+    {
+      "file": "home62-media-player-other.xml",
+      "size": 35138,
+      "sha256": "8872558cb3371a49a9a3eef2bbe701255f5e9405d7fc18d354ff362813389040"
+    },
+    {
+      "file": "home62-media-player-home.png",
+      "size": 133024,
+      "sha256": "4c2e38e57d735a281df2ac6e11790c64ede0893c4f6de2b9f0027605d60fac0b"
+    },
+    {
+      "file": "home62-media-player-home.xml",
+      "size": 81796,
+      "sha256": "aad4775a8d08f2f00e947f096ecafd34240eb86d2db216147980114c562dcd85"
+    },
+    {
+      "file": "home62-media-player-paused.png",
+      "size": 133372,
+      "sha256": "57a97e3305f7f9db6315623018c18b66c635833cbbd2170ce9ccc0f144984a4a"
+    },
+    {
+      "file": "home62-media-player-paused.xml",
+      "size": 81786,
+      "sha256": "f697fbf327fb1716f47e65e830d56ae0f2340169358d6f0e43775b882146a814"
+    },
+    {
+      "file": "home62-media-player-resumed.png",
+      "size": 132192,
+      "sha256": "168d385db02bdce0545289830c6249c0da2a295c794b62dd3022080fd52c1597"
+    },
+    {
+      "file": "home62-media-player-resumed.xml",
+      "size": 81786,
+      "sha256": "db45ed7472d2827a7b84b149d5f6e9b2c42d5fdf478df8bd7f6355300313e4e9"
+    },
+    {
+      "file": "home62-media-source-notification.png",
+      "size": 91715,
+      "sha256": "11f22938977c0faa606379d01e4e04ab59a08d51036876ac3917ae59ef66cc8f"
+    },
+    {
+      "file": "home62-media-source-notification.xml",
+      "size": 32554,
+      "sha256": "5076a20cf9f462aa4de5014c16c932e5c2e200b19dc5fc5c271c410c7cd7cb50"
+    }
+  ],
+  "rawBindings": {
+    "receipt.json": {
+      "size": 10279,
+      "sha256": "d5908abcea314fc5f3a79a87949e98e49b07b321c378bbb1a9d6275fdd3cd194"
+    },
+    "diagnostic-collection.json": {
+      "size": 861,
+      "sha256": "a685aea4d4e99511bde17cb6d9e59d4f2e7bbdd50444502b4f0644dc2b02f04c"
+    },
+    "media-playback-instrumentation.txt": {
+      "size": 790,
+      "sha256": "14e037556ce2872ce99028d0825a838301fec428c9a7261290e4e6cec19690b8"
+    },
+    "media-playback-failure.txt": {
+      "size": 75,
+      "sha256": "9c49d78a424aeff87ffaed17be106d33809e8131f98e30b14dfe4bfe02b05854"
+    },
+    "media-playback-diagnostic-checkpoint.json": {
+      "size": 471,
+      "sha256": "33cd12d718b9baf4bf22ac4b47f6330ac2b773c59119d82eca6c5c969479fa84"
+    },
+    "shorts-viewport-instrumentation.txt": {
+      "size": 788,
+      "sha256": "e551c99d6c6f45b202dfb26bc285f954e9b5f424b2e5a45979b2415c8b7ed2be"
+    },
+    "screens/home54-evidence/home62-media-playback.json": {
+      "size": 40598,
+      "sha256": "f8bcf3386b2d054a40c9259f344f61cdff4c377c568ea72cd3aa6ab417ae1a83"
+    },
+    "screens/home54-evidence/home62-media-long-locked.json": {
+      "size": 9232,
+      "sha256": "a5647df347fede8e77588e12e07ef180ada6ba7ca8394d8e2d09b2f0904f2e29"
+    },
+    "screens/home54-evidence/home62-shorts-viewport.json": {
+      "size": 27523,
+      "sha256": "a577f2758c5fb77ec981e5dfdbad8e763d0fa3b45fce4c9bd7d07a92b2881e0c"
+    }
+  },
+  "apiSnapshotBindings": {
+    "source-run.json": {
+      "size": 12544,
+      "sha256": "3b1a75a4a31dcc5d043d41508303273e1ff5c9aed921190d73307cbe7886248b"
+    },
+    "source-jobs.json": {
+      "size": 11011,
+      "sha256": "32301e99f95dfa6e6a61801a011d9024a6bac27831e12785c1284f9313aa35e9"
+    },
+    "source-artifacts.json": {
+      "size": 3567,
+      "sha256": "6b55b00c8749a8ae219127984191e04a5e18390639e6632619ab2cf2b6b41e69"
+    },
+    "source-commit.json": {
+      "size": 1816,
+      "sha256": "8eb001755380abb5fedcb959bf549e0b2de180443ecd09b24214c1d5fe17703d"
+    }
+  },
+  "officialCacheApi": {
+    "minimumApi": 34,
+    "nativeGateApi": 35,
+    "documentation": "https://developer.android.com/reference/android/app/UiAutomation#clearCache()",
+    "implementation": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android-15.0.0_r1/core/java/android/app/UiAutomation.java"
+  },
+  "limits": [
+    "The real media instrumentation completed, but its unchanged strict host reader rejected the paused XML; whole source and media acceptance remain false.",
+    "A diagnostic traversal observed 400 unchanged predicates and one failure. It discarded its return verdict, changed no original evidence, and is not a substitute acceptance path.",
+    "The emulator local-media fixture does not verify physical TECNO behavior, remote YouTube streaming, forced Doze or a SystemUI shade tap.",
+    "Downstream native groups were skipped by the existing fail-fast gate. A new complete successful source/native run and signed661-to662 upgrade are required."
+  ]
+}
