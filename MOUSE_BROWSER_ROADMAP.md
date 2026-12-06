@@ -1,8 +1,8 @@
 # Mouse — рабочая сводка
 
-06.12.2026 KRAT. **Владелец поручил публиковать Mac-правки; готовится6.0.61.** [Задача и доказательства](docs/desktop/2026-12-06-macos-room-tabs-ui.md). Ветка `mouse/macos-room-overflow`. UI принят на source `7665a2fcc3f13c5df2cac8413a5126e6d121f44d`, [run47636928331/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47636928331) SUCCESS. База — опубликованный60 ниже; старый продуктовый main не возвращать поверх неё.
+06.12.2026 KRAT. **Владелец поручил публиковать Mac-правки6.0.61.** [Задача и доказательства](docs/desktop/2026-12-06-macos-room-tabs-ui.md). Ветка `mouse/macos-room-overflow`; основа — опубликованный60, старый main поверх неё не накладывать.
 
-Готовы: вкладки своей комнаты вне стола (`0…99+`, просмотр/закрытие/«На стол», предел12), dark-лого, reload/download, текстовые кнопки на ободе и описание по центру обновления, настройки/Флэш. 152/152 UI-контрактов и установленный arm64 PASS. Следующий шаг — exact61 native/60→61, Mac-only publisher и полный public/site GET. Публикация61 ещё не подтверждена; остальные каналы сохранять.
+Готовы: вкладки своей комнаты вне стола (`0…99+`, просмотр/закрытие/«На стол», предел12), dark-лого, reload/download, текстовые кнопки на ободе и описание по центру обновления, настройки/Флэш. Source `c937336a7089e794265f41b619d5a7d3ee13e677`, [47640468774/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47640468774) SUCCESS:156/156 UI, installed arm64 и60→61 PASS. Publisher `84510ad8fdc702c53c3e1a0dc3c4ff01eb05927e`, [47641903385/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47641903385) FAILURE: native-сценарий не дождался возврата окон из classic в grid; publish/website SKIPPED. Барьер исправлен;160/160 PASS. Далее — новый source61/CI/pins и publisher. Публичный Mac остаётся60; остальные каналы сохранять.
 
 ## Опубликованный релиз60
 

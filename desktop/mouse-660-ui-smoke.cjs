@@ -6,6 +6,40 @@ const {createHash}=require('node:crypto');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
+function readGridLayout(){
+ const m=MouseTest.model,tabs=new Map(m.state.tabs.map(tab=>[tab.id,tab]));
+ return{layout:{desktopId:m.desktopId,tree:m.tree,slots:m.slots,active:m.active},classic:m.classicTabId,mode:document.documentElement.dataset.viewMode,
+  pages:[...document.querySelectorAll('#stage .pane')].map(pane=>{
+   const id=m.slots[pane.dataset.pane],r=pane.querySelector('.page-slot').getBoundingClientRect();
+   return{id,bounds:{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.right)-Math.round(r.x),height:Math.round(r.bottom)-Math.round(r.y)}};
+  }).filter(page=>tabs.has(page.id)&&!tabs.get(page.id).internal)};
+}
+function nativeGridReady(expected,dom,before){
+ const ui=before?.ui,pages=before?.pages;
+ if(!expected||dom?.classic!==''||dom.mode!=='grid'||ui?.classic!==''||!Array.isArray(dom.pages)||!Array.isArray(pages)||pages.length<2||pages.length!==dom.pages.length)return false;
+ const layout={desktopId:ui.desktopId,tree:ui.tree,slots:ui.slots,active:ui.active};
+ if(JSON.stringify(dom.layout)!==JSON.stringify(expected)||JSON.stringify(layout)!==JSON.stringify(expected))return false;
+ const slots=new Map(dom.pages.map(page=>[page.id,page.bounds]));
+ if(slots.size!==pages.length||new Set(pages.map(page=>page.id)).size!==pages.length)return false;
+ const sameBounds=(actual,wanted)=>actual&&['x','y','width','height'].every(key=>Number.isFinite(actual[key])&&actual[key]===wanted[key]);
+ return pages.every(page=>{
+  const wanted=slots.get(page.id),view=page.bounds,parent=page.parentBounds;
+  if(!wanted||wanted.width<=1||wanted.height<=1||page.visible!==true||page.parentVisible!==true||page.attached!==true||!view)return false;
+  const actual=parent?{...view,x:parent.x+view.x,y:parent.y+view.y}:view;
+  return sameBounds(page.cachedBounds,wanted)&&sameBounds(actual,wanted)&&(!parent||sameBounds(parent,wanted))
+   &&page.page?.width===wanted.width&&page.page?.height===wanted.height;
+ });
+}
+async function waitForNativeGrid({expected,read,until}){
+ let previous=null;
+ return until(async()=>{
+  const {dom,before}=await read();
+  if(!nativeGridReady(expected,dom,before)){previous=null;return null;}
+  const current=JSON.stringify(before),stable=previous===current;previous=current;
+  return stable?before:null;
+ },'restored native grid before updater snapshot',15000);
+}
+
 module.exports=async function smoke({app,win,browser,store,desktopService}){
  const mode=process.argv.includes('--mouse-660-ui-read')?'read':'write';
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.61');
@@ -135,12 +169,14 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    await until(()=>js('!MouseTest.model.classicTabId'),'return from single tab');
    return{theme,cases};
   };
-  const updaterUI=async theme=>{
+  const updaterUI=async(theme,expectedGrid)=>{
    const helper=require('./mouse-637-update-ui-smoke.cjs').fixtures,{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
    const read=()=>js('('+helper.readback.toString()+')('+nativeHitTarget.toString()+')');
    const frame=()=>js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-   const snapshot=async()=>({ui:await js('(()=>{const m=MouseTest.model;return{theme:m.theme,appearance:m.appearance,tree:m.tree,slots:m.slots,active:m.active,classic:m.classicTabId}})()'),ids:[...browser.tabs.keys()].sort(),pages:await Promise.all(browser.panels.map(async({id})=>{const tab=browser.tabs.get(id);return{id,webContentsId:tab.view.webContents.id,bounds:tab.view.getBounds(),cachedBounds:{...tab.bounds},visible:tab.view.getVisible(),page:await tab.view.webContents.executeJavaScript('({url:location.href,timeOrigin:performance.timeOrigin,width:innerWidth,height:innerHeight,scrollX,scrollY})')};}))});
-   const before=await snapshot();assert.equal(before.ui.theme,theme);assert.ok(before.pages.length>=2);
+   const snapshot=async()=>({ui:await js('(()=>{const m=MouseTest.model;return{desktopId:m.desktopId,theme:m.theme,appearance:m.appearance,tree:m.tree,slots:m.slots,active:m.active,classic:m.classicTabId}})()'),ids:[...browser.tabs.keys()].sort(),pages:await Promise.all(browser.panels.map(async({id})=>{const tab=browser.tabs.get(id);return{id,webContentsId:tab.view.webContents.id,bounds:tab.view.getBounds(),cachedBounds:{...tab.bounds},visible:tab.view.getVisible(),parentBounds:tab.clipView?.getBounds()||null,parentVisible:tab.clipView?.getVisible()??true,attached:win.contentView.children.includes(tab.clipView||tab.view)&&(!tab.clipView||tab.clipView.children.includes(tab.view)),page:await tab.view.webContents.executeJavaScript('({url:location.href,timeOrigin:performance.timeOrigin,width:innerWidth,height:innerHeight,scrollX,scrollY})')};}))});
+   // returnToGrid clears the renderer flag before its queued layout reaches the
+   // native views. Preserve the intended grid and wait for its actual pages.
+   const before=await waitForNativeGrid({expected:expectedGrid,until,read:async()=>({before:await snapshot(),dom:await js('('+readGridLayout.toString()+')()')})});assert.equal(before.ui.theme,theme);assert.ok(before.pages.length>=2);
    const handoff=await helper.openUpdateFromSettings({fixture:{js,until},click});
    await until(()=>js('["current","available","error"].includes(document.querySelector("#update-dialog").dataset.phase)'),'real updater check settled',45000);await frame();
    const normal=await read(),d=normal.bounds,cx=d.x+d.width/2,cy=d.y+d.height/2;
@@ -203,13 +239,15 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   report.checks.glassStartup=await glass.startup(saved);
   report.checks.portRetirement=await absence();await capture('desktop-dark');
   report.checks.chromeBars=await readBars('dark');
+  const darkGrid=(await js('('+readGridLayout.toString()+')()')).layout;
   report.checks.quickPanels=[await quickPanels(page,'dark')];
-  report.checks.updaterUI=[await updaterUI('dark')];
+  report.checks.updaterUI=[await updaterUI('dark',darkGrid)];
   await chooseTheme('light');
   await absence();await capture('desktop-light');
   report.checks.chromeBars.push(...await readBars('light'));
+  const lightGrid=(await js('('+readGridLayout.toString()+')()')).layout;
   report.checks.quickPanels.push(await quickPanels(page,'light'));
-  report.checks.updaterUI.push(await updaterUI('light'));
+  report.checks.updaterUI.push(await updaterUI('light',lightGrid));
   await chooseTheme('dark');
   report.checks.roomTabs=await roomTabs();
   const green='[data-window="zoom"]',pane='.pane.active [data-pane-action="fullscreen"]',initialGreen=await readIcon(green),initialPane=await readIcon(pane);
@@ -238,4 +276,5 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
  }catch(error){report.failure={name:error.name,message:error.message};await persist();console.error('MOUSE_660_DESKTOP_NATIVE_FAILED',mode,error.name,error.message);app.exit(1);return;}
  app.exit(0);
 };
+module.exports.fixtures={readGridLayout,nativeGridReady,waitForNativeGrid};
 
