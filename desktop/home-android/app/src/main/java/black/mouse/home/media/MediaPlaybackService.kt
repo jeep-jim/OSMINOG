@@ -16,13 +16,15 @@ import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
-import black.mouse.home.MainActivity
+import black.mouse.home.R
 import org.mozilla.geckoview.MediaSession as GeckoMediaSession
 
 /** Foreground lifetime for the real Gecko player, with Android lock-screen/headset controls. */
@@ -40,6 +42,7 @@ class MediaPlaybackService : Service() {
     private var emptyGraceScheduled = false
     private var quietSince: Long? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    private var publishedSourceId: String? = null
     private var noisyRegistered = false
     private val demote = Runnable { if (owner?.snapshot()?.playing != true) leaveForeground() }
     private val idleStop = Runnable {
@@ -89,13 +92,16 @@ class MediaPlaybackService : Service() {
         nativeSession = MediaSession(this, "Mouse browser playback").apply {
             setCallback(object : MediaSession.Callback() {
                 override fun onPlay() = requestPlay()
-                override fun onPause() { owner?.pause() }
-                override fun onStop() { owner?.stop() }
-                override fun onSeekTo(pos: Long) { owner?.seek(pos) }
-                override fun onSkipToNext() { owner?.next(false) }
-                override fun onSkipToPrevious() { owner?.next(true) }
+                override fun onPause() { publishedSourceId?.let { owner?.pause(it) } }
+                override fun onStop() { publishedSourceId?.let { owner?.stopPlayback(it) } }
+                override fun onSeekTo(pos: Long) { publishedSourceId?.let { owner?.seek(pos, it) } }
+                override fun onSkipToNext() { publishedSourceId?.let { owner?.next(false, it) } }
+                override fun onSkipToPrevious() { publishedSourceId?.let { owner?.next(true, it) } }
+                override fun onCustomAction(action: String, extras: Bundle?) {
+                    if (action == ACTION_STOP) publishedSourceId?.let { owner?.stopPlayback(it) }
+                }
             }, handler)
-            setSessionActivity(openIntent())
+            setSessionActivity(openIntent(owner?.snapshot()))
             isActive = true
         }
         ContextCompat.registerReceiver(this, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -108,7 +114,9 @@ class MediaPlaybackService : Service() {
         lastStartId = startId; stopping = false; running = this; starting = false
         try {
             val current = owner
-            val valid = current != null && intent?.getStringExtra(EXTRA_OWNER) == current.ownerId
+            val sourceId = intent?.getStringExtra(EXTRA_SOURCE)
+            val valid = current != null && intent?.getStringExtra(EXTRA_OWNER) == current.ownerId &&
+                (intent?.action == ACTION_SYNC || sourceId?.let { current.source(it) } != null)
             // A stale PendingIntent after process death never reopens a page or starts playback.
             // Fulfil foreground starts before immediately shutting their stale request down.
             if (!valid) {
@@ -119,11 +127,13 @@ class MediaPlaybackService : Service() {
                 when (intent?.action) {
                     ACTION_PLAY -> {
                         promote(controller.snapshot())
-                        if (takeFocus()) controller.play()
+                        if (controller.canPlay(requireNotNull(sourceId)) && takeFocus()) controller.play(sourceId)
                         refresh(allowPromotion = true)
                     }
-                    ACTION_PAUSE -> controller.pause()
-                    ACTION_STOP -> controller.stop()
+                    ACTION_PAUSE -> controller.pause(sourceId)
+                    ACTION_STOP -> controller.stopPlayback(requireNotNull(sourceId))
+                    ACTION_PREVIOUS -> controller.next(true, sourceId)
+                    ACTION_NEXT -> controller.next(false, sourceId)
                     ACTION_SYNC -> {
                         // Playback may already have paused/ended after startForegroundService
                         // was accepted. Fulfil that start promise before inspecting the new state.
@@ -142,10 +152,8 @@ class MediaPlaybackService : Service() {
 
     private fun requestPlay() {
         val current = owner ?: return
-        // A user media-control action permits a foreground start even with the screen locked.
-        try {
-            ContextCompat.startForegroundService(this, commandIntent(ACTION_PLAY, current.ownerId))
-        } catch (_: RuntimeException) { current.serviceUnavailable() }
+        val sourceId = publishedSourceId ?: return
+        requestPlay(this, current, sourceId)
     }
 
     private fun takeFocus(): Boolean {
@@ -164,6 +172,8 @@ class MediaPlaybackService : Service() {
             var snapshot = owner?.snapshot()
             if (snapshot == null) {
                 abandonFocus(); releaseWake()
+                publishedSourceId = null
+                nativeSession.setSessionActivity(null)
                 nativeSession.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Mouse").build())
                 nativeSession.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_STOPPED, 0L, 0f).build())
                 nativeSession.isActive = false
@@ -195,7 +205,7 @@ class MediaPlaybackService : Service() {
                 handler.removeCallbacks(renewWake); renewWake.run()
             } else {
                 releaseWake()
-                if (!snapshot.interrupted) abandonFocus()
+                if (!snapshot.interrupted && !snapshot.handoff) abandonFocus()
                 val now = android.os.SystemClock.elapsedRealtime()
                 val started = quietSince ?: now.also { quietSince = it }
                 // Short page/playlist transitions can reuse the existing foreground service.
@@ -211,53 +221,93 @@ class MediaPlaybackService : Service() {
     }
 
     private fun publishSession(snapshot: HomeMediaController.Snapshot) {
+        publishedSourceId = snapshot.sourceId
+        nativeSession.setSessionActivity(openIntent(snapshot))
+        val source = MediaSourceIdentity(snapshot.sourceTitle, snapshot.sourceHost).label
+        val subtitle = if (snapshot.privateMode) "" else listOf(snapshot.artist, source)
+            .filter { it.isNotBlank() }.distinct().joinToString(" · ")
         val metadata = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, snapshot.sourceId)
             .putString(MediaMetadata.METADATA_KEY_TITLE, snapshot.title)
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, snapshot.artist)
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, snapshot.title)
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, if (snapshot.privateMode) "" else source)
+            .putString(MediaMetadata.METADATA_KEY_DISPLAY_DESCRIPTION, if (snapshot.privateMode) "" else snapshot.sourceHost)
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, subtitle)
             .putString(MediaMetadata.METADATA_KEY_ALBUM, snapshot.album)
         snapshot.duration?.let { metadata.putLong(MediaMetadata.METADATA_KEY_DURATION, it) }
         nativeSession.setMetadata(metadata.build())
-        var actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP
+        var actions = PlaybackState.ACTION_STOP
+        if (snapshot.features and GeckoMediaSession.Feature.PLAY != 0L) actions = actions or PlaybackState.ACTION_PLAY
+        if (snapshot.features and GeckoMediaSession.Feature.PAUSE != 0L) actions = actions or PlaybackState.ACTION_PAUSE
+        if (snapshot.features and (GeckoMediaSession.Feature.PLAY or GeckoMediaSession.Feature.PAUSE) != 0L)
+            actions = actions or PlaybackState.ACTION_PLAY_PAUSE
         if (snapshot.features and GeckoMediaSession.Feature.SEEK_TO != 0L) actions = actions or PlaybackState.ACTION_SEEK_TO
         if (snapshot.features and GeckoMediaSession.Feature.NEXT_TRACK != 0L) actions = actions or PlaybackState.ACTION_SKIP_TO_NEXT
         if (snapshot.features and GeckoMediaSession.Feature.PREVIOUS_TRACK != 0L) actions = actions or PlaybackState.ACTION_SKIP_TO_PREVIOUS
         nativeSession.setPlaybackState(PlaybackState.Builder().setActions(actions)
-            .setState(if (snapshot.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+            .addCustomAction(ACTION_STOP, "Остановить", android.R.drawable.ic_menu_close_clear_cancel)
+            .setState(when {
+                snapshot.playing -> PlaybackState.STATE_PLAYING
+                snapshot.handoff -> PlaybackState.STATE_BUFFERING
+                else -> PlaybackState.STATE_PAUSED
+            },
                 snapshot.position, if (snapshot.playing) snapshot.rate else 0f, snapshot.positionTime).build())
     }
 
     private fun notification(snapshot: HomeMediaController.Snapshot?): Notification {
         val playing = snapshot?.playing == true
+        val pauseAction = playing || snapshot?.interrupted == true || snapshot?.handoff == true
         val token = snapshot?.ownerId ?: owner?.ownerId.orEmpty()
+        val sourceId = snapshot?.sourceId.orEmpty()
         val title = snapshot?.title ?: "Mouse"
-        val command = if (playing) ACTION_PAUSE else ACTION_PLAY
-        val pending = if (playing) PendingIntent.getService(this, 6621,
-            commandIntent(command, token), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val command = if (pauseAction) ACTION_PAUSE else ACTION_PLAY
+        val pending = if (pauseAction) PendingIntent.getService(this, 6621,
+            commandIntent(this, command, token, sourceId), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         else PendingIntent.getForegroundService(this, 6622,
-            commandIntent(command, token), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val stop = PendingIntent.getService(this, 6623, commandIntent(ACTION_STOP, token), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_media_play)
+            commandIntent(this, command, token, sourceId), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, 6623, commandIntent(this, ACTION_STOP, token, sourceId), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val source = snapshot?.let { MediaSourceIdentity(it.sourceTitle, it.sourceHost).label }.orEmpty()
+        val subtitle = if (snapshot?.privateMode == true) "" else listOf(snapshot?.artist.orEmpty(), source)
+            .filter { it.isNotBlank() }.distinct().joinToString(" · ")
+        val builder = Notification.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.mouse_head)
             .setContentTitle(title)
-            .setContentText(snapshot?.artist?.takeIf { it.isNotBlank() } ?: if (playing) "Воспроизведение в фоне" else "На паузе")
-            .setContentIntent(openIntent())
+            .setContentText(subtitle.ifBlank { if (playing) "Воспроизведение в фоне" else "На паузе" })
+            .setSubText(if (snapshot?.privateMode == true) "Mouse · Инкогнито" else snapshot?.sourceHost)
+            .setContentIntent(openIntent(snapshot))
             .setVisibility(if (snapshot?.privateMode == true) Notification.VISIBILITY_SECRET else Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setOnlyAlertOnce(true).setShowWhen(false).setOngoing(playing)
             .setDeleteIntent(stop)
-            .addAction(Notification.Action.Builder(if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
-                if (playing) "Пауза" else "Воспроизвести", pending).build())
-            .addAction(Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, "Остановить", stop).build())
-            .setStyle(Notification.MediaStyle().setMediaSession(nativeSession.sessionToken).setShowActionsInCompactView(0, 1))
-            .build()
+        var actionCount = 0
+        val compact = mutableListOf<Int>()
+        fun addAction(icon: Int, label: String, intent: PendingIntent) {
+            builder.addAction(Notification.Action.Builder(icon, label, intent).build())
+            if (compact.size < 3) compact.add(actionCount)
+            actionCount++
+        }
+        if (snapshot != null && snapshot.features and GeckoMediaSession.Feature.PREVIOUS_TRACK != 0L) {
+            addAction(android.R.drawable.ic_media_previous, "Предыдущий трек", PendingIntent.getService(this, 6624,
+                commandIntent(this, ACTION_PREVIOUS, token, sourceId), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        }
+        val transportFeature = if (pauseAction) GeckoMediaSession.Feature.PAUSE else GeckoMediaSession.Feature.PLAY
+        if (snapshot != null && snapshot.features and transportFeature != 0L) {
+            addAction(if (pauseAction) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
+                if (pauseAction) "Пауза" else "Воспроизвести", pending)
+        }
+        if (snapshot != null && snapshot.features and GeckoMediaSession.Feature.NEXT_TRACK != 0L) {
+            addAction(android.R.drawable.ic_media_next, "Следующий трек", PendingIntent.getService(this, 6625,
+                commandIntent(this, ACTION_NEXT, token, sourceId), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        }
+        if (snapshot != null) addAction(android.R.drawable.ic_menu_close_clear_cancel, "Остановить", stop)
+        return builder.setStyle(Notification.MediaStyle().setMediaSession(nativeSession.sessionToken)
+            .setShowActionsInCompactView(*compact.toIntArray())).build()
     }
 
-    private fun openIntent(): PendingIntent = PendingIntent.getActivity(this, 6620,
-        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-    private fun commandIntent(action: String, token: String) = Intent(this, MediaPlaybackService::class.java)
-        .setAction(action).putExtra(EXTRA_OWNER, token)
+    private fun openIntent(snapshot: HomeMediaController.Snapshot?): PendingIntent? = snapshot?.let {
+        PendingIntent.getActivity(this, 6620, MediaSourceRoute.intent(this, it.ownerId, it.sourceId),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
 
     private fun promote(snapshot: HomeMediaController.Snapshot?) {
         val notification = notification(snapshot)
@@ -312,10 +362,13 @@ class MediaPlaybackService : Service() {
         private const val CHANNEL = "mouse-media-playback"
         private const val NOTIFICATION = 6620
         private const val EXTRA_OWNER = "mediaOwner"
+        private const val EXTRA_SOURCE = "mediaSource"
         private const val ACTION_SYNC = "black.mouse.home.media.SYNC"
         private const val ACTION_PLAY = "black.mouse.home.media.PLAY"
         private const val ACTION_PAUSE = "black.mouse.home.media.PAUSE"
         private const val ACTION_STOP = "black.mouse.home.media.STOP"
+        private const val ACTION_PREVIOUS = "black.mouse.home.media.PREVIOUS"
+        private const val ACTION_NEXT = "black.mouse.home.media.NEXT"
         private const val PAUSE_GRACE_MS = 30_000L
         private const val IDLE_TIMEOUT_MS = 10 * 60_000L
         private const val WAKE_TIMEOUT_MS = 60_000L
@@ -324,6 +377,20 @@ class MediaPlaybackService : Service() {
         private var running: MediaPlaybackService? = null
         private var starting = false
         private var retryAfter = 0L
+        private fun commandIntent(context: Context, action: String, token: String, sourceId: String) =
+            Intent(context, MediaPlaybackService::class.java).setAction(action)
+                // Different sources must not overwrite each other's PendingIntent extras.
+                .setData(Uri.Builder().scheme("mouse-media").authority("command")
+                    .appendPath(token).appendPath(sourceId).appendPath(action).build())
+                .putExtra(EXTRA_OWNER, token).putExtra(EXTRA_SOURCE, sourceId)
+
+        internal fun requestPlay(context: Context, controller: HomeMediaController, sourceId: String) {
+            if (owner !== controller || !controller.canPlay(sourceId)) return
+            // Both native and in-app user controls use the same Android focus/FGS path.
+            try {
+                ContextCompat.startForegroundService(context, commandIntent(context, ACTION_PLAY, controller.ownerId, sourceId))
+            } catch (_: RuntimeException) { controller.serviceUnavailable() }
+        }
         /** Observed resource state for the real instrumented playback check. */
         internal fun holdsPlaybackWakeLock(controller: HomeMediaController): Boolean =
             owner === controller && running?.let { it.foreground && it.wakeLock?.isHeld == true } == true

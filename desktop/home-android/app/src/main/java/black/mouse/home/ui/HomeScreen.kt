@@ -266,8 +266,15 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     var focusSearch by remember(s.profileKey, s.privateMode) { mutableStateOf(false) }
     val keyboard = WindowInsets.isImeVisible
     val density = LocalDensity.current
+    val media = c.media.nowPlaying
+    val visibleMedia = media?.takeIf { source ->
+        !c.fullScreen && !keyboard && suggestionsEnabled && source.privateMode == s.privateMode &&
+            s.windows.any { it.id == source.windowId && it.privateMode == source.privateMode } &&
+            (overview || source.windowId != s.activeWindowId)
+    }
     var addressBounds by remember(s.profileKey, overview) { mutableStateOf<Rect?>(null) }
     var pageBounds by remember(s.profileKey, overview) { mutableStateOf<Rect?>(null) }
+    var mediaBounds by remember(s.profileKey, overview, visibleMedia?.sourceId) { mutableStateOf<Rect?>(null) }
     val topSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.statusBars.getTop(density), WindowInsets.displayCutout.getTop(density))
     val leftSafe = if (c.fullScreen) 0 else maxOf(WindowInsets.systemBars.getLeft(density, androidx.compose.ui.unit.LayoutDirection.Ltr),
         WindowInsets.displayCutout.getLeft(density, androidx.compose.ui.unit.LayoutDirection.Ltr))
@@ -276,11 +283,21 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
     // The owner's green mark is end-of-scroll clearance, not a painted edge.
     val footerGapPx = with(density) { 32.dp.roundToPx() }
     val bottomSafe = if (keyboard || c.fullScreen) 0 else WindowInsets.navigationBars.getBottom(density)
-    val fallbackBottom = with(density) { 64.dp.roundToPx() } + footerGapPx + bottomSafe
+    val mediaFallbackPx = if (visibleMedia == null) 0 else with(density) { 68.dp.roundToPx() }
+    val fallbackBottom = with(density) { 64.dp.roundToPx() } + footerGapPx + bottomSafe + mediaFallbackPx
     val bottomOverlay = if (c.fullScreen) 0 else addressBounds?.let { bar ->
-        pageBounds?.let { page -> (page.bottom - bar.top + footerGapPx).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
+        // Keep the entire surface behind both controls, while the real document
+        // footer and bottom-fixed controls remain reachable above their top edge.
+        val overlayTop = if (visibleMedia == null) bar.top else minOf(bar.top, mediaBounds?.top ?: (bar.top - mediaFallbackPx))
+        pageBounds?.let { page -> (page.bottom - overlayTop + footerGapPx).coerceIn(0, (page.height() - topSafe).coerceAtLeast(0)) }
     } ?: fallbackBottom
-    val glassFrames = rememberBrowserGlass(activity, addressBounds, enabled = !overview && !c.fullScreen)
+    val glassBounds = addressBounds?.let { bar -> Rect(bar).apply {
+        if (visibleMedia != null) mediaBounds?.let { union(it) }
+    } }
+    // One existing bounded sample serves search and the compact player. Captures
+    // remain capped at 384x192 and 5Hz; no second sampler or artwork request.
+    val glassFrames = rememberBrowserGlass(activity, glassBounds, enabled = !overview && !c.fullScreen)
+    val mediaGlass = glassFrames.address?.takeIf { frame -> mediaBounds?.let { frame.bounds.contains(it) } == true }
     HomeGlassBackground(homeBackdrop(s), Modifier.fillMaxSize()) {
         if (overview) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().displayCutoutPadding()) {
@@ -294,6 +311,7 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
                             headerDocked = !c.fullScreen && !keyboard && !s.privateMode)
                     }
                 }
+                visibleMedia?.let { HomeMediaPlayer(activity, it, overview = true) }
                 HomeAddressBar(activity, true, focusSearch, { focusSearch = false }, open,
                     suggestionsEnabled = suggestionsEnabled)
             }
@@ -347,6 +365,8 @@ enum class HomePanel { NONE, MENU, ROOMS, WINDOWS, OVERFLOW, SETTINGS, BOOKMARKS
             if (!c.fullScreen) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding()
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
+                    visibleMedia?.let { HomeMediaPlayer(activity, it, overview = false,
+                        glassFrame = mediaGlass, onBoundsChanged = { bounds -> mediaBounds = bounds }) }
                     HomeAddressBar(activity, false, focusSearch, { focusSearch = false }, open,
                         glassFrame = glassFrames.address, onBoundsChanged = { addressBounds = it },
                         suggestionsEnabled = suggestionsEnabled)

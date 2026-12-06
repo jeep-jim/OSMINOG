@@ -1189,16 +1189,37 @@ def main():
         assert 0 < len(raw.encode()) <= 512 * 1024
         spec = importlib.util.spec_from_file_location('home62_media_evidence', Path(__file__).with_name('home62-media-evidence.py'))
         reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
-        review = reader.verify_media(json.loads(raw))
+        player_captures = []
+        def read_player_capture(capture_name):
+            assert type(capture_name) is str and re.fullmatch(
+                r'home62-media-(player-(other|home|paused|resumed)|source-notification)[.](png|xml)', capture_name)
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', base + capture_name], timeout=30)
+            limit = 16 * 1024**2 if capture_name.endswith('.png') else 512 * 1024
+            assert 0 < len(data) <= limit
+            (args.output / capture_name).write_bytes(data)
+            player_captures.append({'file': capture_name, 'size': len(data),
+                                    'sha256': hashlib.sha256(data).hexdigest()})
+            return data
+        review = reader.verify_media(json.loads(raw), read_player_capture, decode_compositor_png)
         assert review['passed'] is True and review['pageVisibilityPolicyVerified'] is True
         assert review['transientFocusInterruptionVerified'] is True
         assert review['longLockedPlaybackVerified'] is True and review['lockedPlaybackObservationMs'] >= 360_000
+        assert all(review.get(key) is True for key in ('inAppPlayerVerified', 'sourceReturnVerified',
+            'notificationSourceReturnVerified', 'staleSourceIntentRefused', 'playerFooterClearanceVerified'))
+        assert review['playerCaptures'] == player_captures and len(player_captures) == 10
+        assert len({item['file'] for item in player_captures}) == 10
         (args.output / 'home62-media-playback.json').write_text(raw)
         receipt['backgroundMediaFixtureVerified'] = True
         receipt['mediaVisibilityRetentionVerified'] = True
         receipt['mediaAudioFocusVerified'] = True
         receipt['mediaLongLockedPlaybackVerified'] = True
         receipt['mediaLockedPlaybackObservationMs'] = review['lockedPlaybackObservationMs']
+        receipt['mediaInAppPlayerVerified'] = True
+        receipt['mediaSourceReturnVerified'] = True
+        receipt['mediaNotificationSourceReturnVerified'] = True
+        receipt['mediaStaleSourceIntentRefused'] = True
+        receipt['mediaPlayerFooterClearanceVerified'] = True
+        receipt['mediaPlayerCaptures'] = player_captures
         receipt['mediaPlaybackEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
 
     def prompt_presentation_tests():

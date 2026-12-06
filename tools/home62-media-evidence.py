@@ -1,6 +1,8 @@
 """Independent readers for the installed Android media contract and raw probes."""
+import hashlib
 import math
 import re
+import xml.etree.ElementTree as ET
 
 
 def need(condition, message):
@@ -12,7 +14,227 @@ def finite(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def verify_media(proof):
+def rectangle(value):
+    return (type(value) is list and len(value) == 4 and all(type(item) is int for item in value)
+            and 0 <= value[0] < value[2] and 0 <= value[1] < value[3])
+
+
+def contains(outer, inner):
+    return outer[0] <= inner[0] < inner[2] <= outer[2] and outer[1] <= inner[1] < inner[3] <= outer[3]
+
+
+def verify_player_ui(proof, read_capture, decode_png, probe, ordered, visible, native_resumed, handoff_before):
+    ui = proof.get('playerUi')
+    need(type(ui) is dict and callable(read_capture) and callable(decode_png), 'Real player UI observations and original capture readers are required')
+    source = ui.get('source')
+    need(type(source) is dict and source.get('privateMode') is False
+         and all(type(source.get(key)) is str and 1 <= len(source[key]) <= 200 for key in ('sourceId', 'windowId', 'roomId'))
+         and source.get('title') == 'Mouse audio fixture' and source.get('sourceTitle') == 'Mouse media fixture'
+         and source.get('sourceHost') == '127.0.0.1', 'The player must identify the actual public fixture and its owned window')
+    identity = ui.get('nativeIdentity')
+    need(type(identity) is dict and identity.get('mediaId') == source['sourceId']
+         and identity.get('title') == identity.get('notificationTitle') == source['title']
+         and identity.get('description') == source['sourceHost']
+         and all(type(identity.get(key)) is str and len(identity[key]) <= 1000
+                 and source['sourceHost'] in identity[key] and source['sourceTitle'] in identity[key]
+                 for key in ('subtitle', 'notificationText')), 'Android media metadata and notification must identify the same actual source')
+    surfaces, transport, notification = ui.get('surfaces'), ui.get('transport'), ui.get('notificationReturn')
+    need(type(surfaces) is list and len(surfaces) == 2 and all(type(row) is dict for row in surfaces)
+         and [row.get('name') for row in surfaces] == ['other', 'home']
+         and type(transport) is dict and type(notification) is dict, 'Other-page and Home player surfaces plus real controls and notification return are required')
+    rows = [(surfaces[0], 'home62-media-player-other', True), (surfaces[1], 'home62-media-player-home', True),
+            (transport.get('pausedView'), 'home62-media-player-paused', False),
+            (transport.get('resumedView'), 'home62-media-player-resumed', True),
+            (notification, 'home62-media-source-notification', None)]
+    captures, trees, images, frames = [], {}, {}, {}
+
+    def node_bounds(node):
+        match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', node.get('bounds', ''))
+        value = list(map(int, match.groups())) if match else None
+        need(rectangle(value), 'Actual bounded UI hierarchy geometry is required')
+        return value
+
+    def tagged(tree, name):
+        found = [node for node in tree.iter('node') if node.get('resource-id', '').split('/')[-1] == name]
+        need(len(found) == 1, 'One actual native player control is required: ' + name)
+        return found[0]
+
+    def text(node):
+        return '\n'.join(value for child in node.iter('node') for key in ('text', 'content-desc') if (value := child.get(key)))
+
+    def presentation(value):
+        need(type(value) is dict and all(type(value.get(key)) is str for key in ('windowId', 'roomId', 'playingSourceId'))
+             and type(value.get('overviewVisible')) is bool
+             and all(type(value.get(key)) is int and value[key] > 0 for key in ('windowCount', 'sessionCount')),
+             'Actual active window, room, source and session counts are required')
+        return value
+
+    for row, basename, playing in rows:
+        need(type(row) is dict and type(row.get('capture')) is dict, 'Every player state requires its actual PNG and hierarchy')
+        capture = row['capture']
+        need(set(capture) == {'png', 'xml'}, 'Exact PNG and hierarchy bindings are required')
+        actual = {}
+        for extension in ('png', 'xml'):
+            record, name = capture[extension], basename + '.' + extension
+            fields = {'file', 'size', 'sha256'} | ({'width', 'height'} if extension == 'png' else set())
+            limit = 16 * 1024**2 if extension == 'png' else 512 * 1024
+            need(type(record) is dict and set(record) == fields and record['file'] == name
+                 and type(record['size']) is int and 8 < record['size'] <= limit
+                 and type(record['sha256']) is str and re.fullmatch('[0-9a-f]{64}', record['sha256']),
+                 'Bounded exact player capture bytes are required')
+            raw = read_capture(name)
+            need(type(raw) is bytes and len(raw) == record['size'] and hashlib.sha256(raw).hexdigest() == record['sha256'],
+                 'Player capture bytes differ: ' + name)
+            captures.append({key: record[key] for key in ('file', 'size', 'sha256')})
+            if extension == 'png':
+                image = decode_png(raw)
+                need(type(image) is dict and all(type(image.get(key)) is int and 1 <= image[key] <= 8192 for key in ('width', 'height'))
+                     and image['width'] * image['height'] * 4 <= 64 * 1024**2 and type(image.get('data')) is bytes
+                     and len(image['data']) == image['width'] * image['height'] * 4
+                     and all(type(record[key]) is int and record[key] == image[key] for key in ('width', 'height')),
+                     'A complete bounded player screenshot is required')
+                actual['frame'] = [0, 0, image['width'], image['height']]
+                images[basename] = record['sha256']
+            else:
+                try:
+                    actual['tree'] = ET.fromstring(raw)
+                except ET.ParseError as error:
+                    raise ValueError('Actual player hierarchy is malformed') from error
+        tree, frame = actual['tree'], actual['frame']
+        trees[basename] = tree
+        frames[basename] = frame
+        if playing is None:
+            need(not any(node.get('resource-id', '').split('/')[-1] == 'home_media_player' for node in tree.iter('node'))
+                 and any(node.get('text') == 'Queue next track' and node.get('enabled') == 'true'
+                         and rectangle(node_bounds(node)) and contains(frame, node_bounds(node)) for node in tree.iter('node')),
+                 'Notification return must show the real source page, with its own mini-player hidden')
+            continue
+        need(row.get('name') == basename.rsplit('-', 1)[-1], 'Each actual player capture must identify its specific UI state')
+        state = presentation(row.get('presentation'))
+        need(row.get('sourceId') == state['playingSourceId'] == source['sourceId'] and row.get('playingWindowId') == source['windowId']
+             and row.get('playing') is playing, 'The displayed player must remain bound to the same actual source')
+        player, source_node, toggle, address = (tagged(tree, tag) for tag in ('home_media_player', 'home_media_source', 'home_media_toggle', 'home_address_bar'))
+        stop = tagged(tree, 'home_media_stop')
+        for tag, node in (('playerBounds', player), ('sourceBounds', source_node), ('toggleBounds', toggle), ('addressBounds', address)):
+            need(rectangle(row.get(tag)) and row[tag] == node_bounds(node) and contains(frame, row[tag]), 'Reported player bounds must match the original hierarchy')
+        need(contains(row['playerBounds'], row['sourceBounds']) and contains(row['playerBounds'], row['toggleBounds'])
+             and contains(row['playerBounds'], node_bounds(stop)) and row['sourceBounds'][2] <= row['toggleBounds'][0]
+             and row['playerBounds'][3] <= row['addressBounds'][1], 'Player controls and search must not overlap or leave the visible screen')
+        need(all(node.get('clickable') == node.get('enabled') == 'true' for node in (source_node, toggle, stop)),
+             'Actual enabled native player actions are required')
+        need(type(row.get('sourceText')) is str and len(row['sourceText']) <= 1000
+             and all(value in row['sourceText'] and value in text(source_node)
+                     for value in (source['title'], source['sourceHost'], source['sourceTitle'])),
+             'Actual merged source action text must show track, host and source page title')
+        labels = ('Pause', 'Пауза') if playing else ('Play', 'Воспроизвести')
+        need(type(row.get('toggleText')) is str and any(label in row['toggleText'] and label in text(toggle) for label in labels),
+             'Actual native toggle label must match its playing/paused state')
+        need(state['overviewVisible'] is (row['name'] != 'other')
+             and (state['windowId'] != source['windowId'] if row['name'] == 'other' else state['windowId'] == source['windowId']),
+             'The player must be visible on another real page or Home, not cover its own source page')
+    need(images['home62-media-player-paused'] != images['home62-media-player-resumed'], 'Actual pause and resume captures must show different control states')
+    footer = surfaces[0].get('footer')
+    need(type(footer) is dict and type(footer.get('swipes')) is int and 1 <= footer['swipes'] <= 6, 'A bounded native scroll must reveal the other page footer')
+    native, dom_before, dom_after = footer.get('native'), footer.get('domBefore'), footer.get('domAfter')
+    need(type(native) is dict and native.get('surfaceValid') is True and native.get('sessionBound') is True
+         and all(rectangle(native.get(key)) for key in ('rootBounds', 'surfaceBounds', 'documentBounds', 'playerBounds', 'addressBounds'))
+         and native['surfaceBounds'] == native['rootBounds'] == frames['home62-media-player-other']
+         and native['playerBounds'] == surfaces[0]['playerBounds'] and native['addressBounds'] == surfaces[0]['addressBounds']
+         and contains(native['surfaceBounds'], native['documentBounds'])
+         and type(native.get('footerGapPx')) is int and 0 < native['footerGapPx'] <= 512
+         and native['documentBounds'][3] <= native['playerBounds'][1] - native['footerGapPx'] + 2,
+         'The actual clear document must end above the measured player and search')
+    for dom in (dom_before, dom_after):
+        need(type(dom) is dict and all(type(dom.get(key)) is int and dom[key] >= 0 for key in ('sequence', 'clicks', 'receivedAtMs'))
+             and dom['sequence'] > 0 and dom['receivedAtMs'] > 0 and finite(dom.get('scrollY')) and dom['scrollY'] > 0
+             and finite(dom.get('devicePixelRatio')) and 0 < dom['devicePixelRatio'] <= 8
+             and type(dom.get('footer')) is list and len(dom['footer']) == 4 and all(finite(item) for item in dom['footer']),
+             'The real scrolled DOM footer and click report are required')
+    need(dom_after['sequence'] > dom_before['sequence'] and dom_after['receivedAtMs'] >= dom_before['receivedAtMs']
+         and dom_after['clicks'] == dom_before['clicks'] + 1 and dom_after['devicePixelRatio'] == dom_before['devicePixelRatio'],
+         'The native footer tap must produce one actual fresh DOM click')
+    need(rectangle(footer.get('domBounds')) and rectangle(footer.get('nativeBounds'))
+         and contains(native['documentBounds'], footer['domBounds']) and contains(native['documentBounds'], footer['nativeBounds']),
+         'The full DOM footer and native tap target must both fit above all bottom controls')
+    physical = [native['surfaceBounds'][i % 2] + value * dom_before['devicePixelRatio'] for i, value in enumerate(dom_before['footer'])]
+    need(all(abs(a - b) <= 1 for a, b in zip(physical, footer['domBounds']))
+         and footer['domBounds'][0] <= (footer['nativeBounds'][0] + footer['nativeBounds'][2]) / 2 <= footer['domBounds'][2]
+         and footer['domBounds'][1] <= (footer['nativeBounds'][1] + footer['nativeBounds'][3]) / 2 <= footer['domBounds'][3],
+         'Native footer geometry must correspond to the actual complete DOM button')
+    need(any(node.get('text') == 'Media reading footer' and node.get('clickable') == node.get('enabled') == 'true'
+             and node_bounds(node) == footer['nativeBounds'] for node in trees['home62-media-player-other'].iter('node')),
+         'The actual tapped footer must be present in the original other-page hierarchy')
+
+    def source_return(row, name):
+        need(type(row) is dict and row.get('name') == name and row.get('sourceId') == source['sourceId']
+             and row.get('targetWindowId') == source['windowId']
+             and all(row.get(key) is True for key in ('sameSession', 'sourcePageVisible', 'playerHiddenOnOwnPage'))
+             and type(row.get('pageLoadsBefore')) is int and row['pageLoadsBefore'] == 1
+             and type(row.get('pageLoadsAfter')) is int and row['pageLoadsAfter'] == 1,
+             'A source action must return to its same live page without reloading it')
+        before, after = probe(row.get('before'), False), probe(row.get('after'), False)
+        ordered(before, after, 1200); visible(before); visible(after)
+        need(before['track'] == after['track'] == 0 and before['endedEvents'] == after['endedEvents'] == 0
+             and after['timeSeconds'] - before['timeSeconds'] >= 1.2
+             and before['hiddenPauseEvents'] == after['hiddenPauseEvents'], 'Opening the source must preserve actual uninterrupted audio')
+        start, end = presentation(row.get('presentationBefore')), presentation(row.get('presentationAfter'))
+        need(start['playingSourceId'] == end['playingSourceId'] == source['sourceId']
+             and end['windowId'] == source['windowId'] and end['roomId'] == source['roomId'] and end['overviewVisible'] is False
+             and start['windowCount'] == end['windowCount'] and start['sessionCount'] == end['sessionCount']
+             and start['overviewVisible'] is (name in ('home', 'after-controls'))
+             and (start['windowId'] != source['windowId'] if name in ('other', 'notification') else start['windowId'] == source['windowId']),
+             'Source return must reveal the original window/room directly without adding sessions or opening Home')
+        return before, after
+
+    returns = ui.get('sourceReturns')
+    need(type(returns) is list and len(returns) == 3, 'Other-page, Home and resumed-player source actions must all execute')
+    return_probes = [source_return(row, name) for row, name in zip(returns, ('other', 'home', 'after-controls'))]
+    for index, checkpoint, following in ((0, 0, 1), (1, 2, 3)):
+        need(returns[index]['presentationBefore'] == surfaces[index]['presentation']
+             and return_probes[index][0]['sequence'] >= proof['checkpoints'][checkpoint]['after']['sequence']
+             and return_probes[index][1]['sequence'] <= proof['checkpoints'][following]['before']['sequence'],
+             'Early source actions must follow their real visible player captures and precede the next retained transition')
+    notification_before, notification_after = source_return(notification, 'notification')
+    need(notification.get('method') == 'notification-content-intent-send-after-unlock/v1'
+         and notification.get('systemUiTapVerified') is False
+         and all(notification.get(key) is True for key in ('senderBackgroundLaunchOptIn', 'screenWasOff', 'screenOnAfterUnlock', 'sessionActivityMatched', 'ownedIntent'))
+         and notification.get('nativeMediaId') == source['sourceId']
+         and notification_before['sequence'] >= native_resumed['sequence']
+         and notification_before['receivedAtMs'] >= native_resumed['receivedAtMs'],
+         'The actual source-bound notification action must be delivered after the locked native transport gate')
+    before, paused_before, paused_after, resumed = (probe(transport.get(key), paused) for key, paused in
+        (('before', False), ('pauseBefore', True), ('pauseAfter', True), ('resumeAfter', False)))
+    need(before['sequence'] >= notification_after['sequence'] and before['receivedAtMs'] >= notification_after['receivedAtMs']
+         and type(transport.get('pauseObservationMs')) is int and transport['pauseObservationMs'] >= 2000
+         and type(transport.get('androidPausedState')) is int and transport['androidPausedState'] == 2
+         and type(transport.get('androidPlayingState')) is int and transport['androidPlayingState'] == 3,
+         'Visible player pause/resume must follow the real notification return')
+    visible(before); ordered(before, paused_before, 1)
+    ordered(paused_before, paused_after, transport['pauseObservationMs'])
+    need(paused_after['receivedAtMs'] - paused_before['receivedAtMs'] == transport['pauseObservationMs']
+         and 0 <= paused_after['timeSeconds'] - paused_before['timeSeconds'] <= .2
+         and all(row['hidden'] is True and row['hiddenPauseEvents'] > before['hiddenPauseEvents'] for row in (paused_before, paused_after)),
+         'Actual visible-player Pause must stop the same clock and release the hidden page')
+    ordered(paused_after, resumed, 1200); visible(resumed)
+    need(resumed['timeSeconds'] - paused_after['timeSeconds'] >= 1.2 and resumed['hiddenPauseEvents'] == paused_after['hiddenPauseEvents']
+         and return_probes[2][0]['sequence'] >= resumed['sequence']
+         and return_probes[2][1]['sequence'] <= handoff_before['sequence']
+         and handoff_before['hiddenPauseEvents'] >= resumed['hiddenPauseEvents'],
+         'Visible-player Play must resume the retained source before the unchanged natural playlist handoff')
+    stale = ui.get('staleSourceIntent')
+    need(type(stale) is dict and stale.get('sourceId') == source['sourceId']
+         and all(stale.get(key) is True for key in ('delivered', 'sessionRemainsClosed', 'notificationAbsent'))
+         and type(stale.get('observationMs')) is int and 1000 <= stale['observationMs'] <= 15000
+         and type(stale.get('pageLoads')) is int and stale['pageLoads'] == 1,
+         'The genuine old notification action must be observed after the source session closes')
+    closed_before, closed_after = presentation(stale.get('before')), presentation(stale.get('after'))
+    need(closed_before == closed_after and closed_after['playingSourceId'] == '' and closed_after['windowId'] != source['windowId'],
+         'A closed source action must not recreate a window, session, player or Home navigation')
+    return {'inAppPlayerVerified': True, 'sourceReturnVerified': True, 'notificationSourceReturnVerified': True,
+            'staleSourceIntentRefused': True, 'playerFooterClearanceVerified': True, 'playerCaptures': captures}
+
+
+def verify_media(proof, read_capture, decode_png):
     """Require real media-clock progression, including the locked-screen probe."""
     need(type(proof) is dict and proof.get('schema') == 'mouse-home62-media-playback/v1'
          and proof.get('physicalPhoneVerified') is False
@@ -20,7 +242,8 @@ def verify_media(proof):
          'Actual Gecko local-audio fixture and explicit physical-phone limit are required')
     baseline = proof.get('hiddenPauseBaseline')
     need(proof.get('visibilityPolicy') == 'pause-on-hidden/v1'
-         and type(baseline) is int and baseline >= 0,
+         and type(baseline) is int and baseline >= 0
+         and type(proof.get('fixtureLoadId')) is str and 16 <= len(proof['fixtureLoadId']) <= 128,
          'The actual fixture must pause on real hidden visibility events and report its initial counter')
 
     def probe(value, paused):
@@ -28,6 +251,7 @@ def verify_media(proof):
              and finite(value.get('timeSeconds')) and value['timeSeconds'] >= 0
              and finite(value.get('durationSeconds')) and value['durationSeconds'] >= 600
              and value['timeSeconds'] <= value['durationSeconds']
+             and value.get('loadId') == proof['fixtureLoadId']
              and value.get('paused') is paused
              and type(value.get('track')) is int and value['track'] in (0, 1)
              and type(value.get('endedEvents')) is int and value['endedEvents'] >= 0
@@ -164,11 +388,12 @@ def verify_media(proof):
     need(before['track'] == before['endedEvents'] == 0 and before['timeSeconds'] >= before['durationSeconds'] - 4
          and after['track'] == 1 and after['endedEvents'] >= 1 and after['timeSeconds'] >= 1.5,
          'Actual ended-event and next-track clock progression must be observed without subtracting different tracks')
+    player = verify_player_ui(proof, read_capture, decode_png, probe, ordered, visible, resume_after, before)
     return {'schema': 'mouse-home62-media-playback-review/v1', 'passed': True,
             'localHttpFixture': True, 'physicalPhoneVerified': False, 'checkpoints': 5,
             'nativePauseResumeVerified': True, 'playlistHandoffVerified': True,
             'pageVisibilityPolicyVerified': True, 'transientFocusInterruptionVerified': True,
-            'longLockedPlaybackVerified': True, 'lockedPlaybackObservationMs': observation_ms}
+            'longLockedPlaybackVerified': True, 'lockedPlaybackObservationMs': observation_ms, **player}
 
 
 def verify_manifest(report):

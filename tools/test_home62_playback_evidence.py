@@ -5,6 +5,7 @@ import importlib.util
 from pathlib import Path
 import struct
 import unittest
+import xml.etree.ElementTree as ET
 import zlib
 
 
@@ -26,18 +27,18 @@ DECODER = module('home62_png_test', 'mouse662-android-native.py' if (ROOT / 'mou
 def probe(seq, time, paused=False, hidden_events=2, hidden=None):
     hidden = paused if hidden is None else hidden
     return {'sequence': seq, 'timeSeconds': time, 'paused': paused, 'receivedAtMs': seq * 1000,
-            'durationSeconds': 600,
+            'durationSeconds': 600, 'loadId': 'fixture-document-fixture-01',
             'track': 0, 'endedEvents': 0, 'hidden': hidden,
             'visibilityState': 'hidden' if hidden else 'visible', 'hiddenPauseEvents': hidden_events}
 
 
 def media_proof():
-    return {'schema': 'mouse-home62-media-playback/v1', 'passed': True, 'actualGecko': True,
+    record = {'schema': 'mouse-home62-media-playback/v1', 'passed': True, 'actualGecko': True,
             'actualHtmlAudioElement': True, 'localHttpFixture': True, 'physicalPhoneVerified': False,
-            'visibilityPolicy': 'pause-on-hidden/v1', 'hiddenPauseBaseline': 2,
-            'checkpoints': [{'name': name, 'before': probe(10 + i * 3, 10 + i * 3),
-                             'after': probe(12 + i * 3, 12 + i * 3), 'sameSession': True, 'foregroundService': True}
-                            for i, name in enumerate(('window', 'room', 'overview', 'background', 'locked'))],
+            'visibilityPolicy': 'pause-on-hidden/v1', 'hiddenPauseBaseline': 2, 'fixtureLoadId': 'fixture-document-fixture-01',
+            'checkpoints': [{'name': name, 'before': probe(seq, seq),
+                             'after': probe(seq + 2, seq + 2), 'sameSession': True, 'foregroundService': True}
+                            for name, seq in zip(('window', 'room', 'overview', 'background', 'locked'), (10, 16, 19, 25, 28))],
             'longLockedPlayback': {'passed': True, 'minimumDurationMs': 360000, 'observationMs': 360000,
                                    'emulatedBatteryUnplugged': True, 'forcedDoze': False, 'remoteStreamingVerified': False,
                                    'samples': [{'observedAtMs': seq * 1000, 'probe': probe(seq, seq),
@@ -45,19 +46,21 @@ def media_proof():
                                                 'androidPlaybackState': 3, 'cpuWakeLockHeld': True,
                                                 'batteryPowered': True, 'interactive': False,
                                                 'deviceIdleMode': False, 'batteryOptimizationExempt': False}
-                                               for seq in range(30, 391, 30)]},
+                                               for seq in range(40, 401, 30)]},
             'audioFocus': {'requestedGain': 2, 'requestResult': 1, 'abandonResult': 1,
-                           'before': probe(400, 390), 'pauseBefore': probe(401, 391, True, hidden=False),
-                           'pauseAfter': probe(404, 391, True, hidden=False), 'resumeAfter': probe(406, 393),
+                           'before': probe(410, 405), 'pauseBefore': probe(411, 406, True, hidden=False),
+                           'pauseAfter': probe(414, 406, True, hidden=False), 'resumeAfter': probe(416, 408),
                            'pauseObservationMs': 3000, 'androidPausedState': 2, 'androidPlayingState': 3,
                            'screenOff': True},
-            'nativeTransport': {'pauseBefore': probe(410, 394, True, 3), 'pauseAfter': probe(413, 394, True, 3),
-                                'resumeBefore': probe(413, 394, True, 3), 'resumeAfter': probe(415, 396, hidden_events=3),
+            'nativeTransport': {'pauseBefore': probe(420, 409, True, 3), 'pauseAfter': probe(423, 409, True, 3),
+                                'resumeBefore': probe(423, 409, True, 3), 'resumeAfter': probe(425, 411, hidden_events=3),
                                 'pauseObservationMs': 3000, 'androidPaused': True, 'androidPlaying': True},
-            'playlistHandoff': {'before': probe(420, 598, hidden_events=3),
-                                'after': dict(probe(425, 2, hidden_events=4), track=1, endedEvents=1),
+            'playlistHandoff': {'before': probe(440, 598, hidden_events=4),
+                                'after': dict(probe(445, 2, hidden_events=4), track=1, endedEvents=1),
                                 'sameSession': True, 'foregroundService': True, 'screenOff': True},
             'privateMetadataRedacted': True, 'privateClosedCleanup': True, 'closedSessionReleased': True}
+    record['playerUi'] = player_ui()
+    return record
 
 
 def png(phase, flat=False, cutoff=None):
@@ -77,6 +80,100 @@ def png(phase, flat=False, cutoff=None):
 
 def screenshot(name, raw):
     return {'file': name, 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'width': 200, 'height': 400}
+
+
+PLAYER = [10, 285, 190, 350]
+SOURCE_BUTTON = [15, 290, 115, 345]
+TOGGLE = [120, 290, 150, 345]
+ADDRESS = [30, 360, 170, 390]
+FOOTER = [20, 180, 180, 230]
+
+
+def media_capture_files():
+    """Synthetic image/hierarchy bytes for refusal tests, never a native claim."""
+    files = {}
+    def node(parent, tag='', bounds=(0, 0, 200, 400), text='', description='', action=False):
+        return ET.SubElement(parent, 'node', {'resource-id': tag, 'text': text, 'content-desc': description,
+            'bounds': f'[{bounds[0]},{bounds[1]}][{bounds[2]},{bounds[3]}]',
+            'enabled': 'true', 'clickable': str(action).lower()})
+    for name in ('other', 'home', 'paused', 'resumed', 'notification'):
+        basename = 'home62-media-source-notification' if name == 'notification' else 'home62-media-player-' + name
+        tree = ET.Element('hierarchy')
+        root = node(tree)
+        if name == 'notification':
+            node(root, bounds=[10, 50, 190, 100], text='Queue next track', action=True)
+        else:
+            player = node(root, 'home_media_player', PLAYER)
+            node(player, 'home_media_source', SOURCE_BUTTON,
+                 text='Mouse audio fixture\n127.0.0.1 · Mouse media fixture', action=True)
+            node(player, 'home_media_toggle', TOGGLE, description='Play' if name == 'paused' else 'Pause', action=True)
+            node(player, 'home_media_stop', [155, 290, 185, 345], description='Stop playback', action=True)
+            node(root, 'home_address_bar', ADDRESS)
+            if name == 'other':
+                node(root, bounds=FOOTER, text='Media reading footer', action=True)
+        files[basename + '.png'] = png(name == 'paused')
+        files[basename + '.xml'] = ET.tostring(tree)
+    return files
+
+
+def player_ui():
+    files = media_capture_files()
+    source = {'sourceId': 'source-session-fixture', 'windowId': 'window-player', 'roomId': 'room-media',
+              'privateMode': False, 'title': 'Mouse audio fixture', 'sourceTitle': 'Mouse media fixture', 'sourceHost': '127.0.0.1'}
+    def presentation(other=False, overview=False, closed=False):
+        return {'windowId': 'window-reading' if other or closed else 'window-player', 'roomId': 'room-media',
+                'overviewVisible': overview, 'windowCount': 2 if closed else 3, 'sessionCount': 1 if closed else 2,
+                'playingSourceId': '' if closed else source['sourceId']}
+    def capture(basename):
+        result = {}
+        for extension in ('png', 'xml'):
+            name = basename + '.' + extension
+            raw = files[name]
+            result[extension] = {'file': name, 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+            if extension == 'png':
+                result[extension].update(width=200, height=400)
+        return result
+    def surface(name, playing):
+        return {'name': name, 'sourceId': source['sourceId'], 'playingWindowId': source['windowId'], 'playing': playing,
+                'presentation': presentation(other=name == 'other', overview=name != 'other'),
+                'sourceText': 'Mouse audio fixture\n127.0.0.1 · Mouse media fixture', 'toggleText': 'Pause' if playing else 'Play',
+                'playerBounds': PLAYER[:], 'sourceBounds': SOURCE_BUTTON[:], 'toggleBounds': TOGGLE[:], 'addressBounds': ADDRESS[:],
+                'capture': capture('home62-media-player-' + name)}
+    def returned(name, seq, time, events):
+        other = name in ('other', 'notification')
+        return {'name': name, 'sourceId': source['sourceId'], 'targetWindowId': source['windowId'],
+                'before': probe(seq, time, hidden_events=events), 'after': probe(seq + 2, time + 2, hidden_events=events),
+                'presentationBefore': presentation(other=other, overview=not other), 'presentationAfter': presentation(),
+                'pageLoadsBefore': 1, 'pageLoadsAfter': 1, 'sameSession': True, 'sourcePageVisible': True, 'playerHiddenOnOwnPage': True}
+    other = surface('other', True)
+    other['footer'] = {'swipes': 2, 'native': {'rootBounds': [0, 0, 200, 400], 'surfaceBounds': [0, 0, 200, 400], 'documentBounds': [0, 20, 200, 253],
+                      'playerBounds': PLAYER[:], 'addressBounds': ADDRESS[:], 'surfaceValid': True, 'sessionBound': True, 'footerGapPx': 32},
+                      'domBefore': {'sequence': 10, 'clicks': 0, 'receivedAtMs': 12500, 'scrollY': 400, 'devicePixelRatio': 1, 'footer': FOOTER[:]},
+                      'domAfter': {'sequence': 11, 'clicks': 1, 'receivedAtMs': 12800, 'scrollY': 400, 'devicePixelRatio': 1, 'footer': FOOTER[:]},
+                      'domBounds': FOOTER[:], 'nativeBounds': FOOTER[:]}
+    notification = returned('notification', 426, 412, 3)
+    notification.update(method='notification-content-intent-send-after-unlock/v1', systemUiTapVerified=False,
+                        senderBackgroundLaunchOptIn=True, screenWasOff=True, screenOnAfterUnlock=True,
+                        sessionActivityMatched=True, ownedIntent=True, nativeMediaId=source['sourceId'],
+                        capture=capture('home62-media-source-notification'))
+    return {'source': source, 'nativeIdentity': {'mediaId': source['sourceId'], 'title': source['title'], 'description': source['sourceHost'],
+            'subtitle': '127.0.0.1 · Mouse media fixture', 'notificationTitle': source['title'],
+            'notificationText': 'Fixture artist · 127.0.0.1 · Mouse media fixture'},
+            'surfaces': [other, surface('home', True)],
+            'sourceReturns': [returned('other', 13, 13, 2), returned('home', 22, 22, 2), returned('after-controls', 436, 419, 4)],
+            'notificationReturn': notification,
+            'transport': {'before': probe(429, 415, hidden_events=3), 'pauseBefore': probe(430, 416, True, 4),
+                          'pauseAfter': probe(433, 416, True, 4), 'resumeAfter': probe(435, 418, hidden_events=4),
+                          'pauseObservationMs': 3000, 'androidPausedState': 2, 'androidPlayingState': 3,
+                          'pausedView': surface('paused', False), 'resumedView': surface('resumed', True)},
+            'staleSourceIntent': {'sourceId': source['sourceId'], 'delivered': True, 'observationMs': 1200,
+                                 'before': presentation(closed=True), 'after': presentation(closed=True),
+                                 'sessionRemainsClosed': True, 'notificationAbsent': True, 'pageLoads': 1}}
+
+
+def review_media(record, files=None):
+    files = media_capture_files() if files is None else files
+    return MEDIA.verify_media(record, files.__getitem__, DECODER)
 
 
 def shorts_proof():
@@ -110,12 +207,103 @@ def shorts_proof():
 
 class MediaClockEvidence(unittest.TestCase):
     def test_all_fresh_real_clock_observation_shapes_are_accepted(self):
-        review = MEDIA.verify_media(media_proof())
+        review = review_media(media_proof())
         self.assertEqual(review['checkpoints'], 5)
         self.assertIs(review['pageVisibilityPolicyVerified'], True)
         self.assertIs(review['transientFocusInterruptionVerified'], True)
         self.assertIs(review['longLockedPlaybackVerified'], True)
         self.assertEqual(review['lockedPlaybackObservationMs'], 360000)
+        for key in ('inAppPlayerVerified', 'sourceReturnVerified', 'notificationSourceReturnVerified',
+                    'staleSourceIntentRefused', 'playerFooterClearanceVerified'):
+            self.assertIs(review[key], True)
+        self.assertEqual([row['file'] for row in review['playerCaptures']],
+                         [name + '.' + extension for name in ('home62-media-player-other', 'home62-media-player-home',
+                          'home62-media-player-paused', 'home62-media-player-resumed', 'home62-media-source-notification')
+                          for extension in ('png', 'xml')])
+
+    def test_old_media_or_unbound_source_identity_is_refused(self):
+        for mutation in (lambda p: p.pop('playerUi'), lambda p: p.pop('fixtureLoadId'),
+                         lambda p: p['playerUi']['source'].update(title='Other track'),
+                         lambda p: p['playerUi']['source'].update(sourceTitle='Other page'),
+                         lambda p: p['playerUi']['source'].update(sourceHost='other.invalid'),
+                         lambda p: p['playerUi']['source'].update(privateMode=True),
+                         lambda p: p['playerUi']['nativeIdentity'].update(mediaId='another-source'),
+                         lambda p: p['playerUi']['nativeIdentity'].update(subtitle='Unidentified audio')):
+            record = media_proof(); mutation(record)
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_source_actions_cannot_open_home_reload_or_create_another_window(self):
+        for mutation in (lambda r: r.update(sameSession=False), lambda r: r.update(targetWindowId='wrong'),
+                         lambda r: r.update(sourcePageVisible=False), lambda r: r.update(playerHiddenOnOwnPage=False),
+                         lambda r: r.update(pageLoadsAfter=2), lambda r: r['after'].update(loadId='reloaded-document-other'),
+                         lambda r: r['after'].update(timeSeconds=13),
+                         lambda r: r['presentationAfter'].update(windowId='wrong'),
+                         lambda r: r['presentationAfter'].update(roomId='wrong'),
+                         lambda r: r['presentationAfter'].update(overviewVisible=True),
+                         lambda r: r['presentationAfter'].update(windowCount=4),
+                         lambda r: r['presentationAfter'].update(sessionCount=3)):
+            record = media_proof(); mutation(record['playerUi']['sourceReturns'][0])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_original_player_captures_and_real_accessibility_actions_are_required(self):
+        record = media_proof()
+        record['playerUi']['surfaces'][0]['capture']['png']['sha256'] = '0' * 64
+        with self.assertRaises(ValueError): review_media(record)
+        for tag, field, value in (('home_media_source', 'text', 'Other stream'),
+                                  ('home_media_source', 'clickable', 'false'),
+                                  ('home_media_toggle', 'content-desc', 'Play'),
+                                  ('home_media_toggle', 'enabled', 'false'),
+                                  ('home_media_player', 'bounds', '[0,0][1,1]')):
+            record, files = media_proof(), media_capture_files()
+            name = 'home62-media-player-other.xml'
+            tree = ET.fromstring(files[name])
+            next(node for node in tree.iter('node') if node.get('resource-id') == tag).set(field, value)
+            raw = ET.tostring(tree); files[name] = raw
+            record['playerUi']['surfaces'][0]['capture']['xml'].update(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+            with self.subTest(tag=tag, field=field), self.assertRaises(ValueError): review_media(record, files)
+
+    def test_player_controls_need_real_pause_and_clock_resume_after_notification_return(self):
+        for mutation in (lambda t: t['pauseAfter'].update(timeSeconds=417),
+                         lambda t: t['resumeAfter'].update(timeSeconds=416),
+                         lambda t: t.update(androidPausedState=True),
+                         lambda t: t.update(androidPlayingState=2),
+                         lambda t: t['pausedView'].update(playing=True),
+                         lambda t: t['resumedView']['presentation'].update(overviewVisible=False),
+                         lambda t: t['before'].update(sequence=420),
+                         lambda t: t['pauseAfter'].update(hidden=False, visibilityState='visible')):
+            record = media_proof(); mutation(record['playerUi']['transport'])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_real_reading_footer_must_be_wholly_clear_and_receive_native_click(self):
+        for mutation in (lambda f: f.update(swipes=0), lambda f: f.update(swipes=7),
+                         lambda f: f['native'].update(surfaceBounds=[0, 0, 200, 380]),
+                         lambda f: f['native'].update(rootBounds=[0, 0, 200, 380]),
+                         lambda f: f['native'].update(documentBounds=[0, 20, 200, 320]),
+                         lambda f: f['native'].update(sessionBound=False),
+                         lambda f: f['domBefore'].update(footer=[20, 180, 180, 300]),
+                         lambda f: f['domAfter'].update(clicks=0),
+                         lambda f: f['domAfter'].update(sequence=10),
+                         lambda f: f.update(nativeBounds=[20, 260, 180, 290]),
+                         lambda f: f['domBefore'].update(devicePixelRatio=float('nan'))):
+            record = media_proof(); mutation(record['playerUi']['surfaces'][0]['footer'])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_notification_return_requires_actual_owned_source_action_and_honest_scope(self):
+        for field, value in (('method', 'controller-select'), ('systemUiTapVerified', True),
+                             ('senderBackgroundLaunchOptIn', False), ('screenWasOff', False),
+                             ('screenOnAfterUnlock', False), ('sessionActivityMatched', False),
+                             ('ownedIntent', False), ('nativeMediaId', 'other-source')):
+            record = media_proof(); record['playerUi']['notificationReturn'][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError): review_media(record)
+
+    def test_closed_source_pending_intent_cannot_recreate_or_navigate(self):
+        for mutation in (lambda p: p.update(delivered=False), lambda p: p.update(observationMs=0),
+                         lambda p: p.update(sessionRemainsClosed=False), lambda p: p.update(notificationAbsent=False),
+                         lambda p: p.update(pageLoads=2), lambda p: p['after'].update(windowCount=3),
+                         lambda p: p['after'].update(sessionCount=2), lambda p: p['after'].update(overviewVisible=True),
+                         lambda p: p['after'].update(playingSourceId='source-session-fixture')):
+            record = media_proof(); mutation(record['playerUi']['staleSourceIntent'])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
 
     def test_five_minute_or_unobserved_locked_playback_is_refused(self):
         for mutation in (lambda p: p.pop('longLockedPlayback'),
@@ -128,7 +316,7 @@ class MediaClockEvidence(unittest.TestCase):
                          lambda p: p['longLockedPlayback']['samples'].pop(),
                          lambda p: p['longLockedPlayback'].update(samples=p['longLockedPlayback']['samples'][::2])):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_locked_playback_requires_actual_service_session_screen_and_wake_lock(self):
         for field, value in (('sameSession', False), ('screenOff', False), ('foregroundService', False),
@@ -136,7 +324,7 @@ class MediaClockEvidence(unittest.TestCase):
                              ('batteryPowered', False), ('interactive', True), ('deviceIdleMode', None),
                              ('batteryOptimizationExempt', 0)):
             record = media_proof(); record['longLockedPlayback']['samples'][6][field] = value
-            with self.subTest(field=field, value=value), self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError): review_media(record)
 
     def test_locked_playback_refuses_stale_frozen_reloaded_hidden_and_seeked_probes(self):
         for field, value in (('receivedAtMs', 200000), ('receivedAtMs', 210001), ('sequence', 180),
@@ -144,7 +332,7 @@ class MediaClockEvidence(unittest.TestCase):
                              ('endedEvents', 1), ('durationSeconds', 601), ('hiddenPauseEvents', 3),
                              ('hidden', True), ('visibilityState', 'hidden')):
             record = media_proof(); record['longLockedPlayback']['samples'][6]['probe'][field] = value
-            with self.subTest(field=field, value=value), self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError): review_media(record)
 
     def test_locked_wall_clock_span_and_fresh_sample_order_are_required(self):
         for mutation in (lambda p: p['longLockedPlayback']['samples'][6].update(observedAtMs=250000),
@@ -153,15 +341,15 @@ class MediaClockEvidence(unittest.TestCase):
                          lambda p: p['audioFocus']['before'].update(sequence=1),
                          lambda p: p['longLockedPlayback'].update(observationMs=390000)):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_old_short_fixture_duration_and_fabricated_media_time_are_refused(self):
         for field, value in (('durationSeconds', 180), ('durationSeconds', float('nan')),
                              ('durationSeconds', True), ('timeSeconds', 601)):
             record = media_proof(); record['longLockedPlayback']['samples'][3]['probe'][field] = value
-            with self.subTest(field=field), self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.subTest(field=field), self.assertRaises(ValueError): review_media(record)
         record = media_proof(); record['playlistHandoff']['before']['timeSeconds'] = 178
-        with self.assertRaises(ValueError): MEDIA.verify_media(record)
+        with self.assertRaises(ValueError): review_media(record)
 
     def test_transient_focus_requires_the_actual_granted_and_abandoned_android_request(self):
         for mutation in (lambda p: p.pop('audioFocus'), lambda p: p['audioFocus'].update(requestedGain=1),
@@ -170,7 +358,7 @@ class MediaClockEvidence(unittest.TestCase):
                          lambda p: p['audioFocus'].update(androidPausedState=3),
                          lambda p: p['audioFocus'].update(screenOff=False)):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_transient_focus_requires_paused_clock_visible_page_and_actual_resume(self):
         for mutation in (lambda p: p['audioFocus']['pauseAfter'].update(hidden=True, visibilityState='hidden'),
@@ -180,21 +368,21 @@ class MediaClockEvidence(unittest.TestCase):
                          lambda p: p['audioFocus']['resumeAfter'].update(paused=True),
                          lambda p: p['audioFocus']['resumeAfter'].update(timeSeconds=26)):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_old_fixture_without_observed_visibility_policy_is_refused(self):
         for mutation in (lambda p: p.pop('visibilityPolicy'), lambda p: p.pop('hiddenPauseBaseline'),
                          lambda p: p['checkpoints'][0]['before'].pop('hidden'),
                          lambda p: p['checkpoints'][0]['after'].pop('hiddenPauseEvents')):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_playing_page_cannot_hide_or_trigger_its_hidden_pause_policy(self):
         for mutation in (lambda p: p['checkpoints'][-1]['after'].update(hidden=True, visibilityState='hidden'),
                          lambda p: p['checkpoints'][0]['after'].update(hiddenPauseEvents=3),
                          lambda p: p['checkpoints'][0]['before'].update(visibilityState='hidden')):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_user_pause_must_restore_hidden_state_and_native_resume_retain_visibility(self):
         for mutation in (lambda p: p['nativeTransport']['pauseAfter'].update(hidden=False, visibilityState='visible'),
@@ -203,19 +391,19 @@ class MediaClockEvidence(unittest.TestCase):
                          lambda p: p['nativeTransport']['resumeAfter'].update(hiddenPauseEvents=4),
                          lambda p: p['playlistHandoff']['after'].update(hidden=True, visibilityState='hidden')):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_stale_frozen_or_paused_screen_off_probe_is_refused(self):
         for field, value in (('sequence', 19), ('timeSeconds', 19), ('paused', True), ('receivedAtMs', 19000)):
             record = media_proof(); record['checkpoints'][-1]['after'][field] = value
-            with self.subTest(field=field), self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.subTest(field=field), self.assertRaises(ValueError): review_media(record)
 
     def test_missing_session_and_partial_transition_claims_are_refused(self):
         for mutation in (lambda p: p['checkpoints'].pop(), lambda p: p['checkpoints'][0].update(sameSession=False),
                          lambda p: p['checkpoints'][0].update(foregroundService=False),
                          lambda p: p.update(physicalPhoneVerified=True), lambda p: p.update(privateMetadataRedacted=False)):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_native_pause_cannot_creep_or_reuse_a_cached_probe(self):
         for mutation in (lambda p: p['nativeTransport']['pauseAfter'].update(timeSeconds=26),
@@ -224,12 +412,12 @@ class MediaClockEvidence(unittest.TestCase):
                          lambda p: p['nativeTransport']['resumeAfter'].update(timeSeconds=25),
                          lambda p: p['nativeTransport']['pauseAfter'].update(paused=False)):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
     def test_nonfinite_clock_or_boolean_sequence_is_refused(self):
         for field, value in (('timeSeconds', float('nan')), ('timeSeconds', float('inf')), ('sequence', True)):
             record = media_proof(); record['checkpoints'][0]['after'][field] = value
-            with self.subTest(field=field), self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.subTest(field=field), self.assertRaises(ValueError): review_media(record)
 
     def test_playlist_needs_the_ended_event_and_real_next_track_progression(self):
         for mutation in (lambda p: p['playlistHandoff']['after'].update(track=0),
@@ -237,7 +425,7 @@ class MediaClockEvidence(unittest.TestCase):
                          lambda p: p['playlistHandoff']['after'].update(timeSeconds=0),
                          lambda p: p['playlistHandoff'].update(screenOff=False)):
             record = media_proof(); mutation(record)
-            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+            with self.assertRaises(ValueError): review_media(record)
 
 
 class VerticalVideoEvidence(unittest.TestCase):

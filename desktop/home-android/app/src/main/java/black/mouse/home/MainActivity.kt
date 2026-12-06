@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import black.mouse.home.media.MediaSourceRoute
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
@@ -235,6 +236,12 @@ class MainActivity : FragmentActivity() {
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (home.welcomeComplete && accountReady && !startupLocked) handleIntent(intent) }
     private fun handleIntent(intent: Intent?) {
+        if (intent?.action == MediaSourceRoute.ACTION_OPEN) {
+            MediaSourceRoute.sourceId(intent, controller.media.ownerId)?.let(controller::openMediaSource)
+            // Consume even an expired token; it is never a navigation URL or autoplay request.
+            setIntent(Intent(Intent.ACTION_MAIN))
+            return
+        }
         if (intent?.getBooleanExtra("openUpdates", false) == true) {
             openUpdatesRequested = true
             intent.removeExtra("openUpdates")

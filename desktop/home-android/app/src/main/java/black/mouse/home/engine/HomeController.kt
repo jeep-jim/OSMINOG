@@ -195,6 +195,15 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun newWindow(privateMode: Boolean = state.privateMode) { if (!canAddWindow()) return; state.newWindow(privateMode); overviewVisible = true; documentEpoch++; onPrivacyChanged?.invoke(); activate() }
     fun select(id: String) { state.selectWindow(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate() }
+    /** Reveal the exact existing player. A stale source never creates or reloads a window. */
+    fun openMediaSource(sourceId: String): Boolean {
+        if (disposed || !ready) return false
+        val source = media.source(sourceId) ?: return false
+        val window = state.windows.firstOrNull { it.id == source.windowId } ?: return false
+        if (window.url == HomeUrls.START || sessions[window.id] !== source.session || !source.session.isOpen) return false
+        select(window.id)
+        return state.activeWindowId == window.id && activeSession === source.session && !overviewVisible
+    }
     fun selectRoom(id: String) {
         if (state.windows.none { !it.privateMode && it.roomId == id } && !canAddWindow()) return
         state.selectRoom(id); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
@@ -251,13 +260,16 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             .build()
         val session = MediaGeckoSession(settings)
         sessions[w.id] = session
-        media.attach(session, w.privateMode)
+        media.attach(session, w.id, w.privateMode, w.title, w.url)
         fun owns(s: GeckoSession) = !disposed && sessions[w.id] === s
         session.promptDelegate = promptDelegate
         session.permissionDelegate = permissionDelegate
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
-                if (owns(s) && url != null && HomeUrls.origin(url) != null) state.updateWindow(w.id) { it.copy(url = url) }
+                if (owns(s) && url != null && HomeUrls.origin(url) != null) {
+                    state.updateWindow(w.id) { it.copy(url = url) }
+                    media.updateSource(s, state.windows.firstOrNull { it.id == w.id }?.title.orEmpty(), url)
+                }
             }
             override fun onCanGoBack(s: GeckoSession, canGoBack: Boolean) { if (owns(s)) update(w.id) { it.copy(back = canGoBack) } }
             override fun onCanGoForward(s: GeckoSession, canGoForward: Boolean) { if (owns(s)) update(w.id) { it.copy(forward = canGoForward) } }
@@ -311,7 +323,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             override fun onFirstContentfulPaint(s: GeckoSession) {
                 if (owns(s) && s === activeSession) currentView?.notifyAccessibilitySubtreeChanged(s)
             }
-            override fun onTitleChange(s: GeckoSession, title: String?) { if (owns(s)) state.updateWindow(w.id) { it.copy(title = title.orEmpty().take(500)) } }
+            override fun onTitleChange(s: GeckoSession, title: String?) {
+                if (owns(s)) {
+                    state.updateWindow(w.id) { it.copy(title = title.orEmpty().take(500)) }
+                    media.updateSource(s, title.orEmpty(), state.windows.firstOrNull { it.id == w.id }?.url.orEmpty())
+                }
+            }
             override fun onCloseRequest(s: GeckoSession) { if (owns(s)) close(w.id) }
             override fun onFullScreen(s: GeckoSession, enabled: Boolean) { if (owns(s) && s === activeSession) fullScreen = enabled }
             override fun onExternalResponse(s: GeckoSession, response: WebResponse) {
