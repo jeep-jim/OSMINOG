@@ -104,10 +104,12 @@ class HomeShortsViewportNativeTest {
                 phase = "$theme-dvh"
                 val dvh = capture(theme, "dvh", requireNotNull(profile), requireNotNull(url), fixture) {
                     eventually("User-started video must advance into its first rendered phase") {
-                        fixture.report(theme)?.let { !it.getBoolean("paused") && it.getDouble("time") in .6..3.5 } == true
+                        fixture.report(theme)?.let { freshFrame(it) && !it.getBoolean("paused") &&
+                            it.getDouble("time") in .6..3.5 && frameTime(it) in .6..3.5 } == true
                     }
                 }
                 row.put("dvh", dvh)
+                assertCapturedPaint(dvh, fullHeight = false)
                 val dvhDom = dvh.getJSONObject("dom")
                 assertEquals("dvh", dvhDom.getString("mode"))
                 val dvhVideo = dvhDom.getJSONArray("video")
@@ -134,30 +136,50 @@ class HomeShortsViewportNativeTest {
                     } finally { picture.recycle() }
                 }
                 clickPage("Use full viewport")
+                eventually("The full-viewport change must have a fresh actual video observation") {
+                    fixture.report(theme)?.let { it.getString("mode") == "lvh" && freshFrame(it) } == true
+                }
+                val fullViewportBaseline = requireNotNull(fixture.report(theme))
+                row.put("fullViewportBaseline", fullViewportBaseline)
                 phase = "$theme-first-frame"
                 val first = capture(theme, "first", requireNotNull(profile), requireNotNull(url), fixture) {
-                    eventually("The page's full-viewport mode must paint its playing first phase") {
-                        fixture.report(theme)?.let { it.getString("mode") == "lvh" && !it.getBoolean("paused") && it.getDouble("time") in .6..3.5 } == true
+                    // Observe one natural 12-second cycle after the layout change.
+                    // RVFC is decoder/compositor telemetry, not an Android paint fence;
+                    // the one final PNG below must independently contain this layout.
+                    eventually("The full viewport must reach its first phase in the next natural video cycle") {
+                        fixture.report(theme)?.let { it.getString("mode") == "lvh" && !it.getBoolean("paused") &&
+                            freshFrame(it) && frameCycle(it) == frameCycle(fullViewportBaseline) + 1 &&
+                            it.getDouble("time") in .6..3.5 && frameTime(it) in .6..3.5 } == true
                     }
                 }
                 row.put("first", first)
+                assertCapturedPaint(first, fullHeight = true)
                 val firstDom = first.getJSONObject("dom")
                 assertTrue("The captured first frame must remain in the asset's first color phase",
-                    firstDom.getDouble("time") >= .6 && firstDom.getDouble("time") < 6)
+                    firstDom.getDouble("time") >= .6 && firstDom.getDouble("time") < 6 &&
+                        frameTime(firstDom) >= .6 && frameTime(firstDom) < 6)
+                assertEquals(frameCycle(fullViewportBaseline) + 1, frameCycle(firstDom))
                 phase = "$theme-moving-frame"
                 val advanced = capture(theme, "advanced", requireNotNull(profile), requireNotNull(url), fixture) {
                     eventually("The same decoded video must reach its second color phase at least three seconds after the captured first frame") {
                         fixture.report(theme)?.let {
                             !it.getBoolean("paused") && it.getString("loadId") == firstDom.getString("loadId") &&
-                                it.getInt("index") == 0 && it.getDouble("time") in 6.5..9.5 &&
-                                it.getDouble("time") - firstDom.getDouble("time") >= 3
+                                it.getInt("index") == 0 && freshFrame(it) && frameCycle(it) == frameCycle(firstDom) &&
+                                it.getDouble("time") in 6.5..9.5 && frameTime(it) in 6.5..9.5 &&
+                                it.getDouble("time") - firstDom.getDouble("time") >= 3 &&
+                                frameTime(it) - frameTime(firstDom) >= 3
                         } == true
                     }
                 }
                 row.put("advanced", advanced)
+                assertCapturedPaint(advanced, fullHeight = true)
                 val advancedDom = advanced.getJSONObject("dom")
                 assertTrue("The captured advanced frame must remain in the asset's second color phase without wrapping",
-                    advancedDom.getDouble("time") >= 6.5 && advancedDom.getDouble("time") < 12)
+                    advancedDom.getDouble("time") >= 6.5 && advancedDom.getDouble("time") < 12 &&
+                        frameTime(advancedDom) >= 6.5 && frameTime(advancedDom) < 12)
+                assertEquals(frameCycle(firstDom), frameCycle(advancedDom))
+                assertTrue("The observed video frames must advance in the same natural cycle",
+                    frameTime(advancedDom) - frameTime(firstDom) >= 3)
                 assertEquals(dvhDom.getString("loadId"), firstDom.getString("loadId"))
                 assertEquals("lvh", firstDom.getString("mode")); assertEquals("lvh", advancedDom.getString("mode"))
                 assertEquals(firstDom.getString("loadId"), advancedDom.getString("loadId"))
@@ -205,15 +227,33 @@ class HomeShortsViewportNativeTest {
                 }
                 clickPage("Card control 2")
                 eventually("The next card's actual DOM control must receive its native tap") {
-                    fixture.report(theme)?.getJSONArray("clicks")?.getInt(1) == 1
+                    fixture.report(theme)?.let { it.getJSONArray("clicks").getInt(1) == 1 && freshFrame(it) &&
+                        abs(it.getDouble("scrollTop") - it.getDouble("clientHeight")) <= 1 } == true
                 }
-                val next = capture(theme, "next", requireNotNull(profile), requireNotNull(url), fixture)
+                val nextTapBaseline = requireNotNull(fixture.report(theme))
+                row.put("nextTapBaseline", nextTapBaseline)
+                val next = capture(theme, "next", requireNotNull(profile), requireNotNull(url), fixture) {
+                    eventually("The tapped second card must present the next natural cycle in its settled layout") {
+                        fixture.report(theme)?.let { it.getInt("index") == 1 && !it.getBoolean("paused") && freshFrame(it) &&
+                            frameCycle(it) == frameCycle(nextTapBaseline) + 1 && it.getDouble("time") in .6..3.5 &&
+                            frameTime(it) in .6..3.5 && it.getJSONArray("clicks").getInt(1) == 1 &&
+                            abs(it.getDouble("scrollTop") - it.getDouble("clientHeight")) <= 1 } == true
+                    }
+                }
                 row.put("next", next)
+                assertCapturedPaint(next, fullHeight = true)
                 val nextDom = next.getJSONObject("dom")
+                assertEquals(frameCycle(nextTapBaseline) + 1, frameCycle(nextDom))
+                assertTrue("The settled second card must be captured in its observed first phase",
+                    nextDom.getDouble("time") >= .6 && nextDom.getDouble("time") < 6 &&
+                        frameTime(nextDom) >= .6 && frameTime(nextDom) < 6)
                 assertEquals(firstDom.getString("loadId"), nextDom.getString("loadId"))
                 assertEquals("lvh", nextDom.getString("mode"))
                 assertEquals(1, nextDom.getInt("index")); assertEquals(1, nextDom.getInt("loads"))
                 assertTrue(nextDom.getDouble("scrollTop") >= nextDom.getDouble("clientHeight") * .95)
+                assertEquals("The captured second card must remain at its actual final snap position",
+                    nextDom.getDouble("clientHeight"), nextDom.getDouble("scrollTop"), 1.0)
+                for (i in 0..3) assertEquals(firstDom.getJSONArray("video").getDouble(i), nextDom.getJSONArray("video").getDouble(i), 1.5)
             }
             proof.put("passed", true)
             File(evidence, "home62-shorts-viewport.json").writeText(proof.toString(2))
@@ -255,6 +295,81 @@ class HomeShortsViewportNativeTest {
             activity.hasWindowFocus() && activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
     }
 
+    private fun frameTime(dom: JSONObject) = dom.getJSONObject("frame").getDouble("mediaTime")
+    private fun frameCycle(dom: JSONObject) = dom.getJSONObject("frame").getInt("cycle")
+    private fun freshFrame(dom: JSONObject): Boolean {
+        val frame = dom.optJSONObject("frame") ?: return false
+        val time = frame.optDouble("mediaTime")
+        val age = dom.optDouble("reportedAtMs") - frame.optDouble("observedAtMs")
+        return frame.optInt("presentedFrames") > 0 && frame.optInt("cycle", -1) >= 0 &&
+            time.isFinite() && time >= 0 && time < 12 && age.isFinite() && age in 0.0..1000.0 &&
+            abs(dom.optDouble("time") - time) <= .5 &&
+            SystemClock.elapsedRealtime() - dom.optLong("receivedAtMs", -1) in 0L..1000L
+    }
+
+    private fun assertCapturedPaint(snapshot: JSONObject, fullHeight: Boolean) {
+        val dom = snapshot.getJSONObject("dom")
+        val before = snapshot.getJSONObject("domBefore")
+        val timing = snapshot.getJSONObject("captureTiming")
+        for ((value, at) in listOf(before to timing.getLong("screenshotStartedAtMs"), dom to timing.getLong("domReadAtMs"))) {
+            val frame = value.getJSONObject("frame")
+            assertTrue("The saved video frame observation must be fresh and agree with the actual media clock",
+                frame.getInt("presentedFrames") > 0 && frameCycle(value) >= 0 &&
+                    value.getDouble("reportedAtMs") - frame.getDouble("observedAtMs") in 0.0..1000.0 &&
+                    abs(value.getDouble("time") - frameTime(value)) <= .5 &&
+                    at - value.getLong("receivedAtMs") in 0L..1000L)
+        }
+        // A fast screenshot can finish between the fixture's 150 ms reports.
+        // Preserve both raw reads; never claim a later observation when they are equal.
+        assertTrue("The raw frame observations must remain ordered across the screenshot",
+            dom.getInt("sequence") >= before.getInt("sequence") &&
+                dom.getLong("receivedAtMs") >= before.getLong("receivedAtMs") &&
+                dom.getJSONObject("frame").getInt("presentedFrames") >= before.getJSONObject("frame").getInt("presentedFrames"))
+        assertEquals(before.getString("loadId"), dom.getString("loadId"))
+        assertEquals(before.getString("mode"), dom.getString("mode"))
+        assertEquals(before.getInt("index"), dom.getInt("index"))
+        assertEquals(frameCycle(before), frameCycle(dom))
+        val control = dom.getJSONArray("control")
+        val video = dom.getJSONArray("video")
+        val width = video.getDouble(2) - video.getDouble(0)
+        val height = video.getDouble(3) - video.getDouble(1)
+        val expected = listOf(video.getDouble(0) + width / 4, video.getDouble(1) + height / 4,
+            video.getDouble(0) + width * 3 / 4, video.getDouble(1) + height / 4 + 52)
+        for (i in 0..3) assertEquals("The measured card control must retain its authored geometry", expected[i], control.getDouble(i), 1.5)
+        val left = control.getDouble(0); val top = control.getDouble(1)
+        val right = control.getDouble(2); val bottom = control.getDouble(3)
+        val black = listOf(left + 1 to top + 8, right - 1 to top + 8, left + 1 to bottom - 8,
+            right - 1 to bottom - 8, left + 8 to top + 1, right - 8 to top + 1,
+            left + 8 to bottom - 1, right - 8 to bottom - 1)
+        val white = listOf(left + 8 to top + 8, right - 8 to top + 8, left + 8 to bottom - 8, right - 8 to bottom - 8)
+        val picture = requireNotNull(BitmapFactory.decodeFile(File(evidence, snapshot.getJSONObject("screenshot").getString("file")).path))
+        try {
+            fun channels(point: Pair<Double, Double>): List<Int> {
+                val x = (point.first * dom.getDouble("dpr")).roundToInt()
+                val y = (point.second * dom.getDouble("dpr")).roundToInt()
+                assertTrue("The actual card control samples must remain on screen", x in 0 until picture.width && y in 0 until picture.height)
+                val pixel = picture.getPixel(x, y)
+                return listOf(16, 8, 0).map { pixel ushr it and 255 }
+            }
+            assertTrue("The screenshot must paint the card control border at its measured DOM position",
+                black.all { channels(it).all { channel -> channel <= 12 } })
+            assertTrue("The screenshot must paint the card control white inset at its measured DOM position",
+                white.all { channels(it).all { channel -> channel >= 243 } })
+            if (fullHeight) {
+                val surface = rect(snapshot.getJSONObject("native").getJSONArray("surface"))
+                val bar = rect(snapshot.getJSONObject("native").getJSONArray("bar"))
+                val xs = listOf(surface.left + (surface.width() * .015).roundToInt(), surface.right - 1 - (surface.width() * .015).roundToInt())
+                for (x in xs) for (y in bar.top + 8 until bar.bottom - 12) {
+                    val pixel = picture.getPixel(x, y)
+                    val rgb = listOf(16, 8, 0).map { pixel ushr it and 255 }
+                    // Authored gray permits each channel within 128 +/- 12.
+                    // Every video row must therefore exceed its entire 24-level span.
+                    assertTrue("A captured full-height video row is authored gray at ($x,$y)", rgb.max() - rgb.min() > 24)
+                }
+            }
+        } finally { picture.recycle() }
+    }
+
     private fun capture(theme: String, tag: String, profile: String, url: String, fixture: SnapPage,
                         awaitFrame: () -> Unit = {}): JSONObject {
         val startedAt = SystemClock.elapsedRealtime()
@@ -285,7 +400,7 @@ class HomeShortsViewportNativeTest {
             assertEquals("The authored video must not sit inside a clipping $name", "visible", ancestor.getString("overflowX"))
             assertEquals("The authored video must not sit inside a clipping $name", "visible", ancestor.getString("overflowY"))
         }
-        return JSONObject().put("dom", dom).put("native", native)
+        return JSONObject().put("dom", dom).put("domBefore", before).put("native", native)
             .put("captureTiming", JSONObject().put("startedAtMs", startedAt).put("geometryReadyAtMs", geometryReadyAt)
                 .put("screenshotStartedAtMs", screenshotStartedAt).put("screenshotFinishedAtMs", screenshotFinishedAt)
                 .put("domReadAtMs", domReadAtMs)
@@ -383,8 +498,9 @@ class HomeShortsViewportNativeTest {
                     val raw = URLDecoder.decode(target.substringAfter("/report?data="), "UTF-8")
                     val value = JSONObject(raw); val theme = value.getString("theme")
                     check(theme in setOf("light", "dark"))
+                    value.put("receivedAtMs", SystemClock.elapsedRealtime())
                     reports.compute(theme) { _, prior ->
-                        if (prior == null || value.getInt("sequence") > JSONObject(prior).getInt("sequence")) raw else prior
+                        if (prior == null || value.getInt("sequence") > JSONObject(prior).getInt("sequence")) value.toString() else prior
                     }
                 }
             }
@@ -405,7 +521,19 @@ class HomeShortsViewportNativeTest {
             <article><video muted loop playsinline preload="auto" src="/video.webm"></video><button>Card control 2</button></article></main><button id="start">Start video</button><button id="expand">Use full viewport</button>
             <script>
             const feed=document.getElementById('feed'),videos=Array.from(document.querySelectorAll('video')),clicks=[0,0];
+            const controls=Array.from(document.querySelectorAll('article button'));
             const loadId='${UUID.randomUUID()}';let index=0,started=false,sequence=0,pending=false,viewportMode='dvh';
+            const frames=videos.map(()=>({presentedFrames:0,mediaTime:0,cycle:0,observedAtMs:0}));
+            // Passive video-frame observations only: never seek, restart or play.
+            // RVFC is not an Android presentation fence; native PNG checks remain mandatory.
+            videos.forEach((video,i)=>{
+              if(typeof video.requestVideoFrameCallback!=='function')return;
+              function observed(now,metadata){const frame=frames[i];
+                if(frame.presentedFrames>0&&metadata.mediaTime<frame.mediaTime-6)frame.cycle++;
+                frame.presentedFrames=metadata.presentedFrames;frame.mediaTime=metadata.mediaTime;frame.observedAtMs=now;
+                video.requestVideoFrameCallback(observed);}
+              video.requestVideoFrameCallback(observed);
+            });
             const touchCounts={touchstart:0,touchmove:0,touchend:0,touchcancel:0},touchEvents=[],scrollEvents=[];
             let maxScrollTop=0;
             function keepEvent(list,value){list.push(value);if(list.length>16)list.shift();}
@@ -421,9 +549,10 @@ class HomeShortsViewportNativeTest {
             function box(element){const r=element.getBoundingClientRect(),s=getComputedStyle(element);
               return {rect:[r.left,r.top,r.right,r.bottom],overflowX:s.overflowX,overflowY:s.overflowY,
                 height:s.height,clientHeight:element.clientHeight,scrollHeight:element.scrollHeight};}
-            function report(){if(pending)return;pending=true;const v=videos[index],r=v.getBoundingClientRect();
+            function report(){if(pending)return;pending=true;const v=videos[index],r=v.getBoundingClientRect(),c=controls[index].getBoundingClientRect();
               const data={theme:'$theme',loadId,loads:$loads,sequence:++sequence,index,time:v.currentTime,paused:v.paused,mode:viewportMode,
                 readyState:v.readyState,video:[r.left,r.top,r.right,r.bottom],viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,
+                control:[c.left,c.top,c.right,c.bottom],frame:frames[index],reportedAtMs:performance.now(),
                 root:box(document.documentElement),body:box(document.body),rootScrollY:scrollY,
                 clicks,scrollTop:feed.scrollTop,clientHeight:feed.clientHeight,
                 gesture:{touchCounts,touchEvents,scrollEvents,maxScrollTop}};

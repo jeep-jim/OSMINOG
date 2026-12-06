@@ -907,3 +907,33 @@ Production APK по-прежнему SHA02a122af…95e9c1; physical/YouTube/forc
 не делаются. Автоматический PASS сохранён как факт, но signing approval=false
 до исправления синхронизации и проверки реально нарисованной области. Pins
 по этому source не активированы; подготовка и публикация ещё не выполнялись.
+
+
+### Исправление capture/readiness после независимого отказа Source20
+
+Меняются только native Shorts test, его независимый reader и адресные regression
+cases. Production viewport/media runtime и сам12-секундный VP8 asset неизменны.
+После перехода в100lvh и после настоящих swipe+tap второй карточки observer ждёт
+следующий наблюдаемый естественный цикл. Новых play/seek/reload нет; каждый wait
+сохраняет20-секундный deadline. Baseline — отдельный JSON snapshot, не ссылка
+на изменяемые frame fields. First/advanced должны оставаться в одном цикле и
+продвинуть currentTime и RVFC mediaTime минимум на3с. Один основной PNG на state;
+ошибочный PNG сохраняется, повторного подбора подходящего снимка нет.
+
+RVFC сохраняет selected-frame mediaTime/presentedFrames/cycle и время наблюдения.
+Он не является Android presentation fence. Реальное изображение отдельно проверяют
+пиксели: каждая строка обеих боковых полос first/advanced/next должна иметь chroma>24
+(весь допустимый диапазон authoredgray128±12); прежние range60/temporal40 сохранены.
+Чёрная рамка и белые внутренние точки Card control должны находиться на измеренном
+DOM-прямоугольнике. Next требует конечного snap<=1px и прежнего video rect<=1.5px.
+Сохраняются before/after probes и capture timings; stale/несогласованные данные
+вызывают отказ, а не переписываются.
+
+Новые helpers отдельно проверены на16 originals: все8 Source17 и6 корректных
+Source20 проходят; light-first Source20 отклоняется за gray/control, dark-next
+за control geometry. Регрессионный partial-gray пример сначала сохраняет успех
+старых60/40, затем получает отказ нового построчного predicate. Focused suite:
+42 tests,62.876s,OK (один запуск); Python AST/diff и синтаксис реального inlineJS
+через node --check PASS. Независимый review frozen тройки не обнаружил blockers.
+Новая компиляция и реальный полный native ещё обязательны. Source20 не принимается
+для подписи по прежнему automated PASS; raw evidence и manual отказ не переписаны.

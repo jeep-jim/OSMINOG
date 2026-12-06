@@ -37,6 +37,42 @@ def normal_flow_box(value):
             and type(value.get('scrollHeight')) is int and value['scrollHeight'] >= value['clientHeight'])
 
 
+def video_frame(dom):
+    frame = dom.get('frame')
+    need(type(frame) is dict and type(frame.get('presentedFrames')) is int and frame['presentedFrames'] > 0
+         and type(frame.get('cycle')) is int and frame['cycle'] >= 0
+         and finite(frame.get('mediaTime')) and 0 <= frame['mediaTime'] < 12
+         and finite(frame.get('observedAtMs')) and frame['observedAtMs'] >= 0
+         and finite(dom.get('reportedAtMs')) and 0 <= dom['reportedAtMs'] - frame['observedAtMs'] <= 1000
+         and finite(dom.get('time')) and abs(dom['time'] - frame['mediaTime']) <= .5
+         and type(dom.get('receivedAtMs')) is int and dom['receivedAtMs'] > 0,
+         'fresh actual video-frame observations must agree with the media clock')
+    return frame
+
+
+def painted_card_control(image, control, dpr):
+    """Read the unchanged fixture's black border and white inset from actual PNG bytes."""
+    left, top, right, bottom = control
+    black = ((left + 1, top + 8), (right - 1, top + 8), (left + 1, bottom - 8),
+             (right - 1, bottom - 8), (left + 8, top + 1), (right - 8, top + 1),
+             (left + 8, bottom - 1), (right - 8, bottom - 1))
+    white = ((left + 8, top + 8), (right - 8, top + 8), (left + 8, bottom - 8), (right - 8, bottom - 8))
+    for points, is_black in ((black, True), (white, False)):
+        for x_css, y_css in points:
+            x, y = int(x_css * dpr + .5), int(y_css * dpr + .5)
+            need(0 <= x < image['width'] and 0 <= y < image['height'], 'the card paint samples must be on screen')
+            rgb = pixel(image, x, y)
+            need(all(channel <= 12 for channel in rgb) if is_black else all(channel >= 243 for channel in rgb),
+                 'the painted card control differs from its measured DOM geometry')
+
+
+def painted_video_rows(image, xs, top, bottom):
+    # Gray permits every channel within 128 +/- 12. Its entire span is 24;
+    # require actual chromatic video at every row, not only a range across the band.
+    need(all(max(rgb) - min(rgb) > 24 for x in xs for y in range(top, bottom)
+             for rgb in (pixel(image, x, y),)), 'every lower video row must be painted, without an authored gray gap')
+
+
 def verify_shorts(proof, read_image, decode_png):
     need(type(proof) is dict and proof.get('schema') == 'mouse-home62-shorts-viewport/v1'
          and proof.get('fixture') is True and proof.get('physicalPhoneVerified') is False
@@ -114,12 +150,45 @@ def verify_shorts(proof, read_image, decode_png):
                      'the measured normal-flow ancestors must contain the authored video')
             need(tag == 'dvh' or dom['root']['scrollHeight'] > dom['root']['clientHeight'],
                  'the full-height page must have actual root overflow beyond its layout viewport')
+            frame = video_frame(dom)
+            control = dom.get('control')
+            width = dom['video'][2] - dom['video'][0]
+            expected_control = [dom['video'][0] + width / 4, dom['video'][1] + video_height / 4,
+                                dom['video'][0] + width * 3 / 4, dom['video'][1] + video_height / 4 + 52]
+            need(type(control) is list and len(control) == 4 and all(finite(value) for value in control)
+                 and all(abs(a - b) <= 1.5 for a, b in zip(control, expected_control)),
+                 'the measured control must retain the actual authored card geometry')
+            painted_card_control(actual, control, dom['dpr'])
+            before, timing = snapshot.get('domBefore'), snapshot.get('captureTiming')
+            need(type(before) is dict and type(timing) is dict, 'both raw observations and capture timestamps are required')
+            before_frame = video_frame(before)
+            stamps = [timing.get(key) for key in ('startedAtMs', 'geometryReadyAtMs', 'screenshotStartedAtMs',
+                                                 'screenshotFinishedAtMs', 'domReadAtMs')]
+            need(all(type(value) is int and value > 0 for value in stamps) and stamps == sorted(stamps)
+                 and 0 <= stamps[2] - before['receivedAtMs'] <= 1000
+                 and 0 <= stamps[4] - dom['receivedAtMs'] <= 1000
+                 and all(before.get(key) == dom.get(key) for key in ('loadId', 'loads', 'mode', 'index', 'theme'))
+                 and before.get('paused') is False and dom['paused'] is False
+                 and type(before.get('sequence')) is int and before['sequence'] <= dom['sequence']
+                 and before_frame['cycle'] == frame['cycle']
+                 and before_frame['presentedFrames'] <= frame['presentedFrames']
+                 and before['receivedAtMs'] <= dom['receivedAtMs']
+                 and timing.get('sequenceBefore') == before['sequence'] and timing.get('timeBefore') == before['time'],
+                 'the one screenshot must retain fresh, ordered observations of the same actual video cycle')
+            phase_min, phase_max = (6.5, 9.5) if tag == 'advanced' else (.6, 3.5)
+            need(phase_min <= before['time'] <= phase_max and phase_min <= before_frame['mediaTime'] <= phase_max,
+                 'capture readiness must use the current media and actual video-frame phase')
             decoded[tag], doms[tag], native[tag] = actual, dom, observed
             seen.add(name)
             screenshots.append({'name': name, 'width': actual['width'], 'height': actual['height']})
         dvh, first, advanced, next_card = (doms[tag] for tag in ('dvh', 'first', 'advanced', 'next'))
         need(.6 <= first['time'] < 6 and 6.5 <= advanced['time'] < 12,
              'the captured frames must remain in the actual first and second asset color phases without wrapping')
+        need(.6 <= first['frame']['mediaTime'] < 6 and 6.5 <= advanced['frame']['mediaTime'] < 12
+             and first['frame']['cycle'] == advanced['frame']['cycle']
+             and advanced['frame']['mediaTime'] - first['frame']['mediaTime'] >= 3
+             and first['frame']['presentedFrames'] < advanced['frame']['presentedFrames'],
+             'actual video frames must span three seconds in one natural cycle')
         need(dvh['loadId'] == first['loadId'] == advanced['loadId'] == next_card['loadId']
              and dvh['sequence'] < first['sequence'] < advanced['sequence'] < next_card['sequence']
              and advanced['time'] - first['time'] >= 3,
@@ -127,6 +196,25 @@ def verify_shorts(proof, read_image, decode_png):
         need(next_card['time'] > .3 and next_card['clicks'][1] == 1
              and next_card['scrollTop'] >= next_card['clientHeight'] * .95,
              'the native swipe and actual second-card control must take effect')
+        need(abs(next_card['scrollTop'] - next_card['clientHeight']) <= 1
+             and all(abs(a - b) <= 1.5 for a, b in zip(next_card['video'], first['video'])),
+             'the captured second card must retain its actual final snap geometry')
+        for key, target, prior, index in (('fullViewportBaseline', first, dvh, 0), ('nextTapBaseline', next_card, advanced, 1)):
+            baseline = row.get(key)
+            need(type(baseline) is dict, 'the actual mode-change and second-card tap baselines are required')
+            baseline_frame = video_frame(baseline)
+            need(baseline.get('mode') == 'lvh' and baseline.get('index') == index and baseline.get('paused') is False
+                 and baseline.get('loadId') == target['loadId'] and baseline.get('loads') == 1
+                 and type(baseline.get('sequence')) is int and prior['sequence'] < baseline['sequence'] < target['sequence']
+                 and baseline_frame['cycle'] + 1 == target['frame']['cycle']
+                 and baseline_frame['presentedFrames'] < target['frame']['presentedFrames']
+                 and baseline['receivedAtMs'] < target['receivedAtMs']
+                 and (index == 0 or (baseline.get('clicks') == [0, 1] and finite(baseline.get('scrollTop'))
+                                    and finite(baseline.get('clientHeight'))
+                                    and abs(baseline['scrollTop'] - baseline['clientHeight']) <= 1)),
+                 'each layout transition must be followed by an observed next natural video cycle')
+        need(.6 <= next_card['time'] < 6 and .6 <= next_card['frame']['mediaTime'] < 6,
+             'the settled second-card capture must remain in its observed first phase')
         need(all(native[tag] == native['first'] for tag in ('dvh', 'advanced', 'next')),
              'the fixed native viewport changed between video snapshots')
         root, bar = native['first']['root'], native['first']['bar']
@@ -152,12 +240,14 @@ def verify_shorts(proof, read_image, decode_png):
         need(type(band) is dict and band.get('rect') == expected_rect and rect(expected_rect)
              and expected_rect[3] - expected_rect[1] >= 32 and band.get('xSamples') == xs,
              'the lower video sample must sit beside the floating controls')
-        for dom in (first, advanced):
+        for dom in (first, advanced, next_card):
             need(dom['video'][0] * dom['dpr'] <= xs[0] + 2
                  and dom['video'][2] * dom['dpr'] >= xs[1] - 2
                  and dom['video'][1] * dom['dpr'] <= expected_rect[1] + 2
                  and dom['video'][3] * dom['dpr'] >= bar[3] - 2,
                  'the actual video rectangle ends before the lower sample band')
+        for tag in ('first', 'advanced', 'next'):
+            painted_video_rows(decoded[tag], xs, expected_rect[1], expected_rect[3])
         ranges = []
         for tag in ('first', 'advanced'):
             image = decoded[tag]

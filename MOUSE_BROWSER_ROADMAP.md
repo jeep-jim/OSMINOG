@@ -6,7 +6,7 @@
 
 Ветка `mouse/android62-interface`,662/fixture663. FIG3/полный сайт/alpha-края/подвал/свайпы/стекло/outer40 сохранены. Фоновый звук: mediaPlayback/CPU lock,6мин locked gate и настройки батареи. Новое поручение: лёгкий стеклянный плеер с источником; шторка/lock-screen controls; открывать играющее окно без Дома.
 
-Source20 `c364366a`/run47636618415: CI21/21 и frozen reader PASS. Но light-first PNG ещё dvh/gray при DOMlvh; dark-next PNG не совпадает с settled DOM. [Независимый review](docs/desktop/evidence/mouse662-source20-independent-review.json): signing approval=false. Нужны paint/readiness+строгие pixels, новый полный run и signed661→662. Production APK прежний; pins выключены.
+Source20 `c364366a`/run47636618415: CI21/21 PASS, но stale light-first/dark-next PNG. [Факты](docs/desktop/evidence/mouse662-source20-independent-review.json). Добавлены natural-cycle/RVFC и PNG whole-band/control guards;42 focused PASS. Production APK прежний; нужны новый полный native, signed661→662 и публикация. Pins выключены.
 
 ## Android61 — опубликованная база
 

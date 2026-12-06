@@ -75,7 +75,7 @@ def media_proof():
     return record
 
 
-def png(phase, flat=False, cutoff=None):
+def png(phase, flat=False, cutoff=None, control=None):
     width, height = 200, 400
     rows = []
     for y in range(height):
@@ -83,7 +83,14 @@ def png(phase, flat=False, cutoff=None):
         rgb = (220 - (red - 20), 140, 60) if phase else (red, 20, 60)
         if flat or (cutoff is not None and y >= cutoff):
             rgb = (128, 128, 128)
-        rows.append(b'\x00' + bytes((*rgb, 255)) * width)
+        line = bytearray(bytes((*rgb, 255)) * width)
+        if control is not None:
+            left, top, right, bottom = (int(value + .5) for value in control)
+            if top <= y < bottom:
+                for x in range(left, right):
+                    color = 0 if x < left + 2 or x >= right - 2 or y < top + 2 or y >= bottom - 2 else 255
+                    line[x * 4:x * 4 + 4] = bytes((color, color, color, 255))
+        rows.append(b'\x00' + line)
     def chunk(kind, value):
         return struct.pack('>I', len(value)) + kind + value + struct.pack('>I', zlib.crc32(kind + value) & 0xffffffff)
     return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0))
@@ -210,23 +217,43 @@ def shorts_proof():
                'dvhGapSamples': [dict(x=x, y=358, red=128, green=128, blue=128) for x in (3, 196)],
                'lowerBand': {'rect': [0, 308, 200, 368], 'xSamples': [3, 196],
                              'channelRanges': [200] * 4, 'temporalMeanDifference': 320 / 3}}
-        for tag, time, sequence, index in (('dvh', 0, 1, 0), ('first', 1, 2, 0), ('advanced', 7, 3, 0), ('next', 1, 4, 1)):
+        for tag, time, sequence, index, wall in (('dvh', 1, 2, 0, 1000), ('first', 1, 5, 0, 13000),
+                                                ('advanced', 7, 7, 0, 19000), ('next', 1, 10, 1, 33000)):
             name = f'home62-shorts-viewport-{theme}-{tag}.png'
-            images[name] = png(tag == 'advanced', cutoff=350 if tag == 'dvh' else None)
             height = 350 if tag == 'dvh' else 400
+            control = [50, height / 4, 150, height / 4 + 52]
+            images[name] = png(tag == 'advanced', cutoff=350 if tag == 'dvh' else None, control=control)
             root_box = {'rect': [0, 0, 200, height + 50], 'height': f'{height}px',
                         'overflowX': 'visible', 'overflowY': 'visible', 'clientHeight': 350, 'scrollHeight': height + 50}
             body_box = {'rect': [0, 0, 200, height], 'height': f'{height}px',
                         'overflowX': 'visible', 'overflowY': 'visible', 'clientHeight': height, 'scrollHeight': height}
             row[tag] = {'dom': {'theme': theme, 'loadId': theme + '-synthetic-fixture', 'loads': 1,
-                               'sequence': sequence, 'index': index, 'time': time, 'paused': tag == 'dvh', 'readyState': 4,
+                               'sequence': sequence, 'index': index, 'time': time, 'paused': False, 'readyState': 4,
                                'mode': 'dvh' if tag == 'dvh' else 'lvh',
                                'video': [0, 0, 200, 350 if tag == 'dvh' else 400], 'viewport': [200, 350], 'dpr': 1,
+                               'control': control, 'reportedAtMs': wall, 'receivedAtMs': 100000 + wall,
+                               'frame': {'cycle': 0 if tag == 'dvh' else 1, 'mediaTime': time,
+                                         'presentedFrames': int(time * 12) + (0 if tag == 'dvh' else 144),
+                                         'observedAtMs': wall - 40},
                                'root': root_box, 'body': body_box, 'rootScrollY': 0,
                                'clicks': [0, index], 'scrollTop': 400 * index, 'clientHeight': 400},
                         'native': {'root': [0, 0, 200, 400], 'surface': [0, 0, 200, 400],
                                    'bar': [50, 300, 150, 380], 'theme': theme},
                         'screenshot': screenshot(name, images[name])}
+            before = copy.deepcopy(row[tag]['dom'])
+            before.update(sequence=sequence - 1, time=time - .1, reportedAtMs=wall - 200, receivedAtMs=100000 + wall - 200)
+            before['frame'].update(mediaTime=time - .1, presentedFrames=before['frame']['presentedFrames'] - 2,
+                                   observedAtMs=wall - 240)
+            row[tag]['domBefore'] = before
+            row[tag]['captureTiming'] = dict(startedAtMs=100000 + wall - 300, geometryReadyAtMs=100000 + wall - 250,
+                                             screenshotStartedAtMs=100000 + wall - 150, screenshotFinishedAtMs=100000 + wall + 50,
+                                             domReadAtMs=100000 + wall + 51, sequenceBefore=before['sequence'], timeBefore=before['time'])
+        for key, tag, time, sequence, wall in (('fullViewportBaseline', 'first', 2, 3, 2000),
+                                              ('nextTapBaseline', 'next', 1.1, 8, 21100)):
+            baseline = copy.deepcopy(row[tag]['dom'])
+            baseline.update(time=time, sequence=sequence, reportedAtMs=wall, receivedAtMs=100000 + wall)
+            baseline['frame'].update(cycle=0, mediaTime=time, presentedFrames=int(time * 12), observedAtMs=wall - 40)
+            row[key] = baseline
         cases.append(row)
     return {'schema': 'mouse-home62-shorts-viewport/v1', 'fixture': True, 'physicalPhoneVerified': False,
             'videoAssetSha256': SHORTS.VIDEO_SHA256, 'passed': True, 'cases': cases}, images
@@ -599,7 +626,7 @@ class VerticalVideoEvidence(unittest.TestCase):
         for flat in (True, False):
             proof, images = shorts_proof()
             record = proof['cases'][0]['advanced']['screenshot']
-            raw = png(False, flat)
+            raw = png(False, flat, control=proof['cases'][0]['advanced']['dom']['control'])
             images[record['file']] = raw
             record.update(screenshot(record['file'], raw))
             with self.subTest(flat=flat), self.assertRaises(ValueError): self.review(proof, images)
@@ -609,12 +636,70 @@ class VerticalVideoEvidence(unittest.TestCase):
             proof, images = shorts_proof()
             proof['cases'][0]['first']['dom']['time'] = first
             proof['cases'][0]['advanced']['dom']['time'] = advanced
+            proof['cases'][0]['first']['dom']['frame']['mediaTime'] = first
+            proof['cases'][0]['advanced']['dom']['frame']['mediaTime'] = advanced
             with self.subTest(first=first, advanced=advanced), self.assertRaises(ValueError):
                 self.review(proof, images)
         proof, images = shorts_proof()
         proof['cases'][0]['first']['dom']['time'] = 5.25
         proof['cases'][0]['advanced']['dom']['time'] = 8.25
+        proof['cases'][0]['first']['dom']['frame']['mediaTime'] = 5.25
+        proof['cases'][0]['advanced']['dom']['frame']['mediaTime'] = 8.25
         self.assertTrue(self.review(proof, images)['passed'])
+
+    def test_partial_gray_band_is_refused_even_when_old_range_and_temporal_gates_pass(self):
+        # Source20's light-first contained color only at the band's top, then
+        # authored gray. A range over the entire band incorrectly accepted it.
+        proof, images = shorts_proof()
+        row = proof['cases'][0]
+        capture = row['first']['screenshot']
+        raw = png(False, cutoff=323, control=row['first']['dom']['control'])
+        images[capture['file']] = raw
+        capture.update(screenshot(capture['file'], raw))
+        first = DECODER(raw)
+        advanced = DECODER(images[row['advanced']['screenshot']['file']])
+        xs, top, bottom = (3, 196), 308, 368
+        row['lowerBand']['channelRanges'] = [
+            max(max(SHORTS.pixel(image, x, y)[c] for y in range(top, bottom)) -
+                min(SHORTS.pixel(image, x, y)[c] for y in range(top, bottom)) for c in range(3))
+            for image in (first, advanced) for x in xs]
+        row['lowerBand']['temporalMeanDifference'] = sum(
+            abs(a - b) for x in xs for y in range(top, bottom)
+            for a, b in zip(SHORTS.pixel(first, x, y), SHORTS.pixel(advanced, x, y))) / (len(xs) * (bottom - top) * 3)
+        self.assertTrue(all(value >= 60 for value in row['lowerBand']['channelRanges']))
+        self.assertGreaterEqual(row['lowerBand']['temporalMeanDifference'], 40)
+        with self.assertRaisesRegex(ValueError, 'every lower video row'):
+            self.review(proof, images)
+
+    def test_mid_scroll_png_cannot_claim_the_settled_second_card_geometry(self):
+        # The source20 dark-next DOM was settled, but its PNG still painted the
+        # second button about 40% of a card below the claimed final position.
+        proof, images = shorts_proof()
+        row = proof['cases'][1]
+        capture = row['next']['screenshot']
+        left, top, right, bottom = row['next']['dom']['control']
+        raw = png(False, control=[left, top + 160, right, bottom + 160])
+        images[capture['file']] = raw
+        capture.update(screenshot(capture['file'], raw))
+        with self.assertRaisesRegex(ValueError, 'painted card control'):
+            self.review(proof, images)
+
+    def test_stale_video_frames_or_missing_natural_cycles_cannot_claim_readiness(self):
+        for mutation in (
+            lambda r: r['first']['dom'].pop('frame'),
+            lambda r: r['first']['dom']['frame'].update(observedAtMs=0),
+            lambda r: r['first']['dom']['frame'].update(mediaTime=4),
+            lambda r: r['advanced']['dom']['frame'].update(cycle=2),
+            lambda r: r['nextTapBaseline']['frame'].update(cycle=1),
+            lambda r: r['fullViewportBaseline'].update(loadId='another-document'),
+            lambda r: r['nextTapBaseline'].update(clicks=[0, 0]),
+            lambda r: r['first']['domBefore'].update(receivedAtMs=1),
+            lambda r: r['first']['captureTiming'].update(screenshotFinishedAtMs=1),
+            lambda r: r['next']['dom']['control'].__setitem__(1, 200),
+        ):
+            proof, images = shorts_proof(); mutation(proof['cases'][0])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                self.review(proof, images)
 
     def test_reload_stalled_clock_unhandled_click_or_duplicate_theme_is_refused(self):
         for mutation in (lambda p: p['cases'][0]['next']['dom'].update(loadId='reloaded'),
