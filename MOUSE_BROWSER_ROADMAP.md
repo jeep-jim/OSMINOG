@@ -2,7 +2,7 @@
 
 07.12.2026 KRAT. **Mac6.0.62 — комнаты, Блокнот, файлы и UI.** [Задача/проверка](docs/desktop/2026-12-06-macos-notebook-files-ui.md). Продолжение «публикуй», только macOS; ветка `mouse/macos-room-views62` от опубликованного61. Публикация62 PENDING.
 
-Source12 `7009fc28c107fa9afb06e96ef2bdfe748646caf8`, [47683197875/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47683197875): 680 tests, основной UI/профиль,61→62 PASS; весь source FAILURE. Notebook: ошибочный backdrop guard; actual PNG36/36 pixels совпали. Documents: PDF/DOCX PASS, XLSX item не найден до жеста. Исправляются fixture/readers; полный source и независимый publisher обязательны. История failures — в задаче.
+Source13 `908f66be069c362ce0d455a81fe2eb2e5bea2e2e`, [47685713729/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47685713729): 683 tests, основной UI/профиль,61→62 PASS; весь source FAILURE. Notebook: snapshot до подъёма overlay;5Finder drops PASS, HEIC viewer принят до готовности fit. Исправляются только ожидания fixture/readers; полный source и независимый publisher обязательны. История failures — в задаче.
 
 ## Опубликованный Mac61
 

@@ -107,7 +107,7 @@ function validDocument(value,kind){
  if(kind==='pdf')return value.pdf?.width>0&&value.pdf.height>0&&value.pdf.text.includes('Mouse625 PDF fixture');
  if(kind==='docx')return value.wordReadOnly>0&&value.text.includes('Mouse625 body original')&&value.text.includes('Mouse625 table retained');
  if(kind==='xlsx')return value.sheet==='true'&&value.cells.A1==='2'&&value.cells.A2==='3'&&value.cells.B1==='Shared original retained'&&value.cells.D1==='5';
- return kind==='image'&&value.image?.complete&&value.image.naturalWidth>0&&value.image.naturalHeight>0&&value.image.pixels.some((value,index)=>index%4!==3&&value>0);
+ return kind==='image'&&value.image?.complete&&value.image.naturalWidth>0&&value.image.naturalHeight>0&&['true','false'].includes(value.image.fit)&&value.image.pixels.some((value,index)=>index%4!==3&&value>0);
 }
 module.exports=async function({app,win,browser,desktopService,documentService}){
  assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(process.env.CI,'true');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.62');
@@ -176,7 +176,7 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
   }
   for(const [kind,file,surface]of [['pdf',fixtures.paths.pdf,'guest'],['docx',fixtures.paths.docx,'shell'],['xlsx',fixtures.paths.xlsx,'guest'],['image',imagePaths.get('portrait.png'),'shell'],['image',imagePaths.get('portrait.tiff'),'guest'],['image',imagePaths.get('portrait.heic'),'shell']]){
    const dropped=await drag(file,surface);mark('opened-record');const record=await until(()=>[...documentService.records.values()].find(value=>value.name===path.basename(file)),'opaque opened record');assert.equal(record.originalHash,original.get(file).sha256);assert.equal(record.private,false);assert.equal(record.dirty,false);assert.equal(record.kind,kind);
-   mark('viewer-readback');const readback=await until(async()=>{const value=await js('('+readDocument.toString()+')('+JSON.stringify(record.id)+')','document-readback');return validDocument(value,kind)?value:null;},'existing '+kind+' viewer contents');assert.equal(readback.name,path.basename(file));assert.deepEqual([...browser.tabs.keys()].sort(),baselineIds);
+   mark('viewer-readback');const readback=await until(async()=>{const value=await js('('+readDocument.toString()+')('+JSON.stringify(record.id)+')','document-readback');report.lastDocumentReadback={input:path.basename(file),kind,surface,id:record.id,readback:value};return validDocument(value,kind)?value:null;},'existing '+kind+' viewer contents');assert.equal(readback.name,path.basename(file));assert.deepEqual([...browser.tabs.keys()].sort(),baselineIds);
    if(kind==='image'){assert.equal(readback.image.naturalWidth,1080);assert.equal(readback.image.naturalHeight,1920);assert.ok(Math.abs(readback.image.width*1920-readback.image.height*1080)<=1920);assert.equal(readback.image.fit,'true');assert.ok(readback.image.width<=readback.image.viewportWidth&&readback.image.height<=readback.image.viewportHeight);}
    report.drops.push({...dropped,id:record.id,kind,input:path.basename(file),originalSha256:record.originalHash,readback});mark('viewer-screenshot');await capture('documents-'+path.basename(file)+'.png');
    if(path.basename(file)==='portrait.png'){

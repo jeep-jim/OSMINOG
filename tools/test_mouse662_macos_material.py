@@ -426,8 +426,8 @@ class CorrectionCompositeTest(unittest.TestCase):
         def paint(color):
             return [{'background': color, 'opacity': '1', 'visibility': 'visible', 'display': 'block',
                      'filter': 'none', 'backdropFilter': 'none', 'mixBlendMode': 'normal'}]
-        first = {'native': {'shellZoom': 1}, 'guest': {'paint': paint('rgb(17, 41, 63)')},
-                 'shell': {'theme': 'dark', 'rect': {'x': 10, 'y': 10, 'width': 170, 'height': 100},
+        first = {'native': {'shellZoom': 1, 'shellTop': True}, 'guest': {'paint': paint('rgb(17, 41, 63)')},
+                 'shell': {'theme': 'dark', 'quickOverlay': True, 'rect': {'x': 10, 'y': 10, 'width': 170, 'height': 100},
                            'suggestion': {'token': 'owned-first', 'pageId': 'owned-page', 'anchor': {'field': {'x': 10, 'y': 120, 'width': 170, 'height': 40}}},
                            'paint': paint('rgb(74, 53, 103)'),
                            'style': {'accept': {'rect': {'x': 80, 'y': 70, 'width': 40, 'height': 25}, 'paint': paint('rgb(142, 200, 165)')},
@@ -442,6 +442,12 @@ class CorrectionCompositeTest(unittest.TestCase):
                 at = (sample['y']*200+sample['x'])*4
                 bitmap['data'][at:at+4] = bytes(point['expected'])
         self.assertTrue(native.correction_composite_pixels(bitmap, before, copy.deepcopy(before), first)['accepted'])
+        for owner, key in (('shell', 'quickOverlay'), ('native', 'shellTop')):
+            for value in (False, None, 'true'):
+                early = copy.deepcopy(before)
+                early['snapshot'][owner][key] = value
+                with self.subTest(owner=owner, value=value), self.assertRaisesRegex(ValueError, 'compositor is not ready'):
+                    native.correction_composite_pixels(bitmap, early, copy.deepcopy(early), early['snapshot'])
         for property_name, value, ancestor in (
                 ('background', 'rgba(142, 200, 165, 0.5)', False),
                 ('backdropFilter', 'blur(14px)', True),

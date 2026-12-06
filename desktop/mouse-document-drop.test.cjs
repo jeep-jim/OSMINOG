@@ -121,6 +121,25 @@ test('Finder isolation refuses symlinked originals, symlinked directories and pr
   if(refusal==='existing-destination')assert.equal(await fs.readFile(path.join(directory,path.basename(directory)+'-09','owned-sentinel'),'utf8'),'retain');
  }
 });
+test('image readiness waits for the production onload draw and also accepts initialized 100% mode',()=>{
+ const {validDocument}=require('./mouse-662-documents-smoke.cjs').fixtures;
+ const element=()=>{const attributes=new Map();return{style:{},append(){},remove(){},setAttribute:(name,value)=>attributes.set(name,value),getAttribute:name=>attributes.get(name)??null,removeAttribute:name=>attributes.delete(name)};};
+ const image=element(),node=element(),viewport={clientWidth:1024,clientHeight:434},stage=element(),fit=element(),original=element(),output=element(),smaller=element(),larger=element();
+ node.querySelector=selector=>({'.document-image-scroll':viewport,'.document-image-stage':stage,'[data-image-fit]':fit,'[data-image-original]':original,output,'[data-image-out]':smaller,'[data-image-in]':larger}[selector]);
+ let reader;const notices=[],context=vm.createContext({Uint8Array,Blob,document:{createElement:tag=>{assert.ok(['section','img'].includes(tag));return tag==='img'?image:node;}},FileReader:class{
+  constructor(){reader=this;}readAsDataURL(bytes){assert.ok(bytes instanceof Blob);}abort(){assert.fail('No pending reader at disposal');}
+ }});
+ vm.runInContext(fsSync.readFileSync(path.join(__dirname,'mouse/document-image.js'),'utf8'),context,{filename:'mouse/document-image.js'});
+ const viewer=context.createMouseDocumentImage({host:{append:value=>assert.equal(value,node)},document:{name:'portrait.heic',format:'HEIC',mime:'image/png',bytes:new Uint8Array([1,2,3])},status:value=>notices.push(value)});
+ reader.result='data:image/png;base64,fixture';reader.onload();Object.assign(image,{complete:true,naturalWidth:1080,naturalHeight:1920});
+ const readback=()=>({kind:'image',visible:true,readOnly:true,busy:'false',image:{complete:image.complete,naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,fit:fit.getAttribute('aria-pressed'),pixels:[1,2,3,255]}});
+ // Decoding can precede delivery of load. The original predicate accepted this
+ // observed state before the real viewer initialized fit controls and geometry.
+ assert.equal(readback().image.fit,null);assert.equal(validDocument(readback(),'image'),false);assert.equal(image.style.width,undefined);assert.deepEqual(notices,[]);
+ image.onload();assert.equal(validDocument(readback(),'image'),true);assert.equal(readback().image.fit,'true');assert.equal(image.style.width,'226px');assert.equal(image.style.height,'402px');assert.equal(notices.length,1);
+ original.onclick();assert.equal(readback().image.fit,'false');assert.equal(validDocument(readback(),'image'),true);assert.equal(image.style.width,'1080px');assert.equal(image.style.height,'1920px');
+ fit.onclick();assert.equal(readback().image.fit,'true');assert.equal(validDocument(readback(),'image'),true);viewer.dispose();
+});
 test('native Finder driver nonzero exit retains its exact structured failure and rethrows once',async()=>{
  const {driverCommand}=require('./mouse-662-documents-smoke.cjs').fixtures,args=['--file','/owned/Profile/DropFiles-fixture/document.xlsx'],value={ok:false,fixtureOnly:true,error:'Exact owned Finder refusal',diagnostics:{stage:'validate-destination',finder:{bounds:{x:12,y:40,width:501,height:520}}}};
  const stdout=JSON.stringify(value)+'\n',stderr='MOUSE_662_DOCUMENT_DRIVER_STAGE '+JSON.stringify(value.diagnostics)+'\n',failure=Object.assign(Error('Command failed'),{code:1,signal:null,killed:false,stdout,stderr});let calls=0,observed;

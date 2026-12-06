@@ -4,6 +4,10 @@
 const assert=require('node:assert/strict'),{createHash}=require('node:crypto');
 const sha=value=>createHash('sha256').update(value).digest('hex'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const COMPOSITE_FRAMES=4,COMPOSITE_BUDGET=6000,COMPOSITE_SOURCE='macOS screencapture of owned NSWindow';
+function requireCorrectionCompositor(value){
+ assert.equal(value.shell.quickOverlay,true,'Correction DOM overlay is not ready');
+ assert.equal(value.native.shellTop,true,'Correction native shell is not raised');
+}
 function opaqueCorrectionPaint(chain){
  assert.ok(Array.isArray(chain)&&chain.length>0&&chain.length<16,'Complete computed paint ancestry required');
  // The element's opaque background is drawn after its own filtered backdrop.
@@ -14,6 +18,7 @@ function opaqueCorrectionPaint(chain){
  const rgb=match.slice(1).map(Number);assert.ok(rgb.every(value=>value>=0&&value<=255));return[...rgb,255];
 }
 function correctionCompositePixels(bitmap,binding){
+ requireCorrectionCompositor(binding.snapshot);
  const {snapshot,window:w}=binding,{shell,guest,native}=snapshot,b=shell.rect,a=shell.style.accept.rect,r=shell.style.reject.rect,f=shell.suggestion.anchor.field;
  const scaleX=bitmap.width/w.bounds.width,scaleY=bitmap.height/w.bounds.height;
  assert.ok(scaleX>=.25&&scaleX<=4&&scaleY>=.25&&scaleY<=4&&Math.abs(scaleX-scaleY)<=1/Math.min(w.bounds.width,w.bounds.height),'Own window PNG scale differs');
@@ -57,7 +62,7 @@ function readCorrectionShell(){
  const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
  const paint=e=>{const chain=[];for(let node=e;node&&chain.length<16;node=node.parentElement){const s=getComputedStyle(node);chain.push({background:s.backgroundColor,opacity:s.opacity,visibility:s.visibility,display:s.display,filter:s.filter,backdropFilter:s.backdropFilter,mixBlendMode:s.mixBlendMode});}return chain;};
  const e=document.querySelector('#input-correction-bubble'),s=getComputedStyle(e),button=name=>{const e=document.querySelector('[data-input-correction='+name+']'),s=getComputedStyle(e);return{text:e.textContent,background:s.backgroundColor,color:s.color,border:s.borderWidth,rect:rect(e),paint:paint(e)};};
- return{theme:document.documentElement.dataset.theme,visible:!e.hidden,suggestion:MouseTest.inputLanguageUI.suggestion,rect:rect(e),placement:e.dataset.placement,paint:paint(e),style:{background:s.backgroundColor,color:s.color,border:s.borderWidth,accept:button('accept'),reject:button('reject')}};
+ return{theme:document.documentElement.dataset.theme,quickOverlay:document.body.classList.contains('quick-overlay-open'),visible:!e.hidden,suggestion:MouseTest.inputLanguageUI.suggestion,rect:rect(e),placement:e.dataset.placement,paint:paint(e),style:{background:s.backgroundColor,color:s.color,border:s.borderWidth,accept:button('accept'),reject:button('reject')}};
 }
 module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipboard,js,until,click,capture,chooseTheme,stableGrid,report,output}){
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.ok(process.argv.includes('--mouse-662-notebook-smoke'));
@@ -67,7 +72,7 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  const before=await stableGrid('grid before input correction'),result={schema:1,actualInstalled:true,fixtureOnly:true,physicalUserDeviceVerified:false,pageId,webContentsId:wc.id,source:'installed controller/service/shell with CGEvent field input',sample:'ghbdtn vbh',replacement:'привет мир',next:'ghbdtn vbh gj;fkeqcnf',nextReplacement:'привет мир пожалуйста',nativeBefore:before,inputs:[],keys:[],cases:[],wheels:[],composites:[],osBefore};
  report.checks.inputCorrection=result;
  const dom=selector=>guest('('+readGuestField.toString()+')('+JSON.stringify(selector)+')');
- const nativeState=()=>{const b=page.view.getBounds(),parent=page.clipView?.getBounds()||null;return{id:page.id,webContentsId:wc.id,view:b,parent,visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??true,attached:win.contentView.children.includes(page.clipView||page.view)&&(!page.clipView||page.clipView.children.includes(page.view)),zoom:wc.getZoomFactor(),shellZoom:win.webContents.getZoomFactor(),content:win.getContentBounds()};};
+ const nativeState=()=>{const b=page.view.getBounds(),parent=page.clipView?.getBounds()||null;return{id:page.id,webContentsId:wc.id,view:b,parent,visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??true,attached:win.contentView.children.includes(page.clipView||page.view)&&(!page.clipView||page.clipView.children.includes(page.view)),shellTop:win.contentView.children.at(-1)===win.mouseShellView,zoom:wc.getZoomFactor(),shellZoom:win.webContents.getZoomFactor(),content:win.getContentBounds()};};
  const shell=()=>js('('+readCorrectionShell.toString()+')()');
  const snapshot=async selector=>({guest:await dom(selector),native:nativeState(),shell:await shell()});
  const ownWindow=()=>{
@@ -94,6 +99,9 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
    },inspect:(png,binding)=>correctionCompositePixels(decodePNG(png),binding)});
  };
  function geometry(value){
+  // Visible DOM precedes the queued layout ACK and native shell elevation.
+  // The bounded offer wait must observe both before freezing all paint fields.
+  requireCorrectionCompositor(value);
   const {native:n,guest:g,shell:s}=value;assert.equal(n.visible,true);assert.equal(n.parentVisible,true);assert.equal(n.attached,true);assert.equal(s.visible,true);assert.equal(s.suggestion.pageId,pageId);assert.equal(s.suggestion.source,'page');
   const a=s.suggestion.anchor,v=a.viewport,b=s.rect,f=a.field;for(const key of ['x','y','width','height'])assert.ok(Number.isFinite(f[key]));
   const x=(n.view.x+(n.parent?.x||0)+g.rect.x*n.zoom)/n.shellZoom,y=(n.view.y+(n.parent?.y||0)+g.rect.y*n.zoom)/n.shellZoom;
@@ -155,4 +163,4 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  }
  result.osAfter=await js('MouseNative.inputLanguage("state")');assert.deepEqual(result.osAfter,osBefore);result.nativeAfter=await stableGrid('grid after input correction');assert.deepEqual(result.nativeAfter,before);delete result.lastSnapshot;result.passed=true;return result;
 };
-module.exports.fixtures={readGuestField,observeCorrectionComposite,correctionCompositePixels};
+module.exports.fixtures={readGuestField,observeCorrectionComposite,correctionCompositePixels,requireCorrectionCompositor};

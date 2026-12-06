@@ -194,9 +194,15 @@ def validate_inputs(value, mode):
          and dialog['chosen'].get('title') == 'Удалить локальные копии', 'actual own native deletion confirmation missing')
 
 
+def require_correction_compositor(snapshot):
+    need(snapshot['shell'].get('quickOverlay') is True and snapshot['native'].get('shellTop') is True,
+         'correction DOM/native compositor is not ready')
+
+
 def correction_composite_pixels(bitmap, before, after, expected):
     need(before == after and before['snapshot'] == expected, 'correction composite token/page/theme/geometry changed')
     snapshot, window = before['snapshot'], before['window']
+    require_correction_compositor(snapshot)
     shell, guest, native = (snapshot[key] for key in ('shell', 'guest', 'native'))
     b, a, r, f = shell['rect'], shell['style']['accept']['rect'], shell['style']['reject']['rect'], shell['suggestion']['anchor']['field']
     sx, sy = bitmap['width'] / window['bounds']['width'], bitmap['height'] / window['bounds']['height']
@@ -288,6 +294,7 @@ def validate_correction(value, pid, shell_inputs, output):
     def near(a, b):
         return type(a) in (int, float) and type(b) in (int, float) and math.isfinite(a) and math.isfinite(b) and abs(a - b) <= 1.1
     def geometry(row):
+        require_correction_compositor(row)
         native, guest, shell = row['native'], row['guest'], row['shell']
         need(native['id'] == page_id and native['webContentsId'] == wc_id and all(native.get(key) is True for key in ('visible', 'parentVisible', 'attached'))
              and shell.get('visible') is True and shell['suggestion'].get('pageId') == page_id

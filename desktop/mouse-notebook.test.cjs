@@ -205,12 +205,22 @@ test('native correction composites retain stale frames and reject a changed prop
  assert.equal(Object.hasOwn(refused,'acceptedSequence'),false);
 });
 
+test('native correction readiness rejects visible geometry until both DOM and native elevation are observed',()=>{
+ const {requireCorrectionCompositor}=require('./mouse-662-input-smoke.cjs').fixtures;
+ const ready={shell:{visible:true,quickOverlay:true},native:{visible:true,attached:true,shellTop:true}};
+ for(const [owner,key]of [['shell','quickOverlay'],['native','shellTop']])for(const value of [false,undefined,'true']){
+  const early=structuredClone(ready);early[owner][key]=value;
+  assert.throws(()=>requireCorrectionCompositor(early),/not ready|not raised/);
+ }
+ assert.doesNotThrow(()=>requireCorrectionCompositor(ready));
+});
+
 test('native correction pixel witnesses allow only an opaque self backdrop and still reject altered pixels',()=>{
  const {correctionCompositePixels}=require('./mouse-662-input-smoke.cjs').fixtures;
  const paint=background=>[{background,opacity:'1',visibility:'visible',display:'block',filter:'none',backdropFilter:'none',mixBlendMode:'normal'}];
  const binding={window:{bounds:{x:0,y:31,width:200,height:180},content:{x:0,y:31}},snapshot:{
-  native:{shellZoom:1},guest:{paint:paint('rgb(17, 41, 63)')},
-  shell:{rect:{x:10,y:10,width:170,height:100},suggestion:{anchor:{field:{x:10,y:120,width:170,height:40}}},paint:paint('rgb(74, 53, 103)'),
+  native:{shellZoom:1,shellTop:true},guest:{paint:paint('rgb(17, 41, 63)')},
+  shell:{quickOverlay:true,rect:{x:10,y:10,width:170,height:100},suggestion:{anchor:{field:{x:10,y:120,width:170,height:40}}},paint:paint('rgb(74, 53, 103)'),
    style:{accept:{rect:{x:80,y:70,width:40,height:25},paint:paint('rgb(142, 200, 165)')},reject:{rect:{x:130,y:70,width:40,height:25},paint:paint('rgb(223, 177, 137)')}}}}};
  for(const name of ['accept','reject'])binding.snapshot.shell.style[name].paint[0].backdropFilter='blur(14px) saturate(1.15)';
  const bitmap={width:200,height:180,data:Buffer.alloc(200*180*4)};
@@ -218,6 +228,10 @@ test('native correction pixel witnesses allow only an opaque self backdrop and s
   const [r,g,b,a]=point.expected;bitmap.data.set([b,g,r,a],(sample.y*bitmap.width+sample.x)*4);
  }
  assert.equal(correctionCompositePixels(bitmap,binding).accepted,true);
+ for(const [owner,key]of [['shell','quickOverlay'],['native','shellTop']]){
+  const early=structuredClone(binding);early.snapshot[owner][key]=false;
+  assert.throws(()=>correctionCompositePixels(bitmap,early),/not ready|not raised/);
+ }
  for(const change of [
   chain=>{chain[0].background='rgba(142, 200, 165, 0.5)';},
   chain=>{chain.push({...paint('rgb(0, 0, 0)')[0],backdropFilter:'blur(14px)'});},
