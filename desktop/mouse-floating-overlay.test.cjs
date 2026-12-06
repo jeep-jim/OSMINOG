@@ -181,7 +181,7 @@ function nativePopoverLayoutFixture({overlay=true,single=false}={}){
  let zoom=null,hint=null,address=null;
  // This fixture supplies already snapped slots; the dedicated 638 layout
  // suite executes the real snapping function across fractional split ratios.
- const overlayCalls=[];const ctx={settingsOverlay:{enabled:overlay,sync:async(panels,quick)=>{overlayCalls.push({panels,quick});}},m:{slots:{'page-0':'page-0','page-1':'page-1'}},tab:id=>tabs.get(id),progressUI:null,chromeControls:null,snapPaneLayout(){},
+ const overlayCalls=[];const ctx={roomTabsUI:null,settingsOverlay:{enabled:overlay,sync:async(panels,quick)=>{overlayCalls.push({panels,quick});}},m:{slots:{'page-0':'page-0','page-1':'page-1'}},tab:id=>tabs.get(id),progressUI:null,chromeControls:null,snapPaneLayout(){},
   document:{documentElement:{},querySelector:()=>null,querySelectorAll:()=>panes},getComputedStyle:()=>({getPropertyValue:()=>'#43536b'}),
   desktopUI:{holdsNative:false,bounds:()=>null},overlays:{active:()=>false},browsing:{bounds:()=>hint},feedback:{bounds:()=>null},zoomUI:{bounds:()=>zoom},toneUI:null,inputLanguageUI:null,addressTools:{bounds:()=>address},flashUI:null,
   N:{browser:async(action,args)=>{assert.equal(action,'layout');nativeModule.exports.BrowserWorkspace.prototype.layout.call(browser,args.panels);}}
@@ -206,7 +206,7 @@ test('platforms without transparent shell composition retain their existing view
  assert.deepEqual(rects,[{x:0,y:68,width:505,height:580},{x:511,y:68,width:505,height:580}]);
 });
 test('quick panels preserve actual Mac WebContentsView identity and viewport in single and split layouts',async()=>{
- for(const single of [true,false])for(const kind of ['zoomUI','toneUI','inputLanguageUI']){
+ for(const single of [true,false])for(const kind of ['roomTabsUI','zoomUI','toneUI','inputLanguageUI']){
   const f=nativePopoverLayoutFixture({single}),pages=[...f.tabs.values()];
   await f.ctx.layoutProbe();const before=pages.map(page=>structuredClone(page.view.bounds)),contents=pages.map(page=>page.view.webContents),model=structuredClone(f.ctx.m);
   const quick={x:620,y:330,width:382,height:310,left:620,top:330,right:1002,bottom:640};

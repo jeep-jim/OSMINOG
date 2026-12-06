@@ -90,6 +90,13 @@
  background:var(--hover);
 }
 
+/* Keep the reload hit target in place; its circle follows the glyph's box,
+   rather than the wider button whose centre sits to the right of the icon. */
+:root[data-platform=darwin] #stage .pane>.pane-head>[data-pane-action=reload]{background:transparent!important}
+:root[data-platform=darwin] #stage .pane>.pane-head>[data-pane-action=reload]>.mouse-reload-glyph{border-radius:50%}
+:root[data-platform=darwin] #stage .pane>.pane-head>[data-pane-action=reload]:hover>.mouse-reload-glyph{background:var(--hover);box-shadow:0 0 0 2px var(--hover)}
+:root[data-platform=darwin] #stage .pane>.pane-head>[data-pane-action=reload].mouse-reload-feedback>.mouse-reload-glyph{background:var(--selected);box-shadow:0 0 0 2px var(--selected)}
+
 /* A square split is exactly the integer-DIP gap used by pixelLayout/native
    placement. Its visual guide stays inside that one-pixel gap; only the
    transparent pointer target extends over neighbouring chrome. */
@@ -131,6 +138,18 @@
  padding:0;border:0;border-radius:0;background:transparent;
 }
 :root:is([data-platform=darwin],[data-platform=win32]) #settings-dialog .settings-quick-link{border-radius:7px;box-shadow:none}
+
+/* Decorated action icons and their labels share one row throughout Settings. */
+:root[data-platform=darwin] #settings-dialog :is(.dialog-actions button,button[data-settings-action]):has(>svg){
+ display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;
+}
+:root[data-platform=darwin] #settings-dialog :is(.dialog-actions button,button[data-settings-action])>svg{
+ width:16px;height:16px;flex:0 0 16px;
+}
+/* Subscription labels must not inherit the generic stacked form label. */
+:root[data-platform=darwin] #settings-dialog .filter-list-heading{flex-direction:row;margin:4px 0}
+:root[data-platform=darwin] #settings-dialog .filter-list-heading>input{flex:0 0 16px;width:16px;height:16px;margin:0}
+:root[data-platform=darwin] #settings-dialog .filter-list-heading>strong{min-width:0;overflow-wrap:anywhere}
 
 /* Every single-select uses the same inset, including hover. A background
    shorthand from an older card rule must not remove its chevron. */

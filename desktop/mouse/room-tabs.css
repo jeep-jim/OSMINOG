@@ -1,0 +1,53 @@
+/* This room drawer is enabled only by the macOS shell. */
+:root[data-platform=darwin] .toolbar #room-tabs-button{
+ display:grid;place-items:center;flex:0 0 30px;width:30px;min-width:30px;height:28px;min-height:28px;
+ margin:0 3px 0 auto;padding:0;border:1px dashed color-mix(in srgb,currentColor 52%,transparent);
+ border-radius:11px;background:transparent;color:var(--mouse-top-ink,var(--text));box-shadow:none;
+ font:500 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums;
+ -webkit-app-region:no-drag;
+}
+:root[data-platform=darwin] .toolbar #room-tabs-button[hidden]{display:none!important}
+:root[data-platform=darwin] .toolbar #room-tabs-button:is(:hover,[aria-expanded=true],[data-active=true]){
+ background:color-mix(in srgb,currentColor 11%,transparent)!important;border-color:currentColor;
+}
+:root[data-platform=darwin] .toolbar #room-tabs-button:focus-visible{outline:2px solid var(--accent,#4c9bff);outline-offset:2px}
+:root[data-platform=darwin] #room-tabs-panel{
+ --room-tabs-muted:var(--muted);position:absolute;inset:8px 8px 8px auto;z-index:60;
+ width:min(380px,calc(100% - 16px));max-width:none;max-height:none;height:auto;margin:0;padding:0;
+ border:1px solid color-mix(in srgb,var(--text) 13%,transparent);border-radius:17px;
+ color:var(--text);background:var(--panel);box-shadow:0 12px 36px #0003;
+ overflow:hidden;-webkit-app-region:no-drag;
+}
+:root[data-platform=darwin] #room-tabs-panel[open]{display:flex;flex-direction:column;animation:mouse-room-tabs-enter .18s ease-out}
+:root[data-platform=darwin] #room-tabs-panel[hidden]{display:none!important}
+:root[data-platform=darwin] #room-tabs-panel>header{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;margin:0;padding:16px 14px 8px;
+ border:0;background:transparent;
+}
+:root[data-platform=darwin] #room-tabs-panel>header>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+:root[data-platform=darwin] #room-tabs-title{font-size:15px;font-weight:600}
+:root[data-platform=darwin] #room-tabs-room{font-size:11px;color:var(--room-tabs-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-platform=darwin] #room-tabs-close,
+:root[data-platform=darwin] .room-tab-close{display:grid;place-items:center;width:25px;min-width:25px;height:25px;min-height:25px;padding:4px;border:0;border-radius:50%;background:transparent;color:var(--room-tabs-muted);flex:none}
+:root[data-platform=darwin] :is(#room-tabs-close,.room-tab-close) svg{display:block;width:16px;height:16px}
+:root[data-platform=darwin] :is(#room-tabs-close,.room-tab-close):hover{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}
+:root[data-platform=darwin] .room-tabs-summary{flex:none;margin:0;padding:2px 15px 12px;color:var(--room-tabs-muted);font-size:11px}
+:root[data-platform=darwin] .room-tabs-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 9px 12px;scrollbar-width:thin}
+:root[data-platform=darwin] .room-tabs-list[hidden],
+:root[data-platform=darwin] .room-tabs-empty[hidden]{display:none!important}
+:root[data-platform=darwin] .room-tab-row{display:flex;align-items:center;gap:5px;min-height:54px;margin:0 0 6px;padding:3px 6px;border:1px solid color-mix(in srgb,var(--text) 8%,transparent);border-radius:12px;background:color-mix(in srgb,var(--text) 3%,transparent)}
+:root[data-platform=darwin] .room-tab-row:hover,
+:root[data-platform=darwin] .room-tab-row[data-active=true]{background:color-mix(in srgb,var(--text) 8%,transparent)}
+:root[data-platform=darwin] .room-tab-open{display:flex;align-items:center;gap:9px;flex:1;min-width:0;min-height:44px;margin:0;padding:5px 3px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left}
+:root[data-platform=darwin] .room-tab-open:hover{background:transparent}
+:root[data-platform=darwin] .room-tab-open>.favicon{flex:none;width:20px;height:20px;object-fit:contain}
+:root[data-platform=darwin] .room-tab-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+:root[data-platform=darwin] :is(.room-tab-name,.room-tab-detail){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-platform=darwin] .room-tab-name{font-size:12px;font-weight:500}
+:root[data-platform=darwin] .room-tab-detail{font-size:10px;color:var(--room-tabs-muted)}
+:root[data-platform=darwin] .room-tab-place{flex:none;min-width:0;min-height:26px;padding:4px 7px;border:0;border-radius:8px;background:color-mix(in srgb,var(--text) 7%,transparent);color:inherit;font-size:10px;white-space:nowrap}
+:root[data-platform=darwin] .room-tab-place:hover:enabled{background:color-mix(in srgb,var(--text) 14%,transparent)}
+:root[data-platform=darwin] .room-tab-place:disabled{opacity:.4;cursor:default}
+:root[data-platform=darwin] .room-tabs-empty{margin:0;padding:24px 22px;color:var(--room-tabs-muted);font-size:13px;line-height:1.5;text-align:center}
+@keyframes mouse-room-tabs-enter{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){:root[data-platform=darwin] #room-tabs-panel[open]{animation:none}}

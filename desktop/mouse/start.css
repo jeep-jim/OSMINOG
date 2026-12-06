@@ -55,6 +55,10 @@
 /* overflow + border-radius own the local-page clip. A second clip-path is
    unnecessary for this DOM surface; native website corners remain separate. */
 #stage .pane:has(>.page-slot>.home-page){clip-path:none}
-/* The owner's normal new-tab mark stays black in both themes. The private
-   logo, loading/update mascot, footer brand and Dock artwork are separate. */
+/* Retain the existing new-tab mark outside the macOS dark-theme correction.
+   Private artwork, loading/update mascot, footer brand and Dock are separate. */
 :root:not([data-private=true]) .favicon.mouse-logo{filter:none!important}
+/* Dark Mac chrome needs a light Mouse mark; white home tiles need black ink. */
+:root[data-platform=darwin][data-theme=dark]:not([data-private=true]) .favicon.mouse-logo,
+:root[data-platform=darwin][data-theme=dark] :is(.desk-favicon,.desk-chip-favicon)[src="mouse-head.svg"]{filter:invert(1)!important}
+:root[data-platform=darwin][data-theme=dark] .home-page .home-site-icon[data-mouse-site=true] img{filter:brightness(0)!important}

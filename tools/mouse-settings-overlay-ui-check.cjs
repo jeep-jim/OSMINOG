@@ -10,6 +10,8 @@ const fixture=base.replace("window.integration = {calls, layouts, streams, media
 (() => {const native=MouseNative,read=native.browser,init=native.init;const tabs=[{id:'owned-a',url:'https://owned-a.invalid/',title:'Owned A',lane:'main'},{id:'owned-b',url:'https://owned-b.invalid/',title:'Owned B',lane:'main'},{id:'owned-ai',url:'https://chat.deepseek.com/',title:'Owned AI fixture',lane:'side'}].map(x=>({...x,internal:false,loading:false,back:false,forward:false}));
  // Retired bridges are absent, as in the shipped60 preload. The real shell must boot without them.
  delete native.homeShare;delete native.onHomeShare;delete native.openPort;delete native.port;
+ // Synthetic saved list metadata exercises the actual Settings checkbox rows.
+ native.adBlockSubscriptions=async()=>({enabled:false,revision:1,subscriptions:['EasyList','RU AdList'].map((name,index)=>({id:'fixture-list-'+index,name,url:'https://fixture.invalid/list-'+index+'.txt',builtin:true,enabled:true,phase:'ready',origin:'cache',ruleCount:12}))});
  native.theme=async(theme,flags={top:false,bottom:false})=>{integration.calls.push({method:'theme',theme,flags});return{theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?'under-window':null};};
  native.onMaterial=()=>()=>{};
  native.connectionInbox=async action=>{integration.calls.push({method:'connectionInbox',action});return{available:false,incoming:[],policy:null,error:''};};native.onConnectionRequests=()=>()=>{};
@@ -279,7 +281,91 @@ async function quickPanelComposition(page,theme){
  await page.evaluate(()=>MouseTest.returnToGrid());await page.waitForFunction(()=>document.querySelectorAll('.pane').length===2&&integration.layouts.at(-1).panels.length===3);
  return{theme,cases:reports,proposalOutsideRejected:true,paneIcons:{expand,restore}};
 }
-async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],errors=[],composition=[],corners=[],quickPanels=[],bars=[];let browser,page;const server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/owned-overlay-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});
+async function settingsActionLayout(page,theme){
+ const before=await page.evaluate(()=>({locale:MouseTest.model.locale,page:document.querySelector('.settings-nav-item[aria-current=page]')?.dataset.settingsPage||'overview'})),cases=[];
+ try{
+  for(const locale of ['ru','en']){
+   await page.evaluate(value=>MouseTest.setLocale(value),locale);const seen=new Set();
+   for(const section of ['workspace','privacy','capture','downloads']){
+    await page.locator('.settings-navigation [data-settings-page='+section+']').click();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const geometry=await page.evaluate(()=>{
+     const rect=node=>node.getBoundingClientRect().toJSON(),visible=node=>node.getBoundingClientRect().width>0;
+     const buttons=[...document.querySelectorAll('#settings-dialog :is(.dialog-actions button,button[data-settings-action]):has(>svg)')].filter(visible).map(button=>{
+      const walk=document.createTreeWalker(button,NodeFilter.SHOW_TEXT),text=[];let node;
+      while((node=walk.nextNode()))if(node.data.trim()&&!node.parentElement.closest('svg')){const range=document.createRange();range.selectNodeContents(node);text.push(...[...range.getClientRects()].map(r=>r.toJSON()));}
+      return{action:button.dataset.settingsAction||button.id,icon:rect(button.querySelector(':scope>svg')),text,button:rect(button)};
+     });
+     const checkboxes=[...document.querySelectorAll('#settings-filter-lists .filter-list-heading')].filter(visible).map(label=>({name:label.querySelector('strong').textContent,icon:rect(label.querySelector('input')),text:rect(label.querySelector('strong')),row:rect(label)}));
+     return{buttons,checkboxes,width:innerWidth};
+    });
+    for(const button of geometry.buttons){
+     seen.add(button.action);assert.ok(button.text.length>0,button.action+' has a visible text label');
+     for(const text of button.text)assert.ok(text.left>=button.icon.right+3,locale+' '+button.action+' text stays to the right of its icon: '+JSON.stringify(button));
+     const top=Math.min(...button.text.map(r=>r.top)),bottom=Math.max(...button.text.map(r=>r.bottom));
+     assert.ok(Math.abs((button.icon.top+button.icon.bottom-top-bottom)/2)<=3,locale+' '+button.action+' icon and text are vertically centred');
+    }
+    if(section==='privacy'){
+     assert.equal(geometry.checkboxes.length,2,'Both synthetic saved lists render in the actual Settings section');
+     for(const row of geometry.checkboxes){assert.ok(row.text.left>=row.icon.right+5,row.name+' follows its checkbox');assert.ok(Math.abs((row.icon.top+row.icon.bottom-row.text.top-row.text.bottom)/2)<=3,row.name+' shares a horizontal row');assert.ok(row.icon.width<=20,row.name+' checkbox does not inherit a full-width input');}
+     await page.locator('[data-settings-action=history]').scrollIntoViewIfNeeded();
+     await page.screenshot({path:path.join(output,'settings-actions-'+theme+'-'+locale+'-'+geometry.width+'.png'),scale:'css'});
+    }
+    cases.push({locale,section,...geometry});
+   }
+   for(const action of ['desktops','new-desktop','history','bookmarks','screenshot','downloads'])assert.ok(seen.has(action),'The actual '+action+' button was checked in '+locale);
+  }
+ }finally{await page.evaluate(value=>{MouseTest.setLocale(value.locale);MouseTest.settingsUI.selectPage(value.page);},before);}
+ return{theme,cases};
+}
+async function flashTransferLayout(browser,origin){
+ // Run the shipped Flash page and controller. Only native saved-transfer and
+ // folder actions are fixtures; no invitation, network or file transfer runs.
+ const page=await browser.newPage({viewport:{width:420,height:1000}}),errors=[],cases=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await page.addInitScript(()=>{
+   const calls=[],completedId='c'.repeat(32);let appearance;
+   const history={send:[{transferId:'a'.repeat(32),fileCount:2,totalBytes:1200000}],receive:[{transferId:'b'.repeat(32),fileCount:3,totalBytes:2800000}]};
+   let completed=[{transferId:completedId,fileCount:1,totalBytes:4200000,folderName:'Полученные фотографии из отпуска'}];
+   window.flashLayoutFixture={calls,completedId,theme:value=>appearance?.({theme:value})};
+   window.MouseFlashNative={onAppearance:listener=>{appearance=listener;return()=>{};},call:async(action,payload={})=>{
+    calls.push({action,payload});
+    if(action==='config')return{platform:'darwin',panel:true,surface:'files',theme:'light',locale:'ru',device:{deviceId:'d'.repeat(32),name:'Layout fixture',publicKey:'cHVibGlj'},broker:null,stunServers:[],freeLimitBytes:100000000000,blockBytes:1048576,account:null,receivedFolder:true};
+    if(action==='list-resumable')return history;if(action==='list-completed')return completed;if(action==='list-contacts')return[];
+    if(action==='open-received-folder')return{opened:true};
+    if(action==='forget-transfer'){completed=completed.filter(item=>item.transferId!==payload.transferId);return{removed:true};}
+    throw Error('Unexpected native action in layout fixture: '+action);
+   }};
+  });
+  await page.goto(origin+'/flash/index.html');await page.waitForFunction(()=>document.querySelectorAll('#resumable-list li').length===3);
+  assert.equal(await page.locator('html').getAttribute('data-platform'),'darwin');
+  for(const theme of ['light','dark'])for(const width of [300,420,640]){
+   await page.setViewportSize({width,height:1000});await page.evaluate(value=>flashLayoutFixture.theme(value),theme);
+   const rows=await page.locator('#resumable-list li').evaluateAll(items=>items.map(li=>{
+    const entry=li.querySelector('.resume-entry'),label=entry.querySelector('span'),range=document.createRange();range.selectNodeContents(label);
+    return{row:li.getBoundingClientRect().toJSON(),entry:entry.getBoundingClientRect().toJSON(),label:label.textContent,labelLines:range.getClientRects().length,scrollWidth:li.scrollWidth,clientWidth:li.clientWidth,actions:[...li.querySelectorAll('button:not(.resume-entry)')].map(button=>({action:button.dataset.action,bounds:button.getBoundingClientRect().toJSON()}))};
+   }));
+   assert.equal(rows.length,3);
+   for(const row of rows){
+    assert.ok(row.entry.width>=row.row.width-1,theme+' '+width+' transfer summary gets the row width');
+    assert.equal(row.labelLines,1,theme+' '+width+' transfer label must not collapse into a column of letters: '+row.label);
+    assert.ok(row.scrollWidth<=row.clientWidth+1,theme+' '+width+' transfer row has no horizontal overflow');
+    for(const action of row.actions){assert.ok(action.bounds.top>=row.entry.bottom+7,'Transfer actions follow the summary');assert.ok(action.bounds.left>=row.row.left-1&&action.bounds.right<=row.row.right+1,'Transfer action stays inside its row');}
+   }
+   await page.locator('#resumable-panel').screenshot({path:path.join(output,'flash-transfers-'+theme+'-'+width+'.png'),scale:'css'});cases.push({theme,width,rows});
+  }
+  const completed=page.locator('#resumable-list li:has([data-action=open-folder])');
+  await completed.locator('[data-action=open-folder]').click();
+  await page.waitForFunction(()=>flashLayoutFixture.calls.some(call=>call.action==='open-received-folder')&&!document.querySelector('[data-action=open-folder]').disabled);
+  await completed.locator('[data-action=delete]').click();await page.waitForFunction(()=>document.querySelectorAll('#resumable-list li').length===2);
+  const actions=await page.evaluate(()=>flashLayoutFixture.calls.filter(call=>['open-received-folder','forget-transfer','resume-source'].includes(call.action)));
+  assert.deepEqual(actions,[{action:'open-received-folder',payload:{transferId:'c'.repeat(32)}},{action:'forget-transfer',payload:{transferId:'c'.repeat(32),role:'complete'}}]);assert.deepEqual(errors,[]);
+  return{cases,actions,scope:'Shipped HTML/CSS/controller with synthetic native saved-transfer metadata; no actual file operations'};
+ }catch(error){await page.screenshot({path:path.join(output,'flash-transfers-failure.png'),fullPage:true}).catch(()=>{});throw error;}
+ finally{await page.close();}
+}
+async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],errors=[],composition=[],corners=[],quickPanels=[],bars=[],settingsActions=[];let browser,page;const server=http.createServer((req,res)=>{const name=decodeURIComponent((req.url||'/').split('?')[0]);if(name==='/'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(name==='/owned-overlay-fixture.js'){res.setHeader('Content-Type','text/javascript');res.end(fixture);return;}if(name==='/mouse-flash-crypto.js'){res.setHeader('Content-Type','text/javascript');fs.createReadStream(path.resolve(root,'../mouse-flash-crypto.js')).pipe(res);return;}const file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream');fs.createReadStream(file).pipe(res);});
  try{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});page=await browser.newPage({viewport:{width:1440,height:960},hasTouch:true});page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(30000);checkpoint('page-boot');page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');
   // This explicit color fixture represents a page beneath the shell for DOM
   // composition checks. It is removed for the independent alpha assertion.
@@ -290,6 +376,7 @@ async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],err
    assert.deepEqual(await page.evaluate(rectangles),before,theme+' opening retains DOM grid/AI geometry');const after=await page.evaluate(()=>integration.layouts.at(-1).panels);for(const expected of nativeBefore){const actual=after.find(p=>p.id===expected.id);for(const key of ['x','y','width','height'])assert.equal(actual[key],expected[key],theme+' native descriptor '+key);}
    const shade=await page.evaluate(()=>{const s=getComputedStyle(document.body,'::after');return{background:s.backgroundColor,blur:s.backdropFilter,underlay:getComputedStyle(document.querySelector('#settings-grid-underlay')).clipPath,settings:getComputedStyle(document.querySelector('#settings-dialog')).position};});assert.equal(shade.background,theme==='dark'?'rgba(0, 0, 0, 0.5)':'rgba(255, 255, 255, 0.5)');assert.equal(shade.blur,'none');assert.equal(shade.settings,'absolute');assert.match(shade.underlay,/evenodd/);
    composition.push(await settledComposition(page,theme));corners.push(await cornerComposition(page,theme));reports.push(theme+': no layout/viewport reservation, theme-correct 50% layer, no blur');reports.push(theme+': settled panel opacity 1; actual pixels prove backdrop below controls');
+   checkpoint('settings-actions',{theme,width:1440});settingsActions.push(await settingsActionLayout(page,theme));reports.push(theme+': Settings action labels and subscription names follow their icons and checkboxes in Russian and English');
    const divider=page.locator('#settings-divider');await divider.focus();await page.keyboard.press('ArrowLeft');assert.deepEqual(await page.evaluate(rectangles),before,theme+' resizing settings retains the grid');
    const closeStart=await page.evaluate(()=>({calls:integration.calls.length,open:integration.calls.filter(call=>call.method==='settingsOverlay').at(-1)?.value.open}));assert.equal(closeStart.open,true,theme+' close starts from a confirmed open overlay');
    await page.locator('#settings-dialog [data-close-dialog]').click();await page.waitForFunction(()=>!document.body.classList.contains('settings-overlay-open'));
@@ -303,6 +390,8 @@ async function main(){fs.mkdirSync(output,{recursive:true});const reports=[],err
   await page.evaluate(()=>MouseTest.changeLayout(3));await page.waitForFunction(()=>document.querySelectorAll('.pane').length===3);assert.equal(await page.locator('#settings-dialog').evaluate(e=>e.open),true);assert.equal(await page.locator('.pane').count(),3);
   const emptyPane=await page.locator('[data-pane="p3"] .page-slot').evaluate(slot=>({marked:slot.hasAttribute('data-settings-native-page'),home:!!slot.querySelector('.home-page'),homeDisplay:slot.querySelector('.home-page')?getComputedStyle(slot.querySelector('.home-page')).display:null}));assert.equal(emptyPane.marked,false);assert.equal(emptyPane.home,true);assert.notEqual(emptyPane.homeDisplay,'none');backing.emptyPane=emptyPane;reports.push('A real grid preset change stays visible while Settings remains open');
   await page.setViewportSize({width:800,height:650});await page.waitForFunction(()=>document.querySelector('#settings-dialog').getBoundingClientRect().right<=innerWidth+1);const box=await page.locator('#settings-dialog').boundingBox();assert.ok(box.x>=0&&box.width<=800);reports.push('800 px minimum window keeps the panel within bounds');
-  assert.deepEqual(errors,[]);checkpoint('complete');const summary={schema:1,version:'6.0.60',passed:reports.length,reports,composition,corners,quickPanels,bars,backing,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
+  for(const theme of ['light','dark']){await page.evaluate(value=>MouseTest.setTheme(value),theme);checkpoint('settings-actions',{theme,width:800});settingsActions.push(await settingsActionLayout(page,theme));}
+  checkpoint('flash-transfers');const flashTransfers=await flashTransferLayout(browser,'http://127.0.0.1:'+server.address().port);reports.push('Flash transfer labels and actions stay readable at 300, 420 and 640 px in both themes; folder and delete actions keep their transfer identity');
+  assert.deepEqual(errors,[]);checkpoint('complete');const summary={schema:1,version:'6.0.60',passed:reports.length,reports,composition,corners,quickPanels,bars,backing,settingsActions,flashTransfers,engine:await browser.version(),limitations:['Native surface elevation is mocked; macOS installed gate is separate','An owned flat-color fixture represents page pixels only for DOM composition checks','Flash native metadata and folder actions are fixtures; actual transfers are covered by separate native gates']};fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log(JSON.stringify(summary,null,2));
  }catch(error){if(page)await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,errors,reports},null,2));throw error;}finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}}
 main().catch(error=>{console.error(error);process.exitCode=1;});

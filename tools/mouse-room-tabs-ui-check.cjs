@@ -1,0 +1,248 @@
+'use strict';
+// Run the shipped shell with real Chromium input and the production DesktopBank.
+// The host transport owns fixture pages only. Native macOS elevation/compositing
+// must also pass in an installed-app gate; this check does not claim that proof.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),vm=require('node:vm'),os=require('node:os'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../desktop/mouse');
+const {DesktopBank}=require('../desktop/mouse-desktops.cjs');
+const L=require('../desktop/mouse/layout.js');
+const clone=value=>structuredClone(value);
+const output=path.resolve(process.env.MOUSE_ROOM_TABS_UI_OUTPUT||path.join(os.tmpdir(),'mouse-room-tabs-ui'));
+
+class RoomHost {
+ constructor({placed=12,panes=placed,extra=3,foreignExtra=4,pinned=[],platform='darwin',roomName,saved}={}){
+  this.platform=platform;this.epoch=crypto.randomUUID();this.revision=0;this.sequence=0;this.calls=[];
+  if(saved){this.tabs=clone(saved.tabs);this.bank=new DesktopBank(clone(saved.bank),clone(saved.preferences),platform);this.bank.reconcile(this.tabs);return;}
+  this.tabs=[];this.bank=new DesktopBank(undefined,{theme:'light',locale:'ru'},platform);
+  const make=(id,title,internal=false,lane='main')=>({id,title,url:internal?'mouse://start':'https://'+id+'.invalid/',internal,lane,loading:false,back:false,forward:false,favicon:'',audible:false,muted:false});
+  for(const [desk,prefix,count,slots,extras]of [['desk-3','room-a',placed,panes,extra],['desk-4','room-b',2,2,foreignExtra]]){
+   this.bank.select(desk);const own=[];
+   for(let i=1;i<=count;i++)own.push(make(prefix+'-tab-'+i,'Окно '+prefix+' '+i,i===1));
+   for(let i=1;i<=extras;i++)own.push(make(prefix+'-extra-'+i,'Вкладка вне комнаты '+prefix+' '+i));
+   own.push(make(prefix+'-side','Боковой ИИ '+prefix,false,'side'));
+   this.tabs.push(...own);for(const tab of own)this.bank.assign(tab.id,desk);
+   const tree=L.preset(slots),values={};L.leaves(tree).forEach((pane,index)=>{if(index<count)values[pane]=prefix+'-tab-'+(index+1);});
+   this.bank.savePreferences({...this.bank.preferences(),tree,slots:values,active:'p1',tabOrder:own.map(tab=>tab.id),aiOpen:false,aiId:'',aiSessions:{}},{reason:'fixture-initial'},this.tabs);
+   if(desk==='desk-3')for(const pane of pinned)this.bank.pinPane(pane,true,values[pane]||'');
+  }
+  this.bank.select('desk-3');if(roomName)this.bank.items.find(room=>room.id==='desk-3').name=roomName;this.bank.reconcile(this.tabs);
+ }
+ state(){this.bank.reconcile(this.tabs);return{project:'mouse',providers:[],tabs:clone(this.tabs.filter(tab=>this.bank.members[tab.id]===this.bank.active)),desktopId:this.bank.active,desktops:this.bank.describe(this.tabs),snapshot:{epoch:this.epoch,revision:++this.revision}};}
+ preferences(){return this.bank.preferences();}
+ saved(){return{bank:this.bank.snapshot(),preferences:this.preferences(),tabs:clone(this.tabs)};}
+ add({desk=this.bank.active,id,title,lane='main',internal=false}={}){
+  id||='fixture-new-'+(++this.sequence);if(this.tabs.some(tab=>tab.id===id))throw Error('Fixture tab already exists');
+  this.tabs.push({id,title:title||id,url:internal?'mouse://start':'https://'+id+'.invalid/',lane,internal,loading:false,back:false,forward:false,favicon:'',audible:false,muted:false});this.bank.assign(id,desk);return{id};
+ }
+ close(id){this.bank.assertTabUnpinned(id);this.tabs=this.tabs.filter(tab=>tab.id!==id);this.bank.reconcile(this.tabs);}
+ async invoke(operation,args={}){
+  this.calls.push({operation,args:clone(args)});
+  if(operation==='init')return{value:{privateMode:false,state:this.state(),preferences:this.preferences()}};
+  if(operation==='save')return{value:this.bank.savePreferences(args.preferences,args.history||{},this.tabs)};
+  if(operation==='browser'){
+   const {action,payload={}}=args;
+   if(action==='state')return{value:this.state()};
+   if(action==='open'){const value=this.add({internal:payload.url==='mouse://start',lane:payload.lane});return{value,state:this.state(),emit:true};}
+   if(action==='close'){if(this.bank.members[payload.id]!==this.bank.active)throw Error('Fixture rejected cross-room close');this.close(payload.id);return{value:true,state:this.state(),emit:true};}
+   if(action==='mute'){const tab=this.tabs.find(item=>item.id===payload.id);if(tab)tab.muted=payload.muted===true;return{value:true,state:this.state(),emit:true};}
+   return{value:this.state()};
+  }
+  if(operation==='desktops'){
+   const {action,payload={}}=args;
+   if(action==='state')return{value:this.bank.describe(this.tabs)};
+   if(action==='thumbnail')return{value:{src:''}};
+   if(action==='previews'||action==='remember-preview')return{value:{}};
+   if(payload.from&&payload.from!==this.bank.active)throw Error('Fixture rejected stale room request');
+   if(payload.preferences)this.bank.savePreferences(payload.preferences,{},this.tabs);
+   if(action==='switch')this.bank.select(payload.id);
+   else if(action==='pin-pane')this.bank.pinPane(payload.pane,payload.pinned,payload.id);
+   else if(action==='move-tab')this.bank.move(payload.id,payload.desk,payload.before,this.tabs,payload.placement);
+   else if(action==='close-tab'){this.close(payload.id);if(payload.afterClosePreferences)this.bank.savePreferences(payload.afterClosePreferences,{},this.tabs);}
+   else throw Error('Unexpected room fixture action: '+action);
+   const state=this.state();return{value:{state,preferences:this.preferences(),previews:{}},state,emit:true};
+  }
+  if(operation==='fixture-add'){const value=this.add(args);return{value,state:this.state(),emit:true};}
+  if(operation==='fixture-snapshot')return{value:{state:this.state(),preferences:this.preferences(),saved:this.saved()}};
+  throw Error('Unexpected room host operation: '+operation);
+ }
+}
+
+function fixtureSource(){
+ const old=fs.readFileSync(path.join(__dirname,'mouse-port-ui-check.cjs'),'utf8');
+ const begin=old.indexOf('const integrationScript = String.raw`'),end=old.indexOf('\n`;',begin)+3;
+ assert.ok(begin>=0&&end>begin,'Existing complete-shell transport fixture must be available');
+ const base=vm.runInNewContext(old.slice(begin,end)+'\nintegrationScript')
+  .replace('window.integration = {calls, layouts, streams, mediaRequests, browserState};','window.integration = {calls, layouts, streams, mediaRequests, browserState, emit};')
+  .replace("if (typeof key === 'string' && /^on[A-Z]/.test(key))","if (['port','onPort','onPortVideo','openPort','homeShare','onHomeShare'].includes(key)) return undefined; if (typeof key === 'string' && /^on[A-Z]/.test(key))");
+ return base+String.raw`
+(() => {
+ const native=MouseNative;
+ delete native.port;delete native.homeShare;delete native.openPort;
+ native.platform=new URLSearchParams(location.search).get('platform')||'darwin';native.version='6.0.60';
+ const call=async(operation,args={})=>{const reply=await window.__mouseRoomHost(operation,args);if(reply.emit)integration.emit('onState',reply.state);return reply.value;};
+ native.init=()=>call('init');native.save=(preferences,history)=>{integration.calls.push({method:'save',value:structuredClone(preferences)});return call('save',{preferences,history});};
+ native.browser=(action,payload={})=>{integration.calls.push({method:'browser',action,args:structuredClone(payload)});if(action==='layout'){integration.layouts.push(structuredClone(payload));return Promise.resolve(true);}return call('browser',{action,payload});};
+ native.desktops=(action,payload={})=>call('desktops',{action,payload});
+ native.theme=async(theme,flags={top:false,bottom:false})=>({theme,colorScheme:theme,requested:{...flags},effective:{...flags},reducedTransparency:false,material:flags.top||flags.bottom?'under-window':null});
+ native.settingsOverlay=async value=>{integration.calls.push({method:'settingsOverlay',value:structuredClone(value)});return true;};
+ native.connectionInbox=async()=>({available:false,incoming:[],policy:null,error:''});
+ native.import=async()=>({available:true,items:[],total:0});native.onboarding=async()=>({locale:'ru'});
+ integration.roomHost=call;
+})();`;
+}
+
+const geometry=panels=>(panels||[]).map(({id,x,y,width,height,clip,roundBottom})=>({id,x,y,width,height,clip,roundBottom}));
+async function grid(page){return page.evaluate(()=>({tree:structuredClone(MouseTest.model.tree),slots:structuredClone(MouseTest.model.slots),pins:structuredClone(MouseTest.model.pinnedPanes),active:MouseTest.model.active,desktopId:MouseTest.model.desktopId}));}
+async function settle(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
+async function headerGeometry(page){
+ await settle(page);
+ const value=await page.evaluate(()=>{
+  const toolbar=document.querySelector('.toolbar'),button=document.querySelector('#room-tabs-button'),handle=toolbar.querySelector('.mouse-window-drag-handle');
+  const rect=node=>node.getBoundingClientRect().toJSON();return{toolbar:rect(toolbar),button:rect(button),handle:rect(handle),strip:rect(document.querySelector('#tabstrip')),paddingRight:parseFloat(getComputedStyle(toolbar).paddingRight)||0,last:toolbar.lastElementChild===button,viewport:innerWidth};
+ });
+ assert.equal(value.last,true,'Outside-room counter is the final header control');
+ assert.ok(value.handle.right<=value.button.left+.5,'Counter follows the window drag handle');
+ assert.ok(value.toolbar.right-value.button.right>=-.5&&value.toolbar.right-value.button.right<=value.paddingRight+8,'Counter remains at the right edge even with a short tab strip');
+ assert.ok(value.button.right<=value.viewport+.5,'Counter remains inside the viewport');
+ return value;
+}
+async function count(page,value){await page.waitForFunction(value=>document.querySelector('#room-tabs-button .room-tabs-count')?.textContent===value,String(value));}
+async function openPanel(page){if(!await page.locator('#room-tabs-panel').evaluate(node=>node.open))await page.locator('#room-tabs-button').click();await page.waitForFunction(()=>document.querySelector('#room-tabs-panel')?.open);await settle(page);}
+async function closePanel(page){if(await page.locator('#room-tabs-panel').evaluate(node=>node.open))await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);await settle(page);}
+const row=(page,id)=>page.locator('.room-tab-row[data-tab="'+id+'"]');
+
+async function main(){
+ const modulePath=process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'playwright'):'playwright');
+ const {chromium}=require(modulePath),reports=[],errors=[];let browser,page,host=new RoomHost(),caseNumber=0;
+ fs.mkdirSync(output,{recursive:true});
+ const fixture=fixtureSource(),html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<script src="ai-icons.js">','<script src="room-tabs-fixture.js"></script><script src="ai-icons.js">');
+ const server=http.createServer((request,response)=>{
+  const name=decodeURIComponent((request.url||'/').split('?')[0]);
+  if(name==='/'){response.setHeader('Content-Type','text/html');response.end(html);return;}
+  if(name==='/room-tabs-fixture.js'){response.setHeader('Content-Type','text/javascript');response.end(fixture);return;}
+  const file=path.resolve(root,'.'+name);
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){response.writeHead(404);response.end();return;}
+  response.setHeader('Content-Type',({'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(response);
+ });
+ const record=(name,detail={})=>{reports.push({name,...detail});fs.writeFileSync(path.join(output,'progress.json'),JSON.stringify({reports,at:new Date().toISOString()},null,2)+'\n');};
+ try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});
+  const fresh=async seed=>{
+   await page?.close();host=new RoomHost(seed);page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});page.setDefaultTimeout(20000);
+   page.on('pageerror',error=>errors.push(error.message));await page.exposeFunction('__mouseRoomHost',(operation,args)=>host.invoke(operation,args));
+   await page.goto('http://127.0.0.1:'+server.address().port+'/?case='+(++caseNumber)+'&platform='+host.platform);
+   await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');await settle(page);
+  };
+  await fresh({placed:12,extra:3});
+  assert.equal(await page.locator('#room-tabs-button').isVisible(),true);await count(page,3);
+  await headerGeometry(page);
+  const original=await grid(page),initialIds=host.tabs.filter(tab=>host.bank.members[tab.id]==='desk-3').map(tab=>tab.id);
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),12);
+  assert.deepEqual(await page.locator('#tabstrip .tab-item').evaluateAll(nodes=>nodes.map(node=>node.dataset.tab)),Array.from({length:12},(_,i)=>'room-a-tab-'+(i+1)));
+  assert.deepEqual((await page.evaluate(()=>MouseTest.prefs().tabOrder)).slice().sort(),initialIds.slice().sort(),'Saved tab order includes every outside tab and side session');
+  const nativeBefore=geometry(await page.evaluate(()=>integration.layouts.at(-1)?.panels));
+  await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),3);
+  assert.deepEqual(await page.locator('.room-tab-row').evaluateAll(nodes=>nodes.map(node=>node.dataset.tab)),['room-a-extra-1','room-a-extra-2','room-a-extra-3']);
+  assert.equal(await page.locator('[data-room-tab-place]:enabled').count(),0,'All twelve occupied panes block placement');
+  await page.waitForFunction(()=>integration.calls.filter(call=>call.method==='settingsOverlay').at(-1)?.value.open===true);
+  assert.deepEqual(geometry(await page.evaluate(()=>integration.layouts.at(-1)?.panels)),nativeBefore,'Panel opening preserves native viewport descriptors');
+  assert.deepEqual(await grid(page),original,'Panel opening keeps the complete saved grid');
+  await row(page,'room-a-extra-1').locator('[data-room-tab-open]').click();
+  await page.waitForFunction(()=>MouseTest.model.classicTabId==='room-a-extra-1');await count(page,3);
+  assert.deepEqual(await grid(page),original,'Viewing an outside tab does not move it onto the table');
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),12);
+  await openPanel(page);await row(page,'room-a-extra-2').locator('[data-room-tab-close]').click();await count(page,2);
+  assert.equal(host.tabs.some(tab=>tab.id==='room-a-extra-2'),false);assert.equal(host.tabs.some(tab=>tab.id==='room-b-extra-2'),true);
+  assert.deepEqual(await grid(page),original);
+  await closePanel(page);await page.waitForFunction(()=>integration.calls.filter(call=>call.method==='settingsOverlay').at(-1)?.value.open===false);
+  record('twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',{initial:3,afterClose:2,visibleHeaderTabs:12});
+
+  await page.evaluate(()=>MouseTest.returnToGrid());
+  await page.locator('#new-tab').click();await count(page,3);
+  assert.deepEqual(await grid(page),original,'The ordinary plus keeps twelve occupied panes and creates an outside tab');
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),12);
+  assert.equal(await page.evaluate(()=>MouseTest.model.state.tabs.find(tab=>tab.id===MouseTest.model.classicTabId)?.internal),true);
+  await page.evaluate(()=>MouseTest.returnToGrid());await openPanel(page);
+  const outside=await page.locator('.pane .page-slot').first().boundingBox();assert.ok(outside);
+  await page.mouse.click(outside.x+20,outside.y+20);await page.waitForFunction(()=>!document.querySelector('#room-tabs-panel')?.open);
+  assert.deepEqual(await grid(page),original,'Outside dismissal does not activate or rearrange a page underneath');
+  record('ordinary-new-tab-and-outside-dismissal-preserve-table');
+  for(const theme of ['light','dark']){
+   await page.evaluate(theme=>MouseTest.setTheme(theme),theme);await openPanel(page);
+   const bounds=await page.locator('#room-tabs-panel').boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=1441&&bounds.y>=0&&bounds.y+bounds.height<=961);
+   assert.equal(await page.locator('#room-tabs-button').getAttribute('aria-expanded'),'true');
+   assert.equal(await page.locator('#room-tabs-panel').evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
+   await page.screenshot({path:path.join(output,'room-tabs-'+theme+'.png'),scale:'css'});await closePanel(page);
+  }
+  record('light-dark-sidebar-screenshots-and-bounded-layout');
+
+  await fresh({placed:1,extra:0});await count(page,0);await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),0);await closePanel(page);
+  const rightEdges=[];for(const width of [1440,900,1440]){await page.setViewportSize({width,height:960});rightEdges.push(await headerGeometry(page));}
+  record('right-edge-counter-with-one-tab-and-window-resize',{widths:rightEdges.map(value=>value.viewport),rightGaps:rightEdges.map(value=>value.toolbar.right-value.button.right)});
+  await fresh({placed:1,extra:99});await count(page,99);
+  await page.evaluate(()=>integration.roomHost('fixture-add',{id:'room-a-extra-100'}));await count(page,'99+');await openPanel(page);
+  assert.equal(await page.locator('.room-tab-row').count(),100,'99+ caps the label, never the accessible tab list');
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),1);
+  record('zero-ninety-nine-one-hundred-counter-boundaries',{counts:[0,99,100],lastLabel:'99+',lastRows:100});
+
+  await fresh({placed:2,panes:3,extra:2});const emptyBefore=await grid(page),shortHeader=await headerGeometry(page);await openPanel(page);
+  await row(page,'room-a-extra-1').locator('[data-room-tab-place]').click();
+  await page.waitForFunction(()=>Object.values(MouseTest.model.slots).includes('room-a-extra-1'));await count(page,1);await page.evaluate(()=>MouseFlush());
+  const emptyAfter=await grid(page);assert.deepEqual(emptyAfter.tree,emptyBefore.tree);assert.equal(emptyAfter.slots.p1,emptyBefore.slots.p1);assert.equal(emptyAfter.slots.p2,emptyBefore.slots.p2);assert.equal(emptyAfter.slots.p3,'room-a-extra-1');
+  assert.equal(host.bank.preferences().slots.p3,'room-a-extra-1','Placement persists through the production DesktopBank');
+  assert.ok((await headerGeometry(page)).strip.width>shortHeader.strip.width,'Adding a placed tab grows the strip without reserving the counter auto margin');
+  record('explicit-placement-fills-empty-pane-without-replacing-occupants');
+
+  await fresh({placed:2,extra:1,pinned:['p1']});const splitBefore=await grid(page);await openPanel(page);
+  await row(page,'room-a-extra-1').locator('[data-room-tab-place]').click();
+  await page.waitForFunction(()=>Object.values(MouseTest.model.slots).includes('room-a-extra-1'));await count(page,0);await page.evaluate(()=>MouseFlush());
+  const splitAfter=await grid(page);assert.equal(L.leaves(splitAfter.tree).length,3);assert.deepEqual(splitAfter.pins,splitBefore.pins);assert.equal(L.preservesPins({tree:splitBefore.tree,slots:splitBefore.slots,pinnedPanes:splitBefore.pins},{tree:splitAfter.tree,slots:splitAfter.slots,pinnedPanes:splitAfter.pins}),true);
+  assert.equal(splitAfter.slots.p1,splitBefore.slots.p1);assert.equal(splitAfter.slots.p2,splitBefore.slots.p2);assert.ok(Object.values(host.preferences().slots).includes('room-a-extra-1'));
+  await fresh({placed:2,extra:1,pinned:['p1','p2']});await openPanel(page);assert.equal(await row(page,'room-a-extra-1').locator('[data-room-tab-place]').isDisabled(),true);
+  record('explicit-placement-adds-one-pane-under-twelve-and-preserves-pins');
+
+  await fresh({placed:12,extra:2,foreignExtra:4});const firstRoom=await grid(page),oldState=host.state();await openPanel(page);
+  await page.evaluate(()=>MouseTest.switchDesktop('desk-4'));await count(page,4);assert.equal(await page.locator('#room-tabs-panel').evaluate(node=>node.open),false);
+  const otherRoom=await grid(page);await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),4);
+  assert.equal(await page.locator('.room-tab-row').evaluateAll(nodes=>nodes.every(node=>node.dataset.tab.startsWith('room-b-'))),true);
+  await page.evaluate(state=>{integration.emit('onState',state);integration.emit('onActivateTab',{desk:'desk-3',id:'room-a-extra-1',sourceId:'room-a-tab-1'});},oldState);await settle(page);await count(page,4);
+  assert.deepEqual(await grid(page),otherRoom);assert.equal(await page.evaluate(()=>MouseTest.model.classicTabId),'');
+  await page.evaluate(()=>integration.roomHost('fixture-add',{desk:'desk-3',id:'room-a-background-child'}));await count(page,4);
+  await page.evaluate(()=>MouseTest.switchDesktop('desk-3'));await count(page,3);assert.deepEqual(await grid(page),firstRoom);
+  await page.evaluate(async()=>{const child=await integration.roomHost('fixture-add',{desk:'desk-3',id:'room-a-popup-child'});integration.emit('onActivateTab',{desk:'desk-3',id:child.id,sourceId:'room-a-tab-1'});});
+  await page.waitForFunction(()=>MouseTest.model.classicTabId==='room-a-popup-child');await count(page,4);assert.deepEqual(await grid(page),firstRoom);
+  record('room-ownership-background-popup-and-stale-event-boundaries');
+
+  await page.evaluate(()=>MouseFlush());const saved=host.saved(),expectedOrder=await page.evaluate(()=>MouseTest.prefs().tabOrder),expectedGrid=await grid(page);
+  host=new RoomHost({saved});await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');await count(page,4);
+  assert.deepEqual(await grid(page),expectedGrid);assert.deepEqual(await page.evaluate(()=>MouseTest.prefs().tabOrder),expectedOrder);
+  assert.deepEqual({...host.bank.members},saved.bank.members);assert.equal(host.tabs.length,saved.tabs.length);await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),4);
+  record('serialized-production-room-bank-and-all-tab-ids-survive-shell-relaunch',{tabs:saved.tabs.length,roomOrder:expectedOrder.length});
+
+  await fresh({placed:1,extra:0,roomName:'Настройки'});
+  await page.evaluate(async()=>{await integration.roomHost('fixture-add',{id:'room-a-literal',title:'Настройки'});MouseTest.setLocale('en');});
+  await openPanel(page);await settle(page);
+  assert.equal(await page.locator('#room-tabs-title').textContent(),'Outside this room');
+  assert.equal(await page.locator('#room-tabs-room').textContent(),'Настройки','Custom room name is literal in English UI');
+  assert.equal(await row(page,'room-a-literal').locator('.room-tab-name').textContent(),'Настройки');
+  assert.equal(await row(page,'room-a-literal').locator('[data-room-tab-open]').getAttribute('title'),'Настройки');
+  assert.equal(await row(page,'room-a-literal').locator('[data-room-tab-open]').getAttribute('aria-label'),'Open tab: Настройки');
+  assert.equal(await row(page,'room-a-literal').locator('[data-room-tab-place]').textContent(),'On table');
+  await page.evaluate(()=>{MouseTest.setLocale('ru');MouseTest.setLocale('en');});await settle(page);
+  assert.equal(await row(page,'room-a-literal').locator('.room-tab-name').textContent(),'Настройки');
+  assert.equal(await page.locator('#room-tabs-room').textContent(),'Настройки');
+  record('english-controls-preserve-user-tab-title-and-custom-room-name');
+
+  await fresh({placed:2,extra:3,platform:'win32'});
+  assert.equal(await page.locator('#room-tabs-button').isVisible(),false);assert.equal(await page.locator('#room-tabs-panel').isVisible(),false);
+  assert.equal(await page.locator('#tabstrip .tab-item').count(),5,'Windows retains its previous complete tab strip');
+  record('macos-only-feature-boundary-windows-tab-strip-preserved');
+  assert.deepEqual(errors,[],'Complete shipped shell must not emit uncaught page errors');
+  const summary={schema:1,pass:true,browser:await browser.version(),sandbox:true,reports,pageErrors:errors,limitations:['Native macOS elevation and page rendering are host fixtures; installed-app proof is separate','Fixture pages contain no live websites; production DesktopBank handles ownership, pins and serialization'],sourceHashes:Object.fromEntries(['browser.js','room-tabs.js','room-tabs.css','index.html'].filter(name=>fs.existsSync(path.join(root,name))).map(name=>[name,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex')]))};
+  fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2)+'\n');console.log('MOUSE_ROOM_TABS_UI_PASS '+reports.length);
+ }catch(error){await page?.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({pass:false,message:error.message,stack:error.stack,errors,reports},null,2)+'\n');throw error;}
+ finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+}
+if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports={RoomHost,fixtureSource};

@@ -26,13 +26,20 @@
  }
  function mount(document){
   const dialog=document.querySelector('#update-dialog');if(!dialog)return{render(){}};
-  const buttons=[...dialog.querySelectorAll('.update-ring-action')],meter=dialog.querySelector('#update-ring-meter'),info=dialog.querySelector('#update-details-toggle'),hints=[...dialog.querySelectorAll('.dialog-content>.hint')];let signature='';
+  const buttons=[...dialog.querySelectorAll('.update-ring-action')],meter=dialog.querySelector('#update-ring-meter'),info=dialog.querySelector('#update-details-toggle'),hints=[...dialog.querySelectorAll('.dialog-content>.hint')],textControls=globalThis.MouseNative?.platform==='darwin';let signature='';
+  function labelControls(){
+   if(!textControls)return;
+   const english=document.documentElement.lang==='en',labels=[[info,dialog.dataset.details==='true'?(english?'Back':'Назад'):(english?'Details':'Подробнее')],[dialog.querySelector('#update-minimize'),english?'Minimize':'Свернуть'],[dialog.querySelector('#update-close'),english?'Close':'Закрыть']];
+   for(const [button,label]of labels){button.setAttribute('data-mouse-literal-text','');if(button.textContent!==label)button.textContent=label;}
+  }
+  if(textControls){dialog.dataset.textControls='true';labelControls();globalThis.MouseLocale?.onChange(labelControls);}
   const create=(tag,attributes={})=>{const node=document.createElementNS(NS,tag);for(const [name,value]of Object.entries(attributes))node.setAttribute(name,String(value));return node;};
-  const drawings=buttons.map(button=>{
+  const drawings=textControls?[]:buttons.map(button=>{
    const label=button.textContent.trim(),id=button.id+'-arc',svg=create('svg',{'aria-hidden':'true',focusable:'false',preserveAspectRatio:'xMidYMid meet'}),defs=create('defs'),arc=create('path',{id}),shape=create('path',{class:'update-segment-surface'}),text=create('text',{'text-anchor':'middle',dy:'.32em'}),textPath=create('textPath',{href:'#'+id,startOffset:'50%'});
    textPath.textContent=label;defs.append(arc);text.append(textPath);svg.append(defs,shape,text);button.replaceChildren(svg);return{button,svg,arc,shape,text};
   });
   function layout(){
+   if(textControls){dialog.dataset.actionCount=String(buttons.filter(button=>!button.hidden).length);return;}
    const visible=drawings.filter(({button})=>!button.hidden),size=dialog.getBoundingClientRect().width||600,key=visible.map(({button})=>button.id).join('|')+'|'+number(size);if(signature===key)return;signature=key;
    dialog.dataset.actionCount=String(visible.length);
    sectors(visible.length).forEach((sector,index)=>{
@@ -43,6 +50,7 @@
   }
   function details(open){
    dialog.dataset.details=String(open);info.setAttribute('aria-expanded',String(open));info.setAttribute('aria-label',open?'Вернуться к обновлению':'Подробнее об обновлении');info.title=open?'Вернуться к обновлению':'Подробнее об обновлении';
+   labelControls();
    for(const hint of hints)hint.hidden=!open;
    globalThis.MouseLocale?.apply(document.documentElement.lang);
   }

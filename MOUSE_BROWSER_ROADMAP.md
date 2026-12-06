@@ -1,40 +1,44 @@
 # Mouse — рабочая сводка
 
-04.12.2026 KRAT. **Срочное поручение60: удалить Порт с десктопа и показ экрана с Android; Android ТВ оставить отдельным разделом Дома. Исправить Mac chrome и сделать минимальный стеклянный Android-интерфейс.** [Текущая задача/критерии](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md). Решение заменяет добавление Home Share в59 после жалобы владельца на подключение и лаги. Новые пакеты пока не опубликованы.
+06.12.2026 KRAT. **Текущая задача — только интерфейс macOS.** [Задача и проверки](docs/desktop/2026-12-06-macos-room-tabs-ui.md). Ветка `mouse/macos-room-overflow`, продуктовая база опубликованного60 `9641b69d560d044e3833b3259818e9432f78d31a`; свежий main `31487f951b06783ae70ced36b88c31e5cb72b02c` проверен. Его старый продуктовый код не возвращать поверх принятого60.
 
-## Реализация60
+В работе: счётчик/панель вкладок вне стола своей комнаты (`0…99+`, просмотр, закрытие, «На стол», предел12), dark-лого, центр reload, одна download-иконка, текстовые кнопки внутри обновления, ровные настройки/Флэш. Данные, занятые/закреплённые окна и другие платформы сохранять. Следующий шаг — exact-source Mac gate; новый native run/выпуск ещё не подтверждены.
 
-База `2c30456617a6473ce8f395cae0b1ec8a3f35d867` из [PR241](https://github.com/jeep-jim/OSMINOG/pull/241); поиск/глазик сохранить. Ветка `mouse/ui60-port-retirement`, Mac/Android6.0.60, code660; updater fixture661 отдельно. Source/native/upgrade/public verification пока в работе. Старые59bytes неизменны.
+## Опубликованный релиз60
 
-Mac: зазор фона вместо линии, неактивные вкладки квадратной сетки alpha50%, активная прежняя; вернуть отступ/радиусы скруглённого режима; нижние иконки без постоянных подложек, норка без hover-квадрата; T+ и приглушённые цветные кнопки окна. Android: страница на весь экран под нижним стеклом с blur, AD/favicon/адрес/крестик, круглый счётчик окон текущей комнаты; меню Дома только при обзоре окон. Общий фон под системными краями, «комнаты», blur собственных диалогов. Макет — приложенные изображения; Figma отказала в доступе к слоям.
+Ветка `mouse/ui60-port-retirement`, source `9641b69d560d044e3833b3259818e9432f78d31a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
-Удаление касается активных UI/menu/IPC/runtime/capture. Общий Flash остаётся files-only с signed identity, согласиями/кодом, grants/integrity/resume и Downloads. Обычные скриншоты сохраняются. Не возвращать Port/Home Share ради старых положительных тестов. Порядок: подготовить/проверить подписанный Android → Mac и его сайт → те же Androidbytes. Windows/Linux/iOS/TV APK не выпускать.
+Source21: Mac47467106644/1 + audit47468637487/1 PASS; Android47469164140/1 + audit47471118945/1 PASS. Оба релиза6.0.60, сайт, подпись и сохранение профиля приняты в CI/AVD. История failures сохранена; physical acceptance не заявлена.
 
-## Публичная база59
+[Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Порт удалён с десктопа, показ экрана — с Android; отдельный ТВ сохранён в Доме Android.
 
-Source `ee6a2de3dac61a6409a2b97aea9a6e386331fb60`, `mouse/home-avatar-collection`; main отдельно содержит сайт/документы. Mac continuation47321634450/1 SUCCESS (47313060735/2 FAILURE сохранён); TV47322271019/1 SUCCESS/release469053800. Android prep47317010357/1; final47325751303/1 wholeSUCCESS/release469073549. [Полные доказательства](docs/desktop/evidence/mouse659-final-publication.json).
+Удаление включает UI/menu/IPC/runtime/capture. Flash остаётся files-only с identity/consent/grants/integrity/resume/Downloads. Обычные скриншоты сохраняются. Не возвращать отменённое ради исторических тестов. Порядок релиза соблюдён: подписанный Android → Mac и сайт → те же Android bytes. Windows/Linux/iOS/TV APK не выпускать.
 
-Android APK272303425B/SHA256 `e150fc6ea3d6b983444237f0c328f8224dd70db6f6aa8eb878f033ce19b4ad2c`; MacDMG SHA256 `3e723c573a8811f3b4736da5b2c81e7c7e2cd35e110f2b15a0c9fa818ff1ff56`. Сохранить Mac59/Android59/TV1.0.1/Windows56/Linux42. Полные ZIP/member/publicGET, подпись, обновления/HEAD/Range проверялись; AVD/CI не являются физической приёмкой. Владелец затем сообщил о проблемах Порта/показа.
+Desktop: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md), DNS blocked.
 
-Коллекция:30 персонажей,28 общих; Лев/Тая за второй ключ одного Mouse ID. Выбор/пропуск/смена/своё фото сохранены, официальный маскот исключён.
+## Предыдущая публичная база59
 
-## Другие поручения
+Mac/Android6.0.59, source `ee6a2de3dac61a6409a2b97aea9a6e386331fb60`. Mac47321634450/1 SUCCESS; TV47322271019/1 SUCCESS, TV1.0.1; Android prep47317010357/1, final47325751303/1 whole SUCCESS. [Хеши, подписи, полные проверки и история отказов](docs/desktop/evidence/mouse659-final-publication.json). Прежние пакеты сохранять; посторонние каналы не менять. CI/AVD не подтверждают работу на физических устройствах владельца.
 
-[Задача Control/страны/поиск](docs/desktop/2026-12-04-mouse-control-countries-search.md).
+Коллекция: 30 персонажей, 28 общих; Лев/Тая за второй ключ Mouse ID. Выбор/своё фото сохранять; официальный маскот исключён.
 
-- WEB-FREE опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7/run47327400290 wholeSUCCESS.72перевода без$3/oldtiers;5комнат/12окон сейчас,18/Сыр в разработке. PublicHTML/5downloads PASS, RU desktop/light визуально проверен. [Receipt](docs/desktop/evidence/mouse-free-site-publication.json).
-- Подготовлены12поисковыхвариантов: прежние4+Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8ID локальные, syncv1 сохранён. Android autocomplete и настоящий native preview ещё открыты. Общий глазик входа/регистрации defaultmasked, cursor/background/FLAG_SECURE guards.
-- Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Делегирование/права/отзыв устройств/recovery/audit ещё не реализованы; ID1 автоматически не активировать.
-- Новая вкладка: страна→категории→сайты/иконки/партнёрки, draft/preview/publish/rollback, GLOBAL fallback/lastgood cache; личные закладки/скрытия и явный поиск сохранять.
-- Экономика:5free/18max, до1допкомнатывдень; earned/purchased/adminСыр раздельно, idempotency/account-daycap; рейтингearned. Покупкаобходcap ещё не решена. Billing/18комнат не работают.
-- Метрики: downloads≠установки≠люди; online/active-time/traffic/конверсии раздельно со свежестью, нетданных«—».
+## Сохранённые поручения
+
+[Control, страны, поиск и экономика](docs/desktop/2026-12-04-mouse-control-countries-search.md).
+
+- Сайт без $3 опубликован: [PR240](https://github.com/jeep-jim/OSMINOG/pull/240), mergeaf7cce7, run47327400290 SUCCESS. 72 перевода; сейчас 5 комнат/12 окон, 18 комнат/Сыр обозначены разработкой. Public HTML/5 загрузок проверены, визуально — RU desktop/light. [Доказательства](docs/desktop/evidence/mouse-free-site-publication.json).
+- Подготовлены 12 вариантов поиска: прежние4 + Baidu/Naver/Seznam/Cốc Cốc/Ecosia/Brave/Yahoo US/Yahoo JP. Новые8 ID локальные, syncv1 сохранён. Android autocomplete и настоящий native preview ещё открыты. Глазик входа/регистрации: пароль скрыт по умолчанию, сохранение курсора, remask в фоне, FLAG_SECURE.
+- Control: вход из Дома desktop/mobile; серверная роль владельца управляет ID1. Права/отзыв устройств/recovery/audit ещё не реализованы; ID1 автоматически не активировать.
+- Новая вкладка: страна → категории → сайты/иконки/партнёрки; draft/preview/publish/rollback, GLOBAL fallback/cache. Сохранять личные закладки/скрытия и явный выбор поиска.
+- Экономика: 5 бесплатных/18 максимум, до одной дополнительной комнаты в день; earned/purchased/admin Сыр отдельно, idempotency/day cap; рейтинг earned. Покупка в обход дневного ограничения не решена. Billing/18 комнат пока не работают.
+- Метрики: скачивания, установки и люди — разные величины. Online/active time/traffic/конверсии отдельно, со свежестью; отсутствие данных показывать «—».
 
 ## Постоянные правила
 
-Код/CI только `jeep-jim/OSMINOG`, каналы `jeep-jim/OSMINOG-Releases`, сайт `mouse.black`. АвтоЦену и её доступы/runtime/файлы не трогать. Свой `osminog`/`/opt/osminog`, безroot/sudo/старыхadminисключений. [Правила](desktop/AGENTS.md); последнее прямое поручение важнее истории.
+Код/CI: `jeep-jim/OSMINOG`; каналы: `jeep-jim/OSMINOG-Releases`; сайт: `mouse.black`. АвтоЦену, её доступы/runtime/файлы не трогать. Свой `osminog` и `/opt/osminog`, без root/sudo/старых административных исключений. [Правила](desktop/AGENTS.md); последнее прямое поручение важнее истории.
 
-БрендMouse, Дом→комнаты→окна. Сохранять customnames/IDs, профили/partitions/cookies/signers/packages/AppIDs/updatepaths и предыдущие пакеты; техническиеMac `Trader OS`/Windows `Mouse Browser` не переименовывать. Agent/LocalMCP/терминал/модели/TileSearch/Wallet/Web3 удалены; сайтыИИ остаются. Маскот/очки/Dock безпоручения не менять.
+Бренд Mouse; Дом → комнаты → окна. Сохранять custom names/IDs, профили, partitions/cookies, signers/packages/AppIDs/update paths. Технические Mac `Trader OS`/Windows `Mouse Browser` не переименовывать. Agent/Local MCP/терминал/модели/TileSearch/Wallet/Web3 удалены; сайты ИИ остаются. Маскот/очки/Dock без поручения не менять.
 
-Flash: encrypted signaling/STUN/directRTC безTURN/file relay;100000000000B на передачу, не cloudquota. Не всеNAT/firewall соединяются; неизмереннуюWANскорость не обещать. MouseID необязателен, пароль аккаунта не сохранять, vault локален. Sync≤2MiB только layout/комнаты/обычныеURL/закладки/вид, безфайлов/captures/history/downloads/cookies/паролей/auth callbacks. Раздельныеaccountprofiles, logoutчистыйгость, формы сохранять. Captureopt-in/defaultoff, private/lockguards.
+Flash: encrypted signaling/STUN/direct RTC без TURN/file relay; 100000000000B на передачу, не облачная квота. Не все NAT/firewall соединяются; неизмеренную скорость не обещать. Mouse ID необязателен; пароль аккаунта не сохранять; vault локальный. Sync≤2MiB: layout/комнаты/обычные URL/закладки/вид, без файлов/captures/history/downloads/cookies/паролей/auth callbacks. Account profiles раздельные; logout — чистый гость; формы сохранять. Capture opt-in/default off, private/lock guards.
 
-Mac ad-hoc безDeveloperID/notarization/TouchID entitlement; защитуОС/sandbox не отключать. VIDAAудалена; сайт/Store/CSP не возвращать. TVAPK толькоAndroid/GoogleTV; DLNAтолькоподдерживаемыйпрямойmediaURL. ФизическаяHisenseсовместимость не доказана. История выпусков и исходныеFAIL остаются в Git/адресныхзадачах.
+Mac ad-hoc: нет Developer ID/notarization/Touch ID entitlement. Защиту ОС/sandbox не отключать. VIDAA-сайт/Store/CSP не возвращать. TV APK для Android/Google TV; DLNA для поддерживаемых прямых media URL. Совместимость с физическим Hisense не подтверждена. История и исходные FAILURE остаются в Git и адресных задачах.

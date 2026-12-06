@@ -8,7 +8,9 @@
   const px=value=>parseFloat(value)||0,s=readStyle(toolbar),own=readStyle(strip);let reserved=0,siblings=0;
   // Every participating flex sibling takes its outer width and another gap.
   // Hidden-by-visibility controls still occupy space; overlays do not.
-  for(const child of toolbar.children){if(child===strip)continue;const style=readStyle(child);if(style.display==='none'||style.position==='absolute'||style.position==='fixed')continue;reserved+=child.getBoundingClientRect().width+px(style.marginLeft)+px(style.marginRight);siblings++;}
+  // The room counter's automatic leading margin uses the space left after fitting.
+  // Counting its resolved width would prevent the tab strip from growing again.
+  for(const child of toolbar.children){if(child===strip)continue;const style=readStyle(child);if(style.display==='none'||style.position==='absolute'||style.position==='fixed')continue;reserved+=child.getBoundingClientRect().width+(child.id==='room-tabs-button'?0:px(style.marginLeft))+px(style.marginRight);siblings++;}
   return Math.max(0,toolbar.clientWidth-px(s.paddingLeft)-px(s.paddingRight)-reserved-px(s.columnGap)*siblings-px(own.marginLeft)-px(own.marginRight));
  }
  const core={ordered,swapOrder,swapSlots,moveLibraryControls,tabstripAvailableWidth};if(typeof module==='object'&&module.exports){module.exports=core;return;}root.MouseTabOrder=core;

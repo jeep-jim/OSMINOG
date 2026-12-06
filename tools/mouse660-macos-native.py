@@ -67,6 +67,11 @@ def source_identity(source, run, attempt):
          and re.fullmatch(r'[1-9][0-9]*', str(attempt)), 'exact source/run/attempt required')
     return {'sha': source, 'runId': str(run), 'attempt': str(attempt)}
 
+OWNED_FILES += ['desktop/mouse/room-tabs.js', 'desktop/mouse/room-tabs.css',
+                'desktop/mouse/activity-feedback.js', 'desktop/mouse/start.css',
+                'desktop/mouse/update-burrow.js', 'desktop/mouse/update-burrow.css', 'desktop/mouse/flash/flash.css',
+                'desktop/mouse-637-update-ui-smoke.cjs', 'tools/mouse-room-tabs-ui-check.cjs']
+
 MATERIAL_DOMAIN = 'com.apple.universalaccess'
 MATERIAL_KEY = 'reduceTransparency'
 
@@ -106,6 +111,7 @@ def material_fixture(output):
          'material fixture requires actual arm64 macOS on ephemeral GitHub-hosted CI')
     need((os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_REF')) in (
         ('jeep-jim/OSMINOG', 'refs/heads/mouse/ui60-port-retirement'),
+        ('jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-overflow'),
         ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish60-ui')),
         'material fixture requires the guarded source or publisher workflow')
     execution = source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
@@ -242,17 +248,17 @@ class Fixture(http.server.BaseHTTPRequestHandler):
 
 def seed(profile, url, marker):
     profile.mkdir(mode=0o700)
-    page_id, secondary_id, retired_id = str(uuid.uuid4()), str(uuid.uuid4()), 'port-' + str(uuid.uuid4())
+    page_id, secondary_id, outside_id, retired_id = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4()), 'port-' + str(uuid.uuid4())
     tree = {'axis': 'x', 'ratio': 0.5, 'a': {'id': 'p1'}, 'b': {'id': 'p2'}}
-    layout = {'tree': tree, 'slots': {'p1': page_id, 'p2': secondary_id}, 'active': 'p1', 'tabOrder': [page_id, secondary_id, retired_id]}
+    layout = {'tree': tree, 'slots': {'p1': page_id, 'p2': secondary_id}, 'active': 'p1', 'tabOrder': [page_id, secondary_id, outside_id, retired_id]}
     room_name = 'Mouse60 preserved room'
-    workspace = {'browserSessions': {'trader-os-main': [{'id': page_id, 'url': url, 'lane': 'main'}, {'id': secondary_id, 'url': url, 'lane': 'main'}]},
+    workspace = {'browserSessions': {'trader-os-main': [{'id': tab_id, 'url': url, 'lane': 'main'} for tab_id in (page_id, secondary_id, outside_id)]},
                  'quadroPreferences': {**layout, 'desktopId': 'desk-3', 'locale': 'ru', 'theme': 'dark'},
-                 'mouseDesktopsV1': {'schema': 2, 'active': 'desk-3', 'members': {page_id: 'desk-3', secondary_id: 'desk-3', retired_id: 'desk-3'},
+                 'mouseDesktopsV1': {'schema': 2, 'active': 'desk-3', 'members': {page_id: 'desk-3', secondary_id: 'desk-3', outside_id: 'desk-3', retired_id: 'desk-3'},
                                      'items': [{'id': 'desk-3', 'name': room_name, 'layout': layout}]},
                  'mouse660OwnedMarker': marker}
     write(profile / 'workspace.json', workspace)
-    return {'pageId': page_id, 'retiredId': retired_id, 'roomName': room_name}
+    return {'pageId': page_id, 'outsideId': outside_id, 'retiredId': retired_id, 'roomName': room_name}
 
 def validate_png(raw, width, height, minimum_bytes=10000):
     need(minimum_bytes < len(raw) <= 32 * 1024**2 and raw[:8] == b'\x89PNG\r\n\x1a\n', 'bounded complete screenshot required')
@@ -457,6 +463,33 @@ def verify(output, package=None, source_tree=None, expected=None):
         navigation = checks.get('retainedNavigation', {})
         need(all(navigation.get(key) is True for key in ('actualCGEvent', 'lightAndDarkTheme', 'reloadedOwnedPage')),
              'retained native browser actions not observed')
+        outside = checks.get('roomTabs', {})
+        before, preview, placed, added = (outside.get(key, {}) for key in ('before', 'preview', 'placed', 'added'))
+        outside_id, closed_id = outside.get('outsideId'), outside.get('closedId')
+        need(outside.get('actualCGEvent') is True and outside.get('preservedOutside') is True
+             and outside.get('afterRelaunch') is (mode == 'read') and before == outside.get('after'),
+             'outside-room native actions changed the preserved table or live tabs')
+        need(before.get('desktopId') == 'desk-3' and before.get('count') == 1 and before.get('label') == '1'
+             and before.get('classic') == '' and before.get('last') is True
+             and 0 <= before.get('rightGap', -1) <= before.get('paddingRight', 0) + 8,
+             'outside-room counter is missing or is not at the end of the header')
+        ids, order, layout = before.get('ids', []), before.get('order', []), before.get('layout', {})
+        slots = layout.get('slots', {})
+        need(type(outside_id) is str and len(set(ids)) == len(ids) == 3 and outside_id in ids
+             and len(order) == 3 and set(order) == set(ids) and set(slots) == {'p1', 'p2'}
+             and outside_id not in slots.values() and set(before.get('header', [])) == set(slots.values()),
+             'outside-room live membership/order or the two preserved panes differs')
+        need(preview.get('layout') == layout and preview.get('ids') == ids and preview.get('count') == 1
+             and preview.get('classic') == outside_id and preview.get('header') == before.get('header'),
+             'previewing an outside tab silently changed its table placement')
+        need(placed.get('count') == 0 and placed.get('classic') == '' and placed.get('ids') == ids
+             and len(placed.get('header', [])) == 3 and set(placed['header']) == set(ids)
+             and placed.get('layout', {}).get('slots') == {**slots, 'p3': outside_id},
+             'native move onto an empty pane replaced or lost an existing tab')
+        need(type(closed_id) is str and closed_id not in ids and added.get('classic') == closed_id
+             and added.get('count') == 2 and added.get('layout') == layout
+             and len(added.get('ids', [])) == 4 and set(added['ids']) == set(ids) | {closed_id},
+             'normal new-tab/individual outside close native evidence differs')
         controls = checks.get('windowControls', {})
         need(all(controls.get(key) is True for key in ('actualCGEvent', 'nativeFullscreenRestored', 'paneFullscreenRestored')), 'native fullscreen/restore evidence absent')
         for key in ('green', 'pane'):
@@ -520,9 +553,11 @@ def verify(output, package=None, source_tree=None, expected=None):
         need([group.get('theme') for group in groups] == ['dark', 'light'], 'quick panels were not checked in both themes')
         for group in groups:
             cases = group.get('cases', [])
-            need([case.get('panel') for case in cases] == ['#temperature-panel', '#global-zoom-panel', '#input-language-menu'], 'required quick panels differ')
+            need([case.get('panel') for case in cases] == ['#temperature-panel', '#global-zoom-panel', '#input-language-menu', '#room-tabs-panel'], 'required quick panels differ')
             for case in cases:
                 before = case.get('before', {})
+                need(case.get('dismiss') == ('#room-tabs-close' if case['panel'] == '#room-tabs-panel' else '.pane.active .page-slot'),
+                     'quick panel dismissal target differs')
                 need(case.get('actualCGEvent') is True and case.get('nativeShellRaised') is True and before == case.get('opened') == case.get('closed'), 'quick panel resized/reloaded the native page or lost its state')
                 need(before.get('visible') is True and before.get('page', {}).get('scrollY') == 160
                      and before['page'].get('token') and before['page'].get('marker') == checks['profilePersistence']['marker']
@@ -613,6 +648,10 @@ def verify(output, package=None, source_tree=None, expected=None):
                                    '#surface-top-glass': 2, '#surface-bottom-glass': 2, '#settings-dialog .settings-close': 1,
                                    '#desktops-button': 1, '#desks-close': 1})
         required_selectors.update({'#settings-button': 1, '#settings-profile-open': 1, '[data-account-mode="login"]': 1, '[data-password-toggle="mouse-login-password"]': 3, '#settings-dialog .settings-close': 1})
+        required_selectors.update({'#room-tabs-button': 5,
+                                   '[data-room-tab-open]': 1, '[data-room-tab-place]': 1,
+                                   '#return-to-grid': 2, '#room-tabs-close': 4, '#new-tab': 1,
+                                   '#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]': 1})
         if mode == 'read':
             required_selectors.update({'#temperature-button': 1, '[data-tone-theme="dark"]': 1, '.pane.active .page-slot': 1})
         need(Counter(row.get('selector') for row in report['nativeInputs']) == required_selectors, 'required native controls were not exercised exactly once per scenario')
@@ -625,7 +664,7 @@ def verify(output, package=None, source_tree=None, expected=None):
         expected_captures.add(mode + '-password-eye-masked.png')
         expected_captures.update(mode + '-chrome-' + theme + '-' + style + '.png' for theme in ('dark', 'light') for style in ('square', 'rounded'))
         expected_captures.update(mode + '-quick-' + theme + '-' + panel + '.png' for theme in ('dark', 'light')
-                                 for panel in ('temperature-panel', 'global-zoom-panel', 'input-language-menu'))
+                                 for panel in ('temperature-panel', 'global-zoom-panel', 'input-language-menu', 'room-tabs-panel'))
         need(len(report['screenshots']) == len(expected_captures) and {row.get('name') for row in report['screenshots']} == expected_captures, 'scenario captures differ')
         for image in report['screenshots']:
             name = image.get('name', '')
@@ -639,6 +678,10 @@ def verify(output, package=None, source_tree=None, expected=None):
          and reports['write']['checks']['profilePersistence']['marker'] == reports['read']['checks']['profilePersistence']['marker']
          and reports['write']['checks']['profilePersistence']['urlSha256'] == reports['read']['checks']['profilePersistence']['urlSha256']
          and reports['write']['pid'] != reports['read']['pid'], 'profile fixture/process did not survive actual restart')
+    need(reports['write']['checks']['roomTabs']['outsideId'] == reports['read']['checks']['roomTabs']['outsideId']
+         and all(reports['write']['checks']['roomTabs']['before'][key] == reports['read']['checks']['roomTabs']['before'][key]
+                 for key in ('ids', 'order', 'layout')),
+         'outside-room tab, complete order or saved placement did not survive the installed restart')
     welcome = read(output / 'mouse-660-welcome-receipt.json')
     need(welcome.get('completed') is True and welcome.get('packaged') is True and welcome.get('version') == VERSION
          and welcome.get('pid') == reports['write']['pid'] and welcome.get('executableSha256') == summary['installed']['executableSha256']
@@ -695,7 +738,7 @@ def run(args):
     need(subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tree, text=True).strip() == args.source, 'checkout differs from source')
     execution = source_identity(os.environ.get('GITHUB_SHA'), os.environ.get('GITHUB_RUN_ID'), os.environ.get('GITHUB_RUN_ATTEMPT'))
     repository, ref = os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_REF')
-    source_run = repository == 'jeep-jim/OSMINOG' and ref in ('refs/heads/mouse/ui60-port-retirement',) and execution == binding
+    source_run = repository == 'jeep-jim/OSMINOG' and ref in ('refs/heads/mouse/ui60-port-retirement', 'refs/heads/mouse/macos-room-overflow') and execution == binding
     publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/mouse/publish60-ui'
     need(source_run or publisher_run, 'only the exact source or frozen Mouse60 publisher workflow may install the fixture')
     need(not output.exists(), 'fresh evidence output required')

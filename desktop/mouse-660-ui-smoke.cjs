@@ -116,20 +116,52 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    const snapshot=async()=>({webContentsId:page.view.webContents.id,bounds:page.view.getBounds(),cachedBounds:{...page.bounds},visible:page.view.getVisible(),
     page:await page.view.webContents.executeJavaScript('({width:innerWidth,height:innerHeight,scrollX,scrollY,token:mouse660UiToken,marker:localStorage.getItem("mouse660Owned")})')});
    const before=await snapshot(),cases=[];assert.equal(before.visible,true);assert.equal(before.page.marker,config.marker);
-   for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu']]){
+   for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu'],['#room-tabs-button','#room-tabs-panel']]){
     await click(button);
     await until(async()=>win.contentView.children.at(-1)===win.mouseShellView&&await js(`document.querySelector(${JSON.stringify(panel)}).open&&document.body.classList.contains('quick-overlay-open')`),'native quick panel is above the live page');
     const opened=await snapshot();assert.deepEqual(opened,before,'Opening '+panel+' must preserve the actual viewport, page identity, storage and scroll');
     assert.equal(await js('document.body.classList.contains("settings-overlay-open")'),false);
     await capture('quick-'+theme+'-'+panel.slice(1));
-    await click('.pane.active .page-slot');
-    await until(async()=>win.contentView.children.indexOf(win.mouseShellView)<win.contentView.children.indexOf(page.clipView||page.view)&&await js(`!document.querySelector(${JSON.stringify(panel)}).open&&!document.body.classList.contains('quick-overlay-open')`),'outside native click restores normal page input');
+    // The room drawer consumes an outside click before document observers to
+    // protect the underlying page. Exercise its close target with an observed
+    // native click here; the full-shell gate separately verifies that dismissal.
+    const dismiss=panel==='#room-tabs-panel'?'#room-tabs-close':'.pane.active .page-slot';
+    await click(dismiss);
+    await until(async()=>win.contentView.children.indexOf(win.mouseShellView)<win.contentView.children.indexOf(page.clipView||page.view)&&await js(`!document.querySelector(${JSON.stringify(panel)}).open&&!document.body.classList.contains('quick-overlay-open')`),'native dismissal restores normal page input');
     const closed=await snapshot();assert.deepEqual(closed,before,'Outside dismissal preserves the page');
-    cases.push({panel,actualCGEvent:true,nativeShellRaised:true,before,opened,closed});
+    cases.push({panel,dismiss,actualCGEvent:true,nativeShellRaised:true,before,opened,closed});
    }
    await js('MouseTest.returnToGrid();true');
    await until(()=>js('!MouseTest.model.classicTabId'),'return from single tab');
    return{theme,cases};
+  };
+  const roomTabs=async()=>{
+   const state=()=>js(`(()=>{const m=MouseTest.model,b=document.querySelector('#room-tabs-button'),r=b.getBoundingClientRect(),bar=document.querySelector('.toolbar'),t=bar.getBoundingClientRect();return{layout:{tree:m.tree,slots:m.slots,active:m.active,pins:m.pinnedPanes},desktopId:m.desktopId,ids:m.state.tabs.map(tab=>tab.id).sort(),order:MouseTest.prefs().tabOrder,classic:m.classicTabId,count:Number(b.dataset.count),label:b.querySelector('.room-tabs-count').textContent,header:[...document.querySelectorAll('#tabstrip .tab-item')].map(node=>node.dataset.tab),rightGap:t.right-r.right,paddingRight:parseFloat(getComputedStyle(bar).paddingRight)||0,last:bar.lastElementChild===b}})()`);
+   const open=async()=>{await click('#room-tabs-button');await until(async()=>win.contentView.children.at(-1)===win.mouseShellView&&await js('document.querySelector("#room-tabs-panel").open'),'native outside-room drawer is above the live pages');};
+   const before=await state();assert.equal(before.desktopId,'desk-3');assert.equal(before.count,1);assert.equal(before.label,'1');assert.equal(before.classic,'');assert.equal(before.header.length,2);assert.equal(before.ids.length,3);assert.ok(before.ids.includes(config.outsideId));assert.ok(before.order.includes(config.outsideId));assert.ok(!Object.values(before.layout.slots).includes(config.outsideId));
+   assert.equal(before.last,true);assert.ok(before.rightGap>=0&&before.rightGap<=before.paddingRight+8);
+   await open();assert.equal(await js('document.querySelectorAll(".room-tab-row").length'),1);
+   await click('[data-room-tab-open]');await until(()=>js('MouseTest.model.classicTabId==='+JSON.stringify(config.outsideId)+'&&!document.querySelector("#room-tabs-panel").open'),'native outside tab preview');
+   const preview=await state();assert.deepEqual(preview.layout,before.layout);assert.deepEqual(preview.ids,before.ids);assert.equal(preview.count,1);assert.deepEqual(preview.header,before.header);
+   await click('#return-to-grid');await until(()=>js('!MouseTest.model.classicTabId'),'return from the native outside preview');
+   // Add an actual empty pane through the normal layout operation, then use a
+   // real native click to place the existing outside tab without replacing one.
+   await js('MouseTest.changeLayout(3);true');await until(()=>js('document.querySelectorAll("#stage .pane").length===3&&!MouseTest.model.slots.p3'),'empty third pane');
+   await open();await click('[data-room-tab-place]');await until(()=>js('MouseTest.model.slots.p3==='+JSON.stringify(config.outsideId)+'&&document.querySelector("#room-tabs-button").dataset.count==="0"'),'native move onto the table');
+   const placed=await state();assert.equal(placed.classic,'');assert.equal(placed.count,0);assert.equal(placed.header.length,3);assert.equal(placed.layout.slots.p1,before.layout.slots.p1);assert.equal(placed.layout.slots.p2,before.layout.slots.p2);assert.deepEqual(placed.ids,before.ids);
+   await click('#room-tabs-close');await until(()=>js('!document.querySelector("#room-tabs-panel").open'),'close placed-tab drawer');
+   await js('MouseTest.changeLayout(2);true');await until(()=>js('document.querySelector("#room-tabs-button").dataset.count==="1"'),'outside tab retained after reducing the table');
+   assert.deepEqual((await state()).layout,before.layout);
+   // A normal plus creates another outside tab. Closing just that row leaves
+   // the saved table and the persistent outside HTTP page intact.
+   await click('#new-tab');await until(()=>js('document.querySelector("#room-tabs-button").dataset.count==="2"&&!!MouseTest.model.classicTabId'),'ordinary new tab remains outside');
+   const added=await state(),ephemeralId=added.classic;assert.ok(!before.ids.includes(ephemeralId));assert.deepEqual(added.layout,before.layout);assert.equal(desktopService.bank.members[ephemeralId],'desk-3');
+   await click('#return-to-grid');await until(()=>js('!MouseTest.model.classicTabId'),'return from new outside tab');
+   await open();assert.equal(await js('document.querySelector("#room-tabs-panel .room-tab-row:last-child").dataset.tab'),ephemeralId);
+   await click('#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]');await until(async()=>!browser.tabs.has(ephemeralId)&&await js('document.querySelector("#room-tabs-button").dataset.count==="1"'),'close only the selected outside tab');
+   await click('#room-tabs-close');await until(()=>js('!document.querySelector("#room-tabs-panel").open'),'close outside drawer after removal');
+   await flush();const after=await state();assert.deepEqual(after,before);assert.ok(desktopService.bank.preferences().tabOrder.includes(config.outsideId));assert.equal(desktopService.bank.members[config.outsideId],'desk-3');
+   return{actualCGEvent:true,outsideId:config.outsideId,afterRelaunch:mode==='read',before,preview,placed,added,closedId:ephemeralId,after,preservedOutside:true};
   };
   await flush();
   const bank=desktopService.bank.snapshot(),saved=await store.get(null);
@@ -150,6 +182,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   report.checks.chromeBars.push(...await readBars('light'));
   report.checks.quickPanels.push(await quickPanels(page,'light'));
   await chooseTheme('dark');
+  report.checks.roomTabs=await roomTabs();
   const green='[data-window="zoom"]',pane='.pane.active [data-pane-action="fullscreen"]',initialGreen=await readIcon(green),initialPane=await readIcon(pane);
   assert.equal(initialGreen.state,'expand');assert.equal(initialPane.state,'expand');
   const greenFrameBefore=windowFrame(),greenFull=await fullscreen(green,true),greenRestored=await fullscreen(green,false,greenFrameBefore),greenFrameRestored=windowFrame();

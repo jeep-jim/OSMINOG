@@ -95,6 +95,13 @@ class MaterialFixtureTest(unittest.TestCase):
         self.assertTrue(self.receipt()['restorationVerified'])
         self.assertEqual(self.receipt()['original'], self.receipt()['restored'])
 
+    def test_exact_room_overflow_candidate_preserves_all_material_guards(self):
+        with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/mouse/macos-room-overflow'}):
+            with NATIVE.material_fixture(self.output):
+                self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], False)
+            self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], True)
+            NATIVE.verify_material_fixture(self.output, EXECUTION)
+
     def test_partial_defaults_failure_restores_before_propagating(self):
         self.preferences.failed_write = 1
         with self.assertRaises(subprocess.CalledProcessError):

@@ -12,7 +12,9 @@
   svg.style.fill='currentColor';svg.style.stroke='none';svg.innerHTML=icons.paths[name];
  }
  function decorate(button,name){
-  if(!button||!icons.paths[name]||button.closest('.traffic-space'))return;
+  if(!button||!icons.paths[name]||button.closest('.traffic-space')||button.closest('#update-dialog[data-text-controls=true]'))return;
+  // The download activity owns its animated glyph and all transfer states.
+  if(button.id==='downloads-button'&&button.querySelector('.mouse-download-icon'))return;
   let svg=button.querySelector(':scope>svg')||button.querySelector(':scope>.library-glyph>svg');
   if(!svg){const holder=doc.createElement('span');holder.innerHTML=icons.svg(name);svg=holder.firstElementChild;
    if(button.id==='global-zoom-button'||/^[+×✕✖›‹←→↻↺⚡◷⌕☆↓]$/.test(button.textContent.trim()))button.textContent='';

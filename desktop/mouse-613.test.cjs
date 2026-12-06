@@ -13,6 +13,9 @@ test('tab fitting reserves the drag grip, sibling margins and gaps while ignorin
  grip.style.visibility='hidden';assert.equal(available(),702,'Invisible in-flow chrome still occupies its space');
  grip.style.display='none';assert.equal(available(),740,'Removing the grip frees its outer width and one gap');
  hidden.style.display='block';assert.equal(available(),696,'A newly shown control consumes its width and another gap');
+ const counter=node(30,{marginLeft:'260px',marginRight:'3px'});counter.id='room-tabs-button';toolbar.children.push(counter);
+ assert.equal(available(),659,'The far-right room counter reserves its size but not its automatic spacer');
+ toolbar.clientWidth=1000;counter.style.marginLeft='460px';assert.equal(available(),859,'More toolbar space remains available to grow the strip');
  toolbar.clientWidth=50;assert.equal(available(),0,'Fixed chrome cannot produce a negative tab width');
 });
 test('chrome-only changes preserve capture, wallet, privacy and fixed Dock controls',()=>{const ui=fs.readFileSync('mouse/mouse-613-ui.js','utf8'),css=fs.readFileSync('mouse/mouse-613.css','utf8'),app=fs.readFileSync('mouse/browser.js','utf8');assert.doesNotMatch(ui,/loadURL|\.reload\(|location\s*=|innerHTML\s*=|require\(['"]electron|wallet|clearStorage/);assert.match(ui,/pointercancel/);assert.match(ui,/swapSlots\(m.slots,a,b\)/);assert.match(app,/m\.swapDrag\|\|otherModal\|\|\(!noraHeld&&overlays\.active\(\)\)/);assert.doesNotMatch(app,/Mouse Browser готов/);assert.match(css,/:is\(#ai-panel,#ai-chat-pane\)>\.ai-controls\{height:28px;min-height:28px/);assert.match(css,/\.pane-head\.address-editing/);assert.match(fs.readFileSync('mouse/index.html','utf8'),/mouse\.black/);});
