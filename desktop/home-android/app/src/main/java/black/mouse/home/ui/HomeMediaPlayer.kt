@@ -1,6 +1,7 @@
 package black.mouse.home.ui
 
 import android.graphics.Rect
+import android.os.SystemClock
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +30,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,8 +53,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import black.mouse.home.MainActivity
 import black.mouse.home.media.HomeMediaController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlin.math.roundToInt
 
 /** Controls the original live page. No artwork fetch, player, or refresh timer. */
@@ -127,7 +134,21 @@ import kotlin.math.roundToInt
             seekDuration?.let { duration ->
                 var proposed by remember(sourceId, duration) { mutableStateOf<Float?>(null) }
                 val interaction = remember(sourceId, duration) { MutableInteractionSource() }
-                val position = (proposed ?: media.positionMs.toFloat()).coerceIn(0f, duration.toFloat())
+                var displayTimeMs by remember(sourceId) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+                LaunchedEffect(activity, sourceId, media.playing) {
+                    if (!media.playing) return@LaunchedEffect
+                    activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        while (isActive) {
+                            displayTimeMs = SystemClock.elapsedRealtime()
+                            delay(1_000L)
+                        }
+                    }
+                }
+                // Gecko reports position changes, not a continuous UI clock.
+                // Project the visible value only; reports remain playback truth.
+                val reportedPosition = mediaDisplayPosition(media.positionMs, duration,
+                    media.positionUpdatedAtMs, displayTimeMs, media.playbackRate, media.playing)
+                val position = (proposed ?: reportedPosition.toFloat()).coerceIn(0f, duration.toFloat())
                 val sliderColors = SliderDefaults.colors(thumbColor = ink, activeTrackColor = ink,
                     inactiveTrackColor = ink.copy(alpha = .24f))
                 // A drag previews its position locally; only release/keyboard or

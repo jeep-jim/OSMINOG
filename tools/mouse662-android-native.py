@@ -1456,12 +1456,17 @@ def main():
         if not gate('chrome', chrome_tests):
             receipt['failedStages'] = failures
             raise AssertionError('Native Chrome gate failed before remaining required groups')
-        # Collect the other independent UI results before stopping. Any failure
-        # remains fatal and skips the slower retained groups.
-        ui_passed = [gate(name, operation) for name, operation in (
-            ('shorts-viewport', shorts_viewport_tests), ('media-playback', media_playback_tests),
+        ui_passed = [gate('shorts-viewport', shorts_viewport_tests)]
+        # Source13 isolated the remaining failure to media. Preserve its live
+        # diagnostics immediately instead of spending another eleven minutes on
+        # independent UI groups after a known fatal result. A successful source
+        # still executes every original required group, in the same order.
+        if not gate('media-playback', media_playback_tests):
+            receipt['failedStages'] = failures
+            raise AssertionError('Native media gate failed before remaining required groups')
+        ui_passed.extend(gate(name, operation) for name, operation in (
             ('prompt-presentation', prompt_presentation_tests),
-            ('glass', glass_tests), ('layout', layout_tests), ('page-boundaries', boundary_tests))]
+            ('glass', glass_tests), ('layout', layout_tests), ('page-boundaries', boundary_tests)))
         if not all(ui_passed):
             receipt['failedStages'] = failures
             raise AssertionError('Native UI gate failed before remaining required groups')

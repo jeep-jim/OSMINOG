@@ -6,7 +6,7 @@
 
 Ветка `mouse/android62-interface`,662/fixture663. FIG3/полный сайт/alpha-края/подвал/свайпы/стекло/outer40 сохранены. Фоновый звук: mediaPlayback/CPU lock,6мин locked gate и настройки батареи. Новое поручение: лёгкий стеклянный плеер с источником; шторка/lock-screen controls; открывать играющее окно без Дома.
 
-Sourcec72/run47618884577: build PASS, native FAIL на controls плеера. Исправлены initial Gecko features, seek, цвет текста и service grace. Reader6fe7dc:190/190 PASS, pins выключены. Полный source/native и signed661→662 ещё требуются. Публичная61; факты и ограничения в задаче.
+Sourcec72/run47618884577: build PASS, native FAIL на controls. Приняты bd:features/seek/цвет/grace; добавлены видимая позиция1Гц и live-диагностика с ранним отказом media gate. Reader6fe7dc:190/190 PASS, pins выключены. Нужны полный source/native и signed661→662. Публичная61; факты в задаче.
 
 ## Android61 — опубликованная база
 
