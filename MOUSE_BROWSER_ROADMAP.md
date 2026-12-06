@@ -1,12 +1,10 @@
 # Mouse — рабочая сводка
 
-06.12.2026 KRAT. **macOS6.0.61 опубликован: source, весь publisher, сайт и public audit PASS.** [Задача/история](docs/desktop/2026-12-06-macos-room-tabs-ui.md).
+07.12.2026 KRAT. **Mac6.0.62 опубликован.** [Задача/история](docs/desktop/2026-12-06-macos-notebook-files-ui.md), [audit](docs/desktop/evidence/mouse662-macos-publication.json).
 
-Source `6b2ef131a0a2b21885f0d585c060c4d3e94de36e`, [run47643135792/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47643135792) SUCCESS, UI160/160. Publisher `4fbdea9fdb61c9da09893c5d7f7400a73f34f728`, [run47645209676/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47645209676) SUCCESS, все5jobs; завершён18:55:48 KRAT. Release471142923; Mac feed commit `b03a58ee9b5043a457cd1cd041e8fdda4fbcdf38`.
+Source `2035505a`, [47687344913/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47687344913):685/685 и native PASS. Publisher `dafae798`, [47689921789/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47689921789):5/5 SUCCESS, fresh install/61→62/сайт PASS. Release471469340; feed95bc2e3. Полные12 public GET/447317487B и DMG сайта совпали;5122 остальных leaves сохранены.
 
-[Итоговый audit](docs/desktop/evidence/mouse661-macos-publication.json): 4sourceZIP/177members, 4publisherZIP/345members; полные GET12assets/423570846B и сайта PASS. Из5123 leaves изменён только Mac feed;16 исторических release/tag сохранены. Android61/Win56/Linux42/TV1.0.1 прежние. Обе неуспешные попытки сохранены в задаче. Физический Mac владельца не проверен; passive observer — диагностика, не acceptance.
-
-Следующий шаг — обычное обновление на Mac владельца.
+Дом/комнаты/уведомления, Блокнот, файлы и UI включены. Пределы: ad-hoc, физический Mac не проверен; один fresh HEIC кадр NOT_CONFIRMED при правильных decoded данных и видимом Source14 кадре. [История61](docs/desktop/2026-12-06-macos-room-tabs-ui.md) сохранена. Следующий шаг — обновление на Mac владельца.
 
 ## Android62 — опубликован
 
@@ -16,7 +14,7 @@ Source `6b2ef131a0a2b21885f0d585c060c4d3e94de36e`, [run47643135792/1](https://gi
 
 [Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Mac/Android6.0.60, code660; fixture661. Source `9641b69d560d044e3833b3259818e9432f78d31a`, [база поиска/глазика — PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Порт удалён с десктопа, показ экрана — с Android; TV и files-only Flash сохранены. Source21, подпись, сайт и сохранение профиля — PASS в CI/AVD. Исходные failures в задаче; физическая приёмка не заявлена.
 
-База сайта: Mac61/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md) 06.12 PASS, direct DNS blocked.
+База сайта: Mac62/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md) 06.12 PASS, direct DNS blocked.
 
 ## Предыдущая публичная база59
 
