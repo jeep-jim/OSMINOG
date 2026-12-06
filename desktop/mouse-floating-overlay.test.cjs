@@ -181,7 +181,7 @@ function nativePopoverLayoutFixture({overlay=true,single=false}={}){
  let zoom=null,hint=null,address=null;
  // This fixture supplies already snapped slots; the dedicated 638 layout
  // suite executes the real snapping function across fractional split ratios.
- const overlayCalls=[];const ctx={roomTabsUI:null,settingsOverlay:{enabled:overlay,sync:async(panels,quick)=>{overlayCalls.push({panels,quick});}},m:{slots:{'page-0':'page-0','page-1':'page-1'}},tab:id=>tabs.get(id),progressUI:null,chromeControls:null,snapPaneLayout(){},
+ const overlayCalls=[];const ctx={roomTabsUI:null,notebookUI:null,settingsOverlay:{enabled:overlay,sync:async(panels,quick)=>{overlayCalls.push({panels,quick});}},m:{slots:{'page-0':'page-0','page-1':'page-1'}},tab:id=>tabs.get(id),progressUI:null,chromeControls:null,snapPaneLayout(){},
   document:{documentElement:{},querySelector:()=>null,querySelectorAll:()=>panes},getComputedStyle:()=>({getPropertyValue:()=>'#43536b'}),
   desktopUI:{holdsNative:false,bounds:()=>null},overlays:{active:()=>false},browsing:{bounds:()=>hint},feedback:{bounds:()=>null},zoomUI:{bounds:()=>zoom},toneUI:null,inputLanguageUI:null,addressTools:{bounds:()=>address},flashUI:null,
   N:{browser:async(action,args)=>{assert.equal(action,'layout');nativeModule.exports.BrowserWorkspace.prototype.layout.call(browser,args.panels);}}

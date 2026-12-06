@@ -38,3 +38,9 @@ Source workflow: `.github/workflows/mouse-macos-ui62.yml`. Он сохраняе
 Publisher повторно устанавливает точный DMG на отдельном Mac runner и повторяет новые и сохранённые проверки. Только после полного успеха разрешены новая release/tag62, полный anonymous GET всех assets, одиночное изменение Mac-feed на свежем main и проверка сайта/полных байтов установщика. Иные каналы и все прежние releases/assets сохраняются; конкурентное изменение main требует нового чтения и проверки.
 
 Mac остаётся ad-hoc preview без Developer ID/нотариализации. ЗащитаОС и sandbox сохраняются. CI-настоящий Mac не равен физической проверке на устройстве владельца. Фактические source/publisherSHA, run/attempt и публичные хеши добавляются после их получения; не выводятся из планов или тестовых fixtures.
+
+## История исходной проверки62
+
+Первый source `03857b9fd9cfc2d0825aeadf3898c1e6b24bc3a3`, [run47662422093/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47662422093): public-readiness SUCCESS; tv-contracts остановлен на изолированных проверках раскладки,158PASS/5FAIL. Все пять отказов — `ReferenceError: notebookUI is not defined` в старых VM-fixtures извлечённого `layoutNow` (`mouse-616.test.cjs` и `mouse-floating-overlay.test.cjs`). Новая runtime-зависимость не была представлена в этих fixtures; проверки реального Chromium и установленного Mac ещё не запускались. Исправлена тестовая граница; production-геометрия и обязательная приёмка сохраняются. Полный исходный ZIP сохранён:34858B, SHA-256 `325d53655479e6fca1427fb034c024d971f075b648ed83fa76bc9511abf75912`. Этот запуск не является кандидатом для публикации.
+
+Повторение исходного набора после узкого исправления fixture-зависимости:163/163PASS. Ещё четыре suite с тем же извлечением `layoutNow`:65/65PASS. Всего добавлен `notebookUI:null` в8VM-контекстов6тестовых файлов; production и ожидаемое поведение тестов не изменены. Новый полный source run обязателен.
