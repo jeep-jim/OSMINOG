@@ -419,6 +419,79 @@ class HomeOverviewEvidenceTest(unittest.TestCase):
                 NATIVE.verify_home_creation(changed, 'desk-5', 'desk-3')
 
 
+class CorrectionCompositeTest(unittest.TestCase):
+    def test_composite_requires_actual_computed_field_pixels_and_unchanged_binding(self):
+        spec = importlib.util.spec_from_file_location('mouse662_correction_composite', Path(__file__).with_name('mouse662-notebook-native.py'))
+        native = importlib.util.module_from_spec(spec); spec.loader.exec_module(native)
+        def paint(color):
+            return [{'background': color, 'opacity': '1', 'visibility': 'visible', 'display': 'block',
+                     'filter': 'none', 'backdropFilter': 'none', 'mixBlendMode': 'normal'}]
+        first = {'native': {'shellZoom': 1}, 'guest': {'paint': paint('rgb(17, 41, 63)')},
+                 'shell': {'theme': 'dark', 'rect': {'x': 10, 'y': 10, 'width': 170, 'height': 100},
+                           'suggestion': {'token': 'owned-first', 'pageId': 'owned-page', 'anchor': {'field': {'x': 10, 'y': 120, 'width': 170, 'height': 40}}},
+                           'paint': paint('rgb(74, 53, 103)'),
+                           'style': {'accept': {'rect': {'x': 80, 'y': 70, 'width': 40, 'height': 25}, 'paint': paint('rgb(142, 200, 165)')},
+                                     'reject': {'rect': {'x': 130, 'y': 70, 'width': 40, 'height': 25}, 'paint': paint('rgb(223, 177, 137)')}}}}
+        before = {'snapshot': first, 'window': {'bounds': {'x': 0, 'y': 31, 'width': 200, 'height': 180}, 'content': {'x': 0, 'y': 31}}}
+        bitmap = {'width': 200, 'height': 180, 'data': bytearray([0, 0, 0, 255] * (200*180))}
+        empty = native.correction_composite_pixels(bitmap, before, copy.deepcopy(before), first)
+        for point in empty['points']:
+            for sample in point['samples']:
+                at = (sample['y']*200+sample['x'])*4
+                bitmap['data'][at:at+4] = bytes(point['expected'])
+        self.assertTrue(native.correction_composite_pixels(bitmap, before, copy.deepcopy(before), first)['accepted'])
+        field = empty['points'][-1]
+        self.assertEqual(field['expected'], [17, 41, 63, 255])
+        for sample in field['samples']:
+            at = (sample['y']*200+sample['x'])*4
+            bitmap['data'][at:at+4] = bytes([255, 255, 255, 255])
+        missing = native.correction_composite_pixels(bitmap, before, copy.deepcopy(before), first)
+        self.assertFalse(missing['accepted']); self.assertTrue(all(point['matched'] for point in missing['points'][:-1]))
+        stale = copy.deepcopy(before); stale['snapshot']['shell']['suggestion']['token'] = 'new-proposal'
+        with self.assertRaises(ValueError):
+            native.correction_composite_pixels(bitmap, before, stale, first)
+        filtered = copy.deepcopy(before); filtered['snapshot']['guest']['paint'][0]['filter'] = 'invert(1)'
+        with self.assertRaises(ValueError):
+            native.correction_composite_pixels(bitmap, filtered, filtered, filtered['snapshot'])
+
+
+class NotebookGeometryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('mouse662_notebook_geometry', Path(__file__).with_name('mouse662-notebook-native.py'))
+        cls.native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.native)
+
+    def fixture(self):
+        original = {'x': 122, 'y': 24.5, 'width': 780, 'height': 560}
+        resized = {**original, 'width': 748, 'height': 536}
+        moved = {**resized, 'x': 138, 'y': 36.5}
+        persisted = {**moved, 'y': 37}
+        return {'beforeDrag': original, 'resized': resized, 'moved': moved,
+                'restored': {'rect': dict(moved)}, 'persistedRect': dict(persisted)}, persisted
+
+    def test_half_pixel_dom_remains_raw_but_durable_and_restarted_rect_match_exact_js_rounding(self):
+        notebook, persisted = self.fixture()
+        before = copy.deepcopy(notebook)
+        self.assertEqual(self.native.validate_notebook_geometry(notebook, dict(persisted), dict(persisted)), persisted)
+        self.assertEqual(notebook, before)
+        self.assertEqual(notebook['moved']['y'], 36.5)
+
+    def test_wrong_durable_or_restarted_coordinates_are_not_rounded_or_tolerated(self):
+        notebook, persisted = self.fixture()
+        for wrong_y in (36, 36.5, 37.01, 38):
+            wrong = {**persisted, 'y': wrong_y}
+            for receipt, saved, restarted in (
+                    ({**notebook, 'persistedRect': wrong}, persisted, persisted),
+                    (notebook, wrong, persisted), (notebook, persisted, wrong)):
+                with self.subTest(y=wrong_y, saved=saved, restarted=restarted), self.assertRaises(ValueError):
+                    self.native.validate_notebook_geometry(receipt, saved, restarted)
+        changed = copy.deepcopy(notebook)
+        changed['restored']['rect']['y'] = 37
+        with self.assertRaises(ValueError):
+            self.native.validate_notebook_geometry(changed, persisted, persisted)
+
+
 if __name__ == '__main__':
     unittest.main()
 

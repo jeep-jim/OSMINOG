@@ -194,7 +194,84 @@ def validate_inputs(value, mode):
          and dialog['chosen'].get('title') == 'Удалить локальные копии', 'actual own native deletion confirmation missing')
 
 
-def validate_correction(value, pid, shell_inputs):
+def correction_composite_pixels(bitmap, before, after, expected):
+    need(before == after and before['snapshot'] == expected, 'correction composite token/page/theme/geometry changed')
+    snapshot, window = before['snapshot'], before['window']
+    shell, guest, native = (snapshot[key] for key in ('shell', 'guest', 'native'))
+    b, a, r, f = shell['rect'], shell['style']['accept']['rect'], shell['style']['reject']['rect'], shell['suggestion']['anchor']['field']
+    sx, sy = bitmap['width'] / window['bounds']['width'], bitmap['height'] / window['bounds']['height']
+    need(.25 <= sx <= 4 and .25 <= sy <= 4 and abs(sx-sy) <= 1/min(window['bounds']['width'], window['bounds']['height']), 'own window PNG scale differs')
+    targets = [('bubble', {'x': b['x']+24, 'y': b['y']+b['height']-18}, shell['paint']),
+               ('accept', {'x': a['x']+6, 'y': a['y']+a['height']/2}, shell['style']['accept']['paint']),
+               ('reject', {'x': r['x']+6, 'y': r['y']+r['height']/2}, shell['style']['reject']['paint']),
+               ('field', {'x': f['x']+f['width']-16, 'y': f['y']+f['height']/2}, guest['paint'])]
+    points = []
+    for label, css, chain in targets:
+        need(type(chain) is list and 0 < len(chain) < 16 and all(
+            node['opacity'] == '1' and node['visibility'] == 'visible' and node['display'] != 'none'
+            and node['filter'] == node['backdropFilter'] == 'none' and node['mixBlendMode'] == 'normal'
+            for node in chain), 'correction witness has filtered or translucent paint')
+        match = re.fullmatch(r'rgb\((\d+), (\d+), (\d+)\)', chain[0]['background'])
+        need(match is not None, 'opaque computed correction paint required')
+        expected_rgba = [int(value) for value in match.groups()] + [255]
+        need(all(0 <= value <= 255 for value in expected_rgba), 'computed correction paint differs')
+        x = math.floor((window['content']['x']-window['bounds']['x']+css['x']*native['shellZoom'])*sx)
+        y = math.floor((window['content']['y']-window['bounds']['y']+css['y']*native['shellZoom'])*sy)
+        samples = []
+        for dy in range(-1, 2):
+            for dx in range(-1, 2):
+                px, py = x+dx, y+dy
+                need(0 <= px < bitmap['width'] and 0 <= py < bitmap['height'], 'correction pixel is outside the own window PNG')
+                offset = (py*bitmap['width']+px)*4
+                samples.append({'x': px, 'y': py, 'rgba': list(bitmap['data'][offset:offset+4])})
+        points.append({'label': label, 'css': css, 'expected': expected_rgba, 'samples': samples,
+                       'matched': all(sample['rgba'][3] == 255 and all(abs(sample['rgba'][k]-expected_rgba[k]) <= 2 for k in range(3)) for sample in samples)})
+    return {'schema': 1, 'scaleX': sx, 'scaleY': sy, 'tolerance': 2, 'points': points, 'accepted': all(point['matched'] for point in points)}
+
+
+def validate_correction_composite(output, row, pid, page_id, wc_id):
+    proof, first = row['composite'], row['first']
+    need(proof.get('schema') == 1 and proof.get('passed') is True
+         and proof.get('source') == 'macOS screencapture of owned NSWindow' and proof.get('permissionRequested') is False
+         and proof.get('theme') == row['theme'] == first['shell']['theme'] and proof.get('pid') == pid
+         and proof.get('pageId') == page_id and proof.get('webContentsId') == wc_id
+         and proof.get('token') == first['shell']['suggestion']['token']
+         and proof.get('maxFrames') == 4 and proof.get('timeoutMs') == 6000 and 'failure' not in proof,
+         'owned correction composite binding differs')
+    start, deadline, completed = (proof[key] for key in ('startedAt', 'deadlineAt', 'completedAt'))
+    need(all(type(value) is int for value in (start, deadline, completed)) and deadline == start+6000 and start <= completed < deadline,
+         'correction composite exceeded its bounded observation')
+    observations = proof.get('observations', [])
+    need(1 <= len(observations) <= 4 and proof.get('acceptedSequence') == len(observations), 'complete bounded composite frames required')
+    previous = start
+    for sequence, observed in enumerate(observations, 1):
+        need(observed.get('sequence') == sequence and previous <= observed['startedAt'] <= observed['captureStartedAt'] <= observed['captureCompletedAt'] <= completed,
+             'composite frame order differs')
+        previous = observed['captureCompletedAt']
+        before, after = observed['before'], observed['after']
+        window = before['window']; number = window.get('windowNumber')
+        need(type(number) is int and number > 0 and re.fullmatch('window:'+str(number)+r':\d+', window.get('mediaSourceId', ''))
+             and window.get('pid') == pid and all(window.get(key) is True for key in ('attached', 'visible', 'captureAlreadyAllowed'))
+             and window.get('permissionRequested') is False and window['content'] == first['native']['content'],
+             'composite capture is not the pre-authorized own installed NSWindow')
+        bounds, content = window['bounds'], window['content']
+        need(all(type(rect.get(key)) in (int, float) and math.isfinite(rect[key]) for rect in (bounds, content) for key in ('x', 'y', 'width', 'height'))
+             and bounds['width'] >= 800 and bounds['height'] >= 600
+             and bounds['x'] <= content['x'] and bounds['y'] <= content['y']
+             and content['x']+content['width'] <= bounds['x']+bounds['width'] and content['y']+content['height'] <= bounds['y']+bounds['height'],
+             'composite content/window geometry differs')
+        image = observed['image']; name = 'notebook-write-input-'+row['theme']+'-window-'+str(sequence).zfill(2)+'.png'
+        raw = exact_file(output, image, name, 'macOS screencapture of owned NSWindow')
+        support.validate_png(raw, image['width'], image['height'])
+        decoded = pixels.decode_png(raw)
+        actual = correction_composite_pixels(decoded, before, after, first)
+        need(actual == observed.get('pixels') and observed.get('accepted') is actual['accepted']
+             and actual['accepted'] is (sequence == len(observations)), 'actual composite paint or frame acceptance differs')
+    need(proof.get('image') == observations[-1]['image'] and row['screenshot'].get('diagnosticOnly') is True,
+         'accepted composite and diagnostic shell images are not distinguished')
+
+
+def validate_correction(value, pid, shell_inputs, output):
     need(value.get('schema') == 1 and value.get('passed') is True and value.get('actualInstalled') is True
          and value.get('fixtureOnly') is True and value.get('physicalUserDeviceVerified') is False
          and value.get('source') == 'installed controller/service/shell with CGEvent field input', 'native input correction proof missing')
@@ -236,6 +313,7 @@ def validate_correction(value, pid, shell_inputs):
             need(near(bubble['y'] - field['y'] - field['height'], 10), 'bubble gap below field is not ten pixels')
         need(guest['url'] == page['page']['url'] and guest['timeOrigin'] == page['page']['timeOrigin'], 'correction navigated or replaced its native page')
     cases = value.get('cases', []); need([row.get('theme') for row in cases] == ['dark', 'light'], 'both native correction themes required')
+    need(value.get('composites') == [row.get('composite') for row in cases], 'every composite observation must be retained')
     for row in cases:
         for name in ('first', 'scrolled', 'resized', 'zoomed', 'rejected', 'renewed', 'editable'):
             geometry(row[name])
@@ -250,6 +328,9 @@ def validate_correction(value, pid, shell_inputs):
         need((style['background'], style['color'], style['accept']['background'], style['reject']['background']) == colors
              and style['border'] == style['accept']['border'] == style['reject']['border'] == '0px'
              and style['accept']['text'] == 'Применить' and style['reject']['text'] == 'Отменить', 'native correction appearance differs')
+        need((first['shell']['paint'][0]['background'], style['accept']['paint'][0]['background'], style['reject']['paint'][0]['background'])
+             == (colors[0], colors[2], colors[3]), 'composite computed paint differs from the correction controls')
+        validate_correction_composite(output, row, pid, page_id, wc_id)
         need(row['accepted']['value'] == replacement and row['rejectedText'] == sample and row['sameText']['guest']['value'] == sample
              and row['sameText']['shell']['visible'] is False and row['renewed']['shell']['suggestion']['replacement'] == next_replacement
              and row['renewed']['shell']['suggestion']['token'] != row['rejected']['shell']['suggestion']['token']
@@ -277,6 +358,24 @@ def validate_correction(value, pid, shell_inputs):
              and wheel['after']['shell']['suggestion']['anchor']['field']['y'] < wheel['before']['shell']['suggestion']['anchor']['field']['y']
              and any(event.get('trusted') is True and event.get('inNested') is True and event.get('deltaY', 0) > 0 for event in wheel.get('events', [])),
              'wheel did not reach the actual zoomed child scroller')
+
+
+def validate_notebook_geometry(notebook, saved_rect, restarted_rect):
+    original, resized, moved = (notebook[key] for key in ('beforeDrag', 'resized', 'moved'))
+    keys = {'x', 'y', 'width', 'height'}
+    for rect in (original, resized, moved, notebook['restored']['rect']):
+        need(isinstance(rect, dict) and set(rect) == keys
+             and all(type(rect[key]) in (int, float) and math.isfinite(rect[key]) for key in keys),
+             'native notebook rectangle is not finite raw geometry')
+    need(resized == {**original, 'width': original['width'] - 32, 'height': original['height'] - 24}
+         and moved == {**resized, 'x': resized['x'] + 16, 'y': resized['y'] + 12}
+         and notebook['restored']['rect'] == moved, 'native notebook movement/resize or same-process restoration differs')
+    # Independently mirror Notebook.preferences Math.round, not Python's
+    # ties-to-even round. Only the expected durable rectangle is normalized.
+    persisted = {key: math.floor(moved[key] + .5) for key in keys}
+    need(notebook.get('persistedRect') == saved_rect == restarted_rect == persisted,
+         'native notebook durable/restarted rectangle differs from exact integer normalization')
+    return persisted
 
 
 def verify(output, package, tree, binding, execution):
@@ -334,7 +433,7 @@ def verify(output, package, tree, binding, execution):
              and profiles[mode].get('ui') == value.get('after', {}).get('ui') and len(profiles[mode]['notes']) == 2,
              'independently reread notebook record differs')
     first, second = reports['write'], reports['read']
-    validate_correction(first['checks']['inputCorrection'], first['pid'], first['nativeInputs'])
+    validate_correction(first['checks']['inputCorrection'], first['pid'], first['nativeInputs'], output)
     need([case['screenshot'] for case in first['checks']['inputCorrection']['cases']]
          == [image for image in first['screenshots'] if image['name'] in ('notebook-write-input-dark.png', 'notebook-write-input-light.png')],
          'native correction screenshots are not bound to the exact captured shell bytes')
@@ -347,10 +446,7 @@ def verify(output, package, tree, binding, execution):
         value = notebook[key]
         need(value.get('id') == notebook['id'] and value.get('title') == TITLE and value.get('text') == MARKDOWN and value.get('error') is False,
              'native typed notebook text differs')
-    original, resized, moved = (notebook[key] for key in ('beforeDrag', 'resized', 'moved'))
-    need(resized == {**original, 'width': original['width'] - 32, 'height': original['height'] - 24}
-         and moved == {**resized, 'x': resized['x'] + 16, 'y': resized['y'] + 12}
-         and notebook['restored']['rect'] == moved and first['after']['ui']['rect'] == moved, 'native notebook movement/resize was not restored or persisted')
+    persisted_rect = validate_notebook_geometry(notebook, first['after']['ui']['rect'], second['checks']['restart']['restored']['rect'])
     at = MARKDOWN.index('needle'); other = MARKDOWN.index('needle', at + 6)
     need(notebook['find'] == {'first': {'start': at, 'end': at + 6}, 'second': {'start': other, 'end': other + 6}}, 'find-next did not advance the real editor selection')
     rendered = notebook['rendered']['preview']
@@ -378,7 +474,7 @@ def verify(output, package, tree, binding, execution):
          and notes[archive['noteId']]['text'] == EDITED_ARCHIVE_TEXT, 'archive source and editable note were conflated')
     restart = second['checks']['restart']
     need(restart.get('separateProcess') is True and restart.get('writePid') == first['pid'] and restart.get('deletedCopyStayedDeleted') is True
-         and restart['restored']['id'] == notebook['id'] and restart['restored']['text'] == MARKDOWN and restart['restored']['rect'] == moved
+         and restart['restored']['id'] == notebook['id'] and restart['restored']['text'] == MARKDOWN and restart['restored']['rect'] == persisted_rect
          and restart['archiveNote']['id'] == archive['noteId'] and restart['archiveNote']['text'] == EDITED_ARCHIVE_TEXT, 'restarted notebook UI did not restore the actual durable notes')
     image_file(output, restart['original'], 'notebook-read-original.png')
     need(restart['original']['sha256'] == fixture['image']['sha256'] and restart['original']['id'] == fixture['imageId']

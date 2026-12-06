@@ -3,23 +3,93 @@
 // to its existing loopback pages. No user page, profile or clipboard is read.
 const assert=require('node:assert/strict'),{createHash}=require('node:crypto');
 const sha=value=>createHash('sha256').update(value).digest('hex'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const COMPOSITE_FRAMES=4,COMPOSITE_BUDGET=6000,COMPOSITE_SOURCE='macOS screencapture of owned NSWindow';
+function opaqueCorrectionPaint(chain){
+ assert.ok(Array.isArray(chain)&&chain.length>0&&chain.length<16,'Complete computed paint ancestry required');
+ for(const node of chain)assert.ok(node.opacity==='1'&&node.visibility==='visible'&&node.display!=='none'&&node.filter==='none'&&node.backdropFilter==='none'&&node.mixBlendMode==='normal','Correction witness has filtered or translucent paint');
+ const match=/^rgb\((\d+), (\d+), (\d+)\)$/.exec(chain[0].background);assert.ok(match,'Opaque computed correction paint required');
+ const rgb=match.slice(1).map(Number);assert.ok(rgb.every(value=>value>=0&&value<=255));return[...rgb,255];
+}
+function correctionCompositePixels(bitmap,binding){
+ const {snapshot,window:w}=binding,{shell,guest,native}=snapshot,b=shell.rect,a=shell.style.accept.rect,r=shell.style.reject.rect,f=shell.suggestion.anchor.field;
+ const scaleX=bitmap.width/w.bounds.width,scaleY=bitmap.height/w.bounds.height;
+ assert.ok(scaleX>=.25&&scaleX<=4&&scaleY>=.25&&scaleY<=4&&Math.abs(scaleX-scaleY)<=1/Math.min(w.bounds.width,w.bounds.height),'Own window PNG scale differs');
+ const targets=[['bubble',{x:b.x+24,y:b.y+b.height-18},shell.paint],['accept',{x:a.x+6,y:a.y+a.height/2},shell.style.accept.paint],['reject',{x:r.x+6,y:r.y+r.height/2},shell.style.reject.paint],['field',{x:f.x+f.width-16,y:f.y+f.height/2},guest.paint]];
+ const points=targets.map(([label,css,paint])=>{
+  const expected=opaqueCorrectionPaint(paint),x=Math.floor((w.content.x-w.bounds.x+css.x*native.shellZoom)*scaleX),y=Math.floor((w.content.y-w.bounds.y+css.y*native.shellZoom)*scaleY),samples=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   const px=x+dx,py=y+dy;assert.ok(px>=0&&py>=0&&px<bitmap.width&&py<bitmap.height,'Correction witness lies outside its own window PNG');
+   const at=(py*bitmap.width+px)*4,rgba=[bitmap.data[at+2],bitmap.data[at+1],bitmap.data[at],bitmap.data[at+3]];samples.push({x:px,y:py,rgba});
+  }
+  return{label,css,expected,samples,matched:samples.every(sample=>sample.rgba[3]===255&&sample.rgba.slice(0,3).every((value,i)=>Math.abs(value-expected[i])<=2))};
+ });
+ return{schema:1,scaleX,scaleY,tolerance:2,points,accepted:points.every(point=>point.matched)};
+}
+async function observeCorrectionComposite({proof,expected,read,capture,inspect,now=Date.now}){
+ Object.assign(proof,{schema:1,source:COMPOSITE_SOURCE,maxFrames:COMPOSITE_FRAMES,timeoutMs:COMPOSITE_BUDGET,startedAt:now(),observations:[],passed:false});
+ proof.deadlineAt=proof.startedAt+COMPOSITE_BUDGET;
+ const live=()=>assert.ok(now()<proof.deadlineAt,'Correction composite exceeded its bounded observation');
+ const bounded=async(operation,limit)=>{live();let timer;try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Correction composite observation timed out')),Math.min(limit,proof.deadlineAt-now()));})]);}finally{clearTimeout(timer);}};
+ try{
+  for(let sequence=1;sequence<=COMPOSITE_FRAMES;sequence++){
+   live();const row={sequence,startedAt:now()};proof.observations.push(row);
+   row.before=await bounded(read,1500);assert.deepEqual(row.before,expected,'Correction token/page/theme/geometry changed before capture');
+   row.captureStartedAt=now();const frame=await bounded(()=>capture(row),2500);row.image=frame.image;row.captureCompletedAt=now();
+   row.pixels=inspect(frame.png,row.before);live();row.after=await bounded(read,1500);
+   assert.deepEqual(row.after,expected,'Correction token/page/theme/geometry changed during capture');
+   row.accepted=row.pixels.accepted===true;
+   if(row.accepted){live();proof.acceptedSequence=sequence;proof.image=row.image;proof.completedAt=now();proof.passed=true;return proof;}
+  }
+  throw Error('No painted correction and guest field in the bounded own-window frames');
+ }catch(error){proof.completedAt=now();proof.failure={name:error.name,message:error.message};throw error;}
+}
 // Serialized into the owned guest. Its selector must be an explicit argument,
 // not a reference to the main-process closure that builds the script.
 function readGuestField(selector){
- const e=document.querySelector(selector),r=e.getBoundingClientRect(),n=document.querySelector('#nested');
- return{selector,value:e.isContentEditable?e.textContent:e.value,focused:document.activeElement===e,rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},url:location.href,timeOrigin:performance.timeOrigin,scrollX,scrollY,nestedScroll:n?.scrollTop||0};
+ const e=document.querySelector(selector),r=e.getBoundingClientRect(),n=document.querySelector('#nested'),paint=[];
+ for(let node=e;node&&paint.length<16;node=node.parentElement){const s=getComputedStyle(node);paint.push({background:s.backgroundColor,opacity:s.opacity,visibility:s.visibility,display:s.display,filter:s.filter,backdropFilter:s.backdropFilter,mixBlendMode:s.mixBlendMode});}
+ return{selector,value:e.isContentEditable?e.textContent:e.value,focused:document.activeElement===e,rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},url:location.href,timeOrigin:performance.timeOrigin,scrollX,scrollY,nestedScroll:n?.scrollTop||0,paint};
 }
-module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipboard,js,until,click,capture,chooseTheme,stableGrid,report}){
+function readCorrectionShell(){
+ const rect=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
+ const paint=e=>{const chain=[];for(let node=e;node&&chain.length<16;node=node.parentElement){const s=getComputedStyle(node);chain.push({background:s.backgroundColor,opacity:s.opacity,visibility:s.visibility,display:s.display,filter:s.filter,backdropFilter:s.backdropFilter,mixBlendMode:s.mixBlendMode});}return chain;};
+ const e=document.querySelector('#input-correction-bubble'),s=getComputedStyle(e),button=name=>{const e=document.querySelector('[data-input-correction='+name+']'),s=getComputedStyle(e);return{text:e.textContent,background:s.backgroundColor,color:s.color,border:s.borderWidth,rect:rect(e),paint:paint(e)};};
+ return{theme:document.documentElement.dataset.theme,visible:!e.hidden,suggestion:MouseTest.inputLanguageUI.suggestion,rect:rect(e),placement:e.dataset.placement,paint:paint(e),style:{background:s.backgroundColor,color:s.color,border:s.borderWidth,accept:button('accept'),reject:button('reject')}};
+}
+module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipboard,js,until,click,capture,chooseTheme,stableGrid,report,output}){
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.ok(process.argv.includes('--mouse-662-notebook-smoke'));
  const page=browser.tabs.get(pageId),wc=page?.view.webContents;assert.ok(wc&&!wc.isDestroyed()&&page.visible);assert.equal(new URL(wc.getURL()).hostname,'127.0.0.1');
  const guest=source=>wc.executeJavaScript(source),originalBounds=win.getBounds(),originalZoom=wc.getZoomFactor(),osBefore=await js('MouseNative.inputLanguage("state")');
  assert.ok(originalBounds.width>=832,'The native fixture needs room for an actual 32px window resize');
- const before=await stableGrid('grid before input correction'),result={schema:1,actualInstalled:true,fixtureOnly:true,physicalUserDeviceVerified:false,pageId,webContentsId:wc.id,source:'installed controller/service/shell with CGEvent field input',sample:'ghbdtn vbh',replacement:'привет мир',next:'ghbdtn vbh gj;fkeqcnf',nextReplacement:'привет мир пожалуйста',nativeBefore:before,inputs:[],keys:[],cases:[],wheels:[],osBefore};
+ const before=await stableGrid('grid before input correction'),result={schema:1,actualInstalled:true,fixtureOnly:true,physicalUserDeviceVerified:false,pageId,webContentsId:wc.id,source:'installed controller/service/shell with CGEvent field input',sample:'ghbdtn vbh',replacement:'привет мир',next:'ghbdtn vbh gj;fkeqcnf',nextReplacement:'привет мир пожалуйста',nativeBefore:before,inputs:[],keys:[],cases:[],wheels:[],composites:[],osBefore};
  report.checks.inputCorrection=result;
  const dom=selector=>guest('('+readGuestField.toString()+')('+JSON.stringify(selector)+')');
  const nativeState=()=>{const b=page.view.getBounds(),parent=page.clipView?.getBounds()||null;return{id:page.id,webContentsId:wc.id,view:b,parent,visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??true,attached:win.contentView.children.includes(page.clipView||page.view)&&(!page.clipView||page.clipView.children.includes(page.view)),zoom:wc.getZoomFactor(),shellZoom:win.webContents.getZoomFactor(),content:win.getContentBounds()};};
- const shell=()=>js(`(()=>{const e=document.querySelector('#input-correction-bubble'),r=e.getBoundingClientRect(),s=getComputedStyle(e),button=name=>{const e=document.querySelector('[data-input-correction='+name+']'),s=getComputedStyle(e);return{text:e.textContent,background:s.backgroundColor,color:s.color,border:s.borderWidth};};return{visible:!e.hidden,suggestion:MouseTest.inputLanguageUI.suggestion,rect:{x:r.x,y:r.y,width:r.width,height:r.height},placement:e.dataset.placement,style:{background:s.backgroundColor,color:s.color,border:s.borderWidth,accept:button('accept'),reject:button('reject')}}})()`);
+ const shell=()=>js('('+readCorrectionShell.toString()+')()');
  const snapshot=async selector=>({guest:await dom(selector),native:nativeState(),shell:await shell()});
+ const ownWindow=()=>{
+  const observed=native.testWindowPresentation(),mediaSourceId=win.getMediaSourceId(),match=/^window:(\d+):/.exec(mediaSourceId),windowNumber=observed.pointer?.windowNumber;
+  assert.equal(observed.pid,process.pid);assert.equal(observed.attached,true);assert.equal(observed.visible,true);assert.equal(observed.captureAlreadyAllowed,true,'Only pre-authorized CI window capture is allowed');
+  assert.ok(match&&Number.isSafeInteger(windowNumber)&&windowNumber>0);assert.equal(Number(match[1]),windowNumber,'Composite must belong to the installed NSWindow');
+  return{pid:process.pid,windowNumber,mediaSourceId,attached:true,visible:true,captureAlreadyAllowed:true,permissionRequested:false,bounds:win.getBounds(),content:win.getContentBounds()};
+ };
+ const composite=async(theme,first)=>{
+  const fs=require('node:fs/promises'),path=require('node:path'),execute=require('node:util').promisify(require('node:child_process').execFile),{decodePNG}=require('./mouse-660-avatar-pixels.cjs');
+  assert.ok(path.isAbsolute(output));assert.equal(first.shell.theme,theme);
+  const expected={snapshot:first,window:ownWindow()},proof={theme,pid:process.pid,pageId,webContentsId:wc.id,token:first.shell.suggestion.token,permissionRequested:false};
+  result.composites.push(proof);
+  return observeCorrectionComposite({proof,expected,read:async()=>({snapshot:await snapshot('#message'),window:ownWindow()}),
+   capture:async row=>{
+    const name='notebook-write-input-'+theme+'-window-'+String(row.sequence).padStart(2,'0')+'.png',file=path.join(output,name);
+    row.image={name,source:COMPOSITE_SOURCE};
+    try{await fs.lstat(file);throw Error('Composite evidence already exists');}catch(error){if(error.code!=='ENOENT')throw error;}
+    await execute('/usr/sbin/screencapture',['-x','-o','-l',String(row.before.window.windowNumber),'-t','png',file],{timeout:2000,killSignal:'SIGKILL',maxBuffer:32768});
+    const stat=await fs.stat(file);assert.ok(stat.isFile()&&stat.size>24&&stat.size<=16*1024*1024,'Bounded own-window PNG required');
+    const png=await fs.readFile(file);Object.assign(row.image,{size:png.length,sha256:sha(png)});
+    assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(png.subarray(12,16).toString('ascii'),'IHDR');
+    Object.assign(row.image,{width:png.readUInt32BE(16),height:png.readUInt32BE(20)});return{png,image:row.image};
+   },inspect:(png,binding)=>correctionCompositePixels(decodePNG(png),binding)});
+ };
  function geometry(value){
   const {native:n,guest:g,shell:s}=value;assert.equal(n.visible,true);assert.equal(n.parentVisible,true);assert.equal(n.attached,true);assert.equal(s.visible,true);assert.equal(s.suggestion.pageId,pageId);assert.equal(s.suggestion.source,'page');
   const a=s.suggestion.anchor,v=a.viewport,b=s.rect,f=a.field;for(const key of ['x','y','width','height'])assert.ok(Number.isFinite(f[key]));
@@ -56,7 +126,7 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
    // Each theme owns a fresh fixture field. A prior explicit Cancel must keep
    // suppressing that same draft; changing the product rule to aid a test is wrong.
    await guest('(()=>{const old=document.querySelector("#message"),fresh=old.cloneNode(false);fresh.value="";old.replaceWith(fresh);scrollTo(0,0);return true})()');await paste('#message',result.sample);
-   const first=await offer('#message');assert.equal(first.shell.placement,'above');assert.equal(first.shell.suggestion.original,result.sample);assert.equal(first.shell.suggestion.replacement,result.replacement);assert.equal(first.shell.style.border,'0px');assert.equal(first.shell.style.accept.text,'Применить');assert.equal(first.shell.style.reject.text,'Отменить');const screenshot=await capture('input-'+theme);
+   const first=await offer('#message');assert.equal(first.shell.placement,'above');assert.equal(first.shell.suggestion.original,result.sample);assert.equal(first.shell.suggestion.replacement,result.replacement);assert.equal(first.shell.style.border,'0px');assert.equal(first.shell.style.accept.text,'Применить');assert.equal(first.shell.style.reject.text,'Отменить');const screenshot=await capture('input-'+theme);screenshot.diagnosticOnly=true;const compositeCapture=await composite(theme,first);
    await guest('scrollBy(0,50);true');const scrolled=await until(async()=>{const v=await offer('#message');return v.guest.scrollY===50&&v.shell.suggestion.anchor.field.y<first.shell.suggestion.anchor.field.y?v:null;},'actual guest scroll updates bubble');assert.equal(scrolled.shell.suggestion.token,first.shell.suggestion.token);
    win.setBounds({...originalBounds,width:originalBounds.width-32});await until(()=>win.getBounds().width===originalBounds.width-32,'actual native window resize');const resized=await until(async()=>{const v=await offer('#message');return v.native.view.width!==scrolled.native.view.width?v:null;},'resized native pane updates bubble');
    wc.setZoomFactor(1.25);const zoomed=await until(async()=>{const v=await offer('#message');return v.native.zoom===1.25&&Math.abs(v.guest.viewport.width*1.25-v.native.view.width)<=2.5?v:null;},'guest zoom updates bubble');
@@ -75,11 +145,11 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
    await click('[data-input-correction=reject]');await hidden();await guest('document.querySelector("#nested").remove();true');
    await paste('#editor',result.sample);const editable=await offer('#editor');await click('[data-input-correction=accept]');await until(()=>dom('#editor').then(v=>v.value===result.replacement),'native contenteditable Apply');await hidden();const editableAccepted=await dom('#editor');
    await paste('#password',result.sample);await sleep(160);const password=await snapshot('#password');assert.equal(password.shell.visible,false);assert.equal(password.guest.value,result.sample);
-   result.cases.push({theme,first,scrolled,resized,zoomed,accepted,rejected,rejectedText,sameText,renewed,renewedAccepted,editable,editableAccepted,password,screenshot});
+   result.cases.push({theme,first,scrolled,resized,zoomed,accepted,rejected,rejectedText,sameText,renewed,renewedAccepted,editable,editableAccepted,password,screenshot,composite:compositeCapture});
   }
  }finally{
   await close();wc.setZoomFactor(originalZoom);win.setBounds(originalBounds);await guest('document.querySelector("#nested")?.remove();scrollTo(0,0);true');await chooseTheme(before.ui.theme);if(osBefore.available&&osBefore.currentId)await js('MouseNative.inputLanguage("select",{id:'+JSON.stringify(osBefore.currentId)+'})');
  }
  result.osAfter=await js('MouseNative.inputLanguage("state")');assert.deepEqual(result.osAfter,osBefore);result.nativeAfter=await stableGrid('grid after input correction');assert.deepEqual(result.nativeAfter,before);delete result.lastSnapshot;result.passed=true;return result;
 };
-module.exports.fixtures={readGuestField};
+module.exports.fixtures={readGuestField,observeCorrectionComposite,correctionCompositePixels};

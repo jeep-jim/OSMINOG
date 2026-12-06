@@ -29,6 +29,14 @@ test('notes and window preferences survive a real atomic write and restart witho
  if(process.platform!=='win32'){assert.equal((await fs.stat(book.file)).mode&0o777,0o600);assert.equal((await fs.stat(path.dirname(book.file))).mode&0o777,0o700);}
 });
 
+test('fractional notebook coordinates persist and restart at the exact existing integer normalization',async t=>{
+ const base=await directory(t),book=new Notebook({directory:base}),raw={x:138,y:36.5,width:748,height:536},expected={x:138,y:37,width:748,height:536};
+ await book.setUI({rect:raw});await book.flush();
+ assert.deepEqual(raw,{x:138,y:36.5,width:748,height:536});assert.deepEqual((await book.state()).ui.rect,expected);
+ assert.deepEqual(JSON.parse(await fs.readFile(book.file,'utf8')).ui.rect,expected);
+ assert.deepEqual((await new Notebook({directory:base}).state()).ui.rect,expected);
+});
+
 test('concurrent edits with the same revision commit once and preserve the winning text after restart',async t=>{
  const base=await directory(t),book=new Notebook({directory:base}),first=await book.create({title:'Owned',text:'before'});
  const results=await Promise.allSettled([book.save({...first,text:'first accepted edit'}),book.save({...first,text:'stale edit'})]);
@@ -169,10 +177,30 @@ test('native input field snapshots execute in a separate guest without main-proc
  for(const editable of [false,true]){
   const selector=editable?'[data-owned="editor"]':'#message',text=editable?'Owned editable text':'Owned textarea text',rect={x:24,y:340,width:461,height:56};
   const field={isContentEditable:editable,value:editable?'wrong textarea branch':text,textContent:editable?text:'wrong editable branch',getBoundingClientRect:()=>({...rect})},queries=[];
-  const context={document:{activeElement:field,querySelector(value){queries.push(value);return value===selector?field:value==='#nested'?{scrollTop:40}:null;}},innerWidth:509,innerHeight:569,location:{href:'http://127.0.0.1/owned-profile'},performance:{timeOrigin:123},scrollX:0,scrollY:50};
+  const style={backgroundColor:'rgb(255, 255, 255)',opacity:'1',visibility:'visible',display:'block',filter:'none',backdropFilter:'none',mixBlendMode:'normal'};
+  const context={document:{activeElement:field,querySelector(value){queries.push(value);return value===selector?field:value==='#nested'?{scrollTop:40}:null;}},getComputedStyle:()=>style,innerWidth:509,innerHeight:569,location:{href:'http://127.0.0.1/owned-profile'},performance:{timeOrigin:123},scrollX:0,scrollY:50};
   assert.equal(Object.hasOwn(context,'selector'),false);
   const actual=vm.runInNewContext('('+readGuestField.toString()+')('+JSON.stringify(selector)+')',context);
-  assert.deepEqual(JSON.parse(JSON.stringify(actual)),{selector,value:text,focused:true,rect,viewport:{width:509,height:569},url:'http://127.0.0.1/owned-profile',timeOrigin:123,scrollX:0,scrollY:50,nestedScroll:40});
+  const {backgroundColor,...paint}=style;
+  assert.deepEqual(JSON.parse(JSON.stringify(actual)),{selector,value:text,focused:true,rect,viewport:{width:509,height:569},url:'http://127.0.0.1/owned-profile',timeOrigin:123,scrollX:0,scrollY:50,nestedScroll:40,paint:[{background:backgroundColor,...paint}]});
   assert.deepEqual(queries,[selector,'#nested']);
  }
+});
+
+test('native correction composites retain stale frames and reject a changed proposal before accepting pixels',async()=>{
+ const {observeCorrectionComposite}=require('./mouse-662-input-smoke.cjs').fixtures;
+ const expected={snapshot:{shell:{theme:'dark',suggestion:{token:'owned-first',pageId:'owned-page'},rect:{x:75,y:250,width:360,height:154}}},window:{pid:1,windowNumber:2}};
+ const proof={},frames=[];
+ await observeCorrectionComposite({proof,expected,read:async()=>structuredClone(expected),capture:async row=>{
+  const image={name:'owned-frame-'+row.sequence+'.png'};frames.push(image);return{png:Buffer.from([row.sequence]),image};
+ },inspect:png=>({accepted:png[0]===2})});
+ assert.equal(proof.passed,true);assert.equal(proof.acceptedSequence,2);assert.deepEqual(proof.observations.map(row=>row.image),frames);
+ assert.deepEqual(proof.observations.map(row=>row.accepted),[false,true]);
+ const refused={};let reads=0,captures=0;
+ await assert.rejects(observeCorrectionComposite({proof:refused,expected,read:async()=>{
+  const current=structuredClone(expected);if(++reads===2)current.snapshot.shell.suggestion.token='new-proposal';return current;
+ },capture:async()=>{captures++;return{png:Buffer.from([1]),image:{name:'observed-but-stale.png'}};},inspect:()=>({accepted:true})}),/changed during capture/);
+ assert.equal(captures,1);assert.equal(refused.passed,false);assert.equal(refused.observations.length,1);
+ assert.equal(refused.observations[0].image.name,'observed-but-stale.png');assert.equal(refused.observations[0].after.snapshot.shell.suggestion.token,'new-proposal');
+ assert.equal(Object.hasOwn(refused,'acceptedSequence'),false);
 });

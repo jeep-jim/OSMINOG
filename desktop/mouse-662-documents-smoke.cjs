@@ -14,6 +14,52 @@ async function driverCommand(driver,args,{run=execute,onFailure=()=>{},now=Date.
   try{onFailure(failure);}catch{}throw error;
  }
 }
+function createRendererDiagnostics({phase=()=>({}),now=Date.now}={}){
+ const state={diagnosticOnly:true,last:null,failure:null,console:[],droppedConsole:0},listeners=new Map();let sequence=0;
+ const text=(value,limit)=>{const bytes=Buffer.from(typeof value==='string'?value:String(value??''));return{text:bytes.subarray(0,limit).toString('utf8'),bytes:bytes.length,truncated:bytes.length>limit};};
+ const errorInfo=error=>({name:text(error?.name,128).text,message:text(error?.message??error,8192).text,stack:text(error?.stack,16384).text});
+ function observe(wc,surface){
+  if(listeners.has(wc))return;
+  const listener=details=>{try{const row={at:now(),surface,webContentsId:wc.id,phase:{...phase()},level:text(details.level,32).text,lineNumber:Number.isInteger(details.lineNumber)?details.lineNumber:null,message:text(details.message,8192),source:text(details.sourceId,2048)};
+   if(state.console.length===32){state.console.shift();state.droppedConsole++;}state.console.push(row);
+  }catch{}};
+  wc.on('console-message',listener);listeners.set(wc,listener);
+ }
+ async function evaluate(wc,source,label,surface){
+  observe(wc,surface);const record={sequence:++sequence,at:now(),surface,webContentsId:wc.id,label,phase:{...phase()},script:{...text(source,65536),sha256:hash(source)}};state.last=record;
+  try{const result=await wc.executeJavaScript(source);record.completedAt=now();record.ok=true;return result;}
+  catch(error){record.completedAt=now();record.ok=false;record.error=errorInfo(error);if(!state.failure)state.failure=record;throw error;}
+ }
+ return{evaluate,snapshot:()=>JSON.parse(JSON.stringify(state)),dispose:()=>{for(const [wc,listener]of listeners)wc.removeListener('console-message',listener);listeners.clear();}};
+}
+function observeDocumentClose(selector){
+ const node=document.querySelector(selector),original=node?.onclick;if(typeof original!=='function')throw Error('The document close handler is absent');
+ globalThis.__mouse662Close?.restore();
+ const receipt={selector,observed:false,trusted:false,invocations:0,returnedPromise:false,completed:false,startedAt:null,completedAt:null,error:null};
+ const errorInfo=error=>({name:String(error?.name||'Error').slice(0,128),message:String(error?.message||error).slice(0,2048)});
+ const restore=()=>{if(node.onclick===wrapped)node.onclick=original;};
+ function wrapped(event){
+  receipt.observed=true;receipt.trusted=event.isTrusted===true;receipt.invocations++;receipt.startedAt=Date.now();let result;
+  try{result=original.call(this,event);}catch(error){receipt.error=errorInfo(error);restore();throw error;}
+  receipt.returnedPromise=!!result&&typeof result.then==='function';
+  if(receipt.returnedPromise)Promise.resolve(result).then(()=>{receipt.completed=true;receipt.completedAt=Date.now();restore();},error=>{receipt.error=errorInfo(error);receipt.completedAt=Date.now();restore();});
+  else{receipt.error={name:'MissingPromise',message:'The original close handler did not return its completion promise'};restore();}
+  return result;
+ }
+ node.onclick=wrapped;globalThis.__mouse662Close={receipt,restore};return{...receipt};
+}
+function readDocumentClose(){
+ const m=globalThis.MouseTest?.model;return{probe:globalThis.__mouse662Close?.receipt||null,room:m?.desktopId||'',tabs:(m?.state?.tabs||[]).map(tab=>tab.id).sort(),switching:!!m?.switching,
+  classic:m?.classicTabId||'',view:document.body.dataset.viewMode||'',classicPane:!!document.querySelector('#stage .pane[data-pane=p0]'),documents:document.querySelectorAll('#stage .document-pane').length};
+}
+function documentCloseReady(value,baseline){
+ const probe=value?.probe;return!!probe&&probe.observed===true&&probe.trusted===true&&probe.invocations===1&&probe.returnedPromise===true&&probe.completed===true&&probe.error===null
+  &&value.room===baseline.room&&JSON.stringify(value.tabs)===JSON.stringify(baseline.tabs)&&value.switching===false&&value.classic===''&&value.view==='grid'&&value.classicPane===false&&value.documents===0;
+}
+function readClassicSlot(){
+ const slot=document.querySelector('#stage .pane[data-pane=p0] .page-slot');if(!slot)return null;const r=slot.getBoundingClientRect();
+ return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.right)-Math.round(r.x),height:Math.round(r.bottom)-Math.round(r.y)};
+}
 function installDropProbe(){
  if(globalThis.__mouse662Drops)return;
  globalThis.__mouse662Drops=[];window.addEventListener('drop',event=>{globalThis.__mouse662Drops.push({trusted:event.isTrusted,url:location.href,files:[...event.dataTransfer?.files||[]].map(file=>({name:file.name,size:file.size,type:file.type})),at:Date.now()});},true);
@@ -45,60 +91,81 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
  const native=require('./mouse-native-menu.node'),report={schema:1,version:app.getVersion(),platform:process.platform,arch:process.arch,pid:process.pid,fixtureOnly:true,actualInstalled:true,physicalOwnerMacVerified:false,source:config.source,execution:config.execution,package:config.package,
   installed:{executableSha256:hash(await fs.readFile(process.execPath)),asarSha256:hash(require('original-fs').readFileSync(path.join(process.resourcesPath,'app.asar')))},driverSha256:config.driverSha256,inputs:[],imageIO:[],drops:[],cancellations:[],nativeInputs:[],screenshots:[],pass:false};
  const output=path.join(config.output,'documents-native.json'),persist=()=>fs.writeFile(output,JSON.stringify(report,null,2)+'\n');
- const js=source=>win.webContents.executeJavaScript(source),until=async(check,label,timeout=18000)=>{const end=Date.now()+timeout;do{const value=await check();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}while(Date.now()<end);throw Error('Mac62 documents timeout: '+label);};
+ let phase={stage:'installed-shell'},diagnosticGuest=null;const renderer=createRendererDiagnostics({phase:()=>phase}),mark=(stage,details={})=>{phase={...phase,...details,stage};};
+ const js=(source,label='shell-evaluation')=>renderer.evaluate(win.webContents,source,label,'shell'),guestJS=(source,label)=>renderer.evaluate(diagnosticGuest.view.webContents,source,label,'guest');
+ const until=async(check,label,timeout=18000)=>{const end=Date.now()+timeout;do{const value=await check();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}while(Date.now()<end);throw Error('Mac62 documents timeout: '+label);};
  const focus=()=>{app.focus({steal:true});if(win.isMinimized())win.restore();win.show();win.focus();win.webContents.focus();};
  const command=args=>driverCommand(config.driver,args,{onFailure:value=>{report.driverFailure=value;}});
+ async function failureDiagnostics(){
+  const details=report.failureDiagnostics={diagnosticOnly:true,phase:{...phase},startedAt:Date.now()};
+  const read=async(name,operation)=>{let timer,active=true;try{const value=await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Document diagnostic timed out: '+name)),1000);})]);if(active)details[name]=value;}
+   catch(error){details[name]={error:{name:String(error.name).slice(0,128),message:String(error.message).slice(0,2048)}};}finally{active=false;clearTimeout(timer);}};
+  await Promise.all([
+   read('shell',()=>win.webContents.executeJavaScript('(()=>{const m=globalThis.MouseTest?.model,slot=document.querySelector("#stage .pane[data-pane=p0] .page-slot"),r=slot?.getBoundingClientRect();return{ready:document.documentElement.dataset.mouseReady,view:document.body.dataset.viewMode,room:m?.desktopId,classic:m?.classicTabId,switching:m?.switching,request:m?.viewRequest,tabs:(m?.state?.tabs||[]).slice(0,32).map(t=>({id:t.id,documentId:t.documentId||null})),panes:[...document.querySelectorAll("#stage .pane")].slice(0,16).map(p=>p.dataset.pane),documents:[...document.querySelectorAll("#stage .document-pane")].slice(0,16).map(p=>({id:p.dataset.documentId,kind:p.dataset.kind,busy:p.getAttribute("aria-busy")})),slot:r?{x:r.x,y:r.y,width:r.width,height:r.height}:null,close:globalThis.__mouse662Close?.receipt||null}})()')),
+   read('guest',()=>diagnosticGuest?.view.webContents.executeJavaScript('({url:location.href,ready:document.readyState,visibility:document.visibilityState,width:innerWidth,height:innerHeight,probeExists:Array.isArray(globalThis.__mouse662Drops),probeCount:globalThis.__mouse662Drops?.length??null,drops:Array.isArray(globalThis.__mouse662Drops)?globalThis.__mouse662Drops.slice(-4):null})')||null),
+   read('native',()=>{const guest=diagnosticGuest,view=guest?.view,clip=guest?.clipView;return{room:desktopService.bank.active,panels:browser.panels.slice(0,16),records:[...documentService.records.values()].slice(0,16).map(r=>({id:r.id,name:r.name,kind:r.kind})),guest:guest?{id:guest.id,navigationEpoch:guest.navigationEpoch,visible:guest.visible,webContentsId:view.webContents.id,destroyed:view.webContents.isDestroyed(),bounds:view.getBounds(),viewVisible:view.getVisible(),parent:clip?.getBounds()||null,parentVisible:clip?.getVisible()??null,attached:win.contentView.children.includes(clip||view),childAttached:!clip||clip.children.includes(view)}:null};})
+  ]);details.renderer=renderer.snapshot();details.finishedAt=Date.now();
+ }
  let restoredSelection=null;
  try{
-  await until(()=>js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'installed shell');
+  await until(()=>js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest','installed-shell-ready'),'installed shell');
   const {screen,nativeImage}=require('electron'),work=screen.getPrimaryDisplay().workArea;win.setBounds({x:work.x,y:work.y,width:Math.min(1280,work.width),height:Math.min(900,work.height)});focus();await until(()=>win.isFocused(),'Mouse focus');
   await js('('+require('./mouse-633-smoke-helpers.cjs').installInputProbe.toString()+')()');await js('('+installDropProbe.toString()+')()');
   const click=selector=>require('./mouse-645-account-smoke.cjs').postNativeClick({selector,win,nativeInput:native,js,until,ledger:report.nativeInputs,settlePresentation:()=>require('./mouse-645-account-smoke.cjs').nativeClickPresentation({selector,win,browser,js})});
   const capture=async name=>{const png=(await win.webContents.capturePage()).toPNG(),image=nativeImage.createFromBuffer(png).getSize();assert.ok(png.length>10000&&image.width>=800&&image.height>=600);await fs.writeFile(path.join(config.output,name),png);report.screenshots.push({name,size:png.length,sha256:hash(png),...image});};
-  const directory=await fs.realpath(await fs.mkdtemp(path.join(config.profile,'DropFiles-'))),fixtures=await require('./mouse-document-fixtures.cjs').createFixtures(directory);
+  mark('create-fixtures');const directory=await fs.realpath(await fs.mkdtemp(path.join(config.profile,'DropFiles-'))),fixtures=await require('./mouse-document-fixtures.cjs').createFixtures(directory);
   report.generated=await command(['--make-images',directory]);assert.equal(report.generated.generator,'ImageIO');assert.equal(report.generated.images.length,5);
   const original=new Map();
   for(const file of [...Object.values(fixtures.paths),...report.generated.images.map(value=>path.join(directory,value.name))]){const bytes=await fs.readFile(file),name='documents-fixture-'+path.basename(file);await fs.writeFile(path.join(config.output,name),bytes);const value={name,size:bytes.length,sha256:hash(bytes)};report.inputs.push(value);original.set(file,value);}
-  for(const input of report.generated.images){
+  mark('image-codecs');for(const input of report.generated.images){
    const bytes=await fs.readFile(path.join(directory,input.name)),decoded=native.decodeImage(bytes,{maxWidth:480,maxHeight:320}),expected=input.name==='landscape.png'?{width:480,height:270}:{width:180,height:320};
    assert.ok(Buffer.isBuffer(decoded.png));assert.deepEqual(nativeImage.createFromBuffer(decoded.png).getSize(),expected);assert.equal(decoded.width,expected.width);assert.equal(decoded.height,expected.height);assert.equal(decoded.sourceWidth,input.width);assert.equal(decoded.sourceHeight,input.height);assert.equal(decoded.orientation,input.orientation);
    const name='documents-thumbnail-'+input.name+'.png';await fs.writeFile(path.join(config.output,name),decoded.png);report.imageIO.push({input:input.name,sourceWidth:decoded.sourceWidth,sourceHeight:decoded.sourceHeight,orientation:decoded.orientation,...expected,name,size:decoded.png.length,sha256:hash(decoded.png)});
   }
   // Node-API accepts Buffer and Uint8Array; a plain Array must fail the byte-input guard.
   assert.throws(()=>native.decodeImage(Buffer.from('not an image')),/image/i);assert.throws(()=>native.decodeImage([1]),/Buffer/);assert.throws(()=>native.decodeImage(new Uint8Array([1])),/image/i);assert.throws(()=>native.decodeImage(Buffer.from([1]),{maxWidth:20000}),/bounds|pixels/i);
-  const baselineIds=[...browser.tabs.keys()].sort(),room=desktopService.bank.active,guest=browser.tabs.get(config.pageId);assert.ok(guest);
+  const baselineIds=[...browser.tabs.keys()].sort(),room=desktopService.bank.active,guest=browser.tabs.get(config.pageId);assert.ok(guest);diagnosticGuest=guest;
+  const baseline=await js('({room:MouseTest.model.desktopId,tabs:MouseTest.model.state.tabs.map(t=>t.id).sort()})','baseline-renderer-tabs');
   async function showGuest(){
-   focus();if(desktopService.bank.active!==room)await js('MouseTest.switchDesktop('+JSON.stringify(room)+').then(()=>true)');
-   await js('MouseTest.showClassic('+JSON.stringify(config.pageId)+')');
+   mark('show-guest');focus();if(desktopService.bank.active!==room)await js('MouseTest.switchDesktop('+JSON.stringify(room)+').then(()=>true)','restore-fixture-room');
+   await js('MouseTest.showClassic('+JSON.stringify(config.pageId)+')','show-classic');
    await until(async()=>{
     if(browser.panels.length!==1||browser.panels[0].id!==config.pageId||!guest.visible||!guest.view.getVisible()||guest.clipView?.getVisible()===false)return false;
-    const dom=await js('(()=>{const r=document.querySelector("#stage .pane[data-pane=p0] .page-slot").getBoundingClientRect();return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.right)-Math.round(r.x),height:Math.round(r.bottom)-Math.round(r.y)}})()'),bounds=guest.view.getBounds(),parent=guest.clipView?.getBounds(),actual=parent?{...bounds,x:bounds.x+parent.x,y:bounds.y+parent.y}:bounds,viewport=await guest.view.webContents.executeJavaScript('({width:innerWidth,height:innerHeight,url:location.href,ready:document.readyState})');
+    const dom=await js('('+readClassicSlot.toString()+')()','classic-slot-bounds');if(!dom)return false;
+    const bounds=guest.view.getBounds(),parent=guest.clipView?.getBounds(),actual=parent?{...bounds,x:bounds.x+parent.x,y:bounds.y+parent.y}:bounds,viewport=await guestJS('({width:innerWidth,height:innerHeight,url:location.href,ready:document.readyState})','guest-viewport');
     return ['x','y','width','height'].every(key=>actual[key]===dom[key])&&viewport.width===dom.width&&viewport.height===dom.height&&viewport.ready==='complete'&&viewport.url===config.url&&win.contentView.children.includes(guest.clipView||guest.view)&&(!guest.clipView||guest.clipView.children.includes(guest.view));
-   },'the actual visible native guest');await guest.view.webContents.executeJavaScript('('+installDropProbe.toString()+')()');
+   },'the actual visible native guest');await guestJS('('+installDropProbe.toString()+')()','install-guest-drop-probe');
   }
   async function drag(file,surface){
-   await showGuest();const wc=surface==='guest'?guest.view.webContents:win.webContents,before=await wc.executeJavaScript('__mouse662Drops.length');
-   const point=await js('(()=>{const r=document.querySelector('+JSON.stringify(surface==='guest'?'#stage .pane[data-pane=p0] .page-slot':'#tabstrip')+').getBoundingClientRect();return{x:r.x+r.width*.83,y:r.y+'+(surface==='guest'?'Math.min(120,r.height*.4)':'r.height/2')+'}})()'),bounds=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),x=bounds.x+point.x*zoom,y=bounds.y+point.y*zoom;
+   mark('prepare-drop',{input:path.basename(file),surface});await showGuest();const wc=surface==='guest'?guest.view.webContents:win.webContents,before=await renderer.evaluate(wc,'__mouse662Drops.length','drop-probe-before',surface);
+   const point=await js('(()=>{const r=document.querySelector('+JSON.stringify(surface==='guest'?'#stage .pane[data-pane=p0] .page-slot':'#tabstrip')+').getBoundingClientRect();return{x:r.x+r.width*.83,y:r.y+'+(surface==='guest'?'Math.min(120,r.height*.4)':'r.height/2')+'}})()','drop-target-point'),bounds=win.getContentBounds(),zoom=win.webContents.getZoomFactor(),x=bounds.x+point.x*zoom,y=bounds.y+point.y*zoom;
+   mark('finder-drag');
    const startedAt=Date.now(),driver=await command(['--file',await fs.realpath(file),'--target-pid',String(process.pid),'--target-executable',process.execPath,'--target-x',String(x),'--target-y',String(y)]);
    assert.equal(driver.source,'Finder');assert.equal(driver.finder.bundleID,'com.apple.finder');assert.equal(driver.input.backend,'CGEvent');assert.equal(driver.input.postAccess,true);assert.equal(driver.input.mouseReleased,true);assert.equal(driver.input.posted,33);assert.equal(driver.target.pid,process.pid);assert.equal(driver.file.name,path.basename(file));
-   const event=await until(async()=>{const values=await wc.executeJavaScript('__mouse662Drops.slice('+before+')');return values.find(value=>value.trusted&&value.files.length===1&&value.files[0].name===path.basename(file));},'a trusted Finder drop reaches the '+surface+' renderer');
+   mark('trusted-drop-readback');const event=await until(async()=>{const values=await renderer.evaluate(wc,'__mouse662Drops.slice('+before+')','drop-probe-after',surface);return values.find(value=>value.trusted&&value.files.length===1&&value.files[0].name===path.basename(file));},'a trusted Finder drop reaches the '+surface+' renderer');
    assert.equal(event.files[0].size,original.get(file).size);focus();return{surface,startedAt,driver,event};
   }
   for(const [kind,file,surface]of [['pdf',fixtures.paths.pdf,'guest'],['docx',fixtures.paths.docx,'shell'],['xlsx',fixtures.paths.xlsx,'guest'],['image',path.join(directory,'portrait.png'),'shell'],['image',path.join(directory,'portrait.tiff'),'guest'],['image',path.join(directory,'portrait.heic'),'shell']]){
-   const dropped=await drag(file,surface),record=await until(()=>[...documentService.records.values()].find(value=>value.name===path.basename(file)),'opaque opened record');assert.equal(record.originalHash,original.get(file).sha256);assert.equal(record.private,false);assert.equal(record.dirty,false);assert.equal(record.kind,kind);
-   const readback=await until(async()=>{const value=await js('('+readDocument.toString()+')('+JSON.stringify(record.id)+')');return validDocument(value,kind)?value:null;},'existing '+kind+' viewer contents');assert.equal(readback.name,path.basename(file));assert.deepEqual([...browser.tabs.keys()].sort(),baselineIds);
+   const dropped=await drag(file,surface);mark('opened-record');const record=await until(()=>[...documentService.records.values()].find(value=>value.name===path.basename(file)),'opaque opened record');assert.equal(record.originalHash,original.get(file).sha256);assert.equal(record.private,false);assert.equal(record.dirty,false);assert.equal(record.kind,kind);
+   mark('viewer-readback');const readback=await until(async()=>{const value=await js('('+readDocument.toString()+')('+JSON.stringify(record.id)+')','document-readback');return validDocument(value,kind)?value:null;},'existing '+kind+' viewer contents');assert.equal(readback.name,path.basename(file));assert.deepEqual([...browser.tabs.keys()].sort(),baselineIds);
    if(kind==='image'){assert.equal(readback.image.naturalWidth,1080);assert.equal(readback.image.naturalHeight,1920);assert.ok(Math.abs(readback.image.width*1920-readback.image.height*1080)<=1920);assert.equal(readback.image.fit,'true');assert.ok(readback.image.width<=readback.image.viewportWidth&&readback.image.height<=readback.image.viewportHeight);}
-   report.drops.push({...dropped,id:record.id,kind,input:path.basename(file),originalSha256:record.originalHash,readback});await capture('documents-'+path.basename(file)+'.png');
+   report.drops.push({...dropped,id:record.id,kind,input:path.basename(file),originalSha256:record.originalHash,readback});mark('viewer-screenshot');await capture('documents-'+path.basename(file)+'.png');
    if(path.basename(file)==='portrait.png'){
     await click('[data-image-original]');await until(()=>js('document.querySelector("[data-image-original]").getAttribute("aria-pressed")==="true"'),'native image 100%');const actual=await js('('+readDocument.toString()+')('+JSON.stringify(record.id)+')');assert.equal(actual.image.width,1080);assert.equal(actual.image.height,1920);
     await click('[data-image-fit]');await click('#temperature-button');await until(()=>js('document.querySelector("#temperature-panel").open'),'theme chooser');await click('[data-tone-theme="light"]');await until(()=>js('MouseTest.model.theme==="light"'),'light theme');await click('.document-heading');await until(()=>js('!document.querySelector("#temperature-panel").open'),'theme chooser dismissal');await capture('documents-image-light.png');
     const light=await js('('+readDocument.toString()+')('+JSON.stringify(record.id)+')');assert.ok(validDocument(light,'image'));report.imageViews={actual,light};
    }
-   await click('#stage .pane[data-pane=p0] [data-pane-action=remove]');await until(()=>documentService.records.size===0,'ordinary document close');assert.equal(hash(await fs.readFile(file)),original.get(file).sha256);await persist();
+   mark('ordinary-close');const selector='#stage .pane[data-pane=p0] [data-pane-action=remove]';
+   // Service deletion precedes the original close handler's returnToGrid().
+   // Observe its real promise; the native event still invokes it exactly once.
+   await js('('+observeDocumentClose.toString()+')('+JSON.stringify(selector)+')','observe-original-close-handler');
+   await click(selector);const closed=await until(async()=>{if(documentService.records.size!==0)return false;const value=await js('('+readDocumentClose.toString()+')()','original-close-completion');return documentCloseReady(value,baseline)?value:null;},'ordinary document close and renderer grid completion');
+   report.drops.at(-1).closeReadiness=closed;assert.deepEqual([...browser.tabs.keys()].sort(),baselineIds);assert.equal(hash(await fs.readFile(file)),original.get(file).sha256);await persist();
   }
   // Delay only fixture I/O completion. The real drop, context changes, service
   // capability checks and commit all remain the packaged production paths.
   for(const reason of ['room','navigation']){
+   mark('stale-drop',{reason});
    const file=fixtures.paths.private,selected=documentService.selectedFile.bind(documentService);let release,started;
    const gate=new Promise(resolve=>{release=resolve;}),reached=new Promise(resolve=>{started=resolve;});
    documentService.selectedFile=async(...args)=>{const value=await selected(...args);if(await fs.realpath(args[0])===await fs.realpath(file)){started();await gate;}return value;};restoredSelection=()=>{documentService.selectedFile=selected;release();};
@@ -107,9 +174,9 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
    if(reason==='room'){await js('MouseTest.switchDesktop("",true).then(()=>true)');assert.notEqual(desktopService.bank.active,from);}else{guest.view.webContents.reload();await until(()=>guest.navigationEpoch>epoch,'real guest navigation epoch');}
    release();await documentService.queue;await until(()=>documentService.records.size===0,'stale drop has no document');assert.equal((await js('MouseNative.documents("state")')).documents.length,0);
    report.cancellations.push({reason,from,to:desktopService.bank.active,beforeNavigation:epoch,afterNavigation:guest.navigationEpoch||0,documents:0,fixtureReadBarrier:true,...dropped});restoredSelection();restoredSelection=null;
-   if(reason==='navigation')await until(()=>guest.view.webContents.executeJavaScript('document.readyState==="complete"&&globalThis.mouse660Fixture===true'),'owned page after reload');await persist();
+   if(reason==='navigation')await until(()=>guestJS('document.readyState==="complete"&&globalThis.mouse660Fixture===true','owned-page-after-reload'),'owned page after reload');await persist();
   }
-  report.originalAfter=[];for(const [file,value]of original){const bytes=await fs.readFile(file),after={name:value.name,size:bytes.length,sha256:hash(bytes)};assert.deepEqual(after,value);report.originalAfter.push(after);}report.originalFilesUnchanged=true;report.documentsClosed=documentService.records.size===0;report.pass=true;report.completedAt=new Date().toISOString();await persist();console.log('MOUSE_662_DOCUMENTS_NATIVE_PASS');app.quit();
- }catch(error){report.error=error.stack||String(error);await persist();console.error('MOUSE_662_DOCUMENTS_NATIVE_FAIL',error.stack||error);app.exit(1);}finally{restoredSelection?.();}
+  mark('original-files');report.originalAfter=[];for(const [file,value]of original){const bytes=await fs.readFile(file),after={name:value.name,size:bytes.length,sha256:hash(bytes)};assert.deepEqual(after,value);report.originalAfter.push(after);}report.originalFilesUnchanged=true;report.documentsClosed=documentService.records.size===0;report.pass=true;report.completedAt=new Date().toISOString();renderer.dispose();await persist();console.log('MOUSE_662_DOCUMENTS_NATIVE_PASS');app.quit();
+ }catch(error){report.error=error.stack||String(error);try{await failureDiagnostics();}catch(diagnosticError){report.diagnosticError={name:String(diagnosticError.name),message:String(diagnosticError.message).slice(0,2048)};report.rendererFailure=renderer.snapshot();}renderer.dispose();await persist();console.error('MOUSE_662_DOCUMENTS_NATIVE_FAIL',error.stack||error);app.exit(1);}finally{renderer.dispose();restoredSelection?.();}
 };
-module.exports.fixtures={installDropProbe,readDocument,validDocument,driverCommand};
+module.exports.fixtures={installDropProbe,readDocument,validDocument,driverCommand,createRendererDiagnostics,observeDocumentClose,readDocumentClose,documentCloseReady,readClassicSlot};

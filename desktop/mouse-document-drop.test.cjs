@@ -101,6 +101,53 @@ test('Finder failure diagnostics are bounded and preserve the final stderr stage
  const malformed=JSON.stringify({ok:false,fixtureOnly:true,error:'Zero exit must still fail'});let called=0;
  await assert.rejects(driverCommand('/owned/driver',[],{run:async()=>{called++;return{stdout:malformed,stderr:''};},onFailure:row=>{observed=row;}}),{code:'ERR_ASSERTION'});assert.equal(called,1);assert.equal(observed.driverJSON.ok,false);
 });
+test('document renderer diagnostics retain the failed guest script and console exception without replacing its rejection',async()=>{
+ const {createRendererDiagnostics}=require('./mouse-662-documents-smoke.cjs').fixtures,wc=new EventEmitter(),source='__mouse662Drops.length',rejection=Error('Script failed to execute');let calls=0;
+ Object.assign(wc,{id:73,executeJavaScript:async script=>{calls++;assert.equal(script,source);try{vm.runInNewContext(script);}catch(error){wc.emit('console-message',{level:'error',message:error.message,lineNumber:1,sourceId:'owned-drop-probe'});throw rejection;}}});
+ const phase={stage:'trusted-drop-readback',input:'Mouse625-original.xlsx',surface:'guest'},probe=createRendererDiagnostics({phase:()=>phase});
+ await assert.rejects(probe.evaluate(wc,source,'drop-probe-after','guest'),error=>error===rejection);assert.equal(calls,1);
+ const record=probe.snapshot();assert.equal(record.failure.surface,'guest');assert.equal(record.failure.webContentsId,73);assert.equal(record.failure.label,'drop-probe-after');assert.deepEqual(record.failure.phase,phase);assert.equal(record.failure.script.text,source);assert.equal(record.failure.script.truncated,false);assert.equal(record.failure.error.message,rejection.message);
+ assert.equal(record.console.length,1);assert.match(record.console[0].message.text,/__mouse662Drops is not defined/);assert.equal(record.console[0].level,'error');assert.equal(record.console[0].lineNumber,1);
+ probe.dispose();assert.equal(wc.listenerCount('console-message'),0);probe.dispose();
+});
+test('document renderer diagnostics bound script and console retention while keeping the first failure',async()=>{
+ const {createRendererDiagnostics}=require('./mouse-662-documents-smoke.cjs').fixtures,wc=new EventEmitter(),first=Error('first'),second=Error('second');let calls=0;
+ Object.assign(wc,{id:2,executeJavaScript:async()=>{calls++;if(calls===1){for(let i=0;i<40;i++)wc.emit('console-message',{level:'error',message:String(i)+':'+ 'x'.repeat(9000),lineNumber:i,sourceId:'fixture'});throw first;}throw second;}});
+ const probe=createRendererDiagnostics(),source='x'.repeat(70000);await assert.rejects(probe.evaluate(wc,source,'first-read','shell'),error=>error===first);await assert.rejects(probe.evaluate(wc,'second','second-read','shell'),error=>error===second);
+ const record=probe.snapshot();assert.equal(record.failure.label,'first-read');assert.equal(record.failure.error.message,'first');assert.equal(record.last.label,'second-read');assert.equal(record.failure.script.bytes,70000);assert.equal(Buffer.byteLength(record.failure.script.text),65536);assert.equal(record.failure.script.truncated,true);
+ assert.equal(record.console.length,32);assert.equal(record.droppedConsole,8);assert.equal(record.console[0].lineNumber,8);assert.ok(record.console.every(row=>row.message.truncated&&Buffer.byteLength(row.message.text)===8192));assert.equal(calls,2);probe.dispose();
+});
+function pendingNativeClose(){
+ const text=fsSync.readFileSync(path.join(__dirname,'mouse/browser.js'),'utf8');
+ const functions=[text.match(/ const safe=fn=>[^\n]+/)[0],text.match(/ async function showClassic\(id\)\{[^\n]+/)[0],text.match(/ function returnToGrid\(\)\{[^\n]+/)[0],text.slice(text.indexOf(' async function removePane(id){'),text.indexOf('\n async function activateDesktopTab'))].join('\n');
+ let release,entered,originalResult;const pending=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{entered=resolve;}),records=new Set(['document']),calls=[];
+ const model={classicTabId:'document',desktopId:'room',viewRequest:0,focusPane:'',focusAI:false,switching:false,state:{tabs:[{id:'page',lane:'main'},{id:'document',lane:'main'}]}};
+ const button={},document={body:{dataset:{viewMode:'classic'}},querySelector:selector=>selector==='close'?button:selector.includes('data-pane=p0')&&model.classicTabId?{getBoundingClientRect:()=>({x:0,y:74,right:1024,bottom:643})}:null,querySelectorAll:()=>model.classicTabId==='document'?[{}]:[]};
+ const renderTree=()=>{document.body.dataset.viewMode=model.classicTabId?'classic':'grid';};
+ const context=vm.createContext({m:model,MouseTest:{model},tab:id=>model.state.tabs.find(tab=>tab.id===id),document,renderTree,applySide(){},setStatus:message=>assert.fail(message),N:{browser:async(action,{id})=>{
+  assert.equal(action,'close');records.delete(id);model.state.tabs=model.state.tabs.filter(tab=>tab.id!==id);
+  // The production state event can already reconcile the removed classic tab
+  // while the close IPC still awaits persistence and its returnToGrid callback.
+  model.classicTabId='';renderTree();entered();await pending;return{};
+ }}});
+ vm.runInContext(functions+'\nglobalThis.originalClose=()=>safe(()=>removePane("p0"));',context);
+ button.onclick=function(event){calls.push({receiver:this,event});originalResult=context.originalClose();return originalResult;};
+ const fixture=require('./mouse-662-documents-smoke.cjs').fixtures;
+ for(const name of ['observeDocumentClose','readDocumentClose','readClassicSlot'])context[name]=vm.runInContext('('+fixture[name].toString()+')',context);
+ return{context,button,model,records,started,release,calls,get originalResult(){return originalResult;},ready:()=>fixture.documentCloseReady(context.readDocumentClose(),{room:'room',tabs:['page']})};
+}
+test('the original close promise prevents a late returnToGrid from replacing the next Finder guest',async()=>{
+ const old=pendingNativeClose(),event={isTrusted:true};const oldWork=old.button.onclick(event);await old.started;assert.equal(old.records.size,0);
+ assert.equal(await old.context.showClassic('page'),true);assert.equal(old.model.classicTabId,'page');old.release();await oldWork;
+ assert.equal(old.model.classicTabId,'','The original close still returns to the grid after early service deletion');
+ assert.throws(()=>old.context.document.querySelector('#stage .pane[data-pane=p0] .page-slot').getBoundingClientRect(),/getBoundingClientRect/);
+ const current=pendingNativeClose();current.context.observeDocumentClose('close');const work=current.button.onclick(event);assert.equal(work,current.originalResult);await current.started;
+ assert.equal(current.records.size,0);assert.equal(current.model.classicTabId,'');assert.equal(current.context.document.body.dataset.viewMode,'grid');assert.equal(current.ready(),false,'Even restored model/DOM cannot bypass the pending original handler');assert.equal(current.context.readClassicSlot(),null);
+ current.release();await work;assert.equal(current.ready(),true);assert.equal(current.calls.length,1);assert.equal(current.calls[0].receiver,current.button);assert.equal(current.calls[0].event,event);
+ assert.equal(await current.context.showClassic('page'),true);await Promise.resolve();assert.equal(current.model.classicTabId,'page');assert.deepEqual(JSON.parse(JSON.stringify(current.context.readClassicSlot())),{x:0,y:74,width:1024,height:569});
+ // isTrusted above is explicitly a unit-fixture value. Installed acceptance
+ // still obtains the event from the existing CGEvent click and native ledger.
+});
 test('Mac drop reuses PDF/Word/Excel readers, commits one batch and preserves original files',async t=>{
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-file-drop-'));t.after(()=>fs.rm(directory,{recursive:true,force:true}));const fixture=await require('./mouse-document-fixtures.cjs').createFixtures(directory);let changed=0;
  const service=new DocumentService({platform:'darwin',readOnly:true,dialog:{showOpenDialog:()=>assert.fail('Drop cannot prompt for another file')},emit:()=>changed++});t.after(()=>service.dispose());
