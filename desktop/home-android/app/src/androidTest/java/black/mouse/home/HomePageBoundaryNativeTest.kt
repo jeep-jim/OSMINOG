@@ -15,6 +15,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
@@ -49,6 +50,7 @@ class HomePageBoundaryNativeTest {
     private lateinit var activity: MainActivity
     private var lastControlObservation: JSONObject? = null
     private var lastNavigationObservation: JSONObject? = null
+    private val issuedFixtureUrls = mutableSetOf<String>()
     private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
     private fun <T> onMain(block: () -> T): T {
         val result = AtomicReference<T>()
@@ -63,61 +65,124 @@ class HomePageBoundaryNativeTest {
     private fun array(r: Rect) = JSONArray(listOf(r.left, r.top, r.right, r.bottom))
     private fun rect(a: JSONArray) = Rect(a.getInt(0), a.getInt(1), a.getInt(2), a.getInt(3))
     private fun action(tag: String) = HomeNativeNavigation.action(device, tag)
-    private fun open(url: String) {
-        val deadline = SystemClock.elapsedRealtime() + 15000
-        lastNavigationObservation = JSONObject().put("expectedUrl", url).put("tapAttempted", false)
-        val field = HomeNativeNavigation.action(device, "home_address", (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+    private fun inputContextCurrent(profile: String): Boolean = onMain {
+        val active = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+            .filterIsInstance<MainActivity>().singleOrNull()
+        active === activity && activity.home.profileKey == profile && !activity.home.privateMode &&
+            activity.accountReady && !activity.startupLocked && activity.controller.ready && activity.hasWindowFocus() &&
+            !activity.isDestroyed && !activity.isFinishing &&
+            activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+    }
+    private fun open(url: String, profile: String) {
+        val configuration = Configurator.getInstance()
+        val previousIdleTimeout = configuration.waitForIdleTimeout
+        // UiAutomator 2.3.0 waits for idle before every lookup/property/action.
+        // Those separate 10s waits bypass our shared deadline. This helper owns
+        // readiness through fresh nodes and two real stable IME/bar samples.
+        try {
+            configuration.setWaitForIdleTimeout(0L)
+            openWithinDeadline(url, profile, previousIdleTimeout)
+        } finally {
+            configuration.setWaitForIdleTimeout(previousIdleTimeout)
+        }
+    }
+    private fun openWithinDeadline(url: String, profile: String, previousIdleTimeout: Long) {
+        val started = SystemClock.elapsedRealtime()
+        val deadline = started + 15000
+        val phases = JSONArray()
+        val readySamples = JSONArray()
+        val observation = JSONObject().put("expectedUrl", url).put("tapAttempted", false)
+            .put("startedAtElapsedRealtime", started).put("deadlineElapsedRealtime", deadline)
+            .put("previousImplicitIdleTimeoutMs", previousIdleTimeout).put("implicitIdleTimeoutMs", 0)
+            .put("phases", phases).put("lastReadySamples", readySamples)
+        lastNavigationObservation = observation
+        fun <T> measured(name: String, operation: () -> T): T {
+            val before = SystemClock.elapsedRealtime()
+            assertTrue("The input deadline must own $name", before < deadline)
+            try { return operation() } finally {
+                val after = SystemClock.elapsedRealtime()
+                if (phases.length() >= 128) phases.remove(0)
+                phases.put(JSONObject().put("operation", name).put("startedAfterMs", before - started)
+                    .put("elapsedMs", after - before).put("remainingMs", deadline - after))
+            }
+        }
+        assertTrue("Navigation must remain in the owned fixture", inputContextCurrent(profile) && url in issuedFixtureUrls)
+        val field = measured("address lookup") {
+            HomeNativeNavigation.action(device, "home_address", (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+        }
         assertTrue("The input deadline must own the address tap", SystemClock.elapsedRealtime() < deadline)
-        field.click()
-        val editor = if (field.className == "android.widget.EditText") field else
-            requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
+        measured("address focus tap") { field.click() }
+        val editor = measured("initial editor lookup") {
+            if (field.className == "android.widget.EditText") field else
+                requireNotNull(field.findObject(By.pkg(context.packageName).clazz("android.widget.EditText")))
+        }
         assertTrue("The input deadline must own the address replacement", SystemClock.elapsedRealtime() < deadline)
-        editor.text = url
+        measured("address replacement") { editor.text = url }
         var previous: List<Int>? = null
         while (SystemClock.elapsedRealtime() < deadline) {
-            freshTree()
+            measured("fresh accessibility tree") { freshTree() }
             var readyGo: UiObject2? = null
+            var readyBounds: Rect? = null
             try {
-                val fieldNow = device.findObjects(By.pkg(context.packageName).res("home_address")).singleOrNull()
-                val editorNow = if (fieldNow?.className == "android.widget.EditText") fieldNow else
-                    fieldNow?.findObject(By.clazz("android.widget.EditText"))
-                val bar = device.findObjects(By.pkg(context.packageName).res("home_address_bar")).singleOrNull()?.visibleBounds ?: Rect()
-                val go = device.findObjects(By.pkg(context.packageName).res("home_reload")).singleOrNull()
-                val goBounds = go?.visibleBounds ?: Rect()
-                val ime = onMain {
+                val editorNow = measured("current editor lookup") {
+                    val current = device.findObjects(By.pkg(context.packageName).res("home_address")).singleOrNull()
+                    if (current?.className == "android.widget.EditText") current else
+                        current?.findObject(By.pkg(context.packageName).clazz("android.widget.EditText"))
+                }
+                val bar = measured("address bar bounds") {
+                    device.findObjects(By.pkg(context.packageName).res("home_address_bar")).singleOrNull()?.visibleBounds ?: Rect()
+                }
+                val go = measured("Go lookup") { device.findObjects(By.pkg(context.packageName).res("home_reload")).singleOrNull() }
+                val goBounds = measured("Go bounds") { go?.visibleBounds ?: Rect() }
+                val ime = measured("actual IME geometry") { onMain {
                     val root = activity.window.decorView
                     val origin = IntArray(2); root.getLocationOnScreen(origin)
                     val insets = ViewCompat.getRootWindowInsets(root)
                     val bottom = insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
                     intArrayOf(if (insets?.isVisible(WindowInsetsCompat.Type.ime()) == true) 1 else 0,
                         bottom, origin[1] + root.height - bottom, if (activity.hasWindowFocus()) 1 else 0)
-                }
-                val exactText = editorNow?.text == url
-                val focused = editorNow?.isFocused == true
-                val openAction = go != null && go.isEnabled && go.isClickable && go.findObject(By.desc("Open")) != null
-                val ready = ime[0] == 1 && ime[1] > 0 && ime[3] == 1 && exactText && focused && openAction &&
+                } }
+                val exactText = measured("editor text") { editorNow?.text == url }
+                val focused = measured("editor focus") { editorNow?.isFocused == true }
+                val openAction = measured("Open action") { go != null && go.isEnabled && go.isClickable && go.findObject(By.desc("Open")) != null }
+                val owned = measured("fixture ownership") { inputContextCurrent(profile) }
+                val ready = owned && ime[0] == 1 && ime[1] > 0 && ime[3] == 1 && exactText && focused && openAction &&
                     !bar.isEmpty && !goBounds.isEmpty && bar.contains(goBounds) && abs(bar.bottom - ime[2]) <= 1
-                val measured = listOf(ime[1], ime[2], bar.left, bar.top, bar.right, bar.bottom,
+                val geometrySample = listOf(ime[1], ime[2], bar.left, bar.top, bar.right, bar.bottom,
                     goBounds.left, goBounds.top, goBounds.right, goBounds.bottom)
-                val stable = ready && previous == measured
-                lastNavigationObservation = JSONObject().put("expectedUrl", url).put("observedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                val stable = ready && previous == geometrySample
+                observation.put("observedAtElapsedRealtime", SystemClock.elapsedRealtime()).put("sameFixtureState", owned)
                     .put("editorMatches", exactText).put("editorFocused", focused).put("openAction", openAction)
                     .put("imeVisible", ime[0] == 1).put("imeBottom", ime[1]).put("imeTop", ime[2]).put("windowFocused", ime[3] == 1)
                     .put("addressBarBounds", array(bar)).put("goBounds", array(goBounds))
                     .put("consecutiveStableSamples", if (stable) 2 else if (ready) 1 else 0).put("tapAttempted", false)
-                previous = if (ready) measured else null
-                if (stable) readyGo = go
+                previous = if (ready) geometrySample else null
+                if (ready) {
+                    if (readySamples.length() >= 2) readySamples.remove(0)
+                    readySamples.put(JSONObject().put("observedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                        .put("geometry", JSONArray(geometrySample)))
+                } else while (readySamples.length() > 0) readySamples.remove(0)
+                if (stable) { readyGo = go; readyBounds = goBounds }
             } catch (stale: StaleObjectException) {
                 previous = null
-                lastNavigationObservation = JSONObject().put("expectedUrl", url).put("tapAttempted", false)
+                while (readySamples.length() > 0) readySamples.remove(0)
+                observation.put("tapAttempted", false).put("consecutiveStableSamples", 0)
                     .put("observationError", stale.javaClass.name)
             }
-            if (readyGo != null) {
+            val submit = readyGo
+            val submitBounds = readyBounds
+            if (submit != null) {
+                assertTrue("The single Go must retain its observed bounds and owned context", measured("Go revalidation") {
+                    submit.visibleBounds == submitBounds && submit.isEnabled && submit.isClickable &&
+                        submit.findObject(By.desc("Open")) != null && inputContextCurrent(profile)
+                })
                 assertTrue("The input deadline must own the single stable Go tap", SystemClock.elapsedRealtime() < deadline)
-                lastNavigationObservation!!.put("tapAttempted", true).put("tapAtElapsedRealtime", SystemClock.elapsedRealtime())
                 // This is the only submit; a gesture failure never retries navigation.
-                readyGo.click()
-                lastNavigationObservation!!.put("tapReturned", true)
+                measured("single Go tap") {
+                    observation.put("tapAttempted", true).put("tapAtElapsedRealtime", SystemClock.elapsedRealtime())
+                    submit.click()
+                }
+                observation.put("tapReturned", true).put("tapFinishedAtElapsedRealtime", SystemClock.elapsedRealtime())
                 assertTrue("The single Go tap must finish within the input deadline", SystemClock.elapsedRealtime() < deadline)
                 return
             }
@@ -170,8 +235,9 @@ class HomePageBoundaryNativeTest {
                     lastNavigationObservation = null
                     onMain { activity.home.chooseTheme(theme) }
                     val fixtureUrl = server.url(caseId, kind)
+                    issuedFixtureUrls.add(fixtureUrl)
                     expectedFixtureUrl = fixtureUrl
-                    open(fixtureUrl)
+                    open(fixtureUrl, requireNotNull(fixtureProfile))
                     eventually("The owned page must report its actual viewport after the URL keyboard closes") {
                         server.report(caseId) != null && onMain {
                             val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
@@ -350,7 +416,8 @@ class HomePageBoundaryNativeTest {
         val active = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
             .filterIsInstance<MainActivity>().singleOrNull()
         active != null && profile != null && active.home.profileKey == profile &&
-            (active.home.current?.url == HomeUrls.START || expectedUrl != null && active.home.current?.url == expectedUrl) &&
+            (active.home.current?.url == HomeUrls.START || expectedUrl != null && active.home.current?.url == expectedUrl ||
+                active.home.current?.url?.let { it in issuedFixtureUrls } == true) &&
             active.accountReady && !active.startupLocked && !active.home.privateMode && active.hasWindowFocus() &&
             !active.isDestroyed && !active.isFinishing && active.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
     }

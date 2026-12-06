@@ -1,0 +1,519 @@
+{
+  "schema": "mouse662-source5-review/v1",
+  "source5Failure": {
+    "schema": "mouse62-source-failure-evidence/v1",
+    "source": "1da78a7e52e846021e73282d2fab2a427cd03c0b",
+    "tree": "71a2bf0c196efc1284cca3f8cf48c26d3b940b24",
+    "run": 47606356662,
+    "attempt": 1,
+    "workflow": {
+      "file": "source-workflow.yml",
+      "size": 9038,
+      "sha256": "a7cffb7085e49dd56bc567110bb054300ceb6ccdeb2e3b046a8416b5b2ae17ed"
+    },
+    "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47606356662",
+    "conclusion": "failure",
+    "sourceAccepted": false,
+    "signingOrPublicationAuthorizedByThisEvidence": false,
+    "rawApis": {
+      "terminal-run.json": {
+        "file": "terminal-run.json",
+        "size": 11826,
+        "sha256": "70b0ce0b51d55f1833079b65aa4f475d2943486e7ae258420e1d34f0c769c2fb"
+      },
+      "terminal-jobs.json": {
+        "file": "terminal-jobs.json",
+        "size": 11011,
+        "sha256": "ab11de43f477b89bf13822a3e6e6a4c88551fe3caf38457c7a4632175a187c76"
+      },
+      "terminal-artifacts.json": {
+        "file": "terminal-artifacts.json",
+        "size": 3567,
+        "sha256": "c768b944abc1ebd5bf3cbc825cd6f7ef86dbd0d9a91e51dc3c931baa227f078d"
+      }
+    },
+    "jobs": [
+      {
+        "id": 145945729094,
+        "name": "Android Mouse source, filters, vault and APK",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-06T04:04:15Z",
+        "completed_at": "2026-12-06T04:08:29Z",
+        "elapsedSeconds": 254
+      },
+      {
+        "id": 145946879618,
+        "name": "Actual Android TV controller and retained Home",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-12-06T04:08:31Z",
+        "completed_at": "2026-12-06T04:27:19Z",
+        "elapsedSeconds": 1128
+      }
+    ],
+    "artifacts": {
+      "unsigned": {
+        "job": 145945729094,
+        "id": 15969233495,
+        "size": 271521451,
+        "sha256": "72640e9abe46ff5585e7672c89a85b1915069b618e4d9cfdc9d55b655eeffb76",
+        "memberCount": 5,
+        "memberMap": {
+          "file": "unsigned-artifact.json",
+          "size": 855,
+          "sha256": "a9d230a39c15ce47a9fb6ce9e8294aa532bcfdccf90ece72ea66804217dc7fdc"
+        },
+        "transportReview": {
+          "file": "unsigned-transport-review.json",
+          "size": 523,
+          "sha256": "1f422962d51da055f0c7c24e1120b3d950c9c5a918d952cf4ff335f36d1581bc"
+        }
+      },
+      "native": {
+        "job": 145946879618,
+        "id": 15970082053,
+        "size": 12554674,
+        "sha256": "010b737d439e017a001357f90437f555b58522a066af58cd2aa1721696083d64",
+        "memberCount": 246,
+        "memberMap": {
+          "file": "native-artifact.json",
+          "size": 39791,
+          "sha256": "60e0f7f53248a36f50c6738c021bc509758c11ee6be00487b5f07dc09e4d2798"
+        },
+        "transportReview": {
+          "file": "native-transport-review.json",
+          "size": 521,
+          "sha256": "0a2ff3807a051bc9754f417375ccf37fe192e86cf1a4e38a339ec62dc4f1a941"
+        }
+      },
+      "flashLayout": {
+        "job": 145945729094,
+        "id": 15969423056,
+        "size": 1654,
+        "sha256": "acbe08ed699ed86734f21d21b1915628efa56b0213486d63ed926cfafce2312d",
+        "memberCount": 2,
+        "memberMap": {
+          "file": "flash-layout-artifact.json",
+          "size": 449,
+          "sha256": "f56348167cad8183b54fe4a97cdc64f1b38a77c7d3884cccc6bba8299f225e0e"
+        },
+        "transportReview": {
+          "file": "flash-layout-transport-review.json",
+          "size": 517,
+          "sha256": "d88f72e1e64f0203cb42be8381e755414ad724e4017d9bf5d0dc823dc895931b"
+        }
+      }
+    },
+    "debugApkSha256": "a8cf2b6d33140fdb28c638ceb8f2272c4e9b03e3617876a46f4a3939496a2d17",
+    "failedStages": [
+      "page-boundaries"
+    ],
+    "failures": [
+      {
+        "stage": "page-boundaries",
+        "loggedAt": "2026-12-06T04:27:08.0139761Z",
+        "exception": "java.lang.AssertionError: The input deadline must own the single stable Go tap",
+        "applicationTestFrames": [
+          "at black.mouse.home.HomePageBoundaryNativeTest.open(HomePageBoundaryNativeTest.kt:116)",
+          "at black.mouse.home.HomePageBoundaryNativeTest.nativeSafeAreasKeepPageControlsReachable(HomePageBoundaryNativeTest.kt:174)"
+        ],
+        "rawInstrumentation": {
+          "file": "native/boundaries-instrumentation.txt",
+          "size": 2185,
+          "sha256": "2080de1d680a7803e4d58b196f952107b0bd237e35bae7b0383be652a4cd9916"
+        },
+        "failureText": {
+          "file": "native/page-boundaries-failure.txt",
+          "size": 2202,
+          "sha256": "33c1e19234a7eee612957aa6ccc34390ed84e253c8b00505dd1e1ac8acfcac69"
+        },
+        "failureProof": {
+          "file": "native/screens/home54-evidence/home62-boundaries-failed.json",
+          "size": 37956,
+          "sha256": "ab567194f816c5401d671a317191137a0beae84d5cb075ae32bbb3a0a673c78c"
+        },
+        "phase": "landscape-light-short",
+        "lastNavigationObservation": {
+          "editorMatches": true,
+          "editorFocused": true,
+          "openAction": true,
+          "imeVisible": true,
+          "imeBottom": 584,
+          "imeTop": 496,
+          "windowFocused": true,
+          "addressBarBounds": [
+            128,
+            328,
+            2274,
+            496
+          ],
+          "goBounds": [
+            1900,
+            349,
+            2026,
+            475
+          ],
+          "consecutiveStableSamples": 2,
+          "tapAttempted": false
+        },
+        "lastDom": null,
+        "failureCaptureAllowed": false,
+        "completedCaseRecords": [
+          {
+            "id": "portrait-light-short",
+            "passed": true
+          },
+          {
+            "id": "portrait-light-long",
+            "passed": true
+          },
+          {
+            "id": "portrait-light-fixed",
+            "passed": true
+          },
+          {
+            "id": "portrait-dark-short",
+            "passed": true
+          },
+          {
+            "id": "portrait-dark-long",
+            "passed": true
+          },
+          {
+            "id": "portrait-dark-fixed",
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "observedFailureOnly": true,
+    "retainedGroupsStoppedAfterAllFourNewUiGroups": true,
+    "stopMessage": "Native UI gate failed before remaining required groups",
+    "diagnostics": {
+      "complete": true,
+      "failures": [],
+      "receipt": {
+        "file": "native/receipt.json",
+        "size": 39969,
+        "sha256": "84d43ed46bfe96dd05b3b3cc39dbcd9b57dab21c50f14d3f510ec5a7882679f6"
+      },
+      "collection": {
+        "file": "native/diagnostic-collection.json",
+        "size": 861,
+        "sha256": "a685aea4d4e99511bde17cb6d9e59d4f2e7bbdd50444502b4f0644dc2b02f04c"
+      }
+    },
+    "nativeJobLog": {
+      "file": "native-job.log",
+      "size": 49357,
+      "sha256": "c92b23d606bd04a066b1b207a5ef45fba6b2e14609220d8c588469bbb4b590f4"
+    },
+    "nativeRecordedPartialPasses": {
+      "welcomeTests": 3,
+      "avatarTests": 2,
+      "chromeTests": 1,
+      "chromeNativeVerified": true,
+      "glassTests": 1,
+      "glassPageNativeVerified": true,
+      "layoutTests": 4,
+      "referenceLayoutVerified": true,
+      "ownerDesignVerified": true
+    },
+    "buildReview": {
+      "file": "build-review.json",
+      "size": 5472,
+      "sha256": "44cfb94609ccda4b883c27ef8709efa8cf22360d256de559371f245a50239bcf"
+    },
+    "releaseReaderAnchor": {
+      "file": "release-reader-anchor.json",
+      "size": 3604,
+      "sha256": "168d84b40eea59fcfee65216384a660cdf40c2fb2db0b3a764eba6f85e83c6d1"
+    }
+  },
+  "partialGroups": {
+    "schema": "mouse62-partial-ui-groups-review/v1",
+    "scope": "Existing successful chrome, glass, retained layout and owner design groups inside failed Source5; no boundary or complete source acceptance",
+    "source": "1da78a7e52e846021e73282d2fab2a427cd03c0b",
+    "tree": "71a2bf0c196efc1284cca3f8cf48c26d3b940b24",
+    "run": 47606356662,
+    "attempt": 1,
+    "readerAnchor": {
+      "file": "release-reader-anchor.json",
+      "size": 3604,
+      "sha256": "168d84b40eea59fcfee65216384a660cdf40c2fb2db0b3a764eba6f85e83c6d1"
+    },
+    "frozenPublisherCommit": "1da946011d87af8a3d76e8ffacdf70e10205b9fd",
+    "artifact": {
+      "job": 145946879618,
+      "id": 15970082053,
+      "size": 12554674,
+      "sha256": "010b737d439e017a001357f90437f555b58522a066af58cd2aa1721696083d64",
+      "memberCount": 246,
+      "memberMap": {
+        "file": "native-artifact.json",
+        "size": 39791,
+        "sha256": "60e0f7f53248a36f50c6738c021bc509758c11ee6be00487b5f07dc09e4d2798"
+      },
+      "transportReview": {
+        "file": "native-transport-review.json",
+        "size": 521,
+        "sha256": "0a2ff3807a051bc9754f417375ccf37fe192e86cf1a4e38a339ec62dc4f1a941"
+      }
+    },
+    "receipt": {
+      "file": "native/receipt.json",
+      "size": 39969,
+      "sha256": "84d43ed46bfe96dd05b3b3cc39dbcd9b57dab21c50f14d3f510ec5a7882679f6"
+    },
+    "groups": [
+      {
+        "group": "chrome",
+        "functions": [
+          "source62.verify_chrome"
+        ],
+        "passed": true,
+        "detail": {
+          "chromeNativeVerified": true,
+          "screenshotCount": 46,
+          "proof": {
+            "file": "native/home62-chrome.json",
+            "size": 19695,
+            "sha256": "957063d3ddd4df0408688a9514fea440d1e72515a72a40b32398672735e926d9"
+          },
+          "rawInstrumentation": {
+            "file": "native/chrome-instrumentation.txt",
+            "size": 764,
+            "sha256": "046554b92db8e7c68c2b8b3a7f3b2dd8257e869ef8a8fb74f71e600809e90abd"
+          }
+        }
+      },
+      {
+        "group": "glass",
+        "functions": [
+          "glass.verify",
+          "source62.verify_mode_clear"
+        ],
+        "passed": true,
+        "detail": {
+          "glassPageNativeVerified": true,
+          "screenSharingRemoved": true,
+          "searchAndPasswordEyeVerified": true,
+          "passwordModeClearVerified": true,
+          "proof": {
+            "file": "native/home62-glass.json",
+            "size": 116324,
+            "sha256": "77505d042fe3ba4d5a057f6c78112d14b7f6841f22df854f4cc0d8bce68e49a0"
+          },
+          "rawInstrumentation": {
+            "file": "native/glass-instrumentation.txt",
+            "size": 754,
+            "sha256": "6096398bed2f24c9478811fb43c2381a2bc1cc5ec5255f838fb947cbb49c264b"
+          }
+        }
+      },
+      {
+        "group": "retained-layout",
+        "functions": [
+          "layout.verify"
+        ],
+        "passed": true,
+        "detail": {
+          "referenceLayoutVerified": true,
+          "liveWindowsPreserved": true,
+          "narrowAndImeVerified": true,
+          "rawInstrumentation": {
+            "file": "native/layout-instrumentation.txt",
+            "size": 2670,
+            "sha256": "2f2259afc648f8a000bc7a7096e4d9b6f49d5e78aad83925b9d40686e9a82aa1"
+          }
+        }
+      },
+      {
+        "group": "owner-design",
+        "functions": [
+          "source62.verify_owner_design"
+        ],
+        "passed": true,
+        "detail": {
+          "ownerDesignVerified": true,
+          "proof": {
+            "file": "native/home62-owner-design.json",
+            "size": 118544,
+            "sha256": "55d3cf8cac9bbbc6a8bff22d376ddb801d404c218a83a3c6562b182756dc5355"
+          },
+          "frames": {
+            "file": "native/home62-owner-theme-frames.json",
+            "size": 20389,
+            "sha256": "a79eb451ca275b1dc0c7f2b28c846e53b467f281292e6643d5006d62b3fd0458"
+          },
+          "captureCount": 6
+        }
+      }
+    ],
+    "wholeNativePassed": false,
+    "wholeSourceAccepted": false,
+    "physicalPhoneVerified": false,
+    "allReviewedGroupsPassed": true
+  },
+  "buildReview": {
+    "schema": "mouse62-partial-build-review/v1",
+    "source": "1da78a7e52e846021e73282d2fab2a427cd03c0b",
+    "run": 47606356662,
+    "attempt": 1,
+    "readerAnchor": {
+      "schema": "mouse62-source-reader-anchor/v1",
+      "repository": "jeep-jim/OSMINOG-Releases",
+      "branch": "mouse/publish62-android",
+      "commit": "1da946011d87af8a3d76e8ffacdf70e10205b9fd",
+      "tree": "8a8b0c9c3cdda38dd4083afd83251b664c35f49b",
+      "trackedWorktreeClean": true,
+      "files": {
+        "tools/mouse662-android-publish.py": {
+          "size": 94023,
+          "sha256": "1cfbd8e53a071fc9becef09f92b1b61c94481fa20a056943923c83dbdb61899f"
+        },
+        "tools/mouse662-android-layout.py": {
+          "size": 11394,
+          "sha256": "78fec36315d4f44f7eacf6e3cf6545a216db99642bdabcba7af8089eeefe06d5"
+        },
+        "tools/test_mouse662_android_site.py": {
+          "size": 15894,
+          "sha256": "ece7bf8131fcd0caf70fbc95cb93ae735a05b4e55e9b81b02bc06ca08314780d"
+        },
+        "tools/test_mouse662_android_search.py": {
+          "size": 14144,
+          "sha256": "f0410cc9db2962f14ef18426e1d7d148ce4221d5eae1055f92985584abe3601d"
+        },
+        "tools/test_mouse662_android_chrome.py": {
+          "size": 8333,
+          "sha256": "f7f0445e1b205c9bd2be772d71357c98d9dd1ff2276c27427d57affed263f94b"
+        },
+        "tools/mouse662-android-evidence.py": {
+          "size": 33262,
+          "sha256": "3b0a28c9d90cacdc77c61b8716f6803ff49bf5cc3225d8cbe665317b44cfe805"
+        },
+        "tools/test_mouse662_android_boundaries.py": {
+          "size": 16840,
+          "sha256": "9371ba1847db477f53962ee218ce1def668f33c92784faeb3654789ded060125"
+        },
+        "tools/test_mouse662_android_tv_contrast.py": {
+          "size": 3855,
+          "sha256": "2735c893fca2cbb4c6a53db94800b1655821498b360b513cb778124cc3f94e47"
+        },
+        "tools/mouse662-android-source-evidence.py": {
+          "size": 18286,
+          "sha256": "005864414c658e59c97a0cbec4b75c5e09729c4136245bff4da44898b2c07eb8"
+        },
+        "tools/mouse662-android-upgrade.py": {
+          "size": 57913,
+          "sha256": "2cacab70db45c16886e8c8252a6f204c1538cf398386cc64b535334c46eeaba2"
+        },
+        "tools/test_mouse662_android_feed.py": {
+          "size": 5973,
+          "sha256": "e59558344d0eeb123126b24ba65dc7d704484df5a98507c7ecaf455d7beb0248"
+        },
+        "tools/test_mouse662_android_glass.py": {
+          "size": 31048,
+          "sha256": "3f207f23ec7f0f70b72f431a93cf1c6edfcf39c2d499a89301f89a8f23e12872"
+        },
+        "tools/test_mouse662_android_search_transport.py": {
+          "size": 4147,
+          "sha256": "191b517532cd6d8888f4a26b01d9f6934fa69fce6b95932348dc2fef3c5b46a9"
+        },
+        "tools/mouse662-android-glass.py": {
+          "size": 48257,
+          "sha256": "87760bcac639adbe5ad37d51453d79631a5556c461547d5db4219a3618d3cf86"
+        },
+        "tools/mouse662-android-preflight.py": {
+          "size": 22424,
+          "sha256": "547066ea16ca6662a8cdae6ca90036b9ffd89afef544c5b59f1786d31f0a78ac"
+        },
+        "tools/test_mouse662_android_owner.py": {
+          "size": 12918,
+          "sha256": "8d8fd8a8dd1af23ae54459642a6c1ffc278d9c23bb69044a74464620d268cbdc"
+        },
+        "tools/mouse662-android-site.py": {
+          "size": 33692,
+          "sha256": "7cf26601c860c2b71c2e00d2f63da06e4d0902f28a1c51b526e0cc4d51a0c87a"
+        },
+        "tools/test_mouse662_android_contract.py": {
+          "size": 40597,
+          "sha256": "79df8203ac7b2ca3f63b124ca9c4aa53295389e66b1313828769c2fac3769fbd"
+        },
+        "tools/home62-boundary-evidence.py": {
+          "size": 15641,
+          "sha256": "d8265092ab21f946b200c05ef25e4ce7c01813677f529c0bbf58accbf9f8c987"
+        },
+        "tools/home62-owner-evidence.py": {
+          "size": 22435,
+          "sha256": "bae75c1a6249f13c60d6fd4debbeae7375cd35cc8e01546190ec127fb2647a5d"
+        },
+        "tools/home62-chrome-evidence.py": {
+          "size": 8462,
+          "sha256": "7d12c63e15eb49b7f90301de0e5d6b94dad54502c1a1f4c69900a6a67b1e4720"
+        }
+      },
+      "sourceAccepted": false
+    },
+    "build": {
+      "schema": "mouse-home-android-build/v1",
+      "source": "1da78a7e52e846021e73282d2fab2a427cd03c0b",
+      "run": 47606356662,
+      "attempt": 1,
+      "applicationId": "black.mouse.home",
+      "displayName": "Mouse",
+      "version": "6.0.62",
+      "versionCode": 662,
+      "minSdk": 26,
+      "targetSdk": 35,
+      "unsigned": true,
+      "filename": "Mouse-Home-6.0.62-Android-unsigned.apk",
+      "size": 272877986,
+      "sha256": "ab6b0768b37d3bf035e3664bece2ec0782bd7b2cc70dbdcc0f6af961691075fd",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "filterAssetSha256": {
+        "assets/filter/manifest.json": "4ef1e17e8802b5a4bb9d8dfcb14ecb6131a8c02edc9de68d1b00b1ffd1fa2e51",
+        "assets/filter/matcher.js": "4b85b72d02d6395a004d6dc9ec978a6ce673422bc9f15f8c416da3b7f019e232",
+        "assets/filter/background.js": "5c7ccf71237268d75a8713c7581f8c1bd9e1ea2f919074d6dedbd217cda298d5",
+        "assets/filter/page-insets.js": "275d2a12c02c233e78ca5c3cb37878405bc084a1d3e78ff69d9e702e7b2518f3",
+        "assets/filter/easylist.txt": "bca770b29edb08af4f6680431cc20823bdf13446e8f43b4c24b2c9bb381e6c25",
+        "assets/filter/ruadlist.txt": "7e23435e9380b15159e4a165ce5b4c472090919187f7a8b1b307979c10c9bddb"
+      },
+      "physicalPhoneVerified": false
+    },
+    "flashLayout": {
+      "flashLayoutVerified": true,
+      "cases": 8,
+      "packagedStylesheetSHA256": "5f6e50fd556c92dff60ebc1c2d48e588f196aee2343da8b67b88ffc87b6a7892"
+    },
+    "unsignedSameBytesAsSource4": true,
+    "wholeSourceAccepted": false
+  },
+  "reviewInputs": {
+    "failure-summary.json": {
+      "size": 7180,
+      "sha256": "f26a9457fe500cc5cc2f3bd0fe4649c966f19611221a58404b22c2c4b46aae16"
+    },
+    "partial-ui-groups-review.json": {
+      "size": 3890,
+      "sha256": "8ac76b9e5d9ac7df7d3136ec4a0d18f719c298b04b30da09f084a6bc023246e8"
+    },
+    "build-review.json": {
+      "size": 5472,
+      "sha256": "44cfb94609ccda4b883c27ef8709efa8cf22360d256de559371f245a50239bcf"
+    }
+  },
+  "interpretation": {
+    "wholeSourceAccepted": false,
+    "productChangedSinceSource2": false,
+    "sixPortraitBoundaryRecordsOnly": true,
+    "tapAttempted": false,
+    "specificImplicitWaitResponsibleKnown": false,
+    "nextChange": "Test-only scoped UIAutomator idle timeout removal, same absolute 15s deadline, bounded phase diagnostics, two fresh stable IME/bar/Go samples and a single submit; no product or acceptance predicate changes."
+  }
+}

@@ -174,3 +174,36 @@ Source5 сбрасывает платформенный touch mode через о
 сбором диагностики при отказе. После его успеха glass/layout/boundary и все retained
 gates остаются обязательными. AST19 функций самих этапов прежний; изменён только
 порядок. Focused orchestrator/cleanup10/10 PASS, независимый peer без блокеров.
+
+
+### Source5 — Chrome PASS, единственный отказ input deadline Boundary
+
+Source `1da78a7e52e846021e73282d2fab2a427cd03c0b`, run47606356662/1:
+build145945729094 SUCCESS; native145946879618 FAILURE, failedStages=[page-boundaries].
+Native ZIP15970082053:12,554,674 B,246 members, SHA
+`010b737d439e017a001357f90437f555b58522a066af58cd2aa1721696083d64`.
+[Отказ и независимые частичные проверки](evidence/mouse662-source5-native.json).
+
+Исходные frozen readers приняли Chrome46 PNG, Glass/mode-clear, retained layout
+и owner design. Boundary закончил шесть portrait cases, но не весь набор12/IME2.
+На первом landscape-light-short точный editor/IME/Open и два стабильных измерения
+были готовы; общий15 s deadline закончился до единственного Go (tapAttempted=false).
+Какой конкретно вызов потратил срок, прежняя диагностика не записала. Whole Source5
+не принят. Unsigned APK побайтово совпадает с Source2/3/4.
+
+Source6 меняет только Boundary test helper: Configurator waitForIdleTimeout=0
+внутри open(), прежнее значение обязательно возвращается finally. UIAutomator2.3.0
+делает отдельный idle wait перед чтением/lookup/action, поэтому его default10 s
+не был ограничен оставшимся временем внешнего deadline. Сам deadline15 s остаётся,
+проверяются точный owned editor, focus/IME/bar/Go, два свежих стабильных измерения,
+затем повторно actual Go bounds и owned context; submit выполняется один раз вне
+retry/catch. Bounded phase timings фиксируют elapsed/remaining, actual tap attempt
+отмечается только непосредственно перед click. Поздний результат не принимается.
+
+Failure screenshot разрешён также для предыдущего точного URL, выданного этим же
+локальным BoundaryPages fixture. Profile/account/private/focus/FLAG_SECURE guards
+остаются. Все12 cases,2 IME и original readers неизменны; product, release pins и
+правила полной приёмки не менялись. Требуется новый полный native run.
+
+Source6 readiness: независимые API/Kotlin и security/deadline reviews без блокеров;
+diff whitespace PASS. Native/compile подтверждение — только новым фактическим CI.
