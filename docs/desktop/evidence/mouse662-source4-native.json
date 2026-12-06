@@ -1,0 +1,539 @@
+{
+  "schema": "mouse662-source4-review/v1",
+  "source4Failure": {
+    "schema": "mouse62-source-failure-evidence/v1",
+    "source": "3b86c13b38072a55ac99b20e062393433ad9f00d",
+    "tree": "11c6ae7be304b71fad5e558ae58d19d51eed53a7",
+    "run": 47603512395,
+    "attempt": 1,
+    "workflow": {
+      "file": "source-workflow.yml",
+      "size": 9038,
+      "sha256": "a7cffb7085e49dd56bc567110bb054300ceb6ccdeb2e3b046a8416b5b2ae17ed"
+    },
+    "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47603512395",
+    "conclusion": "failure",
+    "sourceAccepted": false,
+    "signingOrPublicationAuthorizedByThisEvidence": false,
+    "rawApis": {
+      "terminal-run.json": {
+        "file": "terminal-run.json",
+        "size": 11816,
+        "sha256": "d9b379c9ac07722caf98f893754861d5d7bd5d9bd8b3ff49366a023eeb04d966"
+      },
+      "terminal-jobs.json": {
+        "file": "terminal-jobs.json",
+        "size": 11011,
+        "sha256": "b6f26ab656cd62e59effffdae94687d036e0428b56925cdc63206b4a01967564"
+      },
+      "terminal-artifacts.json": {
+        "file": "terminal-artifacts.json",
+        "size": 3567,
+        "sha256": "f87ea4cb22e4485a2affe25af6c6e04dc3857be4e16f6b00377446f6a1fadf59"
+      }
+    },
+    "jobs": [
+      {
+        "id": 145936869716,
+        "name": "Android Mouse source, filters, vault and APK",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-06T03:29:34Z",
+        "completed_at": "2026-12-06T03:34:40Z",
+        "elapsedSeconds": 306
+      },
+      {
+        "id": 145938262300,
+        "name": "Actual Android TV controller and retained Home",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-12-06T03:34:43Z",
+        "completed_at": "2026-12-06T03:55:53Z",
+        "elapsedSeconds": 1270
+      }
+    ],
+    "artifacts": {
+      "unsigned": {
+        "job": 145936869716,
+        "id": 15968312669,
+        "size": 271521454,
+        "sha256": "fb9b56168813203582e3df3c480b77a6d3b8c358616e4ff30a22109b7de1007d",
+        "memberCount": 5,
+        "memberMap": {
+          "file": "unsigned-artifact.json",
+          "size": 855,
+          "sha256": "c4b94fcf4b3cdd5d51c10e90f160dca1b79dcbfd02c1ee49412d24e5143fbe12"
+        },
+        "transportReview": {
+          "file": "unsigned-transport-review.json",
+          "size": 523,
+          "sha256": "8ca3b0929b8a89df459c76ba9418559abf39602fdf29b219713935a0c04f6164"
+        }
+      },
+      "native": {
+        "job": 145938262300,
+        "id": 15968887537,
+        "size": 13211959,
+        "sha256": "bc0379b46333848ed161f33c907f7019c8d8523ac3f3c38ffd1b8c538b8754a9",
+        "memberCount": 215,
+        "memberMap": {
+          "file": "native-artifact.json",
+          "size": 35402,
+          "sha256": "712d8b8400c10ae95c89ed346dfce042a54a2c65ce9e219b624e21bed5954240"
+        },
+        "transportReview": {
+          "file": "native-transport-review.json",
+          "size": 521,
+          "sha256": "44d46fef0b28705bc2da82531e070d4e08012bad7467d8235016bfff5ee57f01"
+        }
+      },
+      "flashLayout": {
+        "job": 145936869716,
+        "id": 15968462236,
+        "size": 1652,
+        "sha256": "61e40a61f289fbad9cc0e64290ff55fbec2af171266158e1e39e776562ed8802",
+        "memberCount": 2,
+        "memberMap": {
+          "file": "flash-layout-artifact.json",
+          "size": 449,
+          "sha256": "77a8179656c937feb26e6f42f8e840712746ab267f5bc7f2384dafa4b58fbf1f"
+        },
+        "transportReview": {
+          "file": "flash-layout-transport-review.json",
+          "size": 517,
+          "sha256": "99835fbd2a73482103a74ab2b0fc3537ccc7c3503e824f9d1fdfe340edf23d05"
+        }
+      }
+    },
+    "debugApkSha256": "226295fa895bbe94da0348562b3bad377d61e0849c5ef3c113d7032212f99c39",
+    "failedStages": [
+      "chrome"
+    ],
+    "failures": [
+      {
+        "stage": "chrome",
+        "loggedAt": "2026-12-06T03:49:28.9449220Z",
+        "exception": "java.lang.AssertionError: Keyboard focus must remain visible",
+        "applicationTestFrames": [
+          "at black.mouse.home.HomeChromeNativeTest.test01_heldPressBareArtworkAndKeyboardFocus(HomeChromeNativeTest.kt:191)"
+        ],
+        "rawInstrumentation": {
+          "file": "native/chrome-instrumentation.txt",
+          "size": 1821,
+          "sha256": "adec96f854335a286fd5f1ced9516c25f900dce617549ab852709c97b726ce67"
+        },
+        "failureText": {
+          "file": "native/chrome-failure.txt",
+          "size": 1838,
+          "sha256": "cc8132523405a6bb63d3d1e40a33a19f18b969cfbd3f1117add6be66532e4c76"
+        }
+      }
+    ],
+    "observedFailureOnly": true,
+    "retainedGroupsStoppedAfterAllFourNewUiGroups": true,
+    "stopMessage": "Native UI gate failed before remaining required groups",
+    "diagnostics": {
+      "complete": true,
+      "failures": [],
+      "receipt": {
+        "file": "native/receipt.json",
+        "size": 34589,
+        "sha256": "697df81209f525b9db6c9dd4e9b29d5872480ac01cef643d8963396954fcdf20"
+      },
+      "collection": {
+        "file": "native/diagnostic-collection.json",
+        "size": 861,
+        "sha256": "a685aea4d4e99511bde17cb6d9e59d4f2e7bbdd50444502b4f0644dc2b02f04c"
+      }
+    },
+    "nativeJobLog": {
+      "file": "native-job.log",
+      "size": 48984,
+      "sha256": "d49d848d6da1818f1418ebdedff849ab5b4870958731d2358574591d0c8f6fbd"
+    },
+    "nativeRecordedPartialPasses": {
+      "welcomeTests": 3,
+      "avatarTests": 2,
+      "glassTests": 1,
+      "glassPageNativeVerified": true,
+      "layoutTests": 4,
+      "referenceLayoutVerified": true,
+      "ownerDesignVerified": true,
+      "pageBoundaryTests": 1,
+      "pageBoundaryCases": 12,
+      "pageSafeAreasVerified": true
+    },
+    "buildReview": {
+      "file": "build-review.json",
+      "size": 5472,
+      "sha256": "65fdeb09ea71756ac0575511e4ce63d30c6c52fab1a3b9245fa184e3f129a7c7"
+    },
+    "releaseReaderAnchor": {
+      "file": "release-reader-anchor.json",
+      "size": 3604,
+      "sha256": "168d84b40eea59fcfee65216384a660cdf40c2fb2db0b3a764eba6f85e83c6d1"
+    }
+  },
+  "partialUiReview": {
+    "schema": "mouse62-partial-ui-groups-review/v1",
+    "scope": "Existing successful glass, retained layout, owner design and page-boundary groups inside failed Source4; not complete source acceptance",
+    "source": "3b86c13b38072a55ac99b20e062393433ad9f00d",
+    "tree": "11c6ae7be304b71fad5e558ae58d19d51eed53a7",
+    "run": 47603512395,
+    "attempt": 1,
+    "readerAnchor": {
+      "file": "release-reader-anchor.json",
+      "size": 3604,
+      "sha256": "168d84b40eea59fcfee65216384a660cdf40c2fb2db0b3a764eba6f85e83c6d1"
+    },
+    "frozenPublisherCommit": "1da946011d87af8a3d76e8ffacdf70e10205b9fd",
+    "artifact": {
+      "job": 145938262300,
+      "id": 15968887537,
+      "size": 13211959,
+      "sha256": "bc0379b46333848ed161f33c907f7019c8d8523ac3f3c38ffd1b8c538b8754a9",
+      "memberCount": 215,
+      "memberMap": {
+        "file": "native-artifact.json",
+        "size": 35402,
+        "sha256": "712d8b8400c10ae95c89ed346dfce042a54a2c65ce9e219b624e21bed5954240"
+      },
+      "transportReview": {
+        "file": "native-transport-review.json",
+        "size": 521,
+        "sha256": "44d46fef0b28705bc2da82531e070d4e08012bad7467d8235016bfff5ee57f01"
+      }
+    },
+    "receipt": {
+      "file": "native/receipt.json",
+      "size": 34589,
+      "sha256": "697df81209f525b9db6c9dd4e9b29d5872480ac01cef643d8963396954fcdf20"
+    },
+    "groups": [
+      {
+        "group": "glass",
+        "functions": [
+          "glass.verify",
+          "source62.verify_mode_clear"
+        ],
+        "passed": true,
+        "detail": {
+          "glassPageNativeVerified": true,
+          "screenSharingRemoved": true,
+          "searchAndPasswordEyeVerified": true,
+          "passwordModeClearVerified": true,
+          "proof": {
+            "file": "native/home62-glass.json",
+            "size": 116324,
+            "sha256": "e8fb4f44148709755111faba55c776bdb94961e9168045841fd8db9aa12496b6"
+          },
+          "rawInstrumentation": {
+            "file": "native/glass-instrumentation.txt",
+            "size": 754,
+            "sha256": "5d49936b1840d2120026ce37e177d85e7b55014b28f5de6d6cba1583e9ab7643"
+          }
+        }
+      },
+      {
+        "group": "retained-layout",
+        "functions": [
+          "layout.verify"
+        ],
+        "passed": true,
+        "detail": {
+          "referenceLayoutVerified": true,
+          "liveWindowsPreserved": true,
+          "narrowAndImeVerified": true,
+          "rawInstrumentation": {
+            "file": "native/layout-instrumentation.txt",
+            "size": 2670,
+            "sha256": "664b842e6bed2b772ac758f1dbb79476ce4122e2306f28e27858a35e38af6c21"
+          }
+        }
+      },
+      {
+        "group": "owner-design",
+        "functions": [
+          "source62.verify_owner_design"
+        ],
+        "passed": true,
+        "detail": {
+          "ownerDesignVerified": true,
+          "proof": {
+            "file": "native/home62-owner-design.json",
+            "size": 118545,
+            "sha256": "f4eb28bde0fbf27429f2d91a4832e47fb80ed660f4b1bb1fdfbafcfab85eb05a"
+          },
+          "frames": {
+            "file": "native/home62-owner-theme-frames.json",
+            "size": 20389,
+            "sha256": "c90b35c327d9379719eb8912aac09a2fb53548db5f1eb7d087c26cecbc6b08f7"
+          },
+          "captureCount": 6
+        }
+      },
+      {
+        "group": "page-boundaries",
+        "functions": [
+          "source62.verify_boundaries"
+        ],
+        "passed": true,
+        "detail": {
+          "pageSafeAreasVerified": true,
+          "caseCount": 12,
+          "imeCaseCount": 2,
+          "proof": {
+            "file": "native/home62-boundaries.json",
+            "size": 61768,
+            "sha256": "0cd6daefdb12358e043a24d2f862b7f46e2a354fb84ef9031639c2aef7fb33ef"
+          },
+          "screenshotCount": 12,
+          "rawInstrumentation": {
+            "file": "native/boundaries-instrumentation.txt",
+            "size": 777,
+            "sha256": "6508d952d2a39f69ad45f5c8cb7598f4d188479fc05578f6bba97888a16ab8e7"
+          }
+        }
+      }
+    ],
+    "wholeNativePassed": false,
+    "wholeSourceAccepted": false,
+    "physicalPhoneVerified": false,
+    "allReviewedGroupsPassed": true
+  },
+  "chromePartialPixels": {
+    "scope": "Archived component fixture PNG only; not a completed Chrome gate",
+    "pressPairs": [
+      {
+        "theme": "light",
+        "target": "plain",
+        "before": {
+          "file": "home62-press-light-plain-before.png",
+          "size": 2441,
+          "sha256": "a11ea0bc9d385d1218f343c9144d39fb0ef72f1fde209d78955fa28cc9cba51a",
+          "width": 231,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "held": {
+          "file": "home62-press-light-plain-held.png",
+          "size": 2441,
+          "sha256": "a11ea0bc9d385d1218f343c9144d39fb0ef72f1fde209d78955fa28cc9cba51a",
+          "width": 231,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "actualDifferentPixels": 0
+      },
+      {
+        "theme": "light",
+        "target": "icon",
+        "before": {
+          "file": "home62-press-light-icon-before.png",
+          "size": 1242,
+          "sha256": "fceb0084d23660171e4f64a969119f7997cc13edd800ecf19b294bec08a3d863",
+          "width": 126,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "held": {
+          "file": "home62-press-light-icon-held.png",
+          "size": 1242,
+          "sha256": "fceb0084d23660171e4f64a969119f7997cc13edd800ecf19b294bec08a3d863",
+          "width": 126,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "actualDifferentPixels": 0
+      },
+      {
+        "theme": "light",
+        "target": "text",
+        "before": {
+          "file": "home62-press-light-text-before.png",
+          "size": 1700,
+          "sha256": "1cdbdc50b9cfe013ebcc9390bc64dc1da01ad651ea9926a534627cac31562252",
+          "width": 231,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "held": {
+          "file": "home62-press-light-text-held.png",
+          "size": 1700,
+          "sha256": "1cdbdc50b9cfe013ebcc9390bc64dc1da01ad651ea9926a534627cac31562252",
+          "width": 231,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "actualDifferentPixels": 0
+      },
+      {
+        "theme": "dark",
+        "target": "plain",
+        "before": {
+          "file": "home62-press-dark-plain-before.png",
+          "size": 2408,
+          "sha256": "461d75f73ff0ec59d20c01ccd23aab0f6fb1e02063a8f36bacdea3529cea06b3",
+          "width": 231,
+          "height": 126,
+          "cornerRgba": [
+            79,
+            123,
+            109,
+            255
+          ]
+        },
+        "held": {
+          "file": "home62-press-dark-plain-held.png",
+          "size": 2408,
+          "sha256": "461d75f73ff0ec59d20c01ccd23aab0f6fb1e02063a8f36bacdea3529cea06b3",
+          "width": 231,
+          "height": 126,
+          "cornerRgba": [
+            79,
+            123,
+            109,
+            255
+          ]
+        },
+        "actualDifferentPixels": 0
+      },
+      {
+        "theme": "dark",
+        "target": "icon",
+        "before": {
+          "file": "home62-press-dark-icon-before.png",
+          "size": 1242,
+          "sha256": "fceb0084d23660171e4f64a969119f7997cc13edd800ecf19b294bec08a3d863",
+          "width": 126,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "held": {
+          "file": "home62-press-dark-icon-held.png",
+          "size": 1242,
+          "sha256": "fceb0084d23660171e4f64a969119f7997cc13edd800ecf19b294bec08a3d863",
+          "width": 126,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "actualDifferentPixels": 0
+      },
+      {
+        "theme": "dark",
+        "target": "text",
+        "before": {
+          "file": "home62-press-dark-text-before.png",
+          "size": 2380,
+          "sha256": "200a2329f33161bfee8cafbcc2f653753d633616ff6cb3f0b302028a6da2dda6",
+          "width": 231,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "held": {
+          "file": "home62-press-dark-text-held.png",
+          "size": 2380,
+          "sha256": "200a2329f33161bfee8cafbcc2f653753d633616ff6cb3f0b302028a6da2dda6",
+          "width": 231,
+          "height": 126,
+          "cornerRgba": [
+            90,
+            140,
+            124,
+            255
+          ]
+        },
+        "actualDifferentPixels": 0
+      }
+    ],
+    "lightFocusBefore": {
+      "file": "home62-focus-light-before.png",
+      "size": 2441,
+      "sha256": "a11ea0bc9d385d1218f343c9144d39fb0ef72f1fde209d78955fa28cc9cba51a",
+      "width": 231,
+      "height": 126,
+      "cornerRgba": [
+        90,
+        140,
+        124,
+        255
+      ]
+    },
+    "lightFocusAfter": {
+      "file": "home62-focus-light-after.png",
+      "size": 2408,
+      "sha256": "461d75f73ff0ec59d20c01ccd23aab0f6fb1e02063a8f36bacdea3529cea06b3",
+      "width": 231,
+      "height": 126,
+      "cornerRgba": [
+        79,
+        123,
+        109,
+        255
+      ]
+    },
+    "darkPlainBefore": {
+      "file": "home62-press-dark-plain-before.png",
+      "size": 2408,
+      "sha256": "461d75f73ff0ec59d20c01ccd23aab0f6fb1e02063a8f36bacdea3529cea06b3",
+      "width": 231,
+      "height": 126,
+      "cornerRgba": [
+        79,
+        123,
+        109,
+        255
+      ]
+    },
+    "lightFocusDifferentPixels": 28524,
+    "darkBaselineByteIdenticalToLightFocusedFrame": true,
+    "darkFinalFocusPairMissing": true
+  },
+  "wholeChromeAccepted": false,
+  "wholeSourceAccepted": false
+}

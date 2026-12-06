@@ -147,3 +147,30 @@ Source4 local readiness:26/26 glass refusal/orchestration tests PASS, whitespace
 PASS, независимый peer трёх observer changes без блокеров. Source3 partial glass
 independent review:10/10 узких проверок PASS (2 compositor, HTTPS/network/ARGB,
 2 favicon PNG, contrast matrix и4 actual PNG/XML); failed whole record не подменялся.
+
+### Source4 — UI-группы приняты отдельно; единственный отказ Chrome focus
+
+Source `3b86c13b38072a55ac99b20e062393433ad9f00d`, run47603512395/1:
+build145936869716 SUCCESS; native145938262300 FAILURE, failedStages=[chrome].
+Полный native ZIP15968887537:13,211,959 B,215 members, SHA
+`bc0379b46333848ed161f33c907f7019c8d8523ac3f3c38ffd1b8c538b8754a9`.
+[Точный отказ, независимые UI readers и actual partial pixels](evidence/mouse662-source4-native.json).
+
+Исходные frozen readers отдельно приняли Glass (включая mode-clear), retained
+layout, owner design и boundary12/IME2. Все6 before/held PNG pairs имеют0 разных
+пикселей. Light focus изменил28,524 пикселя; dark/plain-before побайтово совпал
+с уже focused light-after. Отказ `Keyboard focus must remain visible` на тёмной
+теме вызван сравнением с уже сфокусированным baseline; before раньше не проверялся
+как unfocused. Whole Source4 не принят, остальные retained группы ещё не выполнены.
+
+Source5 сбрасывает платформенный touch mode через официальный AndroidX test pattern
+(resetInTouchMode на API33+, setInTouchMode(true) ниже), подтверждает Touch и отсутствие
+фокуса перед baseline, дожидается завершения предыдущей индикации, затем выполняет
+прежний Keyboard/requestFocus. Actual focus pairs и boolean диагностика сохраняются
+до assertions. @After сбрасывает Keyboard при завершении/отказе. Product, schema,
+46 обязательных PNG и pixel/click/focus predicates не меняются.
+
+Короткий Chrome gate перенесён после welcome/avatar с немедленным fail-stop и полным
+сбором диагностики при отказе. После его успеха glass/layout/boundary и все retained
+gates остаются обязательными. AST19 функций самих этапов прежний; изменён только
+порядок. Focused orchestrator/cleanup10/10 PASS, независимый peer без блокеров.

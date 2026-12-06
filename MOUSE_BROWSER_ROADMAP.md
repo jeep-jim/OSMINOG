@@ -4,7 +4,7 @@
 
 ## Android62 — в работе
 
-Ветка `mouse/android62-interface`, версия662/fixture663. Сайт под поиском, alpha-края/доступный подвал; стекло/отступы FIG3, свайпы, bare лого/мышь, без press-затемнения; outer40. Source3 `36739853`, run47600830717/1: build PASS, boundary12/IME2 PASS; whole/native FAIL glass/layout/chrome. [Точные результаты](docs/desktop/evidence/mouse662-source3-native.json). Source4 исправляет только три test observers; product и критерии прежние. Native62 и signed661→662 ещё не приняты; публичная61.
+Ветка `mouse/android62-interface`, версия662/fixture663. Сайт под поиском, alpha-края/доступный подвал; стекло/отступы FIG3, свайпы, bare лого/мышь, без press-затемнения; outer40. Source4 `3b86c13b`, run47603512395/1: build, glass, owner/layout, boundary12/IME2 PASS; whole FAIL только Chrome dark-focus baseline. [Отказ/частичные доказательства](docs/desktop/evidence/mouse662-source4-native.json). Source5 сбрасывает touch mode в тесте и проверяет Chrome первым. Product прежний; полный native62/signed661→662 ещё не приняты; публичная61.
 
 ## Android61 — опубликованная база
 

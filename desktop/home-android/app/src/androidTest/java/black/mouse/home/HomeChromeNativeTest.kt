@@ -26,6 +26,8 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -36,6 +38,7 @@ import black.mouse.home.ui.ProfileAvatarArtwork
 import black.mouse.home.ui.SearchEngineIcon
 import org.json.JSONArray
 import org.json.JSONObject
+import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -124,14 +127,40 @@ class HomeChromeNativeTest {
     private fun corners(bitmap: Bitmap) = listOf(0 to 0, bitmap.width - 1 to 0,
         0 to bitmap.height - 1, bitmap.width - 1 to bitmap.height - 1).map { bitmap.getPixel(it.first, it.second) }
 
+    // Match AndroidX's instrumented focus tests. requestInputMode(Touch) only
+    // reports Android's current mode; dispatchTouchEvent does not reset it.
+    @After fun resetTouchMode() = with(InstrumentationRegistry.getInstrumentation()) {
+        if (Build.VERSION.SDK_INT < 33) setInTouchMode(true) else resetInTouchMode()
+    }
+
+    private fun settleTouchBaseline() {
+        resetTouchMode()
+        compose.waitForIdle()
+        compose.runOnIdle { focusManager.clearFocus(force = true) }
+        compose.mainClock.advanceTimeBy(400)
+        compose.waitForIdle()
+    }
+
+    private fun focusState(): JSONObject {
+        val config = compose.onNodeWithTag("press_plain", useUnmergedTree = true).fetchSemanticsNode().config
+        val mode = compose.runOnIdle { inputMode.inputMode }
+        return JSONObject().put("focused", config.getOrNull(SemanticsProperties.Focused) ?: JSONObject.NULL)
+            .put("touchMode", mode == InputMode.Touch).put("keyboardMode", mode == InputMode.Keyboard)
+    }
+
     @Test fun test01_heldPressBareArtworkAndKeyboardFocus() {
         val proof = File(evidence, "home62-chrome.json"); proof.delete()
         val theme = mutableStateOf("light")
         compose.setContent { Fixture(theme.value) }
         val presses = JSONArray(); val artwork = JSONArray(); val focus = JSONArray()
+        val focusDiagnostics = JSONArray()
+        val focusDiagnosticFile = File(evidence, "home62-chrome-focus-diagnostics.json")
+        focusDiagnosticFile.delete()
         for (mode in listOf("light", "dark")) {
-            compose.runOnIdle { theme.value = mode; focusManager.clearFocus(force = true) }
-            compose.waitForIdle()
+            compose.runOnIdle { theme.value = mode }
+            settleTouchBaseline()
+            compose.runOnIdle { assertEquals("Press baseline must use Android touch mode", InputMode.Touch, inputMode.inputMode) }
+            compose.onNodeWithTag("press_plain", useUnmergedTree = true).assertIsNotFocused()
             for (target in targets) {
                 val node = compose.onNodeWithTag("press_$target", useUnmergedTree = true)
                 val before = capture("press_$target")
@@ -182,15 +211,27 @@ class HomeChromeNativeTest {
                 .put("defaultClearProbe", JSONObject().put("x", clearX).put("y", clearY).put("argb", empty.getPixel(clearX, clearY)))
                 .put("defaultEarProbes", JSONArray(earXs.map { JSONObject().put("x", it).put("y", earY).put("argb", empty.getPixel(it, earY)) }))
                 .put("selectedAvatar", save("home62-avatar-$mode-selected", selected)).put("selectedCenterArgb", photoColor))
-            compose.runOnIdle { focusManager.clearFocus(force = true) }
+            settleTouchBaseline()
+            val beforeState = focusState()
             val unfocused = capture("press_plain")
+            val beforeImage = save("home62-focus-$mode-before", unfocused)
+            val diagnostic = JSONObject().put("theme", mode).put("beforeState", beforeState).put("before", beforeImage)
+            focusDiagnostics.put(diagnostic)
+            focusDiagnosticFile.writeText(focusDiagnostics.toString(2) + "\n")
+            assertTrue("Focus baseline must use Android touch mode", beforeState.getBoolean("touchMode"))
+            compose.onNodeWithTag("press_plain", useUnmergedTree = true).assertIsNotFocused()
             compose.runOnIdle { assertTrue(inputMode.requestInputMode(InputMode.Keyboard)); focusRequester.requestFocus() }
-            compose.onNodeWithTag("press_plain", useUnmergedTree = true).assertIsFocused()
             compose.mainClock.advanceTimeBy(400); compose.waitForIdle()
+            val afterState = focusState()
             val focused = capture("press_plain"); val focusPixels = difference(unfocused, focused)
+            val afterImage = save("home62-focus-$mode-after", focused)
+            diagnostic.put("afterState", afterState).put("after", afterImage).put("changedPixels", focusPixels)
+            focusDiagnosticFile.writeText(focusDiagnostics.toString(2) + "\n")
+            assertTrue("Focused sample must use Android keyboard mode", afterState.getBoolean("keyboardMode"))
+            compose.onNodeWithTag("press_plain", useUnmergedTree = true).assertIsFocused()
             assertTrue("Keyboard focus must remain visible", focusPixels > 0)
             focus.put(JSONObject().put("theme", mode).put("focused", true).put("changedPixels", focusPixels)
-                .put("before", save("home62-focus-$mode-before", unfocused)).put("after", save("home62-focus-$mode-after", focused)))
+                .put("before", beforeImage).put("after", afterImage))
             compose.runOnIdle { focusManager.clearFocus(force = true) }
         }
         proof.writeText(JSONObject().put("schema", "mouse-home62-chrome/v1").put("passed", true)

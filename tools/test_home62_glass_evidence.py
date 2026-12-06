@@ -368,7 +368,7 @@ class CompositorRefusals(unittest.TestCase):
 
 
 class GlassFailStop(unittest.TestCase):
-    def test_actual_orchestrator_collects_all_ui_failures_before_stopping_and_archives_receipt(self):
+    def test_actual_orchestrator_stops_on_chrome_failure_and_archives_receipt(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder=Path(temporary);apks=folder/'apks';apks.mkdir();output=folder/'output'
             (apks/'app-debug.apk').write_bytes(b'explicit unit APK placeholder')
@@ -400,17 +400,15 @@ class GlassFailStop(unittest.TestCase):
             environment_class.assert_called_once_with(output/'environment',serial='emulator-5554')
             environment.start.assert_called_once_with()
             environment.stop.assert_called_once_with()
-            self.assertEqual([name.rsplit('.',1)[-1] for name in classes],['HomeWelcomeNativeTest','HomeAvatarNativeTest','HomeGlassNativeTest',
-                'HomeDesign62NativeTest#testHomeAlignmentMaterialAndRoomSwipes','HomeChromeNativeTest','HomePageBoundaryNativeTest'])
-            self.assertEqual(classes[3].split(','), ['black.mouse.home.HomeLayoutNativeTest#' + method for method in (
-                'test01ReferenceGridAndBothThemes','test02WindowsRoomsFormsAndPrivateBoundary','test03NarrowLargeTextAndKeyboard')] +
-                ['black.mouse.home.HomeDesign62NativeTest#testHomeAlignmentMaterialAndRoomSwipes'])
+            self.assertEqual([name.rsplit('.',1)[-1] for name in classes],
+                ['HomeWelcomeNativeTest','HomeAvatarNativeTest','HomeChromeNativeTest'])
             receipt=json.loads((output/'receipt.json').read_text())
-            self.assertIs(receipt['passed'],False);self.assertEqual(receipt['failedStages'],['glass','layout','chrome','page-boundaries'])
+            self.assertIs(receipt['passed'],False);self.assertEqual(receipt['failedStages'],['chrome'])
             self.assertNotIn('actualSettingsUpdateVerified',receipt)
             self.assertNotIn('searchTests',receipt)
-            for group in ('glass','layout','chrome','page-boundaries'):
-                self.assertTrue((output/(group+'-failure.txt')).is_file())
+            self.assertTrue((output/'chrome-failure.txt').is_file())
+            for group in ('glass','layout','page-boundaries'):
+                self.assertFalse((output/(group+'-failure.txt')).exists())
             self.assertTrue((output/'final-window.xml').is_file())
             self.assertTrue(any(args[:2]==('adb','pull') for args in commands))
             self.assertTrue(any(args[:3]==('adb','shell','dumpsys') for args in commands))

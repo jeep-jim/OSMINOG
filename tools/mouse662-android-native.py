@@ -1333,11 +1333,17 @@ def main():
         assert 'Status: ok' in launch.stdout, launch.stdout
         gate('welcome', welcome_tests)
         gate('avatars', avatar_tests)
-        # Collect each independent new UI group's actual result before stopping.
-        # Any UI failure remains fatal and skips the slower retained groups.
+        # Source4 isolated the remaining failure to this short component gate.
+        # Run it first so a further failure produces diagnostics promptly; no
+        # required group is omitted from a successful complete source run.
+        if not gate('chrome', chrome_tests):
+            receipt['failedStages'] = failures
+            raise AssertionError('Native Chrome gate failed before remaining required groups')
+        # Collect the other independent UI results before stopping. Any failure
+        # remains fatal and skips the slower retained groups.
         ui_passed = [gate(name, operation) for name, operation in (
             ('glass', glass_tests), ('layout', layout_tests),
-            ('chrome', chrome_tests), ('page-boundaries', boundary_tests))]
+            ('page-boundaries', boundary_tests))]
         if not all(ui_passed):
             receipt['failedStages'] = failures
             raise AssertionError('Native UI gate failed before remaining required groups')
