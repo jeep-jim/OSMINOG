@@ -77,7 +77,9 @@ window.__notebookInputs=[];
 for(const type of ['keydown','input','pointerdown','pointerup'])document.addEventListener(type,event=>{
  if(!event.target.closest?.('#mouse-notebook'))return;
  const row={type,trusted:event.isTrusted,key:event.key||'',meta:!!event.metaKey,ctrl:!!event.ctrlKey,target:event.target.className||event.target.tagName};
- queueMicrotask(()=>{row.prevented=event.defaultPrevented;window.__notebookInputs.push(row);});
+ // Trusted browser dispatch can run a microtask checkpoint between capture
+ // and the notebook's bubble handler. Read cancellation after dispatch ends.
+ setTimeout(()=>{row.prevented=event.defaultPrevented;window.__notebookInputs.push(row);},0);
 },true);
 `;
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<script src="ai-icons.js">','<script src="notebook-fixture.js"></script><script src="ai-icons.js">');
