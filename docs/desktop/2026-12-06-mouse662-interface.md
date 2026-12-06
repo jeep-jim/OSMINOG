@@ -937,3 +937,56 @@ Source20 проходят; light-first Source20 отклоняется за gray
 через node --check PASS. Независимый review frozen тройки не обнаружил blockers.
 Новая компиляция и реальный полный native ещё обязательны. Source20 не принимается
 для подписи по прежнему automated PASS; raw evidence и manual отказ не переписаны.
+
+
+### Source21 —20/21 PASS, установлена ошибка счётчика кадров теста
+
+Source `10fca2d8c4542390387c0fe83019175a5d43b156`, run47643416927/1:
+build146062732262 SUCCESS, native146064432870 FAILURE за50м51с. Единственный
+отказ —shorts-viewport; остальные20 групп прошли, диагностика полная. Полный
+native ZIP15986719630:33764792B, SHA256
+`e896855a8e537eb50e1241eb1c05c6b37801c87d5d6d57e703c0c0c089a18ac3`;
+587 members, CRC/SHA/API/extraction bindings проверены. [Точный отчёт](evidence/mouse662-source21-native.json).
+
+Ошибка возникла до первого основного full-height PNG: observer ожидал сброса
+RVFC mediaTime после естественного повторения. В actual raw baseline HTMLtime
+4.455473/rawPTS4.417/frames54/cycle0; последний probe HTMLtime3.569973/rawPTS27.5/
+frames331/cycle0. Исходный predicate отвергает raw>=12, а счётчик ждёт паденияPTS,
+которого на этом пути Gecko нет. Между probes представлены277 кадров, rawPTS
+продвинулся23.083с; это не установленное зависание видео. Diagnostic PNG уже
+содержит full-height видео: minchroma68/77 на148 строках обеих боковых полос,
+Card control blackMax0/whiteMin255. Этот diagnostic не заменяет отсутствующие
+first/advanced/next и тёмную тему, source21 остаётся FAILURE.
+
+Цепочка в официальном Gecko revision `9c70d5d48c866afc2e581d6b7ff6de98a1371d99`
+подтверждает накопительный RVFC timestamp: [очередь корректирует mTime](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/MediaQueue.h#L73-L89),
+[RVFC возвращает этот timestamp](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/mediaelement/HTMLVideoElement.cpp#L886-L890),
+а [HTML playback clock нормализуется отдельно](https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/MediaDecoderStateMachine.cpp#L4853-L4892).
+Для неизменного video-only fixture ffprobe:144frames/12fps; lastPTS11.917+
+frameDuration0.083=12.000, containerDuration12.000. Поэтому27.5%12=3.5 и
+разница с HTMLtime равна0.069973с. Равенство decoded/HTML duration для произвольных
+медиа не заявляется.
+
+Коррекция сохраняет исходный frame.mediaTime, добавляя фактическую duration,
+явно вычисленные phaseTime/cycle и их независимую проверку. Native/host требуют
+монотонный rawPTS, прежние≥3с по HTML/phase/raw, один цикл для first/advanced и
+ровно следующий цикл после layout/tap.20с deadlines, все pixel60/40/whole-band/
+control guards, один основной PNG, обе темы и настоящий swipe сохраняются.
+В source CI дополнительно исполняется извлечённый actual JS observer на четырёх
+сохранённых raw точках source21 и отдельно обозначенных synthetic loop boundaries.
+Production runtime и APK не изменяются. Локальная проверка и новый полный native
+ещё обязательны; pins выключены.
+
+Независимая проверка media source21:13 locked samples за360498мс, audio105.767020
+→466.454666 (+360.687646с), maxprobeage280мс. Focus/системные controls/мини-плеер,
+seek/source returns, Home/process restart и fixture662→663 прошли по своим raw
+данным. Это не production661→662, не SystemUI tap, не Doze/remote streaming/
+физический YouTube. Production unsigned SHA остаётся02a122af…95e9c1.
+
+
+Source22 local readiness: независимый frozen-code review PASS;43 focused tests
+за62.651с,OK,exit0. Actual extracted-JS CLI PASS,exit0:4 originals source21 и2
+явно synthetic boundary observations,6 invalid cases refused. Каждый запуск
+выполнен один раз. CLI output1700B/SHA9e602be344ffc43543445e8436cd311d468ace896dae1a5b62adbcf6ad7139a4;
+suite output143B/SHAb490641fe0f087f97ec223cf6bc11e8cb152907ea7d9835a4da13dc5fb79f64b.
+Это не новый native PASS; source21 FAILURE и его originals сохранены.

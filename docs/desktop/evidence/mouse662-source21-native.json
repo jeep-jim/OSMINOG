@@ -1,0 +1,308 @@
+{
+  "schema": "mouse62-source21-independent-review/v1",
+  "source": "10fca2d8c4542390387c0fe83019175a5d43b156",
+  "tree": "5817cf8fb325a5da4cbbc54f75042ca17bd2a306",
+  "run": 47643416927,
+  "attempt": 1,
+  "readerCommit": "ee4d758577dcd70c00359cc11c90a54b4b664347",
+  "ciConclusion": "failure",
+  "buildConclusion": "success",
+  "nativeConclusion": "failure",
+  "nativeJob": 146064432870,
+  "nativeDurationSeconds": 3051,
+  "stageCount": 21,
+  "passedStages": 20,
+  "failedStages": [
+    "shorts-viewport"
+  ],
+  "stageTimings": [
+    {
+      "stage": "welcome",
+      "completed": true,
+      "elapsedSeconds": 63.158
+    },
+    {
+      "stage": "avatars",
+      "completed": true,
+      "elapsedSeconds": 61.866
+    },
+    {
+      "stage": "chrome",
+      "completed": true,
+      "elapsedSeconds": 25.133
+    },
+    {
+      "stage": "shorts-viewport",
+      "completed": false,
+      "elapsedSeconds": 58.667
+    },
+    {
+      "stage": "media-playback",
+      "completed": true,
+      "elapsedSeconds": 494.118
+    },
+    {
+      "stage": "prompt-presentation",
+      "completed": true,
+      "elapsedSeconds": 29.946
+    },
+    {
+      "stage": "glass",
+      "completed": true,
+      "elapsedSeconds": 244.293
+    },
+    {
+      "stage": "layout",
+      "completed": true,
+      "elapsedSeconds": 374.175
+    },
+    {
+      "stage": "page-boundaries",
+      "completed": true,
+      "elapsedSeconds": 376.797
+    },
+    {
+      "stage": "search",
+      "completed": true,
+      "elapsedSeconds": 222.643
+    },
+    {
+      "stage": "home",
+      "completed": true,
+      "elapsedSeconds": 325.953
+    },
+    {
+      "stage": "process-restart",
+      "completed": true,
+      "elapsedSeconds": 9.281
+    },
+    {
+      "stage": "credentials",
+      "completed": true,
+      "elapsedSeconds": 111.456
+    },
+    {
+      "stage": "web-files",
+      "completed": true,
+      "elapsedSeconds": 46.682
+    },
+    {
+      "stage": "tv-port",
+      "completed": true,
+      "elapsedSeconds": 184.223
+    },
+    {
+      "stage": "icons",
+      "completed": true,
+      "elapsedSeconds": 1.303
+    },
+    {
+      "stage": "update-policy",
+      "completed": true,
+      "elapsedSeconds": 7.579
+    },
+    {
+      "stage": "flash-durability",
+      "completed": true,
+      "elapsedSeconds": 1.743
+    },
+    {
+      "stage": "flash-process-restart",
+      "completed": true,
+      "elapsedSeconds": 3.081
+    },
+    {
+      "stage": "flash",
+      "completed": true,
+      "elapsedSeconds": 131.865
+    },
+    {
+      "stage": "update-button",
+      "completed": true,
+      "elapsedSeconds": 136.995
+    }
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "archive": {
+    "schema": "mouse62-source-transport-review/v1",
+    "source": "10fca2d8c4542390387c0fe83019175a5d43b156",
+    "run": 47643416927,
+    "attempt": 1,
+    "kind": "native",
+    "artifact": 15986719630,
+    "job": 146064432870,
+    "archiveSize": 33764792,
+    "archiveSha256": "e896855a8e537eb50e1241eb1c05c6b37801c87d5d6d57e703c0c0c089a18ac3",
+    "memberCount": 587,
+    "expandedBytes": 44480662,
+    "allMemberCrcAndSha256Verified": true,
+    "apiDigestAndSizeMatched": true,
+    "extractedMembersVerified": true,
+    "sourceAccepted": false
+  },
+  "bindings": {
+    "terminal-run.json": {
+      "path": "terminal-run.json",
+      "size": 11853,
+      "sha256": "99f561a49efb59579654a0616c35b762e1471f04179ebc6507afd06500060002"
+    },
+    "terminal-jobs.json": {
+      "path": "terminal-jobs.json",
+      "size": 11011,
+      "sha256": "bdbc95efda0e808d4e0a1777edcd587b5f7b00663e0622d9b0a9b9bba9827b79"
+    },
+    "terminal-artifacts.json": {
+      "path": "terminal-artifacts.json",
+      "size": 3567,
+      "sha256": "893fec361650942b4129b9f4a9a2c652fbeb63b16fc0465c40a28ec6ecabd448"
+    },
+    "terminal-native-job.log": {
+      "path": "terminal-native-job.log",
+      "size": 55524,
+      "sha256": "8f9625b6ab8c3625c2d559178d8a6cf8b93cecc93953507fcd2c5a77e5cc4821"
+    },
+    "native-artifact.json": {
+      "path": "native-artifact.json",
+      "size": 98243,
+      "sha256": "2c2a2367a2bdedcec53ec55d5273fde295940f2b9edecc1ff67d1235163c5f9f"
+    },
+    "fixture-ffprobe.json": {
+      "path": "fixture-ffprobe.json",
+      "size": 22103,
+      "sha256": "8fb3284458a6d1c21bf4e452e0600e11de9638c3dac2bd9f6cf8c5d8fa2c2129"
+    },
+    "native/receipt.json": {
+      "path": "native/receipt.json",
+      "size": 50603,
+      "sha256": "0b14746f333d62e77953390d50e9c6ae9a98b4332ae069a91fe43aa57ba2a1aa"
+    },
+    "native/shorts-viewport-instrumentation.txt": {
+      "path": "native/shorts-viewport-instrumentation.txt",
+      "size": 3205,
+      "sha256": "096d60f91ae2ae49229aba8c4b7a1bf064294b2ad1a6b063c12396a5f6fca35c"
+    },
+    "native/screens/home54-evidence/home62-shorts-viewport-failed.json": {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-failed.json",
+      "size": 9264,
+      "sha256": "2653541ddbc610c352b633c9d71071677021a7c5d4caddbf46b3f6346b334d82"
+    },
+    "native/screens/home54-evidence/home62-shorts-viewport-failed.png": {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-failed.png",
+      "size": 388164,
+      "sha256": "cabc435f9d999befa8950f410467ac16e21d4036c378416d68dd62ab26f6a169"
+    },
+    "native/screens/home54-evidence/home62-shorts-viewport-light-dvh.png": {
+      "path": "native/screens/home54-evidence/home62-shorts-viewport-light-dvh.png",
+      "size": 350312,
+      "sha256": "00dc9adc0510d7e2ac93cd465027b5545e7f831ec5c06f727fc8d815617cc0ca"
+    },
+    "native/home62-media-playback.json": {
+      "path": "native/home62-media-playback.json",
+      "size": 40595,
+      "sha256": "53fab827faa99fa6523203976c27e3546fa640b36d3e3ce7192663e6da20746c"
+    },
+    "native/update-native-install.json": {
+      "path": "native/update-native-install.json",
+      "size": 1782,
+      "sha256": "6eb826da2648d1687b026fdc1b9919c881f0e1628726fdd3365d69792e72e78f"
+    }
+  },
+  "failure": {
+    "phase": "light-first-frame",
+    "error": "The full viewport must reach its first phase in the next natural video cycle",
+    "primaryStatesCaptured": [
+      "light-dvh"
+    ],
+    "firstPrimaryCaptured": false,
+    "diagnosticCapturePromotedToPrimary": false,
+    "baseline": {
+      "htmlTime": 4.455473,
+      "rawRvfcMediaTime": 4.417,
+      "presentedFrames": 54,
+      "oldObserverCycle": 0,
+      "reportedAtMs": 13179,
+      "receivedAtMs": 244331
+    },
+    "last": {
+      "htmlTime": 3.569973,
+      "rawRvfcMediaTime": 27.5,
+      "presentedFrames": 331,
+      "oldObserverCycle": 0,
+      "reportedAtMs": 36353,
+      "receivedAtMs": 267395
+    },
+    "decodedFixtureDurationSeconds": 12.0,
+    "derivedPhaseSeconds": 3.5,
+    "phaseVsHtmlDifferenceSeconds": 0.069973,
+    "rawRvfcAdvanceSeconds": 23.083,
+    "frameCountAdvance": 277,
+    "clientWallAdvanceMs": 23174,
+    "nativeReportAdvanceMs": 23064,
+    "oldFreshnessPredicateRejectsCumulativeTimestamp": true,
+    "oldCyclePredicateNeverObservedReset": true,
+    "productionFreezeEstablished": false
+  },
+  "diagnosticPng": {
+    "fullHeightVideoObserved": true,
+    "bandYHalfOpen": [
+      2114,
+      2262
+    ],
+    "xSamples": [
+      16,
+      1063
+    ],
+    "rowsPerSide": 148,
+    "minimumChroma": [
+      68,
+      77
+    ],
+    "controlBlackMaximumChannel": 0,
+    "controlWhiteMinimumChannel": 255,
+    "isDiagnosticOnly": true,
+    "doesNotReplaceMissingFirstAdvancedNextOrDarkCaptures": true
+  },
+  "engineEvidence": {
+    "revision": "9c70d5d48c866afc2e581d6b7ff6de98a1371d99",
+    "mediaTimePath": [
+      "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/MediaDecoderStateMachine.cpp#L1071-L1080",
+      "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/MediaQueue.h#L73-L89",
+      "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/mediasink/VideoSink.cpp#L485-L493",
+      "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/mediaelement/HTMLVideoElement.cpp#L886-L890"
+    ],
+    "htmlClockNormalization": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/MediaDecoderStateMachine.cpp#L4853-L4892",
+    "decodedDuration": "https://github.com/mozilla-firefox/firefox/blob/9c70d5d48c866afc2e581d6b7ff6de98a1371d99/dom/media/MediaDecoderStateMachine.cpp#L1351-L1385",
+    "fixtureAssetSha256": "459e0b31a16161adcc8a702ec491a591e3d64c041010c418e71f20086d83828e",
+    "fixtureFrames": 144,
+    "fixtureFps": 12,
+    "lastPtsSeconds": 11.917,
+    "lastFrameDurationSeconds": 0.083,
+    "fixtureEndSeconds": 12.0,
+    "generalMediaDurationEquivalenceClaimed": false
+  },
+  "media": {
+    "rawProofPassed": true,
+    "lockedSamples": 13,
+    "lockedObservationMs": 360498,
+    "audioStartSeconds": 105.76702,
+    "audioEndSeconds": 466.454666,
+    "audioAdvanceSeconds": 360.687646,
+    "maximumProbeAgeMs": 280,
+    "forcedDoze": false,
+    "remoteStreamingVerified": false
+  },
+  "updater": {
+    "fromCode": 662,
+    "toCode": 663,
+    "candidateSha256": "4c5c8be9ce07c4e902df06f5c09e6be3e021113a6e1bce0cfddf0873a571c4e7",
+    "fixtureOnly": true,
+    "production661To662Verified": false
+  },
+  "productionUnsignedApkSha256": "02a122af1bba46a94718368d55883162b42bd0c6e404d766544aa9620195e9c1",
+  "sourceApprovedForSigning": false,
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false,
+  "pinsChanged": false,
+  "requiredNext": "Correct only frame telemetry with raw RVFC PTS and actual duration retained; independently validate normalized phase/cycle; preserve single captures, 20-second waits, all pixel/gesture/three-second progression gates; require new successful complete source/native and signed production661-to662 before publication."
+}

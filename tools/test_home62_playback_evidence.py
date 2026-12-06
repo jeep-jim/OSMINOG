@@ -2,8 +2,11 @@
 import copy
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import struct
+import subprocess
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 import zlib
@@ -232,7 +235,8 @@ def shorts_proof():
                                'mode': 'dvh' if tag == 'dvh' else 'lvh',
                                'video': [0, 0, 200, 350 if tag == 'dvh' else 400], 'viewport': [200, 350], 'dpr': 1,
                                'control': control, 'reportedAtMs': wall, 'receivedAtMs': 100000 + wall,
-                               'frame': {'cycle': 0 if tag == 'dvh' else 1, 'mediaTime': time,
+                               'frame': {'cycle': 0 if tag == 'dvh' else 1,
+                                         'mediaTime': time + (0 if tag == 'dvh' else 12), 'phaseTime': time, 'duration': 12,
                                          'presentedFrames': int(time * 12) + (0 if tag == 'dvh' else 144),
                                          'observedAtMs': wall - 40},
                                'root': root_box, 'body': body_box, 'rootScrollY': 0,
@@ -242,7 +246,8 @@ def shorts_proof():
                         'screenshot': screenshot(name, images[name])}
             before = copy.deepcopy(row[tag]['dom'])
             before.update(sequence=sequence - 1, time=time - .1, reportedAtMs=wall - 200, receivedAtMs=100000 + wall - 200)
-            before['frame'].update(mediaTime=time - .1, presentedFrames=before['frame']['presentedFrames'] - 2,
+            before['frame'].update(mediaTime=before['frame']['mediaTime'] - .1, phaseTime=time - .1,
+                                   presentedFrames=before['frame']['presentedFrames'] - 2,
                                    observedAtMs=wall - 240)
             row[tag]['domBefore'] = before
             row[tag]['captureTiming'] = dict(startedAtMs=100000 + wall - 300, geometryReadyAtMs=100000 + wall - 250,
@@ -252,11 +257,63 @@ def shorts_proof():
                                               ('nextTapBaseline', 'next', 1.1, 8, 21100)):
             baseline = copy.deepcopy(row[tag]['dom'])
             baseline.update(time=time, sequence=sequence, reportedAtMs=wall, receivedAtMs=100000 + wall)
-            baseline['frame'].update(cycle=0, mediaTime=time, presentedFrames=int(time * 12), observedAtMs=wall - 40)
+            baseline['frame'].update(cycle=0, mediaTime=time, phaseTime=time, presentedFrames=int(time * 12), observedAtMs=wall - 40)
             row[key] = baseline
         cases.append(row)
     return {'schema': 'mouse-home62-shorts-viewport/v1', 'fixture': True, 'physicalPhoneVerified': False,
             'videoAssetSha256': SHORTS.VIDEO_SHA256, 'passed': True, 'cases': cases}, images
+
+
+def check_shorts_observer(producer_path):
+    """Execute the actual Kotlin-embedded JS observer, without loading or playing any video."""
+    source = Path(producer_path).read_text()
+    start = source.index('const frames=videos.map(')
+    end = source.index('const touchCounts=', start)
+    observer = source[start:end]
+    # Source21 saved these four RVFC observations. The interleaved loop points
+    # are explicitly synthetic boundary cases, not invented source21 telemetry.
+    timeline = [
+        dict(label='source21-dvh-before', raw=1.833, frames=23, now=10389.96, reported=10391, current=1.841756, phase=1.833, cycle=0),
+        dict(label='source21-dvh-after', raw=3.583, frames=44, now=12141.34, reported=12287, current=3.667, phase=3.583, cycle=0),
+        dict(label='source21-mode-baseline', raw=4.417, frames=54, now=12991.34, reported=13179, current=4.455473, phase=4.417, cycle=0),
+        dict(label='synthetic-first-loop', raw=13.5, frames=163, now=22074, current=1.57, phase=1.5, cycle=1),
+        dict(label='synthetic-second-loop-start', raw=24, frames=289, now=32574, current=0, phase=0, cycle=2),
+        dict(label='source21-last', raw=27.5, frames=331, now=36109.3, reported=36353, current=3.569973, phase=3.5, cycle=2),
+    ]
+    invalid = [dict(label='unknown-duration', raw=27.5, frames=331, now=36109.3, duration=0),
+               dict(label='wrong-asset-duration', raw=27.5, frames=331, now=36109.3, duration=11.5),
+               dict(label='missing-raw-pts', frames=331, now=36109.3, duration=12)]
+    script = ("const input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));const callbacks=[];"
+              "const videos=[0,1].map(i=>({duration:12,requestVideoFrameCallback(cb){callbacks[i]=cb;}}));\n" + observer +
+              "\nconst output=[];for(const item of input){videos[0].duration=item.duration===undefined?12:item.duration;"
+              "const callback=callbacks[0];callbacks[0]=null;callback(item.now,{mediaTime:item.raw,presentedFrames:item.frames});"
+              "if(typeof callbacks[0]!=='function')throw Error('Observer did not register its next callback');"
+              "output.push(JSON.parse(JSON.stringify(frames[0])));}process.stdout.write(JSON.stringify(output));")
+    completed = subprocess.run(['node', '-e', script], input=json.dumps(timeline + invalid), text=True,
+                               capture_output=True, check=True, timeout=20)
+    actual = json.loads(completed.stdout)
+    case = unittest.TestCase()
+    case.assertEqual(len(actual), len(timeline) + len(invalid))
+    def dom(row, frame):
+        return dict(time=row.get('current', 3.57), frame=frame, reportedAtMs=row.get('reported', row['now'] + 244), receivedAtMs=267395)
+    for row, frame in zip(timeline, actual):
+        case.assertEqual(frame['mediaTime'], row['raw'])
+        case.assertEqual(frame['duration'], 12)
+        case.assertEqual(frame['cycle'], row['cycle'])
+        case.assertAlmostEqual(frame['phaseTime'], row['phase'], places=8)
+        case.assertEqual(frame['presentedFrames'], row['frames'])
+        case.assertEqual(frame['observedAtMs'], row['now'])
+        SHORTS.video_frame(dom(row, frame))
+    for row, frame in zip(invalid, actual[len(timeline):]):
+        with case.assertRaises(ValueError): SHORTS.video_frame(dom(row, frame))
+    for mutate in (lambda d: d['frame'].update(phaseTime=4.5), lambda d: d['frame'].update(cycle=0),
+                   lambda d: d.update(reportedAtMs=d['frame']['observedAtMs'] + 1001)):
+        value = dom(timeline[-1], copy.deepcopy(actual[len(timeline) - 1])); mutate(value)
+        with case.assertRaises(ValueError): SHORTS.video_frame(value)
+    return dict(schema='mouse62-extracted-shorts-observer-regression/v1', passed=True,
+                producerSha256=hashlib.sha256(Path(producer_path).read_bytes()).hexdigest(),
+                observations=[dict(label=row['label'], frame=frame) for row, frame in zip(timeline, actual)],
+                invalidObservationsRefused=len(invalid) + 3, originalFailedSourceAccepted=False)
 
 
 class MediaClockEvidence(unittest.TestCase):
@@ -636,15 +693,15 @@ class VerticalVideoEvidence(unittest.TestCase):
             proof, images = shorts_proof()
             proof['cases'][0]['first']['dom']['time'] = first
             proof['cases'][0]['advanced']['dom']['time'] = advanced
-            proof['cases'][0]['first']['dom']['frame']['mediaTime'] = first
-            proof['cases'][0]['advanced']['dom']['frame']['mediaTime'] = advanced
+            proof['cases'][0]['first']['dom']['frame'].update(mediaTime=12 + first, phaseTime=first)
+            proof['cases'][0]['advanced']['dom']['frame'].update(mediaTime=12 + advanced, phaseTime=advanced)
             with self.subTest(first=first, advanced=advanced), self.assertRaises(ValueError):
                 self.review(proof, images)
         proof, images = shorts_proof()
         proof['cases'][0]['first']['dom']['time'] = 5.25
         proof['cases'][0]['advanced']['dom']['time'] = 8.25
-        proof['cases'][0]['first']['dom']['frame']['mediaTime'] = 5.25
-        proof['cases'][0]['advanced']['dom']['frame']['mediaTime'] = 8.25
+        proof['cases'][0]['first']['dom']['frame'].update(mediaTime=17.25, phaseTime=5.25)
+        proof['cases'][0]['advanced']['dom']['frame'].update(mediaTime=20.25, phaseTime=8.25)
         self.assertTrue(self.review(proof, images)['passed'])
 
     def test_partial_gray_band_is_refused_even_when_old_range_and_temporal_gates_pass(self):
@@ -701,6 +758,27 @@ class VerticalVideoEvidence(unittest.TestCase):
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 self.review(proof, images)
 
+    def test_cumulative_rvfc_pts_keep_raw_values_and_validate_the_derived_cycle(self):
+        # The original failed source21 remains failed; only this captured frame's
+        # raw PTS/currentTime relationship is used as a telemetry regression.
+        observed = dict(time=3.569973, reportedAtMs=36353, receivedAtMs=267395,
+                        frame=dict(mediaTime=27.5, phaseTime=3.5, duration=12, cycle=2,
+                                   presentedFrames=331, observedAtMs=36109.3))
+        self.assertEqual(SHORTS.video_frame(observed)['mediaTime'], 27.5)
+        for mutation in (lambda f: f.pop('mediaTime'), lambda f: f.pop('duration'),
+                         lambda f: f.update(mediaTime=float('nan')), lambda f: f.update(duration=0),
+                         lambda f: f.update(duration=11.5), lambda f: f.update(phaseTime=27.5),
+                         lambda f: f.update(phaseTime=3), lambda f: f.update(cycle=0)):
+            value = copy.deepcopy(observed); mutation(value['frame'])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): SHORTS.video_frame(value)
+        proof, images = shorts_proof()
+        first = proof['cases'][0]['first']
+        first['domBefore'].update(time=1.1)
+        first['domBefore']['frame'].update(mediaTime=13.1, phaseTime=1.1)
+        first['captureTiming']['timeBefore'] = 1.1
+        with self.assertRaisesRegex(ValueError, 'fresh, ordered observations'):
+            self.review(proof, images)
+
     def test_reload_stalled_clock_unhandled_click_or_duplicate_theme_is_refused(self):
         for mutation in (lambda p: p['cases'][0]['next']['dom'].update(loadId='reloaded'),
                          lambda p: p['cases'][0]['advanced']['dom'].update(time=1),
@@ -719,4 +797,7 @@ class VerticalVideoEvidence(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    if len(sys.argv) == 3 and sys.argv[1] == '--check-shorts-observer':
+        print(json.dumps(check_shorts_observer(sys.argv[2]), indent=2))
+    else:
+        unittest.main()

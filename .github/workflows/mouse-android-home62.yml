@@ -57,6 +57,7 @@ jobs:
         run: |
           python3 -B tools/test_mouse662_package.py -q
           python3 -B tools/test_home62_playback_evidence.py -q
+          python3 -B tools/test_home62_playback_evidence.py --check-shorts-observer desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeShortsViewportNativeTest.kt
       - name: Verify strict native updater UI selectors and preservation readback
         run: python3 -B tools/test_home62_updater_native.py -q
       - name: Verify bounded native AVD boot readiness and refusals

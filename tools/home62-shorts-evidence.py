@@ -41,10 +41,14 @@ def video_frame(dom):
     frame = dom.get('frame')
     need(type(frame) is dict and type(frame.get('presentedFrames')) is int and frame['presentedFrames'] > 0
          and type(frame.get('cycle')) is int and frame['cycle'] >= 0
-         and finite(frame.get('mediaTime')) and 0 <= frame['mediaTime'] < 12
+         and finite(frame.get('mediaTime')) and frame['mediaTime'] >= 0
+         and finite(frame.get('duration')) and frame['duration'] == 12
+         and finite(frame.get('phaseTime')) and 0 <= frame['phaseTime'] < frame['duration']
+         and abs(frame['phaseTime'] - frame['mediaTime'] % frame['duration']) <= 1e-6
+         and frame['cycle'] == math.floor(frame['mediaTime'] / frame['duration'])
          and finite(frame.get('observedAtMs')) and frame['observedAtMs'] >= 0
          and finite(dom.get('reportedAtMs')) and 0 <= dom['reportedAtMs'] - frame['observedAtMs'] <= 1000
-         and finite(dom.get('time')) and abs(dom['time'] - frame['mediaTime']) <= .5
+         and finite(dom.get('time')) and abs(dom['time'] - frame['phaseTime']) <= .5
          and type(dom.get('receivedAtMs')) is int and dom['receivedAtMs'] > 0,
          'fresh actual video-frame observations must agree with the media clock')
     return frame
@@ -172,11 +176,12 @@ def verify_shorts(proof, read_image, decode_png):
                  and type(before.get('sequence')) is int and before['sequence'] <= dom['sequence']
                  and before_frame['cycle'] == frame['cycle']
                  and before_frame['presentedFrames'] <= frame['presentedFrames']
+                 and before_frame['mediaTime'] <= frame['mediaTime']
                  and before['receivedAtMs'] <= dom['receivedAtMs']
                  and timing.get('sequenceBefore') == before['sequence'] and timing.get('timeBefore') == before['time'],
                  'the one screenshot must retain fresh, ordered observations of the same actual video cycle')
             phase_min, phase_max = (6.5, 9.5) if tag == 'advanced' else (.6, 3.5)
-            need(phase_min <= before['time'] <= phase_max and phase_min <= before_frame['mediaTime'] <= phase_max,
+            need(phase_min <= before['time'] <= phase_max and phase_min <= before_frame['phaseTime'] <= phase_max,
                  'capture readiness must use the current media and actual video-frame phase')
             decoded[tag], doms[tag], native[tag] = actual, dom, observed
             seen.add(name)
@@ -184,8 +189,9 @@ def verify_shorts(proof, read_image, decode_png):
         dvh, first, advanced, next_card = (doms[tag] for tag in ('dvh', 'first', 'advanced', 'next'))
         need(.6 <= first['time'] < 6 and 6.5 <= advanced['time'] < 12,
              'the captured frames must remain in the actual first and second asset color phases without wrapping')
-        need(.6 <= first['frame']['mediaTime'] < 6 and 6.5 <= advanced['frame']['mediaTime'] < 12
+        need(.6 <= first['frame']['phaseTime'] < 6 and 6.5 <= advanced['frame']['phaseTime'] < 12
              and first['frame']['cycle'] == advanced['frame']['cycle']
+             and advanced['frame']['phaseTime'] - first['frame']['phaseTime'] >= 3
              and advanced['frame']['mediaTime'] - first['frame']['mediaTime'] >= 3
              and first['frame']['presentedFrames'] < advanced['frame']['presentedFrames'],
              'actual video frames must span three seconds in one natural cycle')
@@ -208,12 +214,13 @@ def verify_shorts(proof, read_image, decode_png):
                  and type(baseline.get('sequence')) is int and prior['sequence'] < baseline['sequence'] < target['sequence']
                  and baseline_frame['cycle'] + 1 == target['frame']['cycle']
                  and baseline_frame['presentedFrames'] < target['frame']['presentedFrames']
+                 and baseline_frame['mediaTime'] < target['frame']['mediaTime']
                  and baseline['receivedAtMs'] < target['receivedAtMs']
                  and (index == 0 or (baseline.get('clicks') == [0, 1] and finite(baseline.get('scrollTop'))
                                     and finite(baseline.get('clientHeight'))
                                     and abs(baseline['scrollTop'] - baseline['clientHeight']) <= 1)),
                  'each layout transition must be followed by an observed next natural video cycle')
-        need(.6 <= next_card['time'] < 6 and .6 <= next_card['frame']['mediaTime'] < 6,
+        need(.6 <= next_card['time'] < 6 and .6 <= next_card['frame']['phaseTime'] < 6,
              'the settled second-card capture must remain in its observed first phase')
         need(all(native[tag] == native['first'] for tag in ('dvh', 'advanced', 'next')),
              'the fixed native viewport changed between video snapshots')

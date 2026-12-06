@@ -167,7 +167,8 @@ class HomeShortsViewportNativeTest {
                                 it.getInt("index") == 0 && freshFrame(it) && frameCycle(it) == frameCycle(firstDom) &&
                                 it.getDouble("time") in 6.5..9.5 && frameTime(it) in 6.5..9.5 &&
                                 it.getDouble("time") - firstDom.getDouble("time") >= 3 &&
-                                frameTime(it) - frameTime(firstDom) >= 3
+                                frameTime(it) - frameTime(firstDom) >= 3 &&
+                                it.getJSONObject("frame").getDouble("mediaTime") - firstDom.getJSONObject("frame").getDouble("mediaTime") >= 3
                         } == true
                     }
                 }
@@ -179,7 +180,8 @@ class HomeShortsViewportNativeTest {
                         frameTime(advancedDom) >= 6.5 && frameTime(advancedDom) < 12)
                 assertEquals(frameCycle(firstDom), frameCycle(advancedDom))
                 assertTrue("The observed video frames must advance in the same natural cycle",
-                    frameTime(advancedDom) - frameTime(firstDom) >= 3)
+                    frameTime(advancedDom) - frameTime(firstDom) >= 3 &&
+                        advancedDom.getJSONObject("frame").getDouble("mediaTime") - firstDom.getJSONObject("frame").getDouble("mediaTime") >= 3)
                 assertEquals(dvhDom.getString("loadId"), firstDom.getString("loadId"))
                 assertEquals("lvh", firstDom.getString("mode")); assertEquals("lvh", advancedDom.getString("mode"))
                 assertEquals(firstDom.getString("loadId"), advancedDom.getString("loadId"))
@@ -295,14 +297,20 @@ class HomeShortsViewportNativeTest {
             activity.hasWindowFocus() && activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
     }
 
-    private fun frameTime(dom: JSONObject) = dom.getJSONObject("frame").getDouble("mediaTime")
+    private fun frameTime(dom: JSONObject) = dom.getJSONObject("frame").getDouble("phaseTime")
     private fun frameCycle(dom: JSONObject) = dom.getJSONObject("frame").getInt("cycle")
+    private fun validFrameClock(frame: JSONObject): Boolean {
+        val raw = frame.optDouble("mediaTime")
+        val duration = frame.optDouble("duration")
+        val phase = frame.optDouble("phaseTime")
+        return raw.isFinite() && raw >= 0 && duration == 12.0 && phase.isFinite() && phase >= 0 && phase < duration &&
+            abs(phase - raw % duration) <= .000001 && frame.optInt("cycle", -1) == kotlin.math.floor(raw / duration).toInt()
+    }
     private fun freshFrame(dom: JSONObject): Boolean {
         val frame = dom.optJSONObject("frame") ?: return false
-        val time = frame.optDouble("mediaTime")
+        val time = frame.optDouble("phaseTime")
         val age = dom.optDouble("reportedAtMs") - frame.optDouble("observedAtMs")
-        return frame.optInt("presentedFrames") > 0 && frame.optInt("cycle", -1) >= 0 &&
-            time.isFinite() && time >= 0 && time < 12 && age.isFinite() && age in 0.0..1000.0 &&
+        return frame.optInt("presentedFrames") > 0 && validFrameClock(frame) && age.isFinite() && age in 0.0..1000.0 &&
             abs(dom.optDouble("time") - time) <= .5 &&
             SystemClock.elapsedRealtime() - dom.optLong("receivedAtMs", -1) in 0L..1000L
     }
@@ -314,7 +322,7 @@ class HomeShortsViewportNativeTest {
         for ((value, at) in listOf(before to timing.getLong("screenshotStartedAtMs"), dom to timing.getLong("domReadAtMs"))) {
             val frame = value.getJSONObject("frame")
             assertTrue("The saved video frame observation must be fresh and agree with the actual media clock",
-                frame.getInt("presentedFrames") > 0 && frameCycle(value) >= 0 &&
+                frame.getInt("presentedFrames") > 0 && validFrameClock(frame) &&
                     value.getDouble("reportedAtMs") - frame.getDouble("observedAtMs") in 0.0..1000.0 &&
                     abs(value.getDouble("time") - frameTime(value)) <= .5 &&
                     at - value.getLong("receivedAtMs") in 0L..1000L)
@@ -324,7 +332,8 @@ class HomeShortsViewportNativeTest {
         assertTrue("The raw frame observations must remain ordered across the screenshot",
             dom.getInt("sequence") >= before.getInt("sequence") &&
                 dom.getLong("receivedAtMs") >= before.getLong("receivedAtMs") &&
-                dom.getJSONObject("frame").getInt("presentedFrames") >= before.getJSONObject("frame").getInt("presentedFrames"))
+                dom.getJSONObject("frame").getInt("presentedFrames") >= before.getJSONObject("frame").getInt("presentedFrames") &&
+                dom.getJSONObject("frame").getDouble("mediaTime") >= before.getJSONObject("frame").getDouble("mediaTime"))
         assertEquals(before.getString("loadId"), dom.getString("loadId"))
         assertEquals(before.getString("mode"), dom.getString("mode"))
         assertEquals(before.getInt("index"), dom.getInt("index"))
@@ -523,14 +532,17 @@ class HomeShortsViewportNativeTest {
             const feed=document.getElementById('feed'),videos=Array.from(document.querySelectorAll('video')),clicks=[0,0];
             const controls=Array.from(document.querySelectorAll('article button'));
             const loadId='${UUID.randomUUID()}';let index=0,started=false,sequence=0,pending=false,viewportMode='dvh';
-            const frames=videos.map(()=>({presentedFrames:0,mediaTime:0,cycle:0,observedAtMs:0}));
+            const frames=videos.map(()=>({presentedFrames:0,mediaTime:0,duration:0,phaseTime:0,cycle:0,observedAtMs:0}));
             // Passive video-frame observations only: never seek, restart or play.
             // RVFC is not an Android presentation fence; native PNG checks remain mandatory.
             videos.forEach((video,i)=>{
               if(typeof video.requestVideoFrameCallback!=='function')return;
               function observed(now,metadata){const frame=frames[i];
-                if(frame.presentedFrames>0&&metadata.mediaTime<frame.mediaTime-6)frame.cycle++;
                 frame.presentedFrames=metadata.presentedFrames;frame.mediaTime=metadata.mediaTime;frame.observedAtMs=now;
+                // Pinned Gecko exposes cumulative frame PTS across natural loops.
+                // Preserve it verbatim; derive the phase using this exact asset's observed duration.
+                frame.duration=video.duration;frame.phaseTime=metadata.mediaTime%video.duration;
+                frame.cycle=Math.floor(metadata.mediaTime/video.duration);
                 video.requestVideoFrameCallback(observed);}
               video.requestVideoFrameCallback(observed);
             });
