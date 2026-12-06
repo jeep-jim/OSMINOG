@@ -64,7 +64,7 @@ jobs:
     - name: Verify quick panel composition and stateful window controls
       run: |
         cd desktop
-        node --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs mouse-room-tabs.test.cjs > "$RUNNER_TEMP/mouse60-tv-contracts/ui-contracts.log" 2>&1
+        node --test mouse-608.test.cjs mouse-chrome-material.test.cjs mouse-613.test.cjs mouse-616.test.cjs mouse-floating-overlay.test.cjs mouse-647-settings-overlay-geometry.test.cjs mouse-settings-overlay.test.cjs mouse-659-quick-dismiss.test.cjs mouse-659-glass-ui.test.cjs mouse-659-home-rooms.test.cjs mouse-659-chrome-icons.test.cjs mouse-659-inbox-ui.test.cjs mouse-659-connections-ui.test.cjs mouse-room-surface.test.cjs mouse-room-tabs.test.cjs mouse-update-burrow.test.cjs mouse-637-update-ui-smoke.test.cjs > "$RUNNER_TEMP/mouse60-tv-contracts/ui-contracts.log" 2>&1
     - name: Verify single-tab popovers, outside mouse/touch dismissal and transparent page area
       env:
         PLAYWRIGHT_MODULE: ${{ runner.temp }}/mouse60-playwright/node_modules/playwright

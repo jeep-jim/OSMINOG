@@ -98,9 +98,10 @@ async function headerGeometry(page){
  await settle(page);
  const value=await page.evaluate(()=>{
   const toolbar=document.querySelector('.toolbar'),button=document.querySelector('#room-tabs-button'),handle=toolbar.querySelector('.mouse-window-drag-handle');
-  const rect=node=>node.getBoundingClientRect().toJSON();return{toolbar:rect(toolbar),button:rect(button),handle:rect(handle),strip:rect(document.querySelector('#tabstrip')),paddingRight:parseFloat(getComputedStyle(toolbar).paddingRight)||0,last:toolbar.lastElementChild===button,viewport:innerWidth};
+  const rect=node=>node.getBoundingClientRect().toJSON(),style=getComputedStyle(button);return{toolbar:rect(toolbar),button:rect(button),handle:rect(handle),strip:rect(document.querySelector('#tabstrip')),paddingRight:parseFloat(getComputedStyle(toolbar).paddingRight)||0,last:toolbar.lastElementChild===button,viewport:innerWidth,border:{style:style.borderTopStyle,width:parseFloat(style.borderTopWidth)}};
  });
  assert.equal(value.last,true,'Outside-room counter is the final header control');
+ assert.deepEqual(value.border,{style:'dashed',width:1},'The outlined room counter remains visible above general borderless toolbar rules');
  assert.ok(value.handle.right<=value.button.left+.5,'Counter follows the window drag handle');
  assert.ok(value.toolbar.right-value.button.right>=-.5&&value.toolbar.right-value.button.right<=value.paddingRight+8,'Counter remains at the right edge even with a short tab strip');
  assert.ok(value.button.right<=value.viewport+.5,'Counter remains inside the viewport');

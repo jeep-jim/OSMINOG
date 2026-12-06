@@ -14,22 +14,24 @@ function readback(hitTarget){
  const d=document.querySelector('#update-dialog'),logo=d.querySelector('#update-mouse'),meter=d.querySelector('#update-ring-meter'),r=d.getBoundingClientRect(),style=getComputedStyle(d),backdrop=getComputedStyle(d,'::backdrop'),platform=globalThis.MouseNative?.platform||'';
  const rect=e=>{const b=e.getBoundingClientRect();return{x:b.x,y:b.y,width:b.width,height:b.height}},visible=e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return!e.hidden&&c.display!=='none'&&c.visibility!=='hidden'&&Number(c.opacity)>0&&b.width>0&&b.height>0;};
  const selectors=['#update-download','#update-install','#update-open','#update-check','#update-minimize','#update-dialog [data-close-dialog]',...(platform==='darwin'?['#update-details-toggle']:[])];
+ const body=d.querySelector('.dialog-content'),paragraphs=[...d.querySelectorAll('#update-status,.dialog-content>.hint')].filter(visible).map(rect),left=Math.min(...paragraphs.map(p=>p.x)),top=Math.min(...paragraphs.map(p=>p.y)),right=Math.max(...paragraphs.map(p=>p.x+p.width)),bottom=Math.max(...paragraphs.map(p=>p.y+p.height));
  return{open:d.open,modal:d.matches(':modal'),phase:d.dataset.phase,platform,textControls:d.dataset.textControls==='true',theme:MouseTest.model.theme,appearance:{...MouseTest.model.appearance},bounds:rect(d),viewport:{width:innerWidth,height:innerHeight},radius:style.borderTopLeftRadius,
   overflow:{clientWidth:d.clientWidth,clientHeight:d.clientHeight,scrollWidth:d.scrollWidth,scrollHeight:d.scrollHeight},backdrop:{backgroundColor:backdrop.backgroundColor,opacity:backdrop.opacity},surfaces:{ring:style.backgroundColor,core:getComputedStyle(d,'::before').backgroundColor},
   logo:{bounds:rect(logo),visible:visible(logo),complete:logo.complete,naturalWidth:logo.naturalWidth,naturalHeight:logo.naturalHeight,src:logo.getAttribute('src')},
   status:{text:d.querySelector('#update-status').textContent,bounds:rect(d.querySelector('#update-status')),color:getComputedStyle(d.querySelector('#update-status')).color},progress:{hidden:d.querySelector('#update-progress').hidden,value:d.querySelector('#update-progress').value},
   meter:meter?{pathLength:meter.getAttribute('pathLength'),dasharray:meter.getAttribute('stroke-dasharray'),progressVisible:d.dataset.progressVisible,opacity:getComputedStyle(meter).opacity}:null,
-  controls:selectors.map(selector=>{const e=document.querySelector(selector),css=getComputedStyle(e);return{selector,visible:visible(e),hidden:e.hidden,disabled:e.disabled===true,label:e.getAttribute('aria-label')||e.textContent.trim(),text:e.textContent.trim(),icons:e.querySelectorAll('svg,img').length,bounds:rect(e),overflow:{clientWidth:e.clientWidth,clientHeight:e.clientHeight,scrollWidth:e.scrollWidth,scrollHeight:e.scrollHeight},radius:css.borderTopLeftRadius,color:css.color,hit:hitTarget(e,{})}})};
+  description:{open:d.dataset.details==='true',expanded:d.querySelector('#update-details-toggle').getAttribute('aria-expanded'),paragraphs:paragraphs.length,body:rect(body),content:paragraphs.length?{x:left,y:top,width:right-left,height:bottom-top}:null,clientHeight:body.clientHeight,scrollHeight:body.scrollHeight},
+  controls:selectors.map(selector=>{const e=document.querySelector(selector),css=getComputedStyle(e);return{selector,visible:visible(e),hidden:e.hidden,disabled:e.disabled===true,label:e.getAttribute('aria-label')||e.textContent.trim(),text:e.textContent.trim(),svgCount:e.querySelectorAll('svg').length,segment:!!e.querySelector('.update-segment-surface'),arcLabel:e.querySelector('textPath')?.textContent.trim()||'',clipPath:css.clipPath,bounds:rect(e),radius:css.borderTopLeftRadius,color:css.color,hit:hitTarget(e,{})}})};
 }
 function presentationWitnesses(value){
  const color=name=>{const match=value.surfaces[name].match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);assert.ok(match,'The existing update '+name+' surface is opaque');return match.slice(1).map(Number);},d=value.bounds;
  // Sample the real flat ring/core, clear of the logo, text, controls and shadows.
  // No witness element or artificial color is inserted into the production UI.
- return[{name:'update circle ring',point:{x:d.x+d.width*.5,y:d.y+d.height*.055},expectedRGB:color('ring')},{name:'update circle core',point:{x:d.x+d.width*.25,y:d.y+d.height*.5},expectedRGB:color('core')}];
+ return[{name:'update circle ring',point:value.platform==='darwin'?{x:d.x+d.width*.055,y:d.y+d.height*.5}:{x:d.x+d.width*.5,y:d.y+d.height*.055},expectedRGB:color('ring')},{name:'update circle core',point:{x:d.x+d.width*(value.description?.open ? .82 : .25),y:d.y+d.height*.5},expectedRGB:color('core')}];
 }
 function assertPresentation(value,phase,theme){
  const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1.1,label+': '+a+' / '+b),d=value.bounds,textControls=value.platform==='darwin';
- if(textControls)assert.equal(value.textControls,true,'Mac updater uses text controls inside the core');
+ if(textControls)assert.equal(value.textControls,true,'Mac updater uses annular text controls');
  assert.equal(value.open,true);assert.equal(value.modal,true);assert.equal(value.phase,phase);assert.equal(value.theme,theme);assert.equal(value.appearance.paneMode,'square');assert.equal(value.appearance.whiteTone,0);
  assert.ok(d.width>=360&&d.height>=360);near(d.width,d.height,'The update window remains a circle in square workspace mode');
  const radius=parseFloat(value.radius);assert.ok(Number.isFinite(radius)&&(value.radius.includes('%')?radius>=49.9:radius>=d.width/2-1.1),'Circular update border radius');
@@ -38,10 +40,9 @@ function assertPresentation(value,phase,theme){
  const color=value.backdrop.backgroundColor.match(/^rgba?\(([^)]+)\)$/);assert.ok(color,'Computed update backdrop color is available');const rgba=color[1].split(',').map(Number),alpha=rgba.length===4?rgba[3]:1;
  assert.ok(rgba.slice(0,3).every(v=>v<=20)&&alpha*Number(value.backdrop.opacity)>=.75,'Update backdrop is strongly darkened');
  const logo=value.logo;assert.equal(logo.visible,true);assert.equal(logo.complete,true);assert.ok(logo.naturalWidth>0&&logo.naturalHeight>0);assert.equal(logo.src,'mouse-update.svg');
- if(textControls){const size=Math.max(96,Math.min(162,d.width*.27));near(logo.bounds.width,size,'Mac mascot scales with the inner layout');near(logo.bounds.height,size,'Mac mascot keeps its aspect ratio');}
- else assert.ok(logo.bounds.width>=150&&logo.bounds.height>=150);
+ assert.ok(logo.bounds.width>=150&&logo.bounds.height>=150);
  near(logo.bounds.x+logo.bounds.width/2,d.x+d.width/2,'The original Mouse logo is horizontally centered');
- near(logo.bounds.y+logo.bounds.height/2,d.y+d.height*(textControls?.46:.5),'The original Mouse logo keeps its intended vertical position');
+ near(logo.bounds.y+logo.bounds.height/2,d.y+d.height/2,'The original Mouse logo is vertically centered');
  assert.ok(value.status.text.trim().length>0);const ink=theme==='dark'?'rgb(160, 160, 160)':'rgb(36, 40, 49)';assert.equal(value.status.color,ink,'Update status respects the current white-tone setting');assert.equal(value.progress.hidden,phase!=='downloading');if(phase==='downloading')assert.equal(value.progress.value,46);
  const percent=phase==='downloading'?46:['ready','installing'].includes(phase)?100:0;assert.equal(value.meter?.pathLength,'100');assert.equal(value.meter.dasharray,percent+' 100');assert.equal(value.meter.progressVisible,String(percent>0));
  const witnesses=presentationWitnesses(value);assert.deepEqual(witnesses.map(w=>w.expectedRGB),theme==='dark'?[[34,40,50],[21,26,34]]:[[230,232,236],[250,250,250]],'Update circle surfaces follow the actual theme');
@@ -54,18 +55,25 @@ function assertPresentation(value,phase,theme){
   if(control.selector==='#update-check')assert.equal(control.color,ink,'The secondary update action respects the current white-tone setting');
   const disabled=control.selector==='#update-check'&&['downloading','installing'].includes(phase);assert.equal(control.disabled,disabled);
   if(textControls){
-   assert.ok(control.text.trim().length>0,'Mac controls have visible text');assert.equal(control.icons,0,'Mac updater has no icon-only or curved SVG buttons');
-   const radius=parseFloat(control.radius);assert.ok(Number.isFinite(radius)&&!control.radius.includes('%')&&radius<control.bounds.height/2-1.1,'Mac updater controls are not circular');
-   for(const axis of ['Width','Height'])assert.ok(control.overflow['scroll'+axis]<=control.overflow['client'+axis]+1,'Mac button text is not clipped');
-   for(const x of [control.bounds.x,control.bounds.x+control.bounds.width])for(const y of [control.bounds.y,control.bounds.y+control.bounds.height])assert.ok(Math.hypot(x-(d.x+d.width/2),y-(d.y+d.height/2))<=d.width*.39+1.1,'The entire button stays inside the inner circle: '+control.selector);
-   const overlaps=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;assert.equal(overlaps(control.bounds,logo.bounds),false,'Mac controls do not cover the mascot');assert.equal(overlaps(control.bounds,value.status.bounds),false,'Mac controls do not cover the current update status');
+   assert.ok(control.text.trim().length>0&&control.arcLabel.trim().length>0,'Mac controls have curved text labels');assert.equal(control.svgCount,1,'Each Mac control has exactly one annular drawing');assert.equal(control.segment,true,'Mac header controls use the existing action segment');
+   assert.equal(control.radius,'0px','Mac updater uses segments instead of circular icon buttons');assert.ok(control.clipPath.startsWith('polygon('),'Mac control hit area follows its annular sector');
   }else if(['#update-minimize','#update-dialog [data-close-dialog]'].includes(control.selector)){near(control.bounds.width,control.bounds.height,'Circular close/minimize control');const radius=parseFloat(control.radius);assert.ok(Number.isFinite(radius)&&(control.radius.includes('%')?radius>=49.9:radius>=control.bounds.width/2-1.1),'Close/minimize control has a circular border');}
-  if(!disabled){assert.equal(control.hit.ready,true,'The actual update control is exposed to native input: '+control.selector);const x=control.hit.x-(d.x+d.width/2),y=control.hit.y-(d.y+d.height/2);assert.ok(Math.hypot(x,y)<=d.width*(textControls?.39:.5)+1.1,'Control hit point belongs to the intended circle');}
+  if(!disabled){assert.equal(control.hit.ready,true,'The actual update control is exposed to native input: '+control.selector);const x=control.hit.x-(d.x+d.width/2),y=control.hit.y-(d.y+d.height/2),distance=Math.hypot(x,y);assert.ok(distance<=d.width/2+1.1,'Control hit point belongs to the circle');if(textControls)assert.ok(distance>=d.width*238/600-1.1,'Mac controls remain on the rim, outside the core');}
   assert.ok(control.bounds.x>=d.x-1.1&&control.bounds.y>=d.y-1.1&&control.bounds.x+control.bounds.width<=d.x+d.width+1.1&&control.bounds.y+control.bounds.height<=d.y+d.height+1.1,'Visible control stays inside update bounds');
  }
- const ring=value.controls.filter(c=>ACTIONS.some(id=>c.selector==='#'+id)&&c.visible);
- if(!textControls)for(const control of ring){const cx=control.bounds.x+control.bounds.width/2-(d.x+d.width/2),cy=control.bounds.y+control.bounds.height/2-(d.y+d.height/2);assert.ok(Math.hypot(cx,cy)>=d.width*.29,'Update actions occupy the circular rim');}
+ const ring=value.controls.filter(c=>(textControls||ACTIONS.some(id=>c.selector==='#'+id))&&c.visible);
+ for(const control of ring){const cx=control.bounds.x+control.bounds.width/2-(d.x+d.width/2),cy=control.bounds.y+control.bounds.height/2-(d.y+d.height/2);assert.ok(Math.hypot(cx,cy)>=d.width*.29,'Update actions occupy the circular rim');}
  return value;
+}
+function assertDescription(value){
+ const near=(a,b,label)=>assert.ok(Math.abs(a-b)<=1.1,label+': '+a+' / '+b),d=value.bounds,description=value.description;
+ assert.equal(value.platform,'darwin');assert.equal(description.open,true);assert.equal(description.expanded,'true');assert.equal(description.paragraphs,3);assert.equal(value.logo.visible,false);
+ assert.ok(description.content&&description.content.width>0&&description.content.height>0,'Update description has visible content');
+ for(const box of [description.body,description.content])near(box.x+box.width/2,d.x+d.width/2,'Description is horizontally centered in the circle');
+ near(description.body.y+description.body.height/2,d.y+d.height/2,'Description viewport is vertically centered');
+ if(description.scrollHeight<=description.clientHeight+1)near(description.content.y+description.content.height/2,d.y+d.height/2,'Description text is vertically centered');
+ else assert.ok(description.content.y>=description.body.y-1.1,'Compact descriptions remain reachable from the top of their scroll area');
+ const info=value.controls.find(control=>control.selector==='#update-details-toggle');assert.ok(['Назад','Back'].includes(info.arcLabel));assert.equal(info.hit.ready,true);return value;
 }
 async function openUpdateFromSettings({fixture,click}){
  // Same-version visual snapshots do not announce a real update in the footer.
@@ -97,6 +105,11 @@ module.exports=async function verifyUpdateUI({app,updates,browser,fixture,click,
     if(phase===(color==='light'?'available':'ready')){sample.capture={filename:'mouse-637-update-burrow-'+color+'.png',phase};await capture(sample.capture.filename,presentationWitnesses(value));}
     assert.equal(updates.task,null,'Visual state fixture never starts update transport or installation');assert.equal(updates.candidate,candidate);assert.equal(updates.file,file);
    }
+   if(sample.states.at(-1).platform==='darwin'){
+    sample.detailsInput=await click('#update-details-toggle');await fixture.until(()=>fixture.js('document.querySelector("#update-dialog").dataset.details==="true"'),'native update information opens');await fixture.frame();
+    sample.description=assertDescription(await read());await capture('mouse-637-update-description-'+color+'.png',presentationWitnesses(sample.description));
+    sample.backInput=await click('#update-details-toggle');await fixture.until(()=>fixture.js('document.querySelector("#update-dialog").dataset.details==="false"'),'native update information returns');await fixture.frame();assertPresentation(await read(),PHASES.at(-1),color);
+   }
    sample.dismissAction=color==='light'?'close':'minimize';sample.dismissInput=await click(color==='light'?'#update-dialog [data-close-dialog]':'#update-minimize');
    await fixture.until(()=>fixture.js('!document.querySelector("#update-dialog").open'),'native update dialog closes');
    sample.settingsCloseInput=await click('#settings-dialog [data-close-dialog]');
@@ -113,4 +126,4 @@ module.exports=async function verifyUpdateUI({app,updates,browser,fixture,click,
  }
  report.ok=true;return report;
 };
-module.exports.fixtures={PHASES,ACTIONS,snapshot,readback,presentationWitnesses,assertPresentation,openUpdateFromSettings};
+module.exports.fixtures={PHASES,ACTIONS,snapshot,readback,presentationWitnesses,assertPresentation,assertDescription,openUpdateFromSettings};

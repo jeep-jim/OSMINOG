@@ -1,7 +1,7 @@
 /* This room drawer is enabled only by the macOS shell. */
 :root[data-platform=darwin] .toolbar #room-tabs-button{
  display:grid;place-items:center;flex:0 0 30px;width:30px;min-width:30px;height:28px;min-height:28px;
- margin:0 3px 0 auto;padding:0;border:1px dashed color-mix(in srgb,currentColor 52%,transparent);
+ margin:0 3px 0 auto;padding:0;border:1px dashed color-mix(in srgb,currentColor 52%,transparent)!important;
  border-radius:11px;background:transparent;color:var(--mouse-top-ink,var(--text));box-shadow:none;
  font:500 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums;
  -webkit-app-region:no-drag;

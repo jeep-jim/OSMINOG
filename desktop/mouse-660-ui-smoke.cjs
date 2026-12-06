@@ -135,6 +135,33 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    await until(()=>js('!MouseTest.model.classicTabId'),'return from single tab');
    return{theme,cases};
   };
+  const updaterUI=async theme=>{
+   const helper=require('./mouse-637-update-ui-smoke.cjs').fixtures,{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
+   const read=()=>js('('+helper.readback.toString()+')('+nativeHitTarget.toString()+')');
+   const frame=()=>js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+   const snapshot=async()=>({ui:await js('(()=>{const m=MouseTest.model;return{theme:m.theme,appearance:m.appearance,tree:m.tree,slots:m.slots,active:m.active,classic:m.classicTabId}})()'),ids:[...browser.tabs.keys()].sort(),pages:await Promise.all(browser.panels.map(async({id})=>{const tab=browser.tabs.get(id);return{id,webContentsId:tab.view.webContents.id,bounds:tab.view.getBounds(),cachedBounds:{...tab.bounds},visible:tab.view.getVisible(),page:await tab.view.webContents.executeJavaScript('({url:location.href,timeOrigin:performance.timeOrigin,width:innerWidth,height:innerHeight,scrollX,scrollY})')};}))});
+   const before=await snapshot();assert.equal(before.ui.theme,theme);assert.ok(before.pages.length>=2);
+   const handoff=await helper.openUpdateFromSettings({fixture:{js,until},click});
+   await until(()=>js('["current","available","error"].includes(document.querySelector("#update-dialog").dataset.phase)'),'real updater check settled',45000);await frame();
+   const normal=await read(),d=normal.bounds,cx=d.x+d.width/2,cy=d.y+d.height/2;
+   assert.equal(normal.open,true);assert.equal(normal.modal,true);assert.equal(normal.platform,'darwin');assert.equal(normal.theme,theme);assert.equal(normal.textControls,true);assert.equal(normal.description.open,false);assert.equal(normal.logo.visible,true);assert.deepEqual(normal.appearance,before.ui.appearance);assert.equal(normal.controls.length,7);
+   const expected=new Set(['#update-check','#update-minimize','#update-dialog [data-close-dialog]','#update-details-toggle',...(normal.phase==='available'?['#update-download']:[])]);
+   for(const control of normal.controls){
+    assert.equal(control.visible,expected.has(control.selector));if(!control.visible)continue;
+    assert.equal(control.disabled,false);assert.ok(control.label.trim()&&control.arcLabel.trim()&&control.text.trim());assert.equal(control.svgCount,1);assert.equal(control.segment,true);assert.equal(control.radius,'0px');assert.ok(control.clipPath.startsWith('polygon('));assert.equal(control.hit.ready,true);
+    const distance=Math.hypot(control.hit.x-cx,control.hit.y-cy);assert.ok(distance>=d.width*238/600-1.1&&distance<=d.width/2+1.1,'Native hit lies in the annular segment');
+    const upper=['#update-minimize','#update-dialog [data-close-dialog]','#update-details-toggle'].includes(control.selector);assert.ok(upper?control.hit.y<cy:control.hit.y>cy,'Header and action segments remain on their respective rims');
+   }
+   await capture('updater-'+theme+'-normal');
+   await click('#update-details-toggle');await until(()=>js('document.querySelector("#update-dialog").dataset.details==="true"'),'native updater information');await frame();
+   const description=helper.assertDescription(await read());await capture('updater-'+theme+'-details');
+   await click('#update-details-toggle');await until(()=>js('document.querySelector("#update-dialog").dataset.details==="false"'),'native updater back');await frame();
+   const returned=await read();assert.equal(returned.logo.visible,true);assert.equal(returned.description.open,false);assert.equal(returned.controls.find(control=>control.selector==='#update-details-toggle').arcLabel,normal.controls.find(control=>control.selector==='#update-details-toggle').arcLabel);
+   await click('#update-close');await until(()=>js('!document.querySelector("#update-dialog").open'),'native updater close');
+   await click('#settings-dialog .settings-close');await until(()=>js('!document.querySelector("#settings-dialog").open&&!document.body.classList.contains("settings-overlay-open")'),'native updater settings close');
+   const after=await until(async()=>{const value=await snapshot();return JSON.stringify(value)===JSON.stringify(before)?value:null;},'updater restores the exact pages, geometry and appearance');
+   return{theme,actualCGEvent:true,realUpdaterState:true,transportFixture:false,installationExercised:false,settingsHandoff:handoff.settingsHandoff,before,normal,description,returned,after};
+  };
   const roomTabs=async()=>{
    const state=()=>js(`(()=>{const m=MouseTest.model,b=document.querySelector('#room-tabs-button'),r=b.getBoundingClientRect(),bar=document.querySelector('.toolbar'),t=bar.getBoundingClientRect();return{layout:{tree:m.tree,slots:m.slots,active:m.active,pins:m.pinnedPanes},desktopId:m.desktopId,ids:m.state.tabs.map(tab=>tab.id).sort(),order:MouseTest.prefs().tabOrder,classic:m.classicTabId,count:Number(b.dataset.count),label:b.querySelector('.room-tabs-count').textContent,header:[...document.querySelectorAll('#tabstrip .tab-item')].map(node=>node.dataset.tab),rightGap:t.right-r.right,paddingRight:parseFloat(getComputedStyle(bar).paddingRight)||0,last:bar.lastElementChild===b}})()`);
    const open=async()=>{await click('#room-tabs-button');await until(async()=>win.contentView.children.at(-1)===win.mouseShellView&&await js('document.querySelector("#room-tabs-panel").open'),'native outside-room drawer is above the live pages');};
@@ -177,10 +204,12 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   report.checks.portRetirement=await absence();await capture('desktop-dark');
   report.checks.chromeBars=await readBars('dark');
   report.checks.quickPanels=[await quickPanels(page,'dark')];
+  report.checks.updaterUI=[await updaterUI('dark')];
   await chooseTheme('light');
   await absence();await capture('desktop-light');
   report.checks.chromeBars.push(...await readBars('light'));
   report.checks.quickPanels.push(await quickPanels(page,'light'));
+  report.checks.updaterUI.push(await updaterUI('light'));
   await chooseTheme('dark');
   report.checks.roomTabs=await roomTabs();
   const green='[data-window="zoom"]',pane='.pane.active [data-pane-action="fullscreen"]',initialGreen=await readIcon(green),initialPane=await readIcon(pane);

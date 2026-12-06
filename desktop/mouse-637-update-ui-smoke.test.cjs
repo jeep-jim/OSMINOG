@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const verify=require('./mouse-637-update-ui-smoke.cjs');
-const {PHASES,snapshot,presentationWitnesses,assertPresentation,openUpdateFromSettings}=verify.fixtures;
+const {PHASES,snapshot,presentationWitnesses,assertPresentation,assertDescription,openUpdateFromSettings}=verify.fixtures;
 function presentation(phase='ready',theme='dark'){
  const positions={'#update-download':[500,620],'#update-install':[440,580],'#update-open':[600,650],'#update-check':phase==='ready'?[760,580]:phase==='available'?[700,620]:[600,650],'#update-minimize':[440,200],'#update-dialog [data-close-dialog]':[760,200]};
  const visible=new Set(['#update-check','#update-minimize','#update-dialog [data-close-dialog]',...(phase==='available'?['#update-download']:phase==='ready'?['#update-install','#update-open']:[])]);
@@ -10,10 +10,9 @@ function presentation(phase='ready',theme='dark'){
 }
 function macPresentation(phase='ready',theme='dark'){
  const value=presentation(phase,theme);value.platform='darwin';value.textControls=true;
- value.logo.bounds={x:519,y:295,width:162,height:162};value.status.bounds={x:438,y:467.8,width:324,height:38.64};
  value.controls.push({selector:'#update-details-toggle',visible:true,hidden:false,disabled:false,label:'About this update'});
- const boxes={'#update-download':{x:479,y:520,width:94,height:32},'#update-install':{x:457,y:520,width:100,height:32},'#update-open':{x:571,y:520,width:172,height:32},'#update-check':{x:phase==='available'?579:529,y:phase==='ready'?558:520,width:142,height:32},'#update-minimize':{x:551,y:256,width:92,height:30},'#update-dialog [data-close-dialog]':{x:648,y:256,width:86,height:30},'#update-details-toggle':{x:456,y:256,width:90,height:30}};
- for(const control of value.controls){const bounds=control.visible?boxes[control.selector]:{x:0,y:0,width:0,height:0};Object.assign(control,{bounds,text:control.label,icons:0,radius:'6px',overflow:{clientWidth:bounds.width,clientHeight:bounds.height,scrollWidth:bounds.width,scrollHeight:bounds.height},hit:{ready:control.visible&&!control.disabled,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}});}
+ const boxes={'#update-minimize':{x:488,y:104,width:224,height:76},'#update-dialog [data-close-dialog]':{x:702,y:133,width:176,height:186},'#update-details-toggle':{x:322,y:133,width:176,height:186}};
+ for(const control of value.controls){const bounds=boxes[control.selector]||control.bounds;Object.assign(control,{bounds,text:control.label,svgCount:1,segment:true,arcLabel:control.label,clipPath:'polygon(0% 0%,100% 0%,100% 100%,0% 100%)',radius:'0px',hit:{ready:control.visible&&!control.disabled,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}});}
  return value;
 }
 test('visual update snapshots retain the actual app version and never construct transport or installer inputs',()=>{
@@ -26,13 +25,19 @@ test('circular update gate rejects square clipping, weak backdrop, displaced log
  for(const change of changes){const value=presentation();change(value);assert.throws(()=>assertPresentation(value,'ready','dark'));}
  const downloading=presentation('downloading');downloading.controls.find(c=>c.selector==='#update-check').disabled=false;assert.throws(()=>assertPresentation(downloading,'downloading','dark'));
 });
-test('Mac update gate keeps every text action inside the inner circle in all existing updater states',()=>{
+test('Mac update gate keeps every curved text action on the rim in all existing updater states',()=>{
  for(const phase of PHASES)for(const theme of ['light','dark'])assertPresentation(macPresentation(phase,theme),phase,theme);
 });
-test('Mac update gate rejects icon buttons, controls on the rim, clipped labels and covered status or mascot',()=>{
+test('Mac update gate rejects icon buttons, missing arc labels and actions moved inside the core',()=>{
  const check=value=>value.controls.find(control=>control.selector==='#update-check');
- const changes=[value=>value.textControls=false,value=>check(value).text='',value=>check(value).icons=1,value=>check(value).radius='50%',value=>check(value).bounds.y=660,value=>check(value).overflow.scrollWidth+=5,value=>check(value).bounds.y=value.status.bounds.y,value=>check(value).bounds.y=value.logo.bounds.y,value=>check(value).hit.x=1100,value=>value.controls.find(control=>control.selector==='#update-details-toggle').visible=false,value=>value.logo.bounds.y+=8,value=>value.logo.bounds.width=120];
- for(const change of changes){const value=macPresentation();change(value);assert.throws(()=>assertPresentation(value,'ready','dark'));}
+ const changes=[value=>value.textControls=false,value=>check(value).text='',value=>check(value).arcLabel='',value=>check(value).svgCount=2,value=>check(value).segment=false,value=>check(value).clipPath='none',value=>check(value).radius='50%',value=>check(value).bounds.y=680,value=>check(value).bounds.y=380,value=>Object.assign(check(value).hit,{x:600,y:400}),value=>check(value).hit.x=1100,value=>value.controls.find(control=>control.selector==='#update-details-toggle').visible=false,value=>value.logo.bounds.y+=8,value=>value.logo.bounds.width=120];
+ for(const [index,change]of changes.entries()){const value=macPresentation();change(value);assert.throws(()=>assertPresentation(value,'ready','dark'),'rejected Mac fixture '+index);}
+});
+test('Mac update information is centered inside the circle and returns through its annular Back button',()=>{
+ const value=macPresentation('error');value.logo.visible=false;value.description={open:true,expanded:'true',paragraphs:3,body:{x:432,y:232,width:336,height:336},content:{x:432,y:310,width:336,height:180},clientHeight:336,scrollHeight:336};value.controls.find(control=>control.selector==='#update-details-toggle').arcLabel='Назад';assertDescription(value);
+ const changes=[v=>v.description.content.x+=8,v=>v.description.content.y+=8,v=>v.description.body.y+=8,v=>v.description.paragraphs=2,v=>v.description.expanded='false',v=>v.logo.visible=true,v=>v.controls.find(control=>control.selector==='#update-details-toggle').arcLabel='Информация',v=>v.controls.find(control=>control.selector==='#update-details-toggle').hit.ready=false];
+ for(const change of changes){const changed=structuredClone(value);change(changed);assert.throws(()=>assertDescription(changed));}
+ assert.deepEqual(presentationWitnesses(value).map(w=>w.point),[{x:333,y:400},{x:792,y:400}]);
 });
 test('OS witnesses use existing circle surfaces and avoid the mascot and circular edges',()=>{
  for(const theme of ['light','dark']){

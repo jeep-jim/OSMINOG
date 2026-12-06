@@ -463,6 +463,63 @@ def verify(output, package=None, source_tree=None, expected=None):
         navigation = checks.get('retainedNavigation', {})
         need(all(navigation.get(key) is True for key in ('actualCGEvent', 'lightAndDarkTheme', 'reloadedOwnedPage')),
              'retained native browser actions not observed')
+        update_cases = checks.get('updaterUI', [])
+        need([case.get('theme') for case in update_cases] == ['dark', 'light'], 'real updater UI was not checked in both themes')
+        for case in update_cases:
+            before, normal, description, returned = (case.get(key, {}) for key in ('before', 'normal', 'description', 'returned'))
+            need(case.get('actualCGEvent') is True and case.get('realUpdaterState') is True
+                 and case.get('transportFixture') is False and case.get('installationExercised') is False
+                 and case.get('settingsHandoff') == {'settingsOpen': True, 'updateOpen': True, 'updateModal': True}
+                 and before == case.get('after') and before.get('ui', {}).get('theme') == case['theme'],
+                 'updater replaced real state or did not restore the exact workspace')
+            need(len(before.get('pages', [])) >= 2 and all(page.get('visible') is True and page.get('webContentsId')
+                 and page.get('page', {}).get('timeOrigin', 0) > 0 and page['page'].get('width', 0) > 0
+                 and page['page'].get('height', 0) > 0 for page in before['pages']), 'updater retained-page evidence absent')
+            need(normal.get('open') is True and normal.get('modal') is True and normal.get('platform') == 'darwin'
+                 and normal.get('textControls') is True and normal.get('theme') == case['theme']
+                 and normal.get('appearance') == before['ui']['appearance']
+                 and normal.get('phase') in ('current', 'available', 'error')
+                 and normal.get('description', {}).get('open') is False and normal.get('logo', {}).get('visible') is True,
+                 'updater did not expose its settled real state and original appearance')
+            bounds = normal.get('bounds', {})
+            cx, cy = bounds.get('x', 0) + bounds.get('width', 0) / 2, bounds.get('y', 0) + bounds.get('height', 0) / 2
+            need(bounds.get('width', 0) >= 360 and abs(bounds['width'] - bounds.get('height', 0)) <= 1.1, 'updater circle geometry differs')
+            controls = normal.get('controls', [])
+            upper = {'#update-minimize', '#update-dialog [data-close-dialog]', '#update-details-toggle'}
+            expected = upper | {'#update-check'} | ({'#update-download'} if normal['phase'] == 'available' else set())
+            need(len(controls) == 7 and {control.get('selector') for control in controls} == upper | {'#update-download', '#update-install', '#update-open', '#update-check'},
+                 'updater control inventory differs')
+            for control in controls:
+                need(control.get('visible') is (control['selector'] in expected), 'updater state-specific control visibility differs')
+                if not control['visible']:
+                    continue
+                hit = control.get('hit', {})
+                need(control.get('disabled') is False and control.get('svgCount') == 1 and control.get('segment') is True
+                     and control.get('radius') == '0px' and control.get('clipPath', '').startswith('polygon(')
+                     and all(type(control.get(key)) is str and control[key].strip() for key in ('label', 'text', 'arcLabel'))
+                     and hit.get('ready') is True, 'updater control is not an exposed annular text segment')
+                distance = math.hypot(hit['x'] - cx, hit['y'] - cy)
+                need(bounds['width'] * 238 / 600 - 1.1 <= distance <= bounds['width'] / 2 + 1.1
+                     and (hit['y'] < cy if control['selector'] in upper else hit['y'] > cy), 'updater control left its upper/lower rim')
+            detail, body = description.get('description', {}), description.get('description', {}).get('body', {})
+            content = detail.get('content', {}) or {}
+            need(description.get('open') is True and description.get('modal') is True and description.get('theme') == case['theme']
+                 and description.get('appearance') == before['ui']['appearance'] and detail.get('open') is True
+                 and detail.get('expanded') == 'true' and detail.get('paragraphs') == 3 and description.get('logo', {}).get('visible') is False,
+                 'native updater information was not displayed')
+            need(content.get('width', 0) > 0 and content.get('height', 0) > 0
+                 and all(abs(box.get('x', 0) + box.get('width', 0) / 2 - cx) <= 1.1 for box in (body, content))
+                 and abs(body.get('y', 0) + body.get('height', 0) / 2 - cy) <= 1.1,
+                 'updater description is not centered within the circle')
+            if detail.get('scrollHeight', 0) <= detail.get('clientHeight', 0) + 1:
+                need(abs(content.get('y', 0) + content['height'] / 2 - cy) <= 1.1, 'updater text is not vertically centered')
+            else:
+                need(content.get('y', -1) >= body.get('y', 0) - 1.1, 'scrollable updater description starts outside its viewport')
+            info = next((control for control in description.get('controls', []) if control.get('selector') == '#update-details-toggle'), {})
+            need(info.get('arcLabel') in ('Назад', 'Back') and info.get('hit', {}).get('ready') is True
+                 and returned.get('open') is True and returned.get('logo', {}).get('visible') is True
+                 and returned.get('description', {}).get('open') is False,
+                 'native updater information/back action did not restore the normal view')
         outside = checks.get('roomTabs', {})
         before, preview, placed, added = (outside.get(key, {}) for key in ('before', 'preview', 'placed', 'added'))
         outside_id, closed_id = outside.get('outsideId'), outside.get('closedId')
@@ -652,6 +709,8 @@ def verify(output, package=None, source_tree=None, expected=None):
                                    '[data-room-tab-open]': 1, '[data-room-tab-place]': 1,
                                    '#return-to-grid': 2, '#room-tabs-close': 4, '#new-tab': 1,
                                    '#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]': 1})
+        required_selectors.update({'#settings-button': 2, '#settings-sidebar-update': 2,
+                                   '#update-details-toggle': 4, '#update-close': 2, '#settings-dialog .settings-close': 2})
         if mode == 'read':
             required_selectors.update({'#temperature-button': 1, '[data-tone-theme="dark"]': 1, '.pane.active .page-slot': 1})
         need(Counter(row.get('selector') for row in report['nativeInputs']) == required_selectors, 'required native controls were not exercised exactly once per scenario')
@@ -665,6 +724,7 @@ def verify(output, package=None, source_tree=None, expected=None):
         expected_captures.update(mode + '-chrome-' + theme + '-' + style + '.png' for theme in ('dark', 'light') for style in ('square', 'rounded'))
         expected_captures.update(mode + '-quick-' + theme + '-' + panel + '.png' for theme in ('dark', 'light')
                                  for panel in ('temperature-panel', 'global-zoom-panel', 'input-language-menu', 'room-tabs-panel'))
+        expected_captures.update(mode + '-updater-' + theme + '-' + state + '.png' for theme in ('dark', 'light') for state in ('normal', 'details'))
         need(len(report['screenshots']) == len(expected_captures) and {row.get('name') for row in report['screenshots']} == expected_captures, 'scenario captures differ')
         for image in report['screenshots']:
             name = image.get('name', '')
