@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the exact Mouse60 DMG and exercise avatar choice across a real restart.
+"""Install the exact Mouse61 DMG and exercise avatar choice across a real restart.
 
 The profile is a fresh owned guest. No avatar/onboarding completion is preseeded,
 no account is registered, and no OS protection or display preference is changed.
@@ -35,9 +35,9 @@ FILES = ['mouse-main.cjs', 'mouse-native-menu.mm', 'mouse-profile.cjs', 'mouse-a
 def execution_identity(binding, environment):
     execution = support.source_identity(environment.get('GITHUB_SHA'), environment.get('GITHUB_RUN_ID'), environment.get('GITHUB_RUN_ATTEMPT'))
     repository, ref = environment.get('GITHUB_REPOSITORY'), environment.get('GITHUB_REF')
-    source_run = repository == 'jeep-jim/OSMINOG' and ref in ('refs/heads/mouse/ui60-port-retirement', 'refs/heads/mouse/macos-room-overflow') and execution == binding
-    publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/mouse/publish60-ui'
-    need(source_run or publisher_run, 'only the exact source or frozen Mouse60 publisher workflow may install the avatar fixture')
+    source_run = repository == 'jeep-jim/OSMINOG' and ref == 'refs/heads/mouse/macos-room-overflow' and execution == binding
+    publisher_run = repository == 'jeep-jim/OSMINOG-Releases' and ref == 'refs/heads/mouse/publish61-macos-ui'
+    need(source_run or publisher_run, 'only the exact source or frozen Mouse61 publisher workflow may install the avatar fixture')
     return execution
 
 
@@ -82,7 +82,7 @@ def verify(output, package, tree, binding, expected_execution):
         value = read(output / ('avatar-' + mode + '.json'))
         modes[mode] = value
         need(value.get('passed') is True and value.get('fixtureOnly') is True and value.get('actualInstalled') is True
-             and value.get('version') == '6.0.60' and value.get('platform') == 'darwin' and value.get('arch') == 'arm64'
+             and value.get('version') == support.VERSION and value.get('platform') == 'darwin' and value.get('arch') == 'arm64'
              and value.get('mode') == mode and value.get('source') == binding and value.get('execution') == expected_execution,
              'installed avatar result/source differs: ' + mode)
         need(value.get('installed') == report['installed'] and value.get('package') == report['package'], 'installed bytes differ between stages')
@@ -156,7 +156,7 @@ def run(args):
     execution = execution_identity(binding, os.environ)
     package, tree, output = Path(args.package).resolve(), Path(args.source_tree).resolve(), Path(args.output).resolve()
     need(package.name == support.PACKAGE and subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tree, text=True).strip() == args.source,
-         'exact source checkout and Mac60 DMG required')
+         'exact source checkout and Mac61 DMG required')
     need(not output.exists(), 'fresh avatar evidence output required')
     output.mkdir(parents=True)
     root = Path(tempfile.mkdtemp(prefix='mouse60-avatar-', dir=os.environ.get('RUNNER_TEMP')))

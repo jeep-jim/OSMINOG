@@ -14,9 +14,56 @@ SPEC = importlib.util.spec_from_file_location('mouse660_macos_native', Path(__fi
 NATIVE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NATIVE)
 ENV = {'CI': 'true', 'GITHUB_ACTIONS': 'true', 'RUNNER_ENVIRONMENT': 'github-hosted', 'GITHUB_REPOSITORY': 'jeep-jim/OSMINOG',
-       'GITHUB_REF': 'refs/heads/mouse/ui60-port-retirement', 'GITHUB_SHA': 'a' * 40,
+       'GITHUB_REF': 'refs/heads/mouse/macos-room-overflow', 'GITHUB_SHA': 'a' * 40,
        'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '1'}
 EXECUTION = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
+
+
+class CandidateIdentityTest(unittest.TestCase):
+    def test_mac61_build_configs_are_source_bound_and_excluded_only_from_asar_extraction(self):
+        self.assertEqual(NATIVE.VERSION, '6.0.61')
+        self.assertEqual(NATIVE.PACKAGE, 'Mouse-Browser-6.0.61-mac-arm64.dmg')
+        for config in ('desktop/mouse660-build.cjs', 'desktop/mouse661-build.cjs'):
+            self.assertIn(config, NATIVE.OWNED_FILES)
+        extracted = []
+
+        def asar_inventory(command, **_):
+            extracted.extend(json.loads(command[-1]))
+            return json.dumps({'files': ['/mouse-flash.cjs', '/mouse-desktops.cjs'],
+                               'hashes': {name: 'a' * 64 for name in extracted}})
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'Contents').mkdir()
+            (root / 'Contents/Info.plist').write_bytes(plistlib.dumps({}))
+            with patch.object(NATIVE.subprocess, 'check_output', side_effect=asar_inventory), \
+                    patch.object(NATIVE, 'digest', return_value='a' * 64), \
+                    patch.object(NATIVE, 'identity', return_value={'name': 'app.asar', 'size': 1, 'sha256': 'a' * 64}):
+                proof = NATIVE.inspect_package(root, root, root)
+        for config in ('mouse660-build.cjs', 'mouse661-build.cjs'):
+            self.assertNotIn(config, extracted)
+        self.assertIn('mouse/room-tabs.js', extracted)
+        self.assertIn('mouse-660-welcome-smoke.cjs', extracted)
+        self.assertTrue(proof['pass'])
+
+    def test_avatar_source_and_publisher_bindings_require_only_the_exact_61_refs(self):
+        spec = importlib.util.spec_from_file_location('avatar_native', Path(__file__).with_name('mouse660-avatar-native.py'))
+        avatar = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(avatar)
+        self.assertEqual(avatar.execution_identity(EXECUTION, ENV), EXECUTION)
+        publisher = {**ENV, 'GITHUB_REPOSITORY': 'jeep-jim/OSMINOG-Releases',
+                     'GITHUB_REF': 'refs/heads/mouse/publish61-macos-ui', 'GITHUB_SHA': 'b' * 40,
+                     'GITHUB_RUN_ID': '456', 'GITHUB_RUN_ATTEMPT': '2'}
+        self.assertEqual(avatar.execution_identity(EXECUTION, publisher),
+                         {'sha': 'b' * 40, 'runId': '456', 'attempt': '2'})
+        for environment in (
+                {**ENV, 'GITHUB_REF': 'refs/heads/mouse/ui60-port-retirement'},
+                {**ENV, 'GITHUB_SHA': 'b' * 40}, {**ENV, 'GITHUB_RUN_ID': '456'},
+                {**publisher, 'GITHUB_REF': 'refs/heads/mouse/publish60-ui'},
+                {**publisher, 'GITHUB_REF': 'refs/heads/mouse/publish61-macos-ui-extra'},
+                {**publisher, 'GITHUB_REPOSITORY': 'another/OSMINOG-Releases'}):
+            with self.subTest(environment=environment), self.assertRaises(ValueError):
+                avatar.execution_identity(EXECUTION, environment)
 
 
 class Preferences:
@@ -74,9 +121,11 @@ class MaterialFixtureTest(unittest.TestCase):
         return json.loads((self.output / 'material-fixture.json').read_text())
 
     def test_prepares_before_app_and_restores_typed_true_or_false(self):
-        for original in (True, False):
+        for original, repository, ref in (
+                (True, 'jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-overflow'),
+                (False, 'jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish61-macos-ui')):
             with self.subTest(original=original), patch.dict(os.environ, {
-                    'GITHUB_REF': 'refs/heads/mouse/ui60-port-retirement' if original else ENV['GITHUB_REF']}):
+                    'GITHUB_REPOSITORY': repository, 'GITHUB_REF': ref}):
                 self.preferences.values[NATIVE.MATERIAL_KEY] = original
                 with NATIVE.material_fixture(self.output):
                     self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], False)
@@ -101,6 +150,20 @@ class MaterialFixtureTest(unittest.TestCase):
                 self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], False)
             self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], True)
             NATIVE.verify_material_fixture(self.output, EXECUTION)
+
+    def test_only_exact_61_source_and_publisher_refs_can_change_material_fixture(self):
+        for repository, ref in (
+                ('jeep-jim/OSMINOG', 'refs/heads/mouse/ui60-port-retirement'),
+                ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish60-ui'),
+                ('jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-overflow-extra'),
+                ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish61-macos-ui-extra'),
+                ('jeep-jim/OSMINOG', 'refs/heads/mouse/publish61-macos-ui'),
+                ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/macos-room-overflow')):
+            with self.subTest(repository=repository, ref=ref), patch.dict(os.environ, {
+                    'GITHUB_REPOSITORY': repository, 'GITHUB_REF': ref}), self.assertRaises(ValueError):
+                with NATIVE.material_fixture(self.output):
+                    self.fail('Unapproved workflow must not mutate the display fixture')
+        self.assertEqual(self.preferences.calls, [])
 
     def test_partial_defaults_failure_restores_before_propagating(self):
         self.preferences.failed_write = 1

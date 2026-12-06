@@ -1,7 +1,7 @@
 name: Mouse60 Mac glass chrome and Port retirement candidate
 'on':
   push:
-    branches: [mouse/ui60-port-retirement, mouse/macos-room-overflow]
+    branches: [mouse/ui60-port-retirement]
     paths:
     - shared/mouse-avatars/**
     - desktop/**

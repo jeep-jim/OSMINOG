@@ -9,7 +9,7 @@ const FLAGS=['--mouse-660-avatar-smoke','--mouse-660-avatar-read'];
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const summary=value=>({nameSha256:sha(Buffer.from(value.name||'')),avatarSha256:avatarHash(value.avatar),avatarPresetId:value.avatarPresetId||null,mouseId:value.mouseId,verified:value.verified,avatarChoicePending:value.avatarChoicePending});
 function check({app,win,profileService,profileContext}){
- assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.60');
+ assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.61');
  assert.ok(profileService&&profileContext&&path.isAbsolute(process.env.MOUSE_TEST_PROFILE||''));assert.equal(path.resolve(profileContext.base),path.resolve(process.env.MOUSE_TEST_PROFILE));
  assert.equal(win.webContents.getURL(),pathToFileURL(path.join(__dirname,'mouse/index.html')).href);
 }

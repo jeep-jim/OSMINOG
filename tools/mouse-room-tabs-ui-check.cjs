@@ -78,7 +78,7 @@ function fixtureSource(){
 (() => {
  const native=MouseNative;
  delete native.port;delete native.homeShare;delete native.openPort;
- native.platform=new URLSearchParams(location.search).get('platform')||'darwin';native.version='6.0.60';
+ native.platform=new URLSearchParams(location.search).get('platform')||'darwin';native.version='6.0.61';
  const call=async(operation,args={})=>{const reply=await window.__mouseRoomHost(operation,args);if(reply.emit)integration.emit('onState',reply.state);return reply.value;};
  native.init=()=>call('init');native.save=(preferences,history)=>{integration.calls.push({method:'save',value:structuredClone(preferences)});return call('save',{preferences,history});};
  native.browser=(action,payload={})=>{integration.calls.push({method:'browser',action,args:structuredClone(payload)});if(action==='layout'){integration.layouts.push(structuredClone(payload));return Promise.resolve(true);}return call('browser',{action,payload});};
