@@ -264,8 +264,8 @@ async function main(){
   assert.equal(await page.locator('#room-tabs-room').textContent(),'Настройки','Custom room name is literal in English UI');
   assert.equal(await row(page,'room-a-literal').locator('.room-tab-name').textContent(),'Настройки');
   assert.equal(await row(page,'room-a-literal').locator('[data-room-tab-open]').getAttribute('title'),'Настройки');
-  assert.equal(await row(page,'room-a-literal').locator('[data-room-tab-open]').getAttribute('aria-label'),'Open tab: Настройки');
-  assert.equal(await row(page,'room-a-literal').locator('[data-room-tab-place]').textContent(),'On table');
+  assert.equal(await row(page,'room-a-literal').locator('[data-room-tab-open]').getAttribute('aria-label'),'Open window: Настройки');
+  assert.equal(await row(page,'room-a-literal').locator('[data-room-tab-place]').textContent(),'Into room');
   await page.evaluate(()=>{MouseTest.setLocale('ru');MouseTest.setLocale('en');});await settle(page);
   assert.equal(await row(page,'room-a-literal').locator('.room-tab-name').textContent(),'Настройки');
   assert.equal(await page.locator('#room-tabs-room').textContent(),'Настройки');
