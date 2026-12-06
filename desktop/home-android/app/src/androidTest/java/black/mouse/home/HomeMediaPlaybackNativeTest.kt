@@ -33,6 +33,7 @@ import java.net.URI
 import java.net.URLDecoder
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.ArrayDeque
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.math.sin
@@ -69,9 +70,41 @@ class HomeMediaPlaybackNativeTest {
         assertTrue(device.takeScreenshot(File(evidence, "$name.png")))
         device.dumpWindowHierarchy(File(evidence, "$name.xml"))
     }
+    private fun recordFailure(message: String) {
+        // Preserve the actual last observations before @After closes the player.
+        // The fixture reports only its own audio state, never a browsed URL/title.
+        if (!::fixture.isInitialized) return
+        runCatching {
+            val notification = mediaNotification()
+            val document = JSONObject()
+            if (::activity.isInitialized) main {
+                document.put("overviewVisible", activity.controller.overviewVisible)
+                    .put("visibleBrowserView", activity.controller.visibleBrowserView() != null)
+                    .put("activeSessionOpen", activity.controller.activeSession?.isOpen == true)
+            }
+            File(evidence, "home62-media-playback-failed.json").writeText(JSONObject()
+                .put("schema", "mouse-home62-media-playback-failure/v1").put("passed", false)
+                .put("assertion", message).put("receivedAtMs", SystemClock.elapsedRealtime())
+                .put("screenOn", device.isScreenOn).put("presentation", document)
+                .put("androidPlaybackState", runCatching { nativeController().playbackState?.state ?: -1 }.getOrDefault(-1))
+                .put("mediaNotification", notification != null)
+                .put("foregroundService", notification?.notification?.flags?.let { it and Notification.FLAG_FOREGROUND_SERVICE != 0 } == true)
+                .put("fixture", fixture.diagnostics()).toString(2))
+        }
+    }
 
     @Test fun actualGeckoAudioSurvivesBackgroundTransitions() {
+        File(evidence, "home62-media-playback.json").delete()
+        File(evidence, "home62-media-playback-failed.json").delete()
         fixture = AudioFixture()
+        try { verifyActualGeckoAudio() }
+        catch (failure: Throwable) {
+            recordFailure(failure.message ?: failure.javaClass.simpleName)
+            throw failure
+        }
+    }
+
+    private fun verifyActualGeckoAudio() {
         activity = instrumentation.startActivitySync(Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)) as MainActivity
         HomeNativeNavigation.completeWelcomeIfShown(device)
@@ -275,6 +308,7 @@ class HomeMediaPlaybackNativeTest {
         private val workers = Executors.newFixedThreadPool(4)
         val origin = "http://127.0.0.1:${socket.localPort}"
         val probes = ConcurrentHashMap<String, Probe>()
+        private val history = ArrayDeque<Pair<String, Probe>>()
         @Volatile private var closed = false
         private val audio = tone()
         init { Thread({ while (!closed) try { val client = socket.accept(); workers.execute { runCatching { serve(client) } } } catch (_: Exception) { if (closed) break } }, "mouse-media-fixture").apply { isDaemon = true; start() } }
@@ -306,7 +340,11 @@ class HomeMediaPlaybackNativeTest {
                     val probe = Probe(query["sequence"]?.toLongOrNull() ?: -1, query["time"]?.toDoubleOrNull() ?: -1.0,
                         query["paused"] != "false", SystemClock.elapsedRealtime(), query["track"]?.toIntOrNull() ?: -1, query["ended"]?.toIntOrNull() ?: -1,
                         query["hidden"] != "false", query["visibility"].orEmpty(), query["hiddenPauses"]?.toIntOrNull() ?: -1)
-                    probes.compute(tag) { _, previous -> if (previous == null || probe.sequence > previous.sequence) probe else previous }
+                    probes.compute(tag) { _, previous ->
+                        if (previous == null || probe.sequence > previous.sequence) {
+                            remember(tag, probe); probe
+                        } else previous
+                    }
                     bytes = "ok".toByteArray(); type = "text/plain"; end = bytes.lastIndex
                 }
                 else -> { bytes = page(if (query["tag"] == "private") "private" else "normal").toByteArray(); type = "text/html; charset=utf-8"; end = bytes.lastIndex }
@@ -334,6 +372,17 @@ class HomeMediaPlaybackNativeTest {
                 .put("data".toByteArray()).putInt(data)
             repeat(samples) { wav.putShort((sin(2 * Math.PI * 440 * it / rate) * 3000).toInt().toShort()) }
             return wav.array()
+        }
+        @Synchronized private fun remember(tag: String, probe: Probe) {
+            history.addLast(tag to probe)
+            while (history.size > 240) history.removeFirst()
+        }
+        @Synchronized fun diagnostics(): JSONObject {
+            val latest = JSONObject()
+            probes.forEach { (tag, probe) -> latest.put(tag, probe.json()) }
+            val samples = JSONArray()
+            history.forEach { (tag, probe) -> samples.put(probe.json().put("tag", tag)) }
+            return JSONObject().put("latest", latest).put("recentProbes", samples).put("historyLimit", 240)
         }
         override fun close() { closed = true; socket.close(); workers.shutdownNow() }
     }

@@ -306,3 +306,60 @@ SHA256 `1bce143ea2e4283993369f7876ab694f063fdf7be744d6099d0070fac9c4b072`.
 Новый retention и prompt guard ещё требуют compile/native проверки новым exact
 source; успешный build91adb8 на них не переносится. Actual YouTube/TECNO остаются
 отдельной физической проверкой, а fixture подтверждает описанное поведение движка.
+
+### Source91adb8 — сохранённый частичный отказ Shorts
+
+Run47609359412/1 отменён новым source b288891e; итог cancelled, sourceAccepted=false.
+До отмены настоящий Shorts test упал на строке171: недостаточная вертикальная
+неоднородность кадров возле нижних капсул. Продвижение media clock и DOM-высота
+100lvh до этого условия прошли. Native ZIP15971136817 полностью проверен, но
+Shorts PNG/failed.json и final receipt отсутствуют: общий diagnostics pull ещё
+не начался при отмене. Тема, численные ranges и причина отказа не установлены.
+[Точные логи, hashes и пределы](evidence/mouse662-source7-native-partial.json).
+
+Старый media fixture прошёл пять переходов, native pause/resume и natural next-track;
+его JSON отдельно проверен неизменным публичным reader source91adb8. Это не
+доказательство нового pause-on-hidden, transient focus и prompt guards b288891e.
+Следующий текущий run47610612370 должен сохранить штатные raw diagnostics; новый
+полный source ещё не принят. Пороги визуальной проверки не ослаблялись.
+
+### Source b288891e — полные native diagnostics и две адресные правки
+
+Run47610612370/1: build145959214885 SUCCESS, native145960604157 FAILURE.
+[Точные raw failures и pixel review](evidence/mouse662-source8-native.json).
+failedStages=[shorts-viewport, media-playback], diagnosticsComplete=true. Prompt1,
+glass1, layout4 и Boundary1 (все12 cases) прошли. Новый navigation observer09e7
+таким образом проверен в настоящем native run; это не whole-source acceptance.
+
+Shorts: light-moving-frame, один loadId, media time2.695977→8.351779s. Full surface
+1080×2400, small viewport775 CSS px при DPR60/23; decoded video меняется до y2021.
+С y2022 (=округлённый775×60/23) фактически остаётся RGB128. В полосе2114..2261
+у x16/1063 четыре ranges55, temporal difference0. Значит декодер не заморожен,
+но большие DOM bounds ещё не дают нарисованного видео внизу. Старый fixture
+задавал html/body height100%/overflowhidden, меняя только feed на100lvh. В exact
+Gecko161 hidden root ограничивает scrollable/composition bounds, а проценты
+не расширяются вслед за lvh child. Причинность уточняется повторным native: из
+fixture убраны только эти родительские ограничения; feed/dvh/lvh/snap и пороги
+range≥60/temporal≥40 сохранены. Добавлены root/body rect и computed overflow.
+Product viewport, геометрия стекла и независимый pixel reader не менялись.
+
+Media дошёл до composite manual native Pause assertion после пяти переходов
+и actual transient focus request/abandon. Конкретный false-term старый тест не
+записал. По коду подтверждён gap: select(player);showOverview() в одном UI update
+может поставить requestedVisible=true без последующего GeckoView attach/detach.
+Теперь showOverview синхронно сообщает inactive; activate учитывает overview,
+closePrivate сначала обновляет presentation. Само воспроизведение по-прежнему
+удерживается отдельной media policy. Сохранён прежний Pause/hidden/clock predicate.
+Добавлен failure-only dump latest/240 bounded own probes и native media state
+перед cleanup; success evidence по-прежнему создаётся только после всех assertions.
+
+После реального отказа stage runner сразу сохраняет incomplete receipt(passed=false)
+и делает единственный30s pull уже созданных fixture captures. Ошибка диагностики
+не заменяет исходный отказ; независимые UI groups и финальный cleanup сохранены.
+Направленный cleanup suite11/11 PASS. JS fixture syntax и whitespace PASS; новую
+продуктовую правку ещё должен подтвердить следующий exact compile/native run.
+
+Общий native job budget поднят40→50min при неизменных per-operation deadlines.
+Публичная source61 проходила2031s (33m51s); новый Source8 prefix до retained groups
+занял1428s (23m48s) с добавленными video/media/focus/prompt groups. Лимит учитывает
+полный набор проверок, не добавляет повторов и не смягчает условий приёмки.

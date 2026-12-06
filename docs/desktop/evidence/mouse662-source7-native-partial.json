@@ -1,0 +1,136 @@
+{
+  "schema": "mouse62-cancelled-run-partial-review/v1",
+  "source": "91adb82074415b3d21e9ae887be21614e9099809",
+  "run": 47609359412,
+  "attempt": 1,
+  "terminalConclusion": "cancelled",
+  "sourceAccepted": false,
+  "transport": {
+    "schema": "mouse62-source-transport-review/v1",
+    "source": "91adb82074415b3d21e9ae887be21614e9099809",
+    "run": 47609359412,
+    "attempt": 1,
+    "kind": "native",
+    "artifact": 15971136817,
+    "job": 145957080271,
+    "archiveSize": 2268082,
+    "archiveSha256": "820e05bef85116e62ecbfcde476eccdea515ebe63bb47d833db77222a85a132e",
+    "memberCount": 85,
+    "expandedBytes": 5392899,
+    "allMemberCrcAndSha256Verified": true,
+    "apiDigestAndSizeMatched": true,
+    "extractedMembersVerified": true,
+    "sourceAccepted": false
+  },
+  "rawInstrumentation": {
+    "welcome": {
+      "file": "native/welcome-instrumentation.txt",
+      "size": 2086,
+      "sha256": "9c68b7c1ea8db1476702084e5e66f4a493f846b4fde3f4c9e9796559f76b25f5",
+      "okCounts": [
+        3
+      ],
+      "failuresPresent": false,
+      "methods": [
+        "test01LanguageChoicePreservesExistingHomeAndSurvivesRestart",
+        "test02ReferenceHomeAndEdgeToEdgeRooms",
+        "test03WelcomeCanOpenMouseIdWithoutMakingItMandatory"
+      ]
+    },
+    "avatar": {
+      "file": "native/avatar-instrumentation.txt",
+      "size": 1480,
+      "sha256": "98fe9080c057d05874fcb2aae3707c4834f31f981fff278cd67bc22f5c047b64",
+      "okCounts": [
+        2
+      ],
+      "failuresPresent": false,
+      "methods": [
+        "nativeFirstChoiceSelectionSkipAndRestartPreserveSeparateHomes",
+        "packagedCollectionIsTransparentVerifiedAndCannotGrantGuestRares"
+      ]
+    },
+    "chrome": {
+      "file": "native/chrome-instrumentation.txt",
+      "size": 764,
+      "sha256": "f4992e29d5cbcbad50a01fd1c424f8963d15c4dd8d6ae4e066fafc98c192361b",
+      "okCounts": [
+        1
+      ],
+      "failuresPresent": false,
+      "methods": [
+        "test01_heldPressBareArtworkAndKeyboardFocus"
+      ]
+    },
+    "shorts-viewport": {
+      "file": "native/shorts-viewport-instrumentation.txt",
+      "size": 2071,
+      "sha256": "f8b446fa69232342805bc3887bfa80016589d2daa22cdb0e14e1896fb001240b",
+      "okCounts": [],
+      "failuresPresent": true,
+      "methods": [
+        "dynamicFullHeightVideoAndNativeSnapControls"
+      ]
+    },
+    "media-playback": {
+      "file": "native/media-playback-instrumentation.txt",
+      "size": 789,
+      "sha256": "a2dcd05433f9efa466a68abbccbde932d9d31b9b12722e89db893c7630f4937e",
+      "okCounts": [
+        1
+      ],
+      "failuresPresent": false,
+      "methods": [
+        "actualGeckoAudioSurvivesBackgroundTransitions"
+      ]
+    },
+    "glass": {
+      "file": "native/glass-instrumentation.txt",
+      "size": 754,
+      "sha256": "62244d3a703d341487b44e4aa7440b1e1875b865d036753183ab710671a98e7a",
+      "okCounts": [
+        1
+      ],
+      "failuresPresent": false,
+      "methods": [
+        "pageGlassBothThemesAndPreservedControls"
+      ]
+    }
+  },
+  "shortsFailure": {
+    "nativeFile": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeShortsViewportNativeTest.kt",
+    "line": 171,
+    "assertion": "Video rows must continue beside the capsules, without a stretched last row or blank band",
+    "testDurationSeconds": 33.142,
+    "failedGateAtUtc": "2026-12-06T04:52:46.8499051Z",
+    "candidateSameTestSha256": "d9776e82adc93b8208e7e294277c2b262d7a8f6cfdb0021dba290b8b07bc1e25",
+    "unchangedCandidateSource": "b288891ee86ed1f017bdf076fb927ce49fc9a0ef",
+    "numericGeometryAvailable": false,
+    "pixelsAvailable": false
+  },
+  "originalMediaFixtureReview": {
+    "schema": "mouse-home62-media-playback-review/v1",
+    "passed": true,
+    "localHttpFixture": true,
+    "physicalPhoneVerified": false,
+    "checkpoints": 5,
+    "nativePauseResumeVerified": true,
+    "playlistHandoffVerified": true
+  },
+  "originalMediaReaderCommit": "5330f94384e9d66d346ba02c3e7cc2735d17796e",
+  "limits": [
+    "Run was cancelled and cannot be accepted.",
+    "No final receipt.json or native screens pull is present.",
+    "Shorts numeric ranges, phase/theme and PNG pixels are unavailable; failure cause is not established.",
+    "The old media fixture did not test pause-on-hidden policy, transient AudioManager interruption or the new prompt gate.",
+    "Raw glass instrumentation passed, but the host capture/review is incomplete."
+  ],
+  "originalMediaReaderPublicSource": {
+    "repository": "jeep-jim/OSMINOG",
+    "commit": "91adb82074415b3d21e9ae887be21614e9099809",
+    "path": "tools/home62-media-evidence.py",
+    "sha256": "d3eff93b417b88b881b0a99ed8c094860bd9d0d3ba61eade4dde18f85ef5534a",
+    "byteEqualToRecordedLocalReader": true
+  },
+  "originalMediaReaderCommitLocalOnly": true
+}

@@ -1,0 +1,184 @@
+{
+  "schema": "mouse662-source8-native-review/v1",
+  "source": "b288891ee86ed1f017bdf076fb927ce49fc9a0ef",
+  "tree": "4834efe10e7c5ca8e6aabf301123e55b07688e40",
+  "run": 47610612370,
+  "attempt": 1,
+  "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47610612370",
+  "wholeRunConclusion": "failure",
+  "sourceAccepted": false,
+  "jobs": {
+    "Android Mouse source, filters, vault and APK": {
+      "id": 145959214885,
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-06T04:56:27Z",
+      "completedAt": "2026-12-06T05:02:00Z"
+    },
+    "Actual Android TV controller and retained Home": {
+      "id": 145960604157,
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-06T05:02:03Z",
+      "completedAt": "2026-12-06T05:25:51Z"
+    }
+  },
+  "nativeArchive": {
+    "artifact": 15971478660,
+    "archiveSize": 14881944,
+    "archiveSha256": "294bfc0cdf99b8696071866c0b658f5764260cd0f508075b398ce7c285d0c0c5",
+    "memberCount": 277,
+    "expandedBytes": 20627655,
+    "allMemberCrcAndSha256Verified": true,
+    "apiDigestAndSizeMatched": true,
+    "extractedMembersVerified": true
+  },
+  "failedStages": [
+    "shorts-viewport",
+    "media-playback"
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "rawGroups": {
+    "avatar-instrumentation.txt": {
+      "seconds": 61.696,
+      "junitOkCount": 2,
+      "failed": false
+    },
+    "boundaries-instrumentation.txt": {
+      "seconds": 306.663,
+      "junitOkCount": 1,
+      "failed": false
+    },
+    "chrome-instrumentation.txt": {
+      "seconds": 12.331,
+      "junitOkCount": 1,
+      "failed": false
+    },
+    "glass-instrumentation.txt": {
+      "seconds": 200.866,
+      "junitOkCount": 1,
+      "failed": false
+    },
+    "layout-instrumentation.txt": {
+      "seconds": 348.075,
+      "junitOkCount": 4,
+      "failed": false
+    },
+    "media-playback-instrumentation.txt": {
+      "seconds": 56.053,
+      "junitOkCount": null,
+      "failed": true
+    },
+    "prompt-presentation-instrumentation.txt": {
+      "seconds": 25.299,
+      "junitOkCount": 1,
+      "failed": false
+    },
+    "shorts-viewport-instrumentation.txt": {
+      "seconds": 50.268,
+      "junitOkCount": null,
+      "failed": true
+    },
+    "welcome-instrumentation.txt": {
+      "seconds": 59.467,
+      "junitOkCount": 3,
+      "failed": false
+    }
+  },
+  "shorts": {
+    "phase": "light-moving-frame",
+    "assertion": "Video rows must continue beside the capsules, without a stretched last row or blank band",
+    "channelRanges": [
+      55,
+      55,
+      55,
+      55
+    ],
+    "temporalMeanDifference": 0.0,
+    "firstTimeSeconds": 2.695977,
+    "advancedTimeSeconds": 8.351779,
+    "sameDocument": true,
+    "viewportCss": [
+      414,
+      775
+    ],
+    "devicePixelRatio": 2.608695652173913,
+    "lastSampleYWithTemporalDifferenceAbove10": 2021,
+    "nativeSurface": [
+      0,
+      0,
+      1080,
+      2400
+    ],
+    "nativeBar": [
+      0,
+      2106,
+      1080,
+      2274
+    ],
+    "sampleBand": [
+      0,
+      2114,
+      1080,
+      2262
+    ],
+    "allThreePngBindingsMatched": true,
+    "numericPixelsIndependentlyRecomputed": true,
+    "failureCauseEstablishedByPixelsAlone": false
+  },
+  "media": {
+    "assertion": "Lock-screen native pause must release visibility and reach actual audio",
+    "nativeTestLine": 173,
+    "durationSeconds": 56.053,
+    "rawProbeJsonAvailable": false,
+    "controlFlowReached": "manual native pause after five transitions and the transient-focus block",
+    "earlierStageInferenceOnly": true
+  },
+  "limits": [
+    "The failed source is not accepted for signing or publication.",
+    "No media/focus probe JSON was saved before the failure; reaching later code is not an independent media proof.",
+    "Shorts pixels prove moving video above the small viewport and a static lower band, not a physical-phone or YouTube result.",
+    "The slower retained groups were skipped after the fatal early UI batch; no acceptance is inferred for them."
+  ],
+  "rawFiles": {
+    "receipt.json": {
+      "size": 42333,
+      "sha256": "fa4a8c03dc3ba9da5a05ed6479898f3af822be6e0bcbb66b84af8956651a1978"
+    },
+    "shorts-viewport-instrumentation.txt": {
+      "size": 2071,
+      "sha256": "eadc5c1dead281bc8e30d89fdb0f3d899044df108b7eee155bc8558eb09014ae"
+    },
+    "media-playback-instrumentation.txt": {
+      "size": 2617,
+      "sha256": "e26c90131b00a3d5a7d58230cc7d60cc56e87adb2ccad0407b12c44a34be8922"
+    },
+    "prompt-presentation-instrumentation.txt": {
+      "size": 868,
+      "sha256": "a3fcff99c6096a34e97ec2b4cd0ad9b0108e1a80a6b6e9189ac19ed5fb398ccd"
+    },
+    "diagnostic-collection.json": {
+      "size": 861,
+      "sha256": "a685aea4d4e99511bde17cb6d9e59d4f2e7bbdd50444502b4f0644dc2b02f04c"
+    },
+    "screens/home54-evidence/home62-shorts-viewport-failed.json": {
+      "size": 5636,
+      "sha256": "3f5fe9de7d98b02ac5a457e32e8dfc6a270dc8aa996acb67c107144349985025"
+    },
+    "screens/home54-evidence/home62-shorts-viewport-light-dvh.png": {
+      "size": 324768,
+      "sha256": "81fd071920bf179a7d9fa42bef944a8388568f1d77d8f49ee9e1d4f161765cfe"
+    },
+    "screens/home54-evidence/home62-shorts-viewport-light-first.png": {
+      "size": 327313,
+      "sha256": "6d5db2ab8159faf389fa1b32a0c0b0747921e8f8462cb0e221c83ef0de2a44f1"
+    },
+    "screens/home54-evidence/home62-shorts-viewport-light-advanced.png": {
+      "size": 321322,
+      "sha256": "4d67b9ac12fc7498be51bd38d36d857c2db04f22ad84863a370fb28eae8b58f7"
+    }
+  },
+  "physicalPhoneVerified": false,
+  "fullAcceptance": false
+}

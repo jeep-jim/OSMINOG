@@ -6,7 +6,7 @@
 
 Ветка `mouse/android62-interface`, версия662/fixture663. UI по FIG3: полный сайт за поиском, alpha-края без растяжения, доступный подвал, свайпы/единое стекло/outer40. Добавляются Android mediaPlayback service и удержание играющей Gecko-страницы в фоне: блокировка, системные controls, батарея. Shorts у владельца воспроизводятся; исправляется нижняя полоса.
 
-Source5 `1da78a7e`, run47606356662/1: build PASS; native FAIL — deadline навигации landscape до Go. [Точный отказ](docs/desktop/evidence/mouse662-source5-native.json). Source91adb8: build PASS; добавляется visibility/focus proof. Старые gates сохранены. Полный native и signed661→662 ещё не приняты; публичная61.
+Source b288891e, run47610612370/1: build PASS; native FAIL — Shorts pixel band и manual Pause visibility. Glass/layout/12 boundary cases/prompt PASS. Исправляются Home visibility и clip тестовой страницы; точные отказы в задаче. Полный native и signed661→662 ещё не приняты; публичная61.
 
 ## Android61 — опубликованная база
 

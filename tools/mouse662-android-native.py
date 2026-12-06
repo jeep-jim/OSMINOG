@@ -898,6 +898,43 @@ def verify_glass_proof(proof):
     assert type(proof.get('searchProviderCount')) is int and proof['searchProviderCount'] == 12
 
 
+def checkpoint_failed_stage(output, package, receipt, failures, stage):
+    """Keep owned fixture evidence before later groups or cancellation can lose it."""
+    pending = dict(receipt, passed=False, failedStages=list(failures),
+                   diagnosticsComplete=False, diagnosticCheckpointOnly=True)
+    record = {'schema': 'mouse-home62-native-failure-checkpoint/v1', 'stage': stage,
+              'failedStages': list(failures), 'passed': False, 'pullTimeoutSeconds': 30,
+              'observations': []}
+
+    def observe(name, operation):
+        row = {'operation': name}
+        record['observations'].append(row)
+        try:
+            result = operation()
+            row['completed'] = True
+            if isinstance(result, subprocess.CompletedProcess):
+                row['exitCode'] = result.returncode
+                row['completed'] = result.returncode == 0
+        except Exception as error:
+            # The original gate remains fatal. Only fixed operation names and
+            # exception types enter this diagnostic record, never command data.
+            row.update(completed=False, errorType=type(error).__name__)
+
+    observe('incomplete-receipt', lambda: (output / 'receipt.json').write_text(json.dumps(pending, indent=2) + '\n'))
+    destination = output / 'failed-stage-screens' / stage
+    observe('checkpoint-directory', lambda: destination.mkdir(parents=True, exist_ok=True))
+    observe('pull-owned-native-fixtures', lambda: command(
+        'adb', 'pull', '/sdcard/Android/data/' + package + '/files/home54-evidence',
+        str(destination), timeout=30, check=False))
+    try:
+        (output / (stage + '-diagnostic-checkpoint.json')).write_text(json.dumps(record, indent=2) + '\n')
+    except Exception:
+        # A failing diagnostic write must not replace the actual native failure
+        # or prevent the remaining independent groups from being attempted.
+        pass
+    return record
+
+
 def finish_native_diagnostics(output, package, receipt, failures, environment):
     """Preserve the original failure and receipt even when an AVD disappears."""
     primary_failure = sys.exc_info()[0] is not None
@@ -998,6 +1035,7 @@ def main():
             # single failed gate still makes the entire native job fail.
             (args.output / (name + '-failure.txt')).write_text(type(error).__name__ + ': ' + str(error)[-5000:] + '\n')
             print('Native gate failed:', name, flush=True)
+            checkpoint_failed_stage(args.output, package, receipt, failures, name)
             return False
 
     def welcome_tests():

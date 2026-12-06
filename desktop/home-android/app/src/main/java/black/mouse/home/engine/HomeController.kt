@@ -65,6 +65,10 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     fun showOverview() {
         captureCurrentPreview()
         overviewVisible = true
+        // select() and Home can run in one UI update without a GeckoView ever
+        // attaching. Record the real presentation here, not only on view detach.
+        // A genuinely playing/interrupted session retains its own media intent.
+        sessions.values.forEach { it.setActive(false) }
         onPrivacyChanged?.invoke()
     }
     fun showCurrentPage() { overviewVisible = state.current == null || state.current?.url == HomeUrls.START }
@@ -167,7 +171,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         // document immediately after loadUri, before its native host attaches.
         sessions.values.filter { it !== session }.forEach { it.setActive(false) }
         if (activeSession !== session) fullScreen = false
-        session.setActive(true); activeSession = session
+        session.setActive(!overviewVisible); activeSession = session
     }
     fun open(input: String, newWindow: Boolean = false, isPrivate: Boolean = state.privateMode) {
         val url = HomeUrls.address(input, state.searchEngine)
@@ -203,8 +207,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         state.windows.filter { it.privateMode }.map { it.id }.forEach { id -> sessions.remove(id)?.let(::closeSession); status.remove(id); manifests.remove(id); forgetImages(id) }
         runtime.storageController.clearDataForSessionContext(privateContext)
         privateContext = "private-${UUID.randomUUID()}"
-        state.endPrivate(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
-        showCurrentPage()
+        state.endPrivate(); showCurrentPage(); documentEpoch++; onPrivacyChanged?.invoke(); activate()
     }
     fun switchProfile(key: String) {
         if (disposed) return

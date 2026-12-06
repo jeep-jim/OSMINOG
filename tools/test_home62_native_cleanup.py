@@ -31,6 +31,48 @@ class Cleanup(unittest.TestCase):
     def read_receipt(self):
         return json.loads((self.output / 'receipt.json').read_text())
 
+    def test_failed_stage_snapshot_cannot_claim_success_or_mutate_the_running_receipt(self):
+        receipt = {'passed': True, 'welcomeTests': 3, 'physicalPhoneVerified': False}
+        failures = ['shorts-viewport', 'media-playback']
+        def command(*args, **kwargs):
+            self.assertEqual(kwargs, {'timeout': 30, 'check': False})
+            self.assertEqual(args[:2], ('adb', 'pull'))
+            return self.command(*args, **kwargs)
+        with patch.object(NATIVE, 'command', command):
+            NATIVE.checkpoint_failed_stage(self.output, 'black.mouse.home.debug', receipt, failures, 'media-playback')
+        snapshot = self.read_receipt()
+        self.assertFalse(snapshot['passed'])
+        self.assertFalse(snapshot['diagnosticsComplete'])
+        self.assertTrue(snapshot['diagnosticCheckpointOnly'])
+        self.assertEqual(snapshot['failedStages'], ['shorts-viewport', 'media-playback'])
+        self.assertEqual(snapshot['welcomeTests'], 3)
+        self.assertEqual(receipt, {'passed': True, 'welcomeTests': 3, 'physicalPhoneVerified': False})
+        self.assertEqual(failures, ['shorts-viewport', 'media-playback'])
+        self.assertEqual(len(self.calls), 1)
+
+    def test_failed_stage_pull_timeout_keeps_original_failure_and_thirty_second_bound(self):
+        original = AssertionError('original Shorts assertion failed')
+        failures = ['shorts-viewport']
+        def command(*args, **kwargs):
+            self.assertEqual(kwargs, {'timeout': 30, 'check': False})
+            raise subprocess.TimeoutExpired(['adb', 'fixture-private-command-data'], 30)
+        with patch.object(NATIVE, 'command', command):
+            with self.assertRaises(AssertionError) as raised:
+                try:
+                    raise original
+                finally:
+                    NATIVE.checkpoint_failed_stage(self.output, 'black.mouse.home.debug',
+                                                   {'passed': False}, failures, 'shorts-viewport')
+        self.assertIs(raised.exception, original)
+        self.assertEqual(self.read_receipt()['failedStages'], ['shorts-viewport'])
+        self.assertFalse(self.read_receipt()['passed'])
+        raw = (self.output / 'shorts-viewport-diagnostic-checkpoint.json').read_text()
+        record = json.loads(raw)
+        self.assertEqual(record['pullTimeoutSeconds'], 30)
+        self.assertEqual(record['observations'][-1], {'operation': 'pull-owned-native-fixtures',
+                         'completed': False, 'errorType': 'TimeoutExpired'})
+        self.assertNotIn('fixture-private-command-data', raw)
+
     def test_success_preserves_native_result_after_all_original_operations(self):
         receipt = {'passed': True, 'welcomeTests': 3, 'physicalPhoneVerified': False}
         with patch.object(NATIVE, 'command', self.command), patch.object(NATIVE.subprocess, 'run', self.capture):

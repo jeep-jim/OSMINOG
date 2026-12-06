@@ -351,7 +351,7 @@ class HomeShortsViewportNativeTest {
         }
         private fun html(theme: String, loads: Int): String = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
             <title>Local vertical video fixture</title><style>
-            html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#808080}
+            html,body{margin:0;width:100%;background:#808080}
             #feed{height:100dvh;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
             article{height:100%;width:100%;scroll-snap-align:start;position:relative;overflow:hidden}
             video{display:block;width:100%;height:100%;object-fit:cover}
@@ -362,10 +362,15 @@ class HomeShortsViewportNativeTest {
             <script>
             const feed=document.getElementById('feed'),videos=Array.from(document.querySelectorAll('video')),clicks=[0,0];
             const loadId='${UUID.randomUUID()}';let index=0,started=false,sequence=0,pending=false,viewportMode='dvh';
+            // Keep the document in normal flow: only the authored feed is a snap scroller.
+            // A viewport-sized, overflow-hidden ancestor would clip the 100lvh video.
+            function box(element){const r=element.getBoundingClientRect(),s=getComputedStyle(element);
+              return {rect:[r.left,r.top,r.right,r.bottom],overflowX:s.overflowX,overflowY:s.overflowY,
+                height:s.height,clientHeight:element.clientHeight,scrollHeight:element.scrollHeight};}
             function report(){if(pending)return;pending=true;const v=videos[index],r=v.getBoundingClientRect();
               const data={theme:'$theme',loadId,loads:$loads,sequence:++sequence,index,time:v.currentTime,paused:v.paused,mode:viewportMode,
                 readyState:v.readyState,video:[r.left,r.top,r.right,r.bottom],viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,
-                clicks,scrollTop:feed.scrollTop,clientHeight:feed.clientHeight};
+                root:box(document.documentElement),body:box(document.body),clicks,scrollTop:feed.scrollTop,clientHeight:feed.clientHeight};
               fetch('/report?data='+encodeURIComponent(JSON.stringify(data)),{cache:'no-store'}).catch(()=>{}).finally(()=>{pending=false});}
             document.getElementById('start').onclick=()=>{started=true;videos[0].play().then(report);document.getElementById('start').remove();};
             document.getElementById('expand').onclick=()=>{viewportMode='lvh';feed.style.height='100lvh';document.getElementById('expand').remove();requestAnimationFrame(report);};
