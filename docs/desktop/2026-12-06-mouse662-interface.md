@@ -803,3 +803,39 @@ pins выключены, публичная версия61. Следующий �
 пройти обе исправленные проверки и retained gates, затем обязателен signed661→662.
 API36 emulator/local audio не подтверждает физический TECNO, YouTube/remote
 streaming, forced Doze или реальный tap в шторке SystemUI.
+
+### Source18 — медиасессия и UI PASS, недостаточный интервал двух Shorts observations
+
+Source `aadfe6220c8a35186db7867027091d09db33fa7f`, run47632130571/1:
+build146026858325 SUCCESS; native146028286334 FAILURE. ZIP15981531962:
+20630860B, SHA256 `0b8c4c6ea38b633122e5a319fb06c32c719057221eb6a3d2a574859e9b52d749`.
+Проверены CRC/SHA256 всех377 членов и27936475 распакованных байт.
+[API, original proof и точные измерения](evidence/mouse662-source18-native.json).
+
+Прошли8 из9 запущенных UI-групп: welcome, avatars, chrome, media, prompt,
+glass, layout и12 boundaries. Независимый повтор frozen media reader16dd262
+также принимает исходный media proof и10 original PNG/XML; lock360508мс.
+Shorts остановился до свайпа, второго ролика и тёмной темы. Retained группы,
+включая исправленные filter/update tests, ещё не запускались.
+
+В `light-moving-frame` сохранены first5.250с/seq43, advanced8.083с/seq56,
+затем last8.969217с/seq61. Один loadId/index0, paused=false, readyState4.
+Разница первых двух2.833с меньше обязательных3; последующее продвижение
+ещё0.886217с подтверждает продолжающееся воспроизведение. Два original PNG
+проверены независимо: lower-band ranges185/184/187/187, temporal difference
+92.06644144 при прежних порогах60/40. Runtime pause/freeze этим отказом не установлен.
+
+Первое ожидание проверяло фазу до `capture()`, тогда как DOM сохранялся после
+получения геометрии и PNG. Второе ожидание разрешало любое время6.5..9.5с,
+включая8.083, хотя фактически сохранённый first уже5.250. Оно теперь дополнительно
+требует3с относительно сохранённого first. Конечный assert3с, диапазон6.5..9.5,
+20-секундные deadlines,60/40 pixels, asset, JS и один настоящий swipe сохранены.
+В capture добавлены только четыре пассивные monotonic timestamps; нет повторных
+captures, seek или перезапуска видео. Frozen readers допускают диагностическое
+поле без изменений. По старому proof точная задержка capture и вся история
+промежуточных циклов не восстанавливаются.
+
+Production APK остался побайтно тем же, что source17: SHA256
+`02a122af1bba46a94718368d55883162b42bd0c6e404d766544aa9620195e9c1`.
+Whole source18 остаётся FAILURE, pins выключены, публичная база61. Следующий
+полный native и подписанный661→662 обязательны; физический YouTube не заявлен.
