@@ -83,6 +83,55 @@ class CandidateIdentityTest(unittest.TestCase):
                 avatar.execution_identity(EXECUTION, environment)
 
 
+class DisplayPreflightTest(unittest.TestCase):
+    def receipts(self):
+        values = []
+        for expected, fixture, kind, time in [('hosted-compute-', False, 'runner-local-network', '2026-12-06T16:30:20Z'),
+                                             ('Python', True, 'fixture-python-local-network', '2026-12-06T16:30:21Z')]:
+            values.append({'schema': 1, 'kind': 'macos-ci-runner-prompt-preflight', 'ok': True,
+                           'ciGuard': True, 'fixturePythonLoopback': fixture, 'expectedApp': expected,
+                           'scanDeadlineSeconds': 3, 'disappearanceDeadlineSeconds': 5,
+                           'status': 'denied-and-disappeared', 'candidateOwners': 1, 'axTrusted': True,
+                           'ownerBundleID': 'com.apple.UserNotificationCenter',
+                           'ownerBundlePath': '/System/Library/CoreServices/UserNotificationCenter.app',
+                           'ownerExecutablePath': '/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter',
+                           'ownerPID': 42, 'matchedWindows': 1, 'app': expected, 'promptKind': kind,
+                           'action': 'deny', 'pressAttempted': True, 'press': True, 'pressResult': 0,
+                           'disappeared': True, 'startedAt': time})
+        return values
+
+    def test_separate_hosted_and_exact_python_receipts_allow_only_denial_or_no_action(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            values = self.receipts()
+            for name, value in zip(('display-preflight.json', 'python-display-preflight.json'), values):
+                NATIVE.write(root / name, value)
+            self.assertEqual(NATIVE.verify_display_preflights(root), values)
+            for value in values:
+                value.update(status='no-owner', candidateOwners=0, app=None, promptKind=None, action=None,
+                             pressAttempted=False, press=False, pressResult=None, disappeared=None)
+            for name, value in zip(('display-preflight.json', 'python-display-preflight.json'), values):
+                NATIVE.write(root / name, value)
+            self.assertEqual(NATIVE.verify_display_preflights(root), values)
+
+    def test_python_receipt_cannot_be_omitted_replaced_or_hide_allow_wrong_owner_or_failed_disappearance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            hosted, python = self.receipts()
+            NATIVE.write(root / 'display-preflight.json', hosted)
+            with self.assertRaises(ValueError):
+                NATIVE.verify_display_preflights(root)
+            for invalid in [hosted, {**python, 'action': 'allow'}, {**python, 'disappeared': False},
+                            {**python, 'ownerExecutablePath': '/tmp/UserNotificationCenter'},
+                            {**python, 'pressAttempted': False}, {**python, 'status': 'failed'},
+                            {**python, 'fixturePythonLoopback': False},
+                            {**python, 'startedAt': '2026-12-06T16:30:19Z'}]:
+                with self.subTest(invalid=invalid):
+                    NATIVE.write(root / 'python-display-preflight.json', invalid)
+                    with self.assertRaises(ValueError):
+                        NATIVE.verify_display_preflights(root)
+
+
 class Preferences:
     def __init__(self, value=True, present=True):
         self.values = {'unrelatedSetting': 'retained'}

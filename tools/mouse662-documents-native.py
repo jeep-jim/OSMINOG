@@ -229,7 +229,7 @@ def verify(output, package, tree, binding, execution):
         need(prompt.get('nativeInputs') and all(item.get('source') == 'CGEvent' and item.get('posted') is True
              and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in item.get('events', []))
              for item in prompt['nativeInputs']), 'native first-run click proof missing')
-    need(read(output / 'display-preflight.json').get('ok') is True, 'document display preflight failed')
+    support.verify_display_preflights(output)
     return {'passed': True, 'realFinderDrops': 8, 'actualImageIOFormats': list(IMAGES), 'physicalOwnerMacVerified': False}
 
 
@@ -247,6 +247,8 @@ def run(args):
     try:
         support.command(['xcrun', 'swift', tree / 'tools/mouse-647-macos-ci-prompts.swift', '--output', output / 'display-preflight.json'], tree, env, output, 'display-preflight', 45)
         need(read(output / 'display-preflight.json').get('ok') is True, 'native display preflight failed')
+        support.command(['xcrun', 'swift', tree / 'tools/mouse-647-macos-ci-prompts.swift', '--python-loopback-fixture', '--output', output / 'python-display-preflight.json'], tree, env, output, 'python-display-preflight', 45)
+        support.verify_display_preflights(output)
         target, executable = support.install(package, root); inspected = support.inspect_package(target, tree, output)
         summary['installed'] = {'executableSha256': digest(executable), 'asarSha256': inspected['installedAsar']['sha256']}
         driver = output / 'documents-drag-driver'

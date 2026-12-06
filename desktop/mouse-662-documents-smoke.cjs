@@ -51,7 +51,8 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
    assert.ok(Buffer.isBuffer(decoded.png));assert.deepEqual(nativeImage.createFromBuffer(decoded.png).getSize(),expected);assert.equal(decoded.width,expected.width);assert.equal(decoded.height,expected.height);assert.equal(decoded.sourceWidth,input.width);assert.equal(decoded.sourceHeight,input.height);assert.equal(decoded.orientation,input.orientation);
    const name='documents-thumbnail-'+input.name+'.png';await fs.writeFile(path.join(config.output,name),decoded.png);report.imageIO.push({input:input.name,sourceWidth:decoded.sourceWidth,sourceHeight:decoded.sourceHeight,orientation:decoded.orientation,...expected,name,size:decoded.png.length,sha256:hash(decoded.png)});
   }
-  assert.throws(()=>native.decodeImage(Buffer.from('not an image')),/image/i);assert.throws(()=>native.decodeImage(new Uint8Array([1])),/Buffer/);assert.throws(()=>native.decodeImage(Buffer.from([1]),{maxWidth:20000}),/bounds|pixels/i);
+  // Node-API accepts Buffer and Uint8Array; a plain Array must fail the byte-input guard.
+  assert.throws(()=>native.decodeImage(Buffer.from('not an image')),/image/i);assert.throws(()=>native.decodeImage([1]),/Buffer/);assert.throws(()=>native.decodeImage(new Uint8Array([1])),/image/i);assert.throws(()=>native.decodeImage(Buffer.from([1]),{maxWidth:20000}),/bounds|pixels/i);
   const baselineIds=[...browser.tabs.keys()].sort(),room=desktopService.bank.active,guest=browser.tabs.get(config.pageId);assert.ok(guest);
   async function showGuest(){
    focus();if(desktopService.bank.active!==room)await js('MouseTest.switchDesktop('+JSON.stringify(room)+').then(()=>true)');

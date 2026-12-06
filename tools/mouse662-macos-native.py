@@ -67,6 +67,41 @@ def source_identity(source, run, attempt):
          and re.fullmatch(r'[1-9][0-9]*', str(attempt)), 'exact source/run/attempt required')
     return {'sha': source, 'runId': str(run), 'attempt': str(attempt)}
 
+def verify_display_preflights(output):
+    receipts = []
+    for name, expected, python_fixture, kind in (
+            ('display-preflight.json', 'hosted-compute-', False, 'runner-local-network'),
+            ('python-display-preflight.json', 'Python', True, 'fixture-python-local-network')):
+        value = read(Path(output) / name)
+        need(value.get('schema') == 1 and value.get('kind') == 'macos-ci-runner-prompt-preflight'
+             and value.get('ok') is True and value.get('ciGuard') is True and not value.get('error')
+             and value.get('expectedApp') == expected and value.get('fixturePythonLoopback') is python_fixture
+             and value.get('scanDeadlineSeconds') == 3 and value.get('disappearanceDeadlineSeconds') == 5,
+             'exact CI display preflight scope differs: ' + name)
+        status = value.get('status')
+        need(status in ('no-owner', 'no-matching-prompt', 'denied-and-disappeared'), 'display preflight failed: ' + name)
+        if status != 'no-owner':
+            need(value.get('candidateOwners') == 1 and value.get('axTrusted') is True
+                 and value.get('ownerBundleID') == 'com.apple.UserNotificationCenter'
+                 and value.get('ownerBundlePath') == '/System/Library/CoreServices/UserNotificationCenter.app'
+                 and value.get('ownerExecutablePath') == '/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter'
+                 and type(value.get('ownerPID')) is int and value['ownerPID'] > 0,
+                 'display prompt system owner differs: ' + name)
+        if status == 'denied-and-disappeared':
+            need(value.get('matchedWindows') == 1 and value.get('app') == expected and value.get('promptKind') == kind
+                 and value.get('action') == 'deny' and value.get('pressAttempted') is True and value.get('press') is True
+                 and type(value.get('pressResult')) is int and value['pressResult'] == 0 and value.get('disappeared') is True,
+                 'display prompt denial or disappearance missing: ' + name)
+        else:
+            need(value.get('pressAttempted') is False and value.get('press') is False
+                 and all(value.get(key) is None for key in ('app', 'promptKind', 'action', 'pressResult', 'disappeared'))
+                 and (value.get('candidateOwners') == 0 if status == 'no-owner' else value.get('matchedWindows') == 0),
+                 'display preflight acted without one matching prompt: ' + name)
+        receipts.append(value)
+    need(datetime.fromisoformat(receipts[1]['startedAt']) >= datetime.fromisoformat(receipts[0]['startedAt']),
+         'Python preflight preceded the separate runner preflight')
+    return receipts
+
 OWNED_FILES += ['desktop/mouse661-build.cjs', 'desktop/mouse/room-tabs.js', 'desktop/mouse/room-tabs.css',
                 'desktop/mouse/activity-feedback.js', 'desktop/mouse/start.css',
                 'desktop/mouse/update-burrow.js', 'desktop/mouse/update-burrow.css', 'desktop/mouse/flash/flash.css',
@@ -122,12 +157,14 @@ OWNED_FILES += ['desktop/mouse/tone-input.css', 'desktop/mouse-input-language.te
                 'desktop/mouse-input-correction.test.cjs', 'tools/mouse-input-anchor-ui-check.cjs',
                 'tools/mouse-settings-overlay-ui-check.cjs', 'desktop/mouse-662-input-smoke.cjs']
 OWNED_FILES += ['desktop/mouse-662-home-smoke.cjs', 'desktop/mouse-623-smoke.cjs', 'desktop/mouse/desktop-previews.js',
+                'desktop/mouse/burrow-motion.js', 'desktop/mouse-burrow.test.cjs',
                 'desktop/mouse-private.cjs', 'desktop/mouse-659-home-rooms.test.cjs',
                 'desktop/mouse-tray-notifications.cjs', 'desktop/mouse-tray-notifications.test.cjs',
                 'desktop/mouse-context-menu.cjs', 'desktop/mouse-context-menu.test.cjs',
                 'desktop/mouse-context-menu-ui.test.cjs', 'desktop/mouse/notification-tray.js',
                 'desktop/mouse/notification-tray.css', 'desktop/mouse-notification-tray.test.cjs',
-                'desktop/mouse-smoke-hit-target.test.cjs', 'desktop/mouse-660-ui-smoke.test.cjs']
+                'desktop/mouse-smoke-hit-target.test.cjs', 'desktop/mouse-660-ui-smoke.test.cjs',
+                'tools/mouse-647-macos-ci-prompts.swift']
 
 def packaged_source_files():
     # Tests and build configuration are source-bound evidence, not app runtime.
@@ -1243,7 +1280,7 @@ def verify(output, package=None, source_tree=None, expected=None):
     need(welcome.get('nativeInputs') and all(row.get('source') == 'CGEvent' and row.get('posted') is True
          and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in row.get('events', []))
          for row in welcome['nativeInputs']), 'native welcome click evidence absent')
-    need(read(output / 'display-preflight.json').get('ok') is True, 'native display preflight failed')
+    verify_display_preflights(output)
     verify_connections(output, summary, binding, execution)
     return summary
 
@@ -1308,6 +1345,9 @@ def run(args):
         command(['xcrun', 'swift', tree / 'tools/mouse-647-macos-ci-prompts.swift', '--output', output / 'display-preflight.json'],
                 tree, env, output, 'display-preflight', 45)
         need(read(output / 'display-preflight.json').get('ok') is True, 'native display preflight failed')
+        command(['xcrun', 'swift', tree / 'tools/mouse-647-macos-ci-prompts.swift', '--python-loopback-fixture', '--output', output / 'python-display-preflight.json'],
+                tree, env, output, 'python-display-preflight', 45)
+        verify_display_preflights(output)
         target, executable = install(package, root)
         package_proof = inspect_package(target, tree, output)
         summary['installed'] = {'executableSha256': digest(executable), 'asarSha256': package_proof['installedAsar']['sha256']}

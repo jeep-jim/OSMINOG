@@ -49,6 +49,14 @@ function mousePreviewRoomGrid(host,desk,{N,onSelect,onEmpty,canCreate=false,loca
 globalThis.MouseDesktopPreview={
  favicon:mousePreviewFavicon,
  roomSlots:mousePreviewRoomSlots,
+ fitRoomGrid(host,content,availableHeight){
+  if(!host)return;
+  // Keep the CSS-preferred preview size unless the actual header, chips and
+  // first-use hint leave less space. Subtract the current grid so an earlier
+  // cap does not prevent it from growing again after resize or content changes.
+  const otherHeight=Math.max(0,content.getBoundingClientRect().height-host.getBoundingClientRect().height),maximum=Math.max(0,Math.floor(availableHeight)-Math.ceil(otherHeight))+'px';
+  if(host.style.maxHeight!==maximum)host.style.maxHeight=maximum;
+ },
  clearIcons(){mousePreviewIcons.clear();},
  render(host,desk,{N,large=false,tree=desk.tree,...options}={}){
   if(N?.platform==='darwin'&&large){mousePreviewRoomGrid(host,desk,{N,...options});return;}
