@@ -32,6 +32,51 @@ launchable-activity: name='black.mouse.home.MainActivity' label='Mouse' icon='re
 """
 
 
+def media_manifest():
+    permissions = ''.join('  E: uses-permission (line=1)\n'
+                          f'    A: {NS}:name(0x01010003)="android.permission.{name}"\n'
+                          for name in ('FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'WAKE_LOCK'))
+    return valid().replace('  E: application (line=1)\n', permissions + '  E: application (line=1)\n') + component(
+        'service', 'black.mouse.home.media.MediaPlaybackService',
+        f'      A: {NS}:foregroundServiceType(0x01010599)=0x00000002\n')
+
+
+class MediaFeatureManifest(unittest.TestCase):
+    def test_compiled_private_media_service_and_explicit_permissions_are_accepted(self):
+        self.assertTrue(package.validate_media_manifest(media_manifest())['mediaServiceDeclared'])
+
+    def test_missing_or_duplicate_media_permissions_are_refused(self):
+        for name in ('FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'WAKE_LOCK'):
+            row = ('  E: uses-permission (line=1)\n'
+                   f'    A: {NS}:name(0x01010003)="android.permission.{name}"\n')
+            for value in (media_manifest().replace(row, ''), media_manifest().replace(row, row + row)):
+                with self.subTest(permission=name), self.assertRaises(ValueError):
+                    package.validate_media_manifest(value)
+
+    def test_metadata_cannot_impersonate_a_media_permission(self):
+        value = media_manifest().replace('  E: uses-permission (line=1)', '    E: uses-permission (line=1)')
+        with self.assertRaises(ValueError):
+            package.validate_media_manifest(value)
+
+    def test_wrong_exported_or_mixed_foreground_service_type_is_refused(self):
+        media = component('service', 'black.mouse.home.media.MediaPlaybackService',
+                          f'      A: {NS}:foregroundServiceType(0x01010599)=0x00000002\n')
+        for change in (media.replace('=false', '=true'), media.replace('0x00000002', '0x00000001'),
+                       media.replace('0x00000002', '0x00000003'),
+                       media + '      E: intent-filter (line=1)\n', ''):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                package.validate_media_manifest(media_manifest().replace(media, change))
+
+    def test_duplicate_service_or_nested_exported_attribute_is_refused(self):
+        media = component('service', 'black.mouse.home.media.MediaPlaybackService',
+                          f'      A: {NS}:foregroundServiceType(0x01010599)=0x00000002\n')
+        false = f'      A: {NS}:exported(0x01010010)=false\n'
+        nested = media.replace(false, '') + '      E: meta-data (line=1)\n  ' + false
+        for value in (media_manifest() + media, media_manifest().replace(media, nested)):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                package.validate_media_manifest(value)
+
+
 class PackageIdentity(unittest.TestCase):
     def test_actual61_identity_and_both_aosp_sdk_names(self):
         package.validate_badging(badging())

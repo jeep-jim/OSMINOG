@@ -1,0 +1,384 @@
+package black.mouse.home
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Rect
+import android.os.Build
+import android.os.SystemClock
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URLDecoder
+import java.security.MessageDigest
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** Local authored 100dvh and 100lvh scroll-snap feeds, not a YouTube/phone test.
+ * The real engine decodes VP8, Android delivers the swipe/clicks, and screenshots
+ * prove moving two-dimensional video continues beside the floating capsules.
+ */
+@RunWith(AndroidJUnit4::class)
+class HomeShortsViewportNativeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private lateinit var activity: MainActivity
+    private val evidence get() = File(context.getExternalFilesDir(null), "home54-evidence").apply { mkdirs() }
+    private fun <T> onMain(block: () -> T): T {
+        val result = AtomicReference<T>()
+        instrumentation.runOnMainSync { result.set(block()) }
+        return result.get()
+    }
+    private fun eventually(message: String, test: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + 20000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (test()) return
+            SystemClock.sleep(80)
+        }
+        fail(message)
+    }
+    private fun array(rect: Rect) = JSONArray(listOf(rect.left, rect.top, rect.right, rect.bottom))
+    private fun rect(value: JSONArray) = Rect(value.getInt(0), value.getInt(1), value.getInt(2), value.getInt(3))
+
+    @Test fun dynamicFullHeightVideoAndNativeSnapControls() {
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        HomeNativeNavigation.completeWelcomeIfShown(device)
+        eventually("Home must be ready for the local video fixture") {
+            onMain {
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<MainActivity>().singleOrNull()?.let {
+                        activity = it
+                        it.accountReady && !it.startupLocked && it.controller.ready
+                    } == true
+            }
+        }
+        val originalProfile = onMain { activity.home.profileKey }
+        val originalTheme = onMain { activity.home.theme }
+        val originalLanguage = onMain { activity.home.language }
+        val originalWindows = onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } }
+        val video = instrumentation.context.assets.open("home62-shorts-viewport.webm").use { it.readBytes() }
+        val fixture = SnapPage(video)
+        val cases = JSONArray()
+        val proof = JSONObject().put("schema", "mouse-home62-shorts-viewport/v1").put("fixture", true)
+            .put("physicalPhoneVerified", false).put("cases", cases)
+            .put("videoAssetSha256", sha256(video))
+        var profile: String? = null
+        var url: String? = null
+        var phase = "setup"
+        try {
+            device.setOrientationNatural()
+            onMain { activity.controller.switchProfile(activity.home.newGuest()); activity.home.chooseLanguage("en") }
+            HomeNativeNavigation.skipAvatarChoiceIfShown(device)
+            profile = onMain { activity.home.profileKey }
+            for (theme in listOf("light", "dark")) {
+                phase = "$theme-start"
+                url = fixture.url(theme)
+                onMain { activity.home.chooseTheme(theme); activity.controller.open(requireNotNull(url)) }
+                eventually("The video page must report its loaded DOM") { (fixture.report(theme)?.getInt("readyState") ?: 0) >= 2 }
+                clickPage("Start video")
+                eventually("User-started video must advance into its first rendered phase") {
+                    fixture.report(theme)?.let { !it.getBoolean("paused") && it.getDouble("time") in .6..3.5 } == true
+                }
+                val row = JSONObject().put("theme", theme)
+                cases.put(row)
+                val dvh = capture(theme, "dvh", requireNotNull(profile), requireNotNull(url), fixture)
+                row.put("dvh", dvh)
+                val dvhDom = dvh.getJSONObject("dom")
+                assertEquals("dvh", dvhDom.getString("mode"))
+                val dvhVideo = dvhDom.getJSONArray("video")
+                assertEquals("A site's authored dynamic viewport must retain its CSS height",
+                    dvhDom.getJSONArray("viewport").getDouble(1), dvhVideo.getDouble(3) - dvhVideo.getDouble(1), 1.5)
+                val dvhNative = dvh.getJSONObject("native")
+                val dvhSurface = rect(dvhNative.getJSONArray("surface")); val dvhBar = rect(dvhNative.getJSONArray("bar"))
+                val videoBottom = dvhSurface.top + dvhVideo.getDouble(3) * dvhDom.getDouble("dpr")
+                val gapSamples = JSONArray(); row.put("dvhGapSamples", gapSamples)
+                // A 100dvh site may intentionally end above the floating bar.
+                // Its authored gray must remain there, not a copied final video row.
+                if (videoBottom + 16 < dvhBar.bottom) {
+                    val picture = requireNotNull(BitmapFactory.decodeFile(File(evidence, dvh.getJSONObject("screenshot").getString("file")).path))
+                    try {
+                        val y = kotlin.math.ceil(videoBottom).toInt() + 8
+                        for (x in listOf(dvhSurface.left + (dvhSurface.width() * .015).roundToInt(),
+                            dvhSurface.right - 1 - (dvhSurface.width() * .015).roundToInt())) {
+                            val pixel = picture.getPixel(x, y)
+                            val red = pixel ushr 16 and 255; val green = pixel ushr 8 and 255; val blue = pixel and 255
+                            gapSamples.put(JSONObject().put("x", x).put("y", y).put("red", red).put("green", green).put("blue", blue))
+                            assertTrue("Authored gray below a 100dvh video must not be replaced with stretched video pixels",
+                                listOf(red, green, blue).all { abs(it - 128) <= 12 })
+                        }
+                    } finally { picture.recycle() }
+                }
+                clickPage("Use full viewport")
+                eventually("The page's full-viewport mode must paint its playing first phase") {
+                    fixture.report(theme)?.let { it.getString("mode") == "lvh" && !it.getBoolean("paused") && it.getDouble("time") in .6..3.5 } == true
+                }
+                val first = capture(theme, "first", requireNotNull(profile), requireNotNull(url), fixture)
+                row.put("first", first)
+                phase = "$theme-moving-frame"
+                eventually("The same decoded video must reach its second color phase") {
+                    fixture.report(theme)?.let { !it.getBoolean("paused") && it.getDouble("time") in 6.5..9.5 } == true
+                }
+                val advanced = capture(theme, "advanced", requireNotNull(profile), requireNotNull(url), fixture)
+                row.put("advanced", advanced)
+                val firstDom = first.getJSONObject("dom"); val advancedDom = advanced.getJSONObject("dom")
+                assertEquals(dvhDom.getString("loadId"), firstDom.getString("loadId"))
+                assertEquals("lvh", firstDom.getString("mode")); assertEquals("lvh", advancedDom.getString("mode"))
+                assertEquals(firstDom.getString("loadId"), advancedDom.getString("loadId"))
+                assertEquals(0, firstDom.getInt("index")); assertEquals(0, advancedDom.getInt("index"))
+                assertTrue("The actual media clock must progress", advancedDom.getDouble("time") - firstDom.getDouble("time") >= 3)
+                val firstNative = first.getJSONObject("native")
+                val surface = rect(firstNative.getJSONArray("surface"))
+                val bar = rect(firstNative.getJSONArray("bar"))
+                val band = Rect(surface.left, bar.top + 8, surface.right, bar.bottom - 12)
+                assertTrue("The sample is beside the capsules, below the bar's upper edge", band.height() >= 32)
+                val xSamples = listOf(surface.left + (surface.width() * .015).roundToInt(),
+                    surface.right - 1 - (surface.width() * .015).roundToInt())
+                val ranges = mutableListOf<Int>()
+                val a = requireNotNull(BitmapFactory.decodeFile(File(evidence, first.getJSONObject("screenshot").getString("file")).path))
+                val b = requireNotNull(BitmapFactory.decodeFile(File(evidence, advanced.getJSONObject("screenshot").getString("file")).path))
+                try {
+                    for (image in listOf(a, b)) for (x in xSamples) ranges += verticalRange(image, x, band)
+                    val change = temporalDifference(a, b, xSamples, band)
+                    row.put("lowerBand", JSONObject().put("rect", array(band)).put("xSamples", JSONArray(xSamples))
+                        .put("channelRanges", JSONArray(ranges)).put("temporalMeanDifference", change))
+                    for (dom in listOf(firstDom, advancedDom)) {
+                        val videoBottom = surface.top + dom.getJSONArray("video").getDouble(3) * dom.getDouble("dpr")
+                        assertTrue("A real 100lvh video must extend behind the entire floating address row", videoBottom >= bar.bottom - 2)
+                    }
+                    assertTrue("Video rows must continue beside the capsules, without a stretched last row or blank band", ranges.all { it >= 60 })
+                    assertTrue("The lower page must display the second real video frame", change >= 40)
+                } finally { a.recycle(); b.recycle() }
+                phase = "$theme-swipe"
+                val from = listOf(surface.centerX(), surface.top + surface.height() * 3 / 4)
+                val to = listOf(surface.centerX(), surface.top + surface.height() / 4)
+                assertTrue(device.swipe(from[0], from[1], to[0], to[1], 30))
+                row.put("swipe", JSONObject().put("from", JSONArray(from)).put("to", JSONArray(to)).put("steps", 30))
+                eventually("A real vertical swipe must settle on and play the second video") {
+                    fixture.report(theme)?.let {
+                        it.getInt("index") == 1 && !it.getBoolean("paused") && it.getDouble("time") > .3 &&
+                            abs(it.getDouble("scrollTop") - it.getDouble("clientHeight")) <= 1
+                    } == true
+                }
+                clickPage("Card control 2")
+                eventually("The next card's actual DOM control must receive its native tap") {
+                    fixture.report(theme)?.getJSONArray("clicks")?.getInt(1) == 1
+                }
+                val next = capture(theme, "next", requireNotNull(profile), requireNotNull(url), fixture)
+                row.put("next", next)
+                val nextDom = next.getJSONObject("dom")
+                assertEquals(firstDom.getString("loadId"), nextDom.getString("loadId"))
+                assertEquals("lvh", nextDom.getString("mode"))
+                assertEquals(1, nextDom.getInt("index")); assertEquals(1, nextDom.getInt("loads"))
+                assertTrue(nextDom.getDouble("scrollTop") >= nextDom.getDouble("clientHeight") * .95)
+            }
+            proof.put("passed", true)
+            File(evidence, "home62-shorts-viewport.json").writeText(proof.toString(2))
+        } catch (failure: Throwable) {
+            proof.put("passed", false).put("phase", phase).put("errorType", failure.javaClass.name)
+                .put("errorMessage", failure.message ?: JSONObject.NULL)
+            if (profile != null && url != null && captureAllowed(requireNotNull(profile), requireNotNull(url))) {
+                runCatching {
+                    val file = File(evidence, "home62-shorts-viewport-failed.png")
+                    device.takeScreenshot(file)
+                    if (!captureAllowed(requireNotNull(profile), requireNotNull(url))) file.delete()
+                }
+                runCatching { proof.put("lastNative", geometry()) }
+            }
+            runCatching { proof.put("lastDom", fixture.report(phase.substringBefore('-')) ?: JSONObject.NULL) }
+            File(evidence, "home62-shorts-viewport-failed.json").writeText(proof.toString(2))
+            throw failure
+        } finally {
+            fixture.close()
+            device.unfreezeRotation()
+            onMain {
+                activity.controller.switchProfile(originalProfile)
+                activity.home.chooseTheme(originalTheme); activity.home.chooseLanguage(originalLanguage)
+            }
+            assertEquals(originalWindows, onMain { activity.home.windows.filterNot { it.privateMode }.map { it.id to it.url } })
+        }
+    }
+
+    private fun clickPage(label: String) {
+        if (Build.VERSION.SDK_INT >= 34) assertTrue(instrumentation.uiAutomation.clearCache())
+        val button = requireNotNull(device.wait(Until.findObject(By.text(label)), 10000)) { "Real page control not found: $label" }
+        assertTrue(button.isEnabled)
+        button.click()
+    }
+
+    private fun captureAllowed(profile: String, url: String): Boolean = onMain {
+        activity.accountReady && !activity.startupLocked && activity.home.profileKey == profile &&
+            !activity.home.privateMode && activity.home.current?.url == url && !activity.controller.overviewVisible &&
+            activity.hasWindowFocus() && activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+    }
+
+    private fun capture(theme: String, tag: String, profile: String, url: String, fixture: SnapPage): JSONObject {
+        assertTrue("Only the owned public local fixture can be captured", captureAllowed(profile, url))
+        val native = geometry()
+        assertEquals("The actual rendering surface must continue for the whole screen height",
+            native.getJSONArray("root").toString(), native.getJSONArray("surface").toString())
+        val file = File(evidence, "home62-shorts-viewport-$theme-$tag.png")
+        assertTrue(device.takeScreenshot(file))
+        if (!captureAllowed(profile, url)) { file.delete(); fail("The fixture changed while capturing") }
+        val bytes = file.readBytes()
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        return JSONObject().put("dom", requireNotNull(fixture.report(theme))).put("native", native)
+            .put("screenshot", JSONObject().put("file", file.name).put("size", bytes.size).put("sha256", sha256(bytes))
+                .put("width", options.outWidth).put("height", options.outHeight))
+    }
+
+    private fun geometry(): JSONObject {
+        val bar = HomeNativeNavigation.action(device, "home_address_bar").visibleBounds
+        return onMain {
+            fun findSurface(view: View): SurfaceView? {
+                if (view is SurfaceView) return view
+                if (view is ViewGroup) for (i in 0 until view.childCount) findSurface(view.getChildAt(i))?.let { return it }
+                return null
+            }
+            fun bounds(view: View): Rect {
+                val origin = IntArray(2); view.getLocationOnScreen(origin)
+                return Rect(origin[0], origin[1], origin[0] + view.width, origin[1] + view.height)
+            }
+            val view = requireNotNull(activity.controller.visibleBrowserView())
+            JSONObject().put("root", array(bounds(activity.window.decorView)))
+                .put("surface", array(bounds(requireNotNull(findSurface(view)))))
+                .put("bar", array(bar)).put("theme", activity.home.theme)
+        }
+    }
+
+    private fun verticalRange(image: Bitmap, x: Int, band: Rect): Int = listOf(16, 8, 0).maxOf { shift ->
+        var min = 255; var max = 0
+        for (y in band.top until band.bottom) {
+            val channel = image.getPixel(x, y) ushr shift and 255
+            min = minOf(min, channel); max = maxOf(max, channel)
+        }
+        max - min
+    }
+    private fun temporalDifference(a: Bitmap, b: Bitmap, xs: List<Int>, band: Rect): Double {
+        var total = 0L; var count = 0
+        for (x in xs) for (y in band.top until band.bottom) for (shift in listOf(16, 8, 0)) {
+            total += abs((a.getPixel(x, y) ushr shift and 255) - (b.getPixel(x, y) ushr shift and 255))
+            count++
+        }
+        return total.toDouble() / count
+    }
+    private fun sha256(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    /** Loopback only, bounded headers/reports, three workers, closed with the test. */
+    private class SnapPage(private val video: ByteArray) {
+        private val server = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
+        private val workers = Executors.newFixedThreadPool(3)
+        private val reports = ConcurrentHashMap<String, String>()
+        private val loads = ConcurrentHashMap<String, AtomicInteger>()
+        private val sockets = ConcurrentHashMap.newKeySet<Socket>()
+        private val failure = AtomicReference<Throwable>()
+        @Volatile private var closed = false
+        init {
+            Thread({
+                while (!closed) {
+                    try {
+                        val connection = server.accept(); sockets.add(connection)
+                        workers.execute {
+                            try { connection.use { handle(it) } }
+                            catch (error: Exception) { if (!closed && error !is java.io.IOException) failure.compareAndSet(null, error) }
+                            finally { sockets.remove(connection) }
+                        }
+                    } catch (error: Exception) { if (!closed) failure.compareAndSet(null, error) }
+                }
+            }, "mouse-shorts-viewport-fixture").apply { isDaemon = true; start() }
+        }
+        fun url(theme: String) = "http://127.0.0.1:${server.localPort}/page/$theme"
+        fun report(theme: String): JSONObject? {
+            failure.get()?.let { throw AssertionError("Local viewport fixture failed", it) }
+            return reports[theme]?.let(::JSONObject)
+        }
+        private fun handle(connection: Socket) {
+            connection.soTimeout = 3000
+            val input = connection.getInputStream().buffered()
+            val header = StringBuilder()
+            while (!header.endsWith("\r\n\r\n") && header.length < 16384) {
+                val byte = input.read(); if (byte == -1) return
+                header.append(byte.toChar())
+            }
+            check(header.length < 16384)
+            val target = header.toString().substringBefore("\r\n").split(' ').getOrNull(1).orEmpty()
+            var bytes = ByteArray(0); var type = "text/plain"
+            when {
+                target == "/video.webm" -> { bytes = video; type = "video/webm" }
+                target.startsWith("/page/") -> {
+                    val theme = target.removePrefix("/page/")
+                    check(theme in setOf("light", "dark"))
+                    val load = loads.computeIfAbsent(theme) { AtomicInteger() }.incrementAndGet()
+                    reports.remove(theme)
+                    bytes = html(theme, load).toByteArray(Charsets.UTF_8); type = "text/html; charset=utf-8"
+                }
+                target.startsWith("/report?data=") -> {
+                    val raw = URLDecoder.decode(target.substringAfter("/report?data="), "UTF-8")
+                    val value = JSONObject(raw); val theme = value.getString("theme")
+                    check(theme in setOf("light", "dark"))
+                    reports.compute(theme) { _, prior ->
+                        if (prior == null || value.getInt("sequence") > JSONObject(prior).getInt("sequence")) raw else prior
+                    }
+                }
+            }
+            connection.getOutputStream().apply {
+                write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${bytes.size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".toByteArray())
+                write(bytes); flush()
+            }
+        }
+        private fun html(theme: String, loads: Int): String = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+            <title>Local vertical video fixture</title><style>
+            html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#808080}
+            #feed{height:100dvh;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+            article{height:100%;width:100%;scroll-snap-align:start;position:relative;overflow:hidden}
+            video{display:block;width:100%;height:100%;object-fit:cover}
+            button{position:absolute;top:25%;left:25%;width:50%;height:52px;font:18px sans-serif;border:2px solid black;background:white;color:black}
+            #start{position:fixed;top:15%;z-index:2}#expand{position:fixed;top:45%;z-index:2}
+            </style><main id="feed"><article><video muted loop playsinline preload="auto" src="/video.webm"></video><button>Card control 1</button></article>
+            <article><video muted loop playsinline preload="auto" src="/video.webm"></video><button>Card control 2</button></article></main><button id="start">Start video</button><button id="expand">Use full viewport</button>
+            <script>
+            const feed=document.getElementById('feed'),videos=Array.from(document.querySelectorAll('video')),clicks=[0,0];
+            const loadId='${UUID.randomUUID()}';let index=0,started=false,sequence=0,pending=false,viewportMode='dvh';
+            function report(){if(pending)return;pending=true;const v=videos[index],r=v.getBoundingClientRect();
+              const data={theme:'$theme',loadId,loads:$loads,sequence:++sequence,index,time:v.currentTime,paused:v.paused,mode:viewportMode,
+                readyState:v.readyState,video:[r.left,r.top,r.right,r.bottom],viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,
+                clicks,scrollTop:feed.scrollTop,clientHeight:feed.clientHeight};
+              fetch('/report?data='+encodeURIComponent(JSON.stringify(data)),{cache:'no-store'}).catch(()=>{}).finally(()=>{pending=false});}
+            document.getElementById('start').onclick=()=>{started=true;videos[0].play().then(report);document.getElementById('start').remove();};
+            document.getElementById('expand').onclick=()=>{viewportMode='lvh';feed.style.height='100lvh';document.getElementById('expand').remove();requestAnimationFrame(report);};
+            document.querySelectorAll('article button').forEach((button,i)=>button.onclick=()=>{clicks[i]++;report();});
+            feed.addEventListener('scroll',()=>{const next=Math.max(0,Math.min(1,Math.round(feed.scrollTop/feed.clientHeight)));
+              if(next!==index){videos[index].pause();index=next;if(started)videos[index].play().catch(()=>{});}report();},{passive:true});
+            setInterval(report,150);report();
+            </script>""".trimIndent()
+        fun close() {
+            closed = true
+            runCatching { server.close() }
+            sockets.forEach { runCatching { it.close() } }
+            workers.shutdownNow()
+        }
+    }
+}

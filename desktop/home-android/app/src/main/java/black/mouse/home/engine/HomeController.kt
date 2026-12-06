@@ -13,6 +13,7 @@ import black.mouse.home.HomeApplication
 import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
+import black.mouse.home.media.HomeMediaController
 import org.json.JSONObject
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
@@ -36,6 +37,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     val runtime = (activity.application as HomeApplication).runtime
     val filter = (activity.application as HomeApplication).filters
     private val uploads = (activity.application as HomeApplication).uploads
+    val media = HomeMediaController(activity.applicationContext)
     val sessions = linkedMapOf<String, GeckoSession>()
     val status = mutableStateMapOf<String, PageStatus>()
     val manifests = mutableStateMapOf<String, JSONObject>()
@@ -227,6 +229,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
     }
     fun dispose() {
         disposed = true
+        media.dispose()
         imageGeneration++; imagesScope.cancel(); previews.clear(); icons.clear(); siteIcons.clear(); currentView = null
         val closing = sessions.values.toList()
         state.persist(); sessions.clear(); activeSession = null
@@ -237,11 +240,14 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         val settings = GeckoSessionSettings.Builder()
             .contextId(if (w.privateMode) privateContext else state.profileKey)
             .usePrivateMode(w.privateMode)
+            // Browsing another room or turning off the display must not suspend the player.
+            .suspendMediaWhenInactive(false)
             .userAgentMode(if (w.desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
             .viewportMode(if (w.desktopMode) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
             .build()
         val session = GeckoSession(settings)
         sessions[w.id] = session
+        media.attach(session, w.privateMode)
         fun owns(s: GeckoSession) = !disposed && sessions[w.id] === s
         session.promptDelegate = promptDelegate
         session.permissionDelegate = permissionDelegate
@@ -328,11 +334,12 @@ class HomeController(private val activity: Activity, val state: HomeState) {
         return session
     }
     private fun broken(id: String) {
-        sessions.remove(id)?.let(uploads::release)
+        sessions.remove(id)?.let { media.detach(it); uploads.release(it) }
         update(id) { it.copy(loading = false, error = state.text("Окно было выгружено. Нажми «Повторить».", "This window was unloaded. Tap Retry.")) }
         if (state.activeWindowId == id) { activeSession = null; fullScreen = false }
     }
     private fun closeSession(session: GeckoSession) {
+        media.detach(session)
         session.close()
         uploads.release(session)
     }

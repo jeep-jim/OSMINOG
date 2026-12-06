@@ -1,0 +1,153 @@
+"""Recompute the local vertical-video regression proof from DOM and PNG bytes."""
+import hashlib
+import math
+import re
+
+
+VIDEO_SHA256 = '459e0b31a16161adcc8a702ec491a591e3d64c041010c418e71f20086d83828e'
+
+
+def need(condition, message):
+    if not condition:
+        raise ValueError('Mouse62 vertical video: ' + message)
+
+
+def finite(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def rect(value):
+    return (type(value) is list and len(value) == 4 and all(type(item) is int for item in value)
+            and 0 <= value[0] < value[2] and 0 <= value[1] < value[3])
+
+
+def pixel(image, x, y):
+    offset = (y * image['width'] + x) * 4
+    return image['data'][offset:offset + 3]
+
+
+def verify_shorts(proof, read_image, decode_png):
+    need(type(proof) is dict and proof.get('schema') == 'mouse-home62-shorts-viewport/v1'
+         and proof.get('fixture') is True and proof.get('physicalPhoneVerified') is False
+         and proof.get('passed') is True, 'actual local fixture and physical-device limit are required')
+    need(proof.get('videoAssetSha256') == VIDEO_SHA256, 'the decoded VP8 fixture asset differs')
+    cases = proof.get('cases')
+    need(type(cases) is list and len(cases) == 2 and all(type(row) is dict for row in cases)
+         and [row.get('theme') for row in cases] == ['light', 'dark'], 'both ordered theme cases are required')
+    screenshots, seen = [], set()
+    for row in cases:
+        theme = row['theme']
+        decoded, doms, native = {}, {}, {}
+        for tag in ('dvh', 'first', 'advanced', 'next'):
+            snapshot = row.get(tag)
+            need(type(snapshot) is dict, theme + ': all four actual frames are required')
+            image = snapshot.get('screenshot')
+            name = f'home62-shorts-viewport-{theme}-{tag}.png'
+            need(type(image) is dict and set(image) == {'file', 'size', 'sha256', 'width', 'height'}
+                 and image['file'] == name and name not in seen, 'one exact screenshot binding is required')
+            need(type(image['size']) is int and 8 < image['size'] <= 16 * 1024**2
+                 and isinstance(image['sha256'], str) and re.fullmatch('[0-9a-f]{64}', image['sha256']),
+                 'bounded exact PNG metadata is required')
+            raw = read_image(name)
+            need(type(raw) is bytes and len(raw) == image['size']
+                 and hashlib.sha256(raw).hexdigest() == image['sha256'], 'the screenshot bytes differ')
+            actual = decode_png(raw)
+            need(type(actual) is dict and all(type(actual.get(key)) is int for key in ('width', 'height'))
+                 and 1 <= actual['width'] <= 8192 and 1 <= actual['height'] <= 8192
+                 and actual['width'] * actual['height'] * 4 <= 64 * 1024**2
+                 and type(actual.get('data')) is bytes
+                 and len(actual['data']) == actual['width'] * actual['height'] * 4,
+                 'a complete bounded decoded screenshot is required')
+            need(all(type(image[key]) is int and image[key] == actual[key] for key in ('width', 'height')),
+                 'reported screenshot dimensions differ')
+            observed = snapshot.get('native')
+            bounds = [0, 0, actual['width'], actual['height']]
+            need(type(observed) is dict and observed.get('root') == observed.get('surface') == bounds
+                 and observed.get('theme') == theme and rect(observed.get('bar'))
+                 and observed['bar'][2] <= bounds[2] and observed['bar'][3] <= bounds[3],
+                 'the actual surface must occupy the complete native window')
+            dom = snapshot.get('dom')
+            need(type(dom) is dict and dom.get('theme') == theme and type(dom.get('paused')) is bool
+                 and (tag == 'dvh' or dom['paused'] is False)
+                 and dom.get('mode') == ('dvh' if tag == 'dvh' else 'lvh')
+                 and type(dom.get('readyState')) is int and 2 <= dom['readyState'] <= 4
+                 and finite(dom.get('time')) and dom['time'] >= 0 and (tag == 'dvh' or dom['time'] > 0)
+                 and type(dom.get('loads')) is int and dom['loads'] == 1
+                 and isinstance(dom.get('loadId'), str) and 0 < len(dom['loadId']) <= 100
+                 and type(dom.get('sequence')) is int and dom['sequence'] > 0,
+                 'one loaded, advancing actual media document is required')
+            need(type(dom.get('viewport')) is list and len(dom['viewport']) == 2
+                 and all(finite(item) and item > 0 for item in dom['viewport'])
+                 and finite(dom.get('dpr')) and 0 < dom['dpr'] <= 8
+                 and type(dom.get('video')) is list and len(dom['video']) == 4
+                 and all(finite(item) for item in dom['video'])
+                 and dom['video'][0] < dom['video'][2] and dom['video'][1] < dom['video'][3]
+                 and finite(dom.get('clientHeight')) and dom['clientHeight'] > 0
+                 and finite(dom.get('scrollTop')) and dom['scrollTop'] >= 0
+                 and type(dom.get('clicks')) is list and len(dom['clicks']) == 2
+                 and all(type(item) is int and item >= 0 for item in dom['clicks']),
+                 'actual viewport, video rectangle and control readback are required')
+            need(type(dom.get('index')) is int and dom['index'] == (1 if tag == 'next' else 0),
+                 'the vertical swipe must advance to the second card')
+            decoded[tag], doms[tag], native[tag] = actual, dom, observed
+            seen.add(name)
+            screenshots.append({'name': name, 'width': actual['width'], 'height': actual['height']})
+        dvh, first, advanced, next_card = (doms[tag] for tag in ('dvh', 'first', 'advanced', 'next'))
+        need(dvh['loadId'] == first['loadId'] == advanced['loadId'] == next_card['loadId']
+             and dvh['sequence'] < first['sequence'] < advanced['sequence'] < next_card['sequence']
+             and advanced['time'] - first['time'] >= 3,
+             'the same media/document must continue without a reload or stalled clock')
+        need(next_card['time'] > .3 and next_card['clicks'][1] == 1
+             and next_card['scrollTop'] >= next_card['clientHeight'] * .95,
+             'the native swipe and actual second-card control must take effect')
+        need(all(native[tag] == native['first'] for tag in ('dvh', 'advanced', 'next')),
+             'the fixed native viewport changed between video snapshots')
+        root, bar = native['first']['root'], native['first']['bar']
+        band = row.get('lowerBand')
+        expected_rect = [root[0], bar[1] + 8, root[2], bar[3] - 12]
+        offset = int((root[2] - root[0]) * .015 + .5)
+        xs = [root[0] + offset, root[2] - 1 - offset]
+        need(abs((dvh['video'][3] - dvh['video'][1]) - dvh['viewport'][1]) <= 1.5,
+             'The authored dynamic viewport height must retain its real CSS meaning')
+        dvh_bottom = dvh['video'][3] * dvh['dpr'] + root[1]
+        gap_samples = row.get('dvhGapSamples')
+        need(type(gap_samples) is list, 'Actual authored dynamic-viewport gap measurements are required')
+        expected_samples = []
+        if dvh_bottom + 16 < bar[3]:
+            y = math.ceil(dvh_bottom) + 8
+            need(0 <= y < root[3], 'The authored background sample must lie on screen')
+            for x in xs:
+                rgb = list(pixel(decoded['dvh'], x, y))
+                need(all(abs(channel - 128) <= 12 for channel in rgb),
+                     'The dynamic viewport must show authored gray, without copying a video row into its gap')
+                expected_samples.append(dict(x=x, y=y, red=rgb[0], green=rgb[1], blue=rgb[2]))
+        need(gap_samples == expected_samples, 'The reported dynamic-viewport gap pixels differ')
+        need(type(band) is dict and band.get('rect') == expected_rect and rect(expected_rect)
+             and expected_rect[3] - expected_rect[1] >= 32 and band.get('xSamples') == xs,
+             'the lower video sample must sit beside the floating controls')
+        for dom in (first, advanced):
+            need(dom['video'][0] * dom['dpr'] <= xs[0] + 2
+                 and dom['video'][2] * dom['dpr'] >= xs[1] - 2
+                 and dom['video'][1] * dom['dpr'] <= expected_rect[1] + 2
+                 and dom['video'][3] * dom['dpr'] >= bar[3] - 2,
+                 'the actual video rectangle ends before the lower sample band')
+        ranges = []
+        for tag in ('first', 'advanced'):
+            image = decoded[tag]
+            for x in xs:
+                samples = [pixel(image, x, y) for y in range(expected_rect[1], expected_rect[3])]
+                ranges.append(max(max(sample[channel] for sample in samples) - min(sample[channel] for sample in samples)
+                                  for channel in range(3)))
+        count = len(xs) * (expected_rect[3] - expected_rect[1]) * 3
+        difference = sum(abs(a - b) for x in xs for y in range(expected_rect[1], expected_rect[3])
+                         for a, b in zip(pixel(decoded['first'], x, y), pixel(decoded['advanced'], x, y))) / count
+        need(type(band.get('channelRanges')) is list and band['channelRanges'] == ranges
+             and all(value >= 60 for value in ranges), 'the lower video has a flat or stretched row')
+        need(finite(band.get('temporalMeanDifference')) and abs(band['temporalMeanDifference'] - difference) <= 1e-8
+             and difference >= 40, 'the video frame below the toolbar did not visibly advance')
+        swipe = row.get('swipe')
+        need(type(swipe) is dict and swipe.get('steps') == 30
+             and swipe.get('from') == [root[2] // 2, root[3] * 3 // 4]
+             and swipe.get('to') == [root[2] // 2, root[3] // 4], 'one measured native vertical swipe is required')
+    return {'schema': 'mouse-home62-shorts-viewport-review/v1', 'passed': True,
+            'fixture': True, 'physicalPhoneVerified': False, 'caseCount': 2, 'screenshots': screenshots}

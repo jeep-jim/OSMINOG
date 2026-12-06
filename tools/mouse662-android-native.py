@@ -1110,6 +1110,43 @@ def main():
         receipt['searchEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
         receipt['searchScreenshots'] = captures
 
+    def shorts_viewport_tests():
+        receipt['shortsViewportTests'] = instrument_group(args.output, package,
+            'black.mouse.home.HomeShortsViewportNativeTest', 'shorts-viewport-instrumentation.txt', 1)
+        base = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        raw = command('adb', 'shell', 'cat', base + 'home62-shorts-viewport.json').stdout
+        assert 0 < len(raw.encode()) <= 512 * 1024
+        spec = importlib.util.spec_from_file_location('home62_shorts_evidence', Path(__file__).with_name('home62-shorts-evidence.py'))
+        reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
+        captures = []
+        def read_image(name):
+            assert type(name) is str and re.fullmatch(r'home62-shorts-viewport-(light|dark)-(dvh|first|advanced|next)[.]png', name)
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
+            assert 8 < len(data) <= 16 * 1024**2
+            (args.output / name).write_bytes(data)
+            captures.append({'file': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+            return data
+        review = reader.verify_shorts(json.loads(raw), read_image, decode_compositor_png)
+        assert review['passed'] is True and len(captures) == 8
+        (args.output / 'home62-shorts-viewport.json').write_text(raw)
+        receipt['shortsViewportFixtureVerified'] = True
+        receipt['shortsViewportEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
+        receipt['shortsViewportScreenshots'] = captures
+
+    def media_playback_tests():
+        receipt['mediaPlaybackTests'] = instrument_group(args.output, package,
+            'black.mouse.home.HomeMediaPlaybackNativeTest', 'media-playback-instrumentation.txt', 1)
+        base = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        raw = command('adb', 'shell', 'cat', base + 'home62-media-playback.json').stdout
+        assert 0 < len(raw.encode()) <= 512 * 1024
+        spec = importlib.util.spec_from_file_location('home62_media_evidence', Path(__file__).with_name('home62-media-evidence.py'))
+        reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
+        review = reader.verify_media(json.loads(raw))
+        assert review['passed'] is True
+        (args.output / 'home62-media-playback.json').write_text(raw)
+        receipt['backgroundMediaFixtureVerified'] = True
+        receipt['mediaPlaybackEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
+
     def avatar_tests():
         receipt['avatarTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeAvatarNativeTest',
                                                  'avatar-instrumentation.txt', 2)
@@ -1342,8 +1379,8 @@ def main():
         # Collect the other independent UI results before stopping. Any failure
         # remains fatal and skips the slower retained groups.
         ui_passed = [gate(name, operation) for name, operation in (
-            ('glass', glass_tests), ('layout', layout_tests),
-            ('page-boundaries', boundary_tests))]
+            ('shorts-viewport', shorts_viewport_tests), ('media-playback', media_playback_tests),
+            ('glass', glass_tests), ('layout', layout_tests), ('page-boundaries', boundary_tests))]
         if not all(ui_passed):
             receipt['failedStages'] = failures
             raise AssertionError('Native UI gate failed before remaining required groups')

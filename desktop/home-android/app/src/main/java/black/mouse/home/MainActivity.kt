@@ -149,6 +149,10 @@ class MainActivity : FragmentActivity() {
         HomeUpdater.state(this)
         account = HomeAccountRepository(this)
         controller = HomeController(this, home)
+        controller.media.onNotice = {
+            notify(home.text("Не удалось включить фоновое воспроизведение. Проверь настройки батареи Mouse.",
+                "Background playback could not start. Check Mouse's battery settings."))
+        }
         controller.onPrivacyChanged = ::privacyChanged
         controller.onDocumentChanged = {
             cancelStaleUpload()
@@ -242,6 +246,7 @@ class MainActivity : FragmentActivity() {
     }
     fun consumeUpdatePanelRequest() { openUpdatesRequested = false }
     override fun onStop() {
+        if (::controller.isInitialized) controller.media.onForegroundChanged(false)
         super.onStop()
         vault?.lock()
         syncEngine?.pause()
@@ -253,6 +258,7 @@ class MainActivity : FragmentActivity() {
     }
     override fun onResume() {
         super.onResume()
+        if (::controller.isInitialized) controller.media.onForegroundChanged(true)
         if (::home.isInitialized) HomeUpdater.refresh(this)
         if (::home.isInitialized && !home.privateMode) syncEngine?.resume()
         if (::home.isInitialized) refreshFlashDownloads()
@@ -437,6 +443,19 @@ class MainActivity : FragmentActivity() {
     fun shareCurrent() {
         val url = home.current?.url?.takeIf { HomeUrls.origin(it) != null } ?: return
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url), home.text("Поделиться", "Share")))
+    }
+    /** OEM battery controls live under the system's own app details page. */
+    fun openBackgroundAudioSettings() {
+        val target = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", packageName, null))
+        try { startActivity(target) }
+        catch (_: android.content.ActivityNotFoundException) {
+            notify(home.text("Открой настройки телефона → Приложения → Mouse → Батарея.",
+                "Open phone settings → Apps → Mouse → Battery."))
+        } catch (_: SecurityException) {
+            notify(home.text("Открой настройки телефона → Приложения → Mouse → Батарея.",
+                "Open phone settings → Apps → Mouse → Battery."))
+        }
     }
     fun makeDefault() {
         if (Build.VERSION.SDK_INT >= 29) {

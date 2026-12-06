@@ -54,7 +54,9 @@ jobs:
       - name: Verify strict TV media discovery and protocol fixture
         run: node --test tools/home59-dlna.test.cjs
       - name: Verify retired screen manifest and retired control exclusions
-        run: python3 -B tools/test_mouse662_package.py -q
+        run: |
+          python3 -B tools/test_mouse662_package.py -q
+          python3 -B tools/test_home62_playback_evidence.py -q
       - name: Verify strict native updater UI selectors and preservation readback
         run: python3 -B tools/test_home62_updater_native.py -q
       - name: Verify bounded native AVD boot readiness and refusals

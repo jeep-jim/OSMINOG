@@ -1,0 +1,192 @@
+package black.mouse.home.media
+
+import android.content.Context
+import android.os.SystemClock
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.MediaSession
+import java.util.UUID
+
+/** Bridges the existing Gecko players to Android. It never extracts URLs or starts a second player. */
+class HomeMediaController(context: Context) {
+    private val context = context.applicationContext
+    internal val ownerId = UUID.randomUUID().toString()
+    private class Entry(val session: GeckoSession, val privateMode: Boolean) {
+        val state = MediaPlaybackState()
+        var media: MediaSession? = null
+        var features = MediaSession.Feature.NONE
+        var title = ""
+        var artist = ""
+        var album = ""
+        var duration: Long? = null
+        var position = 0L
+        var rate = 1f
+        var positionTime = SystemClock.elapsedRealtime()
+    }
+    private val entries = linkedMapOf<GeckoSession, Entry>()
+    private var selected: Entry? = null
+    private var disposed = false
+    private var lastNoticeAt = -30_000L
+    internal var foreground = false; private set
+    var onNotice: (() -> Unit)? = null
+
+    internal data class Snapshot(
+        val ownerId: String, val playing: Boolean, val interrupted: Boolean,
+        val privateMode: Boolean, val title: String, val artist: String, val album: String,
+        val features: Long, val duration: Long?, val position: Long, val rate: Float,
+        val positionTime: Long
+    )
+
+    internal fun snapshot(): Snapshot? {
+        val e = selected?.takeIf { it.state.playing } ?: entries.values.lastOrNull { it.state.playing }
+            ?: selected?.takeIf { it.state.interrupted || it.state.resuming }
+            ?: entries.values.lastOrNull { it.state.interrupted || it.state.resuming }
+            ?: selected?.takeIf { it.state.controllable }
+        selected = e
+        if (disposed || e == null) return null
+        // Private titles/artists/artwork never enter Android's media history or notifications.
+        return Snapshot(ownerId, e.state.playing, e.state.interrupted || e.state.resuming, e.privateMode,
+            if (e.privateMode) "Mouse · Инкогнито" else e.title.ifBlank { "Mouse" },
+            if (e.privateMode) "" else e.artist, if (e.privateMode) "" else e.album,
+            e.features, e.duration, e.position, e.rate, e.positionTime)
+    }
+
+    fun onForegroundChanged(visible: Boolean) {
+        if (disposed) return
+        foreground = visible
+        // Becoming visible is not permission to restart a paused website.
+        if (visible) publish()
+    }
+
+    fun attach(session: GeckoSession, privateMode: Boolean) {
+        if (disposed || entries.containsKey(session)) return
+        val entry = Entry(session, privateMode)
+        entries[session] = entry
+        fun owns(s: GeckoSession, media: MediaSession): Boolean = !disposed &&
+            entries[s] === entry && entry.media === media && entry.state.active
+        session.mediaSessionDelegate = object : MediaSession.Delegate {
+            override fun onActivated(s: GeckoSession, media: MediaSession) {
+                if (disposed || entries[s] !== entry) return
+                entry.media = media; entry.state.activated()
+            }
+            override fun onDeactivated(s: GeckoSession, media: MediaSession) {
+                if (!owns(s, media)) return
+                entry.state.deactivated(); entry.media = null
+                entry.title = ""; entry.artist = ""; entry.album = ""
+                entry.duration = null; entry.position = 0L; entry.features = MediaSession.Feature.NONE
+                publish()
+            }
+            override fun onMetadata(s: GeckoSession, media: MediaSession, meta: MediaSession.Metadata) {
+                if (!owns(s, media)) return
+                if (!entry.privateMode) {
+                    entry.title = mediaText(meta.title); entry.artist = mediaText(meta.artist); entry.album = mediaText(meta.album)
+                }
+                publish()
+            }
+            override fun onFeatures(s: GeckoSession, media: MediaSession, features: Long) {
+                if (!owns(s, media)) return
+                entry.features = features; publish()
+            }
+            override fun onPlay(s: GeckoSession, media: MediaSession) {
+                if (!owns(s, media)) return
+                entry.state.played(); selected = entry
+                publish()
+            }
+            override fun onPause(s: GeckoSession, media: MediaSession) {
+                if (!owns(s, media)) return
+                entry.state.paused(); publish()
+            }
+            override fun onStop(s: GeckoSession, media: MediaSession) {
+                if (!owns(s, media)) return
+                entry.state.stopped(); publish()
+            }
+            override fun onPositionState(s: GeckoSession, media: MediaSession, position: MediaSession.PositionState) {
+                if (!owns(s, media)) return
+                entry.duration = mediaMillis(position.duration)
+                entry.position = mediaMillis(position.position) ?: 0L
+                entry.rate = position.playbackRate.takeIf { it.isFinite() && it >= 0 && it <= 16 }?.toFloat() ?: 1f
+                entry.positionTime = SystemClock.elapsedRealtime(); publish()
+            }
+        }
+    }
+
+    fun detach(session: GeckoSession) {
+        val entry = entries.remove(session) ?: return
+        entry.state.deactivated()
+        session.mediaSessionDelegate = null
+        if (selected === entry) selected = null
+        publish(allowEmptyGrace = false)
+    }
+
+    internal fun play() {
+        val e = selected?.takeIf { it.state.controllable } ?: return
+        e.state.takeFocusResume()
+        e.state.requestedPlay()
+        e.media?.notifySystemAudioFocusChange(MediaSession.SYSTEM_AUDIO_FOCUS_GAIN)
+        e.media?.play()
+    }
+
+    internal fun pause() {
+        val e = selected?.takeIf { it.state.controllable } ?: return
+        e.state.userPaused(); e.media?.pause(); publish()
+    }
+
+    internal fun pauseAll() {
+        entries.values.filter { it.state.controllable }.forEach { e -> e.state.userPaused(); e.media?.pause() }
+        publish()
+    }
+
+    internal fun stop() {
+        // Stopping the notification is an explicit stop of all media owned by this browser.
+        entries.values.filter { it.state.controllable }.forEach { e ->
+            e.state.stopped()
+            e.media?.pause()
+            e.media?.notifySystemAudioFocusChange(MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS)
+        }
+        selected = null; publish(allowEmptyGrace = false)
+    }
+
+    internal fun seek(position: Long) {
+        val e = selected?.takeIf { it.state.controllable && it.features and MediaSession.Feature.SEEK_TO != 0L } ?: return
+        val bounded = position.coerceAtLeast(0L).let { e.duration?.let(it::coerceAtMost) ?: it }
+        e.media?.seekTo(bounded / 1000.0, false)
+    }
+
+    internal fun next(previous: Boolean) {
+        val e = selected?.takeIf { it.state.controllable } ?: return
+        val feature = if (previous) MediaSession.Feature.PREVIOUS_TRACK else MediaSession.Feature.NEXT_TRACK
+        if (e.features and feature == 0L) return
+        if (previous) e.media?.previousTrack() else e.media?.nextTrack()
+    }
+
+    internal fun focusLost(transient: Boolean) {
+        entries.values.filter { it.state.playing || it.state.interrupted || it.state.resuming }.forEach { e ->
+            e.state.focusLost(transient)
+            e.media?.notifySystemAudioFocusChange(if (transient) MediaSession.SYSTEM_AUDIO_FOCUS_TRANSIENT_LOSS else MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS)
+        }
+        publish()
+    }
+
+    internal fun focusGained() {
+        entries.values.filter { it.state.takeFocusResume() }.forEach { it.media?.notifySystemAudioFocusChange(MediaSession.SYSTEM_AUDIO_FOCUS_GAIN) }
+        // Wait for Gecko's onPlay before claiming playback, foreground work or wake lock.
+        publish()
+    }
+
+    internal fun serviceUnavailable() {
+        if (!foreground) focusLost(false)
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastNoticeAt >= 30_000L) { lastNoticeAt = now; onNotice?.invoke() }
+    }
+
+    private fun publish(allowEmptyGrace: Boolean = true) {
+        if (!disposed) MediaPlaybackService.synchronize(context, this, allowEmptyGrace)
+    }
+
+    fun dispose() {
+        if (disposed) return
+        stop()
+        entries.keys.toList().forEach { it.mediaSessionDelegate = null }
+        entries.clear(); selected = null; onNotice = null; disposed = true
+        MediaPlaybackService.release(context, this)
+    }
+}

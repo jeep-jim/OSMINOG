@@ -2,6 +2,7 @@
 """Bind the actual unsigned Mouse APK to its source and package identity."""
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -101,6 +102,13 @@ def validate_feature_manifest(report):
             assert len(service_type) == 1 and re.fullmatch(r'(?:0x0*1|1|\(type 0x11\)0x0*1)', service_type[0]), 'Flash service may use only dataSync'
 
 
+def validate_media_manifest(report):
+    spec = importlib.util.spec_from_file_location('home62_media_manifest', Path(__file__).with_name('home62-media-evidence.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.verify_manifest(report)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', type=Path, required=True)
@@ -120,6 +128,7 @@ def main():
     validate_badging(report)
     manifest = subprocess.check_output([str(aapt), 'dump', 'xmltree', '--file', 'AndroidManifest.xml', str(apk)], text=True)
     validate_feature_manifest(manifest)
+    validate_media_manifest(manifest)
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     assert re.fullmatch('[0-9a-f]{40}', source)
     required = ('assets/filter/manifest.json', 'assets/filter/matcher.js',

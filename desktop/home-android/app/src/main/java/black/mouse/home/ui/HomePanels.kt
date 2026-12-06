@@ -137,6 +137,13 @@ import org.mozilla.geckoview.GeckoSession
         SectionLabel(s.text("Защита сайтов", "Site protection"))
         ToggleRow(s.text("Блокировать рекламу и трекеры", "Block ads and trackers"), s.blockAds, "filter_enabled", enabled = !s.privateMode) { s.blockAds = it; s.changed(); activity.controller.filter.setEnabled(it) }
         Text(s.text("Те же списки правил, что в Mouse на компьютере. Исключение для текущего сайта — в сведениях о странице.", "The same filter lists as Mouse on your computer. Site exceptions are available in page information."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SectionLabel(s.text("Музыка в фоне", "Background audio"))
+        Text(s.text("Если музыка прерывается при блокировке экрана, открой настройки Mouse на телефоне. В разделе «Батарея» разреши работу в фоне или выбери «Без ограничений».",
+            "If music stops when you lock the screen, open Mouse's settings on your phone. Under Battery, allow background activity or select Unrestricted."),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        MenuAction(Icons.Outlined.BatteryChargingFull, s.text("Батарея и работа в фоне", "Battery and background activity"), "background_audio_settings") {
+            activity.openBackgroundAudioSettings()
+        }
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
         if (!s.privateMode) {
             MenuAction(Icons.Outlined.AccountCircle, if (account.phase == "authenticated") "Mouse ID ${account.accountId}" else s.text("Войти в Mouse ID", "Sign in to Mouse ID"), "home_account") { open(HomePanel.ACCOUNT) }

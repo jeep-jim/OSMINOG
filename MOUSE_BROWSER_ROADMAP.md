@@ -4,7 +4,9 @@
 
 ## Android62 — в работе
 
-Ветка `mouse/android62-interface`, версия662/fixture663. Сайт под поиском, alpha-края/доступный подвал; стекло/отступы FIG3, свайпы, bare лого/мышь, без press-затемнения; outer40. Source5 `1da78a7e`, run47606356662/1: build, Chrome46, glass, owner/layout PASS; whole FAIL — Boundary input deadline до Go первого landscape. [Отказ/частичные доказательства](docs/desktop/evidence/mouse662-source5-native.json). Source6 убирает вложенные idle waits только в тестовом open(), сохраняя15 s и один tap. Product прежний; полный native62/signed661→662 ещё не приняты; публичная61.
+Ветка `mouse/android62-interface`, версия662/fixture663. UI по FIG3: полный сайт за поиском, alpha-края без растяжения, доступный подвал, свайпы/единое стекло/outer40. После восстановления чата добавляется Gecko→Android mediaPlayback service: звук в фоне/при блокировке, системные controls, настройки батареи. Shorts у владельца воспроизводятся; исправляется нижняя полоса.
+
+Source5 `1da78a7e`, run47606356662/1: build PASS; native FAIL — deadline навигации landscape до Go. [Точный отказ](docs/desktop/evidence/mouse662-source5-native.json). Новые медиа/видеотесты и scoped idle=0 сохраняют прежние условия. Полный native и signed661→662 ещё не приняты; публичная61.
 
 ## Android61 — опубликованная база
 
