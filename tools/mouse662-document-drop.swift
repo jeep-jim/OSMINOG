@@ -44,14 +44,26 @@ func arguments() throws -> [String: String] {
     try need(Set(result.keys) == Set(["--file", "--target-pid", "--target-executable", "--target-x", "--target-y"]), "Unexpected driver argument")
     return result
 }
-func fileItem(_ window: AXUIElement, names: Set<String>, file: String) -> (AXUIElement, CGRect, String)? {
-    var queue: [(AXUIElement, Int)] = [(window, 0)], scanned = 0
+func fileItem(_ window: AXUIElement, names: Set<String>, file: String, diagnostics: inout [String: Any]) -> (AXUIElement, CGRect, String)? {
+    var queue: [(AXUIElement, Int)] = [(window, 0)], scanned = 0, matches = 0
+    var sample: [[String: Any]] = []
+    defer { diagnostics = ["scope": "owned-fixture-window", "scanned": scanned, "scanLimit": 800, "depthLimit": 16, "pending": queue.count, "matches": matches, "sampleLimit": 12, "sample": sample] }
     while !queue.isEmpty && scanned < 800 {
         let (item, depth) = queue.removeFirst(); scanned += 1
         let values = [text(item, kAXTitleAttribute), text(item, kAXValueAttribute), text(item, kAXDescriptionAttribute)]
         let fileURL = attribute(item, kAXURLAttribute) as? URL
-        if (values.contains(where: { names.contains($0) }) || fileURL?.path == file), let bounds = frame(item) {
-            let role = text(item, kAXRoleAttribute)
+        let name = values.first(where: { names.contains($0) }), urlMatch = fileURL?.path == file, matched = name != nil || urlMatch
+        let bounds = matched ? frame(item) : nil, role = (matched || sample.count < 12) ? text(item, kAXRoleAttribute) : ""
+        if matched { matches += 1 }
+        if matched || sample.count < 12 {
+            // Only this already selected fixture window is traversed. Unrelated
+            // labels/URLs are never retained; names are limited to exact input matches.
+            var row: [String: Any] = ["depth": depth, "role": String(role.prefix(64)), "hasText": values.contains(where: { !$0.isEmpty }), "hasURL": fileURL != nil, "nameMatch": name != nil, "urlMatch": urlMatch]
+            if let name = name { row["fixtureName"] = String(name.prefix(256)) }
+            if let bounds = bounds { row["bounds"] = rectangle(bounds) }
+            if sample.count < 12 { sample.append(row) } else { sample[11] = row }
+        }
+        if matched, let bounds = bounds {
             if [kAXTextFieldRole, kAXStaticTextRole, kAXImageRole, kAXRowRole, kAXCellRole].contains(role) { return (item, bounds, values.first(where: { names.contains($0) }) ?? URL(fileURLWithPath: file).lastPathComponent) }
         }
         if depth < 16 { for child in elements(item, kAXChildrenAttribute) { queue.append((child, depth + 1)) } }
@@ -110,7 +122,9 @@ func run() throws -> [String: Any] {
     if let bounds = frame(sourceWindow) { finderReadback["positionedBounds"] = rectangle(bounds) }
     diagnosticStage("finder-item", ["finder": finderReadback])
     while Date() < readyEnd {
-        item = fileItem(sourceWindow, names: names, file: file)
+        var scan: [String: Any] = [:]
+        item = fileItem(sourceWindow, names: names, file: file, diagnostics: &scan)
+        finderReadback["lastItemScan"] = scan; driverDiagnostics["finder"] = finderReadback
         if let observed = item {
             finderReadback["lastItemBounds"] = rectangle(observed.1); finderReadback["lastItemLabel"] = observed.2
             driverDiagnostics["finder"] = finderReadback
@@ -118,7 +132,7 @@ func run() throws -> [String: Any] {
         }
         if item != nil, NSWorkspace.shared.frontmostApplication?.processIdentifier == owner.processIdentifier { break }; pause(0.1)
     }
-    guard let selected = item, let finderBounds = frame(sourceWindow) else { throw DropError(message: "The exact Finder file item was not observed") }
+    guard let selected = item, let finderBounds = frame(sourceWindow) else { diagnosticStage("finder-item", ["finder": finderReadback]); throw DropError(message: "The exact Finder file item was not observed") }
     let from = CGPoint(x: selected.1.midX, y: selected.1.midY), to = CGPoint(x: x, y: y)
     let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
     finderReadback["bounds"] = rectangle(finderBounds); finderReadback["itemBounds"] = rectangle(selected.1)

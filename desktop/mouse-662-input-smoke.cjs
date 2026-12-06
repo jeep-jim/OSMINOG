@@ -6,7 +6,10 @@ const sha=value=>createHash('sha256').update(value).digest('hex'),sleep=ms=>new 
 const COMPOSITE_FRAMES=4,COMPOSITE_BUDGET=6000,COMPOSITE_SOURCE='macOS screencapture of owned NSWindow';
 function opaqueCorrectionPaint(chain){
  assert.ok(Array.isArray(chain)&&chain.length>0&&chain.length<16,'Complete computed paint ancestry required');
- for(const node of chain)assert.ok(node.opacity==='1'&&node.visibility==='visible'&&node.display!=='none'&&node.filter==='none'&&node.backdropFilter==='none'&&node.mixBlendMode==='normal','Correction witness has filtered or translucent paint');
+ // The element's opaque background is drawn after its own filtered backdrop.
+ // Ancestor backdrop/filter effects and subtree opacity remain unsupported.
+ // https://drafts.csswg.org/filter-effects-2/#BackdropFilterProperty
+ for(const [index,node]of chain.entries())assert.ok(node.opacity==='1'&&node.visibility==='visible'&&node.display!=='none'&&node.filter==='none'&&(index===0||node.backdropFilter==='none')&&node.mixBlendMode==='normal','Correction witness has filtered or translucent paint');
  const match=/^rgb\((\d+), (\d+), (\d+)\)$/.exec(chain[0].background);assert.ok(match,'Opaque computed correction paint required');
  const rgb=match.slice(1).map(Number);assert.ok(rgb.every(value=>value>=0&&value<=255));return[...rgb,255];
 }

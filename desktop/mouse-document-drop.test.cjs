@@ -81,6 +81,46 @@ test('tabstrip Finder routing preserves cancelled, editable, untrusted and non-M
  }
  for(const platform of ['win32','linux']){const f=shellDropFixture(platform),event=await f.drop();assert.equal(event.defaultPrevented,true);assert.deepEqual(f.sent,[]);}
 });
+async function finderOriginals(t){
+ const directory=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'DropFiles-')));t.after(()=>fs.rm(directory,{recursive:true,force:true}));
+ const fixture=await require('./mouse-document-fixtures.cjs').createFixtures(directory),images=['portrait.png','landscape.png','oriented.jpg','portrait.tiff','portrait.heic'];
+ // Path isolation is exercised with distinct bytes; the installed ImageIO gate
+ // remains responsible for generating and decoding the five actual image formats.
+ for(const name of images)await fs.writeFile(path.join(directory,name),Buffer.from('original fixture bytes: '+name),{flag:'wx'});
+ const files=[...Object.values(fixture.paths),...images.map(name=>path.join(directory,name))],before=new Map();
+ for(const file of files)before.set(file,{bytes:await fs.readFile(file),stat:await fs.lstat(file)});
+ return{directory,fixture,files,before};
+}
+test('Finder preparation moves all nine originals to distinct single-file folders before the byte ledger',async t=>{
+ const {isolateFinderFixtures}=require('./mouse-662-documents-smoke.cjs').fixtures,f=await finderOriginals(t),isolated=await isolateFinderFixtures(f.directory,f.files);
+ assert.equal(isolated.paths.size,9);assert.equal(new Set([...isolated.paths.values()].map(file=>path.dirname(file))).size,9);assert.equal((await fs.readdir(f.directory)).length,9);
+ assert.equal(isolated.receipt.method,'rename');assert.equal(isolated.receipt.files.length,9);
+ for(const [from,to]of isolated.paths){
+  const original=f.before.get(from),stat=await fs.lstat(to);assert.equal(path.basename(to),path.basename(from));assert.equal(path.dirname(path.dirname(to)),f.directory);
+  assert.equal(stat.isFile(),true);assert.equal(stat.isSymbolicLink(),false);assert.equal(stat.dev,original.stat.dev);assert.equal(stat.ino,original.stat.ino);assert.equal(stat.nlink,1);assert.deepEqual(await fs.readFile(to),original.bytes);
+  await assert.rejects(fs.lstat(from),{code:'ENOENT'});assert.deepEqual(await fs.readdir(path.dirname(to)),[path.basename(to)]);
+  assert.deepEqual(isolated.receipt.files.find(row=>row.name===path.basename(to)),{folder:path.basename(path.dirname(to)),name:path.basename(to),size:original.bytes.length,sha256:require('./mouse-document-fixtures.cjs').hash(original.bytes),sameFile:true,originalRemoved:true,entries:1});
+ }
+ // The relocated originals still pass the existing production readers; neither
+ // the file name nor the underlying document bytes are regenerated for Finder.
+ const service=new DocumentService({platform:'darwin',readOnly:true,dialog:{showOpenDialog:()=>assert.fail('No replacement selection')}});t.after(()=>service.dispose());
+ const kinds=['pdf','docx','xlsx'],opened=await service.openDropped(kinds.map(kind=>isolated.paths.get(f.fixture.paths[kind])),()=>{});assert.deepEqual(opened.map(value=>value.kind),kinds);
+ for(const kind of kinds)assert.deepEqual(await fs.readFile(isolated.paths.get(f.fixture.paths[kind])),f.fixture.bytes[kind]);
+ assert.deepEqual(await fs.readFile(isolated.paths.get(f.fixture.paths.private)),f.fixture.bytes.private);
+});
+test('Finder isolation refuses symlinked originals, symlinked directories and preexisting destinations before moving files',async t=>{
+ const {isolateFinderFixtures}=require('./mouse-662-documents-smoke.cjs').fixtures;
+ for(const refusal of ['file-symlink','directory-symlink','existing-destination']){
+  const f=await finderOriginals(t);let directory=f.directory,files=f.files;
+  if(refusal==='file-symlink'){await fs.unlink(files[8]);await fs.symlink(files[0],files[8]);}
+  if(refusal==='directory-symlink'){directory=f.directory+'-alias';await fs.symlink(f.directory,directory);t.after(()=>fs.unlink(directory));files=files.map(file=>path.join(directory,path.basename(file)));}
+  if(refusal==='existing-destination'){const folder=path.join(directory,path.basename(directory)+'-09');await fs.mkdir(folder);await fs.writeFile(path.join(folder,'owned-sentinel'),'retain');}
+  const entries=await fs.readdir(f.directory),before=new Map();for(const file of f.files)before.set(file,{bytes:await fs.readFile(file),stat:await fs.lstat(file)});
+  await assert.rejects(isolateFinderFixtures(directory,files),{code:'ERR_ASSERTION'});assert.deepEqual(await fs.readdir(f.directory),entries);
+  for(const [file,value]of before){const stat=await fs.lstat(file);assert.equal(stat.ino,value.stat.ino);assert.equal(stat.isSymbolicLink(),value.stat.isSymbolicLink());assert.deepEqual(await fs.readFile(file),value.bytes);}
+  if(refusal==='existing-destination')assert.equal(await fs.readFile(path.join(directory,path.basename(directory)+'-09','owned-sentinel'),'utf8'),'retain');
+ }
+});
 test('native Finder driver nonzero exit retains its exact structured failure and rethrows once',async()=>{
  const {driverCommand}=require('./mouse-662-documents-smoke.cjs').fixtures,args=['--file','/owned/Profile/DropFiles-fixture/document.xlsx'],value={ok:false,fixtureOnly:true,error:'Exact owned Finder refusal',diagnostics:{stage:'validate-destination',finder:{bounds:{x:12,y:40,width:501,height:520}}}};
  const stdout=JSON.stringify(value)+'\n',stderr='MOUSE_662_DOCUMENT_DRIVER_STAGE '+JSON.stringify(value.diagnostics)+'\n',failure=Object.assign(Error('Command failed'),{code:1,signal:null,killed:false,stdout,stderr});let calls=0,observed;

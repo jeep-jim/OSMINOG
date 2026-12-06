@@ -209,8 +209,10 @@ def correction_composite_pixels(bitmap, before, after, expected):
     for label, css, chain in targets:
         need(type(chain) is list and 0 < len(chain) < 16 and all(
             node['opacity'] == '1' and node['visibility'] == 'visible' and node['display'] != 'none'
-            and node['filter'] == node['backdropFilter'] == 'none' and node['mixBlendMode'] == 'normal'
-            for node in chain), 'correction witness has filtered or translucent paint')
+            and node['filter'] == 'none' and (index == 0 or node['backdropFilter'] == 'none') and node['mixBlendMode'] == 'normal'
+            for index, node in enumerate(chain)), 'correction witness has filtered or translucent paint')
+        # A self backdrop is behind the opaque fill required below; ancestor
+        # backdrop/filter effects and subtree opacity are still refused.
         match = re.fullmatch(r'rgb\((\d+), (\d+), (\d+)\)', chain[0]['background'])
         need(match is not None, 'opaque computed correction paint required')
         expected_rgba = [int(value) for value in match.groups()] + [255]

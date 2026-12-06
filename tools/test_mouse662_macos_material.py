@@ -432,6 +432,8 @@ class CorrectionCompositeTest(unittest.TestCase):
                            'paint': paint('rgb(74, 53, 103)'),
                            'style': {'accept': {'rect': {'x': 80, 'y': 70, 'width': 40, 'height': 25}, 'paint': paint('rgb(142, 200, 165)')},
                                      'reject': {'rect': {'x': 130, 'y': 70, 'width': 40, 'height': 25}, 'paint': paint('rgb(223, 177, 137)')}}}}
+        for name in ('accept', 'reject'):
+            first['shell']['style'][name]['paint'][0]['backdropFilter'] = 'blur(14px) saturate(1.15)'
         before = {'snapshot': first, 'window': {'bounds': {'x': 0, 'y': 31, 'width': 200, 'height': 180}, 'content': {'x': 0, 'y': 31}}}
         bitmap = {'width': 200, 'height': 180, 'data': bytearray([0, 0, 0, 255] * (200*180))}
         empty = native.correction_composite_pixels(bitmap, before, copy.deepcopy(before), first)
@@ -440,6 +442,22 @@ class CorrectionCompositeTest(unittest.TestCase):
                 at = (sample['y']*200+sample['x'])*4
                 bitmap['data'][at:at+4] = bytes(point['expected'])
         self.assertTrue(native.correction_composite_pixels(bitmap, before, copy.deepcopy(before), first)['accepted'])
+        for property_name, value, ancestor in (
+                ('background', 'rgba(142, 200, 165, 0.5)', False),
+                ('backdropFilter', 'blur(14px)', True),
+                ('filter', 'invert(1)', False), ('filter', 'invert(1)', True),
+                ('opacity', '0.5', False), ('opacity', '0.5', True), ('mixBlendMode', 'multiply', False)):
+            changed = copy.deepcopy(before)
+            chain = changed['snapshot']['shell']['style']['accept']['paint']
+            if ancestor:
+                chain.append(paint('rgb(0, 0, 0)')[0])
+            chain[-1 if ancestor else 0][property_name] = value
+            with self.subTest(property=property_name, ancestor=ancestor), self.assertRaises(ValueError):
+                native.correction_composite_pixels(bitmap, changed, copy.deepcopy(changed), changed['snapshot'])
+        sample = empty['points'][1]['samples'][0]; at = (sample['y']*200+sample['x'])*4
+        bitmap['data'][at] += 3
+        self.assertFalse(native.correction_composite_pixels(bitmap, before, copy.deepcopy(before), first)['accepted'])
+        bitmap['data'][at] -= 3
         field = empty['points'][-1]
         self.assertEqual(field['expected'], [17, 41, 63, 255])
         for sample in field['samples']:

@@ -1,6 +1,32 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto'),{execFile}=require('node:child_process'),{promisify}=require('node:util');
 const execute=promisify(execFile),hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+async function isolateFinderFixtures(directory,files){
+ const root=path.resolve(directory),directoryStat=await fs.lstat(root);
+ assert.ok(path.isAbsolute(directory)&&directory===root&&path.basename(root).startsWith('DropFiles-')&&directoryStat.isDirectory()&&!directoryStat.isSymbolicLink(),'An owned DropFiles directory is required');
+ assert.equal(await fs.realpath(root),root,'The fixture directory must not contain symlinks');
+ assert.equal(files.length,9);assert.equal(new Set(files).size,9);assert.equal(new Set(files.map(file=>path.basename(file))).size,9);
+ const absent=async file=>{try{await fs.lstat(file);return false;}catch(error){if(error.code==='ENOENT')return true;throw error;}},plans=[];
+ // Preflight every original and destination before moving anything. Finder then
+ // sees one real file, including when it hides the extensions of equal stems.
+ for(const [index,file]of files.entries()){
+  assert.ok(path.isAbsolute(file)&&file===path.resolve(file)&&path.dirname(file)===root,'Each original must be directly inside the owned directory');
+  const stat=await fs.lstat(file);assert.ok(stat.isFile()&&!stat.isSymbolicLink()&&stat.size>0&&stat.size<=32*1024*1024,'A bounded regular original is required');assert.equal(stat.nlink,1);
+  assert.equal(await fs.realpath(file),file,'A fixture original must not be a symlink');
+  const folder=path.join(root,path.basename(root)+'-'+String(index+1).padStart(2,'0')),name=path.basename(file);
+  assert.equal(await absent(folder),true,'A fixture destination must not already exist');
+  plans.push({file,folder,name,to:path.join(folder,name),stat,sha256:hash(await fs.readFile(file))});
+ }
+ for(const plan of plans){await fs.mkdir(plan.folder,{mode:0o700});assert.deepEqual(await fs.readdir(plan.folder),[]);}
+ const paths=new Map(),records=[];
+ for(const plan of plans){
+  assert.equal(await absent(plan.to),true);await fs.rename(plan.file,plan.to);
+  const stat=await fs.lstat(plan.to);assert.ok(stat.isFile()&&!stat.isSymbolicLink());assert.equal(stat.dev,plan.stat.dev);assert.equal(stat.ino,plan.stat.ino);assert.equal(stat.nlink,1);assert.equal(stat.size,plan.stat.size);
+  assert.equal(hash(await fs.readFile(plan.to)),plan.sha256);assert.equal(await fs.realpath(plan.to),plan.to);assert.equal(await absent(plan.file),true);assert.deepEqual(await fs.readdir(plan.folder),[plan.name]);
+  paths.set(plan.file,plan.to);records.push({folder:path.basename(plan.folder),name:plan.name,size:stat.size,sha256:plan.sha256,sameFile:true,originalRemoved:true,entries:1});
+ }
+ return{paths,receipt:{method:'rename',files:records}};
+}
 async function driverCommand(driver,args,{run=execute,onFailure=()=>{},now=Date.now}={}){
  const timeout=35000,maxBuffer=1024*1024,limit=128*1024,started=now();let result;
  try{
@@ -115,10 +141,13 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
   const capture=async name=>{const png=(await win.webContents.capturePage()).toPNG(),image=nativeImage.createFromBuffer(png).getSize();assert.ok(png.length>10000&&image.width>=800&&image.height>=600);await fs.writeFile(path.join(config.output,name),png);report.screenshots.push({name,size:png.length,sha256:hash(png),...image});};
   mark('create-fixtures');const directory=await fs.realpath(await fs.mkdtemp(path.join(config.profile,'DropFiles-'))),fixtures=await require('./mouse-document-fixtures.cjs').createFixtures(directory);
   report.generated=await command(['--make-images',directory]);assert.equal(report.generated.generator,'ImageIO');assert.equal(report.generated.images.length,5);
+  const imageOriginals=new Map(report.generated.images.map(value=>[value.name,path.join(directory,value.name)])),isolated=await isolateFinderFixtures(directory,[...Object.values(fixtures.paths),...imageOriginals.values()]);
+  for(const [kind,file]of Object.entries(fixtures.paths))fixtures.paths[kind]=isolated.paths.get(file);
+  const imagePaths=new Map([...imageOriginals].map(([name,file])=>[name,isolated.paths.get(file)]));report.fixtureIsolation=isolated.receipt;
   const original=new Map();
-  for(const file of [...Object.values(fixtures.paths),...report.generated.images.map(value=>path.join(directory,value.name))]){const bytes=await fs.readFile(file),name='documents-fixture-'+path.basename(file);await fs.writeFile(path.join(config.output,name),bytes);const value={name,size:bytes.length,sha256:hash(bytes)};report.inputs.push(value);original.set(file,value);}
+  for(const file of isolated.paths.values()){const bytes=await fs.readFile(file),name='documents-fixture-'+path.basename(file);await fs.writeFile(path.join(config.output,name),bytes);const value={name,size:bytes.length,sha256:hash(bytes)};report.inputs.push(value);original.set(file,value);}
   mark('image-codecs');for(const input of report.generated.images){
-   const bytes=await fs.readFile(path.join(directory,input.name)),decoded=native.decodeImage(bytes,{maxWidth:480,maxHeight:320}),expected=input.name==='landscape.png'?{width:480,height:270}:{width:180,height:320};
+   const bytes=await fs.readFile(imagePaths.get(input.name)),decoded=native.decodeImage(bytes,{maxWidth:480,maxHeight:320}),expected=input.name==='landscape.png'?{width:480,height:270}:{width:180,height:320};
    assert.ok(Buffer.isBuffer(decoded.png));assert.deepEqual(nativeImage.createFromBuffer(decoded.png).getSize(),expected);assert.equal(decoded.width,expected.width);assert.equal(decoded.height,expected.height);assert.equal(decoded.sourceWidth,input.width);assert.equal(decoded.sourceHeight,input.height);assert.equal(decoded.orientation,input.orientation);
    const name='documents-thumbnail-'+input.name+'.png';await fs.writeFile(path.join(config.output,name),decoded.png);report.imageIO.push({input:input.name,sourceWidth:decoded.sourceWidth,sourceHeight:decoded.sourceHeight,orientation:decoded.orientation,...expected,name,size:decoded.png.length,sha256:hash(decoded.png)});
   }
@@ -145,7 +174,7 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
    mark('trusted-drop-readback');const event=await until(async()=>{const values=await renderer.evaluate(wc,'__mouse662Drops.slice('+before+')','drop-probe-after',surface);return values.find(value=>value.trusted&&value.files.length===1&&value.files[0].name===path.basename(file));},'a trusted Finder drop reaches the '+surface+' renderer');
    assert.equal(event.files[0].size,original.get(file).size);focus();return{surface,startedAt,driver,event};
   }
-  for(const [kind,file,surface]of [['pdf',fixtures.paths.pdf,'guest'],['docx',fixtures.paths.docx,'shell'],['xlsx',fixtures.paths.xlsx,'guest'],['image',path.join(directory,'portrait.png'),'shell'],['image',path.join(directory,'portrait.tiff'),'guest'],['image',path.join(directory,'portrait.heic'),'shell']]){
+  for(const [kind,file,surface]of [['pdf',fixtures.paths.pdf,'guest'],['docx',fixtures.paths.docx,'shell'],['xlsx',fixtures.paths.xlsx,'guest'],['image',imagePaths.get('portrait.png'),'shell'],['image',imagePaths.get('portrait.tiff'),'guest'],['image',imagePaths.get('portrait.heic'),'shell']]){
    const dropped=await drag(file,surface);mark('opened-record');const record=await until(()=>[...documentService.records.values()].find(value=>value.name===path.basename(file)),'opaque opened record');assert.equal(record.originalHash,original.get(file).sha256);assert.equal(record.private,false);assert.equal(record.dirty,false);assert.equal(record.kind,kind);
    mark('viewer-readback');const readback=await until(async()=>{const value=await js('('+readDocument.toString()+')('+JSON.stringify(record.id)+')','document-readback');return validDocument(value,kind)?value:null;},'existing '+kind+' viewer contents');assert.equal(readback.name,path.basename(file));assert.deepEqual([...browser.tabs.keys()].sort(),baselineIds);
    if(kind==='image'){assert.equal(readback.image.naturalWidth,1080);assert.equal(readback.image.naturalHeight,1920);assert.ok(Math.abs(readback.image.width*1920-readback.image.height*1080)<=1920);assert.equal(readback.image.fit,'true');assert.ok(readback.image.width<=readback.image.viewportWidth&&readback.image.height<=readback.image.viewportHeight);}
@@ -179,4 +208,4 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
   mark('original-files');report.originalAfter=[];for(const [file,value]of original){const bytes=await fs.readFile(file),after={name:value.name,size:bytes.length,sha256:hash(bytes)};assert.deepEqual(after,value);report.originalAfter.push(after);}report.originalFilesUnchanged=true;report.documentsClosed=documentService.records.size===0;report.pass=true;report.completedAt=new Date().toISOString();renderer.dispose();await persist();console.log('MOUSE_662_DOCUMENTS_NATIVE_PASS');app.quit();
  }catch(error){report.error=error.stack||String(error);try{await failureDiagnostics();}catch(diagnosticError){report.diagnosticError={name:String(diagnosticError.name),message:String(diagnosticError.message).slice(0,2048)};report.rendererFailure=renderer.snapshot();}renderer.dispose();await persist();console.error('MOUSE_662_DOCUMENTS_NATIVE_FAIL',error.stack||error);app.exit(1);}finally{renderer.dispose();restoredSelection?.();}
 };
-module.exports.fixtures={installDropProbe,readDocument,validDocument,driverCommand,createRendererDiagnostics,observeDocumentClose,readDocumentClose,documentCloseReady,readClassicSlot};
+module.exports.fixtures={installDropProbe,readDocument,validDocument,driverCommand,createRendererDiagnostics,observeDocumentClose,readDocumentClose,documentCloseReady,readClassicSlot,isolateFinderFixtures};
