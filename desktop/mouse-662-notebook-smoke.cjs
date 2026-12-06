@@ -23,8 +23,32 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
    const value=await Promise.race([Promise.resolve().then(()=>operation(()=>active)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error('Notebook failure diagnostic timed out: '+name),{name:'DiagnosticTimeout'})),limit);})]);
    if(active)diagnostics[name]=value;
   }catch(error){diagnostics[name]={error:{name:error.name,message:error.message}};}finally{active=false;clearTimeout(timer);}};
+  await read('native',()=>require('./mouse-645-account-smoke.cjs').accountClickNativeState(win,require('./mouse-native-menu.node')),1000);
+  // Keep the first OS pixels before capturePage, which can wake renderer paint.
+  // Both acquisitions are one-shot diagnostics after failure, never acceptance
+  // or a retry of the rejected click. No picker or permission request is used.
+  await read('windowServer',async active=>{
+   const native=diagnostics.native?.native,{screen}=require('electron'),source=win.getMediaSourceId(),match=/^window:(\d+):/.exec(source);
+   assert.equal(native?.captureAlreadyAllowed,true,'Failure capture requires pre-existing screen permission');assert.equal(native.pid,process.pid);assert.equal(native.attached,true);
+   const windowNumber=native.pointer?.windowNumber;assert.ok(Number.isSafeInteger(windowNumber)&&windowNumber>0);assert.ok(match);assert.equal(Number(match[1]),windowNumber,'Failure capture is bound to the own installed NSWindow');
+   const display=screen.getPrimaryDisplay();assert.equal(screen.getDisplayMatching(win.getBounds()).id,display.id,'Notebook fixture remains on the primary CI display');
+   const result={diagnosticOnly:true,afterFailure:true,permissionRequested:false,pid:process.pid,windowNumber,mediaSourceId:source,windowBounds:win.getBounds(),contentBounds:win.getContentBounds(),display:{id:display.id,bounds:display.bounds,scaleFactor:display.scaleFactor},images:[]};
+   const temporary=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'mouse662-notebook-failure-')),execute=require('node:util').promisify(require('node:child_process').execFile);
+   try{
+    for(const [kind,args,imageSource]of [['display',['-x','-m'],'macOS screencapture of primary CI display'],['window',['-x','-o','-l',String(windowNumber)],'macOS screencapture of owned NSWindow']]){
+     if(!active())break;const name='notebook-'+mode+'-failure-'+kind+'.png',file=path.join(temporary,name),image={name,source:imageSource,diagnosticOnly:true,startedAt:Date.now()};result.images.push(image);
+     try{
+      await execute('/usr/sbin/screencapture',[...args,'-t','png',file],{timeout:2000,killSignal:'SIGKILL',maxBuffer:32768});
+      const stat=await fs.stat(file);assert.ok(stat.isFile()&&stat.size>24&&stat.size<=32*1024*1024,'Failure OS PNG size is bounded');const bytes=await fs.readFile(file);
+      assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(bytes.subarray(12,16).toString('ascii'),'IHDR');
+      const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);assert.ok(width>0&&width<=16384&&height>0&&height<=16384);
+      if(!active())break;await fs.writeFile(path.join(config.output,name),bytes,{flag:'wx',mode:0o600});Object.assign(image,{size:bytes.length,sha256:sha(bytes),width,height,completedAt:Date.now()});
+     }catch(error){image.error={name:error.name,message:String(error.message).slice(0,300)};}
+    }
+    return result;
+   }finally{await fs.rm(temporary,{recursive:true,force:true});}
+  },5500);
   await Promise.all([
-   read('native',()=>require('./mouse-645-account-smoke.cjs').accountClickNativeState(win,require('./mouse-native-menu.node')),1000),
    read('dom',()=>js(`(()=>{const selector=${JSON.stringify(selector)},point=${JSON.stringify(point)},rect=node=>{const r=node?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null},node=value=>{if(!value)return null;const s=getComputedStyle(value);return{tag:value.tagName,id:value.id,connected:value.isConnected,hidden:value.hidden===true,bounds:rect(value),style:{display:s.display,visibility:s.visibility,opacity:s.opacity,pointerEvents:s.pointerEvents,zIndex:s.zIndex,webkitAppRegion:s.webkitAppRegion}}};return{at:Date.now(),selector,point,visibility:document.visibilityState,focused:document.hasFocus(),viewport:{width:innerWidth,height:innerHeight,devicePixelRatio},quickOverlay:document.body.classList.contains('quick-overlay-open'),workspace:rect(document.querySelector('#workspace')),notebook:node(document.querySelector('#mouse-notebook')),target:node(document.querySelector(selector)),activeElement:node(document.activeElement),elementAtPoint:point?node(document.elementFromPoint(point.x,point.y)):null,pages:[...document.querySelectorAll('.pane .page-slot')].slice(0,12).map(slot=>({pane:slot.closest('.pane')?.dataset.pane,bounds:rect(slot)}))}})()`)),
    read('image',async active=>{const image=await win.webContents.capturePage();if(!active())return null;const bytes=image.toPNG(),size=image.getSize(),name='notebook-'+mode+'-failure.png';if(bytes.length>32*1024*1024)throw Error('Notebook failure PNG exceeds diagnostic limit');await fs.writeFile(path.join(config.output,name),bytes);return{name,size:bytes.length,sha256:sha(bytes),width:size.width,height:size.height,source:'installed shell WebContents.capturePage',diagnosticOnly:true};},3000)
   ]);

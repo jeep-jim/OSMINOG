@@ -74,6 +74,25 @@ function homeFixture(){
  const view={open:true,phase:'open',fits:true,viewport:{width:1024,height:678},tray:{x:0,y:0,width:700,height:300},grid:{display:'grid',columns:'100px 100px 100px 100px 100px 100px',rows:'75px 75px',bounds:{x:20,y:50,width:625,height:155}},chips:[{id:'c'}],chipsHidden:false,small:[{pane:'p2'},{pane:'p3'}],cells:Array.from({length:12},(_,i)=>({position:i,pane:['p2','p3'][i]||'',id:['a','b'][i]||'',empty:i>1,disabled:false,aria:'Window '+i,text:i>1?'':'Owned page',image:null,bounds:{x:20+i%6*105,y:50+Math.floor(i/6)*80,width:100,height:75}}))};
  return{layout,view};
 }
+test('Home timeout retains the actual failed readiness predicates and last sample before cleanup',async()=>{
+ const {view}=homeFixture(),record={},failure=Error('Desktop native fixture timeout: Home capacity settled and cached pictures decoded');
+ view.phase='opening';view.fits=false;view.grid.bounds.height=149;view.cells[0].image={complete:false,width:0,height:0,src:'data:image/jpeg;base64,owned'};
+ await assert.rejects(home.waitForHome({read:async()=>view,record,until:async(check,label,limit)=>{
+  assert.equal(label,'Home capacity settled and cached pictures decoded');assert.equal(limit,15000);
+  assert.equal(await check(),null);throw failure;
+ }}),error=>error===failure);
+ assert.equal(record.diagnosticOnly,true);assert.equal(record.samples,1);assert.deepEqual(record.checks,{openPhase:false,fits:false,minimumHeight:false,decodedPictures:false,stable:false});assert.deepEqual(record.sample,view);
+ view.cells.length=0;view.phase='closed';assert.equal(record.sample.cells.length,12);assert.equal(record.sample.phase,'opening');
+});
+test('Home readiness still requires two stable qualified samples after an undecoded picture',async()=>{
+ const {view}=homeFixture(),record={};for(const cell of view.cells.filter(cell=>cell.id))cell.image={complete:true,width:400,height:150};
+ const unready=structuredClone(view);unready.cells[0].image.complete=false;
+ const sequence=[view,unready,view,view];let reads=0;
+ const result=await home.waitForHome({read:async()=>sequence[reads++],record,until:async(check,_label,limit)=>{
+  assert.equal(limit,15000);for(let index=0;index<3;index++)assert.equal(await check(),null);return check();
+ }});
+ assert.equal(result,view);assert.equal(reads,4);assert.equal(record.samples,4);assert.deepEqual(record.checks,{openPhase:true,fits:true,minimumHeight:true,decodedPictures:true,stable:true});
+});
 test('Home capacity evidence rejects real-layout mirroring, placed chips and visible empty-cell labels',()=>{
  const {layout,view}=homeFixture();home.assertCapacity(view,layout,['c']);
  for(const mutate of [v=>v.cells[4].bounds.width=101,v=>v.cells[6].bounds.y=50,v=>v.chips.push({id:'a'}),v=>v.cells[11].text='plus']){

@@ -4,12 +4,23 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
 const L=require('./mouse/layout.js'),copy=value=>JSON.parse(JSON.stringify(value)),sha=bytes=>createHash('sha256').update(bytes).digest('hex'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function readHome(){
- const tray=document.querySelector('#desktop-tray'),grid=tray.querySelector('.desk-preview-room-grid'),row=tray.querySelector('.desk-peek-tabs'),rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},style=getComputedStyle(grid);
- return{theme:MouseTest.model.theme,active:MouseTest.model.desktopId,room:grid.dataset.room,open:tray.open,phase:tray.dataset.motion,viewport:{width:innerWidth,height:innerHeight},tray:rect(tray),fits:MouseTest.desktopUI.motion.sample().fits,
+ const tray=document.querySelector('#desktop-tray'),content=tray.querySelector('.desk-content'),grid=tray.querySelector('.desk-preview-room-grid'),row=tray.querySelector('.desk-peek-tabs'),rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},style=getComputedStyle(grid),motion=MouseTest.desktopUI.motion.sample();
+ return{theme:MouseTest.model.theme,active:MouseTest.model.desktopId,room:grid.dataset.room,open:tray.open,phase:tray.dataset.motion,viewport:{width:innerWidth,height:innerHeight},tray:rect(tray),fits:motion.fits,
+  motion,content:{bounds:rect(content),clientHeight:content.clientHeight,scrollHeight:content.scrollHeight,scrollTop:content.scrollTop},trayScroll:{clientHeight:tray.clientHeight,scrollHeight:tray.scrollHeight,scrollTop:tray.scrollTop},
   grid:{bounds:rect(grid),display:style.display,columns:style.gridTemplateColumns,rows:style.gridTemplateRows},
   cells:Array.from(grid.children,cell=>{const image=cell.querySelector('.desk-page-image');return{position:Number(cell.dataset.position),pane:cell.dataset.pane,id:cell.dataset.tab,empty:cell.classList.contains('desk-cell-empty'),disabled:cell.disabled,aria:cell.getAttribute('aria-label'),text:cell.textContent.trim(),bounds:rect(cell),image:image?{src:image.getAttribute('src')||'',complete:image.complete,width:image.naturalWidth,height:image.naturalHeight,fit:getComputedStyle(image).objectFit}:null};}),
   chips:Array.from(row.children,chip=>({id:chip.dataset.tab,title:chip.title})),chipsHidden:row.hidden,
   small:Array.from(tray.querySelector('[data-desk="'+grid.dataset.room+'"] .desk-preview').querySelectorAll('.desk-cell'),cell=>({pane:cell.dataset.pane,bounds:rect(cell)}))};
+}
+async function waitForHome({read,until,record}){
+ let previous;
+ return until(async()=>{
+  const value=await read(),checks={openPhase:value.phase==='open',fits:!!value.fits,minimumHeight:value.grid.bounds.height>=150,decodedPictures:value.cells.filter(cell=>cell.id).every(cell=>cell.image?.complete&&cell.image.width>0)},ready=Object.values(checks).every(Boolean),signature=JSON.stringify([value.tray,value.grid,value.cells.map(cell=>cell.bounds)]),stable=ready&&signature===previous;
+  // Keep the actual final observation even if the bounded gate fails. It must
+  // survive cleanup, which closes Home and removes these isolated fixture tabs.
+  Object.assign(record,{diagnosticOnly:true,samples:(record.samples||0)+1,observedAt:Date.now(),checks:{...checks,stable},sample:copy(value)});
+  previous=ready?signature:undefined;return stable?value:null;
+ },'Home capacity settled and cached pictures decoded',15000);
 }
 function assertCapacity(value,layout,expectedOutside){
  const leaves=L.leaves(layout.tree),placed=leaves.map(pane=>layout.slots[pane]||'');
@@ -51,7 +62,22 @@ module.exports=async function homeSmoke({app,win,browser,desktopService,libraryS
  const order=()=>js('Array.from(document.querySelectorAll(".desk-peek-tabs>.desk-tab-chip"),chip=>chip.dataset.tab)');
  const open=async()=>{await click('#desktops-button');await until(()=>js('document.querySelector("#desktop-tray").dataset.motion==="open"'),'Home motion settled');await click('[data-desk="'+room+'"] .desk-preview-button');await until(()=>js('document.querySelector(".desk-preview-room-grid")?.children.length===12'),'Home capacity grid visible');};
  const close=async()=>{await click('#desks-close');await until(()=>js('document.querySelector("#desktop-tray").hidden&&!MouseTest.desktopUI.holdsNative&&!document.querySelector(".mouse-floating-snapshot")'),'Home native surfaces released');};
- const readyHome=async()=>{let previous;return until(async()=>{const value=await js('('+readHome.toString()+')()'),ready=value.phase==='open'&&value.fits&&value.grid.bounds.height>=150&&value.cells.filter(cell=>cell.id).every(cell=>cell.image?.complete&&cell.image.width>0),signature=JSON.stringify([value.tray,value.grid,value.cells.map(cell=>cell.bounds)]),stable=ready&&signature===previous;previous=ready?signature:undefined;return stable?value:null;},'Home capacity settled and cached pictures decoded');};
+ const readyHome=()=>waitForHome({read:()=>js('('+readHome.toString()+')()'),until,record:facts.readiness={}});
+ async function failureDiagnostics(){
+  // Read the already failed fixture before cleanup. No focus, input, layout,
+  // recapture of guests or acceptance retry is permitted in this path.
+  const diagnostics=facts.failureDiagnostics={diagnosticOnly:true,startedAt:Date.now()};
+  const read=async(name,operation,limit=1500)=>{let timer,active=true;try{
+   const value=await Promise.race([Promise.resolve().then(()=>operation(()=>active)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(Error('Home failure diagnostic timed out: '+name),{name:'DiagnosticTimeout'})),limit);})]);
+   if(active)diagnostics[name]=value;
+  }catch(error){diagnostics[name]={error:{name:error.name,message:error.message}};}finally{active=false;clearTimeout(timer);}};
+  await Promise.all([
+   read('dom',()=>js('({home:('+readHome.toString()+')(),backdrop:MouseTest.desktopUI.diagnostics(),gesture:MouseTest.desktopUI.gesture?.diagnostics?.()})')),
+   read('cache',()=>({active:bank.active,locked:desktopService.previews.locked,disposed:desktopService.previews.disposed,generation:desktopService.previews.generation,pending:desktopService.previews.pending.size,entries:fixtureIds.map(id=>{const entry=desktopService.previews.cache.get(id),tab=browser.tabs.get(id);return{id,room:bank.members[id]||'',live:!!tab,visible:tab?.visible===true,navigationEpoch:tab?.navigationEpoch||0,entry:entry?{valid:!!desktopService.previews.valid(id,entry),samePage:entry.page===tab,room:entry.desk,url:entry.url,epoch:entry.epoch,width:entry.width,height:entry.height,capturedAt:entry.capturedAt,bitmapBytes:entry.bitmap?.length||0,srcLength:entry.src?.length||0,srcSha256:entry.src?sha(Buffer.from(entry.src)):''}:null};})})),
+   read('image',async active=>{const image=await win.webContents.capturePage();if(!active())return null;const bytes=image.toPNG(),size=image.getSize(),name=mode+'-home-failure.png';if(bytes.length>32*1024*1024)throw Error('Home failure PNG exceeds diagnostic limit');await fs.writeFile(path.join(config.output,name),bytes);return{name,size:bytes.length,sha256:sha(bytes),width:size.width,height:size.height,source:'installed shell WebContents.capturePage',diagnosticOnly:true};},3000)
+  ]);
+  diagnostics.finishedAt=Date.now();
+ }
  async function inspectContext(selector,id,pane,expected){
   const service=libraryService.contextMenu,before=await snapshot(),previousMenu=service.lastMenu;let previous,presentation;
   await until(async()=>{presentation=await driver.nativeClickPresentation({selector,win,browser,js});const ready=presentation.ready&&presentation.signature===previous;previous=presentation.ready?presentation.signature:undefined;return ready;},'Home native context target readiness');
@@ -126,7 +152,7 @@ module.exports=async function homeSmoke({app,win,browser,desktopService,libraryS
   const afterNotification=await snapshot();assert.equal(afterNotification.active,target);assert.deepEqual(afterNotification.ids,beforeNotification.ids);assert.deepEqual(afterNotification.members,beforeNotification.members);assert.deepEqual(afterNotification.layouts,beforeNotification.layouts);assert.deepEqual(afterNotification.pages,beforeNotification.pages);
   facts.notification={id:moved,room:target,title:notificationTitle,actualGuestTitle:await notified.view.webContents.executeJavaScript('document.title'),selector:notificationSelector,view:notification,before:beforeNotification,after:afterNotification};
   await inspectContext('.pane[data-pane="p0"] .pane-icon',moved,'p1','mouse-context-layout-1');
- }catch(error){failure=error;throw error;}
+ }catch(error){failure=error;facts.failure={name:error.name,message:error.message};try{await failureDiagnostics();}catch(diagnosticError){facts.diagnosticFailure={name:diagnosticError.name,message:diagnosticError.message};}throw error;}
  finally{
   try{
    await js('MouseTest.desktopUI.close({immediate:true})');await js('MouseTest.switchDesktop('+JSON.stringify(room)+')');
@@ -139,4 +165,4 @@ module.exports=async function homeSmoke({app,win,browser,desktopService,libraryS
  }
  return facts;
 };
-module.exports.fixtures={readHome,assertCapacity,assertCreated};
+module.exports.fixtures={readHome,waitForHome,assertCapacity,assertCreated};

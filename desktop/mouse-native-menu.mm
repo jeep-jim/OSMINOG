@@ -267,6 +267,33 @@ static napi_value testMaterial(napi_env e,napi_callback_info info){
  materialViews(e,mouseWindow.contentView,views,count,visited,0,truncated);napi_set_named_property(e,result,"views",views);boolean(e,result,"truncated",truncated);
  return result;
 }
+// Inspect only the two window IDs already observed by the own-window pointer
+// probe. No other windows, titles or content are enumerated or captured here.
+static napi_value presentationWindowMetadata(napi_env e,NSInteger windowNumber){
+ napi_value result;napi_create_object(e,&result);number(e,result,"requestedWindowNumber",windowNumber);boolean(e,result,"querySucceeded",false);boolean(e,result,"found",false);
+ if(windowNumber<=0||static_cast<unsigned long long>(windowNumber)>UINT32_MAX)return result;
+ @try{
+  NSArray* rows=CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionIncludingWindow,static_cast<CGWindowID>(windowNumber)));
+  boolean(e,result,"querySucceeded",rows!=nil);number(e,result,"resultCount",rows.count);
+  if(rows.count!=1)return result;
+  NSDictionary* row=rows.firstObject;
+  if(![row isKindOfClass:NSDictionary.class]||[row[(__bridge NSString*)kCGWindowNumber] integerValue]!=windowNumber)return result;
+  boolean(e,result,"found",true);number(e,result,"windowNumber",windowNumber);
+  for(NSString* key in @[@"ownerPID",@"layer",@"alpha"]){
+   NSString* source=[@{@"ownerPID":(__bridge NSString*)kCGWindowOwnerPID,@"layer":(__bridge NSString*)kCGWindowLayer,@"alpha":(__bridge NSString*)kCGWindowAlpha} objectForKey:key];
+   NSNumber* value=row[source];if([value isKindOfClass:NSNumber.class])number(e,result,key.UTF8String,value.doubleValue);
+  }
+  NSNumber* pid=row[(__bridge NSString*)kCGWindowOwnerPID];if([pid isKindOfClass:NSNumber.class])boolean(e,result,"ownedByCurrentProcess",pid.intValue==NSProcessInfo.processInfo.processIdentifier);
+  NSNumber* onScreen=row[(__bridge NSString*)kCGWindowIsOnscreen];if([onScreen isKindOfClass:NSNumber.class])boolean(e,result,"onScreen",onScreen.boolValue);
+  NSString* owner=row[(__bridge NSString*)kCGWindowOwnerName];
+  if([owner isKindOfClass:NSString.class]){napi_value value;napi_create_string_utf8(e,[owner substringToIndex:MIN(owner.length,(NSUInteger)128)].UTF8String?:"",NAPI_AUTO_LENGTH,&value);napi_set_named_property(e,result,"ownerName",value);}
+  NSDictionary* bounds=row[(__bridge NSString*)kCGWindowBounds];CGRect frame;
+  if([bounds isKindOfClass:NSDictionary.class]&&CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)bounds,&frame)){
+   napi_value value;napi_create_object(e,&value);number(e,value,"x",frame.origin.x);number(e,value,"y",frame.origin.y);number(e,value,"width",frame.size.width);number(e,value,"height",frame.size.height);napi_set_named_property(e,result,"bounds",value);
+  }
+ }@catch(NSException* error){boolean(e,result,"queryFailed",true);}
+ return result;
+}
 // CI account-fixture observation only. Unlike state(), this never alters title
 // chrome, view geometry, focus, layers, scheduling or window presentation.
 static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
@@ -274,6 +301,7 @@ static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
  napi_value result,views;napi_create_object(e,&result);napi_create_array(e,&views);NSWindow* w=mouseWindow;uint32_t count=0;
  boolean(e,result,"attached",w!=nil);boolean(e,result,"appActive",NSApp.active);boolean(e,result,"visible",w.visible);boolean(e,result,"keyWindow",w.keyWindow);boolean(e,result,"mainWindow",w.mainWindow);boolean(e,result,"miniaturized",w.miniaturized);boolean(e,result,"onActiveSpace",w.onActiveSpace);
  number(e,result,"occlusionState",w.occlusionState);boolean(e,result,"occlusionVisible",(w.occlusionState&NSWindowOcclusionStateVisible)!=0);number(e,result,"alpha",w.alphaValue);number(e,result,"windowLevel",w.level);
+ number(e,result,"pid",NSProcessInfo.processInfo.processIdentifier);boolean(e,result,"opaque",w.opaque);boolean(e,result,"ignoresMouseEvents",w.ignoresMouseEvents);boolean(e,result,"captureAlreadyAllowed",CGPreflightScreenCaptureAccess());number(e,result,"parentWindowNumber",w.parentWindow?w.parentWindow.windowNumber:0);
  number(e,result,"titleUpdateNotifications",titleUpdateNotifications);number(e,result,"titleDispatchRuns",titleDispatchRuns);
  napi_value mouseEvents;napi_create_array(e,&mouseEvents);uint32_t eventIndex=0;
  for(NSDictionary* row in accountMouseEvents){
@@ -317,7 +345,10 @@ static napi_value testWindowPresentation(napi_env e,napi_callback_info info){
  const CGFloat primaryTop=NSScreen.screens.count?NSMaxY(NSScreen.screens.firstObject.frame):0;
  number(e,pointer,"screenX",screenPoint.x);number(e,pointer,"screenY",primaryTop-screenPoint.y);
  number(e,pointer,"windowNumber",w?w.windowNumber:0);
- number(e,pointer,"frontWindowNumber",[NSWindow windowNumberAtPoint:screenPoint belowWindowWithWindowNumber:0]);
+ const NSInteger targetWindowNumber=[NSWindow windowNumberAtPoint:screenPoint belowWindowWithWindowNumber:0];
+ number(e,pointer,"frontWindowNumber",targetWindowNumber);
+ napi_set_named_property(e,pointer,"windowServerOwn",presentationWindowMetadata(e,w?w.windowNumber:0));
+ napi_set_named_property(e,pointer,"windowServerTarget",presentationWindowMetadata(e,targetWindowNumber));
  number(e,pointer,"pressedMouseButtons",NSEvent.pressedMouseButtons);
  @try{
   NSView* root=w.contentView;

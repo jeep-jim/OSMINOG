@@ -188,6 +188,7 @@ jobs:
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
     - name: Verify native notebook, durable restart and full-resolution archive editing
+      id: installed-notebook
       # Keep notebook failure diagnostics available even if the independent new
       # Home UI scenario fails first. Either failure still fails this whole job;
       # candidate binding/upload requires the normal all-success condition.
@@ -199,6 +200,11 @@ jobs:
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
     - name: Verify actual Finder drops, original document bytes and proportional ImageIO decoding
+      id: installed-documents
+      # Each driver installs the exact DMG into its own fixture profile. Preserve
+      # independent diagnostics after a prior native failure; never bind/upload
+      # a candidate unless every required step succeeds.
+      if: ${{ !cancelled() && (steps.installed-notebook.outcome == 'success' || steps.installed-notebook.outcome == 'failure') }}
       run: >-
         python3 ../tools/mouse662-documents-native.py
         --package "$PWD/dist-mouse/Mouse-Browser-6.0.62-mac-arm64.dmg"
@@ -206,6 +212,7 @@ jobs:
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
     - name: Verify actual published61 to62 profile upgrade and native Update button
+      if: ${{ !cancelled() && (steps.installed-documents.outcome == 'success' || steps.installed-documents.outcome == 'failure') }}
       run: |
         mkdir -p mouse62-proof/upgrades/mac61
         cd mouse62-proof/upgrades/mac61
