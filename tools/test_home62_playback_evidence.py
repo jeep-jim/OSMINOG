@@ -246,7 +246,17 @@ class VerticalVideoEvidence(unittest.TestCase):
 
     def test_both_video_phases_and_native_swipe_are_independently_recomputed(self):
         proof, images = shorts_proof()
-        self.assertEqual(len(self.review(proof, images)['screenshots']), 8)
+        review = self.review(proof, images)
+        self.assertEqual([image['name'] for image in review['screenshots']], [
+            'home62-shorts-viewport-light-dvh.png',
+            'home62-shorts-viewport-light-first.png',
+            'home62-shorts-viewport-light-advanced.png',
+            'home62-shorts-viewport-light-next.png',
+            'home62-shorts-viewport-dark-dvh.png',
+            'home62-shorts-viewport-dark-first.png',
+            'home62-shorts-viewport-dark-advanced.png',
+            'home62-shorts-viewport-dark-next.png',
+        ])
 
     def test_dynamic_viewport_preserves_authored_gap_and_height(self):
         for mutation in (lambda p: p['cases'][0]['dvh']['dom']['video'].__setitem__(3, 400),

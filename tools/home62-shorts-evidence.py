@@ -104,8 +104,8 @@ def verify_shorts(proof, read_image, decode_png):
                  and finite(dom.get('rootScrollY')) and abs(dom['rootScrollY']) <= 1,
                  'the authored feed needs measured nonclipping root/body boxes and an unscrolled outer document')
             video_height = dom['video'][3] - dom['video'][1]
-            for name in ('root', 'body'):
-                ancestor = dom[name]
+            for ancestor_name in ('root', 'body'):
+                ancestor = dom[ancestor_name]
                 need(float(ancestor['height'][:-2]) >= video_height - 1.5
                      and ancestor['rect'][0] <= dom['video'][0] + 1.5
                      and ancestor['rect'][1] <= dom['video'][1] + 1.5

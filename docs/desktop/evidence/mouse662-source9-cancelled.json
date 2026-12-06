@@ -1,0 +1,43 @@
+{
+  "schema": "mouse62-cancelled-source-review/v1",
+  "source": "583e83e7bafbd463cb7efdcb241a59a6e660a6cb",
+  "tree": "05bf2733946c759ca2c9b713d0a870458dc6c0a0",
+  "run": 47613841848,
+  "attempt": 1,
+  "event": "push",
+  "conclusion": "cancelled",
+  "sourceAccepted": false,
+  "cancellationActorEstablished": false,
+  "cancellationCauseEstablished": false,
+  "jobs": [
+    {
+      "id": 145969358181,
+      "conclusion": "success",
+      "startedAt": "2026-12-06T05:35:55Z",
+      "completedAt": "2026-12-06T05:43:03Z"
+    },
+    {
+      "id": 145971134474,
+      "conclusion": "cancelled",
+      "startedAt": "2026-12-06T05:43:06Z",
+      "completedAt": "2026-12-06T05:44:11Z"
+    }
+  ],
+  "nativeArtifactAvailable": false,
+  "nativeExecutionAccepted": false,
+  "buildReview": "partial-build-review.json",
+  "terminalNativeLog": {
+    "file": "native-job-log.txt",
+    "size": 25972,
+    "sha256": "92bbdb32bca451fc60d1b0ab98b540119070992bad36a33414ae41cbedfefe8c"
+  },
+  "observedLogLines": [
+    "2026-12-06T05:44:07.7473419Z ##[error]The operation was canceled.",
+    "2026-12-06T05:44:08.0583331Z ##[warning]No files were found with the provided path: /home/runner/work/_temp/mouse-home62-native/. No artifacts will be uploaded."
+  ],
+  "limits": [
+    "No raw native receipt or actual instrumentation results are available for this attempt.",
+    "The downloaded unsigned and Flash archives remain bound only to this cancelled attempt.",
+    "A subsequent successful attempt requires exact complete job and artifact provenance for that attempt."
+  ]
+}

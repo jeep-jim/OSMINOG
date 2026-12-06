@@ -6,7 +6,7 @@
 
 Ветка `mouse/android62-interface`, версия662/fixture663. UI по FIG3: полный сайт за поиском, alpha-края без растяжения, доступный подвал, свайпы/единое стекло/outer40. Добавляются Android mediaPlayback service и удержание играющей Gecko-страницы в фоне: блокировка, системные controls, батарея. Shorts у владельца воспроизводятся; исправляется нижняя полоса.
 
-Source b288891e, run47610612370/1: build PASS; native FAIL Shorts/media. Исправления583e83e7 сохранены. По остановке звука через5мин новый gate требует6мин locked playback на батарее с CPU lock/FGS; настройки показывают ограничения Android. Полный native и signed661→662 ещё не приняты; публичная61.
+Source b288891e: native FAIL Shorts/media; правки сохранены. Source583e/run47613841848: build PASS, native CANCELLED до тестов. По остановке звука через5мин добавлен6мин locked gate с CPU lock/FGS, настройки батареи; исправлены имена кадров reader. Полный native и signed661→662 ещё не приняты; публичная61.
 
 ## Android61 — опубликованная база
 
