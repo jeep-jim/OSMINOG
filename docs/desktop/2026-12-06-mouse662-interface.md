@@ -1063,3 +1063,39 @@ Pins выключены. Следом — полный новый source/native,
 Три exact test-файла прошли root и независимый static review; найденный обход
 setup-capture исправлен до замораживания. Локальной Android-компиляции не было;
 новый полный CI остаётся обязательным.
+
+
+### Source24 — ограничение implicit idle в общей native navigation
+
+Входящий Source23 `a014f41502d238a8d34c2b7d275e508eb0df0014` сохранён целиком:
+его header loop с приоритетом прямой кнопки и recycle, Layout readiness/trace,
+pre-cleanup diagnostics, Boundary input diagnostics и история Source22 не заменены.
+При review run47656949899/1 ещё был in_progress (build); его завершение или отмена
+здесь не заявляется. Source22 остаётся FAILURE18/21, pins выключены.
+
+В точных sources UiAutomator2.3.0 (`sources.jar`94344B,
+SHA256 `e2073bbf776baf17ffe232e2eb38a158d93a4d5911eff48a1a5bb9025f8d005a`)
+`UiDevice.getWindowRoots` и чтение свойств UiObject2 вызывают no-argument
+waitForIdle с default10000ms. Входящий Layout отключал это ожидание только
+после optional avatar Skip: общий await2500ms и Glass header lookup оставались
+вне scope. Поэтому само наблюдение может закончиться после своего deadline;
+точная длительность каждого такого ожидания в Source22 не записана.
+
+Добавлен только private scope общего HomeNativeNavigation: сохранить текущий
+Configurator timeout, установить0L на predicate/действующий navigation body,
+восстановить исходное значение в finally. Вложенные scopes сохраняют0 до выхода
+из внешнего. Все семь явных waitForIdle(1000), Compose settle, deadlines2500/15000,
+проверка времени после predicate, taps/scrolls и incoming диагностика неизменны.
+Глобальная постоянная настройка не меняется. Production и release reader прежние.
+
+Точный итоговый Kotlin-файл10559B/SHA256
+`379df6b99cf2c0ff9878443e887bd30e0cb60160dab12edd71082fc557ea9c35`
+один раз скомпилирован Kotlin2.4.21 с малыми host API/clock doubles:
+8/8 JUnit PASS за0.044s. Проверены исходный avatar deadline, отсутствие/опоздание
+наблюдения, восстановление настройки после exception/timeout, поздний Home header,
+его приоритет и единственный drawer tap с сохранённым explicit idle1000ms.
+Result2315B/SHA256 `1026cb0791965eef93ff5f9888a8e89db5bf14997d5092c113ddb6dc36759acd`.
+Root и независимый static review точного diff/pinned API не нашли блокеров.
+Это actual-source host regression, не Android SDK/emulator/native acceptance.
+Нужен новый полный source/native с raw reviews, затем signed661→662 и публикация;
+новый release full gate или успешная публикация этим дополнением не заявляются.

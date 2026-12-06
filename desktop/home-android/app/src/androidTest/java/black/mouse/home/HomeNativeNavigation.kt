@@ -7,6 +7,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.SearchCondition
 import androidx.test.uiautomator.UiDevice
@@ -30,11 +31,21 @@ object HomeNativeNavigation {
             assertTrue("The current native navigation tree must be readable", instrumentation.uiAutomation.clearCache())
         }
     }
+    /** Pinned UiAutomator 2.3.0 otherwise adds its default idle wait to each
+     * lookup/property read. The caller's deadline owns these observations;
+     * explicit Compose settling and explicit waitForIdle(timeout) remain intact.
+     */
+    private fun <T> withoutImplicitIdle(block: () -> T): T {
+        val configurator = Configurator.getInstance()
+        val original = configurator.getWaitForIdleTimeout()
+        configurator.setWaitForIdleTimeout(0L)
+        return try { block() } finally { configurator.setWaitForIdleTimeout(original) }
+    }
     private fun until(deadline: Long, settle: () -> Unit, condition: () -> Boolean): Boolean {
         while (SystemClock.elapsedRealtime() < deadline) {
             refresh(settle)
             if (SystemClock.elapsedRealtime() >= deadline) break
-            if (condition() && SystemClock.elapsedRealtime() < deadline) return true
+            if (withoutImplicitIdle(condition) && SystemClock.elapsedRealtime() < deadline) return true
             val remaining = deadline - SystemClock.elapsedRealtime()
             if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
         }
@@ -63,7 +74,10 @@ object HomeNativeNavigation {
         return focused
     }
 
-    fun action(device: UiDevice, tag: String, timeout: Long = 15000, settle: () -> Unit = {}): UiObject2 {
+    fun action(device: UiDevice, tag: String, timeout: Long = 15000, settle: () -> Unit = {}): UiObject2 =
+        withoutImplicitIdle { actionObserved(device, tag, timeout, settle) }
+
+    private fun actionObserved(device: UiDevice, tag: String, timeout: Long, settle: () -> Unit): UiObject2 {
         val deadline = SystemClock.elapsedRealtime() + timeout
         refresh(settle)
         check(SystemClock.elapsedRealtime() < deadline) { "Visible navigation action missed its deadline: $tag" }
