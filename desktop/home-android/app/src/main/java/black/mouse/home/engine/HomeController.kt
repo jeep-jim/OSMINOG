@@ -14,6 +14,7 @@ import black.mouse.home.model.HomeState
 import black.mouse.home.model.HomeUrls
 import black.mouse.home.model.HomeWindow
 import black.mouse.home.media.HomeMediaController
+import black.mouse.home.media.MediaGeckoSession
 import org.json.JSONObject
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
@@ -245,7 +246,7 @@ class HomeController(private val activity: Activity, val state: HomeState) {
             .userAgentMode(if (w.desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
             .viewportMode(if (w.desktopMode) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
             .build()
-        val session = GeckoSession(settings)
+        val session = MediaGeckoSession(settings)
         sessions[w.id] = session
         media.attach(session, w.privateMode)
         fun owns(s: GeckoSession) = !disposed && sessions[w.id] === s

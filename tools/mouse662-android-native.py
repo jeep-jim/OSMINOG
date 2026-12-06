@@ -1142,10 +1142,17 @@ def main():
         spec = importlib.util.spec_from_file_location('home62_media_evidence', Path(__file__).with_name('home62-media-evidence.py'))
         reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
         review = reader.verify_media(json.loads(raw))
-        assert review['passed'] is True
+        assert review['passed'] is True and review['pageVisibilityPolicyVerified'] is True
+        assert review['transientFocusInterruptionVerified'] is True
         (args.output / 'home62-media-playback.json').write_text(raw)
         receipt['backgroundMediaFixtureVerified'] = True
+        receipt['mediaVisibilityRetentionVerified'] = True
+        receipt['mediaAudioFocusVerified'] = True
         receipt['mediaPlaybackEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
+
+    def prompt_presentation_tests():
+        receipt['promptPresentationTests'] = instrument_group(args.output, package,
+            'black.mouse.home.HomePromptPresentationNativeTest', 'prompt-presentation-instrumentation.txt', 1)
 
     def avatar_tests():
         receipt['avatarTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeAvatarNativeTest',
@@ -1380,6 +1387,7 @@ def main():
         # remains fatal and skips the slower retained groups.
         ui_passed = [gate(name, operation) for name, operation in (
             ('shorts-viewport', shorts_viewport_tests), ('media-playback', media_playback_tests),
+            ('prompt-presentation', prompt_presentation_tests),
             ('glass', glass_tests), ('layout', layout_tests), ('page-boundaries', boundary_tests))]
         if not all(ui_passed):
             receipt['failedStages'] = failures

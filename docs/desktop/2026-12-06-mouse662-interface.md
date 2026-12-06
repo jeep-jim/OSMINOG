@@ -263,3 +263,46 @@ diff whitespace PASS. Native/compile подтверждение — только
 Локально перед новым source: package-reader11/11, playback/viewport-reader12/12,
 cleanup9/9; Python AST, workflow YAML, whitespace и размер сводки PASS. Kotlin,
 реальный APK и новые native сценарии должны быть приняты новым CI run.
+
+### Фоновая страница: видимость Gecko и временное прерывание звука
+
+Интегрированный source `91adb82074415b3d21e9ae887be21614e9099809` сохранил
+observer `09e7b779` и добавил первый media bridge. Run47609359412/1,
+build145955269774 SUCCESS: фактические compile/unit/lint/APK и прежние build gates.
+Это ещё не полная native/signed приёмка и не доказательство физического YouTube.
+
+При разборе pinned Gecko161 обнаружена отдельная граница: `setActive(false)`
+переводит документ в hidden; сайт может самостоятельно вызвать pause на
+visibilitychange, даже когда suspendMediaWhenInactive=false и FGS уже работает.
+`MediaGeckoSession` перехватывает публичный виртуальный setActive и сохраняет
+реально играющую страницу активной. Запрошенная видимость запоминается отдельно;
+idle/paused/closed страницы возвращаются к обычному lifecycle. Surface/compositor
+останавливаются собственным GeckoView lifecycle; focus не включается. JS-свойства
+видимости, PIP и циклы принудительного play не используются.
+
+Temporary audio-focus interruption сохраняет видимость ранее игравшей страницы,
+не выставляя playing=true и не удерживая paused wake lock. Иначе вызванный сайтом
+pause стирает внутреннее намерение Gecko продолжить после interrupt. Существующий
+idle deadline ограничивает такое ожидание десятью минутами. Permanent focus loss,
+ручная пауза/stop/close очищают его. Явная системная команда Play и разрешённый
+focus resume получают не более пяти секунд ожидания фактического onPlay; timeout
+не запускает плеер. Началом воспроизведения считается только callback движка.
+
+Native audio fixture теперь сам вызывает pause при настоящем document.hidden.
+Сохраняются сырые visibility/counter и advancing audio-clock probes, ручная пауза,
+системное продолжение, natural next-track, private redaction/close. Добавляется
+реальный AudioManager transient focus request/abandon с остановкой/продвижением
+аудио, без подмены callbacks. Независимый release reader требует эти наблюдения.
+
+Сохранение активности не разрешает фоновой странице открывать native UI:
+новый initial-presentation guard требует resumed/focused Activity и видимый
+GeckoView выбранной страницы. Прежние проверки session/epoch/profile для результата
+диалога остаются; системный chooser не лишается права завершить уже начатый запрос.
+Autoplay policy не заменяется этим интерактивным guard. Отдельный native тест
+проверяет foreground/background/Home/другую вкладку и сохранение completion scope.
+
+Основание API — [точный Gecko161 source JAR](https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/161.0.20261118180411/geckoview-161.0.20261118180411-sources.jar),
+SHA256 `1bce143ea2e4283993369f7876ab694f063fdf7be744d6099d0070fac9c4b072`.
+Новый retention и prompt guard ещё требуют compile/native проверки новым exact
+source; успешный build91adb8 на них не переносится. Actual YouTube/TECNO остаются
+отдельной физической проверкой, а fixture подтверждает описанное поведение движка.

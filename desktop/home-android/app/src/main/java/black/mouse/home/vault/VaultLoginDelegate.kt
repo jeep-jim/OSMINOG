@@ -2,6 +2,7 @@ package black.mouse.home.vault
 
 import android.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -22,7 +23,8 @@ class VaultLoginDelegate(
     private val isPrivate: () -> Boolean,
     private val ensureUnlocked: suspend () -> Boolean,
     private val onStatus: (String) -> Unit = {},
-    private val getDocumentEpoch: () -> Long = { 0L }
+    private val getDocumentEpoch: () -> Long = { 0L },
+    private val canPresent: (GeckoSession) -> Boolean = { activity.lifecycle.currentState == Lifecycle.State.RESUMED }
 ) {
     private fun context(session: GeckoSession? = getCurrentSession()): String? = try {
         if (activity.isFinishing || activity.isDestroyed || isPrivate() || session == null || session !== getCurrentSession() || session.settings.usePrivateMode) null
@@ -51,7 +53,7 @@ class VaultLoginDelegate(
         val result = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
         val origin = context(session); val vault = getVault(); val ticket = getDocumentEpoch()
         val entry = request.options.firstOrNull()?.value
-        if (origin == null || entry == null || entry.origin != origin) return GeckoResult.fromValue(request.dismiss())
+        if (origin == null || entry == null || entry.origin != origin || !canPresent(session)) return GeckoResult.fromValue(request.dismiss())
         scope.launch {
             var answered = false
             try {
@@ -63,6 +65,7 @@ class VaultLoginDelegate(
                         result.complete(request.dismiss()); answered = true; return@launch
                     }
                 }
+                if (!valid(session, origin, vault, ticket, false) || !canPresent(session)) { result.complete(request.dismiss()); answered = true; return@launch }
                 val accepted = confirm("Сохранить вход?", "$origin\n${entry.username}\nТолько на этом устройстве", "Сохранить")
                 // Submission commonly navigates to a same-origin signed-in page.
                 // Saving its explicit captured candidate is safe across that navigation;
@@ -82,7 +85,7 @@ class VaultLoginDelegate(
     fun onLoginSelect(session: GeckoSession, request: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSelectOption>): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
         val result = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
         val origin = context(session); val vault = getVault(); val ticket = getDocumentEpoch()
-        if (origin == null) return GeckoResult.fromValue(request.dismiss())
+        if (origin == null || !canPresent(session)) return GeckoResult.fromValue(request.dismiss())
         scope.launch {
             var answered = false
             try {
@@ -95,7 +98,7 @@ class VaultLoginDelegate(
                 }
                 val offered = exactOptions.map { it.value }.filter { it.origin == origin && it.guid != null }.mapNotNull { it.guid }.toSet()
                 val rows = vault.metadataForOrigin(origin).filter { it.id in offered }
-                if (rows.isEmpty()) { result.complete(request.dismiss()); answered = true; return@launch }
+                if (rows.isEmpty() || !valid(session, origin, vault, ticket) || !canPresent(session)) { result.complete(request.dismiss()); answered = true; return@launch }
                 val index = choose("Вход на $origin", rows.map { it.username.ifBlank { "Без логина" } })
                 if (index == null || !valid(session, origin, vault, ticket) || !ensureUnlocked()) { result.complete(request.dismiss()); answered = true; return@launch }
                 if (!valid(session, origin, vault, ticket)) { result.complete(request.dismiss()); answered = true; return@launch }

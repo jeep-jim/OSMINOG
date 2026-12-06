@@ -18,6 +18,10 @@ def verify_media(proof):
          and proof.get('physicalPhoneVerified') is False
          and all(proof.get(key) is True for key in ('passed', 'actualGecko', 'actualHtmlAudioElement', 'localHttpFixture')),
          'Actual Gecko local-audio fixture and explicit physical-phone limit are required')
+    baseline = proof.get('hiddenPauseBaseline')
+    need(proof.get('visibilityPolicy') == 'pause-on-hidden/v1'
+         and type(baseline) is int and baseline >= 0,
+         'The actual fixture must pause on real hidden visibility events and report its initial counter')
 
     def probe(value, paused):
         need(type(value) is dict and type(value.get('sequence')) is int and value['sequence'] > 0
@@ -25,14 +29,22 @@ def verify_media(proof):
              and value.get('paused') is paused
              and type(value.get('track')) is int and value['track'] in (0, 1)
              and type(value.get('endedEvents')) is int and value['endedEvents'] >= 0
+             and type(value.get('hidden')) is bool
+             and value.get('visibilityState') == ('hidden' if value['hidden'] else 'visible')
+             and type(value.get('hiddenPauseEvents')) is int and value['hiddenPauseEvents'] >= baseline
              and type(value.get('receivedAtMs')) is int and value['receivedAtMs'] > 0,
              'A complete actually received media-clock probe is required')
         return value
 
     def ordered(before, after, minimum_ms):
         need(after['sequence'] > before['sequence']
-             and after['receivedAtMs'] - before['receivedAtMs'] >= minimum_ms,
+             and after['receivedAtMs'] - before['receivedAtMs'] >= minimum_ms
+             and after['hiddenPauseEvents'] >= before['hiddenPauseEvents'],
              'Fresh media probes must cover the complete observation interval')
+
+    def visible(value):
+        need(value['hidden'] is False and value['visibilityState'] == 'visible',
+             'Actual playing media must retain page visibility without JS property overrides')
 
     checkpoints = proof.get('checkpoints')
     need(type(checkpoints) is list and len(checkpoints) == 5
@@ -42,9 +54,34 @@ def verify_media(proof):
     for row in checkpoints:
         before, after = probe(row.get('before'), False), probe(row.get('after'), False)
         ordered(before, after, 1200)
+        visible(before); visible(after)
+        need(before['hiddenPauseEvents'] == after['hiddenPauseEvents'] == baseline,
+             'Playing transitions must never trigger the fixture hidden-page pause policy')
         need(after['timeSeconds'] - before['timeSeconds'] >= 1.2
              and row.get('sameSession') is True and row.get('foregroundService') is True,
              'The same foreground-protected Gecko media must actually advance: ' + row['name'])
+    focus = proof.get('audioFocus')
+    focus_values = {'requestedGain': 2, 'requestResult': 1, 'abandonResult': 1,
+                    'androidPausedState': 2, 'androidPlayingState': 3}
+    need(type(focus) is dict and focus.get('screenOff') is True
+         and all(type(focus.get(key)) is int and focus[key] == value for key, value in focus_values.items())
+         and type(focus.get('pauseObservationMs')) is int and focus['pauseObservationMs'] >= 2000,
+         'A real granted then abandoned transient AudioManager request and native playback states are required')
+    focus_before = probe(focus.get('before'), False)
+    focus_pause_before, focus_pause_after = (probe(focus.get(key), True) for key in ('pauseBefore', 'pauseAfter'))
+    focus_resumed = probe(focus.get('resumeAfter'), False)
+    for value in (focus_before, focus_pause_before, focus_pause_after, focus_resumed):
+        visible(value)
+        need(value['hiddenPauseEvents'] == baseline,
+             'Transient Android focus loss must not trigger the page hidden-pause policy')
+    ordered(focus_before, focus_pause_before, 1)
+    ordered(focus_pause_before, focus_pause_after, focus['pauseObservationMs'])
+    need(focus_pause_after['receivedAtMs'] - focus_pause_before['receivedAtMs'] == focus['pauseObservationMs']
+         and 0 <= focus_pause_after['timeSeconds'] - focus_pause_before['timeSeconds'] <= .2,
+         'Transient focus pause must actually stop the media clock for the complete observed interval')
+    ordered(focus_pause_after, focus_resumed, 1200)
+    need(focus_resumed['timeSeconds'] - focus_pause_after['timeSeconds'] >= 1.2,
+         'Restored Android audio focus must resume the actual retained media clock')
     transport = proof.get('nativeTransport')
     need(type(transport) is dict and transport.get('androidPaused') is True and transport.get('androidPlaying') is True
          and type(transport.get('pauseObservationMs')) is int and transport['pauseObservationMs'] >= 2000,
@@ -53,8 +90,16 @@ def verify_media(proof):
     ordered(paused_before, paused_after, transport['pauseObservationMs'])
     need(0 <= paused_after['timeSeconds'] - paused_before['timeSeconds'] <= .2,
          'User pause must keep the actual media clock paused')
+    need(all(value['hidden'] is True and value['visibilityState'] == 'hidden'
+             and value['hiddenPauseEvents'] > baseline for value in (paused_before, paused_after)),
+         'Native user pause must restore real hidden state and exercise the fixture hidden-event policy')
     resume_before, resume_after = probe(transport.get('resumeBefore'), True), probe(transport.get('resumeAfter'), False)
     ordered(resume_before, resume_after, 1200)
+    need(resume_before['hidden'] is True and resume_before['hiddenPauseEvents'] >= paused_after['hiddenPauseEvents'],
+         'Native resume must begin from a genuinely hidden paused page')
+    visible(resume_after)
+    need(resume_after['hiddenPauseEvents'] == paused_after['hiddenPauseEvents'],
+         'Explicit native resume must retain visibility without another hidden-page pause')
     need(resume_after['timeSeconds'] - resume_before['timeSeconds'] >= 1.2,
          'Native resume must advance the actual same media')
     need(all(proof.get(key) is True for key in ('privateMetadataRedacted', 'privateClosedCleanup', 'closedSessionReleased')),
@@ -64,12 +109,16 @@ def verify_media(proof):
          'The same playing session must survive a natural locked-screen playlist handoff')
     before, after = probe(handoff.get('before'), False), probe(handoff.get('after'), False)
     ordered(before, after, 1)
+    visible(before); visible(after)
+    need(before['hiddenPauseEvents'] >= resume_after['hiddenPauseEvents'],
+         'The natural playlist handoff must retain the observed real visibility event history')
     need(before['track'] == before['endedEvents'] == 0 and before['timeSeconds'] >= 176
          and after['track'] == 1 and after['endedEvents'] >= 1 and after['timeSeconds'] >= 1.5,
          'Actual ended-event and next-track clock progression must be observed without subtracting different tracks')
     return {'schema': 'mouse-home62-media-playback-review/v1', 'passed': True,
             'localHttpFixture': True, 'physicalPhoneVerified': False, 'checkpoints': 5,
-            'nativePauseResumeVerified': True, 'playlistHandoffVerified': True}
+            'nativePauseResumeVerified': True, 'playlistHandoffVerified': True,
+            'pageVisibilityPolicyVerified': True, 'transientFocusInterruptionVerified': True}
 
 
 def verify_manifest(report):

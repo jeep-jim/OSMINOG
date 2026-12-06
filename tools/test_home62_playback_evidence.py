@@ -23,21 +23,30 @@ DECODER = module('home62_png_test', 'mouse662-android-native.py' if (ROOT / 'mou
                  else 'mouse662-android-glass.py').decode_compositor_png
 
 
-def probe(seq, time, paused=False):
+def probe(seq, time, paused=False, hidden_events=2, hidden=None):
+    hidden = paused if hidden is None else hidden
     return {'sequence': seq, 'timeSeconds': time, 'paused': paused, 'receivedAtMs': seq * 1000,
-            'track': 0, 'endedEvents': 0}
+            'track': 0, 'endedEvents': 0, 'hidden': hidden,
+            'visibilityState': 'hidden' if hidden else 'visible', 'hiddenPauseEvents': hidden_events}
 
 
 def media_proof():
     return {'schema': 'mouse-home62-media-playback/v1', 'passed': True, 'actualGecko': True,
             'actualHtmlAudioElement': True, 'localHttpFixture': True, 'physicalPhoneVerified': False,
+            'visibilityPolicy': 'pause-on-hidden/v1', 'hiddenPauseBaseline': 2,
             'checkpoints': [{'name': name, 'before': probe(10 + i * 3, 10 + i * 3),
                              'after': probe(12 + i * 3, 12 + i * 3), 'sameSession': True, 'foregroundService': True}
                             for i, name in enumerate(('window', 'room', 'overview', 'background', 'locked'))],
-            'nativeTransport': {'pauseBefore': probe(30, 25, True), 'pauseAfter': probe(33, 25, True),
-                                'resumeBefore': probe(33, 25, True), 'resumeAfter': probe(35, 27),
+            'audioFocus': {'requestedGain': 2, 'requestResult': 1, 'abandonResult': 1,
+                           'before': probe(30, 25), 'pauseBefore': probe(31, 26, True, hidden=False),
+                           'pauseAfter': probe(34, 26, True, hidden=False), 'resumeAfter': probe(36, 28),
+                           'pauseObservationMs': 3000, 'androidPausedState': 2, 'androidPlayingState': 3,
+                           'screenOff': True},
+            'nativeTransport': {'pauseBefore': probe(40, 29, True, 3), 'pauseAfter': probe(43, 29, True, 3),
+                                'resumeBefore': probe(43, 29, True, 3), 'resumeAfter': probe(45, 31, hidden_events=3),
                                 'pauseObservationMs': 3000, 'androidPaused': True, 'androidPlaying': True},
-            'playlistHandoff': {'before': probe(40, 178), 'after': dict(probe(45, 2), track=1, endedEvents=1),
+            'playlistHandoff': {'before': probe(50, 178, hidden_events=3),
+                                'after': dict(probe(55, 2, hidden_events=4), track=1, endedEvents=1),
                                 'sameSession': True, 'foregroundService': True, 'screenOff': True},
             'privateMetadataRedacted': True, 'privateClosedCleanup': True, 'closedSessionReleased': True}
 
@@ -86,7 +95,52 @@ def shorts_proof():
 
 class MediaClockEvidence(unittest.TestCase):
     def test_all_fresh_real_clock_observation_shapes_are_accepted(self):
-        self.assertEqual(MEDIA.verify_media(media_proof())['checkpoints'], 5)
+        review = MEDIA.verify_media(media_proof())
+        self.assertEqual(review['checkpoints'], 5)
+        self.assertIs(review['pageVisibilityPolicyVerified'], True)
+        self.assertIs(review['transientFocusInterruptionVerified'], True)
+
+    def test_transient_focus_requires_the_actual_granted_and_abandoned_android_request(self):
+        for mutation in (lambda p: p.pop('audioFocus'), lambda p: p['audioFocus'].update(requestedGain=1),
+                         lambda p: p['audioFocus'].update(requestResult=0),
+                         lambda p: p['audioFocus'].update(abandonResult=0),
+                         lambda p: p['audioFocus'].update(androidPausedState=3),
+                         lambda p: p['audioFocus'].update(screenOff=False)):
+            record = media_proof(); mutation(record)
+            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+
+    def test_transient_focus_requires_paused_clock_visible_page_and_actual_resume(self):
+        for mutation in (lambda p: p['audioFocus']['pauseAfter'].update(hidden=True, visibilityState='hidden'),
+                         lambda p: p['audioFocus']['pauseAfter'].update(hiddenPauseEvents=3),
+                         lambda p: p['audioFocus']['pauseAfter'].update(timeSeconds=28),
+                         lambda p: p['audioFocus']['pauseAfter'].update(sequence=31),
+                         lambda p: p['audioFocus']['resumeAfter'].update(paused=True),
+                         lambda p: p['audioFocus']['resumeAfter'].update(timeSeconds=26)):
+            record = media_proof(); mutation(record)
+            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+
+    def test_old_fixture_without_observed_visibility_policy_is_refused(self):
+        for mutation in (lambda p: p.pop('visibilityPolicy'), lambda p: p.pop('hiddenPauseBaseline'),
+                         lambda p: p['checkpoints'][0]['before'].pop('hidden'),
+                         lambda p: p['checkpoints'][0]['after'].pop('hiddenPauseEvents')):
+            record = media_proof(); mutation(record)
+            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+
+    def test_playing_page_cannot_hide_or_trigger_its_hidden_pause_policy(self):
+        for mutation in (lambda p: p['checkpoints'][-1]['after'].update(hidden=True, visibilityState='hidden'),
+                         lambda p: p['checkpoints'][0]['after'].update(hiddenPauseEvents=3),
+                         lambda p: p['checkpoints'][0]['before'].update(visibilityState='hidden')):
+            record = media_proof(); mutation(record)
+            with self.assertRaises(ValueError): MEDIA.verify_media(record)
+
+    def test_user_pause_must_restore_hidden_state_and_native_resume_retain_visibility(self):
+        for mutation in (lambda p: p['nativeTransport']['pauseAfter'].update(hidden=False, visibilityState='visible'),
+                         lambda p: p['nativeTransport']['pauseBefore'].update(hiddenPauseEvents=2),
+                         lambda p: p['nativeTransport']['resumeAfter'].update(hidden=True, visibilityState='hidden'),
+                         lambda p: p['nativeTransport']['resumeAfter'].update(hiddenPauseEvents=4),
+                         lambda p: p['playlistHandoff']['after'].update(hidden=True, visibilityState='hidden')):
+            record = media_proof(); mutation(record)
+            with self.assertRaises(ValueError): MEDIA.verify_media(record)
 
     def test_stale_frozen_or_paused_screen_off_probe_is_refused(self):
         for field, value in (('sequence', 19), ('timeSeconds', 19), ('paused', True), ('receivedAtMs', 19000)):

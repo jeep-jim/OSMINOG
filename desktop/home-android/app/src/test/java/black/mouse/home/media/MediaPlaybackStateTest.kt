@@ -34,6 +34,13 @@ class MediaPlaybackStateTest {
         assertFalse(state.takeFocusResume())
         assertTrue("A user can still press play later", state.controllable)
     }
+    @Test fun expiredResumeCannotClaimPlaybackOrRetainAnInterruption() {
+        val state = MediaPlaybackState()
+        state.activated(); state.played(); state.focusLost(true); state.takeFocusResume()
+        state.resumeExpired()
+        assertFalse(state.resuming); assertFalse(state.interrupted); assertFalse(state.playing)
+        assertTrue("Timeout still permits a later explicit user Play", state.controllable)
+    }
     @Test fun permanentLossCannotAutoResume() {
         val state = MediaPlaybackState()
         state.activated(); state.played(); state.focusLost(true); state.focusLost(false)

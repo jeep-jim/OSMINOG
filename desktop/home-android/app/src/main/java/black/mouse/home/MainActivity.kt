@@ -32,6 +32,7 @@ import black.mouse.home.engine.HomeController
 import black.mouse.home.engine.HomePermissions
 import black.mouse.home.engine.HomePrompts
 import black.mouse.home.engine.HomeUploadStore
+import black.mouse.home.engine.canPresentPagePrompt
 import black.mouse.home.flash.FlashActivity
 import black.mouse.home.flash.FlashDownloads
 import black.mouse.home.flash.FlashService
@@ -160,7 +161,8 @@ class MainActivity : FragmentActivity() {
         controller.onNotice = ::notify
         vault = LocalPasswordVault(this, home.profileKey)
         loginDelegate = VaultLoginDelegate(this, lifecycleScope, { requireNotNull(vault) }, { controller.activeSession },
-            { home.current?.url.orEmpty() }, { home.privateMode }, { unlockPasswords() }, { notify(it) }, { controller.documentEpoch })
+            { home.current?.url.orEmpty() }, { home.privateMode }, { unlockPasswords() }, { notify(it) }, { controller.documentEpoch },
+            { canPresentPagePrompt(this, controller, it) })
         controller.runtime.autocompleteStorageDelegate = loginDelegate.storageDelegate
         val credentialPrompts = object : GeckoSession.PromptDelegate {
             override fun onLoginSave(s: GeckoSession, p: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>) = loginDelegate.onLoginSave(s, p)
@@ -490,7 +492,7 @@ class MainActivity : FragmentActivity() {
         } catch (_: Exception) { notify(home.text("У этого приложения некорректный адрес установки", "This app has an invalid installation address")) }
     }
     private fun selectUpload(session: GeckoSession, prompt: GeckoSession.PromptDelegate.FilePrompt, result: GeckoResult<GeckoSession.PromptDelegate.PromptResponse>) {
-        if (!accountReady || startupLocked || pendingFile != null || preparingUpload != null || prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.FOLDER) { result.complete(prompt.dismiss()); return }
+        if (!accountReady || startupLocked || !canPresentPagePrompt(this, controller, session) || pendingFile != null || preparingUpload != null || prompt.type == GeckoSession.PromptDelegate.FilePrompt.Type.FOLDER) { result.complete(prompt.dismiss()); return }
         val types = prompt.mimeTypes.orEmpty().mapNotNull { raw ->
             if (raw.startsWith('.')) MimeTypeMap.getSingleton().getMimeTypeFromExtension(raw.removePrefix("."))
             else raw.takeIf { Regex("[a-zA-Z0-9.+-]+/[a-zA-Z0-9.*+-]+").matches(it) }

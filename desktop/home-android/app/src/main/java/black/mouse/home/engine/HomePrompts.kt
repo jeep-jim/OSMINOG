@@ -31,7 +31,7 @@ class HomePrompts(
     private fun title() = HomeUrls.origin(state.current?.url.orEmpty()) ?: "Mouse"
     private fun cancel() = state.text("Отмена", "Cancel")
     private fun <P : GeckoSession.PromptDelegate.BasePrompt> result(session: GeckoSession, prompt: P): GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? {
-        if (!active(session)) return GeckoResult.fromValue(prompt.dismiss())
+        if (!active(session) || !canPresentPagePrompt(activity, controller, session)) return GeckoResult.fromValue(prompt.dismiss())
         tickets[prompt] = PromptTicket(session, controller.documentEpoch)
         return null
     }
@@ -190,9 +190,11 @@ class HomePrompts(
         } catch (_: Exception) { GeckoResult.fromValue(prompt.dismiss()) }
     }
     override fun onLoginSave(session: GeckoSession, request: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSaveOption>) =
-        credentials()?.onLoginSave(session, request) ?: GeckoResult.fromValue(request.dismiss())
+        if (canPresentPagePrompt(activity, controller, session)) credentials()?.onLoginSave(session, request) ?: GeckoResult.fromValue(request.dismiss())
+        else GeckoResult.fromValue(request.dismiss())
     override fun onLoginSelect(session: GeckoSession, request: GeckoSession.PromptDelegate.AutocompleteRequest<Autocomplete.LoginSelectOption>) =
-        credentials()?.onLoginSelect(session, request) ?: GeckoResult.fromValue(request.dismiss())
+        if (canPresentPagePrompt(activity, controller, session)) credentials()?.onLoginSelect(session, request) ?: GeckoResult.fromValue(request.dismiss())
+        else GeckoResult.fromValue(request.dismiss())
 }
 
 class HomePermissions(
@@ -205,7 +207,7 @@ class HomePermissions(
         controller.activeSession === session && !activity.isFinishing && (origin == null || origin == HomeUrls.origin(state.current?.url.orEmpty()))
     override fun onAndroidPermissionsRequest(session: GeckoSession, permissions: Array<out String>?, callback: GeckoSession.PermissionDelegate.Callback) {
         val allowed = setOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
-        if (!active(session) || permissions == null || permissions.any { it !in allowed }) { callback.reject(); return }
+        if (!active(session) || !canPresentPagePrompt(activity, controller, session) || permissions == null || permissions.any { it !in allowed }) { callback.reject(); return }
         val origin = HomeUrls.origin(state.current?.url.orEmpty())
         val epoch = controller.documentEpoch
         requestAndroid(permissions.toList().toTypedArray(), { active(session, origin) && controller.documentEpoch == epoch }, callback)
@@ -218,6 +220,7 @@ class HomePermissions(
         // Autoplay is an engine policy query, not microphone consent. Silent media is
         // allowed; sound waits for the owner's ordinary play gesture without a modal.
         if (perm.permission == GeckoSession.PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE) return GeckoResult.fromValue(deny)
+        if (!canPresentPagePrompt(activity, controller, session)) return GeckoResult.fromValue(deny)
         val label = when (perm.permission) {
             GeckoSession.PermissionDelegate.PERMISSION_GEOLOCATION -> state.text("доступ к местоположению", "location access")
             GeckoSession.PermissionDelegate.PERMISSION_DESKTOP_NOTIFICATION -> return GeckoResult.fromValue(deny)
@@ -238,7 +241,7 @@ class HomePermissions(
         val epoch = controller.documentEpoch
         val camera = video?.firstOrNull { it.source == GeckoSession.PermissionDelegate.MediaSource.SOURCE_CAMERA }
         val mic = audio?.firstOrNull { it.source == GeckoSession.PermissionDelegate.MediaSource.SOURCE_MICROPHONE }
-        if (!active(session) || (video == null && audio == null) || (video != null && (camera == null || ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)) ||
+        if (!active(session) || !canPresentPagePrompt(activity, controller, session) || (video == null && audio == null) || (video != null && (camera == null || ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)) ||
             (audio != null && (mic == null || ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED))) { callback.reject(); return }
         val need = listOfNotNull(if (video != null) state.text("камере", "camera") else null, if (audio != null) state.text("микрофону", "microphone") else null).joinToString(state.text(" и ", " and "))
         AlertDialog.Builder(activity).setTitle(HomeUrls.origin(uri)).setMessage(state.text("Разрешить доступ к $need?", "Allow access to $need?"))

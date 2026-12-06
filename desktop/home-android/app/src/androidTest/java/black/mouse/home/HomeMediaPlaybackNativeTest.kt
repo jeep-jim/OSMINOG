@@ -4,10 +4,15 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -39,6 +44,8 @@ class HomeMediaPlaybackNativeTest {
     private val context = instrumentation.targetContext
     private val device = UiDevice.getInstance(instrumentation)
     private val notifications get() = context.getSystemService(NotificationManager::class.java)
+    private val audioManager get() = context.getSystemService(AudioManager::class.java)
+    private var competingFocus: AudioFocusRequest? = null
     private lateinit var activity: MainActivity
     private lateinit var fixture: AudioFixture
     private val added = mutableListOf<String>()
@@ -78,6 +85,8 @@ class HomeMediaPlaybackNativeTest {
         device.findObject(By.text("Play media fixture")).click()
         eventually("Gecko must start real audible HTML audio", 30_000) { fixture.probes["normal"]?.let { !it.paused && it.timeSeconds > 1.0 } == true }
         eventually("Actual foreground media notification must appear") { mediaNotification()?.isOngoing == true }
+        val hiddenPauseBaseline = probe().hiddenPauseEvents
+        assertFalse(probe().hidden); assertEquals("visible", probe().visibilityState)
         val windowId = added.first()
         lateinit var session: GeckoSession
         main { session = requireNotNull(activity.controller.sessions[windowId]) }
@@ -89,6 +98,9 @@ class HomeMediaPlaybackNativeTest {
                 probe().let { !it.paused && it.sequence > before.sequence && it.timeSeconds - before.timeSeconds >= 1.5 && it.receivedAtMs - before.receivedAtMs >= 1500 }
             }
             val after = probe()
+            assertFalse("Playing page must stay active through $name", after.hidden)
+            assertEquals("visible", after.visibilityState)
+            assertEquals("The real pause-on-hidden policy must not fire during $name", hiddenPauseBaseline, after.hiddenPauseEvents)
             var same = false
             main { same = activity.controller.sessions[windowId] === session && session.isOpen }
             assertTrue("Same live Gecko session through $name", same)
@@ -119,18 +131,62 @@ class HomeMediaPlaybackNativeTest {
         progressed("background") { assertTrue(device.pressHome()) }
         progressed("locked") { device.sleep(); assertFalse(device.isScreenOn) }
         val controls = nativeController()
+        val focusBefore = probe()
+        val requestedFocus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setOnAudioFocusChangeListener({}, Handler(Looper.getMainLooper())).build()
+        competingFocus = requestedFocus
+        val focusRequestResult = audioManager.requestAudioFocus(requestedFocus)
+        assertEquals("A genuine competing Android focus request must be granted", AudioManager.AUDIOFOCUS_REQUEST_GRANTED, focusRequestResult)
+        eventually("Transient Android focus loss must pause actual Gecko audio") {
+            probe().let { it.paused && it.sequence > focusBefore.sequence && !it.hidden && it.visibilityState == "visible" } &&
+                controls.playbackState?.state == PlaybackState.STATE_PAUSED
+        }
+        val focusPauseBefore = probe()
+        val focusPausedState = controls.playbackState?.state ?: -1
+        eventually("A fresh interrupted sample must cover two seconds without playing", 12_000) {
+            probe().let { it.paused && it.sequence > focusPauseBefore.sequence && it.receivedAtMs - focusPauseBefore.receivedAtMs >= 2000 }
+        }
+        val focusPauseAfter = probe()
+        assertTrue("Interrupted audio must stop its real media clock", kotlin.math.abs(focusPauseAfter.timeSeconds - focusPauseBefore.timeSeconds) <= 0.2)
+        val focusAbandonResult = audioManager.abandonAudioFocusRequest(requestedFocus)
+        competingFocus = null
+        assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, focusAbandonResult)
+        eventually("Android focus gain must resume only the engine's interrupted player", 20_000) {
+            probe().let { !it.paused && !it.hidden && it.visibilityState == "visible" &&
+                it.timeSeconds - focusPauseAfter.timeSeconds >= 1.5 && it.receivedAtMs - focusPauseAfter.receivedAtMs >= 1500 } &&
+                controls.playbackState?.state == PlaybackState.STATE_PLAYING
+        }
+        val focusResumed = probe()
+        val focusPlayingState = controls.playbackState?.state ?: -1
+        listOf(focusBefore, focusPauseBefore, focusPauseAfter, focusResumed).forEach {
+            assertFalse("A temporary platform interruption must not become the site's own hidden-page pause", it.hidden)
+            assertEquals("visible", it.visibilityState); assertEquals(hiddenPauseBaseline, it.hiddenPauseEvents)
+        }
+        assertFalse(device.isScreenOn)
+        val focus = JSONObject().put("requestedGain", AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .put("requestResult", focusRequestResult).put("abandonResult", focusAbandonResult)
+            .put("before", focusBefore.json()).put("pauseBefore", focusPauseBefore.json()).put("pauseAfter", focusPauseAfter.json())
+            .put("resumeAfter", focusResumed.json()).put("pauseObservationMs", focusPauseAfter.receivedAtMs - focusPauseBefore.receivedAtMs)
+            .put("androidPausedState", focusPausedState).put("androidPlayingState", focusPlayingState).put("screenOff", true)
         controls.transportControls.pause()
-        eventually("Lock-screen native pause must reach actual audio") { probe().paused && controls.playbackState?.state == PlaybackState.STATE_PAUSED }
+        eventually("Lock-screen native pause must release visibility and reach actual audio") {
+            probe().let { it.paused && it.hidden && it.visibilityState == "hidden" && it.hiddenPauseEvents > hiddenPauseBaseline } &&
+                controls.playbackState?.state == PlaybackState.STATE_PAUSED
+        }
         val pauseBefore = probe()
         eventually("A fresh paused audio sample must cover at least two seconds", 12_000) {
             probe().let { it.paused && it.sequence > pauseBefore.sequence && it.receivedAtMs - pauseBefore.receivedAtMs >= 2000 }
         }
         val pauseAfter = probe()
         assertTrue(pauseAfter.paused)
+        assertTrue(pauseAfter.hidden); assertEquals("hidden", pauseAfter.visibilityState)
         assertTrue("Paused content must not creep or auto-restart", kotlin.math.abs(pauseAfter.timeSeconds - pauseBefore.timeSeconds) <= 0.2)
         controls.transportControls.play()
         eventually("Lock-screen native play must resume actual audio", 20_000) {
-            probe().let { !it.paused && it.timeSeconds - pauseAfter.timeSeconds >= 1.5 } && controls.playbackState?.state == PlaybackState.STATE_PLAYING
+            probe().let { !it.paused && !it.hidden && it.visibilityState == "visible" &&
+                it.hiddenPauseEvents == pauseAfter.hiddenPauseEvents && it.timeSeconds - pauseAfter.timeSeconds >= 1.5 } &&
+                controls.playbackState?.state == PlaybackState.STATE_PLAYING
         }
         val resumed = probe()
         val transport = JSONObject().put("pauseBefore", pauseBefore.json()).put("pauseAfter", pauseAfter.json())
@@ -147,7 +203,8 @@ class HomeMediaPlaybackNativeTest {
         val handoffBefore = probe()
         device.pressHome(); device.sleep()
         eventually("Natural end must hand off to the next real track with the display off", 20_000) {
-            probe().let { it.track == 1 && it.endedEvents >= 1 && !it.paused && it.timeSeconds >= 1.5 }
+            probe().let { it.track == 1 && it.endedEvents >= 1 && !it.paused && !it.hidden &&
+                it.visibilityState == "visible" && it.timeSeconds >= 1.5 }
         }
         val handoffAfter = probe()
         var handoffSameSession = false
@@ -169,8 +226,8 @@ class HomeMediaPlaybackNativeTest {
             activity.controller.open(fixture.origin + "/player?tag=private", newWindow = true, isPrivate = true)
             added.add(activity.home.activeWindowId)
         }
-        eventually("Private fixture must be visible") { device.hasObject(By.text("Play media fixture")) }
-        device.findObject(By.text("Play media fixture")).click()
+        eventually("Private fixture must be visible") { device.hasObject(By.text("Play private fixture")) }
+        device.findObject(By.text("Play private fixture")).click()
         eventually("Private Gecko audio must really play") { fixture.probes["private"]?.let { !it.paused && it.timeSeconds > 1.0 } == true && mediaNotification() != null }
         val privateMedia = nativeController()
         val metadata = requireNotNull(privateMedia.metadata)
@@ -186,12 +243,15 @@ class HomeMediaPlaybackNativeTest {
         File(evidence, "home62-media-playback.json").writeText(JSONObject()
             .put("schema", "mouse-home62-media-playback/v1").put("passed", true)
             .put("actualGecko", true).put("actualHtmlAudioElement", true).put("localHttpFixture", true)
+            .put("visibilityPolicy", "pause-on-hidden/v1").put("hiddenPauseBaseline", hiddenPauseBaseline)
             .put("physicalPhoneVerified", false).put("checkpoints", checkpoints).put("nativeTransport", transport)
+            .put("audioFocus", focus)
             .put("playlistHandoff", handoff)
             .put("privateMetadataRedacted", redacted).put("privateClosedCleanup", true).put("closedSessionReleased", released).toString(2))
     }
 
     @After fun cleanup() {
+        competingFocus?.let { runCatching { audioManager.abandonAudioFocusRequest(it) } }; competingFocus = null
         runCatching { device.wakeUp(); device.pressMenu() }
         if (::activity.isInitialized) runCatching { main {
             if (activity.home.windows.any { it.id == originalWindow }) activity.controller.select(originalWindow)
@@ -203,9 +263,11 @@ class HomeMediaPlaybackNativeTest {
         if (::fixture.isInitialized) fixture.close()
     }
 
-    private data class Probe(val sequence: Long, val timeSeconds: Double, val paused: Boolean, val receivedAtMs: Long, val track: Int, val endedEvents: Int) {
+    private data class Probe(val sequence: Long, val timeSeconds: Double, val paused: Boolean, val receivedAtMs: Long, val track: Int, val endedEvents: Int,
+                             val hidden: Boolean, val visibilityState: String, val hiddenPauseEvents: Int) {
         fun json() = JSONObject().put("sequence", sequence).put("timeSeconds", timeSeconds).put("paused", paused).put("receivedAtMs", receivedAtMs)
             .put("track", track).put("endedEvents", endedEvents)
+            .put("hidden", hidden).put("visibilityState", visibilityState).put("hiddenPauseEvents", hiddenPauseEvents)
     }
 
     private class AudioFixture : AutoCloseable {
@@ -242,7 +304,8 @@ class HomeMediaPlaybackNativeTest {
                 "/probe" -> {
                     val tag = query["tag"].orEmpty()
                     val probe = Probe(query["sequence"]?.toLongOrNull() ?: -1, query["time"]?.toDoubleOrNull() ?: -1.0,
-                        query["paused"] != "false", SystemClock.elapsedRealtime(), query["track"]?.toIntOrNull() ?: -1, query["ended"]?.toIntOrNull() ?: -1)
+                        query["paused"] != "false", SystemClock.elapsedRealtime(), query["track"]?.toIntOrNull() ?: -1, query["ended"]?.toIntOrNull() ?: -1,
+                        query["hidden"] != "false", query["visibility"].orEmpty(), query["hiddenPauses"]?.toIntOrNull() ?: -1)
                     probes.compute(tag) { _, previous -> if (previous == null || probe.sequence > previous.sequence) probe else previous }
                     bytes = "ok".toByteArray(); type = "text/plain"; end = bytes.lastIndex
                 }
@@ -255,8 +318,9 @@ class HomeMediaPlaybackNativeTest {
         }
         private fun page(tag: String) = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
             <title>Mouse media fixture</title><style>body{margin:80px 20px;font:20px sans-serif;background:#eee;color:#111}button{font-size:22px;padding:18px}audio{display:block;width:95%}</style>
-            <h1>Browser audio fixture</h1><button id="play">Play media fixture</button><button id="queue">Queue next track</button><audio id="audio" controls preload="auto" src="/tone.wav"></audio>
-            <script>const a=document.getElementById('audio');let sequence=0,track=0,endedEvents=0,queueNext=false;function report(){fetch('/probe?'+new URLSearchParams({tag:'$tag',sequence:++sequence,time:a.currentTime,paused:a.paused,track,ended:endedEvents})).catch(()=>{});}
+            <h1>Browser audio fixture</h1><button id="play">${if (tag == "private") "Play private fixture" else "Play media fixture"}</button><button id="queue">Queue next track</button><audio id="audio" controls preload="auto" src="/tone.wav"></audio>
+            <script>const a=document.getElementById('audio');let sequence=0,track=0,endedEvents=0,queueNext=false,hiddenPauseEvents=0;function report(){fetch('/probe?'+new URLSearchParams({tag:'$tag',sequence:++sequence,time:a.currentTime,paused:a.paused,track,ended:endedEvents,hidden:document.hidden,visibility:document.visibilityState,hiddenPauses:hiddenPauseEvents})).catch(()=>{});}
+            document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenPauseEvents++;a.pause();}report();});
             document.getElementById('play').onclick=()=>a.play();['timeupdate','playing','pause','ended'].forEach(e=>a.addEventListener(e,report));setInterval(report,1000);
             document.getElementById('queue').onclick=()=>{queueNext=true;a.currentTime=a.duration-3;report();};
             a.addEventListener('ended',()=>{endedEvents++;report();if(queueNext){queueNext=false;track++;a.src='/tone.wav?track='+track;a.play().catch(report);}});

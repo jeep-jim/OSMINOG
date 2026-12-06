@@ -24,6 +24,7 @@ internal class MediaPlaybackState {
         if (it) resuming = true
     }
     fun requestedPlay() { if (controllable) resuming = true }
+    fun resumeExpired() { resuming = false }
     val controllable get() = active && !stopped
 }
 

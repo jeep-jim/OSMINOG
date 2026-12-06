@@ -1,6 +1,8 @@
 package black.mouse.home.media
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.MediaSession
@@ -9,6 +11,7 @@ import java.util.UUID
 /** Bridges the existing Gecko players to Android. It never extracts URLs or starts a second player. */
 class HomeMediaController(context: Context) {
     private val context = context.applicationContext
+    private val handler = Handler(Looper.getMainLooper())
     internal val ownerId = UUID.randomUUID().toString()
     private class Entry(val session: GeckoSession, val privateMode: Boolean) {
         val state = MediaPlaybackState()
@@ -21,6 +24,8 @@ class HomeMediaController(context: Context) {
         var position = 0L
         var rate = 1f
         var positionTime = SystemClock.elapsedRealtime()
+        var resumeExpiry: Runnable? = null
+        fun updateVisibility() { (session as? MediaGeckoSession)?.retainMedia(state.playing, state.interrupted || state.resuming) }
     }
     private val entries = linkedMapOf<GeckoSession, Entry>()
     private var selected: Entry? = null
@@ -70,7 +75,8 @@ class HomeMediaController(context: Context) {
             }
             override fun onDeactivated(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
-                entry.state.deactivated(); entry.media = null
+                cancelResumeExpiry(entry)
+                entry.state.deactivated(); entry.updateVisibility(); entry.media = null
                 entry.title = ""; entry.artist = ""; entry.album = ""
                 entry.duration = null; entry.position = 0L; entry.features = MediaSession.Feature.NONE
                 publish()
@@ -88,16 +94,20 @@ class HomeMediaController(context: Context) {
             }
             override fun onPlay(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
-                entry.state.played(); selected = entry
+                cancelResumeExpiry(entry)
+                entry.state.played(); entry.updateVisibility(); selected = entry
                 publish()
             }
             override fun onPause(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
-                entry.state.paused(); publish()
+                // Gecko's own focus interruption also emits onPause. Preserve that
+                // bounded intent so visibilitychange cannot turn it into a user pause.
+                entry.state.paused(); entry.updateVisibility(); publish()
             }
             override fun onStop(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
-                entry.state.stopped(); publish()
+                cancelResumeExpiry(entry)
+                entry.state.stopped(); entry.updateVisibility(); publish()
             }
             override fun onPositionState(s: GeckoSession, media: MediaSession, position: MediaSession.PositionState) {
                 if (!owns(s, media)) return
@@ -111,7 +121,8 @@ class HomeMediaController(context: Context) {
 
     fun detach(session: GeckoSession) {
         val entry = entries.remove(session) ?: return
-        entry.state.deactivated()
+        cancelResumeExpiry(entry)
+        entry.state.deactivated(); entry.updateVisibility()
         session.mediaSessionDelegate = null
         if (selected === entry) selected = null
         publish(allowEmptyGrace = false)
@@ -121,26 +132,33 @@ class HomeMediaController(context: Context) {
         val e = selected?.takeIf { it.state.controllable } ?: return
         e.state.takeFocusResume()
         e.state.requestedPlay()
+        prepareResume(e)
         e.media?.notifySystemAudioFocusChange(MediaSession.SYSTEM_AUDIO_FOCUS_GAIN)
         e.media?.play()
     }
 
     internal fun pause() {
         val e = selected?.takeIf { it.state.controllable } ?: return
-        e.state.userPaused(); e.media?.pause(); publish()
+        cancelResumeExpiry(e)
+        e.state.userPaused(); e.media?.pause(); e.updateVisibility(); publish()
     }
 
     internal fun pauseAll() {
-        entries.values.filter { it.state.controllable }.forEach { e -> e.state.userPaused(); e.media?.pause() }
+        entries.values.filter { it.state.controllable }.forEach { e ->
+            cancelResumeExpiry(e)
+            e.state.userPaused(); e.media?.pause(); e.updateVisibility()
+        }
         publish()
     }
 
     internal fun stop() {
         // Stopping the notification is an explicit stop of all media owned by this browser.
         entries.values.filter { it.state.controllable }.forEach { e ->
+            cancelResumeExpiry(e)
             e.state.stopped()
             e.media?.pause()
             e.media?.notifySystemAudioFocusChange(MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS)
+            e.updateVisibility()
         }
         selected = null; publish(allowEmptyGrace = false)
     }
@@ -160,16 +178,41 @@ class HomeMediaController(context: Context) {
 
     internal fun focusLost(transient: Boolean) {
         entries.values.filter { it.state.playing || it.state.interrupted || it.state.resuming }.forEach { e ->
+            cancelResumeExpiry(e)
             e.state.focusLost(transient)
             e.media?.notifySystemAudioFocusChange(if (transient) MediaSession.SYSTEM_AUDIO_FOCUS_TRANSIENT_LOSS else MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS)
+            e.updateVisibility()
         }
         publish()
     }
 
     internal fun focusGained() {
-        entries.values.filter { it.state.takeFocusResume() }.forEach { it.media?.notifySystemAudioFocusChange(MediaSession.SYSTEM_AUDIO_FOCUS_GAIN) }
+        entries.values.filter { it.state.takeFocusResume() }.forEach { e ->
+            prepareResume(e)
+            e.media?.notifySystemAudioFocusChange(MediaSession.SYSTEM_AUDIO_FOCUS_GAIN)
+        }
         // Wait for Gecko's onPlay before claiming playback, foreground work or wake lock.
         publish()
+    }
+
+    private fun prepareResume(entry: Entry) {
+        cancelResumeExpiry(entry)
+        // This is an explicit media command or a gain after the engine's own
+        // interruption, not autoplay. Make the existing player active before
+        // delivering the command; only Gecko onPlay may claim real playback.
+        entry.updateVisibility()
+        val expire = Runnable {
+            entry.resumeExpiry = null
+            if (disposed || entries[entry.session] !== entry || !entry.state.resuming) return@Runnable
+            entry.state.resumeExpired(); entry.updateVisibility(); publish()
+        }
+        entry.resumeExpiry = expire
+        handler.postDelayed(expire, 5_000L)
+    }
+
+    private fun cancelResumeExpiry(entry: Entry) {
+        entry.resumeExpiry?.let(handler::removeCallbacks)
+        entry.resumeExpiry = null
     }
 
     internal fun serviceUnavailable() {
@@ -185,6 +228,7 @@ class HomeMediaController(context: Context) {
     fun dispose() {
         if (disposed) return
         stop()
+        handler.removeCallbacksAndMessages(null)
         entries.keys.toList().forEach { it.mediaSessionDelegate = null }
         entries.clear(); selected = null; onNotice = null; disposed = true
         MediaPlaybackService.release(context, this)
