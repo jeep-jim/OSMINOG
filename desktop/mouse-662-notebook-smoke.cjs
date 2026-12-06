@@ -3,6 +3,17 @@
 // only to the isolated CI profile. UI actions use actual native mouse/key input.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// Electron 44 clipboard reads/writes are asynchronous; images use ClipboardItem.
+// https://github.com/electron/electron/blob/v44.5.0/docs/api/clipboard.md
+// https://github.com/electron/electron/blob/v44.5.0/lib/browser/api/clipboard.ts
+async function readCopiedText(clipboard,expected){
+ const text=await clipboard.readText();
+ return text===expected?{source:'Electron clipboard.readText after CGEvent Copy',sha256:sha(Buffer.from(text)),bytes:Buffer.byteLength(text)}:null;
+}
+async function readClipboardPNG(clipboard){
+ const item=(await clipboard.read()).find(item=>item.types.includes('image/png'));
+ return item?Buffer.from(await(await item.getType('image/png')).arrayBuffer()):null;
+}
 module.exports=async function notebookSmoke({app,win,browser,store,desktopService,notebookService,localCaptures}){
  const mode=process.argv.includes('--mouse-662-notebook-read')?'read':'write';
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.62');
@@ -95,7 +106,7 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
   };
   const paste=async(selector,text)=>{
    await click(selector);await key('SELECT_ALL',selector);await until(()=>js(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});return document.activeElement===input&&input.selectionStart===0&&input.selectionEnd===input.value.length})()`),'native select-all');
-   clipboard.writeText(text);const value=await key('PASTE',selector);await until(()=>js(`document.querySelector(${JSON.stringify(selector)}).value===${JSON.stringify(text)}`),'actual native paste text');
+   await clipboard.writeText(text);const value=await key('PASTE',selector);await until(()=>js(`document.querySelector(${JSON.stringify(selector)}).value===${JSON.stringify(text)}`),'actual native paste text');
    value.events=await js('__mouse633Input.read()');assert.ok(value.events.some(event=>event.type==='input'&&event.trusted&&event.matches));value.textSha256=sha(Buffer.from(text));value.bytes=Buffer.byteLength(text);return value;
   };
   const drag=async(selector,dx,dy,{x=.5,y=.5}={})=>{
@@ -129,13 +140,13 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
    await until(async()=>{const note=await book.get(noteId);return note.title===config.title&&note.text===config.markdown?note:null;},'typed Markdown is durably accepted');await notebookService.flush();const saved=await readNotebook();assert.equal(saved.error,false);await capture('dark-edit');
    await key('FIND','#mouse-notebook .notebook-editor');await until(()=>js('!document.querySelector("#mouse-notebook .notebook-find").hidden'),'native find shortcut');await paste('#mouse-notebook .notebook-find input','needle');await click('#mouse-notebook [data-note-command="find-next"]');const first=(await readNotebook()).selection;await click('#mouse-notebook [data-note-command="find-next"]');const second=(await readNotebook()).selection;assert.deepEqual(first,{start:config.markdown.indexOf('needle'),end:config.markdown.indexOf('needle')+6});assert.deepEqual(second,{start:config.markdown.indexOf('needle',first.end),end:config.markdown.indexOf('needle',first.end)+6});await click('#mouse-notebook [data-note-command="find-close"]');
    const beforeDrag=(await readNotebook()).rect;await drag('#mouse-notebook .notebook-resize',-32,-24);const resized=await until(async()=>{const value=await readNotebook();return value.rect.width===beforeDrag.width-32&&value.rect.height===beforeDrag.height-24?value.rect:null;},'notebook resized by native drag');await drag('#mouse-notebook .notebook-header',16,12,{x:.2});const moved=await until(async()=>{const value=await readNotebook();return value.rect.x===resized.x+16&&value.rect.y===resized.y+12?value.rect:null;},'notebook moved by native drag');assert.deepEqual(await workspace(),stable);
-   await click('#mouse-notebook .notebook-menu summary');await click('#mouse-notebook [data-note-command="copy"]');await until(()=>clipboard.readText()===config.markdown,'actual notebook copy reaches system clipboard');report.checks.textCopy={source:'Electron clipboard.readText after CGEvent Copy',sha256:sha(Buffer.from(clipboard.readText())),bytes:Buffer.byteLength(clipboard.readText())};
+   await click('#mouse-notebook .notebook-menu summary');await click('#mouse-notebook [data-note-command="copy"]');report.checks.textCopy=await until(()=>readCopiedText(clipboard,config.markdown),'actual notebook copy reaches system clipboard');
    await minimize();assert.deepEqual(await workspace(),stable);const restored=await openNotebook();assert.equal(restored.text,config.markdown);assert.equal(restored.title,config.title);assert.deepEqual(restored.rect,moved);await click('#mouse-notebook [data-note-view="preview"]');const rendered=await readNotebook();assert.equal(rendered.preview.heading,'Mouse 62 native notebook');assert.ok(rendered.preview.strong.includes('Bold fixture'));assert.equal(rendered.preview.tasks,1);assert.equal(rendered.preview.tableRows,2);assert.equal(rendered.preview.scripts,0);await capture('dark-preview');
    await minimize();await chooseTheme('light');await openNotebook();await capture('light-preview');await click('#mouse-notebook [data-note-view="edit"]');await capture('light-edit');await minimize();await chooseTheme('dark');
    report.checks.notebook={id:noteId,saved,find:{first,second},beforeDrag,moved,resized,restored,rendered,nativeBefore:stable,nativeAfter:await stableGrid('native pages after notebook interaction')};assert.deepEqual(report.checks.notebook.nativeAfter,stable);
    await openArchive();await click('#library-rows [data-id="'+text.id+'"] .library-name');const archiveNote=await until(async()=>{const value=await readNotebook();return value.open&&value.text===config.archiveText?value:null;},'archived text opens as an independent notebook copy');assert.notEqual(archiveNote.id,noteId);assert.equal((await book.get(archiveNote.id)).sourceId,text.id);await paste('#mouse-notebook .notebook-editor',config.editedArchiveText);await key('SAVE','#mouse-notebook .notebook-editor');await minimize();
    await until(async()=>{const note=await book.get(archiveNote.id);return note.text===config.editedArchiveText?note:null;},'archived notebook edit saved');assert.equal(await fs.readFile(path.join(archive.root,archive.items.find(item=>item.id===text.id).file),'utf8'),config.archiveText);
-   const preview=await openImage(image.id);assert.deepEqual(preview,{open:true,width:1200,height:750,actions:['copy','edit','remove']});await capture('image-preview');await click('#local-preview-dialog [data-preview-action="copy"]');const imageCopy=await until(()=>{const value=clipboard.readImage();return !value.isEmpty()&&value.getSize(1).width===1600?bitmap(value):null;},'actual full-resolution image copy');assert.equal(imageCopy.pixelsSha256,report.fixture.image.pixelsSha256);
+   const preview=await openImage(image.id);assert.deepEqual(preview,{open:true,width:1200,height:750,actions:['copy','edit','remove']});await capture('image-preview');await click('#local-preview-dialog [data-preview-action="copy"]');const imageCopy=await until(async()=>{const bytes=await readClipboardPNG(clipboard);if(!bytes)return null;const value=nativeImage.createFromBuffer(bytes);return !value.isEmpty()&&value.getSize(1).width===1600?bitmap(value):null;},'actual full-resolution image copy');assert.equal(imageCopy.pixelsSha256,report.fixture.image.pixelsSha256);
    await click('#local-preview-dialog [data-preview-action="edit"]');const editor=await until(()=>js(`(()=>{const d=document.querySelector('#capture-dialog'),canvas=d.querySelector('#capture-canvas'),save=d.querySelector('#capture-save-copy');return d.open&&!save.hidden&&canvas.width===1600&&canvas.height===1000?{open:true,width:canvas.width,height:canvas.height,saveCopyVisible:true}:null})()`),'full-resolution archive image opens in editor');
    await click('#capture-dialog [data-tool="rect"]');const canvas=await js('(()=>{const r=document.querySelector("#capture-canvas").getBoundingClientRect();return{width:r.width,height:r.height}})()');await drag('#capture-canvas',canvas.width*.25,canvas.height*.25,{x:.2,y:.2});await until(()=>js('MouseTest.capture.test.getOps().length===1'),'actual rectangle annotation');await capture('image-editor');
    await click('#capture-save-copy');const edited=await until(()=>archive.items.find(item=>item.source==='edited-copy'&&item.id!==image.id),'new immutable edited archive copy');const editedProof=await archiveFile(edited.id,'notebook-write-edited.png');assert.equal(editedProof.width,1600);assert.equal(editedProof.height,1000);assert.notEqual(editedProof.sha256,report.fixture.image.sha256);assert.notEqual(editedProof.pixelsSha256,report.fixture.image.pixelsSha256);assert.equal(sha(await fs.readFile(path.join(archive.root,archive.items.find(item=>item.id===image.id).file))),report.fixture.image.sha256);
@@ -160,3 +171,4 @@ module.exports=async function notebookSmoke({app,win,browser,store,desktopServic
  }
  app.exit(0);
 };
+module.exports.fixtures={readCopiedText,readClipboardPNG};

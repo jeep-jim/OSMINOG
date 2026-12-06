@@ -144,3 +144,22 @@ test('export refuses a late save-dialog choice and never returns a success recei
  const mock=t.mock.method(fs,'rename',async(source,target)=>{const value=await rename(source,target);if(target===output){commitEntered.resolve();await commitRelease.promise;}return value;});
  const committing=f.ipc('export',{id:created.id});await commitEntered.promise;f.powerMonitor.emit('lock-screen');commitRelease.resolve();await assert.rejects(committing,/разблокировки/);assert.equal(await fs.readFile(output,'utf8'),created.text);assert.ok(!(await fs.readdir(base)).some(name=>name.startsWith('.mouse-note-')));mock.mock.restore();f.powerMonitor.emit('unlock-screen');
 });
+
+test('native notebook copy acceptance awaits the real asynchronous text and hashes only an exact match',async()=>{
+ const {readCopiedText}=require('./mouse-662-notebook-smoke.cjs').fixtures,reading=deferred(),expected='# Owned note\n\nПривет 😀\n';let settled=false;
+ const pending=readCopiedText({readText:()=>reading.promise},expected).then(value=>{settled=true;return value;});
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(settled,false);reading.resolve(expected);
+ assert.deepEqual(await pending,{source:'Electron clipboard.readText after CGEvent Copy',sha256:require('node:crypto').createHash('sha256').update(Buffer.from(expected)).digest('hex'),bytes:Buffer.byteLength(expected)});
+ assert.equal(await readCopiedText({readText:async()=>expected.trimEnd()},expected),null);
+ const error=Error('owned clipboard read failed');await assert.rejects(readCopiedText({readText:async()=>{throw error;}},expected),value=>value===error);
+});
+
+test('native notebook image acceptance reads asynchronous PNG ClipboardItems without the removed readImage API',async()=>{
+ const {readClipboardPNG}=require('./mouse-662-notebook-smoke.cjs').fixtures,reading=deferred(),payload=deferred(),types=[];
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');let settled=false;
+ const clipboard={read:()=>reading.promise},pending=readClipboardPNG(clipboard).then(value=>{settled=true;return value;});
+ reading.resolve([{types:['text/plain'],getType(){throw Error('unrelated text payload must not be read');}},{types:['image/png'],getType:type=>{types.push(type);return payload.promise;}}]);
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(settled,false);assert.deepEqual(types,['image/png']);payload.resolve(new Blob([png],{type:'image/png'}));assert.deepEqual(await pending,png);
+ assert.equal(await readClipboardPNG({read:async()=>[{types:['text/plain']}]}),null);
+ const error=Error('owned PNG payload unavailable');await assert.rejects(readClipboardPNG({read:async()=>[{types:['image/png'],getType:async()=>{throw error;}}]}),value=>value===error);
+});

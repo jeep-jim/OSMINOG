@@ -53,7 +53,9 @@ module.exports=async function smoke({app,win,browser,store,desktopService,librar
   installed:{executableSha256:sha(await fs.readFile(process.execPath)),asarSha256:sha(require('original-fs').readFileSync(path.join(process.resourcesPath,'app.asar')))},
   nativeInputs:[],screenshots:[],checks:{},pass:false};
  const output=path.join(config.output,'installed-'+mode+'.json');
- const persist=()=>fs.writeFile(output,JSON.stringify(report,null,2)+'\n');
+ // Keep every raw observation within the reader's32MiB limit; repeated native
+ // delivery snapshots need no indentation in the machine-readable evidence.
+ const persist=()=>fs.writeFile(output,JSON.stringify(report)+'\n');
  const until=async(check,label,ms=15000)=>{const end=Date.now()+ms;do{const value=await check();if(value)return value;await sleep(50);}while(Date.now()<end);throw Error('Desktop native fixture timeout: '+label);};
  const js=source=>win.webContents.executeJavaScript(source);
  const flush=async()=>{await js('MouseFlush().then(()=>true)');await browser.save();await browser.saveQueue;await desktopService.flush();await browser.session.cookies.flushStore();browser.session.flushStorageData();await store.queue;};

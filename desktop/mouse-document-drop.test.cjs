@@ -47,6 +47,40 @@ test('shell bridge accepts native Files, rejects paths and constructed Files, an
  const f=preload('mouse-preload.cjs');assert.equal(f.exposed.MouseNative.dropDocuments([f.nativeFile]),undefined);assert.deepEqual(f.sent,[[CHANNEL,['/selected/document.txt']]]);
  assert.throws(()=>f.exposed.MouseNative.dropDocuments(['/secret.txt']));assert.throws(()=>f.exposed.MouseNative.dropDocuments([f.constructedFile]));assert.equal(f.sent.length,1);assert.equal(preload('mouse-preload.cjs','win32').exposed.MouseNative.dropDocuments,undefined);
 });
+function shellDropFixture(platform='darwin'){
+ const bridge=preload('mouse-preload.cjs',platform),windowListeners=new Map(),documentListeners=new Map(),stripListeners=new Map();
+ const listen=(map,type,fn,capture)=>{if(!map.has(type))map.set(type,[]);map.get(type).push({fn,capture:capture===true||capture?.capture===true});};
+ const element=()=>({setAttribute(){},append(){},querySelectorAll:()=>[],addEventListener(){}}),strip={...element(),addEventListener:(type,fn,capture)=>listen(stripListeners,type,fn,capture)},toolbar=element(),actions=element();
+ const document={createElement:element,createTextNode:text=>({textContent:text}),querySelector:selector=>({'#tabstrip':strip,'.toolbar':toolbar,'#settings-document-actions':actions}[selector]||null),querySelectorAll:()=>[],addEventListener:(type,fn,capture)=>listen(documentListeners,type,fn,capture)};
+ const context=vm.createContext({document,window:{addEventListener:(type,fn,capture)=>listen(windowListeners,type,fn,capture)},requestAnimationFrame:()=>1,
+  ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}},clearTimeout(){},setTimeout,performance:{now:()=>0}});
+ for(const filename of ['mouse/mouse-613-ui.js','mouse/documents.js'])vm.runInContext(fsSync.readFileSync(path.join(__dirname,filename),'utf8'),context,{filename});
+ const N={...bridge.exposed.MouseNative,platform,documents:async()=>({documents:[]})};
+ context.createMouseArrangement({N,model:{},tabs:()=>[]});
+ context.createMouseDocumentsUI({N,active:()=>'',activate:async()=>{},status:message=>assert.fail(message)});
+ return{...bridge,async drop(options={}){
+  const event=bridge.event({target:{},...options});
+  // Preserve browser propagation order: the strip target precedes the window
+  // document-opening listener. Trust is a unit fixture; the native gate uses Finder.
+  for(const [listeners,capture]of [[windowListeners,true],[documentListeners,true],[stripListeners,true],[stripListeners,false],[documentListeners,false],[windowListeners,false]])
+   for(const row of listeners.get('drop')||[])if(row.capture===capture)row.fn(event);
+  await new Promise(setImmediate);return event;
+ }};
+}
+test('tabstrip Finder file drop reaches the actual Mac document listener and isolated bridge',async()=>{
+ const f=shellDropFixture();const event=await f.drop();
+ assert.equal(event.defaultPrevented,true,'The document listener takes ownership of the native file');
+ assert.deepEqual(f.sent,[[CHANNEL,['/selected/document.txt']]],'The strip must not consume the file before the document listener');
+});
+test('tabstrip Finder routing preserves cancelled, editable, untrusted and non-Mac drops',async()=>{
+ for(const options of [{defaultPrevented:true},{isTrusted:false},{target:{isContentEditable:true}},
+  {target:{matches:()=>true}},{dataTransfer:{files:[],types:['text/uri-list']}},
+  {dataTransfer:{files:[],types:['application/x-mouse-pane']}}]){
+  const f=shellDropFixture(),event=await f.drop(options);assert.deepEqual(f.sent,[]);
+  if(options.defaultPrevented||options.isTrusted===false||options.dataTransfer)assert.equal(event.defaultPrevented,true);
+ }
+ for(const platform of ['win32','linux']){const f=shellDropFixture(platform),event=await f.drop();assert.equal(event.defaultPrevented,true);assert.deepEqual(f.sent,[]);}
+});
 test('Mac drop reuses PDF/Word/Excel readers, commits one batch and preserves original files',async t=>{
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-file-drop-'));t.after(()=>fs.rm(directory,{recursive:true,force:true}));const fixture=await require('./mouse-document-fixtures.cjs').createFixtures(directory);let changed=0;
  const service=new DocumentService({platform:'darwin',readOnly:true,dialog:{showOpenDialog:()=>assert.fail('Drop cannot prompt for another file')},emit:()=>changed++});t.after(()=>service.dispose());

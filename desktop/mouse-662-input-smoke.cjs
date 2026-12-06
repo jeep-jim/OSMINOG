@@ -39,7 +39,7 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  const paste=async(selector,text)=>{
   await hidden();await guestClick(selector);await guest('__mouse633Input.begin('+JSON.stringify(selector)+')');const selectAll=native.testKey('SELECT_ALL');assert.equal(selectAll,true);
   await until(()=>guest(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return e.isContentEditable?getSelection()?.toString()===e.textContent:e.selectionStart===0&&e.selectionEnd===e.value.length})()`),'native guest Select All');
-  clipboard.writeText(text);const posted=native.testKey('PASTE');assert.equal(posted,true);const events=await until(async()=>{const events=await guest('__mouse633Input.read()'),state=await dom(selector);return state.value===text&&events.some(event=>event.type==='input'&&event.trusted&&event.matches)?events:null;},'native guest clipboard paste');
+  await clipboard.writeText(text);const posted=native.testKey('PASTE');assert.equal(posted,true);const events=await until(async()=>{const events=await guest('__mouse633Input.read()'),state=await dom(selector);return state.value===text&&events.some(event=>event.type==='input'&&event.trusted&&event.matches)?events:null;},'native guest clipboard paste');
   const proof={selector,pid:process.pid,webContentsId:wc.id,source:'CGEvent',selectAll,posted,textSha256:sha(Buffer.from(text)),bytes:Buffer.byteLength(text),events};result.keys.push(proof);return proof;
  };
  try{

@@ -187,6 +187,14 @@ jobs:
         --output "$PWD/mouse62-proof/mouse62-native"
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Preserve ui diagnostics immediately after a failed native scenario
+      if: ${{ !cancelled() && steps.installed-ui.outcome == 'failure' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse62-macos-ui-failure-diagnostics-${{ github.run_attempt }}
+        path: desktop/mouse62-proof/mouse62-native/
+        if-no-files-found: warn
+        retention-days: 14
     - name: Verify native notebook, durable restart and full-resolution archive editing
       id: installed-notebook
       # Keep notebook failure diagnostics available even if the independent new
@@ -199,6 +207,14 @@ jobs:
         --output "$PWD/mouse62-proof/mouse62-notebook"
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Preserve notebook diagnostics immediately after a failed native scenario
+      if: ${{ !cancelled() && steps.installed-notebook.outcome == 'failure' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse62-macos-notebook-failure-diagnostics-${{ github.run_attempt }}
+        path: desktop/mouse62-proof/mouse62-notebook/
+        if-no-files-found: warn
+        retention-days: 14
     - name: Verify actual Finder drops, original document bytes and proportional ImageIO decoding
       id: installed-documents
       # Each driver installs the exact DMG into its own fixture profile. Preserve
@@ -211,6 +227,14 @@ jobs:
         --output "$PWD/mouse62-proof/mouse62-documents"
         --source-tree "$GITHUB_WORKSPACE" --source "$GITHUB_SHA"
         --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+    - name: Preserve documents diagnostics immediately after a failed native scenario
+      if: ${{ !cancelled() && steps.installed-documents.outcome == 'failure' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mouse62-macos-documents-failure-diagnostics-${{ github.run_attempt }}
+        path: desktop/mouse62-proof/mouse62-documents/
+        if-no-files-found: warn
+        retention-days: 14
     - name: Verify actual published61 to62 profile upgrade and native Update button
       if: ${{ !cancelled() && (steps.installed-documents.outcome == 'success' || steps.installed-documents.outcome == 'failure') }}
       run: |

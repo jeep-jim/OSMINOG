@@ -137,7 +137,11 @@
   document.addEventListener('drop',e=>{if(!drag?.token)return;e.preventDefault();e.stopPropagation();void finish(e.clientX,e.clientY,e.dataTransfer.getData('application/x-mouse-pane'));},true);
   let contentHover=null,contentTimer=0;const clearContent=()=>{clearTimeout(contentTimer);contentHover=null;};
   strip.addEventListener('dragover',e=>{if(m.swapDrag)return;const item=e.target.closest('.tab-item');if(!item)return;e.preventDefault();e.dataTransfer.dropEffect='copy';if(contentHover===item.dataset.tab)return;clearContent();contentHover=item.dataset.tab;contentTimer=setTimeout(()=>{if(item.isConnected&&!m.swapDrag)item.querySelector('.tab-title')?.click();},450);});
-  strip.addEventListener('dragleave',e=>{if(!strip.contains(e.relatedTarget))clearContent();});strip.addEventListener('drop',e=>{e.preventDefault();clearContent();});window.addEventListener('blur',clearContent);
+  strip.addEventListener('dragleave',e=>{if(!strip.contains(e.relatedTarget))clearContent();});strip.addEventListener('drop',e=>{
+   // Native Finder files continue to the existing document-opening listener.
+   if(N.platform==='darwin'&&e.isTrusted===true&&typeof N.dropDocuments==='function'&&Array.from(e.dataTransfer?.types||[]).includes('Files')){clearContent();return;}
+   e.preventDefault();clearContent();
+  });window.addEventListener('blur',clearContent);
   const ro=new ResizeObserver(fit);ro.observe($('.toolbar'));ro.observe(strip);const mo=new MutationObserver(records=>{if(records.some(r=>r.type==='childList'&&r.target===strip||r.type==='attributes'&&r.target.classList.contains('tab-item')))fit();});mo.observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden']});refresh();
   return{refresh,cancel,swapTabs,swapPanes,placeTab,insertTab:(id,pane,edge)=>placeTab(id,pane,edge),get active(){return!!drag;},...(N?.test===true?{inputDiagnostics:()=>({now:performance.now(),clickUntil,dragActive:!!drag,pending:!!pending,finishing})}:{})};
  };
