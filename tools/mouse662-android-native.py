@@ -1333,14 +1333,14 @@ def main():
         assert 'Status: ok' in launch.stdout, launch.stdout
         gate('welcome', welcome_tests)
         gate('avatars', avatar_tests)
-        # Inspect the actual compositor before slower independent groups. A failed
-        # glass gate stops here but still archives all diagnostics in finally.
-        if not gate('glass', glass_tests):
+        # Collect each independent new UI group's actual result before stopping.
+        # Any UI failure remains fatal and skips the slower retained groups.
+        ui_passed = [gate(name, operation) for name, operation in (
+            ('glass', glass_tests), ('layout', layout_tests),
+            ('chrome', chrome_tests), ('page-boundaries', boundary_tests))]
+        if not all(ui_passed):
             receipt['failedStages'] = failures
-            raise AssertionError('Native glass gate failed before remaining required groups')
-        gate('layout', layout_tests)
-        gate('chrome', chrome_tests)
-        gate('page-boundaries', boundary_tests)
+            raise AssertionError('Native UI gate failed before remaining required groups')
         gate('search', search_tests)
         if gate('home', home_tests):
             gate('process-restart', process_restart)

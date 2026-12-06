@@ -368,7 +368,7 @@ class CompositorRefusals(unittest.TestCase):
 
 
 class GlassFailStop(unittest.TestCase):
-    def test_actual_orchestrator_stops_early_but_archives_a_failed_receipt(self):
+    def test_actual_orchestrator_collects_all_ui_failures_before_stopping_and_archives_receipt(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder=Path(temporary);apks=folder/'apks';apks.mkdir();output=folder/'output'
             (apks/'app-debug.apk').write_bytes(b'explicit unit APK placeholder')
@@ -386,7 +386,8 @@ class GlassFailStop(unittest.TestCase):
                 return SimpleNamespace(stdout=value,returncode=0)
             def observed_group(output,package,class_name,file_name,expected,minimum=False):
                 classes.append(class_name)
-                if class_name.endswith('HomeGlassNativeTest'):raise AssertionError('actual compositor fixture failure')
+                if class_name.endswith(('HomeGlassNativeTest','HomeChromeNativeTest','HomePageBoundaryNativeTest')) or 'HomeDesign62NativeTest#' in class_name:
+                    raise AssertionError('actual independent UI fixture failure')
                 return expected
             with mock.patch('sys.argv',['native','--apks',str(apks),'--output',str(output)]), \
                  mock.patch.object(native,'prepare_emulator'),mock.patch.object(native,'command',side_effect=observed_command), \
@@ -399,11 +400,17 @@ class GlassFailStop(unittest.TestCase):
             environment_class.assert_called_once_with(output/'environment',serial='emulator-5554')
             environment.start.assert_called_once_with()
             environment.stop.assert_called_once_with()
-            self.assertEqual([name.rsplit('.',1)[-1] for name in classes],['HomeWelcomeNativeTest','HomeAvatarNativeTest','HomeGlassNativeTest'])
+            self.assertEqual([name.rsplit('.',1)[-1] for name in classes],['HomeWelcomeNativeTest','HomeAvatarNativeTest','HomeGlassNativeTest',
+                'HomeDesign62NativeTest#testHomeAlignmentMaterialAndRoomSwipes','HomeChromeNativeTest','HomePageBoundaryNativeTest'])
+            self.assertEqual(classes[3].split(','), ['black.mouse.home.HomeLayoutNativeTest#' + method for method in (
+                'test01ReferenceGridAndBothThemes','test02WindowsRoomsFormsAndPrivateBoundary','test03NarrowLargeTextAndKeyboard')] +
+                ['black.mouse.home.HomeDesign62NativeTest#testHomeAlignmentMaterialAndRoomSwipes'])
             receipt=json.loads((output/'receipt.json').read_text())
-            self.assertIs(receipt['passed'],False);self.assertEqual(receipt['failedStages'],['glass'])
+            self.assertIs(receipt['passed'],False);self.assertEqual(receipt['failedStages'],['glass','layout','chrome','page-boundaries'])
             self.assertNotIn('actualSettingsUpdateVerified',receipt)
-            self.assertTrue((output/'glass-failure.txt').is_file())
+            self.assertNotIn('searchTests',receipt)
+            for group in ('glass','layout','chrome','page-boundaries'):
+                self.assertTrue((output/(group+'-failure.txt')).is_file())
             self.assertTrue((output/'final-window.xml').is_file())
             self.assertTrue(any(args[:2]==('adb','pull') for args in commands))
             self.assertTrue(any(args[:3]==('adb','shell','dumpsys') for args in commands))

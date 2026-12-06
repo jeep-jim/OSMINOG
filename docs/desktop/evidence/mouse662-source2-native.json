@@ -1,0 +1,581 @@
+{
+  "schema": "mouse662-source2-review/v1",
+  "failure": {
+    "schema": "mouse62-source-failure-summary/v1",
+    "source": "7cfead1ed265e1141fab6fb4d23ef4a21972f1be",
+    "run": 47598756856,
+    "attempt": 1,
+    "conclusion": "failure",
+    "nativeJob": 145924405335,
+    "nativeStartedAt": "2026-12-06T02:42:10Z",
+    "nativeCompletedAt": "2026-12-06T02:48:23Z",
+    "nativeArtifact": {
+      "id": 15966676360,
+      "size": 6789675,
+      "sha256": "22fd34af552648866692ddb18baea078d7fcaa97e16b90eb1e74b5acefe950a2",
+      "memberCount": 77
+    },
+    "failedStages": [
+      "glass"
+    ],
+    "primaryAssertion": "The real HTTPS page must be secure and load its own actual favicon",
+    "primaryStack": [
+      "HomeGlassNativeTest.eventually:86",
+      "HomeGlassNativeTest.verifyHttpsFavicon:1068",
+      "HomeGlassNativeTest.pageGlassBothThemesAndPreservedControls:237"
+    ],
+    "phase": "https-page-loading",
+    "addressFocused": true,
+    "imeVisible": true,
+    "debugApkSha256": "a083c368e2dc0437a5fe4fdda1b277cca6e596191012fe73dbd29d6b21299dee",
+    "diagnosticsComplete": true,
+    "diagnosticFailures": [],
+    "sourceAccepted": false,
+    "rootCauseEstablished": false,
+    "files": {
+      "terminal-run.json": {
+        "size": 12056,
+        "sha256": "aa4b88c1a91441784c39f9701e854ace5f0e7363412ea7ffffb73726a3bd30e9"
+      },
+      "terminal-jobs.json": {
+        "size": 11011,
+        "sha256": "dff6fe4888a7318e8dc888d18d6e95ee1970e6862afe9b6cbee961dc89a09397"
+      },
+      "terminal-artifacts.json": {
+        "size": 3566,
+        "sha256": "de3f5f421d13c995d70e7c5c90012e97839dce8a750a1f4da8e0206d27c197af"
+      },
+      "native/receipt.json": {
+        "size": 450,
+        "sha256": "0f649ed735a17e54fee67569abad58f2569a153117b52047822f232bf4c7e531"
+      },
+      "native/glass-instrumentation.txt": {
+        "size": 2382,
+        "sha256": "9715fd840dcff817adfc9973ca4f631c646afcd6f7d8d7f91f8928910be6d5c5"
+      },
+      "native/screens/home54-evidence/home62-glass-failed.json": {
+        "size": 77407,
+        "sha256": "fb4c70b9fa850a656f88f8f0aba15d29373e6f78a876c51b104e37cf50a820b1"
+      },
+      "native/screens/home54-evidence/home62-glass-failure.png": {
+        "size": 147831,
+        "sha256": "e108a5d5e068376746fee3667ee86471f47a33bddfc9d0706996575358780d58"
+      },
+      "native-job.log": {
+        "size": 48150,
+        "sha256": "23535b040c7ef3f28063ae63f1f90507b3991a490e957bb56ac76c08cc83ab8d"
+      }
+    }
+  },
+  "build": {
+    "schema": "mouse62-individual-build-review/v1",
+    "source": "7cfead1ed265e1141fab6fb4d23ef4a21972f1be",
+    "run": 47598756856,
+    "attempt": 1,
+    "build": {
+      "schema": "mouse-home-android-build/v1",
+      "source": "7cfead1ed265e1141fab6fb4d23ef4a21972f1be",
+      "run": 47598756856,
+      "attempt": 1,
+      "applicationId": "black.mouse.home",
+      "displayName": "Mouse",
+      "version": "6.0.62",
+      "versionCode": 662,
+      "minSdk": 26,
+      "targetSdk": 35,
+      "unsigned": true,
+      "filename": "Mouse-Home-6.0.62-Android-unsigned.apk",
+      "size": 272877986,
+      "sha256": "ab6b0768b37d3bf035e3664bece2ec0782bd7b2cc70dbdcc0f6af961691075fd",
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "filterAssetSha256": {
+        "assets/filter/manifest.json": "4ef1e17e8802b5a4bb9d8dfcb14ecb6131a8c02edc9de68d1b00b1ffd1fa2e51",
+        "assets/filter/matcher.js": "4b85b72d02d6395a004d6dc9ec978a6ce673422bc9f15f8c416da3b7f019e232",
+        "assets/filter/background.js": "5c7ccf71237268d75a8713c7581f8c1bd9e1ea2f919074d6dedbd217cda298d5",
+        "assets/filter/page-insets.js": "275d2a12c02c233e78ca5c3cb37878405bc084a1d3e78ff69d9e702e7b2518f3",
+        "assets/filter/easylist.txt": "bca770b29edb08af4f6680431cc20823bdf13446e8f43b4c24b2c9bb381e6c25",
+        "assets/filter/ruadlist.txt": "7e23435e9380b15159e4a165ce5b4c472090919187f7a8b1b307979c10c9bddb"
+      },
+      "physicalPhoneVerified": false
+    },
+    "flashLayout": {
+      "flashLayoutVerified": true,
+      "cases": 8,
+      "packagedStylesheetSHA256": "5f6e50fd556c92dff60ebc1c2d48e588f196aee2343da8b67b88ffc87b6a7892"
+    },
+    "passed": true,
+    "wholeSourceAccepted": false
+  },
+  "partialHttpReview": {
+    "schema": "mouse62-partial-http-compositor-review/v1",
+    "scope": "Only existing HTTP light/dark compositor rows from failed Source2; not a complete glass/source acceptance",
+    "source": "7cfead1ed265e1141fab6fb4d23ef4a21972f1be",
+    "run": 47598756856,
+    "attempt": 1,
+    "reader": {
+      "path": "jeep-jim/OSMINOG-Releases:tools/mouse662-android-glass.py",
+      "size": 48259,
+      "sha256": "b23d34c0df24c3b95c16f4bb79730374b27cacd26655b332a02dbe431f04d0cb"
+    },
+    "failedProof": {
+      "path": "native/screens/home54-evidence/home62-glass-failed.json",
+      "size": 77407,
+      "sha256": "fb4c70b9fa850a656f88f8f0aba15d29373e6f78a876c51b104e37cf50a820b1"
+    },
+    "themes": [
+      {
+        "theme": "light",
+        "image": {
+          "name": "home62-page-light.png",
+          "size": 103538,
+          "sha256": "79244c4a7c5254f27974db4675baf0ecd2f866b8b427521a5b8901fe52ce5410"
+        },
+        "sourceRoughness": 43.380098636495504,
+        "blurredRoughness": 1.1072961995938497,
+        "passed": true,
+        "measured": {
+          "pageBands": [
+            {
+              "y": 1680,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1.0
+            },
+            {
+              "y": 1968,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1.0
+            },
+            {
+              "y": 2014,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1.0
+            }
+          ],
+          "edgePixels": {
+            "rows": [
+              {
+                "side": "top",
+                "y": 44,
+                "alpha": 1,
+                "matched": 13
+              },
+              {
+                "side": "top",
+                "y": 112,
+                "alpha": 0.7444196428571428,
+                "matched": 13
+              },
+              {
+                "side": "top",
+                "y": 134,
+                "alpha": 0.4988839285714284,
+                "matched": 13
+              },
+              {
+                "side": "top",
+                "y": 156,
+                "alpha": 0.2533482142857142,
+                "matched": 13
+              },
+              {
+                "side": "top",
+                "y": 197,
+                "alpha": 0,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2355,
+                "alpha": 1,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2289,
+                "alpha": 0.7471655328798184,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2267,
+                "alpha": 0.4977324263038547,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2245,
+                "alpha": 0.24829931972789088,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2205,
+                "alpha": 0,
+                "matched": 13
+              }
+            ],
+            "edgeCaptureFrames": 0
+          },
+          "underbar2D": {
+            "rows": [
+              {
+                "y": 2142,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -447192
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14144007
+                  }
+                ]
+              },
+              {
+                "y": 2148,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -186072
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14145027
+                  }
+                ]
+              },
+              {
+                "y": 2154,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -54999
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14079489
+                  }
+                ]
+              },
+              {
+                "y": 2161,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -54999
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14079489
+                  }
+                ]
+              },
+              {
+                "y": 2218,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -4560603
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14325318
+                  }
+                ]
+              },
+              {
+                "y": 2225,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -4560603
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14325318
+                  }
+                ]
+              },
+              {
+                "y": 2231,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -4560859
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14325574
+                  }
+                ]
+              },
+              {
+                "y": 2237,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -4365019
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14326339
+                  }
+                ]
+              }
+            ],
+            "greenSpread": 64.0
+          },
+          "glassSamples": [
+            {
+              "x": 378,
+              "argb": -447192
+            },
+            {
+              "x": 702,
+              "argb": -14144007
+            }
+          ],
+          "referenceAdjacentRgbMean": 8.146699266503667,
+          "glassAdjacentRgbMean": 0.36185819070904646,
+          "sampleLinePixels": 410
+        }
+      },
+      {
+        "theme": "dark",
+        "image": {
+          "name": "home62-page-dark.png",
+          "size": 106119,
+          "sha256": "09e46bd528148203cf095d86f8190fe252f0e36e7fc911cebbc8e751d8229053"
+        },
+        "sourceRoughness": 43.380098636495504,
+        "blurredRoughness": 1.1072961995938497,
+        "passed": true,
+        "measured": {
+          "pageBands": [
+            {
+              "y": 1680,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1.0
+            },
+            {
+              "y": 1968,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1.0
+            },
+            {
+              "y": 2014,
+              "samples": 10,
+              "matched": 10,
+              "ratio": 1.0
+            }
+          ],
+          "edgePixels": {
+            "rows": [
+              {
+                "side": "top",
+                "y": 44,
+                "alpha": 1,
+                "matched": 13
+              },
+              {
+                "side": "top",
+                "y": 112,
+                "alpha": 0.7444196428571428,
+                "matched": 13
+              },
+              {
+                "side": "top",
+                "y": 134,
+                "alpha": 0.4988839285714284,
+                "matched": 13
+              },
+              {
+                "side": "top",
+                "y": 156,
+                "alpha": 0.2533482142857142,
+                "matched": 13
+              },
+              {
+                "side": "top",
+                "y": 197,
+                "alpha": 0,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2355,
+                "alpha": 1,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2289,
+                "alpha": 0.7471655328798184,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2267,
+                "alpha": 0.4977324263038547,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2245,
+                "alpha": 0.24829931972789088,
+                "matched": 13
+              },
+              {
+                "side": "bottom",
+                "y": 2205,
+                "alpha": 0,
+                "matched": 13
+              }
+            ],
+            "edgeCaptureFrames": 0
+          },
+          "underbar2D": {
+            "rows": [
+              {
+                "y": 2142,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -447192
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14144007
+                  }
+                ]
+              },
+              {
+                "y": 2148,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -186072
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14145027
+                  }
+                ]
+              },
+              {
+                "y": 2154,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -54999
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14079489
+                  }
+                ]
+              },
+              {
+                "y": 2161,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -54999
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14079489
+                  }
+                ]
+              },
+              {
+                "y": 2218,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -4560603
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14325318
+                  }
+                ]
+              },
+              {
+                "y": 2225,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -4560603
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14325318
+                  }
+                ]
+              },
+              {
+                "y": 2231,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -4560859
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14325574
+                  }
+                ]
+              },
+              {
+                "y": 2237,
+                "samples": [
+                  {
+                    "x": 378,
+                    "argb": -4365019
+                  },
+                  {
+                    "x": 702,
+                    "argb": -14326339
+                  }
+                ]
+              }
+            ],
+            "greenSpread": 64.0
+          },
+          "glassSamples": [
+            {
+              "x": 378,
+              "argb": -447192
+            },
+            {
+              "x": 702,
+              "argb": -14144007
+            }
+          ],
+          "referenceAdjacentRgbMean": 8.146699266503667,
+          "glassAdjacentRgbMean": 0.36185819070904646,
+          "sampleLinePixels": 410
+        }
+      }
+    ],
+    "wholeGlassPassed": false,
+    "wholeSourceAccepted": false
+  },
+  "navigationReview": {
+    "observed": "The original local fixture remained visible with the HTTPS URL in the focused editor and keyboard open.",
+    "unproven": "No recorded coordinates identify the old tap; network, TLS and favicon failures are not established.",
+    "testDefect": "The address helper retained its pre-focus editor, replaced text and clicked Go without waiting for the keyboard and control geometry to settle.",
+    "nextAction": "Fresh owned focused editor; exact text; two stable IME/bar/Open observations; one UI submit. Keep the HTTPS/favicon gate unchanged."
+  },
+  "publicationAccepted": false
+}

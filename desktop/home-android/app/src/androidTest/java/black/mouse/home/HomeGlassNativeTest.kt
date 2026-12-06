@@ -76,6 +76,7 @@ class HomeGlassNativeTest {
     private val searchSelections = JSONArray()
     private val contrastSettleAttempts = JSONArray()
     private var passwordObservation: JSONObject? = null
+    private var lastNavigationObservation: JSONObject? = null
     private val passwordTestCaret = 5
     private fun <T> onMain(block: () -> T): T {
         val value = AtomicReference<T>(); instrumentation.runOnMainSync { value.set(block()) }; return value.get()
@@ -89,9 +90,104 @@ class HomeGlassNativeTest {
     private fun click(tag: String) { node(tag).click(); device.waitForIdle(500) }
     private fun bounds(rect: Rect) = JSONArray(listOf(rect.left, rect.top, rect.right, rect.bottom))
     private fun address(url: String) {
-        val field = node("home_address"); field.click()
-        val editable = if (field.className == "android.widget.EditText") field else requireNotNull(field.findObject(By.clazz("android.widget.EditText")))
-        editable.text = url; click("home_reload")
+        val deadline = SystemClock.elapsedRealtime() + 15000
+        val owner = activity
+        val expectedState = onMain { owner.home.profileKey to owner.home.privateMode }
+        lastNavigationObservation = JSONObject().put("phase", "focus").put("inputAttempted", false).put("tapAttempted", false)
+        fun freshTree() {
+            check(Build.VERSION.SDK_INT >= 34) { "The glass navigation gate requires the public fresh-tree API" }
+            assertTrue("Address observations must use the current native tree", instrumentation.uiAutomation.clearCache())
+        }
+        fun currentEditor(): UiObject2? {
+            val field = device.findObjects(By.pkg(context.packageName).res("home_address")).singleOrNull()
+            return if (field?.className == "android.widget.EditText") field else
+                field?.findObjects(By.pkg(context.packageName).clazz("android.widget.EditText"))?.singleOrNull()
+        }
+        fun imeState() = onMain {
+            val root = owner.window.decorView
+            val origin = IntArray(2); root.getLocationOnScreen(origin)
+            val insets = ViewCompat.getRootWindowInsets(root)
+            val bottom = insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+            val owned = !owner.isFinishing && !owner.isDestroyed && owner.home.profileKey == expectedState.first &&
+                owner.home.privateMode == expectedState.second && owner.accountReady && !owner.startupLocked &&
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<MainActivity>().singleOrNull() === owner
+            intArrayOf(if (insets?.isVisible(WindowInsetsCompat.Type.ime()) == true) 1 else 0,
+                bottom, origin[1] + root.height - bottom, if (owner.hasWindowFocus()) 1 else 0, if (owned) 1 else 0)
+        }
+        val field = HomeNativeNavigation.action(device, "home_address", (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+        assertTrue("The input deadline must own the address tap", SystemClock.elapsedRealtime() < deadline)
+        field.click()
+        assertTrue("The address tap must finish within the input deadline", SystemClock.elapsedRealtime() < deadline)
+        var readyEditor: UiObject2? = null
+        while (SystemClock.elapsedRealtime() < deadline) {
+            freshTree()
+            try {
+                val editor = currentEditor()
+                val ime = imeState()
+                val focused = editor != null && editor.isFocused && editor.isEnabled && !editor.visibleBounds.isEmpty
+                lastNavigationObservation = JSONObject().put("phase", "focus").put("editorFocused", focused)
+                    .put("imeVisible", ime[0] == 1).put("imeBottom", ime[1]).put("windowFocused", ime[3] == 1)
+                    .put("sameFixtureState", ime[4] == 1).put("inputAttempted", false).put("tapAttempted", false)
+                if (focused && ime[0] == 1 && ime[1] > 0 && ime[3] == 1 && ime[4] == 1 && SystemClock.elapsedRealtime() < deadline) {
+                    readyEditor = editor; break
+                }
+            } catch (stale: StaleObjectException) {
+                lastNavigationObservation!!.put("observationError", stale.javaClass.name)
+            }
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+        }
+        val editable = requireNotNull(readyEditor) { "The actual address must focus its fresh owned editor and keyboard before input" }
+        assertTrue("The input deadline must own the single address replacement", SystemClock.elapsedRealtime() < deadline)
+        lastNavigationObservation!!.put("inputAttempted", true)
+        // Do not reuse the pre-focus node or retry a text-changing action.
+        editable.text = url
+        lastNavigationObservation!!.put("inputReturned", true)
+        assertTrue("Address replacement must finish within the input deadline", SystemClock.elapsedRealtime() < deadline)
+        var previous: List<Int>? = null
+        while (SystemClock.elapsedRealtime() < deadline) {
+            freshTree()
+            var readyGo: UiObject2? = null
+            try {
+                val editor = currentEditor()
+                val bar = device.findObjects(By.pkg(context.packageName).res("home_address_bar")).singleOrNull()?.visibleBounds ?: Rect()
+                val go = device.findObjects(By.pkg(context.packageName).res("home_reload")).singleOrNull()
+                val goBounds = go?.visibleBounds ?: Rect()
+                val ime = imeState()
+                val exactText = editor?.text == url
+                val focused = editor != null && editor.isFocused && editor.isEnabled
+                val openAction = go != null && go.isEnabled && go.isClickable && go.findObject(By.desc("Open")) != null
+                val ready = ime[0] == 1 && ime[1] > 0 && ime[3] == 1 && ime[4] == 1 && exactText && focused && openAction &&
+                    !bar.isEmpty && !goBounds.isEmpty && bar.contains(goBounds) && abs(bar.bottom - ime[2]) <= 1
+                val measured = listOf(ime[1], ime[2], bar.left, bar.top, bar.right, bar.bottom,
+                    goBounds.left, goBounds.top, goBounds.right, goBounds.bottom)
+                val stable = ready && previous == measured
+                lastNavigationObservation = JSONObject().put("phase", "settle").put("observedAtElapsedRealtime", SystemClock.elapsedRealtime())
+                    .put("editorMatches", exactText).put("editorFocused", focused).put("openAction", openAction)
+                    .put("imeVisible", ime[0] == 1).put("imeBottom", ime[1]).put("imeTop", ime[2]).put("windowFocused", ime[3] == 1)
+                    .put("sameFixtureState", ime[4] == 1).put("addressBarBounds", bounds(bar)).put("goBounds", bounds(goBounds))
+                    .put("consecutiveStableSamples", if (stable) 2 else if (ready) 1 else 0)
+                    .put("inputAttempted", true).put("inputReturned", true).put("tapAttempted", false)
+                previous = if (ready) measured else null
+                if (stable) readyGo = go
+            } catch (stale: StaleObjectException) {
+                previous = null
+                lastNavigationObservation!!.put("observationError", stale.javaClass.name).put("consecutiveStableSamples", 0)
+            }
+            if (readyGo != null) {
+                assertTrue("The input deadline must own the single stable Go tap", SystemClock.elapsedRealtime() < deadline)
+                lastNavigationObservation!!.put("tapAttempted", true).put("tapAtElapsedRealtime", SystemClock.elapsedRealtime())
+                // A submit failure remains fatal; never retry navigation.
+                readyGo.click()
+                lastNavigationObservation!!.put("tapReturned", true)
+                assertTrue("The single Go tap must finish within the input deadline", SystemClock.elapsedRealtime() < deadline)
+                return
+            }
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining > 0) SystemClock.sleep(minOf(100, remaining))
+        }
+        fail("The exact focused address and Open control must settle above the actual IME within the input deadline")
     }
     private fun searchChoice(id: String, label: String) {
         val deadline = SystemClock.elapsedRealtime() + 15000
@@ -1330,6 +1426,7 @@ class HomeGlassNativeTest {
         } }
         diagnostic.put("contrastSettleAttempts", contrastSettleAttempts)
         passwordObservation?.let { diagnostic.put("passwordObservation", it) }
+        lastNavigationObservation?.let { diagnostic.put("addressNavigation", it) }
         facts.put("failureDiagnostics", diagnostic)
         val mayCapture = runCatching { onMain {
             (phase.startsWith("http-") || phase.startsWith("https-")) && fixtureProfile != null &&

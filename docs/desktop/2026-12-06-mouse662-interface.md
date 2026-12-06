@@ -79,3 +79,34 @@ Python AST, workflow YAML и diff whitespace PASS. Узкий peer review archiv
 wiring не обнаружил блокеров; source/release pure readers побайтово совпадают.
 Это не native PASS. Release62 pins остаются disabled/templates до фактического
 успеха нового полного source run и последующего signed661→662 gate.
+
+### Source2 — сборка PASS, native FAILURE до HTTPS навигации
+
+Source `7cfead1ed265e1141fab6fb4d23ef4a21972f1be`, run47598756856/1:
+build145921856400 SUCCESS; native145924405335 FAILURE. Полные ZIP и member maps
+проверены; [исходный отказ и отдельный HTTP review](evidence/mouse662-source2-native.json).
+Unsigned APK6.0.62/code662 SHA `ab6b0768b37d3bf035e3664bece2ec0782bd7b2cc70dbdcc0f6af961691075fd`.
+
+Реальные HTTP PNG обеих тем независимо подтвердили full surface, DOM padding,
+три нижние полосы10/10, все alpha rows и двумерный фон капсул (green spread64).
+Это только частичный результат: HTTPS/favicon и последующие группы не приняты.
+
+Отказ: `verifyHttpsFavicon` не дождался страницы. На failure PNG осталась local
+fixture, Google URL в focused editor, IME открыта. Причина сети/TLS/favicon не
+установлена; координаты старого Go tap не записывались. В тестовом `address()`
+обнаружен немедленный submit после фокуса без ожидания IME/актуальной геометрии.
+Source3 исправляет этот observer протокол: один deadline, свежий owned editor,
+точный URL, два стабильных наблюдения и один UI submit. Product и HTTPS gate
+по этому отказу не ослабляются. Новые независимые UI группы выполняются все
+до остановки при отказе; прежние required gates сохраняются.
+
+Source3 focused checks:10/10 PASS (UI fail-stop/diagnostic cleanup), diff whitespace
+PASS; независимый review input/private-state/closed deadline не обнаружил блокеров.
+Реальный повторный native run ещё обязателен. В Source3 изменены тестовый observer,
+порядок получения независимых UI-результатов и история; product-файлы не менялись.
+
+Визуальный просмотр partial Source2 также подтвердил Home light/dark: capsule и
+сетка x53…1029, первая плитка y486 при capsule bottom438 (gap48), интервалы38;
+12-я плитка заканчивается y2000 до address bar y2106. Default mouse и Google без
+подложек; dark background#25262C, свободные участки стекла#3B3C41. Эти кадры не
+подтверждают ещё не выполненные свайпы, occupied tiles, held press и весь Source.
