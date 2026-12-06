@@ -17,27 +17,26 @@ def native(orientation, reduced=False):
     w, h = (1080, 2400) if orientation == 'portrait' else (2400, 1080)
     left, right, top = (0, 0, 48) if orientation == 'portrait' else (36, 24, 48)
     bottom = h - (720 if reduced else 0)
-    return {'hostBounds': [0, 0, w, bottom], 'surfaceBounds': [left, top, w - right, bottom - 240],
-            'holderFrame': [0, 0, w - left - right, bottom - top - 240],
+    return {'hostBounds': [0, 0, w, bottom], 'surfaceBounds': [left, 0, w - right, bottom],
+            'holderFrame': [0, 0, w - left - right, bottom],
             'documentBounds': [left, top, w - right, bottom - 240], 'rootBounds': [0, 0, w, h],
-            'safeTop': top, 'safeLeft': left, 'safeRight': right, 'bottomProtection': 240, 'fadePx': 64,
-            'imeVisible': reduced, 'imeBottom': 720 if reduced else 0, 'surfaceValid': True, 'sessionBound': True,
+            'safeTop': top, 'safeLeft': left, 'safeRight': right, 'bottomProtection': 240, 'footerGapPx': 64,
+            'edgeToEdge': True, 'imeVisible': reduced, 'imeBottom': 720 if reduced else 0, 'surfaceValid': True, 'sessionBound': True,
             'addressBounds': [left, bottom - 176, w - right, bottom - 48]}
 
 
 def dom(case_id, geometry, *, end=False, sequence=1, clicks=None):
-    kind = case_id.split('-')[-1]
-    h, w = reader.height(geometry['documentBounds']) / 2, reader.width(geometry['documentBounds']) / 2
-    total = h * 2 if kind == 'long' else h
-    scroll = total - h if end and kind == 'long' else 0
-    last_top = total - 52 if kind == 'long' else 70 + h * .2
-    elements = {'first': [12, 6 - scroll, w - 12, 58 - scroll],
-                'last': [12, last_top - scroll, w - 12, last_top + 52 - scroll]}
-    if kind == 'fixed':
-        elements['fixed'] = [12, h - 58, w - 12, h - 6]
-    return {'id': case_id, 'sequence': sequence, 'devicePixelRatio': 2,
-            'innerHeight': h, 'clientHeight': h, 'visualHeight': h, 'scrollHeight': total, 'scrollY': scroll,
-            'clicks': clicks or {'first': 0, 'last': 0, 'fixed': 0}, 'elements': elements}
+    kind=case_id.split('-')[-1];physical=reader.height(geometry['surfaceBounds'])/2
+    h=(reader.height(geometry['surfaceBounds'])-geometry['bottomProtection'])/2;w=reader.width(geometry['surfaceBounds'])/2
+    padding_top=geometry['safeTop']/2;padding_bottom=geometry['bottomProtection']/2
+    total=h*2 if kind=='long' else physical;scroll=total-physical if end and kind=='long' else 0
+    last_top=total-padding_bottom-58 if kind=='long' else padding_top+70+h*.2
+    elements={'first':[12,padding_top+6-scroll,w-12,padding_top+58-scroll],
+              'last':[12,last_top-scroll,w-12,last_top+52-scroll]}
+    if kind=='fixed':elements['fixed']=[12,h-58,w-12,h-6]
+    return {'id':case_id,'sequence':sequence,'devicePixelRatio':2,
+            'innerHeight':h,'clientHeight':h,'visualHeight':h,'visualWidth':w,'rootPaddingTop':padding_top,'rootPaddingBottom':padding_bottom,
+            'scrollHeight':total,'scrollY':scroll,'clicks':clicks or {'first':0,'last':0,'fixed':0},'elements':elements}
 
 
 def tap(geometry, report, key, before):
@@ -133,29 +132,29 @@ class BoundaryEvidence(unittest.TestCase):
         self.reject(lambda p: p['cases'][0]['initialNative'].update(holderFrame=[1, 0, 1081, 2352]))
 
     def test_native_safe_areas_and_bottom_glass_are_numeric_gates(self):
-        for field in ('safeTop', 'safeLeft', 'safeRight', 'bottomProtection', 'fadePx'):
+        for field in ('safeTop', 'safeLeft', 'safeRight', 'bottomProtection', 'footerGapPx'):
             with self.subTest(field=field):
                 self.reject(lambda p: p['cases'][0]['initialNative'].__setitem__(field, p['cases'][0]['initialNative'][field] + 1))
         self.reject(lambda p: p['cases'][0]['initialNative']['documentBounds'].__setitem__(3, 2399))
 
-    def test_source6_full_surface_scroll_port_is_refused_even_with_an_accurate_holder(self):
+    def test_old_top_clipped_surface_is_refused_even_with_an_accurate_holder(self):
         # Exact failed source6 native dimensions, not an Android execution fixture.
         geometry = {'hostBounds': [0, 0, 1080, 2400], 'surfaceBounds': [0, 128, 1080, 2400],
                     'holderFrame': [0, 0, 1080, 2272], 'documentBounds': [0, 128, 1080, 2022],
                     'rootBounds': [0, 0, 1080, 2400], 'safeTop': 128, 'safeLeft': 0, 'safeRight': 0,
-                    'bottomProtection': 378, 'fadePx': 84, 'imeVisible': False, 'imeBottom': 0,
-                    'surfaceValid': True, 'sessionBound': True, 'addressBounds': [0, 2106, 1080, 2274]}
+                    'bottomProtection': 378, 'footerGapPx': 84, 'imeVisible': False, 'imeBottom': 0,
+                    'surfaceValid': True, 'sessionBound': True, 'edgeToEdge': True, 'addressBounds': [0, 2106, 1080, 2274]}
         with self.assertRaisesRegex(AssertionError, 'physical surface'):
             reader.verify_native(geometry, 'portrait', 'source6')
-        geometry['surfaceBounds'][3] = 2022
-        geometry['holderFrame'][3] = 1894
-        reader.verify_native(geometry, 'portrait', 'synthetic corrected surface')
+        geometry['surfaceBounds'][1] = 0
+        geometry['holderFrame'][3] = 2400
+        reader.verify_native(geometry, 'portrait', 'synthetic full visual surface with independent interactive bounds')
 
     def test_document_cannot_hide_an_extra_inset_inside_the_physical_surface(self):
         self.reject(lambda p: p['cases'][0]['initialNative']['documentBounds'].__setitem__(3, 1920))
         proof = fixture()
         reduced = proof['cases'][1]['ime']['reduced']
-        reduced['surfaceBounds'][3] = reduced['hostBounds'][3]
+        reduced['surfaceBounds'][3] = reduced['hostBounds'][3] - reduced['bottomProtection']
         reduced['holderFrame'][3] = reader.height(reduced['surfaceBounds'])
         with self.assertRaises(AssertionError):
             reader.verify_boundaries(proof)

@@ -39,3 +39,43 @@
 Никакие другие платформы/АвтоЦена не входят в поручение. До успешной новой сборки,
 нативной проверки, подписанного upgrade и проверки опубликованных байтов выпуск
 готовым не объявлять. CI/эмулятор не выдавать за физический телефон.
+
+### Реализованная модель страницы
+
+Физическая Surface остаётся полной высоты. Измеренная нижняя панель задаёт Gecko
+expanded-toolbar viewport для fixed элементов. Isolated top-frame content script
+добавляет только измеренное пространство у начала/конца документа, чтобы обычный
+подвал доходил до области над поиском. `maxToolbar` сам по себе недостаточен:
+пинованный Gecko161 считает normal-flow maxscroll по полной composition height
+([сохранённый разбор61](evidence/mouse661-source6-gecko-scroll-range-review.json)).
+Root-style observer восстанавливает этот отступ после изменений inline styles;
+свои записи исключены из наблюдения, авторские значения сохраняются.
+
+Нативный канал передаёт только три bounded integers: top/bottom/width. У content
+script нет `nativeMessagingFromContent`, исходящего сообщения с данными страницы,
+сетевого запроса или хранения URL. Проверки фильтра и изоляции канала проходят локально.
+PixelCopy остаётся только у трёх стеклянных форм, максимум384×192 и5Hz; края —
+обычная alpha-композиция без захвата. Контраст текста вычисляется из того же уже
+размытого sample; private/secure frame не захватывается и использует прозрачную
+тонировку темы с читаемым текстом.
+
+### Source1 — ранняя компиляция
+
+`50b546b74c81c9cc319dfe63871e14f0e23e1baa`, run47597444109/1: whole FAILURE.
+Main Kotlin, debug unit tests и assembleDebug прошли; compilation androidTest
+обнаружила две старые ссылки на edge-blur constant и отсутствующий аргумент
+в failure diagnostics. Native ещё не выполнялся, публикации нет.
+[Точный результат](evidence/mouse662-source1-compilation.json).
+
+### Source2 — полный снимок для CI
+
+Исправлены обе причины compilation FAILURE Source1. Подключены новые owner62 и
+chrome62 независимые readers: реальные свайпы/тапы, геометрия,21 material frame,
+исходные PNG/XML, удержанное нажатие и keyboard focus. Viewport и glass readers
+проверяют новый контракт62, старые proof61 не принимаются.
+
+Локальная проверка: source focused99/99 PASS; release refusal138/138 PASS;
+Python AST, workflow YAML и diff whitespace PASS. Узкий peer review archive/receipt
+wiring не обнаружил блокеров; source/release pure readers побайтово совпадают.
+Это не native PASS. Release62 pins остаются disabled/templates до фактического
+успеха нового полного source run и последующего signed661→662 gate.

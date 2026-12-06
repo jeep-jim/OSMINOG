@@ -198,8 +198,18 @@ class HomeGlassNativeTest {
                     .put("systemBars", systemBarsProof(barFramesBefore))
                 themes.put(observation)
                 eventually("The actual fixture viewport must be reported after the IME closes") {
-                    fixture.viewport() != null && onMain { ViewCompat.getRootWindowInsets(activity.window.decorView)
-                        ?.isVisible(WindowInsetsCompat.Type.ime()) == false }
+                    val viewport = fixture.viewport()
+                    viewport != null && onMain {
+                        val browser = activity.controller.visibleBrowserView()
+                        val scale = viewport.optDouble("devicePixelRatio", Double.NaN)
+                        val safe = browser?.browserInsets
+                        val tolerance = maxOf(4.0, scale)
+                        browser != null && safe != null && scale.isFinite() && scale > 0 &&
+                            ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == false &&
+                            abs(viewport.optDouble("visualHeight", Double.NaN) * scale - (browser.height - safe.bottom)) <= tolerance &&
+                            abs(viewport.optDouble("rootPaddingTop", Double.NaN) * scale - safe.top) <= tolerance &&
+                            abs(viewport.optDouble("rootPaddingBottom", Double.NaN) * scale - safe.bottom) <= tolerance
+                    }
                 }
                 device.waitForIdle(500)
                 instrumentation.waitForIdleSync()
@@ -838,8 +848,8 @@ class HomeGlassNativeTest {
     }
 
     private fun verifyControlledContrast(fixture: GlassPage, fixtureProfile: String, observations: JSONArray) {
-        // Explicit author colors remain independent of the app theme. End on a
-        // white page in the dark app, so returning Home must change the ink.
+        // Explicit author colors remain independent of the app theme. Both
+        // author tones must preserve the same theme-owned system-edge ink.
         for (theme in listOf("light", "dark")) for (tone in listOf("dark", "light")) {
             phase = "http-contrast-$theme-$tone"
             onMain { activity.home.chooseTheme(theme) }
@@ -972,7 +982,7 @@ class HomeGlassNativeTest {
         abs((first ushr 8 and 255) - (second ushr 8 and 255)), abs((first and 255) - (second and 255)))
     private fun stripeColor(color: Int) = listOf(0xFFFF1111.toInt(), 0xFF1111FF.toInt(), 0xFFB3580C.toInt(), 0xFF0C58B3.toInt()).any { colorDistance(color, it) <= 16 }
 
-    private fun nativeCompositorGeometry(address: Rect): JSONObject {
+    private fun nativeCompositorGeometry(address: Rect?): JSONObject {
         val browser = requireNotNull(activity.controller.visibleBrowserView())
         fun surfaceIn(view: View): SurfaceView? {
             if (view is SurfaceView) return view
@@ -1003,7 +1013,7 @@ class HomeGlassNativeTest {
         return JSONObject().put("browserInsets", JSONObject().put("top", safe.top).put("left", safe.left)
             .put("right", safe.right).put("bottom", safe.bottom).put("systemTop", systemSafe.top)
             .put("systemLeft", systemSafe.left).put("systemRight", systemSafe.right).put("systemBottom", systemSafe.bottom)
-            .put("footerGap", address.top - document.bottom))
+            .put("footerGap", address?.let { it.top - document.bottom } ?: JSONObject.NULL))
             .put("documentBounds", bounds(document))
             .put("surface", JSONObject().put("type", surface.javaClass.name)
             .put("viewBounds", bounds(windowBounds(surface))).put("globalVisibleBounds", bounds(visible))
@@ -1258,6 +1268,7 @@ class HomeGlassNativeTest {
      * pages, before account UI, with the ordinary focused window unprotected.
      */
     private fun recordFailureDiagnostics(facts: JSONObject, fixtureProfile: String?, fixtureUrls: Set<String>, viewport: JSONObject?) {
+        val failureAddress = runCatching { device.findObject(By.res("home_address_bar"))?.visibleBounds }.getOrNull()
         val diagnostic = runCatching { onMain {
             val browser = activity.controller.visibleBrowserView()
             // Numeric transition history belongs only to this test's public
@@ -1309,7 +1320,7 @@ class HomeGlassNativeTest {
                 .put("statusDarkIcons", WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars)
                 .put("navigationDarkIcons", WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightNavigationBars)
                 .put("fixtureViewport", viewport ?: JSONObject.NULL)
-                .put("compositorGeometry", runCatching { nativeCompositorGeometry() }.getOrElse {
+                .put("compositorGeometry", runCatching { nativeCompositorGeometry(failureAddress) }.getOrElse {
                     JSONObject().put("collectionErrorType", it.javaClass.simpleName)
                 })
                 .also { if (recoveryTrace != null) it.put("surfaceRecoveryTrace", recoveryTrace) }
@@ -1390,6 +1401,7 @@ class HomeGlassNativeTest {
                         function afterLayout(){requestAnimationFrame(()=>requestAnimationFrame(reportViewport));setTimeout(reportViewport,400);}
                         addEventListener('load',afterLayout);addEventListener('resize',afterLayout);
                         if(visualViewport)visualViewport.addEventListener('resize',afterLayout);
+                        new MutationObserver(afterLayout).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
                         afterLayout();
                         </script>""".trimIndent()
                     val image = path == "/favicon.ico"

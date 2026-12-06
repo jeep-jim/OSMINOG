@@ -145,7 +145,8 @@ class HomeChromeNativeTest {
                     .put("during", save("home62-press-$mode-$target-held", during)).put("changedPixels", changed)
                 presses.put(row)
                 node.performTouchInput { up() }
-                compose.runOnIdle { assertEquals("Exactly one real release click", count + 1, clicks[target]); assertFalse(held[target] == true) }
+                compose.runOnIdle { assertEquals("Exactly one real release click", count + 1, clicks[target] ?: 0); assertFalse(held[target] == true) }
+                row.put("releaseClicks", compose.runOnIdle { (clicks[target] ?: 0) - count })
                 assertEquals("$mode/$target press must not paint a state overlay", 0, changed)
             }
             val logos = JSONArray()
@@ -158,7 +159,8 @@ class HomeChromeNativeTest {
                     ink++; left = minOf(left, x); right = maxOf(right, x)
                 }
                 assertTrue("$provider must render its mark", ink > 0)
-                if (provider == "google") assertTrue("No old 2dp inner padding", right - left + 1 >= bitmap.width * .9f)
+                // The original G spans 21.56/24 units; 88% retains its own clear extent.
+                if (provider == "google") assertTrue("No old 2dp inner padding", right - left + 1 >= bitmap.width * .88f)
                 logos.put(JSONObject().put("provider", provider).put("image", save("home62-logo-$mode-$provider", bitmap))
                     .put("cornerArgb", JSONArray(border)).put("inkPixels", ink).put("inkLeft", left).put("inkRight", right))
             }
@@ -166,6 +168,9 @@ class HomeChromeNativeTest {
             val selected = capture("profile_avatar_selected")
             val clearX = empty.width / 2; val clearY = empty.height / 4
             assertTrue("Gap between pixel ears has no circle fill", near(empty.getPixel(clearX, clearY), background))
+            val earY = empty.height / 8
+            val earXs = listOf(empty.width / 12, empty.width - 1 - empty.width / 12)
+            assertTrue("Pixel ears remain visible outside a circular crop", earXs.all { !near(empty.getPixel(it, earY), background) })
             assertTrue("Default mark must be visible", difference(empty, Bitmap.createBitmap(empty.width, empty.height, Bitmap.Config.ARGB_8888).apply { eraseColor(background) }) > 0)
             assertTrue("Selected avatar stays circular", corners(selected).all { near(it, background) })
             assertTrue("Selected avatar photo retained", near(selected.getPixel(selected.width / 2, selected.height / 2), photoColor))
@@ -173,6 +178,7 @@ class HomeChromeNativeTest {
                 .put("panel", save("home62-artwork-$mode", capture("artwork_panel")))
                 .put("defaultAvatar", save("home62-avatar-$mode-default", empty))
                 .put("defaultClearProbe", JSONObject().put("x", clearX).put("y", clearY).put("argb", empty.getPixel(clearX, clearY)))
+                .put("defaultEarProbes", JSONArray(earXs.map { JSONObject().put("x", it).put("y", earY).put("argb", empty.getPixel(it, earY)) }))
                 .put("selectedAvatar", save("home62-avatar-$mode-selected", selected)).put("selectedCenterArgb", photoColor))
             compose.runOnIdle { focusManager.clearFocus(force = true) }
             val unfocused = capture("press_plain")
@@ -188,6 +194,7 @@ class HomeChromeNativeTest {
         proof.writeText(JSONObject().put("schema", "mouse-home62-chrome/v1").put("passed", true)
             .put("scope", "Android component fixture: real Compose input/rendering, no account or physical-device acceptance")
             .put("package", context.packageName).put("sdk", Build.VERSION.SDK_INT).put("versionCode", BuildConfig.VERSION_CODE)
+            .put("nativeTestMethods", 1).put("physicalDeviceAcceptance", false)
             .put("presses", presses).put("artwork", artwork).put("focus", focus).toString(2) + "\n")
     }
 }

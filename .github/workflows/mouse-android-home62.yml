@@ -69,6 +69,10 @@ jobs:
         run: python3 -B tools/test_home61_tv_contrast_evidence.py -q
       - name: Verify native search evidence rejects stale providers and obscured suggestions
         run: python3 -B tools/test_home61_search_evidence.py -q
+      - name: Verify actual Home geometry room swipes and current material evidence refusals
+        run: python3 -B tools/test_home62_owner_evidence.py -q
+      - name: Verify actual no-press artwork and focus evidence refusals
+        run: python3 -B tools/test_home62_chrome_evidence.py -q
       - name: Verify bounded native diagnostics preserve failed execution
         run: |
           python3 -B -m unittest discover -s tools -p 'test_home61_native_environment.py' -v

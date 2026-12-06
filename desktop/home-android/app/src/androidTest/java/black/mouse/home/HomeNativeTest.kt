@@ -29,7 +29,6 @@ import androidx.test.uiautomator.Until
 import androidx.test.uiautomator.StaleObjectException
 import black.mouse.home.vault.LocalPasswordVault
 import black.mouse.home.vault.SiteLogin
-import black.mouse.home.ui.BROWSER_GLASS_FADE_DP
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -405,16 +404,20 @@ class HomeNativeTest {
             if (insets.isVisible(WindowInsetsCompat.Type.ime()) || insets.getInsets(WindowInsetsCompat.Type.ime()).bottom != 0) return@runOnMainSync
             val safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val rootBounds = bounds(root); val host = bounds(browser); val frame = bounds(surface)
-            // The accessibility document is the measured native Surface,
-            // below real system insets and above the actual address/fade region.
-            // Do not derive its expected size from browserInsets implementation state.
-            val document = Rect(frame).apply { bottom = address.top - (BROWSER_GLASS_FADE_DP * context.resources.displayMetrics.density).roundToInt() }
+            // The physical surface now includes both floating chrome and fades.
+            // Accessibility must cover the entire clear interaction region while
+            // staying within that surface. Exact HTML-control coordinates/taps
+            // are independently checked by HomePageBoundaryNativeTest.
+            val document = Rect(frame).apply {
+                top = rootBounds.top + safe.top
+                bottom = address.top - (32 * context.resources.displayMetrics.density).roundToInt()
+            }
             matches = surface.holder.surface.isValid && surface.isShown &&
                 surface.holder.surfaceFrame.width() == frame.width() && surface.holder.surfaceFrame.height() == frame.height() &&
                 content == host && rootBounds.contains(host) && host.contains(frame) && host.contains(page) && rootBounds.contains(address) &&
-                frame.top == rootBounds.top + safe.top && frame.left == rootBounds.left + safe.left &&
+                frame.top == rootBounds.top && frame.bottom == rootBounds.bottom && frame.left == rootBounds.left + safe.left &&
                 frame.right == rootBounds.right - safe.right && host == rootBounds &&
-                document.width() > 0 && document.height() > 0 && frame == document && page == document
+                document.width() > 0 && document.height() > 0 && frame.contains(page) && page.contains(document)
         }
         return matches
     }

@@ -553,6 +553,7 @@ class HomeDesign62NativeTest {
                 onMain { activity.home.activeWindowId == pages[12] && !activity.controller.overviewVisible }
             }
             assertEquals(beforeOverflow, windows())
+            proof.put("overflowWindowStateBefore", JSONArray(beforeOverflow)).put("overflowWindowStateAfter", JSONArray(windows()))
             click("home_windows"); click("home_burrow")
             click("home_settings")
             assertTrue(await(Until.hasObject(By.res("home_sheet")), 10000))

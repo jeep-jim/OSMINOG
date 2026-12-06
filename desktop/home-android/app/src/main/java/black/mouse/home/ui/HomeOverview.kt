@@ -92,6 +92,13 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.isActive
 
+private fun homeAccent(background: String, dark: Boolean): Color = if (dark) Color(0xFFB8B8BB) else when (background) {
+    "sea" -> Color(0xFF6D929C)
+    "aurora" -> Color(0xFF8291AA)
+    "plain" -> Color(0xFF8B8B8B)
+    else -> Color(0xFFAFA4AE)
+}
+
 /** Owner's center reference: five tools, rooms, twelve window slots, bottom search. */
 @Composable internal fun HomeHeader(activity: MainActivity, overview: Boolean, attachToRooms: Boolean = false,
     open: (HomePanel) -> Unit) {
@@ -99,7 +106,8 @@ import kotlinx.coroutines.isActive
     val account by activity.account.state.collectAsStateWithLifecycle()
     val focus = LocalFocusManager.current
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
-    val iconInk = if (dark) Color(0xFFB8B8BB) else Color(0xFFAFA4AE)
+    val background = if (s.privateMode) "plain" else s.background
+    val iconInk = homeAccent(background, dark)
     val caption = if (s.privateMode) s.text("Инкогнито", "Incognito")
         else if (account.phase == "authenticated" && account.accountId != null) "id: ${account.accountId}" else "Mouse ID"
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -111,24 +119,24 @@ import kotlinx.coroutines.isActive
         Row(Modifier.fillMaxWidth().height(height).testTag("home_toolbar")
             .padding(horizontal = 12.dp, vertical = if (attachToRooms) 0.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu", docked = attachToRooms, dockDrop = dockDrop,
+            HeaderAction(caption, "$caption · ${s.text("Меню", "Menu")}", "home_menu", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { open(HomePanel.MENU) }, onLongClick = if (s.privateMode) null else ({ open(HomePanel.ACCOUNT) })) {
-                ProfileAvatar(activity, Modifier.size(30.dp))
+                ProfileAvatar(activity, Modifier.size(30.dp), defaultTint = iconInk)
             }
-            HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", enabled = !s.privateMode, docked = attachToRooms, dockDrop = dockDrop,
+            HeaderAction(s.text("Флэш", "Flash"), s.text("Флэш", "Flash"), "home_quick_flash", mutedInk = iconInk, enabled = !s.privateMode, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { open(HomePanel.NONE); activity.openFlash() }) {
                 Image(painterResource(R.drawable.home_flash_figma), null, Modifier.size(28.dp),
                     colorFilter = ColorFilter.tint(iconInk), alpha = if (s.privateMode) .38f else 1f)
             }
-            HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", isSelected = overview, labelAbove = true, docked = attachToRooms,
+            HeaderAction(s.text("Дом", "Home"), s.text("Дом — обзор окон", "Home — window overview"), "home_burrow", mutedInk = iconInk, isSelected = overview, labelAbove = true, docked = attachToRooms,
                 captionGapAdjustment = captionGapAdjustment,
-                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { HeaderBurrowIcon(dark) }
-            HeaderAction(s.text("Пульт", "Remote"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", enabled = !s.privateMode, docked = attachToRooms, dockDrop = dockDrop,
+                onClick = { focus.clearFocus(); c.showOverview(); open(HomePanel.NONE) }, onLongClick = { open(HomePanel.ROOMS) }) { HeaderBurrowIcon(dark, background, iconInk) }
+            HeaderAction(s.text("Пульт", "Remote"), s.text("Телевизор — пульт и кино", "Television — remote and films"), "home_quick_tv", mutedInk = iconInk, enabled = !s.privateMode, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { open(HomePanel.NONE); activity.openTv() }) {
                 Image(painterResource(R.drawable.home_cast_figma), null, Modifier.size(28.dp),
                     colorFilter = ColorFilter.tint(iconInk), alpha = if (s.privateMode) .38f else 1f)
             }
-            HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme", docked = attachToRooms, dockDrop = dockDrop,
+            HeaderAction(s.text("Свет", "Light"), s.text("Сменить тему", "Change theme"), "home_quick_theme", mutedInk = iconInk, docked = attachToRooms, dockDrop = dockDrop,
                 onClick = { s.chooseTheme(if (dark) "light" else "dark") }, onLongClick = { open(HomePanel.SETTINGS) }) {
                 Image(painterResource(R.drawable.home_theme_figma), null, Modifier.size(28.dp), colorFilter = ColorFilter.tint(iconInk))
             }
@@ -136,19 +144,25 @@ import kotlinx.coroutines.isActive
     }
 }
 
-@Composable private fun HeaderBurrowIcon(dark: Boolean) {
-    // Retain the original silhouette and its 90:65 aspect. Only the dark theme's
-    // pigment changes; the raster asset and the light reference remain intact.
+@Composable private fun HeaderBurrowIcon(dark: Boolean, background: String, accent: Color) {
+    // Retain the original silhouette and90:65 aspect. Light dusk keeps its exact
+    // reference raster; the other backgrounds use their own muted pigment.
+    val top = if (dark) Color(0xFF181818) else when (background) {
+        "sea" -> Color(0xFF1E353D)
+        "aurora" -> Color(0xFF28313F)
+        else -> Color(0xFF242424)
+    }
+    val bottom = if (dark) Color(0xFF525151) else accent
     Image(painterResource(R.drawable.home_burrow_figma), null,
         Modifier.size(36.dp, 26.dp).testTag("home_burrow_asset")
-            .then(if (dark) Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .then(if (dark || background != "dusk") Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithCache {
-                    val pigment = Brush.verticalGradient(listOf(Color(0xFF181818), Color(0xFF525151)))
+                    val pigment = Brush.verticalGradient(listOf(top, bottom))
                     onDrawWithContent { drawContent(); drawRect(pigment, blendMode = BlendMode.SrcAtop) }
                 } else Modifier), contentScale = ContentScale.Fit)
 }
 
-@Composable private fun RowScope.HeaderAction(label: String, description: String, tag: String, enabled: Boolean = true,
+@Composable private fun RowScope.HeaderAction(label: String, description: String, tag: String, mutedInk: Color, enabled: Boolean = true,
     isSelected: Boolean = false, labelAbove: Boolean = false, docked: Boolean = false,
     dockDrop: Dp = 0.dp, captionGapAdjustment: Dp = 0.dp,
     onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable () -> Unit) {
@@ -160,8 +174,8 @@ import kotlinx.coroutines.isActive
         verticalArrangement = if (docked) Arrangement.Bottom else Arrangement.Center) {
         val dark = MaterialTheme.colorScheme.background.luminance() < .3f
         val captionInk = if (dark) {
-            if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-        } else if (isSelected) Color(0xFF525151) else Color(0xFFAFA4AE)
+            if (isSelected) MaterialTheme.colorScheme.onSurface else mutedInk
+        } else if (isSelected) Color(0xFF525151) else mutedInk
         val caption: @Composable () -> Unit = {
             Text(label, Modifier.testTag("${tag}_label"),
                 color = captionInk.copy(alpha = if (enabled) 1f else .38f),
@@ -190,6 +204,7 @@ import kotlinx.coroutines.isActive
         return
     }
     val dark = MaterialTheme.colorScheme.background.luminance() < .3f
+    val mutedInk = homeAccent(s.background, dark)
     val fontScale = LocalConfiguration.current.fontScale
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
@@ -221,7 +236,7 @@ import kotlinx.coroutines.isActive
         LaunchedEffect(s.activeRoomId, maxWidth, fontScale, selectedLabel) { activeRoomRequester.bringIntoView() }
         Column(Modifier.fillMaxWidth().padding(start = left, end = right)) {
           Spacer(Modifier.fillMaxWidth().height(bridgeHeight).testTag("home_rooms_gradient").drawBehind {
-              val lineInk = if (dark) Color(0xFF525151) else Color(0xFFAFA4AE)
+              val lineInk = if (dark) Color(0xFF525151) else mutedInk
               val brush = Brush.horizontalGradient(0f to Color.White.copy(alpha = 0f),
                   (if (dark) .45f else .447114885f) to lineInk,
                   (if (dark) .55f else .548077345f) to lineInk,
@@ -264,8 +279,8 @@ import kotlinx.coroutines.isActive
                         // constraints, so its reported overflow can differ from the drawn caption.
                         Text(AnnotatedString(label), Modifier.testTag("home_room_label_$index"), style = labelStyle,
                             color = if (dark) {
-                                if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-                            } else if (active) Color(0xFF525151) else Color(0xFFAFA4AE),
+                                if (active) MaterialTheme.colorScheme.onSurface else mutedInk
+                            } else if (active) Color(0xFF525151) else mutedInk,
                             softWrap = false, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -473,7 +488,9 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
     val requester = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val ink = MaterialTheme.colorScheme.onSurface
+    val ink = (if (!overview) backdrop?.foreground else null) ?: MaterialTheme.colorScheme.onSurface
+    val placeholderInk = if (overview) MaterialTheme.colorScheme.onSurfaceVariant else ink.copy(alpha = .65f)
+    val editingInk = if (overview) MaterialTheme.colorScheme.primary else ink
     val engines = SearchEngines.choices(s.ru)
     val providerName = engines.firstOrNull { it.first == s.searchEngine }?.second ?: "Google"
     // Read on each composition so closing the site sheet immediately refreshes the icon.
@@ -552,14 +569,14 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
         }
         Row(Modifier.weight(1f).fillMaxHeight().clip(shape)
             .homeBarMaterial(overview, backdrop, radius)
-            .then(if (focused) Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .7f), shape) else Modifier)
+            .then(if (focused) Modifier.border(1.dp, editingInk.copy(alpha = .7f), shape) else Modifier)
             .testTag("home_glass_backdrop"), verticalAlignment = Alignment.CenterVertically) {
             if (overview || focused) {
                     IconButton({ resumeAfterProvider = focused; open(HomePanel.SEARCH) }, Modifier.size(48.dp).testTag("home_search_provider")) {
                         SearchEngineIcon(s.searchEngine, providerName, Modifier.size(24.dp))
                     }
             } else Box(Modifier.size(40.dp).testTag("home_address_favicon"), contentAlignment = Alignment.Center) {
-                    SiteIcon(activity, page?.url.orEmpty(), Modifier.size(21.dp))
+                    SiteIcon(activity, page?.url.orEmpty(), Modifier.size(21.dp), tint = ink)
             }
             BasicTextField(editor, { next ->
                 if (next.text != editor.text) userEdited = true
@@ -567,11 +584,11 @@ private fun selectHomeRoom(activity: MainActivity, index: Int): Boolean {
             }, Modifier.weight(1f).fillMaxHeight().testTag("home_address")
                 .focusRequester(requester).onFocusChanged { focused = it.isFocused },
                 singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, color = ink),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                cursorBrush = SolidColor(editingInk),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
                 keyboardActions = KeyboardActions(onGo = { submit() }),
                 decorationBox = { field -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                    if (editor.text.isEmpty()) Text(s.text("Поиск или адрес", "Search or address"), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (editor.text.isEmpty()) Text(s.text("Поиск или адрес", "Search or address"), color = placeholderInk,
                         fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     field()
                 } })

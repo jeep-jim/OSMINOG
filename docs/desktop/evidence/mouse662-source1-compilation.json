@@ -1,0 +1,34 @@
+{
+  "schema": "mouse62-source1-compilation/v1",
+  "source": "50b546b74c81c9cc319dfe63871e14f0e23e1baa",
+  "tree": "497ff195830de4e93bf4351d72bdd06334b618b6",
+  "run": 47597444109,
+  "attempt": 1,
+  "job": 145917647884,
+  "conclusion": "failure",
+  "errors": [
+    "2026-12-06T02:23:00.5617163Z e: file:///home/runner/work/OSMINOG/OSMINOG/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeGlassNativeTest.kt:1312:58 No value passed for parameter 'address'.",
+    "2026-12-06T02:23:00.5659566Z e: file:///home/runner/work/OSMINOG/OSMINOG/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeTest.kt:32:28 Unresolved reference 'BROWSER_GLASS_FADE_DP'.",
+    "2026-12-06T02:23:00.5688153Z e: file:///home/runner/work/OSMINOG/OSMINOG/desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeTest.kt:411:72 Unresolved reference 'BROWSER_GLASS_FADE_DP'."
+  ],
+  "runUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47597444109",
+  "purpose": "Early compile checkpoint while independent Android62 proof readers were completed.",
+  "observedCompletedTasks": [
+    ":app:compileDebugKotlin",
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug"
+  ],
+  "failedTask": ":app:compileDebugAndroidTestKotlin",
+  "nativeExecuted": false,
+  "published": false,
+  "limits": [
+    "This is a failed whole source run, not release acceptance.",
+    "Main application and debug unit tasks preceded the instrumentation compilation failure.",
+    "No physical phone verification is claimed."
+  ],
+  "next": [
+    "Update HomeNativeTest's cropped-surface assumption to the new full-surface interaction bounds.",
+    "Supply the actual or explicitly unavailable address bounds in glass failure diagnostics.",
+    "Run the complete new native/readback pipeline on a fresh source commit."
+  ]
+}

@@ -7,15 +7,22 @@
  if(window.top!==window)return;
  const properties=['padding-top','padding-bottom','scroll-padding-top','scroll-padding-bottom'];
  let geometry={top:0,bottom:0,width:1},original=null,owned=new Map(),scheduled=0,port=null;
+ const observer=new MutationObserver(()=>{
+  const style=document.documentElement?.style;
+  if(style&&properties.some(key=>owned.has(key)&&
+    (style.getPropertyValue(key)!==owned.get(key)||style.getPropertyPriority(key)!=='important')))schedule();
+ });
  function schedule(){if(!scheduled)scheduled=requestAnimationFrame(apply);}
  function apply(){
   scheduled=0;const root=document.documentElement;if(!root)return;
   const style=root.style;
-  if(!original)original=new Map(properties.map(key=>[key,[style.getPropertyValue(key),style.getPropertyPriority(key)]]));
+  observer.disconnect();
+  try{
+  if(!original||owned.size===0)original=new Map(properties.map(key=>[key,[style.getPropertyValue(key),style.getPropertyPriority(key)]]));
   // Respect a site's subsequent inline changes. Restore its own declarations
   // while resolving responsive styles, then add only the measured end space.
   for(const key of properties){
-   if(owned.has(key)&&style.getPropertyValue(key)!==owned.get(key))original.set(key,[style.getPropertyValue(key),style.getPropertyPriority(key)]);
+   if(owned.has(key)&&(style.getPropertyValue(key)!==owned.get(key)||style.getPropertyPriority(key)!=='important'))original.set(key,[style.getPropertyValue(key),style.getPropertyPriority(key)]);
    const [value,priority]=original.get(key);if(value)style.setProperty(key,value,priority);else style.removeProperty(key);
   }
   owned.clear();
@@ -30,6 +37,7 @@
    const value=`${Math.max(0,base[index]+inset)}px`;
    style.setProperty(key,value,'important');owned.set(key,style.getPropertyValue(key));
   });
+  }finally{observer.observe(root,{attributes:true,attributeFilter:['style']});}
  }
  function connect(){
   try{

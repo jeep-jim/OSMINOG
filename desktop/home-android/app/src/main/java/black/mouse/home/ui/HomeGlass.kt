@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import black.mouse.home.MainActivity
@@ -49,7 +50,7 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** One bounded actual page sample, drawn only inside the three floating capsules. */
-internal data class GlassFrame(val image: ImageBitmap, val bounds: Rect)
+internal data class GlassFrame(val image: ImageBitmap, val bounds: Rect, val foreground: Color)
 internal data class BrowserGlassFrames(val address: GlassFrame? = null)
 
 internal object GlassDiagnostics {
@@ -124,16 +125,18 @@ private fun reserveSample(): Boolean {
                                 val bitmap = copySurface(surface, source, sampleWidth, sampleHeight)
                                 if (bitmap != null) {
                                     var before = 0.0; var after = 0.0
+                                    var foreground = Color(0xFF202126)
                                     val rendered = try { withContext(Dispatchers.Default) {
                                         val pixels = IntArray(sampleWidth * sampleHeight)
                                         bitmap.getPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight)
                                         before = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
                                         GlassPixels.blur(pixels, sampleWidth, sampleHeight, 3)
                                         after = GlassPixels.roughness(pixels, sampleWidth, sampleHeight)
+                                        foreground = glassForeground(pixels)
                                         Bitmap.createBitmap(pixels, sampleWidth, sampleHeight, Bitmap.Config.ARGB_8888)
                                     } } finally { bitmap.recycle() }
                                     if (valid() && sameGeometry() && controller.visibleBrowserView() === view) {
-                                        frames = BrowserGlassFrames(GlassFrame(rendered.asImageBitmap(), target))
+                                        frames = BrowserGlassFrames(GlassFrame(rendered.asImageBitmap(), target, foreground))
                                         GlassDiagnostics.copied(sampleWidth * sampleHeight, before, after)
                                     } else { rendered.recycle(); frames = BrowserGlassFrames() }
                                 }
@@ -195,17 +198,32 @@ private suspend fun copySurface(surface: SurfaceView, source: Rect, width: Int, 
 internal fun Modifier.glassBackdrop(frame: GlassFrame?, tint: Color, radius: Dp = 0.dp): Modifier = composed {
     var origin by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { radius.toPx() }
+    val fallback = MaterialTheme.colorScheme.background.copy(alpha = .78f)
     onGloballyPositioned { origin = it.positionInWindow() }.drawWithContent {
         frame?.let {
             drawImage(it.image, dstOffset = IntOffset((it.bounds.left - origin.x).roundToInt(), (it.bounds.top - origin.y).roundToInt()),
                 dstSize = IntSize(it.bounds.width(), it.bounds.height()))
         }
-        // A missing/private/secure frame remains translucent, never opaque.
-        drawRect(tint.copy(alpha = .10f))
+        // A private/secure or not-yet-painted frame cannot be sampled. A translucent
+        // theme tint then keeps theme ink legible even on an opposite-color website.
+        drawRect(if (frame == null) fallback else tint.copy(alpha = .10f))
         if (radiusPx > 0f) drawRoundRect(Brush.linearGradient(listOf(Color.White.copy(alpha = .52f),
             Color.White.copy(alpha = .02f), Color.White.copy(alpha = .16f))),
             cornerRadius = CornerRadius(radiusPx), style = Stroke(width = .7.dp.toPx()))
         drawContent()
     }
+}
+
+/** Reuse the already blurred capsule pixels; no extra capture is performed. */
+private fun glassForeground(pixels: IntArray): Color {
+    var red = 0L; var green = 0L; var blue = 0L
+    for (pixel in pixels) {
+        red += pixel ushr 16 and 255; green += pixel ushr 8 and 255; blue += pixel and 255
+    }
+    val count = pixels.size.toDouble().coerceAtLeast(1.0)
+    fun filled(sum: Long) = (sum / count * .9 + 25.5).roundToInt().coerceIn(0, 255)
+    val background = android.graphics.Color.rgb(filled(red), filled(green), filled(blue))
+    val dark = 0xFF202126.toInt(); val light = 0xFFF0F0F4.toInt()
+    return Color(if (ColorUtils.calculateContrast(dark, background) >= ColorUtils.calculateContrast(light, background)) dark else light)
 }
 

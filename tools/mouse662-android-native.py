@@ -285,6 +285,20 @@ def compositor_rectangle(value):
     return value
 
 
+def edge_color(theme):
+    _glass_need(theme in ('light', 'dark'), 'One explicit app theme required')
+    return (255, 255, 255) if theme == 'light' else (37, 39, 44)
+
+
+def edge_extent(height, safe):
+    return min(height / 3, max(height * 70 / 1280, safe * 1.4))
+
+
+def fixture_color(rgb):
+    return min(max(abs(a - b) for a, b in zip(rgb, color)) for color in
+               ((255, 17, 17), (17, 17, 255), (179, 88, 12), (12, 88, 179))) <= 16
+
+
 def validate_compositor_metadata(row):
     value = row.get('compositorProof')
     _glass_need(type(value) is dict and value.get('frameCommitted') is True
@@ -295,19 +309,19 @@ def validate_compositor_metadata(row):
     _glass_need(page[:2] == [0, 0] and 300 <= width <= 8192 and 600 <= height <= 8192,
                 'The compositor page must own the entire bounded screenshot')
     _glass_need(type(value.get('referenceY')) is int and value['referenceY'] == height // 3,
-                'The unchanged upper-page stripe reference is required')
+                'The unchanged upper-page texture reference is required')
     safe = value.get('browserInsets')
-    keys = ('top', 'left', 'right', 'bottom', 'systemTop', 'systemLeft', 'systemRight', 'fade')
+    keys = ('top', 'left', 'right', 'bottom', 'systemTop', 'systemLeft', 'systemRight', 'systemBottom', 'footerGap')
     _glass_need(type(safe) is dict and all(type(safe.get(key)) is int and safe[key] >= 0 for key in keys),
                 'Measured native browser and system insets are required')
     _glass_need(0 < safe['top'] == safe['systemTop'] and safe['left'] == safe['systemLeft']
-                and safe['right'] == safe['systemRight'] and 1 <= safe['fade'] <= 256
-                and safe['bottom'] == height - address[1] + safe['fade'],
-                'Document bounds must protect actual system areas and the whole address fade')
+                and safe['right'] == safe['systemRight'] and 1 <= safe['footerGap'] <= 256
+                and safe['bottom'] == height - address[1] + safe['footerGap'] and safe['systemBottom'] > 0,
+                'Endpoint protection must bind actual system areas and the measured address gap')
     document = compositor_rectangle(value.get('documentBounds'))
-    expected_surface = [safe['left'], safe['top'], width - safe['right'], height - safe['bottom']]
-    _glass_need(document == [safe['left'], safe['top'], width - safe['right'], address[1] - safe['fade']],
-                'The visible document must end at the clear edge above the floating toolbar')
+    expected_surface = [safe['left'], 0, width - safe['right'], height]
+    _glass_need(document == [safe['left'], safe['top'], width - safe['right'], address[1] - safe['footerGap']],
+                'Clear interactive bounds must remain separate from the full visual surface')
     expected_y = [height * 70 // 100, height * 82 // 100, document[3] - 8]
     _glass_need(all(document[1] <= y < document[3] for y in expected_y), 'Every sharp-page sample belongs to the visible document')
     bands = value.get('pageBands')
@@ -321,79 +335,97 @@ def validate_compositor_metadata(row):
     bounds = compositor_rectangle(value.get('glassBounds'))
     _glass_need(address[0] <= bounds[0] < bounds[2] <= address[2]
                 and address[1] <= bounds[1] < bounds[3] <= address[3]
-                and page[0] <= address[0] < address[2] <= width
-                and page[1] <= address[1] < address[3] <= height,
-                'The sampled glass capsule must belong to the actual address controls and page')
+                and 0 <= address[0] < address[2] <= width and 0 <= address[1] < address[3] <= height,
+                'The sampled glass capsule must belong to actual address controls')
     _glass_need(type(value.get('glassSampleY')) is int
                 and value['glassSampleY'] == bounds[1] + (bounds[3] - bounds[1]) // 8,
-                'Use the owned blank upper interior of the real capsule')
-    points = value.get('glassSamples')
+                'Use the owned blank upper capsule interior')
     expected_x = [width * 35 // 100, width * 65 // 100]
-    _glass_need(type(points) is list and len(points) == 2 and [point.get('x') for point in points] == expected_x,
-                'Both spatially distinct fixture colors must appear inside the real capsule')
-    for point in points:
-        _glass_need(type(point.get('argb')) is int and -(2**31) <= point['argb'] < 2**31
-                    and bounds[0] + (bounds[2] - bounds[0]) // 5 <= point['x']
-                    < bounds[2] - (bounds[2] - bounds[0]) // 5,
-                    'The exact native ARGB sample must lie clear of capsule controls and edges')
-    surface = value.get('surface')
-    surface_width = expected_surface[2] - expected_surface[0]
-    surface_height = expected_surface[3] - expected_surface[1]
-    holder = [0, 0, surface_width, surface_height]
-    _glass_need(type(surface) is dict and all(surface.get(key) == expected_surface for key in
-                ('viewBounds', 'globalVisibleBounds')) and surface.get('rootBounds') == page
-                and surface.get('holderFrame') == holder
-                and 'clipBounds' in surface and surface['clipBounds'] in (None, holder),
-                'Actual surface/holder must equal the clear document above the protected glass area')
+    def points(samples):
+        _glass_need(type(samples) is list and len(samples) == 2 and [p.get('x') for p in samples] == expected_x,
+                    'Both distinct fixture locations must be measured')
+        for point in samples:
+            _glass_need(type(point.get('argb')) is int and -(2**31) <= point['argb'] < 2**31
+                        and bounds[0] + (bounds[2] - bounds[0]) // 5 <= point['x'] < bounds[2] - (bounds[2] - bounds[0]) // 5,
+                        'Actual ARGB samples must clear capsule controls and edges')
+    points(value.get('glassSamples'))
+    surface = value.get('surface'); sw = expected_surface[2] - expected_surface[0]
+    _glass_need(type(surface) is dict and all(surface.get(k) == expected_surface for k in ('viewBounds', 'globalVisibleBounds'))
+                and surface.get('rootBounds') == page and surface.get('holderFrame') == [0, 0, sw, height]
+                and 'clipBounds' in surface and surface['clipBounds'] in (None, [0, 0, sw, height]),
+                'Actual Gecko surface and holder must remain full height through both edges and under capsules')
     ime = value.get('ime')
-    _glass_need(type(ime) is dict and ime.get('visible') is False and type(ime.get('bottom')) is int
-                and ime['bottom'] == 0, 'No visible or retained IME inset may crop the accepted page')
+    _glass_need(type(ime) is dict and ime.get('visible') is False and type(ime.get('bottom')) is int and ime['bottom'] == 0,
+                'A retained IME inset may not crop the accepted page')
     viewport = value.get('viewport')
-    fields = ('innerWidth', 'innerHeight', 'clientWidth', 'clientHeight', 'bodyHeight',
-              'scrollHeight', 'visualHeight', 'devicePixelRatio', 'scrollY')
-    _glass_need(type(viewport) is dict and all(compositor_number(viewport.get(key)) for key in fields),
-                'Observed live document and visual viewport numbers are required')
-    ratio = viewport['devicePixelRatio']
+    fields = ('innerWidth', 'innerHeight', 'clientWidth', 'clientHeight', 'bodyHeight', 'scrollHeight',
+              'visualHeight', 'visualWidth', 'devicePixelRatio', 'scrollY', 'rootPaddingTop', 'rootPaddingBottom')
+    _glass_need(type(viewport) is dict and all(compositor_number(viewport.get(k)) for k in fields),
+                'Observed live DOM viewport and root endpoint spacing are required')
+    ratio = viewport['devicePixelRatio']; tolerance = max(4, ratio)
     _glass_need(0 < ratio <= 8 and viewport['scrollY'] == 0 and viewport['bodyHeight'] > 0
-                and viewport['scrollHeight'] >= viewport['innerHeight'] - 2,
-                'Preserve the real short document at its original scroll position')
-    tolerance = max(4, ratio)
-    _glass_need(all(abs(viewport[key] * ratio - (document[2] - document[0])) <= tolerance for key in ('innerWidth', 'clientWidth'))
-                and all(abs(viewport[key] * ratio - (document[3] - document[1])) <= tolerance for key in ('innerHeight', 'clientHeight', 'visualHeight')),
-                'The live Gecko CSS viewport must match the measured clear document area')
+                and viewport['scrollHeight'] >= viewport['innerHeight'] - 2, 'Keep the actual document at its original scroll position')
+    _glass_need(all(abs(viewport[k] * ratio - sw) <= tolerance for k in ('innerWidth', 'clientWidth', 'visualWidth'))
+                and all(abs(viewport[k] * ratio - (height - safe['bottom'])) <= tolerance for k in ('innerHeight', 'clientHeight', 'visualHeight')),
+                'Actual DOM viewport must match Gecko dynamic-toolbar geometry, while its physical surface remains full height')
+    _glass_need(abs(viewport['rootPaddingTop'] * ratio - safe['top']) <= tolerance
+                and abs(viewport['rootPaddingBottom'] * ratio - safe['bottom']) <= tolerance,
+                'Isolated root endpoint spacing must match measured native protection')
+    underbar = value.get('underbar2D')
+    _glass_need(type(underbar) is dict and type(underbar.get('rows')) is list and len(underbar['rows']) == 8,
+                'Eight actual vertical capsule rows required; extended edge rows cannot pass')
+    means = []
+    for observed, percent in zip(underbar['rows'], (12, 17, 22, 27, 73, 78, 83, 88)):
+        _glass_need(observed.get('y') == bounds[1] + (bounds[3] - bounds[1]) * percent // 100,
+                    'Vertical capsule sample rows must retain their canonical blank-interior positions')
+        points(observed.get('samples')); means.append(sum((p['argb'] >> 8) & 255 for p in observed['samples']) / 2)
+    spread = max(means) - min(means)
+    _glass_need(compositor_number(underbar.get('greenSpread')) and abs(underbar['greenSpread'] - spread) <= 1e-8 and spread >= 8,
+                'Actual vertical page variation must survive the capsule glass')
     edge = value.get('edgeProof')
-    _glass_need(type(edge) is dict and edge.get('passed') is True and edge.get('fixturePaletteVerified') is True
-                and edge.get('fadePx') == safe['fade'] and edge.get('clearY') == document[3] - 8
-                and edge.get('topY') == max(1, safe['top'] // 8)
-                and edge.get('edgeY') == (height + address[3]) // 2
-                and edge.get('sampleLeft') == width * 10 // 100 and edge.get('sampleRight') == width * 22 // 100,
-                'Both protected edge sample rows and fixed fixture texture range must be explicit')
-    _glass_need(all(compositor_number(edge.get(key)) for key in ('clearRoughness', 'edgeRoughness', 'topRoughness'))
-                and edge['clearRoughness'] > 2
-                and 0 <= edge['edgeRoughness'] < edge['clearRoughness'] * .55
-                and 0 <= edge['topRoughness'] < edge['clearRoughness'] * .55
-                and type(edge.get('edgeFrames')) is int and edge['edgeFrames'] > 0
-                and type(edge.get('maxSamplePixels')) is int and 0 < edge['maxSamplePixels'] <= 384 * (192 + 96),
-                'Measured blur at both system edges must remain bounded and preserve the source texture')
+    _glass_need(type(edge) is dict and edge.get('schema') == 'mouse-home62-edge-alpha/v1' and edge.get('passed') is True
+                and edge.get('theme') == row['theme'] and edge.get('colorArgb') == compositor_argb(edge_color(row['theme']))
+                and all(type(edge.get(k)) is int and edge[k] == 0 for k in ('edgeFrames', 'maxSamplePixels', 'barContrastSamples')),
+                'Physical edges must use the exact theme alpha mask without any edge capture or sampled page contrast')
+    for side, inset in (('top', safe['systemTop']), ('bottom', safe['systemBottom'])):
+        _glass_need(compositor_number(edge.get(side + 'ExtentPx'))
+                    and abs(edge[side + 'ExtentPx'] - edge_extent(height, inset)) <= .001,
+                    'The edge extent must follow the actual full-height reference and system inset')
+    rows = edge.get('rows')
+    _glass_need(type(rows) is list and len(rows) == 10, 'Both complete five-row physical alpha ramps are required')
+    for observed, (side, fraction) in zip(rows, [(a, b) for a in ('top', 'bottom') for b in (.25, .625, .75, .875, 1.1)]):
+        extent = edge[side + 'ExtentPx']; offset = int(extent * fraction)
+        y = offset if side == 'top' else height - 1 - offset
+        distance = y + .5 if side == 'top' else height - y - .5
+        alpha = min(1, max(0, 2 * (1 - distance / extent)))
+        period = 48 * ratio
+        reference = math.floor(y - math.floor(y / period) * period + math.floor(height * .45 / period) * period + .5)
+        _glass_need(observed.get('side') == side and observed.get('fraction') == fraction and observed.get('y') == y
+                    and observed.get('referenceY') == reference and document[1] <= reference < document[3]
+                    and compositor_number(observed.get('alpha')) and abs(observed['alpha'] - alpha) <= 1e-8,
+                    'Alpha ramp rows and same-authored-phase reference coordinates must be canonical')
+        samples = observed.get('samples')
+        _glass_need(type(samples) is list and len(samples) == 13 and [p.get('x') for p in samples] == list(range(4, 17))
+                    and all(type(p.get(k)) is int and -(2**31) <= p[k] < 2**31 for p in samples for k in ('argb', 'referenceArgb'))
+                    and type(observed.get('matched')) is int and 12 <= observed['matched'] <= 13,
+                    'Every actual edge pixel and its paired clear reference must be bound')
 
 
 def validate_system_bar_observation(value, previous_frames, expected_dark=True):
     expected = (expected_dark, expected_dark) if type(expected_dark) is bool else expected_dark
-    _glass_need(type(expected) is tuple and len(expected) == 2 and all(type(flag) is bool for flag in expected),
-                'Each actual system edge needs an explicit measured contrast expectation')
-    _glass_need(type(value) is dict and value.get('statusDarkIcons') is expected[0]
-                and value.get('navigationDarkIcons') is expected[1],
-                'Actual system icon contrast must follow the observed website rather than the app theme')
-    _glass_need(all(compositor_number(value.get(key)) and (.6 < value[key] <= 1 if dark else 0 <= value[key] < .16)
-                    for key, dark in zip(('topLuminance', 'bottomLuminance'), expected)),
-                'Both actual website edges must independently prove their expected underlay')
-    _glass_need(type(value.get('framesBefore')) is int and value['framesBefore'] >= previous_frames
-                and type(value.get('frames')) is int and value['frames'] > value['framesBefore'],
-                'Each page theme requires a fresh bounded system-bar background observation')
-    _glass_need(type(value.get('samples')) is int and type(value.get('maxSamplePixels')) is int
-                and 0 < value['samples'] <= value['maxSamplePixels'] <= 64 * 8 * 2,
-                'System-bar contrast must use only the bounded two-edge pixel sample')
-    return value['frames']
+    _glass_need(type(expected) is tuple and len(expected) == 2 and all(type(x) is bool for x in expected) and expected[0] == expected[1],
+                'Both system bars must follow one exact theme')
+    theme = 'light' if expected[0] else 'dark'; color = edge_color(theme)
+    _glass_need(type(value) is dict and value.get('theme') == theme and value.get('statusDarkIcons') is expected[0]
+                and value.get('navigationDarkIcons') is expected[1] and value.get('expectedEdgeArgb') == compositor_argb(color),
+                'Actual system icon appearance must contrast with the physical theme edge')
+    luminance = contrast_luminance(color)
+    _glass_need(all(compositor_number(value.get(k)) and abs(value[k] - luminance) <= 1e-8 for k in ('topLuminance', 'bottomLuminance')),
+                'The declared theme palette must retain its exact luminance')
+    _glass_need(previous_frames == 0 and all(type(value.get(k)) is int and value[k] == 0
+                for k in ('framesBefore', 'frames', 'samples', 'maxSamplePixels')),
+                'Theme system appearance must not sample page pixels')
+    return 0
 
 
 def compositor_rgb(image, x, y):
@@ -411,24 +443,18 @@ def compositor_argb(rgb):
 
 
 def measure_compositor_page_bands(image, clear_y):
-    """Reject the actual Source9 black lower901px without relying on any receipt flag."""
     width, height = image['width'], image['height']
     _glass_need(300 <= width <= 8192 and 600 <= height <= 8192, 'Actual bounded native page PNG required')
-    xs = [width * (5 + 10 * index) // 100 for index in range(10)]
-    reference_y = height // 3
-    colors = [(255, 17, 17), (17, 17, 255)]
-    references = [compositor_rgb(image, x, reference_y) for x in xs]
-    def difference(a, b):
-        return max(abs(a[index] - b[index]) for index in range(3))
-    classes = [min(range(2), key=lambda index: difference(rgb, colors[index])) for rgb in references]
-    _glass_need(set(classes) == {0, 1} and all(difference(rgb, colors[kind]) <= 16
-                for rgb, kind in zip(references, classes)), 'The original sharp red/blue fixture reference is absent')
-    bands = []
+    xs = [width * (5 + 10 * i) // 100 for i in range(10)]
+    references = [compositor_rgb(image, x, height // 3) for x in xs]
+    _glass_need(all(fixture_color(rgb) for rgb in references) and any(p[0] > p[2] for p in references)
+                and any(p[2] > p[0] for p in references), 'The sharp authored two-dimensional fixture is absent')
+    result = []
     for y in (height * 70 // 100, height * 82 // 100, clear_y):
-        matched = sum(difference(compositor_rgb(image, x, y), ref) <= 16 for x, ref in zip(xs, references))
+        matched = sum(fixture_color(compositor_rgb(image, x, y)) for x in xs)
         _glass_need(matched >= 9, 'Actual page pixels stop before the last clear document row: y=' + str(y))
-        bands.append({'y': y, 'samples': 10, 'matched': matched, 'ratio': matched / 10})
-    return bands
+        result.append({'y': y, 'samples': 10, 'matched': matched, 'ratio': matched / 10})
+    return result
 
 
 def measure_compositor_capsule(image, bounds, sample_y):
@@ -465,30 +491,38 @@ def verify_compositor_image(row, raw):
     capsule = measure_compositor_capsule(image, value['glassBounds'], value['glassSampleY'])
     _glass_need(value['glassSamples'] == capsule['glassSamples'], 'Reported capsule pixels differ from the actual compositor PNG')
     edge = measure_compositor_edges(image, value['edgeProof'])
-    for key in ('clearRoughness', 'edgeRoughness', 'topRoughness'):
-        _glass_need(abs(edge[key] - value['edgeProof'][key]) <= 1e-8,
-                    'Reported edge roughness differs from the actual compositor PNG: ' + key)
-    return {'pageBands': bands, 'edgePixels': edge, **capsule}
+    underbar = measure_underbar_2d(image, value['underbar2D'])
+    return {'pageBands': bands, 'edgePixels': edge, 'underbar2D': underbar, **capsule}
 
 
 def measure_compositor_edges(image, proof):
-    """Independently inspect actual top/bottom display pixels, not PixelCopy or a PASS flag."""
-    left, right = proof['sampleLeft'], proof['sampleRight']
-    def roughness(y):
-        points = [compositor_rgb(image, x, y) for x in range(left, right)]
-        _glass_need(sum(220 <= r + b <= 330 and g <= 40 for r, g, b in points) >= len(points) * .95,
-                    'Protected edges must show the actual page palette without an opaque fill or icon glyphs')
-        total = sum(abs(a[channel] - b[channel]) for a, b in zip(points, points[1:]) for channel in range(3))
-        return total / ((len(points) - 1) * 3)
-    result = {key: roughness(proof[y]) for key, y in
-              (('clearRoughness', 'clearY'), ('edgeRoughness', 'edgeY'), ('topRoughness', 'topY'))}
-    _glass_need(result['clearRoughness'] > 2 and all(0 <= result[key] < result['clearRoughness'] * .55
-                for key in ('edgeRoughness', 'topRoughness')), 'Both actual edge strips must blur the sharp page')
-    for y in (proof['edgeY'], proof['topY']):
-        red, blue = [compositor_rgb(image, image['width'] * pct // 100, y) for pct in (35, 65)]
-        _glass_need(red[0] - red[2] >= 40 and blue[2] - blue[0] >= 40,
-                    'Each edge must retain spatially distinct page colors; a solid purple fill is not glass')
-    return result
+    color = edge_color(proof['theme']); result = []
+    for row in proof['rows']:
+        observed = []; matched = 0; classes = set()
+        for point in row['samples']:
+            x = point['x']; reference = compositor_rgb(image, x, row['referenceY']); actual = compositor_rgb(image, x, row['y'])
+            _glass_need(fixture_color(reference), 'Alpha reference must show sharp authored page pixels')
+            classes.add(reference[0] > reference[2])
+            expected = tuple(math.floor(a * (1 - row['alpha']) + b * row['alpha'] + .5) for a, b in zip(reference, color))
+            matched += max(abs(a - b) for a, b in zip(expected, actual)) <= 20
+            observed.append({'x': x, 'referenceArgb': compositor_argb(reference), 'argb': compositor_argb(actual)})
+        _glass_need(classes == {True, False}, 'The clear edge reference must contain both sharp stripe colors')
+        _glass_need(observed == row['samples'] and matched == row['matched'] and matched >= 12,
+                    'Actual physical edge pixels must apply alpha to sharp page content; blur strips or a uniform fill cannot pass')
+        result.append({'side': row['side'], 'y': row['y'], 'alpha': row['alpha'], 'matched': matched})
+    return {'rows': result, 'edgeCaptureFrames': proof['edgeFrames']}
+
+
+def measure_underbar_2d(image, proof):
+    rows = []; means = []
+    for row in proof['rows']:
+        samples = [{'x': p['x'], 'argb': compositor_argb(compositor_rgb(image, p['x'], row['y']))} for p in row['samples']]
+        _glass_need(samples == row['samples'], 'Reported vertical capsule pixels differ from the actual screenshot')
+        rows.append({'y': row['y'], 'samples': samples}); means.append(sum((p['argb'] >> 8) & 255 for p in samples) / 2)
+    spread = max(means) - min(means)
+    _glass_need(abs(proof['greenSpread'] - spread) <= 1e-8 and spread >= 8,
+                'Actual capsule pixels must preserve vertical page variation instead of stretching one row')
+    return {'rows': rows, 'greenSpread': spread}
 
 
 def decode_compositor_png(raw):
@@ -605,24 +639,27 @@ def contrast_bar_bounds(row):
 
 def validate_page_backdrop(row):
     page, status, navigation = contrast_bar_bounds(row)
-    value = row['pageBackdrop']
-    _glass_need(type(value.get('x')) is int and value['x'] == page[2] - 4,
-                'Use the fixed unobstructed actual right-edge sample column')
-    expected = []
-    for samples_key, luminance_key, bounds in (('topSamples', 'topLuminance', status),
-                                               ('bottomSamples', 'bottomLuminance', navigation)):
-        samples = value.get(samples_key)
-        ys = [bounds[1] + (bounds[3] - bounds[1]) * (2 * index + 1) // 16 for index in range(8)]
-        _glass_need(type(samples) is list and len(samples) == 8
-                    and all(type(sample) is dict and type(sample.get('y')) is int for sample in samples)
-                    and [sample['y'] for sample in samples] == ys,
-                    'Exactly eight canonical samples inside each actual system strip required')
-        median = contrast_median([contrast_luminance(contrast_argb_rgb(sample.get('argb'))) for sample in samples])
-        _glass_need(compositor_number(value.get(luminance_key))
-                    and abs(value[luminance_key] - median) <= 1e-8,
-                    'Declared page-edge luminance must match its actual ARGB samples')
-        expected.append(contrast_dark_icons(median))
-    return tuple(expected)
+    value = row['pageBackdrop']; bars = row['systemBars']; target = edge_color(row['theme'])
+    _glass_need(type(value.get('x')) is int and value['x'] == page[2] - 4, 'Use the unobstructed actual right-edge column')
+    for side, bounds in (('top', status), ('bottom', navigation)):
+        inset = bars.get('systemTop' if side == 'top' else 'systemBottom')
+        _glass_need(type(inset) is int and bounds[3] - bounds[1] <= inset <= page[3] // 3,
+                    'Actual system/cutout protection must contain the observed system strip')
+        extent = edge_extent(page[3], inset)
+        _glass_need(compositor_number(bars.get(side + 'ExtentPx')) and abs(bars[side + 'ExtentPx'] - extent) <= .001,
+                    'System backdrop sampling must use the actual physical theme edge extent')
+        opaque = min(bounds[3] - bounds[1], int(extent / 2)); start = bounds[1] if side == 'top' else bounds[3] - opaque
+        _glass_need(opaque >= 8, 'A real opaque edge sample area is required')
+        ys = [start + opaque * (2 * i + 1) // 16 for i in range(8)]; samples = value.get(side + 'Samples')
+        _glass_need(type(samples) is list and len(samples) == 8 and [p.get('y') for p in samples] == ys,
+                    'Eight canonical samples must belong to the opaque physical-edge half')
+        colors = [contrast_argb_rgb(p.get('argb')) for p in samples]
+        _glass_need(all(max(abs(a - b) for a, b in zip(color, target)) <= 16 for color in colors),
+                    'Captured opaque edge pixels must match the explicit app theme')
+        median = contrast_median([contrast_luminance(color) for color in colors])
+        _glass_need(compositor_number(value.get(side + 'Luminance')) and abs(value[side + 'Luminance'] - median) <= 1e-8,
+                    'Declared edge luminance must equal actual ARGB samples')
+    return (row['theme'] == 'light',) * 2
 
 
 def measure_page_backdrop(row, image):
@@ -659,7 +696,7 @@ def validate_system_glyph_metadata(row):
     stem = 'home62-contrast-' + row['theme'] + '-' + row['pageTone']
     _glass_need(type(value) is dict and value.get('statusBounds') == status and value.get('navigationBounds') == navigation
                 and type(value.get('backgroundArgb')) is int
-                and value['backgroundArgb'] == (-1 if row['pageTone'] == 'light' else -16777216)
+                and value['backgroundArgb'] == compositor_argb(edge_color(row['theme']))
                 and value.get('hierarchy') == stem + '.xml',
                 'Actual system-glyph measurements must use the owned page tone, strips and paired hierarchy')
     glyphs = value.get('glyphs')
@@ -699,9 +736,9 @@ def validate_controlled_contrast(proof):
         _glass_need(row.get('pageBounds') == proof['themes'][0]['pageBounds'],
                     'Controlled contrast cannot replace the full-page viewport with a cropped capture')
         expected_icons = validate_page_backdrop(row)
-        _glass_need(expected_icons == (row['pageTone'] == 'light',) * 2,
+        _glass_need(expected_icons == (row['theme'] == 'light',) * 2,
                     'The final PNG page edges must establish the exact controlled black or white page')
-        color = (255, 255, 255) if row['pageTone'] == 'light' else (0, 0, 0)
+        color = edge_color(row['theme'])
         _glass_need(all(max(abs(channel - target) for channel, target in zip(contrast_argb_rgb(sample['argb']), color)) <= 16
                         for key in ('topSamples', 'bottomSamples') for sample in row['pageBackdrop'][key]),
                     'The explicit controlled page must continue through every sampled system-edge pixel')
@@ -714,6 +751,11 @@ def verify_controlled_contrast_image(row, raw, hierarchy):
     validate_system_glyph_metadata(row)
     image = decode_compositor_png(raw)
     backdrop = measure_page_backdrop(row, image)
+    actual_center = compositor_rgb(image, image['width'] // 2, image['height'] // 2)
+    author = (255, 255, 255) if row['pageTone'] == 'light' else (0, 0, 0)
+    _glass_need(row.get('documentCenterArgb') == compositor_argb(actual_center)
+                and max(abs(a - b) for a, b in zip(actual_center, author)) <= 16,
+                'Actual page center must retain the authored tone independently of the theme edge')
     _glass_need(type(hierarchy) is bytes and 0 < len(hierarchy) <= 256 * 1024
                 and b'<!DOCTYPE' not in hierarchy.upper() and b'<!ENTITY' not in hierarchy.upper(),
                 'A bounded actual native hierarchy without external/entity declarations is required')
@@ -721,7 +763,7 @@ def verify_controlled_contrast_image(row, raw, hierarchy):
     nodes = list(xml.iter('node'))
     _glass_need(xml.tag == 'hierarchy' and 0 < len(nodes) <= 4096, 'Actual bounded UiDevice system hierarchy required')
     background = contrast_argb_rgb(row['systemBarPixels']['backgroundArgb'])
-    expected_dark = row['pageTone'] == 'light'
+    expected_dark = row['theme'] == 'light'
     counts, luminances = [], {}
     for glyph, (_, resource, _) in zip(row['systemBarPixels']['glyphs'], CONTRAST_GLYPHS):
         selected = [node for node in nodes if node.get('resource-id') == resource and node.get('visible-to-user') == 'true']
@@ -813,8 +855,8 @@ def verify_glass_proof(proof):
     previous_http_system_frames = 0
     for row in proof['themes']:
         validate_compositor_metadata(row)
-        previous_http_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_http_system_frames, expected_dark=False)
-        assert all(row.get(key) is True for key in ('pageEdgeBackdropFromSurface', 'documentSafeAreas', 'systemBarsTransparent', 'homeMenuHidden',
+        previous_http_system_frames = validate_system_bar_observation(row.get('systemBars'), previous_http_system_frames, expected_dark=row['theme'] == 'light')
+        assert all(row.get(key) is True for key in ('pageEdgesUseThemeAlpha', 'capsuleBackdropFromActual2DPage', 'documentSafeAreas', 'systemBarsTransparent', 'homeMenuHidden',
             'tvPageControlsAbsent', 'addressIconVisible', 'httpIconUnavailable', 'roomCountMatches', 'drawerOpensUpward', 'blurPixelsVerified'))
         assert row.get('iconKind') == 'fallback' and 'addressFaviconVisible' not in row
         assert type(row.get('pageUrl')) is str
@@ -848,7 +890,7 @@ def verify_glass_proof(proof):
     restored = proof.get('homeSystemBarsRestored')
     _glass_need(type(restored) is dict and restored.get('theme') == 'dark'
                 and restored.get('statusDarkIcons') is False and restored.get('navigationDarkIcons') is False
-                and type(restored.get('samplesBefore')) is int and restored['samplesBefore'] > 0 and restored['samplesBefore'] >= matrix_frames
+                and type(restored.get('samplesBefore')) is int and restored['samplesBefore'] == 0 and matrix_frames == 0
                 and type(restored.get('samplesAfter')) is int and restored['samplesAfter'] == restored['samplesBefore'],
                 'Returning from the white page to dark Home must stop page sampling and restore native icon contrast')
     flags = proof.get('passwordDialogFlags')
@@ -970,26 +1012,28 @@ def main():
             ['black.mouse.home.HomeDesign62NativeTest#testHomeAlignmentMaterialAndRoomSwipes']),
                                                  'layout-instrumentation.txt', 4)
         receipt['referenceLayoutVerified'] = True
-        raw = command('adb', 'shell', 'cat', '/sdcard/Android/data/' + package + '/files/home54-evidence/home62-owner-design.json').stdout
-        proof = json.loads(raw)
-        assert proof.get('schema') == 'mouse-home62-owner-design/v1' and proof.get('fixture') is True and proof.get('actualNativeUi') is True
-        assert proof.get('originalFigmaNode') == '833:1153' and proof.get('remoteCaption') == 'Пульт'
-        assert all(proof.get(key) is True for key in ('homeTitleAboveIcon','selectedRoomOnlyCaption','roomArrowRoundTrip',
-            'allWindowsPreserved','bottomSettingsOpened','lightAndDarkCaptured'))
-        ids, overflow = proof.get('gridWindowIds'), proof.get('overflowWindowIds')
-        assert type(ids) is list and len(ids) == 12 and type(overflow) is list and len(overflow) == 3
-        assert all(type(value) is str and re.fullmatch(r'[a-f0-9-]{36}',value) for value in ids + overflow)
-        assert len(set(ids + overflow)) == 15 and proof.get('selectedOverflowWindowId') == overflow[0]
-        rows = [compositor_rectangle(value) for value in proof['overflowRows']]
-        assert len(rows) == 3 and all((r[2]-r[0]) > (r[3]-r[1])*2 for r in rows)
-        assert all(a[3] <= b[1] for a,b in zip(rows,rows[1:]))
-        title, icon = proof['homeTitleBounds'], proof['homeIconBounds']
-        assert all(type(r) is list and len(r) == 4 and all(compositor_number(n) for n in r) for r in (title,icon))
-        assert title[3] <= icon[1] and icon[2]>icon[0] and icon[3]>icon[1]
-        assert abs((icon[2]-icon[0])/(icon[3]-icon[1])-90/65)<.02
+        base = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        raw = command('adb', 'shell', 'cat', base + 'home62-owner-design.json').stdout
+        frames_raw = command('adb', 'shell', 'cat', base + 'home62-owner-theme-frames.json').stdout
+        assert all(0 < len(value.encode()) <= 1024 * 1024 for value in (raw, frames_raw))
+        spec = importlib.util.spec_from_file_location('home62_owner_evidence', Path(__file__).with_name('home62-owner-evidence.py'))
+        reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
+        captures = []
+        def read_file(name):
+            assert type(name) is str and re.fullmatch(r'home62-owner-(grid-light|grid-dark|overflow-light)[.](png|xml)', name)
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
+            assert 0 < len(data) <= (16 * 1024**2 if name.endswith('.png') else 512 * 1024)
+            (args.output / name).write_bytes(data)
+            captures.append({'file': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+            return data
+        review = reader.verify_owner(json.loads(raw), json.loads(frames_raw), read_file, decode_compositor_png)
+        assert review['passed'] is True and len(captures) == 6 and len(review['screenshots']) == 3
         (args.output / 'home62-owner-design.json').write_text(raw)
+        (args.output / 'home62-owner-theme-frames.json').write_text(frames_raw)
         receipt['ownerDesignVerified'] = True
         receipt['ownerDesignSha256'] = hashlib.sha256(raw.encode()).hexdigest()
+        receipt['ownerThemeFramesSha256'] = hashlib.sha256(frames_raw.encode()).hexdigest()
+        receipt['ownerCaptures'] = captures
 
     def boundary_tests():
         receipt['pageBoundaryTests'] = instrument_group(args.output, package, 'black.mouse.home.HomePageBoundaryNativeTest',
@@ -1014,6 +1058,29 @@ def main():
         receipt['pageBoundariesSha256'] = hashlib.sha256(raw.encode()).hexdigest()
         receipt['pageBoundaryScreenshots'] = captures
         receipt['pageSafeAreasVerified'] = True
+
+    def chrome_tests():
+        receipt['chromeTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeChromeNativeTest',
+                                                  'chrome-instrumentation.txt', 1)
+        base = '/sdcard/Android/data/' + package + '/files/home54-evidence/'
+        raw = command('adb', 'shell', 'cat', base + 'home62-chrome.json').stdout
+        assert 0 < len(raw.encode()) <= 1024 * 1024
+        spec = importlib.util.spec_from_file_location('home62_chrome_evidence', Path(__file__).with_name('home62-chrome-evidence.py'))
+        reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
+        captures = []
+        def read_image(name):
+            assert type(name) is str and re.fullmatch(r'home62-[a-z0-9-]+[.]png', name)
+            data = subprocess.check_output(['adb', 'exec-out', 'cat', base + name], timeout=30)
+            assert 8 < len(data) <= 16 * 1024**2
+            (args.output / name).write_bytes(data)
+            captures.append({'file': name, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+            return data
+        review = reader.verify_chrome(json.loads(raw), read_image, decode_compositor_png)
+        assert review['passed'] is True and len(captures) == len(review['screenshots']) == 46
+        (args.output / 'home62-chrome.json').write_text(raw)
+        receipt['chromeNativeVerified'] = True
+        receipt['chromeEvidenceSha256'] = hashlib.sha256(raw.encode()).hexdigest()
+        receipt['chromeScreenshots'] = captures
 
     def search_tests():
         receipt['searchTests'] = instrument_group(args.output, package, 'black.mouse.home.HomeSearchNativeTest',
@@ -1272,6 +1339,7 @@ def main():
             receipt['failedStages'] = failures
             raise AssertionError('Native glass gate failed before remaining required groups')
         gate('layout', layout_tests)
+        gate('chrome', chrome_tests)
         gate('page-boundaries', boundary_tests)
         gate('search', search_tests)
         if gate('home', home_tests):

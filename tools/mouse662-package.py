@@ -123,6 +123,7 @@ def main():
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     assert re.fullmatch('[0-9a-f]{40}', source)
     required = ('assets/filter/manifest.json', 'assets/filter/matcher.js',
+                'assets/filter/background.js', 'assets/filter/page-insets.js',
                 'assets/filter/easylist.txt', 'assets/filter/ruadlist.txt')
     with zipfile.ZipFile(apk) as archive:
         names = archive.namelist()

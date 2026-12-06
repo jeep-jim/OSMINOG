@@ -8,6 +8,7 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:colorAccent">#595475</item>
         <item name="android:colorControlHighlight">@color/home_interaction_highlight</item>
+        <item name="android:buttonStyle">@style/HomeNativeButton</item>
         <item name="android:windowBackground">#F5F5F7</item>
     </style>
     <style name="HomeTheme" parent="HomeThemeBase" />
@@ -20,7 +21,14 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:colorAccent">#D0C9EB</item>
         <item name="android:colorControlHighlight">@color/home_interaction_highlight</item>
+        <item name="android:buttonStyle">@style/HomeNativeButtonDark</item>
         <item name="android:windowBackground">#111217</item>
     </style>
     <style name="HomeThemeDark" parent="HomeThemeDarkBase" />
+    <style name="HomeNativeButton" parent="android:style/Widget.Material.Light.Button">
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="HomeNativeButtonDark" parent="android:style/Widget.Material.Button">
+        <item name="android:stateListAnimator">@null</item>
+    </style>
 </resources>

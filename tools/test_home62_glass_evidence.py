@@ -1,5 +1,6 @@
 """Refuse native glass claims without measured pixels, geometry and exact scope."""
 import copy
+import math
 import hashlib
 import struct
 import importlib.util
@@ -17,22 +18,28 @@ spec = importlib.util.spec_from_file_location('home62_native', Path(__file__).wi
 native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)
 
-def system_bars(index):
-    return dict(statusDarkIcons=True, navigationDarkIcons=True, topLuminance=.95, bottomLuminance=.96,
-                framesBefore=index * 2, frames=index * 2 + 1, samples=1024, maxSamplePixels=1024)
+def system_bars(index=0, theme=None, width=480, height=800):
+    theme = theme or ('light' if index % 2 == 0 else 'dark'); color = native.edge_color(theme)
+    top, bottom = height // 20, height // 12
+    return dict(theme=theme, expectedEdgeArgb=native.compositor_argb(color), statusDarkIcons=theme == 'light', navigationDarkIcons=theme == 'light',
+                topLuminance=native.contrast_luminance(color), bottomLuminance=native.contrast_luminance(color),
+                framesBefore=0, frames=0, samples=0, maxSamplePixels=0, systemTop=top, systemBottom=bottom,
+                topExtentPx=native.edge_extent(height, top), bottomExtentPx=native.edge_extent(height, bottom))
 
 
 def page_backdrop(width, height, tone):
-    status = [0, 0, width, height // 20]
-    navigation = [0, height - height // 12, width, height]
-    argb, lum = (-1, 1.0) if tone == 'light' else (-16777216, 0.0)
-    points = lambda bounds: [dict(y=bounds[1] + (bounds[3] - bounds[1]) * (2 * i + 1) // 16, argb=argb) for i in range(8)]
+    status = [0, 0, width, height // 20]; navigation = [0, height - height // 12, width, height]
+    color = native.edge_color(tone); argb = native.compositor_argb(color); lum = native.contrast_luminance(color)
+    def points(bounds, top):
+        opaque = min(bounds[3] - bounds[1], int(native.edge_extent(height, bounds[3] - bounds[1]) / 2))
+        start = bounds[1] if top else bounds[3] - opaque
+        return [dict(y=start + opaque * (2 * i + 1) // 16, argb=argb) for i in range(8)]
     return dict(statusBounds=status, navigationBounds=navigation, x=width-4,
-                topSamples=points(status), bottomSamples=points(navigation), topLuminance=lum, bottomLuminance=lum)
+                topSamples=points(status,True), bottomSamples=points(navigation,False), topLuminance=lum, bottomLuminance=lum)
 
 
 def contrast_fixture_row(theme, tone, index=2, width=480, height=800):
-    backdrop = page_backdrop(width, height, tone); status = backdrop['statusBounds']; nav = backdrop['navigationBounds']
+    backdrop = page_backdrop(width, height, theme); status = backdrop['statusBounds']; nav = backdrop['navigationBounds']
     definitions = [
         ('status-clock', 'com.android.systemui:id/clock', [8, 4, 80, status[3] - 4]),
         ('status-icons', 'com.android.systemui:id/system_icons', [width - 100, 4, width - 8, status[3] - 4]),
@@ -46,10 +53,9 @@ def contrast_fixture_row(theme, tone, index=2, width=480, height=800):
         glyphs.append(dict(role=role, resourceId=resource, bounds=bounds, sampledPixels=area, inkPixels=16, backgroundPixels=area - 16))
     return dict(theme=theme, pageTone=tone, pageUrl='http://127.0.0.1:12345/contrast/' + tone,
                 frameCommitted=True, pageBounds=[0, 0, width, height], screenshot=f'home62-contrast-{theme}-{tone}.png',
-                systemBars=dict(system_bars(index), statusDarkIcons=tone == 'light', navigationDarkIcons=tone == 'light',
-                                topLuminance=1.0 if tone == 'light' else 0.0, bottomLuminance=1.0 if tone == 'light' else 0.0),
+                systemBars=system_bars(index,theme,width,height), documentCenterArgb=-1 if tone == 'light' else -16777216,
                 pageBackdrop=backdrop, systemBarPixels=dict(statusBounds=status, navigationBounds=nav,
-                    backgroundArgb=-1 if tone == 'light' else -16777216, hierarchy=f'home62-contrast-{theme}-{tone}.xml', glyphs=glyphs))
+                    backgroundArgb=native.compositor_argb(native.edge_color(theme)), hierarchy=f'home62-contrast-{theme}-{tone}.xml', glyphs=glyphs))
 
 
 def add_contrast_fixtures(value):
@@ -75,9 +81,11 @@ def solid_fixture_png(width, height, tone):
 def controlled_fixture_pixels(row, *, missing_ink=False, opaque_plate=False):
     """Explicit synthetic glyph rectangles, never an alleged device screenshot."""
     width, height = row['pageBounds'][2:]
-    background = bytes((255, 255, 255) if row['pageTone'] == 'light' else (0, 0, 0))
-    ink = bytes((0, 0, 0) if row['pageTone'] == 'light' else (255, 255, 255))
+    background = bytes(native.edge_color(row['theme']))
+    ink = bytes((0, 0, 0) if row['theme'] == 'light' else (255, 255, 255))
     pixels = bytearray(background * (width * height))
+    center = ((height // 2) * width + width // 2) * 3
+    pixels[center:center+3] = bytes((255,255,255) if row['pageTone']=='light' else (0,0,0))
     xml_nodes = []
     for glyph in row['systemBarPixels']['glyphs']:
         left, top, right, bottom = glyph['bounds']
@@ -96,84 +104,91 @@ def controlled_fixture_pixels(row, *, missing_ink=False, opaque_plate=False):
 
 
 def compositor_metadata(row):
-    width, height = row['pageBounds'][2:]
-    address = row['addressBounds']
-    bounds = [width // 6, address[1] + 8, width * 5 // 6, address[3] - 8]
-    top, fade = height // 30, 32
-    document = [0, top, width, address[1] - fade]
-    surface = document[:]
-    value = dict(frameCommitted=True, screenshot='home62-page-' + row['theme'] + '.png', referenceY=height // 3,
-                 pageBands=[dict(y=y, samples=10, matched=10, ratio=1.0) for y in (height * 70 // 100, height * 82 // 100, document[3] - 8)],
-                 glassBounds=bounds, glassSampleY=bounds[1] + (bounds[3] - bounds[1]) // 8,
-                 glassSamples=[dict(x=width * 35 // 100, argb=-32768), dict(x=width * 65 // 100, argb=-8355585)],
-                 surface=dict(viewBounds=surface,globalVisibleBounds=surface,rootBounds=row['pageBounds'],holderFrame=[0,0,width,document[3]-top]),
-                 documentBounds=document,
-                 browserInsets=dict(top=top,left=0,right=0,bottom=height-address[1]+fade,systemTop=top,systemLeft=0,systemRight=0,fade=fade),
-                 edgeProof=dict(fadePx=fade,clearY=document[3]-8,topY=max(1,top//8),edgeY=(height+address[3])//2,
-                                sampleLeft=width*10//100,sampleRight=width*22//100,fixturePaletteVerified=True,
-                                clearRoughness=20.,edgeRoughness=1.,topRoughness=1.,edgeFrames=1,maxSamplePixels=90000,passed=True),
-                 ime=dict(visible=False, bottom=0), viewport=dict(innerWidth=width, innerHeight=document[3]-top,
-                 clientWidth=width, clientHeight=document[3]-top, bodyHeight=140, scrollHeight=document[3]-top,
-                 visualHeight=document[3]-top, devicePixelRatio=1, scrollY=0))
-    value['surface']['clipBounds'] = None
+    width,height=row['pageBounds'][2:];address=row['addressBounds'];bars=system_bars(0,row['theme'],width,height)
+    bounds=[width//6,address[1]+8,width*5//6,address[3]-8];top=height//20;gap=32;bottom=height-address[1]+gap
+    document=[0,top,width,address[1]-gap];surface=[0,0,width,height]
+    value=dict(frameCommitted=True,screenshot='home62-page-'+row['theme']+'.png',referenceY=height//3,
+        pageBands=[dict(y=y,samples=10,matched=10,ratio=1.) for y in (height*70//100,height*82//100,document[3]-8)],
+        glassBounds=bounds,glassSampleY=bounds[1]+(bounds[3]-bounds[1])//8,
+        glassSamples=[dict(x=width*p//100,argb=native.compositor_argb(rgb)) for p,rgb in ((35,(230,30,30)),(65,(30,30,230)))],
+        surface=dict(viewBounds=surface,globalVisibleBounds=surface,rootBounds=row['pageBounds'],holderFrame=surface,clipBounds=None),
+        documentBounds=document,browserInsets=dict(top=top,left=0,right=0,bottom=bottom,systemTop=top,systemLeft=0,systemRight=0,systemBottom=height//12,footerGap=gap),
+        ime=dict(visible=False,bottom=0),viewport=dict(innerWidth=width,clientWidth=width,visualWidth=width,innerHeight=height-bottom,clientHeight=height-bottom,
+            visualHeight=height-bottom,bodyHeight=height,scrollHeight=height,devicePixelRatio=1,scrollY=0,rootPaddingTop=top,rootPaddingBottom=bottom))
+    rows=[]
+    for i,pct in enumerate((12,17,22,27,73,78,83,88)):
+        rows.append(dict(y=bounds[1]+(bounds[3]-bounds[1])*pct//100,samples=[dict(x=width*p//100,argb=native.compositor_argb(rgb)) for p,rgb in
+                    ((35,(230,30+i*3,30)),(65,(30,30+i*3,230)))]))
+    value['underbar2D']=dict(rows=rows,greenSpread=21.)
+    edge=dict(schema='mouse-home62-edge-alpha/v1',theme=row['theme'],colorArgb=bars['expectedEdgeArgb'],topExtentPx=bars['topExtentPx'],bottomExtentPx=bars['bottomExtentPx'],
+              edgeFrames=0,maxSamplePixels=0,barContrastSamples=0,passed=True,rows=[])
+    for side in ('top','bottom'):
+        extent=edge[side+'ExtentPx']
+        for fraction in (.25,.625,.75,.875,1.1):
+            offset=int(extent*fraction);y=offset if side=='top' else height-1-offset;distance=y+.5 if side=='top' else height-y-.5
+            alpha=min(1,max(0,2*(1-distance/extent)));reference=math.floor(y-math.floor(y/48)*48+math.floor(height*.45/48)*48+.5)
+            samples=[]
+            for x in range(4,17):
+                ref=(255,17,17) if x%2 else (17,17,255);actual=tuple(math.floor(a*(1-alpha)+b*alpha+.5) for a,b in zip(ref,native.edge_color(row['theme'])))
+                samples.append(dict(x=x,referenceArgb=native.compositor_argb(ref),argb=native.compositor_argb(actual)))
+            edge['rows'].append(dict(side=side,fraction=fraction,y=y,referenceY=reference,alpha=alpha,samples=samples,matched=13))
+    value['edgeProof']=edge
     return value
 
 
 def add_compositor_metadata(value):
-    for index,row in enumerate(value['themes']):
-        row['compositorProof'] = compositor_metadata(row)
-        row['systemBars'] = dict(system_bars(index),statusDarkIcons=False,navigationDarkIcons=False,topLuminance=.14,bottomLuminance=.14)
-    value['homeSystemBarsRestored'] = dict(theme='dark',statusDarkIcons=False,navigationDarkIcons=False,samplesBefore=12,samplesAfter=12)
+    for row in value['themes']:
+        row['compositorProof']=compositor_metadata(row);row['systemBars']=system_bars(0,row['theme'],*row['pageBounds'][2:])
+    value['homeSystemBarsRestored']=dict(theme='dark',statusDarkIcons=False,navigationDarkIcons=False,samplesBefore=0,samplesAfter=0)
     return add_contrast_fixtures(value)
 
 
-def synthetic_page(row, *, black_bottom=False, solid_capsule=False, sharp_capsule=False):
-    """Small explicit unit fixture, never an alleged device capture."""
-    width, height = row['pageBounds'][2:]
-    red, blue = (255, 17, 17), (17, 17, 255)
-    line = [red if (width * 25 <= x * 100 < width * 45) else
-            blue if (width * 55 <= x * 100 < width * 75) else
-            red if (x // 8) % 2 == 0 else blue for x in range(width)]
-    blurred = line
+def synthetic_page(row, *, black_bottom=False, solid_capsule=False, sharp_capsule=False, flat_capsule=False, blurred_edges=False):
+    """Explicit authored 2D texture/alpha unit fixture, never a device capture."""
+    width,height=row['pageBounds'][2:];v=row['compositorProof'];red,blue=(255,17,17),(17,17,255)
+    line=[red if width*25<=x*100<width*45 else blue if width*55<=x*100<width*75 else red if (x//2)%2==0 else blue for x in range(width)]
+    blur=line
     if not sharp_capsule:
-        for _ in range(3):
-            blurred = [tuple(sum(blurred[min(width - 1, max(0, x + d))][channel] for d in range(-7, 8)) // 15
-                             for channel in range(3)) for x in range(width)]
-    alpha, tint = (.46, (255, 255, 255)) if row['theme'] == 'light' else (.48, (41, 40, 47))
-    glass = [tuple(round(value * (1 - alpha) + tint[channel] * alpha) for channel, value in enumerate(rgb)) for rgb in blurred]
-    if solid_capsule:
-        glass = [(194, 126, 186)] * width
-    bounds = row['compositorProof']['glassBounds']
-    scanlines = []
-    samples = None
+        for _ in range(3): blur=[tuple(sum(blur[min(width-1,max(0,x+d))][c] for d in range(-7,8))//15 for c in range(3)) for x in range(width)]
+    def color(base,alpha):return tuple(round(base[c]*(1-alpha)+(255 if c==1 else 0)*alpha) for c in range(3))
+    grid=[];bounds=v['glassBounds'];edge=v['edgeProof'];tint=native.edge_color(row['theme'])
     for y in range(height):
-        current = [(0, 0, 0)] * width if black_bottom and y >= height * 5 // 8 else list(line)
-        if y < row['compositorProof']['browserInsets']['top'] or y >= row['compositorProof']['documentBounds'][3]:
-            current = list(blurred)
-        if bounds[1] <= y < bounds[3]:
-            current[bounds[0]:bounds[2]] = glass[bounds[0]:bounds[2]]
-        if y == row['compositorProof']['glassSampleY']:
-            samples = [dict(x=x, argb=(0xff000000 | current[x][0] << 16 | current[x][1] << 8 | current[x][2]) - 2**32)
-                       for x in (width * 35 // 100, width * 65 // 100)]
-        scanlines.append(b'\0' + bytes(channel for rgb in current for channel in rgb))
-    row['compositorProof']['glassSamples'] = samples
-    edge = row['compositorProof']['edgeProof']
-    def roughness(y):
-        values = scanlines[y][1:]
-        left,right = edge['sampleLeft'],edge['sampleRight']
-        return sum(abs(values[x*3+c]-values[(x-1)*3+c]) for x in range(left+1,right) for c in range(3))/((right-left-1)*3)
-    edge.update(clearRoughness=roughness(edge['clearY']),topRoughness=roughness(edge['topY']),edgeRoughness=roughness(edge['edgeY']))
-    def chunk(kind, payload):
-        return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', zlib.crc32(kind + payload))
-    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0)) + \
-        chunk(b'IDAT', zlib.compress(b''.join(scanlines), 0)) + chunk(b'IEND', b'')
+        green=.3 if y%48>=24 else 0
+        current=[color(base,green) for base in line]
+        if black_bottom and y>=height*5//8:current=[(0,0,0)]*width
+        top_alpha=min(1,max(0,2*(1-(y+.5)/edge['topExtentPx'])))
+        bottom_alpha=min(1,max(0,2*(1-(height-y-.5)/edge['bottomExtentPx'])))
+        alpha=max(top_alpha,bottom_alpha)
+        if alpha:
+            if blurred_edges:current=[color(base,green) for base in blur]
+            current=[tuple(math.floor(a*(1-alpha)+b*alpha+.5) for a,b in zip(rgb,tint)) for rgb in current]
+        if bounds[1]<=y<bounds[3]:
+            mixed=.15 if flat_capsule else sum(.3 if (y+d)%48>=24 else 0 for d in range(-7,8))/15
+            material=[tuple(round(a*.9+255*.1) for a in color(base,mixed)) for base in blur]
+            if solid_capsule:material=[(194,126,186)]*width
+            current[bounds[0]:bounds[2]]=material[bounds[0]:bounds[2]]
+        grid.append(current)
+    def samples(y):return [dict(x=width*p//100,argb=native.compositor_argb(grid[y][width*p//100])) for p in (35,65)]
+    v['glassSamples']=samples(v['glassSampleY']);means=[]
+    for observed in v['underbar2D']['rows']:
+        observed['samples']=samples(observed['y']);means.append(sum((p['argb']>>8)&255 for p in observed['samples'])/2)
+    v['underbar2D']['greenSpread']=max(means)-min(means)
+    for observed in edge['rows']:
+        measured=[];count=0
+        for point in observed['samples']:
+            x=point['x'];ref=grid[observed['referenceY']][x];actual=grid[observed['y']][x]
+            expected=tuple(math.floor(a*(1-observed['alpha'])+b*observed['alpha']+.5) for a,b in zip(ref,tint))
+            count+=max(abs(a-b) for a,b in zip(actual,expected))<=20
+            measured.append(dict(x=x,referenceArgb=native.compositor_argb(ref),argb=native.compositor_argb(actual)))
+        observed.update(samples=measured,matched=13 if (blurred_edges or black_bottom) else count)
+    return fixture_rgb_png(width,height,bytes(channel for line in grid for rgb in line for channel in rgb))
 
 
 def small_page_proof(theme='light'):
     row = proof()['themes'][0]
     row.update(theme=theme, pageBounds=[0, 0, 480, 800], addressBounds=[0, 700, 480, 770], drawerBounds=[0, 100, 480, 770])
     row['compositorProof'] = compositor_metadata(row)
-    row['systemBars'] = dict(system_bars(0 if theme == 'light' else 1),statusDarkIcons=False,navigationDarkIcons=False,topLuminance=.14,bottomLuminance=.14)
+    row['systemBars'] = system_bars(0,theme)
     return row
 
 
@@ -193,7 +208,7 @@ def favicon_proof():
                 networkBytes=len(files[native.FAVICON_FILES[0]]),networkSha256=hashlib.sha256(files[native.FAVICON_FILES[0]]).hexdigest(),
                 bitmapWidth=16,bitmapHeight=16,bitmapPixelsSha256=hashlib.sha256(files[native.FAVICON_FILES[1]]).hexdigest(),
                 bitmapMatchesNetworkIcon=True,securePage=True,redirectsFollowed=False,
-                observations=[dict(row,theme=theme,screenshot=f'home62-favicon-{theme}.png',systemBars=system_bars(index),pageBackdrop=page_backdrop(480,800,'light'))
+                observations=[dict(row,theme=theme,screenshot=f'home62-favicon-{theme}.png',systemBars=system_bars(index,theme),pageBackdrop=page_backdrop(480,800,theme))
                               for index,theme in enumerate(('light','dark'))])
 
 def proof():
@@ -201,7 +216,7 @@ def proof():
              roomWindows=2,accountWindows=3,frames=5,framesBeforeTheme=0,samplePixels=60000,maxSamplePixels=73728,
              sourceRoughness=32.0,blurredRoughness=4.0)
     row.update(pageUrl='http://127.0.0.1:12345/glass',iconKind='fallback',httpIconUnavailable=True)
-    for key in ('pageEdgeBackdropFromSurface','documentSafeAreas','systemBarsTransparent','homeMenuHidden','tvPageControlsAbsent','addressIconVisible',
+    for key in ('pageEdgesUseThemeAlpha','capsuleBackdropFromActual2DPage','documentSafeAreas','systemBarsTransparent','homeMenuHidden','tvPageControlsAbsent','addressIconVisible',
                 'roomCountMatches','drawerOpensUpward','blurPixelsVerified'):row[key]=True
     value=dict(schema='mouse-home62-glass/v1',fixture=True,physicalPhoneVerified=False,passed=True,
                themes=[dict(row,theme='light'),dict(row,theme='dark',frames=10,framesBeforeTheme=5)],searchProviderCount=12,passwordDialogFlags=8192,
@@ -317,37 +332,37 @@ class CompositorRefusals(unittest.TestCase):
             bad = copy.deepcopy(row); bad['compositorProof'][group][key] = value
             with self.subTest(group=group,key=key), self.assertRaises(ERROR): C.validate_compositor_metadata(bad)
 
-    def test_full_surface_behind_permanent_chrome_cannot_pass_with_a_correct_document_claim(self):
+    def test_old_cropped_surface_cannot_pass_with_correct_interactive_bounds(self):
         row = small_page_proof()
         value = row['compositorProof']; page = row['pageBounds']
         for key in ('viewBounds', 'globalVisibleBounds'):
             value['surface'][key] = [value['browserInsets']['left'], value['browserInsets']['top'],
                                      page[2] - value['browserInsets']['right'], page[3]]
         value['surface']['holderFrame'] = [0, 0, page[2], page[3] - value['browserInsets']['top']]
-        with self.assertRaisesRegex(ERROR, 'surface/holder'):
+        with self.assertRaisesRegex(ERROR, 'surface and holder'):
             C.validate_compositor_metadata(row)
 
-    def test_document_must_equal_the_physical_clear_surface_without_double_inset(self):
+    def test_interactive_bounds_must_not_apply_bottom_protection_twice(self):
         row = small_page_proof()
         row['compositorProof']['documentBounds'][3] -= row['compositorProof']['browserInsets']['bottom']
-        with self.assertRaisesRegex(ERROR, 'visible document'):
+        with self.assertRaisesRegex(ERROR, 'interactive bounds'):
             C.validate_compositor_metadata(row)
 
-    def test_system_bar_contrast_uses_fresh_bounded_website_samples(self):
+    def test_system_bar_appearance_uses_theme_without_capturing_website_pixels(self):
         C.validate_system_bar_observation(system_bars(0), 0)
         for key, value in [('statusDarkIcons', False), ('navigationDarkIcons', False),
                            ('topLuminance', .2), ('bottomLuminance', float('nan')),
-                           ('framesBefore', 1), ('frames', 0), ('samples', True), ('maxSamplePixels', 1025)]:
+                           ('framesBefore', 1), ('frames', 1), ('samples', True), ('maxSamplePixels', 1025)]:
             value0 = system_bars(0); value0[key] = value
             with self.subTest(key=key), self.assertRaises(ERROR): C.validate_system_bar_observation(value0, 0)
-        dark = dict(system_bars(0), statusDarkIcons=False, navigationDarkIcons=False, topLuminance=.14, bottomLuminance=.14)
+        dark = system_bars(0,'dark')
         C.validate_system_bar_observation(dark, 0, expected_dark=False)
         dark['topLuminance'] = .8
         with self.assertRaises(ERROR): C.validate_system_bar_observation(dark, 0, expected_dark=False)
 
     def test_home_return_must_restore_appearance_and_stop_page_sampling(self):
         for key, value in [('theme', 'light'), ('statusDarkIcons', True), ('navigationDarkIcons', True),
-                           ('samplesBefore', 0), ('samplesAfter', 13)]:
+                           ('samplesBefore', 1), ('samplesAfter', 13)]:
             value0 = proof(); value0['homeSystemBarsRestored'][key] = value
             with self.subTest(key=key), self.assertRaises(ERROR): VALIDATE(value0)
 
@@ -405,20 +420,20 @@ class ControlledContrastRefusals(unittest.TestCase):
                 self.assertEqual([glyph['inkPixels'] for glyph in measured['glyphs']], [16] * 5)
                 self.assertEqual(measured['hierarchySha256'], hashlib.sha256(xml).hexdigest())
 
-    def test_https_palette_follows_actual_pixels_independently_of_app_theme(self):
+    def test_https_system_edges_follow_theme_independently_of_author_palette(self):
         for theme in ('light', 'dark'):
-            for tone in ('light', 'dark'):
-                value = proof()
-                target = value['httpsFaviconProof']['observations'][0 if theme == 'light' else 1]
-                target['pageBackdrop'] = page_backdrop(480, 800, tone)
-                target['systemBars'].update(statusDarkIcons=tone == 'light', navigationDarkIcons=tone == 'light',
-                                            topLuminance=1.0 if tone == 'light' else 0.0, bottomLuminance=1.0 if tone == 'light' else 0.0)
-                with self.subTest(theme=theme, tone=tone):
-                    VALIDATE(value)
-                    actual = C.verify_page_backdrop_image(target, solid_fixture_png(480, 800, tone))
-                    self.assertEqual(actual['bottomLuminance'], 1.0 if tone == 'light' else 0.0)
-                    target['systemBars']['navigationDarkIcons'] = tone != 'light'
-                    with self.assertRaises(ERROR): VALIDATE(value)
+            value = proof(); target = value['httpsFaviconProof']['observations'][0 if theme == 'light' else 1]
+            VALIDATE(value)
+            png = fixture_rgb_png(480,800,bytes(C.edge_color(theme)) * (480*800))
+            actual = C.verify_page_backdrop_image(target,png)
+            self.assertAlmostEqual(actual['bottomLuminance'],C.contrast_luminance(C.edge_color(theme)))
+            target['systemBars']['navigationDarkIcons'] = theme != 'light'
+            with self.assertRaises(ERROR): VALIDATE(value)
+
+    def test_alpha_ramp_refuses_blur_strips_and_capsule_refuses_one_extended_row(self):
+        for option in ('blurred_edges','flat_capsule'):
+            row=small_page_proof();png=synthetic_page(row,**{option:True})
+            with self.subTest(option=option),self.assertRaises(ERROR):C.verify_compositor_image(row,png)
 
     def test_every_controlled_case_requires_exact_owned_page_and_fresh_observations(self):
         mutations = [
@@ -429,7 +444,7 @@ class ControlledContrastRefusals(unittest.TestCase):
             lambda p:p['pageContrastProof'][0].update(frameCommitted=False),
             lambda p:p['pageContrastProof'][0].update(pageBounds=[0,0,1080,2100]),
             lambda p:p['pageContrastProof'][0].update(screenshot='home62-page-light.png'),
-            lambda p:p['pageContrastProof'][0]['systemBars'].update(framesBefore=0),
+            lambda p:p['pageContrastProof'][0]['systemBars'].update(framesBefore=1),
             lambda p:p['pageContrastProof'][1]['systemBars'].update(frames=5),
             lambda p:p['pageContrastProof'][0]['systemBars'].update(maxSamplePixels=1025),
             lambda p:p['homeSystemBarsRestored'].update(samplesBefore=10,samplesAfter=10),
@@ -468,7 +483,7 @@ class ControlledContrastRefusals(unittest.TestCase):
             lambda r:r['systemBarPixels']['glyphs'][0].update(sampledPixels=True),
             lambda r:r['systemBarPixels'].update(hierarchy='unrelated.xml'),
             lambda r:r['pageBackdrop'].update(x=470),
-            lambda r:r['pageBackdrop']['topSamples'][0].update(y=1),
+            lambda r:r['pageBackdrop']['topSamples'][0].update(y=0),
             lambda r:r['pageBackdrop'].update(topLuminance=float('nan')),
         ]
         for index, mutate in enumerate(changes):
@@ -479,17 +494,14 @@ class ControlledContrastRefusals(unittest.TestCase):
         changed['pageBackdrop']['topSamples'][0]['argb'] = -2
         with self.assertRaises(ERROR): C.verify_controlled_contrast_image(changed, png, xml)
 
-    def test_dark_google_rgb_uses_linear_srgb_median_and_per_edge_contrast(self):
+    def test_theme_edge_rgb_uses_linear_srgb_median_and_rejects_mixed_icon_appearance(self):
         self.assertAlmostEqual(C.contrast_luminance((28,27,34)), .011462354939643739, places=12)
         row = contrast_fixture_row('dark', 'light')
-        row['pageBackdrop']['bottomSamples'] = page_backdrop(480,800,'dark')['bottomSamples']
-        row['pageBackdrop']['bottomLuminance'] = 0.0
         expected = C.validate_page_backdrop(row)
-        self.assertEqual(expected, (True, False))
-        bars = dict(row['systemBars'], navigationDarkIcons=False, bottomLuminance=0.0)
-        C.validate_system_bar_observation(bars, 0, expected_dark=expected)
-        bars['navigationDarkIcons'] = True
-        with self.assertRaises(ERROR): C.validate_system_bar_observation(bars, 0, expected_dark=expected)
+        self.assertEqual(expected, (False, False))
+        C.validate_system_bar_observation(row['systemBars'], 0, expected_dark=expected)
+        row['systemBars']['navigationDarkIcons'] = True
+        with self.assertRaises(ERROR): C.validate_system_bar_observation(row['systemBars'], 0, expected_dark=expected)
 
 
 if __name__ == '__main__': unittest.main()

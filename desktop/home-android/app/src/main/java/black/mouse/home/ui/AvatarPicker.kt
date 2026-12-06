@@ -23,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -224,7 +225,8 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
 }
 
 /** Existing signed custom photos and collection avatars use the same circular presentation. */
-@Composable internal fun ProfileAvatar(activity: MainActivity, modifier: Modifier = Modifier.size(64.dp)) {
+@Composable internal fun ProfileAvatar(activity: MainActivity, modifier: Modifier = Modifier.size(64.dp),
+    defaultTint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     val s = activity.home; val account by activity.account.state.collectAsStateWithLifecycle()
     val profile = s.profileKey
     val store = remember(profile) { HomeAvatarChoiceStore(activity, profile) }
@@ -244,14 +246,15 @@ internal fun finishAvatarIntroduction(activity: MainActivity) {
         }
     }
     val bitmap = loaded?.takeIf { it.first == profile && canEditAvatar(activity, profile) }?.second
-    ProfileAvatarArtwork(bitmap, s.text("Твой Маус", "Your Mouse"), modifier)
+    ProfileAvatarArtwork(bitmap, s.text("Твой Маус", "Your Mouse"), modifier, defaultTint)
 }
 
 /** The empty profile uses the bare pixel mark; selected photos/avatars keep their circle. */
-@Composable internal fun ProfileAvatarArtwork(bitmap: Bitmap?, description: String?, modifier: Modifier) {
+@Composable internal fun ProfileAvatarArtwork(bitmap: Bitmap?, description: String?, modifier: Modifier,
+    defaultTint: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     if (bitmap == null) {
         Image(painterResource(R.drawable.mouse_head), null, modifier.testTag("profile_avatar_default"),
-            contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant))
+            contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(defaultTint))
     } else {
         Box(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
             .testTag("profile_avatar_selected"), contentAlignment = Alignment.Center) {
