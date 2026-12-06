@@ -20,16 +20,16 @@ test('Flash, Port, theme and add-window use the same path data as Android',()=>{
  }
  assert.notEqual(icons.paths.expand,icons.paths.restore);assert.match(icons.svg('restore'),/data-mingcute="restore"/);
 });
-test('Library decoration reuses its existing glyph SVG and stays idempotent',()=>{
- const document=createDOM(),names={history:'history',searches:'search',bookmarks:'bookmark',downloads:'download',captures:'camera'};
- document.body.innerHTML=Object.keys(names).map(name=>'<button data-library="'+name+'"><span class="library-glyph" data-tone="owned"><svg><path d="M0 0"/></svg></span></button>').join('');
+test('Mac archive folders reuse their glyphs and keep the screenshot action unchanged',()=>{
+ const document=createDOM(),names={history:'history',searches:'search',bookmarks:'bookmark',downloads:'download',captures:'folder'};
+ document.body.innerHTML=Object.keys(names).map(name=>'<button data-library="'+name+'"><span class="library-glyph" data-tone="owned"><svg><path d="M0 0"/></svg></span></button>').join('')+'<span data-library-heading="captures"><span class="library-glyph"><svg><path d="M0 0"/></svg></span></span><button id="screenshot-button" data-action="screenshot"><svg><path d="M0 0"/></svg></button>';
  document.getElementById=id=>document.querySelector('#'+id);
  // This small fixture implements only the two scoped child selectors used by
  // the decorator. The shipped Chromium gate checks the actual browser DOM.
- for(const button of document.querySelectorAll('[data-library]')){
+ for(const button of document.querySelectorAll('button')){
   const original=button.querySelector.bind(button);button.querySelector=selector=>selector===':scope>svg'?button.children.find(node=>node.tagName==='SVG')||null:selector===':scope>.library-glyph>svg'?button.children.find(node=>node.className==='library-glyph')?.children.find(node=>node.tagName==='SVG')||null:original(selector);
  }
- const wrappers=document.querySelectorAll('.library-glyph'),originals=wrappers.map(node=>node.querySelector('svg'));
+ const wrappers=document.querySelectorAll('.library-glyph'),originals=wrappers.map(node=>node.querySelector('svg')),heading=document.querySelector('[data-library-heading=captures] svg'),screenshot=document.querySelector('#screenshot-button svg');
  const context=vm.createContext({document,MouseNative:{platform:'darwin'},MouseChromeIcons:icons,MutationObserver:class{observe(){}},queueMicrotask});
  vm.runInContext(fs.readFileSync(path.join(root,'chrome-icons-ui.js'),'utf8'),context);
  for(let i=0;i<3;i++)context.MouseChromeIconsUI.apply();
@@ -38,6 +38,8 @@ test('Library decoration reuses its existing glyph SVG and stays idempotent',()=
   assert.equal(button.querySelectorAll('svg').length,1);assert.equal(button.querySelector('.library-glyph'),wrappers[index]);assert.equal(button.querySelector('svg'),originals[index]);
   assert.equal(originals[index].dataset.mingcute,names[button.dataset.library]);assert.equal(originals[index].style.fill,'currentColor');assert.equal(originals[index].style.stroke,'none');
  }
+ assert.equal(document.querySelector('[data-library-heading=captures] svg'),heading);assert.equal(heading.dataset.mingcute,'folder');
+ assert.equal(document.querySelector('#screenshot-button svg'),screenshot);assert.equal(screenshot.dataset.mingcute,'capture');
 });
 
 test('T+ composes the exact text and add icons once while keeping the existing zoom button',()=>{

@@ -88,3 +88,58 @@ test('lazy thumbnail bytes are invalidated before encoding after navigation or r
   assert.equal(f.previews.snapshot().items[2].preview.panes[0].src,'',mutation);assert.equal(f.previews.diagnostics().jpegEncodes,0,mutation);
  }
 });
+
+test('outside-room thumbnails read a last visible frame without capturing or changing hidden pages',async()=>{
+ const f=fixture(),{t}=f.add('cached');f.add('unseen','desk-3',{visible:false});
+ await f.previews.captureOne('cached');const capturedAt=f.previews.cache.get('cached').capturedAt;t.visible=false;
+ const before=f.bank.snapshot();f.previews.captureOne=()=>assert.fail('The drawer must never start a capture');
+ const empty={src:'',capturedAt:0,url:''},result=f.previews.roomThumbnail('cached','desk-3');
+ assert.match(result.src,/^data:image\/jpeg;base64,/);assert.equal(result.capturedAt,capturedAt);assert.equal(result.url,'https://cached.test/');
+ assert.deepEqual(f.previews.roomThumbnail('cached','desk-3'),result);assert.deepEqual(f.previews.roomThumbnail('unseen','desk-3'),empty);
+ assert.deepEqual(f.captures,['cached']);assert.equal(t.visible,false);assert.equal(f.browser.tabs.get('cached'),t);assert.deepEqual(f.bank.snapshot(),before);
+ for(const [id,desk]of [[null,'desk-3'],['','desk-3'],['x'.repeat(101),'desk-3'],['cached',null],['cached','x'.repeat(101)],['cached','desk-1']])assert.deepEqual(f.previews.roomThumbnail(id,desk),empty);
+});
+
+test('outside-room cached pixels are rejected after placement, ownership, identity or privacy changes',async()=>{
+ const mutations={
+  placed:f=>f.bank.savePreferences({tree:L.preset(1),slots:{p1:'a'}}),
+  side:(_f,t)=>{t.lane='side';},internal:(_f,t)=>{t.internal=true;},provider:(_f,t)=>{t.provider='other';},ephemeral:(_f,t)=>{t.ephemeral=true;},
+  otherProject:f=>{f.browser.project='another-project';},moved:f=>{f.bank.members.a='desk-1';},otherRoom:f=>f.bank.select('desk-1'),
+  navigation:(_f,t)=>{t.navigationEpoch++;},changedURL:f=>{f.records[0].url='https://different.test/';},
+  replacement:(f,t)=>f.browser.tabs.set('a',{...t}),closed:f=>f.browser.tabs.delete('a'),
+  clear:f=>f.previews.clear(),lock:f=>f.previews.lock(),dispose:f=>f.previews.dispose(),workspaceDisposed:f=>{f.browser.disposed=true;}
+ };
+ for(const [name,mutate]of Object.entries(mutations)){
+  const f=fixture(),{t}=f.add('a');await f.previews.captureOne('a');t.visible=false;mutate(f,t);
+  assert.deepEqual(f.previews.roomThumbnail('a','desk-3'),{src:'',capturedAt:0,url:''},name);assert.deepEqual(f.captures,['a'],name);
+ }
+});
+
+test('late visible captures cannot repopulate room thumbnails after invalidation',async()=>{
+ for(const transition of ['clear','lock','dispose','navigation','move','switch','replace','close']){
+  const f=fixture(),{t}=f.add('a');let finish;t.view.webContents.capturePage=()=>new Promise(resolve=>{finish=resolve;});
+  const pending=f.previews.captureOne('a');await new Promise(resolve=>setImmediate(resolve));
+  if(['clear','lock','dispose'].includes(transition))f.previews[transition]();
+  if(transition==='navigation')t.navigationEpoch++;
+  if(transition==='move')f.bank.members.a='desk-1';
+  if(transition==='switch')f.bank.select('desk-1');
+  if(transition==='replace')f.browser.tabs.set('a',{...t});
+  if(transition==='close')f.browser.tabs.delete('a');
+  finish(f.image);await pending;
+  assert.deepEqual(f.previews.roomThumbnail('a','desk-3'),{src:'',capturedAt:0,url:''},transition);assert.equal(f.previews.cache.size,0,transition);
+ }
+});
+
+test('normal, private and fresh account workspaces never share same-ID cached thumbnails',async()=>{
+ const normal=fixture(),privateWorkspace=fixture(),freshAccount=fixture();privateWorkspace.browser.privateMode=true;
+ for(const [f,label]of [[normal,'normal pixels'],[privateWorkspace,'private pixels']]){
+  const {t}=f.add('same');f.image.toJPEG=()=>Buffer.from(label);await f.previews.captureOne('same');t.visible=false;
+ }
+ freshAccount.add('same','desk-3',{visible:false});
+ const normalImage=normal.previews.roomThumbnail('same','desk-3'),privateImage=privateWorkspace.previews.roomThumbnail('same','desk-3');
+ assert.ok(normalImage.src&&privateImage.src);assert.notEqual(normalImage.src,privateImage.src);assert.equal(normalImage.url,privateImage.url);
+ assert.deepEqual(freshAccount.previews.roomThumbnail('same','desk-3'),{src:'',capturedAt:0,url:''});
+ privateWorkspace.previews.dispose();assert.deepEqual(privateWorkspace.previews.roomThumbnail('same','desk-3'),{src:'',capturedAt:0,url:''});
+ assert.deepEqual(normal.previews.roomThumbnail('same','desk-3'),normalImage);normal.previews.clear();
+ assert.deepEqual(normal.previews.roomThumbnail('same','desk-3'),{src:'',capturedAt:0,url:''});
+});

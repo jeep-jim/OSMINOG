@@ -1,10 +1,12 @@
 #import <Cocoa/Cocoa.h>
 #import <CoreGraphics/CoreGraphics.h>
+#import <ImageIO/ImageIO.h>
 #include <node_api.h>
 #include <cstring>
 #include <cstdlib>
 #include <cmath>
 #include <cctype>
+#include <algorithm>
 #include "mouse-native/pane-corner-gradient-napi.h"
 void installMouseInputLanguage(napi_env env,napi_value exports);
 static void clearPaneTrim();
@@ -186,6 +188,9 @@ static bool nativeInputProbeAllowed(){
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-647-welcome-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-656-flash-smoke"]||
    [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-658-flash-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-smoke"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-notebook-read"]||
+   [NSProcessInfo.processInfo.arguments containsObject:@"--mouse-662-documents-smoke"]||
    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-smoke"])||
    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-tv-read"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-ui-read"])||
    ([NSProcessInfo.processInfo.arguments containsObject:@"--mouse-659-connections-smoke"]||[NSProcessInfo.processInfo.arguments containsObject:@"--mouse-660-connections-smoke"])||
@@ -406,7 +411,10 @@ static napi_value testKey(napi_env e,napi_callback_info info){
  else if(!std::strcmp(key,"LEFT"))code=123;else if(!std::strcmp(key,"RIGHT"))code=124;
  else if(!std::strcmp(key,"DOWN"))code=125;else if(!std::strcmp(key,"UP"))code=126;
  else if(!std::strcmp(key,"ENTER"))code=36;else if(!std::strcmp(key,"ESC"))code=53;
- else if(!std::strcmp(key,"SELECT_ALL")){code=0;modifiers=kCGEventFlagMaskCommand;}else valid=false;
+ else if(!std::strcmp(key,"SELECT_ALL")){code=0;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"PASTE")){code=9;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"SAVE")){code=1;modifiers=kCGEventFlagMaskCommand;}
+ else if(!std::strcmp(key,"FIND")){code=3;modifiers=kCGEventFlagMaskCommand;}else valid=false;
  if(!valid){napi_throw_error(e,nullptr,"Unsupported native menu key");return nullptr;}
  // Create the complete pair before posting: a failed allocation must never
  // leave a modifier-bearing key down without its matching release.
@@ -502,7 +510,53 @@ static napi_value testMouse(napi_env e,napi_callback_info info){
  if(n!=3||napi_get_value_double(e,a[0],&x)!=napi_ok||napi_get_value_double(e,a[1],&y)!=napi_ok||napi_get_value_int32(e,a[2],&kind)!=napi_ok||!std::isfinite(x)||!std::isfinite(y)||kind<0||kind>2){napi_throw_error(e,nullptr,"Invalid mouse probe");return nullptr;}
  CGPoint p=CGPointMake(x,y);CGEventType type=kind==0?kCGEventLeftMouseDown:kind==1?kCGEventLeftMouseDragged:kCGEventLeftMouseUp;CGEventRef event=CGEventCreateMouseEvent(nullptr,type,p,kCGMouseButtonLeft);if(event){CGEventSetIntegerValueField(event,kCGMouseEventClickState,1);CGEventPost(kCGHIDEventTap,event);CFRelease(event);}napi_value value;napi_get_boolean(e,true,&value);return value;
 }
+// Byte-only image decoding for explicitly opened local documents/thumbnails.
+// Header dimensions are bounded before ImageIO allocates decoded pixels. No
+// paths, temporary files, IPC or renderer capability are exposed by this API.
+static napi_value decodeImage(napi_env e,napi_callback_info info){
+ size_t count=2,length=0;napi_value args[2];void* bytes=nullptr;bool buffer=false;
+ if(napi_get_cb_info(e,info,&count,args,nullptr,nullptr)!=napi_ok||count<1||napi_is_buffer(e,args[0],&buffer)!=napi_ok||!buffer||napi_get_buffer_info(e,args[0],&bytes,&length)!=napi_ok||length==0||length>32*1024*1024){napi_throw_error(e,nullptr,"A bounded image Buffer is required");return nullptr;}
+ double maxWidth=16384,maxHeight=16384;
+ if(count==2){
+  napi_valuetype type;if(napi_typeof(e,args[1],&type)!=napi_ok||type!=napi_object){napi_throw_error(e,nullptr,"Invalid image bounds");return nullptr;}
+  for(const char* key : {"maxWidth","maxHeight"}){
+   bool present=false;napi_value value;double limit;
+   if(napi_has_named_property(e,args[1],key,&present)!=napi_ok){napi_throw_error(e,nullptr,"Invalid image bounds");return nullptr;}
+   if(present){if(napi_get_named_property(e,args[1],key,&value)!=napi_ok||napi_get_value_double(e,value,&limit)!=napi_ok||!std::isfinite(limit)||limit<1||limit>16384||std::floor(limit)!=limit){napi_throw_error(e,nullptr,"Image bounds must be integer pixels from 1 to 16384");return nullptr;}if(std::strcmp(key,"maxWidth")==0)maxWidth=limit;else maxHeight=limit;}
+  }
+ }
+ CFDataRef data=nullptr;CGImageSourceRef source=nullptr;CFDictionaryRef properties=nullptr;CGImageRef image=nullptr;CFMutableDataRef encoded=nullptr;CGImageDestinationRef destination=nullptr;
+ napi_value result=nullptr;const char* failure=nullptr;
+ @try{
+  do{
+   data=CFDataCreate(kCFAllocatorDefault,(const UInt8*)bytes,(CFIndex)length);if(!data){failure="Cannot allocate image input";break;}
+   source=CGImageSourceCreateWithData(data,(__bridge CFDictionaryRef)@{(__bridge NSString*)kCGImageSourceShouldCache:@NO});
+   if(!source||CGImageSourceGetCount(source)<1){failure="Unsupported or damaged image";break;}
+   properties=CGImageSourceCopyPropertiesAtIndex(source,0,(__bridge CFDictionaryRef)@{(__bridge NSString*)kCGImageSourceShouldCache:@NO});
+   if(!properties){failure="Image dimensions are unavailable";break;}
+   NSDictionary* header=(__bridge NSDictionary*)properties;id widthValue=header[(__bridge NSString*)kCGImagePropertyPixelWidth],heightValue=header[(__bridge NSString*)kCGImagePropertyPixelHeight],orientationValue=header[(__bridge NSString*)kCGImagePropertyOrientation];
+   if(![widthValue isKindOfClass:NSNumber.class]||![heightValue isKindOfClass:NSNumber.class]||(orientationValue&&![orientationValue isKindOfClass:NSNumber.class])){failure="Invalid image dimensions";break;}
+   const double sourceWidth=[widthValue doubleValue],sourceHeight=[heightValue doubleValue],orientation=orientationValue?[orientationValue doubleValue]:1;
+   if(!std::isfinite(sourceWidth)||!std::isfinite(sourceHeight)||sourceWidth<1||sourceHeight<1||sourceWidth>16384||sourceHeight>16384||std::floor(sourceWidth)!=sourceWidth||std::floor(sourceHeight)!=sourceHeight||sourceWidth*sourceHeight>40000000||!std::isfinite(orientation)||orientation<1||orientation>8||std::floor(orientation)!=orientation){failure="Image exceeds 40 million pixels or 16384 pixels per side";break;}
+   const bool rotated=orientation>=5;const double displayWidth=rotated?sourceHeight:sourceWidth,displayHeight=rotated?sourceWidth:sourceHeight;
+   const double scale=std::min({1.0,maxWidth/displayWidth,maxHeight/displayHeight});const size_t edge=(size_t)std::max(1.0,std::floor(std::max(displayWidth,displayHeight)*scale));
+   NSDictionary* options=@{(__bridge NSString*)kCGImageSourceCreateThumbnailFromImageAlways:@YES,(__bridge NSString*)kCGImageSourceCreateThumbnailWithTransform:@YES,(__bridge NSString*)kCGImageSourceThumbnailMaxPixelSize:@(edge),(__bridge NSString*)kCGImageSourceShouldCacheImmediately:@YES};
+   image=CGImageSourceCreateThumbnailAtIndex(source,0,(__bridge CFDictionaryRef)options);if(!image){failure="ImageIO cannot decode this image";break;}
+   const size_t width=CGImageGetWidth(image),height=CGImageGetHeight(image);
+   if(!width||!height||width>maxWidth||height>maxHeight||width>displayWidth||height>displayHeight||width*height>40000000){failure="Decoded image bounds differ";break;}
+   encoded=CFDataCreateMutable(kCFAllocatorDefault,0);if(!encoded){failure="Cannot allocate image output";break;}
+   destination=CGImageDestinationCreateWithData(encoded,CFSTR("public.png"),1,nullptr);if(!destination){failure="PNG encoder is unavailable";break;}
+   CGImageDestinationAddImage(destination,image,(__bridge CFDictionaryRef)@{(__bridge NSString*)kCGImagePropertyOrientation:@1});
+   if(!CGImageDestinationFinalize(destination)||CFDataGetLength(encoded)<1||CFDataGetLength(encoded)>32*1024*1024){failure="Decoded PNG exceeds 32 MiB";break;}
+   napi_value png;if(napi_create_buffer_copy(e,(size_t)CFDataGetLength(encoded),CFDataGetBytePtr(encoded),nullptr,&png)!=napi_ok||napi_create_object(e,&result)!=napi_ok){failure="Cannot copy decoded image";break;}
+   napi_set_named_property(e,result,"png",png);number(e,result,"width",width);number(e,result,"height",height);number(e,result,"sourceWidth",sourceWidth);number(e,result,"sourceHeight",sourceHeight);number(e,result,"orientation",orientation);
+  }while(false);
+ }@catch(NSException* exception){(void)exception;failure="Image decoder failed";}
+ if(destination)CFRelease(destination);if(encoded)CFRelease(encoded);if(image)CGImageRelease(image);if(properties)CFRelease(properties);if(source)CFRelease(source);if(data)CFRelease(data);
+ if(failure){napi_throw_error(e,nullptr,failure);return nullptr;}return result;
+}
 static napi_value init(napi_env e,napi_value exports){
+ napi_property_descriptor decoder={"decodeImage",0,decodeImage,0,0,0,napi_default,0};napi_define_properties(e,exports,1,&decoder);
  napi_property_descriptor d[]={{"testMaterial",0,testMaterial,0,0,0,napi_default,0},{"testWindowPresentation",0,testWindowPresentation,0,0,0,napi_default,0},{"primaryDown",0,primaryDown,0,0,0,napi_default,0},{"testMouse",0,testMouse,0,0,0,napi_default,0},{"install",0,install,0,0,0,napi_default,0},{"state",0,state,0,0,0,napi_default,0},{"reveal",0,reveal,0,0,0,napi_default,0},{"release",0,release,0,0,0,napi_default,0},{"testPointer",0,testPointer,0,0,0,napi_default,0},{"testClick",0,testClick,0,0,0,napi_default,0},{"testRightClick",0,testRightClick,0,0,0,napi_default,0},{"testKey",0,testKey,0,0,0,napi_default,0},{"testDialogButtons",0,testDialogButtons,0,0,0,napi_default,0},{"paneCorners",0,paneCorners,0,0,0,napi_default,0}};
  napi_define_properties(e,exports,sizeof(d)/sizeof(d[0]),d);installMouseInputLanguage(e,exports);return exports;
 }

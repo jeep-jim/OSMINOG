@@ -157,3 +157,16 @@ html[data-theme=dark] #local-preview-dialog[data-library-glass=true] {
 
 #library-dialog[data-kind=downloads] progress{accent-color:#239652}
 #library-dialog[data-kind=downloads] progress::-webkit-progress-value{background:#239652}
+
+/* macOS: actions stay beside the opened image and remain full text buttons. */
+html[data-platform=darwin] #local-preview-dialog .local-preview-actions{display:flex;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid var(--library-rule,var(--line));background:var(--library-card,var(--panel));color:var(--library-ink,var(--text))}
+html[data-platform=darwin] #local-preview-dialog .local-preview-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:32px;width:auto;padding:6px 12px;border:1px solid var(--library-line,var(--line));border-radius:8px;background:var(--library-control,transparent);color:inherit;font:inherit;white-space:nowrap}
+html[data-platform=darwin] #local-preview-dialog .local-preview-actions [data-preview-action=remove]{margin-left:auto}
+html[data-platform=darwin] #local-preview-dialog header{touch-action:none}
+html[data-platform=darwin] #local-preview-dialog header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Keep photo pixels proportional inside fixed list/grid preview slots. */
+html[data-platform=darwin] #library-dialog:is([data-kind=downloads],[data-kind=captures]) #library-rows .library-visual:has(.library-thumbnail){height:112px;min-height:112px;box-sizing:content-box;align-items:center;justify-content:center}
+html[data-platform=darwin] #library-dialog:is([data-kind=downloads],[data-kind=captures]) #library-rows .library-thumbnail{flex:0 0 auto;display:block;width:auto;height:auto;min-width:0;min-height:0;max-width:100%;max-height:112px;padding:0;object-fit:contain;object-position:center;margin:auto}
+html[data-platform=darwin] #library-dialog:is([data-kind=downloads],[data-kind=captures]) #library-rows[data-view=list] .library-visual:has(.library-thumbnail){height:108px;min-height:108px}
+html[data-platform=darwin] #library-dialog:is([data-kind=downloads],[data-kind=captures]) #library-rows[data-view=list] .library-thumbnail{max-height:108px}

@@ -1,8 +1,9 @@
 'use strict';
-const {contextBridge,ipcRenderer}=require('electron');
+const {contextBridge,ipcRenderer,webUtils}=require('electron');
 const on=(channel,callback)=>{const listener=(_event,data)=>callback(data);ipcRenderer.on(channel,listener);return()=>ipcRenderer.removeListener(channel,listener)};
 if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.freeze({
  platform:process.platform,arch:process.arch,
+ ...(process.platform==='darwin'?{notebook:(action,args)=>ipcRenderer.invoke('mouse:notebook',action,args),onNotebook:cb=>on('mouse:notebook-event',cb)}:{}),
  ...(process.platform==='darwin'?{onMaterial:cb=>on('mouse:material-state',cb)}:{}),
  ...(process.platform==='darwin'?{connectionInbox:(action,payload)=>ipcRenderer.invoke('mouse:connection-inbox',action,payload),onConnectionRequests:cb=>on('mouse:connection-requests',cb)}:{}),
  ...(['darwin','win32'].includes(process.platform)?{settingsOverlay:value=>ipcRenderer.invoke('mouse:settings-overlay',value),passwords:(action,args)=>ipcRenderer.invoke('mouse:passwords',action,args),onPasswords:cb=>on('mouse:password-event',cb),onboarding:(action,args)=>ipcRenderer.invoke('mouse:onboarding',action,args),onOnboarding:cb=>on('mouse:onboarding-state',cb)}:{}),
@@ -19,6 +20,13 @@ if(process.isMainFrame)contextBridge.exposeInMainWorld('MouseNative',Object.free
  adBlockSubscriptions:(action,args)=>ipcRenderer.invoke('mouse:adblock-subscriptions',action,args),
  import:(action,args)=>ipcRenderer.invoke('mouse:import',action,args),
  documents:(action,args)=>ipcRenderer.invoke('mouse:documents',action,args),onDocuments:cb=>on('mouse:documents-state',cb),
+ ...(process.platform==='darwin'?{dropDocuments:files=>{
+  if(!Array.isArray(files)||!files.length||files.length>6)throw Error('Перетащите от одного до шести файлов');
+  // Electron validates native File objects. A constructed File has no path;
+  // paths never cross the bridge back into the document or website DOM.
+  const paths=files.map(file=>webUtils.getPathForFile(file));if(paths.some(path=>!path))throw Error('Нужны файлы, перетащенные из Finder');
+  ipcRenderer.send('mouse:document-drop',paths);
+ },onDocumentsOpened:cb=>on('mouse:documents-opened',cb)}:{}),
  desktops:(action,args)=>ipcRenderer.invoke('mouse:desktops',action,args),
  desktopGesture:(action,args)=>ipcRenderer.invoke('mouse:desktop-gesture',action,args),onDesktopSwipe:cb=>on('mouse:desktop-swipe',cb),
  progress:(action,args)=>ipcRenderer.invoke('mouse:progress',action,args),onProgress:cb=>on('mouse:progress-state',cb),

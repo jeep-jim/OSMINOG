@@ -1,0 +1,100 @@
+'use strict';
+globalThis.createMouseNotebook=({N,locale=()=> 'ru',layout=()=>{},status=()=>{},beforeOpen=async()=>{},openPage=async()=>{}})=>{
+ if(N.platform!=='darwin'||typeof N.notebook!=='function')return null;
+ const core=MouseNotebookCore,workspace=document.querySelector('#workspace'),button=document.querySelector('#notebook-button');
+ const tr=(ru,en)=>locale()==='en'?en:ru,make=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
+ const panel=make('section','mouse-notebook');panel.id='mouse-notebook';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('aria-label','Блокнот');
+ panel.innerHTML='<header class="notebook-header" tabindex="0"><span class="notebook-mark" aria-hidden="true">▤</span><strong class="notebook-heading"></strong><span class="notebook-local"></span><button type="button" data-note-command="minimize">−</button><button type="button" data-note-command="maximize">□</button><button type="button" data-note-command="close">×</button></header><div class="notebook-main"><aside class="notebook-list"><button type="button" data-note-command="new"></button><div class="notebook-notes" role="list"></div></aside><div class="notebook-document"><div class="notebook-title-row"><button type="button" data-note-command="list" aria-expanded="true">☰</button><input class="notebook-title" maxlength="200" autocomplete="off" spellcheck="true"><details class="notebook-menu"><summary aria-label="Действия с заметкой">•••</summary><div><button type="button" data-note-command="copy"></button><button type="button" data-note-command="export-md"></button><button type="button" data-note-command="export-txt"></button><button type="button" data-note-command="archive-delete" hidden></button><button type="button" data-note-command="delete" class="notebook-danger"></button></div></details></div><div class="notebook-toolbar"><div class="notebook-tools" role="toolbar"></div><div class="notebook-views" role="group"><button type="button" data-note-view="edit"></button><button type="button" data-note-view="preview"></button></div></div><div class="notebook-find" hidden><input type="search"><button type="button" data-note-command="find-next">↓</button><button type="button" data-note-command="find-close">×</button></div><div class="notebook-content"><textarea class="notebook-editor" spellcheck="true" wrap="soft"></textarea><article class="notebook-preview" tabindex="0" hidden></article></div><footer class="notebook-footer"><span class="notebook-save-state" role="status"></span><span class="notebook-count"></span><button type="button" data-note-command="retry" hidden></button></footer></div></div><button type="button" class="notebook-resize" tabindex="-1" aria-hidden="true"></button>';
+ workspace.append(panel);const $=selector=>panel.querySelector(selector),editor=$('.notebook-editor'),title=$('.notebook-title'),preview=$('.notebook-preview');
+ const records=new Map();let notes=[],active='',ui={view:'edit',listOpen:true},boot=null,ticket=0,openTicket=0,initialNotePending=null,blocked=false,uiTimer=0,uiPending=null,maximized=false,normalRect=null,drag=null;
+ const record=()=>records.get(active),run=fn=>Promise.resolve().then(fn).catch(error=>{if(!blocked)status(error.message);});
+ function saveStatus(text,error=false){$('.notebook-save-state').textContent=text;$('.notebook-save-state').dataset.error=String(error);$('[data-note-command=retry]').hidden=!error;}
+ function sync(){
+  button.hidden=document.documentElement.dataset.private==='true';button.title=tr('Блокнот','Notebook')+(notes.length?' · '+notes.length:'');button.setAttribute('aria-label',button.title);button.setAttribute('aria-expanded',String(!panel.hidden));button.dataset.count=notes.length?String(Math.min(notes.length,99))+(notes.length>99?'+':''):'';
+  $('.notebook-heading').textContent=tr('Блокнот','Notebook');$('.notebook-local').textContent=tr('На этом Mac','On this Mac');panel.setAttribute('aria-label',tr('Блокнот','Notebook'));
+  const labels={minimize:tr('Свернуть в блокнот','Minimize to notebook'),maximize:tr('Развернуть окно','Expand window'),close:tr('Закрыть окно, сохранив заметку','Close window and keep note'),list:tr('Список заметок','Note list'),new:tr('+ Новая заметка','+ New note'),copy:tr('Скопировать','Copy'), 'export-md':tr('Сохранить Markdown…','Save Markdown…'),'export-txt':tr('Сохранить текст…','Save text…'),'archive-delete':tr('Удалить исходную копию из архива','Delete original archive copy'),delete:tr('Удалить заметку','Delete note'),retry:tr('Повторить сохранение','Retry save'),'find-next':tr('Следующее совпадение','Next match'),'find-close':tr('Закрыть поиск','Close search')};
+  for(const element of panel.querySelectorAll('[data-note-command]')){const label=labels[element.dataset.noteCommand];if(!label)continue;element.title=label;element.setAttribute('aria-label',label);if(['new','copy','export-md','export-txt','archive-delete','delete','retry'].includes(element.dataset.noteCommand))element.textContent=label;}
+  for(const view of ['edit','preview']){const element=$('[data-note-view='+view+']');element.textContent=view==='edit'?tr('Редактировать','Edit'):tr('Просмотр','Preview');element.setAttribute('aria-pressed',String(ui.view===view));}
+  title.placeholder=tr('Без названия','Untitled');title.setAttribute('aria-label',tr('Название заметки','Note title'));editor.setAttribute('aria-label',tr('Текст заметки · Markdown','Note text · Markdown'));editor.placeholder=tr('Пишите здесь. Можно использовать Markdown: # заголовок, **жирный**, - список.','Write here. Markdown is supported: # heading, **bold**, - list.');
+  $('.notebook-find input').placeholder=tr('Найти в заметке','Find in note');$('.notebook-find input').setAttribute('aria-label',$('.notebook-find input').placeholder);
+ }
+ function meta(value){return{id:value.id,title:value.title,sourceId:value.sourceId,updatedAt:value.updatedAt,snippet:value.text.trim().slice(0,140)};}
+ function updateMeta(value){const item=meta(value),index=notes.findIndex(n=>n.id===value.id);if(index<0)notes.unshift(item);else notes[index]=item;if(!blocked){renderList();sync();}}
+ function renderList(){
+  const list=$('.notebook-notes');list.replaceChildren();for(const note of notes){const row=make('button','notebook-note');row.type='button';row.dataset.note=note.id;row.setAttribute('aria-current',String(note.id===active));row.setAttribute('role','listitem');row.append(make('strong','',note.title||tr('Без названия','Untitled')),make('small','',note.snippet||tr('Пустая заметка','Empty note')));row.onclick=()=>run(()=>select(note.id));list.append(row);}
+ }
+ async function initialize(){
+  if(boot)return boot;boot=(async()=>{const result=await N.notebook('state');notes=result.notes;ui=result.ui;active=ui.active;sync();renderList();return result;})().catch(error=>{boot=null;throw error;});return boot;
+ }
+ function currentRect(){const area=workspace.getBoundingClientRect(),rect=panel.getBoundingClientRect();return{x:rect.left-area.left,y:rect.top-area.top,width:rect.width,height:rect.height};}
+ function place(rect=ui.rect){
+  const area=workspace.getBoundingClientRect(),maxWidth=Math.max(260,area.width-16),maxHeight=Math.max(220,area.height-16),width=Math.min(maxWidth,Math.max(Math.min(600,maxWidth),rect?.width||780)),height=Math.min(maxHeight,Math.max(Math.min(360,maxHeight),rect?.height||560));
+  const x=Math.max(8,Math.min(area.width-width-8,rect?.x??Math.max(8,(area.width-width)/2))),y=Math.max(8,Math.min(area.height-height-8,rect?.y??Math.max(8,(area.height-height)/2)));
+  Object.assign(panel.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});layout();
+ }
+ function uiChanged(){if(panel.hidden||blocked)return;ui.rect=currentRect();ui.active=active;clearTimeout(uiTimer);uiTimer=setTimeout(()=>void run(saveUI),400);}
+ async function saveUI(){clearTimeout(uiTimer);uiTimer=0;if(blocked)return;const value={...ui,active};const previous=uiPending;const work=(async()=>{await previous?.catch(()=>{});return N.notebook('ui',value);})();uiPending=work;try{await work;}finally{if(uiPending===work)uiPending=null;}}
+ async function save(rec=record()){
+  if(!rec||rec.saved===rec.version)return;if(rec.pending)return rec.pending;
+  const work=(async()=>{while(rec.saved!==rec.version){const version=rec.version,payload={id:rec.note.id,revision:rec.note.revision,title:rec.note.title,text:rec.note.text};rec.attempt=payload;try{const result=await N.notebook('save',payload);rec.note.revision=result.revision;rec.note.updatedAt=result.updatedAt;rec.saved=version;rec.error='';updateMeta(rec.note);if(active===rec.note.id)saveStatus(tr('Сохранено на этом Mac','Saved on this Mac'));}catch(error){rec.error=error.message;if(active===rec.note.id&&!blocked)saveStatus(error.message,true);throw error;}}})();rec.pending=work;
+  try{await work;}finally{if(rec.pending===work)rec.pending=null;}
+ }
+ function changed(){const rec=record();if(!rec||blocked)return;rec.note.text=editor.value;rec.note.title=title.value;rec.version++;rec.error='';saveStatus(tr('Сохраняем…','Saving…'));clearTimeout(rec.timer);rec.timer=setTimeout(()=>void save(rec).catch(()=>{}),300);updateCount();}
+ function updateCount(){const text=record()?.note.text||'';$('.notebook-count').textContent=text.length+' '+tr('симв.','chars');}
+ function renderContent(){
+  const rec=record();if(!rec)return;title.value=rec.note.title;editor.value=rec.note.text;panel.dataset.noteId=active;panel.dataset.view=ui.view;panel.dataset.list=String(ui.listOpen);$('.notebook-list').hidden=!ui.listOpen;$('[data-note-command=list]').setAttribute('aria-expanded',String(ui.listOpen));
+  editor.hidden=ui.view!=='edit';preview.hidden=ui.view!=='preview';$('.notebook-tools').hidden=ui.view!=='edit';$('[data-note-command=archive-delete]').hidden=!rec.note.sourceId;
+  if(ui.view==='preview'){const result=core.markdown(rec.note.text);preview.innerHTML=result.html;if(result.truncated)preview.prepend(make('p','notebook-preview-limit',tr('Предпросмотр первых 200 000 символов. Полный текст доступен в редакторе.','Preview of the first 200,000 characters. The editor contains the complete text.')));}
+  saveStatus(rec.error||tr(rec.saved===rec.version?'Сохранено на этом Mac':'Сохраняем…',rec.saved===rec.version?'Saved on this Mac':'Saving…'),!!rec.error);updateCount();renderList();sync();
+ }
+ async function select(id){
+  const serial=++ticket;await save();if(serial!==ticket||blocked)return;let rec=records.get(id);if(!rec){const note=await N.notebook('get',{id});if(serial!==ticket||blocked)return;rec={note,version:0,saved:0,pending:null,timer:0,error:''};records.set(id,rec);}active=id;renderContent();uiChanged();
+ }
+ async function open(id,{valid=()=>true}={}){
+  const serial=++openTicket,current=()=>serial===openTicket&&!blocked&&valid();await initialize();if(!current())return;await beforeOpen();if(!current())return;
+  id=id||(notes.some(n=>n.id===active)?active:notes[0]?.id);if(!id){if(!initialNotePending)initialNotePending=N.notebook('create',{title:'',text:''}).then(note=>{records.set(note.id,{note,version:0,saved:0,pending:null,timer:0,error:''});updateMeta(note);return note;}).finally(()=>{initialNotePending=null;});const note=await initialNotePending;if(!current())return;id=note.id;}
+  await select(id);if(!current())return;panel.hidden=false;place();sync();uiChanged();layout();(ui.view==='edit'?editor:preview).focus();
+ }
+ async function openArchive(item,{valid=()=>true}={}){const serial=++openTicket,current=()=>serial===openTicket&&!blocked&&valid();await initialize();if(!current())return;await save();if(!current())return;const note=await N.notebook('from-archive',{id:item.id});if(!records.has(note.id))records.set(note.id,{note,version:0,saved:0,pending:null,timer:0,error:''});updateMeta(note);if(!current())return;ui.view='edit';await open(note.id,{valid});}
+ async function minimize(){const serial=++openTicket;await flush();if(serial!==openTicket||blocked)return;panel.hidden=true;$('.notebook-menu').open=false;sync();layout();button.focus();}
+ async function flush(){for(const rec of records.values()){clearTimeout(rec.timer);await save(rec);}if(uiTimer)await saveUI();await uiPending;}
+ async function newNote(){const serial=++openTicket;await save();if(serial!==openTicket||blocked)return;const note=await N.notebook('create',{title:'',text:''});records.set(note.id,{note,version:0,saved:0,pending:null,timer:0,error:''});updateMeta(note);if(serial!==openTicket||blocked)return;ui.view='edit';await open(note.id);}
+ async function command(name){
+  $('.notebook-menu').open=false;if(['minimize','close'].includes(name))return minimize();if(name==='new')return newNote();
+  if(name==='maximize'){if(maximized){place(normalRect);maximized=false;}else{normalRect=currentRect();const area=workspace.getBoundingClientRect();place({x:8,y:8,width:area.width-16,height:area.height-16});maximized=true;}uiChanged();return;}
+  if(name==='list'){ui.listOpen=!ui.listOpen;renderContent();uiChanged();return;}
+  if(name==='find-close'){$('.notebook-find').hidden=true;editor.focus();return;}
+  if(name==='find-next'){const query=$('.notebook-find input').value;if(!query)return;const from=editor.selectionEnd;ui.view='edit';renderContent();const all=editor.value.toLocaleLowerCase(),search=query.toLocaleLowerCase();let found=all.indexOf(search,from);if(found<0)found=all.indexOf(search);if(found>=0){editor.focus();editor.setSelectionRange(found,found+query.length);}else saveStatus(tr('Совпадений нет','No matches'));return;}
+  if(name==='retry')return save();const originalId=active;await save();if(active!==originalId||blocked)return;const rec=record();if(!rec)return;
+  if(name==='copy'){const result=await N.notebook('copy',{id:active});if(result.ok)saveStatus(tr('Скопировано','Copied'));return;}
+  if(name.startsWith('export-')){const result=await N.notebook('export',{id:active,format:name.slice(7)});if(result.ok)saveStatus(tr('Файл сохранён','File saved'));return;}
+  if(name==='archive-delete'){const result=await N.archive('remove',{id:rec.note.sourceId});if(result.cleared)saveStatus(tr('Копия удалена из архива. Заметка сохранена.','Archive copy deleted. The note is kept.'));return;}
+  if(name==='delete'){const id=active,result=await N.notebook('remove',{id});if(!result.removed)return;records.delete(id);notes=notes.filter(n=>n.id!==id);active='';sync();if(notes.length)await select(notes[0].id);else{panel.hidden=true;editor.value='';title.value='';preview.replaceChildren();layout();button.focus();}return;}
+ }
+ const formats=[['heading','H', 'Заголовок','Heading'],['bold','B','Жирный · ⌘B','Bold · ⌘B'],['italic','I','Курсив · ⌘I','Italic · ⌘I'],['strike','S','Зачёркнутый','Strikethrough'],['list','≡','Список','List'],['task','☑','Список задач','Task list'],['quote','❞','Цитата','Quote'],['code','</>','Код','Code'],['link','↗','Ссылка','Link']];
+ function format(kind){if(ui.view!=='edit'||blocked)return;const operation=core.format(editor.value,editor.selectionStart,editor.selectionEnd,kind);if(!operation)return;editor.focus();editor.setSelectionRange(operation.start,operation.end);if(!document.execCommand('insertText',false,operation.replacement)){editor.setRangeText(operation.replacement,operation.start,operation.end,'end');changed();}editor.setSelectionRange(operation.selectionStart,operation.selectionEnd);}
+ for(const [kind,label,ru,en]of formats){const b=make('button','notebook-format',label);b.type='button';b.dataset.noteFormat=kind;b.title=tr(ru,en);b.setAttribute('aria-label',b.title);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>format(kind);$('.notebook-tools').append(b);}
+ for(const element of panel.querySelectorAll('[data-note-command]'))element.onclick=()=>run(()=>command(element.dataset.noteCommand));
+ for(const element of panel.querySelectorAll('[data-note-view]'))element.onclick=()=>{ui.view=element.dataset.noteView;renderContent();uiChanged();};
+ editor.addEventListener('input',changed);title.addEventListener('input',changed);
+ preview.addEventListener('click',event=>{const link=event.target.closest('a');if(!link)return;event.preventDefault();const url=core.safeURL(link.getAttribute('href'));if(url)void run(async()=>{await minimize();await openPage(url);});});
+ panel.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();if(!$('.notebook-find').hidden)command('find-close');else void run(minimize);return;}
+  if((event.metaKey||event.ctrlKey)&&['s','f','b','i','w'].includes(event.key.toLowerCase())){event.preventDefault();event.stopPropagation();const key=event.key.toLowerCase();if(key==='s')void run(flush);else if(key==='w')void run(minimize);else if(key==='f'){$('.notebook-find').hidden=false;$('.notebook-find input').focus();}else format(key==='b'?'bold':'italic');}
+  if(event.target===editor&&event.key==='Tab'){event.preventDefault();format('indent');}
+ });
+ $('.notebook-find input').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();void run(()=>command('find-next'));}};
+ const header=$('.notebook-header'),resize=$('.notebook-resize');
+ function startDrag(event,kind){if(event.button!==0||event.target.closest('button,input,summary'))return;event.preventDefault();const node=event.currentTarget;node.setPointerCapture(event.pointerId);drag={kind,node,pointer:event.pointerId,x:event.clientX,y:event.clientY,rect:currentRect()};maximized=false;}
+ header.onpointerdown=event=>startDrag(event,'move');resize.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();resize.setPointerCapture(event.pointerId);drag={kind:'resize',node:resize,pointer:event.pointerId,x:event.clientX,y:event.clientY,rect:currentRect()};maximized=false;};
+ for(const node of [header,resize]){node.onpointermove=event=>{if(!drag||drag.pointer!==event.pointerId)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;place(drag.kind==='move'?{...drag.rect,x:drag.rect.x+dx,y:drag.rect.y+dy}:{...drag.rect,width:drag.rect.width+dx,height:drag.rect.height+dy});};node.onpointerup=node.onpointercancel=event=>{if(drag?.pointer!==event.pointerId)return;drag=null;uiChanged();};}
+ header.onkeydown=event=>{const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[event.key];if(delta&&event.target===header){event.preventDefault();const rect=currentRect();place({...rect,x:rect.x+delta[0],y:rect.y+delta[1]});uiChanged();}};
+ window.addEventListener('resize',()=>{if(!panel.hidden){place(currentRect());uiChanged();}});
+ document.addEventListener('pointerdown',event=>{if(!panel.hidden&&!panel.contains(event.target)&&event.target.closest('.page-slot[data-settings-native-page]'))void run(minimize);});
+ button.hidden=false;button.onclick=()=>run(()=>panel.hidden?open():minimize());
+ N.onNotebook?.(async event=>{
+  if(['locked','privacy'].includes(event.type)){blocked=true;ticket++;openTicket++;panel.hidden=true;editor.value='';title.value='';preview.replaceChildren();$('.notebook-notes').replaceChildren();sync();layout();return;}
+  if(event.type==='unlocked'){blocked=false;try{await initialize();}catch(error){status(error.message);}for(const rec of records.values())if(rec.saved!==rec.version){try{const persisted=await N.notebook('get',{id:rec.note.id});if(persisted.revision===rec.note.revision||persisted.text===rec.attempt?.text&&persisted.title===rec.attempt?.title){rec.note.revision=persisted.revision;await save(rec);}}catch(error){rec.error=error.message;}}sync();}
+ });
+ sync();return{open,openArchive,flush,sync,init:()=>initialize().catch(()=>{}),minimize,bounds:()=>panel.hidden?null:panel.getBoundingClientRect(),isOpen:()=>!panel.hidden,hide:()=>{openTicket++;panel.hidden=true;sync();layout();}};
+};

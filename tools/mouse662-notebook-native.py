@@ -1,0 +1,462 @@
+#!/usr/bin/env python3
+"""Install exact Mac62 and verify native notebook/capture UI across a real restart.
+
+All text, archive entries and image pixels are owned fixture data in a fresh
+profile. The existing installed browser/Flash/upgrade suites remain separate.
+"""
+from __future__ import annotations
+import argparse
+import binascii
+from collections import Counter
+from datetime import datetime, timezone
+import hashlib
+import http.server
+import importlib.util
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import threading
+import uuid
+import zlib
+
+
+def module(name, filename):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(filename))
+    value = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(value)
+    return value
+
+
+support = module('mouse662_notebook_support', 'mouse662-macos-native.py')
+pixels = module('mouse662_notebook_png', 'mouse660-avatar-pixels.py')
+need, read, write, digest, identity = support.need, support.read, support.write, support.digest, support.identity
+TITLE = 'Mouse62 owned native note'
+MARKDOWN = '''# Mouse 62 native notebook
+
+**Bold fixture** and *italic fixture*.
+
+- first owned item
+- [x] completed task
+
+> only this isolated profile
+
+| Feature | Result |
+| --- | --- |
+| Notebook | saved |
+
+needle first, then needle second.
+
+`const local = true;`
+
+<script>never executed</script>
+'''
+ARCHIVE_TEXT = 'Original owned archive text.\nThis source must remain unchanged.\n'
+EDITED_ARCHIVE_TEXT = '# Separate notebook copy\n\nEdited in the installed Mac UI.\n'
+EXTRA_SOURCES = ['desktop/mouse-662-notebook-smoke.cjs', 'desktop/mouse-662-input-smoke.cjs', 'desktop/mouse-notebook.cjs',
+                 'desktop/mouse-input-language.cjs', 'desktop/mouse/input-correction.js', 'desktop/mouse/input-language-ui.js', 'desktop/mouse/tone-input.css',
+                 'desktop/mouse-notebook.test.cjs', 'desktop/mouse/notebook.js',
+                 'desktop/mouse/notebook-core.js', 'desktop/mouse/notebook.css',
+                 'desktop/mouse-local-captures.cjs', 'desktop/mouse-capture-archive.cjs',
+                 'desktop/mouse/capture.js', 'desktop/mouse/capture-core.js',
+                 'desktop/mouse-660-avatar-pixels.cjs', 'tools/mouse660-avatar-pixels.py',
+                 'tools/mouse662-notebook-native.py']
+
+
+def source_hashes(tree):
+    return {name: digest(Path(tree) / name) for name in sorted(set(support.OWNED_FILES + EXTRA_SOURCES))}
+
+
+def execution_identity(binding, environment):
+    execution = support.source_identity(environment.get('GITHUB_SHA'), environment.get('GITHUB_RUN_ID'), environment.get('GITHUB_RUN_ATTEMPT'))
+    scope = environment.get('GITHUB_REPOSITORY'), environment.get('GITHUB_REF')
+    need(scope == ('jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-views62') and execution == binding
+         or scope == ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish62-macos-ui'),
+         'only exact source or frozen publisher may run the notebook fixture')
+    return execution
+
+
+def image_fixture():
+    width, height = 1600, 1000
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', binascii.crc32(kind + data) & 0xffffffff)
+    data = bytearray()
+    for y in range(height):
+        data.append(0)
+        for x in range(width):
+            data.extend(((x // 5 + y // 13) % 256, (x // 17 + y // 3) % 256,
+                         40 if (x // 80 + y // 80) % 2 else 210))
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(data, 6)) + chunk(b'IEND', b''))
+
+
+def bitmap_proof(raw):
+    decoded = pixels.decode_png(raw)
+    # The frozen JS decoder deliberately exposes BGRA, matching NativeImage.
+    rgba, bgra = decoded['data'], bytearray(decoded['data'])
+    bgra[0::4], bgra[2::4] = rgba[2::4], rgba[0::4]
+    return {'width': decoded['width'], 'height': decoded['height'], 'pixelsSha256': hashlib.sha256(bgra).hexdigest()}
+
+
+def inventory(output):
+    result = []
+    for file in sorted(Path(output).iterdir()):
+        need(file.is_file() and not file.is_symlink(), 'flat regular notebook evidence required')
+        if file.name == 'notebook-summary.json':
+            continue
+        need(file.stat().st_size <= 32 * 1024**2, 'bounded notebook evidence required')
+        result.append(identity(file))
+    need(10 <= len(result) <= 50, 'incomplete or bloated notebook evidence')
+    return result
+
+
+def exact_file(output, proof, name, source):
+    need(type(proof) is dict and proof.get('name') == name and proof.get('source') == source, 'notebook file source/name differs')
+    actual = identity(output / name)
+    need(actual == {key: proof.get(key) for key in actual}, 'notebook file bytes differ: ' + name)
+    return (output / name).read_bytes()
+
+
+def image_file(output, proof, name):
+    raw = exact_file(output, proof, name, 'actual owned CaptureArchive file')
+    actual = bitmap_proof(raw)
+    need(actual == {key: proof.get(key) for key in actual} and actual['width'] == 1600 and actual['height'] == 1000,
+         'archive image lost original pixels or resolution')
+    need(re.fullmatch(r'[a-f0-9-]{36}', proof.get('id', '')) and proof.get('type') == 'image', 'archive image identity differs')
+    return raw
+
+
+def validate_inputs(value, mode):
+    inputs = value.get('nativeInputs', [])
+    minimum = {'#notebook-button': 4, '#mouse-notebook [data-note-command="minimize"]': 5,
+               '#mouse-notebook [data-note-view="preview"]': 2, '#mouse-notebook [data-note-view="edit"]': 1,
+               '#mouse-notebook [data-note-command="copy"]': 1, '#mouse-notebook [data-note-command="find-next"]': 2,
+               '#local-preview-dialog [data-preview-action="copy"]': 1,
+               '#local-preview-dialog [data-preview-action="edit"]': 1,
+               '#local-preview-dialog [data-preview-action="remove"]': 1,
+               '#capture-dialog [data-tool="rect"]': 1, '#capture-save-copy': 1, '#capture-close': 1,
+               '#history-button': 1, '[data-library="captures"]': 1, '#library-close': 1} if mode == 'write' else {
+                   '#notebook-button': 1, '#mouse-notebook [data-note-command="minimize"]': 1}
+    counts = Counter(row.get('selector') for row in inputs)
+    need(all(counts[key] >= count for key, count in minimum.items()), 'required native notebook/capture clicks missing')
+    need(all(row.get('source') == 'CGEvent' and row.get('posted') is True and row.get('pid') == value['pid']
+             and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in row.get('events', []))
+             for row in inputs), 'notebook click is not observed trusted native input')
+    keys, gestures = value.get('keys', []), value.get('gestures', [])
+    if mode == 'read':
+        need(keys == gestures == value.get('dialogs', [] ) == [], 'read phase unexpectedly edits or deletes')
+        return
+    key_counts = Counter(row.get('name') for row in keys)
+    need(key_counts == {'SELECT_ALL': 4, 'PASTE': 4, 'SAVE': 2, 'FIND': 1}, 'native keyboard scenario differs')
+    need(all(row.get('source') == 'CGEvent' and row.get('posted') is True and row.get('pid') == value['pid'] for row in keys),
+         'keyboard input is not posted by the installed process')
+    for row in keys:
+        if row['name'] == 'SELECT_ALL':
+            selection = row.get('selection', {})
+            need(any(event.get('type') == 'keyDown' and event.get('code') == 'KeyA' and event.get('meta') is True
+                     and all(event.get(modifier) is False for modifier in ('control', 'alt', 'shift')) for event in row.get('nativeEvents', []))
+                 and selection.get('focused') is True and selection.get('start') == 0
+                 and type(selection.get('length')) is int and selection['length'] >= 0 and selection.get('end') == selection['length'],
+                 'native Select All was not observed at the shell and actual field')
+        else:
+            kind = 'input' if row['name'] == 'PASTE' else 'keydown'
+            need(any(event.get('type') == kind and event.get('trusted') is True and event.get('matches') is True for event in row.get('events', [])),
+                 'keyboard delivery is not observed trusted native input')
+    pastes = [row for row in keys if row['name'] == 'PASTE']
+    expected = [('#mouse-notebook .notebook-title', TITLE), ('#mouse-notebook .notebook-editor', MARKDOWN),
+                ('#mouse-notebook .notebook-find input', 'needle'), ('#mouse-notebook .notebook-editor', EDITED_ARCHIVE_TEXT)]
+    need([(row['selector'], row.get('textSha256'), row.get('bytes')) for row in pastes]
+         == [(selector, hashlib.sha256(text.encode()).hexdigest(), len(text.encode())) for selector, text in expected]
+         and all(any(event.get('type') == 'input' and event.get('trusted') is True and event.get('matches') is True for event in row['events']) for row in pastes),
+         'fixture text did not enter through native paste')
+    need([row.get('selector') for row in gestures] == ['#mouse-notebook .notebook-resize', '#mouse-notebook .notebook-header', '#capture-canvas'],
+         'native move/resize/annotation gesture scenarios differ')
+    for row in gestures:
+        posts = row.get('posts', [])
+        need(row.get('source') == 'CGEvent' and row.get('pid') == value['pid'] and len(posts) == 10
+             and [p.get('phase') for p in posts] == [0] + [1] * 8 + [2]
+             and all(p.get('posted') is True and all(type(p.get(key)) in (float, int) and math.isfinite(p[key]) for key in ('x', 'y')) for p in posts)
+             and all(any(event.get('type') == kind and event.get('trusted') is True and event.get('matches') is True for event in row.get('events', []))
+                     for kind in ('pointerdown', 'pointermove', 'pointerup')), 'native gesture was incomplete or unobserved')
+    dialogs = value.get('dialogs', [])
+    need(len(dialogs) == 1, 'one owned archive confirmation required')
+    dialog = dialogs[0]
+    need(dialog.get('source') == 'CGEvent' and dialog.get('posted') is True and dialog.get('pid') == value['pid']
+         and dialog.get('chosen') in dialog.get('buttons', []) and dialog['chosen'].get('source') == 'Cocoa'
+         and dialog['chosen'].get('pid') == value['pid'] and dialog['chosen'].get('enabled') is True
+         and dialog['chosen'].get('title') == 'Удалить локальные копии', 'actual own native deletion confirmation missing')
+
+
+def validate_correction(value, pid, shell_inputs):
+    need(value.get('schema') == 1 and value.get('passed') is True and value.get('actualInstalled') is True
+         and value.get('fixtureOnly') is True and value.get('physicalUserDeviceVerified') is False
+         and value.get('source') == 'installed controller/service/shell with CGEvent field input', 'native input correction proof missing')
+    sample, replacement = 'ghbdtn vbh', 'привет мир'
+    next_text, next_replacement = sample + ' gj;fkeqcnf', replacement + ' пожалуйста'
+    need([value.get(key) for key in ('sample', 'replacement', 'next', 'nextReplacement')] == [sample, replacement, next_text, next_replacement], 'native input fixture text differs')
+    need(value.get('nativeBefore') == value.get('nativeAfter') and len(value['nativeBefore'].get('pages', [])) >= 2
+         and value.get('osBefore') == value.get('osAfter'), 'native correction changes the grid, page identity, scroll or original OS input source')
+    page_id, wc_id = value['pageId'], value['webContentsId']
+    page = next((page for page in value['nativeBefore']['pages'] if page['id'] == page_id), None)
+    need(page is not None and page['webContentsId'] == wc_id, 'correction used a foreign native pane')
+    def near(a, b):
+        return type(a) in (int, float) and type(b) in (int, float) and math.isfinite(a) and math.isfinite(b) and abs(a - b) <= 1.1
+    def geometry(row):
+        native, guest, shell = row['native'], row['guest'], row['shell']
+        need(native['id'] == page_id and native['webContentsId'] == wc_id and all(native.get(key) is True for key in ('visible', 'parentVisible', 'attached'))
+             and shell.get('visible') is True and shell['suggestion'].get('pageId') == page_id
+             and shell['suggestion'].get('desktopId') == value['nativeBefore']['ui']['desktopId']
+             and shell['suggestion'].get('source') == 'page', 'correction geometry is not owned by the real visible page')
+        view, parent, rect = native['view'], native['parent'], guest['rect']
+        zoom, shell_zoom = native['zoom'], native['shellZoom']
+        need(zoom in (1, 1.25) and shell_zoom == 1 and near(guest['viewport']['width'] * zoom, view['width'])
+             and near(guest['viewport']['height'] * zoom, view['height']), 'guest/native viewport zoom differs')
+        origin_x, origin_y = view['x'] + (parent['x'] if parent else 0), view['y'] + (parent['y'] if parent else 0)
+        left = max(0, origin_x, parent['x'] if parent else origin_x); top = max(0, origin_y, parent['y'] if parent else origin_y)
+        right = min(native['content']['width'], origin_x + view['width'], parent['x'] + parent['width'] if parent else float('inf'))
+        bottom = min(native['content']['height'], origin_y + view['height'], parent['y'] + parent['height'] if parent else float('inf'))
+        field, viewport, bubble = shell['suggestion']['anchor']['field'], shell['suggestion']['anchor']['viewport'], shell['rect']
+        need(all(near(viewport[key], actual) for key, actual in {'x': left, 'y': top, 'width': right-left, 'height': bottom-top}.items()), 'bubble owns a different native viewport')
+        need(near(field['x'], origin_x + rect['x'] * zoom) and near(field['y'], origin_y + rect['y'] * zoom)
+             and 0 < field['width'] <= rect['width'] * zoom + 1.1 and 0 < field['height'] <= rect['height'] * zoom + 1.1,
+             'bubble does not follow the actual focused field and guest zoom')
+        need(bubble['x'] >= left + 7 and bubble['y'] >= top + 7 and bubble['x'] + bubble['width'] <= right - 7
+             and bubble['y'] + bubble['height'] <= bottom - 7, 'bubble escaped into a neighbouring pane')
+        placement = shell['placement']; need(placement in ('above', 'below', 'within'), 'unknown field fallback')
+        if placement == 'above':
+            need(near(field['y'] - bubble['y'] - bubble['height'], 10), 'bubble gap above field is not ten pixels')
+        elif placement == 'below':
+            need(near(bubble['y'] - field['y'] - field['height'], 10), 'bubble gap below field is not ten pixels')
+        need(guest['url'] == page['page']['url'] and guest['timeOrigin'] == page['page']['timeOrigin'], 'correction navigated or replaced its native page')
+    cases = value.get('cases', []); need([row.get('theme') for row in cases] == ['dark', 'light'], 'both native correction themes required')
+    for row in cases:
+        for name in ('first', 'scrolled', 'resized', 'zoomed', 'rejected', 'renewed', 'editable'):
+            geometry(row[name])
+        first, scrolled, resized, zoomed = (row[key] for key in ('first', 'scrolled', 'resized', 'zoomed'))
+        need(first['shell']['placement'] == 'above' and first['guest']['value'] == sample and first['native']['zoom'] == 1
+             and scrolled['guest']['scrollY'] == 50 and scrolled['shell']['suggestion']['anchor']['field']['y'] < first['shell']['suggestion']['anchor']['field']['y']
+             and first['shell']['suggestion']['token'] == scrolled['shell']['suggestion']['token']
+             and resized['native']['content']['width'] == first['native']['content']['width'] - 32
+             and resized['native']['view']['width'] != scrolled['native']['view']['width'] and zoomed['native']['zoom'] == 1.25,
+             'real scroll/window resize/page zoom scenarios are missing')
+        style = first['shell']['style']; colors = ('rgb(74, 53, 103)', 'rgb(247, 240, 255)', 'rgb(142, 200, 165)', 'rgb(223, 177, 137)') if row['theme'] == 'dark' else ('rgb(232, 218, 250)', 'rgb(45, 33, 69)', 'rgb(185, 225, 200)', 'rgb(243, 206, 176)')
+        need((style['background'], style['color'], style['accept']['background'], style['reject']['background']) == colors
+             and style['border'] == style['accept']['border'] == style['reject']['border'] == '0px'
+             and style['accept']['text'] == 'Применить' and style['reject']['text'] == 'Отменить', 'native correction appearance differs')
+        need(row['accepted']['value'] == replacement and row['rejectedText'] == sample and row['sameText']['guest']['value'] == sample
+             and row['sameText']['shell']['visible'] is False and row['renewed']['shell']['suggestion']['replacement'] == next_replacement
+             and row['renewed']['shell']['suggestion']['token'] != row['rejected']['shell']['suggestion']['token']
+             and row['renewedAccepted']['value'] == next_replacement and row['editableAccepted']['value'] == replacement
+             and row['password']['guest']['value'] == sample and row['password']['shell']['visible'] is False, 'native Apply/Cancel/new draft/contenteditable/password behavior differs')
+    expected = [('#message', sample), ('#message', sample), ('#message', sample), ('#message', next_text), ('#nested-message', sample), ('#editor', sample), ('#password', sample)] * 2
+    need(len(value['inputs']) == len(expected) == len(value['keys']), 'native correction field input count differs')
+    for proof, (selector, text) in zip(value['keys'], expected):
+        need(proof.get('selector') == selector and proof.get('pid') == pid and proof.get('webContentsId') == wc_id
+             and proof.get('source') == 'CGEvent' and proof.get('selectAll') is True and proof.get('posted') is True
+             and proof.get('textSha256') == hashlib.sha256(text.encode()).hexdigest() and proof.get('bytes') == len(text.encode())
+             and any(event.get('type') == 'input' and event.get('trusted') is True and event.get('matches') is True for event in proof.get('events', [])), 'actual native guest paste is missing')
+    for proof, (selector, _) in zip(value['inputs'], expected):
+        need(proof.get('selector') == selector and proof.get('pid') == pid and proof.get('webContentsId') == wc_id and proof.get('source') == 'CGEvent'
+             and proof.get('posted') is True and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in proof.get('events', [])), 'actual guest field click is missing')
+    counts = Counter(proof.get('selector') for proof in shell_inputs)
+    need(counts['[data-input-correction=accept]'] == 6 and counts['[data-input-correction=reject]'] == 4, 'native consent button count differs')
+    wheels = value.get('wheels', []); need(len(wheels) == 2, 'zoomed nested scroller not tested in both themes')
+    for wheel in wheels:
+        geometry(wheel['before']); geometry(wheel['after'])
+        need(wheel.get('source') == 'Electron WebContents.sendInputEvent mouseWheel' and wheel.get('syntheticNativeEvent') is True
+             and wheel.get('physicalTrackpadVerified') is False and wheel['before']['native']['zoom'] == wheel['after']['native']['zoom'] == 1.25
+             and wheel['after']['guest']['nestedScroll'] > wheel['before']['guest']['nestedScroll']
+             and wheel['after']['guest']['scrollY'] == wheel['before']['guest']['scrollY']
+             and wheel['after']['shell']['suggestion']['anchor']['field']['y'] < wheel['before']['shell']['suggestion']['anchor']['field']['y']
+             and any(event.get('trusted') is True and event.get('inNested') is True and event.get('deltaY', 0) > 0 for event in wheel.get('events', [])),
+             'wheel did not reach the actual zoomed child scroller')
+
+
+def verify(output, package, tree, binding, execution):
+    output, tree, package = Path(output), Path(tree), Path(package)
+    summary = read(output / 'notebook-summary.json')
+    need(summary.get('schema') == 1 and summary.get('passed') is True and summary.get('fixtureOnly') is True
+         and summary.get('physicalUserDeviceVerified') is False and summary.get('source') == binding and summary.get('execution') == execution
+         and summary.get('package') == identity(package) and summary.get('sourceFileHashes') == source_hashes(tree),
+         'exact notebook source/execution/package evidence missing')
+    need(summary.get('artifacts') == inventory(output), 'complete notebook artifact inventory differs')
+    inspected = read(output / 'package-inspection.json')
+    required_runtime = {name for name in EXTRA_SOURCES if name.startswith('desktop/') and not name.endswith('.test.cjs')}
+    need(required_runtime <= set(support.packaged_source_files()), 'notebook runtime is missing from exact installed ASAR inspection')
+    need(inspected.get('pass') is True and inspected.get('sourceFileHashes') == {
+        name.removeprefix('desktop/'): digest(tree / name) for name in support.packaged_source_files()}, 'installed notebook runtime/source differs')
+    need(summary['installed']['asarSha256'] == inspected['installedAsar']['sha256']
+         and inspected.get('generatedPagePreload') == support.generated_preload_identity(tree), 'installed notebook ASAR/preload differs')
+    fixture = read(output / 'notebook-fixture.json')
+    need({key: fixture.get(key) for key in ('title', 'markdown', 'archiveText', 'editedArchiveText')}
+         == {'title': TITLE, 'markdown': MARKDOWN, 'archiveText': ARCHIVE_TEXT, 'editedArchiveText': EDITED_ARCHIVE_TEXT}, 'owned text fixture differs')
+    raw_fixture = (output / 'owned-archive-source.png').read_bytes()
+    need(raw_fixture == image_fixture() and fixture.get('image') == identity(output / 'owned-archive-source.png'), 'owned original image fixture differs')
+    source_pixels = bitmap_proof(raw_fixture)
+    reports, profiles = {}, {}
+    for mode in ('write', 'read'):
+        value = read(output / ('notebook-' + mode + '.json')); reports[mode] = value
+        need(value.get('schema') == 1 and value.get('passed') is True and value.get('mode') == mode and value.get('version') == support.VERSION
+             and value.get('platform') == 'darwin' and value.get('arch') == 'arm64' and value.get('actualInstalled') is True
+             and value.get('packaged') is True and value.get('fixtureOnly') is True and value.get('physicalUserDeviceVerified') is False
+             and value.get('source') == binding and value.get('execution') == execution
+             and value.get('package') == summary['package'] and value.get('installed') == summary['installed'], 'installed notebook process binding differs')
+        process = summary['processes'][mode]
+        marker = 'MOUSE_662_NOTEBOOK_' + mode.upper() + '_PASS'
+        need(process.get('pid') == value.get('pid') and process.get('exitCode') == 0 and process.get('requiredMarker') == marker
+             and process.get('log') == 'notebook-' + mode + '.log' and digest(output / process['log']) == process.get('logSha256')
+             and marker in (output / process['log']).read_text().splitlines(), 'actual notebook process completion missing')
+        validate_inputs(value, mode)
+        need(value.get('checks', {}).get('savedLayoutPreserved') is True and value['checks'].get('archiveDefaultDisabled') is True
+             and value.get('archiveAfter', {}).get('enabled') is False and value['archiveAfter'].get('count') == 2, 'notebook changes the saved layout or archive collection setting')
+        names = ({'dark-edit', 'dark-preview', 'light-edit', 'light-preview', 'image-preview', 'image-editor', 'input-dark', 'input-light'} if mode == 'write'
+                 else {'restart-preview', 'restart-archive-note'})
+        images = value.get('screenshots', [])
+        need(len(images) == len(names) and {image.get('name') for image in images} == {'notebook-' + mode + '-' + name + '.png' for name in names}, 'notebook screenshot scenarios differ')
+        for image in images:
+            raw = exact_file(output, image, image['name'], 'installed shell WebContents.capturePage')
+            need(image['width'] >= 800 and image['height'] >= 600, 'native notebook screenshot is too small')
+            support.validate_png(raw, image['width'], image['height'])
+        expected_files = {'notebook-write-original.png', 'notebook-write-original.txt', 'notebook-write-edited.png', 'notebook-write-original-after.png', 'notebook-write-profile.json'} if mode == 'write' else {'notebook-read-original.png', 'notebook-read-original.txt', 'notebook-read-profile.json'}
+        files = value.get('files', [])
+        need(len(files) == len(expected_files) and {row.get('name') for row in files} == expected_files, 'native notebook raw file ledger differs')
+        for item in files:
+            exact_file(output, item, item['name'], 'actual isolated notes.json after flush' if item['name'].endswith('-profile.json') else 'actual owned CaptureArchive file')
+        profiles[mode] = read(output / ('notebook-' + mode + '-profile.json'))
+        need(profiles[mode].get('v') == 1 and profiles[mode].get('notes') == value.get('notes')
+             and profiles[mode].get('ui') == value.get('after', {}).get('ui') and len(profiles[mode]['notes']) == 2,
+             'independently reread notebook record differs')
+    first, second = reports['write'], reports['read']
+    validate_correction(first['checks']['inputCorrection'], first['pid'], first['nativeInputs'])
+    need([case['screenshot'] for case in first['checks']['inputCorrection']['cases']]
+         == [image for image in first['screenshots'] if image['name'] in ('notebook-write-input-dark.png', 'notebook-write-input-light.png')],
+         'native correction screenshots are not bound to the exact captured shell bytes')
+    need(first['pid'] != second['pid'] and first['before']['notes'] == [] and first['after'] == second['before'] == second['after']
+         and profiles['write'] == profiles['read'] and profiles['read'] == read(output / 'notebook-profile-readback.json'), 'notes or window state did not survive a separate installed process')
+    notebook, archive = first['checks']['notebook'], first['checks']['archive']
+    need(notebook.get('nativeBefore') == notebook.get('nativeAfter') and len(notebook['nativeBefore'].get('pages', [])) >= 2,
+         'notebook overlay changed actual pages, native viewport, URL or scroll')
+    for key in ('saved', 'restored', 'rendered'):
+        value = notebook[key]
+        need(value.get('id') == notebook['id'] and value.get('title') == TITLE and value.get('text') == MARKDOWN and value.get('error') is False,
+             'native typed notebook text differs')
+    original, resized, moved = (notebook[key] for key in ('beforeDrag', 'resized', 'moved'))
+    need(resized == {**original, 'width': original['width'] - 32, 'height': original['height'] - 24}
+         and moved == {**resized, 'x': resized['x'] + 16, 'y': resized['y'] + 12}
+         and notebook['restored']['rect'] == moved and first['after']['ui']['rect'] == moved, 'native notebook movement/resize was not restored or persisted')
+    at = MARKDOWN.index('needle'); other = MARKDOWN.index('needle', at + 6)
+    need(notebook['find'] == {'first': {'start': at, 'end': at + 6}, 'second': {'start': other, 'end': other + 6}}, 'find-next did not advance the real editor selection')
+    rendered = notebook['rendered']['preview']
+    need(rendered.get('visible') is True and rendered.get('heading') == 'Mouse 62 native notebook' and 'Bold fixture' in rendered.get('strong', [])
+         and rendered.get('tasks') == 1 and rendered.get('tableRows') == 2 and rendered.get('scripts') == 0, 'real Markdown preview differs or executes embedded content')
+    need(first['checks']['textCopy'] == {'source': 'Electron clipboard.readText after CGEvent Copy', 'sha256': hashlib.sha256(MARKDOWN.encode()).hexdigest(), 'bytes': len(MARKDOWN.encode())}, 'native notebook clipboard differs')
+    fixture = first['fixture']
+    need(fixture['imageId'] == fixture['image']['id'] and fixture['textId'] == fixture['text']['id']
+         and fixture['imageId'] != fixture['textId'], 'archive source UUIDs differ')
+    image_file(output, fixture['image'], 'notebook-write-original.png')
+    need({key: fixture['image'].get(key) for key in source_pixels} == source_pixels, 'owned imported image pixels differ')
+    raw_text = exact_file(output, fixture['text'], 'notebook-write-original.txt', 'actual owned CaptureArchive file')
+    need(raw_text == ARCHIVE_TEXT.encode() and fixture['text'].get('text') == ARCHIVE_TEXT, 'original archive text differs')
+    edited = archive['edited']; image_file(output, edited, 'notebook-write-edited.png')
+    need(edited.get('sourceKind') == 'edited-copy' and edited['id'] != fixture['imageId'] and edited['sha256'] != fixture['image']['sha256']
+         and edited['pixelsSha256'] != fixture['image']['pixelsSha256'] and archive['deletedId'] == edited['id'] and archive['deletion'] == first['dialogs'][0], 'edited image was not a separate changed copy')
+    image_file(output, archive['originalAfter'], 'notebook-write-original-after.png')
+    need(archive['originalAfter']['sha256'] == fixture['image']['sha256'] and archive['originalAfter']['id'] == fixture['imageId']
+         and archive.get('textSourcePreserved') is True and archive['preview'] == {'open': True, 'width': 1200, 'height': 750, 'actions': ['copy', 'edit', 'remove']}
+         and archive['editor'] == {'open': True, 'width': 1600, 'height': 1000, 'saveCopyVisible': True}
+         and archive['imageCopy'] == source_pixels, 'original image changed or preview/editor/clipboard lost full resolution')
+    notes = {note['id']: note for note in profiles['read']['notes']}
+    need(set(notes) == {notebook['id'], archive['noteId']} and notes[notebook['id']]['title'] == TITLE and notes[notebook['id']]['text'] == MARKDOWN
+         and notes[notebook['id']]['sourceId'] == '' and notes[archive['noteId']]['sourceId'] == fixture['textId']
+         and notes[archive['noteId']]['text'] == EDITED_ARCHIVE_TEXT, 'archive source and editable note were conflated')
+    restart = second['checks']['restart']
+    need(restart.get('separateProcess') is True and restart.get('writePid') == first['pid'] and restart.get('deletedCopyStayedDeleted') is True
+         and restart['restored']['id'] == notebook['id'] and restart['restored']['text'] == MARKDOWN and restart['restored']['rect'] == moved
+         and restart['archiveNote']['id'] == archive['noteId'] and restart['archiveNote']['text'] == EDITED_ARCHIVE_TEXT, 'restarted notebook UI did not restore the actual durable notes')
+    image_file(output, restart['original'], 'notebook-read-original.png')
+    need(restart['original']['sha256'] == fixture['image']['sha256'] and restart['original']['id'] == fixture['imageId']
+         and exact_file(output, restart['text'], 'notebook-read-original.txt', 'actual owned CaptureArchive file') == ARCHIVE_TEXT.encode(), 'restart changed the archive originals')
+    need(read(output / 'notebook-archive-readback.json') == {'ids': sorted([fixture['imageId'], fixture['textId']]), 'deletedId': edited['id'], 'deletedExists': False}, 'independent archive deletion/originals readback differs')
+    welcome = read(output / 'mouse-660-welcome-receipt.json')
+    need(welcome.get('completed') is True and welcome.get('packaged') is True and welcome.get('version') == support.VERSION
+         and welcome.get('pid') == first['pid'] and welcome.get('executableSha256') == summary['installed']['executableSha256']
+         and welcome.get('action') == 'dismiss' and welcome.get('nonGateWebContents') == 0
+         and welcome.get('selectorBefore') == welcome.get('selectorAfter'), 'fresh native notebook welcome was bypassed')
+    avatar = read(output / ('mouse-660-avatar-prompt-' + str(first['pid']) + '.json'))
+    need(avatar.get('passed') is True and avatar.get('pid') == first['pid'] and avatar.get('source') == binding and avatar.get('execution') == execution
+         and avatar.get('before', {}).get('avatarChoicePending') is True and avatar.get('after', {}).get('avatarChoicePending') is False
+         and avatar.get('selectorBefore') == avatar.get('selectorAfter'), 'fresh native notebook avatar prompt was bypassed')
+    for prompt in (welcome, avatar):
+        need(prompt.get('nativeInputs') and all(row.get('source') == 'CGEvent' and row.get('posted') is True
+             and any(event.get('type') == 'click' and event.get('trusted') is True and event.get('matches') is True for event in row.get('events', []))
+             for row in prompt['nativeInputs']), 'native first-run click proof missing')
+    need(read(output / 'display-preflight.json').get('ok') is True, 'notebook display preflight failed')
+    return summary
+
+
+def run(args):
+    need(sys.platform == 'darwin' and platform.machine() == 'arm64' and os.environ.get('CI') == 'true', 'real arm64 macOS CI required')
+    package, tree, output = Path(args.package).resolve(), Path(args.source_tree).resolve(), Path(args.output).resolve()
+    binding = support.source_identity(args.source, args.run, args.attempt); execution = execution_identity(binding, os.environ)
+    need(package.name == support.PACKAGE and subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tree, text=True).strip() == args.source,
+         'exact source checkout and Mac62 DMG required')
+    need(not output.exists(), 'fresh notebook evidence output required'); output.mkdir(parents=True)
+    root = Path(tempfile.mkdtemp(prefix='mouse62-notebook-', dir=os.environ.get('RUNNER_TEMP')))
+    env = {key: value for key, value in os.environ.items() if not key.endswith(('_TOKEN', '_SECRET', '_PASSWORD'))
+           and key not in ('NODE_OPTIONS', 'ELECTRON_RUN_AS_NODE', 'APPIMAGE', 'APPDIR')}
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), support.Fixture)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    summary = {'schema': 1, 'passed': False, 'fixtureOnly': True, 'physicalUserDeviceVerified': False,
+               'source': binding, 'execution': execution, 'package': identity(package), 'sourceFileHashes': source_hashes(tree), 'processes': {}}
+    try:
+        support.command(['xcrun', 'swift', tree / 'tools/mouse-647-macos-ci-prompts.swift', '--output', output / 'display-preflight.json'], tree, env, output, 'display-preflight', 45)
+        need(read(output / 'display-preflight.json').get('ok') is True, 'native notebook display preflight failed')
+        target, executable = support.install(package, root); proof = support.inspect_package(target, tree, output)
+        summary['installed'] = {'executableSha256': digest(executable), 'asarSha256': proof['installedAsar']['sha256'], 'nativeAddonSha256': digest(target / 'Contents/Resources/app.asar.unpacked/mouse-native-menu.node')}
+        profile = root / 'Profile'; seeded = support.seed(profile, f'http://127.0.0.1:{server.server_port}/owned-profile', uuid.uuid4().hex)
+        (output / 'owned-archive-source.png').write_bytes(image_fixture())
+        fixture = {'title': TITLE, 'markdown': MARKDOWN, 'archiveText': ARCHIVE_TEXT, 'editedArchiveText': EDITED_ARCHIVE_TEXT, 'image': identity(output / 'owned-archive-source.png')}
+        write(output / 'notebook-fixture.json', fixture)
+        config_file = root / 'notebook-config.json'
+        write(config_file, {'schema': 1, 'fixtureOnly': True, 'profile': str(profile), 'output': str(output), 'source': binding,
+                            'execution': execution, 'package': summary['package'], **seeded, **fixture})
+        env.update({'CI': 'true', 'MOUSE_TEST_PROFILE': str(profile), 'MOUSE_662_NOTEBOOK_CONFIG': str(config_file), 'MOUSE_660_NATIVE_CONFIG': str(config_file)})
+        for mode, flag, timeout in [('write', '--mouse-662-notebook-smoke', 300), ('read', '--mouse-662-notebook-read', 100)]:
+            summary['processes'][mode] = support.command([executable, flag], output, env, output, 'notebook-' + mode, timeout, 'MOUSE_662_NOTEBOOK_' + mode.upper() + '_PASS')
+        shutil.copyfile(profile / 'mouse-notebook/notes.json', output / 'notebook-profile-readback.json')
+        result = read(output / 'notebook-write.json'); deleted = result['checks']['archive']['deletedId']
+        index = read(profile / 'capture-archive-test/index.json')
+        write(output / 'notebook-archive-readback.json', {'ids': sorted(row['id'] for row in index['items']), 'deletedId': deleted, 'deletedExists': (profile / 'capture-archive-test' / (deleted + '.png')).exists()})
+        shutil.copyfile(profile / 'mouse-660-welcome-receipt.json', output / 'mouse-660-welcome-receipt.json')
+        summary['passed'] = True; summary['finishedAt'] = datetime.now(timezone.utc).isoformat(); summary['artifacts'] = inventory(output)
+        write(output / 'notebook-summary.json', summary); verify(output, package, tree, binding, execution)
+        print('MOUSE_662_NOTEBOOK_NATIVE_PASS', args.source, args.run, args.attempt, flush=True)
+    except Exception as error:
+        summary['passed'] = False; summary['failure'] = str(error); write(output / 'notebook-summary.json', summary)
+        raise
+    finally:
+        server.shutdown(); server.server_close(); shutil.rmtree(root, ignore_errors=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('package', 'output', 'source-tree', 'source', 'run', 'attempt'):
+        parser.add_argument('--' + name, required=True)
+    parser.add_argument('--verify-only', action='store_true'); args = parser.parse_args()
+    if args.verify_only:
+        binding = support.source_identity(args.source, args.run, args.attempt)
+        verify(args.output, args.package, args.source_tree, binding, execution_identity(binding, os.environ))
+        print('MOUSE_662_NOTEBOOK_EVIDENCE_PASS')
+    else:
+        run(args)
+
+
+if __name__ == '__main__':
+    main()

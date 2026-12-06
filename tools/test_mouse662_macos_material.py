@@ -1,0 +1,320 @@
+import importlib.util
+import json
+import os
+from pathlib import Path
+import plistlib
+import subprocess
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+
+SPEC = importlib.util.spec_from_file_location('mouse662_macos_native', Path(__file__).with_name('mouse662-macos-native.py'))
+NATIVE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(NATIVE)
+ENV = {'CI': 'true', 'GITHUB_ACTIONS': 'true', 'RUNNER_ENVIRONMENT': 'github-hosted', 'GITHUB_REPOSITORY': 'jeep-jim/OSMINOG',
+       'GITHUB_REF': 'refs/heads/mouse/macos-room-views62', 'GITHUB_SHA': 'a' * 40,
+       'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '1'}
+EXECUTION = {'sha': 'a' * 40, 'runId': '123', 'attempt': '1'}
+
+
+class CandidateIdentityTest(unittest.TestCase):
+    def test_mac62_build_configs_are_source_bound_and_excluded_only_from_asar_extraction(self):
+        self.assertEqual(NATIVE.VERSION, '6.0.62')
+        self.assertEqual(NATIVE.PACKAGE, 'Mouse-Browser-6.0.62-mac-arm64.dmg')
+        for config in ('desktop/mouse660-build.cjs', 'desktop/mouse661-build.cjs', 'desktop/mouse662-build.cjs'):
+            self.assertIn(config, NATIVE.OWNED_FILES)
+        extracted = []
+        preload = {'name': 'page-pointer-preload.cjs', 'size': 70000, 'sha256': 'b' * 64}
+
+        def asar_inventory(command, **_):
+            extracted.extend(json.loads(command[-1]))
+            return json.dumps({'files': ['/mouse-flash.cjs', '/mouse-desktops.cjs', '/page-pointer-preload.cjs'],
+                               'hashes': {name: 'a' * 64 for name in extracted}, 'generatedPagePreload': preload})
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'Contents').mkdir()
+            (root / 'Contents/Info.plist').write_bytes(plistlib.dumps({}))
+            with patch.object(NATIVE.subprocess, 'check_output', side_effect=asar_inventory), \
+                    patch.object(NATIVE, 'digest', return_value='a' * 64), \
+                    patch.object(NATIVE, 'generated_preload_identity', return_value=preload), \
+                    patch.object(NATIVE, 'identity', return_value={'name': 'app.asar', 'size': 1, 'sha256': 'a' * 64}):
+                proof = NATIVE.inspect_package(root, root, root)
+        for config in ('mouse660-build.cjs', 'mouse661-build.cjs', 'mouse662-build.cjs'):
+            self.assertNotIn(config, extracted)
+        self.assertIn('mouse/room-tabs.js', extracted)
+        self.assertIn('mouse-desktop-previews.cjs', extracted)
+        self.assertIn('mouse/settings-glass.css', extracted)
+        self.assertIn('mouse-page-theme.cjs', extracted)
+        for name in ('mouse-notebook.cjs', 'mouse-profile-context.cjs', 'mouse-document-drop.cjs',
+                     'mouse-document-images.cjs', 'mouse-library-icons.cjs', 'mouse-662-notebook-smoke.cjs',
+                     'mouse/address-tools.css'):
+            self.assertIn(name, extracted)
+        self.assertNotIn('mouse-native-build.cjs', extracted)
+        self.assertIn('desktop/mouse-native-build.cjs', NATIVE.OWNED_FILES)
+        self.assertNotIn('mouse-page-preload.cjs', extracted)
+        self.assertIn('desktop/mouse-page-preload.cjs', NATIVE.OWNED_FILES)
+        self.assertEqual(proof['generatedPagePreload'], preload)
+        self.assertIn('desktop/mouse-desktop-previews.test.cjs', NATIVE.OWNED_FILES)
+        self.assertFalse(any(name.endswith('.test.cjs') for name in extracted))
+        self.assertIn('mouse-662-welcome-smoke.cjs', extracted)
+        self.assertTrue(proof['pass'])
+
+    def test_avatar_source_and_publisher_bindings_require_only_the_exact_62_refs(self):
+        spec = importlib.util.spec_from_file_location('avatar_native', Path(__file__).with_name('mouse662-avatar-native.py'))
+        avatar = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(avatar)
+        self.assertEqual(avatar.execution_identity(EXECUTION, ENV), EXECUTION)
+        publisher = {**ENV, 'GITHUB_REPOSITORY': 'jeep-jim/OSMINOG-Releases',
+                     'GITHUB_REF': 'refs/heads/mouse/publish62-macos-ui', 'GITHUB_SHA': 'b' * 40,
+                     'GITHUB_RUN_ID': '456', 'GITHUB_RUN_ATTEMPT': '2'}
+        self.assertEqual(avatar.execution_identity(EXECUTION, publisher),
+                         {'sha': 'b' * 40, 'runId': '456', 'attempt': '2'})
+        for environment in (
+                {**ENV, 'GITHUB_REF': 'refs/heads/mouse/ui60-port-retirement'},
+                {**ENV, 'GITHUB_SHA': 'b' * 40}, {**ENV, 'GITHUB_RUN_ID': '456'},
+                {**publisher, 'GITHUB_REF': 'refs/heads/mouse/publish60-ui'},
+                {**publisher, 'GITHUB_REF': 'refs/heads/mouse/publish62-macos-ui-extra'},
+                {**publisher, 'GITHUB_REPOSITORY': 'another/OSMINOG-Releases'}):
+            with self.subTest(environment=environment), self.assertRaises(ValueError):
+                avatar.execution_identity(EXECUTION, environment)
+
+
+class Preferences:
+    def __init__(self, value=True, present=True):
+        self.values = {'unrelatedSetting': 'retained'}
+        if present:
+            self.values[NATIVE.MATERIAL_KEY] = value
+        self.calls, self.writes, self.native_reads = [], 0, 0
+        self.failed_write = None
+        self.failed_native = None
+        self.native_mismatch = None
+
+    def run(self, command, *, check, capture_output, timeout):
+        assert check is True and capture_output is True and 0 < timeout <= 30
+        self.calls.append(command)
+        if command[:3] == ['/usr/bin/defaults', 'export', NATIVE.MATERIAL_DOMAIN]:
+            assert command[3:] == ['-']
+            return SimpleNamespace(stdout=plistlib.dumps(self.values))
+        if command[:3] == ['/usr/bin/defaults', 'write', NATIVE.MATERIAL_DOMAIN]:
+            assert command[3:5] == [NATIVE.MATERIAL_KEY, '-bool'] and command[5] in ('true', 'false')
+            self.writes += 1
+            self.values[NATIVE.MATERIAL_KEY] = command[5] == 'true'
+            if self.failed_write == self.writes:
+                raise subprocess.CalledProcessError(1, command)
+            return SimpleNamespace(stdout=b'')
+        if command[:3] == ['/usr/bin/defaults', 'delete', NATIVE.MATERIAL_DOMAIN]:
+            assert command[3:] == [NATIVE.MATERIAL_KEY]
+            del self.values[NATIVE.MATERIAL_KEY]
+            return SimpleNamespace(stdout=b'')
+        if command[:3] == ['/usr/bin/xcrun', 'swift', '-e']:
+            assert 'NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency' in command[3]
+            self.native_reads += 1
+            if self.failed_native == self.native_reads:
+                raise subprocess.TimeoutExpired(command, timeout)
+            value = self.values.get(NATIVE.MATERIAL_KEY, False)
+            if self.native_mismatch == self.native_reads:
+                value = not value
+            return SimpleNamespace(stdout=b'true\n' if value else b'false\n')
+        raise AssertionError('Unexpected command: ' + repr(command))
+
+
+class MaterialFixtureTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.output = Path(self.temp.name)
+        self.preferences = Preferences()
+        for target in (patch.dict(os.environ, ENV, clear=True), patch.object(NATIVE.sys, 'platform', 'darwin'),
+                       patch.object(NATIVE.platform, 'machine', return_value='arm64'),
+                       patch.object(NATIVE.subprocess, 'run', side_effect=self.preferences.run)):
+            target.start()
+            self.addCleanup(target.stop)
+
+    def receipt(self):
+        return json.loads((self.output / 'material-fixture.json').read_text())
+
+    def test_prepares_before_app_and_restores_typed_true_or_false(self):
+        for original, repository, ref in (
+                (True, 'jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-views62'),
+                (False, 'jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish62-macos-ui')):
+            with self.subTest(original=original), patch.dict(os.environ, {
+                    'GITHUB_REPOSITORY': repository, 'GITHUB_REF': ref}):
+                self.preferences.values[NATIVE.MATERIAL_KEY] = original
+                with NATIVE.material_fixture(self.output):
+                    self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], False)
+                    self.assertIs(self.receipt()['prepared']['nativeReducedTransparency'], False)
+                    self.assertFalse(self.receipt()['restorationVerified'])
+                self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], original)
+                self.assertEqual(self.preferences.values['unrelatedSetting'], 'retained')
+                NATIVE.verify_material_fixture(self.output, EXECUTION)
+
+    def test_restores_key_absence_after_app_failure(self):
+        del self.preferences.values[NATIVE.MATERIAL_KEY]
+        with self.assertRaisesRegex(RuntimeError, 'actual app failed'):
+            with NATIVE.material_fixture(self.output):
+                raise RuntimeError('actual app failed')
+        self.assertNotIn(NATIVE.MATERIAL_KEY, self.preferences.values)
+        self.assertTrue(self.receipt()['restorationVerified'])
+        self.assertEqual(self.receipt()['original'], self.receipt()['restored'])
+
+    def test_exact_room_views_candidate_preserves_all_material_guards(self):
+        with patch.dict(os.environ, {'GITHUB_REF': 'refs/heads/mouse/macos-room-views62'}):
+            with NATIVE.material_fixture(self.output):
+                self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], False)
+            self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], True)
+            NATIVE.verify_material_fixture(self.output, EXECUTION)
+
+    def test_only_exact_62_source_and_publisher_refs_can_change_material_fixture(self):
+        for repository, ref in (
+                ('jeep-jim/OSMINOG', 'refs/heads/mouse/ui60-port-retirement'),
+                ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish60-ui'),
+                ('jeep-jim/OSMINOG', 'refs/heads/mouse/macos-room-views62-extra'),
+                ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/publish62-macos-ui-extra'),
+                ('jeep-jim/OSMINOG', 'refs/heads/mouse/publish62-macos-ui'),
+                ('jeep-jim/OSMINOG-Releases', 'refs/heads/mouse/macos-room-views62')):
+            with self.subTest(repository=repository, ref=ref), patch.dict(os.environ, {
+                    'GITHUB_REPOSITORY': repository, 'GITHUB_REF': ref}), self.assertRaises(ValueError):
+                with NATIVE.material_fixture(self.output):
+                    self.fail('Unapproved workflow must not mutate the display fixture')
+        self.assertEqual(self.preferences.calls, [])
+
+    def test_partial_defaults_failure_restores_before_propagating(self):
+        self.preferences.failed_write = 1
+        with self.assertRaises(subprocess.CalledProcessError):
+            with NATIVE.material_fixture(self.output):
+                self.fail('App must not launch after a failed preference write')
+        self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], True)
+        self.assertTrue(self.receipt()['restorationVerified'])
+        with self.assertRaises(ValueError):
+            NATIVE.verify_material_fixture(self.output, EXECUTION)
+
+    def test_native_readback_mismatch_refuses_app_and_restores(self):
+        self.preferences.native_mismatch = 2
+        with self.assertRaisesRegex(ValueError, 'defaults and AppKit'):
+            with NATIVE.material_fixture(self.output):
+                self.fail('App must not launch while AppKit still reduces transparency')
+        self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], True)
+        self.assertTrue(self.receipt()['restorationVerified'])
+        with self.assertRaises(ValueError):
+            NATIVE.verify_material_fixture(self.output, EXECUTION)
+
+    def test_native_readback_timeout_restores(self):
+        self.preferences.failed_native = 2
+        with self.assertRaises(subprocess.TimeoutExpired):
+            with NATIVE.material_fixture(self.output):
+                self.fail('App must not launch without native readback')
+        self.assertIs(self.preferences.values[NATIVE.MATERIAL_KEY], True)
+        self.assertTrue(self.receipt()['restorationVerified'])
+
+    def test_failed_restoration_is_not_success(self):
+        self.preferences.failed_write = 2
+        with self.assertRaises(subprocess.CalledProcessError):
+            with NATIVE.material_fixture(self.output):
+                pass
+        self.assertFalse(self.receipt()['restorationVerified'])
+        self.assertIn('restorationError', self.receipt())
+        with self.assertRaises(ValueError):
+            NATIVE.verify_material_fixture(self.output, EXECUTION)
+
+    def test_invalid_type_or_unapproved_environment_never_mutates(self):
+        self.preferences.values[NATIVE.MATERIAL_KEY] = 1
+        with self.assertRaisesRegex(ValueError, 'not a Boolean'):
+            with NATIVE.material_fixture(self.output):
+                self.fail('Non-Boolean baseline must be refused')
+        self.assertEqual(self.preferences.writes, 0)
+        self.preferences.calls.clear()
+        for field, value in [('CI', 'false'), ('GITHUB_ACTIONS', 'false'), ('RUNNER_ENVIRONMENT', 'self-hosted'),
+                             ('GITHUB_ACTIONS', ''), ('RUNNER_ENVIRONMENT', ''),
+                             ('GITHUB_REPOSITORY', 'someone/else'), ('GITHUB_REF', 'refs/heads/diagnostic')]:
+            with self.subTest(field=field), patch.dict(os.environ, {field: value}):
+                with self.assertRaises(ValueError):
+                    with NATIVE.material_fixture(self.output):
+                        self.fail('Unapproved environment must be refused')
+        self.assertEqual(self.preferences.calls, [])
+
+    def test_verifier_refuses_incomplete_mistyped_or_other_execution_receipts(self):
+        with NATIVE.material_fixture(self.output):
+            pass
+        original = self.receipt()
+        for change in ('prepared', 'restored', 'restorationVerified', 'execution'):
+            with self.subTest(change=change):
+                value = json.loads(json.dumps(original))
+                if change == 'prepared':
+                    value[change]['value'] = 0
+                elif change == 'restored':
+                    value[change]['value'] = False
+                elif change == 'execution':
+                    value[change]['runId'] = '124'
+                else:
+                    value[change] = False
+                NATIVE.write(self.output / 'material-fixture.json', value)
+                with self.assertRaises(ValueError):
+                    NATIVE.verify_material_fixture(self.output, EXECUTION)
+
+
+class GlassPresentationVerification(unittest.TestCase):
+    def receipt(self):
+        native = {'name': 'write-glass-native.png', 'sha256': 'a' * 64, 'size': 20000, 'width': 1024, 'height': 678,
+                  'source': 'macOS screencapture of owned NSWindow', 'windowNumber': 46, 'pid': 100}
+        reference = {'name': 'write-glass-shell-reference.png', 'sha256': 'b' * 64, 'size': 30000,
+                     'width': 1024, 'height': 678, 'source': 'owned shell capturePage after first native frame', 'webContentsId': 2}
+        regions = [{'selector': selector, 'bounds': {'x': 40 + index * 100, 'y': 370, 'width': 80, 'height': 24},
+                    'foreground': [230, 235, 240, 255], 'visible': True, 'opacity': 1}
+                   for index, selector in enumerate(['#desktop-tray .desk-title strong', '#desk-modes-button'])]
+        scene = {'source': 'window:46:0', 'windowNumber': 46, 'pid': 100, 'webContentsId': 2,
+                 'bounds': {'x': 0, 'y': 30, 'width': 1024, 'height': 678},
+                 'contentBounds': {'x': 0, 'y': 30, 'width': 1024, 'height': 678},
+                 'material': {'windowNumber': 46, 'pid': 100, 'captureAlreadyAllowed': True},
+                 'ui': {'open': True, 'held': True, 'settled': True, 'viewport': {'width': 1024, 'height': 678}, 'regions': regions}}
+        compared = [{**{key: row[key] for key in ('selector', 'bounds', 'foreground')}, 'minimumInk': 16, 'minimumContrast': 16,
+                     'referenceInk': 40, 'contrastSamples': 100, 'missingInk': 0, 'contrastMismatches': 0, 'matched': True} for row in regions]
+        proof = {'clock': 'node performance.now milliseconds', 'budgetMs': 5000, 'startedAt': 0, 'framesStartedAt': 1, 'framesCompletedAt': 9,
+                 'framesSource': 'renderer requestAnimationFrame after settled drawer', 'rendererFrames': [100, 116], 'nativeStartedAt': 10,
+                 'nativeCompletedAt': 300, 'shellStartedAt': 310, 'shellCompletedAt': 400, 'finishedAt': 420,
+                 'before': scene, 'afterFrames': scene, 'afterNative': scene, 'afterShell': scene, 'native': native, 'reference': reference,
+                 'comparison': {'schema': 1, 'source': 'first native frame compared with later opaque shell foreground', 'matched': True,
+                                'tolerance': 2, 'viewport': scene['ui']['viewport'], 'scale': {'referenceX': 1, 'referenceY': 1, 'nativeX': 1, 'nativeY': 1}, 'regions': compared}}
+        return json.loads(json.dumps({**native, 'reference': reference, 'presentation': proof}))
+
+    def test_final_verifier_accepts_only_bound_first_native_comparison(self):
+        value = self.receipt()
+        self.assertEqual(NATIVE.verify_glass_presentation(value), value['reference'])
+
+    def test_false_comparison_or_missing_glyphs_cannot_be_overridden_by_true_summary(self):
+        for field in ('matched', 'missingInk', 'contrastMismatches', 'referenceInk', 'contrastSamples'):
+            value = self.receipt()
+            comparison = value['presentation']['comparison']
+            if field == 'matched':
+                comparison[field] = False
+            else:
+                comparison['regions'][0][field] = 1 if field in ('missingInk', 'contrastMismatches') else 0
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                NATIVE.verify_glass_presentation(value)
+
+    def test_owner_original_bytes_geometry_and_capture_order_are_mandatory(self):
+        mutations = [lambda value: value['presentation']['before'].update(source='window:47:0'),
+                     lambda value: value['presentation']['native'].update(sha256='c' * 64),
+                     lambda value: value['presentation']['afterNative']['bounds'].update(width=1440),
+                     lambda value: value['presentation'].update(shellStartedAt=1),
+                     lambda value: value['presentation'].update(finishedAt=5000),
+                     lambda value: value['presentation'].update(rendererFrames=[100, 100]),
+                     lambda value: value['presentation']['comparison']['scale'].update(nativeX=2)]
+        for mutate in mutations:
+            value = self.receipt()
+            mutate(value)
+            with self.assertRaises(ValueError):
+                NATIVE.verify_glass_presentation(value)
+
+    def test_old_unpaired_screenshot_receipt_is_not_visual_foreground_evidence(self):
+        value = self.receipt()
+        del value['presentation']
+        with self.assertRaises(ValueError):
+            NATIVE.verify_glass_presentation(value)
+
+
+if __name__ == '__main__':
+    unittest.main()
+

@@ -3,7 +3,7 @@
 // Text is neither persisted nor logged. Guest documents get no callable API.
 const {randomUUID}=require('node:crypto');
 const CONTROL='mouse:input-language',STATE='mouse:input-language-state',SUGGESTION='mouse:input-suggestion';
-const PROPOSAL='mouse:input-correction-proposal',COMMAND='mouse:input-correction-command',RESULT='mouse:input-correction-result',FOCUS='mouse:input-focus';
+const PROPOSAL='mouse:input-correction-proposal',GEOMETRY='mouse:input-correction-geometry',COMMAND='mouse:input-correction-command',RESULT='mouse:input-correction-result',FOCUS='mouse:input-focus';
 const TOKEN=/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
 const MAX_WORD=240,RESULT_MS=3000;
 const plain=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
@@ -44,17 +44,39 @@ function createAdapter({platform=process.platform,env=process.env,native,load=()
  }
  return{state,select};
 }
-function proposal(value,convert){
- if(!plain(value)||Object.keys(value).some(key=>!['token','original','replacement','from','to'].includes(key))||!TOKEN.test(value.token||'')||!['en','ru'].includes(value.from)||!['en','ru'].includes(value.to)||value.from===value.to)return null;
+function cleanAnchor(value){
+ const keys=['x','y','width','height','viewportWidth','viewportHeight','offsetX','offsetY','scale'];
+ if(!plain(value)||Object.keys(value).length!==keys.length||!keys.every(key=>Number.isFinite(value[key])&&Math.abs(value[key])<=32768)||value.width<1||value.height<1||value.viewportWidth<1||value.viewportHeight<1||value.offsetX<0||value.offsetY<0||value.scale<.25||value.scale>5)return null;
+ return Object.fromEntries(keys.map(key=>[key,value[key]]));
+}
+function projectAnchor(anchor,{view,parent=null,viewport,zoom=1,shellZoom=1}){
+ const raw=cleanAnchor(anchor),rect=value=>plain(value)&&['x','y','width','height'].every(key=>Number.isFinite(value[key])&&Math.abs(value[key])<=32768)&&value.width>0&&value.height>0;
+ if(!raw||!rect(view)||parent&&!rect(parent)||!rect(viewport)||![zoom,shellZoom].every(value=>Number.isFinite(value)&&value>=.25&&value<=5))return null;
+ // CSS pixels in the guest are not DIP or shell CSS pixels. A stale viewport
+ // after a grid resize/zoom cannot position an older field in another pane.
+ if(Math.abs(raw.viewportWidth*zoom-view.width)>2*zoom||Math.abs(raw.viewportHeight*zoom-view.height)>2*zoom)return null;
+ const origin={x:view.x+(parent?.x||0),y:view.y+(parent?.y||0)},visible={x:Math.max(origin.x,parent?.x??origin.x,viewport.x),y:Math.max(origin.y,parent?.y??origin.y,viewport.y)};
+ visible.width=Math.min(origin.x+view.width,parent?parent.x+parent.width:Infinity,viewport.x+viewport.width)-visible.x;
+ visible.height=Math.min(origin.y+view.height,parent?parent.y+parent.height:Infinity,viewport.y+viewport.height)-visible.y;
+ if(visible.width<1||visible.height<1)return null;
+ const factor=zoom*raw.scale,field={x:origin.x+(raw.x-raw.offsetX)*factor,y:origin.y+(raw.y-raw.offsetY)*factor,width:raw.width*factor,height:raw.height*factor};
+ const left=Math.max(field.x,visible.x),top=Math.max(field.y,visible.y),right=Math.min(field.x+field.width,visible.x+visible.width),bottom=Math.min(field.y+field.height,visible.y+visible.height);
+ if(right-left<1||bottom-top<1)return null;
+ const css=value=>Object.fromEntries(Object.entries(value).map(([key,n])=>[key,n/shellZoom]));
+ return{field:css({x:left,y:top,width:right-left,height:bottom-top}),viewport:css(visible)};
+}
+function proposal(value,convert,{anchored=false}={}){
+ if(!plain(value)||Object.keys(value).some(key=>!['token','original','replacement','from','to',...(anchored?['anchor']:[])].includes(key))||!TOKEN.test(value.token||'')||!['en','ru'].includes(value.from)||!['en','ru'].includes(value.to)||value.from===value.to)return null;
  if(typeof value.original!=='string'||typeof value.replacement!=='string'||!value.original||value.original.length>MAX_WORD||!value.replacement||value.replacement.length>MAX_WORD||/[\r\n\x00]/.test(value.original+value.replacement)||value.original===value.replacement)return null;
  try{if(convert(value.original,value.from,value.to)!==value.replacement)return null;}catch{return null;}
- return{token:value.token,original:value.original,replacement:value.replacement,from:value.from,to:value.to};
+ const anchor=anchored?cleanAnchor(value.anchor):null;if(anchored&&!anchor)return null;
+ return{token:value.token,original:value.original,replacement:value.replacement,from:value.from,to:value.to,...(anchored?{anchor}:{})};
 }
-function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,convert,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,setRepeat=setInterval,clearRepeat=clearInterval}={}){
+function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,platform=process.platform,powerMonitor,adapter,convert,now=Date.now,setTimer=setTimeout,clearTimer=clearTimeout,setRepeat=setInterval,clearRepeat=clearInterval}={}){
  if(!win||!ipcMain?.on||!ipcMain?.handle||typeof trusted!=='function'||typeof getBrowser!=='function')throw Error('Input language requires a trusted browser context');
  adapter??=createAdapter({windowHandle:()=>win.getNativeWindowHandle()});convert??=require('./mouse/input-correction.js').convert;
- const shell=win.webContents,used=new Set();let disposed=false,current=null,lastTarget=null,lastState='';
- const live=()=>!disposed&&!win.isDestroyed()&&!shell.isDestroyed()&&!isTransition();
+ const shell=win.webContents,used=new Set(),anchored=platform==='darwin';let disposed=false,locked=false,current=null,lastTarget=null,lastState='';
+ const live=()=>!disposed&&!locked&&!win.isDestroyed()&&!shell.isDestroyed()&&!isTransition();
  const send=(channel,value)=>{try{if(!win.isDestroyed()&&!shell.isDestroyed())shell.send(channel,value);}catch{}};
  function owner(event,{requireFocus=true}={}){
   try{
@@ -63,6 +85,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
    const page=[...browser.tabs?.values?.()||[],...browser.providers?.values?.()||[]].find(item=>item.view?.webContents===wc&&!item.managedExtension&&!item.ephemeral&&item.project===browser.project);
    const desk=page&&bank.members[page.id];
    if(!page||!desk||desk!==bank.active||page.visible!==true||page.view.getVisible?.()===false||page.clipView?.getVisible?.()===false||requireFocus&&win.isFocused?.()===false)return null;
+   if(anchored&&(!win.contentView?.children?.includes(page.clipView||page.view)||page.clipView&&!page.clipView.children?.includes(page.view)))return null;
    return{browser,page,wc,frame,desk,url:wc.getURL(),epoch:page.navigationEpoch||0};
   }catch{return null;}
  }
@@ -79,9 +102,10 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   if(!record)return;
   if(current===record){current=null;if(hide)send(SUGGESTION,null);}
   clearTimer(record.timer);for(const[name,listener]of record.listeners)try{record.wc.removeListener(name,listener);}catch{}
+  if(record.geometryTimer!=null)clearRepeat(record.geometryTimer);
   if(record.resolve){record.resolve(result);record.resolve=null;}
  }
- function clear(){const record=current;finish(record);lastTarget=null;}
+ function clear(){const record=current;if(anchored&&record)sendCommand(record,'invalidate');finish(record);lastTarget=null;}
  function sendCommand(record,action,requestId=''){
   try{record.frame.send(COMMAND,{action,token:record.token,requestId});return true;}catch{return false;}
  }
@@ -90,14 +114,32 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   if(!live()||win.isFocused?.()===false)return null;
   const value=adapter.state(),encoded=JSON.stringify(value);if(encoded!==lastState){lastState=encoded;send(STATE,value);}return value;
  }
+ function publish(record){
+  if(current!==record||record.resolve)return;
+  if(!valid(record)){finish(record);return;}
+  const [width,height]=win.getContentSize(),anchor=projectAnchor(record.anchor,{view:record.page.view.getBounds(),parent:record.page.clipView?.getBounds()||null,viewport:{x:0,y:0,width,height},zoom:record.wc.getZoomFactor(),shellZoom:shell.getZoomFactor()});
+  if(!anchor){
+   // Keep the one-use record while its native resize settles, but never keep
+   // painting its previous position or fall back to the footer.
+   if(record.published!==null){record.published=null;send(SUGGESTION,null);}return;
+  }
+  const encoded=JSON.stringify(anchor);if(record.published===encoded)return;record.published=encoded;
+  send(SUGGESTION,{token:record.token,original:record.original,replacement:record.replacement,from:record.from,to:record.to,source:'page',pageId:record.page.id,desktopId:record.desk,anchor});
+ }
+ function geometry(event,value){
+  const record=current;if(!anchored||!record||record.resolve||!plain(value)||Object.keys(value).length!==2||!Object.keys(value).every(key=>['token','anchor'].includes(key))||value.token!==record.token||event.sender!==record.wc||event.senderFrame!==record.frame)return;
+  if(!valid(record)){finish(record);return;}
+  const anchor=cleanAnchor(value.anchor);if(!anchor){finish(record);return;}record.anchor=anchor;publish(record);
+ }
  function receive(event,value){
   const source=owner(event);if(!source)return;
   if(value===null){if(current?.wc===source.wc&&current.frame===source.frame&&!current.resolve)finish(current);return;}
-  const clean=proposal(value,convert);if(!clean||used.has(clean.token))return;
+  const clean=proposal(value,convert,{anchored});if(!clean||used.has(clean.token)||anchored&&source.wc.isFocused()!==true)return;
   finish(current,{ok:false,reason:'stale-target'},false);used.add(clean.token);if(used.size>512)used.delete(used.values().next().value);
   const record={...source,...clean,listeners:[],resolve:null,timer:null,requestId:''};current=record;lastTarget={...source,kind:'page'};
   const cancel=()=>finish(record);for(const name of ['destroyed','render-process-gone','did-start-navigation']){record.wc.on(name,cancel);record.listeners.push([name,cancel]);}
-  send(SUGGESTION,{...clean,source:'page'});
+  if(anchored){record.published='';publish(record);if(current===record){record.geometryTimer=setRepeat(()=>publish(record),100);record.geometryTimer?.unref?.();}}
+  else send(SUGGESTION,{...clean,source:'page'});
  }
  function acknowledge(event,value){
   const record=current;if(!record?.resolve||!plain(value)||value.token!==record.token||value.requestId!==record.requestId||event.sender!==record.wc||event.senderFrame!==record.frame)return;
@@ -108,12 +150,23 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   else finish(record,{ok:false,reason:typeof result.reason==='string'?result.reason.slice(0,100):'stale-target'});
  }
  function focus(event){
-  if(event.sender===shell){try{trusted(event);if(live())lastTarget={kind:'shell',wc:shell,frame:event.senderFrame};}catch{}return;}
-  const source=owner(event);if(source)lastTarget={...source,kind:'page'};
+  if(event.sender===shell){try{trusted(event);if(live()){if(anchored)clear();lastTarget={kind:'shell',wc:shell,frame:event.senderFrame};}}catch{}return;}
+  const source=owner(event);if(source){if(anchored&&current&&current.wc!==source.wc)clear();lastTarget={...source,kind:'page'};}
  }
  async function command(event,action,args={}){
   trusted(event);if(!live())throw Error('Input language is unavailable during a browser transition');
   if(action==='state')return refresh()||adapter.state();
+  if(action==='scroll'&&anchored){
+   if(!plain(args)||Object.keys(args).length!==5||!['token','x','y','deltaX','deltaY'].every(key=>Object.hasOwn(args,key))||!TOKEN.test(args.token||'')||!['x','y','deltaX','deltaY'].every(key=>Number.isFinite(args[key]))||Math.abs(args.deltaX)>1024||Math.abs(args.deltaY)>1024)throw Error('Invalid correction scroll');
+   const record=current;if(!record||record.token!==args.token||record.resolve||!valid(record)||win.isFocused?.()===false)return{ok:false,reason:'stale-target'};
+   publish(record);if(!record.published)return{ok:false,reason:'stale-target'};
+   const {viewport}=JSON.parse(record.published);if(args.x<viewport.x||args.y<viewport.y||args.x>=viewport.x+viewport.width||args.y>=viewport.y+viewport.height)return{ok:false,reason:'outside-page'};
+   const view=record.page.view.getBounds(),parent=record.page.clipView?.getBounds(),shellZoom=shell.getZoomFactor();
+   // sendInputEvent consumes widget DIP, before Blink applies the guest page
+   // zoom. Dividing here would hit a different scroll container at 125%+.
+   record.wc.sendInputEvent({type:'mouseWheel',x:Math.round(args.x*shellZoom-view.x-(parent?.x||0)),y:Math.round(args.y*shellZoom-view.y-(parent?.y||0)),deltaX:-args.deltaX*shellZoom,deltaY:-args.deltaY*shellZoom});
+   return{ok:true};
+  }
   if(action==='select'){
    if(!plain(args)||Object.keys(args).some(key=>key!=='id')||typeof args.id!=='string'||args.id.length>512)throw Error('Invalid input source');
    if(win.isFocused?.()===false)return{...adapter.state(),ok:false,reason:'native-window-unfocused'};
@@ -121,7 +174,7 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
   }
   if(!['accept','reject'].includes(action)||!plain(args)||Object.keys(args).some(key=>key!=='token')||!TOKEN.test(args.token||''))throw Error('Invalid input correction action');
   const record=current;if(!record||record.token!==args.token||record.resolve)return{ok:false,reason:'stale-target'};
-  if(!valid(record)){finish(record);return{ok:false,reason:'stale-target'};}
+  if(!valid(record)||anchored&&record.published===null){finish(record);return{ok:false,reason:'stale-target'};}
   if(win.isFocused?.()===false)return{ok:false,reason:'native-window-unfocused'};
   if(action==='reject'){sendCommand(record,'reject');finish(record);return{ok:true};}
   record.requestId=randomUUID();clearTimer(record.timer);send(SUGGESTION,null);
@@ -132,13 +185,15 @@ function install({win,ipcMain,trusted,getBrowser,isTransition=()=>false,adapter,
  }
  const shellNavigation=()=>clear();
  const timer=setRepeat(refresh,1000);timer?.unref?.();
- ipcMain.on(PROPOSAL,receive);ipcMain.on(RESULT,acknowledge);ipcMain.on(FOCUS,focus);ipcMain.handle(CONTROL,command);
+ ipcMain.on(PROPOSAL,receive);ipcMain.on(RESULT,acknowledge);ipcMain.on(FOCUS,focus);if(anchored)ipcMain.on(GEOMETRY,geometry);ipcMain.handle(CONTROL,command);
+ const lock=()=>{locked=true;clear();},unlock=()=>{locked=false;refresh();};
+ if(anchored){for(const name of ['lock-screen','suspend'])powerMonitor?.on(name,lock);for(const name of ['unlock-screen','resume'])powerMonitor?.on(name,unlock);}
  win.on('focus',refresh);win.once('closed',dispose);shell.on('did-start-navigation',shellNavigation);shell.on('render-process-gone',clear);
- function dispose(){if(disposed)return;clear();disposed=true;clearRepeat(timer);ipcMain.removeListener(PROPOSAL,receive);ipcMain.removeListener(RESULT,acknowledge);ipcMain.removeListener(FOCUS,focus);ipcMain.removeHandler?.(CONTROL);win.removeListener('focus',refresh);win.removeListener('closed',dispose);shell.removeListener('did-start-navigation',shellNavigation);shell.removeListener('render-process-gone',clear);used.clear();}
+ function dispose(){if(disposed)return;clear();disposed=true;clearRepeat(timer);ipcMain.removeListener(PROPOSAL,receive);ipcMain.removeListener(RESULT,acknowledge);ipcMain.removeListener(FOCUS,focus);ipcMain.removeListener(GEOMETRY,geometry);ipcMain.removeHandler?.(CONTROL);win.removeListener('focus',refresh);win.removeListener('closed',dispose);shell.removeListener('did-start-navigation',shellNavigation);shell.removeListener('render-process-gone',clear);for(const name of ['lock-screen','suspend'])powerMonitor?.removeListener(name,lock);for(const name of ['unlock-screen','resume'])powerMonitor?.removeListener(name,unlock);used.clear();}
  return{state:()=>adapter.state(),clear,refresh,dispose};
 }
 function bundlePagePreload(source){
  const create=require('./mouse/input-correction.js').createMouseInputCorrectionTools;
  return "'use strict';\nconst MouseInputCorrection=("+create.toString()+")();\n"+source;
 }
-module.exports={createAdapter,cleanState,proposal,install,bundlePagePreload,CONTROL,STATE,SUGGESTION,PROPOSAL,COMMAND,RESULT,FOCUS,TOKEN,MAX_WORD,RESULT_MS};
+module.exports={createAdapter,cleanState,cleanAnchor,projectAnchor,proposal,install,bundlePagePreload,CONTROL,STATE,SUGGESTION,PROPOSAL,GEOMETRY,COMMAND,RESULT,FOCUS,TOKEN,MAX_WORD,RESULT_MS};

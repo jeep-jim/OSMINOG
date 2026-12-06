@@ -1,8 +1,9 @@
 'use strict';
 
 // The native preference reaches every webpage through prefers-color-scheme.
-// Explicit themes are adapted only through a documented root contract or both
-// light/dark selectors in the page's readable CSS. No account, cookie, storage,
+// Explicit themes are adapted through a documented root contract, the Mac
+// browser's own HTTPS site, or both light/dark selectors in readable CSS.
+// No account, cookie, storage,
 // network response, image, or page-callable bridge is changed.
 // https://primer.style/product/primitives/#theming
 // https://getbootstrap.com/docs/5.3/customize/color-modes/
@@ -17,6 +18,7 @@ function createPageThemeTools(){
   try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password;}catch{return false;}
  }
  function isPrimer(value){try{return new URL(value).origin==='https://github.com';}catch{return false;}}
+ function isMouseSite(value){try{return ['https://mouse.black','https://www.mouse.black'].includes(new URL(value).origin);}catch{return false;}}
  // Only a leading root theme selector is evidence. A component's dark/light
  // attributes, :not(.dark), or dark-looking class names do not opt in the page.
  function cssContracts(document){
@@ -53,7 +55,7 @@ function createPageThemeTools(){
   const next=[...tokens(node).filter(token=>token!=='light'&&token!=='dark'),...value].join(' ');
   if(next)node.setAttribute('class',next);else node.removeAttribute('class');
  }
- function install({document,window}){
+ function install({document,window,platform}){
   let enabled=false,suspended=false,disposed=false,root=null,original=null,frame=0,head=null,contracts=null;
   let originalClass=null,appliedClass=null,classWritten=false;
   const applied=new Map(),written=new Set();
@@ -79,6 +81,10 @@ function createPageThemeTools(){
    if(isPrimer(window.location?.href||document.URL)&&hasPrimer(root))return{
     attributes:{'data-color-mode':value,'data-light-theme':lightThemes.has(original?.['data-light-theme']??root.getAttribute('data-light-theme'))?(original?.['data-light-theme']??root.getAttribute('data-light-theme')):'light',
      'data-dark-theme':darkThemes.has(original?.['data-dark-theme']??root.getAttribute('data-dark-theme'))?(original?.['data-dark-theme']??root.getAttribute('data-dark-theme')):'dark'},classes:null};
+   // Our site uses a dark :root default and one explicit light selector.
+   // Keep this contract local to Mac and the exact owned HTTPS origins; the
+   // ordinary observer/restore path owns only this temporary root attribute.
+   if(platform==='darwin'&&isMouseSite(window.location?.href||document.URL))return{attributes:{'data-theme':value},classes:null};
    if(!genericAttributes.some(name=>stateValue(root.getAttribute(name)))&&!originalClass&&!themeTokens(root).length)return{attributes:{},classes:null};
    if(!contracts)contracts=cssContracts(document);
    const desired={};
@@ -148,8 +154,8 @@ function createPageThemeTools(){
    dispose(){if(disposed)return;disposed=true;refresh();media.removeEventListener('change',reloadStyles);window.removeEventListener('pagehide',hide);window.removeEventListener('pageshow',show);window.removeEventListener('load',reloadStyles);document.removeEventListener('DOMContentLoaded',reloadStyles);document.removeEventListener('load',styleChanged,true);}
   };
  }
- function listen({document,window,readState,subscribe}){
-  const controller=install({document,window});let revision=-1,disposed=false;
+ function listen({document,window,platform,readState,subscribe}){
+  const controller=install({document,window,platform});let revision=-1,disposed=false;
   const receive=value=>{if(disposed||!value||typeof value.enabled!=='boolean'||!Number.isSafeInteger(value.revision)||value.revision<0||value.revision<revision)return;revision=value.revision;controller.setEnabled(value.enabled);};
   const unsubscribe=subscribe(receive);
   const read=()=>{Promise.resolve().then(readState).then(receive).catch(()=>{});};

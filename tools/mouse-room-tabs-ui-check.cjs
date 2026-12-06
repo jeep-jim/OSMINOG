@@ -11,7 +11,7 @@ const output=path.resolve(process.env.MOUSE_ROOM_TABS_UI_OUTPUT||path.join(os.tm
 
 class RoomHost {
  constructor({placed=12,panes=placed,extra=3,foreignExtra=4,pinned=[],platform='darwin',roomName,saved}={}){
-  this.platform=platform;this.epoch=crypto.randomUUID();this.revision=0;this.sequence=0;this.calls=[];
+  this.platform=platform;this.epoch=crypto.randomUUID();this.revision=0;this.sequence=0;this.calls=[];this.frames=new Map();this.previewJPEG='';
   if(saved){this.tabs=clone(saved.tabs);this.bank=new DesktopBank(clone(saved.bank),clone(saved.preferences),platform);this.bank.reconcile(this.tabs);return;}
   this.tabs=[];this.bank=new DesktopBank(undefined,{theme:'light',locale:'ru'},platform);
   const make=(id,title,internal=false,lane='main')=>({id,title,url:internal?'mouse://start':'https://'+id+'.invalid/',internal,lane,loading:false,back:false,forward:false,favicon:'',audible:false,muted:false});
@@ -50,7 +50,15 @@ class RoomHost {
   if(operation==='desktops'){
    const {action,payload={}}=args;
    if(action==='state')return{value:this.bank.describe(this.tabs)};
-   if(action==='thumbnail')return{value:{src:''}};
+   if(action==='thumbnail'){
+    const tab=this.tabs.find(item=>item.id===payload.id&&this.bank.members[item.id]===this.bank.active&&!item.internal);
+    if(tab&&this.previewJPEG)this.frames.set(tab.id,{src:this.previewJPEG,url:tab.url,capturedAt:123});
+    return{value:this.frames.get(payload.id)||{src:''}};
+   }
+   if(action==='room-thumbnail'){
+    const tab=this.tabs.find(item=>item.id===payload.id&&item.lane==='main'&&this.bank.members[item.id]===payload.desk&&payload.desk===this.bank.active);
+    return{value:tab&&!Object.values(this.bank.preferences().slots).includes(tab.id)?this.frames.get(tab.id)||{src:'',url:'',capturedAt:0}:{src:'',url:'',capturedAt:0}};
+   }
    if(action==='previews'||action==='remember-preview')return{value:{}};
    if(payload.from&&payload.from!==this.bank.active)throw Error('Fixture rejected stale room request');
    if(payload.preferences)this.bank.savePreferences(payload.preferences,{},this.tabs);
@@ -78,7 +86,7 @@ function fixtureSource(){
 (() => {
  const native=MouseNative;
  delete native.port;delete native.homeShare;delete native.openPort;
- native.platform=new URLSearchParams(location.search).get('platform')||'darwin';native.version='6.0.61';
+ native.platform=new URLSearchParams(location.search).get('platform')||'darwin';native.version='6.0.62';
  const call=async(operation,args={})=>{const reply=await window.__mouseRoomHost(operation,args);if(reply.emit)integration.emit('onState',reply.state);return reply.value;};
  native.init=()=>call('init');native.save=(preferences,history)=>{integration.calls.push({method:'save',value:structuredClone(preferences)});return call('save',{preferences,history});};
  native.browser=(action,payload={})=>{integration.calls.push({method:'browser',action,args:structuredClone(payload)});if(action==='layout'){integration.layouts.push(structuredClone(payload));return Promise.resolve(true);}return call('browser',{action,payload});};
@@ -129,8 +137,12 @@ async function main(){
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   browser=await chromium.launch({headless:true,chromiumSandbox:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE||undefined});
+  const previewPage=await browser.newPage({viewport:{width:400,height:250}});
+  await previewPage.setContent('<body style="margin:0;background:#eef3fa;color:#21324a;font:18px system-ui"><header style="padding:24px;background:#ccdff6;font-weight:650">Owned preview fixture</header><main style="padding:24px"><h2 style="margin:0 0 14px">Window outside the room</h2><p style="font-size:15px">A local, rendered page used only by this UI check.</p></main></body>');
+  const previewJPEG='data:image/jpeg;base64,'+(await previewPage.screenshot({type:'jpeg',quality:75})).toString('base64');
+  await previewPage.close();
   const fresh=async seed=>{
-   await page?.close();host=new RoomHost(seed);page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});page.setDefaultTimeout(20000);
+   await page?.close();host=new RoomHost(seed);host.previewJPEG=previewJPEG;page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});page.setDefaultTimeout(20000);
    page.on('pageerror',error=>errors.push(error.message));await page.exposeFunction('__mouseRoomHost',(operation,args)=>host.invoke(operation,args));
    await page.goto('http://127.0.0.1:'+server.address().port+'/?case='+(++caseNumber)+'&platform='+host.platform);
    await page.waitForFunction(()=>document.documentElement.dataset.mouseReady==='true');await settle(page);
@@ -156,6 +168,24 @@ async function main(){
   await openPanel(page);await row(page,'room-a-extra-2').locator('[data-room-tab-close]').click();await count(page,2);
   assert.equal(host.tabs.some(tab=>tab.id==='room-a-extra-2'),false);assert.equal(host.tabs.some(tab=>tab.id==='room-b-extra-2'),true);
   assert.deepEqual(await grid(page),original);
+  await page.waitForFunction(()=>document.querySelector('.room-tab-row[data-tab="room-a-extra-1"] .room-tab-image')?.naturalWidth===400);
+  assert.equal(await row(page,'room-a-extra-1').locator('.room-tab-image').getAttribute('src'),previewJPEG);
+  assert.equal(await page.locator('#room-tabs-inside-label').textContent(),'В комнате');
+  assert.equal(await page.locator('#room-tabs-inside-count').textContent(),'12');
+  assert.equal(await page.locator('#room-tabs-outside-label').textContent(),'За комнатой');
+  assert.equal(await page.locator('#room-tabs-outside-count').textContent(),'2');
+  assert.equal(await page.locator('#room-tabs-panel').evaluate(node=>/на стол|со стола|столе/i.test(node.textContent)),false);
+  assert.equal(await row(page,'room-a-extra-1').locator('[data-room-tab-place]').textContent(),'В комнату');
+  const views=[];
+  for(const mode of ['list','grid']){
+   await page.locator('[data-room-view="'+mode+'"]').click();
+   assert.equal(await page.locator('.room-tabs-list').getAttribute('data-view'),mode);
+   assert.equal(await page.locator('[data-room-view="'+mode+'"]').getAttribute('aria-pressed'),'true');
+   assert.deepEqual(await grid(page),original,'Changing the drawer view preserves window membership and placement');
+   const dimensions=await page.locator('.room-tab-row').evaluateAll(nodes=>nodes.map(node=>({width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height,overflow:node.scrollWidth>node.clientWidth+1})));
+   assert.ok(dimensions.every(row=>row.width>100&&!row.overflow));views.push({mode,dimensions});
+  }
+  record('cached-page-preview-list-grid-and-room-wording',{fixturePreview:true,views});
   await closePanel(page);await page.waitForFunction(()=>integration.calls.filter(call=>call.method==='settingsOverlay').at(-1)?.value.open===false);
   record('twelve-visible-panes-outside-preview-close-and-native-viewport-preservation',{initial:3,afterClose:2,visibleHeaderTabs:12});
 
@@ -174,11 +204,17 @@ async function main(){
    const bounds=await page.locator('#room-tabs-panel').boundingBox();assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=1441&&bounds.y>=0&&bounds.y+bounds.height<=961);
    assert.equal(await page.locator('#room-tabs-button').getAttribute('aria-expanded'),'true');
    assert.equal(await page.locator('#room-tabs-panel').evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
+   for(const mode of ['list','grid']){
+    await page.locator('[data-room-view="'+mode+'"]').click();await settle(page);
+    await page.screenshot({path:path.join(output,'room-tabs-'+theme+'-'+mode+'.png'),scale:'css'});
+   }
    await page.screenshot({path:path.join(output,'room-tabs-'+theme+'.png'),scale:'css'});await closePanel(page);
   }
   record('light-dark-sidebar-screenshots-and-bounded-layout');
 
-  await fresh({placed:1,extra:0});await count(page,0);await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),0);await closePanel(page);
+  await fresh({placed:1,extra:0});await count(page,0);await openPanel(page);assert.equal(await page.locator('.room-tab-row').count(),0);
+  assert.equal(await page.locator('.room-tabs-empty strong').textContent(),'За комнатой пока нет окон');
+  await page.screenshot({path:path.join(output,'room-tabs-empty.png'),scale:'css'});await closePanel(page);
   const rightEdges=[];for(const width of [1440,900,1440]){await page.setViewportSize({width,height:960});rightEdges.push(await headerGeometry(page));}
   record('right-edge-counter-with-one-tab-and-window-resize',{widths:rightEdges.map(value=>value.viewport),rightGaps:rightEdges.map(value=>value.toolbar.right-value.button.right)});
   await fresh({placed:1,extra:99});await count(page,99);

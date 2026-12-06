@@ -8,7 +8,7 @@ function iconURL(value){
  if(/^data:image\/(png|jpeg|x-icon|vnd.microsoft.icon|svg\+xml);base64,[a-zA-Z0-9+/=]+$/.test(value))return value;
  return webURL(value);
 }
-function createIcons({app,browser,library,nativeImage}){
+function createIcons({app,browser,library,nativeImage,platform=process.platform,decodeImage}){
  const cache=new Map(),waiting=[];let active=0;
  function drain(){while(active<4&&waiting.length){active++;const {job,resolve}=waiting.shift();Promise.resolve().then(job).catch(()=> '').then(resolve).finally(()=>{active--;drain()});}}
  function queued(job){return new Promise(resolve=>{waiting.push({job,resolve});drain()});}
@@ -38,9 +38,18 @@ function createIcons({app,browser,library,nativeImage}){
  }
  async function preview(id){
   const row=(library.data.downloads||[]).find(x=>x.id===id);
-  if(!row||row.state!=='completed'||!row.path||!IMAGE.test(row.filename||row.path))return '';
+  if(!row||row.state!=='completed'||!row.path||!(platform==='darwin'?/\.(png|jpe?g|webp|gif|bmp|tiff?|heic|heif|avif)$/i:IMAGE).test(row.filename||row.path))return '';
   const file=row.path,stat=await fs.lstat(file).catch(()=>null);if(!stat?.isFile()||stat.isSymbolicLink()||stat.size<=0||stat.size>MAX_IMAGE)return '';
   return cached('preview:'+JSON.stringify([row.id,file,stat.dev,stat.ino,stat.size,stat.mtimeMs,stat.ctimeMs]),async()=>{
+   if(platform==='darwin'){
+    // Keep the source ratio and EXIF orientation. A fixed OS-thumbnail size can
+    // already have distorted the bitmap before CSS object-fit receives it.
+    const decode=decodeImage||require('./mouse-native-menu.node').decodeImage;
+    const bytes=await readBounded(file,MAX_IMAGE),result=decode(bytes,{maxWidth:480,maxHeight:320});
+    const after=await fs.lstat(file).catch(()=>null);if(!after?.isFile()||after.isSymbolicLink()||after.size!==stat.size||after.mtimeMs!==stat.mtimeMs||after.ctimeMs!==stat.ctimeMs||after.dev!==stat.dev||after.ino!==stat.ino)return '';
+    if(!result||!Buffer.isBuffer(result.png)||!result.png.length||result.png.length>2*1024*1024||!Number.isInteger(result.width)||!Number.isInteger(result.height)||result.width<1||result.height<1||result.width>480||result.height>320)return '';
+    return 'data:image/png;base64,'+result.png.toString('base64');
+   }
    // Electron exposes OS thumbnail generation on macOS/Windows only. Linux
    // decodes the same allowlisted, bounded, no-follow file bytes locally.
    const image=typeof nativeImage.createThumbnailFromPath==='function'

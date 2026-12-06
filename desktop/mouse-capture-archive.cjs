@@ -86,9 +86,9 @@ class CaptureArchive{
    if(this.now()>=this.nextScan){this.nextScan=this.now()+3000;await this.scan(false,epoch);}
   }catch(e){this.error='Автосбор приостановлен: '+e.message;this.enabled=false;this.epoch++;clearInterval(this.timer);this.timer=null;this.emit();}finally{this.busy=false;}
  }
- async add(value,epoch=null){
+ async add(value,epoch=null,{valid=()=>true}={}){
   return this.serial(async()=>{
-   const allowed=()=>!this.closed&&!this.paused()&&(epoch===null||this.enabled&&epoch===this.epoch);
+   const allowed=()=>!this.closed&&!this.paused()&&valid()&&(epoch===null||this.enabled&&epoch===this.epoch);
    if(!allowed())return null;let data=Buffer.from(value.data),type=value.type;if(!['text','image'].includes(type))throw Error('Unsupported capture type');
    if(data.length>(type==='text'?MAX_TEXT:MAX_IMAGE))throw Error('Размер локальной копии превышает лимит');
    if(type==='image'){if(data.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&data.length>=24){const w=data.readUInt32BE(16),h=data.readUInt32BE(20);if(w*h>40000000||!w||!h)throw Error('Изображение слишком большое');}
@@ -108,8 +108,17 @@ class CaptureArchive{
  matching(query=''){const q=String(query).slice(0,2000).toLocaleLowerCase();return this.items.filter(x=>!q||(x.title+' '+x.snippet).toLocaleLowerCase().includes(q));}
  list(query='',offset=0){const rows=this.matching(query);offset=Math.max(0,Math.min(rows.length,Number(offset)||0));return{total:rows.length,removableTotal:rows.length,items:rows.slice(offset,offset+100).map(x=>this.publicRow(x)),offset};}
  selected({query='',all=false,ids=[],exclude=[]}={}){if(typeof all!=='boolean'||![ids,exclude].every(a=>Array.isArray(a)&&a.length<=MAX_ITEMS&&a.every(x=>typeof x==='string'&&ID.test(x))))throw Error('Invalid archive selection');const s=new Set(ids),e=new Set(exclude);return this.matching(query).filter(x=>all?!e.has(x.id):s.has(x.id)).map(x=>x.id);}
- async preview(id){if(this.paused())throw Error('Архив недоступен в инкогнито или при блокировке устройства');const row=this.items.find(x=>x.id===id);if(!row)throw Error('Копия не найдена');const data=await readBounded(path.join(this.root,row.file),row.type==='text'?MAX_TEXT:MAX_IMAGE);
-  if(row.type==='text')return{type:'text',text:data.toString('utf8'),title:row.title};const image=this.nativeImage.createFromBuffer(data);if(image.isEmpty())throw Error('Изображение недоступно');const s=image.getSize(),scale=Math.min(1,1200/s.width,900/s.height);return{type:'image',src:image.resize({width:Math.max(1,Math.round(s.width*scale)),height:Math.max(1,Math.round(s.height*scale))}).toDataURL(),title:row.title};}
+ async preview(id,{original=false}={}){
+  if(this.paused()||this.closed)throw Error('Архив недоступен в инкогнито или при блокировке устройства');
+  const epoch=this.epoch,row=this.items.find(x=>x.id===id);if(!row)throw Error('Копия не найдена');
+  const data=await readBounded(path.join(this.root,row.file),row.type==='text'?MAX_TEXT:MAX_IMAGE);
+  if(this.paused()||this.closed||epoch!==this.epoch||!this.items.includes(row))throw Error('Контекст архива изменился');
+  if(row.type==='text')return{type:'text',text:data.toString('utf8'),title:row.title};
+  const image=this.nativeImage.createFromBuffer(data);if(image.isEmpty())throw Error('Изображение недоступно');
+  const size=image.getSize();if(!size.width||!size.height||size.width*size.height>40000000)throw Error('Изображение слишком большое');
+  if(original)return{type:'image',src:image.toDataURL(),title:row.title,width:size.width,height:size.height};
+  const scale=Math.min(1,1200/size.width,900/size.height);return{type:'image',src:image.resize({width:Math.max(1,Math.round(size.width*scale)),height:Math.max(1,Math.round(size.height*scale))}).toDataURL(),title:row.title};
+ }
  async remove(ids){return this.serial(async()=>{if(this.paused())throw Error('Архив сейчас недоступен');const set=new Set(ids),removed=this.items.filter(x=>set.has(x.id));if(!removed.length)return 0;const next=this.items.filter(x=>!set.has(x.id));await this.saveIndex(next);this.items=next;for(const item of removed)await fs.rm(path.join(this.root,item.file),{force:true});this.emit();return removed.length;});}
  async dispose(){this.closed=true;this.enabled=false;this.epoch++;clearInterval(this.timer);this.timer=null;await this.queue;}
 }

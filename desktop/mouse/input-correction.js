@@ -40,12 +40,13 @@ function createMouseInputCorrectionTools(){
   if(source.known>=2||source.ratio>=.4||target.total<4||!target.strong||target.ratio<.62||target.unknownSingles||target.count*2<target.words)return null;
   return{original:text,replacement,from,to};
  }
- function listen({document:doc,window:win,onSuggestion=()=>{}}){
+ function listen({document:doc,window:win,onSuggestion=()=>{},anchored=false,onGeometry=()=>{}}){
   if(!doc||!win)throw new TypeError('A live document and window are required');
   let pending=null,disposed=false,active=true,applying=false,composing=false,compositionBlocked=false,observer=null;
-  const listeners=[],dismissed=new WeakSet();
+  const listeners=[],dismissed=anchored?new WeakMap():new WeakSet();let geometryFrame=null,inputFrame=null,inputRevision=0,lastGeometry='';
   function notify(value){try{onSuggestion(value);}catch{/* A presentation failure must not interfere with typing. */}}
-  function clear(){if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
+  function cancelFrame(name){if(name!=null&&typeof win.cancelAnimationFrame==='function')win.cancelAnimationFrame(name);}
+  function clear(){cancelFrame(geometryFrame);geometryFrame=null;lastGeometry='';if(observer){observer.disconnect();observer=null;}if(pending){pending=null;notify(null);}}
   // Losing an edit snapshot invalidates its authority, not the user's visible
   // choice. A later trusted keystroke can replace it without a hide/show cycle.
   function stale(){if(pending)pending.invalidated=true;}
@@ -69,6 +70,33 @@ function createMouseInputCorrectionTools(){
    if(mode!==''&&mode!=='true'&&mode!=='plaintext-only')return false;
    if(target.getAttribute?.('contenteditable')==null)return false;
    return true;
+  }
+  function anchorFor(target){
+   try{
+    if(!eligible(target)||currentElement()!==target||typeof target.getBoundingClientRect!=='function')return null;
+    const viewport=win.visualViewport,offsetX=viewport?.offsetLeft||0,offsetY=viewport?.offsetTop||0,scale=viewport?.scale||1,width=viewport?.width||win.innerWidth,height=viewport?.height||win.innerHeight;
+    const box=target.getBoundingClientRect();let left=Math.max(offsetX,box.left),top=Math.max(offsetY,box.top),right=Math.min(offsetX+width,box.right),bottom=Math.min(offsetY+height,box.bottom);
+    // A field scrolled out of its own container is not an anchor. This keeps a
+    // nested chat composer from borrowing the neighbouring native page's area.
+    for(let node=target,depth=0;node&&depth<64;node=node.parentElement,depth++){
+     const style=win.getComputedStyle?.(node);if(style?.visibility==='hidden'||style?.display==='none'||style?.contentVisibility==='hidden'||style?.opacity==='0')return null;
+     if(node!==target&&style){const r=node.getBoundingClientRect();if(/hidden|clip|scroll|auto/.test(style.overflowX)){left=Math.max(left,r.left);right=Math.min(right,r.right);}if(/hidden|clip|scroll|auto/.test(style.overflowY)){top=Math.max(top,r.top);bottom=Math.min(bottom,r.bottom);}}
+    }
+    const value={x:left,y:top,width:right-left,height:bottom-top,viewportWidth:win.innerWidth,viewportHeight:win.innerHeight,offsetX,offsetY,scale};
+    if(!Object.values(value).every(Number.isFinite)||value.width<1||value.height<1||value.viewportWidth<1||value.viewportHeight<1)return null;
+    return value;
+   }catch{return null;}
+  }
+  function refreshGeometry(){
+   if(!anchored||!pending)return;
+   if(pending.invalidated&&inputFrame!=null)return;
+   if(!valid(pending)){clear();return;}
+   const anchor=anchorFor(pending.target);if(!anchor){clear();return;}
+   const encoded=JSON.stringify(anchor);if(encoded!==lastGeometry){lastGeometry=encoded;try{onGeometry({token:pending.token,anchor});}catch{}}
+  }
+  function trackGeometry(){
+   if(!anchored||!pending||geometryFrame!=null||typeof win.requestAnimationFrame!=='function')return;
+   geometryFrame=win.requestAnimationFrame(()=>{geometryFrame=null;refreshGeometry();trackGeometry();});
   }
   function plainTree(target){
    const entries=[];let length=0;
@@ -133,13 +161,15 @@ function createMouseInputCorrectionTools(){
   }
   function propose(target){
    if(disposed||!active||composing||compositionBlocked||currentElement()!==target)return;
-   const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end||/[a-zа-яё]/i.test(snapshot.text[snapshot.end]||(snapshot.end===snapshot.text.length?snapshot.after:'')||''))return;
+   const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);if(!anchored&&dismissed.has(target)||!snapshot||snapshot.start!==snapshot.end||/[a-zа-яё]/i.test(snapshot.text[snapshot.end]||(snapshot.end===snapshot.text.length?snapshot.after:'')||''))return;
    const caret=snapshot.start,lineStart=Math.max(snapshot.text.lastIndexOf('\n',caret-1),snapshot.text.lastIndexOf('\r',caret-1),snapshot.text.lastIndexOf('\t',caret-1))+1;
    let start=Math.max(lineStart,caret-MAX_PHRASE);
    if(start>lineStart){const gap=snapshot.text.slice(start,caret).search(/\s/);if(gap<0)return;start+=gap+1;}
    while(start<caret&&/\s/.test(snapshot.text[start]))start++;
    if(start===0&&/[a-zа-яё]/i.test(snapshot.before||''))return;
    const proposal=detect(snapshot.text.slice(start,caret));if(!proposal)return;
+   if(anchored&&dismissed.get(target)===proposal.original.trim().replace(/\s+/g,' '))return;
+   const anchor=anchored?anchorFor(target):null;if(anchored&&!anchor)return;
    const id=token();if(!id)return;
    if(observer){observer.disconnect();observer=null;}
    pending={target,snapshot,start,end:caret,proposal,token:id,invalidated:false};
@@ -149,7 +179,7 @@ function createMouseInputCorrectionTools(){
     observer=new win.MutationObserver(records=>{if(!applying&&pending&&records.some(record=>record.type!=='attributes'||record.attributeName!=='data-mouse-reading-tone'||record.attributeNamespace)&&!valid(pending))stale();});
     observer.observe(target,{subtree:true,childList:true,characterData:true,attributes:true});
    }
-   notify({token:id,...proposal});
+   lastGeometry=anchor?JSON.stringify(anchor):'';notify({token:id,...proposal,...(anchored?{anchor}:{})});trackGeometry();
   }
   function eventInput(type,text,cancelable){
    const options={bubbles:true,composed:true,cancelable,data:text,inputType:'insertReplacementText',isComposing:false};
@@ -177,7 +207,7 @@ function createMouseInputCorrectionTools(){
   }
   function accept(id){
    const item=pending;if(!item||typeof id!=='string'||item.token!==id)return{ok:false,reason:'stale'};
-   if(!valid(item)){clear();return{ok:false,reason:'stale'};}
+   if(!valid(item)||anchored&&!anchorFor(item.target)){clear();return{ok:false,reason:'stale'};}
    clear();applying=true;
    try{
     const {target,snapshot,start,end,proposal}=item;
@@ -210,30 +240,39 @@ function createMouseInputCorrectionTools(){
    }catch{try{restore(item);}catch{}return{ok:false,reason:'unsupported-editor'};}
    finally{applying=false;}
   }
-  function reject(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};dismissed.add(pending.target);clear();return{ok:true};}
+  function dismiss(){if(!pending)return;if(anchored)dismissed.set(pending.target,pending.proposal.original.trim().replace(/\s+/g,' '));else dismissed.add(pending.target);}
+  function reject(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};dismiss();clear();return{ok:true};}
   function on(target,type,fn,options=true){target.addEventListener(type,fn,options);listeners.push(()=>target.removeEventListener(type,fn,options));}
-  on(doc,'beforeinput',event=>{if(applying)return;stale();if(event.isComposing){composing=true;compositionBlocked=true;}});
+  on(doc,'beforeinput',event=>{if(applying)return;inputRevision++;stale();if(event.isComposing){composing=true;compositionBlocked=true;}});
   on(doc,'input',event=>{
-   if(applying)return;stale();
+   if(applying)return;const revision=++inputRevision;stale();
    const path=event.composedPath?.(),target=elementFor(path?.[0]||event.target);
    if(target&&dismissed.has(target)){const snapshot=read(target);if(snapshot&&!snapshot.text.trim())dismissed.delete(target);}
    if(event.isTrusted!==true||event.isComposing||composing||compositionBlocked||event.defaultPrevented||!/^insert(?:Text|ReplacementText|FromPaste)$/.test(event.inputType||''))return;
-   if(target)propose(target);
+   if(target){
+    // React/plain chat editors finish their own input handlers after this
+    // capture listener. Take consent from the settled, still-focused field.
+    if(anchored&&typeof win.requestAnimationFrame==='function'){
+     cancelFrame(inputFrame);inputFrame=win.requestAnimationFrame(()=>{inputFrame=null;if(!disposed&&revision===inputRevision){propose(target);if(pending?.invalidated)clear();}});
+    }else propose(target);
+   }
   });
   on(doc,'compositionstart',()=>{composing=true;compositionBlocked=true;stale();});
   on(doc,'compositionend',()=>{composing=false;compositionBlocked=true;stale();});
   on(doc,'keydown',event=>{
    if(event.isTrusted!==true||event.isComposing||event.keyCode===229||event.key==='Process')return;
    if(!composing)compositionBlocked=false;
-   if(event.key==='Escape'){if(pending)dismissed.add(pending.target);clear();}else if(event.key==='Tab')stale();
+   if(event.key==='Escape'){inputRevision++;dismiss();clear();}else if(event.key==='Tab')stale();
   });
   const selection=()=>{if(!applying&&pending&&!valid(pending))stale();};
   on(doc,'selectionchange',selection);on(doc,'select',selection);
-  on(doc,'focusin',event=>{if(pending&&elementFor(event.target)!==pending.target)stale();});
-  on(doc,'focusout',event=>{if(pending&&event.relatedTarget&&event.relatedTarget!==pending.target)stale();});
+  on(doc,'focusin',event=>{if(pending&&elementFor(event.composedPath?.()[0]||event.target)!==pending.target){inputRevision++;if(anchored)clear();else stale();}});
+  on(doc,'focusout',event=>{if(pending&&event.relatedTarget&&event.relatedTarget!==pending.target){inputRevision++;if(anchored)clear();else stale();}});
   on(win,'pagehide',()=>{active=false;clear();});
   on(win,'beforeunload',()=>{active=false;clear();});
-  return{accept,reject,invalidate:clear,dispose(){if(disposed)return;disposed=true;clear();for(const off of listeners)off();}};
+  if(anchored){on(doc,'scroll',refreshGeometry);on(win,'resize',refreshGeometry);if(win.visualViewport){on(win.visualViewport,'resize',refreshGeometry);on(win.visualViewport,'scroll',refreshGeometry);}}
+  const invalidate=()=>{inputRevision++;cancelFrame(inputFrame);inputFrame=null;clear();};
+  return{accept,reject,refreshGeometry,invalidate,cancel(id){if(!pending||pending.token!==id)return{ok:false,reason:'stale'};invalidate();return{ok:true};},dispose(){if(disposed)return;disposed=true;invalidate();for(const off of listeners)off();}};
  }
  return{MAX_PHRASE,convert,detect,listen};
 }

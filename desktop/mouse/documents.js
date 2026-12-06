@@ -15,7 +15,7 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
  function makePane(r){
   if(r.node)return r.node;const node=document.createElement('section');node.className='document-pane';node.dataset.documentId=r.id;node.dataset.kind=r.kind;node.dataset.readOnly='true';node.setAttribute('aria-label','Просмотр документа '+r.name);
   node.innerHTML='<header class="document-heading"><span class="document-product-icon" aria-hidden="true">▤</span><div class="document-heading-title"><strong class="document-name"></strong><small class="document-format"></small></div><button class="document-open" type="button">Открыть…</button></header><div class="document-notice" role="status"></div><main class="document-editor-host"></main><footer class="document-footer"><span>Только просмотр</span><span>'+(N.platform==='win32'?'На этом компьютере':'На этом Mac')+'</span></footer>';
-  r.node=node;r.host=node.querySelector('.document-editor-host');node.querySelector('.document-format').textContent=({pdf:'PDF',docx:'Word · DOCX',xlsx:'Excel · XLSX',text:'Текст · UTF-8'})[r.kind]||'Документ';node.querySelector('.document-open').onclick=()=>void safe(openFile,r);draw();return node;
+  r.node=node;r.host=node.querySelector('.document-editor-host');node.querySelector('.document-format').textContent=({pdf:'PDF',docx:'Word · DOCX',xlsx:'Excel · XLSX',text:'Текст · UTF-8',image:'Изображение'})[r.kind]||'Документ';node.querySelector('.document-open').onclick=()=>void safe(openFile,r);draw();return node;
  }
  function rememberView(r){if(r.editor?.getView)r.view=r.editor.getView();}
  function disposeEditor(r){r.token++;r.editor?.dispose();r.editor=null;r.loadedRevision=null;r.host?.replaceChildren();}
@@ -30,6 +30,7 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
    if(data.kind==='pdf')editor=await createMousePDFEditor(options);
    else if(data.kind==='docx'){editor=await createMouseWordEditor(options);status(r,'Word · Только просмотр');}
    else if(data.kind==='xlsx'){editor=await createMouseSheetEditor(options);status(r,'Excel · Только просмотр');}
+   else if(N.platform==='darwin'&&data.kind==='image')editor=createMouseDocumentImage(options);
    else{const field=document.createElement('textarea');field.className='document-text';field.spellcheck=false;field.readOnly=true;field.setAttribute('aria-readonly','true');field.setAttribute('aria-label',data.name);field.value=new TextDecoder('utf-8',{fatal:true}).decode(data.bytes);r.host.append(field);editor={getView:()=>({top:field.scrollTop,left:field.scrollLeft,start:field.selectionStart,end:field.selectionEnd}),dispose:()=>field.remove()};if(r.view){field.scrollTop=r.view.top||0;field.scrollLeft=r.view.left||0;field.setSelectionRange(r.view.start||0,r.view.end||0);}status(r,'Текстовый документ · UTF-8 · Только просмотр');}
    if(records.get(r.id)!==r||token!==r.token){editor?.dispose();throw Error('Документ закрыт');}
    r.editor=editor;r.loadedRevision=data.revision;r.revision=data.revision;return editor;
@@ -52,6 +53,16 @@ globalThis.createMouseDocumentsUI=({N,active,activate,status:browserStatus})=>{
  }
  async function openFile(){
   if(blocked())return;document.querySelector('#settings-dialog[open]')?.close();busy++;draw();try{const info=await N.documents('open');if(!info)return;const r=record(info);Object.assign(r,info);await activate(info.id);await ensureEditor(r);return info;}finally{busy--;draw();}
+ }
+ if(N.platform==='darwin'&&N.dropDocuments&&N.onDocumentsOpened){
+  const accepts=event=>event.isTrusted&&!event.defaultPrevented&&!(event.composedPath?.()||[event.target]).some(node=>node?.isContentEditable||node?.matches?.('input[type="file"],[data-native-file-drop="ignore"]'));
+  window.addEventListener('dragover',event=>{if(accepts(event)&&Array.from(event.dataTransfer?.types||[]).includes('Files')){event.preventDefault();event.dataTransfer.dropEffect=blocked()?'none':'copy';}});
+  window.addEventListener('drop',event=>{if(!accepts(event))return;const files=Array.from(event.dataTransfer?.files||[]);if(!files.length)return;event.preventDefault();if(blocked()){browserStatus('Дождитесь завершения действия с документом');return;}void safe(()=>N.dropDocuments(files));});
+  N.onDocumentsOpened(value=>void safe(async()=>{
+   if(transactionHeld||!value||!Array.isArray(value.documents)||!value.documents.length)return;
+   await sync();const info=value.documents[value.documents.length-1],r=records.get(info.id);if(!r||r.private!==value.private)return;
+   const accepted=await activate(info.id,{desktopId:value.desktopId,private:value.private});if(accepted===false||records.get(info.id)!==r)return;await ensureEditor(r);
+  }));
  }
  async function exportDocument(){throw Error('Документы открываются только для просмотра');}
  async function save(){browserStatus('Документ открыт только для просмотра');return false;}

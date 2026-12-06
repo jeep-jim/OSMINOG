@@ -4,7 +4,7 @@ const Room=require('./mouse/room-tabs.js'),L=require('./mouse/layout.js'),create
 
 function deferred(){let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};}
 function model(){return{ready:true,desktopId:'desk-3',locale:'ru',theme:'dark',tree:L.preset(1),slots:{p1:'placed'},pinnedPanes:{},active:'p1',state:{desktopId:'desk-3',tabs:[{id:'placed',lane:'main',url:'https://placed.test'},{id:'outside',lane:'main',url:'https://outside.test'},{id:'side',lane:'side',url:'https://side.test'}],desktops:{items:[{id:'desk-3',name:'Стол 3'}]}}};}
-function fixture(){
+function fixture({requestThumbnail}={}){
  const document=createDOM();document.addEventListener=()=>{};document.defaultView={addEventListener(){}};
  // Only the DOM operations the real drawer adds to the shared controller fixture.
  const prototype=Object.getPrototypeOf(document.body);
@@ -13,13 +13,15 @@ function fixture(){
  prototype.insertBefore=function(node,anchor){node.remove?.();const at=anchor?this.children.indexOf(anchor):this.children.length;node.parentElement=this;this.children.splice(at<0?this.children.length:at,0,node);};
  prototype.prepend=function(...nodes){for(let index=nodes.length-1;index>=0;index--)this.insertBefore(nodes[index],this.children[0]||null);};
  document.body.innerHTML='<button id="room-tabs-button"><span class="room-tabs-count"></span></button><div id="workspace"></div>';
- const m=model(),started=deferred(),finish=deferred(),calls=[],errors=[];
- const api=Room.create({N:{platform:'darwin'},model:m,L,tabs:()=>m.state.tabs,document,
+ Object.defineProperty(prototype,'src',{configurable:true,get(){return this.getAttribute('src')||'';},set(value){this.setAttribute('src',value);}});
+ const m=model(),started=deferred(),finish=deferred(),calls=[],errors=[];let clearPreviews;
+
+ const api=Room.create({N:{platform:'darwin',desktops:requestThumbnail,onPreviewsCleared:fn=>{clearPreviews=fn;}},model:m,L,tabs:()=>m.state.tabs,document,
   favicon:()=>{const image=document.createElement('img');image.className='favicon';return image;},
   openTab:async(id,desk)=>{calls.push({id,desk});started.resolve();await finish.promise;},
   placeTab(){assert.fail('Opening a row must not place it on the table');},closeTab(){assert.fail('Opening a row must not close its live tab');},
   beforeOpen:async()=>{},layout(){},status:message=>errors.push(message)});
- return{api,m,started,finish,calls,errors,panel:document.querySelector('#room-tabs-panel'),button:document.querySelector('#room-tabs-button')};
+ return{api,m,started,finish,calls,errors,clearPreviews:()=>clearPreviews(),document,panel:document.querySelector('#room-tabs-panel'),button:document.querySelector('#room-tabs-button')};
 }
 
 test('ordinary outside-tab preview closes its drawer without changing the saved table',async()=>{
@@ -50,4 +52,36 @@ test('placement fills empty unpinned panes, respects pins and cannot split beyon
  assert.equal(Room.placement(m,L),null);
  const last=L.leaves(m.tree).at(-1);m.slots[last]='';assert.deepEqual(Room.placement(m,L),{pane:last,split:false});
  m.pinnedPanes={[last]:''};assert.equal(Room.placement(m,L),null);
+});
+
+const microtasks=()=>new Promise(resolve=>setImmediate(resolve));
+const cachedFrame=url=>({url,capturedAt:123,src:'data:image/jpeg;base64,YQ=='});
+test('late cached frames cannot repopulate a closed, navigated or privacy-cleared room drawer',async()=>{
+ const requests=[],f=fixture({requestThumbnail:async(action,args)=>{assert.equal(action,'room-thumbnail');const pending=deferred();requests.push({args,...pending});return pending.promise;}});
+ await f.api.open();await microtasks();assert.equal(requests.length,1);
+ const oldImage=f.panel.querySelector('.room-tab-image');f.api.close();await f.api.open();await microtasks();
+ assert.equal(requests.length,2);const currentImage=f.panel.querySelector('.room-tab-image');
+ requests[0].resolve(cachedFrame('https://outside.test'));await microtasks();
+ assert.equal(oldImage.src,'');assert.equal(currentImage.src,'');
+ requests[1].resolve(cachedFrame('https://outside.test'));await microtasks();
+ assert.equal(currentImage.src,cachedFrame('').src);assert.equal(currentImage.hidden,false);
+ f.m.state.tabs.find(tab=>tab.id==='outside').url='https://changed.test';f.api.sync();await microtasks();
+ assert.equal(currentImage.src,'');assert.equal(requests.length,3);
+ requests[2].resolve(cachedFrame('https://outside.test'));await microtasks();assert.equal(currentImage.src,'');
+ f.api.setView('list');f.api.setView('grid');await microtasks();assert.equal(requests.length,4);
+ f.clearPreviews();assert.equal(f.panel.open,false);requests[3].resolve(cachedFrame('https://changed.test'));await microtasks();
+ assert.equal(currentImage.src,'');assert.equal(f.panel.querySelectorAll('.room-tab-image').length,0);assert.deepEqual(f.errors,[]);
+});
+test('list view reads no frames and tile requests remain bounded without changing room membership or placement',async()=>{
+ const requests=[],f=fixture({requestThumbnail:async(action,args)=>{const pending=deferred();requests.push({action,args,...pending});return pending.promise;}});
+ for(let i=0;i<20;i++)f.m.state.tabs.push({id:'extra-'+i,lane:'main',url:'https://extra-'+i+'.test'});
+ const before=structuredClone(f.m);f.api.setView('list');await f.api.open();await microtasks();
+ assert.equal(requests.length,0);assert.equal(f.panel.querySelectorAll('.room-tab-row').length,21);
+ assert.equal(f.panel.querySelector('#room-tabs-inside-label').textContent,'В комнате');
+ assert.equal(f.panel.querySelector('#room-tabs-outside-label').textContent,'За комнатой');
+ assert.equal(f.panel.querySelector('[data-room-tab-place]').textContent,'В комнату');
+ f.api.setView('grid');await microtasks();assert.equal(requests.length,2);
+ f.api.setView('list');requests[0].resolve(cachedFrame('https://outside.test'));requests[1].resolve(cachedFrame('https://extra-0.test'));await microtasks();
+ assert.equal(requests.length,2);assert.equal(f.panel.querySelectorAll('.room-tab-image').every(image=>image.src===''),true);
+ assert.deepEqual(f.m,before);f.api.close();assert.deepEqual(f.errors,[]);
 });

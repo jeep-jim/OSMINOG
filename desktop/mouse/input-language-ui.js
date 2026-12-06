@@ -1,14 +1,32 @@
 'use strict';
+function placeMouseInputBubble(anchor,size,screen){
+ const rect=value=>value&&['x','y','width','height'].every(key=>Number.isFinite(value[key]))&&value.width>0&&value.height>0;
+ if(!anchor||!rect(anchor.field)||!rect(anchor.viewport)||!screen||![screen.width,screen.height,size.width,size.height].every(Number.isFinite))return null;
+ const v=anchor.viewport,f=anchor.field,left=Math.max(0,v.x)+8,top=Math.max(0,v.y)+8,right=Math.min(screen.width,v.x+v.width)-8,bottom=Math.min(screen.height,v.y+v.height)-8;
+ if(right-left<120||bottom-top<64||f.x+f.width<=left-8||f.x>=right+8||f.y+f.height<=top-8||f.y>=bottom+8)return null;
+ const width=Math.min(size.width,right-left),height=Math.min(size.height,bottom-top),above=f.y-10-height,below=f.y+f.height+10;
+ let y,placement;if(above>=top){y=above;placement='above';}else if(below+height<=bottom){y=below;placement='below';}else{y=Math.max(top,Math.min(above,bottom-height));placement='within';}
+ return{x:Math.max(left,Math.min(f.x+(f.width-width)/2,right-width)),y,width,maxHeight:bottom-top,placement};
+}
 globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  const button=document.querySelector('#input-language-button'),more=document.querySelector('#input-language-more'),menu=document.createElement('dialog'),bubble=document.createElement('section');
  menu.id='input-language-menu';menu.className='mouse-quick-panel';menu.dataset.nonmodal='true';menu.hidden=true;menu.innerHTML='<header><strong></strong><button type="button" class="mouse-quick-close">×</button></header><div class="input-language-list"></div><p class="input-language-note"></p>';
  bubble.id='input-correction-bubble';bubble.className='mouse-input-bubble';bubble.hidden=true;bubble.setAttribute('role','region');bubble.innerHTML='<div class="input-correction-copy" role="status" aria-live="polite"><strong></strong><p></p><blockquote></blockquote></div><div class="input-correction-actions"><button type="button" data-input-correction="accept" class="primary">ОК</button><button type="button" data-input-correction="reject"></button></div>';
+ const anchored=N.platform==='darwin';if(anchored)bubble.dataset.anchor='field';
  document.body.append(menu,bubble);let state={available:false,currentId:'',layouts:[]},proposal=null,closing=false,opening=false,openEpoch=0,busy=false,lastId='',preferred='';
  const en=()=>m.locale==='en',key='mousePreferredInputLayout';try{preferred=localStorage.getItem(key)||'';}catch{}
  const short=language=>typeof language==='string'&&language?language.split(/[-_]/)[0].toUpperCase().slice(0,3):'⌨';
  const active=()=>state.layouts.find(x=>x.id===state.currentId)||state.layouts.find(x=>x.active);
  const next=()=>state.layouts.find(x=>x.id!==state.currentId&&x.id===preferred)||state.layouts.find(x=>x.id!==state.currentId&&x.id===lastId)||state.layouts.find(x=>x.id!==state.currentId);
- function position(){const r=button.getBoundingClientRect();for(const box of [menu,bubble]){if(box.hidden)continue;box.style.right=Math.max(12,innerWidth-r.right)+'px';box.style.bottom=Math.max(34,innerHeight-r.top+8)+'px';box.style.maxHeight=Math.max(100,r.top-22)+'px';}}
+ function position(){
+  const r=button.getBoundingClientRect();for(const box of anchored?[menu]:[menu,bubble]){if(box.hidden)continue;box.style.right=Math.max(12,innerWidth-r.right)+'px';box.style.bottom=Math.max(34,innerHeight-r.top+8)+'px';box.style.maxHeight=Math.max(100,r.top-22)+'px';}
+  if(!anchored||bubble.hidden)return;
+  const a=proposal?.anchor,scope=a?.viewport;
+  if(scope){bubble.style.width=Math.min(360,Math.max(0,scope.width-16))+'px';bubble.style.maxHeight=Math.max(0,scope.height-16)+'px';}
+  const box=bubble.getBoundingClientRect(),placed=placeMouseInputBubble(a,box,{width:innerWidth,height:innerHeight});
+  if(!placed){proposal=null;bubble.hidden=true;return;}
+  bubble.style.right='auto';bubble.style.bottom='auto';bubble.style.left=placed.x+'px';bubble.style.top=placed.y+'px';bubble.style.width=placed.width+'px';bubble.style.maxHeight=placed.maxHeight+'px';bubble.dataset.placement=placed.placement;
+ }
  function closeMenu({focus=false}={}){if(closing)return;openEpoch++;opening=false;if(menu.hidden)return;closing=true;menu.hidden=true;if(menu.open)menu.close();more.setAttribute('aria-expanded','false');closing=false;layout();if(focus)more.focus({preventScroll:true});}
  function renderState(value){
   if(value&&Array.isArray(value.layouts)){if(state.currentId&&value.currentId!==state.currentId)lastId=state.currentId;state=value;}
@@ -25,12 +43,20 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  function renderProposal(){
   bubble.hidden=!proposal;if(!proposal){layout();return;}
   bubble.setAttribute('aria-label',en()?'Keyboard layout correction':'Исправление раскладки');bubble.querySelector('strong').textContent=en()?'Looks like the wrong layout':'Похоже, выбрана другая раскладка';bubble.querySelector('p').textContent=en()?(proposal.to==='ru'?'Replace with Russian text?':'Replace with English text?'):(proposal.to==='ru'?'Заменить на русский текст?':'Заменить на английский текст?');
-  bubble.querySelector('blockquote').textContent=proposal.replacement.length>180?proposal.replacement.slice(0,179)+'…':proposal.replacement;bubble.querySelector('[data-input-correction=accept]').textContent=en()?'OK':'ОК';bubble.querySelector('[data-input-correction=reject]').textContent=en()?'Keep it':'Оставить';position();layout();
+  bubble.querySelector('blockquote').textContent=proposal.replacement.length>180?proposal.replacement.slice(0,179)+'…':proposal.replacement;bubble.querySelector('[data-input-correction=accept]').textContent=anchored?(en()?'Apply':'Применить'):(en()?'OK':'ОК');bubble.querySelector('[data-input-correction=reject]').textContent=anchored?(en()?'Cancel':'Отменить'):(en()?'Keep it':'Оставить');position();layout();
  }
- function suggest(source,value){if(!value){if(proposal?.source===source){proposal=null;renderProposal();}return;}if(!value.token||typeof value.replacement!=='string'||typeof value.original!=='string')return;proposal={...value,source};closeMenu();renderProposal();}
- const shell=globalThis.MouseInputCorrection?.listen({document,window,onSuggestion:value=>suggest('shell',value)});
+ const shellAnchor=raw=>raw?{field:{x:(raw.x-raw.offsetX)*raw.scale,y:(raw.y-raw.offsetY)*raw.scale,width:raw.width*raw.scale,height:raw.height*raw.scale},viewport:{x:0,y:0,width:innerWidth,height:innerHeight}}:null;
+ function suggest(source,value){if(!value){if(proposal?.source===source){proposal=null;renderProposal();}return;}if(!value.token||typeof value.replacement!=='string'||typeof value.original!=='string'||anchored&&source==='page'&&value.desktopId&&value.desktopId!==m.desktopId)return;proposal={...value,source,...(anchored&&source==='shell'?{anchor:shellAnchor(value.anchor)}:{})};closeMenu();renderProposal();}
+ const shell=globalThis.MouseInputCorrection?.listen({document,window,anchored,onSuggestion:value=>suggest('shell',value),onGeometry:value=>{if(proposal?.source==='shell'&&proposal.token===value.token){proposal.anchor=shellAnchor(value.anchor);position();layout();}}});
  async function decide(accept){const current=proposal;if(!current||busy)return;proposal=null;renderProposal();try{const result=current.source==='shell'?(accept?shell.accept(current.token):shell.reject(current.token)):await N.inputLanguage(accept?'accept':'reject',{token:current.token});if(accept){if(result?.ok){const target=state.layouts.find(x=>x.language?.split(/[-_]/)[0]===result.to);if(target&&target.id!==state.currentId)await select(target.id);status(en()?'Keyboard layout corrected':'Раскладка текста исправлена');}else status(en()?'The text changed. The suggestion was cancelled.':'Текст уже изменился. Предложение отменено.');}}catch(error){status(error.message);}}
  for(const b of bubble.querySelectorAll('button')){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>void decide(b.dataset.inputCorrection==='accept');}
+ if(anchored)document.addEventListener('wheel',event=>{
+  const current=proposal,v=current?.anchor?.viewport;
+  if(current?.source!=='page'||bubble.hidden||!v||!event.isTrusted||event.defaultPrevented||!event.cancelable||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||bubble.contains(event.target)||event.clientX<v.x||event.clientY<v.y||event.clientX>=v.x+v.width||event.clientY>=v.y+v.height)return;
+  const scale=event.deltaMode===1?16:event.deltaMode===2?v.height:event.deltaMode===0?1:0;if(!scale||![event.deltaX,event.deltaY].every(Number.isFinite))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  void N.inputLanguage('scroll',{token:current.token,x:event.clientX,y:event.clientY,deltaX:Math.max(-1024,Math.min(1024,event.deltaX*scale)),deltaY:Math.max(-1024,Math.min(1024,event.deltaY*scale))}).catch(()=>{});
+ },{capture:true,passive:false});
  async function openMenu(){if(!menu.hidden||opening)return closeMenu();const epoch=++openEpoch;opening=true;try{if(proposal)await decide(false);if(epoch!==openEpoch)return;await beforeOpen?.();if(epoch!==openEpoch)return;const value=await N.inputLanguage('state');if(epoch!==openEpoch)return;renderState(value);menu.hidden=false;menu.show();position();more.setAttribute('aria-expanded','true');layout();}finally{if(epoch===openEpoch)opening=false;}}
  button.onpointerdown=e=>e.preventDefault();button.onclick=()=>{const target=next();if(state.available&&target)void select(target.id);else void openMenu().catch(error=>status(error.message));};button.oncontextmenu=e=>{e.preventDefault();void openMenu().catch(error=>status(error.message));};more.onclick=()=>void openMenu().catch(error=>status(error.message));
  menu.querySelector('.mouse-quick-close').onclick=()=>closeMenu({focus:true});menu.addEventListener('close',()=>closeMenu());
@@ -45,3 +71,4 @@ globalThis.createMouseInputLanguageUI=({N,model:m,layout,status,beforeOpen})=>{
  if(N.inputLanguage)void N.inputLanguage('state').then(renderState).catch(()=>renderState());else renderState();
  return{sync:()=>renderState(),close:async()=>{closeMenu();if(proposal)await decide(false);},bounds:()=>!bubble.hidden?bubble.getBoundingClientRect():!menu.hidden?menu.getBoundingClientRect():null,get state(){return state;},get suggestion(){return proposal;}};
 };
+if(typeof module==='object'&&module.exports)module.exports={placeMouseInputBubble};

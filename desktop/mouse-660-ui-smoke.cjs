@@ -1,5 +1,5 @@
 'use strict';
-// Installed Mac61 acceptance: removed Port, retained profiles/Flash, real native
+// Installed Mac62 acceptance: removed Port, retained profiles/Flash, real native
 // chrome interaction, regional search, password visibility and Glass material.
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {createHash}=require('node:crypto');
@@ -30,19 +30,19 @@ function nativeGridReady(expected,dom,before){
    &&page.page?.width===wanted.width&&page.page?.height===wanted.height;
  });
 }
-async function waitForNativeGrid({expected,read,until}){
+async function waitForNativeGrid({expected,read,until,label='restored native grid before updater snapshot'}){
  let previous=null;
  return until(async()=>{
   const {dom,before}=await read();
   if(!nativeGridReady(expected,dom,before)){previous=null;return null;}
   const current=JSON.stringify(before),stable=previous===current;previous=current;
   return stable?before:null;
- },'restored native grid before updater snapshot',15000);
+ },label,15000);
 }
 
 module.exports=async function smoke({app,win,browser,store,desktopService}){
  const mode=process.argv.includes('--mouse-660-ui-read')?'read':'write';
- assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.61');
+ assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.equal(process.arch,'arm64');assert.equal(app.isPackaged,true);assert.equal(app.getVersion(),'6.0.62');
  assert.ok(path.isAbsolute(process.env.MOUSE_TEST_PROFILE||'')&&path.isAbsolute(process.env.MOUSE_660_NATIVE_CONFIG||''));
  const config=JSON.parse(await fs.readFile(process.env.MOUSE_660_NATIVE_CONFIG,'utf8'));
  assert.equal(config.schema,1);assert.equal(config.fixtureOnly,true);assert.equal(config.profile,path.resolve(process.env.MOUSE_TEST_PROFILE));
@@ -72,6 +72,11 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    await click('[data-tone-theme="'+theme+'"]');await until(()=>js(`MouseTest.model.theme===${JSON.stringify(theme)}&&document.documentElement.dataset.nativeGlass==="false"`),'explicit native theme change');
    await click('.pane.active .page-slot');await until(()=>js('!document.querySelector("#temperature-panel").open&&!document.body.classList.contains("quick-overlay-open")'),'theme chooser outside dismissal');
   };
+  const nativePageSnapshot=async id=>{
+   const tab=browser.tabs.get(id);
+   return{id,webContentsId:tab.view.webContents.id,bounds:tab.view.getBounds(),cachedBounds:{...tab.bounds},visible:tab.view.getVisible(),parentBounds:tab.clipView?.getBounds()||null,parentVisible:tab.clipView?.getVisible()??true,attached:win.contentView.children.includes(tab.clipView||tab.view)&&(!tab.clipView||tab.clipView.children.includes(tab.view)),page:await tab.view.webContents.executeJavaScript('({url:location.href,timeOrigin:performance.timeOrigin,width:innerWidth,height:innerHeight,scrollX,scrollY})')};
+  };
+  const nativeWorkspaceSnapshot=async()=>({ui:await js('(()=>{const m=MouseTest.model;return{desktopId:m.desktopId,theme:m.theme,appearance:m.appearance,tree:m.tree,slots:m.slots,active:m.active,classic:m.classicTabId}})()'),ids:[...browser.tabs.keys()].sort(),pages:await Promise.all(browser.panels.map(({id})=>nativePageSnapshot(id)))});
   const absence=async()=>{
    const ui=await js(`({controls:document.querySelectorAll('#port-button,#port-dialog,#tv-button,#tv-dialog,#tv-send-current,#settings-profile-port,[data-settings-action="port"]').length,apis:['port','onPort','portDropFiles','tv','onTv','openPort','homeShare','onHomeShare'].filter(key=>key in MouseNative),assets:[...document.querySelectorAll('script[src],link[rel="stylesheet"]')].map(el=>el.getAttribute('src')||el.getAttribute('href')).filter(value=>/(?:^|\\/)(?:port|tv|home-share)(?:[-.]|\\/)/.test(value)),retained:['#new-tab','#flash-button','#settings-button','#theme-button','#history-button'].every(selector=>!!document.querySelector(selector)),flashApi:typeof MouseNative.openFlash==='function'})`);
    assert.equal(ui.controls,0);assert.deepEqual(ui.apis,[]);assert.deepEqual(ui.assets,[]);assert.equal(ui.retained,true);assert.equal(ui.flashApi,true);
@@ -150,20 +155,25 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    const snapshot=async()=>({webContentsId:page.view.webContents.id,bounds:page.view.getBounds(),cachedBounds:{...page.bounds},visible:page.view.getVisible(),
     page:await page.view.webContents.executeJavaScript('({width:innerWidth,height:innerHeight,scrollX,scrollY,token:mouse660UiToken,marker:localStorage.getItem("mouse660Owned")})')});
    const before=await snapshot(),cases=[];assert.equal(before.visible,true);assert.equal(before.page.marker,config.marker);
-   for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu'],['#room-tabs-button','#room-tabs-panel']]){
+   for(const [button,panel]of [['#temperature-button','#temperature-panel'],['#global-zoom-button','#global-zoom-panel'],['#input-language-more','#input-language-menu'],['#room-tabs-button','#room-tabs-panel'],...(app.getVersion()==='6.0.62'?[[".pane.active .pane-address-menu","#mouse-address-pages"]]:[])]){
     await click(button);
-    await until(async()=>win.contentView.children.at(-1)===win.mouseShellView&&await js(`document.querySelector(${JSON.stringify(panel)}).open&&document.body.classList.contains('quick-overlay-open')`),'native quick panel is above the live page');
+    const visible=panel==='#mouse-address-pages'?`document.querySelector(${JSON.stringify(panel)}).matches(':popover-open')`:`document.querySelector(${JSON.stringify(panel)}).open`;
+    await until(async()=>win.contentView.children.at(-1)===win.mouseShellView&&await js(`(${visible})&&document.body.classList.contains('quick-overlay-open')`),'native quick panel is above the live page');
     const opened=await snapshot();assert.deepEqual(opened,before,'Opening '+panel+' must preserve the actual viewport, page identity, storage and scroll');
     assert.equal(await js('document.body.classList.contains("settings-overlay-open")'),false);
+    let search=null;if(panel==='#mouse-address-pages'){
+     search=await js(`(()=>{const input=document.querySelector('.mouse-address-filter'),style=getComputedStyle(input),rect=input.getBoundingClientRect();return{focused:document.activeElement===input,borderRadius:style.borderRadius,outlineWidth:style.outlineWidth,boxShadow:style.boxShadow,bounds:{width:rect.width,height:rect.height}}})()`);
+     assert.equal(search.focused,true);assert.equal(search.borderRadius,'9px');assert.equal(search.outlineWidth,'0px');assert.notEqual(search.boxShadow,'none');
+    }
     await capture('quick-'+theme+'-'+panel.slice(1));
     // The room drawer consumes an outside click before document observers to
     // protect the underlying page. Exercise its close target with an observed
     // native click here; the full-shell gate separately verifies that dismissal.
-    const dismiss=panel==='#room-tabs-panel'?'#room-tabs-close':'.pane.active .page-slot';
+    const dismiss=panel==='#room-tabs-panel'?'#room-tabs-close':panel==='#mouse-address-pages'?button:'.pane.active .page-slot';
     await click(dismiss);
-    await until(async()=>win.contentView.children.indexOf(win.mouseShellView)<win.contentView.children.indexOf(page.clipView||page.view)&&await js(`!document.querySelector(${JSON.stringify(panel)}).open&&!document.body.classList.contains('quick-overlay-open')`),'native dismissal restores normal page input');
+    await until(async()=>win.contentView.children.indexOf(win.mouseShellView)<win.contentView.children.indexOf(page.clipView||page.view)&&await js(`!(${visible})&&!document.body.classList.contains('quick-overlay-open')`),'native dismissal restores normal page input');
     const closed=await snapshot();assert.deepEqual(closed,before,'Outside dismissal preserves the page');
-    cases.push({panel,dismiss,actualCGEvent:true,nativeShellRaised:true,before,opened,closed});
+    cases.push({panel,dismiss,actualCGEvent:true,nativeShellRaised:true,before,opened,closed,...(search?{search}:{})});
    }
    await js('MouseTest.returnToGrid();true');
    await until(()=>js('!MouseTest.model.classicTabId'),'return from single tab');
@@ -173,7 +183,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    const helper=require('./mouse-637-update-ui-smoke.cjs').fixtures,{nativeHitTarget}=require('./mouse-smoke-hit-target.cjs');
    const read=()=>js('('+helper.readback.toString()+')('+nativeHitTarget.toString()+')');
    const frame=()=>js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-   const snapshot=async()=>({ui:await js('(()=>{const m=MouseTest.model;return{desktopId:m.desktopId,theme:m.theme,appearance:m.appearance,tree:m.tree,slots:m.slots,active:m.active,classic:m.classicTabId}})()'),ids:[...browser.tabs.keys()].sort(),pages:await Promise.all(browser.panels.map(async({id})=>{const tab=browser.tabs.get(id);return{id,webContentsId:tab.view.webContents.id,bounds:tab.view.getBounds(),cachedBounds:{...tab.bounds},visible:tab.view.getVisible(),parentBounds:tab.clipView?.getBounds()||null,parentVisible:tab.clipView?.getVisible()??true,attached:win.contentView.children.includes(tab.clipView||tab.view)&&(!tab.clipView||tab.clipView.children.includes(tab.view)),page:await tab.view.webContents.executeJavaScript('({url:location.href,timeOrigin:performance.timeOrigin,width:innerWidth,height:innerHeight,scrollX,scrollY})')};}))});
+   const snapshot=nativeWorkspaceSnapshot;
    // returnToGrid clears the renderer flag before its queued layout reaches the
    // native views. Preserve the intended grid and wait for its actual pages.
    const before=await waitForNativeGrid({expected:expectedGrid,until,read:async()=>({before:await snapshot(),dom:await js('('+readGridLayout.toString()+')()')})});assert.equal(before.ui.theme,theme);assert.ok(before.pages.length>=2);
@@ -204,9 +214,51 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    const before=await state();assert.equal(before.desktopId,'desk-3');assert.equal(before.count,1);assert.equal(before.label,'1');assert.equal(before.classic,'');assert.equal(before.header.length,2);assert.equal(before.ids.length,3);assert.ok(before.ids.includes(config.outsideId));assert.ok(before.order.includes(config.outsideId));assert.ok(!Object.values(before.layout.slots).includes(config.outsideId));
    assert.equal(before.last,true);assert.ok(before.rightGap>=0&&before.rightGap<=before.paddingRight+8);
    await open();assert.equal(await js('document.querySelectorAll(".room-tab-row").length'),1);
+   const openedAt=Date.now(),expectedGrid=(await js('('+readGridLayout.toString()+')()')).layout;
    await click('[data-room-tab-open]');await until(()=>js('MouseTest.model.classicTabId==='+JSON.stringify(config.outsideId)+'&&!document.querySelector("#room-tabs-panel").open'),'native outside tab preview');
    const preview=await state();assert.deepEqual(preview.layout,before.layout);assert.deepEqual(preview.ids,before.ids);assert.equal(preview.count,1);assert.deepEqual(preview.header,before.header);
+   const outside=browser.tabs.get(config.outsideId),outsideShown=await until(async()=>{
+    const dom=await js(`(()=>{const slot=document.querySelector('#stage .pane[data-pane="p0"] .page-slot');if(!slot||MouseTest.model.classicTabId!==${JSON.stringify(config.outsideId)})return null;const r=slot.getBoundingClientRect();return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.right)-Math.round(r.x),height:Math.round(r.bottom)-Math.round(r.y)}})()`);
+    if(!dom||browser.panels.length!==1||browser.panels[0].id!==config.outsideId||!outside.visible)return null;
+    const actual=await nativePageSnapshot(config.outsideId),bounds=actual.parentBounds?{...actual.bounds,x:actual.parentBounds.x+actual.bounds.x,y:actual.parentBounds.y+actual.bounds.y}:actual.bounds;
+    const same=value=>value&&['x','y','width','height'].every(key=>value[key]===dom[key]);
+    return actual.visible&&actual.parentVisible&&actual.attached&&same(bounds)&&same(actual.cachedBounds)&&(!actual.parentBounds||same(actual.parentBounds))&&actual.page.width===dom.width&&actual.page.height===dom.height&&actual.page.url===config.url?{...actual,dom,observedAt:Date.now()}:null;
+   },'actual outside guest is visible and attached at its full DOM viewport');
    await click('#return-to-grid');await until(()=>js('!MouseTest.model.classicTabId'),'return from the native outside preview');
+   await waitForNativeGrid({expected:expectedGrid,until,label:'restored native grid after outside preview',read:async()=>({before:await nativeWorkspaceSnapshot(),dom:await js('('+readGridLayout.toString()+')()')})});
+   // Read the real cache populated by the production return action. The test
+   // never captures an outside guest itself or supplies a renderer image.
+   const entry=desktopService.previews.cache.get(config.outsideId),returnedAt=Date.now();
+   assert.ok(entry&&desktopService.previews.valid(config.outsideId,entry));assert.equal(entry.page,outside);assert.equal(entry.desk,before.desktopId);assert.equal(entry.url,config.url);assert.equal(entry.epoch,outside.navigationEpoch||0);assert.ok(entry.capturedAt>=openedAt&&entry.capturedAt<=returnedAt);assert.equal(outside.visible,false);assert.equal(outside.view.getVisible(),false);
+   assert.match(entry.src,/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/);const cachedSrc=entry.src,bytes=Buffer.from(cachedSrc.slice(cachedSrc.indexOf(',')+1),'base64'),size=require('electron').nativeImage.createFromBuffer(bytes).getSize(1);
+   assert.ok(bytes.length>0&&bytes.length<=256*1024);assert.equal(bytes.readUInt16BE(0),0xffd8);assert.ok(size.width>0&&size.height>0&&Math.max(size.width,size.height)<=400);assert.equal(size.width,entry.width);assert.equal(size.height,entry.height);
+   const cachedPreview={id:config.outsideId,desk:entry.desk,webContentsId:outside.view.webContents.id,navigationEpoch:entry.epoch,url:entry.url,capturedAt:entry.capturedAt,openedAt,returnedAt,name:mode+'-room-tab-thumbnail.jpg',sha256:sha(bytes),size:bytes.length,width:size.width,height:size.height,source:'DesktopPreviews RAM'};
+   await fs.writeFile(path.join(config.output,cachedPreview.name),bytes);
+   const snapshot=async()=>({...await nativeWorkspaceSnapshot(),outside:await nativePageSnapshot(config.outsideId)});
+   const readView=()=>js(`(()=>{const panel=document.querySelector('#room-tabs-panel'),list=panel.querySelector('.room-tabs-list'),rect=node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}},text=selector=>panel.querySelector(selector).textContent;return{theme:MouseTest.model.theme,open:panel.open,view:list.dataset.view,title:text('#room-tabs-title'),room:text('#room-tabs-room'),inside:{label:text('#room-tabs-inside-label'),count:Number(text('#room-tabs-inside-count'))},outside:{label:text('#room-tabs-outside-label'),count:Number(text('#room-tabs-outside-count'))},viewport:{width:innerWidth,height:innerHeight},bounds:rect(panel),transform:getComputedStyle(panel).transform,opacity:Number(getComputedStyle(panel).opacity),list:{bounds:rect(list),display:getComputedStyle(list).display,columns:getComputedStyle(list).gridTemplateColumns,clientWidth:list.clientWidth,scrollWidth:list.scrollWidth},buttons:[...panel.querySelectorAll('[data-room-view]')].map(button=>({view:button.dataset.roomView,pressed:button.getAttribute('aria-pressed')})),rows:[...list.querySelectorAll('.room-tab-row')].map(row=>{const image=row.querySelector('.room-tab-image'),picture=row.querySelector('.room-tab-preview');return{id:row.dataset.tab,bounds:rect(row),place:row.querySelector('[data-room-tab-place]').textContent,placeDisabled:row.querySelector('[data-room-tab-place]').disabled,picture:{state:picture.dataset.state,display:getComputedStyle(picture).display,bounds:rect(picture)},image:{hidden:image.hidden,complete:image.complete,naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,src:image.getAttribute('src')||'',bounds:rect(image)}}})}})()`);
+   const settledView=async(view,theme)=>{
+    const value=await until(async()=>{const value=await readView();return value.open&&value.view===view&&value.transform==='none'&&value.opacity===1&&value.rows.length===1&&(view==='grid'?value.rows[0].image.complete&&!value.rows[0].image.hidden&&value.rows[0].image.naturalWidth>0:value.rows[0].image.hidden&&!value.rows[0].image.src)?value:null;},'native '+theme+' outside-room '+view+' view and cached image settled');
+    assert.equal(value.theme,theme);assert.equal(value.title,'За комнатой');assert.equal(value.room,config.roomName);assert.deepEqual(value.inside,{label:'В комнате',count:2});assert.deepEqual(value.outside,{label:'За комнатой',count:1});assert.deepEqual(value.buttons,[{view:'list',pressed:String(view==='list')},{view:'grid',pressed:String(view==='grid')}]);
+    assert.ok(value.bounds.x>=0&&value.bounds.y>=0&&value.bounds.x+value.bounds.width<=value.viewport.width+1&&value.bounds.y+value.bounds.height<=value.viewport.height+1);assert.ok(value.list.scrollWidth<=value.list.clientWidth+1);
+    const row=value.rows[0];assert.equal(row.id,config.outsideId);assert.equal(row.place,'В комнату');assert.equal(row.placeDisabled,false);assert.ok(row.bounds.x>=value.list.bounds.x&&row.bounds.x+row.bounds.width<=value.list.bounds.x+value.list.bounds.width+1);
+    if(view==='grid'){
+     assert.equal(value.list.display,'grid');assert.equal(value.list.columns.trim().split(/\s+/).length,2);assert.equal(row.picture.state,'image');assert.equal(row.picture.display,'block');assert.equal(row.image.src,cachedSrc);assert.equal(row.image.naturalWidth,cachedPreview.width);assert.equal(row.image.naturalHeight,cachedPreview.height);assert.ok(row.picture.bounds.width>100&&row.picture.bounds.height>60);row.image.sha256=sha(Buffer.from(row.image.src.slice(row.image.src.indexOf(',')+1),'base64'));row.image.size=bytes.length;
+    }else{assert.equal(value.list.display,'block');assert.equal(row.picture.display,'none');assert.equal(row.image.src,'');row.image.sha256=null;row.image.size=0;}
+    delete row.image.src;return value;
+   };
+   const views=[];
+   for(const theme of ['dark','light']){
+    if(await js('MouseTest.model.theme')!==theme)await chooseTheme(theme);
+    const nativeBefore=await waitForNativeGrid({expected:expectedGrid,until,label:'stable grid before room view '+theme,read:async()=>({before:await snapshot(),dom:await js('('+readGridLayout.toString()+')()')})});
+    assert.equal(nativeBefore.outside.visible,false);assert.equal(nativeBefore.outside.webContentsId,outsideShown.webContentsId);
+    await open();await click('[data-room-view="grid"]');const grid=await settledView('grid',theme),nativeGrid=await snapshot();assert.deepEqual(nativeGrid,nativeBefore);await capture('room-tabs-'+theme+'-grid');
+    await click('[data-room-view="list"]');const list=await settledView('list',theme),nativeList=await snapshot();assert.deepEqual(nativeList,nativeBefore);await capture('room-tabs-'+theme+'-list');
+    await click('[data-room-view="grid"]');const gridAgain=await settledView('grid',theme),nativeGridAgain=await snapshot();assert.deepEqual(nativeGridAgain,nativeBefore);assert.equal(gridAgain.rows[0].image.sha256,cachedPreview.sha256);
+    await click('#room-tabs-close');await until(()=>js('!document.querySelector("#room-tabs-panel").open'),'close room views '+theme);
+    const nativeAfter=await until(async()=>{const value=await snapshot();return JSON.stringify(value)===JSON.stringify(nativeBefore)?value:null;},'room view preserves native pages '+theme);
+    views.push({theme,actualCGEvent:true,grid,list,gridAgain,native:{before:nativeBefore,grid:nativeGrid,list:nativeList,gridAgain:nativeGridAgain,after:nativeAfter}});
+   }
+   await chooseTheme('dark');
    // Add an actual empty pane through the normal layout operation, then use a
    // real native click to place the existing outside tab without replacing one.
    await js('MouseTest.changeLayout(3);true');await until(()=>js('document.querySelectorAll("#stage .pane").length===3&&!MouseTest.model.slots.p3'),'empty third pane');
@@ -224,7 +276,39 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
    await click('#room-tabs-panel .room-tab-row:last-child [data-room-tab-close]');await until(async()=>!browser.tabs.has(ephemeralId)&&await js('document.querySelector("#room-tabs-button").dataset.count==="1"'),'close only the selected outside tab');
    await click('#room-tabs-close');await until(()=>js('!document.querySelector("#room-tabs-panel").open'),'close outside drawer after removal');
    await flush();const after=await state();assert.deepEqual(after,before);assert.ok(desktopService.bank.preferences().tabOrder.includes(config.outsideId));assert.equal(desktopService.bank.members[config.outsideId],'desk-3');
-   return{actualCGEvent:true,outsideId:config.outsideId,afterRelaunch:mode==='read',before,preview,placed,added,closedId:ephemeralId,after,preservedOutside:true};
+   return{actualCGEvent:true,outsideId:config.outsideId,afterRelaunch:mode==='read',before,preview,outsideShown,cachedPreview,views,placed,added,closedId:ephemeralId,after,preservedOutside:true};
+  };
+  const switchesAndArchive=async()=>{
+   const archiveBefore=await js('MouseNative.archive("state")'),appearanceBefore=await js('structuredClone(MouseTest.model.appearance)'),cases=[];
+   assert.equal(archiveBefore.enabled,false);assert.equal(appearanceBefore.paneMode,'rounded');
+   const readSwitch=selector=>js(`(()=>{const input=document.querySelector(${JSON.stringify(selector)}),style=getComputedStyle(input),knob=getComputedStyle(input,'::before'),legacy=getComputedStyle(input,'::after'),bounds=input.getBoundingClientRect();return{selector:${JSON.stringify(selector)},checked:input.checked,disabled:input.disabled,role:input.getAttribute('role'),visible:bounds.width>0&&bounds.height>0&&style.visibility==='visible',bounds:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height},background:style.backgroundColor,opacity:Number(style.opacity),knob:{width:parseFloat(knob.width),height:parseFloat(knob.height),left:parseFloat(style.borderLeftWidth)+parseFloat(knob.left),top:parseFloat(style.borderTopWidth)+parseFloat(knob.top),translateX:new DOMMatrixReadOnly(knob.transform).m41,background:knob.backgroundColor,display:knob.display},legacy:{content:legacy.content,display:legacy.display}}})()`);
+   const switchState=async(selector,theme,checked,compact=false)=>{
+    const width=compact?30:42,height=compact?18:24,knob=height-6,travel=checked?width-height:0,background=checked?(theme==='dark'?'rgb(44, 191, 119)':'rgb(35, 173, 101)'):(theme==='dark'?'rgb(86, 97, 116)':'rgb(160, 168, 181)');
+    const value=await until(async()=>{const value=await readSwitch(selector);return value.checked===checked&&value.knob.translateX===travel&&value.background===background?value:null;},'settled native switch '+theme+' '+selector+' '+checked);
+    assert.equal(value.role,'switch');assert.equal(value.disabled,false);assert.equal(value.visible,true);assert.equal(value.bounds.width,width);assert.equal(value.bounds.height,height);assert.equal(value.opacity,1);assert.deepEqual(value.knob,{width:knob,height:knob,left:3,top:3,translateX:travel,background:'rgb(255, 255, 255)',display:'block'});assert.deepEqual(value.legacy,{content:'none',display:'none'});return value;
+   };
+   for(const theme of ['dark','light']){
+    if(await js('MouseTest.model.theme')!==theme)await chooseTheme(theme);
+    const expectedGrid=(await js('('+readGridLayout.toString()+')()')).layout;
+    await click('#settings-button');await until(()=>js('document.querySelector("#settings-dialog").open'),'native switches settings');
+    await click('.settings-nav-item[data-settings-page="appearance"]');await until(()=>js('!document.querySelector("[data-settings-section=appearance]").hidden'),'native appearance switches');
+    await js('document.querySelector("#settings-square-grid").scrollIntoView({block:"center"});true');
+    const off=await switchState('#settings-square-grid',theme,false);
+    await click('#settings-square-grid');const on=await switchState('#settings-square-grid',theme,true);assert.equal(await js('MouseTest.model.appearance.paneMode'),'square');await capture('switches-'+theme+'-normal');
+    await click('#settings-square-grid');const restored=await switchState('#settings-square-grid',theme,false);assert.equal(await js('MouseTest.model.appearance.paneMode'),'rounded');
+    await click('#settings-dialog .settings-close');await until(()=>js('!document.querySelector("#settings-dialog").open&&!document.body.classList.contains("settings-overlay-open")'),'native switch settings close');
+    await click('#history-button');await until(()=>js('document.querySelector("#library-dialog").open'),'native archive library');
+    await click('[data-library="captures"]');await until(()=>js('!document.querySelector("#library-capture-settings").hidden'),'native capture archive controls');
+    const compact=await switchState('#capture-auto',theme,false,true);
+    const icons=await js(`(()=>{const icon=selector=>{const svg=document.querySelector(selector);return{name:svg?.dataset.mingcute,paths:[...svg.querySelectorAll('path')].map(path=>path.getAttribute('d'))}};return{tab:icon('[data-library="captures"] svg'),heading:icon('[data-library-heading="captures"] svg'),screenshot:icon('#screenshot-button svg')}})()`);
+    assert.equal(icons.tab.name,'folder');assert.equal(icons.heading.name,'folder');assert.equal(icons.screenshot.name,'capture');assert.ok(icons.tab.paths.length>0&&icons.tab.paths.every(Boolean));assert.deepEqual(icons.heading.paths,icons.tab.paths);assert.notDeepEqual(icons.screenshot.paths,icons.tab.paths);await capture('switches-'+theme+'-archive');
+    await click('#library-close');await until(()=>js('!document.querySelector("#library-dialog").open'),'native archive close');
+    await waitForNativeGrid({expected:expectedGrid,until,label:'restored grid after native switches '+theme,read:async()=>({before:await nativeWorkspaceSnapshot(),dom:await js('('+readGridLayout.toString()+')()')})});
+    cases.push({theme,actualCGEvent:true,normal:{off,on,restored},compact,icons});
+   }
+   await chooseTheme('dark');const archiveAfter=await js('MouseNative.archive("state")'),appearanceAfter=await js('structuredClone(MouseTest.model.appearance)');
+   assert.deepEqual(archiveAfter,archiveBefore);assert.deepEqual(appearanceAfter,appearanceBefore);
+   return{actualCGEvent:true,archiveRemainedDisabled:true,archiveBefore,archiveAfter,appearanceBefore,appearanceAfter,cases};
   };
   await flush();
   const bank=desktopService.bank.snapshot(),saved=await store.get(null);
@@ -250,6 +334,7 @@ module.exports=async function smoke({app,win,browser,store,desktopService}){
   report.checks.updaterUI.push(await updaterUI('light',lightGrid));
   await chooseTheme('dark');
   report.checks.roomTabs=await roomTabs();
+  report.checks.switchesAndArchive=await switchesAndArchive();
   const green='[data-window="zoom"]',pane='.pane.active [data-pane-action="fullscreen"]',initialGreen=await readIcon(green),initialPane=await readIcon(pane);
   assert.equal(initialGreen.state,'expand');assert.equal(initialPane.state,'expand');
   const greenFrameBefore=windowFrame(),greenFull=await fullscreen(green,true),greenRestored=await fullscreen(green,false,greenFrameBefore),greenFrameRestored=windowFrame();

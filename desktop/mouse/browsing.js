@@ -1,5 +1,5 @@
 'use strict';
-globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,onSidebar})=>{
+globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,onSidebar,notebook=null,editCapture=null})=>{
  const $=s=>document.querySelector(s),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
  const tr=(ru,en)=>locale()==='en'?en:ru;
  const d=make('dialog','library-dialog');d.id='library-dialog';d.dataset.nonmodal='true';d.setAttribute('aria-label','Библиотека');
@@ -15,6 +15,7 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
  async function fileAction(rowKind,item,action){
   if(kind!==rowKind||!d.open||!rowRecords.has(item.id)||rowKind==='captures'&&document.documentElement.dataset.private==='true')return;
   if(action==='preview'&&rowKind==='captures')return previewCapture(item);
+  if(action==='edit'&&rowKind==='captures'&&N.platform==='darwin')return item.type==='text'?previewCapture(item):editCaptureItem(item);
   if(action==='copy'&&rowKind==='captures')return N.archive('copy',{id:item.id});
   if(action==='remove'){const result=await library('remove',{kind:rowKind,id:item.id});if(result?.cleared===false)return;selection.delete(item.id);excluded.delete(item.id);await render();return;}
   if(rowKind==='downloads'&&['open','show','pause','resume','cancel','retry'].includes(action))return N.library('download',{id:item.id,action});
@@ -26,10 +27,30 @@ globalThis.createMouseBrowsing=({N,openPage,selected,show,restore,status,locale,
   row.oncontextmenu=context;label.onkeydown=event=>{if(event.key==='ContextMenu'||event.shiftKey&&event.key==='F10')context(event);else if(event.key==='Enter'||event.key===' ')dragged=false;};
   label.draggable=rowKind==='captures'||item.state==='completed';label.ondragstart=event=>{event.preventDefault();event.stopPropagation?.();event.dataTransfer?.clearData();if(event.isTrusted!==true||!label.draggable)return;dragged=true;void run(()=>library('drag',{kind:rowKind,id:item.id}));};
  }
- const preview=make('dialog','local-preview-dialog');preview.id='local-preview-dialog';preview.innerHTML='<header><strong id="local-preview-title"></strong><button type="button" aria-label="Закрыть">×</button></header><div class="local-preview-body"></div>';document.body.append(preview);preview.querySelector('button').onclick=()=>preview.close();preview.addEventListener('close',()=>{if(stalePreviewCloses)stalePreviewCloses--;else previewGeneration++;restore()});
- async function previewCapture(item){const serial=++previewGeneration,result=await N.archive('preview',{id:item.id});if(serial!==previewGeneration||kind!=='captures'||!d.open||document.documentElement.dataset.private==='true'||!rowRecords.has(item.id))return;const body=preview.querySelector('.local-preview-body');previewContentSerial=serial;body.replaceChildren();preview.querySelector('strong').textContent=result.title;if(result.type==='text')body.append(make('pre','local-text-full',result.text));else{const img=make('img');img.src=result.src;img.alt=result.title;body.append(img);}if(!preview.open)await show(preview);
-  // Native overlay preparation is asynchronous too. An obsolete show must not
-  // reopen a closed/private library or dismiss a newer preview's content.
+ const preview=make('dialog','local-preview-dialog');preview.id='local-preview-dialog';preview.innerHTML='<header><strong id="local-preview-title"></strong><button type="button" aria-label="Закрыть">×</button></header><div class="local-preview-body"></div>';document.body.append(preview);preview.querySelector('button').onclick=()=>preview.close();let previewItem=null;
+ preview.addEventListener('close',()=>{const stale=stalePreviewCloses>0;if(stale)stalePreviewCloses--;if(preview.open)return;if(!stale)previewGeneration++;previewItem=null;preview.querySelector('.local-preview-body').replaceChildren();restore()});
+ const previewValid=(item,serial)=>serial===previewGeneration&&kind==='captures'&&d.open&&document.documentElement.dataset.private!=='true'&&rowRecords.has(item.id);
+ async function editCaptureItem(item){
+  if(typeof editCapture!=='function')return;const serial=++previewGeneration,result=await N.archive('original',{id:item.id});if(!previewValid(item,serial))return;
+  if(preview.open)preview.close();await editCapture({...result,id:item.id});
+ }
+ if(N.platform==='darwin'){
+  const actions=make('div','local-preview-actions');actions.setAttribute('role','toolbar');actions.setAttribute('aria-label',tr('Действия со снимком','Image actions'));
+  for(const [name,ru,en]of [['copy','Скопировать','Copy'],['edit','Редактировать','Edit'],['remove','Удалить','Delete']]){
+   const b=button(tr(ru,en),async()=>{const item=previewItem;if(!item)return;if(name==='edit')return editCaptureItem(item);const serial=previewGeneration,result=await N.archive(name,{id:item.id});if(!previewValid(item,serial)||previewItem?.id!==item.id)return;if(name==='copy')status(tr('Скопировано','Copied'));else if(result.cleared){preview.close();await render();}});b.dataset.previewAction=name;actions.append(b);
+  }
+  preview.querySelector('header').after(actions);
+  const header=preview.querySelector('header');let moving=null;header.style.cursor='move';
+  header.addEventListener('pointerdown',event=>{if(event.button!==0||event.target.closest('button'))return;const r=preview.getBoundingClientRect();event.preventDefault();header.setPointerCapture(event.pointerId);moving={id:event.pointerId,x:event.clientX,y:event.clientY,left:r.left,top:r.top};Object.assign(preview.style,{position:'fixed',margin:'0',left:r.left+'px',top:r.top+'px'});});
+  header.addEventListener('pointermove',event=>{if(moving?.id!==event.pointerId)return;const r=preview.getBoundingClientRect();preview.style.left=Math.max(8,Math.min(innerWidth-r.width-8,moving.left+event.clientX-moving.x))+'px';preview.style.top=Math.max(8,Math.min(innerHeight-r.height-8,moving.top+event.clientY-moving.y))+'px';});
+  for(const type of ['pointerup','pointercancel'])header.addEventListener(type,()=>moving=null);
+  N.onPreviewsCleared?.(()=>{previewGeneration++;previewItem=null;if(preview.open)preview.close();preview.querySelector('.local-preview-body').replaceChildren();});
+ }
+ async function previewCapture(item){
+  const serial=++previewGeneration;
+  if(N.platform==='darwin'&&item.type==='text'&&notebook){await notebook.openArchive(item,{valid:()=>previewValid(item,serial)});return;}
+  const result=await N.archive('preview',{id:item.id});if(!previewValid(item,serial))return;const body=preview.querySelector('.local-preview-body');previewContentSerial=serial;previewItem=item;body.replaceChildren();preview.querySelector('strong').textContent=result.title;
+  if(result.type==='text')body.append(make('pre','local-text-full',result.text));else{const img=make('img');img.src=result.src;img.alt=result.title;body.append(img);}if(!preview.open){preview.style.removeProperty('left');preview.style.removeProperty('top');preview.style.removeProperty('margin');await show(preview);}
   const invalidContext=kind!=='captures'||!d.open||document.documentElement.dataset.private==='true';
   if(invalidContext||previewContentSerial===serial&&(serial!==previewGeneration||!rowRecords.has(item.id))){body.replaceChildren();preview.querySelector('strong').textContent='';if(preview.open){stalePreviewCloses++;preview.close();}}
  }

@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const theme=require('./mouse-page-theme.cjs'),tools=theme.createPageThemeTools();
 
-function fixture({url='https://github.com/owner/repo',dark=false,attrs={'data-color-mode':'dark','data-light-theme':'light','data-dark-theme':'dark_dimmed'},root=true,sheets=[],bootstrap=false}={}){
+function fixture({url='https://github.com/owner/repo',dark=false,attrs={'data-color-mode':'dark','data-light-theme':'light','data-dark-theme':'dark_dimmed'},root=true,sheets=[],bootstrap=false,platform}={}){
  const observers=new Set(),frames=new Map();let nextFrame=0,writes=0,frameRuns=0;
  class Events extends EventEmitter{addEventListener(...args){this.on(...args);}removeEventListener(...args){this.removeListener(...args);}}
  function mutation(record){for(const observer of observers){const options=observer.options;if(!options||observer.target!==record.target)continue;if(record.type==='attributes'&&(!options.attributes||!options.attributeFilter.includes(record.attributeName)))continue;if(record.type==='childList'&&!options.childList)continue;observer.records.push(record);if(!observer.queued){observer.queued=true;queueMicrotask(()=>{observer.queued=false;const records=observer.records.splice(0);if(records.length)observer.callback(records);});}}}
@@ -15,7 +15,7 @@ function fixture({url='https://github.com/owner/repo',dark=false,attrs={'data-co
  window.fetch=()=>{throw Error('Network access forbidden');};window.XMLHttpRequest=window.fetch;
  window.matchMedia=query=>{assert.equal(query,'(prefers-color-scheme: dark)');return media;};window.MutationObserver=Observer;
  window.requestAnimationFrame=callback=>{frames.set(++nextFrame,callback);return nextFrame;};window.cancelAnimationFrame=id=>frames.delete(id);
- const controller=tools.install({document,window});
+ const controller=tools.install({document,window,platform});
  async function flush(){for(let count=0;count<50;count++){await Promise.resolve();if(!frames.size){await Promise.resolve();if(!frames.size)return;}const batch=[...frames.values()];frames.clear();for(const fn of batch){frameRuns++;fn();}}assert.fail('Website theme observer did not settle');}
  return{document,window,controller,element,frames,observers,flush,writes:()=>writes,frameRuns:()=>frameRuns,setDark(value){media.matches=value;media.emit('change',{matches:value});},replace(values){const old=document.documentElement;document.documentElement=values===null?null:element(values);mutation({type:'childList',target:document,removedNodes:old?[old]:[],addedNodes:document.documentElement?[document.documentElement]:[]});return old;}};
 }
@@ -154,4 +154,58 @@ test('generic sheets loaded later and adopted CSS activate on load without scann
  f.document.adoptedStyleSheets.push(rules(':root[data-theme=light]',':root[data-theme=dark]'));f.document.emit('load');await f.flush();assert.equal(f.document.documentElement.getAttribute('data-theme'),'light');
  f.window.emit('pagehide');assert.equal(f.document.documentElement.getAttribute('data-theme'),'dark');f.window.emit('pageshow');assert.equal(f.document.documentElement.getAttribute('data-theme'),'light');
  const old=f.replace({'data-theme':'dark','data-new-root':'true'});await f.flush();assert.equal(old.getAttribute('data-theme'),'dark');assert.equal(f.document.documentElement.getAttribute('data-theme'),'light');f.controller.dispose();
+});
+
+test('Mac owned HTTPS site follows both native themes with its actual dark-default CSS contract',async()=>{
+ for(const url of ['https://mouse.black/','https://www.mouse.black/en/?lang=en']){
+  const authored={'data-theme':'dark',class:'site','data-static-language':'ru'};
+  const f=fixture({url,platform:'darwin',attrs:authored,sheets:[rules(':root',':root[data-theme="light"]')]}),root=f.document.documentElement;
+  assert.equal(f.writes(),0,'The preference remains disabled until native state enables it');
+  f.controller.setEnabled(true);assert.equal(root.getAttribute('data-theme'),'light');
+  f.setDark(true);assert.equal(root.getAttribute('data-theme'),'dark');
+  f.setDark(false);assert.equal(root.getAttribute('data-theme'),'light');
+  await f.flush();const writes=f.writes();await f.flush();assert.equal(f.writes(),writes,'The adapter does not observe its own writes');
+  f.controller.setEnabled(false);assert.deepEqual(root.snapshot(),authored);f.controller.dispose();
+ }
+});
+
+test('Mac owned-site adapter restores absent and latest authored themes across root replacement and page suspension',async()=>{
+ const f=fixture({url:'https://mouse.black/',platform:'darwin',attrs:{class:'owned'}}),root=f.document.documentElement;
+ f.controller.setEnabled(true);assert.equal(root.getAttribute('data-theme'),'light');
+ f.controller.setEnabled(false);assert.deepEqual(root.snapshot(),{class:'owned'});
+ f.controller.setEnabled(true);f.setDark(true);root.setAttribute('data-theme','light');await f.flush();
+ assert.equal(root.getAttribute('data-theme'),'dark');f.window.emit('pagehide');assert.equal(root.getAttribute('data-theme'),'light');
+ f.setDark(false);f.window.emit('pageshow');assert.equal(root.getAttribute('data-theme'),'light');
+ const prior=f.replace({'data-theme':'dark',class:'replacement'});await f.flush();assert.equal(prior.getAttribute('data-theme'),'light');
+ assert.equal(f.document.documentElement.getAttribute('data-theme'),'light');
+ f.controller.dispose();assert.deepEqual(f.document.documentElement.snapshot(),{'data-theme':'dark',class:'replacement'});
+ assert.ok([...f.observers].every(observer=>!observer.options));
+});
+
+test('owned-site exception never expands to lookalike origins, credentials or other platforms',async()=>{
+ const urls=['http://mouse.black/','https://mouse.black:444/','https://mouse.black.evil.example/',
+  'https://www.mouse.black.evil.example/','https://evil.example/mouse.black','https://sub.mouse.black/',
+  'https://mouse.black./','https://user@mouse.black/','https://mouse.black@evil.example/'];
+ const cases=[...urls.map(url=>({url,platform:'darwin'})),
+  ...['win32','linux',undefined].map(platform=>({url:'https://mouse.black/',platform}))];
+ for(const options of cases){
+  const f=fixture({...options,attrs:{'data-theme':'dark'},sheets:[rules(':root',':root[data-theme="light"]')]});
+  f.controller.setEnabled(true);f.setDark(true);f.setDark(false);await f.flush();
+  assert.equal(f.writes(),0,JSON.stringify(options));assert.equal(f.document.documentElement.getAttribute('data-theme'),'dark');f.controller.dispose();
+ }
+});
+
+test('the shipped page preload forwards its native platform into the owned-site theme subscription',async()=>{
+ const source=theme.bundlePagePreload(fs.readFileSync(path.join(__dirname,'mouse-page-preload.cjs'),'utf8'));
+ for(const platform of ['darwin','win32','linux']){
+  const url='https://mouse.black/',f=fixture({url,attrs:{'data-theme':'dark'},sheets:[rules(':root',':root[data-theme="light"]')]});
+  f.controller.dispose();f.document.readyState='loading';const listeners=new Map(),invoked=[];
+  const context={URL,document:f.document,window:f.window,location:{href:url,protocol:'https:'},process:{platform,isMainFrame:true,argv:[]},
+   require(name){assert.equal(name,'electron');return{contextBridge:{exposeInMainWorld(){assert.fail('No page-callable theme bridge');}},ipcRenderer:{send(){},
+    invoke:async channel=>{invoked.push(channel);return{enabled:true,revision:0};},on:(name,fn)=>listeners.set(name,fn),removeListener:(name,fn)=>{if(listeners.get(name)===fn)listeners.delete(name);}}};}};
+  vm.runInNewContext(source,context,{timeout:1000});await new Promise(setImmediate);await f.flush();
+  assert.deepEqual(invoked,[theme.CHANNEL]);assert.equal(f.document.documentElement.getAttribute('data-theme'),platform==='darwin'?'light':'dark');
+  listeners.get(theme.CHANNEL)({}, {enabled:false,revision:1});assert.equal(f.document.documentElement.getAttribute('data-theme'),'dark');
+  f.window.emit('pagehide');assert.equal(f.frames.size,0);
+ }
 });

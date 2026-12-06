@@ -1,20 +1,16 @@
 # Mouse — рабочая сводка
 
-06.12.2026 KRAT. **Владелец поручил публиковать Mac-правки6.0.61.** [Задача и доказательства](docs/desktop/2026-12-06-macos-room-tabs-ui.md). Ветка `mouse/macos-room-overflow`; основа — опубликованный60, старый main поверх неё не накладывать.
+06.12.2026 KRAT. **Текущая задача: Mac6.0.62 — комнаты, Блокнот, файлы и UI.** [Объём, проверка и выпуск](docs/desktop/2026-12-06-macos-notebook-files-ui.md). Продолжение «публикуй», только macOS. Source `mouse/macos-room-views62` от опубликованного61. Установленный62/публичный выпуск PENDING.
 
-Готовы: вкладки своей комнаты вне стола (`0…99+`, просмотр/закрытие/«На стол», предел12), dark-лого, reload/download, текстовые кнопки на ободе и описание по центру обновления, настройки/Флэш. Source `c937336a7089e794265f41b619d5a7d3ee13e677`, [47640468774/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47640468774) SUCCESS:156/156 UI, installed arm64 и60→61 PASS. Publisher `84510ad8fdc702c53c3e1a0dc3c4ff01eb05927e`, [47641903385/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47641903385) FAILURE: native-сценарий не дождался возврата окон из classic в grid; publish/website SKIPPED. Барьер исправлен;160/160 PASS. Далее — новый source61/CI/pins и publisher. Публичный Mac остаётся60; остальные каналы сохранять.
+Дом → комнаты → окна; список/плитка за комнатой, архив-папка/зелёные switches, локальный Markdown-блокнот и действия со снимком; пропорции изображений/Finder drop; тема mouse.black; меню поверх страницы; исправление над полем. Далее — renderer/native62,61→62, независимый publisher и полные публичные байты. Сохранять профили/чужие каналы.
 
-## Опубликованный релиз60
+## Опубликованный Mac61
 
-Ветка `mouse/ui60-port-retirement`, source `9641b69d560d044e3833b3259818e9432f78d31a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+Source `6b2ef131a0a2b21885f0d585c060c4d3e94de36e`, [47643135792/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47643135792) SUCCESS, UI160/160. Publisher `4fbdea9fdb61c9da09893c5d7f7400a73f34f728`, [47645209676/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47645209676) SUCCESS, все5jobs. Release471142923; Mac-feed `b03a58ee9b5043a457cd1cd041e8fdda4fbcdf38`. [Полный audit](docs/desktop/evidence/mouse661-macos-publication.json): source/publisher архивы, GET12assets/сайт PASS; изменён только Mac-feed. Два отказа — [в задаче61](docs/desktop/2026-12-06-macos-room-tabs-ui.md). Физический Mac владельца не проверен.
 
-Source21: Mac47467106644/1 + audit47468637487/1 PASS; Android47469164140/1 + audit47471118945/1 PASS. Оба релиза6.0.60, сайт, подпись и сохранение профиля приняты в CI/AVD. История failures сохранена; physical acceptance не заявлена.
+## Предыдущий опубликованный релиз60
 
-[Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Порт удалён с десктопа, показ экрана — с Android; отдельный ТВ сохранён в Доме Android.
-
-Удаление включает UI/menu/IPC/runtime/capture. Flash остаётся files-only с identity/consent/grants/integrity/resume/Downloads. Обычные скриншоты сохраняются. Не возвращать отменённое ради исторических тестов. Порядок релиза соблюдён: подписанный Android → Mac и сайт → те же Android bytes. Windows/Linux/iOS/TV APK не выпускать.
-
-Desktop: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md), DNS blocked.
+[Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Порт удалён с десктопа, показ экрана — с Android; отдельный ТВ сохранён. Source `9641b69d560d044e3833b3259818e9432f78d31a`, ветка `mouse/ui60-port-retirement`, поиск/глазик из[PR241](https://github.com/jeep-jim/OSMINOG/pull/241). Mac/Android6.0.60, code660; fixture661 отдельно. Source21: Mac47467106644/1+аудит47468637487/1, Android47469164140/1+аудит47471118945/1 PASS. Физические устройства не проверены; failures сохранены. Flash files-only/consent/integrity/Downloads и обычные снимки сохранены; отменённый runtime не возвращать. Другие платформы не выпускать. [Сайт-аудит](docs/website/2026-11-22-mouse-black-launch.md)06.12 PASS, direct DNS blocked.
 
 ## Предыдущая публичная база59
 

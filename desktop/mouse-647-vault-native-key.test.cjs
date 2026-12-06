@@ -8,7 +8,7 @@ const cp = require('node:child_process');
 
 // Run the actual portable testKey body against an event-call ledger. This
 // checks native allocation/post/release behavior, not actual AppKit delivery.
-test('Mac native select-all posts one guarded Command+A pair and releases flags, without altering legacy keys',
+test('Mac fixture command keys post one guarded pair and release flags, without altering legacy keys',
   {skip: process.platform === 'win32'}, () => {
   const source = fs.readFileSync(path.join(__dirname, 'mouse-native-menu.mm'), 'utf8');
   const body = source.match(/static napi_value testKey\(napi_env e,napi_callback_info info\)\{[\s\S]*?\n\}/)?.[0];
@@ -46,15 +46,17 @@ bool CGPreflightPostEventAccess(){return postAccess;}
 void reset(const std::string& key){argument.text=key;allowed=postAccess=true;argc=1;argumentReads=creates=releases=failCreate=0;posts.clear();}
 void rejects(const char* expected){bool failed=false;try{testKey(nullptr,nullptr);}catch(const std::runtime_error& error){failed=std::string(error.what()).find(expected)!=std::string::npos;}assert(failed);}
 int main(){
- reset("SELECT_ALL");assert(testKey(nullptr,nullptr)->flag);assert(posts.size()==2&&releases==2);
- assert(posts[0].code==0&&posts[0].down&&posts[0].flags==kCGEventFlagMaskCommand);
- assert(posts[1].code==0&&!posts[1].down&&posts[1].flags==0);
+ for(const auto& entry:std::vector<std::pair<std::string,CGKeyCode>>{{"SELECT_ALL",0},{"PASTE",9},{"SAVE",1},{"FIND",3}}){
+  reset(entry.first);assert(testKey(nullptr,nullptr)->flag);assert(posts.size()==2&&releases==2);
+  assert(posts[0].code==entry.second&&posts[0].down&&posts[0].flags==kCGEventFlagMaskCommand);
+  assert(posts[1].code==entry.second&&!posts[1].down&&posts[1].flags==0);
+ }
  for(const auto& entry:std::vector<std::pair<std::string,CGKeyCode>>{{"HOME",115},{"END",119},{"LEFT",123},{"RIGHT",124},{"DOWN",125},{"UP",126},{"ENTER",36},{"ESC",53}}){
   reset(entry.first);assert(testKey(nullptr,nullptr)->flag);assert(posts.size()==2&&releases==2);
   assert(posts[0].code==entry.second&&posts[0].down&&posts[0].flags==0);
   assert(posts[1].code==entry.second&&!posts[1].down&&posts[1].flags==0);
  }
- for(const auto& key:std::vector<std::string>{"BACKSPACE","A","CTRL+A","SELECT_ALL;","select_all"}){reset(key);rejects("Unsupported native menu key");assert(creates==0&&posts.empty());}
+ for(const auto& key:std::vector<std::string>{"BACKSPACE","A","CTRL+A","SELECT_ALL;","select_all","PASTE;","paste","SAVE=1","find"}){reset(key);rejects("Unsupported native menu key");assert(creates==0&&posts.empty());}
  for(const auto& key:std::vector<std::string>{"",std::string(40,'A')}){reset(key);rejects("Invalid native menu key");assert(creates==0&&posts.empty());}
  reset("SELECT_ALL");argc=0;rejects("Invalid native menu key");assert(creates==0&&posts.empty());
  reset("SELECT_ALL");allowed=false;rejects("CI smoke-only");assert(argumentReads==0&&creates==0&&posts.empty());

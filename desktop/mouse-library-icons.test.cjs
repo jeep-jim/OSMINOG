@@ -4,11 +4,11 @@ const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:
 const {createIcons}=require('./mouse-library-icons.cjs');
 const {MAX_IMAGE}=require('./mouse-capture-archive.cjs');
 const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jY3sAAAAASUVORK5CYII=','base64');
-async function fixture(t,nativeImage){
+async function fixture(t,nativeImage,options={platform:'linux'}){
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-library-preview-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));
  const file=path.join(dir,'picture.png');await fs.writeFile(file,PNG);
  const row={id:'owned-download',filename:'picture.png',path:file,state:'completed'},library={data:{downloads:[row]}};
- return{dir,file,row,library,icons:createIcons({app:{},browser:{},library,nativeImage})};
+ return{dir,file,row,library,icons:createIcons({app:{},browser:{},library,nativeImage,...options})};
 }
 function image(width,height,calls){return{isEmpty:()=>false,getSize:()=>({width,height}),resize:size=>{calls.push(size);return{toDataURL:()=>`data:image/png;base64,${width}x${height}`};}};}
 test('Linux without OS thumbnail API decodes bounded file bytes and preserves aspect ratio',async t=>{
@@ -45,4 +45,21 @@ test('empty or unbounded decoded images do not reach thumbnail serialization',as
  for(const decoded of [{isEmpty:()=>true},image(0,1,[]),image(1,Infinity,[]),image(10000,10000,[])]){
   const f=await fixture(t,{createFromBuffer:()=>decoded});assert.equal(await f.icons.preview(f.row.id),'');
  }
+});
+
+test('Mac previews use the proportional in-memory decoder and never the fixed-size OS thumbnail',async t=>{
+ const calls=[],nativeImage={createThumbnailFromPath:()=>{throw Error('Distorting OS thumbnail must not be used');},createFromBuffer:()=>{throw Error('Do not decode without EXIF orientation');}};
+ const f=await fixture(t,nativeImage,{platform:'darwin',decodeImage:(bytes,options)=>{calls.push({bytes:Buffer.from(bytes),options});return{png:PNG,width:180,height:320,sourceWidth:1080,sourceHeight:1920,orientation:1};}});
+ assert.equal(await f.icons.preview(f.row.id),'data:image/png;base64,'+PNG.toString('base64'));assert.deepEqual(calls,[{bytes:PNG,options:{maxWidth:480,maxHeight:320}}]);assert.deepEqual(await fs.readFile(f.file),PNG);
+});
+test('Mac thumbnail bounds and decoder failure cannot publish an invalid cached image',async t=>{
+ for(const result of [{png:PNG,width:481,height:320},{png:PNG,width:180,height:321},{png:PNG,width:0,height:320},{png:Buffer.alloc(0),width:180,height:320},null]){
+  const f=await fixture(t,{}, {platform:'darwin',decodeImage:()=>result});assert.equal(await f.icons.preview(f.row.id),'');
+ }
+ const f=await fixture(t,{}, {platform:'darwin',decodeImage:()=>{throw Error('Unsupported image');}});assert.equal(await f.icons.preview(f.row.id),'');
+});
+test('Mac thumbnail rejects a source replaced during decoding even with matching size and mtime',async t=>{
+ const sync=require('node:fs');let f;
+ f=await fixture(t,{}, {platform:'darwin',decodeImage:()=>{const before=sync.statSync(f.file),replacement=path.join(f.dir,'replacement.png');sync.writeFileSync(replacement,PNG);sync.utimesSync(replacement,before.atime,before.mtime);sync.renameSync(replacement,f.file);return{png:PNG,width:180,height:320};}});
+ assert.equal(await f.icons.preview(f.row.id),'');
 });

@@ -77,6 +77,19 @@ class DesktopPreviews{
   const entry=this.cache.get(id);
   return{src:!this.disposed&&!this.locked&&generation===this.generation&&desk===this.bank.active&&live.t.visible?this.imageSource(id,entry):''};
  }
+ roomThumbnail(id,desk){
+  const empty={src:'',capturedAt:0,url:''};
+  if(this.disposed||this.locked||this.browser.disposed||typeof id!=='string'||!id||id.length>100||typeof desk!=='string'||!desk||desk.length>100||desk!==this.bank.active||this.bank.members[id]!==desk)return empty;
+  const live=this.live(id),room=this.bank.items.find(item=>item.id===desk);
+  if(!live||!room||live.t.project!==this.browser.project||(live.t.lane||'main')!=='main'||live.t.provider||live.t.ephemeral||live.t.internal||Object.values(room.layout.slots).includes(id))return empty;
+  const entry=this.cache.get(id);
+  if(!entry||typeof entry.url!=='string'||entry.url.length>8192||!Number.isFinite(entry.capturedAt)||entry.capturedAt<=0)return empty;
+  // An outside window may be hidden. Only reuse its last visible frame; never
+  // capture, reveal, resize or navigate a guest for a drawer thumbnail. The
+  // existing image reader still checks page identity, navigation and room.
+  const src=this.imageSource(id,entry);
+  return src?{src,capturedAt:entry.capturedAt,url:entry.url}:empty;
+ }
  snapshot(){
   const tabs=this.state().tabs,liveIds=new Set(tabs.map(t=>t.id));for(const [id,entry]of this.cache)if(!liveIds.has(id)||!this.valid(id,entry))this.cache.delete(id);
   const described=this.bank.describe(tabs);

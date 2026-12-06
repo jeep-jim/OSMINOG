@@ -1,0 +1,146 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+const {EventEmitter}=require('node:events'),{randomUUID}=require('node:crypto');
+const {Notebook,install,validate,MAX_TEXT,MAX_NOTES,MAX_BYTES}=require('./mouse-notebook.cjs');
+const {writePrivateJSON}=require('./mouse-profile-context.cjs');
+const {CaptureArchive}=require('./mouse-capture-archive.cjs');
+const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};};
+async function directory(t){const value=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-notebook-'));t.after(()=>fs.rm(value,{recursive:true,force:true}));return value;}
+const note=(text='retained')=>({id:randomUUID(),title:'Saved note',text,sourceId:'',revision:1,createdAt:10,updatedAt:10});
+async function seed(base,value){const folder=path.join(base,'mouse-notebook'),file=path.join(folder,'notes.json');await fs.mkdir(folder,{recursive:true,mode:0o700});await fs.writeFile(file,typeof value==='string'?value:JSON.stringify(value),{mode:0o600});return file;}
+async function fixture(t,{archive,directory:base,writeText,showSaveDialog,showMessageBox}={}){
+ base??=await directory(t);const powerMonitor=new EventEmitter(),handlers=new Map(),events=[],copies=[],dialogs=[],sender={},foreign={};let privateMode=false;
+ const win={isDestroyed:()=>false,webContents:{isDestroyed:()=>false,send:(channel,value)=>events.push({channel,value})}};
+ const e={powerMonitor,clipboard:{writeText:writeText||((text)=>{copies.push(text);})},dialog:{showSaveDialog:showSaveDialog|| (async(...args)=>{dialogs.push(args);return{canceled:true};}),showMessageBox:showMessageBox||(async(...args)=>{dialogs.push(args);return{response:0};})}};
+ const service=await install({app:{getPath:name=>{assert.equal(name,'userData');return base;}},win,e,ipcMain:{handle:(name,fn)=>handlers.set(name,fn)},trusted:event=>{if(event.sender!==sender)throw Error('untrusted notebook sender');},archive:archive||{preview:async()=>{throw Error('unexpected archive access');}},isPrivate:()=>privateMode});
+ t.after(()=>service.dispose());
+ return{base,service,powerMonitor,events,copies,dialogs,e,ipc:(command,args={},source=sender)=>handlers.get('mouse:notebook')({sender:source},command,args),foreign,private(value){privateMode=value;service.privacyChanged();}};
+}
+
+test('notes and window preferences survive a real atomic write and restart without exposing mutable state',async t=>{
+ const base=await directory(t);let now=100;const book=new Notebook({directory:base,now:()=>++now});await book.ready;
+ assert.deepEqual((await book.state()).notes,[]);await assert.rejects(fs.stat(path.dirname(book.file)),{code:'ENOENT'});
+ const first=await book.create({title:'  First\n note  ',text:'# Heading\n\n**saved** 😀'}),second=await book.create({title:'Second',text:'second retained'});
+ assert.equal(first.title,'First  note');const updated=await book.save({...first,text:first.text+'\nnext line'});assert.equal(updated.revision,2);assert.equal(updated.createdAt,first.createdAt);assert.ok(updated.updatedAt>first.updatedAt);
+ const ui=await book.setUI({active:first.id,view:'preview',listOpen:false,rect:{x:21,y:22,width:700,height:520}});ui.rect.width=1;
+ const state=await book.state();assert.equal(state.ui.rect.width,700);assert.ok(state.notes.every(row=>!Object.hasOwn(row,'text')));state.ui.rect.x=-1;assert.equal((await book.state()).ui.rect.x,21);
+ await book.flush();const restarted=new Notebook({directory:base});assert.deepEqual(await restarted.get(first.id),updated);assert.deepEqual((await restarted.state()).ui,{active:first.id,view:'preview',listOpen:false,rect:{x:21,y:22,width:700,height:520}});
+ assert.equal((await restarted.get(second.id)).text,'second retained');await restarted.remove(first.id);await restarted.flush();const final=new Notebook({directory:base});assert.equal((await final.state()).ui.active,second.id);assert.deepEqual((await final.state()).notes.map(row=>row.id),[second.id]);
+ if(process.platform!=='win32'){assert.equal((await fs.stat(book.file)).mode&0o777,0o600);assert.equal((await fs.stat(path.dirname(book.file))).mode&0o777,0o700);}
+});
+
+test('concurrent edits with the same revision commit once and preserve the winning text after restart',async t=>{
+ const base=await directory(t),book=new Notebook({directory:base}),first=await book.create({title:'Owned',text:'before'});
+ const results=await Promise.allSettled([book.save({...first,text:'first accepted edit'}),book.save({...first,text:'stale edit'})]);
+ assert.equal(results[0].status,'fulfilled');assert.equal(results[0].value.revision,2);assert.equal(results[1].status,'rejected');assert.match(results[1].reason.message,/уже изменилась/);
+ await book.flush();assert.equal((await new Notebook({directory:base}).get(first.id)).text,'first accepted edit');
+});
+
+test('flush waits for the accepted durable write, while a failed atomic commit retains memory and every old byte until retry',async t=>{
+ const base=await directory(t),entered=deferred(),release=deferred();let hold=false;
+ const book=new Notebook({directory:base,write:async(...args)=>{if(hold){entered.resolve();await release.promise;}return writePrivateJSON(...args);}}),first=await book.create({title:'Owned',text:'old durable text'}),original=await fs.readFile(book.file);
+ hold=true;const pending=book.save({...first,text:'queued edit'});await entered.promise;let settled=false;const flushing=book.flush().then(()=>{settled=true;});await new Promise(resolve=>setImmediate(resolve));assert.equal(settled,false);assert.deepEqual(await fs.readFile(book.file),original);
+ release.resolve();const changed=await pending;await flushing;assert.equal((await new Notebook({directory:base}).get(first.id)).text,'queued edit');hold=false;
+ const saved=await fs.readFile(book.file),rename=fs.rename,failure=Object.assign(Error('injected notebook disk failure'),{code:'EIO'});
+ const mock=t.mock.method(fs,'rename',async(source,target)=>{if(target===book.file)throw failure;return rename(source,target);});
+ await assert.rejects(book.save({...changed,text:'must not replace durable text'}),error=>error===failure);await assert.rejects(book.flush(),error=>error===failure);
+ assert.deepEqual(await fs.readFile(book.file),saved);assert.deepEqual(await book.get(first.id),changed);assert.deepEqual(await fs.readdir(path.dirname(book.file)),['notes.json']);mock.mock.restore();
+ const retry=await book.save({...changed,text:'explicit retry'});await book.flush();assert.equal(retry.revision,3);assert.equal((await new Notebook({directory:base}).get(first.id)).text,'explicit retry');
+});
+
+test('corrupt records, including valid JSON null and false, are never replaced and unused corrupt initialization does not block exit',async t=>{
+ const base=await directory(t),one=note();
+ const records=['{broken','null','false','0','[]','{}',JSON.stringify({v:1,notes:[one,one]}),JSON.stringify({v:1,notes:[{...one,revision:0}]}),JSON.stringify({v:1,notes:[],ui:{rect:{x:0,y:0,width:1,height:400}}})];
+ for(const raw of records){
+  const file=await seed(base,raw),book=new Notebook({directory:base});await book.ready;await assert.rejects(book.state());await assert.rejects(book.get(one.id));await assert.rejects(book.create({title:'Replacement',text:'discard'}));await assert.rejects(book.setUI({view:'edit'}));await assert.rejects(book.remove(one.id));await book.flush();assert.equal(await fs.readFile(file,'utf8'),raw);
+ }
+});
+
+test('text, collection, aggregate byte and UI bounds reject oversized changes without touching retained notes',async t=>{
+ const base=await directory(t),records=Array.from({length:MAX_NOTES},()=>note()),file=await seed(base,{v:1,notes:records,ui:{}}),book=new Notebook({directory:base}),original=await fs.readFile(file);
+ await assert.rejects(book.create({title:'Too many',text:'extra'}),/не удалось прочитать|заметки не изменены/i);
+ assert.throws(()=>book.create({title:'x'.repeat(201),text:''}),/слишком большая/);assert.throws(()=>book.save({...records[0],text:'😀'.repeat(Math.floor(MAX_TEXT/4)+1)}),/слишком большая/);
+ await assert.rejects(book.setUI({rect:{x:0,y:0,width:259,height:400}}),/положение/);await assert.rejects(book.setUI({rect:{x:Infinity,y:0,width:700,height:400}}),/положение/);assert.deepEqual(await fs.readFile(file),original);
+ assert.throws(()=>validate({v:1,notes:Array.from({length:17},()=>note('x'.repeat(MAX_TEXT))),ui:{}}),/Блокнот заполнен/);
+ const raw=' '.repeat(MAX_BYTES+1);await fs.writeFile(file,raw);const oversized=new Notebook({directory:base});await assert.rejects(oversized.create({title:'Never',text:''}),/Invalid private Mouse record/);await oversized.flush();assert.equal((await fs.stat(file)).size,MAX_BYTES+1);
+});
+
+test('profile-local notebooks refuse linked directories and records and never adopt another profile',async t=>{
+ const a=await directory(t),b=await directory(t),other=new Notebook({directory:b}),foreign=await other.create({title:'Other account',text:'other private note'}),foreignBytes=await fs.readFile(other.file),folder=path.join(a,'mouse-notebook');
+ await fs.symlink(path.dirname(other.file),folder,process.platform==='win32'?'junction':'dir');let book=new Notebook({directory:a});await assert.rejects(book.state(),/Небезопасный/);await assert.rejects(book.create({title:'Bad',text:'overwrite'}));assert.deepEqual(await fs.readFile(other.file),foreignBytes);await fs.unlink(folder);
+ await fs.mkdir(folder);const target=path.join(folder,'notes.json');await fs.symlink(other.file,target);book=new Notebook({directory:a});await assert.rejects(book.state(),/Небезопасный/);await book.flush();await fs.unlink(target);
+ await fs.link(other.file,target);book=new Notebook({directory:a});await assert.rejects(book.state(),/Небезопасный/);await fs.unlink(target);assert.deepEqual(await fs.readFile(other.file),foreignBytes);
+ book=new Notebook({directory:a});const own=await book.create({title:'Own',text:'own private note'});assert.notEqual(own.id,foreign.id);assert.deepEqual((await book.state()).notes.map(row=>row.id),[own.id]);await assert.rejects(book.get(foreign.id),/не найдена/);assert.equal((await other.get(foreign.id)).text,'other private note');assert.throws(()=>new Notebook({directory:'relative'}),/папка текущего профиля/);
+});
+
+test('an external record replacement and a swapped notebook directory fail closed before commit',async t=>{
+ const base=await directory(t),otherBase=await directory(t),book=new Notebook({directory:base}),first=await book.create({title:'Owned',text:'old'}),corrupt=Buffer.from('{ external corruption');
+ await fs.writeFile(book.file,corrupt);await assert.rejects(book.save({...first,text:'new'}),/изменился на диске/);assert.deepEqual(await fs.readFile(book.file),corrupt);
+ const foreign=new Notebook({directory:otherBase});await foreign.create({title:'Foreign',text:'keep every byte'});const foreignBytes=await fs.readFile(foreign.file),fresh=await directory(t),entered=deferred(),release=deferred();let hold=false;
+ const guarded=new Notebook({directory:fresh,write:async(...args)=>{if(hold){entered.resolve();await release.promise;}return writePrivateJSON(...args);}}),retained=await guarded.create({title:'Retained',text:'original'});hold=true;
+ const pending=guarded.save({...retained,text:'not another profile'});await entered.promise;await fs.rename(guarded.directory,guarded.directory+'-retained');await fs.symlink(foreign.directory,guarded.directory,process.platform==='win32'?'junction':'dir');release.resolve();await assert.rejects(pending,/Небезопасный/);assert.deepEqual(await fs.readFile(foreign.file),foreignBytes);assert.equal(JSON.parse(await fs.readFile(path.join(guarded.directory+'-retained','notes.json'),'utf8')).notes[0].text,'original');
+});
+
+test('a second stale store cannot overwrite a record already committed by the first instance',async t=>{
+ const base=await directory(t),first=new Notebook({directory:base}),created=await first.create({title:'Owned',text:'first'}),second=new Notebook({directory:base});await second.ready;
+ await first.save({...created,text:'new committed text'});const raw=await fs.readFile(first.file);await assert.rejects(second.save({...created,text:'stale process text'}),/изменился на диске/);assert.deepEqual(await fs.readFile(first.file),raw);
+});
+
+test('capture-to-notebook is deduplicated and later editing or deleting the note preserves the original archive bytes',async t=>{
+ const base=await directory(t),archive=await new CaptureArchive({root:path.join(base,'captures'),clipboard:{},nativeImage:{}}).init();t.after(()=>archive.dispose());
+ const original=await archive.add({type:'text',data:Buffer.from('Captured **original**\nПривет 😀')}),source=path.join(archive.root,original.filename),sourceBytes=await fs.readFile(source),indexBytes=await fs.readFile(path.join(archive.root,'index.json'));
+ const f=await fixture(t,{directory:base,archive,showMessageBox:async()=>({response:1})});const [a,b]=await Promise.all([f.ipc('from-archive',{id:original.id}),f.ipc('from-archive',{id:original.id})]);assert.equal(a.id,b.id);assert.equal(a.sourceId,original.id);assert.equal((await f.ipc('state')).notes.length,1);
+ const changed=await f.ipc('save',{...a,text:'Edited notebook copy'});assert.deepEqual(await f.ipc('from-archive',{id:original.id}),changed);assert.deepEqual(await f.ipc('remove',{id:a.id}),{removed:true});assert.deepEqual(await fs.readFile(source),sourceBytes);assert.deepEqual(await fs.readFile(path.join(archive.root,'index.json')),indexBytes);assert.equal((await archive.preview(original.id)).text,sourceBytes.toString('utf8'));assert.equal(archive.enabled,false);
+});
+
+test('trusted IPC enforces request bounds, private/lock state and disposal before any read or side effect',async t=>{
+ const f=await fixture(t);await assert.rejects(f.ipc('create',{title:'No',text:'foreign'},f.foreign),/untrusted/);await assert.rejects(f.ipc('state',[]),/Некорректный запрос/);await assert.rejects(f.ipc('state',{padding:'x'.repeat(MAX_TEXT*6+2001)}),/Некорректный запрос/);
+ const created=await f.ipc('create',{title:'Owned',text:'private profile text'});f.private(true);for(const command of ['state','get','copy','export','create'])await assert.rejects(f.ipc(command,{id:created.id}),/обычном режиме/);f.private(false);
+ f.powerMonitor.emit('lock-screen');await assert.rejects(f.ipc('get',{id:created.id}),/разблокировки/);f.powerMonitor.emit('unlock-screen');assert.equal((await f.ipc('get',{id:created.id})).text,created.text);
+ await f.service.dispose();await assert.rejects(f.ipc('state'),/разблокировки/);for(const event of ['lock-screen','suspend','unlock-screen','resume'])assert.equal(f.powerMonitor.listenerCount(event),0);assert.deepEqual(f.copies,[]);assert.deepEqual(f.dialogs,[]);assert.ok(f.events.some(event=>event.channel==='mouse:notebook-event'&&event.value.type==='locked'));
+});
+
+test('settling privacy restores notebook availability only after normal mode and device unlock',async t=>{
+ const f=await fixture(t),created=await f.ipc('create',{title:'Kept',text:'normal profile'}),type=()=>f.events.at(-1).value.type;
+ f.private(true);f.service.privacySettled();assert.equal(type(),'privacy');f.powerMonitor.emit('unlock-screen');assert.equal(type(),'privacy');
+ f.private(false);f.powerMonitor.emit('lock-screen');f.service.privacySettled();assert.equal(type(),'locked');await assert.rejects(f.ipc('state'),/разблокировки/);
+ f.powerMonitor.emit('unlock-screen');assert.equal(type(),'unlocked');assert.equal((await f.ipc('get',{id:created.id})).text,created.text);
+ f.service.privacyChanged();assert.equal(type(),'privacy');f.service.privacySettled();assert.equal(type(),'unlocked');
+});
+
+test('late state, read, copy and export results cannot cross a lock/unlock epoch',async t=>{
+ for(const command of ['state','get','copy','export']){
+  const f=await fixture(t),created=await f.ipc('create',{title:'Owned',text:'not returned across lock'}),method=command==='state'?'state':'get',read=f.service.book[method].bind(f.service.book),entered=deferred(),release=deferred();
+  f.service.book[method]=async(...args)=>{const value=await read(...args);entered.resolve();await release.promise;return value;};
+  const pending=f.ipc(command,{id:created.id});await entered.promise;f.powerMonitor.emit('lock-screen');f.powerMonitor.emit('unlock-screen');release.resolve();await assert.rejects(pending,/Контекст блокнота изменился/);assert.deepEqual(f.copies,[]);assert.deepEqual(f.dialogs,[]);
+ }
+});
+
+test('a late archive read or delete confirmation cannot create or remove notes after privacy changes',async t=>{
+ const sourceId=randomUUID(),readEntered=deferred(),readRelease=deferred(),f=await fixture(t,{archive:{preview:async()=>{readEntered.resolve();await readRelease.promise;return{type:'text',title:'Captured',text:'late archive data'};}}});
+ const reading=f.ipc('from-archive',{id:sourceId});await readEntered.promise;f.private(true);f.private(false);readRelease.resolve();await assert.rejects(reading,/Контекст блокнота изменился/);assert.equal((await f.ipc('state')).notes.length,0);
+ const created=await f.ipc('create',{title:'Retained',text:'keep'}),entered=deferred(),release=deferred();f.e.dialog.showMessageBox=async()=>{entered.resolve();await release.promise;return{response:1};};
+ const removing=f.ipc('remove',{id:created.id});await entered.promise;f.powerMonitor.emit('suspend');release.resolve();await assert.rejects(removing,/разблокировки/);f.powerMonitor.emit('resume');assert.equal((await f.ipc('get',{id:created.id})).text,'keep');
+});
+
+test('an already accepted edit completes in its original profile after lock, while its late response is withheld',async t=>{
+ const f=await fixture(t),created=await f.ipc('create',{title:'Owned',text:'before'}),entered=deferred(),release=deferred(),write=f.service.book.write;
+ f.service.book.write=async(...args)=>{entered.resolve();await release.promise;return write(...args);};const pending=f.ipc('save',{...created,text:'accepted before lock'});await entered.promise;f.powerMonitor.emit('lock-screen');release.resolve();await assert.rejects(pending,/разблокировки/);await f.service.flush();
+ const restarted=new Notebook({directory:f.base});assert.equal((await restarted.get(created.id)).text,'accepted before lock');f.powerMonitor.emit('unlock-screen');
+});
+
+test('export writes the selected Markdown or text bytes atomically and failed commit preserves the chosen original',async t=>{
+ const base=await directory(t),output=path.join(base,'selected.md'),choices=[],f=await fixture(t,{directory:base,showSaveDialog:async(_win,options)=>{choices.push(options);return{canceled:false,filePath:output};}}),created=await f.ipc('create',{title:'Bad/name',text:'# Exact Markdown\n\n**original** 😀'});
+ assert.deepEqual(await f.ipc('export',{id:created.id,format:'md'}),{ok:true});assert.equal(await fs.readFile(output,'utf8'),created.text);assert.equal(choices[0].defaultPath,'Bad_name.md');assert.deepEqual(choices[0].properties,['showOverwriteConfirmation']);
+ const original=await fs.readFile(output),rename=fs.rename,failure=Object.assign(Error('injected export rename failure'),{code:'EIO'}),mock=t.mock.method(fs,'rename',async(source,target)=>{if(target===output)throw failure;return rename(source,target);});
+ await assert.rejects(f.ipc('export',{id:created.id,format:'txt'}),error=>error===failure);assert.equal(choices[1].defaultPath,'Bad_name.txt');assert.deepEqual(await fs.readFile(output),original);assert.ok(!(await fs.readdir(base)).some(name=>name.startsWith('.mouse-note-')));mock.mock.restore();
+ if(process.platform!=='win32')assert.equal((await fs.stat(output)).mode&0o777,0o600);
+});
+
+test('export refuses a late save-dialog choice and never returns a success receipt after a lock during the final rename',async t=>{
+ const base=await directory(t),output=path.join(base,'selected.md'),entered=deferred(),release=deferred(),f=await fixture(t,{directory:base,showSaveDialog:async()=>{entered.resolve();await release.promise;return{canceled:false,filePath:output};}}),created=await f.ipc('create',{title:'Owned',text:'explicit selected export'});
+ const pending=f.ipc('export',{id:created.id});await entered.promise;f.powerMonitor.emit('lock-screen');release.resolve();await assert.rejects(pending,/разблокировки/);await assert.rejects(fs.stat(output),{code:'ENOENT'});assert.ok(!(await fs.readdir(base)).some(name=>name.startsWith('.mouse-note-')));f.powerMonitor.emit('unlock-screen');
+ f.e.dialog.showSaveDialog=async()=>({canceled:false,filePath:output});const rename=fs.rename,commitEntered=deferred(),commitRelease=deferred();
+ const mock=t.mock.method(fs,'rename',async(source,target)=>{const value=await rename(source,target);if(target===output){commitEntered.resolve();await commitRelease.promise;}return value;});
+ const committing=f.ipc('export',{id:created.id});await commitEntered.promise;f.powerMonitor.emit('lock-screen');commitRelease.resolve();await assert.rejects(committing,/разблокировки/);assert.equal(await fs.readFile(output,'utf8'),created.text);assert.ok(!(await fs.readdir(base)).some(name=>name.startsWith('.mouse-note-')));mock.mock.restore();f.powerMonitor.emit('unlock-screen');
+});

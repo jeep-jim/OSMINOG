@@ -5,7 +5,7 @@ const example='ghbvth ntrcnf lkz ltvjycnhfy=wbb yt dthyjq hfcrkflrb gjkmpjdfntkz
 const converted='пример текста для демонстран=ции не верной раскладки пользователя - ';
 
 function fixture(options={}){
- const notices=[],observers=[],undo=[];let commandCount=0;
+ const notices=[],geometries=[],observers=[],undo=[],frames=new Map();let commandCount=0,frameId=0;
  class InputEvent{
   constructor(type,init={}){Object.assign(this,{type,bubbles:false,cancelable:false,isTrusted:false,defaultPrevented:false},init);}
   preventDefault(){if(this.cancelable)this.defaultPrevented=true;}
@@ -19,6 +19,7 @@ function fixture(options={}){
   return node;
  }
  const doc=events({activeElement:null}),win=events({document:doc,InputEvent,Event:InputEvent,crypto:crypto.webcrypto});
+ if(options.anchored)Object.assign(win,{innerWidth:800,innerHeight:600,requestAnimationFrame:fn=>{const id=++frameId;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),getComputedStyle:()=>({display:'block',visibility:'visible',overflowX:'visible',overflowY:'visible'})});
  const selection={rangeCount:0,anchorNode:null,anchorOffset:0,focusNode:null,focusOffset:0,
   removeAllRanges(){this.rangeCount=0;},addRange(range){this.rangeCount=1;this.anchorNode=range.startContainer;this.anchorOffset=range.startOffset;this.focusNode=range.endContainer;this.focusOffset=range.endOffset;},
   getRangeAt(){return{startContainer:this.anchorNode,startOffset:this.anchorOffset,endContainer:this.focusNode,endOffset:this.focusOffset};}};
@@ -32,7 +33,7 @@ function fixture(options={}){
    closest(selector){if(selector==='[contenteditable]')return values.has('contenteditable')?this:this.parentElement?.closest(selector)||null;return this.codeParent||this.inertParent?{}:this.parentElement?.closest(selector)||null;},
    setSelectionRange(start,end,direction='none'){this.selectionStart=start;this.selectionEnd=end;this.selectionDirection=direction;},
    setRangeText(text,start,end){this.value=this.value.slice(0,start)+text+this.value.slice(end);this.setSelectionRange(start+text.length,start+text.length);},
-   focus(){doc.activeElement=this;},
+   focus(){doc.activeElement=this;},rect:{left:80,top:250,right:480,bottom:300},getBoundingClientRect(){return this.rect;},
   });
   return node;
  }
@@ -66,14 +67,15 @@ function fixture(options={}){
   if(!options.silentCommand)fire(target,'input',{inputType:'insertText',data:text});
   options.afterCommand?.({target,doc,win,selection,text,fire});return true;
  };
- const controller=tools.listen({document:doc,window:win,onSuggestion:value=>notices.push(value)});
+ const controller=tools.listen({document:doc,window:win,anchored:!!options.anchored,onSuggestion:value=>notices.push(value),onGeometry:value=>geometries.push(value)});
+ function frame(){const work=[...frames.values()];frames.clear();for(const fn of work)fn();}
  function type(target,value=target.value,props={}){
   target.focus();fire(target,'keydown',{key:'n'});fire(target,'beforeinput',{inputType:'insertText',data:value});
   if(target.tagName==='DIV'){target.textContent=value;target.caret(value.length);}else{target.value=value;target.setSelectionRange(value.length,value.length);}
   fire(target,'input',{inputType:'insertText',data:value,...props});return notices.at(-1);
  }
  function typeSegment(target,node,value=node.data,props={}){target.focus();fire(target,'keydown',{key:'n'});fire(target,'beforeinput',{inputType:'insertText',data:value});node.data=value;caret(node,value.length);fire(target,'input',{inputType:'insertText',data:value,...props});return notices.at(-1);}
- return{doc,win,selection,notices,controller,control,editable,paragraph,textNode,append,caret,fire,type,typeSegment,mutation(target,records=[{type:'characterData',target}]){for(const observer of observers)if(observer.target===target)observer.fn(records);},get commands(){return commandCount;},undo(){undo.pop()?.();}};
+ return{doc,win,selection,notices,geometries,frame,controller,control,editable,paragraph,textNode,append,caret,fire,type,typeSegment,mutation(target,records=[{type:'characterData',target}]){for(const observer of observers)if(observer.target===target)observer.fn(records);},get commands(){return commandCount;},undo(){undo.pop()?.();}};
 }
 
 test('the exact owner example is converted by keys, retaining its typo and punctuation',()=>{
@@ -380,4 +382,24 @@ test('a visible layout suggestion persists through typing and updates without a 
 test('closing a suggestion suppresses the current draft until it is cleared',()=>{
  const f=fixture(),field=f.control(),first=f.type(field);f.controller.reject(first.token);const count=f.notices.length;f.type(field,'ghbdtn vbh');assert.equal(f.notices.length,count);
  f.type(field,'');f.type(field,'ghbdtn');assert.equal(f.notices.at(-1).replacement,'привет');
+});
+test('Mac field proposals settle after trusted input and follow only that field geometry',()=>{
+ const f=fixture({anchored:true}),field=f.control();f.type(field);assert.equal(f.notices.length,0);f.frame();const offer=f.notices.at(-1);assert.equal(offer.replacement,'привет');assert.deepEqual(offer.anchor,{x:80,y:250,width:400,height:50,viewportWidth:800,viewportHeight:600,offsetX:0,offsetY:0,scale:1});
+ field.rect={left:80,top:190,right:480,bottom:240};f.fire(f.doc,'scroll');assert.equal(f.geometries.at(-1).token,offer.token);assert.equal(f.geometries.at(-1).anchor.y,190);assert.equal(field.value,'ghbdtn');
+ field.rect={left:80,top:-100,right:480,bottom:-50};f.frame();assert.equal(f.notices.at(-1),null);assert.equal(f.controller.accept(offer.token).ok,false);
+});
+test('Mac rejection suppresses the same text while a new word can offer without clearing the draft',()=>{
+ const f=fixture({anchored:true}),field=f.control();f.type(field);f.frame();f.controller.reject(f.notices.at(-1).token);const count=f.notices.length;
+ for(const text of ['ghbdtn','ghbdtn  ']){f.type(field,text);f.frame();assert.equal(f.notices.length,count);}
+ f.type(field,'ghbdtn vbh');f.frame();assert.equal(f.notices.at(-1).replacement,'привет мир');assert.equal(field.value,'ghbdtn vbh');assert.equal(f.commands,0);
+ assert.equal(f.controller.accept(f.notices.at(-1).token).ok,true);assert.equal(field.value,'привет мир');
+});
+test('Mac late input/geometry/cancel cannot move consent to a different field or newer token',()=>{
+ const f=fixture({anchored:true}),field=f.control(),other=f.control('second');f.type(field);other.focus();f.fire(other,'focusin');f.frame();assert.equal(f.notices.length,0);
+ f.type(field);f.frame();const first=f.notices.at(-1);f.type(field,'ghbdtn vbh');f.frame();const next=f.notices.at(-1);assert.notEqual(first.token,next.token);assert.equal(f.controller.cancel(first.token).ok,false);assert.equal(f.controller.accept(next.token).ok,true);
+ f.type(field,'ghbdtn');f.frame();const third=f.notices.at(-1);other.focus();f.fire(other,'focusin');assert.equal(f.notices.at(-1),null);assert.equal(f.controller.accept(third.token).ok,false);assert.equal(other.value,'second');
+});
+test('Mac keeps the original DOM field for overlay focus but still rejects passwords, IME and synthetic input',()=>{
+ const f=fixture({anchored:true}),field=f.control();f.type(field);f.frame();const offer=f.notices.at(-1);f.fire(field,'focusout',{relatedTarget:null});f.frame();assert.equal(f.controller.accept(offer.token).ok,true);
+ for(const [attrs,props]of [[{type:'password'},{}],[{}, {isTrusted:false}],[{}, {isComposing:true}]]){const g=fixture({anchored:true}),input=g.control('ghbdtn',attrs);g.type(input,'ghbdtn',props);g.frame();assert.equal(g.notices.length,0);}
 });

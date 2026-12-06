@@ -27,6 +27,35 @@ test('malformed layouts are sanitized and missing desks padded, plus selects a v
  const b=new DesktopBank({schema:1,items:[{id:'bad/../id',layout:{}},{id:'good',name:'Keep',layout:{tree:{evil:true}}}],active:'good'});assert.equal(b.items.length,MAX_DESKS);assert.deepEqual(b.current().layout.tree,L.preset(1));const ids=b.items.map(d=>d.id);for(let i=0;i<20;i++)assert.ok(ids.includes(b.add([])));assert.deepEqual(b.items.map(d=>d.id),ids);const tabs=ids.map((desk,i)=>{const id='tab-'+i;b.assign(id,desk);return{id};});assert.throws(()=>b.add(tabs),/пять столов заняты/);assert.equal(b.items[0].name,'Keep');
 });
 function fixture(){let seq=0;const handlers=new Map(),saved={},layouts=[],win={isDestroyed:()=>false,webContents:{send(){}}};const b={tabs:new Map(),providers:new Map(),state(){return{tabs:[...this.tabs.values()].map(t=>({id:t.id,title:t.title,lane:t.lane,internal:!!t.internal,url:t.url||'',...(t.previewOf?{previewOf:t.previewOf}:{})}))}},make(){const id='p'+(++seq),t={id,title:'Page',lane:'main',view:{webContents:{}}};this.tabs.set(id,t);return t},save:async()=>{},layout:p=>layouts.push(p),dispose(){this.disposed=true},emit(){return this.state()},command:async function(action,args){if(action==='open'){const t=this.make();t.url=args?.url||'';t.lane=args?.lane||'main';t.internal=t.url==='mouse://start';this.emit();return{id:t.id}}if(action==='state')return this.state();if(action==='layout')return this.layout(args.panels);if(action==='close'){this.tabs.delete(args.id);return this.state()}return true}};return{b,saved,layouts,handlers,win,store:{get:async()=>saved,set:async v=>Object.assign(saved,structuredClone(v))},ipcMain:{handle:(n,h)=>handlers.set(n,h)}};}
+test('Mac room-thumbnail IPC reads only its owned cache and never mutates layout or profile state',async()=>{
+ const f=fixture(),page=f.b.make();page.url='https://owned.test/';page.visible=false;
+ const service=await install({...f,browser:f.b,platform:'darwin',trusted:event=>{if(event.trusted!==true)throw Error('Untrusted frame');}});
+ service.previews.fromBitmap=()=>({toJPEG:()=>Buffer.from('owned cached pixels')});
+ service.previews.rememberImage(page.id,{getSize:()=>({width:8,height:6}),resize:()=>({toBitmap:()=>Buffer.alloc(8*6*4)})},{page,epoch:0,url:page.url,desk:'desk-3'});
+ service.previews.capture=service.previews.captureOne=()=>assert.fail('Room thumbnails are cache-only');
+ const before=structuredClone(f.saved),call=(payload,event={trusted:true})=>f.handlers.get('mouse:desktops')(event,'room-thumbnail',payload),empty={src:'',capturedAt:0,url:''};
+ const result=await call({id:page.id,desk:'desk-3'});assert.match(result.src,/^data:image\/jpeg;base64,/);assert.ok(result.capturedAt>0);assert.equal(result.url,page.url);
+ assert.deepEqual(Object.keys(result).sort(),['capturedAt','src','url']);assert.deepEqual(f.saved,before);assert.deepEqual(f.layouts,[]);assert.equal(page.visible,false);
+ await assert.rejects(call({id:page.id,desk:'desk-3'},{}),/Untrusted/);
+ await assert.rejects(call(null),/Invalid desktop request/);await assert.rejects(call({padding:'x'.repeat(120001)}),/Invalid desktop request/);
+ assert.deepEqual(await call({id:page.id,desk:'desk-1'}),empty);assert.deepEqual(await call({id:page.id}),empty);
+ f.win.isVisible=()=>false;assert.deepEqual(await call({id:page.id,desk:'desk-3'}),empty);f.win.isVisible=()=>true;
+ assert.deepEqual(await call({id:page.id,desk:'desk-3'}),result);service.previews.lock();assert.deepEqual(await call({id:page.id,desk:'desk-3'}),empty);
+ f.b.dispose();await assert.rejects(call({id:page.id,desk:'desk-3'}),/закрыто/);
+});
+test('room-thumbnail IPC stays unavailable on other platforms and private routing selects its own cache',async()=>{
+ for(const platform of ['win32','linux']){
+  const f=fixture(),service=await install({...f,browser:f.b,platform,trusted:()=>{}});service.previews.roomThumbnail=()=>assert.fail('Only Mac enables this action');
+  assert.deepEqual(await f.handlers.get('mouse:desktops')({},'room-thumbnail',{id:'p1',desk:'desk-3'}),{src:'',capturedAt:0,url:''});f.b.dispose();
+ }
+ const normal=fixture(),privateWorkspace=fixture(),nativeHandlers=new Map(),shell={},nativeIPC={handle:(name,handler)=>nativeHandlers.set(name,handler)},router=require('./mouse-private-core.cjs').installIPCSwitch(nativeIPC,()=>shell);
+ const normalService=await install({...normal,browser:normal.b,platform:'darwin',ipcMain:nativeIPC,trusted:()=>{}});
+ privateWorkspace.b.privateMode=true;const privateService=await install({...privateWorkspace,browser:privateWorkspace.b,platform:'darwin',trusted:()=>{}});
+ normalService.previews.roomThumbnail=()=>({src:'normal',capturedAt:1,url:'normal'});privateService.previews.roomThumbnail=()=>({src:'private',capturedAt:2,url:'private'});
+ const invoke=()=>nativeHandlers.get('mouse:desktops')({sender:shell},'room-thumbnail',{id:'same',desk:'desk-3'});
+ assert.equal((await invoke()).src,'normal');router.use(privateWorkspace.handlers);assert.equal((await invoke()).src,'private');router.use(null);assert.equal((await invoke()).src,'normal');
+ normal.b.dispose();privateWorkspace.b.dispose();
+});
 test('final desktop snapshots share one increasing transport sequence without persisting it or reading state twice',async()=>{
  const f=fixture(),sent=[],raw=f.b.state;let reads=0;f.b.state=function(){reads++;return raw.call(this);};f.b.win=f.win;f.b.emit=require('./browser.cjs').BrowserWorkspace.prototype.emit;f.win.webContents.send=(channel,state)=>{if(channel==='browser:state')sent.push(state);};
  const service=await install({...f,browser:f.b,trusted:()=>{}});reads=0;
