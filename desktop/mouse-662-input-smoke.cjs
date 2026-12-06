@@ -3,6 +3,12 @@
 // to its existing loopback pages. No user page, profile or clipboard is read.
 const assert=require('node:assert/strict'),{createHash}=require('node:crypto');
 const sha=value=>createHash('sha256').update(value).digest('hex'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// Serialized into the owned guest. Its selector must be an explicit argument,
+// not a reference to the main-process closure that builds the script.
+function readGuestField(selector){
+ const e=document.querySelector(selector),r=e.getBoundingClientRect(),n=document.querySelector('#nested');
+ return{selector,value:e.isContentEditable?e.textContent:e.value,focused:document.activeElement===e,rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},url:location.href,timeOrigin:performance.timeOrigin,scrollX,scrollY,nestedScroll:n?.scrollTop||0};
+}
 module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipboard,js,until,click,capture,chooseTheme,stableGrid,report}){
  assert.equal(process.env.CI,'true');assert.equal(process.platform,'darwin');assert.ok(process.argv.includes('--mouse-662-notebook-smoke'));
  const page=browser.tabs.get(pageId),wc=page?.view.webContents;assert.ok(wc&&!wc.isDestroyed()&&page.visible);assert.equal(new URL(wc.getURL()).hostname,'127.0.0.1');
@@ -10,7 +16,7 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  assert.ok(originalBounds.width>=832,'The native fixture needs room for an actual 32px window resize');
  const before=await stableGrid('grid before input correction'),result={schema:1,actualInstalled:true,fixtureOnly:true,physicalUserDeviceVerified:false,pageId,webContentsId:wc.id,source:'installed controller/service/shell with CGEvent field input',sample:'ghbdtn vbh',replacement:'привет мир',next:'ghbdtn vbh gj;fkeqcnf',nextReplacement:'привет мир пожалуйста',nativeBefore:before,inputs:[],keys:[],cases:[],wheels:[],osBefore};
  report.checks.inputCorrection=result;
- const dom=selector=>guest(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect(),n=document.querySelector('#nested');return{selector,value:e.isContentEditable?e.textContent:e.value,focused:document.activeElement===e,rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},url:location.href,timeOrigin:performance.timeOrigin,scrollX,scrollY,nestedScroll:n?.scrollTop||0}})()`);
+ const dom=selector=>guest('('+readGuestField.toString()+')('+JSON.stringify(selector)+')');
  const nativeState=()=>{const b=page.view.getBounds(),parent=page.clipView?.getBounds()||null;return{id:page.id,webContentsId:wc.id,view:b,parent,visible:page.view.getVisible(),parentVisible:page.clipView?.getVisible()??true,attached:win.contentView.children.includes(page.clipView||page.view)&&(!page.clipView||page.clipView.children.includes(page.view)),zoom:wc.getZoomFactor(),shellZoom:win.webContents.getZoomFactor(),content:win.getContentBounds()};};
  const shell=()=>js(`(()=>{const e=document.querySelector('#input-correction-bubble'),r=e.getBoundingClientRect(),s=getComputedStyle(e),button=name=>{const e=document.querySelector('[data-input-correction='+name+']'),s=getComputedStyle(e);return{text:e.textContent,background:s.backgroundColor,color:s.color,border:s.borderWidth};};return{visible:!e.hidden,suggestion:MouseTest.inputLanguageUI.suggestion,rect:{x:r.x,y:r.y,width:r.width,height:r.height},placement:e.dataset.placement,style:{background:s.backgroundColor,color:s.color,border:s.borderWidth,accept:button('accept'),reject:button('reject')}}})()`);
  const snapshot=async selector=>({guest:await dom(selector),native:nativeState(),shell:await shell()});
@@ -76,3 +82,4 @@ module.exports=async function inputAnchorSmoke({win,browser,pageId,native,clipbo
  }
  result.osAfter=await js('MouseNative.inputLanguage("state")');assert.deepEqual(result.osAfter,osBefore);result.nativeAfter=await stableGrid('grid after input correction');assert.deepEqual(result.nativeAfter,before);delete result.lastSnapshot;result.passed=true;return result;
 };
+module.exports.fixtures={readGuestField};

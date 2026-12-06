@@ -1,6 +1,19 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto'),{execFile}=require('node:child_process'),{promisify}=require('node:util');
 const execute=promisify(execFile),hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+async function driverCommand(driver,args,{run=execute,onFailure=()=>{},now=Date.now}={}){
+ const timeout=35000,maxBuffer=1024*1024,limit=128*1024,started=now();let result;
+ try{
+  result=await run(driver,args,{timeout,maxBuffer});const value=JSON.parse(result.stdout);assert.equal(value.ok,true,result.stderr);return value;
+ }catch(error){
+  const output=(value,tail=false)=>{const bytes=Buffer.isBuffer(value)?value:Buffer.from(typeof value==='string'?value:'');return{text:(tail?bytes.subarray(Math.max(0,bytes.length-limit)):bytes.subarray(0,limit)).toString('utf8'),bytes:bytes.length,truncated:bytes.length>limit,retained:tail?'tail':'head'};};
+  const stdout=output(error?.stdout??result?.stdout),stderr=output(error?.stderr??result?.stderr,true);let driverJSON=null;
+  if(!stdout.truncated)try{driverJSON=JSON.parse(stdout.text);}catch{}
+  const failure={args:[...args],code:typeof error?.code==='number'||typeof error?.code==='string'?error.code:null,signal:typeof error?.signal==='string'?error.signal:null,killed:error?.killed===true,
+   timeoutMs:timeout,elapsedMs:Math.max(0,now()-started),timeoutReported:typeof error?.timedOut==='boolean'?error.timedOut:null,maxBuffer,outputLimitBytes:limit,stdout,stderr,driverJSON};
+  try{onFailure(failure);}catch{}throw error;
+ }
+}
 function installDropProbe(){
  if(globalThis.__mouse662Drops)return;
  globalThis.__mouse662Drops=[];window.addEventListener('drop',event=>{globalThis.__mouse662Drops.push({trusted:event.isTrusted,url:location.href,files:[...event.dataTransfer?.files||[]].map(file=>({name:file.name,size:file.size,type:file.type})),at:Date.now()});},true);
@@ -34,7 +47,7 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
  const output=path.join(config.output,'documents-native.json'),persist=()=>fs.writeFile(output,JSON.stringify(report,null,2)+'\n');
  const js=source=>win.webContents.executeJavaScript(source),until=async(check,label,timeout=18000)=>{const end=Date.now()+timeout;do{const value=await check();if(value)return value;await new Promise(resolve=>setTimeout(resolve,40));}while(Date.now()<end);throw Error('Mac62 documents timeout: '+label);};
  const focus=()=>{app.focus({steal:true});if(win.isMinimized())win.restore();win.show();win.focus();win.webContents.focus();};
- const command=async args=>{const {stdout,stderr}=await execute(config.driver,args,{timeout:35000,maxBuffer:1024*1024});const value=JSON.parse(stdout);assert.equal(value.ok,true,stderr);return value;};
+ const command=args=>driverCommand(config.driver,args,{onFailure:value=>{report.driverFailure=value;}});
  let restoredSelection=null;
  try{
   await until(()=>js('document.documentElement.dataset.mouseReady==="true"&&!!globalThis.MouseTest'),'installed shell');
@@ -99,4 +112,4 @@ module.exports=async function({app,win,browser,desktopService,documentService}){
   report.originalAfter=[];for(const [file,value]of original){const bytes=await fs.readFile(file),after={name:value.name,size:bytes.length,sha256:hash(bytes)};assert.deepEqual(after,value);report.originalAfter.push(after);}report.originalFilesUnchanged=true;report.documentsClosed=documentService.records.size===0;report.pass=true;report.completedAt=new Date().toISOString();await persist();console.log('MOUSE_662_DOCUMENTS_NATIVE_PASS');app.quit();
  }catch(error){report.error=error.stack||String(error);await persist();console.error('MOUSE_662_DOCUMENTS_NATIVE_FAIL',error.stack||error);app.exit(1);}finally{restoredSelection?.();}
 };
-module.exports.fixtures={installDropProbe,readDocument,validDocument};
+module.exports.fixtures={installDropProbe,readDocument,validDocument,driverCommand};

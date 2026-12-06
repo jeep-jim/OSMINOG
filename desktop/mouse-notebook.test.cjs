@@ -163,3 +163,16 @@ test('native notebook image acceptance reads asynchronous PNG ClipboardItems wit
  assert.equal(await readClipboardPNG({read:async()=>[{types:['text/plain']}]}),null);
  const error=Error('owned PNG payload unavailable');await assert.rejects(readClipboardPNG({read:async()=>[{types:['image/png'],getType:async()=>{throw error;}}]}),value=>value===error);
 });
+
+test('native input field snapshots execute in a separate guest without main-process lexical variables',()=>{
+ const vm=require('node:vm'),{readGuestField}=require('./mouse-662-input-smoke.cjs').fixtures;
+ for(const editable of [false,true]){
+  const selector=editable?'[data-owned="editor"]':'#message',text=editable?'Owned editable text':'Owned textarea text',rect={x:24,y:340,width:461,height:56};
+  const field={isContentEditable:editable,value:editable?'wrong textarea branch':text,textContent:editable?text:'wrong editable branch',getBoundingClientRect:()=>({...rect})},queries=[];
+  const context={document:{activeElement:field,querySelector(value){queries.push(value);return value===selector?field:value==='#nested'?{scrollTop:40}:null;}},innerWidth:509,innerHeight:569,location:{href:'http://127.0.0.1/owned-profile'},performance:{timeOrigin:123},scrollX:0,scrollY:50};
+  assert.equal(Object.hasOwn(context,'selector'),false);
+  const actual=vm.runInNewContext('('+readGuestField.toString()+')('+JSON.stringify(selector)+')',context);
+  assert.deepEqual(JSON.parse(JSON.stringify(actual)),{selector,value:text,focused:true,rect,viewport:{width:509,height:569},url:'http://127.0.0.1/owned-profile',timeOrigin:123,scrollX:0,scrollY:50,nestedScroll:40});
+  assert.deepEqual(queries,[selector,'#nested']);
+ }
+});

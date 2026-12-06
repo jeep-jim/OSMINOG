@@ -81,6 +81,26 @@ test('tabstrip Finder routing preserves cancelled, editable, untrusted and non-M
  }
  for(const platform of ['win32','linux']){const f=shellDropFixture(platform),event=await f.drop();assert.equal(event.defaultPrevented,true);assert.deepEqual(f.sent,[]);}
 });
+test('native Finder driver nonzero exit retains its exact structured failure and rethrows once',async()=>{
+ const {driverCommand}=require('./mouse-662-documents-smoke.cjs').fixtures,args=['--file','/owned/Profile/DropFiles-fixture/document.xlsx'],value={ok:false,fixtureOnly:true,error:'Exact owned Finder refusal',diagnostics:{stage:'validate-destination',finder:{bounds:{x:12,y:40,width:501,height:520}}}};
+ const stdout=JSON.stringify(value)+'\n',stderr='MOUSE_662_DOCUMENT_DRIVER_STAGE '+JSON.stringify(value.diagnostics)+'\n',failure=Object.assign(Error('Command failed'),{code:1,signal:null,killed:false,stdout,stderr});let calls=0,observed;
+ await assert.rejects(driverCommand('/owned/driver',args,{run:async(driver,passed,options)=>{calls++;assert.equal(driver,'/owned/driver');assert.deepEqual(passed,args);assert.deepEqual(options,{timeout:35000,maxBuffer:1024*1024});throw failure;},onFailure:row=>{observed=row;}}),error=>error===failure);
+ assert.equal(calls,1);assert.deepEqual(observed.args,args);assert.notEqual(observed.args,args);assert.deepEqual(observed.driverJSON,value);assert.equal(observed.stdout.text,stdout);assert.equal(observed.stderr.text,stderr);assert.equal(observed.code,1);assert.equal(observed.signal,null);assert.equal(observed.killed,false);assert.equal(observed.timeoutReported,null);
+});
+test('killed Finder driver preserves its last stage without inventing final stdout or masking the first failure',async()=>{
+ const {driverCommand}=require('./mouse-662-documents-smoke.cjs').fixtures,stage='MOUSE_662_DOCUMENT_DRIVER_STAGE {"stage":"finder-item"}\n';
+ const failure=Object.assign(Error('Command failed'),{code:null,signal:'SIGTERM',killed:true,stdout:'',stderr:stage});let observed,calls=0,clock=0;
+ await assert.rejects(driverCommand('/owned/driver',[],{now:()=>clock,run:async()=>{calls++;clock=35020;throw failure;},onFailure:row=>{observed=row;throw Error('Diagnostic sink failure');}}),error=>error===failure);
+ assert.equal(calls,1);assert.equal(observed.driverJSON,null);assert.equal(observed.stderr.text,stage);assert.equal(observed.signal,'SIGTERM');assert.equal(observed.killed,true);assert.equal(observed.timeoutMs,35000);assert.equal(observed.elapsedMs,35020);assert.equal(observed.timeoutReported,null,'execFile does not identify the termination cause');
+});
+test('Finder failure diagnostics are bounded and preserve the final stderr stage without accepting malformed output',async()=>{
+ const {driverCommand}=require('./mouse-662-documents-smoke.cjs').fixtures,limit=128*1024,last='MOUSE_662_DOCUMENT_DRIVER_STAGE {"stage":"release-check"}\n';
+ const failure=Object.assign(Error('Command failed'),{stdout:'x'.repeat(limit+1),stderr:'y'.repeat(limit+1)+last,code:'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'});let observed;
+ await assert.rejects(driverCommand('/owned/driver',[],{run:async()=>{throw failure;},onFailure:row=>{observed=row;}}),error=>error===failure);
+ assert.equal(observed.stdout.truncated,true);assert.equal(observed.stderr.truncated,true);assert.equal(Buffer.byteLength(observed.stdout.text),limit);assert.equal(Buffer.byteLength(observed.stderr.text),limit);assert.ok(observed.stderr.text.endsWith(last));assert.equal(observed.driverJSON,null);assert.equal(observed.code,'ERR_CHILD_PROCESS_STDIO_MAXBUFFER');
+ const malformed=JSON.stringify({ok:false,fixtureOnly:true,error:'Zero exit must still fail'});let called=0;
+ await assert.rejects(driverCommand('/owned/driver',[],{run:async()=>{called++;return{stdout:malformed,stderr:''};},onFailure:row=>{observed=row;}}),{code:'ERR_ASSERTION'});assert.equal(called,1);assert.equal(observed.driverJSON.ok,false);
+});
 test('Mac drop reuses PDF/Word/Excel readers, commits one batch and preserves original files',async t=>{
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'mouse-file-drop-'));t.after(()=>fs.rm(directory,{recursive:true,force:true}));const fixture=await require('./mouse-document-fixtures.cjs').createFixtures(directory);let changed=0;
  const service=new DocumentService({platform:'darwin',readOnly:true,dialog:{showOpenDialog:()=>assert.fail('Drop cannot prompt for another file')},emit:()=>changed++});t.after(()=>service.dispose());

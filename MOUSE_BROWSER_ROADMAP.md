@@ -2,7 +2,7 @@
 
 06.12.2026 KRAT. **Текущая задача: Mac6.0.62 — комнаты, Блокнот, файлы и UI.** [Объём, проверка и выпуск](docs/desktop/2026-12-06-macos-notebook-files-ui.md). Продолжение «публикуй», только macOS. Source `mouse/macos-room-views62` от опубликованного61. Установленный62/публичный выпуск PENDING.
 
-Mac62: Дом/12мест/трей уведомлений; Блокнот/архив/Finder; тема/меню/исправление текста. Source9 `2486e72b` / [47675166723/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47675166723): UI235/235, Home/native actions, 61→62 PASS; полный native gate FAIL на размере JSON, async clipboard fixture и Finder drop через tabstrip. Далее: узкие исправления, весь source/native, publisher/public bytes.
+Mac62: Дом/12мест/трей уведомлений; Блокнот/архив/Finder; тема/меню/исправление текста. Source10 `1e2e0332` / [47677513820/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47677513820): core/native UI,668 tests,61→62 PASS; notebook/input fixture ReferenceError и Finder XLSX driver FAIL. Helper и диагностика исправлены,32 адресных tests PASS. Полный source и публикация PENDING.
 
 ## Опубликованный Mac61
 
