@@ -698,6 +698,7 @@ html[data-theme=dark] #workspace #settings-dialog {
 :root[data-platform=darwin] #library-dialog #capture-auto[role=switch] {
   --mouse-switch-width: 30px;
   --mouse-switch-height: 18px;
+  border: 1px solid rgba(0, 0, 0, .045) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .075) inset !important;
 }
 :root[data-platform=darwin] input[role=switch]::before {
