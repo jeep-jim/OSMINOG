@@ -47,7 +47,7 @@ test('private protection has no content-native bridge or navigation-history cach
 test('bundled production filters compile and preserve media request handling',()=>{
  const full=mobile.compile([fs.readFileSync(path.join(dir,'easylist.txt'),'utf8'),fs.readFileSync(path.join(dir,'ruadlist.txt'),'utf8')]);assert.ok(full.count>1000);assert.ok(full.blockCount>1000);
  assert.equal(full.shouldBlock({url:'http://127.0.0.1:8765/ads/advert.mp4',resourceType:'media',initiatorOrigin:'http://127.0.0.1:8765/'}),true);
- assert.equal(full.shouldBlock({url:'http://127.0.0.1:8765/ads/custom_ads.js',resourceType:'script',initiatorOrigin:'http://127.0.0.1:8765/'}),true);
+ assert.equal(full.shouldBlock({url:'http://127.0.0.1:8765/ads/slideup.js',resourceType:'script',initiatorOrigin:'http://127.0.0.1:8765/'}),true);
  // The desktop's fallback blanket rule is absent when full lists are usable.
  assert.equal(full.shouldBlock({url:'https://doubleclick.net/ad.mp4',resourceType:'media',initiatorOrigin:'https://video.example/'}),false);
  assert.equal(full.shouldBlock({url:'https://doubleclick.net/',resourceType:'mainFrame'}),false);

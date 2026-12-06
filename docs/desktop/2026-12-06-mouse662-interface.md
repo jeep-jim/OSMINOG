@@ -740,7 +740,7 @@ Home и resumed XML содержат правильный Pause. Original proof 
 
 Исправлен только сборщик native evidence. Публичный
 [UiAutomation.clearCache](https://developer.android.com/reference/android/app/UiAutomation#clearCache())
-доступен сAPI34; pinned gate работает наAPI35. Перед чтением player nodes и
+доступен с API34; native gate использует эмулятор API36. Перед чтением player nodes и
 dumpWindowHierarchy cache очищается с обязательным `true`. Сразу после capture
 bounded XmlPullParser проверяет оригинальные package/tag, наличие одной player/
 toggle, enabled/clickable и подпись для фактического состояния. При расхождении
@@ -753,3 +753,53 @@ toggle, enabled/clickable и подпись для фактического со
 новый полный successful native run и signed661→662 с проверкой exact bytes;
 локальный emulator fixture не подтверждает физический TECNO, YouTube/streaming,
 forced Doze или tap в SystemUI.
+
+
+### Source17 — новые media/UI gates PASS; два отказа оставшихся проверок
+
+Source `f79d890a3cce4283ad25a46c9f60996929c27f03`, run47627282140/1:
+build146011524083 SUCCESS; native146013106687 FAILURE. Полный исходный ZIP15980086029:
+64173726B, SHA256 `0bfc3e0bdd389cfeaf14fd1f2bf585cf440e1dc3ab31657c621c87fa144ed845`.
+Проверены963 члена, CRC/SHA256 и82250064 распакованных байта.
+[API, receipt, исходные файлы и точные измерения](evidence/mouse662-source17-native.json).
+
+Прошли18 из20 запущенных host-групп, включая все новые media/Shorts/chrome,
+prompt/glass/layout/12 boundary cases/search. Media: native1test447.579с,
+вся группа466.429с; неизменённый строгий reader принял доказательства. Lock:
+360658мс,13 samples, реальный audio clock продвинулся на360.630458с; экран
+выключен, эмулятор на батарее, foreground service и CPU lock удерживались.
+Paused XML теперь содержит Play, resumed —Pause, согласованно с PNG и actual
+playback. Прошли focus, системные и собственные Pause/Play, один seek и два
+живых range readback, открытие той же вкладки без Дома/перезагрузки, source-bound
+notification intent, stale/private cleanup и полный Surface с доступным подвалом.
+Естественный handoff: track0/597с →track1/1.66125с после ended event при screenOff.
+Shorts: native1test50.234с, host80.172с; обе темы и8 original captures приняты.
+
+`home` отказал только в `test02RealFilterCancellation`: ожидаемые0 сетевых
+запросов `/ads/custom_ads.js`, фактически1; остальные5 тестов группы прошли.
+[Upstream commit4130df1](https://github.com/easylist/easylist/commit/4130df197b53f7f8a72037e12214287b926de3e4)
+удалил правило05.12.2026 в23:57:46UTC, до этого CI. Отдельное воспроизведение
+production matcher/adapter с bundled и фактически загруженными official lists
+version202612060902 подтвердило: старый URL блокируется bundled, но разрешён
+текущими; `/ads/slideup.js` блокируется обоими наборами, site exception разрешает
+оба. Точные активные subscription/cache bytes и SHA внутри source17 CI не
+сохранены: это подтверждённое воспроизведение устаревшей зависимости fixture,
+а не установленный exact SHA применённого в CI списка. Изменён только URL
+native/Node fixture и формулировка active policy. Нулевые реальные запросы,
+media, исключение сайта, повторное включение и Activity recreation сохранены;
+8/8 focused Node tests PASS. Production filter не изменён.
+
+`update-button` отказал на `HomeUpdateNativeTest.kt:186`: явный expected662
+для candidate, тогда как реальный feed/descriptor содержит663/6.0.63. Installed
+package и пройденные BuildConfig assertions подтверждают baseline662/6.0.62.
+Исправлена одна строка expected candidate на663;19/19 существующих host updater
+tests PASS. Остальные native/fixture/feed/after-install/Settings ожидания уже
+согласованы с662→663. В этом run успел завершиться только GET feed; APK ещё
+не скачивался, system install и сохранность после обновления не проверялись.
+
+Отдельный process-restart не запускался: он по-прежнему зависит от успешной
+Home-группы. Whole source17 остаётся FAILURE; исходные proofs не переписывались,
+pins выключены, публичная версия61. Следующий полный source/native должен
+пройти обе исправленные проверки и retained gates, затем обязателен signed661→662.
+API36 emulator/local audio не подтверждает физический TECNO, YouTube/remote
+streaming, forced Doze или реальный tap в шторке SystemUI.

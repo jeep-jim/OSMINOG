@@ -6,7 +6,7 @@
 
 Ветка `mouse/android62-interface`,662/fixture663. FIG3/полный сайт/alpha-края/подвал/свайпы/стекло/outer40 сохранены. Фоновый звук: mediaPlayback/CPU lock,6мин locked gate и настройки батареи. Новое поручение: лёгкий стеклянный плеер с источником; шторка/lock-screen controls; открывать играющее окно без Дома.
 
-Source16 `0aa0913e`/run47625000506: build/Shorts PASS. Native media1test453.719с прошёл, lock360568мс; host reader отклонил paused XML: старое Pause при живом Play. Следующий тест очищает a11y cache и сверяет original XML. [Факты](docs/desktop/evidence/mouse662-source16-native.json). Whole source FAIL, следующие группы не достигнуты. Pins выключены; нужны полный native и signed661→662. Публичная61.
+Source17 `f79d890a`/run47627282140: build и18/20 native-групп PASS; media447.579с, lock360658мс. Whole FAIL: Home —устаревший URL fixture (CI live-list SHA неизвестен); update —expected662 вместо663. Fixture исправлен,8 filter/19 updater tests PASS. [Факты](docs/desktop/evidence/mouse662-source17-native.json). Process-restart ещё не пройден; нужны полный native и signed661→662. Pins выключены; публичная61.
 
 ## Android61 — опубликованная база
 

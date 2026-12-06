@@ -1,0 +1,947 @@
+{
+  "schema": "mouse662-source17-native-review/v1",
+  "source": "f79d890a3cce4283ad25a46c9f60996929c27f03",
+  "tree": "7bab8795d42aa2a0006def457367c5c32d52621b",
+  "run": 47627282140,
+  "attempt": 1,
+  "workflowUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47627282140",
+  "runConclusion": "failure",
+  "sourceAccepted": false,
+  "wholeMediaAccepted": true,
+  "wholeShortsAccepted": true,
+  "publicationReady": false,
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "jobs": [
+    {
+      "id": 146011524083,
+      "name": "Android Mouse source, filters, vault and APK",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-06T08:19:39Z",
+      "completedAt": "2026-12-06T08:25:16Z"
+    },
+    {
+      "id": 146013106687,
+      "name": "Actual Android TV controller and retained Home",
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-06T08:25:19Z",
+      "completedAt": "2026-12-06T09:03:58Z"
+    }
+  ],
+  "nativeArchive": {
+    "id": 15980086029,
+    "name": "mouse-home62-native-1",
+    "size": 64173726,
+    "sha256": "0bfc3e0bdd389cfeaf14fd1f2bf585cf440e1dc3ab31657c621c87fa144ed845",
+    "members": 963,
+    "expandedBytes": 82250064,
+    "apiDigestAndSizeMatched": true,
+    "allMemberCrcAndSha256Verified": true,
+    "selectedExtractedMembersVerified": 34,
+    "fullArchiveReviewBinding": {
+      "size": 173973,
+      "sha256": "d308a037ed3c157754f45e823f8fe1763c8b64b306f896ed0419f5f0009612d9"
+    }
+  },
+  "nativePlatform": {
+    "package": "system-images;android-36;default;x86_64",
+    "revision": 2,
+    "apiLevel": 36,
+    "extensionLevel": 17,
+    "abi": "x86_64",
+    "target": "default",
+    "fingerprint": "Android/sdk_phone64_x86_64/emu64x:16/BE2A.250530.026.D1/13818094:userdebug/test-keys"
+  },
+  "failedStages": [
+    "home",
+    "update-button"
+  ],
+  "completedStages": 20,
+  "passedStageCount": 18,
+  "stageTimings": [
+    {
+      "stage": "welcome",
+      "completed": true,
+      "elapsedSeconds": 55.452
+    },
+    {
+      "stage": "avatars",
+      "completed": true,
+      "elapsedSeconds": 50.745
+    },
+    {
+      "stage": "chrome",
+      "completed": true,
+      "elapsedSeconds": 16.908
+    },
+    {
+      "stage": "shorts-viewport",
+      "completed": true,
+      "elapsedSeconds": 80.172
+    },
+    {
+      "stage": "media-playback",
+      "completed": true,
+      "elapsedSeconds": 466.429
+    },
+    {
+      "stage": "prompt-presentation",
+      "completed": true,
+      "elapsedSeconds": 22.809
+    },
+    {
+      "stage": "glass",
+      "completed": true,
+      "elapsedSeconds": 162.941
+    },
+    {
+      "stage": "layout",
+      "completed": true,
+      "elapsedSeconds": 274.794
+    },
+    {
+      "stage": "page-boundaries",
+      "completed": true,
+      "elapsedSeconds": 252.627
+    },
+    {
+      "stage": "search",
+      "completed": true,
+      "elapsedSeconds": 172.033
+    },
+    {
+      "stage": "home",
+      "completed": false,
+      "elapsedSeconds": 217.667
+    },
+    {
+      "stage": "credentials",
+      "completed": true,
+      "elapsedSeconds": 80.995
+    },
+    {
+      "stage": "web-files",
+      "completed": true,
+      "elapsedSeconds": 37.451
+    },
+    {
+      "stage": "tv-port",
+      "completed": true,
+      "elapsedSeconds": 138.714
+    },
+    {
+      "stage": "icons",
+      "completed": true,
+      "elapsedSeconds": 1.229
+    },
+    {
+      "stage": "update-policy",
+      "completed": true,
+      "elapsedSeconds": 7.032
+    },
+    {
+      "stage": "flash-durability",
+      "completed": true,
+      "elapsedSeconds": 1.566
+    },
+    {
+      "stage": "flash-process-restart",
+      "completed": true,
+      "elapsedSeconds": 2.902
+    },
+    {
+      "stage": "flash",
+      "completed": true,
+      "elapsedSeconds": 105.647
+    },
+    {
+      "stage": "update-button",
+      "completed": false,
+      "elapsedSeconds": 23.229
+    }
+  ],
+  "notRun": [
+    {
+      "stage": "process-restart",
+      "reason": "The retained Home group failed; the existing harness runs process-restart only after Home succeeds."
+    }
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "successfulFeatureReceipt": {
+    "physicalPhoneVerified": false,
+    "welcomeTests": 3,
+    "avatarTests": 2,
+    "avatarChoiceVerified": true,
+    "chromeTests": 1,
+    "chromeNativeVerified": true,
+    "shortsViewportTests": 1,
+    "shortsViewportFixtureVerified": true,
+    "mediaPlaybackTests": 1,
+    "backgroundMediaFixtureVerified": true,
+    "mediaVisibilityRetentionVerified": true,
+    "mediaAudioFocusVerified": true,
+    "mediaLongLockedPlaybackVerified": true,
+    "mediaLockedPlaybackObservationMs": 360658,
+    "mediaInAppPlayerVerified": true,
+    "mediaSourceReturnVerified": true,
+    "mediaNotificationSourceReturnVerified": true,
+    "mediaStaleSourceIntentRefused": true,
+    "mediaPlayerFooterClearanceVerified": true,
+    "mediaInAppSeekVerified": true,
+    "promptPresentationTests": 1,
+    "glassTests": 1,
+    "glassPageNativeVerified": true,
+    "searchAndPasswordEyeVerified": true,
+    "layoutTests": 4,
+    "referenceLayoutVerified": true,
+    "ownerDesignVerified": true,
+    "pageBoundaryTests": 1,
+    "pageBoundaryCases": 12,
+    "pageSafeAreasVerified": true,
+    "searchTests": 1,
+    "searchProviderIconsVerified": true,
+    "searchSuggestionsFixtureVerified": true,
+    "searchProviderCount": 12,
+    "searchSuggestionAdapterCount": 11,
+    "searchLiveProviderAvailabilityVerified": false,
+    "credentialTests": 3,
+    "credentialSaveFillVerified": true,
+    "webFileTests": 2,
+    "webFileInteractionsVerified": true,
+    "tvPortTests": 3,
+    "tvThemeContrastVerified": true,
+    "tvSenderNativeFixtureVerified": true,
+    "physicalTvVerified": false,
+    "iconDecodeTests": 3,
+    "updatePolicyTests": 3,
+    "flashDurabilityTests": 3,
+    "flashProcessRestartTests": 2,
+    "flashCheckpointSurvivesProcessDeath": true,
+    "flashResumeRequiresNewConsent": true,
+    "receivedFlashDownloadsSurviveProcessDeath": true,
+    "flashNativeTests": 6,
+    "directFlashVerified": true,
+    "receivedFlashDownloadsVerified": true
+  },
+  "mediaNativeInstrumentation": {
+    "passed": true,
+    "tests": 1,
+    "junitSeconds": 447.579
+  },
+  "mediaStage": {
+    "accepted": true,
+    "wrapperSeconds": 466.429,
+    "proofSha256": "4eead1a42202b8f98b199b6492b8f29cb5efd5ef0c5d21419b2141d1154f2a36",
+    "independentReviewBinding": {
+      "size": 13859,
+      "sha256": "0e57ec95e91248c3adc396714d1dcc02559e957239730d153cfc5079a34c4064"
+    },
+    "sourceReaderSha256": "d2914fc7d65ca663391fa20d6b1f87a681c700ab81ac8acaa8b91ecf7497c53f",
+    "releaseReaderCommit": "16dd262882ffc17f1d21f33b39f9fcdb855979e9",
+    "readerBytesMatchSourceAndRelease": true,
+    "readerResult": {
+      "schema": "mouse-home62-media-playback-review/v1",
+      "passed": true,
+      "localHttpFixture": true,
+      "physicalPhoneVerified": false,
+      "checkpoints": 5,
+      "nativePauseResumeVerified": true,
+      "playlistHandoffVerified": true,
+      "pageVisibilityPolicyVerified": true,
+      "transientFocusInterruptionVerified": true,
+      "longLockedPlaybackVerified": true,
+      "lockedPlaybackObservationMs": 360658,
+      "inAppPlayerVerified": true,
+      "sourceReturnVerified": true,
+      "notificationSourceReturnVerified": true,
+      "staleSourceIntentRefused": true,
+      "playerFooterClearanceVerified": true,
+      "inAppSeekVerified": true,
+      "playerCaptures": [
+        {
+          "file": "home62-media-player-other.png",
+          "size": 69088,
+          "sha256": "e8c95e003182d3a5a0b1185d94d8735b5c48902b7e1ad1f588aba7f8364bb9b8"
+        },
+        {
+          "file": "home62-media-player-other.xml",
+          "size": 35141,
+          "sha256": "73dd04d5a7b445b3d04961488517ce3c0654a917f2f1ca49e744bcea7250fd19"
+        },
+        {
+          "file": "home62-media-player-home.png",
+          "size": 132899,
+          "sha256": "95b0a850ecbd16e990b7e9b9d595dd1e3dd66f11598e9c31eebf8cc17aaf8e9c"
+        },
+        {
+          "file": "home62-media-player-home.xml",
+          "size": 81798,
+          "sha256": "89e316fca2859462c7355723240b6b8e3d6b75c0b9378ae2e6b4fdf119e21eb1"
+        },
+        {
+          "file": "home62-media-player-paused.png",
+          "size": 133547,
+          "sha256": "821290d585b62ece9ef923c563c7eaa53d8bf63560ccfcd86c638743909f0e1a"
+        },
+        {
+          "file": "home62-media-player-paused.xml",
+          "size": 81788,
+          "sha256": "e658d38116e56c24048a26837635f5d6b8e5435d7cce19140f96c9d3da2c4c3d"
+        },
+        {
+          "file": "home62-media-player-resumed.png",
+          "size": 132695,
+          "sha256": "b0228ad61cf540cecf2496178d857202394b07e1cebc7e9a6a377da6a8d5aa24"
+        },
+        {
+          "file": "home62-media-player-resumed.xml",
+          "size": 81788,
+          "sha256": "a64f31b69ce21184622434eb39573093d7275d51ca2b40ddf3bba5833a004437"
+        },
+        {
+          "file": "home62-media-source-notification.png",
+          "size": 92316,
+          "sha256": "61f202e3dc7edcabf4ef569085e5d620f948edd97ceb06d617a1352ec6cdefea"
+        },
+        {
+          "file": "home62-media-source-notification.xml",
+          "size": 32557,
+          "sha256": "74297e54b63db9879e2c573d9a6cb5fd75de146255e0b3e67e522624899149d5"
+        }
+      ]
+    }
+  },
+  "mediaMeasurements": {
+    "longLockedPlayback": {
+      "sampleCount": 13,
+      "wallObservationMs": 360658,
+      "actualAudioAdvanceSeconds": 360.63045800000003,
+      "probeReceiveSpanMs": 360629,
+      "sampleGapMinMs": 30052,
+      "sampleGapMaxMs": 30058,
+      "probeAgeMinMs": 13,
+      "probeAgeMaxMs": 279,
+      "perStepAudioToWallRatioMin": 0.9978260015972319,
+      "perStepAudioToWallRatioMax": 1.0080980835773223,
+      "allSameLiveSession": true,
+      "allScreenOff": true,
+      "allForegroundService": true,
+      "allCpuWakeLockHeld": true,
+      "allBatteryPowered": true,
+      "allInteractiveFalse": true,
+      "allAndroidPlayingState3": true,
+      "sameDocumentAndTrack": true,
+      "hiddenPauseEventsThroughout": 0,
+      "deviceIdleModesObserved": [
+        false
+      ],
+      "batteryOptimizationExemptObserved": [
+        false
+      ]
+    },
+    "pauseAndResume": [
+      {
+        "name": "transientAudioFocus",
+        "pauseObservationMs": 2288,
+        "pauseAudioAdvanceSeconds": 0.0,
+        "resumeAudioAdvanceSeconds": 1.7357920000000036,
+        "nativePausedState": 2,
+        "nativePlayingState": 3
+      },
+      {
+        "name": "nativeTransport",
+        "pauseObservationMs": 2991,
+        "pauseAudioAdvanceSeconds": 0.0,
+        "resumeAudioAdvanceSeconds": 1.7464590000000157,
+        "nativePausedState": 2,
+        "nativePlayingState": 3
+      },
+      {
+        "name": "inAppTransport",
+        "pauseObservationMs": 2993,
+        "pauseAudioAdvanceSeconds": 0.0,
+        "resumeAudioAdvanceSeconds": 1.4702499999999645,
+        "nativePausedState": 2,
+        "nativePlayingState": 3
+      }
+    ],
+    "freshCaptureAgreement": [
+      {
+        "name": "other",
+        "playing": true,
+        "jsonToggleText": "Pause",
+        "originalXmlToggleText": "Pause",
+        "nativeEnabled": true,
+        "nativeClickable": true,
+        "pngSha256": "e8c95e003182d3a5a0b1185d94d8735b5c48902b7e1ad1f588aba7f8364bb9b8",
+        "xmlSha256": "73dd04d5a7b445b3d04961488517ce3c0654a917f2f1ca49e744bcea7250fd19",
+        "originalCaptureHashAndSizeVerified": true
+      },
+      {
+        "name": "home",
+        "playing": true,
+        "jsonToggleText": "Pause",
+        "originalXmlToggleText": "Pause",
+        "nativeEnabled": true,
+        "nativeClickable": true,
+        "pngSha256": "95b0a850ecbd16e990b7e9b9d595dd1e3dd66f11598e9c31eebf8cc17aaf8e9c",
+        "xmlSha256": "89e316fca2859462c7355723240b6b8e3d6b75c0b9378ae2e6b4fdf119e21eb1",
+        "originalCaptureHashAndSizeVerified": true
+      },
+      {
+        "name": "paused",
+        "playing": false,
+        "jsonToggleText": "Play",
+        "originalXmlToggleText": "Play",
+        "nativeEnabled": true,
+        "nativeClickable": true,
+        "pngSha256": "821290d585b62ece9ef923c563c7eaa53d8bf63560ccfcd86c638743909f0e1a",
+        "xmlSha256": "e658d38116e56c24048a26837635f5d6b8e5435d7cce19140f96c9d3da2c4c3d",
+        "originalCaptureHashAndSizeVerified": true
+      },
+      {
+        "name": "resumed",
+        "playing": true,
+        "jsonToggleText": "Pause",
+        "originalXmlToggleText": "Pause",
+        "nativeEnabled": true,
+        "nativeClickable": true,
+        "pngSha256": "b0228ad61cf540cecf2496178d857202394b07e1cebc7e9a6a377da6a8d5aa24",
+        "xmlSha256": "a64f31b69ce21184622434eb39573093d7275d51ca2b40ddf3bba5833a004437",
+        "originalCaptureHashAndSizeVerified": true
+      }
+    ],
+    "seek": {
+      "method": "native-accessibility-set-progress/v1",
+      "actionCount": 1,
+      "accepted": true,
+      "sameSession": true,
+      "requestedPositionMs": 90000,
+      "actualAudioBeforeSeconds": 13.08775,
+      "actualAudioAfterSeconds": 90,
+      "positionObservationSpanMs": 1697,
+      "visibleRangeAdvanceMs": 1717,
+      "actualAudioAdvanceMs": 1577.2500000000064,
+      "visibleRangeErrorsMs": [
+        0,
+        139.75
+      ]
+    },
+    "sourceReturns": [
+      {
+        "name": "other",
+        "sameLiveGeckoSession": true,
+        "sameSourceWindow": true,
+        "overviewAfter": false,
+        "pageLoadsBefore": 1,
+        "pageLoadsAfter": 1,
+        "audioAdvanceSeconds": 1.2329790000000003,
+        "probeSpanMs": 1343
+      },
+      {
+        "name": "home",
+        "sameLiveGeckoSession": true,
+        "sameSourceWindow": true,
+        "overviewAfter": false,
+        "pageLoadsBefore": 1,
+        "pageLoadsAfter": 1,
+        "audioAdvanceSeconds": 1.2984170000000006,
+        "probeSpanMs": 1312
+      },
+      {
+        "name": "after-controls",
+        "sameLiveGeckoSession": true,
+        "sameSourceWindow": true,
+        "overviewAfter": false,
+        "pageLoadsBefore": 1,
+        "pageLoadsAfter": 1,
+        "audioAdvanceSeconds": 1.9336659999999597,
+        "probeSpanMs": 1957
+      },
+      {
+        "name": "notification",
+        "sameLiveGeckoSession": true,
+        "sameSourceWindow": true,
+        "overviewAfter": false,
+        "pageLoadsBefore": 1,
+        "pageLoadsAfter": 1,
+        "audioAdvanceSeconds": 2.8072290000000066,
+        "probeSpanMs": 3193
+      }
+    ],
+    "notificationReturn": {
+      "method": "notification-content-intent-send-after-unlock/v1",
+      "systemUiTapVerified": false,
+      "senderBackgroundLaunchOptIn": true,
+      "screenWasOff": true,
+      "screenOnAfterUnlock": true,
+      "sessionActivityMatched": true,
+      "ownedIntent": true
+    },
+    "staleSourceIntent": {
+      "delivered": true,
+      "observationMs": 1012,
+      "presentationUnchanged": true,
+      "sessionRemainsClosed": true,
+      "notificationAbsent": true,
+      "pageLoads": 1
+    },
+    "playlistHandoff": {
+      "sameSession": true,
+      "foregroundService": true,
+      "screenOff": true,
+      "beforeTrack": 0,
+      "afterTrack": 1,
+      "beforeSeconds": 597,
+      "afterSeconds": 1.66125,
+      "beforeEndedEvents": 0,
+      "afterEndedEvents": 1,
+      "wallSpanMs": 6183,
+      "hiddenPauseEventsBefore": 2,
+      "hiddenPauseEventsAfter": 2
+    },
+    "privateAndCleanup": {
+      "nativeAssertionsPassed": true,
+      "privateMetadataRedacted": true,
+      "privateClosedCleanup": true,
+      "closedSessionReleased": true,
+      "rawPrivateMetadataSeparatelyRecorded": false,
+      "verifiedNativeAssertions": [
+        "Actual private HTML audio advances beyond one second",
+        "Native TITLE and notification title redacted to Mouse · Инкогнито",
+        "Native ARTIST and ALBUM empty",
+        "NowPlaying title/sourceTitle redacted and sourceHost empty",
+        "Notification removed after closePrivate"
+      ],
+      "assertionSourcePath": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeMediaPlaybackNativeTest.kt",
+      "assertionSourceSha256": "122e228c6e25ee14694da23399af8af38ff6afc75a4f6be64d85e0308e738e5b"
+    },
+    "limits": {
+      "localHttpFixture": true,
+      "physicalPhoneVerified": false,
+      "forcedDoze": false,
+      "remoteStreamingVerified": false,
+      "systemUiNotificationTapVerified": false,
+      "overallWorkflowRemainsFailed": true,
+      "notEvidenceOfPhysicalTecnoOrYoutubeStreaming": true
+    }
+  },
+  "shortsNativeInstrumentation": {
+    "passed": true,
+    "tests": 1,
+    "junitSeconds": 50.234
+  },
+  "shortsStage": {
+    "accepted": true,
+    "wrapperSeconds": 80.172,
+    "proofSha256": "503bb91486683854dad9b9bdeea597d6c4066e4ea4fd7c342621c99dc79b39ac",
+    "captures": [
+      {
+        "file": "home62-shorts-viewport-light-dvh.png",
+        "size": 344294,
+        "sha256": "750b66ce414fa643f1ca99f753a18eb79374db8f1cf36bbfb4d7e0a4f7f8b62b"
+      },
+      {
+        "file": "home62-shorts-viewport-light-first.png",
+        "size": 376897,
+        "sha256": "5c16230cfbb3f9c6e8f93840cd79b22aba2d55fc974f3273a04a014b9b7f9bc3"
+      },
+      {
+        "file": "home62-shorts-viewport-light-advanced.png",
+        "size": 379736,
+        "sha256": "6ea397b12d3bc421d248c7688f6dee5821c15f08d8bf07928401884060fec265"
+      },
+      {
+        "file": "home62-shorts-viewport-light-next.png",
+        "size": 392214,
+        "sha256": "94b55ac01ea3fe6349b75dec03d10a558d04ff9f0bc439fc0ca8bd9a7cbc1689"
+      },
+      {
+        "file": "home62-shorts-viewport-dark-dvh.png",
+        "size": 349239,
+        "sha256": "8eee7eaef7a25d90b84be8f1ec9875e4d2606a57a38f53f45dba55274eac8871"
+      },
+      {
+        "file": "home62-shorts-viewport-dark-first.png",
+        "size": 379047,
+        "sha256": "455520381f729bfe5a34b986a6d62f59e6511e38ff06d5565ea6a5417c08ab3e"
+      },
+      {
+        "file": "home62-shorts-viewport-dark-advanced.png",
+        "size": 383032,
+        "sha256": "a101b3436f68e092fadd512141774d43810d0be4ceebfa4ed8b0fb5d3e434454"
+      },
+      {
+        "file": "home62-shorts-viewport-dark-next.png",
+        "size": 394301,
+        "sha256": "332618ebca472ac41d65c55bc75c47af5c46176645c885f0ee18c5511e137f36"
+      }
+    ]
+  },
+  "homeFailure": {
+    "test": "HomeNativeTest.test02RealFilterCancellation",
+    "sourceLine": 481,
+    "junitTests": 6,
+    "junitFailures": 1,
+    "junitSeconds": 214.125,
+    "assertion": "Bundled EasyList /ads/custom_ads.js$script must cancel the network request expected:<0> but was:<1>",
+    "causalDiagnosis": "The obsolete fixture dependency is independently reproduced: the old script URL is blocked by bundled lists but allowed by the freshly fetched official lists after upstream removed its rule. The replacement URL is blocked by both. The exact live subscription/cache bytes used in source17 CI were not captured, so this does not establish the exact CI active-list SHA or composition.",
+    "exactLiveCiSubscriptionProvenanceCaptured": false,
+    "liveCiSubscriptionSha256": null,
+    "independentReproduction": {
+      "binding": {
+        "size": 2829,
+        "sha256": "2a3a08a42cc9f89bf284b38e2bb8f9264b1d85b60c4c0ed613e56b45fd53e053"
+      },
+      "scope": "Independent reproduction after source17; active CI subscription bytes were not captured.",
+      "reproducedAtUtc": "2026-12-06T09:11:16.193Z",
+      "matcherSha256": "4b85b72d02d6395a004d6dc9ec978a6ce673422bc9f15f8c416da3b7f019e232",
+      "adapterSha256": "ea734b36721d5a27e4cf4de28c38eddbb7e66fdf6bf21d706952bad660d03551",
+      "officialSources": [
+        {
+          "url": "https://easylist-downloads.adblockplus.org/easylist.txt",
+          "storedAtUtc": "2026-12-06T09:06:50.338Z",
+          "version": "202612060902",
+          "lastModified": "06 Dec 2026 09:02 UTC",
+          "size": 2128251,
+          "sha256": "14598223655115a28412dc25d1fe46fdaea4210f1d787d6ffc1a886238cf5737"
+        },
+        {
+          "url": "https://easylist-downloads.adblockplus.org/ruadlist.txt",
+          "storedAtUtc": "2026-12-06T09:06:53.815Z",
+          "version": "202612060902",
+          "lastModified": "06 Dec 2026 09:02 UTC",
+          "size": 1113403,
+          "sha256": "e615c5afaa8b0af0059a2cdb1f3e95fd884d75a031baf36d3615b141bacd9d22"
+        }
+      ],
+      "evaluations": [
+        {
+          "source": "bundled",
+          "ruleCount": 65083,
+          "blockCount": 63718,
+          "requests": [
+            {
+              "path": "/allowed.js",
+              "type": "script",
+              "blocked": false,
+              "excludedSiteBlocked": false
+            },
+            {
+              "path": "/ads/custom_ads.js",
+              "type": "script",
+              "blocked": true,
+              "excludedSiteBlocked": false
+            },
+            {
+              "path": "/ads/slideup.js",
+              "type": "script",
+              "blocked": true,
+              "excludedSiteBlocked": false
+            },
+            {
+              "path": "/ads/advert.mp4",
+              "type": "media",
+              "blocked": true,
+              "excludedSiteBlocked": false
+            }
+          ]
+        },
+        {
+          "source": "official-current",
+          "ruleCount": 66954,
+          "blockCount": 65588,
+          "requests": [
+            {
+              "path": "/allowed.js",
+              "type": "script",
+              "blocked": false,
+              "excludedSiteBlocked": false
+            },
+            {
+              "path": "/ads/custom_ads.js",
+              "type": "script",
+              "blocked": false,
+              "excludedSiteBlocked": false
+            },
+            {
+              "path": "/ads/slideup.js",
+              "type": "script",
+              "blocked": true,
+              "excludedSiteBlocked": false
+            },
+            {
+              "path": "/ads/advert.mp4",
+              "type": "media",
+              "blocked": true,
+              "excludedSiteBlocked": false
+            }
+          ]
+        }
+      ],
+      "upstreamRemoval": {
+        "url": "https://github.com/easylist/easylist/commit/4130df197b53f7f8a72037e12214287b926de3e4",
+        "committedAtUtc": "2026-12-05T23:57:46Z",
+        "file": "easylist/easylist_general_block.txt",
+        "removedRule": "/ads/custom_ads.js$script"
+      }
+    },
+    "followUpChange": {
+      "files": [
+        "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeNativeTest.kt",
+        "tools/home54-filter.test.cjs"
+      ],
+      "oldFixtureScript": "/ads/custom_ads.js",
+      "newFixtureScript": "/ads/slideup.js",
+      "newRule": "/ads/slideup.$script",
+      "checksRetained": [
+        "Allowed control script reaches actual loopback server",
+        "Blocked script and media have zero actual network requests",
+        "Actual site exception allows script and media",
+        "Re-enabled policy blocks script and media again",
+        "Same process and policy owner survive Activity recreation"
+      ],
+      "productionFilterChanged": false,
+      "validation": {
+        "command": "node --test tools/home54-filter.test.cjs",
+        "tests": 8,
+        "passed": true,
+        "nativeRerunRequired": true
+      }
+    }
+  },
+  "updateFailure": {
+    "test": "HomeUpdateNativeTest.prepareRealUpdate",
+    "sourceLine": 186,
+    "junitTests": 1,
+    "junitFailures": 1,
+    "junitSeconds": 16.662,
+    "assertion": "expected:<662> but was:<663>",
+    "updaterPhase": "available",
+    "installedBaselineCode": 662,
+    "installedBaselineVersion": "6.0.62",
+    "servedCandidateCode": 663,
+    "servedCandidateVersion": "6.0.63",
+    "completedRequests": [
+      {
+        "path": "/home-android.json",
+        "bytes": 476,
+        "complete": true
+      }
+    ],
+    "apkDownloadStarted": false,
+    "systemInstallationReached": false,
+    "causalDiagnosis": "The native test has a stale explicit candidate-code expectation662; the actual installed baseline is662 and the descriptor/feed candidate is663. Earlier BuildConfig662/6.0.62 assertions passed.",
+    "followUpChange": {
+      "file": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeUpdateNativeTest.kt",
+      "before": "assertEquals(662L, candidate.code)",
+      "after": "assertEquals(663L, candidate.code)",
+      "baselineAndDownloadInstallPreservationGatesUnchanged": true,
+      "validation": {
+        "command": "python3 -B -m unittest tools/test_home62_updater_native.py",
+        "tests": 19,
+        "passed": true,
+        "seconds": 0.046,
+        "nativeRerunRequired": true
+      },
+      "remainingVersionExpectationsReviewed": {
+        "baseline": "662 / 6.0.62",
+        "candidateAndAfterInstall": "663 / 6.0.63",
+        "nativeExpectationAndHostFixtureFeedInstalledPackageSettingsAgree": true
+      }
+    }
+  },
+  "rawBindings": {
+    "receipt.json": {
+      "size": 51694,
+      "sha256": "397b17710fe65b2b029834d0d8dced4d370cb1aa01e89dfd79eacd68d71172f8"
+    },
+    "platform/image-provenance.json": {
+      "size": 1921,
+      "sha256": "1e405fcc6f9d031ea9c0dbb6495289f1b03d41f3af1bb3076824b30ed0e38d84"
+    },
+    "instrumentation.txt": {
+      "size": 5070,
+      "sha256": "26e8afac75d0df3d86be4c1b3cd25ed17d95da5edcfb6dfef2dd7f9490f57b08"
+    },
+    "home-failure.txt": {
+      "size": 5017,
+      "sha256": "d581d48bb9f0ebf7d363f808daf8347b621e3a77fb9f2b21668f3ecc3898c45f"
+    },
+    "media-playback-instrumentation.txt": {
+      "size": 790,
+      "sha256": "82ace2b8410164647cd6c54956cf671171c4d01bcd40373619101f4002dafd06"
+    },
+    "shorts-viewport-instrumentation.txt": {
+      "size": 788,
+      "sha256": "c4df6b21d65b692e1a7bfbc0617deb7b09dca5684debbd8a68e4e09e009d7df0"
+    },
+    "home62-media-playback.json": {
+      "size": 40584,
+      "sha256": "4eead1a42202b8f98b199b6492b8f29cb5efd5ef0c5d21419b2141d1154f2a36"
+    },
+    "home62-shorts-viewport.json": {
+      "size": 27409,
+      "sha256": "503bb91486683854dad9b9bdeea597d6c4066e4ea4fd7c342621c99dc79b39ac"
+    },
+    "update-instrumentation.txt": {
+      "size": 1939,
+      "sha256": "e30846f8d8e9fba8724d3ab47234ed9100e7d658a0b1a69faabbb7ed2145a806"
+    },
+    "update-button-failure.txt": {
+      "size": 1956,
+      "sha256": "f6f9c96c42903aefd2d2d935a2f1484ebf5262ba46c515183e04fc60fec22ba3"
+    },
+    "update-fixture.json": {
+      "size": 718,
+      "sha256": "5308ae700cbae66124c8431a55a70fdf929605636fd945df6df5dffed8789bee"
+    },
+    "update-feed.json": {
+      "size": 476,
+      "sha256": "b50bda6ce7d784770c1064ea99d3600b1e98e67b506e91c41561e8c44bbca5be"
+    },
+    "update-before-package.txt": {
+      "size": 11961,
+      "sha256": "f599329160c381cdabfc65ec14c9b1aa3aed8b2dc2dfb7ef16004e131ec56b8c"
+    },
+    "update-native-install.json": {
+      "size": 858,
+      "sha256": "50cab8fcd8627db62570ff232a29316ee593f8cf2596d55c6c2afc4b6ad59b98"
+    },
+    "update-http.json": {
+      "size": 139,
+      "sha256": "053ec558ebbe25196b73a20b50f64af1380bbe982a48192501ba56ecb499ea54"
+    },
+    "screens/home54-evidence/update-prepare-failure.json": {
+      "size": 48,
+      "sha256": "e05408b3aff9ca2cc81e4d07d3306c34e73509f5d193d83208ac6f312913df55"
+    },
+    "home62-media-player-other.png": {
+      "size": 69088,
+      "sha256": "e8c95e003182d3a5a0b1185d94d8735b5c48902b7e1ad1f588aba7f8364bb9b8"
+    },
+    "home62-media-player-other.xml": {
+      "size": 35141,
+      "sha256": "73dd04d5a7b445b3d04961488517ce3c0654a917f2f1ca49e744bcea7250fd19"
+    },
+    "home62-media-player-home.png": {
+      "size": 132899,
+      "sha256": "95b0a850ecbd16e990b7e9b9d595dd1e3dd66f11598e9c31eebf8cc17aaf8e9c"
+    },
+    "home62-media-player-home.xml": {
+      "size": 81798,
+      "sha256": "89e316fca2859462c7355723240b6b8e3d6b75c0b9378ae2e6b4fdf119e21eb1"
+    },
+    "home62-media-player-paused.png": {
+      "size": 133547,
+      "sha256": "821290d585b62ece9ef923c563c7eaa53d8bf63560ccfcd86c638743909f0e1a"
+    },
+    "home62-media-player-paused.xml": {
+      "size": 81788,
+      "sha256": "e658d38116e56c24048a26837635f5d6b8e5435d7cce19140f96c9d3da2c4c3d"
+    },
+    "home62-media-player-resumed.png": {
+      "size": 132695,
+      "sha256": "b0228ad61cf540cecf2496178d857202394b07e1cebc7e9a6a377da6a8d5aa24"
+    },
+    "home62-media-player-resumed.xml": {
+      "size": 81788,
+      "sha256": "a64f31b69ce21184622434eb39573093d7275d51ca2b40ddf3bba5833a004437"
+    },
+    "home62-media-source-notification.png": {
+      "size": 92316,
+      "sha256": "61f202e3dc7edcabf4ef569085e5d620f948edd97ceb06d617a1352ec6cdefea"
+    },
+    "home62-media-source-notification.xml": {
+      "size": 32557,
+      "sha256": "74297e54b63db9879e2c573d9a6cb5fd75de146255e0b3e67e522624899149d5"
+    },
+    "home62-shorts-viewport-light-dvh.png": {
+      "size": 344294,
+      "sha256": "750b66ce414fa643f1ca99f753a18eb79374db8f1cf36bbfb4d7e0a4f7f8b62b"
+    },
+    "home62-shorts-viewport-light-first.png": {
+      "size": 376897,
+      "sha256": "5c16230cfbb3f9c6e8f93840cd79b22aba2d55fc974f3273a04a014b9b7f9bc3"
+    },
+    "home62-shorts-viewport-light-advanced.png": {
+      "size": 379736,
+      "sha256": "6ea397b12d3bc421d248c7688f6dee5821c15f08d8bf07928401884060fec265"
+    },
+    "home62-shorts-viewport-light-next.png": {
+      "size": 392214,
+      "sha256": "94b55ac01ea3fe6349b75dec03d10a558d04ff9f0bc439fc0ca8bd9a7cbc1689"
+    },
+    "home62-shorts-viewport-dark-dvh.png": {
+      "size": 349239,
+      "sha256": "8eee7eaef7a25d90b84be8f1ec9875e4d2606a57a38f53f45dba55274eac8871"
+    },
+    "home62-shorts-viewport-dark-first.png": {
+      "size": 379047,
+      "sha256": "455520381f729bfe5a34b986a6d62f59e6511e38ff06d5565ea6a5417c08ab3e"
+    },
+    "home62-shorts-viewport-dark-advanced.png": {
+      "size": 383032,
+      "sha256": "a101b3436f68e092fadd512141774d43810d0be4ceebfa4ed8b0fb5d3e434454"
+    },
+    "home62-shorts-viewport-dark-next.png": {
+      "size": 394301,
+      "sha256": "332618ebca472ac41d65c55bc75c47af5c46176645c885f0ee18c5511e137f36"
+    }
+  },
+  "apiSnapshotBindings": {
+    "source-run.json": {
+      "size": 13987,
+      "sha256": "1d7b7cd54436552c9400770e46c7cd7dcae3d1ca47e3afaa3aa2cc55ec1e402f"
+    },
+    "source-jobs.json": {
+      "size": 15868,
+      "sha256": "ad42561e718bf8960510f060d9d86812c7efcd907286f38185f5a558aa305a41"
+    },
+    "source-artifacts.json": {
+      "size": 4395,
+      "sha256": "e2a28d8db735d6d44ec5650700fd1aca63455344ac4f9fdc57bf9ccc9512198d"
+    },
+    "source-commit.json": {
+      "size": 1929,
+      "sha256": "a8ef625750910a0df95632dff2b3e49cc0f253cc72c5dd7b49706de51a42941b"
+    },
+    "source-tree.json": {
+      "size": 804356,
+      "sha256": "9f99b835684d09225f06a81c321c685b331b93c59ebc366d3ae1f558e113d6ec"
+    },
+    "source-workflow.yml": {
+      "size": 9254,
+      "sha256": "0952e1f1db1b7221c875c2a74d6abd72e1201cd9ac5c72c582a8a74cb973c1c2"
+    },
+    "native-job.log": {
+      "size": 53647,
+      "sha256": "2e5585767870d8643255957acb469b7639afc0e8fa4fab485b98bc1fc1b91714"
+    }
+  },
+  "limits": [
+    "Every new media/Shorts/glass/layout/boundary/search gate passed in this run, but Home and the actual updater remain mandatory failures; whole source acceptance and publication readiness are false.",
+    "The process-restart gate was not run after the Home failure. Five successful tests within that failed Home group do not substitute for it.",
+    "The exact activated filter subscription/cache SHA in source17 CI was not captured. The later official-list reproduction and upstream removal establish the obsolete fixture dependency, not the exact CI list composition.",
+    "The updater candidate APK download and system install had not started at the stale test assertion; the complete real662-to663 updater must pass in the next run.",
+    "The media observations are an API36 emulator/local-audio fixture: physical TECNO, remote YouTube streaming, forced Doze and an actual SystemUI shade tap are not established.",
+    "A new whole successful source/native run and signed production661-to662 preparation are required; no pin or public release is enabled by this record."
+  ],
+  "documentationCorrections": [
+    {
+      "file": "docs/desktop/evidence/mouse662-source16-native.json",
+      "field": "officialCacheApi.nativeGateApi",
+      "old": 35,
+      "new": 36,
+      "originalRuntimeProofUnchanged": true
+    },
+    {
+      "file": "docs/desktop/2026-12-06-mouse662-interface.md",
+      "annotation": "Native gate emulator API35 corrected to API36; public clearCache minimum API34 remains unchanged.",
+      "originalRuntimeProofUnchanged": true
+    }
+  ]
+}

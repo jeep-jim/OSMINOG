@@ -383,7 +383,7 @@
   },
   "officialCacheApi": {
     "minimumApi": 34,
-    "nativeGateApi": 35,
+    "nativeGateApi": 36,
     "documentation": "https://developer.android.com/reference/android/app/UiAutomation#clearCache()",
     "implementation": "https://github.com/aosp-mirror/platform_frameworks_base/blob/android-15.0.0_r1/core/java/android/app/UiAutomation.java"
   },

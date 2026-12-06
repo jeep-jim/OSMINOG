@@ -473,13 +473,15 @@ class HomeNativeTest {
     }
 
     @Test fun test02RealFilterCancellation() {
+        // Check the active policy: validated subscription updates can replace
+        // the bundled list before this real network-cancellation scenario runs.
         fixture.clearCounts()
         address(fixture.url("/filter"))
         waitText("Allowed script ran")
         eventually("Allowed control resource must reach the actual server") { fixture.count("/allowed.js") > 0 }
         SystemClock.sleep(800)
-        assertEquals("Bundled EasyList /ads/custom_ads.js\$script must cancel the network request", 0, fixture.count("/ads/custom_ads.js"))
-        assertEquals("Bundled media rule must cancel the media request", 0, fixture.count("/ads/advert.mp4"))
+        assertEquals("Active EasyList /ads/slideup.\$script must cancel the network request", 0, fixture.count("/ads/slideup.js"))
+        assertEquals("Active media rule must cancel the media request", 0, fixture.count("/ads/advert.mp4"))
         screenshot("06-real-network-filter")
         val previous = requireNotNull(resumedActivity())
         val process = android.os.Process.myPid()
@@ -492,13 +494,13 @@ class HomeNativeTest {
         assertSame("Filter lifetime must match its process-wide Gecko runtime", previous.controller.filter, requireNotNull(resumedActivity()).controller.filter)
         // Exercise the actual settings UI and extension ACK, not only an object identity.
         press("home_site"); press("site_filter"); device.pressBack()
-        eventually("The acknowledged site exception must allow the real script request") { fixture.count("/ads/custom_ads.js") > 0 }
+        eventually("The acknowledged site exception must allow the real script request") { fixture.count("/ads/slideup.js") > 0 }
         eventually("The acknowledged site exception must allow the real media request") { fixture.count("/ads/advert.mp4") > 0 }
         fixture.clearCounts()
         press("home_site"); press("site_filter"); device.pressBack()
         eventually("Re-enabled policy must reload the allowed control resource") { fixture.count("/allowed.js") > 0 }
         SystemClock.sleep(800)
-        assertEquals("Script blocking must survive Activity recreation and policy changes", 0, fixture.count("/ads/custom_ads.js"))
+        assertEquals("Script blocking must survive Activity recreation and policy changes", 0, fixture.count("/ads/slideup.js"))
         assertEquals("Media blocking must survive Activity recreation and policy changes", 0, fixture.count("/ads/advert.mp4"))
         File(evidence, "filter-activity-recreation.json").writeText(JSONObject()
             .put("sameProcess", true).put("samePolicyOwner", true).put("actualNativePolicyToggle", true)
@@ -674,14 +676,14 @@ class HomeNativeTest {
             }
             val script = when {
                 path == "/allowed.js" -> "document.getElementById('allowed').textContent='Allowed script ran';"
-                path == "/ads/custom_ads.js" -> "document.body.dataset.ad='unexpected';"
+                path == "/ads/slideup.js" -> "document.body.dataset.ad='unexpected';"
                 else -> null
             }
             val content = script ?: when {
                 path == "/one" -> page("Mouse fixture first page", "<a href='/two'>Second page</a>")
                 path == "/two" -> page("Mouse fixture second page", "<a href='/one'>First page</a>")
                 path == "/popup" -> popupPage()
-                path == "/filter" -> page("Mouse filter fixture", "<p id='allowed'>Waiting for control script</p><script src='/allowed.js'></script><script src='/ads/custom_ads.js'></script><video muted autoplay src='/ads/advert.mp4'></video>")
+                path == "/filter" -> page("Mouse filter fixture", "<p id='allowed'>Waiting for control script</p><script src='/allowed.js'></script><script src='/ads/slideup.js'></script><video muted autoplay src='/ads/advert.mp4'></video>")
                 path.startsWith("/private/") -> page("Mouse private fixture", "<script>document.cookie='mouse_private=$privateMarker; Path=/';localStorage.setItem('mouse_private','$privateMarker');fetch('/probe?phase=private&value='+localStorage.getItem('mouse_private'));</script>")
                 path == "/check-normal" -> page("Mouse normal fixture", "<script>fetch('/probe?phase=normal&value='+localStorage.getItem('mouse_private'));</script>")
                 path.startsWith("/restart/") -> page("Mouse process restart fixture", "<p>Normal windows must survive a full process restart.</p>")

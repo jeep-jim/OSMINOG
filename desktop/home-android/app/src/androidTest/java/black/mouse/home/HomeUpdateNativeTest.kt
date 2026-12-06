@@ -183,7 +183,7 @@ class HomeUpdateNativeTest {
         }
         assertEquals("available", HomeUpdater.state(context).value.phase)
         val candidate = requireNotNull(HomeUpdater.state(context).value.candidate)
-        assertEquals(662L, candidate.code)
+        assertEquals(663L, candidate.code)
         assertEquals("6.0.63", candidate.versionName)
         assertTrue(candidate.size in 1048577L..536870911L)
         assertTrue(Regex("[a-f0-9]{64}").matches(candidate.sha256))
