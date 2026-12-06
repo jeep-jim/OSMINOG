@@ -6,7 +6,7 @@
 
 Ветка `mouse/android62-interface`,662/fixture663. FIG3/полный сайт/alpha-края/подвал/свайпы/стекло/outer40 сохранены. Фоновый звук: mediaPlayback/CPU lock,6мин locked gate и настройки батареи. Новое поручение: лёгкий стеклянный плеер с источником; шторка/lock-screen controls; открывать играющее окно без Дома.
 
-Source18 `aadfe622`/run47632130571: build и8/9 UI-групп PASS; media/lock360508мс. Shorts: clock5.25→8.083 (+2.833с) при пороге3, pixels PASS. Wait теперь отсчитывает3с от сохранённого first. [Факты](docs/desktop/evidence/mouse662-source18-native.json). Whole FAIL; retained не достигнуты. Fixes filter/663 из17 сохранены; нужны полный native и signed661→662. Pins выключены; публичная61.
+Source18 `aadfe622`/run47632130571: build/media/UI PASS; Shorts2.833<3, wholeFAIL. A2 `a2e33569` сохранён; добавлены capture после geometry/phase guards и retained diagnostics.10 Shorts/12 cleanup/195 release PASS. [Факты](docs/desktop/evidence/mouse662-source18-native.json).12 retained в18 не запускались; нужны полный native и signed661→662. Pins выключены; публичная61.
 
 ## Android61 — опубликованная база
 

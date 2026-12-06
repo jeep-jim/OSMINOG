@@ -99,12 +99,14 @@ class HomeShortsViewportNativeTest {
                 onMain { activity.home.chooseTheme(theme); activity.controller.open(requireNotNull(url)) }
                 eventually("The video page must report its loaded DOM") { (fixture.report(theme)?.getInt("readyState") ?: 0) >= 2 }
                 clickPage("Start video")
-                eventually("User-started video must advance into its first rendered phase") {
-                    fixture.report(theme)?.let { !it.getBoolean("paused") && it.getDouble("time") in .6..3.5 } == true
-                }
                 val row = JSONObject().put("theme", theme)
                 cases.put(row)
-                val dvh = capture(theme, "dvh", requireNotNull(profile), requireNotNull(url), fixture)
+                phase = "$theme-dvh"
+                val dvh = capture(theme, "dvh", requireNotNull(profile), requireNotNull(url), fixture) {
+                    eventually("User-started video must advance into its first rendered phase") {
+                        fixture.report(theme)?.let { !it.getBoolean("paused") && it.getDouble("time") in .6..3.5 } == true
+                    }
+                }
                 row.put("dvh", dvh)
                 val dvhDom = dvh.getJSONObject("dom")
                 assertEquals("dvh", dvhDom.getString("mode"))
@@ -132,24 +134,30 @@ class HomeShortsViewportNativeTest {
                     } finally { picture.recycle() }
                 }
                 clickPage("Use full viewport")
-                eventually("The page's full-viewport mode must paint its playing first phase") {
-                    fixture.report(theme)?.let { it.getString("mode") == "lvh" && !it.getBoolean("paused") && it.getDouble("time") in .6..3.5 } == true
+                phase = "$theme-first-frame"
+                val first = capture(theme, "first", requireNotNull(profile), requireNotNull(url), fixture) {
+                    eventually("The page's full-viewport mode must paint its playing first phase") {
+                        fixture.report(theme)?.let { it.getString("mode") == "lvh" && !it.getBoolean("paused") && it.getDouble("time") in .6..3.5 } == true
+                    }
                 }
-                val first = capture(theme, "first", requireNotNull(profile), requireNotNull(url), fixture)
                 row.put("first", first)
                 val firstDom = first.getJSONObject("dom")
+                assertTrue("The captured first frame must remain in the asset's first color phase",
+                    firstDom.getDouble("time") >= .6 && firstDom.getDouble("time") < 6)
                 phase = "$theme-moving-frame"
-                eventually("The same decoded video must reach its second color phase") {
-                    // Capture includes native geometry and PNG work. Use the
-                    // clock actually saved with first, not its earlier phase wait.
-                    fixture.report(theme)?.let {
-                        !it.getBoolean("paused") && it.getDouble("time") in 6.5..9.5 &&
-                            it.getDouble("time") - firstDom.getDouble("time") >= 3
-                    } == true
+                val advanced = capture(theme, "advanced", requireNotNull(profile), requireNotNull(url), fixture) {
+                    eventually("The same decoded video must reach its second color phase at least three seconds after the captured first frame") {
+                        fixture.report(theme)?.let {
+                            !it.getBoolean("paused") && it.getString("loadId") == firstDom.getString("loadId") &&
+                                it.getInt("index") == 0 && it.getDouble("time") in 6.5..9.5 &&
+                                it.getDouble("time") - firstDom.getDouble("time") >= 3
+                        } == true
+                    }
                 }
-                val advanced = capture(theme, "advanced", requireNotNull(profile), requireNotNull(url), fixture)
                 row.put("advanced", advanced)
                 val advancedDom = advanced.getJSONObject("dom")
+                assertTrue("The captured advanced frame must remain in the asset's second color phase without wrapping",
+                    advancedDom.getDouble("time") >= 6.5 && advancedDom.getDouble("time") < 12)
                 assertEquals(dvhDom.getString("loadId"), firstDom.getString("loadId"))
                 assertEquals("lvh", firstDom.getString("mode")); assertEquals("lvh", advancedDom.getString("mode"))
                 assertEquals(firstDom.getString("loadId"), advancedDom.getString("loadId"))
@@ -247,22 +255,29 @@ class HomeShortsViewportNativeTest {
             activity.hasWindowFocus() && activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
     }
 
-    private fun capture(theme: String, tag: String, profile: String, url: String, fixture: SnapPage): JSONObject {
-        val startedAtMs = SystemClock.elapsedRealtime()
+    private fun capture(theme: String, tag: String, profile: String, url: String, fixture: SnapPage,
+                        awaitFrame: () -> Unit = {}): JSONObject {
+        val startedAt = SystemClock.elapsedRealtime()
         assertTrue("Only the owned public local fixture can be captured", captureAllowed(profile, url))
         val native = geometry()
+        val geometryReadyAt = SystemClock.elapsedRealtime()
         assertEquals("The actual rendering surface must continue for the whole screen height",
             native.getJSONArray("root").toString(), native.getJSONArray("surface").toString())
         val file = File(evidence, "home62-shorts-viewport-$theme-$tag.png")
-        val screenshotStartedAtMs = SystemClock.elapsedRealtime()
+        // Native hierarchy/geometry reads can wait for accessibility idle. Await
+        // the real media phase after that work, immediately before the one capture.
+        awaitFrame()
+        val before = requireNotNull(fixture.report(theme))
+        val screenshotStartedAt = SystemClock.elapsedRealtime()
         assertTrue(device.takeScreenshot(file))
-        val screenshotFinishedAtMs = SystemClock.elapsedRealtime()
+        val screenshotFinishedAt = SystemClock.elapsedRealtime()
+        // Bind the media probe before subsequent main-thread/file/decode work.
+        val dom = requireNotNull(fixture.report(theme))
+        val domReadAtMs = SystemClock.elapsedRealtime()
         if (!captureAllowed(profile, url)) { file.delete(); fail("The fixture changed while capturing") }
         val bytes = file.readBytes()
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-        val dom = requireNotNull(fixture.report(theme))
-        val domReadAtMs = SystemClock.elapsedRealtime()
         assertEquals("The authored feed must own the swipe without scrolling the outer document",
             0.0, dom.getDouble("rootScrollY"), 1.0)
         for (name in listOf("root", "body")) {
@@ -271,9 +286,10 @@ class HomeShortsViewportNativeTest {
             assertEquals("The authored video must not sit inside a clipping $name", "visible", ancestor.getString("overflowY"))
         }
         return JSONObject().put("dom", dom).put("native", native)
-            .put("captureTiming", JSONObject().put("startedAtMs", startedAtMs)
-                .put("screenshotStartedAtMs", screenshotStartedAtMs).put("screenshotFinishedAtMs", screenshotFinishedAtMs)
-                .put("domReadAtMs", domReadAtMs))
+            .put("captureTiming", JSONObject().put("startedAtMs", startedAt).put("geometryReadyAtMs", geometryReadyAt)
+                .put("screenshotStartedAtMs", screenshotStartedAt).put("screenshotFinishedAtMs", screenshotFinishedAt)
+                .put("domReadAtMs", domReadAtMs)
+                .put("sequenceBefore", before.getInt("sequence")).put("timeBefore", before.getDouble("time")))
             .put("screenshot", JSONObject().put("file", file.name).put("size", bytes.size).put("sha256", sha256(bytes))
                 .put("width", options.outWidth).put("height", options.outHeight))
     }

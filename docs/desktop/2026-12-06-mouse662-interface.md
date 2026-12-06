@@ -839,3 +839,37 @@ Production APK остался побайтно тем же, что source17: SHA
 `02a122af1bba46a94718368d55883162b42bd0c6e404d766544aa9620195e9c1`.
 Whole source18 остаётся FAILURE, pins выключены, публичная база61. Следующий
 полный native и подписанный661→662 обязательны; физический YouTube не заявлен.
+
+
+### Интеграция параллельного A2 — дополнительные capture guards и retained диагностика
+
+Предыдущий раздел Source18 сохранён из параллельного коммита
+`a2e33569e185ea8a92199b1dd49bcb42bf60fba0` как история узкой коррекции relative wait
+и пассивных timestamps. [Его отдельный отчёт](evidence/mouse662-source18-native-peer.json)
+сохранён побайтно. [Основной расширенный отчёт](evidence/mouse662-source18-native.json)
+содержит исходные bindings, media metrics и текущий более строгий follow-up.
+Утверждение прежнего узкого предложения о неизменных readers относится только
+к нему; интегрированная версия добавляет host reader phase guards.
+
+Relative wait≥captured first+3с и пассивные timestamps A2 сохранены. Дополнительно
+готовность реального кадра проверяется после native geometry, непосредственно
+перед единственным screenshot; DOM читается сразу после него, до последующей
+main-thread/file/decode работы. Native и host reader требуют first в[0.6,6),
+advanced в[6.5,12), без wrap, и прежнюю разницу≥3с.10/10 focused Shorts tests PASS,
+включая отказ исходных5.25→8.083 и принятие точной границы5.25→8.25. Pixel60/40,
+asset/JS, один swipe, второй ролик, tap и обе темы остаются обязательными.
+Задержка отдельных capture операций в исходном failed proof не измерена;
+новые timestamps не восстанавливают её задним числом.
+
+Убран только post-UI early abort, который в source18 оставил12 retained-групп
+без запуска. Независимые Search/Home/updater и остальные группы теперь дают
+результат в том же run даже при UI-ошибке; прежняя ошибка сохраняется в finalFAIL.
+Chrome/media early abort, зависимость process-restart от успешного Home, порядок,
+сроки и final `assert not failures` перед `passed=True` не изменены.12/12 cleanup
+tests PASS: новый regression исполняет actual scheduler+gate со stub operations,
+проверяя продолжение, обязательный finalFAIL и прежние зависимости.
+
+Полный обязательный локальный release-reader suite —195/195 PASS. Это не новый
+native запуск: source18 остаётся FAILURE,8/9 групп прошли,12 retained не достигнуты;
+исправления filter/updater из source17 ещё требуют native подтверждения. Pins
+выключены. Нужны новый полный source/native, signed661→662 и отдельная публикация.

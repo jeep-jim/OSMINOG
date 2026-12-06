@@ -604,6 +604,18 @@ class VerticalVideoEvidence(unittest.TestCase):
             record.update(screenshot(record['file'], raw))
             with self.subTest(flat=flat), self.assertRaises(ValueError): self.review(proof, images)
 
+    def test_actual_capture_clocks_must_span_three_seconds_in_distinct_asset_phases(self):
+        for first, advanced in ((5.25, 8.083), (.5, 7), (6, 9.5), (1, 6.49), (1, 12), (5.25, .5)):
+            proof, images = shorts_proof()
+            proof['cases'][0]['first']['dom']['time'] = first
+            proof['cases'][0]['advanced']['dom']['time'] = advanced
+            with self.subTest(first=first, advanced=advanced), self.assertRaises(ValueError):
+                self.review(proof, images)
+        proof, images = shorts_proof()
+        proof['cases'][0]['first']['dom']['time'] = 5.25
+        proof['cases'][0]['advanced']['dom']['time'] = 8.25
+        self.assertTrue(self.review(proof, images)['passed'])
+
     def test_reload_stalled_clock_unhandled_click_or_duplicate_theme_is_refused(self):
         for mutation in (lambda p: p['cases'][0]['next']['dom'].update(loadId='reloaded'),
                          lambda p: p['cases'][0]['advanced']['dom'].update(time=1),

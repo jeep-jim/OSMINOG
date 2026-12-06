@@ -1467,9 +1467,8 @@ def main():
         ui_passed.extend(gate(name, operation) for name, operation in (
             ('prompt-presentation', prompt_presentation_tests),
             ('glass', glass_tests), ('layout', layout_tests), ('page-boundaries', boundary_tests)))
-        if not all(ui_passed):
-            receipt['failedStages'] = failures
-            raise AssertionError('Native UI gate failed before remaining required groups')
+        # A UI failure is already checkpointed and remains fatal below. Continue
+        # independent retained groups so this run also diagnoses Home/updating.
         gate('search', search_tests)
         if gate('home', home_tests):
             gate('process-restart', process_restart)

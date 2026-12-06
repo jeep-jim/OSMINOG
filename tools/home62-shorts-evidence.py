@@ -118,6 +118,8 @@ def verify_shorts(proof, read_image, decode_png):
             seen.add(name)
             screenshots.append({'name': name, 'width': actual['width'], 'height': actual['height']})
         dvh, first, advanced, next_card = (doms[tag] for tag in ('dvh', 'first', 'advanced', 'next'))
+        need(.6 <= first['time'] < 6 and 6.5 <= advanced['time'] < 12,
+             'the captured frames must remain in the actual first and second asset color phases without wrapping')
         need(dvh['loadId'] == first['loadId'] == advanced['loadId'] == next_card['loadId']
              and dvh['sequence'] < first['sequence'] < advanced['sequence'] < next_card['sequence']
              and advanced['time'] - first['time'] >= 3,

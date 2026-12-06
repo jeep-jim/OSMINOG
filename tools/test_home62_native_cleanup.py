@@ -1,9 +1,13 @@
 """Refuse success when evidence collection fails; preserve the original error."""
+import ast
+import contextlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -30,6 +34,54 @@ class Cleanup(unittest.TestCase):
 
     def read_receipt(self):
         return json.loads((self.output / 'receipt.json').read_text())
+
+    def test_actual_scheduler_continues_after_ui_failure_but_never_accepts_it(self):
+        # Execute the real gate and scheduling statements without booting an AVD.
+        # Stub only test operations and diagnostic transport; existing tests below
+        # exercise the real checkpoint/final-collection failure behavior.
+        module = ast.parse(Path(NATIVE.__file__).read_text())
+        main = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
+        gate = next(node for node in main.body if isinstance(node, ast.FunctionDef) and node.name == 'gate')
+        run = next(node for node in main.body if isinstance(node, ast.Try))
+        first = next(index for index, node in enumerate(run.body)
+                     if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                     and isinstance(node.value.func, ast.Name) and node.value.func.id == 'gate')
+        scheduler = compile(ast.Module(body=[gate, *run.body[first:]], type_ignores=[]), NATIVE.__file__, 'exec')
+        operations = [node.name for node in main.body if isinstance(node, ast.FunctionDef) and node.name != 'gate']
+        cases = (({'shorts_viewport_tests'}, True, True),
+                 ({'shorts_viewport_tests', 'home_tests'}, True, False),
+                 ({'media_playback_tests'}, False, False),
+                 ({'chrome_tests'}, False, False),
+                 (set(), True, True))
+        for rejected, retained_expected, restart_expected in cases:
+            with self.subTest(rejected=sorted(rejected)):
+                entered, checkpoints, failures = [], [], []
+                receipt = {'passed': False}
+
+                def operation(name):
+                    def run_operation():
+                        entered.append(name)
+                        if name in rejected:
+                            raise AssertionError('Owned scheduler failure fixture')
+                    return run_operation
+
+                scope = {'args': SimpleNamespace(output=self.output), 'package': 'black.mouse.home.debug',
+                         'receipt': receipt, 'failures': failures, 'time': NATIVE.time,
+                         'checkpoint_failed_stage': lambda _out, _pkg, _receipt, _failures, stage: checkpoints.append(stage),
+                         **{name: operation(name) for name in operations}}
+                with contextlib.redirect_stdout(io.StringIO()):
+                    if rejected:
+                        with self.assertRaises(AssertionError):
+                            exec(scheduler, scope)
+                    else:
+                        exec(scheduler, scope)
+                self.assertEqual('home_tests' in entered, retained_expected)
+                self.assertEqual('update_button_tests' in entered, retained_expected)
+                self.assertEqual('process_restart' in entered, restart_expected)
+                self.assertEqual(receipt['passed'], not rejected)
+                self.assertEqual(checkpoints, failures)
+                self.assertEqual(bool(failures), bool(rejected))
+                self.assertEqual(receipt['failedStages'], failures)
 
     def test_failed_stage_snapshot_cannot_claim_success_or_mutate_the_running_receipt(self):
         receipt = {'passed': True, 'welcomeTests': 3, 'physicalPhoneVerified': False}
