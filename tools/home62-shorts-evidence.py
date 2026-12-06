@@ -173,6 +173,10 @@ def verify_shorts(proof, read_image, decode_png):
         swipe = row.get('swipe')
         need(type(swipe) is dict and swipe.get('steps') == 30
              and swipe.get('from') == [root[2] // 2, root[3] * 3 // 4]
-             and swipe.get('to') == [root[2] // 2, root[3] // 4], 'one measured native vertical swipe is required')
+             and swipe.get('to') == [root[2] // 2, root[3] // 8], 'one measured native vertical swipe is required')
+        card_height_px = first['clientHeight'] * first['dpr']
+        travel_px = swipe['from'][1] - swipe['to'][1]
+        need(card_height_px * .60 <= travel_px < card_height_px,
+             'the single native swipe must cross the actual card midpoint with margin')
     return {'schema': 'mouse-home62-shorts-viewport-review/v1', 'passed': True,
             'fixture': True, 'physicalPhoneVerified': False, 'caseCount': 2, 'screenshots': screenshots}

@@ -664,3 +664,51 @@ Activity STARTED. При скрытии строки, остановке Activit
 той же session. Сырые наблюдения записываются в seek.positionObservations.
 Reader/schema6fe7dc не меняются; новый assertion обязан пройти в полном native
 тесте. Независимый review UI/native выполнен; фактический новый CI ещё требуется.
+
+### Source15 — фактический seek принят, отказ live readback и свайпа Shorts
+
+Source `c1e60a2b7f745a73f1409b746f965f02ee4646ba`, run47622670995/1:
+build145997062131 SUCCESS, native145999606009 FAILURE. Build/package/Flash
+проверены отдельно; это не приёмка полного кандидата. Native ZIP15977260498:
+16629867B, SHA256 `2c992e23ab7731a39fc85bb13e12f02591fbaee74804aa62aed262d7474345c3`.
+Проверены CRC/SHA256 всех329 членов и совпадение извлечённых файлов.
+[API, raw bindings и измерения](evidence/mouse662-source15-native.json).
+
+Welcome/avatars/chrome прошли. Shorts отказал на `light-swipe`: один жест
+от1800 до600 на Surface2400px закончился на первом играющем ролике. До него
+зафиксированы движущиеся кадры и полный размер Surface. Длина жеста1200px
+равна половине фактической карточки. Touch slop и скорость отпускания в этом
+архиве не записаны; конкретную траекторию APZ по нему восстановить нельзя.
+Следующий native test использует один жест1500px, дальше середины карточки,
+и сохраняет ограниченные реальные touch/scroll observations. Второй ролик,
+его время, нажатие, пиксели и обе темы остаются обязательными.
+
+Media отказал через45.82с wrapper/40.778с JUnit на проверке соответствия
+видимого RangeInfo фактическому audio clock с допуском1500мс. Source/toggle/stop
+измеренно enabled/clickable; features575, canSeek=true. Единственный настоящий
+seek достиг источника: probe15.316604с →90с за350мс, затем93.902582с;
+paused=false, тот же document, AndroidPLAYING, foreground и CPU lock действуют.
+Следующая проверка продвижения ручки ещё не началась;6мин lock, focus, handoff,
+notification/private gates не достигнуты. После fatal media остальные UI и
+retained группы не запускались, исходный отказ сохранён.
+
+В обоих XML — до seek и в failure — bounds дочернего thumb одинаковы:
+`[56,1953][182,2079]`. В более позднем live nodeState того же failure JSON они
+уже `[175,1953][301,2079]`; PNG также показывает сдвинутую ручку. Таким образом,
+старую геометрию hierarchy видно непосредственно. Значения RangeInfo в момент
+assertion, rate, position timestamp и lifecycle тогда не записывались: stale
+range остаётся выводом по связанным наблюдениям, застывший UI не установлен.
+
+Следующее исправление ограничено наблюдателем: перед каждым live range read
+вызывается штатный [AccessibilityNodeInfo.refresh](https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo#refresh()),
+обязательны успешный результат и прежние package/tag. До assertion сохраняются
+последние32 реальных считывания range/stateDescription, timestamps, controller/
+NowPlaying и lifecycle; failure PNG/XML по-прежнему снимаются до cleanup.
+Порог1500мс, сроки3/5с, единственная seek-команда и все прежние media gates не
+меняются. Производственный плеер и его часы в этом исправлении не изменены.
+
+Входящий release reader `aa910a38a2bdc9e627320385f972628616125412` добавляет
+независимую строгую проверку двух `positionObservations`; она сохранена при
+объединении с новым Shorts reader. Успешный native proof сохраняет прежнюю форму
+этих наблюдений. Полный новый source/native и signed661→662 ещё обязательны;
+ни source15, ни этот локальный исправленный тест не разрешают включать pins.

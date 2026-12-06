@@ -181,8 +181,13 @@ def player_ui():
                      'before': probe(12, 12), 'after': probe(13, 90), 'requestedPositionMs': 90000,
                      'durationMs': 600000, 'observedBeforeMs': 12000, 'observedAfterMs': 13000,
                      'rangeBefore': {'type': 1, 'min': 0, 'max': 600000, 'current': 12000},
-                     'actionIdsBefore': [64, 16908349]},
-            'sourceReturns': [returned('other', 13, 13, 2), returned('home', 22, 22, 2), returned('after-controls', 436, 419, 4)],
+                     'actionIdsBefore': [64, 16908349],
+                     'positionObservations': [
+                         {'observedAtMs': 13000, 'currentMs': 90000, 'sourceId': source['sourceId'],
+                          'sameSession': True, 'probe': probe(13, 90)},
+                         {'observedAtMs': 14500, 'currentMs': 91500, 'sourceId': source['sourceId'],
+                          'sameSession': True, 'probe': probe(14, 91)}]},
+            'sourceReturns': [returned('other', 14, 14, 2), returned('home', 22, 22, 2), returned('after-controls', 436, 419, 4)],
             'notificationReturn': notification,
             'transport': {'before': probe(429, 415, hidden_events=3), 'pauseBefore': probe(430, 416, True, 4),
                           'pauseAfter': probe(433, 416, True, 4), 'resumeAfter': probe(435, 418, hidden_events=4),
@@ -201,7 +206,7 @@ def review_media(record, files=None):
 def shorts_proof():
     cases, images = [], {}
     for theme in ('light', 'dark'):
-        row = {'theme': theme, 'swipe': {'from': [100, 300], 'to': [100, 100], 'steps': 30},
+        row = {'theme': theme, 'swipe': {'from': [100, 300], 'to': [100, 50], 'steps': 30},
                'dvhGapSamples': [dict(x=x, y=358, red=128, green=128, blue=128) for x in (3, 196)],
                'lowerBand': {'rect': [0, 308, 200, 368], 'xSamples': [3, 196],
                              'channelRanges': [200] * 4, 'temporalMeanDifference': 320 / 3}}
@@ -271,11 +276,47 @@ class MediaClockEvidence(unittest.TestCase):
                          lambda s: s['after'].update(paused=True),
                          lambda s: s['after'].update(hiddenPauseEvents=3),
                          lambda s: s['after'].update(sequence=12),
-                         lambda s: s['after'].update(sequence=14),
+                         lambda s: s['after'].update(sequence=15),
                          lambda s: s.update(observedBeforeMs=13001),
                          lambda s: s.update(observedAfterMs=30000),
                          lambda s: s.update(observedAfterMs=12999)):
             record = media_proof(); mutation(record['playerUi']['seek'])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_visible_seek_position_needs_two_original_owned_observations(self):
+        for mutation in (lambda s: s.pop('positionObservations'),
+                         lambda s: s.update(positionObservations=[]),
+                         lambda s: s['positionObservations'].pop(),
+                         lambda s: s['positionObservations'].append(copy.deepcopy(s['positionObservations'][1])),
+                         lambda s: s['positionObservations'][0].update(sourceId='other-source'),
+                         lambda s: s['positionObservations'][0].update(sameSession=False),
+                         lambda s: s['positionObservations'][0].update(observedAtMs=12999)):
+            record = media_proof(); mutation(record['playerUi']['seek'])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_visible_seek_position_cannot_freeze_jump_or_drift_from_actual_audio(self):
+        for mutation in (lambda p: p[1].update(currentMs=90000),
+                         lambda p: p[1].update(currentMs=93000),
+                         lambda p: p[1].update(currentMs=float('nan')),
+                         lambda p: p[1].update(currentMs=600001),
+                         lambda p: p[0].update(currentMs=True),
+                         lambda p: p[0].update(currentMs=88000),
+                         lambda p: p[1]['probe'].update(timeSeconds=90)):
+            record = media_proof(); mutation(record['playerUi']['seek']['positionObservations'])
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
+
+    def test_visible_seek_position_needs_fresh_ordered_same_document_audio(self):
+        for mutation in (lambda p: p[1].update(observedAtMs=14199),
+                         lambda p: p[1].update(observedAtMs=18001),
+                         lambda p: p[0]['probe'].update(receivedAtMs=7999),
+                         lambda p: p[1]['probe'].update(receivedAtMs=13500),
+                         lambda p: p[1]['probe'].update(sequence=13),
+                         lambda p: p[1]['probe'].update(sequence=15),
+                         lambda p: p[1]['probe'].update(loadId='reloaded-document'),
+                         lambda p: p[1]['probe'].update(paused=True),
+                         lambda p: p[1]['probe'].update(hidden=True, visibilityState='hidden'),
+                         lambda p: p[1]['probe'].update(hiddenPauseEvents=3)):
+            record = media_proof(); mutation(record['playerUi']['seek']['positionObservations'])
             with self.subTest(mutation=mutation), self.assertRaises(ValueError): review_media(record)
 
     def test_seek_control_comes_from_visible_nonoverlapping_original_hierarchy(self):
@@ -545,6 +586,14 @@ class VerticalVideoEvidence(unittest.TestCase):
         for value in (40, -40, float('nan'), True):
             proof, images = shorts_proof(); proof['cases'][0]['next']['dom']['rootScrollY'] = value
             with self.subTest(rootScrollY=value), self.assertRaises(ValueError): self.review(proof, images)
+
+    def test_single_swipe_needs_margin_over_the_measured_card_midpoint(self):
+        for mutation in (lambda p: p['cases'][0]['swipe'].update(to=[100, 100]),
+                         lambda p: p['cases'][0]['swipe'].update(steps=60),
+                         lambda p: p['cases'][0]['first']['dom'].update(clientHeight=420),
+                         lambda p: p['cases'][0]['first']['dom'].update(clientHeight=200)):
+            proof, images = shorts_proof(); mutation(proof)
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError): self.review(proof, images)
 
     def test_stretched_or_static_lower_pixels_are_refused_even_with_claimed_pass(self):
         for flat in (True, False):

@@ -1,0 +1,438 @@
+{
+  "schema": "mouse662-source15-native-review/v1",
+  "source": "c1e60a2b7f745a73f1409b746f965f02ee4646ba",
+  "tree": "20f4f318f24f0dffad48244301bdfc5e8eb1c230",
+  "run": 47622670995,
+  "attempt": 1,
+  "workflowUrl": "https://github.com/jeep-jim/OSMINOG/actions/runs/47622670995",
+  "runConclusion": "failure",
+  "sourceAccepted": false,
+  "wholeMediaAccepted": false,
+  "wholeShortsAccepted": false,
+  "publicationReady": false,
+  "physicalPhoneVerified": false,
+  "jobs": [
+    {
+      "id": 145997062131,
+      "name": "Android Mouse source, filters, vault and APK",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-06T07:24:07Z",
+      "completedAt": "2026-12-06T07:33:56Z"
+    },
+    {
+      "id": 145999606009,
+      "name": "Actual Android TV controller and retained Home",
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-06T07:33:59Z",
+      "completedAt": "2026-12-06T07:41:22Z"
+    }
+  ],
+  "nativeArchive": {
+    "id": 15977260498,
+    "name": "mouse-home62-native-1",
+    "size": 16629867,
+    "sha256": "2c992e23ab7731a39fc85bb13e12f02591fbaee74804aa62aed262d7474345c3",
+    "members": 329,
+    "expandedBytes": 21052767,
+    "apiDigestAndSizeMatched": true,
+    "allMemberCrcAndSha256Verified": true,
+    "extractedMembersVerified": true
+  },
+  "failedStages": [
+    "shorts-viewport",
+    "media-playback"
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "mediaFailure": {
+    "class": "black.mouse.home.HomeMediaPlaybackNativeTest",
+    "method": "actualGeckoAudioSurvivesBackgroundTransitions",
+    "publishedSourceFile": "desktop/home-android/app/src/androidTest/java/black/mouse/home/HomeMediaPlaybackNativeTest.kt",
+    "publishedSourceLine": 552,
+    "assertion": "The visible seek thumb must reach the actual playing audio position",
+    "junitSeconds": 40.778,
+    "wrapperStageSeconds": 45.82,
+    "failureReceivedAtMs": 335868,
+    "lastPlayerActionObservation": {
+      "observedAtMs": 330609,
+      "controls": [
+        {
+          "tag": "home_media_source",
+          "enabled": true,
+          "clickable": true
+        },
+        {
+          "tag": "home_media_toggle",
+          "enabled": true,
+          "clickable": true
+        },
+        {
+          "tag": "home_media_stop",
+          "enabled": true,
+          "clickable": true
+        }
+      ],
+      "capabilities": {
+        "features": 575,
+        "playing": true,
+        "canPlay": true,
+        "canPause": true,
+        "canSeek": true,
+        "durationMs": 600000,
+        "interrupted": false,
+        "transitioning": false
+      }
+    },
+    "seekObservedAudioJump": {
+      "before": {
+        "sequence": 72,
+        "timeSeconds": 15.316604,
+        "paused": false,
+        "receivedAtMs": 331255,
+        "durationSeconds": 600,
+        "loadId": "c456bc60-4e3a-4ae5-8e1c-9acf9ebaf007",
+        "track": 0,
+        "endedEvents": 0,
+        "hidden": false,
+        "visibilityState": "visible",
+        "hiddenPauseEvents": 0,
+        "tag": "normal"
+      },
+      "after": {
+        "sequence": 74,
+        "timeSeconds": 90,
+        "paused": false,
+        "receivedAtMs": 331605,
+        "durationSeconds": 600,
+        "loadId": "c456bc60-4e3a-4ae5-8e1c-9acf9ebaf007",
+        "track": 0,
+        "endedEvents": 0,
+        "hidden": false,
+        "visibilityState": "visible",
+        "hiddenPauseEvents": 0,
+        "tag": "normal"
+      },
+      "receivedDeltaMs": 350
+    },
+    "latestProbe": {
+      "sequence": 93,
+      "timeSeconds": 93.902582,
+      "paused": false,
+      "receivedAtMs": 335739,
+      "durationSeconds": 600,
+      "loadId": "c456bc60-4e3a-4ae5-8e1c-9acf9ebaf007",
+      "track": 0,
+      "endedEvents": 0,
+      "hidden": false,
+      "visibilityState": "visible",
+      "hiddenPauseEvents": 0
+    },
+    "recentProbeCount": 88,
+    "presentation": {
+      "overviewVisible": false,
+      "visibleBrowserView": true,
+      "activeSessionOpen": true,
+      "activityForeground": true,
+      "controllerPlaying": true,
+      "controllerInterruptedOrResuming": false,
+      "controllerHandoff": false,
+      "controllerFeatures": 575,
+      "controllerDurationMs": 600000,
+      "controllerPositionMs": 90000,
+      "cpuWakeLockHeld": true,
+      "playerCapabilities": {
+        "playing": true,
+        "interrupted": false,
+        "transitioning": false,
+        "canPlay": true,
+        "canPause": true,
+        "canSeek": true,
+        "canPrevious": false,
+        "canNext": false
+      }
+    },
+    "androidPlaybackState": 3,
+    "mediaNotification": true,
+    "foregroundService": true,
+    "screenOn": true,
+    "batteryPowered": false,
+    "deviceIdleMode": false,
+    "diagnosticCaptures": {
+      "pngWritten": true,
+      "pngBytes": 69172,
+      "xmlWritten": true,
+      "xmlBytes": 35138
+    },
+    "observedStaleHierarchyGeometry": {
+      "beforeSeekXmlThumbBounds": [
+        56,
+        1953,
+        182,
+        2079
+      ],
+      "failedXmlThumbBounds": [
+        56,
+        1953,
+        182,
+        2079
+      ],
+      "laterLiveFailureJsonThumbBounds": [
+        175,
+        1953,
+        301,
+        2079
+      ],
+      "beforeAndFailureXmlGeometryIdentical": true,
+      "laterLiveNodeGeometryDifferent": true,
+      "scope": "The failure XML retains the pre-seek thumb geometry while a later live node snapshot in the same failure record has moved. The original per-assertion RangeInfo values were not recorded."
+    },
+    "notRecordedInOriginal": [
+      "per-read native RangeInfo/current",
+      "native stateDescription",
+      "controller playback rate and position timestamp",
+      "Activity lifecycle state"
+    ],
+    "causeEstablished": false,
+    "followup": "Refresh the actual AccessibilityNodeInfo before every live range read, refuse an obsolete or differently identified node, and retain bounded raw range/clock/lifecycle observations before assertions. Keep the existing timing tolerances and single seek action. Stale hierarchy geometry is directly observed; stale per-read RangeInfo remains an inference because its original values are absent."
+  },
+  "shortsFailure": {
+    "class": "black.mouse.home.HomeShortsViewportNativeTest",
+    "method": "dynamicFullHeightVideoAndNativeSnapControls",
+    "publishedSourceLine": 179,
+    "phase": "light-swipe",
+    "assertion": "A real vertical swipe must settle on and play the second video",
+    "junitSeconds": 73.332,
+    "wrapperStageSeconds": 77.42,
+    "actualSwipe": {
+      "from": [
+        540,
+        1800
+      ],
+      "to": [
+        540,
+        600
+      ],
+      "steps": 30
+    },
+    "lastNative": {
+      "root": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "surface": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "bar": [
+        0,
+        2106,
+        1080,
+        2274
+      ],
+      "theme": "light"
+    },
+    "lastDom": {
+      "theme": "light",
+      "loadId": "2cc4cf0d-3101-4668-8230-c2c87450064b",
+      "loads": 1,
+      "sequence": 187,
+      "index": 0,
+      "time": 9.794776,
+      "paused": false,
+      "mode": "lvh",
+      "readyState": 4,
+      "video": [
+        0,
+        49.06666564941406,
+        414,
+        969.0666656494141
+      ],
+      "viewport": [
+        414,
+        775
+      ],
+      "dpr": 2.608695652173913,
+      "root": {
+        "rect": [
+          0,
+          0,
+          414,
+          1113.9666748046875
+        ],
+        "overflowX": "visible",
+        "overflowY": "visible",
+        "height": "920px",
+        "clientHeight": 775,
+        "scrollHeight": 1114
+      },
+      "body": {
+        "rect": [
+          0,
+          49.06666564941406,
+          414,
+          969.0666656494141
+        ],
+        "overflowX": "visible",
+        "overflowY": "visible",
+        "height": "920px",
+        "clientHeight": 920,
+        "scrollHeight": 920
+      },
+      "rootScrollY": 0,
+      "clicks": [
+        0,
+        0
+      ],
+      "scrollTop": 0,
+      "clientHeight": 920
+    },
+    "earlierMovingFrameObservation": {
+      "rect": [
+        0,
+        2114,
+        1080,
+        2262
+      ],
+      "xSamples": [
+        16,
+        1063
+      ],
+      "channelRanges": [
+        185,
+        184,
+        187,
+        187
+      ],
+      "temporalMeanDifference": 92.06644144144144
+    },
+    "causeEstablished": false,
+    "limit": "The final DOM still identifies the first playing card. The archive does not record APZ touch slop or the release velocity; an exact-half-card gesture boundary is a source-based explanation to test, not a measured APZ event trace."
+  },
+  "earlierUiReportedPassed": {
+    "welcomeTests": 3,
+    "avatarTests": 2,
+    "chromeTests": 1
+  },
+  "stageTimings": [
+    {
+      "stage": "welcome",
+      "completed": true,
+      "elapsedSeconds": 65.664
+    },
+    {
+      "stage": "avatars",
+      "completed": true,
+      "elapsedSeconds": 64.862
+    },
+    {
+      "stage": "chrome",
+      "completed": true,
+      "elapsedSeconds": 25.908
+    },
+    {
+      "stage": "shorts-viewport",
+      "completed": false,
+      "elapsedSeconds": 77.42
+    },
+    {
+      "stage": "media-playback",
+      "completed": false,
+      "elapsedSeconds": 45.82
+    }
+  ],
+  "notReached": [
+    "second advancing seek-position readback",
+    "media source-return from the other page",
+    "media room/overview/background/locked checkpoints",
+    "six-minute locked playback observation",
+    "real transient audio-focus interruption",
+    "native and in-app pause/resume",
+    "natural next-track handoff",
+    "notification source return",
+    "stale source intent refusal",
+    "private source redaction and close cleanup",
+    "prompt/glass/layout/page-boundaries after media fail-fast",
+    "retained native groups after early UI"
+  ],
+  "longLockedEvidencePresent": false,
+  "rawBindings": {
+    "receipt.json": {
+      "size": 8677,
+      "sha256": "19f888dbaf637b346bf75b5c6831b95ba12be93759ddfd55f4d345a2c605109b"
+    },
+    "diagnostic-collection.json": {
+      "size": 861,
+      "sha256": "a685aea4d4e99511bde17cb6d9e59d4f2e7bbdd50444502b4f0644dc2b02f04c"
+    },
+    "shorts-viewport-instrumentation.txt": {
+      "size": 2140,
+      "sha256": "a5c9782962e7767c5e69cdefffcf61463a329daa04feb30fa09389e7ba368504"
+    },
+    "shorts-viewport-diagnostic-checkpoint.json": {
+      "size": 473,
+      "sha256": "9be0f6db069f260c345ad18bc93c6f4ff636943b1cd50ebf25f70f4126d69fa2"
+    },
+    "media-playback-instrumentation.txt": {
+      "size": 2620,
+      "sha256": "b3fd841eea579fbc9ce9cf12b57c9218e0fb40c526c7a0be95f39d7202bdc56f"
+    },
+    "media-playback-diagnostic-checkpoint.json": {
+      "size": 494,
+      "sha256": "4523b09a57b7e6d296dcc81279d9cbe916232909cbc75d5b9c4e94eb654ac55b"
+    },
+    "screens/home54-evidence/home62-media-playback-failed.json": {
+      "size": 41632,
+      "sha256": "586b6fb41acf033cce63e5119fc1b102bcf22f4b3ebaea34cd14dfc4667883c7"
+    },
+    "screens/home54-evidence/home62-media-playback-failed.png": {
+      "size": 69172,
+      "sha256": "3c1d61631fb3c68644a0cde192a13e00447311f8a45286304d3689b1a9f8eb1e"
+    },
+    "screens/home54-evidence/home62-media-playback-failed.xml": {
+      "size": 35138,
+      "sha256": "7bcd8b260b2ded89c55d179a9bccc9af877ace3c65820b1942364b42c94b1047"
+    },
+    "screens/home54-evidence/home62-media-player-other.png": {
+      "size": 69847,
+      "sha256": "c4a51a16d446fff87f947b5f1375be8bf9d94907479562046faf225ae289bd06"
+    },
+    "screens/home54-evidence/home62-media-player-other.xml": {
+      "size": 35138,
+      "sha256": "7bcd8b260b2ded89c55d179a9bccc9af877ace3c65820b1942364b42c94b1047"
+    },
+    "screens/home54-evidence/home62-shorts-viewport-failed.json": {
+      "size": 8390,
+      "sha256": "f7fc7ecf9ef75d6841848b67e1d1794fe2e9a04d2e1cfa69cde2cb44dcaf1e7c"
+    }
+  },
+  "apiSnapshotBindings": {
+    "source-run.json": {
+      "size": 12383,
+      "sha256": "3ed1e766f9101f6f07dd9d5639c291cbf60b235288c55b9d3d648e5211c510bf"
+    },
+    "source-jobs.json": {
+      "size": 11011,
+      "sha256": "f3cafe2aa36ebfce20eeee970953b4c1c7661d10a7608cd2dabe7856592f1a27"
+    },
+    "source-artifacts.json": {
+      "size": 3567,
+      "sha256": "65d93ee4577b177410049b5f098f7ebeb6db11b2a59074c3bee6ddc50e4a5e5c"
+    },
+    "source-commit.json": {
+      "size": 1654,
+      "sha256": "de76fa4a17978572ec255097c8da7eb44fd19e4c23af83d1dc6de00ee9d13fcd"
+    }
+  },
+  "limits": [
+    "Build and package checks passed separately; neither failure permits source acceptance or signing/publication pins.",
+    "The early source/toggle/stop controls are all enabled and clickable in this run; the previous initial-capability failure did not recur at this checkpoint.",
+    "Real audio seek and later clock progression are observed. The failure XML demonstrably retains pre-seek geometry, but the failing per-read RangeInfo values were not recorded; stale range information is an inference and a frozen UI is not established.",
+    "This local emulator fixture does not verify physical TECNO behavior or remote YouTube streaming."
+  ]
+}

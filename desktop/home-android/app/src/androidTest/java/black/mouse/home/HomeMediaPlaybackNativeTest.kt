@@ -71,6 +71,7 @@ class HomeMediaPlaybackNativeTest {
     private var competingFocus: AudioFocusRequest? = null
     private var batteryUnpluggedForTest = false
     private var lastPlayerActionObservation: JSONObject? = null
+    private val recentSeekPositionObservations = ArrayDeque<JSONObject>()
     private lateinit var activity: MainActivity
     private lateinit var fixture: AudioFixture
     private val added = mutableListOf<String>()
@@ -118,6 +119,39 @@ class HomeMediaPlaybackNativeTest {
             }
         } finally { pending.forEach { it.recycle() } }
         error("Live native accessibility control missing: $tag")
+    }
+    private fun seekRangeObservation(node: AccessibilityNodeInfo): JSONObject {
+        fun finite(value: Float): Any = if (value.isFinite()) value.toDouble() else value.toString()
+        return JSONObject().put("observedAtMs", SystemClock.elapsedRealtime())
+            .put("resourceId", node.viewIdResourceName.orEmpty().take(200))
+            .put("packageName", node.packageName?.toString().orEmpty().take(200))
+            .put("visible", node.isVisibleToUser).put("enabled", node.isEnabled)
+            .put("className", node.className?.toString().orEmpty().take(200))
+            .put("stateDescription", if (Build.VERSION.SDK_INT >= 30)
+                node.stateDescription?.toString().orEmpty().take(512) else JSONObject.NULL)
+            .put("range", node.rangeInfo?.let { range ->
+                JSONObject().put("type", range.type).put("min", finite(range.min))
+                    .put("max", finite(range.max)).put("current", finite(range.current))
+            } ?: JSONObject.NULL)
+    }
+    private fun playbackPositionObservation(): JSONObject = onMain {
+        val media = activity.controller.media
+        val state = media.snapshot()
+        JSONObject().put("observedAtMs", SystemClock.elapsedRealtime())
+            .put("activityLifecycleState", activity.lifecycle.currentState.name)
+            .put("activityForeground", media.foreground)
+            .put("controllerPlaying", state?.playing)
+            .put("controllerPositionMs", state?.position)
+            .put("controllerPlaybackRate", state?.rate)
+            .put("controllerPositionUpdatedAtMs", state?.positionTime)
+            .put("nowPlaying", media.nowPlaying?.let { current ->
+                JSONObject().put("sourceId", current.sourceId).put("windowId", current.windowId)
+                    .put("privateMode", current.privateMode).put("playing", current.playing)
+                    .put("interrupted", current.interrupted).put("transitioning", current.transitioning)
+                    .put("canSeek", current.canSeek).put("durationMs", current.durationMs)
+                    .put("positionMs", current.positionMs).put("playbackRate", current.playbackRate)
+                    .put("positionUpdatedAtMs", current.positionUpdatedAtMs)
+            } ?: JSONObject.NULL)
     }
     private fun actualText(node: UiObject2): String = buildList {
         fun collect(value: UiObject2) {
@@ -208,6 +242,14 @@ class HomeMediaPlaybackNativeTest {
             }.onFailure { observed.put("error", it.javaClass.simpleName + ": " + it.message.orEmpty().take(300)) }
             controls.put(observed)
         }
+        val seekControl = JSONObject()
+        runCatching {
+            val node = accessibilityNode("home_media_seek")
+            try {
+                seekControl.put("refreshSucceeded", node.refresh())
+                    .put("observation", seekRangeObservation(node))
+            } finally { @Suppress("DEPRECATION") node.recycle() }
+        }.onFailure { seekControl.put("error", it.javaClass.simpleName + ": " + it.message.orEmpty().take(300)) }
         runCatching {
             val notification = mediaNotification()
             val document = JSONObject()
@@ -224,6 +266,9 @@ class HomeMediaPlaybackNativeTest {
                     .put("controllerFeatures", state?.features)
                     .put("controllerDurationMs", state?.duration)
                     .put("controllerPositionMs", state?.position)
+                    .put("controllerPlaybackRate", state?.rate)
+                    .put("controllerPositionUpdatedAtMs", state?.positionTime)
+                    .put("activityLifecycleState", activity.lifecycle.currentState.name)
                     .put("cpuWakeLockHeld", MediaPlaybackService.holdsPlaybackWakeLock(media))
                 media.nowPlaying?.let { current ->
                     document.put("playerCapabilities", JSONObject()
@@ -233,10 +278,13 @@ class HomeMediaPlaybackNativeTest {
                         .put("canPrevious", current.canPrevious).put("canNext", current.canNext))
                 }
             }
+            if (::activity.isInitialized) document.put("positionState", playbackPositionObservation())
             File(evidence, "home62-media-playback-failed.json").writeText(JSONObject()
                 .put("schema", "mouse-home62-media-playback-failure/v1").put("passed", false)
                 .put("assertion", message).put("receivedAtMs", SystemClock.elapsedRealtime())
                 .put("captures", captures).put("playerControls", controls)
+                .put("seekControl", seekControl)
+                .put("recentSeekPositionObservations", JSONArray(recentSeekPositionObservations.toList()))
                 .put("lastPlayerActionObservation", lastPlayerActionObservation)
                 .put("screenOn", device.isScreenOn).put("presentation", document)
                 .put("batteryPowered", batteryPowered()).put("deviceIdleMode", powerManager.isDeviceIdleMode)
@@ -248,6 +296,7 @@ class HomeMediaPlaybackNativeTest {
     }
 
     @Test fun actualGeckoAudioSurvivesBackgroundTransitions() {
+        recentSeekPositionObservations.clear()
         File(evidence, "home62-media-playback.json").delete()
         File(evidence, "home62-media-playback-failed.json").delete()
         File(evidence, "home62-media-playback-failed.png").delete()
@@ -484,6 +533,13 @@ class HomeMediaPlaybackNativeTest {
         // independent HTMLAudioElement clock, not a controller callback, proves
         // that the supported seek reached this same retained source.
         val seekNode = accessibilityNode("home_media_seek")
+        val seekNodeRefreshed = seekNode.refresh()
+        recentSeekPositionObservations.addLast(JSONObject().put("phase", "before-seek-action")
+            .put("refreshSucceeded", seekNodeRefreshed).put("control", seekRangeObservation(seekNode))
+            .put("positionState", playbackPositionObservation()))
+        assertTrue("The native seek control must refresh before its single action", seekNodeRefreshed)
+        assertEquals(context.packageName, seekNode.packageName?.toString())
+        assertEquals("home_media_seek", seekNode.viewIdResourceName)
         val seekAction = AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id
         val seekRange = requireNotNull(seekNode.rangeInfo)
         val seekActions = seekNode.actionList.map { it.id }.distinct().sorted()
@@ -521,8 +577,21 @@ class HomeMediaPlaybackNativeTest {
         assertTrue(seekObservedAfter - seekObservedBefore in 1..15_000)
         @Suppress("DEPRECATION")
         fun displayedSeekPosition(): JSONObject {
+            // Keep each actual read before any assertion can abort the scenario.
+            // The bounded journal remains available to the failure checkpoint.
+            val observation = JSONObject().put("readStartedAtMs", SystemClock.elapsedRealtime())
+            recentSeekPositionObservations.addLast(observation)
+            while (recentSeekPositionObservations.size > 32) recentSeekPositionObservations.removeFirst()
             val control = accessibilityNode("home_media_seek")
             val position = try {
+                // AccessibilityNodeInfo is a snapshot. Refresh the same native
+                // node, and refuse an obsolete node instead of accepting it.
+                val refreshed = control.refresh()
+                observation.put("refreshSucceeded", refreshed)
+                    .put("control", seekRangeObservation(control))
+                assertTrue("The live native seek control must refresh successfully", refreshed)
+                assertEquals(context.packageName, control.packageName?.toString())
+                assertEquals("home_media_seek", control.viewIdResourceName)
                 val range = requireNotNull(control.rangeInfo)
                 assertTrue(control.isVisibleToUser && control.isEnabled)
                 assertEquals("android.widget.SeekBar", control.className.toString())
@@ -533,6 +602,9 @@ class HomeMediaPlaybackNativeTest {
             } finally { control.recycle() }
             val audio = probe()
             val observedAt = SystemClock.elapsedRealtime()
+            observation.put("observedAtMs", observedAt).put("currentMs", position)
+                .put("sourceId", sourceId).put("probe", audio.json())
+                .put("positionState", playbackPositionObservation())
             assertTrue(observedAt - audio.receivedAtMs in 0..5_000)
             assertTrue(!audio.paused && !audio.hidden && audio.visibilityState == "visible" &&
                 audio.loadId == fixtureLoadId && audio.track == 0 && audio.endedEvents == 0 &&
@@ -542,6 +614,7 @@ class HomeMediaPlaybackNativeTest {
                     activity.controller.sessions[windowId] === session && session.isOpen &&
                     activity.controller.media.nowPlaying?.let { it.sourceId == sourceId && it.playing && it.canSeek } == true
             }
+            observation.put("sameSession", sameSource)
             assertTrue("The displayed seek position must still belong to the same playing source", sameSource)
             return JSONObject().put("observedAtMs", observedAt).put("currentMs", position)
                 .put("sourceId", sourceId).put("sameSession", sameSource).put("probe", audio.json())

@@ -239,6 +239,32 @@ def verify_player_ui(proof, read_capture, decode_png, probe, ordered, visible, n
     need(target_seconds - .5 <= seek_after['timeSeconds'] <= target_seconds + elapsed_seconds + 1
          and abs((seek_after['timeSeconds'] - seek_before['timeSeconds']) - normal_progress) >= 8,
          'The actual audio clock must reach the requested seek target, beyond ordinary playback progression')
+    positions = seek.get('positionObservations')
+    need(type(positions) is list and len(positions) == 2,
+         'Two original native range observations must show the visible seek position advancing')
+    position_probes = []
+    for observation in positions:
+        need(type(observation) is dict and observation.get('sourceId') == source['sourceId']
+             and observation.get('sameSession') is True
+             and type(observation.get('observedAtMs')) is int and observation['observedAtMs'] >= observed_after
+             and finite(observation.get('currentMs')) and 0 <= observation['currentMs'] <= seek['durationMs'],
+             'Each native seek position must belong to the same live source after its single seek action')
+        audio = probe(observation.get('probe'), False); visible(audio)
+        need(audio['track'] == audio['endedEvents'] == 0
+             and audio['hiddenPauseEvents'] == proof['hiddenPauseBaseline']
+             and seek_after['sequence'] <= audio['sequence'] <= return_probes[0][0]['sequence']
+             and seek_after['receivedAtMs'] <= audio['receivedAtMs'] <= return_probes[0][0]['receivedAtMs']
+             and 0 <= observation['observedAtMs'] - audio['receivedAtMs'] <= 5000
+             and abs(observation['currentMs'] - audio['timeSeconds'] * 1000) <= 1500,
+             'The real native range must follow a fresh visible audio probe before returning to its source')
+        position_probes.append(audio)
+    ordered(position_probes[0], position_probes[1], 1000)
+    position_elapsed = positions[1]['observedAtMs'] - positions[0]['observedAtMs']
+    position_advance = positions[1]['currentMs'] - positions[0]['currentMs']
+    audio_advance = (position_probes[1]['timeSeconds'] - position_probes[0]['timeSeconds']) * 1000
+    need(1200 <= position_elapsed <= 5000 and position_advance >= 900 and audio_advance >= 1000
+         and abs(position_advance - audio_advance) <= 1200,
+         'The displayed seek position and real audio clock must both advance without another playback command')
     notification_before, notification_after = source_return(notification, 'notification')
     need(notification.get('method') == 'notification-content-intent-send-after-unlock/v1'
          and notification.get('systemUiTapVerified') is False

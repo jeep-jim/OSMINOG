@@ -173,7 +173,14 @@ class HomeShortsViewportNativeTest {
                 } finally { a.recycle(); b.recycle() }
                 phase = "$theme-swipe"
                 val from = listOf(surface.centerX(), surface.top + surface.height() * 3 / 4)
-                val to = listOf(surface.centerX(), surface.top + surface.height() / 4)
+                // A half-card drag loses distance to APZ's initial touch threshold
+                // and can snap back unless the release velocity supplies a fling.
+                // Cross the measured midpoint with one real gesture and margin.
+                val to = listOf(surface.centerX(), surface.top + surface.height() / 8)
+                val cardHeightPx = firstDom.getDouble("clientHeight") * firstDom.getDouble("dpr")
+                val travelPx = (from[1] - to[1]).toDouble()
+                assertTrue("The single native swipe must cross 60% of the actual card without spanning two cards",
+                    travelPx >= cardHeightPx * .60 && travelPx < cardHeightPx)
                 assertTrue(device.swipe(from[0], from[1], to[0], to[1], 30))
                 row.put("swipe", JSONObject().put("from", JSONArray(from)).put("to", JSONArray(to)).put("steps", 30))
                 eventually("A real vertical swipe must settle on and play the second video") {
@@ -370,6 +377,15 @@ class HomeShortsViewportNativeTest {
             <script>
             const feed=document.getElementById('feed'),videos=Array.from(document.querySelectorAll('video')),clicks=[0,0];
             const loadId='${UUID.randomUUID()}';let index=0,started=false,sequence=0,pending=false,viewportMode='dvh';
+            const touchCounts={touchstart:0,touchmove:0,touchend:0,touchcancel:0},touchEvents=[],scrollEvents=[];
+            let maxScrollTop=0;
+            function keepEvent(list,value){list.push(value);if(list.length>16)list.shift();}
+            // Passive, bounded diagnostics distinguish an undelivered gesture
+            // from an actual scroll that snaps back; they never move the feed.
+            Object.keys(touchCounts).forEach(type=>feed.addEventListener(type,event=>{
+              touchCounts[type]++;const point=event.changedTouches[0];
+              keepEvent(touchEvents,[type,Math.round(event.timeStamp),point?point.clientX:null,point?point.clientY:null]);
+            },{passive:true}));
             // Keep the document in normal flow: only the authored feed is a snap scroller.
             // A viewport-sized, overflow-hidden ancestor would clip the 100lvh video.
             // Contain scroll handoff so the normal-flow root does not steal the feed's swipe.
@@ -380,13 +396,16 @@ class HomeShortsViewportNativeTest {
               const data={theme:'$theme',loadId,loads:$loads,sequence:++sequence,index,time:v.currentTime,paused:v.paused,mode:viewportMode,
                 readyState:v.readyState,video:[r.left,r.top,r.right,r.bottom],viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,
                 root:box(document.documentElement),body:box(document.body),rootScrollY:scrollY,
-                clicks,scrollTop:feed.scrollTop,clientHeight:feed.clientHeight};
+                clicks,scrollTop:feed.scrollTop,clientHeight:feed.clientHeight,
+                gesture:{touchCounts,touchEvents,scrollEvents,maxScrollTop}};
               fetch('/report?data='+encodeURIComponent(JSON.stringify(data)),{cache:'no-store'}).catch(()=>{}).finally(()=>{pending=false});}
             document.getElementById('start').onclick=()=>{started=true;videos[0].play().then(report);document.getElementById('start').remove();};
             document.getElementById('expand').onclick=()=>{viewportMode='lvh';feed.style.height='100lvh';document.getElementById('expand').remove();requestAnimationFrame(report);};
             document.querySelectorAll('article button').forEach((button,i)=>button.onclick=()=>{clicks[i]++;report();});
             feed.addEventListener('scroll',()=>{const next=Math.max(0,Math.min(1,Math.round(feed.scrollTop/feed.clientHeight)));
-              if(next!==index){videos[index].pause();index=next;if(started)videos[index].play().catch(()=>{});}report();},{passive:true});
+              if(next!==index){videos[index].pause();index=next;if(started)videos[index].play().catch(()=>{});}
+              maxScrollTop=Math.max(maxScrollTop,feed.scrollTop);
+              keepEvent(scrollEvents,[Math.round(performance.now()),feed.scrollTop,index]);report();},{passive:true});
             setInterval(report,150);report();
             </script>""".trimIndent()
         fun close() {
