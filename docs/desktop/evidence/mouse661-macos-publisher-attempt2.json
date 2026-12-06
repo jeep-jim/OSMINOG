@@ -1,0 +1,3003 @@
+{
+  "schema": 1,
+  "passed": false,
+  "auditIntegrityPassed": true,
+  "source": {
+    "sha": "6b2ef131a0a2b21885f0d585c060c4d3e94de36e",
+    "runId": "47643135792",
+    "attempt": "1"
+  },
+  "publisher": {
+    "sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+    "runId": "47644145252",
+    "attempt": "1"
+  },
+  "run": {
+    "id": 47644145252,
+    "head_sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+    "head_branch": "mouse/publish61-macos-ui",
+    "path": ".github/workflows/publish-mouse661-macos.yml",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "run_attempt": 1,
+    "created_at": "2026-12-06T11:30:16Z",
+    "updated_at": "2026-12-06T11:36:04Z",
+    "html_url": "https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47644145252",
+    "workflow_id": 442912404,
+    "repository": {
+      "id": 1352249842,
+      "full_name": "jeep-jim/OSMINOG-Releases"
+    },
+    "head_repository": {
+      "id": 1352249842,
+      "full_name": "jeep-jim/OSMINOG-Releases"
+    }
+  },
+  "jobs": {
+    "preflight": {
+      "id": 146065091807,
+      "name": "preflight",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "run_id": 47644145252,
+      "run_attempt": 1,
+      "head_sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-06T11:30:19Z",
+      "completed_at": "2026-12-06T11:30:31Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T11:30:20Z",
+          "completed_at": "2026-12-06T11:30:21Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T11:30:21Z",
+          "completed_at": "2026-12-06T11:30:28Z"
+        },
+        {
+          "name": "Verify refusal cases before any publication mutation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T11:30:28Z",
+          "completed_at": "2026-12-06T11:30:29Z"
+        },
+        {
+          "name": "Require exact reviewed source and artifact pins",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T11:30:29Z",
+          "completed_at": "2026-12-06T11:30:29Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T11:30:29Z",
+          "completed_at": "2026-12-06T11:30:29Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T11:30:29Z",
+          "completed_at": "2026-12-06T11:30:29Z"
+        }
+      ]
+    },
+    "prepare": {
+      "id": 146065165296,
+      "name": "prepare",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "run_id": 47644145252,
+      "run_attempt": 1,
+      "head_sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-06T11:30:34Z",
+      "completed_at": "2026-12-06T11:31:23Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T11:30:35Z",
+          "completed_at": "2026-12-06T11:30:36Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T11:30:36Z",
+          "completed_at": "2026-12-06T11:30:44Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T11:30:44Z",
+          "completed_at": "2026-12-06T11:30:47Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T11:30:47Z",
+          "completed_at": "2026-12-06T11:30:48Z"
+        },
+        {
+          "name": "Revalidate successful native jobs, exact packages and every raw proof",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T11:30:48Z",
+          "completed_at": "2026-12-06T11:31:09Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T11:31:09Z",
+          "completed_at": "2026-12-06T11:31:20Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T11:31:20Z",
+          "completed_at": "2026-12-06T11:31:20Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-06T11:31:20Z",
+          "completed_at": "2026-12-06T11:31:20Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-06T11:31:20Z",
+          "completed_at": "2026-12-06T11:31:20Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-06T11:31:20Z",
+          "completed_at": "2026-12-06T11:31:20Z"
+        }
+      ]
+    },
+    "fresh-macos": {
+      "id": 146065416451,
+      "name": "fresh-macos",
+      "labels": [
+        "macos-26"
+      ],
+      "run_id": 47644145252,
+      "run_attempt": 1,
+      "head_sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-06T11:31:26Z",
+      "completed_at": "2026-12-06T11:35:22Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T11:31:26Z",
+          "completed_at": "2026-12-06T11:31:27Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T11:31:27Z",
+          "completed_at": "2026-12-06T11:31:36Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T11:31:36Z",
+          "completed_at": "2026-12-06T11:31:39Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T11:31:39Z",
+          "completed_at": "2026-12-06T11:31:39Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-06T11:31:39Z",
+          "completed_at": "2026-12-06T11:31:52Z"
+        },
+        {
+          "name": "Prepare immutable verifier dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T11:31:52Z",
+          "completed_at": "2026-12-06T11:31:55Z"
+        },
+        {
+          "name": "Install pinned Electron for the retained source RTC preparation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-06T11:31:55Z",
+          "completed_at": "2026-12-06T11:31:57Z"
+        },
+        {
+          "name": "Repeat the source Mac file RTC preparation before native prompt preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-06T11:31:57Z",
+          "completed_at": "2026-12-06T11:32:15Z"
+        },
+        {
+          "name": "Verify avatar choice and restart in the exact installed DMG",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-06T11:32:15Z",
+          "completed_at": "2026-12-06T11:32:52Z"
+        },
+        {
+          "name": "Install exact DMG and verify glass, retired Port, retained profile and 60 to 61 upgrade",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-06T11:32:52Z",
+          "completed_at": "2026-12-06T11:35:16Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-06T11:35:16Z",
+          "completed_at": "2026-12-06T11:35:19Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-06T11:35:19Z",
+          "completed_at": "2026-12-06T11:35:19Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-06T11:35:19Z",
+          "completed_at": "2026-12-06T11:35:19Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-06T11:35:19Z",
+          "completed_at": "2026-12-06T11:35:20Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-06T11:35:20Z",
+          "completed_at": "2026-12-06T11:35:20Z"
+        }
+      ]
+    },
+    "publish": {
+      "id": 146066565865,
+      "name": "publish",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "run_id": 47644145252,
+      "run_attempt": 1,
+      "head_sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-06T11:35:25Z",
+      "completed_at": "2026-12-06T11:36:03Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-06T11:35:26Z",
+          "completed_at": "2026-12-06T11:35:27Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-06T11:35:27Z",
+          "completed_at": "2026-12-06T11:35:34Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-06T11:35:34Z",
+          "completed_at": "2026-12-06T11:35:36Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-06T11:35:36Z",
+          "completed_at": "2026-12-06T11:35:37Z"
+        },
+        {
+          "name": "Publish exact verified assets and advance only the selected platform",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-06T11:35:37Z",
+          "completed_at": "2026-12-06T11:36:00Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-06T11:36:00Z",
+          "completed_at": "2026-12-06T11:36:01Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-06T11:36:01Z",
+          "completed_at": "2026-12-06T11:36:01Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-06T11:36:01Z",
+          "completed_at": "2026-12-06T11:36:01Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-06T11:36:01Z",
+          "completed_at": "2026-12-06T11:36:02Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-06T11:36:02Z",
+          "completed_at": "2026-12-06T11:36:02Z"
+        }
+      ]
+    },
+    "website": {
+      "id": 146066761205,
+      "name": "website",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "run_id": 47644145252,
+      "run_attempt": 1,
+      "head_sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-06T11:36:04Z",
+      "completed_at": "2026-12-06T11:36:03Z",
+      "steps": []
+    }
+  },
+  "publisherFiles": {
+    ".github/workflows/publish-mouse661-macos.yml": {
+      "size": 9666,
+      "sha256": "add434b7a5eff84f76374d88b8abed2bc6805482030c65f9fee13280c3c2c8c5"
+    },
+    "tools/mouse661-macos-observe-native.py": {
+      "size": 9236,
+      "sha256": "4f7ba78dc1d3c60f4d35a12ff9b23485c1c88914558079f41130db9799fe8809"
+    },
+    "tools/mouse661-macos-observer.swift": {
+      "size": 13349,
+      "sha256": "9541fcd702f0fb02200a8f042ecab033a2987223fb221c85c378785f28d9af98"
+    },
+    "tools/mouse661-macos-pin.json": {
+      "size": 35377,
+      "sha256": "15dbc9ba1bc54103d87e48cd3725bd86bc40b5bb8e64400cdc6cb2c77880e78e"
+    },
+    "tools/mouse661-macos-publication-contract.md": {
+      "size": 10069,
+      "sha256": "f664ab7da9d6f1c4b3fd4c50bb3176222e0de95662688edc9086c822f8d7f73a"
+    },
+    "tools/mouse661-macos-publish.py": {
+      "size": 50016,
+      "sha256": "8dd54264de47a7031abb74c79e525ab6d089576f5d96df8adad8ad7f3e787b19"
+    },
+    "tools/mouse661-macos-site.py": {
+      "size": 19561,
+      "sha256": "74e22501bd060fd3e97d91e972317148f1fa7f080b5ce5386bfe80a6dc56a387"
+    },
+    "tools/test_mouse661_macos_publish.py": {
+      "size": 29983,
+      "sha256": "2bfb02373ccac2af65cac541ee9c2cda268cb47d614d4fbedea82dad502a1231"
+    },
+    "tools/test_mouse661_macos_site.py": {
+      "size": 9287,
+      "sha256": "8a5fe5ecfaef161be351706c06cbe52dfe4e42aaabce99d5009bd4f45d804492"
+    }
+  },
+  "pinIdentity": {
+    "size": 35377,
+    "sha256": "15dbc9ba1bc54103d87e48cd3725bd86bc40b5bb8e64400cdc6cb2c77880e78e"
+  },
+  "artifacts": {
+    "prepared": {
+      "id": 15984888261,
+      "name": "mouse61-publisher-prepared-1",
+      "size": 279349229,
+      "sha256": "805781eb003ae905cd0d479dbda50ebe70f12617f3c96fa2ff423e65d412ca1e",
+      "job": "prepare",
+      "members": {
+        "candidates/macos/Mouse-Browser-6.0.61-mac-arm64.dmg": {
+          "size": 134314948,
+          "sha256": "98502d6c4dd6e5f7c5fa1d2c93fd89d7d6ced57bb237e71d2c30caab22eb9f30"
+        },
+        "candidates/macos/Mouse-Browser-6.0.61-mac-arm64.zip": {
+          "size": 134380186,
+          "sha256": "7700b238fc64b4650b1750ea6612e2a056fd52ffa2b3f540027dadb44551ba18"
+        },
+        "candidates/macos/SHA256SUMS": {
+          "size": 202,
+          "sha256": "de7b812abccf0038bd30181fb97df3fca9dcf87051abc1f79a30beac9763ed40"
+        },
+        "candidates/macos/mouse-build.json": {
+          "size": 1551,
+          "sha256": "f24846422370179abbbc522bcd620175636b1bc5b01de03904843e9e30f4392f"
+        },
+        "prepared.json": {
+          "size": 5884,
+          "sha256": "ca584802cf01ea265f1c49870efc88abeffb03cf978f85c8f273ee82fa3b3f6a"
+        },
+        "proofs/macos/mouse61-audit.json": {
+          "size": 365,
+          "sha256": "b133959a852a700e9db593b7bf50fca220f451189a2a6dada777e989a4cbef4d"
+        },
+        "proofs/macos/mouse61-avatars/avatar-package-inspection.json": {
+          "size": 5230,
+          "sha256": "27424ee00c7c74099bd30e0a93e165f723bc24d99771ae01b0675239946b5ccb"
+        },
+        "proofs/macos/mouse61-avatars/avatar-profile-readback.json": {
+          "size": 189,
+          "sha256": "113241c4b92afd359c391cbf1a86a4d649711346b1a28188e474da2d858d3752"
+        },
+        "proofs/macos/mouse61-avatars/avatar-read-restored.png": {
+          "size": 266288,
+          "sha256": "15590596cb59e762a7e9bf1c6a3eccaed5218150d534fee97cd7d0de7c49787f"
+        },
+        "proofs/macos/mouse61-avatars/avatar-read.json": {
+          "size": 102299,
+          "sha256": "8725c4b3e3e0b3aa07f171324ebcf1656d20e8e201ff3e2663da77babe6948ef"
+        },
+        "proofs/macos/mouse61-avatars/avatar-read.log": {
+          "size": 797,
+          "sha256": "0607e4b2cc0dba88f2a77632afafb5e10c67e6f3bd33fc4905d69879cf239f36"
+        },
+        "proofs/macos/mouse61-avatars/avatar-summary.json": {
+          "size": 1366,
+          "sha256": "709ce7c991d4e3a9b3d71a765326b2d70fcd0a2d2f1548d63d9dbdf42bbc0f5d"
+        },
+        "proofs/macos/mouse61-avatars/avatar-write-changed-dark.png": {
+          "size": 256721,
+          "sha256": "aa64f19f146e05053ba66ea6eaaa3ed70c9a90303bdbbab01faa355f110d3787"
+        },
+        "proofs/macos/mouse61-avatars/avatar-write-first-light.png": {
+          "size": 276545,
+          "sha256": "139ff84488e48af98e4a64eb553c3d30710be42dbc7de41b7d686aa316747ee6"
+        },
+        "proofs/macos/mouse61-avatars/avatar-write.json": {
+          "size": 420959,
+          "sha256": "979e38919235e988e128aa9996366c380a3ecf525b5191a8d65df3976d720524"
+        },
+        "proofs/macos/mouse61-avatars/avatar-write.log": {
+          "size": 828,
+          "sha256": "2e0371b492ef61a75ccc49e8e82f35f4f4ea6551a9f536a31caf0a9ab0ade099"
+        },
+        "proofs/macos/mouse61-avatars/mouse-660-welcome-receipt.json": {
+          "size": 22298,
+          "sha256": "ecd64fdbb3d449c452d8094649a7423e919e84cce28c7d2c02d38fc8675876c6"
+        },
+        "proofs/macos/mouse61-file-rtc.log": {
+          "size": 163254,
+          "sha256": "3a3d88a70a9028c235336004ee62bba96fb947f75f081457e56f8eb23a3f38a8"
+        },
+        "proofs/macos/mouse61-file-rtc/flash-complete.png": {
+          "size": 56336,
+          "sha256": "7c94bcf0604e83e041d9649e7b76cb917bc3a4a889bc7a5e499dfd84e5c60a88"
+        },
+        "proofs/macos/mouse61-file-rtc/flash-receiving.png": {
+          "size": 56091,
+          "sha256": "9f130c2b9047f5e8ba58bdca33d00b20a346c6bc7860a76451fc0db053c59f54"
+        },
+        "proofs/macos/mouse61-file-rtc/mouse-flash-rtc-route-diagnostics.json": {
+          "size": 2967,
+          "sha256": "8d50f421110121ce51e062d30a7129877ee9629b3f60899609e0c1dce0862c91"
+        },
+        "proofs/macos/mouse61-file-rtc/mouse-flash-rtc.json": {
+          "size": 2550,
+          "sha256": "c4ee1c0d5b6ca919c8d953eb2e6e89c46c5c2e33ff87e1f43ab65fe38131f0ae"
+        },
+        "proofs/macos/mouse61-native/connection-fixture.json": {
+          "size": 129,
+          "sha256": "732f57addb463c25545e5ad3cf9b7dd8f96cb5f5d3eb869d7f0ea7b3614a6736"
+        },
+        "proofs/macos/mouse61-native/connection-fixture.log": {
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "proofs/macos/mouse61-native/connections-read.json": {
+          "size": 75900,
+          "sha256": "55aafa4ed8ab693c96c915cd0ccb9ddff84937f563625c6ceb75356ba42f2064"
+        },
+        "proofs/macos/mouse61-native/connections-read.log": {
+          "size": 1234,
+          "sha256": "0029933f17235a028828af1dbe016af6f37a2d3ff2f9d3b41c202221dd63a39a"
+        },
+        "proofs/macos/mouse61-native/connections-write.json": {
+          "size": 335431,
+          "sha256": "b4de44f77124972e38725a9cf107cfd28ba248fdb046ce828077690256a85d39"
+        },
+        "proofs/macos/mouse61-native/connections-write.log": {
+          "size": 1350,
+          "sha256": "71b05079e18c6305e47f34419df10bb080f4003e984dcf0f4ba6e3efadd2044b"
+        },
+        "proofs/macos/mouse61-native/display-preflight.json": {
+          "size": 906,
+          "sha256": "aa13cd942ce521e23256ea7a748e207c3c88187090db900d2e5307a0e0463172"
+        },
+        "proofs/macos/mouse61-native/display-preflight.log": {
+          "size": 906,
+          "sha256": "aa13cd942ce521e23256ea7a748e207c3c88187090db900d2e5307a0e0463172"
+        },
+        "proofs/macos/mouse61-native/installed-read.json": {
+          "size": 1299173,
+          "sha256": "64c6562bee8b49265df00e7dcef0258a7ac5c6530d6109cde2e1f22ca0b587fd"
+        },
+        "proofs/macos/mouse61-native/installed-read.log": {
+          "size": 1631,
+          "sha256": "c846990c97b10cc9786970452c1d9bc29aeecd55420c49f5f87245ae57cc9b54"
+        },
+        "proofs/macos/mouse61-native/installed-write.json": {
+          "size": 1253687,
+          "sha256": "ea12ba0d8c3e7d60f4174a765dfbf378218b7abb82e570eec70ca6ca214efd28"
+        },
+        "proofs/macos/mouse61-native/installed-write.log": {
+          "size": 1910,
+          "sha256": "bafd5dd71fcb11bda923b3ada4403a0eb279cc897ea1bd814d66ed7594d2ddcb"
+        },
+        "proofs/macos/mouse61-native/material-fixture.json": {
+          "size": 576,
+          "sha256": "4acb2afad0544dd04ea0f15030e04d76f16115adc83e255885c05585cafdd5af"
+        },
+        "proofs/macos/mouse61-native/mouse-660-avatar-prompt-25254.json": {
+          "size": 7557,
+          "sha256": "d509c0db771df35744021be4b67115b480f2a26ab3aa0dea2f52662eff9cd5e2"
+        },
+        "proofs/macos/mouse61-native/mouse-660-welcome-receipt.json": {
+          "size": 16427,
+          "sha256": "338943ab6e7c2be810996fb6a57d36ae27f721d771ddf08936b5412718717234"
+        },
+        "proofs/macos/mouse61-native/package-inspection.json": {
+          "size": 46784,
+          "sha256": "0c1e747458c83b44a49daec8224f755e04a0ff31e299a4571ecf05c7e92b1edb"
+        },
+        "proofs/macos/mouse61-native/read-chrome-dark-rounded.png": {
+          "size": 32135,
+          "sha256": "d6d41df13ed982d1905d63336bc95ffcf11c98555f49ebf6a7bb5a7c5b123e7d"
+        },
+        "proofs/macos/mouse61-native/read-chrome-dark-square.png": {
+          "size": 35009,
+          "sha256": "ffce6b57bc89c6b4a2137f50bfe6f480abc7ee7e2df3fc5114c7982ac5319d70"
+        },
+        "proofs/macos/mouse61-native/read-chrome-light-rounded.png": {
+          "size": 30809,
+          "sha256": "98efb524f62ec51af3eb63112253f6ddcc127ab672cdc44811589e7e212dc4ee"
+        },
+        "proofs/macos/mouse61-native/read-chrome-light-square.png": {
+          "size": 33779,
+          "sha256": "ddd4433f9d6c3dd98924a92012b3421288de0f022cab720e76f565a3786f6ef3"
+        },
+        "proofs/macos/mouse61-native/read-desktop-dark.png": {
+          "size": 31978,
+          "sha256": "dcaeb0bd17fdba021cfa7ee80eba5c448c2fcedab3827017963d0faae1e5b98c"
+        },
+        "proofs/macos/mouse61-native/read-desktop-light.png": {
+          "size": 30670,
+          "sha256": "4f3bef294eca73b7ac9889daf3ab0aabd7a5af3bbf00828ef58cf7d9c0edb992"
+        },
+        "proofs/macos/mouse61-native/read-flash-downloads.png": {
+          "size": 104320,
+          "sha256": "5e2abd6575f3acc3c9e2b3a28a8eba835d19538ff13553bc9e03b19cf9376a7e"
+        },
+        "proofs/macos/mouse61-native/read-glass-native.png": {
+          "size": 141236,
+          "sha256": "28952234c6d20401d6409879b98495f72dc94fe1d11d45cbce634a548da7d9af"
+        },
+        "proofs/macos/mouse61-native/read-glass-shell-reference.png": {
+          "size": 119461,
+          "sha256": "5a2b807eb39879479422838441392f16902e04a96d4e2e9f9721160e88fd957e"
+        },
+        "proofs/macos/mouse61-native/read-password-eye-masked.png": {
+          "size": 173866,
+          "sha256": "1f784aefda18df797def7b530942be472b2b033a113566a1abfb3076aea203c7"
+        },
+        "proofs/macos/mouse61-native/read-quick-dark-global-zoom-panel.png": {
+          "size": 41209,
+          "sha256": "5e980a1463b238bc87dae1cad5f6d3ff16c61d6913cb0ab0c889be67be5ac458"
+        },
+        "proofs/macos/mouse61-native/read-quick-dark-input-language-menu.png": {
+          "size": 42017,
+          "sha256": "697286ae55bbdd7ce1a5992de86cf8be61d1c9c08a500183f4d5c61c98a2b4f9"
+        },
+        "proofs/macos/mouse61-native/read-quick-dark-room-tabs-panel.png": {
+          "size": 44351,
+          "sha256": "db2d21b415fe1103119ff560b347aa7855d639d67a960b859b4f2f26c39e3fc2"
+        },
+        "proofs/macos/mouse61-native/read-quick-dark-temperature-panel.png": {
+          "size": 78048,
+          "sha256": "1ebec229c1557c6dab6d0590c64a4acd95c91f92556d8cc00c815531a05aa237"
+        },
+        "proofs/macos/mouse61-native/read-quick-light-global-zoom-panel.png": {
+          "size": 38824,
+          "sha256": "84ab5a0949a30c72c838c78c943fcc47afea4d244bdf279bf327c3c3e1069351"
+        },
+        "proofs/macos/mouse61-native/read-quick-light-input-language-menu.png": {
+          "size": 41314,
+          "sha256": "489bfc1521ebba4e1c3cf3c5dbc1c1231ec91eeb44b63f8aa4955e8d73078188"
+        },
+        "proofs/macos/mouse61-native/read-quick-light-room-tabs-panel.png": {
+          "size": 43534,
+          "sha256": "be8a68acb9dac6aaf21c7268c4ab6b8d670345334e449d441db0a9aa5194cd16"
+        },
+        "proofs/macos/mouse61-native/read-quick-light-temperature-panel.png": {
+          "size": 62026,
+          "sha256": "f2bdc0f0bed073521f3db9314e0184b9f62ca523453e741dd160ad10e63e74f6"
+        },
+        "proofs/macos/mouse61-native/read-updater-dark-details.png": {
+          "size": 130368,
+          "sha256": "f1cc0b5498b4cd524e8c3bfcb62b7088399ceb8dd09915f3fcba90c0bac1d2be"
+        },
+        "proofs/macos/mouse61-native/read-updater-dark-normal.png": {
+          "size": 114842,
+          "sha256": "34f1cd514169096eafd43bbfe8c0d059634b4eb608127e97a32921fc490abb55"
+        },
+        "proofs/macos/mouse61-native/read-updater-light-details.png": {
+          "size": 153112,
+          "sha256": "d52e5b9f0af27512073140cf7afe8a453c89517f5e746929bef8ac47ee1a594f"
+        },
+        "proofs/macos/mouse61-native/read-updater-light-normal.png": {
+          "size": 137131,
+          "sha256": "2c5fa98460dd340671b55804fb6141cc4148d718fa662722c6b38cc030b0e23f"
+        },
+        "proofs/macos/mouse61-native/summary.json": {
+          "size": 23519,
+          "sha256": "cebaf9cc18bd9035cf8b3ae417c11e11b62e23c8cf6bb12e3ecb15f35faf0b53"
+        },
+        "proofs/macos/mouse61-native/write-chrome-dark-rounded.png": {
+          "size": 32135,
+          "sha256": "d6d41df13ed982d1905d63336bc95ffcf11c98555f49ebf6a7bb5a7c5b123e7d"
+        },
+        "proofs/macos/mouse61-native/write-chrome-dark-square.png": {
+          "size": 35009,
+          "sha256": "ffce6b57bc89c6b4a2137f50bfe6f480abc7ee7e2df3fc5114c7982ac5319d70"
+        },
+        "proofs/macos/mouse61-native/write-chrome-light-rounded.png": {
+          "size": 30809,
+          "sha256": "98efb524f62ec51af3eb63112253f6ddcc127ab672cdc44811589e7e212dc4ee"
+        },
+        "proofs/macos/mouse61-native/write-chrome-light-square.png": {
+          "size": 33779,
+          "sha256": "ddd4433f9d6c3dd98924a92012b3421288de0f022cab720e76f565a3786f6ef3"
+        },
+        "proofs/macos/mouse61-native/write-desktop-dark.png": {
+          "size": 31978,
+          "sha256": "dcaeb0bd17fdba021cfa7ee80eba5c448c2fcedab3827017963d0faae1e5b98c"
+        },
+        "proofs/macos/mouse61-native/write-desktop-light.png": {
+          "size": 30670,
+          "sha256": "4f3bef294eca73b7ac9889daf3ab0aabd7a5af3bbf00828ef58cf7d9c0edb992"
+        },
+        "proofs/macos/mouse61-native/write-flash-downloads.png": {
+          "size": 103454,
+          "sha256": "290cb3cd7a309ca960cdf1f56c18099e4d4acba534f5842da4e826f54db79c87"
+        },
+        "proofs/macos/mouse61-native/write-glass-native.png": {
+          "size": 141236,
+          "sha256": "28952234c6d20401d6409879b98495f72dc94fe1d11d45cbce634a548da7d9af"
+        },
+        "proofs/macos/mouse61-native/write-glass-shell-reference.png": {
+          "size": 119461,
+          "sha256": "5a2b807eb39879479422838441392f16902e04a96d4e2e9f9721160e88fd957e"
+        },
+        "proofs/macos/mouse61-native/write-password-eye-masked.png": {
+          "size": 174620,
+          "sha256": "4034f55fe07a1aa406d6e02d57b7ae15704837ea9a49140f3e48458881c6fa11"
+        },
+        "proofs/macos/mouse61-native/write-quick-dark-global-zoom-panel.png": {
+          "size": 41209,
+          "sha256": "5e980a1463b238bc87dae1cad5f6d3ff16c61d6913cb0ab0c889be67be5ac458"
+        },
+        "proofs/macos/mouse61-native/write-quick-dark-input-language-menu.png": {
+          "size": 42017,
+          "sha256": "697286ae55bbdd7ce1a5992de86cf8be61d1c9c08a500183f4d5c61c98a2b4f9"
+        },
+        "proofs/macos/mouse61-native/write-quick-dark-room-tabs-panel.png": {
+          "size": 44351,
+          "sha256": "db2d21b415fe1103119ff560b347aa7855d639d67a960b859b4f2f26c39e3fc2"
+        },
+        "proofs/macos/mouse61-native/write-quick-dark-temperature-panel.png": {
+          "size": 78048,
+          "sha256": "1ebec229c1557c6dab6d0590c64a4acd95c91f92556d8cc00c815531a05aa237"
+        },
+        "proofs/macos/mouse61-native/write-quick-light-global-zoom-panel.png": {
+          "size": 38824,
+          "sha256": "84ab5a0949a30c72c838c78c943fcc47afea4d244bdf279bf327c3c3e1069351"
+        },
+        "proofs/macos/mouse61-native/write-quick-light-input-language-menu.png": {
+          "size": 41314,
+          "sha256": "489bfc1521ebba4e1c3cf3c5dbc1c1231ec91eeb44b63f8aa4955e8d73078188"
+        },
+        "proofs/macos/mouse61-native/write-quick-light-room-tabs-panel.png": {
+          "size": 43534,
+          "sha256": "be8a68acb9dac6aaf21c7268c4ab6b8d670345334e449d441db0a9aa5194cd16"
+        },
+        "proofs/macos/mouse61-native/write-quick-light-temperature-panel.png": {
+          "size": 62026,
+          "sha256": "f2bdc0f0bed073521f3db9314e0184b9f62ca523453e741dd160ad10e63e74f6"
+        },
+        "proofs/macos/mouse61-native/write-updater-dark-details.png": {
+          "size": 130368,
+          "sha256": "f1cc0b5498b4cd524e8c3bfcb62b7088399ceb8dd09915f3fcba90c0bac1d2be"
+        },
+        "proofs/macos/mouse61-native/write-updater-dark-normal.png": {
+          "size": 114842,
+          "sha256": "34f1cd514169096eafd43bbfe8c0d059634b4eb608127e97a32921fc490abb55"
+        },
+        "proofs/macos/mouse61-native/write-updater-light-details.png": {
+          "size": 153111,
+          "sha256": "6dd6642570010baddce145d20bbf066a2ac0f99c143599879d05fa8fedc017cb"
+        },
+        "proofs/macos/mouse61-native/write-updater-light-normal.png": {
+          "size": 137151,
+          "sha256": "d2afdc02007ae7085048231470e77de5423fe3a4c15d14cacb7a03177d6192cf"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-keychain.json": {
+          "size": 544,
+          "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-available.png": {
+          "size": 102731,
+          "sha256": "9cc25a5e504498f6125b5330bc21dd65567ee1d1c1538b6488573af65376a945"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-native-app.log": {
+          "size": 2003,
+          "sha256": "ea89c033e35686a72d53dff4c5c7ba15b078fde765ab6d49905ebe67bdcccc74"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-native-ready.log": {
+          "size": 6,
+          "sha256": "af78a08c530e8421d745d9f1415a4f6db1c2c3144ce2752fdffdf812f3cd0d67"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-native-startup-quit.log": {
+          "size": 513,
+          "sha256": "b0f5f7b44f2c735b6d2b446d0f8cb5dc92abdc32930bc4b869659a787f93c231"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-native-startup-ready.log": {
+          "size": 386,
+          "sha256": "4be047906bde08f1d5c3bb65f7256617a569f8b1c78c6d6e0b199ca712b93b09"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-native.json": {
+          "size": 58446,
+          "sha256": "11704af92fa92f65bdf054b1f840c0596a6b296f87b525dc8db16a445ab75a09"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-native.log": {
+          "size": 36,
+          "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-predecessor-avatar.png": {
+          "size": 245173,
+          "sha256": "0f7d4e3d34501bcbe6e5a4a4d4d1193769349e821e982b41fa8010c4060f1857"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-profile-read-app.log": {
+          "size": 1274,
+          "sha256": "5229d793ce24f34b72b66929f7f7d1252333e854e567dc3c3f25137d2457fc7e"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-profile-read.json": {
+          "size": 1525,
+          "sha256": "40a56a24985971d120d526fce29302c8e490d3c9f5bf691eff93fb16663e0f9f"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-profile-read.log": {
+          "size": 36,
+          "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-profile-write-app.log": {
+          "size": 1073,
+          "sha256": "af4ff6ff3fffff9f3d9e37a5e51fcc9937ee9d1e55cca1b2b8dcc0dc39e1b5c5"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-profile-write.json": {
+          "size": 1526,
+          "sha256": "b5263a9189836f4309f46617df918ca529addc1ec203155cf7edfa6f15449a9e"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-profile-write.log": {
+          "size": 37,
+          "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button-ready.png": {
+          "size": 110336,
+          "sha256": "8f7970e5b7769438a9b66f4c349755223b176f55972e24984a9e15b32ecad669"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-update-button.json": {
+          "size": 76764,
+          "sha256": "03bd123bfbe8eae5ccc51dd9df8efa0e1c77a402c88934b55148e18925c7f75a"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-upgrade-read-app.log": {
+          "size": 1274,
+          "sha256": "db38fc22bc6bbde6e8196c9b3626ad5f65df5baae0a050bf9d06bb5397f511f4"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-upgrade-read.json": {
+          "size": 1511,
+          "sha256": "28cf449e73ba77035bcbd082e6a0c2f6f310ce59cbc3988d2036266116ad32c3"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-upgrade-read.log": {
+          "size": 36,
+          "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-upgrade-write-app.log": {
+          "size": 1073,
+          "sha256": "2c2a3574a01fbc730ba16b9ddfc36ece642f37179c59772724944b2c82458f7f"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-upgrade-write.json": {
+          "size": 1512,
+          "sha256": "56f10416135e5ea22b8cada038165f4f6e5fa496d74fb065da65755f45f149ae"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-upgrade-write.log": {
+          "size": 37,
+          "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+        },
+        "proofs/macos/upgrades/mac60/mouse-637-upgrade.json": {
+          "size": 5269,
+          "sha256": "6ca154f3c1e380d950c791dcf81febdf260b8e2a88aa0507db827e5505ae6cc5"
+        },
+        "proofs/macos/upgrades/mac60/mouse-644-branding-updated.json": {
+          "size": 1357,
+          "sha256": "b39c242bf5bb5cc548884af3f3386d84cfe17b7473bae08c8139f4872af1cb30"
+        },
+        "proofs/macos/upgrades/mac60/upgrade-acceptance.json": {
+          "size": 4186,
+          "sha256": "cb76a92e2df5c492368b28db262f52c880bb711b6c45e1b6f4d199f7d0c3f88f"
+        },
+        "proofs/public-readiness/mouse61-public-readiness.json": {
+          "size": 677,
+          "sha256": "0b6be5e861dbcec14063771824954e55f9badd4a7ca636ae779c1ff311d17df3"
+        },
+        "proofs/ui-contracts/avatar-contracts.log": {
+          "size": 18759,
+          "sha256": "c0cfab3cddaf538e0217a35dd6ac5add2040ec7f0397b059a735a5143b2067ae"
+        },
+        "proofs/ui-contracts/avatar-pixel-contracts.log": {
+          "size": 1632,
+          "sha256": "239ca5d20c773253306d415ec7941ddc0e8738a2aedc7fbad964c618fb0be628"
+        },
+        "proofs/ui-contracts/avatar-renderer.log": {
+          "size": 934,
+          "sha256": "85c3941dd49d2a2cf360e64366cd25e78425bc2371735d91a9dcb6436ff3fb19"
+        },
+        "proofs/ui-contracts/avatars/avatar-dark.png": {
+          "size": 231647,
+          "sha256": "b35ae3c951700631314c55513967a4eb4549fc59b41518dd7aa4d8a0b187b488"
+        },
+        "proofs/ui-contracts/avatars/avatar-light-800x600.png": {
+          "size": 149122,
+          "sha256": "c8296bd6a3b9210d2ee62990225555fff893e69bf990cdf134c6d80917abbf32"
+        },
+        "proofs/ui-contracts/avatars/avatar-save-refused.png": {
+          "size": 227575,
+          "sha256": "d9b1602c856234eeacb93512c15b9c73f3c1659155bdf1d0936b43c064d8ecea"
+        },
+        "proofs/ui-contracts/avatars/avatar-ui-result.json": {
+          "size": 16911,
+          "sha256": "a1c75673b1cf35aadf22a3f04e671b527067c11d315a2aa1c1d590d9e7e580a5"
+        },
+        "proofs/ui-contracts/chromium-apparmor.profile": {
+          "size": 173,
+          "sha256": "9b7bf88e8cc86a0a793143054c332518e195d22f5d54b05d23974076a3ca4463"
+        },
+        "proofs/ui-contracts/glass-capture-contracts.log": {
+          "size": 1797,
+          "sha256": "162e76ff697fde0e93f01b3952e7bc710d78302d1fef1b6f46e3192beaba44aa"
+        },
+        "proofs/ui-contracts/glass-persistence-contracts.log": {
+          "size": 957,
+          "sha256": "8c730863ea90aa991d4f8e6544b0498b4208f0e130fc46e07db7ab6750e929ed"
+        },
+        "proofs/ui-contracts/material-fixture-contracts.log": {
+          "size": 3051,
+          "sha256": "e1cee1a461c234b552a3a9350ce6b4af4b00c21bb5bf157f2d9ce9ed3aad100c"
+        },
+        "proofs/ui-contracts/native-pointer-contracts.log": {
+          "size": 7627,
+          "sha256": "3d6f61d9cb0c1d678743703d2309a4fe7f1a67bc27f3dfaf1a707def7d16cfb9"
+        },
+        "proofs/ui-contracts/room-raster.log": {
+          "size": 1725,
+          "sha256": "7fbfcb7f4881cf99f6be96b654ee5590468ae124296c22f54edaeb86af2e8dfa"
+        },
+        "proofs/ui-contracts/room-raster/dark-glass-dpr1-gradient-90-100.png": {
+          "size": 47294,
+          "sha256": "2df37919325009185cd98390a504b038802e22b9cc2f75c28c20b190aa133bb7"
+        },
+        "proofs/ui-contracts/room-raster/dark-glass-dpr2-gradient-90-100.png": {
+          "size": 480437,
+          "sha256": "0a8d1d2b9f7cc5871adcf6c022118bef186f63d7ab81af645b61facae1ac7a78"
+        },
+        "proofs/ui-contracts/room-raster/dark-opaque-dpr1-gradient-90-100.png": {
+          "size": 103076,
+          "sha256": "dce3a0746c4df72d98f3437eaef6fdf9db42f5a8aec95b360cc9d74474d9d955"
+        },
+        "proofs/ui-contracts/room-raster/dark-opaque-dpr2-gradient-90-100.png": {
+          "size": 364609,
+          "sha256": "7ad5c37eef6752d27ca04dd3b79975e19048a6fc702ad0e73e3b18ebd98fb740"
+        },
+        "proofs/ui-contracts/room-raster/light-glass-dpr1-gradient-90-100.png": {
+          "size": 47294,
+          "sha256": "2df37919325009185cd98390a504b038802e22b9cc2f75c28c20b190aa133bb7"
+        },
+        "proofs/ui-contracts/room-raster/light-glass-dpr2-gradient-90-100.png": {
+          "size": 480437,
+          "sha256": "0a8d1d2b9f7cc5871adcf6c022118bef186f63d7ab81af645b61facae1ac7a78"
+        },
+        "proofs/ui-contracts/room-raster/light-opaque-dpr1-gradient-90-100.png": {
+          "size": 103076,
+          "sha256": "dce3a0746c4df72d98f3437eaef6fdf9db42f5a8aec95b360cc9d74474d9d955"
+        },
+        "proofs/ui-contracts/room-raster/light-opaque-dpr2-gradient-90-100.png": {
+          "size": 364609,
+          "sha256": "7ad5c37eef6752d27ca04dd3b79975e19048a6fc702ad0e73e3b18ebd98fb740"
+        },
+        "proofs/ui-contracts/room-raster/room-surface-raster.json": {
+          "size": 182829,
+          "sha256": "5d366929a5536fefd73a85597e1602d08c5fa537365588b9fe674be552623f57"
+        },
+        "proofs/ui-contracts/room-tabs-ui.log": {
+          "size": 27,
+          "sha256": "93c90d168cc484aa211aac308f91c5810819bfe537d77fc982a5c36d5492fe3a"
+        },
+        "proofs/ui-contracts/room-tabs/progress.json": {
+          "size": 1390,
+          "sha256": "ed91cd8d448131afda58de88c79cc6f5e6c6b9a55c179ede81df68cb4f497a13"
+        },
+        "proofs/ui-contracts/room-tabs/room-tabs-dark.png": {
+          "size": 93301,
+          "sha256": "25e99ed68f98ff92ec6d093514bab5def2efd41327742c7ca0f80684d14e080f"
+        },
+        "proofs/ui-contracts/room-tabs/room-tabs-light.png": {
+          "size": 90182,
+          "sha256": "7e3d675e51f1bba574bd2a421fb5ec92c4a6d2bec9f587dd8634b53f753d18fd"
+        },
+        "proofs/ui-contracts/room-tabs/summary.json": {
+          "size": 2062,
+          "sha256": "c0367b0a563d626d3368bff7a7b64238be6495b87091206d14e154e2e60fd937"
+        },
+        "proofs/ui-contracts/search-account.log": {
+          "size": 8769,
+          "sha256": "4c9741dc480cd280bd1f1748409d95d4e58855a907f33074f1b20a5be9d7bd44"
+        },
+        "proofs/ui-contracts/ui-contracts.log": {
+          "size": 39848,
+          "sha256": "7bf61067dd8fe1488835723df3f770fceb034101eabd0b62aa3ccba07ae5034d"
+        },
+        "proofs/ui-contracts/ui-shell.log": {
+          "size": 185746,
+          "sha256": "12eb6fd347f2c0f93941bd78ef55e2da00be3a0f2207b0a7ca2ebccaee1a222d"
+        },
+        "proofs/ui-contracts/ui/chrome-tools-dark-rounded.png": {
+          "size": 38003,
+          "sha256": "1ef015bf89f6ffebfab3bd7da36da77b338cb5b7e1bc66fd9c7942145532b986"
+        },
+        "proofs/ui-contracts/ui/chrome-tools-dark-square.png": {
+          "size": 36594,
+          "sha256": "8bbcba1552bd8686a6ca41529bc89e0ee2ef9eedb2c3d80f1309d0a2ca491f9e"
+        },
+        "proofs/ui-contracts/ui/chrome-tools-light-rounded.png": {
+          "size": 34380,
+          "sha256": "52e52209c9e3b2cac5f09cb91bcbc0447ecc07e6b04f03dc8033c4de05f5d792"
+        },
+        "proofs/ui-contracts/ui/chrome-tools-light-square.png": {
+          "size": 33216,
+          "sha256": "fd992317c963be26d53e758d9b8fff5c652204e87a0c166d3d4851015f27428e"
+        },
+        "proofs/ui-contracts/ui/flash-transfers-dark-300.png": {
+          "size": 21770,
+          "sha256": "fe73ecd03b8c285b9be496a4306ca3b3d653d24c3181853da2fb3e0baebb403b"
+        },
+        "proofs/ui-contracts/ui/flash-transfers-dark-420.png": {
+          "size": 22374,
+          "sha256": "41a0883d08e8fe81e4d28e949e021366f6145f0eb7d88ba5fba312172fb5097c"
+        },
+        "proofs/ui-contracts/ui/flash-transfers-dark-640.png": {
+          "size": 22972,
+          "sha256": "b8e206e866cfac1e1c521619dd95ef1f067de08254db9e69ea53a0a7ff2efbd4"
+        },
+        "proofs/ui-contracts/ui/flash-transfers-light-300.png": {
+          "size": 22024,
+          "sha256": "f7378abd4d3e386e4b579fdd495bff642a5bcd154054636864b1e13028e81dac"
+        },
+        "proofs/ui-contracts/ui/flash-transfers-light-420.png": {
+          "size": 22651,
+          "sha256": "942b0d3ef2637aff6bf3b5034eadcc42570a8a24bd4ad04583e658651a0ed5f6"
+        },
+        "proofs/ui-contracts/ui/flash-transfers-light-640.png": {
+          "size": 23235,
+          "sha256": "514038b563129e98845a942b539767649914f1a24e8cb51912ca4db14df18394"
+        },
+        "proofs/ui-contracts/ui/progress.json": {
+          "size": 62,
+          "sha256": "dc542c049d25761aad8cbbc7f501d2d142b1a06b306ab22bbc637507614e26d7"
+        },
+        "proofs/ui-contracts/ui/quick-dark-global-zoom-panel.png": {
+          "size": 38625,
+          "sha256": "e1fc58967be4d674b86ec5844be88dfda7402a3da199a7aa2d846004c3afe8ea"
+        },
+        "proofs/ui-contracts/ui/quick-dark-input-language-menu.png": {
+          "size": 37508,
+          "sha256": "d3e71928a24f3e2a8e7bf51fd40a61cb531395262f7a14529de0833ae8e90aa7"
+        },
+        "proofs/ui-contracts/ui/quick-dark-temperature-panel.png": {
+          "size": 68160,
+          "sha256": "e9c8f09a3db1b6edafa8c52b41fe13a5b19b46583cc5a72ab81aed7eeee411a3"
+        },
+        "proofs/ui-contracts/ui/quick-light-global-zoom-panel.png": {
+          "size": 37053,
+          "sha256": "ced1c2d9e3a42a248217d5bda977088911186954b8199140ac2d2e3ff2169c0c"
+        },
+        "proofs/ui-contracts/ui/quick-light-input-language-menu.png": {
+          "size": 37434,
+          "sha256": "3213af3d12caeeb5ab6fd1ae88cfd0a9eeed695262318fab2fc711795f09ed34"
+        },
+        "proofs/ui-contracts/ui/quick-light-temperature-panel.png": {
+          "size": 57876,
+          "sha256": "926a5d8be1488dda6dc3b1ebcae98b3ad683ff546b63cf57733d1812cf51817e"
+        },
+        "proofs/ui-contracts/ui/settings-actions-dark-en-1440.png": {
+          "size": 250477,
+          "sha256": "fe9017907b2d3018e9cc5e333360537763956ac3c94129f8e13aa235b4f39b5e"
+        },
+        "proofs/ui-contracts/ui/settings-actions-dark-en-800.png": {
+          "size": 117200,
+          "sha256": "787b621266add1f5a52a7d3f2e1b0ecda9d965c58da4ce61d09933a187d1f122"
+        },
+        "proofs/ui-contracts/ui/settings-actions-dark-ru-1440.png": {
+          "size": 247398,
+          "sha256": "3ca332fe406618407318a166846952c5cfc114167056fe4c4d4d51ca07eea2dd"
+        },
+        "proofs/ui-contracts/ui/settings-actions-dark-ru-800.png": {
+          "size": 113538,
+          "sha256": "5ca1c4426a2a3ea99c15fcfb98b9920bff3d005040b86b77cf6df35c904f5b3b"
+        },
+        "proofs/ui-contracts/ui/settings-actions-light-en-1440.png": {
+          "size": 249439,
+          "sha256": "420368facb34ad9cc249e494e46b8a91207a6c5587be68c42a1d28664688b8e4"
+        },
+        "proofs/ui-contracts/ui/settings-actions-light-en-800.png": {
+          "size": 109503,
+          "sha256": "a923e9ab45341e46d25c32ed4f8eaff9ffcd0ff1ae312581cb6d19d6ae3aad64"
+        },
+        "proofs/ui-contracts/ui/settings-actions-light-ru-1440.png": {
+          "size": 250868,
+          "sha256": "a12d9c0e798ea59c262d62eed0c52f1705341d37e352f6a58419e9f70f854b4c"
+        },
+        "proofs/ui-contracts/ui/settings-actions-light-ru-800.png": {
+          "size": 108021,
+          "sha256": "cfc1180401d082cc7936b76235643eba7d713bafd57d8d188446e8eed9034522"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-dark-corners-default.png": {
+          "size": 247316,
+          "sha256": "69c0f0d722052c465c9a406264e622c6194d18dd355ac837e3790cfe1369b88b"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-dark-corners-gradient.png": {
+          "size": 255752,
+          "sha256": "531c39134cc7d18c39a9fe7b8ae26d9d3023cdaea55a022ae3554ee3606ff3fb"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-dark-corners-solid.png": {
+          "size": 248015,
+          "sha256": "ed9341d5155f911e858d8165f12b67827bd6eec5b962d032c1ab4a9753cae309"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-dark-second-page.png": {
+          "size": 249472,
+          "sha256": "0b8c6e1d6a0a44c1ed36ef0504679ef4b39ea9cf55c453631099033c72e98a8f"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-dark.png": {
+          "size": 247316,
+          "sha256": "69c0f0d722052c465c9a406264e622c6194d18dd355ac837e3790cfe1369b88b"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-light-corners-default.png": {
+          "size": 253114,
+          "sha256": "0b6aa2eae6f75342300d29122eb6e26493acb359e3f010b53e661992b9e88d18"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-light-corners-gradient.png": {
+          "size": 262648,
+          "sha256": "3462f0de62bc207fef53a120433225622087d0f388aa47ebea9f38f507b373de"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-light-corners-solid.png": {
+          "size": 252980,
+          "sha256": "7bd3674acd761bdba737f99dd19d2222abdb16eb9f4412de26ee3f418f8fed97"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-light-second-page.png": {
+          "size": 251899,
+          "sha256": "57497a634e78e797800cc5c9ea989f3a695fb7cbbe4d0b2d600f959ca5390c8f"
+        },
+        "proofs/ui-contracts/ui/settings-overlay-light.png": {
+          "size": 253114,
+          "sha256": "0b6aa2eae6f75342300d29122eb6e26493acb359e3f010b53e661992b9e88d18"
+        },
+        "proofs/ui-contracts/ui/summary.json": {
+          "size": 185746,
+          "sha256": "12eb6fd347f2c0f93941bd78ef55e2da00be3a0f2207b0a7ca2ebccaee1a222d"
+        },
+        "proofs/ui-contracts/update-driver.log": {
+          "size": 3843,
+          "sha256": "e3a58c7538893aff3ec6cdab3e61192df9abe0b754288bfe2c0f61298f59fddb"
+        },
+        "proofs/ui-contracts/upgrade-contracts.log": {
+          "size": 3242,
+          "sha256": "1a9aa9db5f54fba762cf745c5c536a323f4ee81353c82a992510f6eb87220bbd"
+        },
+        "public-services.json": {
+          "size": 677,
+          "sha256": "c7677d7a0916cc0cef14938718d5dcb139551c1e9b37db65dfa07bfc7942c9d9"
+        },
+        "reviewed-pin.json": {
+          "size": 35377,
+          "sha256": "15dbc9ba1bc54103d87e48cd3725bd86bc40b5bb8e64400cdc6cb2c77880e78e"
+        },
+        "source-provenance.json": {
+          "size": 31309,
+          "sha256": "40579ab7ecc89347892153f5652e0c81094aa78ce42f8d52bda715eab61a00fa"
+        }
+      }
+    },
+    "macos": {
+      "id": 15985526483,
+      "name": "mouse61-publisher-macos-1",
+      "size": 10166766,
+      "sha256": "a5da063889ec76fedbc4da7a54e4825b64f9bcccfe19d6cf046611fec808d5d5",
+      "job": "fresh-macos",
+      "members": {
+        "macos-observation/frames/00.png": {
+          "size": 337848,
+          "sha256": "c90199a7e165c497b628469b1eaa98965fd9ddbc16d11e804da2779de1d4b237"
+        },
+        "macos-observation/frames/01.png": {
+          "size": 220545,
+          "sha256": "c13e11b51a1803711738da92f8eaf76bb25d8a9333f657749a002884a117f53e"
+        },
+        "macos-observation/frames/02.png": {
+          "size": 140992,
+          "sha256": "22b7dde4667917d3c6cd6343a076d51d848651bcbeb8461da9cbc52026949f19"
+        },
+        "macos-observation/frames/03.png": {
+          "size": 131924,
+          "sha256": "727db609f92c5d18efb0338e8f890edc8306e43b2613cf16e1029ea9d2260e23"
+        },
+        "macos-observation/frames/04.png": {
+          "size": 112427,
+          "sha256": "7abd7ce54c8ed3063b24a0fe7a4a82a0ec2ec283da8aa4f010fa9609bfcf5dce"
+        },
+        "macos-observation/frames/05.png": {
+          "size": 142016,
+          "sha256": "40a9d0cc5a5d0934fefaefb7f57ca5baee10e0ab9d42707ccecd343497dc890a"
+        },
+        "macos-observation/frames/06.png": {
+          "size": 381931,
+          "sha256": "33158bc8d4385b84da3e2c2cce4a28f4ed74fbb15fe1b887e77de6179fb79ff7"
+        },
+        "macos-observation/frames/07.png": {
+          "size": 143462,
+          "sha256": "d2c4b303a3e2e96149277eb5045adbdefac61ddd4406bd611df50560141de65e"
+        },
+        "macos-observation/frames/08.png": {
+          "size": 130424,
+          "sha256": "caad73aacdb6f31a9a6bec63d76ad31ad81261b89f0a693195fe5b13ac9bc41b"
+        },
+        "macos-observation/frames/09.png": {
+          "size": 77710,
+          "sha256": "92cea44469169c9fd72db8176d4c4e504c9bfbe8d2c51c7206c827145b5c3bc7"
+        },
+        "macos-observation/frames/10.png": {
+          "size": 143660,
+          "sha256": "49daab2a99d6670e8bb4ff9d57219d75df81ad3b9caa3b014c0e289519aea705"
+        },
+        "macos-observation/frames/11.png": {
+          "size": 329751,
+          "sha256": "cbcb59ecbf271d0dda3d80eb29a4676ceb357d9daf51371e3b8bdc1a53c4cd2b"
+        },
+        "macos-observation/frames/12.png": {
+          "size": 144766,
+          "sha256": "88e50c29ff6a1cf504ff4b1e62e53b57657ac113794546e54d3b9b1fe4e5501c"
+        },
+        "macos-observation/frames/13.png": {
+          "size": 326027,
+          "sha256": "ab324144daa3bb6532c9f532d21678292b17ef185f226de9e195807b3ae6d188"
+        },
+        "macos-observation/frames/14.png": {
+          "size": 78899,
+          "sha256": "8dfaa8dd3846079f0e34ab55e38894cd45776faf790bbc282464e36d78ba7335"
+        },
+        "macos-observation/frames/15.png": {
+          "size": 78990,
+          "sha256": "08409fe1955cbfb2662f4782506ded2fcf6eb468332ae7b7164be7b2d85d699c"
+        },
+        "macos-observation/frames/16.png": {
+          "size": 134130,
+          "sha256": "31005d0f9a15e1a6f96ce2cc64c9b6b5133063675de5be7912bc970383ff5455"
+        },
+        "macos-observation/frames/17.png": {
+          "size": 171644,
+          "sha256": "b8a672d79a7e25ce21f6c79ce077f7bcea15ea775c140ef27ad16df5b4b65cb2"
+        },
+        "macos-observation/frames/18.png": {
+          "size": 183698,
+          "sha256": "2747e0f3de92148498b5b7aa353eb3bb852eeff46cdbbb76aa0b5ead9d4bf417"
+        },
+        "macos-observation/frames/19.png": {
+          "size": 176606,
+          "sha256": "c5eac362319c008679ccf3fa97b4fda949e22bcc8f05a44ca4e9dd8e12c025c8"
+        },
+        "macos-observation/frames/20.png": {
+          "size": 232637,
+          "sha256": "ffd6ffcaa485402179346ea262d9377477f3edef4237236d50f9117ea3602296"
+        },
+        "macos-observation/frames/21.png": {
+          "size": 153333,
+          "sha256": "e0ab1210dfc5a9f61b1f484539758e9d98cd7e711e1cb9a4e4642145a89ef996"
+        },
+        "macos-observation/frames/22.png": {
+          "size": 135357,
+          "sha256": "1ea2714534db9e925621a114b62266f538f436b04bd21ad8fb999c0a9ec85196"
+        },
+        "macos-observation/frames/23.png": {
+          "size": 223149,
+          "sha256": "5916ee24a1f2c618cbe8e3625b32dd21c0f68f1e71be97d90e3ac59affc744bb"
+        },
+        "macos-observation/frames/24.png": {
+          "size": 155038,
+          "sha256": "da932745ad88f27b8ce52ca5b376060d83d17970b5a7b79dd8ebb78fb912115b"
+        },
+        "macos-observation/frames/25.png": {
+          "size": 330302,
+          "sha256": "dfabcdbf786b18ca38f2f2dcb1f2f35038d087ec9f541fc8e7be4bb10d430e82"
+        },
+        "macos-observation/frames/26.png": {
+          "size": 304035,
+          "sha256": "475e3bcf3277463a667594bf40aa55d408985ce77ffd3e4a81bde37740250a7c"
+        },
+        "macos-observation/frames/27.png": {
+          "size": 79744,
+          "sha256": "da8a0a8069a85e1019444afd38c33aff3867f8000b40274743bd93a04948f314"
+        },
+        "macos-observation/frames/28.png": {
+          "size": 78992,
+          "sha256": "525203fd40a6ae219f5d3a714f3cea2cd810c1969a992d3fdb2b19df5b93ca5f"
+        },
+        "macos-observation/frames/29.png": {
+          "size": 144754,
+          "sha256": "2cca11da747eb90804be9be9680a532be9fccba833bb3090e559721b857b820f"
+        },
+        "macos-observation/frames/30.png": {
+          "size": 142180,
+          "sha256": "db7fe91bf27025e7252719c2924d028c5a3638231c5b63c05199a6eb002cf9c6"
+        },
+        "macos-observation/frames/31.png": {
+          "size": 117880,
+          "sha256": "02ac5ef0a497abc00f7b1fb98698088709d9c5226e63f134a8f3b03b55788940"
+        },
+        "macos-observation/mouse-events.json": {
+          "size": 137703,
+          "sha256": "a77e9cf0f0bd753120177757981cf3475a97f2ee4ce3eb9d012ad75698933303"
+        },
+        "macos-observation/native-process.json": {
+          "size": 594,
+          "sha256": "c058c59382539677ab8151aab5de5c3ab766f698dbec4283f4bbdc5c12aa8ec2"
+        },
+        "macos-observation/observer.log": {
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "macos-observation/ready.json": {
+          "size": 233,
+          "sha256": "7b2a6b012c36b2870b0fe12df5b1f3376ae362f7bdb5ccceaaa23bc1c3e7a1fa"
+        },
+        "macos-observation/status.json": {
+          "size": 6815,
+          "sha256": "dd958a65fd8df8eb49e911244c3bb69b7017ef57379f763644b9c4098bc108d6"
+        },
+        "macos-observation/stop-requested.json": {
+          "size": 70,
+          "sha256": "87f5f0f15806b0a68bc3d45d5be6956181f0053bca6df6e57224b76744178e6f"
+        },
+        "macos-observation/timeline.json": {
+          "size": 211627,
+          "sha256": "f57cc443dcdf2bc82d640e932507cbc58e8fe842ad4d60d7304974b0d596327e"
+        },
+        "macos-observation/wrapper.json": {
+          "size": 1840,
+          "sha256": "8cc2bd170d05757667d4306398adebf7d71d6ff5b16b09d50d33c07e6a8957e2"
+        },
+        "mouse61-avatars/avatar-package-inspection.json": {
+          "size": 5230,
+          "sha256": "27424ee00c7c74099bd30e0a93e165f723bc24d99771ae01b0675239946b5ccb"
+        },
+        "mouse61-avatars/avatar-profile-readback.json": {
+          "size": 189,
+          "sha256": "113241c4b92afd359c391cbf1a86a4d649711346b1a28188e474da2d858d3752"
+        },
+        "mouse61-avatars/avatar-read-restored.png": {
+          "size": 266288,
+          "sha256": "15590596cb59e762a7e9bf1c6a3eccaed5218150d534fee97cd7d0de7c49787f"
+        },
+        "mouse61-avatars/avatar-read.json": {
+          "size": 101987,
+          "sha256": "56f3fbb7b9f4d7f5a113d4f9afaf6a73333c81c24760474f7b214baeda502d89"
+        },
+        "mouse61-avatars/avatar-read.log": {
+          "size": 794,
+          "sha256": "0718708857f36de4c4638021a2d5b70e2bf682b3b20dfc006c2338c2733c281f"
+        },
+        "mouse61-avatars/avatar-summary.json": {
+          "size": 1364,
+          "sha256": "761d444350e036c5453b77c6883598f35fa4830d7d8faccb883a21239812de65"
+        },
+        "mouse61-avatars/avatar-write-changed-dark.png": {
+          "size": 256721,
+          "sha256": "aa64f19f146e05053ba66ea6eaaa3ed70c9a90303bdbbab01faa355f110d3787"
+        },
+        "mouse61-avatars/avatar-write-first-light.png": {
+          "size": 276860,
+          "sha256": "6ad7f77f8181c9ce8f958c5697d2a9adabb44d6c67a70e3ab69c4e5fe92050ff"
+        },
+        "mouse61-avatars/avatar-write.json": {
+          "size": 418848,
+          "sha256": "58ad4e1197a04ecd0b2b49aff95288400428627fa8819233baa7c231d84a31b7"
+        },
+        "mouse61-avatars/avatar-write.log": {
+          "size": 825,
+          "sha256": "4c7a27157857648a75ba2173d45bdc036cf8b8059cd6a11c7028b5e8307ebf84"
+        },
+        "mouse61-avatars/mouse-660-welcome-receipt.json": {
+          "size": 22292,
+          "sha256": "a3714122d9ccf9745b596b894ac9c8c5c8ef8ef62d2f34eda5e2d907ca0d41ec"
+        },
+        "mouse61-native/connection-fixture.json": {
+          "size": 128,
+          "sha256": "ec4f86d6dfc887d421cb65dad5db6bafcb5ce555eb4a70a716c7c810e092db76"
+        },
+        "mouse61-native/connection-fixture.log": {
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "mouse61-native/connections-read.json": {
+          "size": 76231,
+          "sha256": "b4b5a1ecbfd2c46bbf2a5ad51cce1a573066bb20b1ceb20277ae61077703a1ae"
+        },
+        "mouse61-native/connections-read.log": {
+          "size": 807,
+          "sha256": "1636947aa97138ebde9c4e2fb76c20d4de2c2c5c00eedc1e16b14e7a9e9e20a8"
+        },
+        "mouse61-native/connections-write.json": {
+          "size": 333519,
+          "sha256": "d757c0257fea0c172c4a20aa2ea7307d47830b4ea8a505848e32f78a781fa3aa"
+        },
+        "mouse61-native/connections-write.log": {
+          "size": 1344,
+          "sha256": "03fa4426a55a2b99f73543f4a9fb2d2f4dd5c4dd1a7a99d81281ab453cefc600"
+        },
+        "mouse61-native/display-preflight.json": {
+          "size": 905,
+          "sha256": "1ab56ac92e25002276535d38b1a9e31adb4170a7ea96379ac43b90c954503ef9"
+        },
+        "mouse61-native/display-preflight.log": {
+          "size": 905,
+          "sha256": "1ab56ac92e25002276535d38b1a9e31adb4170a7ea96379ac43b90c954503ef9"
+        },
+        "mouse61-native/installed-read.json": {
+          "size": 1300009,
+          "sha256": "501d31d70dc22a499a1d9da06fc0e50e0b7f1e4c2c627bf8cc6de31b30070a9f"
+        },
+        "mouse61-native/installed-read.log": {
+          "size": 1624,
+          "sha256": "79533d483d032e50dfe05b52062863625e115b15d9d1dd5a4ff781dd93d65de0"
+        },
+        "mouse61-native/installed-write.json": {
+          "size": 1253135,
+          "sha256": "bdb347791bbfc43978241bbdc2a2a8148623b974d662257a8e87675708cf1fc0"
+        },
+        "mouse61-native/installed-write.log": {
+          "size": 1902,
+          "sha256": "7154dc5eceaf740ab8a6c416f39f6bae020c5bf998e404b021d22ea694471bb2"
+        },
+        "mouse61-native/material-fixture.json": {
+          "size": 576,
+          "sha256": "4e60d5b7807fecf73c7b4b78cc49e4419ddd5354956a6916eb2d783988f6169c"
+        },
+        "mouse61-native/mouse-660-avatar-prompt-4764.json": {
+          "size": 7555,
+          "sha256": "f32483984d555dd13f4e68888962562b0ef06578a834bc35f60ca0d7fc32844d"
+        },
+        "mouse61-native/mouse-660-welcome-receipt.json": {
+          "size": 16423,
+          "sha256": "0a4d2fb03b451bab1358b723aea51c038f16b9d16652be92b1e7c125cdcaff8a"
+        },
+        "mouse61-native/package-inspection.json": {
+          "size": 46784,
+          "sha256": "0c1e747458c83b44a49daec8224f755e04a0ff31e299a4571ecf05c7e92b1edb"
+        },
+        "mouse61-native/read-chrome-dark-rounded.png": {
+          "size": 32083,
+          "sha256": "6f007586d893f8740a392ee2e95746de530b26ce1b323024d78cc43eb2bf4e57"
+        },
+        "mouse61-native/read-chrome-dark-square.png": {
+          "size": 34956,
+          "sha256": "3f7c29327180ec76ff6789ecebbf0094db3f8c3ba1c054894a2d60ab841f57c7"
+        },
+        "mouse61-native/read-chrome-light-rounded.png": {
+          "size": 30744,
+          "sha256": "7d0e8bac04bde6b9ec3c3d582a26535bca51dec50ad52ede4d3cc02ba2053994"
+        },
+        "mouse61-native/read-chrome-light-square.png": {
+          "size": 33716,
+          "sha256": "94921b305f46ef265d45b71464ce852f0fb2e99149e6634c3fd0800183716162"
+        },
+        "mouse61-native/read-desktop-dark.png": {
+          "size": 31924,
+          "sha256": "27e5f1f0a25d38600cbf63dc641f94e92b898241b994592d8eaa9c0c2cfb5db4"
+        },
+        "mouse61-native/read-desktop-light.png": {
+          "size": 30605,
+          "sha256": "70d58d05230be3dc991fa466ec9ba31ea4333d802dd63bec102ec9a12a2397ab"
+        },
+        "mouse61-native/read-flash-downloads.png": {
+          "size": 104137,
+          "sha256": "0f8fd7662f435e0d4c34e14bc92511e19baab5e07c513f8f083f2878fd99c7a8"
+        },
+        "mouse61-native/read-glass-native.png": {
+          "size": 141147,
+          "sha256": "c7ac0e4e85e58c057698e4ef20353d758cc11a4450de2d1d0813bb13fdf68e85"
+        },
+        "mouse61-native/read-glass-shell-reference.png": {
+          "size": 119399,
+          "sha256": "d48c06037538f6a719c0f0b8b37a883c23e60013c1bab201d449b969aec018d9"
+        },
+        "mouse61-native/read-password-eye-masked.png": {
+          "size": 173621,
+          "sha256": "1cc2131dff5eaab54fd2e80fbda21cb9c0a42cecf267907bb3390994ef0ce440"
+        },
+        "mouse61-native/read-quick-dark-global-zoom-panel.png": {
+          "size": 41263,
+          "sha256": "839d1a5f0ececfed05f71e3ee82e44a806dd7185738a682d531ace0ad23843e9"
+        },
+        "mouse61-native/read-quick-dark-input-language-menu.png": {
+          "size": 42066,
+          "sha256": "cc973a2c97239e1ff16393f0c42f60650ff6da135dc26c07228f3ef8a9819d12"
+        },
+        "mouse61-native/read-quick-dark-room-tabs-panel.png": {
+          "size": 44312,
+          "sha256": "a756633fe98300819e77f0d3a2f29a3e1e87c48b3ccf752b920443be19ec2d67"
+        },
+        "mouse61-native/read-quick-dark-temperature-panel.png": {
+          "size": 78100,
+          "sha256": "8145f2bd224fecc956fb588d990d1d75d3a63ae0f274f38d0f5cd82f8557040a"
+        },
+        "mouse61-native/read-quick-light-global-zoom-panel.png": {
+          "size": 38772,
+          "sha256": "9d62c376b7465ace9e3ac8085e7daa8a12d906c997c6305842a5fe28e16d3dd7"
+        },
+        "mouse61-native/read-quick-light-input-language-menu.png": {
+          "size": 41266,
+          "sha256": "2a04fed69d653d8753b9297ddcd240bd7cf8a9bea9c2825b30b5f510f7a710e9"
+        },
+        "mouse61-native/read-quick-light-room-tabs-panel.png": {
+          "size": 43486,
+          "sha256": "510eed565fe183d3b3706825658850b9f1012a1fb02954a6cd946326e56bb53e"
+        },
+        "mouse61-native/read-quick-light-temperature-panel.png": {
+          "size": 61976,
+          "sha256": "2306fef9169203e32f735faf32b67addf00407a84e8bec6793e0c96e1936a5c4"
+        },
+        "mouse61-native/read-updater-dark-details.png": {
+          "size": 130348,
+          "sha256": "30a36d0b2c46172e2bcc89855de118bde87c4ecd5e21f076e35fa8801a818605"
+        },
+        "mouse61-native/read-updater-dark-normal.png": {
+          "size": 114823,
+          "sha256": "924ad632bab935d8e017c011f7029eaa3b0910a2eac7326d4969f859a4d312e8"
+        },
+        "mouse61-native/read-updater-light-details.png": {
+          "size": 153058,
+          "sha256": "9de46ff4b3d3ae50da3329832c8b2788ae963a356c06f247a216f0b2cb0527fc"
+        },
+        "mouse61-native/read-updater-light-normal.png": {
+          "size": 137117,
+          "sha256": "3e7e5008049f9a9a5cf1d7f93b71804f9e142fc49f3cdcf10e90a5d3aca8c501"
+        },
+        "mouse61-native/summary.json": {
+          "size": 23512,
+          "sha256": "85bf72098d516494a7d4914096239a5285515d35855021a5a804016e65ce345d"
+        },
+        "mouse61-native/write-chrome-dark-rounded.png": {
+          "size": 32083,
+          "sha256": "6f007586d893f8740a392ee2e95746de530b26ce1b323024d78cc43eb2bf4e57"
+        },
+        "mouse61-native/write-chrome-dark-square.png": {
+          "size": 34956,
+          "sha256": "3f7c29327180ec76ff6789ecebbf0094db3f8c3ba1c054894a2d60ab841f57c7"
+        },
+        "mouse61-native/write-chrome-light-rounded.png": {
+          "size": 30744,
+          "sha256": "7d0e8bac04bde6b9ec3c3d582a26535bca51dec50ad52ede4d3cc02ba2053994"
+        },
+        "mouse61-native/write-chrome-light-square.png": {
+          "size": 33716,
+          "sha256": "94921b305f46ef265d45b71464ce852f0fb2e99149e6634c3fd0800183716162"
+        },
+        "mouse61-native/write-desktop-dark.png": {
+          "size": 31924,
+          "sha256": "27e5f1f0a25d38600cbf63dc641f94e92b898241b994592d8eaa9c0c2cfb5db4"
+        },
+        "mouse61-native/write-desktop-light.png": {
+          "size": 30605,
+          "sha256": "70d58d05230be3dc991fa466ec9ba31ea4333d802dd63bec102ec9a12a2397ab"
+        },
+        "mouse61-native/write-flash-downloads.png": {
+          "size": 103299,
+          "sha256": "7bead6cff96599523bb3dd092520201374f8ebbadaec28fdd042408e5bcc131c"
+        },
+        "mouse61-native/write-glass-native.png": {
+          "size": 141147,
+          "sha256": "c7ac0e4e85e58c057698e4ef20353d758cc11a4450de2d1d0813bb13fdf68e85"
+        },
+        "mouse61-native/write-glass-shell-reference.png": {
+          "size": 119399,
+          "sha256": "d48c06037538f6a719c0f0b8b37a883c23e60013c1bab201d449b969aec018d9"
+        },
+        "mouse61-native/write-password-eye-masked.png": {
+          "size": 174375,
+          "sha256": "18a6daa346db0a686242f393e8175044aec0e9ae8ecaae3fc47e4bc6b02723b5"
+        },
+        "mouse61-native/write-quick-dark-global-zoom-panel.png": {
+          "size": 41263,
+          "sha256": "839d1a5f0ececfed05f71e3ee82e44a806dd7185738a682d531ace0ad23843e9"
+        },
+        "mouse61-native/write-quick-dark-input-language-menu.png": {
+          "size": 42066,
+          "sha256": "cc973a2c97239e1ff16393f0c42f60650ff6da135dc26c07228f3ef8a9819d12"
+        },
+        "mouse61-native/write-quick-dark-room-tabs-panel.png": {
+          "size": 44312,
+          "sha256": "a756633fe98300819e77f0d3a2f29a3e1e87c48b3ccf752b920443be19ec2d67"
+        },
+        "mouse61-native/write-quick-dark-temperature-panel.png": {
+          "size": 78100,
+          "sha256": "8145f2bd224fecc956fb588d990d1d75d3a63ae0f274f38d0f5cd82f8557040a"
+        },
+        "mouse61-native/write-quick-light-global-zoom-panel.png": {
+          "size": 38772,
+          "sha256": "9d62c376b7465ace9e3ac8085e7daa8a12d906c997c6305842a5fe28e16d3dd7"
+        },
+        "mouse61-native/write-quick-light-input-language-menu.png": {
+          "size": 41266,
+          "sha256": "2a04fed69d653d8753b9297ddcd240bd7cf8a9bea9c2825b30b5f510f7a710e9"
+        },
+        "mouse61-native/write-quick-light-room-tabs-panel.png": {
+          "size": 43486,
+          "sha256": "510eed565fe183d3b3706825658850b9f1012a1fb02954a6cd946326e56bb53e"
+        },
+        "mouse61-native/write-quick-light-temperature-panel.png": {
+          "size": 61976,
+          "sha256": "2306fef9169203e32f735faf32b67addf00407a84e8bec6793e0c96e1936a5c4"
+        },
+        "mouse61-native/write-updater-dark-details.png": {
+          "size": 130342,
+          "sha256": "5aff515644ede7c280a25f33716bf4aa6dbbaeda1351671e79efbdb1bf0e67c9"
+        },
+        "mouse61-native/write-updater-dark-normal.png": {
+          "size": 114823,
+          "sha256": "924ad632bab935d8e017c011f7029eaa3b0910a2eac7326d4969f859a4d312e8"
+        },
+        "mouse61-native/write-updater-light-details.png": {
+          "size": 153090,
+          "sha256": "5b9eb879efd27877571d85ee41ac27abefd68b207b5124481f1da9680106f392"
+        },
+        "mouse61-native/write-updater-light-normal.png": {
+          "size": 137098,
+          "sha256": "3c5dd752c79c496da7dc189744926efd8bc656120c36be07278d0c0bafcd6acc"
+        },
+        "preflight-file-rtc/file-rtc.log": {
+          "size": 162545,
+          "sha256": "cbe2706e23dc788914d5bc87dea585a65682f25749b1734623aea5b3fed8b343"
+        },
+        "preflight-file-rtc/flash-complete.png": {
+          "size": 57548,
+          "sha256": "8cb4b3fa25ecfccf3b7006816bb22a179bd6fd5ee54472f816a8197e4c9e3914"
+        },
+        "preflight-file-rtc/flash-receiving.png": {
+          "size": 49856,
+          "sha256": "554bedf8757f5d1af1486d91115af56042fbd29ffe4c45a8074558c2bac27061"
+        },
+        "preflight-file-rtc/mouse-flash-rtc-route-diagnostics.json": {
+          "size": 2965,
+          "sha256": "2dcf686ee5a855f1f9c5ee6009d3d3412fb3bf57eca5a2dc096bb4e156665d31"
+        },
+        "preflight-file-rtc/mouse-flash-rtc.json": {
+          "size": 2549,
+          "sha256": "16b040553f54920fd452803fc5bbdbc77f363214e694ecd2564f9cdc542e4737"
+        },
+        "upgrades/mac60/mouse-637-keychain.json": {
+          "size": 544,
+          "sha256": "656442f87ee16a9778bb34d37468bb6f83b8892da46bf9734d5966f1625efde6"
+        },
+        "upgrades/mac60/mouse-637-update-button-available.png": {
+          "size": 172490,
+          "sha256": "a7b5ac8139e567dbcff019997c6f53d44fa47a50b045dc3ada5acb8e0d35517c"
+        },
+        "upgrades/mac60/mouse-637-update-button-native-app.log": {
+          "size": 1999,
+          "sha256": "63f20c0fb4bcfe7fca56ae1254df3272e782c6d3667dfd632ecbb9eabfbb3cca"
+        },
+        "upgrades/mac60/mouse-637-update-button-native-ready.log": {
+          "size": 6,
+          "sha256": "af78a08c530e8421d745d9f1415a4f6db1c2c3144ce2752fdffdf812f3cd0d67"
+        },
+        "upgrades/mac60/mouse-637-update-button-native-startup-quit.log": {
+          "size": 513,
+          "sha256": "8c4e4b68067cb2c58017f202c7d8c65f8dcc1bc9e6e8dd0c11fbe63164791470"
+        },
+        "upgrades/mac60/mouse-637-update-button-native-startup-ready.log": {
+          "size": 386,
+          "sha256": "f8126452ce24942fbf56f595505bca3bd1cb6eb4df3be0d3100be95ce0472f42"
+        },
+        "upgrades/mac60/mouse-637-update-button-native.json": {
+          "size": 58399,
+          "sha256": "e7eaddff47663164ceffa4dbfa11c5c7e5168257e4e844a11150e0e3f8a4df32"
+        },
+        "upgrades/mac60/mouse-637-update-button-native.log": {
+          "size": 36,
+          "sha256": "c3c0da4cde56c3796222fdee45edb4149cdc306a46e12d7be6e73d1381a1387c"
+        },
+        "upgrades/mac60/mouse-637-update-button-predecessor-avatar.png": {
+          "size": 245173,
+          "sha256": "0f7d4e3d34501bcbe6e5a4a4d4d1193769349e821e982b41fa8010c4060f1857"
+        },
+        "upgrades/mac60/mouse-637-update-button-profile-read-app.log": {
+          "size": 1269,
+          "sha256": "9a1cbd0b66a91e67e5d00ca0596693b0f05c2baeeebc164ca8cacd371e11c5e4"
+        },
+        "upgrades/mac60/mouse-637-update-button-profile-read.json": {
+          "size": 1523,
+          "sha256": "cc9c26fae0876d9847b9eb3a6f841cc6268eda364fb252578f17eceadb7827cd"
+        },
+        "upgrades/mac60/mouse-637-update-button-profile-read.log": {
+          "size": 36,
+          "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+        },
+        "upgrades/mac60/mouse-637-update-button-profile-write-app.log": {
+          "size": 1069,
+          "sha256": "2fa453bc652174ad7e15dcb9701a8951cb65dc4ffee126cb64c148bfcb1f36cd"
+        },
+        "upgrades/mac60/mouse-637-update-button-profile-write.json": {
+          "size": 1524,
+          "sha256": "4423781081c24310749772b35cfcd5657762eb640add41f3a1e5912368237cc0"
+        },
+        "upgrades/mac60/mouse-637-update-button-profile-write.log": {
+          "size": 37,
+          "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+        },
+        "upgrades/mac60/mouse-637-update-button-ready.png": {
+          "size": 98574,
+          "sha256": "1b50074c1daef4708d998bf8832fb70f27bd02f48ae10b94043b9af1d7bf99fc"
+        },
+        "upgrades/mac60/mouse-637-update-button.json": {
+          "size": 76711,
+          "sha256": "7bf0acb8280022dffdf9d2dc3735d5bc44bdd082f7d5f85f907b76dab5018a80"
+        },
+        "upgrades/mac60/mouse-637-upgrade-read-app.log": {
+          "size": 1269,
+          "sha256": "0940294112ea1ec9cabf063799ca5a8734b80c45d0c7b3372221ca16378e1c07"
+        },
+        "upgrades/mac60/mouse-637-upgrade-read.json": {
+          "size": 1509,
+          "sha256": "6d5870aeb366d809cdfb8136efaacb40141cd9d642a9f37697ce9a8f657af182"
+        },
+        "upgrades/mac60/mouse-637-upgrade-read.log": {
+          "size": 36,
+          "sha256": "01f8f85ddbe06f42ec1c4d6ba64d9c5e7bf29c105e91e2c40dc858f9585d1a19"
+        },
+        "upgrades/mac60/mouse-637-upgrade-write-app.log": {
+          "size": 1069,
+          "sha256": "205da5e61106ab5832f8cd0bfed1bceb81ac602d72793a0ba9d32d70e6f79879"
+        },
+        "upgrades/mac60/mouse-637-upgrade-write.json": {
+          "size": 1510,
+          "sha256": "a1cf50220ce256033088c0eaab2927a76959211f38bdd240a45752c8ac2fdf20"
+        },
+        "upgrades/mac60/mouse-637-upgrade-write.log": {
+          "size": 37,
+          "sha256": "68c411e8b2b4b88c1b2616fba84c53517e9d7978d8819fbce470e80894cd0864"
+        },
+        "upgrades/mac60/mouse-637-upgrade.json": {
+          "size": 5265,
+          "sha256": "7b3f73c7b449230bcd459e61d9a86316f1146139f355ba0dbf6608b2c3756722"
+        },
+        "upgrades/mac60/mouse-644-branding-updated.json": {
+          "size": 1357,
+          "sha256": "80a534cc12187d56a335abd72aa9097ed038cbe72edbe69a2248a00b31a3ff96"
+        },
+        "upgrades/mac60/upgrade-acceptance.json": {
+          "size": 4179,
+          "sha256": "b7548306281066f2c292a282dcaee3a08d44e730519492983330a33b7d246f1c"
+        }
+      }
+    },
+    "publication": {
+      "id": 15985368243,
+      "name": "mouse61-publication-1",
+      "size": 17856,
+      "sha256": "b7d759ae75b630c3c5a3716a4a31323dc95e2ab975c45a2bd8eef3adb6025fd2",
+      "job": "publish",
+      "members": {
+        "public-services.json": {
+          "size": 677,
+          "sha256": "aa1c89d99d5911124c515384f18d4da94d6bb088e3ab17c94c167d74505abb51"
+        },
+        "receipt.json": {
+          "size": 87039,
+          "sha256": "684d2693f5614f23d365dcbb74ef92d5fd3d1f8f4812732da9acaa4ff437d05e"
+        }
+      }
+    }
+  },
+  "artifactMembersVerified": 326,
+  "sourcePackage": {
+    "name": "Mouse-Browser-6.0.61-mac-arm64.dmg",
+    "size": 134314948,
+    "sha256": "98502d6c4dd6e5f7c5fa1d2c93fd89d7d6ced57bb237e71d2c30caab22eb9f30"
+  },
+  "prepared": {
+    "schema": 1,
+    "passed": true,
+    "publisher": "1b7e8083067607ad97862d4461ec32d89379cc50",
+    "publisherRun": 47644145252,
+    "publisherAttempt": 1,
+    "preparedArtifact": 15984888261,
+    "source": {
+      "sha": "6b2ef131a0a2b21885f0d585c060c4d3e94de36e",
+      "runId": "47643135792",
+      "attempt": "1"
+    },
+    "sourceArtifactMapsVerified": 4,
+    "sourceMembersVerified": 177,
+    "package": {
+      "name": "Mouse-Browser-6.0.61-mac-arm64.dmg",
+      "size": 134314948,
+      "sha256": "98502d6c4dd6e5f7c5fa1d2c93fd89d7d6ced57bb237e71d2c30caab22eb9f30"
+    },
+    "nativeSourceFiles": 83,
+    "nativeEvidenceFiles": 60,
+    "rawUpgradeFiles": 20,
+    "actual60Upgrade": true,
+    "readiness": {
+      "schema": 1,
+      "checkedAt": "2026-12-06T11:31:09.541495+00:00",
+      "website": {
+        "status": 200,
+        "ok": true
+      },
+      "identity": {
+        "status": 200,
+        "json": true,
+        "ok": true,
+        "pinnedIssuerMatches": true,
+        "connectionRequestsReady": true,
+        "avatarPresetsReady": true
+      },
+      "broker": {
+        "status": 404,
+        "json": true,
+        "ok": true
+      },
+      "stun": {
+        "host": "mouse.black",
+        "port": 3478,
+        "transport": "udp",
+        "ok": true,
+        "responseBytes": 40,
+        "attempts": 1
+      },
+      "connectionRequestsRequired": true,
+      "avatarPresetsRequired": true,
+      "accountsCreated": 0,
+      "transferRoomsCreated": 0,
+      "filesUploaded": 0,
+      "ready": true
+    },
+    "sourceReadersPassed": true,
+    "fullVerifyPreparedPassed": true,
+    "auxiliaryProofs": {
+      "roomTabs": {
+        "size": 2062,
+        "sha256": "c0367b0a563d626d3368bff7a7b64238be6495b87091206d14e154e2e60fd937"
+      },
+      "settingsAndFlash": {
+        "size": 185746,
+        "sha256": "12eb6fd347f2c0f93941bd78ef55e2da00be3a0f2207b0a7ca2ebccaee1a222d"
+      },
+      "avatars": {
+        "size": 16911,
+        "sha256": "a1c75673b1cf35aadf22a3f04e671b527067c11d315a2aa1c1d590d9e7e580a5"
+      },
+      "roomRaster": {
+        "size": 182829,
+        "sha256": "5d366929a5536fefd73a85597e1602d08c5fa537365588b9fe674be552623f57"
+      },
+      "publicReadiness": {
+        "size": 677,
+        "sha256": "0b6be5e861dbcec14063771824954e55f9badd4a7ca636ae779c1ff311d17df3"
+      }
+    }
+  },
+  "fresh": {
+    "schema": 1,
+    "passed": true,
+    "source": {
+      "sha": "6b2ef131a0a2b21885f0d585c060c4d3e94de36e",
+      "runId": "47643135792",
+      "attempt": "1"
+    },
+    "execution": {
+      "sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+      "runId": "47644145252",
+      "attempt": "1"
+    },
+    "package": {
+      "name": "Mouse-Browser-6.0.61-mac-arm64.dmg",
+      "size": 134314948,
+      "sha256": "98502d6c4dd6e5f7c5fa1d2c93fd89d7d6ced57bb237e71d2c30caab22eb9f30"
+    },
+    "nativeSourceFiles": 83,
+    "nativeRawFiles": 60,
+    "nativeSummaryIdentity": {
+      "size": 23512,
+      "sha256": "85bf72098d516494a7d4914096239a5285515d35855021a5a804016e65ce345d"
+    },
+    "avatarSummaryIdentity": {
+      "size": 1364,
+      "sha256": "761d444350e036c5453b77c6883598f35fa4830d7d8faccb883a21239812de65"
+    },
+    "sourceReadersPassed": true,
+    "actual60Upgrade": true,
+    "upgradeRawFiles": 20,
+    "upgradeNativePids": [
+      7270,
+      7903,
+      6757,
+      7008,
+      7292,
+      7885
+    ],
+    "upgradeReceiptIdentity": {
+      "size": 4179,
+      "sha256": "b7548306281066f2c292a282dcaee3a08d44e730519492983330a33b7d246f1c"
+    },
+    "native": {
+      "write": {
+        "pid": 4764,
+        "nativeInputs": 69,
+        "screenshots": 19,
+        "updater": [
+          {
+            "theme": "dark",
+            "phase": "current",
+            "pages": [
+              {
+                "id": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "webContentsId": 3,
+                "attached": true,
+                "visible": true,
+                "parentVisible": true,
+                "bounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "parentBounds": null,
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "viewport": {
+                  "width": 509,
+                  "height": 570
+                }
+              },
+              {
+                "id": "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+                "webContentsId": 4,
+                "attached": true,
+                "visible": true,
+                "parentVisible": true,
+                "bounds": {
+                  "x": 515,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "parentBounds": null,
+                "cachedBounds": {
+                  "x": 515,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "viewport": {
+                  "width": 509,
+                  "height": 570
+                }
+              }
+            ],
+            "actualCGEvent": true,
+            "exactWorkspacePreserved": true,
+            "annularControls": [
+              {
+                "selector": "#update-check",
+                "label": "Проверить снова",
+                "distance": 242.0,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-minimize",
+                "label": "Свернуть",
+                "distance": 258.0,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "label": "Закрыть",
+                "distance": 257.63540129415446,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-details-toggle",
+                "label": "Информация",
+                "distance": 257.63540129415446,
+                "hitReady": true
+              }
+            ],
+            "descriptionCenterDeltas": {
+              "body": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "content": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          {
+            "theme": "light",
+            "phase": "current",
+            "pages": [
+              {
+                "id": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "webContentsId": 3,
+                "attached": true,
+                "visible": true,
+                "parentVisible": true,
+                "bounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "parentBounds": null,
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "viewport": {
+                  "width": 509,
+                  "height": 570
+                }
+              },
+              {
+                "id": "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+                "webContentsId": 4,
+                "attached": true,
+                "visible": true,
+                "parentVisible": true,
+                "bounds": {
+                  "x": 515,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "parentBounds": null,
+                "cachedBounds": {
+                  "x": 515,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "viewport": {
+                  "width": 509,
+                  "height": 570
+                }
+              }
+            ],
+            "actualCGEvent": true,
+            "exactWorkspacePreserved": true,
+            "annularControls": [
+              {
+                "selector": "#update-check",
+                "label": "Проверить снова",
+                "distance": 242.0,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-minimize",
+                "label": "Свернуть",
+                "distance": 258.0,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "label": "Закрыть",
+                "distance": 257.63540129415446,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-details-toggle",
+                "label": "Информация",
+                "distance": 257.63540129415446,
+                "hitReady": true
+              }
+            ],
+            "descriptionCenterDeltas": {
+              "body": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "content": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        ],
+        "roomTabs": {
+          "actualCGEvent": true,
+          "outsideId": "45963464-bafa-4d85-bd5f-a62883b598e8",
+          "afterRelaunch": false,
+          "before": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "id": "p2"
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+              },
+              "active": "p1",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "classic": "",
+            "count": 1,
+            "label": "1",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "preview": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "id": "p2"
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+              },
+              "active": "p1",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "classic": "45963464-bafa-4d85-bd5f-a62883b598e8",
+            "count": 1,
+            "label": "1",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "placed": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.3333333333333333,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "axis": "x",
+                  "ratio": 0.5,
+                  "a": {
+                    "id": "p2"
+                  },
+                  "b": {
+                    "id": "p3"
+                  }
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+                "p3": "45963464-bafa-4d85-bd5f-a62883b598e8"
+              },
+              "active": "p3",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "classic": "",
+            "count": 0,
+            "label": "0",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "added": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "id": "p2"
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+              },
+              "active": "p1",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "5bae02f9-cdf7-4a05-a100-47d98a29471b",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "5bae02f9-cdf7-4a05-a100-47d98a29471b"
+            ],
+            "classic": "5bae02f9-cdf7-4a05-a100-47d98a29471b",
+            "count": 2,
+            "label": "2",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "closedId": "5bae02f9-cdf7-4a05-a100-47d98a29471b",
+          "after": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "id": "p2"
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+              },
+              "active": "p1",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "classic": "",
+            "count": 1,
+            "label": "1",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "preservedOutside": true
+        }
+      },
+      "read": {
+        "pid": 5264,
+        "nativeInputs": 72,
+        "screenshots": 19,
+        "updater": [
+          {
+            "theme": "dark",
+            "phase": "current",
+            "pages": [
+              {
+                "id": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "webContentsId": 2,
+                "attached": true,
+                "visible": true,
+                "parentVisible": true,
+                "bounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "parentBounds": null,
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "viewport": {
+                  "width": 509,
+                  "height": 570
+                }
+              },
+              {
+                "id": "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+                "webContentsId": 3,
+                "attached": true,
+                "visible": true,
+                "parentVisible": true,
+                "bounds": {
+                  "x": 515,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "parentBounds": null,
+                "cachedBounds": {
+                  "x": 515,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "viewport": {
+                  "width": 509,
+                  "height": 570
+                }
+              }
+            ],
+            "actualCGEvent": true,
+            "exactWorkspacePreserved": true,
+            "annularControls": [
+              {
+                "selector": "#update-check",
+                "label": "Проверить снова",
+                "distance": 242.0,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-minimize",
+                "label": "Свернуть",
+                "distance": 258.0,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "label": "Закрыть",
+                "distance": 257.63540129415446,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-details-toggle",
+                "label": "Информация",
+                "distance": 257.63540129415446,
+                "hitReady": true
+              }
+            ],
+            "descriptionCenterDeltas": {
+              "body": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "content": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          {
+            "theme": "light",
+            "phase": "current",
+            "pages": [
+              {
+                "id": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "webContentsId": 2,
+                "attached": true,
+                "visible": true,
+                "parentVisible": true,
+                "bounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "parentBounds": null,
+                "cachedBounds": {
+                  "x": 0,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "viewport": {
+                  "width": 509,
+                  "height": 570
+                }
+              },
+              {
+                "id": "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+                "webContentsId": 3,
+                "attached": true,
+                "visible": true,
+                "parentVisible": true,
+                "bounds": {
+                  "x": 515,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "parentBounds": null,
+                "cachedBounds": {
+                  "x": 515,
+                  "y": 74,
+                  "width": 509,
+                  "height": 570
+                },
+                "viewport": {
+                  "width": 509,
+                  "height": 570
+                }
+              }
+            ],
+            "actualCGEvent": true,
+            "exactWorkspacePreserved": true,
+            "annularControls": [
+              {
+                "selector": "#update-check",
+                "label": "Проверить снова",
+                "distance": 242.0,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-minimize",
+                "label": "Свернуть",
+                "distance": 258.0,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-dialog [data-close-dialog]",
+                "label": "Закрыть",
+                "distance": 257.63540129415446,
+                "hitReady": true
+              },
+              {
+                "selector": "#update-details-toggle",
+                "label": "Информация",
+                "distance": 257.63540129415446,
+                "hitReady": true
+              }
+            ],
+            "descriptionCenterDeltas": {
+              "body": {
+                "x": 0.0,
+                "y": 0.0
+              },
+              "content": {
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        ],
+        "roomTabs": {
+          "actualCGEvent": true,
+          "outsideId": "45963464-bafa-4d85-bd5f-a62883b598e8",
+          "afterRelaunch": true,
+          "before": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "id": "p2"
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+              },
+              "active": "p1",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "classic": "",
+            "count": 1,
+            "label": "1",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "preview": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "id": "p2"
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+              },
+              "active": "p1",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "classic": "45963464-bafa-4d85-bd5f-a62883b598e8",
+            "count": 1,
+            "label": "1",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "placed": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.3333333333333333,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "axis": "x",
+                  "ratio": 0.5,
+                  "a": {
+                    "id": "p2"
+                  },
+                  "b": {
+                    "id": "p3"
+                  }
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+                "p3": "45963464-bafa-4d85-bd5f-a62883b598e8"
+              },
+              "active": "p3",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "classic": "",
+            "count": 0,
+            "label": "0",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "added": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "id": "p2"
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+              },
+              "active": "p1",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "bc7e19c3-1bb4-47c2-8483-43d45fbf55d2",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "bc7e19c3-1bb4-47c2-8483-43d45fbf55d2"
+            ],
+            "classic": "bc7e19c3-1bb4-47c2-8483-43d45fbf55d2",
+            "count": 2,
+            "label": "2",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "closedId": "bc7e19c3-1bb4-47c2-8483-43d45fbf55d2",
+          "after": {
+            "layout": {
+              "tree": {
+                "axis": "x",
+                "ratio": 0.5,
+                "a": {
+                  "id": "p1"
+                },
+                "b": {
+                  "id": "p2"
+                }
+              },
+              "slots": {
+                "p1": "56f1a30a-7044-4033-8bff-e448c2baf8db",
+                "p2": "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+              },
+              "active": "p1",
+              "pins": {}
+            },
+            "desktopId": "desk-3",
+            "ids": [
+              "45963464-bafa-4d85-bd5f-a62883b598e8",
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "order": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2",
+              "45963464-bafa-4d85-bd5f-a62883b598e8"
+            ],
+            "classic": "",
+            "count": 1,
+            "label": "1",
+            "header": [
+              "56f1a30a-7044-4033-8bff-e448c2baf8db",
+              "f1e2f897-6393-4b66-8038-24bd75e99bf2"
+            ],
+            "rightGap": 11,
+            "paddingRight": 8,
+            "last": true
+          },
+          "preservedOutside": true
+        }
+      }
+    },
+    "fileRTCStatus": "PASS",
+    "observer": {
+      "ready": true,
+      "nativeExitCode": 0,
+      "returnedExitCode": 0,
+      "frames": 32,
+      "inputPosted": false,
+      "permissionRequested": false,
+      "wrapperDiagnostics": [
+        {
+          "phase": "observerGroupStop",
+          "at": "2026-12-06T11:34:12.849376+00:00",
+          "message": "[Errno 1] Operation not permitted"
+        },
+        {
+          "phase": "observerGroupKill",
+          "at": "2026-12-06T11:34:13.124140+00:00",
+          "message": "[Errno 1] Operation not permitted"
+        }
+      ],
+      "observerDiagnostics": []
+    },
+    "physicalUserDeviceVerified": false
+  },
+  "freshVisual": {
+    "schema": 1,
+    "source": {
+      "sha": "6b2ef131a0a2b21885f0d585c060c4d3e94de36e",
+      "runId": "47643135792",
+      "attempt": "1"
+    },
+    "execution": {
+      "sha": "1b7e8083067607ad97862d4461ec32d89379cc50",
+      "runId": "47644145252",
+      "attempt": "1"
+    },
+    "passed": true,
+    "method": "Visual inspection of all eight original fresh publisher native updater PNGs, corroborated by native geometry readback.",
+    "observations": {
+      "upperControlsAreLabelledAnnularSegments": true,
+      "lowerCheckControlIsLabelledAnnularSegment": true,
+      "separateRoundIconButtonsAbsent": true,
+      "descriptionInInnerCircleAndCentered": true,
+      "noObservedClippingOrOverlap": true,
+      "darkAndLightReadable": true,
+      "writeAndRelaunchReadConsistent": true
+    },
+    "screenshots": [
+      {
+        "file": "mouse61-native/write-updater-dark-normal.png",
+        "mode": "write",
+        "theme": "dark",
+        "state": "normal",
+        "size": 114823,
+        "sha256": "924ad632bab935d8e017c011f7029eaa3b0910a2eac7326d4969f859a4d312e8",
+        "visuallyReviewed": true
+      },
+      {
+        "file": "mouse61-native/write-updater-dark-details.png",
+        "mode": "write",
+        "theme": "dark",
+        "state": "details",
+        "size": 130342,
+        "sha256": "5aff515644ede7c280a25f33716bf4aa6dbbaeda1351671e79efbdb1bf0e67c9",
+        "visuallyReviewed": true
+      },
+      {
+        "file": "mouse61-native/write-updater-light-normal.png",
+        "mode": "write",
+        "theme": "light",
+        "state": "normal",
+        "size": 137098,
+        "sha256": "3c5dd752c79c496da7dc189744926efd8bc656120c36be07278d0c0bafcd6acc",
+        "visuallyReviewed": true
+      },
+      {
+        "file": "mouse61-native/write-updater-light-details.png",
+        "mode": "write",
+        "theme": "light",
+        "state": "details",
+        "size": 153090,
+        "sha256": "5b9eb879efd27877571d85ee41ac27abefd68b207b5124481f1da9680106f392",
+        "visuallyReviewed": true
+      },
+      {
+        "file": "mouse61-native/read-updater-dark-normal.png",
+        "mode": "read",
+        "theme": "dark",
+        "state": "normal",
+        "size": 114823,
+        "sha256": "924ad632bab935d8e017c011f7029eaa3b0910a2eac7326d4969f859a4d312e8",
+        "visuallyReviewed": true
+      },
+      {
+        "file": "mouse61-native/read-updater-dark-details.png",
+        "mode": "read",
+        "theme": "dark",
+        "state": "details",
+        "size": 130348,
+        "sha256": "30a36d0b2c46172e2bcc89855de118bde87c4ecd5e21f076e35fa8801a818605",
+        "visuallyReviewed": true
+      },
+      {
+        "file": "mouse61-native/read-updater-light-normal.png",
+        "mode": "read",
+        "theme": "light",
+        "state": "normal",
+        "size": 137117,
+        "sha256": "3e7e5008049f9a9a5cf1d7f93b71804f9e142fc49f3cdcf10e90a5d3aca8c501",
+        "visuallyReviewed": true
+      },
+      {
+        "file": "mouse61-native/read-updater-light-details.png",
+        "mode": "read",
+        "theme": "light",
+        "state": "details",
+        "size": 153058,
+        "sha256": "9de46ff4b3d3ae50da3329832c8b2788ae963a356c06f247a216f0b2cb0527fc",
+        "visuallyReviewed": true
+      }
+    ]
+  },
+  "publication": {
+    "passed": false,
+    "failureStage": "Read-only predecessor release snapshot before creating any release or feed commit",
+    "error": "GitHub API request failed: repos/jeep-jim/OSMINOG-Releases/releases/tags/quadro-macos-v6.0.55-arm64: gh: Server Error (HTTP 502)\n",
+    "receiptIdentity": {
+      "size": 87039,
+      "sha256": "684d2693f5614f23d365dcbb74ef92d5fd3d1f8f4812732da9acaa4ff437d05e"
+    },
+    "absentMutationFields": [
+      "registryBefore",
+      "predecessorsBefore",
+      "releases",
+      "feedIntent",
+      "channelsActivated"
+    ],
+    "publicReadiness": {
+      "schema": 1,
+      "checkedAt": "2026-12-06T11:35:57.325064+00:00",
+      "website": {
+        "status": 200,
+        "ok": true
+      },
+      "identity": {
+        "status": 200,
+        "json": true,
+        "ok": true,
+        "pinnedIssuerMatches": true,
+        "connectionRequestsReady": true,
+        "avatarPresetsReady": true
+      },
+      "broker": {
+        "status": 404,
+        "json": true,
+        "ok": true
+      },
+      "stun": {
+        "host": "mouse.black",
+        "port": 3478,
+        "transport": "udp",
+        "ok": true,
+        "responseBytes": 40,
+        "attempts": 1
+      },
+      "connectionRequestsRequired": true,
+      "avatarPresetsRequired": true,
+      "accountsCreated": 0,
+      "transferRoomsCreated": 0,
+      "filesUploaded": 0,
+      "ready": true
+    }
+  },
+  "livePublicReadback": {
+    "checkedAt": "2026-12-06 11:39:33 UTC",
+    "newReleaseStatus": 404,
+    "newTagStatus": 404,
+    "mainCommit": "666b3dd43fb14687b51d0bc63e4d8e7501b39f71",
+    "macosFeedBlob": "9b5218ec78634c0d9c2f546a33f08b8fefb50696",
+    "macosFeed": {
+      "version": "6.0.60",
+      "platform": "darwin",
+      "arch": "arm64",
+      "url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.60-arm64/Mouse-Browser-6.0.60-mac-arm64.dmg",
+      "size": 134298170,
+      "digest": "sha256:b423a583633f0bfbe93c358e45e2410f02acbe3fc07f4cc191b4fd46fc722c64",
+      "source": "9641b69d560d044e3833b3259818e9432f78d31a",
+      "sourceRun": 47459702377,
+      "sourceAttempt": 1,
+      "publisher": "db5dc49ae4cc7cca84c8109702fac2ac6ef564e8"
+    },
+    "macos60ReleaseId": 469954672,
+    "macos60TagCommit": "db5dc49ae4cc7cca84c8109702fac2ac6ef564e8",
+    "macos60Asset": {
+      "id": 834922629,
+      "name": "Mouse-Browser-6.0.60-mac-arm64.dmg",
+      "size": 134298170,
+      "digest": "sha256:b423a583633f0bfbe93c358e45e2410f02acbe3fc07f4cc191b4fd46fc722c64",
+      "state": "uploaded",
+      "browser_download_url": "https://github.com/jeep-jim/OSMINOG-Releases/releases/download/quadro-macos-v6.0.60-arm64/Mouse-Browser-6.0.60-mac-arm64.dmg",
+      "created_at": "2026-12-05T02:30:58Z",
+      "updated_at": "2026-12-05T02:31:14Z"
+    },
+    "catalogBytesUnchanged": true,
+    "catalogIdentity": {
+      "size": 1232,
+      "sha256": "77b51681b1872d9e22cda2733c1714edb76c10800d9a43aeabe11fd4467d5935"
+    },
+    "catalogVersions": {
+      "macos": "6.0.60",
+      "windows": "6.0.56",
+      "linux": "6.0.42",
+      "android": "6.0.61",
+      "androidTv": "1.0.1"
+    }
+  },
+  "newPublicReleaseCreated": false,
+  "channelActivated": false,
+  "websiteExecuted": false,
+  "physicalUserDeviceVerified": false
+}

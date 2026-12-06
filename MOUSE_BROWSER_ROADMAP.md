@@ -1,20 +1,22 @@
 # Mouse — рабочая сводка
 
-05.12.2026 KRAT. **Релиз60 завершён: Порт удалён с десктопа, показ экрана — с Android; отдельный ТВ сохранён в Доме Android. Исправлены панели Mac и стеклянный интерфейс Android.** [Задача и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md). Это последнее прямое решение владельца после неудачного подключения и задержек. Mac и Android 6.0.60 опубликованы; сайт и полные байты обеих сборок проверены.
+06.12.2026 KRAT. **macOS6.0.61 опубликован: source, весь publisher, сайт и public audit PASS.** [Задача/история](docs/desktop/2026-12-06-macos-room-tabs-ui.md).
 
-## Опубликованный релиз60
+Source `6b2ef131a0a2b21885f0d585c060c4d3e94de36e`, [run47643135792/1](https://github.com/jeep-jim/OSMINOG/actions/runs/47643135792) SUCCESS, UI160/160. Publisher `4fbdea9fdb61c9da09893c5d7f7400a73f34f728`, [run47645209676/1](https://github.com/jeep-jim/OSMINOG-Releases/actions/runs/47645209676) SUCCESS, все5jobs; завершён18:55:48 KRAT. Release471142923; Mac feed commit `b03a58ee9b5043a457cd1cd041e8fdda4fbcdf38`.
 
-Ветка `mouse/ui60-port-retirement`, source `9641b69d560d044e3833b3259818e9432f78d31a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
+[Итоговый audit](docs/desktop/evidence/mouse661-macos-publication.json): 4sourceZIP/177members, 4publisherZIP/345members; полные GET12assets/423570846B и сайта PASS. Из5123 leaves изменён только Mac feed;16 исторических release/tag сохранены. Android61/Win56/Linux42/TV1.0.1 прежние. Обе неуспешные попытки сохранены в задаче. Физический Mac владельца не проверен; passive observer — диагностика, не acceptance.
+
+Следующий шаг — обычное обновление на Mac владельца.
+
+## Предыдущий опубликованный релиз60
+
+[Задача60 и приёмка](docs/desktop/2026-12-04-mouse660-port-removal-glass-ui.md): Порт удалён с десктопа, показ экрана — с Android; отдельный ТВ сохранён. Ветка `mouse/ui60-port-retirement`, source `9641b69d560d044e3833b3259818e9432f78d31a`, база поиска/глазика `2c30456617a6473ce8f395cae0b1ec8a3f35d867` ([PR241](https://github.com/jeep-jim/OSMINOG/pull/241)). Mac/Android6.0.60, Android code660; fixture661 отдельно.
 
 Source21: Mac47467106644/1 + audit47468637487/1 PASS; Android47469164140/1 + audit47471118945/1 PASS. Оба релиза6.0.60, сайт, подпись и сохранение профиля приняты в CI/AVD. История failures сохранена; physical acceptance не заявлена.
 
-Mac: зазор фона под шапкой; неактивные вкладки сетки alpha50%, активная прежняя; отступ/радиусы скруглённого режима; нижние иконки без постоянных фонов, норка без hover-квадрата; T+, приглушённые цветные кнопки окна и восстановленная подложка новой вкладки.
-
-Android: сайт под нижним стеклом с blur; AD/favicon/адрес/крестик и круглый счётчик окон комнаты; верхнее управление только в обзоре. Общий фон под системными краями, «комнаты», blur своих диалогов. Макет — изображения владельца; доступа к слоям Figma нет.
-
 Удаление включает UI/menu/IPC/runtime/capture. Flash остаётся files-only с identity/consent/grants/integrity/resume/Downloads. Обычные скриншоты сохраняются. Не возвращать отменённое ради исторических тестов. Порядок релиза соблюдён: подписанный Android → Mac и сайт → те же Android bytes. Windows/Linux/iOS/TV APK не выпускать.
 
-Desktop: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md), DNS blocked.
+База60: Mac60/Win56/Linux42; [site audit](docs/website/2026-11-22-mouse-black-launch.md), DNS blocked.
 
 ## Предыдущая публичная база59
 
