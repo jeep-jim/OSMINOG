@@ -1,0 +1,701 @@
+{
+  "schema": "mouse662-source11-native-review/v1",
+  "source": "733f93bd1a0db6f4dc517a1030bf6faf8e07cf83",
+  "tree": "dc6b1440b21fb851424716e4cd4f7260484c0446",
+  "run": 47614898176,
+  "attempt": 1,
+  "url": "https://github.com/jeep-jim/OSMINOG/actions/runs/47614898176",
+  "wholeRunConclusion": "failure",
+  "sourceAccepted": false,
+  "readerCommit": "5839f036d1fdc009dcd3d3f1fe141dc1dfaa465f",
+  "jobs": [
+    {
+      "id": 145972758430,
+      "name": "Android Mouse source, filters, vault and APK",
+      "conclusion": "success",
+      "startedAt": "2026-12-06T05:49:41Z",
+      "completedAt": "2026-12-06T05:56:30Z"
+    },
+    {
+      "id": 145974414286,
+      "name": "Actual Android TV controller and retained Home",
+      "conclusion": "failure",
+      "startedAt": "2026-12-06T05:56:33Z",
+      "completedAt": "2026-12-06T06:18:11Z"
+    }
+  ],
+  "nativeArchive": {
+    "id": 15973887731,
+    "name": "mouse-home62-native-1",
+    "size": 25488121,
+    "sha256": "b6f46beeb95e1f501e95de92ff728c5cbe244cf94d6618351d2937fea67cdbb3",
+    "memberCount": 375,
+    "expandedBytes": 32162746,
+    "allMemberCrcAndSha256Verified": true,
+    "apiDigestAndSizeMatched": true,
+    "extractedMembersVerified": true
+  },
+  "failedStages": [
+    "media-playback"
+  ],
+  "diagnosticsComplete": true,
+  "diagnosticFailures": [],
+  "stageTimings": [
+    {
+      "stage": "welcome",
+      "completed": true,
+      "elapsedSeconds": 42.956
+    },
+    {
+      "stage": "avatars",
+      "completed": true,
+      "elapsedSeconds": 42.371
+    },
+    {
+      "stage": "chrome",
+      "completed": true,
+      "elapsedSeconds": 13.733
+    },
+    {
+      "stage": "shorts-viewport",
+      "completed": true,
+      "elapsedSeconds": 69.513
+    },
+    {
+      "stage": "media-playback",
+      "completed": false,
+      "elapsedSeconds": 424.703
+    },
+    {
+      "stage": "prompt-presentation",
+      "completed": true,
+      "elapsedSeconds": 18.653
+    },
+    {
+      "stage": "glass",
+      "completed": true,
+      "elapsedSeconds": 136.776
+    },
+    {
+      "stage": "layout",
+      "completed": true,
+      "elapsedSeconds": 232.443
+    },
+    {
+      "stage": "page-boundaries",
+      "completed": true,
+      "elapsedSeconds": 197.955
+    }
+  ],
+  "rawGroups": [
+    {
+      "file": "avatar-instrumentation.txt",
+      "junitSeconds": 40.855,
+      "okTests": 2,
+      "failure": false
+    },
+    {
+      "file": "boundaries-instrumentation.txt",
+      "junitSeconds": 168.128,
+      "okTests": 1,
+      "failure": false
+    },
+    {
+      "file": "chrome-instrumentation.txt",
+      "junitSeconds": 6.918,
+      "okTests": 1,
+      "failure": false
+    },
+    {
+      "file": "glass-instrumentation.txt",
+      "junitSeconds": 118.043,
+      "okTests": 1,
+      "failure": false
+    },
+    {
+      "file": "layout-instrumentation.txt",
+      "junitSeconds": 221.032,
+      "okTests": 4,
+      "failure": false
+    },
+    {
+      "file": "media-playback-instrumentation.txt",
+      "junitSeconds": 422.855,
+      "okTests": 0,
+      "failure": true
+    },
+    {
+      "file": "prompt-presentation-instrumentation.txt",
+      "junitSeconds": 16.962,
+      "okTests": 1,
+      "failure": false
+    },
+    {
+      "file": "shorts-viewport-instrumentation.txt",
+      "junitSeconds": 45.483,
+      "okTests": 1,
+      "failure": false
+    },
+    {
+      "file": "welcome-instrumentation.txt",
+      "junitSeconds": 40.468,
+      "okTests": 3,
+      "failure": false
+    }
+  ],
+  "shorts": {
+    "strictFrozenReaderPassed": true,
+    "screenshots": [
+      {
+        "name": "home62-shorts-viewport-light-dvh.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-light-first.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-light-advanced.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-light-next.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-dark-dvh.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-dark-first.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-dark-advanced.png",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "name": "home62-shorts-viewport-dark-next.png",
+        "width": 1080,
+        "height": 2400
+      }
+    ],
+    "cases": [
+      {
+        "theme": "light",
+        "channelRanges": [
+          185,
+          184,
+          187,
+          187
+        ],
+        "temporalMeanDifference": 92.06644144144144,
+        "firstTimeSeconds": 3.431888,
+        "advancedTimeSeconds": 7.333,
+        "nextCardIndex": 1
+      },
+      {
+        "theme": "dark",
+        "channelRanges": [
+          186,
+          185,
+          187,
+          187
+        ],
+        "temporalMeanDifference": 92.06644144144144,
+        "firstTimeSeconds": 3.339637,
+        "advancedTimeSeconds": 7.60918,
+        "nextCardIndex": 1
+      }
+    ],
+    "pngBindings": [
+      {
+        "file": "home62-shorts-viewport-light-dvh.png",
+        "size": 351263,
+        "sha256": "fc317fd040a3218d7c14e9728b299b661a5697f1ef29d57b43d0bd5c237f14c8"
+      },
+      {
+        "file": "home62-shorts-viewport-light-first.png",
+        "size": 375626,
+        "sha256": "7575e5f6ab1b5e25d31f27e773405993c18a78fbd5faa3d69bae65afffa4e96e"
+      },
+      {
+        "file": "home62-shorts-viewport-light-advanced.png",
+        "size": 382503,
+        "sha256": "514502cb291505a4bcd2d7721e4f1b365d7a9f179f3a490d5d6532be51b02869"
+      },
+      {
+        "file": "home62-shorts-viewport-light-next.png",
+        "size": 389771,
+        "sha256": "a851336897e99d7f8f93f151458430424b61e8dff741cd467d9c163c15f3b5d5"
+      },
+      {
+        "file": "home62-shorts-viewport-dark-dvh.png",
+        "size": 354694,
+        "sha256": "fab665a65ac75b17d63494c1b96218e7f3457b5cab02f9a7746519ab059e32ee"
+      },
+      {
+        "file": "home62-shorts-viewport-dark-first.png",
+        "size": 374917,
+        "sha256": "b5d59a8dc4c927ecee3940f6ffdac6d0a782f02285c366e6f7a26cda14c6037f"
+      },
+      {
+        "file": "home62-shorts-viewport-dark-advanced.png",
+        "size": 381715,
+        "sha256": "33fba02b87ed67a33be5d8e0f4a5954844194911c79aa482249d8cc785833d86"
+      },
+      {
+        "file": "home62-shorts-viewport-dark-next.png",
+        "size": 393121,
+        "sha256": "9355db97d5d8a9abe3c0060411ec599c98230dc098e28e9c3a295ea043d07a08"
+      }
+    ]
+  },
+  "longLockedSegment": {
+    "rawSegmentRechecked": true,
+    "observationMs": 360445,
+    "sampleCount": 13,
+    "firstTimeSeconds": 9.343124,
+    "lastTimeSeconds": 369.826312,
+    "clockAdvanceSeconds": 360.483188,
+    "minSampleIntervalMs": 30033,
+    "maxSampleIntervalMs": 30039,
+    "maxProbeAgeMs": 278,
+    "allSamplesSameLiveSessionForegroundWakeLockedBatteryPoweredScreenOff": true,
+    "deviceIdleModeObserved": [
+      false
+    ],
+    "batteryOptimizationExemptObserved": [
+      false
+    ],
+    "remoteStreamingVerified": false,
+    "forcedDoze": false,
+    "durationSeconds": 600,
+    "observations": [
+      {
+        "observedAtMs": 235307,
+        "sequence": 46,
+        "timeSeconds": 9.343124,
+        "receivedAtMs": 235239,
+        "freshnessMs": 68,
+        "intervalMs": null,
+        "clockAdvanceSeconds": null,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 265344,
+        "sequence": 182,
+        "timeSeconds": 39.214624,
+        "receivedAtMs": 265081,
+        "freshnessMs": 263,
+        "intervalMs": 30037,
+        "clockAdvanceSeconds": 29.8715,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 295377,
+        "sequence": 319,
+        "timeSeconds": 69.367853,
+        "receivedAtMs": 295234,
+        "freshnessMs": 143,
+        "intervalMs": 30033,
+        "clockAdvanceSeconds": 30.153228999999996,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 325412,
+        "sequence": 456,
+        "timeSeconds": 99.528124,
+        "receivedAtMs": 325394,
+        "freshnessMs": 18,
+        "intervalMs": 30035,
+        "clockAdvanceSeconds": 30.16027100000001,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 355448,
+        "sequence": 592,
+        "timeSeconds": 129.409645,
+        "receivedAtMs": 355276,
+        "freshnessMs": 172,
+        "intervalMs": 30036,
+        "clockAdvanceSeconds": 29.881521000000006,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 385487,
+        "sequence": 729,
+        "timeSeconds": 159.59377,
+        "receivedAtMs": 385460,
+        "freshnessMs": 27,
+        "intervalMs": 30039,
+        "clockAdvanceSeconds": 30.184124999999995,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 415524,
+        "sequence": 865,
+        "timeSeconds": 189.497708,
+        "receivedAtMs": 415364,
+        "freshnessMs": 160,
+        "intervalMs": 30037,
+        "clockAdvanceSeconds": 29.903937999999982,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 445562,
+        "sequence": 1002,
+        "timeSeconds": 219.683208,
+        "receivedAtMs": 445550,
+        "freshnessMs": 12,
+        "intervalMs": 30038,
+        "clockAdvanceSeconds": 30.18550000000002,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 475599,
+        "sequence": 1138,
+        "timeSeconds": 249.590041,
+        "receivedAtMs": 475456,
+        "freshnessMs": 143,
+        "intervalMs": 30037,
+        "clockAdvanceSeconds": 29.906833000000006,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 505637,
+        "sequence": 1274,
+        "timeSeconds": 279.492728,
+        "receivedAtMs": 505359,
+        "freshnessMs": 278,
+        "intervalMs": 30038,
+        "clockAdvanceSeconds": 29.902686999999986,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 535676,
+        "sequence": 1411,
+        "timeSeconds": 309.699249,
+        "receivedAtMs": 535566,
+        "freshnessMs": 110,
+        "intervalMs": 30039,
+        "clockAdvanceSeconds": 30.20652100000001,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 565713,
+        "sequence": 1548,
+        "timeSeconds": 339.802749,
+        "receivedAtMs": 565693,
+        "freshnessMs": 20,
+        "intervalMs": 30037,
+        "clockAdvanceSeconds": 30.103499999999997,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      },
+      {
+        "observedAtMs": 595752,
+        "sequence": 1685,
+        "timeSeconds": 369.826312,
+        "receivedAtMs": 595697,
+        "freshnessMs": 55,
+        "intervalMs": 30039,
+        "clockAdvanceSeconds": 30.023562999999967,
+        "sameSession": true,
+        "foregroundService": true,
+        "androidPlaybackState": 3,
+        "cpuWakeLockHeld": true,
+        "batteryPowered": true,
+        "screenOff": true,
+        "interactive": false,
+        "deviceIdleMode": false,
+        "batteryOptimizationExempt": false,
+        "paused": false,
+        "hidden": false,
+        "hiddenPauseEvents": 0,
+        "track": 0,
+        "endedEvents": 0
+      }
+    ]
+  },
+  "media": {
+    "wholeMediaPassed": false,
+    "failure": {
+      "assertion": "Natural end must hand off to the next real track with the display off",
+      "androidPlaybackState": 1,
+      "foregroundService": true,
+      "screenOn": false,
+      "presentation": {
+        "overviewVisible": false,
+        "visibleBrowserView": false,
+        "activeSessionOpen": true,
+        "activityForeground": false,
+        "cpuWakeLockHeld": false
+      },
+      "latestProbe": {
+        "sequence": 1787,
+        "timeSeconds": 0,
+        "paused": true,
+        "receivedAtMs": 633848,
+        "durationSeconds": 600,
+        "track": 1,
+        "endedEvents": 1,
+        "hidden": true,
+        "visibilityState": "hidden",
+        "hiddenPauseEvents": 2
+      }
+    },
+    "nativeAssertionFile": "HomeMediaPlaybackNativeTest.kt",
+    "nativeAssertionLine": 319,
+    "rawSuccessfulMediaProofAvailable": false,
+    "laterPrivateAndCloseChecksExecuted": false,
+    "earlierFocusAndNativeTransportPassedByControlFlowInferenceOnly": true
+  },
+  "otherUiOutcomes": {
+    "promptPresentationTests": 1,
+    "glassTests": 1,
+    "layoutTests": 4,
+    "pageBoundaryTests": 1,
+    "pageBoundaryCases": 12,
+    "retainedGroupsAfterUiExecuted": false
+  },
+  "priorCancelledAttempts": [
+    {
+      "source": "583e83e7bafbd463cb7efdcb241a59a6e660a6cb",
+      "run": 47613841848,
+      "attempt": 1,
+      "conclusion": "cancelled",
+      "jobs": [
+        {
+          "id": 145969358181,
+          "conclusion": "success"
+        },
+        {
+          "id": 145971134474,
+          "conclusion": "cancelled"
+        }
+      ],
+      "nativeArtifactAvailable": false,
+      "sourceAccepted": false,
+      "cancellationActorEstablished": false
+    },
+    {
+      "source": "a38592226749140ab1b6dd42be447dfea1164281",
+      "run": 47614483032,
+      "attempt": 1,
+      "conclusion": "cancelled",
+      "jobs": [
+        {
+          "id": 145971416289,
+          "conclusion": "cancelled"
+        },
+        {
+          "id": 145972757759,
+          "conclusion": "cancelled"
+        }
+      ],
+      "nativeArtifactAvailable": false,
+      "sourceAccepted": false,
+      "cancellationActorEstablished": false
+    }
+  ],
+  "rawFiles": {
+    "receipt.json": {
+      "size": 44811,
+      "sha256": "a695d75ad72bf5ac3810bfd911880c077af8fb9fc2bf92600c7729cd77e61359"
+    },
+    "media-playback-instrumentation.txt": {
+      "size": 2627,
+      "sha256": "ac21fb584d8dc38495999758e7dad314d402c2755111acb06259bd500d859aec"
+    },
+    "screens/home54-evidence/home62-media-long-locked.json": {
+      "size": 8472,
+      "sha256": "eab996b321aa3b3edaac0899d928226a51af5b3d207a9d277ca06a5b98bd8adc"
+    },
+    "screens/home54-evidence/home62-media-playback-failed.json": {
+      "size": 80290,
+      "sha256": "1cadd16baf098f715c2578eb39edde2a076a4b77864c02ceec8fe3d39197fb06"
+    },
+    "home62-shorts-viewport.json": {
+      "size": 17688,
+      "sha256": "38dd3f5df717ec1bea6ceb077f5d695e425755b2c48c5490ab698dff8447fd8d"
+    },
+    "shorts-viewport-instrumentation.txt": {
+      "size": 788,
+      "sha256": "63870a1f3d8144394e660fffc0585d0c219611ba9b6c5e6cb7c902c278b8d374"
+    }
+  },
+  "limits": [
+    "This is partial diagnostic review of a failed source; no signing or publication acceptance.",
+    "The sustained segment does not replace complete media proof, natural playlist handoff, private cleanup or all retained groups.",
+    "The vertical video and audio pages are local test fixtures; physical phone, YouTube remote streaming and forced Doze are not verified.",
+    "The previous cancelled attempts are diagnostic history and cannot substitute for this failed source or for a later complete successful run.",
+    "JUnit Time values describe instrumentation execution; stage elapsedSeconds also include host evidence collection and reader work.",
+    "Transient focus and manual transport reached before the playlist failure, but the final complete media JSON was not produced, so full media acceptance remains false."
+  ],
+  "physicalPhoneVerified": false,
+  "physicalTvVerified": false,
+  "fullAcceptance": false
+}

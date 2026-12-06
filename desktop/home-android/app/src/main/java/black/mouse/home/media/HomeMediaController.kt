@@ -15,6 +15,7 @@ class HomeMediaController(context: Context) {
     internal val ownerId = UUID.randomUUID().toString()
     private class Entry(val session: GeckoSession, val privateMode: Boolean) {
         val state = MediaPlaybackState()
+        val handoff = MediaHandoffState()
         var media: MediaSession? = null
         var features = MediaSession.Feature.NONE
         var title = ""
@@ -25,7 +26,11 @@ class HomeMediaController(context: Context) {
         var rate = 1f
         var positionTime = SystemClock.elapsedRealtime()
         var resumeExpiry: Runnable? = null
-        fun updateVisibility() { (session as? MediaGeckoSession)?.retainMedia(state.playing, state.interrupted || state.resuming) }
+        var handoffExpiry: Runnable? = null
+        fun updateVisibility() {
+            (session as? MediaGeckoSession)?.retainMedia(state.playing,
+                state.interrupted || state.resuming || handoff.retained(SystemClock.elapsedRealtime()))
+        }
     }
     private val entries = linkedMapOf<GeckoSession, Entry>()
     private var selected: Entry? = null
@@ -81,6 +86,7 @@ class HomeMediaController(context: Context) {
             }
             override fun onDeactivated(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
+                beginHandoff(entry)
                 cancelResumeExpiry(entry)
                 entry.state.deactivated(); entry.updateVisibility(); entry.media = null
                 entry.title = ""; entry.artist = ""; entry.album = ""
@@ -101,17 +107,20 @@ class HomeMediaController(context: Context) {
             override fun onPlay(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
                 cancelResumeExpiry(entry)
+                clearHandoff(entry)
                 entry.state.played(); entry.updateVisibility(); selected = entry
                 publish()
             }
             override fun onPause(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
+                beginHandoff(entry)
                 // Gecko's own focus interruption also emits onPause. Preserve that
                 // bounded intent so visibilitychange cannot turn it into a user pause.
                 entry.state.paused(); entry.updateVisibility(); publish()
             }
             override fun onStop(s: GeckoSession, media: MediaSession) {
                 if (!owns(s, media)) return
+                beginHandoff(entry)
                 cancelResumeExpiry(entry)
                 entry.state.stopped(); entry.updateVisibility(); publish()
             }
@@ -128,6 +137,7 @@ class HomeMediaController(context: Context) {
     fun detach(session: GeckoSession) {
         val entry = entries.remove(session) ?: return
         cancelResumeExpiry(entry)
+        clearHandoff(entry)
         entry.state.deactivated(); entry.updateVisibility()
         session.mediaSessionDelegate = null
         if (selected === entry) selected = null
@@ -144,14 +154,19 @@ class HomeMediaController(context: Context) {
     }
 
     internal fun pause() {
-        val e = selected?.takeIf { it.state.controllable } ?: return
+        // A natural stop may already have cleared selected/controllable while
+        // its page still owns a short handoff. An explicit Pause cancels it too.
+        val e = selected?.takeIf { it.state.controllable || it.handoff.armed }
+            ?: entries.values.lastOrNull { it.handoff.armed } ?: return
         cancelResumeExpiry(e)
+        clearHandoff(e)
         e.state.userPaused(); e.media?.pause(); e.updateVisibility(); publish()
     }
 
     internal fun pauseAll() {
-        entries.values.filter { it.state.controllable }.forEach { e ->
+        entries.values.forEach { e ->
             cancelResumeExpiry(e)
+            clearHandoff(e)
             e.state.userPaused(); e.media?.pause(); e.updateVisibility()
         }
         publish()
@@ -159,8 +174,9 @@ class HomeMediaController(context: Context) {
 
     internal fun stop() {
         // Stopping the notification is an explicit stop of all media owned by this browser.
-        entries.values.filter { it.state.controllable }.forEach { e ->
+        entries.values.forEach { e ->
             cancelResumeExpiry(e)
+            clearHandoff(e)
             e.state.stopped()
             e.media?.pause()
             e.media?.notifySystemAudioFocusChange(MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS)
@@ -183,8 +199,9 @@ class HomeMediaController(context: Context) {
     }
 
     internal fun focusLost(transient: Boolean) {
-        entries.values.filter { it.state.playing || it.state.interrupted || it.state.resuming }.forEach { e ->
+        entries.values.filter { it.state.playing || it.state.interrupted || it.state.resuming || it.handoff.armed }.forEach { e ->
             cancelResumeExpiry(e)
+            clearHandoff(e)
             e.state.focusLost(transient)
             e.media?.notifySystemAudioFocusChange(if (transient) MediaSession.SYSTEM_AUDIO_FOCUS_TRANSIENT_LOSS else MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS)
             e.updateVisibility()
@@ -219,6 +236,27 @@ class HomeMediaController(context: Context) {
     private fun cancelResumeExpiry(entry: Entry) {
         entry.resumeExpiry?.let(handler::removeCallbacks)
         entry.resumeExpiry = null
+    }
+
+    private fun beginHandoff(entry: Entry) {
+        val now = SystemClock.elapsedRealtime()
+        if (!entry.handoff.begin(entry.state.playing, now)) return
+        // Gecko emits pause/stop/deactivate before a site's next-track play can
+        // complete. Keep visibility for this one fixed window, without claiming
+        // playback, keeping a wake lock, or issuing any play command ourselves.
+        val expire = Runnable {
+            entry.handoffExpiry = null
+            entry.handoff.clear()
+            if (!disposed && entries[entry.session] === entry) entry.updateVisibility()
+        }
+        entry.handoffExpiry = expire
+        handler.postDelayed(expire, entry.handoff.remainingMs(now))
+    }
+
+    private fun clearHandoff(entry: Entry) {
+        entry.handoffExpiry?.let(handler::removeCallbacks)
+        entry.handoffExpiry = null
+        entry.handoff.clear()
     }
 
     internal fun serviceUnavailable() {

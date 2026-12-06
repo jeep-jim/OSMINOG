@@ -7,8 +7,8 @@ import org.mozilla.geckoview.GeckoSessionSettings
  * Keep a user-started player active while its display is detached. GeckoView's
  * maybeSetActive calls this virtual method; the compositor still separately
  * pauses when its Surface is destroyed. No document properties or play() calls
- * are injected. A bounded platform interruption/pending resume keeps the same
- * visibility intent without claiming playback. Idle sessions use the normal lifecycle.
+ * are injected. A bounded interruption, pending resume or natural track handoff
+ * keeps visibility intent without claiming playback. Idle sessions use the normal lifecycle.
  */
 internal class MediaGeckoSession(settings: GeckoSessionSettings) : GeckoSession(settings) {
     private val visibility = MediaVisibilityPolicy()
@@ -18,9 +18,9 @@ internal class MediaGeckoSession(settings: GeckoSessionSettings) : GeckoSession(
         super.setActive(visibility.requestVisibility(active))
     }
 
-    @Synchronized fun retainMedia(playing: Boolean, interruptedOrResuming: Boolean) {
+    @Synchronized fun retainMedia(playing: Boolean, retainingIntent: Boolean) {
         if (visibility.closed) return
-        super.setActive(visibility.mediaState(playing, interruptedOrResuming))
+        super.setActive(visibility.mediaState(playing, retainingIntent))
     }
 
     @Synchronized override fun close() {
@@ -35,12 +35,12 @@ internal class MediaGeckoSession(settings: GeckoSessionSettings) : GeckoSession(
 internal class MediaVisibilityPolicy {
     private var requestedVisible = false
     private var playing = false
-    private var interruptedOrResuming = false
+    private var retainedIntent = false
     var closed = false; private set
     fun requestVisibility(visible: Boolean): Boolean { requestedVisible = visible; return effective() }
     fun mediaState(isPlaying: Boolean, retainingIntent: Boolean = false): Boolean {
-        playing = isPlaying; interruptedOrResuming = retainingIntent; return effective()
+        playing = isPlaying; retainedIntent = retainingIntent; return effective()
     }
-    fun close() { closed = true; playing = false; interruptedOrResuming = false; requestedVisible = false }
-    private fun effective() = !closed && (requestedVisible || playing || interruptedOrResuming)
+    fun close() { closed = true; playing = false; retainedIntent = false; requestedVisible = false }
+    private fun effective() = !closed && (requestedVisible || playing || retainedIntent)
 }
